@@ -340,7 +340,11 @@ irreplaceable. One line each here; what was written to each, block by block, is 
 | the two bench **Harmony 785s**, `h785_a` and `h785_b` | permitted 13 November 2026, decision 34; nothing written. Each unit's identity, configuration and whole flash, twice and identical, are in the lab. No write path names a 785 yet: they run the Harmony 720's application 4.5 and two different bootloaders, so the write end, the install status and the bootloader's refusal below the application are read in those builds first |
 | the bench **Harmony 515**, `h515` | permitted 13 November 2026, decision 35; nothing written. Its configuration region, twice and identical, and both stored firmware images are in the lab. No write path names a 515 yet: it runs its own application 3.4 on the Harmony 525's platform, so the 525's write rails and addresses are checked against it first, and safe mode is never entered |
 
-**No other remote may be written.** The exclusion is the point: the everyday Harmony One. `openHarmony`
+**No other remote may be written from this bench.** The exclusion is the point: the everyday Harmony One. **An
+application writes a user's own remote through one other door, the adoption record of decision 47**: the unit's
+identity and a whole backup read twice and identical, held by the application, checked against the remote on every
+write, on the models and firmware builds a write was demonstrated on, and with the switches on. That door is tested
+on the bench units only, never on the everyday Harmony One, and it adds nothing to the bench list. `openHarmony`
 refuses the Touch, the 300 and the 350, whose writes go through the file protocol. Every unit has taken the
 same order: its identity and a whole region read into the lab, one block written back unchanged, then a
 real write.

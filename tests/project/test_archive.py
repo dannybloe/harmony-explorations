@@ -94,10 +94,13 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # Repinned for decision 46, a new entry: favourites belong to the device whose codes tune them, an activity shows
 # those of the device it changes channels with, and nothing moves them to another activity. The digest before it was
 # eebede5e.
-DECISIONS_DIGEST = "88a6f4aa58277ba3f2be42a58430bb9b0c36be9231024aa35307a696b83de893"
+# Repinned for decisions 47 and 48, two new entries: a user's own remote is written through an adoption record the
+# application holds, beside the bench list, and every configuration we build carries a record of ours that never
+# identifies a unit. The digest before it was 88a6f4aa.
+DECISIONS_DIGEST = "38576e7739f6312719c56cda9c01a4184d4ce3db5a6803454d88a57967686c43"
 
 SECTIONS = 436
-DECISIONS = 46
+DECISIONS = 48
 
 
 def anchor_problems(findings, decisions):

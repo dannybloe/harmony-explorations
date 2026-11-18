@@ -1221,3 +1221,46 @@ remote and 2 in the second, which is what section 117 measured as a generator er
 
    **Not decided here**: favourites that are more than channels. The application is expected to make favourites more
    generic than a channel number; when that is designed, it is a decision of its own.
+
+47. <a id="d47"></a>**A user's own remote is written through an adoption record the application holds, beside the
+   bench units' list, which does not widen.** *Taken on 18 November 2026.* A remote the application has never seen is
+   **adopted** first: the FHSDK reads which unit it is, the identity block's two GUIDs on a remote that has one and the
+   serial on a Harmony Touch, then its whole configuration twice, and refuses unless the two reads are identical. What
+   it returns is the **adoption record**: the model, the unit's identity and the whole backup. The application keeps
+   it with the user's data, as it keeps the serial, and the FHSDK stores nothing.
+
+   **A sync to a user's remote takes that record in place of a label of the library's list**, and every rail of a write
+   stays as it is. On top of them the write refuses unless the unit on the cable is the record's unit, by the same
+   comparison the bench units take; unless the remote still holds what the record says it was left holding, the backup
+   or what the last sync of that record wrote, or else a new backup is taken first; unless the model is one whose
+   write path a demonstration was performed on, the Harmony One, 600, 650, 700, Touch, 300 and 350, the Harmony 885
+   waiting for a build from a document; and unless the remote's firmware build is one whose write end was read. **A
+   build nobody has read is refused before anything is opened to write**, and the FHSDK says so up front, so a user on
+   such a build is told why their remote cannot be written; the list of builds grows by reading, never by assuming.
+
+   **The switches stay**, `HARMONY_ENABLE_WRITES=1` with the write path's own: the application turns them on
+   deliberately, for example when its user allows writing, and without them the libraries stay read only. **The bench
+   units keep their own list**, by the label of their records in the lab, and nothing about adoption adds to it: the
+   adoption record is a second door beside the list, and a unit on the list is not adopted.
+
+   **The everyday Harmony One stays excluded while the libraries are developed.** It is a user's own remote and the
+   adoption door would take it; this project tests that door on the bench units only, and changing that is a decision
+   of its own.
+
+   **Not decided here**: a record of ours inside the configuration, [decision 48](#d48). It says who built a
+   configuration and from which document, never which unit holds it, since the same file can sit on two remotes; the
+   unit is told by the remote's own identity alone, as section 226 chose.
+
+48. <a id="d48"></a>**Every configuration we build carries a record of ours, which the remote never reads and
+   which never identifies a unit.** *Taken on 18 November 2026.* It is written where the firmware never looks, in
+   base slot 0 kept apart from Logitech's name tree on the compiled families, and on a family whose configuration has
+   no such place, where that family's own form allows one; a family with no place carries none and says so. **It
+   holds**: that the configuration is ours, the record's own version, the version of the FHSDK that built it, and the
+   document it was built from, whole, so that our own build read back off a remote is that document again rather than
+   a reconstruction from its bytes (R3). A configuration without one reads as having none.
+
+   **It is written only where it is shown safe**: on a firmware build whose section seeker was read and found never to
+   reach base slot 0, or the family's equivalent. A build not yet read gets no record rather than an unchecked one.
+   **It is never a rail**: which unit is on the cable is the remote's identity, decision 47, and whether a remote still
+   holds what was written is a comparison of its bytes; the record answers only who built the configuration and from
+   what.
