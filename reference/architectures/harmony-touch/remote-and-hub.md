@@ -8,8 +8,8 @@ the standalone Touch does not show and the hub pages only see from the other end
 
 **This is the generation's, not one model's.** The behaviour here belongs to any remote of this generation
 that is paired with a hub, which the Elite is one of, alongside the Ultimate and Ultimate Home remotes. It is
-written here at the platform level for that reason, and a model's own page would state only what is that
-model's. The remotes' image is the same one the Touch runs, already read for the generation's engine and
+written here at the platform level for that reason, and a model's own page states only what is that
+model's, [the Elite's](../../remotes/harmony-elite/README.md). The remotes' image is the same one the Touch runs, already read for the generation's engine and
 screens, [the API](api/README.md) and [the firmware](firmware.md); what follows is only the part about talking
 to a hub[^t-remote-hub].
 

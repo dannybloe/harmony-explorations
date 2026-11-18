@@ -251,6 +251,28 @@ nav:
           - Firmware: remotes/harmony-touch/firmware.md
           - USB: remotes/harmony-touch/usb.md
           - Other: remotes/harmony-touch/misc.md
+      - Harmony Elite:
+          - remotes/harmony-elite/README.md
+          - Keys: remotes/harmony-elite/keys.md
+          - Display: remotes/harmony-elite/display.md
+          - Features: remotes/harmony-elite/features.md
+          - Behaviour: remotes/harmony-elite/behaviour.md
+          - Hardware: remotes/harmony-elite/hardware.md
+          - Memory: remotes/harmony-elite/memory.md
+          - Firmware: remotes/harmony-elite/firmware.md
+          - USB: remotes/harmony-elite/usb.md
+          - Other: remotes/harmony-elite/misc.md
+      - Harmony Hub:
+          - remotes/harmony-hub/README.md
+          - Keys: remotes/harmony-hub/keys.md
+          - Display: remotes/harmony-hub/display.md
+          - Features: remotes/harmony-hub/features.md
+          - Behaviour: remotes/harmony-hub/behaviour.md
+          - Hardware: remotes/harmony-hub/hardware.md
+          - Memory: remotes/harmony-hub/memory.md
+          - Firmware: remotes/harmony-hub/firmware.md
+          - USB: remotes/harmony-hub/usb.md
+          - Other: remotes/harmony-hub/misc.md
   - Architectures:
       - architectures/README.md
       - Harmony 300 and 350:

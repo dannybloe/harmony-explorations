@@ -75,7 +75,7 @@ test('a model folder and its drawings serve the same skins, and every drawing is
   assert.deepEqual(Object.keys(MODELS).filter((id) => !described.includes(id)), []);
 });
 
-test('no model folder is without a drawing, so a drawn model cannot lose its drawing', () => {
+test('only the model folders named here are without a drawing, so a drawn model cannot lose its drawing', () => {
   // Plan 009 step 3.5 made `drawing` optional so that the two models known only from contributed
   // configurations could have their full folders before anybody draws them. An optional field is also a
   // way for every other row to drop its drawing without a failure anywhere, since the keys and display
@@ -84,8 +84,10 @@ test('no model folder is without a drawing, so a drawn model cannot lose its dra
   const undrawn = REMOTES.filter((r) => r.drawing === undefined).map((r) => r.folder).sort();
   // The Harmony 885 left this list when its drawing landed, and the Harmony 890 when the 890 Pro's did. This
   // test said only the Harmony 890 folder was without one until then. The Harmony 785 joined it with its folder,
-  // read off two remotes before anybody drew its face, and left it when `h785.ts` landed.
-  assert.deepEqual(undrawn, []);
+  // read off two remotes before anybody drew its face, and left it when `h785.ts` landed. The Harmony Elite joined it
+  // with its folder, its face not yet read, and so did the Harmony Hub, which has no face: a hub has no keys and no
+  // screen, so its row stays here unless the list's question changes.
+  assert.deepEqual(undrawn, ['harmony-elite', 'harmony-hub']);
   for (const r of REMOTES) {
     if (r.drawing !== undefined) assert.ok(MODELS[r.drawing] !== undefined, `${r.folder}: no drawing ${r.drawing}`);
   }

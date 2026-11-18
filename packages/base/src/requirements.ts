@@ -385,9 +385,10 @@ export interface BenchModel {
  * `reference/remotes/harmony-touch/README.md`. The Harmony Elite is skin 111, Logitech's `HarmonyElitePlus`, the
  * remote sold with a hub; skin 112, their `HarmonyElite`, is the same name sold alone as the Harmony 950 and is
  * left out, no unit of it being on the bench. The Harmony Hub is skin 106 alone: skin 97, the other hub, is not on
- * the bench. `reference/remotes/README.md` has the names. **Neither has a folder under `reference/remotes/` yet**:
- * what is known of both is the platform's, `reference/architectures/harmony-touch/`, with the hub's pages under
- * `hub/`, and their model pages wait for the bench.
+ * the bench. `reference/remotes/README.md` has the names. Each has a folder, `reference/remotes/harmony-elite/` and
+ * `reference/remotes/harmony-hub/`, holding what is the model's own, little beyond what its identity read gave; the
+ * rest of what is known of both is the platform's, `reference/architectures/harmony-touch/`, with the hub's pages
+ * under `hub/`.
  */
 export const BENCH_MODELS: readonly BenchModel[] = [
   { key: 'harmony-one', name: 'Harmony One', skins: [54, 59] },

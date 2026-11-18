@@ -85,8 +85,8 @@ interface RemoteFolder {
    * the Harmony 890's folder's until the 890 Pro was drawn: plan 009 gives a model a full folder
    * before a unit or a drawing exists, so that a unit's arrival adds content and changes no path. Its keys and
    * display blocks then say that no drawing exists rather than failing, and `test/remotes.test.ts` names
-   * exactly which folders may be without one, so a model that has a drawing cannot lose it unnoticed. No row is
-   * without one now.
+   * exactly which folders may be without one, so a model that has a drawing cannot lose it unnoticed. Two rows are
+   * without one: the Harmony Elite's, whose face is not read yet, and the Harmony Hub's, which has no face.
    */
   readonly drawing?: string;
   /**
@@ -118,6 +118,14 @@ interface RemoteFolder {
    * on an architecture with no row, and still does, since that is usually two sources disagreeing.
    */
   readonly rasterFrom?: string;
+  /**
+   * Why a model has no screen although `SCREEN_SIZES` has a row for its architecture, said in words.
+   *
+   * **The Harmony Hub is that row.** A raster is keyed by architecture, and the hub reports the architecture its
+   * remotes report, 17, so without this its display block would print the remotes' raster for a box with no
+   * screen. The Harmony 300 and 350 need nothing of the kind: their architecture has no row at all.
+   */
+  readonly noScreen?: string;
   /**
    * The files the folder holds, when they are not the ten every model folder has. Plan 009 section 5:
    * `test/remotes.test.ts` compares each folder with its row, so a folder that gains or loses a file
@@ -226,6 +234,18 @@ export const REMOTES: readonly RemoteFolder[] = [
   // Skin 45, the Harmony 785, read off two remotes: the 720's application build, but a face with keys the 720's has not,
   // so a folder of its own, and a drawing of its own, `h785.ts`: the 720's face with a row of colour keys.
   { folder: 'harmony-785', skins: [45], drawing: 'h785', architecture: 8 },
+  // The two models of a Harmony Elite set, each read off a unit: the remote reports skin 111 and the hub skin 106,
+  // both architecture 17, and they enumerate as `0xC12B`, the Touch's id, and `0xC129`. Neither is drawn: the
+  // Elite's face is not read yet, and the hub has no face to draw. Skin 112, the Harmony 950, is not the Elite's
+  // folder's, no unit of it having been read.
+  {
+    folder: 'harmony-elite', skins: [111], architecture: 17, fileBasedProduct: 0xc12b,
+    rasterFrom: 'read in the firmware for the Harmony Touch, whose image this model runs; this model\'s own panel is not checked',
+  },
+  {
+    folder: 'harmony-hub', skins: [106], architecture: 17, fileBasedProduct: 0xc129,
+    noScreen: 'a hub has no screen; the row for its architecture is its remotes\'',
+  },
 ];
 
 /** The five files of a full architecture folder, and the same with the page on what Logitech's compiler writes. */
@@ -499,7 +519,8 @@ function displayTable(remote: RemoteFolder, drawing: Drawing | undefined): strin
 /**
  * The display block of a model nobody has drawn: the codec's raster and the model table's fields, with
  * the drawing's row saying there is none. The refusal `displayTable` makes when a raster and a drawing
- * disagree has nothing to compare here, so it does not apply; the raster stands on the configurations.
+ * disagree has nothing to compare here, so it does not apply; the raster stands on the configurations, or on
+ * what the row's `rasterFrom` names, and a row with `noScreen` gets no raster at all.
  */
 function undrawnDisplayTable(remote: RemoteFolder): string {
   const { architecture, skins } = remote;
@@ -509,9 +530,17 @@ function undrawnDisplayTable(remote: RemoteFolder): string {
     const m = MODELS_BY_SKIN[s];
     return m === undefined ? NO_RECORD : yes(m.touch);
   }))].join(', ');
-  const raster = size === undefined
-    ? `| raster | none: no entry for architecture ${architecture} | \`SCREEN_SIZES\` in \`packages/config/src/screens/render.ts\` |`
-    : `| raster | ${size.width} by ${size.height} pixels | \`SCREEN_SIZES\` in \`packages/config/src/screens/render.ts\`, measured from the configurations' full screen pictures |`;
+  // A model with no screen says so before the architecture's row is looked at, since that row may be another
+  // model's; a raster that is not measured from configurations names where it was read, as `displayTable` does.
+  let raster: string;
+  if (remote.noScreen !== undefined) {
+    raster = `| raster | none: ${remote.noScreen} | \`REMOTES\` in \`packages/silhouettes/bin/remotes.ts\` |`;
+  } else if (size === undefined) {
+    raster = `| raster | none: no entry for architecture ${architecture} | \`SCREEN_SIZES\` in \`packages/config/src/screens/render.ts\` |`;
+  } else {
+    raster = `| raster | ${size.width} by ${size.height} pixels | \`SCREEN_SIZES\` in \`packages/config/src/screens/render.ts\`, ${remote.rasterFrom ?? 'measured from the configurations\' full screen pictures'} |`;
+  }
+
   return [
     '| field | value | from |',
     '|---|---|---|',
@@ -591,10 +620,18 @@ function slotMapsTable(): string {
  *
  * The id comes from the folders' rows, checked against `FILE_BASED_PRODUCTS`, so a row naming an id
  * that list does not hold fails here rather than printing a number the transport would not recognise.
+ *
+ * **On a model's page the id is that model's own, and on an architecture's page every model's.** The two were
+ * the same while each file based architecture had one id, the Harmony 300 and 350's `0xC124` and the Touch's
+ * `0xC12B`; the Harmony Hub enumerates as `0xC129` on the Touch's architecture, so the Touch's page would
+ * otherwise print the hub's id beside its own.
  */
-function fileBasedIdentity(architecture: number): string {
-  const ids = [...new Set(REMOTES.filter((r) => r.architecture === architecture)
-    .map((r) => r.fileBasedProduct).filter((id): id is number => id !== undefined))].sort((a, b) => a - b);
+function fileBasedIdentity(architecture: number, remote?: RemoteFolder): string {
+  const rows = remote?.fileBasedProduct === undefined
+    ? REMOTES.filter((r) => r.architecture === architecture)
+    : [remote];
+  const ids = [...new Set(rows.map((r) => r.fileBasedProduct).filter((id): id is number => id !== undefined))]
+    .sort((a, b) => a - b);
   for (const id of ids) {
     if (!FILE_BASED_PRODUCTS.includes(id)) throw new Error(`${hex(id, 4)} is not in FILE_BASED_PRODUCTS`);
   }
@@ -618,11 +655,12 @@ const ESCAPE_SCOPE: Readonly<Record<number, string>> = {
   8: ' in the Harmony 880 and 885 application 4.4; other arch 8 models not read',
 };
 
-function usbIdentity(architecture: number): string {
+/** The identity block of an architecture's page, or with `remote` of that model's page. */
+function usbIdentity(architecture: number, remote?: RemoteFolder): string {
   const profiles = PROFILES.filter((p) => p.architecture === architecture);
   // The file based family has no profile; its rows name the product id instead.
   if (profiles.length === 0 && REMOTES.some((r) => r.architecture === architecture && r.fileBasedProduct !== undefined)) {
-    return fileBasedIdentity(architecture);
+    return fileBasedIdentity(architecture, remote);
   }
   const bound = FLASH_TOP_BYTE_BOUND[architecture];
   const escapes = ESCAPE_SUB_COMMANDS[architecture] ?? [];
@@ -826,7 +864,7 @@ export function expectedBlocks(): Map<string, Map<string, string>> {
       put(join(dir, 'keys.md'), `keys-${id}`, keyTable(printing));
     }
     put(join(dir, 'display.md'), 'display', displayTable(r, drawing));
-    put(join(dir, 'usb.md'), 'usb-identity', usbIdentity(r.architecture));
+    put(join(dir, 'usb.md'), 'usb-identity', usbIdentity(r.architecture, r));
   }
   // The model index, plan 009's generated table in `reference/remotes/README.md`.
   put(join('reference', 'remotes', 'README.md'), 'model-index', modelIndex());

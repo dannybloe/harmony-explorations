@@ -28,6 +28,8 @@ over USB. What several models share is in [the architectures](../architectures/R
 | Harmony 890, 895 and 890 Pro | [harmony-890](harmony-890/README.md) | [the Harmony 890 and 895](../architectures/harmony-890-895/README.md) |
 | Harmony One | [harmony-one](harmony-one/README.md) | [the Harmony One](../architectures/harmony-one/README.md) |
 | Harmony Touch | [harmony-touch](harmony-touch/README.md) | [the Harmony Touch](../architectures/harmony-touch/README.md) |
+| Harmony Elite, the remote | [harmony-elite](harmony-elite/README.md) | [the Harmony Touch](../architectures/harmony-touch/README.md) |
+| Harmony Hub | [harmony-hub](harmony-hub/README.md) | [the Harmony Touch](../architectures/harmony-touch/README.md), and [its hub pages](../architectures/harmony-touch/hub/README.md) |
 
 The other models are known by their skin and their record below and nothing more. Which models
 Logitech sold, and which of them its software stopped serving, is
@@ -106,7 +108,7 @@ each face.
 ## Skins without a record
 
 <!-- generated:skins-without-a-record -->
-56 skins without a record.
+57 skins without a record.
 
 | skin | Logitech's name | long press | folder |
 |---|---|---|---|
@@ -158,10 +160,11 @@ each face.
 | 102 | not named in models.ts | yes |  |
 | 104 | not named in models.ts | yes | [harmony-350](harmony-350/README.md) |
 | 105 | not named in models.ts | yes |  |
+| 106 | not named in models.ts | no | [harmony-hub](harmony-hub/README.md) |
 | 107 | not named in models.ts | yes |  |
 | 108 | not named in models.ts | yes |  |
 | 109 | not named in models.ts | yes |  |
-| 111 | not named in models.ts | yes |  |
+| 111 | not named in models.ts | yes | [harmony-elite](harmony-elite/README.md) |
 | 112 | not named in models.ts | yes |  |
 | 113 | not named in models.ts | yes |  |
 | 114 | not named in models.ts | yes |  |

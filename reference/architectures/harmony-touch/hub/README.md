@@ -23,8 +23,8 @@ occur[^t-hub-platform].
 **One image has been read, the hubs' production firmware 4.15.600**, the package Logitech's service serves
 for the hub skins, read only, in its Linux filesystem, its engine and its one native program[^t-hub-platform].
 Nothing here was sent to a hub. Where a fact needs a running hub to settle, or needs the processor's own
-instructions disassembled, the page says so and the claim is marked unconfirmed. The units this project has
-read, and what they answered, are not here; those are its test notes.
+instructions disassembled, the page says so and the claim is marked unconfirmed. What a hub stated about itself
+over the cable is the model's own folder, [the Harmony Hub](../../../remotes/harmony-hub/README.md).
 
 ## What the hub is
 

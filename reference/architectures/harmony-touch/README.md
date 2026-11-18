@@ -7,12 +7,14 @@ fetches its own, through the computer, over the network[^s196][^s198][^s203]. Th
 One, Ultimate Home, Elite and 950 run the same firmware image, and Logitech's hubs run a sibling of
 it[^s196].
 
-**One model of the generation has been read, the Harmony Touch, on one firmware build, 4.15.330.** What this
+**One model of the generation has been read in depth, the Harmony Touch, on one firmware build, 4.15.330**; an
+Elite and a Hub have been read on the cable for little more than their identity, in their folders below. What this
 folder holds is what Logitech states about the generation, what the Touch's firmware image does, read in its
 engine and its screens, and what one Touch did on the cable, with Logitech's client and with this project's own
 answerer in its place[^s196][^t-touch-from-nothing]. Where a page says the platform, it means that build as the
 Touch runs it; the other models of the generation are not checked[^unchecked]. The model's own folder, its keys,
-screen and behaviour, is [harmony-touch](../../remotes/harmony-touch/README.md). *Corrected:* this said "This
+screen and behaviour, is [harmony-touch](../../remotes/harmony-touch/README.md); the two models of a Harmony Elite set
+have theirs, [harmony-elite](../../remotes/harmony-elite/README.md) and [harmony-hub](../../remotes/harmony-hub/README.md). *Corrected:* this said "This
 folder is thin because one model of the generation has been read, and only two of its files"<!--superseded-->,
 before the image and the syncs were read.
 
@@ -22,6 +24,8 @@ before the image and the syncs were read.
 | skin | model | panel | max devices | favourite channel buttons | newest firmware the forum table knows |
 |---|---|---|---|---|---|
 | 99 | no record in models.ts | no record | no record | no record |  |
+| 106 | no record in models.ts | no record | no record | no record |  |
+| 111 | no record in models.ts | no record | no record | no record |  |
 
 Generated from `MODELS_BY_SKIN` and `SKINS_WITHOUT_A_MODEL_RECORD` in `packages/base/src/models.ts`, and the skins the model folders name by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->
@@ -147,7 +151,8 @@ The hub of this generation is a small networked Linux computer rather than a han
 the remotes' software. Its own image has been read for what is the hub's own rather than the generation's,
 [the hub](hub/README.md): its Linux system and storage, how it is reached over the home network, the native
 program that drives its radios and infrared, how it is provisioned and how a second hand one is re-homed, and
-its role as a smart home controller[^t-touch-hub].
+its role as a smart home controller[^t-touch-hub]. What one hub stated about itself on the cable is the model's
+folder, [the Harmony Hub](../../remotes/harmony-hub/README.md).
 
 ### The documents a sync delivers, and where each is described
 

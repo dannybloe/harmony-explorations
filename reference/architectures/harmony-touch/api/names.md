@@ -8,7 +8,8 @@ then answers are the other pages of this folder, [the API overview](README.md).
 
 Read in the production firmware, build 4.15.330, which serves the Touch and the rest of this
 generation[^t-touch-api-names]. The behaviour stated is a Harmony Touch's, host name `juniper`; where a name
-is a hub's, it is marked so, and the hubs' own image is not read.
+is a hub's, it is marked so. The hubs' own USB program is a different build, read only as far as [the Harmony
+Hub's USB page](../../../remotes/harmony-hub/usb.md#the-names-its-usb-program-answers) says.
 
 ## Who opens these names
 
@@ -286,7 +287,8 @@ library takes. Whether the write verifies or bounds the package is not read, onl
   word[^unchecked].
 * Whether `/etc` is writable on a production unit, and so whether `/tde/enable` can turn the file requests'
   test mode on there[^unchecked].
-* Whether the hubs' sibling image registers the same names; only the remotes' image is read[^unchecked].
+* Whether the hubs' sibling image registers the same names, beyond the few [the Harmony Hub's USB
+  page](../../../remotes/harmony-hub/usb.md#the-names-its-usb-program-answers) names[^unchecked].
 * What the power controller's driver does when its `powersource` file is read, and what the file holds on a unit
   for each source but `usb`[^unchecked].
 

@@ -2,7 +2,9 @@
 
 The bench Harmony Elite set, a remote and its Harmony Hub: what was done to them, in order. Both run the Harmony
 Touch's generation of software, [the platform's reference](../../reference/architectures/harmony-touch/README.md),
-and nothing in the reference covers either model by itself yet.
+and each model has its folder in the reference, [the Elite](../../reference/remotes/harmony-elite/README.md) and
+[the hub](../../reference/remotes/harmony-hub/README.md), which state what these reads measured as facts about the
+model.
 
 **The set is on the bench to be read in full, and nothing may be written to either unit**, decision 36. It arrived
 second hand in an unknown state and is not linked to an account of ours.

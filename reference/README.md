@@ -13,9 +13,9 @@ who owns a Harmony; the formats are for whoever wants to read or write the files
 **[How a Harmony works](how-a-harmony-works.md)**: activities, device mode, and what the remote does
 when you press a key. Start here.
 
-**[Remotes](remotes/README.md)**: one entry per model, the Harmony 300, 350, 525, 600, 650, 700, 885,
-890, One and Touch, each with its drawing, its keys, its screen, what it can hold, how it behaves, its
-memory, its firmware and how it talks over USB.
+**[Remotes](remotes/README.md)**: one entry per model, the Harmony 300, 350, 515, 525, 600, 650, 700, 720,
+785, 885, 890, One, Touch and Elite, and the Harmony Hub, each with its keys, its screen, what it can hold,
+how it behaves, its memory, its firmware and how it talks over USB, and its drawing where one exists.
 
 **[Architectures](architectures/README.md)**: what several models share because they run the same
 firmware on the same kind of hardware, stated once:
