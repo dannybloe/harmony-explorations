@@ -24,7 +24,7 @@ import { buildTouchDocuments, ourBackground, readTouchDocument, type TouchAccoun
 import { readConfiguration, type Configuration } from './read.ts';
 import { withoutTouchEntries, type TouchRemoval } from './remove.ts';
 import { composeTouchSettings, TOUCH_SETTINGS, type OwnSettings } from './settings.ts';
-import { TOUCH_MAPS } from './recipemaps.ts';
+import { TOUCH_MAPS, touchFavouritesRefusals, touchOpeningRefusals } from './recipemaps.ts';
 
 /** The Harmony Touch's own types, as `DocumentFamily` asks for them. */
 export interface TouchTypes {
@@ -65,6 +65,7 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
   // A document of version 2; one of the earlier form, with the Touch's own block, is refused naming the converter.
   readSetup: (json) => readTouchDocument(json),
   build: (setup, sources) => buildTouchDocuments(setup, sources),
+  buildRefusals: (recipe) => [...touchFavouritesRefusals(recipe), ...touchOpeningRefusals(recipe)],
   // Our background and its small twin, which every set of ours names in its Settings whatever the setup.
   buildPictures: () => {
     const background = ourBackground();

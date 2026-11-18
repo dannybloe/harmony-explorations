@@ -374,8 +374,8 @@ function setActivity(document: Recipe, activity: ActivityId, changes: ActivityCh
 ```
 
 Change an activity, member by member: its name, its kind, its devices with their roles and inputs, whole and in
-the order given; the screen it opens on; whether it holds the favourite channels, true
-taking the hold off the activity that had it, which is reported; the order it switches its devices on and off in; and its extra steps at its start and its end, each list whole, a sequence of its own by id. `'default'`, or
+the order given; the screen it opens on; whether it shows the favourite channels, true
+taking the mark off the activity that had it, which is reported; the order it switches its devices on and off in; and its extra steps at its start and its end, each list whole, a sequence of its own by id. `'default'`, or
 an empty list of steps, gives a member back.
 
 **Its devices changed, what names them follows**: a power order loses a device no longer used and puts one newly
@@ -389,8 +389,8 @@ set**: the person making the change is looking at the activity.
 activity under the same id, refused as over the limit where the model takes no more activities that take part.
 **Its devices all dropped**, it is kept and takes no part: a build and a sync leave it out, which is an
 effect at the activity; given a device again, it takes part again, refused as over the limit as switching on is.
-Taking out of the build the activity that holds the favourite channels, either way, is an effect at it, naming the
-activity that holds them while it is out, by the family's rule, or saying none does.
+Taking out of the build the activity that shows the favourite channels, either way, is an effect at it, saying that
+no activity shows them while it is out: nothing gives them to another.
 **This writes the document**: whether the model's build reads a stated member is what [`check`](#recipecheck) lists.
 
 Not built yet: its icon and its activity key, on every model; the screen it opens on, for a model whose family does
@@ -556,6 +556,40 @@ leave it out where they do, switched off or using no device, and why it needs at
 does: an activity left out is listed, since it is still the document's.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.ActivitySummary`](#recipeactivitysummary).
+
+### `recipe.check`
+
+```ts
+function check(document: Recipe, sources?: QuestionSources): Problem[]
+```
+
+Every problem of a document as a list, without building it. Empty is a document a build takes; a build and a
+sync refuse while the list holds an error, and say the same problems. Each problem is a sentence a person reads,
+with the place it concerns.
+
+**Held to the model's places**, the ones [`keyNames`](#recipekeynames) lists and the build binds by: a key's choice on a
+word that is no key of the model, on a key the owner's map does not bind, with a press the key does not have, or on
+a key the model's build takes no choice on; a held press, a double press or a sequence on a key where the model's
+build takes none, `keyFormsBuilt`; and a choice the model's family refuses, [`FamilyMaps.refusedChoice`](config-types.md#familymaps).
+
+**Held to each device's commands**, where the document says which it has: its carried definition, or `sources`'
+archive for a device carrying none, and the commands the document adds. A key's choice, a screen entry of any owner,
+a step of a sequence or at a start or an end, a step of a device's power or channel tuning, and a tuning of one
+command, each naming a command its device does not have, is a problem at its place. Where nothing says which
+commands a device has, nothing is said of them: the device's own note says it carries no definition.
+
+**Held to the model's capabilities** as the changes are: a key word another model has and this one lacks, an opening
+screen the model does not have, and a device key on a model without device keys, each not on this model. A field of
+version 2 the model's build does not read is listed naming the model, since the build of another reads it.
+
+**Held to what the model's build refuses that only the person can settle**, by the rules the build refuses by,
+[`Family.buildRefusals`](config-types.md#family), in the build's words: favourite channels a family writes none of, a screen entry of a command
+its device's own screen does not show, a device key that leaves a long press alone and Watch TV with no device to end
+in, each where the family's build refuses it.
+
+Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.Problem`](#recipeproblem).
 
 ### `recipe.commands`
 
@@ -736,41 +770,11 @@ listed where the removal reports it; and last, the attention mark of every activ
 its keys read off the resolved maps with `sources` as the questions read them, then every activity the removal
 leaves with no device, which a build and a sync leave out from then on. For a
 sequence, every key, screen entry and extra step of its activity that runs it.
-For an activity, the document where it holds the favourite channels, which its removal leaves held by none, and
-nothing otherwise, since nothing names an activity.
+For an activity, the document where it shows the favourite channels, which its removal leaves shown by none, and
+nothing otherwise, since nothing names an activity. For a device, also the mark and the opening screen of the
+activity that shows its favourites, which go with it.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Removable`](#reciperemovable), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.Place`](#recipeplace).
-
-## The check
-
-### `recipe.check`
-
-```ts
-function check(document: Recipe, sources?: QuestionSources): Problem[]
-```
-
-Every problem of a document as a list, without building it. Empty is a document a build takes; a build and a
-sync refuse while the list holds an error, and say the same problems. Each problem is a sentence a person reads,
-with the place it concerns.
-
-**Held to the model's places**, the ones [`keyNames`](#recipekeynames) lists and the build binds by: a key's choice on a
-word that is no key of the model, on a key the owner's map does not bind, with a press the key does not have, or on
-a key the model's build takes no choice on; a held press, a double press or a sequence on a key where the model's
-build takes none, `keyFormsBuilt`; and a choice the model's family refuses, [`FamilyMaps.refusedChoice`](config-types.md#familymaps).
-
-**Held to each device's commands**, where the document says which it has: its carried definition, or `sources`'
-archive for a device carrying none, and the commands the document adds. A key's choice, a screen entry of any owner,
-a step of a sequence or at a start or an end, a step of a device's power or channel tuning, and a tuning of one
-command, each naming a command its device does not have, is a problem at its place. Where nothing says which
-commands a device has, nothing is said of them: the device's own note says it carries no definition.
-
-**Held to the model's capabilities** as the changes are: a key word another model has and this one lacks, an opening
-screen the model does not have, and a device key on a model without device keys, each not on this model. A field of
-version 2 the model's build does not read is listed naming the model, since the build of another reads it.
-
-Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
-
-Uses [`Recipe`](config.md#recipe), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.Problem`](#recipeproblem).
 
 ## What a person chooses
 
@@ -793,8 +797,8 @@ interface ActivityChanges {
   /** The screen it opens on, by the word the model's family names it by; `'default'` is the family's. */
   readonly opensOn?: string | 'default';
   /**
-   * Whether it holds the favourite channels: true takes the hold off whichever activity had it, since one
-   * activity holds them; false says this one does not; `'default'` leaves it to the family.
+   * Whether it shows the favourite channels of the device it changes channels with: true takes the mark off whichever
+   * activity had it, since one activity shows them; false and `'default'` leave it showing none.
    */
   readonly favourites?: boolean | 'default';
   /** The order it switches its devices on and off in, every device of the activity once; `'default'` is the family's. */

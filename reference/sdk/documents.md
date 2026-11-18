@@ -137,8 +137,10 @@ interface RecipeActivity {
    */
   readonly opensOn?: string;
   /**
-   * Whether this activity holds the favourite channels: at most one activity of a document says true. Absent is
-   * the family's default, false says this one does not. Version 2.
+   * Whether this activity shows the favourite channels, at most one activity of a document saying true. A favourite
+   * belongs to the device whose codes tune it, and the activity shows those of the device it changes channels with,
+   * its `ChannelChanging` role, so the mark shows nothing while the activity has no such device, `favouritesShownBy`.
+   * Absent and false alike leave this activity showing none, and no rule gives them to another. Version 2.
    */
   readonly favourites?: boolean;
   /**

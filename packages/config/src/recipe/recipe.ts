@@ -5,8 +5,8 @@
  *
  * **What it holds**: the model it is for, the devices by their catalogue entries, the activities with
  * each device's input and roles and the working screen's items, the choices of the model's family over
- * that family's defaults, and favourite channels, which only Logitech's service is given so far, since no
- * composer of ours writes one. **What it never holds is what the model can do**: how many devices it
+ * that family's defaults, and favourite channels, which the Harmony 300 and 350's build writes and every other
+ * family's refuses. **What it never holds is what the model can do**: how many devices it
  * takes, its screen, which family builds for it. Those come from the model's definition,
  * `packages/base/src/models.ts`, documented in `reference/remotes/`, so a recipe states a wish and the
  * model's definition says whether it can be granted.
@@ -642,11 +642,13 @@ export interface RecipeActivity {
    */
   readonly opensOn?: string;
   /**
-   * Whether this activity holds the favourite channels: at most one activity of a document says true. Absent is
-   * the family's default, false says this one does not. Version 2.
+   * Whether this activity shows the favourite channels, at most one activity of a document saying true. A favourite
+   * belongs to the device whose codes tune it, and the activity shows those of the device it changes channels with,
+   * its `ChannelChanging` role, so the mark shows nothing while the activity has no such device, `favouritesShownBy`.
+   * Absent and false alike leave this activity showing none, and no rule gives them to another. Version 2.
    *
    * @privateRemarks
-   * R45.
+   * R45; decision 46.
    */
   readonly favourites?: boolean;
   /**
@@ -767,6 +769,49 @@ export interface LeftOutActivity {
 }
 
 /**
+ * **The activity that shows the favourite channels**, decision 46: its index among `activities`, or -1 where none does.
+ * A favourite belongs to the device whose codes tune it, and an activity shows the favourites of the device it changes
+ * channels with; a model that shows them on one activity shows them on the one the document marks,
+ * `RecipeActivity.favourites`, while that activity still has a device changing channels. **No rule chooses another**:
+ * an activity unmarked, switched off, removed or without the device leaves no activity showing them until the person
+ * marks one, since another activity changes channels with another device. The one reading of the mark, for the
+ * toolkit's changes and the builds alike.
+ */
+export function favouritesShownBy(activities: readonly RecipeActivity[]): number {
+  const marked = activities.findIndex((one) => one.favourites === true);
+  if (marked < 0) return -1;
+
+  return changesChannels(activities[marked]!) ? marked : -1;
+
+}
+
+/** Whether an activity has a device changing channels, the one whose favourites it shows, decision 46. */
+export function changesChannels(activity: RecipeActivity): boolean {
+  return activity.devices.some((used) => used.roles.includes('ChannelChanging'));
+}
+
+/**
+ * **What a family's build refuses in a document that only the person can settle**, as the family states it, so the
+ * toolkit's `check` lists it and the build refuses it in the same words: a device's key that leaves another device's
+ * long press alone, an activity's screen showing a command its device's own screen does not, favourite channels a
+ * family writes none of. `owner` is what it concerns, by the document's name for it, and `code` how `check` codes it,
+ * `invalid` for what makes no sense on the model as stated and `not-on-this-model` for what the model's build does not
+ * do.
+ *
+ * @privateRemarks
+ * decision 44; R78.
+ */
+export interface BuildRefusal {
+  readonly owner:
+    | { readonly device: string }
+    | { readonly activity: string }
+    | { readonly favourites: string }
+    | 'document';
+  readonly code: 'invalid' | 'not-on-this-model';
+  readonly message: string;
+}
+
+/**
  * **Why every build leaves this activity out**, or undefined where it takes part, decision 44: switched off first, then
  * no device. The one judgement of it, read by `takingPart` before any family builds and by the toolkit wherever it asks
  * which activities a remote is given, its limit on activities among them, so a build, a sync, the check and a change
@@ -818,8 +863,10 @@ export function recipeToBuild(recipe: Recipe, route: string, kind: BuildKind): R
  * zero is a channel of its own ("07" is not "7"), `reference/logitech/service.md`, "Button maps". A digit,
  * a dot or a dash only, the characters MyHarmony's favourites screen reads a channel number for.
  *
- * **Built by nothing yet**: every build refuses a recipe that states any, since none writes a favourite channel,
- * rather than build a configuration without what the recipe asked for.
+ * **Built for the Harmony 300 and 350 alone**, whose build composes them onto the device's map. Every other family's
+ * build refuses a recipe that states any, since none of them writes a favourite channel, rather than build a
+ * configuration without what the recipe asked for, and `check` lists them for those models from the same rule,
+ * `Family.buildRefusals`.
  */
 export interface RecipeFavourites {
   readonly device: string;

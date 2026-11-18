@@ -649,20 +649,114 @@ function startupParts(c: Container, chrome: ActivityScreenChrome, label: string)
 
 /**
  * **Why an activity's name cannot be drawn on its start up screen**, or undefined where it can: the screen laid out as
- * the builder lays it out, `startupParts`, its refusal the answer. The family's `nameRefusal` answers `check` with it.
+ * the builder lays it out, `startupParts`, its refusal the answer, and then its title held to `rows`, the codes of
+ * the activity menu's row labels, by `startupTitleClash`. The family's `nameRefusal` answers `check` with it.
  */
-export function fourSlotStartupRefusal(c: Container, label: string): string | undefined {
+export function fourSlotStartupRefusal(
+  c: Container,
+  label: string,
+  rows: readonly (readonly number[])[] = [],
+): string | undefined {
+
   try {
     // On a configuration of ours the picture and the font alone, which an empty one holds with no device page yet; on
     // one of Logitech's the chrome the builder reads.
     const startup = inOurLook(c) ? ourStartupLook(c) : activityScreenChrome(c);
-    fixedLineScreenParts(c, 'picture' in startup ? startup.picture : startup.startupPicture,
-      'font' in startup ? startup.font : startup.startupFont, STARTUP_TITLE_PREFIX + label);
-    return undefined;
+    const parts = fixedLineScreenParts(
+      c,
+      'picture' in startup ? startup.picture : startup.startupPicture,
+      'font' in startup ? startup.font : startup.startupFont,
+      STARTUP_TITLE_PREFIX + label,
+    );
+
+    return startupTitleClash(parts, label, rows);
   } catch (error) {
     if (error instanceof ComposeError) return error.message;
     throw error;
   }
+
+}
+
+/**
+ * **How an activity's screen draws a row's label** on `c`, a configuration in the activity state's look: broken the
+ * way the compiler breaks a corner label, `fourSlotLabelLines`, and where it is too wide, in a smaller font or refused,
+ * `FourSlotChoices.labelTooWide`. The one reading of it, for the builder, `composeFourSlotActivityScreen`, and for the
+ * judgement `check` lists a label by, `fourSlotActivityLabelRefusal`.
+ */
+function activityLabelDrawer(
+  c: Container,
+  device: FourSlotTemplate,
+  charMap: NonNullable<ReturnType<typeof characterMap>>,
+  choices: FourSlotChoices,
+): (label: string) => { font: number; lines: number[][] } {
+
+  const set = (fontSets(c) ?? [])[device.labelFont];
+  if (set === undefined) throw new ComposeError(`the config does not carry font ${device.labelFont}`);
+  const smaller = choices.labelTooWide === 'refuse' ? [] : smallerLabelFonts(c, charMap, device.labelFont,
+    new Set([device.titleFont, device.counterFont, device.device.backFont]));
+
+  return (label) => fourSlotLabelLines(charMap, c, set, device.labelFont, label, smaller);
+
+}
+
+/**
+ * **Why an activity's screen cannot draw a label as a row's label**, or undefined where it can, asked of the judge this
+ * returns for `c`, a configuration
+ * holding a device page to take the label font from, by the builder's own drawing, `activityLabelDrawer`. A command a device page breaks at
+ * a word boundary or cuts, `labelLayout`, is drawn on an activity's screen whole or at its spaces only, so a long name
+ * with no space is one a device's own screen shows and an activity's screen refuses. The family's `buildRefusals`
+ * answers `check` with it.
+ */
+export function fourSlotActivityLabelRefusal(
+  c: Container,
+  choices: FourSlotChoices,
+): (label: string) => string | undefined {
+
+  const charMap = characterMap(c);
+  if (charMap === undefined) throw new ComposeError('the config draws no text this can spell from');
+  const draw = activityLabelDrawer(c, fourSlotTemplate(c, undefined), charMap, choices);
+
+  return (label) => {
+    try {
+      draw(label);
+      return undefined;
+    } catch (error) {
+      if (error instanceof ComposeError) return error.message;
+      throw error;
+    }
+  };
+
+}
+
+/**
+ * **Why a start up screen's title cannot stand beside the activity menu**, or undefined where it can: a second title
+ * line drawing the same codes as a row label of the activity menu, `rows`. Both screens draw their text inline, and the
+ * check every later composition makes, `assertTextsAtHome`, holds each text to the one lowest inline copy of its codes,
+ * which the compiler draws once and points at everywhere else; two inline copies of one text are a configuration no
+ * compiler made, and the start up screen's is the one found away from home. It takes a name that wraps alone onto
+ * the second line, one word too wide to follow "Starting", whose row label is the same name, or a name whose last
+ * words wrap onto the second line and are another activity's whole name. The first line starts with "Starting" and is
+ * never a row label. Measured on the Harmony 650's reference: every name of either kind tried refused the build when
+ * the next activity was composed, and none whose second line held other text.
+ *
+ * The one rule the builder refuses by before anything moves, `composeFourSlotActivityScreen`, and the family's `nameRefusal`
+ * judges by, so `check` lists what the build refuses with the build's words.
+ */
+export function startupTitleClash(
+  parts: readonly MenuPart[],
+  label: string,
+  rows: readonly (readonly number[])[],
+): string | undefined {
+
+  const titles = parts.filter((part) => part.op === 'text' && part.role === 'title');
+  const clash = titles
+    .slice(1)
+    .find((part) => part.op === 'text' && rows.some((row) => row.join(',') === part.codes.join(',')));
+  if (clash === undefined) return undefined;
+  return `'${STARTUP_TITLE_PREFIX}${label}' wraps onto a second line of the start up screen that draws the same `
+    + 'letters as a row of the activity menu, and the build draws one text inline once: give the activity a '
+    + 'name that wraps otherwise, two words or a shorter one';
+
 }
 
 /**
@@ -874,8 +968,14 @@ export function composeFourSlotActivityScreen(
     if (set === undefined) throw new ComposeError(`the config does not carry font ${font}`);
     return set;
   };
-  // The start up screen, built here once so that a title too wide is refused before anything moves.
-  startupParts(c, chrome, label);
+  // The start up screen, built here once so that a title too wide is refused before anything moves, and one whose
+  // second line is the activity menu's row label for the same name, `startupTitleClash`.
+  const startupClash = startupTitleClash(
+    startupParts(c, chrome, label),
+    label,
+    [activityRowLabel(c, label, device.labelFont).codes],
+  );
+  if (startupClash !== undefined) throw new ComposeError(startupClash);
 
   // The working screen's text, refused before anything moves.
   const perPage = FOUR_SLOT_ITEMS.length;
@@ -889,10 +989,8 @@ export function composeFourSlotActivityScreen(
   }
   // Each label broken the way the compiler breaks a corner label, section 323: one line or two.
   // A label too wide for its corner goes down a size or is refused, `FourSlotChoices.labelTooWide`.
-  const smaller = choices.labelTooWide === 'refuse' ? [] : smallerLabelFonts(c, charMap, device.labelFont,
-    new Set([device.titleFont, device.counterFont, device.device.backFont]));
-  const rowLabels = rows.map((row) =>
-    fourSlotLabelLines(charMap, c, setOf(device.labelFont), device.labelFont, row.label, smaller));
+  const drawLabel = activityLabelDrawer(c, device, charMap, choices);
+  const rowLabels = rows.map((row) => drawLabel(row.label));
   const rowLines = rowLabels.map((one) => one.lines);
   const existingLists = c.actionLists()?.length ?? 0;
   for (const row of rows) {

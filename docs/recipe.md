@@ -57,7 +57,7 @@ misspelling is an error rather than a default.
 | `activities[].screen[]` | optional, the working screen's items in order: `{ device, command }`, a command by the label the device's own screen draws it under, in version 2 with a `label` of its own and the device one of the document's; `{ sequence, steps }`, the form of version 1; or, in version 2, `{ sequence }`, one of the activity's own `sequences` by its name. A sequence written out here may not share its name with one of `sequences` |
 | `...screen[].steps[]` | the form of version 1: `{ device, scan }`, the command that device's key sends, by the key's scan code (`reference/remotes/harmony-650/keys.md`), or `{ pause }` in tenths of a second |
 | `activities[].opensOn` | version 2, optional, the screen the activity opens on, by the word the model's family names it by |
-| `activities[].favourites` | version 2, optional, whether this activity holds the favourite channels; at most one activity says true |
+| `activities[].favourites` | version 2, optional, whether this activity shows the favourite channels of the device it changes channels with, decision 46; at most one activity says true, and the mark shows nothing while the activity has no device with the `ChannelChanging` role |
 | `activities[].powerOrder[]` | version 2, optional, the order the activity switches its devices on in, by name, each of its devices once |
 | `activities[].start[]`, `end[]` | version 2, optional, extra steps when the activity starts and ends: `{ device, command }`, the device one of the activity's, `{ pause }` in whole tenths of a second from 1, `{ sequence }`, one of the activity's own `sequences`, or `{ device, channel }`, a channel tuned through one of the activity's devices, its digits as text so a leading zero survives (a step of the activity's own, never of a sequence); none is said by leaving the field out, and an empty list is refused |
 | `activities[].enabled` | version 2, optional, R92: `false` switches the activity off, and on is said by leaving the field out, so `true` is refused. **A switched off activity is left out of every build and sync**, as if removed, and keeps its id, so switched on again it is the activity it was; the build's result and the sync's outcome name each one left out, below. Read by every build, decision 44. **An activity with no device is left out the same way**, on every model, its `devices` an empty list: no device, no activity, decision 44 |
@@ -116,7 +116,8 @@ document alone. What its document states:
 * a device's `timing` in the five members its documents carry, `power.alwaysOn`, `channelTuning` and `screen`; an
   activity's `opensOn`, `favourites`, `powerOrder`, `start` and `end` but a step running a sequence, `sequences`; and
   the keys of both maps short or held, and an activity's pressed twice, where the place has that press; everything else its family derives, the
-  keys by `TOUCH_MAPS` in `families/maps.ts` and the favourites by the activity that changes channels.
+  keys by `TOUCH_MAPS` in `families/maps.ts` and the favourites on the activity the document marks while it has a
+  device changing channels, and on none otherwise, `favouritesShownBy`, decision 46.
 
 **The control port is not stated and is always 0**, the remote's own lamp. **A document still carrying the Touch's
 own block, `touch`, is the earlier form and is refused by `readRecipe`**, naming the converter,
@@ -127,14 +128,16 @@ application builds on. `packages/config/test/references/touch-test.json` is the 
 six documents it builds differ from the earlier form's in the control port of five devices, four buttons and the order
 of each map's buttons, `packages/remote/test/touch/touch-version-two-set.test.ts`.
 
-**Favourite channels are given to Logitech's service and built by nothing of ours yet.**
-`packages/remote/bin/build-setup.ts --stage favourites` saves them on a test account's record so a
-compile of theirs holds them, for the Harmony One, 600, 650 and 700. **It refuses the Harmony 300 and
-350**, which keep their favourites on another map that only `UpdateDeviceModeButtonMaps` writes, and the
-favourites on the 350's test setup were typed into MyHarmony's own screen, `todo-compile-350.md` 3.2,
-`reference/logitech/service.md`, "Button maps". Every composer
-refuses a recipe that states any, since none writes a favourite channel and a configuration built
-without them would be missing what its recipe asked for.
+**Favourite channels are built for the Harmony 300 and 350 alone.** Their build composes each device's
+channels onto its map, `composeNoScreenFavourites`. The build of the Harmony One, 600, 650 and 700 and
+the Harmony Touch's refuse a recipe that states any, since none of them writes a favourite channel and a
+configuration built without them would be missing what its recipe asked for; `check` lists them for those
+models as the build refuses them, from the same rule, `Family.buildRefusals`.
+`packages/remote/bin/build-setup.ts --stage favourites` gives them to Logitech's service instead, saved
+on a test account's record so a compile of theirs holds them, for the Harmony One, 600, 650 and 700. **That
+script refuses the Harmony 300 and 350**, which keep their favourites on another map that only
+`UpdateDeviceModeButtonMaps` writes, and the favourites on the 350's test setup were typed into MyHarmony's
+own screen, `todo-compile-350.md` 3.2, `reference/logitech/service.md`, "Button maps".
 
 ## Asking a document what its keys do
 
@@ -228,13 +231,13 @@ while the build catches up; `check` lists what the model's build does not read, 
 | `refreshDevice(document, device, carried)` | replaces that device's carried definition and nothing else: its name, keys, screen, timing, power, tuning, own commands and every choice naming it stay, a stated value equal to the new definition's included; every choice naming a command the new definition lacks is an effect, `missing`, and `check` lists it. A definition of another catalogue entry is refused |
 | `setDevice(document, device, changes)` | its name, which follows it everywhere the document names it; kept on between activities, true or false; its device key, on the Harmony 300 and 350 alone and not on this model elsewhere, R39; and `timing`, `power` and `channelTuning`, **member by member**: a member given stands over the catalogue's, `'default'` on a member drops that one, `'default'` for the whole drops all. A step of power or channel tuning the change writes names a command the device has, or is refused as unknown. Its inputs answer not built, R15 |
 | `setDeviceCommand(document, device, command, change)` | `{ code, sending }`: a code of its own, `'original'` to drop it, and how that one command is sent, R89, member by member (`copies`, `heldPaceMs`, `leadInMs`); `'original'` drops both; `'removed'` takes away a command the document added, refused while a key, an entry or a step uses it, naming where. Taking away a command of the definition answers not built, R19 |
-| `addActivity`, `setActivity(document, activity, changes)` | its name, kind and devices; `opensOn`, held to the words the model's family names, `FamilyMaps.openingScreens`, not on this model for another word or on a model without a screen, and not built where the family names none yet, the Harmony One's among them, R91; `favourites` (true takes the hold off the activity that had it, reported), `powerOrder` by device ids, and `start` and `end` whole, each step a command or a channel of one of its devices, a pause, or one of its own sequences by id; `'default'` or an empty list gives a member back. Its devices or their roles changed, the power order follows, each role no device of it has afterwards is an effect at that role, as a removal reports it, and every press of the activity whose answer changed is an effect at that key, `{ kind: 'key' }`, saying what it did and does; **no mark is set**, since the person changing the activity is looking at it, decision 44. A step still sending to a device it stops using refuses, naming the step. `enabled`, R92, switches it off with `false` and on again with `true`, refused as over the limit where the model takes no more activities that take part, switched on and using a device; every device dropped keeps the activity, says as an effect at it that a build and a sync now leave it out, decision 44, and giving it a device again is refused over the limit as switching on is; switching off the activity that holds the favourite channels is an effect at it, naming the activity that holds them while it is off, by the family's rule, or saying none does. Its icon and activity key answer not built, R27 and R29 |
+| `addActivity`, `setActivity(document, activity, changes)` | its name, kind and devices; `opensOn`, held to the words the model's family names, `FamilyMaps.openingScreens`, not on this model for another word or on a model without a screen, and not built where the family names none yet, the Harmony One's among them, R91; `favourites` (true takes the hold off the activity that had it, reported), `powerOrder` by device ids, and `start` and `end` whole, each step a command or a channel of one of its devices, a pause, or one of its own sequences by id; `'default'` or an empty list gives a member back. Its devices or their roles changed, the power order follows, each role no device of it has afterwards is an effect at that role, as a removal reports it, and every press of the activity whose answer changed is an effect at that key, `{ kind: 'key' }`, saying what it did and does; **no mark is set**, since the person changing the activity is looking at it, decision 44. A step still sending to a device it stops using refuses, naming the step. `enabled`, R92, switches it off with `false` and on again with `true`, refused as over the limit where the model takes no more activities that take part, switched on and using a device; every device dropped keeps the activity, says as an effect at it that a build and a sync now leave it out, decision 44, and giving it a device again is refused over the limit as switching on is; switching off the activity that shows the favourite channels is an effect at it, saying no activity shows them while it is off, since nothing gives them to another, decision 46. Its icon and activity key answer not built, R27 and R29 |
 | `markAttention(document, activity, message)`, `clearAttention(document, activity)` | R93: a reason added by hand, `marked`, with the sentence given, without the space around it, and no device or key, refused as `invalid` for a sentence with nothing in it; and every reason taken away at once, the one call an application makes once a person has seen why. Nothing clears a mark of its own accord |
 | `addSequence(document, activity, sequence)`, `setSequence(document, sequence, changes)` | **a sequence is its activity's**: added to one, its steps a command of one of that activity's devices or a pause, at least one a command; a new name follows to the keys, entries and steps that run it |
 | `setKey(document, { owner, key, press }, action)` | every press the model's places give the owner's map: short, held where the key has a long press, double on a gesture; a device's command, one of the activity's sequences by id, or nothing; `'default'` gives the press back. A press the key lacks, a key only the other kind of owner binds, and a choice the family refuses, `FamilyMaps.refusedChoice`, such as a command a Harmony Touch's number pad draws on no key, are not on this model, and so is a key another model has and this one lacks, a gesture on a Harmony One; a word no model has as a key, and a key the remote binds itself, are unknown, the second with its reason. On a model whose family has no maps, not built |
 | `setScreen(document, owner, items)` | the list whole: `{ device, command, label? }`, and on an activity's screen `{ sequence }` by id; an empty list is a person's empty screen; `'default'` gives it back. A screen on a model without one is not on this model; a page of entries and a sequence's own label answer not built, R36 and R34 |
 | `setSetting(document, name, value)` | one row of `settings`; `'default'` drops it and the family's default stands. Judged by the model's family where it states its settings, `FamilySettings` in `families/settings.ts`, by the one judgement the check takes too: a value the build refuses for the row is `invalid`, in the build's words; a row the remote has and the build does not write yet answers not built with its requirement, a Harmony Touch's vibration R47; any other name is not on this model. Where the family states none, every compiled family's, the name and the value are written unjudged and `check` lists the field as one the build does not read |
-| `remove(document, { device \| activity \| sequence })` | settles everything that named it, each an effect, the same places `uses` lists, in order: a device leaves its activities and power orders, each role it had in an activity that no other device of the activity has is an effect at that role (`{ kind: 'role', activity, role }`, the role by the document's word, `Volume`), keys sending its commands go back to their defaults, entries and extra steps sending to it go, a sequence loses its steps and goes with its last command step, and with it every key, entry and step that ran it; an activity goes with its sequences, and where it held the favourite channels an effect at the document says no activity holds them now; a sequence goes with every key, entry and step that ran it. **Last, every activity that used a removed device is marked as needing attention**, `device-removed`, an effect at `{ kind: 'attention', activity }` |
+| `remove(document, { device \| activity \| sequence })` | settles everything that named it, each an effect, the same places `uses` lists, in order: a device leaves its activities and power orders, each role it had in an activity that no other device of the activity has is an effect at that role (`{ kind: 'role', activity, role }`, the role by the document's word, `Volume`), keys sending its commands go back to their defaults, entries and extra steps sending to it go, a sequence loses its steps and goes with its last command step, and with it every key, entry and step that ran it; an activity goes with its sequences, and where it showed the favourite channels an effect at the document says no activity shows them now; a device the activity showing the favourites changes channels with takes its favourites and that activity's mark with it, and the activity opens on its default screen where it opened on them, each an effect at the activity, decision 46; a sequence goes with every key, entry and step that ran it. **Last, every activity that used a removed device is marked as needing attention**, `device-removed`, an effect at `{ kind: 'attention', activity }` |
 | `move(document, what, to)` | a device, an activity, or a device within an activity |
 
 `setFavourites`, `setLook` and `favourites` answer not built.
@@ -257,8 +260,8 @@ activities a removed device is used in; this toolkit does not. **No device, no a
 activity that uses no device is kept in the document and left out of every build and sync, on every model, as a
 switched off one is, with the reason `no-device`; one both switched off and with no device is named `switched-off`.
 `check` notes it, code `unfinished`, and lists no error. A change that leaves an activity with no device, `setActivity`
-dropping its last device or `remove` of that device, says so as an effect at the activity, and where it held the
-favourite channels, who holds them while it is out. **A model's limit on activities counts those that take part**,
+dropping its last device or `remove` of that device, says so as an effect at the activity, and where it showed the
+favourite channels, that no activity shows them while it is out. **A model's limit on activities counts those that take part**,
 switched on and using a device, in `check`, `addActivity` and `setActivity` alike, as the build gives the remote only
 those: an activity added with no device is taken past the limit, and giving it a device there is refused.
 `packages/config/test/recipe/toolkitattention.test.ts` holds the switch, the activity with no device and the mark.
@@ -291,10 +294,21 @@ archive. A field of version 2 the model's build does not read is listed naming t
 may read it. **A name the build would refuse to draw** is listed as an error, `name-not-drawable`, asked of the model's
 family by its builders' own judgement, `Family.nameRefusal`: on the Harmony One a device's name on a device list's row
 and an activity's on its start up title, on the Harmony 600, 650 and 700 a device's as its device mode label and an
-activity's as its activity menu row's label and on its start up screen. Judging a name draws it, so through the main
+activity's as its activity menu row's label and on its start up screen, where a second line of its title drawing the
+same letters as a row of the activity menu, its own name or another activity's, is refused too. Judging a name draws it, so through the main
 entry with no fonts supplied the check judges none and says so once, a note, `names-not-judged`. Every other place a family draws a name is not judged yet, and a family stating no
 judgement, the Harmony 300 and 350's and the Harmony Touch's, whose builds were not seen to refuse a name, says
-nothing.
+nothing. **What the build refuses that only the person can settle** is listed as an error at its place, in the
+build's words, asked of the model's family by the rules its build refuses by, `Family.buildRefusals`, of the document
+the build reads: favourite channels on the Harmony One, 600, 650, 700 and Touch, whose builds write none
+(`not-on-this-model`); an activity's screen entry of a command its device's own screen does not show, on the Harmony
+One, 600, 650 and 700, where that screen is the device's catalogue layout and a command a key takes is not on it, and
+on the 600, 650 and 700 one whose name an activity's corner cannot draw, a long name with no space that a device page
+breaks at a word boundary (`not-on-this-model`); on the Harmony Touch an activity opening on favourites it does not
+show (`invalid`), which a removal of the device it changed channels with settles itself; and on the Harmony 300 and 350 a device with no device key, a place that is none, two devices
+on one press of one key, a device on a long press with no device on the short press of its key, and Watch TV with no
+device or two changing channels (`invalid`). A removal that leaves the last two is not settled by the removal: which
+device goes where is the person's, so the check lists it and the build refuses it until they choose.
 
 **A build says no in three ways an application tells apart, on every model**, from `buildFromRecipe`: `ComposeError`,
 the build refuses the document, a name too long to draw among it; `NotBuiltError`, what the document asks for is not
@@ -369,11 +383,11 @@ activity it left out by id, name and `reason`, `switched-off` or `no-device`, in
 and a sync says the same once in its journal right after the build, one line per reason, `left out, switched off:
 activity Watch a Film (a2)` and `left out, with no device: activity Watch a Film (a2)`, and on every outcome after the
 build, `SyncOutcome.leftOut`, present only where one was left out, on the attached paths and the pretend remote alike.
-On a Harmony Touch the favourite channels go to the first activity left that changes channels, by the family's own
-rule, and with none left no activity holds them and the set still builds. A set with no activity at all made the
-remote ask for no favourites document, `reference/architectures/harmony-touch/answering-a-sync.md`, "The empty
-configuration is stored, committed and started"; whether a set with activities and none holding the favourites does
-the same is not checked, and a put back after either should carry the favourites documents. The other activities keep their ids, and so does the one switched off, so switching it on again builds it
+On a Harmony Touch the favourite channels go to no other activity when the one showing them is left out, decision
+46: no activity is marked, the set builds and passes the checks a sync makes before sending. A set with no activity at
+all made the remote ask for no favourites document, `reference/architectures/harmony-touch/answering-a-sync.md`, "The
+empty configuration is stored, committed and started"; whether a set with activities and none showing the favourites
+does the same is not checked on a remote, and a put back after either should carry the favourites documents. The other activities keep their ids, and so does the one switched off, so switching it on again builds it
 under the id it had. `packages/remote/test/write/touch-toolkit-path.test.ts` takes one through a pretend Touch.
 
 ## Against FreeHarmony's data model

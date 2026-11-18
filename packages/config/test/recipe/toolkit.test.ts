@@ -492,7 +492,7 @@ test('the check lists every problem with its place and code, and a document with
   assert.match(recipe.check(many)[0]!.message, /^a Harmony One holds 15 devices, and the document holds 16$/);
 });
 
-test('every setup file of ours opens and checks: no error, and a note for each device that carries no definition', () => {
+test('every setup file of ours opens and checks: no error but the Harmony 300 and 350\'s missing device keys, and a note for each device that carries no definition', () => {
   const setups = new URL('../../../remote/setups/', import.meta.url);
   const counts: Record<string, [number, number]> = {};
   // The Harmony Touch's test setup there is the earlier form with the Touch's own block, kept as the input of the bench
@@ -502,13 +502,20 @@ test('every setup file of ours opens and checks: no error, and a note for each d
   for (const file of readdirSync(setups).filter((one) => one.endsWith('.json') && one !== earlier).sort()) {
     const document = recipe.open(JSON.parse(readFileSync(new URL(file, setups), 'utf8')));
     const problems = recipe.check(document);
-    assert.deepEqual(problems.filter((one) => one.severity === 'error'), [], file);
-    assert.deepEqual([...new Set(problems.map((one) => one.code))].filter((code) => code !== 'no-definition'), [], file);
+    // The Harmony 300's and 350's setups state no device key, which a build from the file alone needs for every
+    // device, since the bench scripts give the keys beside the file; so the build refuses each and the check lists each
+    // as the build refuses it.
+    const unkeyed = file === 'h300-test.json' || file === 'h350-test.json'
+      ? document.devices.map((device) => `device ${device.name} states no device key, which the Harmony 300 and 350 need for every device`)
+      : [];
+    assert.deepEqual(problems.filter((one) => one.severity === 'error').map((one) => one.message), unkeyed, file);
+    assert.deepEqual([...new Set(problems.map((one) => one.code))].filter((code) => code !== 'no-definition' && code !== 'invalid'), [], file);
     counts[file] = [document.devices.length, problems.length];
   }
-  // Devices and notes per file: no setup of ours carries a definition, so each device is one note.
+  // Devices and problems per file: no setup of ours carries a definition, so each device is one note, and on the
+  // Harmony 300 and 350 one error too.
   assert.deepEqual(counts, {
-    'h300-test.json': [4, 4], 'h350-test.json': [8, 8], 'h650-options.json': [7, 7], 'h650-start.json': [7, 7],
+    'h300-test.json': [4, 8], 'h350-test.json': [8, 16], 'h650-options.json': [7, 7], 'h650-start.json': [7, 7],
     'h650-test.json': [7, 7], 'one-test.json': [7, 7], 'touch-full.json': [7, 7],
   });
 });

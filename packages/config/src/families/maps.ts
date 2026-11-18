@@ -175,15 +175,14 @@ export interface FamilyMaps {
    */
   readonly openingScreens?: readonly string[];
   /**
-   * **Which of `activities` holds the favourite channels by the family's own rule**, its index, or -1 where none does:
-   * the one the build gives them to. The toolkit asks it to tell a person who holds them once the activity holding them
-   * is switched off. **Optional**: a family whose build reads no hold on the favourites leaves it out, and
-   * then the hold is the one a document states.
+   * **The opening screen that shows the favourite channels**, one of `openingScreens`: an activity opens on it only
+   * while it shows them, `favouritesShownBy`, so a removal that leaves it showing none gives it back its default
+   * opening screen. **Optional**: a family naming no such screen leaves it out.
    *
    * @privateRemarks
-   * decision 44.
+   * R91; decision 46.
    */
-  favouritesHolder?(activities: readonly RecipeActivity[]): number;
+  readonly favouritesScreen?: string;
 }
 
 /** One choice of a key as `FamilyMaps.refusedChoice` is asked about it, in the document's words. */

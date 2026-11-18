@@ -392,11 +392,13 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     const read = readRecipe(JSON.parse(readFileSync(join(folder, file), 'utf8')));
     if (file === 'touch-test.json') {
       assert.equal(read.version, 2);
-      // Exactly the eleven the converter writes for the bench setup, each where it is stated.
+      // Exactly the twelve the converter writes for the bench setup, each where it is stated: Watch TV's hold on the
+      // favourites among them, since no rule gives them to an activity, decision 46.
       assert.deepEqual(versionTwoFields(read).map((one) => [one.field, one.where]), [
         ['settings', 'the remote\'s settings'], ['channelTuning', 'the device LG TV\'s channel tuning'],
         ['timing', 'the device Denon AV Receiver\'s delays'], ['timing', 'the device KPN\'s delays'],
-        ['opensOn', 'the activity Watch TV\'s opening screen'], ['opensOn', 'the activity Watch a Blu-ray\'s opening screen'],
+        ['opensOn', 'the activity Watch TV\'s opening screen'], ['favourites', 'the activity Watch TV\'s hold on the favourites'],
+        ['opensOn', 'the activity Watch a Blu-ray\'s opening screen'],
         ['sequences', 'the activity Watch a Blu-ray\'s sequences'], ['screen', 'the activity Watch a Blu-ray\'s screen item 1\'s label'],
         ['screen', 'the activity Watch a Blu-ray\'s screen item 9, the sequence Test Sequence'],
         ['start', 'the activity Switch Box\'s steps at its start'], ['end', 'the activity Switch Box\'s steps at its end'],

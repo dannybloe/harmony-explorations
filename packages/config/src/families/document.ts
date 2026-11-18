@@ -16,6 +16,8 @@
  * document stays in the family's own modules, where its tests are.
  */
 
+import type { CatalogueSource } from '../catalogue/catalogue.ts';
+import type { BuildRefusal, Recipe } from '../recipe/recipe.ts';
 import type { FamilyMaps } from './maps.ts';
 import type { FamilySettings } from './settings.ts';
 
@@ -103,4 +105,16 @@ export interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
    * R47.
    */
   readonly settings?: FamilySettings;
+  /**
+   * What the build from a recipe refuses that only the person can settle, `BuildRefusal`: the same member a compiled
+   * family carries, `Family.buildRefusals`, so `check` asks it the same way of every model.
+   *
+   * @privateRemarks
+   * R78.
+   */
+  readonly buildRefusals?: (
+    recipe: Recipe,
+    skin: number,
+    catalogue: CatalogueSource | undefined,
+  ) => readonly BuildRefusal[];
 }

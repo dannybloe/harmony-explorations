@@ -52,7 +52,7 @@ import { carriedCatalogue } from '../../src/catalogue/carried.ts';
 import type { CarriedDevice } from '../../src/catalogue/search.ts';
 import { readEarlierTouchSetupFile } from '../../src/families/harmony-touch/earlierform.ts';
 import { describeTouchDocument, TOUCH_MAPS, touchSetupOfDocument } from '../../src/families/harmony-touch/recipemaps.ts';
-import type { Recipe } from '../../src/recipe/recipe.ts';
+import { favouritesShownBy, type Recipe } from '../../src/recipe/recipe.ts';
 import type { Change, Place } from '../../src/recipe/toolkit.ts';
 
 type Json = any;
@@ -647,7 +647,7 @@ test('on both references a sequence is added to an activity under the next id, l
   }
 });
 
-test('on both references an activity\'s power order and extra steps are set and given back, and holding the favourites moves from one activity to another', () => {
+test('on both references an activity\'s power order and extra steps are set and given back, and the mark showing the favourites moves only when another activity is given it', () => {
   for (const [model, make] of BOTH) {
     const document = make();
     const a1 = document.activities[0]!;
@@ -667,7 +667,7 @@ test('on both references an activity\'s power order and extra steps are set and 
     assert.deepEqual(moved.effects.map((one) => [one.place, one.effect]), [[{ kind: 'activity', activity: 'a1' }, 'changed']], model);
     // Each given back, the document is the one before; an empty list of steps is none, as the default is.
     const back = recipe.setActivity(change.document, 'a1', {
-      ...(model === 'Harmony Touch' ? { opensOn: a1.opensOn ?? 'default' } : {}), powerOrder: 'default', favourites: 'default', start: [], end: 'default',
+      ...(model === 'Harmony Touch' ? { opensOn: a1.opensOn ?? 'default' } : {}), powerOrder: 'default', favourites: a1.favourites ?? 'default', start: [], end: 'default',
     }).document;
     assert.deepEqual(back, document, model);
     // A power order that misses a device, and a step to a device the activity does not use.
@@ -837,17 +837,60 @@ test('a document of the Harmony 525 or 515, which no family serves, answers not 
   assert.throws(() => recipe.check(recipe.open(json)), (error: unknown) => error instanceof RecipeError && !(error instanceof NotBuiltError) && /no model is called/.test(error.message));
 });
 
-test('removing the activity that holds the favourite channels reports that none holds them now, as uses lists it; another activity reports nothing', () => {
+test('removing the activity that shows the favourite channels reports that none shows them now, as uses lists it, and gives them to no other; another activity reports nothing', () => {
   for (const [model, make] of BOTH) {
     const document = recipe.setActivity(make(), 'a1', { favourites: true }).document;
     const places = recipe.uses(document, { activity: 'a1' });
     assert.deepEqual(places, [{ kind: 'document' }], model);
     const change = kept(document, () => recipe.remove(document, { activity: 'a1' }));
     assert.deepEqual(change.effects.map((one) => [one.place, one.effect]), [[{ kind: 'document' }, 'changed']], model);
-    assert.match(change.effects[0]!.message, /held the favourite channels, and no activity holds them now/);
+    assert.match(change.effects[0]!.message, /showed the favourite channels, and no activity shows them now/);
+    // No activity left shows them, decision 46, though one left changes channels: the replaced rule gave them to the
+    // first such activity, Plasma kijken on the One and Switch Box on the Touch, which is the control.
+    const left = change.document.activities;
+    assert.equal(favouritesShownBy(left), -1, model);
+    assert.ok(left.some((one) => one.devices.some((used) => used.roles.includes('ChannelChanging'))), model);
     // The control: an activity not holding them is used by nothing and goes with no effect.
     assert.deepEqual(recipe.uses(document, { activity: 'a2' }), [], model);
     assert.deepEqual(recipe.remove(document, { activity: 'a2' }).effects, [], model);
+  }
+});
+
+test('removing the device an activity changes channels with removes its favourites and the activity\'s mark, says so as uses lists it, and opens the activity on its default screen', () => {
+  // The One: TV kijken marked, changing channels with the KPN, whose favourite channels the document states.
+  const one = recipe.setActivity(recipe.open({
+    ...copy(oneTest()),
+    favourites: [{ device: 'KPN', channels: ['1', '07'] }],
+  }), 'a1', { favourites: true }).document;
+  // The Touch: Watch TV marked, changing channels with the LG TV, and opening on the favourites.
+  const touch = touchTest();
+  // Per model: the document, the device removed, whether the activity opened on the favourites, and whether the
+  // document states the device's channels.
+  const cases: readonly (readonly [string, Recipe, string, boolean, boolean])[] = [
+    ['Harmony One', one, 'KPN', false, true],
+    ['Harmony Touch', touch, 'LG TV', true, false],
+  ];
+  for (const [model, document, name, opened, channels] of cases) {
+    const gone = document.devices.find((device) => device.name === name)!;
+    const a1 = { kind: 'activity', activity: 'a1' } as const;
+    const change = kept(document, () => recipe.remove(document, { device: gone.id! }));
+    const after = change.document.activities[0]!;
+    assert.equal(after.favourites, undefined, model);
+    assert.equal(after.opensOn, undefined, model);
+    assert.equal(change.document.favourites, undefined, model);
+    // Said where it happened, and listed by uses at the same places in the same order.
+    const said = change.effects
+      .filter((effect) => /favourite/.test(effect.message))
+      .map((effect) => [effect.place, effect.message]);
+    assert.deepEqual(said, [
+      ...(channels ? [[{ kind: 'favourite', device: gone.id!, favourite: 0 }, `${name}'s 2 favourite channels go with it`]] : []),
+      [a1, `activity ${after.name} showed ${name}'s favourite channels, which go with it, and shows none now`],
+      ...(opened ? [[a1, `activity ${after.name} opened on the favourite channels, and opens on its default screen now`]] : []),
+    ], model);
+    const listed = recipe.uses(document, { device: gone.id! });
+    for (const [place] of said) assert.ok(listed.some((one) => JSON.stringify(one) === JSON.stringify(place)), `${model} ${JSON.stringify(place)}`);
+    // The control: the replaced rule kept the mark, and the opening screen with it, which the build then refused.
+    assert.equal(document.activities[0]!.favourites, true, model);
   }
 });
 

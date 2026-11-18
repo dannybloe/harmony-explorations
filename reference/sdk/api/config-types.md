@@ -295,6 +295,27 @@ type BlockRefusal =
 
 Why a block could not be derived from a definition. Counted rather than thrown, as a refusal is.
 
+### `BuildRefusal`
+
+```ts
+interface BuildRefusal {
+  readonly owner:
+    | { readonly device: string }
+    | { readonly activity: string }
+    | { readonly favourites: string }
+    | 'document';
+  readonly code: 'invalid' | 'not-on-this-model';
+  readonly message: string;
+}
+```
+
+**What a family's build refuses in a document that only the person can settle**, as the family states it, so the
+toolkit's `check` lists it and the build refuses it in the same words: a device's key that leaves another device's
+long press alone, an activity's screen showing a command its device's own screen does not, favourite channels a
+family writes none of. `owner` is what it concerns, by the document's name for it, and `code` how `check` codes it,
+`invalid` for what makes no sense on the model as stated and `not-on-this-model` for what the model's build does not
+do.
+
 ### `BUTTON_KEYS`
 
 ```ts
@@ -1300,6 +1321,21 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly nameRefusal?: (recipe: Recipe, skin: number, owner: 'device' | 'activity', name: string) => string | undefined;
   /**
+   * **What the build from `recipe` refuses that only the person can settle**, each in the words the build refuses it
+   * with, `BuildRefusal`: asked by the toolkit's `check`, so a document a build refuses is listed before the build, and
+   * answered by the rule functions the family's own build refuses by, never by a copy of them. `recipe` is the one the
+   * build reads, the activities that take no part taken out, `skin` the model's, and `catalogue` the devices'
+   * definitions it builds from,
+   * the recipe's own over an archive given, undefined where neither is: a rule that needs a device's commands then
+   * says nothing of it, since the build refuses on the missing source first. **Optional**: a family whose build refuses
+   * nothing of the kind leaves it out.
+   */
+  readonly buildRefusals?: (
+    recipe: Recipe,
+    skin: number,
+    catalogue: CatalogueSource | undefined,
+  ) => readonly BuildRefusal[];
+  /**
    * A recipe's choices over the family's defaults, checked: what `composeSetup`
    * composes with when a recipe states choices, so a recipe's look reaches every builder the setup runs. Refuses a
    * choice the family does not make. Absent where the family's setups are not composed by `composeSetup`.
@@ -1308,7 +1344,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
 }
 ```
 
-Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`ComposeRow`](#composerow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources).
+Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`ComposeRow`](#composerow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
 
 ### `FamilyFonts`
 
@@ -1372,19 +1408,18 @@ interface FamilyMaps {
    */
   readonly openingScreens?: readonly string[];
   /**
-   * **Which of `activities` holds the favourite channels by the family's own rule**, its index, or -1 where none does:
-   * the one the build gives them to. The toolkit asks it to tell a person who holds them once the activity holding them
-   * is switched off. **Optional**: a family whose build reads no hold on the favourites leaves it out, and
-   * then the hold is the one a document states.
+   * **The opening screen that shows the favourite channels**, one of `openingScreens`: an activity opens on it only
+   * while it shows them, `favouritesShownBy`, so a removal that leaves it showing none gives it back its default
+   * opening screen. **Optional**: a family naming no such screen leaves it out.
    */
-  favouritesHolder?(activities: readonly RecipeActivity[]): number;
+  readonly favouritesScreen?: string;
 }
 ```
 
 **The maps a family carries**. Four members, each pure: the same inputs give the same answer, and none
 reads a container or a document of a remote, so the questions can ask them with nothing attached.
 
-Uses [`MapPlace`](#mapplace), [`RecipeDevice`](config.md#recipedevice), [`CatalogueSource`](config.md#cataloguesource), [`MapCommand`](#mapcommand), [`DeviceMap`](#devicemap), [`MapActivity`](#mapactivity), [`MapDeviceView`](#mapdeviceview), [`ActivityMap`](#activitymap), [`MapChoice`](#mapchoice), [`RecipeActivity`](config.md#recipeactivity).
+Uses [`MapPlace`](#mapplace), [`RecipeDevice`](config.md#recipedevice), [`CatalogueSource`](config.md#cataloguesource), [`MapCommand`](#mapcommand), [`DeviceMap`](#devicemap), [`MapActivity`](#mapactivity), [`MapDeviceView`](#mapdeviceview), [`ActivityMap`](#activitymap), [`MapChoice`](#mapchoice).
 
 ### `FamilySetting`
 

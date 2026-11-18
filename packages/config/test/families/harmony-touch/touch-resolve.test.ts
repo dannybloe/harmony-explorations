@@ -288,7 +288,8 @@ test('the converted document states the default maps\' differences and the perso
     d1: ['keys', 'channelTuning'], d2: ['keys', 'timing'], d3: [], d4: [], d5: ['timing'], d6: ['keys'], d7: [],
   });
   assert.deepEqual(Object.fromEntries(document.activities.map((a) => [a.id, stated(a, ['id', 'name', 'type', 'devices'])])), {
-    a1: ['screen', 'keys', 'opensOn'], a2: ['screen', 'keys', 'opensOn', 'sequences'], a3: ['screen'], a4: ['screen', 'keys', 'start', 'end'], a5: ['screen', 'keys'],
+    // Watch TV states the favourites its block gives it: no rule of the family gives them to an activity, decision 46.
+    a1: ['screen', 'keys', 'opensOn', 'favourites'], a2: ['screen', 'keys', 'opensOn', 'sequences'], a3: ['screen'], a4: ['screen', 'keys', 'start', 'end'], a5: ['screen', 'keys'],
   });
   // The device keys: the score's device differences, the Denon's Info and Red, the Xbox's Exit and the LG TV's Menu held.
   const keys = (owner: { keys?: readonly Json[] }): string[] => (owner.keys ?? []).map((k) => `${k.key} ${k.press ?? 'short'}: ${'nothing' in k.action ? 'nothing' : 'sequence' in k.action ? `the sequence ${k.action.sequence}` : `${k.action.device} ${k.action.command}`}`);
@@ -341,19 +342,24 @@ test('the block\'s power off order equals its power on order on 5 of the 5 activ
   assert.deepEqual(file.touch.activities.find((a) => a.activity === 'Switch Box')!.powerOrder, { KPN: [2, 3], 'LG TV': [1, 2], Switch: [3, 4] });
 });
 
-test('a power order and the favourites a document states are what is built, over the family\'s own', () => {
+test('a power order a document states is what is built, over the family\'s own, and the favourites go to the activity it marks while that has a device changing channels, and to none otherwise', () => {
   const order = (setup: TouchSetup, name: string) => setup.activities.find((a) => a.name === name)!.devices.map((u) => [u.device, u.powerOn, u.powerOff]);
   // The family's order on Watch a Blu-ray: the display, then the volume, then the rest.
   assert.deepEqual(order(builtWith(() => undefined), 'Watch a Blu-ray'), [['LG TV', 1, 1], ['Blu-ray', 3, 3], ['Denon AV Receiver', 2, 2]]);
   assert.deepEqual(order(builtWith((j) => { j.activities[1].powerOrder = ['Blu-ray', 'Denon AV Receiver', 'LG TV']; }), 'Watch a Blu-ray'), [
     ['LG TV', 3, 3], ['Blu-ray', 1, 1], ['Denon AV Receiver', 2, 2],
   ]);
-  // The favourites: the first activity with a device changing channels, Watch TV, unless a document says otherwise.
+  // The favourites, decision 46: on the activity the document marks, Watch TV, and moved only by moving the mark.
   const holders = (setup: TouchSetup) => setup.activities.filter((a) => a.tuningDefault === true).map((a) => a.name);
   assert.deepEqual(holders(builtWith(() => undefined)), ['Watch TV']);
-  assert.deepEqual(holders(builtWith((j) => { j.activities[3].favourites = true; })), ['Switch Box']);
-  assert.deepEqual(holders(builtWith((j) => { j.activities[0].favourites = false; })), ['Switch Box']);
-  assert.deepEqual(holders(builtWith((j) => { j.activities[0].favourites = false; j.activities[3].favourites = false; })), []);
+  assert.deepEqual(holders(builtWith((j) => { delete j.activities[0].favourites; delete j.activities[0].opensOn; j.activities[3].favourites = true; })), ['Switch Box']);
+  // Unmarked, no activity has them, where a rule giving them to the first activity changing channels gave Switch Box
+  // with Watch TV's mark taken off; and a mark on an activity with no device changing channels gives them to none.
+  assert.deepEqual(holders(builtWith((j) => { delete j.activities[0].favourites; delete j.activities[0].opensOn; })), []);
+  assert.deepEqual(holders(builtWith((j) => { j.activities[0].favourites = false; delete j.activities[0].opensOn; })), []);
+  assert.deepEqual(holders(builtWith((j) => { delete j.activities[0].favourites; delete j.activities[0].opensOn; j.activities[1].favourites = true; })), []);
+  // Watch TV opening on the favourites it does not show is refused, in the words the toolkit's check lists it with.
+  assert.match(String(refusalOf((j) => { delete j.activities[0].favourites; })), /the activity Watch TV opens on Favorites: only the activity the favourite channels belong to opens on them/);
 });
 
 /** The pad's places by their slot, written out here rather than taken from the module, so the test reads the numbering itself. */

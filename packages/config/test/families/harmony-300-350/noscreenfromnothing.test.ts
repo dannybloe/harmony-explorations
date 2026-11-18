@@ -353,7 +353,8 @@ test('the setup\'s order holds a device back only until what it needs is there: 
     assert.throws(() => buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: noChannel, keys: KEYS, builtAt: MOMENT }), /gives 0 devices the ChannelChanging role/);
     const { 'LG TV': _, ...noTv } = KEYS;
     const withoutTv: Recipe = { ...RECIPE, devices: RECIPE.devices.filter((one) => one.name !== 'LG TV'), activities: [], favourites: [] };
-    assert.throws(() => buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: withoutTv, keys: noTv, builtAt: MOMENT }), /Knoll cannot be composed/);
+    assert.throws(() => buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: withoutTv, keys: noTv, builtAt: MOMENT }),
+      /Knoll is on the long press of the top left device key, and no device is on its short press/);
   });
 
 test('the comparison bites: against Logitech\'s first compile, without the favourites, the KPN\'s map, the lists and the number sender differ', needs, () => {

@@ -3,6 +3,7 @@
  * modules are `menus.ts` and `screens.ts`, its choices `choices.ts`; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
+import { screenFamilyRefusals } from '../../shared/setup.ts';
 import { ONE_ACTIVITY_KEYS } from './keypadrules.ts';
 import { oneDrawsName, oneScreenItems } from './screenitems.ts';
 import { composeOneActivityRow, composeOneActivityScreen, composeOneDeviceScreen } from './screens.ts';
@@ -63,5 +64,6 @@ export const ONE: Family<OneChoices> = {
   // The configuration a recipe describes, from nothing, plan 014.
   fromRecipe: oneFromRecipe,
   nameRefusal: oneNameRefusal,
+  buildRefusals: (recipe, _skin, catalogue) => screenFamilyRefusals(recipe, catalogue, ONE_HARD_KEYS),
   readChoices: oneChoices,
 };

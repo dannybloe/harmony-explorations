@@ -51,7 +51,7 @@ import {
   type ComposeCommand, type ComposedDevice, composeDevice, composeDeviceScreen, type ComposedScreen, ComposeError,
   type ComposePowerStep, type JoinedPowerOff, joinPowerOff,
 } from './compose.ts';
-import { deviceModeLayout } from './devicemode.ts';
+import { deviceModeLayout, type DeviceModeLayout, type HardKey } from './devicemode.ts';
 import { catalogueDevicePower, type CataloguePower } from './devicepower.ts';
 import { commandIndex, composeDeviceInputs, type ComposedInputs, inputPlan } from './inputs.ts';
 export * from './donorinfrared.ts';
@@ -239,6 +239,38 @@ export function catalogueCommandsCarried(archive: CatalogueSource, manufacturer:
 }
 
 /**
+ * **The commands a whole catalogue device's own screen shows**, in the order it shows them: the device laid out by
+ * `hardKeys`, its family's `Family.deviceModeKeys`, over every name of its codeset, and of the screen's names those
+ * whose code composes, `wholeDeviceScreen`, as `composeCatalogueDevice` lays a device out under `full`. A command a key
+ * takes is not on it. Asked before anything is built, by a rule that holds an activity's screen to what its devices'
+ * own screens show, `screenCommandRefusals`.
+ */
+export function catalogueScreenCommands(
+  archive: CatalogueSource,
+  device: { readonly manufacturer: string; readonly model: string },
+  hardKeys: readonly HardKey[],
+): string[] {
+
+  const { byName, composable } = catalogueCodes(archive, device.manufacturer, device.model);
+  const wanted = [...byName]
+    .filter((entry) => composable(entry[1]))
+    .map((entry) => entry[0]);
+
+  return wholeDeviceScreen(deviceModeLayout([...byName.keys()], hardKeys), wanted);
+
+}
+
+/**
+ * The screen of a device laid out whole: the layout's screen, computed over every name of the codeset as the
+ * compiler's is, with each name the device does not carry, `wanted`, left out, so the next takes its place. The one
+ * reading of it, for the composer and for `catalogueScreenCommands`.
+ */
+function wholeDeviceScreen(layout: DeviceModeLayout, wanted: readonly string[]): string[] {
+  const carried = new Set(wanted);
+  return layout.screen.filter((name) => carried.has(name));
+}
+
+/**
  * Exported for the Harmony 300 and 350's device composer, `families/harmony-300-350/devices.ts`, which stores only the
  * commands its keys bind, and takes them out of this plan rather than reading the
  * catalogue a second way: the same codes, blocks and power steps as a device composed whole.
@@ -364,12 +396,10 @@ export function composeCatalogueDevice(
     const k = wanted.indexOf(name);
     return k < 0 ? undefined : padList(k);
   };
+  // A whole device's screen holds only the names `wanted` holds, each of which has a list, so the cast holds.
   const rows = layout === undefined
     ? labels.map((name, k) => ({ label: name, list: padList(k) }))
-    : layout.screen.flatMap((name) => {
-      const list = listOfName(name);
-      return list === undefined ? [] : [{ label: name, list }];
-    });
+    : wholeDeviceScreen(layout, wanted).map((name) => ({ label: name, list: listOfName(name) as number }));
   const keyLists = new Map<number, number>();
   for (const [scan, name] of layout?.keys ?? []) {
     const list = listOfName(name);

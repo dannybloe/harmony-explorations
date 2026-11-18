@@ -7,7 +7,7 @@
  * activity keys and the delays.
  */
 import {
-  type Recipe, type RecipeActivity, type RecipeDevice, type RecipeTarget, recipeTarget, recipeToBuild, type StatedKey, statedKeys,
+  type BuildRefusal, type Recipe, type RecipeActivity, type RecipeDevice, type RecipeTarget, recipeTarget, recipeToBuild, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
 import { familyOf, sendsOf } from '../families/registry.ts';
 import { saveEdits } from '../edit/edit.ts';
@@ -36,8 +36,10 @@ import {
 } from '../compose/activityroles.ts';
 import {
   composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs, type ComposedCatalogueDevice,
-  type ComposedDonorInfrared, composedCommandList,
+  type ComposedDonorInfrared, composedCommandList, catalogueCommandsCarried, catalogueScreenCommands,
 } from '../compose/composecatalogue.ts';
+import type { HardKey } from '../compose/devicemode.ts';
+import { ArchiveError } from '../catalogue/archive.ts';
 import { inputPlan, inputTarget, type ComposedInputs } from '../compose/inputs.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import { activityPauseGroups, composeSequence } from '../compose/sequence.ts';
@@ -117,10 +119,10 @@ export function composeSetupParts(
   // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
   // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
   setup = recipeToBuild(setup, 'composeSetupParts', 'compiled');
-  // 0. Favourite channels are a recipe field Logitech's service is given and no composer writes, so a
-  //    recipe stating some is refused for every family alike rather than built without them, which would
-  //    be a configuration missing what its recipe asked for and saying nothing about it.
-  if ((setup.favourites?.length ?? 0) > 0) throw new AssemblyError('no composer writes a favourite channel, and the recipe states some');
+  // 0. Favourite channels no composer here writes, refused for every family alike rather than built without them,
+  //    `unwrittenFavourites`, the rule the toolkit's check lists them by.
+  const favourites = unwrittenFavourites(setup)[0];
+  if (favourites !== undefined) throw new AssemblyError(favourites.message);
   // 1. The donor holds nothing the setup does not, since no composer removes a device or an activity.
   //    A donor device is the setup's by the setup's name, or by `<manufacturer>_<model>`, the name the
   //    service's compiles of catalogue devices for this project carry; other owners' configurations name
@@ -151,7 +153,18 @@ export function composeSetupParts(
   const chosen = statedKeys(setup);
   if (chosen.length > 0) checkStatedKeys(chosen, setup, parts.family, options.archive, labelOf, activities(c).map((one) => spoken(one.name)));
 
-  // 1b. The donor's devices given the catalogue's infrared records, where the caller asks: before anything below
+  // 1b. An activity's screen command its device's own screen does not show, refused before anything is composed in
+  //     the words the toolkit's check lists it with, `screenCommandRefusals`: of the devices composed here only, since
+  //     a donor device's own screen is read off the donor where its rows are, `activityScreenRows`.
+  const composedHere = setup.devices.filter((one) => labelOf(one.name) === undefined);
+  const offScreen = screenCommandRefusals(
+    { ...setup, devices: composedHere },
+    options.archive,
+    parts.family.deviceModeKeys,
+  )[0];
+  if (offScreen !== undefined) throw new AssemblyError(offScreen.message);
+
+  // 1c. The donor's devices given the catalogue's infrared records, where the caller asks: before anything below
   //     reads a record, so the donor inputs' matching at 2b finds the composed ones.
   const donorInfrared: DonorInfrared[] = [];
   if (parts.donorInfraredFromCatalogue === true) {
@@ -325,6 +338,111 @@ export function composeSetupParts(
     return { name, label, ...(power === undefined ? {} : { power }) };
   });
   return { container: c, composed, keptOn, devicesComposed, donorInfrared };
+}
+
+/**
+ * **The favourite channels a family writes none of**, one refusal per device the recipe states them for, in the words
+ * `composeSetupParts` refuses with: favourite channels are a recipe field Logitech's service is given and no composer
+ * of a screen family writes, so a recipe stating some is refused rather than built without them, which would be a
+ * configuration missing what its recipe asked for and saying nothing about it. The Harmony 300 and 350's build writes
+ * them, and does not ask this. Only the person can settle it, by taking the channels out or choosing a remote that
+ * takes them, so it is a refusal and no change makes it for them.
+ *
+ * @privateRemarks
+ * R45; R78.
+ */
+export function unwrittenFavourites(setup: Recipe): BuildRefusal[] {
+  return (setup.favourites ?? []).map((one): BuildRefusal => ({
+    owner: { favourites: one.device },
+    code: 'not-on-this-model',
+    message: `no composer writes a favourite channel, and the recipe states some for ${one.device}`,
+  }));
+}
+
+/**
+ * **An activity's screen showing a command its device's own screen does not show**, one refusal per such entry, in
+ * the words the build refuses it with before anything is composed. An activity's screen entry runs the item of its
+ * device's own screen drawn with the same name, `activityScreenRows`, so a command the device's screen does not show,
+ * one a key of the device takes in device mode or one whose code the build cannot send, has nothing to run. The
+ * device's own screen is its whole catalogue layout by the family's keys, `catalogueScreenCommands`, the screen
+ * `composeCatalogueDevice` composes for every device a build from a recipe composes. Only the person can settle it,
+ * by choosing another command, since which one they meant is theirs.
+ *
+ * Says nothing of a device it cannot read: one `setup` does not hold, one the catalogue does not serve, and a command
+ * the device does not have at all, each of which the check says otherwise and the build refuses on first.
+ *
+ * @privateRemarks
+ * R34; R78.
+ */
+export function screenCommandRefusals(
+  setup: Recipe,
+  catalogue: CatalogueSource | undefined,
+  hardKeys: readonly HardKey[],
+): BuildRefusal[] {
+
+  if (catalogue === undefined) return [];
+  const screens = new Map<string, { readonly all: ReadonlySet<string>; readonly screen: ReadonlySet<string> } | undefined>();
+  const screenOf = (name: string) => {
+    if (!screens.has(name)) screens.set(name, deviceScreenOf(setup, catalogue, hardKeys, name));
+    return screens.get(name);
+  };
+
+  const refused: BuildRefusal[] = [];
+  for (const activity of setup.activities) {
+    for (const item of activity.screen ?? []) {
+      if (!('device' in item)) continue;
+      const read = screenOf(item.device);
+      if (read === undefined || !read.all.has(item.command) || read.screen.has(item.command)) continue;
+      refused.push({
+        owner: { activity: activity.name },
+        code: 'not-on-this-model',
+        message: `activity ${activity.name}'s screen shows ${item.device}'s ${item.command}, which ${item.device}'s own `
+          + `screen on a ${setup.model.name} does not show, and an activity's screen shows only what its devices' own `
+          + 'screens show',
+      });
+    }
+  }
+
+  return refused;
+
+}
+
+/** A device's commands and those of them its own screen shows, or undefined where it cannot be read. */
+function deviceScreenOf(
+  setup: Recipe,
+  catalogue: CatalogueSource,
+  hardKeys: readonly HardKey[],
+  name: string,
+): { readonly all: ReadonlySet<string>; readonly screen: ReadonlySet<string> } | undefined {
+
+  const device = setup.devices.find((one) => one.name === name);
+  const at = device?.device.indexOf('/') ?? -1;
+  if (device === undefined || at <= 0) return undefined;
+  const entry = { manufacturer: device.device.slice(0, at), model: device.device.slice(at + 1) };
+  try {
+    return {
+      all: new Set(catalogueCommandsCarried(catalogue, entry.manufacturer, entry.model).map((one) => one.name)),
+      screen: new Set(catalogueScreenCommands(catalogue, entry, hardKeys)),
+    };
+  } catch (error) {
+    if (error instanceof ArchiveError || error instanceof ComposeError) return undefined;
+    throw error;
+  }
+
+}
+
+/**
+ * What a screen family's build from a recipe refuses that only the person can settle, `Family.buildRefusals`: the
+ * favourite channels it writes none of, `unwrittenFavourites`, and an activity's screen command its device's own
+ * screen does not show, `screenCommandRefusals`, by the family's keys. The Harmony One's and the 600, 650 and 700's,
+ * whose builds both run `composeSetupParts`.
+ */
+export function screenFamilyRefusals(
+  recipe: Recipe,
+  catalogue: CatalogueSource | undefined,
+  hardKeys: readonly HardKey[],
+): BuildRefusal[] {
+  return [...unwrittenFavourites(recipe), ...screenCommandRefusals(recipe, catalogue, hardKeys)];
 }
 
 /**

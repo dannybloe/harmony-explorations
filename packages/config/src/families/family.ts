@@ -12,7 +12,7 @@
  */
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { HardKey } from '../compose/devicemode.ts';
-import type { Recipe } from '../recipe/recipe.ts';
+import type { BuildRefusal, Recipe } from '../recipe/recipe.ts';
 import type { FamilyMaps } from './maps.ts';
 import type { FamilySettings } from './settings.ts';
 import type { ActivityKeyRules, DeviceScreenItem } from '../compose/activityroles.ts';
@@ -538,6 +538,24 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * whose build refuses no name, or whose judgement is not stated yet, leaves it out, and `check` says nothing.
    */
   readonly nameRefusal?: (recipe: Recipe, skin: number, owner: 'device' | 'activity', name: string) => string | undefined;
+  /**
+   * **What the build from `recipe` refuses that only the person can settle**, each in the words the build refuses it
+   * with, `BuildRefusal`: asked by the toolkit's `check`, so a document a build refuses is listed before the build, and
+   * answered by the rule functions the family's own build refuses by, never by a copy of them. `recipe` is the one the
+   * build reads, the activities that take no part taken out, `skin` the model's, and `catalogue` the devices'
+   * definitions it builds from,
+   * the recipe's own over an archive given, undefined where neither is: a rule that needs a device's commands then
+   * says nothing of it, since the build refuses on the missing source first. **Optional**: a family whose build refuses
+   * nothing of the kind leaves it out.
+   *
+   * @privateRemarks
+   * R78.
+   */
+  readonly buildRefusals?: (
+    recipe: Recipe,
+    skin: number,
+    catalogue: CatalogueSource | undefined,
+  ) => readonly BuildRefusal[];
   /**
    * A recipe's choices over the family's defaults, checked: what `composeSetup`
    * composes with when a recipe states choices, so a recipe's look reaches every builder the setup runs. Refuses a

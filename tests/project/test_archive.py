@@ -91,10 +91,13 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # is the packed packages attached to a GitHub release under the prefix @freeharmony-sdk, two packages are renamed
 # before it, no released package depends on the lab, and a local override to the folder next door is for
 # development only. The digest before it was 162a5edf.
-DECISIONS_DIGEST = "eebede5e38eece97f9a9506281070684f2c52c2ff6e8524dbe0be94cb89e0b2c"
+# Repinned for decision 46, a new entry: favourites belong to the device whose codes tune them, an activity shows
+# those of the device it changes channels with, and nothing moves them to another activity. The digest before it was
+# eebede5e.
+DECISIONS_DIGEST = "88a6f4aa58277ba3f2be42a58430bb9b0c36be9231024aa35307a696b83de893"
 
 SECTIONS = 436
-DECISIONS = 45
+DECISIONS = 46
 
 
 def anchor_problems(findings, decisions):

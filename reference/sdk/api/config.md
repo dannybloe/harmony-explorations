@@ -272,8 +272,10 @@ interface RecipeActivity {
    */
   readonly opensOn?: string;
   /**
-   * Whether this activity holds the favourite channels: at most one activity of a document says true. Absent is
-   * the family's default, false says this one does not. Version 2.
+   * Whether this activity shows the favourite channels, at most one activity of a document saying true. A favourite
+   * belongs to the device whose codes tune it, and the activity shows those of the device it changes channels with,
+   * its `ChannelChanging` role, so the mark shows nothing while the activity has no such device, `favouritesShownBy`.
+   * Absent and false alike leave this activity showing none, and no rule gives them to another. Version 2.
    */
   readonly favourites?: boolean;
   /**
@@ -494,8 +496,10 @@ name, and each channel as **text**, because Logitech's service holds a channel a
 zero is a channel of its own ("07" is not "7"), [`reference/logitech/service.md`](../../logitech/service.md), "Button maps". A digit,
 a dot or a dash only, the characters MyHarmony's favourites screen reads a channel number for.
 
-**Built by nothing yet**: every build refuses a recipe that states any, since none writes a favourite channel,
-rather than build a configuration without what the recipe asked for.
+**Built for the Harmony 300 and 350 alone**, whose build composes them onto the device's map. Every other family's
+build refuses a recipe that states any, since none of them writes a favourite channel, rather than build a
+configuration without what the recipe asked for, and `check` lists them for those models from the same rule,
+[`Family.buildRefusals`](config-types.md#family).
 
 ### `RecipeIds`
 
@@ -1154,6 +1158,15 @@ interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
    * build reads none from a document.
    */
   readonly settings?: FamilySettings;
+  /**
+   * What the build from a recipe refuses that only the person can settle, `BuildRefusal`: the same member a compiled
+   * family carries, `Family.buildRefusals`, so `check` asks it the same way of every model.
+   */
+  readonly buildRefusals?: (
+    recipe: Recipe,
+    skin: number,
+    catalogue: CatalogueSource | undefined,
+  ) => readonly BuildRefusal[];
 }
 ```
 
@@ -1161,7 +1174,7 @@ A family whose remotes are given documents. Every change returns the whole set, 
 documents it changed in place of the ones it was given and every other as given, so a caller never merges.
 Each member refuses what the family's composer or reader refuses, with that refusal.
 
-Uses [`DocumentTypes`](#documenttypes), [`FamilyMaps`](config-types.md#familymaps), [`FamilySettings`](config-types.md#familysettings).
+Uses [`DocumentTypes`](#documenttypes), [`FamilyMaps`](config-types.md#familymaps), [`FamilySettings`](config-types.md#familysettings), [`Recipe`](#recipe), [`CatalogueSource`](#cataloguesource), [`BuildRefusal`](config-types.md#buildrefusal).
 
 ### `DocumentTypes`
 

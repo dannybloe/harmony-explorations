@@ -8,10 +8,10 @@
  * refused rather than given a place this family would have to invent.
  */
 import { ComposeError } from '../../shared/core.ts';
-import { recipeToBuild, type Recipe } from '../../recipe/recipe.ts';
+import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
 import type { RecipeSources } from '../family.ts';
 import { buildEmptyNoScreenConfiguration } from './empty.ts';
-import { buildNoScreenSetup, type DevicePlace } from './setup.ts';
+import { buildNoScreenSetup, devicePlaceRefusals, type DevicePlace, watchTvRefusals } from './setup.ts';
 
 export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
   // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
@@ -21,10 +21,47 @@ export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: Recipe
     return buildEmptyNoScreenConfiguration({ skin, builtAt: sources.builtAt }).bytes;
   }
   if (sources.archive === undefined) throw new ComposeError('the Harmony 300 and 350 compose their devices from the catalogue, and no archive was given');
+  // What the person has to settle, refused before anything is composed in the words the toolkit's check lists it with,
+  // `noScreenBuildRefusals`.
+  const refused = noScreenBuildRefusals(recipe)[0];
+  if (refused !== undefined) throw new ComposeError(refused.message);
+
+  return buildNoScreenSetup(sources.archive, { recipe, keys: devicePlacesOf(recipe), builtAt: sources.builtAt }).bytes;
+}
+
+/**
+ * **What the Harmony 300 and 350's build from `recipe` refuses that only the person can settle**,
+ * `Family.buildRefusals`: a device with no device key, the places its key gives the devices, `devicePlaceRefusals`,
+ * and Watch TV with no device or two to end in, `watchTvRefusals`. `recipe` is the one the build reads, the activities
+ * that take no part taken out; nothing here needs a device's commands.
+ *
+ * @privateRemarks
+ * R78.
+ */
+export function noScreenBuildRefusals(recipe: Recipe): BuildRefusal[] {
+  const unplaced = recipe.devices
+    .filter((device) => device.key === undefined)
+    .map((device): BuildRefusal => ({
+      owner: { device: device.name },
+      code: 'invalid',
+      message: `device ${device.name} states no device key, which the Harmony 300 and 350 need for every device`,
+    }));
+
+  return [
+    ...unplaced,
+    ...devicePlaceRefusals(recipe.devices.map((device) => device.name), devicePlacesOf(recipe)),
+    ...watchTvRefusals(recipe),
+  ];
+
+}
+
+/** Each device's place, as the recipe's device key states it, a short press where it names none. */
+function devicePlacesOf(recipe: Recipe): Record<string, DevicePlace> {
   const keys: Record<string, DevicePlace> = {};
   for (const device of recipe.devices) {
-    if (device.key === undefined) throw new ComposeError(`device ${device.name} states no device key, which the Harmony 300 and 350 need for every device`);
-    keys[device.name] = { place: device.key.place, press: device.key.press ?? 'short' };
+    if (device.key !== undefined) keys[device.name] = { place: device.key.place, press: device.key.press ?? 'short' };
   }
-  return buildNoScreenSetup(sources.archive, { recipe, keys, builtAt: sources.builtAt }).bytes;
+
+  return keys;
+
 }

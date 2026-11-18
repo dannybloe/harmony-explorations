@@ -52,7 +52,7 @@
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { type Container, parse } from '../../container/gspm.ts';
 import { devices } from '../../inventory/inventory.ts';
-import { type Recipe, recipeToBuild, statedKeys } from '../../recipe/recipe.ts';
+import { type BuildRefusal, type Recipe, recipeToBuild, statedKeys } from '../../recipe/recipe.ts';
 import { ComposeError, nameOfLabel } from '../../shared/core.ts';
 import { notBuilt } from '../../support/contract.ts';
 import { type ComposedNoScreenActivity, composeNoScreenActivity, type NoScreenActivityDevice, WATCH_TV_SCAN } from './activity.ts';
@@ -132,15 +132,14 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
   // Every device's place, checked before anything is composed: one device per place, and a device the configuration
   // holds already on the place the setup gives it.
   const held = new Map(devices(c).flatMap((one) => (one.name === undefined || one.group === undefined ? [] : [[one.name, one.group] as const])));
-  const taken = new Map<number, string>();
   for (const name of names) {
-    const where = keys[name];
-    if (where === undefined) throw new ComposeError(`the keys give ${name} no place`);
-    if (DEVICE_KEYS[where.place] === undefined) throw new ComposeError(`${name}'s place is 0 to ${DEVICE_KEYS.length - 1}, not ${where.place}`);
-    const group = groupOfPlace(where);
-    const other = taken.get(group);
-    if (other !== undefined) throw new ComposeError(`${name} and ${other} are both on group ${group}`);
-    taken.set(group, name);
+    if (keys[name] === undefined) throw new ComposeError(`the keys give ${name} no place`);
+  }
+
+  const placed = devicePlaceRefusals(names, keys)[0];
+  if (placed !== undefined) throw new ComposeError(placed.message);
+  for (const name of names) {
+    const group = groupOfPlace(keys[name]!);
     const there = held.get(nameOfLabel(name));
     if (there !== undefined && there !== group) {
       throw new ComposeError(`the configuration holds ${name} on group ${there}, and the keys put it on group ${group}`);
@@ -207,6 +206,78 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
 }
 
 /**
+ * **Where the devices' keys put them that a build cannot compose**, one refusal per device, in the words the build
+ * refuses with before anything is composed: a place that is no device key, two devices on one press of one key, and a
+ * device on a key's long press with no device on its short press, since the long press is a key's second device and a
+ * key reached by a long press alone is one no compile shows; a device with no place at all is the caller's to say, and
+ * is passed over here. Only the person can settle any of them: which device goes on which key is theirs, and a device
+ * moved to the short press would answer another press than the one they chose.
+ *
+ * @privateRemarks
+ * R13; R78.
+ */
+export function devicePlaceRefusals(
+  names: readonly string[],
+  keys: Readonly<Record<string, DevicePlace | undefined>>,
+): BuildRefusal[] {
+
+  const refused: BuildRefusal[] = [];
+  const say = (name: string, message: string): void => {
+    refused.push({ owner: { device: name }, code: 'invalid', message });
+  };
+
+  const taken = new Map<number, string>();
+  for (const name of names) {
+    const where = keys[name];
+    if (where === undefined) continue;
+    if (DEVICE_KEYS[where.place] === undefined) {
+      say(name, `${name}'s place is 0 to ${DEVICE_KEYS.length - 1}, not ${where.place}`);
+      continue;
+    }
+    const group = groupOfPlace(where);
+    const other = taken.get(group);
+    if (other !== undefined) say(name, `${name} and ${other} are both on group ${group}`);
+    else taken.set(group, name);
+  }
+  for (const name of names) {
+    const where = keys[name];
+    if (where?.press !== 'long' || DEVICE_KEYS[where.place] === undefined) continue;
+    const short = names.some((other) => keys[other]?.place === where.place && keys[other]?.press !== 'long');
+    if (!short) {
+      say(name, `${name} is on the long press of the ${DEVICE_KEYS[where.place]!.place} device key, and no device is on `
+        + 'its short press, which a long press needs');
+    }
+  }
+
+  return refused;
+
+}
+
+/**
+ * **Watch TV with no device or two to end in**, in the words the build refuses with before anything is composed: the
+ * activity ends in the map of the device its `ChannelChanging` role names, which is what Logitech's compiles select at
+ * its end, `activity.ts`, and no compile of the family shows which map it would end in with none or with two. Only the
+ * person can settle it, by giving one device the role, since which device's channels Watch TV changes is theirs.
+ *
+ * @privateRemarks
+ * decision 44; R78.
+ */
+export function watchTvRefusals(recipe: Recipe): BuildRefusal[] {
+  const activity = recipe.activities[0];
+  if (activity === undefined) return [];
+
+  const channel = activity.devices.filter((one) => one.roles.includes('ChannelChanging'));
+  if (channel.length === 1) return [];
+
+  return [{
+    owner: { activity: activity.name },
+    code: 'invalid',
+    message: `${activity.name} gives ${channel.length} devices the ChannelChanging role, and Watch TV ends in the map of one`,
+  }];
+
+}
+
+/**
  * The order the devices are composed in: the setup's, each device held back only until what it needs is there, the
  * module comment's first step. A device is ready once its key's short press device is there, for a long press, and
  * once the device whose volume it sends is there; each round takes the first ready device in the setup's order, so
@@ -244,10 +315,10 @@ function compositionOrder(missing: readonly string[], kept: readonly string[], k
  */
 function activityOf(recipe: Recipe): { devices: NoScreenActivityDevice[]; channel: string } {
   const activity = recipe.activities[0]!;
+  const refused = watchTvRefusals(recipe)[0];
+  if (refused !== undefined) throw new ComposeError(refused.message);
+
   const channel = activity.devices.filter((one) => one.roles.includes('ChannelChanging'));
-  if (channel.length !== 1) {
-    throw new ComposeError(`${activity.name} gives ${channel.length} devices the ChannelChanging role, and Watch TV ends in the map of one`);
-  }
   return {
     devices: activity.devices.map((one) => {
       if (one.input === undefined) return { name: one.device };

@@ -2305,7 +2305,8 @@
      }
     }
    ],
-   "opensOn": "Favorites"
+   "opensOn": "Favorites",
+   "favourites": true
   },
   {
    "id": "a2",

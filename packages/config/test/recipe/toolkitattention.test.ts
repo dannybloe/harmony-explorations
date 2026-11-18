@@ -9,12 +9,14 @@
  *   document with that activity removed builds, and `leftOut` names it by id and name. The control for "left out" is the
  *   build of the document as it was, which differs; the control for "named" is that build's `leftOut`, empty. Switched
  *   on again the document is the one it was, so its id is the one it had and every build follows.
- * * **On a Harmony Touch the favourite channels go to the first activity left that can hold them**: with Watch TV
- *   switched off they go to Switch Box, the one other activity with a channel changing role, and every other activity
- *   keeps the id it was built with; with both off no activity holds them, and the set still builds.
- * * **Switching off the activity that holds the favourite channels says who holds them while it is off**: on a Harmony
- *   Touch by the family's own rule, Switch Box after Watch TV, and then none; on a Harmony One the one the document
- *   states, none. The control is switching off an activity that holds none, which says nothing.
+ * * **On a Harmony Touch the favourite channels go to no other activity when the one showing them is switched off**,
+ *   decision 46: with Watch TV switched off no activity is marked as showing them, Switch Box, the other activity
+ *   changing channels, included, every other activity keeps the id it was built with, and the set builds, the checks a
+ *   sync makes before it is sent finding nothing the whole set does not. The control is the rule decision 46 replaced, which gave them to Switch Box.
+ * * **Switching off the activity that shows the favourite channels says that no activity shows them while it is off**,
+ *   on a Harmony Touch and a Harmony One alike, and switching off Switch Box afterwards says nothing, since it shows
+ *   none. The controls are an activity that shows none, which says nothing, and the replaced rule's sentence naming
+ *   Switch Box, which is not said.
  * * **The limit on activities counts those switched on**: on a Harmony 350, which takes one, an activity can be added
  *   once the one there is switched off, `check` lists no problem and the build builds, while switching the first on
  *   again is refused as over the limit; the control is the same document with both on, which `check` lists.
@@ -30,8 +32,8 @@
  *   the limit, and with the first switched off the same change is taken. The control is adding one with a device,
  *   refused.
  * * **Losing its last device keeps the activity and says it is now left out**: through `setActivity` on a Harmony One,
- *   an effect at the activity, and on a Harmony Touch the activity holding the favourite channels says who holds them
- *   while it uses no device; through `remove` of the device, the activity kept, marked, and the same effect after its
+ *   an effect at the activity, and on a Harmony Touch the activity showing the favourite channels says that none shows
+ *   them while it uses no device; through `remove` of the device, the activity kept, marked, and the same effect after its
  *   mark, while another activity that used the device and keeps others says nothing of it, nor one already switched off.
  * * **Removing a device marks every activity that used it**, with every press of the activity whose answer the removal
  *   changed, read off the model's maps before and after, what each did and what it does now; on the two models whose
@@ -179,7 +181,7 @@ test('on the Harmony One and 650 an activity switched off builds what the docume
   switchedOffBuildsAsRemoved(BUILT_IN_THE_SLOW_TIER);
 });
 
-test('on a Harmony Touch the favourite channels go to the first activity left that can hold them, and every id stays', () => {
+test('on a Harmony Touch the favourite channels go to no other activity when the one showing them is switched off, and every id stays', () => {
   const document = reference('touch-test');
   const shown = (built: Built): string[] => harmonyTouch.readConfiguration((built as Extract<Built, { kind: 'documents' }>).documents).activities
     .map((one: Json) => `${one.id} ${one.name}${one.tuningDefault === true ? ' favourites' : ''}`);
@@ -188,28 +190,34 @@ test('on a Harmony Touch the favourite channels go to the first activity left th
   ]);
   const tvOff = recipe.setActivity(document, 'a1', { enabled: false }).document;
   const one = build(tvOff);
-  assert.deepEqual(shown(one), ['900000202 Watch a Blu-ray', '900000203 Listen to Music', '900000204 Switch Box favourites', '900000205 Play a Game']);
+  // The rule decision 46 replaced gave them to Switch Box, the first activity left changing channels: the control.
+  const replaced = ['900000202 Watch a Blu-ray', '900000203 Listen to Music', '900000204 Switch Box favourites', '900000205 Play a Game'];
+  assert.notDeepEqual(shown(one), replaced);
+  assert.deepEqual(shown(one), ['900000202 Watch a Blu-ray', '900000203 Listen to Music', '900000204 Switch Box', '900000205 Play a Game']);
   assert.deepEqual(one.leftOut, [{ id: 'a1', name: 'Watch TV', reason: 'switched-off' }]);
-  // With the two that can hold them both off, none does, and the set still builds.
-  const two = build(recipe.setActivity(tvOff, 'a4', { enabled: false }).document);
-  assert.deepEqual(shown(two), ['900000202 Watch a Blu-ray', '900000203 Listen to Music', '900000205 Play a Game']);
-  assert.deepEqual(two.leftOut, [{ id: 'a1', name: 'Watch TV', reason: 'switched-off' }, { id: 'a4', name: 'Switch Box', reason: 'switched-off' }]);
+  // A set with no activity marked adds nothing to what the checks a sync makes before sending find: the same findings
+  // as the set built whole, the household address of the account this test builds with among them.
+  const findings = (built: Built): unknown => harmonyTouch.refusalsBeforeASync((built as Extract<Built, { kind: 'documents' }>).documents);
+  assert.deepEqual(findings(one), findings(build(document)));
 });
 
-test('switching off the activity holding the favourite channels says who holds them while it is off, by the family\'s rule or the document\'s', () => {
+test('switching off the activity showing the favourite channels says that no activity shows them while it is off, on a Touch and a One alike', () => {
   const touch = reference('touch-test');
   const tvOff = kept(touch, () => recipe.setActivity(touch, 'a1', { enabled: false }));
   assert.deepEqual(tvOff.effects, [{ place: { kind: 'activity', activity: 'a1' }, effect: 'changed',
-    message: 'activity Watch TV held the favourite channels, and while it is switched off activity Switch Box holds them' }]);
-  assert.deepEqual(recipe.setActivity(tvOff.document, 'a4', { enabled: false }).effects.map((one) => one.message),
-    ['activity Switch Box held the favourite channels, and while it is switched off no activity holds them']);
-  // The control: an activity holding none says nothing switched off.
+    message: 'activity Watch TV showed the favourite channels, and while it is switched off no activity shows them' }]);
+  // Switch Box, which the replaced rule gave them to, shows none, so switching it off says nothing: the control.
+  assert.deepEqual(recipe.setActivity(tvOff.document, 'a4', { enabled: false }).effects, []);
+  // An activity showing none says nothing switched off.
   assert.deepEqual(recipe.setActivity(touch, 'a3', { enabled: false }).effects, []);
-  // A family with no rule of its own: the hold the document states, here on the One, which then has none.
-  const one = recipe.setActivity(reference('one-test'), 'a2', { favourites: true }).document;
-  assert.deepEqual(recipe.setActivity(one, 'a2', { enabled: false }).effects.map((each) => each.message),
-    ['activity Film kijken held the favourite channels, and while it is switched off no activity holds them']);
-  assert.deepEqual(recipe.setActivity(one, 'a1', { enabled: false }).effects, []);
+  // On the One the same: TV kijken marked, which changes channels with the KPN, and none shows them while it is off.
+  const one = recipe.setActivity(reference('one-test'), 'a1', { favourites: true }).document;
+  assert.deepEqual(recipe.setActivity(one, 'a1', { enabled: false }).effects.map((each) => each.message),
+    ['activity TV kijken showed the favourite channels, and while it is switched off no activity shows them']);
+  assert.deepEqual(recipe.setActivity(one, 'a5', { enabled: false }).effects, []);
+  // A mark on an activity with no device changing channels shows nothing, so switching it off says nothing.
+  const film = recipe.setActivity(reference('one-test'), 'a2', { favourites: true }).document;
+  assert.deepEqual(recipe.setActivity(film, 'a2', { enabled: false }).effects, []);
 });
 
 test('on a Harmony 350 the limit on activities counts those switched on, in addActivity, setActivity, check and the build alike', () => {
@@ -318,10 +326,10 @@ test('an activity that loses its last device is kept, and the change says a buil
   const off = recipe.setActivity(one, 'a5', { enabled: false }).document;
   assert.equal(recipe.setActivity(off, 'a5', { devices: [] }).effects.some((each) => each.message.includes('uses no device')), false);
 
-  // On a Harmony Touch, the activity holding the favourite channels says who holds them while it uses no device.
+  // On a Harmony Touch, the activity showing the favourite channels says that none shows them while it uses no device.
   const touch = reference('touch-test');
   assert.deepEqual(recipe.setActivity(touch, 'a1', { devices: [] }).effects.slice(-2).map((each) => each.message), [
-    noDeviceNow('Watch TV'), 'activity Watch TV held the favourite channels, and while it uses no device activity Switch Box holds them',
+    noDeviceNow('Watch TV'), 'activity Watch TV showed the favourite channels, and while it uses no device no activity shows them',
   ]);
 
   // Through remove of the device: the activity kept and marked, and the same effect after its mark; TV kijken, which
