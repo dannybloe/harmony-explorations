@@ -1205,3 +1205,19 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    an application has no lab, so what a released package needs it is given by its caller. **While developing, an
    application may point at the folder next door or at the packed files built locally**; what it commits names a
    released version. The first version is 0.1.0, a number that says the outside may still change.
+
+46. <a id="d46"></a>**Favourites belong to the device whose codes tune them, and nothing moves them to another
+   device.** *Taken on 18 November 2026.* A favourite sends a device's own commands, so it is that device's: an
+   activity shows the favourites of the device it changes channels with, and holds none of its own. **Removing that
+   device removes its favourites**, on every model, the Harmony Touch included, and the change says so. **Switching off
+   or removing the activity that showed them moves nothing**: no rule hands the favourites to another activity, since
+   another activity changes channels with another device and the same numbers would then go to a device nobody chose;
+   the person chooses again, and the change says that no activity shows them now. This replaces the rule the toolkit
+   had, which moved the Harmony Touch's favourites to the first activity left with a channel changing device; that rule
+   was this project's own and never measured against Logitech's software. The Touch's own documents mark the one
+   activity whose channel changing device tunes them, `IsTuningDefault`, so on that model the mark follows the
+   document's device and is dropped with it. The aim behind it is one model of a setup for every remote, which each
+   model's capabilities narrow, rather than a model per family.
+
+   **Not decided here**: favourites that are more than channels. The application is expected to make favourites more
+   generic than a channel number; when that is designed, it is a decision of its own.
