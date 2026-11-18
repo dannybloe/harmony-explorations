@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 49, of which 28 its own or its family's work, 16 the FHSDK's work alone and 5 a run on a unit alone.
+Open: 49, of which 32 its own or its family's work, 11 the FHSDK's work alone and 6 a run on a unit alone.
 
 ## The whole configuration
 
@@ -26,7 +26,7 @@ Open: 49, of which 28 its own or its family's work, 16 the FHSDK's work alone an
 
 - [ ] R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. (waits on the FHSDK and its family)
 - [ ] R11 Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. (waits on its family)
-- [ ] R13 Remove a device, and say and settle what happens to the activities and favourites that used it. (waits on the FHSDK)
+- [ ] R13 Remove a device, and say and settle what happens to the activities and favourites that used it. (waits on a run on a unit)
 - [ ] R14 Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. (waits on the FHSDK and its family)
 - [ ] R15 Set how a device changes inputs and which inputs it has. (waits on the FHSDK and its family)
 - [ ] R16 Set a device's delays, and put them back to their defaults. (waits on the FHSDK)
@@ -41,10 +41,10 @@ Open: 49, of which 28 its own or its family's work, 16 the FHSDK's work alone an
 - [ ] R22 Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. (waits on its family)
 - [x] R23 Set each device's input in an activity, or leave it alone.
 - [ ] R24 Include a pass through device in an activity. (waits on its family)
-- [ ] R26 Remove an activity. (waits on the FHSDK)
+- [ ] R26 Remove an activity. (waits on a run on a unit)
 - [ ] R27 Give an activity an icon. (waits on the FHSDK)
 - [ ] R28 Order the activity menu and an activity's device list. (waits on its family)
-- [ ] R30 Add steps to an activity's start and end: commands, pauses, a sequence. (waits on the FHSDK)
+- [ ] R30 Add steps to an activity's start and end: commands, pauses, a sequence. (waits on its family)
 - [ ] R90 Choose the order in which an activity switches its devices on and off. (waits on the FHSDK and its family)
 - [ ] R91 Choose the screen an activity opens on, where the remote has more than one. (find out first)
 - [ ] R92 Switch an activity off, so the remote is given everything but it and is told which was left out, and on again as it was. (waits on a run on a unit)
@@ -52,13 +52,13 @@ Open: 49, of which 28 its own or its family's work, 16 the FHSDK's work alone an
 
 ## Keys and screens
 
-- [ ] R31 Change what a key does in an activity: any command of its devices, a sequence, or nothing. (waits on the FHSDK)
+- [ ] R31 Change what a key does in an activity: any command of its devices, a sequence, or nothing. (waits on its family)
 - [x] R32 Change what a key does for a device in device mode, any device's command included, such as the receiver's volume in TV mode.
 - [ ] R33 Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. (waits on a run on a unit)
 - [ ] R34 Put commands on an activity's screen, labelled and ordered, across pages. (waits on its family)
-- [ ] R35 Put commands on a device's screen pages in device mode. (waits on the FHSDK)
+- [ ] R35 Put commands on a device's screen pages in device mode. (waits on its family)
 - [ ] R36 A screen button that opens a page of the user's own commands, and a button back. (waits on the FHSDK)
-- [ ] R37 Make a named sequence with pauses and put it on a key or the screen, within what the remote survives. (waits on a run on a unit)
+- [ ] R37 Make a named sequence with pauses and put it on a key or the screen, within what the remote survives. (waits on its family)
 - [ ] R40 Give an activity's touch gestures their commands. (find out first)
 - [ ] R41 Show every screen as the remote will draw it, before writing. (waits on a run on a unit)
 - [ ] R42 Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. (waits on its family)
@@ -67,7 +67,7 @@ Open: 49, of which 28 its own or its family's work, 16 the FHSDK's work alone an
 
 ## Favourites
 
-- [ ] R45 Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed. (waits on its family)
+- [ ] R45 Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed. (waits on the FHSDK and its family)
 - [ ] R46 A favourite with an icon. (waits on its family)
 
 ## Settings

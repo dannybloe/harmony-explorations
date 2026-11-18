@@ -68,7 +68,7 @@ Open: 39, of which 19 its own or its family's work, 9 the FHSDK's work alone and
 
 ## Favourites
 
-- [ ] R45 Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed. (waits on its family)
+- [ ] R45 Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed. (waits on the FHSDK and its family)
 - [x] R46 A favourite with an icon.
 
 ## Settings

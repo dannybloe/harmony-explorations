@@ -178,19 +178,19 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R13 Remove a device, and say and settle what happens to the activities and favourites that used it.
 
-* **Harmony One**, open, waiting on the FHSDK: Nothing removes a device or settles the activities and favourites that used it.
-* **Harmony 600**, open, waiting on the FHSDK: Nothing removes a device and settles the activities and favourites that used it.
-* **Harmony 650**, open, waiting on the FHSDK: Nothing removes a device and reports or settles the activities and favourites that used it.
-* **Harmony 700**, open, waiting on the FHSDK: A device goes only by rebuilding without it; nothing says or settles what happens to activities and favourites that used it.
-* **Harmony 525**, open, waiting on the FHSDK and its family: Nothing removes a device from a 525 configuration or settles its activities.
-* **Harmony 515**, open, waiting on the FHSDK and its family: Nothing removes a device from a 515 configuration or settles its activities.
-* **Harmony 885**, open, waiting on the FHSDK and its family: Nothing removes a device from an 885 configuration, or settles what used it.
-* **Harmony 785**, open, waiting on the FHSDK and its family: Nothing removes a device from a 785 configuration, or settles what used it.
-* **Harmony 300**, open, waiting on the FHSDK: Removing a device is tested on Logitech's compiles only, never run on a 300, and favourites using it are not settled.
-* **Harmony 350**, open, waiting on the FHSDK: Removal refuses devices that Watch TV or favourites use, and nothing settles them; no removal ran on the unit alone.
+* **Harmony One**, open, waiting on a run on a unit: The toolkit removes a device and settles every activity, key, screen entry, step and sequence that used it, tested on the One's reference document; no document a removal returned has been built and sent to the spare.
+* **Harmony 600**, open, waiting on a run on a unit: The toolkit's removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it; no document it returned has been built and sent to the 600.
+* **Harmony 650**, open, waiting on a run on a unit: The toolkit removes a device, settles everything that used it and marks each activity that used it, tested on the 650's reference document; no document a removal returned has been built and sent to the 650.
+* **Harmony 700**, open, waiting on a run on a unit: The toolkit's removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it; no document it returned has been built and sent to the 700.
+* **Harmony 525**, open, waiting on its family: The toolkit's removal is the same call for every model, but no family serves the 525, so no document of it is made or built.
+* **Harmony 515**, open, waiting on its family: The toolkit's removal is the same call for every model, but no family serves the 515, so no document of it is made or built.
+* **Harmony 885**, open, waiting on its family: The toolkit removes a device from a 885 document and settles what used it, but this family builds no configuration from a document yet.
+* **Harmony 785**, open, waiting on its family: The toolkit removes a device from a 785 document and settles what used it, but this family builds no configuration from a document yet.
+* **Harmony 300**, open, waiting on the FHSDK and its family: The toolkit removes a device and settles what used it, but on this family a removal can leave what the build refuses and the check passes, a long press device on a key with no short one or Watch TV with no device changing channels, measured on the 350's reference.
+* **Harmony 350**, open, waiting on the FHSDK and its family: The toolkit removes a device and settles what used it, but on the 350's reference four removals of nine left what the build refuses and the check passes: a long press device on a key with no short one, three times, and Watch TV with no device changing channels.
 * **Harmony Touch**, proven by `packages/config/test/families/harmony-touch/touch-removal.test.ts`, "taking out an activity and a device takes out everything naming them and changes nothing else". Shown on a unit in `packages/bench/test/harmony-touch/touch-removal-runs.test.ts`, `docs/test-notes/harmony-touch.md`.
-* **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing removes a device from an Elite's setup.
-* **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing removes a device from a hub's setup.
+* **Harmony Elite**, open, waiting on its family: The toolkit's removal is the same call for every model, but no family serves the Elite, so no document of it is made or built.
+* **Harmony Hub**, open, waiting on its family: The toolkit's removal is the same call for every model, but no family serves the hub, so no document of it is made or built.
 
 ### R14 Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held.
 
@@ -380,19 +380,19 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R26 Remove an activity.
 
-* **Harmony One**, open, waiting on the FHSDK: Nothing removes an activity from a configuration; only building a recipe without it would leave it out.
-* **Harmony 600**, open, waiting on the FHSDK: Nothing removes an activity from an existing setup, and no run on the 600 dropped one.
-* **Harmony 650**, open, waiting on the FHSDK: Nothing removes an activity; a rebuild without it is not tested as a removal and not shown on the 650.
-* **Harmony 700**, open, waiting on the FHSDK: A setup lacking one activity ran on the 700, but removal is only a rebuild from a smaller recipe, untested as such.
-* **Harmony 525**, open, waiting on the FHSDK and its family: Nothing removes an activity from a 525 configuration.
-* **Harmony 515**, open, waiting on the FHSDK and its family: Nothing removes an activity from a 515 configuration.
-* **Harmony 885**, open, waiting on the FHSDK and its family: Nothing removes an activity from an 885 configuration.
-* **Harmony 785**, open, waiting on the FHSDK and its family: Nothing removes an activity from a 785 configuration.
-* **Harmony 300**, open, waiting on the FHSDK: A configuration with no activity builds, but none was written to a 300.
-* **Harmony 350**, open, waiting on the FHSDK and its family: A setup with devices and no Watch TV was never built in a test or run on the unit.
+* **Harmony One**, open, waiting on a run on a unit: The toolkit removes an activity with its sequences, tested on the One's reference document, and a document without its last activity builds, held by the tests of an activity switched off; no such build has been sent to the spare.
+* **Harmony 600**, open, waiting on a run on a unit: The toolkit removes an activity with its sequences, the same call for every model, and a document without its last activity builds, held by the tests of an activity switched off; no such build has been sent to the 600.
+* **Harmony 650**, open, waiting on a run on a unit: The toolkit removes an activity with its sequences, and a 650 document without its last activity builds, held by the tests of an activity switched off; no such build was shown on the 650.
+* **Harmony 700**, open, waiting on a run on a unit: The toolkit removes an activity from any document, and a setup lacking one activity ran on the 700, but no document a removal returned has been built and sent to it.
+* **Harmony 525**, open, waiting on its family: The toolkit's removal is the same call for every model, but no family serves the 525, so no document of it is made or built.
+* **Harmony 515**, open, waiting on its family: The toolkit's removal is the same call for every model, but no family serves the 515, so no document of it is made or built.
+* **Harmony 885**, open, waiting on its family: The toolkit removes an activity from a 885 document, but this family builds no configuration from a document yet.
+* **Harmony 785**, open, waiting on its family: The toolkit removes an activity from a 785 document, but this family builds no configuration from a document yet.
+* **Harmony 300**, open, waiting on a run on a unit: The toolkit removes the one activity, and a configuration with no activity builds, but none was written to a 300.
+* **Harmony 350**, open, waiting on a run on a unit: The toolkit removes Watch TV, and a 350 document without it builds, held by the tests of an activity with no device; no such build was run on the unit.
 * **Harmony Touch**, proven by `packages/config/test/families/harmony-touch/touch-removal.test.ts`, "taking out an activity and a device takes out everything naming them and changes nothing else". Shown on a unit in `packages/bench/test/harmony-touch/touch-removal-runs.test.ts`, `docs/test-notes/harmony-touch.md`.
-* **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing removes an activity from an Elite's setup.
-* **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing removes an activity from a hub's setup.
+* **Harmony Elite**, open, waiting on its family: The toolkit's removal is the same call for every model, but no family serves the Elite, so no document of it is made or built.
+* **Harmony Hub**, open, waiting on its family: The toolkit's removal is the same call for every model, but no family serves the hub, so no document of it is made or built.
 
 ### R27 Give an activity an icon.
 
@@ -414,7 +414,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 * **Harmony One**, open, waiting on its family: The menu follows the recipe's order, but an activity's device list always puts its started devices first and cannot be ordered.
 * **Harmony 600**, open, waiting on its family: The menu follows the recipe's order, but no 600 run records the order shown, nor an activity's device list order.
-* **Harmony 650**, open, waiting on its family: The menu follows the recipe's order, an activity's device list order is not offered, and neither has a test note.
+* **Harmony 650**, open, waiting on its family: The menu follows the recipe's order and the toolkit moves an activity's devices, but the build fixes an activity's device list order, and neither has a test note.
 * **Harmony 700**, open, waiting on its family: The menu follows the recipe's order on the 700; an activity's device list order is fixed by the build, not chosen.
 * **Harmony 525**, open, waiting on its family: The 525 manual lets activities be reordered, and nothing builds the 525's activity menu.
 * **Harmony 515**, open, waiting on its family: Nothing builds the 515's activity menu.
@@ -444,19 +444,19 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R30 Add steps to an activity's start and end: commands, pauses, a sequence.
 
-* **Harmony One**, open, waiting on the FHSDK: Nothing adds commands, pauses or a sequence to an activity's start or end.
-* **Harmony 600**, open, waiting on the FHSDK: Extra commands, pauses or a sequence at an activity's start or end are not offered.
-* **Harmony 650**, open, waiting on the FHSDK: Nothing adds commands, pauses or a sequence to an activity's start or end.
-* **Harmony 700**, open, waiting on the FHSDK: Starts and ends are composed from the devices; adding commands, pauses or a sequence to them is not offered.
-* **Harmony 525**, open, waiting on the FHSDK and its family: Nothing builds an activity's start or end steps for the 525.
-* **Harmony 515**, open, waiting on the FHSDK and its family: Nothing builds an activity's start or end steps for the 515.
-* **Harmony 885**, open, waiting on the FHSDK and its family: An activity's start is not composed for the 885, so no steps can be added.
-* **Harmony 785**, open, waiting on the FHSDK and its family: An activity's start is not composed for the 785, so no steps can be added.
-* **Harmony 300**, open, waiting on the FHSDK: The activity composer takes devices and a channel device only; it adds no extra start or end steps.
-* **Harmony 350**, open, waiting on the FHSDK: Watch TV's steps are the devices' power and inputs only; extra commands, pauses or a sequence are not offered.
+* **Harmony One**, open, waiting on its family: The toolkit writes commands, pauses and a sequence into an activity's start and end, but the One's build reads none of them yet and refuses a document that states any.
+* **Harmony 600**, open, waiting on its family: The toolkit writes commands, pauses and a sequence into an activity's start and end, but this family's build reads none of them yet and refuses a document that states any.
+* **Harmony 650**, open, waiting on its family: The toolkit writes commands, pauses and a sequence into an activity's start and end, but this family's build reads none of them yet and refuses a document that states any.
+* **Harmony 700**, open, waiting on its family: Starts and ends are composed from the devices; the toolkit writes commands, pauses and a sequence into them, which this family's build does not read yet and refuses.
+* **Harmony 525**, open, waiting on its family: No family serves the 525, so nothing builds an activity's start or end steps for it.
+* **Harmony 515**, open, waiting on its family: No family serves the 515, so nothing builds an activity's start or end steps for it.
+* **Harmony 885**, open, waiting on its family: An activity's start is not composed for the 885, so no step the toolkit writes into it is built.
+* **Harmony 785**, open, waiting on its family: An activity's start is not composed for the 785, so no step the toolkit writes into it is built.
+* **Harmony 300**, open, waiting on its family: The activity composer takes devices and a channel device only: the toolkit writes extra steps into the document, which this family's build does not read and refuses.
+* **Harmony 350**, open, waiting on its family: Watch TV's steps are the devices' power and inputs only: the toolkit writes extra steps into the document, which this family's build does not read and refuses.
 * **Harmony Touch**, proven by `packages/config/test/families/harmony-touch/touch-activity-add.test.ts`, "an activity described by its devices composes and reads back: devices in order with their input, steps, its map by the engine's identifier, no finding". Shown on a unit in `packages/bench/test/harmony-touch/touch-activity-runs.test.ts`, `docs/test-notes/harmony-touch.md`.
-* **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing adds steps to an activity's start or end in an Elite's setup.
-* **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing adds steps to an activity's start or end in a hub's setup.
+* **Harmony Elite**, open, waiting on its family: No family serves the Elite, so nothing builds the steps the toolkit writes into an activity's start or end.
+* **Harmony Hub**, open, waiting on its family: No family serves the hub, so nothing builds the steps the toolkit writes into an activity's start or end.
 
 ### R90 Choose the order in which an activity switches its devices on and off.
 
@@ -526,34 +526,34 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R31 Change what a key does in an activity: any command of its devices, a sequence, or nothing.
 
-* **Harmony One**, open, waiting on the FHSDK: A sequence on a key is refused; a recipe gives an activity's key a command of one of its devices or nothing, built and heard on the spare.
-* **Harmony 600**, open, waiting on the FHSDK: A recipe cannot state a key binding in an activity; the keypad comes from roles only.
-* **Harmony 650**, open, waiting on the FHSDK: A recipe states no keypad binding for an activity; an edit can only repoint a key the activity already binds.
-* **Harmony 700**, open, waiting on the FHSDK: A recipe cannot override what a key does in an activity on this family.
-* **Harmony 525**, open, waiting on the FHSDK and its family: Nothing changes an activity key binding in a 525 configuration.
-* **Harmony 515**, open, waiting on the FHSDK and its family: Nothing changes an activity key binding in a 515 configuration.
-* **Harmony 885**, open, waiting on the FHSDK and its family: An activity's key map is not composed for the 885.
-* **Harmony 785**, open, waiting on the FHSDK and its family: An activity's key map is not composed for the 785.
-* **Harmony 300**, open, waiting on the FHSDK: Watch TV ends in the channel device's map; nothing gives the activity a key map of its own.
-* **Harmony 350**, open, waiting on the FHSDK: Watch TV ends in one device's map and the recipe cannot change what a key does there.
+* **Harmony One**, open, waiting on its family: A recipe gives an activity's key a command of one of its devices or nothing, built and heard on the spare; a sequence on a key the toolkit writes, and the One's build refuses it.
+* **Harmony 600**, open, waiting on its family: The keypad comes from roles only: this family states no maps yet, so the toolkit's setKey answers not built and the build refuses a document that chooses a key.
+* **Harmony 650**, open, waiting on its family: The keypad comes from roles only: this family states no maps yet, so the toolkit's setKey answers not built and the build refuses a document that chooses a key; an edit can only repoint a key the activity already binds.
+* **Harmony 700**, open, waiting on its family: A recipe cannot override what a key does in an activity on this family: it states no maps yet, so the toolkit's setKey answers not built and the build refuses a document that chooses a key.
+* **Harmony 525**, open, waiting on its family: No family serves the 525, so nothing changes an activity's key binding in a configuration of it.
+* **Harmony 515**, open, waiting on its family: No family serves the 515, so nothing changes an activity's key binding in a configuration of it.
+* **Harmony 885**, open, waiting on its family: An activity's key map is not composed for the 885.
+* **Harmony 785**, open, waiting on its family: An activity's key map is not composed for the 785.
+* **Harmony 300**, open, waiting on its family: Watch TV ends in the channel device's map, and this family states no maps yet, so the toolkit's setKey answers not built.
+* **Harmony 350**, open, waiting on its family: Watch TV ends in one device's map, and this family states no maps yet, so the toolkit's setKey answers not built.
 * **Harmony Touch**, proven by `packages/config/test/families/harmony-touch/touch-activity-add.test.ts`, "an activity described by its devices composes and reads back: devices in order with their input, steps, its map by the engine's identifier, no finding"; `packages/config/test/families/harmony-touch/touch-setup.test.ts`, "a whole setup composes and reads back: devices from their catalogue record with what the person chose, maps in the ordered form, an activity with the favourites, a channel step and a sequence". Shown on a unit in `packages/bench/test/harmony-touch/touch-activity-runs.test.ts`, `packages/bench/test/harmony-touch/touch-setup-runs.test.ts`, `docs/test-notes/harmony-touch.md`.
-* **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing changes what a key does in an activity on an Elite; its keys are not read.
+* **Harmony Elite**, open, waiting on its family: No family serves the Elite, so nothing changes what a key does in an activity on it; its keys are not read.
 * **Harmony Hub**, unknown: A hub has no keys of its own; how its setup carries the key maps of a remote paired to it is not read.
 
 ### R32 Change what a key does for a device in device mode, any device's command included, such as the receiver's volume in TV mode.
 
 * **Harmony One**, proven by `packages/config/test/families/harmony-one/onerecipekeys.test.ts`, "three keys chosen, two activity keys and the television's volume up in device mode, are the only keys of every map that change, each sending the command named". Shown on a unit in `packages/bench/test/harmony-one/one-key-choices-runs.test.ts`, `docs/test-notes/harmony-one.md#four-keys-chosen-in-a-document`.
-* **Harmony 600**, open, waiting on the FHSDK: Device mode's map comes from the catalogue only; a recipe cannot change what a key sends there.
-* **Harmony 650**, open, waiting on the FHSDK: Nothing changes what a key sends in a device's own map.
-* **Harmony 700**, open, waiting on the FHSDK: A recipe cannot change a key or a screen button in device mode on this family.
-* **Harmony 525**, open, waiting on the FHSDK and its family: Device mode maps are read on the 525, but nothing changes one.
-* **Harmony 515**, open, waiting on the FHSDK and its family: Nothing changes a device mode map in a 515 configuration.
-* **Harmony 885**, open, waiting on the FHSDK and its family: Which command each key takes in an 885 device mode is not read, and nothing changes one.
-* **Harmony 785**, open, waiting on the FHSDK and its family: Which command each key takes in a 785 device mode is not read, and nothing changes one.
-* **Harmony 300**, open, waiting on the FHSDK: A device mode remap ran on the unit, made by a lab script; no library function changes one key's binding.
-* **Harmony 350**, open, waiting on the FHSDK: A device's map comes from the family's table and the recipe cannot override a key.
+* **Harmony 600**, open, waiting on its family: Device mode's map comes from the catalogue only: this family states no maps yet, so the toolkit's setKey answers not built and the build refuses a document that chooses a key.
+* **Harmony 650**, open, waiting on its family: Device mode's map comes from the catalogue only: this family states no maps yet, so the toolkit's setKey answers not built and the build refuses a document that chooses a key.
+* **Harmony 700**, open, waiting on its family: A recipe cannot change a key or a screen button in device mode on this family: setKey answers not built, since it states no maps yet, and its build does not read a device's screen the toolkit writes.
+* **Harmony 525**, open, waiting on its family: Device mode maps are read on the 525, but no family serves it, so nothing changes one.
+* **Harmony 515**, open, waiting on its family: No family serves the 515, so nothing changes a device mode map in a configuration of it.
+* **Harmony 885**, open, waiting on its family: Which command each key takes in an 885 device mode is not read, and nothing changes one.
+* **Harmony 785**, open, waiting on its family: Which command each key takes in a 785 device mode is not read, and nothing changes one.
+* **Harmony 300**, open, waiting on its family: A device mode remap ran on the unit, made by a lab script; this family states no maps yet, so the toolkit's setKey answers not built.
+* **Harmony 350**, open, waiting on its family: A device's map comes from the family's table, and this family states no maps yet, so the toolkit's setKey answers not built.
 * **Harmony Touch**, open, waiting on a run on a unit: A device's own keys are composed and heard, and a key of its map given another device's command is built and read back from the documents, but no device map binding another device's command has been sent to the unit.
-* **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing changes what a key does in device mode on an Elite; its keys are not read.
+* **Harmony Elite**, open, waiting on its family: No family serves the Elite, so nothing changes what a key does in device mode on it; its keys are not read.
 * **Harmony Hub**, unknown: A hub has no keys of its own; how its setup carries a paired remote's device mode maps is not read.
 
 ### R33 Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would.
@@ -574,10 +574,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R34 Put commands on an activity's screen, labelled and ordered, across pages.
 
-* **Harmony One**, open, waiting on its family: Screen commands are placed in order and were heard, but no label of the user's own can be given and no run showed several pages.
-* **Harmony 600**, open, waiting on a run on a unit: Screen commands ran on the 600, but no activity there held more than one page, so paging is not shown.
-* **Harmony 650**, open, waiting on a run on a unit: An activity's screen items come from the recipe, but no test note shows a composed activity screen on the 650.
-* **Harmony 700**, open, waiting on a run on a unit: Labelled, ordered activity screen items ran on the 700, but never more than one page of them.
+* **Harmony One**, open, waiting on its family: Screen commands are placed in order and were heard, but the One's build does not read a label of the person's own, which the toolkit writes, and no run showed several pages.
+* **Harmony 600**, open, waiting on its family: Screen commands ran on the 600, but the build reads no label of the person's own, a command its device's own screen does not show passes the check and fails the build, and no activity there held more than one page.
+* **Harmony 650**, open, waiting on its family: An activity's screen items come from the recipe, but the build reads no label of the person's own, a command its device's own screen does not show passes the check and fails the build, and no test note shows a composed activity screen on the 650.
+* **Harmony 700**, open, waiting on its family: Labelled, ordered activity screen items ran on the 700, but the build reads no label of the person's own, a command its device's own screen does not show passes the check and fails the build, and never more than one page of them ran.
 * **Harmony 525**, open, waiting on its family: Nothing composes an activity's screen pages for the 525.
 * **Harmony 515**, open, waiting on its family: Nothing composes an activity's screen pages for the 515.
 * **Harmony 885**, open, waiting on its family: Activity screens are not composed for the 885.
@@ -590,18 +590,18 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R35 Put commands on a device's screen pages in device mode.
 
-* **Harmony One**, open, waiting on the FHSDK: A device's screen pages are laid out from the catalogue, and a recipe cannot choose or order them.
-* **Harmony 600**, open, waiting on the FHSDK: Device pages come from the catalogue only; choosing their commands is not offered.
+* **Harmony One**, open, waiting on its family: A device's screen pages are laid out from the catalogue; the toolkit writes a device's screen of the person's own, which the One's build does not read yet.
+* **Harmony 600**, open, waiting on its family: Device pages come from the catalogue; the toolkit writes a device's screen of the person's own, which this family's build does not read yet.
 * **Harmony 650**, proven by `packages/config/test/compose/composecatalogue.test.ts`, "a whole composed device draws no corner label in a font its pages use for the title, the counter or the bottom bar". Shown on a unit in `docs/test-notes/harmony-650.md#bench-runs`.
-* **Harmony 700**, open, waiting on the FHSDK: Device mode pages follow the catalogue; a recipe cannot choose their commands.
-* **Harmony 525**, open, waiting on the FHSDK and its family: Nothing composes a device's screen pages for the 525.
-* **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes a device's screen pages for the 515.
-* **Harmony 885**, open, waiting on the FHSDK and its family: One device page of up to eight commands is composed and was seen; a second page is refused.
-* **Harmony 785**, open, waiting on the FHSDK and its family: Device screen pages are not composed for the 785.
+* **Harmony 700**, open, waiting on its family: Device mode pages follow the catalogue; the toolkit writes a device's screen of the person's own, which this family's build does not read yet.
+* **Harmony 525**, open, waiting on its family: No family serves the 525, so nothing composes a device's screen pages for it.
+* **Harmony 515**, open, waiting on its family: No family serves the 515, so nothing composes a device's screen pages for it.
+* **Harmony 885**, open, waiting on its family: One device page of up to eight commands is composed and was seen; a second page is refused.
+* **Harmony 785**, open, waiting on its family: Device screen pages are not composed for the 785.
 * **Harmony 300**, impossible: The 300 has no screen, so device mode has no screen pages. `reference/remotes/harmony-300/display.md#harmony-300-display`.
 * **Harmony 350**, impossible: The 350 has no screen. `reference/remotes/harmony-350/display.md#harmony-350-display`.
 * **Harmony Touch**, proven by `packages/config/test/families/harmony-touch/touch-compose.test.ts`, "the codec's reader finds the device's map, every command its code and every key and entry its command, and the check finds nothing"; `packages/config/test/families/harmony-touch/touch-device-add.test.ts`, "a device of a row and numbers composes and reads back: one definition, every command its key code, its map by the engine's identifier, no finding". Shown on a unit in `packages/bench/test/harmony-touch/touch-device-runs.test.ts`, `docs/test-notes/harmony-touch.md`.
-* **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing puts commands on a device's screen pages in an Elite's setup.
+* **Harmony Elite**, open, waiting on its family: No family serves the Elite, so nothing puts commands on a device's screen pages in its setup.
 * **Harmony Hub**, unknown: A hub has no screen; whether its setup carries the screen pages a paired remote shows for a device is not read. `reference/architectures/harmony-touch/remote-and-hub.md#the-remotes-own-screen-engine`.
 
 ### R36 A screen button that opens a page of the user's own commands, and a button back.
@@ -622,7 +622,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R37 Make a named sequence with pauses and put it on a key or the screen, within what the remote survives.
 
-* **Harmony One**, open, waiting on a run on a unit: A named sequence was heard on the spare only in a run composed onto Logitech's file; no build from a recipe with a sequence has been on the One.
+* **Harmony One**, open, waiting on its family: A named sequence was heard on the spare only in a run composed onto Logitech's file; a sequence the toolkit adds to an activity, and one on a key, the One's build does not read yet.
 * **Harmony 600**, proven by `packages/config/test/compose/sequence.test.ts`, "the Radio sequence composed again as our file of the Harmony 650's test setup composed it now stores what Logitech's compile of the test setup stores"; `packages/config/test/container/queue.test.ts`, "a list that fits is accepted and one that does not is refused". Shown on a unit in `docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit`.
 * **Harmony 650**, proven by `packages/config/test/compose/sequence.test.ts`, "the sequence heard on the Harmony 650: three of the KPN box's own sends and two pauses naming TV kijken's three devices". Shown on a unit in `docs/test-notes/harmony-650.md#bench-runs`.
 * **Harmony 700**, proven by `packages/config/test/compose/sequence.test.ts`, "the Radio sequence composed again as our file of the Harmony 650's test setup composed it now stores what Logitech's compile of the test setup stores"; `packages/config/test/recipe/references.test.ts`, "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them". Shown on a unit in `docs/test-notes/harmony-700.md#the-configurations-run-on-it`.
@@ -752,19 +752,19 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R45 Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed.
 
-* **Harmony One**, open, waiting on its family: Nothing of ours writes a favourite channel for the One, and the builders refuse a recipe that states one.
-* **Harmony 600**, open, waiting on its family: Every composer refuses favourites; the 600 shows them on Watch TV's screen by its manual.
-* **Harmony 650**, open, waiting on its family: Every composer refuses favourite channels; only Logitech's service compiles them for a 650.
-* **Harmony 700**, open, waiting on its family: Favourites reach a 700 only through Logitech's service; every composer here refuses a recipe that states any.
+* **Harmony One**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and nothing of ours writes one for the One: its builder refuses a recipe that states any.
+* **Harmony 600**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and every composer of this family refuses a recipe that states any; the 600 shows them on Watch TV's screen by its manual.
+* **Harmony 650**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and every composer of this family refuses a recipe that states any; only Logitech's service compiles them for a 650.
+* **Harmony 700**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and favourites reach a 700 only through Logitech's service; every composer here refuses a recipe that states any.
 * **Harmony 525**, unknown: Whether the 525 has favourite channels at all is not checked; its manual describes none. `reference/remotes/harmony-525/features.md#favourite-channels`.
 * **Harmony 515**, unknown: Whether the 515 has favourite channels at all is not checked.
-* **Harmony 885**, open, waiting on its family: Unit B's own configuration holds favourites, but nothing composes a favourite for the 885.
-* **Harmony 785**, open, waiting on its family: The bench units' configurations hold favourites, but nothing composes a favourite for the 785.
-* **Harmony 300**, open, waiting on its family: The composer refuses the 300's favourite order; a 350 build sent one channel from the European Teletext key.
-* **Harmony 350**, open, waiting on its family: Five channels kept as text were heard in order; removing one was never tested, and names cannot show.
-* **Harmony Touch**, open, waiting on its family: Adding and reordering were shown, but no favourite can be removed or named by the composer.
-* **Harmony Elite**, open, waiting on its family: Nothing composes favourite channels for an Elite.
-* **Harmony Hub**, open, waiting on its family: Nothing composes favourite channels for a hub.
+* **Harmony 885**, open, waiting on the FHSDK and its family: Unit B's own configuration holds favourites, but the toolkit's change of favourite channels is not built and nothing composes a favourite for the 885.
+* **Harmony 785**, open, waiting on the FHSDK and its family: The bench units' configurations hold favourites, but the toolkit's change of favourite channels is not built and nothing composes a favourite for the 785.
+* **Harmony 300**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and the composer refuses the 300's favourite order; a 350 build sent one channel from the European Teletext key.
+* **Harmony 350**, open, waiting on the FHSDK and its family: Five channels kept as text were heard in order, but the toolkit's change of favourite channels is not built, so none is removed or reordered through it, and names cannot show.
+* **Harmony Touch**, open, waiting on the FHSDK and its family: Adding and reordering were shown in the remote's own favourites documents, but a Touch document states no favourite channel and the toolkit's change of them is not built.
+* **Harmony Elite**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and nothing composes favourite channels for an Elite.
+* **Harmony Hub**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and nothing composes favourite channels for a hub.
 
 ### R46 A favourite with an icon.
 
@@ -1192,15 +1192,15 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R76 Change a recipe through functions that each return a new one and keep it consistent: add, change and remove a device, an activity, a key, a screen item, a sequence and a favourite, with no knowledge of how a recipe is laid out.
 
-* **Every remote**, open, waiting on the FHSDK: Every change is a function that returns a new recipe and keeps it consistent, and the same call for every model; a key is set only on the Harmony One and the Harmony Touch, whose families state their maps, every other model answering not built, as every change needing the family does on the Harmony 525 and 515, which no family serves. Still not built on any model: favourite channels, the look of the screens, a device's inputs, an activity's icon and its activity key.
+* **Every remote**, open, waiting on the FHSDK: Every change is a function that returns a new recipe sharing nothing with the one given, the same call for every model; a key is set only on the Harmony One and the Harmony Touch, whose families state their maps, every other model answering not built, as every change needing the family does on the Harmony 525, 515, Elite and Hub, which no family serves. Still not built on any model: favourite channels, the look of the screens, a device's inputs, an activity's icon and its activity key, and taking away a command of a device's definition. And a removal does not yet keep every document buildable: on the Harmony 350 it can leave a long press device on a key with no short one, or Watch TV with no device changing channels, and on the Harmony Touch an activity opening on favourites another activity now holds.
 
 ### R77 Ask a recipe what it holds: what a key does, which devices an activity uses, what is not yet filled in.
 
-* **Every remote**, open, waiting on the FHSDK: Which devices an activity uses, the sequences an activity holds and what is not filled in can be asked of any document; on the Harmony One and the Harmony Touch so can what every key of a device or an activity does, with how its command is sent or the steps of the sequence it runs, and what its screen shows, from the maps their builds bind by. Every other model answers not built, since its family has no maps yet or, on the Harmony 525 and 515, no family serves it, and a document's favourite channels cannot be asked on any model.
+* **Every remote**, open, waiting on the FHSDK: Which devices an activity uses, the sequences an activity holds and what is not filled in can be asked of any document; on the Harmony One and the Harmony Touch so can what every key of a device or an activity does, with how its command is sent or the steps of the sequence it runs, and what its screen shows, from the maps their builds bind by. Every other model answers not built, since its family has no maps yet or, on the Harmony 525, 515, Elite and Hub, no family serves it, and a document's favourite channels cannot be asked on any model.
 
 ### R78 Check a recipe without building it, and get every problem as a list, each naming the place it concerns.
 
-* **Every remote**, open, waiting on the FHSDK: The check lists a recipe's problems without building it, each naming its place: a name taken, a limit passed, a choice the model cannot bind or its family refuses, a command a device lacks and a field no build reads; a problem only a build meets, such as a code in a definition the family cannot send, is still found by building.
+* **Every remote**, open, waiting on the FHSDK: The check lists a recipe's problems without building it, each naming its place and code: a name taken, a limit passed, a choice the model cannot bind or its family refuses, a command a device lacks and a field no build reads. Not yet every problem a build meets: a Harmony 650 activity named with one letter repeated, a command on a Harmony 600, 650 or 700 activity's screen that its device's own screen does not show, favourite channels stated for a Harmony One or a Touch, and what a removal leaves on a Harmony 350 and on a Harmony Touch, R76, each pass the check and fail the build.
 
 ### R79 Write a recipe to a remote through one function for every model, which reports its phases, its progress, what the user must do or leave and its outcome as events, and stops only where it is safe.
 

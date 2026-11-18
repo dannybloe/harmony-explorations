@@ -96,10 +96,11 @@ R75, decision 39. FreeHarmony takes the FHSDK by version through its `package.js
 R76 to R78, and R12, R25 and R60, which are functions on a recipe and nothing else; decision 37. Functions on the recipe as plain data, so an application needs no knowledge of how one is laid out; what each change must settle is R13, R19, R26, R28 to R39 and R45.
 
 - [ ] 4.1 Change a document: add, change and remove a device, an activity, a key, a screen item, a sequence and a favourite, each returning a new document and keeping the whole consistent; renaming and removing among them (R76, R12, R13, R25, R26)
-- [ ] 4.2 Ask a document: what a key does, which devices an activity uses, what is not yet filled in (R77)
+- [x] 4.2 Ask a document: what a key does, which devices an activity uses, what is not yet filled in (R77); whole on the Harmony One and the Touch, all but the keys and screens on the 600, 650, 700, 885, 785, 300 and 350, whose families state no maps yet, and not built on the 525, 515, Elite and Hub, which no family serves
 - [ ] 4.3 Check a document without building it: every problem as a list, each naming the place it concerns (R78, R7)
-- [ ] 4.4 A fresh document for a model, within the limits the capability API states, so an application starts from something valid
-- [ ] 4.5 Everything a setup holds is in the recipe: go through what an application would otherwise keep in a model of its own (decision 37)
+  - [ ] 4.3.1 Problems the check passes and the build refuses: after a removal, a long press device left on a Harmony 350 device key with no short one, Watch TV on a 350 with no device changing channels, and a Harmony Touch activity opening on favourites another activity now holds; a command on a 600, 650 or 700 activity's screen that its device's own screen does not show; favourite channels stated for a Harmony One or a Touch; the 650's one letter name is 2.5.7
+- [x] 4.4 A fresh document for a model, within the limits the capability API states, so an application starts from something valid; empty, checked clean and building on the Harmony One, 600, 650, 700, 300 and 350, and on the Touch once given the catalogue, whose limits the API does not state; checked clean on the 885 and 785, whose family builds nothing from a document yet; not built on the 525, 515, Elite and Hub
+- [ ] 4.5 Everything a setup holds is in the recipe: go through what an application would otherwise keep in a model of its own (decision 37), [plan 019](docs/plans/019-whats-outside-the-recipe.md)
 
 ## 5. Sync for an application
 

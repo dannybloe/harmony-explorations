@@ -26,7 +26,7 @@ Open: 53, of which 47 its own or its family's work, 5 the FHSDK's work alone and
 
 - [ ] R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. (waits on the FHSDK and its family)
 - [ ] R11 Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. (waits on its family)
-- [ ] R13 Remove a device, and say and settle what happens to the activities and favourites that used it. (waits on the FHSDK and its family)
+- [ ] R13 Remove a device, and say and settle what happens to the activities and favourites that used it. (waits on its family)
 - [ ] R14 Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. (waits on the FHSDK and its family)
 - [ ] R15 Set how a device changes inputs and which inputs it has. (waits on the FHSDK and its family)
 - [ ] R16 Set a device's delays, and put them back to their defaults. (waits on the FHSDK)
@@ -41,10 +41,10 @@ Open: 53, of which 47 its own or its family's work, 5 the FHSDK's work alone and
 - [ ] R22 Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. (waits on its family)
 - [ ] R23 Set each device's input in an activity, or leave it alone. (waits on its family)
 - [ ] R24 Include a pass through device in an activity. (waits on its family)
-- [ ] R26 Remove an activity. (waits on the FHSDK and its family)
+- [ ] R26 Remove an activity. (waits on its family)
 - [ ] R27 Give an activity an icon. (waits on the FHSDK and its family)
 - [ ] R28 Order the activity menu and an activity's device list. (waits on its family)
-- [ ] R30 Add steps to an activity's start and end: commands, pauses, a sequence. (waits on the FHSDK and its family)
+- [ ] R30 Add steps to an activity's start and end: commands, pauses, a sequence. (waits on its family)
 - [ ] R90 Choose the order in which an activity switches its devices on and off. (waits on the FHSDK and its family)
 - [ ] R91 Choose the screen an activity opens on, where the remote has more than one. (find out first)
 - [ ] R92 Switch an activity off, so the remote is given everything but it and is told which was left out, and on again as it was. (waits on the FHSDK and its family)
@@ -52,11 +52,11 @@ Open: 53, of which 47 its own or its family's work, 5 the FHSDK's work alone and
 
 ## Keys and screens
 
-- [ ] R31 Change what a key does in an activity: any command of its devices, a sequence, or nothing. (waits on the FHSDK and its family)
-- [ ] R32 Change what a key does for a device in device mode, any device's command included, such as the receiver's volume in TV mode. (waits on the FHSDK and its family)
+- [ ] R31 Change what a key does in an activity: any command of its devices, a sequence, or nothing. (waits on its family)
+- [ ] R32 Change what a key does for a device in device mode, any device's command included, such as the receiver's volume in TV mode. (waits on its family)
 - [ ] R33 Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. (waits on its family)
 - [ ] R34 Put commands on an activity's screen, labelled and ordered, across pages. (waits on its family)
-- [ ] R35 Put commands on a device's screen pages in device mode. (waits on the FHSDK and its family)
+- [ ] R35 Put commands on a device's screen pages in device mode. (waits on its family)
 - [ ] R36 A screen button that opens a page of the user's own commands, and a button back. (waits on the FHSDK and its family)
 - [ ] R37 Make a named sequence with pauses and put it on a key or the screen, within what the remote survives. (waits on its family)
 - [ ] R38 Give a key a second command when held. (find out first)
@@ -67,7 +67,7 @@ Open: 53, of which 47 its own or its family's work, 5 the FHSDK's work alone and
 
 ## Favourites
 
-- [ ] R45 Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed. (waits on its family)
+- [ ] R45 Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed. (waits on the FHSDK and its family)
 - [ ] R46 A favourite with an icon. (waits on its family)
 
 ## Settings

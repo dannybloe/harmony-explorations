@@ -101,16 +101,16 @@ Each remote's open requirements by whose work is missing, every one counted once
 
 | remote | open | its own or its family's work | the FHSDK's work alone | a run on a unit alone |
 |---|---|---|---|---|
-| Harmony One | 49 | 28 | 16 | 5 |
-| Harmony 600 | 49 | 25 | 18 | 6 |
-| Harmony 650 | 54 | 25 | 19 | 10 |
-| Harmony 700 | 50 | 24 | 19 | 7 |
+| Harmony One | 49 | 32 | 11 | 6 |
+| Harmony 600 | 49 | 30 | 12 | 7 |
+| Harmony 650 | 54 | 29 | 14 | 11 |
+| Harmony 700 | 50 | 29 | 13 | 8 |
 | Harmony 525 | 50 | 48 | 2 | 0 |
 | Harmony 515 | 52 | 51 | 1 | 0 |
 | Harmony 885 | 53 | 47 | 5 | 1 |
 | Harmony 785 | 59 | 57 | 1 | 1 |
-| Harmony 300 | 40 | 21 | 16 | 3 |
-| Harmony 350 | 37 | 20 | 16 | 1 |
+| Harmony 300 | 40 | 25 | 11 | 4 |
+| Harmony 350 | 37 | 23 | 12 | 2 |
 | Harmony Touch | 39 | 19 | 9 | 11 |
 | Harmony Elite | 61 | 59 | 1 | 1 |
 | Harmony Hub | 54 | 51 | 2 | 1 |

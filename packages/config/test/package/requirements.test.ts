@@ -197,7 +197,7 @@ test('the short document is the introduction, two tables and the requirements; t
   // A row per remote: proven, open, unknown, impossible, and proven of possible, as the data counts them.
   assert.ok(text.includes('| Harmony 650 | 10 | 54 | 3 | 9 | 10 of 67 |'));
   // And a row per remote of whose work its open ones are: its own or its family's, the FHSDK's alone, a run alone.
-  assert.ok(text.includes('| Harmony 650 | 54 | 25 | 19 | 10 |'));
+  assert.ok(text.includes('| Harmony 650 | 54 | 29 | 14 | 11 |'));
   // The Harmony 515, which no family serves, waits on the FHSDK alone for one requirement only.
   assert.ok(text.includes('| Harmony 515 | 52 | 51 | 1 | 0 |'));
   // The evidence document names the tests that prove a met, by file and title.
