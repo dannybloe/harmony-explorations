@@ -176,8 +176,9 @@ export interface FamilyMaps {
   readonly openingScreens?: readonly string[];
   /**
    * **The opening screen that shows the favourite channels**, one of `openingScreens`: an activity opens on it only
-   * while it shows them, `favouritesShownBy`, so a removal that leaves it showing none gives it back its default
-   * opening screen. **Optional**: a family naming no such screen leaves it out.
+   * while it shows them, which is while it is marked to show them, takes part and has a device changing channels, so a
+   * removal or a change that leaves it showing none gives it back its default opening screen. **Optional**: a family
+   * naming no such screen leaves it out.
    *
    * @privateRemarks
    * R91; decision 46.

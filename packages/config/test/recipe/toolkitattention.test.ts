@@ -326,11 +326,17 @@ test('an activity that loses its last device is kept, and the change says a buil
   const off = recipe.setActivity(one, 'a5', { enabled: false }).document;
   assert.equal(recipe.setActivity(off, 'a5', { devices: [] }).effects.some((each) => each.message.includes('uses no device')), false);
 
-  // On a Harmony Touch, the activity showing the favourite channels says that none shows them while it uses no device.
+  // On a Harmony Touch, the activity showing the favourite channels shows none once no device of it changes channels,
+  // and opens on its default screen, as a removal of the device leaves it; the mark goes with the device's role.
   const touch = reference('touch-test');
-  assert.deepEqual(recipe.setActivity(touch, 'a1', { devices: [] }).effects.slice(-2).map((each) => each.message), [
-    noDeviceNow('Watch TV'), 'activity Watch TV showed the favourite channels, and while it uses no device no activity shows them',
+  assert.deepEqual(recipe.setActivity(touch, 'a1', { devices: [] }).effects.slice(-3).map((each) => each.message), [
+    noDeviceNow('Watch TV'),
+    'activity Watch TV showed LG TV\'s favourite channels, and no device of it changes channels now, so it shows none',
+    'activity Watch TV opened on the favourite channels, and opens on its default screen now',
   ]);
+  // Stating the mark keeps it, and then the activity with no device says that none shows them while it uses none.
+  assert.equal(recipe.setActivity(touch, 'a1', { devices: [], favourites: true }).effects.at(-1)!.message,
+    'activity Watch TV showed the favourite channels, and while it uses no device no activity shows them');
 
   // Through remove of the device: the activity kept and marked, and the same effect after its mark; TV kijken, which
   // used the KPN and keeps its other devices, says nothing of it.

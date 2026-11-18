@@ -53,7 +53,7 @@ import type { CarriedDevice } from '../../src/catalogue/search.ts';
 import { readEarlierTouchSetupFile } from '../../src/families/harmony-touch/earlierform.ts';
 import { describeTouchDocument, TOUCH_MAPS, touchSetupOfDocument } from '../../src/families/harmony-touch/recipemaps.ts';
 import { favouritesShownBy, type Recipe } from '../../src/recipe/recipe.ts';
-import type { Change, Place } from '../../src/recipe/toolkit.ts';
+import type { ActivityDeviceChoice, Change, Place } from '../../src/recipe/toolkit.ts';
 
 type Json = any;
 const REFERENCES = new URL('../references/', import.meta.url);
@@ -894,6 +894,82 @@ test('removing the device an activity changes channels with removes its favourit
   }
 });
 
+/** An activity's devices as `setActivity` takes them, each device by its id, with the roles `roles` gives by name. */
+function choicesOf(
+  document: Recipe,
+  activity: number,
+  roles: Readonly<Record<string, ActivityDeviceChoice['roles']>> = {},
+): ActivityDeviceChoice[] {
+
+  const idOf = (name: string): string => document.devices.find((one) => one.name === name)!.id!;
+  return document.activities[activity]!.devices.map((used) => ({
+    device: idOf(used.device),
+    ...(used.input === undefined ? {} : { input: used.input }),
+    roles: roles[used.device] ?? (used.roles as ActivityDeviceChoice['roles']),
+  }));
+
+}
+
+test('an activity showing the favourite channels whose devices or roles change so that none changes channels shows none: its mark and its Favorites opening screen go, each said, as a removal of the device settles it', () => {
+  const touch = touchTest();
+  const a1 = { kind: 'activity', activity: 'a1' } as const;
+  const said = [
+    [a1, 'activity Watch TV showed LG TV\'s favourite channels, and no device of it changes channels now, so it shows none'],
+    [a1, 'activity Watch TV opened on the favourite channels, and opens on its default screen now'],
+  ];
+  // The LG TV's role taken off it, and the LG TV dropped from the activity: either way no device of it changes channels.
+  const roleTaken = choicesOf(touch, 0, { 'LG TV': ['Display'] });
+  const dropped = choicesOf(touch, 0).filter((one) => one.device !== touch.devices[0]!.id);
+  for (const devices of [roleTaken, dropped]) {
+    const change = kept(touch, () => recipe.setActivity(touch, 'a1', { devices }));
+    const after = change.document.activities[0]!;
+    assert.deepEqual([after.favourites, after.opensOn], [undefined, undefined]);
+    assert.deepEqual(change.effects.filter((one) => /favourite/.test(one.message)).map((one) => [one.place, one.message]), said);
+    // What the removal of the device leaves is what this leaves: a document the check passes.
+    assert.deepEqual(recipe.check(change.document).filter((one) => one.severity === 'error'), []);
+  }
+  // The controls: a change keeping the LG TV changing channels keeps both and says nothing of them; one stating the
+  // mark or the opening screen itself keeps what it states.
+  const tuned = recipe.setActivity(touch, 'a1', { devices: choicesOf(touch, 0, { 'Denon AV Receiver': ['Volume', 'Display'] }) });
+  assert.deepEqual([tuned.document.activities[0]!.favourites, tuned.document.activities[0]!.opensOn], [true, 'Favorites']);
+  assert.deepEqual(tuned.effects.filter((one) => /favourite/.test(one.message)), []);
+  const stated = recipe.setActivity(touch, 'a1', { devices: roleTaken, favourites: true, opensOn: 'Favorites' });
+  assert.deepEqual([stated.document.activities[0]!.favourites, stated.document.activities[0]!.opensOn], [true, 'Favorites']);
+  assert.deepEqual(stated.effects.filter((one) => /favourite/.test(one.message)), []);
+
+  // On the One, TV kijken marked and changing channels with the KPN: its mark goes, and the One names no favourites
+  // screen to open on.
+  const one = recipe.setActivity(oneTest(), 'a1', { favourites: true }).document;
+  const kpnTaken = recipe.setActivity(one, 'a1', { devices: choicesOf(one, 0, { KPN: [] }) });
+  assert.equal(kpnTaken.document.activities[0]!.favourites, undefined);
+  assert.deepEqual(kpnTaken.effects.filter((each) => /favourite/.test(each.message)).map((each) => each.message),
+    ['activity TV kijken showed KPN\'s favourite channels, and no device of it changes channels now, so it shows none']);
+});
+
+test('a mark on an activity that shows nothing, switched off, goes unsaid as showing the favourite channels: its removal, its device\'s removal and another activity taking the mark say nothing of what it showed', () => {
+  for (const [model, make] of BOTH) {
+    // Watch TV on the Touch, TV kijken on the One: marked, then switched off, so a build shows the favourites nowhere.
+    const marked = recipe.setActivity(make(), 'a1', { favourites: true }).document;
+    const off = recipe.setActivity(marked, 'a1', { enabled: false }).document;
+    assert.equal(off.activities[0]!.favourites, true, model);
+    // Removed, it is no longer said to have shown them.
+    assert.deepEqual(recipe.remove(off, { activity: 'a1' }).effects, [], model);
+    assert.deepEqual(recipe.uses(off, { activity: 'a1' }), [], model);
+    // Its channel changing device removed, nothing is said of a mark that showed nothing, and the mark stays the
+    // person's, showing them again once the activity is switched on with a device changing channels.
+    const tuner = off.activities[0]!.devices.find((used) => used.roles.includes('ChannelChanging'))!.device;
+    const removed = recipe.remove(off, { device: off.devices.find((one) => one.name === tuner)!.id! });
+    assert.deepEqual(removed.effects.filter((one) => /favourite/.test(one.message)), [], model);
+    assert.equal(removed.document.activities[0]!.favourites, true, model);
+    // Another activity taking the mark says the first is no longer marked, not that it no longer shows them.
+    const moved = recipe.setActivity(off, 'a2', { favourites: true });
+    assert.deepEqual(moved.effects.map((one) => one.message), [`activity ${off.activities[0]!.name} is no longer marked to show the favourite channels, and activity ${off.activities[1]!.name} is`], model);
+    // The control: switched on, the same moves say it showed them.
+    assert.match(recipe.remove(marked, { activity: 'a1' }).effects[0]!.message, /showed the favourite channels/, model);
+    assert.match(recipe.setActivity(marked, 'a2', { favourites: true }).effects[0]!.message, /no longer shows the favourite channels, and activity .* is marked to show them$/, model);
+  }
+});
+
 test('a key word another model has and this one lacks is not on this model, and a word no model has is unknown, at the change and in the check', () => {
   const one = oneTest();
   const at = (key: string): Place => ({ kind: 'key', owner: { activity: 'a1' }, key });
@@ -960,4 +1036,19 @@ test('through the main entry with nothing supplied, the check says once that it 
   assert.deepEqual(problems.filter((one) => one.code === 'name-not-drawable'), []);
   // The control: a model whose family judges no name says nothing of names either way.
   assert.deepEqual(recipe.check(touchTest()).filter((one) => one.code === 'names-not-judged'), []);
+});
+
+test('through the main entry with nothing supplied, the check of a Harmony 600, 650 and 700 with screen entries says once that it judged no label, and throws nothing', () => {
+  // A screen entry's label is judged by drawing it, and the drawing asks for the icon list, which nothing here has
+  // supplied: the check says so once, as it does of the names, rather than throwing and taking the whole list with it.
+  for (const name of ['h600-five', 'h650-test', 'h700-test-bright']) {
+    const document = recipe.open(JSON.parse(readFileSync(new URL(`${name}.json`, REFERENCES), 'utf8')));
+    assert.ok(document.activities.some((one) => (one.screen ?? []).some((item) => 'device' in item)), `${name} has screen entries`);
+    const problems = recipe.check(document);
+    const notes = problems.filter((one) => one.code === 'names-not-judged');
+    assert.deepEqual(notes.map((one) => [one.severity, one.place]), [['note', { kind: 'document' }], ['note', { kind: 'document' }]], name);
+    assert.match(notes[0]!.message, /^no name was judged against what a Harmony (600|650|700)\b.* draws, since /, name);
+    assert.match(notes[1]!.message, /^no screen entry's label was judged against what a Harmony (600|650|700)\b.* draws, since the codec was supplied no \w+/, name);
+    assert.deepEqual(problems.filter((one) => one.severity === 'error'), [], name);
+  }
 });

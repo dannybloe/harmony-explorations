@@ -49,7 +49,7 @@ import {
   type ResolvedKey, type ResolvedOwner,
 } from '../maps.ts';
 import {
-  favouritesShownBy, readRecipe, recipeToBuild, refuseEarlierTouchBlock, type BuildRefusal, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeDevice, type RecipeKey,
+  changesChannels, favouritesShownBy, readRecipe, recipeToBuild, refuseEarlierTouchBlock, type BuildRefusal, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeDevice, type RecipeKey,
   type RecipeKeyAction, type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSequence, type RecipeSetting,
 } from '../../recipe/recipe.ts';
 import {
@@ -647,23 +647,58 @@ export interface TouchDocumentParts {
 
 /**
  * **An activity opening on the favourite channels it does not show**, in the words the Touch's composer refuses with:
- * only the activity whose channel changing device tunes them opens on them, `favouritesShownBy`, decision 46. A
- * removal that takes that device gives the activity its default opening screen itself, so this is met in a document
- * stated otherwise, and only the person can settle it there: mark the activity, give it a device changing channels, or
- * choose another opening screen.
+ * only the activity whose channel changing device tunes them opens on them, `favouritesShownBy`, decision 46. The
+ * message says what is missing: the activity marked with no device of it changing channels, no activity showing them,
+ * or another activity showing them. A removal that takes that device, or a change of the activity's devices that leaves
+ * none changing channels, gives the activity its default opening screen itself, so this is met in a document stated
+ * otherwise, and only the person can settle it there: mark the activity, give it a device changing channels, or choose
+ * another opening screen.
  *
  * @privateRemarks
  * R91; decision 46.
  */
 export function touchOpeningRefusals(document: Recipe): BuildRefusal[] {
   const shown = favouritesShownBy(document.activities);
+  const missing = (activity: RecipeActivity): string => {
+    if (shown >= 0) return `and the activity ${document.activities[shown]!.name} shows the favourite channels`;
+    if (activity.favourites === true) return 'and no device of it changes channels, so it shows no favourite channels';
+    return 'and no activity shows the favourite channels';
+  };
+
   return document.activities
     .filter((activity, k) => activity.opensOn === FAVOURITES_SCREEN && k !== shown)
     .map((activity): BuildRefusal => ({
       owner: { activity: activity.name },
       code: 'invalid',
-      message: `the activity ${activity.name} opens on ${FAVOURITES_SCREEN}: only the activity the favourite channels belong to opens on them`,
+      message: `the activity ${activity.name} opens on ${FAVOURITES_SCREEN}, ${missing(activity)}: only the activity the `
+        + 'favourite channels belong to opens on them',
     }));
+
+}
+
+/**
+ * **A Harmony Touch showing no favourite channels though an activity changes channels**, a note and no refusal: the
+ * build takes the document and shows the favourites on no activity, since no rule chooses one for the person,
+ * decision 46. Said once, at the document, naming the first activity that could show them, so a document opened
+ * without the mark, or left without it by a change, does not lose its favourites unseen.
+ *
+ * @privateRemarks
+ * R45; decision 46.
+ */
+export function touchFavouritesShownNote(document: Recipe): BuildRefusal[] {
+  if (favouritesShownBy(document.activities) >= 0) return [];
+  const could = document.activities.find((activity) => changesChannels(activity));
+  if (could === undefined) return [];
+
+  const tuner = could.devices.find((used) => used.roles.includes('ChannelChanging'))!.device;
+  return [{
+    owner: 'document',
+    code: 'unfinished',
+    severity: 'note',
+    message: `no activity shows the favourite channels, though the activity ${could.name} changes channels with `
+      + `${tuner}: mark the activity that should show them`,
+  }];
+
 }
 
 /**

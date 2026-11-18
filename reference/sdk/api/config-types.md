@@ -304,7 +304,8 @@ interface BuildRefusal {
     | { readonly activity: string }
     | { readonly favourites: string }
     | 'document';
-  readonly code: 'invalid' | 'not-on-this-model';
+  readonly code: 'invalid' | 'not-on-this-model' | 'names-not-judged' | 'unfinished';
+  readonly severity?: 'note';
   readonly message: string;
 }
 ```
@@ -315,6 +316,10 @@ long press alone, an activity's screen showing a command its device's own screen
 family writes none of. `owner` is what it concerns, by the document's name for it, and `code` how `check` codes it,
 `invalid` for what makes no sense on the model as stated and `not-on-this-model` for what the model's build does not
 do.
+
+**A note stops nothing**, `severity: 'note'`, and is what the family says of the document beside its refusals: that
+a rule could not be judged, `names-not-judged`, since judging draws and the codec was supplied nothing to draw with,
+or that the document builds and leaves something out the person may not mean to, `unfinished`. Absent is an error.
 
 ### `BUTTON_KEYS`
 
@@ -1327,8 +1332,9 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * build reads, the activities that take no part taken out, `skin` the model's, and `catalogue` the devices'
    * definitions it builds from,
    * the recipe's own over an archive given, undefined where neither is: a rule that needs a device's commands then
-   * says nothing of it, since the build refuses on the missing source first. **Optional**: a family whose build refuses
-   * nothing of the kind leaves it out.
+   * says nothing of it, since the build refuses on the missing source first. Beside the refusals, a note stops nothing,
+   * `BuildRefusal.severity`: a rule that could not be judged, or something the build leaves out that the person may not
+   * mean to. **Optional**: a family whose build refuses nothing of the kind leaves it out.
    */
   readonly buildRefusals?: (
     recipe: Recipe,
@@ -1409,8 +1415,9 @@ interface FamilyMaps {
   readonly openingScreens?: readonly string[];
   /**
    * **The opening screen that shows the favourite channels**, one of `openingScreens`: an activity opens on it only
-   * while it shows them, `favouritesShownBy`, so a removal that leaves it showing none gives it back its default
-   * opening screen. **Optional**: a family naming no such screen leaves it out.
+   * while it shows them, which is while it is marked to show them, takes part and has a device changing channels, so a
+   * removal or a change that leaves it showing none gives it back its default opening screen. **Optional**: a family
+   * naming no such screen leaves it out.
    */
   readonly favouritesScreen?: string;
 }

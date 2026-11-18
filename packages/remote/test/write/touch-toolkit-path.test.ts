@@ -14,7 +14,8 @@
  * Node entry and the corpus's write subpath, beside the lab's sample and the references' invented account a test
  * supplies. That `keys` answers every place of the model for each owner, the chosen presses marked chosen with what
  * was chosen and every other marked default, with exact counts, `key` agreeing with `keys` place by place, and `screen`
- * and `settings` answering. That the check lists no error, the build gives six documents and our two pictures, and the
+ * and `settings` answering. That the check lists no error and one note, that no activity is marked to show the
+ * favourite channels though Watch TV changes channels with the television, since the walk marks none, the build gives six documents and our two pictures, and the
  * dry run sends nothing while the commit ends written with the events in the order the sync contract states for a
  * Touch, `sync-contract.test.ts`, and the journal line by line with the counts of what was answered. And on the second
  * round, that no id is given again: the device added after the removal is `d3`, its documents' id 900000103, and
@@ -249,6 +250,11 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     }).document;
     const watch = { activity: 'a1' } as const;
     const television = { device: 'd1' } as const;
+    // What the check says of the document on every round: no error, and a note that no activity is marked to show the
+    // favourite channels, which the walk never marks, though Watch TV changes channels with the television.
+    const checked = (): unknown => recipe.check(document).map((one) => [one.severity, one.code, one.message]);
+    const unmarked = ['note', 'unfinished', 'no activity shows the favourite channels, though the activity Watch TV '
+      + 'changes channels with Television: mark the activity that should show them'];
     const receiver = { device: 'd2' } as const;
 
     // The defaults before any choice, which the changes below are chosen against: the gesture's double press is the
@@ -278,7 +284,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
       ['TwelveHourClock', false, true], ['ScreenBrightness', 85, true], ['ScreenTimeout', 10, true], ['ScreenLockFlag', true, true],
       ['EditLock', false, true], ['KeyBrightness', 35, true], ['AccelFlag', true, true],
     ]);
-    assert.deepEqual(recipe.check(document), []);
+    assert.deepEqual(checked(), [unmarked]);
     assert.equal(build(document).documents.Settings?.Settings?.length, 9);
     // What a person cannot set, each answered as what it is: the vibration, a setting the remote has and the build does
     // not write yet, not built; a setting the Touch does not have; and a timeout of no seconds, outside its range.
@@ -328,7 +334,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.deepEqual(recipe.screen(document, watch), { owner: watch, items: [], isDefault: true });
 
     // 6. Checked, and built with the account: the six documents a sync delivers and our two pictures.
-    assert.deepEqual(recipe.check(document), []);
+    assert.deepEqual(checked(), [unmarked]);
     const built = build(document);
     assert.deepEqual(Object.keys(built.documents).sort(), ['ActivityList', 'Context', 'DeviceList', 'MapList', 'ProtocolList', 'Settings']);
     assert.equal(built.pictures.length, 2);
@@ -430,7 +436,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.equal('attention' in document.activities[0]!, false);
     assert.deepEqual(recipe.key(document, { owner: watch, key: 'VolumeUp' }).presses.map((one) => [one.press, one.isDefault, one.action]),
       [['short', true, { nothing: true }], ['held', true, { nothing: true }]]);
-    assert.deepEqual(recipe.check(document), []);
+    assert.deepEqual(checked(), [unmarked]);
     const player = (await findDevices(sources, { manufacturer: 'sony', model: 'bdp s6500' })).found[0]!;
     assert.deepEqual([player.entry, player.match], ['Sony/BDP-S6500', 1]);
     document = recipe.addDevice(document, { name: 'Blu-ray', device: await fetchDevice(sources, player) }).document;
@@ -447,7 +453,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.deepEqual(chosenOf(recipe.keys(document, watch), { d1: 'Television', d3: 'Blu-ray' }), ['Guide held: Television Options', 'Tap double: Television Stop']);
     assert.deepEqual(recipe.key(document, { owner: watch, key: 'VolumeUp' }).presses[0]!.action, { device: 'd1', command: 'VolumeUp' });
     assert.deepEqual(counted(recipe.keys(document, { activity: 'a2' })).places, 43);
-    assert.deepEqual(recipe.check(document), []);
+    assert.deepEqual(checked(), [unmarked]);
 
     const again = build(document);
     const reread = harmonyTouch.readConfiguration(again.documents);
@@ -479,7 +485,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     const withFilm = document;
     document = recipe.setActivity(document, 'a2', { enabled: false }).document;
     assert.deepEqual(recipe.activities(document).map((one) => [one.id, one.enabled]), [['a1', true], ['a2', false]]);
-    assert.deepEqual(recipe.check(document), []);
+    assert.deepEqual(checked(), [unmarked]);
     const off = build(document);
     assert.deepEqual(off.leftOut, [{ id: 'a2', name: 'Watch a Film', reason: 'switched-off' }]);
     assert.deepEqual(harmonyTouch.readConfiguration(off.documents).activities.map((one) => [one.id, one.name]), [['900000201', 'Watch TV']]);
@@ -507,8 +513,8 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     document = emptied.document;
     assert.deepEqual(recipe.activities(document).map((one) => [one.id, one.enabled, one.leftOut]), [['a1', true, undefined], ['a2', true, 'no-device']]);
     assert.deepEqual(recipe.check(document).filter((one) => one.severity === 'error'), []);
-    assert.deepEqual(recipe.check(document).map((one) => [one.severity, one.code, one.message]),
-      [['note', 'unfinished', 'activity Watch a Film uses no device yet, so a build and a sync leave it out until one is added']]);
+    assert.deepEqual(checked(),
+      [unmarked, ['note', 'unfinished', 'activity Watch a Film uses no device yet, so a build and a sync leave it out until one is added']]);
     const none = build(document);
     assert.deepEqual(none.leftOut, [{ id: 'a2', name: 'Watch a Film', reason: 'no-device' }]);
     assert.deepEqual(harmonyTouch.readConfiguration(none.documents).activities.map((one) => [one.id, one.name]), [['900000201', 'Watch TV']]);

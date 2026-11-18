@@ -545,8 +545,9 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * build reads, the activities that take no part taken out, `skin` the model's, and `catalogue` the devices'
    * definitions it builds from,
    * the recipe's own over an archive given, undefined where neither is: a rule that needs a device's commands then
-   * says nothing of it, since the build refuses on the missing source first. **Optional**: a family whose build refuses
-   * nothing of the kind leaves it out.
+   * says nothing of it, since the build refuses on the missing source first. Beside the refusals, a note stops nothing,
+   * `BuildRefusal.severity`: a rule that could not be judged, or something the build leaves out that the person may not
+   * mean to. **Optional**: a family whose build refuses nothing of the kind leaves it out.
    *
    * @privateRemarks
    * R78.

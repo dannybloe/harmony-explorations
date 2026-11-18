@@ -106,8 +106,8 @@ export interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
    */
   readonly settings?: FamilySettings;
   /**
-   * What the build from a recipe refuses that only the person can settle, `BuildRefusal`: the same member a compiled
-   * family carries, `Family.buildRefusals`, so `check` asks it the same way of every model.
+   * What the build from a recipe refuses that only the person can settle, `BuildRefusal`, and the notes beside it: the
+   * same member a compiled family carries, `Family.buildRefusals`, so `check` asks it the same way of every model.
    *
    * @privateRemarks
    * R78.

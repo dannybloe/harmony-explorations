@@ -407,29 +407,38 @@ export function screenCommandRefusals(
 
 }
 
-/** A device's commands and those of them its own screen shows, or undefined where it cannot be read. */
-function deviceScreenOf(
+/**
+ * A device's commands and those of them its own screen shows, by the family's keys, or undefined where it cannot be
+ * read: for `screenCommandRefusals`, and for a family judging the labels its activity's screen draws of them.
+ */
+export function deviceScreenOf(
   setup: Recipe,
   catalogue: CatalogueSource,
   hardKeys: readonly HardKey[],
   name: string,
-): { readonly all: ReadonlySet<string>; readonly screen: ReadonlySet<string> } | undefined {
+): DeviceScreenRead | undefined {
 
   const device = setup.devices.find((one) => one.name === name);
   const at = device?.device.indexOf('/') ?? -1;
   if (device === undefined || at <= 0) return undefined;
+
   const entry = { manufacturer: device.device.slice(0, at), model: device.device.slice(at + 1) };
+  let read: DeviceScreenRead | undefined;
   try {
-    return {
+    read = {
       all: new Set(catalogueCommandsCarried(catalogue, entry.manufacturer, entry.model).map((one) => one.name)),
       screen: new Set(catalogueScreenCommands(catalogue, entry, hardKeys)),
     };
   } catch (error) {
-    if (error instanceof ArchiveError || error instanceof ComposeError) return undefined;
-    throw error;
+    if (!(error instanceof ArchiveError || error instanceof ComposeError)) throw error;
   }
 
+  return read;
+
 }
+
+/** A device's commands and those its own screen shows, as `deviceScreenOf` reads them. */
+type DeviceScreenRead = { readonly all: ReadonlySet<string>; readonly screen: ReadonlySet<string> };
 
 /**
  * What a screen family's build from a recipe refuses that only the person can settle, `Family.buildRefusals`: the

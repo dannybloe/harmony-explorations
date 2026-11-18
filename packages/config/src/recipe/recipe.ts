@@ -644,8 +644,9 @@ export interface RecipeActivity {
   /**
    * Whether this activity shows the favourite channels, at most one activity of a document saying true. A favourite
    * belongs to the device whose codes tune it, and the activity shows those of the device it changes channels with,
-   * its `ChannelChanging` role, so the mark shows nothing while the activity has no such device, `favouritesShownBy`.
-   * Absent and false alike leave this activity showing none, and no rule gives them to another. Version 2.
+   * its `ChannelChanging` role, so the mark shows nothing while the activity has no such device, and nothing while it
+   * is switched off or uses no device, since a build leaves it out. Absent and false alike leave this activity showing
+   * none, and no rule gives them to another. Version 2.
    *
    * @privateRemarks
    * R45; decision 46.
@@ -769,13 +770,16 @@ export interface LeftOutActivity {
 }
 
 /**
- * **The activity that shows the favourite channels**, decision 46: its index among `activities`, or -1 where none does.
+ * **The activity that shows the favourite channels**: its index among `activities`, or -1 where none does.
  * A favourite belongs to the device whose codes tune it, and an activity shows the favourites of the device it changes
  * channels with; a model that shows them on one activity shows them on the one the document marks,
  * `RecipeActivity.favourites`, while that activity still has a device changing channels. **No rule chooses another**:
  * an activity unmarked, switched off, removed or without the device leaves no activity showing them until the person
  * marks one, since another activity changes channels with another device. The one reading of the mark, for the
- * toolkit's changes and the builds alike.
+ * toolkit's changes and the builds alike, each asking it of the activities that take part.
+ *
+ * @privateRemarks
+ * decision 46.
  */
 export function favouritesShownBy(activities: readonly RecipeActivity[]): number {
   const marked = activities.findIndex((one) => one.favourites === true);
@@ -785,7 +789,12 @@ export function favouritesShownBy(activities: readonly RecipeActivity[]): number
 
 }
 
-/** Whether an activity has a device changing channels, the one whose favourites it shows, decision 46. */
+/**
+ * Whether an activity has a device changing channels, the one whose favourites it shows.
+ *
+ * @privateRemarks
+ * decision 46.
+ */
 export function changesChannels(activity: RecipeActivity): boolean {
   return activity.devices.some((used) => used.roles.includes('ChannelChanging'));
 }
@@ -798,6 +807,10 @@ export function changesChannels(activity: RecipeActivity): boolean {
  * `invalid` for what makes no sense on the model as stated and `not-on-this-model` for what the model's build does not
  * do.
  *
+ * **A note stops nothing**, `severity: 'note'`, and is what the family says of the document beside its refusals: that
+ * a rule could not be judged, `names-not-judged`, since judging draws and the codec was supplied nothing to draw with,
+ * or that the document builds and leaves something out the person may not mean to, `unfinished`. Absent is an error.
+ *
  * @privateRemarks
  * decision 44; R78.
  */
@@ -807,7 +820,8 @@ export interface BuildRefusal {
     | { readonly activity: string }
     | { readonly favourites: string }
     | 'document';
-  readonly code: 'invalid' | 'not-on-this-model';
+  readonly code: 'invalid' | 'not-on-this-model' | 'names-not-judged' | 'unfinished';
+  readonly severity?: 'note';
   readonly message: string;
 }
 

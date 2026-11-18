@@ -279,27 +279,34 @@ export function watchTvRefusals(recipe: Recipe): BuildRefusal[] {
 
 /**
  * The order the devices are composed in: the setup's, each device held back only until what it needs is there, the
- * module comment's first step. A device is ready once its key's short press device is there, for a long press, and
- * once the device whose volume it sends is there; each round takes the first ready device in the setup's order, so
- * the order departs from the setup's only where a device would otherwise be refused. A setup where no device is
- * ready, a long press on a key with no short press device or two devices each taking the other's volume, is refused.
+ * module comment's first step. A device on a key's long press waits for the device on that key's short press, which a
+ * long press is composed beside, and a device waits for the device whose volume it sends; each round takes the first
+ * ready device in the setup's order, so the order departs from the setup's only where a device would otherwise be
+ * refused. Whether a long press has a short press device at all is `devicePlaceRefusals`' to say, asked before this;
+ * what is left to refuse here is devices waiting on each other in a ring.
  */
 function compositionOrder(missing: readonly string[], kept: readonly string[], keys: Readonly<Record<string, DevicePlace>>,
   volumeFrom: ReadonlyMap<string, string>): string[] {
   const there = new Set(kept);
   const waiting = [...missing];
   const order: string[] = [];
-  const ready = (name: string): boolean => {
+  // The device each long press device is composed beside, the one on its key's short press.
+  const names = [...kept, ...missing];
+  const besideOf = new Map(names.flatMap((name) => {
     const where = keys[name]!;
-    const shortThere = where.press !== 'long'
-      || [...there].some((other) => keys[other]?.place === where.place && keys[other]?.press !== 'long');
+    if (where.press !== 'long') return [];
+    const short = names.find((other) => keys[other]!.place === where.place && keys[other]!.press !== 'long');
+    return short === undefined ? [] : [[name, short] as const];
+  }));
+  const ready = (name: string): boolean => {
+    const beside = besideOf.get(name);
     const source = volumeFrom.get(name);
-    return shortThere && (source === undefined || source === name || there.has(source));
+    return (beside === undefined || there.has(beside)) && (source === undefined || source === name || there.has(source));
   };
   while (waiting.length > 0) {
     const next = waiting.findIndex(ready);
-    if (next < 0) throw new ComposeError(`${waiting.join(', ')} cannot be composed: each needs a device that is not there, `
-      + 'a short press device on its key or the device whose volume it sends');
+    if (next < 0) throw new ComposeError(`${waiting.join(', ')} cannot be composed: each waits for another of them to be `
+      + 'composed first, the device it is composed beside or the device whose volume it sends');
     const [name] = waiting.splice(next, 1);
     order.push(name!);
     there.add(name!);

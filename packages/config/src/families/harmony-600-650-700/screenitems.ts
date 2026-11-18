@@ -33,16 +33,23 @@ export function fourSlotScreenItems(c: Container, mode: number): DeviceScreenIte
 
 /**
  * Whether a corner draws `name`: its label read back is the name as written, or the name as a device mode page lays it
- * out, `labelLayout` in the configuration's own letters, `ladderOf`, its two lines read back with a space between them.
- * A page breaks a name with no space at its first word boundary and cuts one too long with `..`, so `PowerToggle` reads
- * back as `Power Toggle`. Read as written alone, a command a page breaks or cuts would be one its device's screen shows
- * and an activity's screen could never show.
+ * out, `fourSlotLabelText`. Read as written alone, a command a page breaks or cuts would be one its device's screen
+ * shows and an activity's screen could never show.
  */
 export function fourSlotDrawsName(c: Container, item: DeviceScreenItem, name: string): boolean {
-  if (item.label === name) return true;
+  return item.label === name || fourSlotLabelText(c, name) === item.label;
+}
 
+/**
+ * **The label a device mode page draws for `name`**, read back as `fourSlotScreenItems` reads it: `labelLayout` in the
+ * configuration's own letters, `ladderOf`, its two lines with a space between them. A page breaks a name with no space
+ * at its first word boundary and cuts one too long with `..`, so `PowerToggle` reads back as `Power Toggle`, and two
+ * long names can read back the same. Undefined where the configuration holds no letters to lay it out in, or the
+ * layout takes no such name.
+ */
+export function fourSlotLabelText(c: Container, name: string): string | undefined {
   const map = characterMap(c);
-  if (map === undefined) return false;
+  if (map === undefined) return undefined;
 
   let ladder = LADDERS.get(c);
   if (ladder === undefined) {
@@ -50,7 +57,7 @@ export function fourSlotDrawsName(c: Container, item: DeviceScreenItem, name: st
     LADDERS.set(c, ladder);
   }
 
-  return labelLayout(name, ladder)?.lines.join(' ') === item.label;
+  return labelLayout(name, ladder)?.lines.join(' ');
 
 }
 

@@ -301,16 +301,35 @@ export interface ActivityScreenPick {
 }
 
 /**
+ * **The items of a device's own screen that draw `name`**, `drawsName`: an activity's screen entry runs the one item that
+ * does, and where more than one does, two commands whose labels a page lays out or cuts alike, it cannot say which. The
+ * one rule the build resolves an entry by, `activityScreenRows`, and a family's check judges entries by before a build.
+ */
+export function itemsDrawingName(
+  c: Container,
+  items: readonly DeviceScreenItem[],
+  name: string,
+): DeviceScreenItem[] {
+  return items.filter((one) => drawsName(c, one, name));
+}
+
+/**
  * The activity screen's rows from the commands chosen for it, each resolved to the device's own screen
  * item of that label, so it runs the same command and is drawn under the same name. Refused where the
  * device's own screen has no such item, rather than reaching for a keypad command or a catalogue name,
- * since neither says how the remote should label it.
+ * since neither says how the remote should label it, and where more than one item draws the label,
+ * `itemsDrawingName`, rather than running whichever comes first.
  */
 export function activityScreenRows(c: Container, picks: readonly ActivityScreenPick[]): ComposeRow[] {
   return picks.map((pick) => {
-    const found = deviceScreenItems(c, pick.group).find((one) => drawsName(c, one, pick.label));
+    const drawing = itemsDrawingName(c, deviceScreenItems(c, pick.group), pick.label);
+    const found = drawing[0];
     if (found === undefined) {
       throw new ComposeError(`device ${pick.group}'s own screen has no command labelled '${pick.label}'`);
+    }
+    if (drawing.length > 1) {
+      throw new ComposeError(`device ${pick.group}'s own screen draws '${pick.label}' as the label of `
+        + `${drawing.length} commands, so an activity's screen showing it cannot say which it runs`);
     }
     // The command under the device page's click, since the activity screen's pad clicks itself: the item's own
     // list would click twice, section 404.

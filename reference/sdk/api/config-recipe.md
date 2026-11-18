@@ -391,6 +391,10 @@ activity under the same id, refused as over the limit where the model takes no m
 effect at the activity; given a device again, it takes part again, refused as over the limit as switching on is.
 Taking out of the build the activity that shows the favourite channels, either way, is an effect at it, saying that
 no activity shows them while it is out: nothing gives them to another.
+**Its devices or roles changed so that none of it changes channels**, while it shows the favourite channels, it
+shows none, as a removal of that device leaves it: its mark goes, and an opening on the screen of the favourites gives
+way to its default screen, each an effect at the activity, unless the change states the mark or the opening screen
+itself.
 **This writes the document**: whether the model's build reads a stated member is what [`check`](#recipecheck) lists.
 
 Not built yet: its icon and its activity key, on every model; the screen it opens on, for a model whose family does
@@ -584,8 +588,11 @@ version 2 the model's build does not read is listed naming the model, since the 
 
 **Held to what the model's build refuses that only the person can settle**, by the rules the build refuses by,
 [`Family.buildRefusals`](config-types.md#family), in the build's words: favourite channels a family writes none of, a screen entry of a command
-its device's own screen does not show, a device key that leaves a long press alone and Watch TV with no device to end
-in, each where the family's build refuses it.
+its device's own screen does not show, a screen entry's label its activity's screen cannot draw or its device's own
+screen draws for another command too, a device key that leaves a long press alone and Watch TV with no device to end
+in, each where the family's build refuses it. Beside them the family's notes, which stop nothing: a label not judged
+for want of the fonts to draw it in, and a Harmony Touch showing no favourite channels though an activity changes
+channels.
 
 Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 

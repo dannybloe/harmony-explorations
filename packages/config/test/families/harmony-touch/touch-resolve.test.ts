@@ -359,7 +359,10 @@ test('a power order a document states is what is built, over the family\'s own, 
   assert.deepEqual(holders(builtWith((j) => { j.activities[0].favourites = false; delete j.activities[0].opensOn; })), []);
   assert.deepEqual(holders(builtWith((j) => { delete j.activities[0].favourites; delete j.activities[0].opensOn; j.activities[1].favourites = true; })), []);
   // Watch TV opening on the favourites it does not show is refused, in the words the toolkit's check lists it with.
-  assert.match(String(refusalOf((j) => { delete j.activities[0].favourites; })), /the activity Watch TV opens on Favorites: only the activity the favourite channels belong to opens on them/);
+  assert.match(String(refusalOf((j) => { delete j.activities[0].favourites; })), /the activity Watch TV opens on Favorites, and no activity shows the favourite channels: only the activity the favourite channels belong to opens on them/);
+  // And what is missing named where another activity shows them, or the marked one changes channels with no device.
+  assert.match(String(refusalOf((j) => { delete j.activities[0].favourites; j.activities[3].favourites = true; })), /the activity Watch TV opens on Favorites, and the activity Switch Box shows the favourite channels: /);
+  assert.match(String(refusalOf((j) => { j.activities[0].devices[0].roles = ['Display']; })), /the activity Watch TV opens on Favorites, and no device of it changes channels, so it shows no favourite channels: /);
 });
 
 /** The pad's places by their slot, written out here rather than taken from the module, so the test reads the numbering itself. */

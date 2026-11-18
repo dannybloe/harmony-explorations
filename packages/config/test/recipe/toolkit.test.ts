@@ -492,7 +492,7 @@ test('the check lists every problem with its place and code, and a document with
   assert.match(recipe.check(many)[0]!.message, /^a Harmony One holds 15 devices, and the document holds 16$/);
 });
 
-test('every setup file of ours opens and checks: no error but the Harmony 300 and 350\'s missing device keys, and a note for each device that carries no definition', () => {
+test('every setup file of ours opens and checks: no error but the Harmony 300 and 350\'s missing device keys, a note for each device that carries no definition, and the Touch\'s fuller setup\'s note that it marks no activity to show the favourites', () => {
   const setups = new URL('../../../remote/setups/', import.meta.url);
   const counts: Record<string, [number, number]> = {};
   // The Harmony Touch's test setup there is the earlier form with the Touch's own block, kept as the input of the bench
@@ -509,14 +509,21 @@ test('every setup file of ours opens and checks: no error but the Harmony 300 an
       ? document.devices.map((device) => `device ${device.name} states no device key, which the Harmony 300 and 350 need for every device`)
       : [];
     assert.deepEqual(problems.filter((one) => one.severity === 'error').map((one) => one.message), unkeyed, file);
-    assert.deepEqual([...new Set(problems.map((one) => one.code))].filter((code) => code !== 'no-definition' && code !== 'invalid'), [], file);
+    // The Harmony Touch's fuller setup is the scripted half of an account whose favourites were set up by hand in
+    // Logitech's client, so it marks no activity to show them though Switch Box changes channels with the KPN, and the
+    // check says so in a note.
+    const unmarked = file === 'touch-full.json'
+      ? ['no activity shows the favourite channels, though the activity Switch Box changes channels with KPN: mark the activity that should show them']
+      : [];
+    assert.deepEqual(problems.filter((one) => one.code === 'unfinished').map((one) => one.message), unmarked, file);
+    assert.deepEqual([...new Set(problems.map((one) => one.code))].filter((code) => !['no-definition', 'invalid', 'unfinished'].includes(code)), [], file);
     counts[file] = [document.devices.length, problems.length];
   }
   // Devices and problems per file: no setup of ours carries a definition, so each device is one note, and on the
-  // Harmony 300 and 350 one error too.
+  // Harmony 300 and 350 one error too, and on the Touch's fuller setup the note of its favourites.
   assert.deepEqual(counts, {
     'h300-test.json': [4, 8], 'h350-test.json': [8, 16], 'h650-options.json': [7, 7], 'h650-start.json': [7, 7],
-    'h650-test.json': [7, 7], 'one-test.json': [7, 7], 'touch-full.json': [7, 7],
+    'h650-test.json': [7, 7], 'one-test.json': [7, 7], 'touch-full.json': [7, 8],
   });
 });
 

@@ -1,23 +1,26 @@
 /**
  * **The check and the build agree on what only the person can settle**: a document the toolkit's `check` lists no
  * error for is one `buildFromRecipe` takes, and a document the build refuses is one the check lists an error for in the
- * build's own words. Each case is a reference recipe changed the way a person or a change would change it, held both
- * ways, and each has a control: the family's rule taken off the family for the length of one call, after which the same
- * document passes the check and is refused by the build, so the comparison is shown to fail when the two part.
+ * build's own words, and no other error. Each case is a reference recipe changed the way a person or a change would
+ * change it, held both ways, and each has a control: the one rule the case rests on taken out of what the family tells
+ * the check, for the length of one call, after which the same document passes the check and is refused by the build,
+ * so the comparison is shown to fail when the two part and the test is shown to depend on that rule and no other.
  *
  * **One derivation per rule.** The check asks the family, `Family.buildRefusals` and `Family.nameRefusal`, and the
  * build refuses by the same functions before anything is composed: `unwrittenFavourites` and `screenCommandRefusals`
- * on the Harmony One, 600, 650 and 700, `touchFavouritesRefusals` on the Harmony Touch, `noScreenBuildRefusals` on the
- * Harmony 300 and 350, and `fourSlotNameRefusal` for an activity's name on the 600, 650 and 700. Taking the member off
- * the family leaves the build refusing and the check silent, which is what the controls show.
+ * on the Harmony One, 600, 650 and 700, `fourSlotScreenLabelRefusals` for an activity screen's labels on the 600, 650
+ * and 700, `touchFavouritesRefusals` and `touchOpeningRefusals` on the Harmony Touch, `noScreenBuildRefusals` on the
+ * Harmony 300 and 350, and `fourSlotNameRefusal` for an activity's name on the 600, 650 and 700. Taking one rule's
+ * refusals out of the family's answer leaves the build refusing and the check silent, which is what the controls show.
  *
  * **Why each is listed rather than settled by a change**, decision 44: which device goes on a key's short press, which
- * device's channels Watch TV changes, which command an activity's screen was meant to show, a name that wraps
- * otherwise and favourite channels on a model whose build writes none are each the person's to choose, so the check
- * lists them and the build refuses them until they do. **The one a change settles itself** is an activity opening on
- * the favourites of a device removed: the removal gives it its default opening screen, as it gives a key that sent the
- * device's commands its default, decision 46, so the Harmony Touch's document left by removing its LG TV builds; the
- * check lists only such a screen stated otherwise.
+ * device's channels Watch TV changes, which command an activity's screen was meant to show, which of two commands
+ * drawn under one label it meant, a name that wraps otherwise and favourite channels on a model whose build writes none
+ * are each the person's to choose, so the check lists them and the build refuses them until they do. **The one a change
+ * settles itself** is an activity opening on the favourites of a device removed: the removal gives it its default
+ * opening screen, as it gives a key that sent the device's commands its default, decision 46, so every removal on the
+ * Harmony Touch's document builds; the check lists only such a screen stated otherwise, and notes a document in which
+ * no activity is marked to show the favourites though one changes channels.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -26,7 +29,8 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import '../../src/support/resources.node.ts';
-import { buildFromRecipe, chooseByModel, ComposeError, recipe, type Recipe } from '../../src/node.ts';
+import { buildFromRecipe, chooseByModel, ComposeError, devices, parse, recipe, type Recipe } from '../../src/node.ts';
+import { activityScreenRows } from '../../src/compose/activityroles.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
 const ACCOUNT = JSON.parse(readFileSync(join(FOLDER, 'john-doe-account.json'), 'utf8')) as never;
@@ -61,75 +65,144 @@ function verdicts(json: Recipe): Verdicts {
 }
 
 /**
- * Whether the two agree: no error where the build takes the document, and where it refuses, an error whose words the
- * build's refusal ends with, since a build names where it was when it refused.
+ * Whether the two agree: no error where the build takes the document, and where it refuses, exactly `expected` errors,
+ * one of whose words the build's refusal ends with, since a build names where it was when it refused. An error the
+ * check lists beyond those is a disagreement too: a document listed for something the build takes.
  */
-function agree(found: Verdicts): boolean {
+function agree(found: Verdicts, expected = 1): boolean {
   const refusal = found.refusal;
   if (refusal === undefined) return found.errors.length === 0;
-  return found.errors.some((one) => refusal.endsWith(one));
+  return found.errors.length === expected && found.errors.some((one) => refusal.endsWith(one));
 }
 
-/** `run` with the family member `member` taken off the family that builds for `model`, put back afterwards. */
-function withoutMember<T>(
+/**
+ * `run` with one rule taken out of what the family that builds for `model` tells the check, put back afterwards: the
+ * refusals of `Family.buildRefusals` whose words match `rule` are left out, and every other refusal stays, so a control
+ * shows which rule a case depends on.
+ */
+function withoutRule<T>(
   model: string,
-  member: 'buildRefusals' | 'nameRefusal',
+  rule: RegExp,
   run: () => T,
 ): T {
 
   const family = chooseByModel({ name: model }).family;
-  const kept: unknown = Reflect.get(family, member);
-  assert.ok(kept !== undefined, `${model}'s family states ${member}`);
-  assert.ok(Reflect.set(family, member, undefined), `${model}'s family lets ${member} be taken off`);
+  const kept = family.buildRefusals;
+  assert.ok(kept !== undefined, `${model}'s family states buildRefusals`);
+  const narrowed: typeof kept = (...given) => kept(...given).filter((one) => !rule.test(one.message));
+  assert.ok(Reflect.set(family, 'buildRefusals', narrowed), `${model}'s family lets buildRefusals be replaced`);
   try {
     return run();
   } finally {
-    Reflect.set(family, member, kept);
+    Reflect.set(family, 'buildRefusals', kept);
   }
 
+}
+
+/** `run` with the family's judgement of names, `Family.nameRefusal`, taken off the family for `model`. */
+function withoutNameRefusal<T>(model: string, run: () => T): T {
+  const family = chooseByModel({ name: model }).family;
+  const kept: unknown = Reflect.get(family, 'nameRefusal');
+  assert.ok(kept !== undefined, `${model}'s family states nameRefusal`);
+  assert.ok(Reflect.set(family, 'nameRefusal', undefined), `${model}'s family lets nameRefusal be taken off`);
+  try {
+    return run();
+  } finally {
+    Reflect.set(family, 'nameRefusal', kept);
+  }
 }
 
 test('a removal on a Harmony 350 the build refuses is one the check lists, the four short press devices', () => {
   const json = written('h350-test');
   const document = recipe.open(json);
   const refused: string[] = [];
+  // Each short press device leaves the long press device of its key alone, and KPN also leaves Watch TV with no
+  // device changing channels, two errors; removing a long press device leaves nothing to settle.
+  const expected: Readonly<Record<string, number>> = { KPN: 2 };
   for (const device of document.devices) {
     const removed = recipe.remove(document, { device: device.id! }).document;
     const found = verdicts(removed);
-    assert.ok(agree(found), `removing ${device.name}: ${JSON.stringify(found)}`);
+    assert.ok(agree(found, expected[device.name] ?? 1), `removing ${device.name}: ${JSON.stringify(found)}`);
     if (found.refusal !== undefined) refused.push(device.name);
   }
-
-  // Each short press device leaves the long press device of its key alone, and KPN also leaves Watch TV with no
-  // device changing channels; removing a long press device leaves nothing to settle.
   assert.deepEqual(refused, ['LG TV', 'Plasma', 'Denon', 'KPN']);
   const kpn = verdicts(recipe.remove(document, { device: document.devices[3]!.id! }).document);
   assert.ok(kpn.errors.some((one) => one.includes('ChannelChanging role')), JSON.stringify(kpn.errors));
+  // An error the check lists beyond the build's is a disagreement: the comparison fails on KPN's two where one is said.
+  assert.equal(agree(kpn), false);
 
-  // The control: without the family's rules the check passes what the build refuses.
+  // The control: without the rule of a long press alone on its key the check passes what the build refuses.
   const lgTv = recipe.remove(document, { device: document.devices[0]!.id! }).document;
-  withoutMember('Harmony 350', 'buildRefusals', () => {
+  withoutRule('Harmony 350', /no device is on its short press/, () => {
     assert.equal(agree(verdicts(lgTv)), false);
   });
 });
 
-test('removing the Harmony Touch\'s LG TV leaves Watch TV showing no favourites and opening on its default screen, which the check passes and the build takes', () => {
+test('every removal on the Harmony Touch\'s test setup, each of its seven devices and five activities, is one the check passes and the build takes, and removing the LG TV leaves Watch TV without its mark and its Favorites opening screen', () => {
   const document = recipe.open(written('touch-test'));
-  const removed = recipe.remove(document, { device: document.devices[0]!.id! }).document;
-  const found = verdicts(removed);
-  assert.deepEqual(found, { errors: [], refusal: undefined });
+  const watchTv = document.activities[0]!;
+  assert.deepEqual([watchTv.name, watchTv.favourites, watchTv.opensOn], ['Watch TV', true, 'Favorites']);
+  const removals = [
+    ...document.devices.map((one) => ({ device: one.id! })),
+    ...document.activities.map((one) => ({ activity: one.id! })),
+  ];
+  assert.equal(removals.length, 12);
+  for (const what of removals) {
+    const removed = recipe.remove(document, what).document;
+    assert.deepEqual(verdicts(removed), { errors: [], refusal: undefined }, JSON.stringify(what));
+    // Watch TV, where it is kept, keeps its mark and its opening screen while the LG TV still changes its channels.
+    const after = removed.activities.find((one) => one.id === watchTv.id);
+    if (after === undefined) continue;
+    const tunes = after.devices.some((used) => used.roles.includes('ChannelChanging'));
+    assert.deepEqual([after.favourites, after.opensOn], tunes ? [true, 'Favorites'] : [undefined, undefined], JSON.stringify(what));
+  }
+  const lgTv = recipe.remove(document, { device: document.devices[0]!.id! }).document.activities[0]!;
+  assert.deepEqual([lgTv.favourites, lgTv.opensOn], [undefined, undefined]);
 
-  // Stated otherwise, Watch TV opening on favourites it no longer shows, the check lists what the build refuses.
+  // Stated otherwise, Watch TV opening on favourites it no longer shows, the check lists what the build refuses, and
+  // says what is missing.
+  const removed = recipe.remove(document, { device: document.devices[0]!.id! }).document;
   const stated: Recipe = {
     ...removed,
     activities: removed.activities.map((one, k) => (k === 0 ? { ...one, opensOn: 'Favorites' } : one)),
   };
   const refused = verdicts(stated);
   assert.ok(agree(refused), JSON.stringify(refused));
-  assert.match(refused.refusal ?? '', /opens on Favorites: only the activity the favourite channels belong to opens on them/);
-  withoutMember('Harmony Touch', 'buildRefusals', () => {
+  assert.match(refused.refusal ?? '', /the activity Watch TV opens on Favorites, and no activity shows the favourite channels: only the activity the favourite channels belong to opens on them$/);
+  withoutRule('Harmony Touch', /opens on Favorites/, () => {
     assert.equal(agree(verdicts(stated)), false);
   });
+});
+
+test('a Harmony Touch document with an activity changing channels and none marked to show the favourite channels is listed with a note, which stops nothing', () => {
+  const json = written('touch-test');
+  const unmarked: Recipe = {
+    ...json,
+    activities: json.activities.map((one) => {
+      const { favourites: _favourites, opensOn, ...rest } = one;
+      return opensOn === 'Favorites' ? rest : { ...rest, ...(opensOn === undefined ? {} : { opensOn }) };
+    }),
+  };
+  const notes = recipe.check(recipe.open(unmarked)).filter((one) => one.code === 'unfinished' && one.place.kind === 'document');
+  assert.deepEqual(notes.map((one) => [one.severity, one.message]), [[
+    'note',
+    'no activity shows the favourite channels, though the activity Watch TV changes channels with LG TV: mark the '
+      + 'activity that should show them',
+  ]]);
+  assert.deepEqual(verdicts(unmarked), { errors: [], refusal: undefined });
+
+  // The controls: marked, nothing is said; and with no activity changing channels there is nothing to show.
+  const said = (document: Recipe): number =>
+    recipe.check(recipe.open(document)).filter((one) => one.code === 'unfinished' && one.place.kind === 'document').length;
+  assert.equal(said(json), 0);
+  const untuned: Recipe = {
+    ...unmarked,
+    activities: unmarked.activities.map((one) => ({
+      ...one,
+      devices: one.devices.map((used) => ({ ...used, roles: used.roles.filter((role) => role !== 'ChannelChanging') })),
+    })),
+  };
+  assert.equal(said(untuned), 0);
 });
 
 test('Watch TV on a Harmony 350 with no device changing channels is listed and refused alike', () => {
@@ -148,7 +221,7 @@ test('Watch TV on a Harmony 350 with no device changing channels is listed and r
   assert.match(found.refusal ?? '', /gives 0 devices the ChannelChanging role/);
   assert.ok(agree(verdicts(json)), 'the reference as it is');
 
-  withoutMember('Harmony 350', 'buildRefusals', () => {
+  withoutRule('Harmony 350', /ChannelChanging role/, () => {
     assert.equal(agree(verdicts(changed)), false);
   });
 });
@@ -170,7 +243,7 @@ test('a Harmony 650 activity whose start up title wraps onto an activity menu ro
     assert.equal(found.refusal !== undefined, refused.includes(name), name);
   }
 
-  withoutMember('Harmony 650', 'nameRefusal', () => {
+  withoutNameRefusal('Harmony 650', () => {
     assert.equal(agree(verdicts(named('WWWWWWWW'))), false);
   });
 });
@@ -207,7 +280,7 @@ test('an activity screen command its device\'s own screen does not show is liste
       assert.equal(found.refusal, undefined, `${reference} ${command}`);
     }
 
-    withoutMember(model, 'buildRefusals', () => {
+    withoutRule(model, /own screen on a .* does not show/, () => {
       assert.equal(agree(verdicts(onScreen(reference, 'Plasma', 'Pause'))), false);
     });
   }
@@ -218,8 +291,90 @@ test('an activity screen command its device\'s own screen does not show is liste
   const found = verdicts(subtitle);
   assert.ok(agree(found), JSON.stringify(found));
   assert.match(found.refusal ?? '', /screen shows Plasma's TeletextSubtitle, whose label it cannot draw/);
-  withoutMember('Harmony 650', 'buildRefusals', () => {
+  withoutRule('Harmony 650', /whose label it cannot draw/, () => {
     assert.equal(agree(verdicts(subtitle)), false);
+  });
+});
+
+/** A reference whose device `device` carries two more commands, `names`, each sending the code of its first command. */
+function withCommands(json: Recipe, device: string, names: readonly string[]): Recipe {
+  return {
+    ...json,
+    devices: json.devices.map((one) => {
+      if (one.name !== device) return one;
+      const definition = one.definition!;
+      const code = definition.commands[0]!.keycode;
+      return { ...one, definition: { ...definition, commands: [...definition.commands, ...names.map((name) => ({ name, keycode: code }))] } };
+    }),
+  };
+}
+
+test('a Harmony 650 activity screen command whose label its device\'s own screen draws for another command too is listed and refused alike', () => {
+  // SoundMode and Sound Mode, made up and carried by the LG TV: a device page breaks SoundMode at its word boundary,
+  // so both read back as Sound Mode, and an activity's screen showing either could run the other.
+  const pair = withCommands(written('h650-test'), 'LG TV', ['SoundMode', 'Sound Mode']);
+  const both = (command: string): Recipe => ({
+    ...pair,
+    activities: pair.activities.map((one, k) => (k === 0 ? { ...one, screen: [...(one.screen ?? []), { device: 'LG TV', command }] } : one)),
+  });
+  for (const [command, other] of [['SoundMode', 'Sound Mode'], ['Sound Mode', 'SoundMode']] as const) {
+    const found = verdicts(both(command));
+    assert.ok(agree(found), `${command}: ${JSON.stringify(found)}`);
+    assert.match(found.refusal ?? '', new RegExp(`shows LG TV's ${command}, which LG TV's own screen draws under the label 'Sound Mode' as it draws ${other}, so an activity's screen showing it cannot say which it runs: choose another$`));
+  }
+  // The control on the document: one of the two alone is drawn under its own label, and taken.
+  const alone = withCommands(written('h650-test'), 'LG TV', ['SoundMode']);
+  const one = verdicts({
+    ...alone,
+    activities: alone.activities.map((each, k) => (k === 0 ? { ...each, screen: [...(each.screen ?? []), { device: 'LG TV', command: 'SoundMode' }] } : each)),
+  });
+  assert.deepEqual(one, { errors: [], refusal: undefined });
+  // Two commands a page cuts alike never reach the comparison: an activity's screen cannot draw a cut name at all.
+  const cut = withCommands(written('h650-test'), 'LG TV', ['Mode Supercalifragilistic', 'Mode Supercalifragile']);
+  const long = verdicts({
+    ...cut,
+    activities: cut.activities.map((each, k) => (k === 0 ? { ...each, screen: [...(each.screen ?? []), { device: 'LG TV', command: 'Mode Supercalifragile' }] } : each)),
+  });
+  assert.ok(agree(long), JSON.stringify(long));
+  assert.match(long.refusal ?? '', /whose label it cannot draw/);
+
+  // The control on the rule: without it the check passes what the build refuses.
+  withoutRule('Harmony 650', /cannot say which it runs/, () => {
+    assert.equal(agree(verdicts(both('SoundMode'))), false);
+  });
+
+  // The build's own last word, where it resolves an entry on a built configuration, is the same rule: the LG TV's page
+  // built with both commands, an entry of either is refused, and one of a label drawn once is taken.
+  const built = buildFromRecipe(recipe.open(pair), { builtAt: BUILT_AT, account: ACCOUNT });
+  assert.equal(built.kind, 'configuration');
+  if (built.kind !== 'configuration') return;
+  const c = parse(built.bytes);
+  // A configuration names a device by its label, the name with a space written as an underscore.
+  const group = devices(c).find((one) => one.name === 'LG_TV')!.group!;
+  for (const label of ['SoundMode', 'Sound Mode']) {
+    assert.throws(() => activityScreenRows(c, [{ group, label }]), new RegExp(`own screen draws '${label}' as the label of 2 commands, so an activity's screen showing it cannot say which it runs$`), label);
+  }
+  assert.equal(activityScreenRows(c, [{ group, label: 'Caption' }]).length, 1);
+});
+
+test('a Harmony 650 activity screen sequence whose name its screen cannot draw is listed and refused alike', () => {
+  const json = written('h650-test');
+  const named = (name: string): Recipe => ({
+    ...json,
+    activities: json.activities.map((one) => ({
+      ...one,
+      ...(one.screen === undefined ? {} : {
+        screen: one.screen.map((item) => ('sequence' in item ? { ...item, sequence: name } : item)),
+      }),
+    })),
+  });
+  const found = verdicts(named('TeletextSubtitle'));
+  assert.ok(agree(found), JSON.stringify(found));
+  assert.match(found.refusal ?? '', /screen shows the sequence TeletextSubtitle, whose label it cannot draw: /);
+  // The control on the document: its own name, Radio, is drawn and taken; and on the rule.
+  assert.deepEqual(verdicts(named('Radio')), { errors: [], refusal: undefined });
+  withoutRule('Harmony 650', /the sequence .* whose label it cannot draw/, () => {
+    assert.equal(agree(verdicts(named('TeletextSubtitle'))), false);
   });
 });
 
@@ -234,7 +389,7 @@ test('favourite channels are listed and refused alike where the build writes non
     const found = verdicts(stated);
     assert.ok(agree(found), `${reference}: ${JSON.stringify(found)}`);
     assert.notEqual(found.refusal, undefined, reference);
-    withoutMember(model, 'buildRefusals', () => {
+    withoutRule(model, /favourite channel/, () => {
       assert.equal(agree(verdicts(stated)), false, `${reference} without the rule`);
     });
   }

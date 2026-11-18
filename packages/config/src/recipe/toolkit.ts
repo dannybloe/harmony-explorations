@@ -1803,9 +1803,19 @@ function mentionsOf(document: Recipe, device: RecipeDevice): Mention[] {
   return found;
 }
 
+/**
+ * **The activity showing the favourite channels**, the one reading of the mark every change asks: `favouritesShownBy`
+ * over the activities that take part, as every build reads it, `recipeToBuild`. A mark on an activity switched off or
+ * with no device changing channels shows nothing, so nothing is said of it as showing them.
+ */
+function favouritesShower(document: Recipe): RecipeActivity | undefined {
+  const taking = activitiesTakingPart(document);
+  return taking[favouritesShownBy(taking)];
+}
+
 /** The mark and the opening screen of the activity whose favourites go with `device`, `mentionsOf`'s last part. */
 function favouritesShownMentions(document: Recipe, device: RecipeDevice): Mention[] {
-  const shown = document.activities[favouritesShownBy(document.activities)];
+  const shown = favouritesShower(document);
   if (shown === undefined) return [];
 
   const left = { ...shown, devices: shown.devices.filter((used) => used.device !== device.name) };
@@ -1833,11 +1843,12 @@ function favouritesScreenOf(model: RecipeModel): string | undefined {
 /**
  * **What removing an activity touches beyond itself**, the one walk `uses` and `remove` take for an activity: nothing
  * names an activity, its sequences and everything running them go with it, and only its mark on the favourite channels
- * is the document's, `RecipeActivity.favourites`. An activity showing them leaves them shown by none, since nothing
- * moves them to another, decision 46, so a person is told, at the document, since the mark has no place of its own.
+ * is the document's, `RecipeActivity.favourites`. The activity showing them, `favouritesShower`, leaves them shown by
+ * none, since nothing moves them to another, decision 46, so a person is told, at the document, since the mark has no
+ * place of its own; a mark that showed nothing goes with its activity unsaid.
  */
-function activityMentions(activity: RecipeActivity): Mention[] {
-  if (favouritesShownBy([activity]) < 0) return [];
+function activityMentions(document: Recipe, activity: RecipeActivity): Mention[] {
+  if (favouritesShower(document)?.id !== activity.id) return [];
   return [{
     place: { kind: 'document' },
     kind: 'favourites',
@@ -2364,6 +2375,10 @@ function openingScreen(model: RecipeModel, screen: string, place: Place, asked: 
  * effect at the activity; given a device again, it takes part again, refused as over the limit as switching on is.
  * Taking out of the build the activity that shows the favourite channels, either way, is an effect at it, saying that
  * no activity shows them while it is out: nothing gives them to another.
+ * **Its devices or roles changed so that none of it changes channels**, while it shows the favourite channels, it
+ * shows none, as a removal of that device leaves it: its mark goes, and an opening on the screen of the favourites gives
+ * way to its default screen, each an effect at the activity, unless the change states the mark or the opening screen
+ * itself.
  * **This writes the document**: whether the model's build reads a stated member is what `check` lists.
  *
  * Not built yet: its icon and its activity key, on every model; the screen it opens on, for a model whose family does
@@ -2427,12 +2442,25 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
     if (given === 'default' || (Array.isArray(given) && given.length === 0)) return undefined;
     return activitySteps(document, target, given, { kind: 'activity', activity });
   };
-  const opensOn = changes.opensOn === undefined ? now.opensOn : changes.opensOn === 'default' ? undefined
+  // The activity showing the favourite channels whose devices or roles change so that no device of it changes channels
+  // any more: the favourites belong to the device that tunes them, so it shows none, and the change settles it as a
+  // removal of that device does, decision 46, the mark and an opening on the favourites screen going, each said; unless
+  // the change states either itself.
+  const shower = favouritesShower(document)?.id === activity;
+  const tuner = now.devices.find((one) => one.roles.includes('ChannelChanging'))?.device;
+  const untuned = shower && changes.devices !== undefined && !changesChannels({ ...now, devices: used });
+  const favouritesScreen = favouritesScreenOf(document.model);
+  const dropsMark = untuned && changes.favourites === undefined;
+  const dropsOpening = untuned && changes.opensOn === undefined && favouritesScreen !== undefined
+    && now.opensOn === favouritesScreen;
+  const opensOn = dropsOpening ? undefined
+    : changes.opensOn === undefined ? now.opensOn : changes.opensOn === 'default' ? undefined
     : openingScreen(document.model, named(changes.opensOn, `activity ${name}'s opening screen`, place), place, ['recipe.setActivity', 76]);
   if (changes.favourites !== undefined && changes.favourites !== 'default' && typeof changes.favourites !== 'boolean') {
     throw new ChangeRefused('invalid', place, `whether activity ${name} shows the favourites is neither true nor false`);
   }
-  const holds = changes.favourites === undefined ? now.favourites : changes.favourites === 'default' ? undefined : changes.favourites;
+  const holds = dropsMark ? undefined
+    : changes.favourites === undefined ? now.favourites : changes.favourites === 'default' ? undefined : changes.favourites;
   if (changes.enabled !== undefined && typeof changes.enabled !== 'boolean') {
     throw new ChangeRefused('invalid', place, `whether activity ${name} is switched on is neither true nor false`);
   }
@@ -2472,28 +2500,47 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
   // which a person is told, since the remote will no longer show it.
   if (wasIn && out === 'no-device') effects.push({ place, effect: 'changed', message: noDeviceMessage(name) });
   if (holds === true) {
-    // One activity shows the favourite channels: the one that did gives them up, which a person is told.
+    // One activity is marked to show the favourite channels: the one that was gives up the mark, which a person is
+    // told, as showing them only where it did, `favouritesShower`.
+    const showing = favouritesShower(document)?.id;
     next = {
       ...next,
       activities: next.activities.map((one) => {
         if (one.id === activity || one.favourites !== true) return one;
-        effects.push({ place: { kind: 'activity', activity: one.id! }, effect: 'changed', message: `activity ${one.name} no longer shows the favourite channels, which activity ${name} now shows` });
+        const message = one.id === showing
+          ? `activity ${one.name} no longer shows the favourite channels, and activity ${name} is marked to show them`
+          : `activity ${one.name} is no longer marked to show the favourite channels, and activity ${name} is`;
+        effects.push({ place: { kind: 'activity', activity: one.id! }, effect: 'changed', message });
         return without(one, 'favourites');
       }),
     };
   }
-  // Taken out of the build while it shows the favourite channels, switched off or left with no device: nothing moves
-  // them to another activity, decision 46, and a person is told that none shows them while it is out.
-  if (wasIn && out !== undefined) {
-    const before = activitiesTakingPart(document);
-    if (before[favouritesShownBy(before)]?.id === activity) {
-      const whileOut = out === 'switched-off' ? 'while it is switched off' : 'while it uses no device';
-      effects.push({
-        place,
-        effect: 'changed',
-        message: `activity ${name} showed the favourite channels, and ${whileOut} no activity shows them`,
-      });
-    }
+  // No device of it changing channels any more: the favourites it showed went with that device's role, and an opening on
+  // them gives way to its default screen, as a removal of the device says it.
+  if (dropsMark) {
+    effects.push({
+      place,
+      effect: 'changed',
+      message: `activity ${name} showed ${tuner}'s favourite channels, and no device of it changes channels now, so it `
+        + 'shows none',
+    });
+  }
+  if (dropsOpening) {
+    effects.push({
+      place,
+      effect: 'changed',
+      message: `activity ${name} opened on the favourite channels, and opens on its default screen now`,
+    });
+  }
+  // Taken out of the build while it shows the favourite channels, switched off or left with no device and its mark
+  // kept: nothing moves them to another activity, decision 46, and a person is told that none shows them while it is out.
+  if (wasIn && out !== undefined && shower && !dropsMark) {
+    const whileOut = out === 'switched-off' ? 'while it is switched off' : 'while it uses no device';
+    effects.push({
+      place,
+      effect: 'changed',
+      message: `activity ${name} showed the favourite channels, and ${whileOut} no activity shows them`,
+    });
   }
   return { document: finished(next, place), effects };
 }
@@ -2858,7 +2905,7 @@ export function remove(document: Recipe, what: Removable, sources?: QuestionSour
   }
   if ('activity' in what) {
     const gone = activityOf(document, what.activity);
-    const effects = activityMentions(gone).map((one): Effect => ({ place: one.place, effect: 'changed', message: one.where }));
+    const effects = activityMentions(document, gone).map((one): Effect => ({ place: one.place, effect: 'changed', message: one.where }));
     const next = { ...document, activities: document.activities.filter((one) => one.id !== gone.id) };
     return { document: finished(keptHighest(document, next), { kind: 'activity', activity: what.activity }), effects };
   }
@@ -3274,7 +3321,7 @@ export function uses(document: Recipe, what: Removable, sources?: QuestionSource
     const { activity, sequence } = sequenceOf(document, what.sequence);
     return runsOf(activity, sequence.name, true).map((one) => one.place);
   }
-  if ('activity' in what) return activityMentions(activityOf(document, what.activity)).map((one) => one.place);
+  if ('activity' in what) return activityMentions(document, activityOf(document, what.activity)).map((one) => one.place);
   // The removal's own reading, so the attention marks it would set are listed as it sets them.
   return removedDevice(document, deviceOf(document, what.device), sources).effects.map((one) => one.place);
 }
@@ -3336,8 +3383,11 @@ function placeOfRefusal(document: Recipe, refusal: BuildRefusal): Place {
  *
  * **Held to what the model's build refuses that only the person can settle**, by the rules the build refuses by,
  * `Family.buildRefusals`, in the build's words: favourite channels a family writes none of, a screen entry of a command
- * its device's own screen does not show, a device key that leaves a long press alone and Watch TV with no device to end
- * in, each where the family's build refuses it.
+ * its device's own screen does not show, a screen entry's label its activity's screen cannot draw or its device's own
+ * screen draws for another command too, a device key that leaves a long press alone and Watch TV with no device to end
+ * in, each where the family's build refuses it. Beside them the family's notes, which stop nothing: a label not judged
+ * for want of the fonts to draw it in, and a Harmony Touch showing no favourite channels though an activity changes
+ * channels.
  *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
@@ -3394,7 +3444,9 @@ export function check(document: Recipe, sources?: QuestionSources): Problem[] {
     choice.skin,
     carriedCatalogue(document, sources?.archive),
   ) ?? [];
-  for (const refusal of refusals) say('error', refusal.code, placeOfRefusal(document, refusal), refusal.message);
+  for (const refusal of refusals) {
+    say(refusal.severity ?? 'error', refusal.code, placeOfRefusal(document, refusal), refusal.message);
+  }
 
   const byName = new Map<string, RecipeDevice>();
   for (const device of document.devices) {

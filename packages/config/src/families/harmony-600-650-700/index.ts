@@ -21,7 +21,7 @@ import { FOUR_SLOT_FONTS } from './fonts.ts';
 import { FOUR_SLOT_SENDS } from './sends.ts';
 import { FOUR_SLOT_START, fourSlotActivityRewiring } from './start.ts';
 import { checkWiring } from './wiring.ts';
-import { fourSlotFromRecipe, fourSlotNameRefusal, fourSlotScreenLabelRefusals } from './fromrecipe.ts';
+import { fourSlotFromRecipe, fourSlotNameRefusal, fourSlotScreenLabelJudgement } from './fromrecipe.ts';
 
 // The assembler, `assemble.ts`, and the screen records, backgrounds and comparison are the family's own modules
 // and take what they need from its other modules, so the index passes nothing on: it is the object the registry
@@ -55,6 +55,6 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   nameRefusal: fourSlotNameRefusal,
   buildRefusals: (recipe, skin, catalogue) => [
     ...screenFamilyRefusals(recipe, catalogue, HARD_KEYS),
-    ...fourSlotScreenLabelRefusals(recipe, skin),
+    ...fourSlotScreenLabelJudgement(recipe, skin, catalogue),
   ],
 };
