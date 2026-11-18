@@ -1,11 +1,11 @@
 # Harmony Elite: hardware
 
-What is inside a Harmony Elite is known only as far as its identity file and the image it runs say. No Elite has
+What is inside a Harmony Elite is known only as far as its identity file and the image built for it say. No Elite has
 been opened.
 
 | | value | evidence |
 |---|---|---|
-| processor | the image it runs is built for TI's DA850, an ARM part, [the platform's firmware](../../architectures/harmony-touch/firmware.md#the-remotes-package); which board an Elite boots is not read | [^t-touch-image], [^unchecked] |
+| processor | the remotes' image, whose descriptor names skin 111 and whose production build the Elite reports, is built for TI's DA850, an ARM part, [the platform's firmware](../../architectures/harmony-touch/firmware.md#the-remotes-package); which board an Elite boots is not read | [^t-touch-image], [^r-elite-sysinfo], [^unchecked] |
 | memory | its identity file states `ram_size 64MB` | [^r-elite-sysinfo] |
 | `hw_ver` | `01.00` | [^r-elite-sysinfo] |
 | link | `link_packet_length 64`, the 64 byte report every Harmony here uses | [^r-elite-sysinfo] |

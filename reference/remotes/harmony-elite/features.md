@@ -13,8 +13,9 @@ so its limits are Logitech's word.
 Generated from `MODELS_BY_SKIN` and `hasLongPress` in `packages/base/src/models.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->
 
-`MODELS_BY_SKIN` has no record for skin 111, so every column but the last says so[^unchecked]. **Long press** is
-Logitech's product table, where skin 111 declares `LongPressAction`[^t-long-press].
+`MODELS_BY_SKIN` has no record for skin 111, so every column but the last says so[^unchecked]. The last is
+`SKINS_WITH_A_LONG_PRESS` in the same file, a list copied from Logitech's product records; no test holds skin 111's
+place on it, so whether Logitech's record for the Elite declares a long press is not checked[^unchecked].
 
 ## What Logitech states
 
@@ -41,7 +42,6 @@ read on the Touch; that a hub's documents are the same kind is the hub's own rea
 * Anything set up on a unit, and learning[^unchecked].
 * What a remote enforces of these limits, as against Logitech's software[^unchecked].
 
-[^t-long-press]: Stated by Logitech, by their service. [The test](../../../packages/base/test/models.test.ts)
 [^t-touch-products]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_host_client.py)
 [^t-remote-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_remote_and_hub.py)
 [^t-hub-provisioning]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)

@@ -19,11 +19,13 @@ over USB. What several models share is in [the architectures](../architectures/R
 |---|---|---|
 | Harmony 300 | [harmony-300](harmony-300/README.md) | [the Harmony 300 and 350](../architectures/harmony-300-350/README.md) |
 | Harmony 350 | [harmony-350](harmony-350/README.md) | [the Harmony 300 and 350](../architectures/harmony-300-350/README.md) |
+| Harmony 515 | [harmony-515](harmony-515/README.md) | [the Harmony 5xx](../architectures/harmony-5xx/README.md) |
 | Harmony 525 and 520 | [harmony-525](harmony-525/README.md) | [the Harmony 5xx](../architectures/harmony-5xx/README.md) |
 | Harmony 600 | [harmony-600](harmony-600/README.md) | [the Harmony 600, 650 and 700](../architectures/harmony-600-650-700/README.md) |
 | Harmony 650 | [harmony-650](harmony-650/README.md) | [the Harmony 600, 650 and 700](../architectures/harmony-600-650-700/README.md) |
 | Harmony 700 | [harmony-700](harmony-700/README.md) | [the Harmony 600, 650 and 700](../architectures/harmony-600-650-700/README.md) |
 | Harmony 720 | [harmony-720](harmony-720/README.md) | [the Harmony 880 and 885](../architectures/harmony-880-885/README.md) |
+| Harmony 785 | [harmony-785](harmony-785/README.md) | [the Harmony 880 and 885](../architectures/harmony-880-885/README.md) |
 | Harmony 880, 885 and 880 Pro | [harmony-885](harmony-885/README.md) | [the Harmony 880 and 885](../architectures/harmony-880-885/README.md) |
 | Harmony 890, 895 and 890 Pro | [harmony-890](harmony-890/README.md) | [the Harmony 890 and 895](../architectures/harmony-890-895/README.md) |
 | Harmony One | [harmony-one](harmony-one/README.md) | [the Harmony One](../architectures/harmony-one/README.md) |
@@ -223,9 +225,12 @@ repeat: whether a code repeats while a key is down is a property of the code[^s1
 long press cannot repeat at all, because the remote has to wait to find out which of the two was meant.
 
 Logitech's service declares it, `LongPressAction`, on 37 of its 120 product records, 17 product names, and
-fifteen of those carry a skin[^t-long-press]. **Of the models described here two have one, the Harmony
-350 and the Harmony Touch**[^t-long-press], and of the six models whose capabilities the service was asked
-for, the Harmony 350 is the only one that states it[^t-capabilities]. Neither has a record in this
+fifteen of those carry a skin[^t-long-press]. **Of the models described here three are on that list, the
+Harmony 350, the Harmony Touch and the Harmony Elite, and the Harmony Hub is not**; the test holds the list's
+length and the Harmony 350's place on it and not the others', so the Elite's and the hub's pages mark theirs
+not checked[^t-long-press][^unchecked]. This said two have one, the Harmony 350 and the Harmony Touch<!--superseded-->,
+until the Elite and the hub had folders. Of the six models whose capabilities the service was asked for, the
+Harmony 350 is the only one that states it[^t-capabilities]. None of the three has a record in this
 library's skin table, [above](#skins-without-a-record), which is how this page could say until plan 009's
 step 4.4 that no model with a record has one and that the feature arrived with the Harmony Touch's
 generation; the first half was true and the second left out the Harmony 350:

@@ -52,7 +52,7 @@ watches the keys and tells the main processor which are down as one bit per key;
 bit into a standard Linux input key code, and the screens' drawing library turns that code into the key's
 name, which is the name the button maps use[^t-touch-keys]. The kernel's table has 33 codes: the Touch's
 27 keypad keys, then six home control keys of the Harmony Elite and the Harmony 950, skins 111 and 112,
-which run the same image with screens of their own, the Hops screens[^t-touch-keys][^t-touch-products]. **Home and Favorites are not among the 27**: they are two
+which the image's descriptor names beside the Touch's and gives screens of their own, the Hops screens[^t-touch-keys][^t-touch-products]. **Home and Favorites are not among the 27**: they are two
 zones of the touch sensor, in the strip it reaches past the top of the display[^t-touch-keys].
 
 So the drawing still carries no scan code, and that is a choice rather than a gap: a scan code on the
@@ -98,8 +98,10 @@ firmware's `PowerOffActivity` and its `Dvr` is `DVR`[^t-touch-keys]. The drawing
 The factory test screen in the image lays out the same 29 keys by the firmware's names, which is the third
 source the table closes against[^t-touch-keys]. The driver reads the six home control keys past bit 26
 from a second pair of registers on every board; the drawing library names them `HomeControl1` to `4`,
-`HomeControlPlus` and `HomeControlMinus`, only the Hops screens and their factory button test use them,
-and no screen a Touch runs names one; nor does the Touch's face carry one[^t-touch-keys][^x-touch-manual].
+`HomeControlPlus` and `HomeControlMinus`, the Hops factory button test lays them out, and no screen a Touch runs
+names one; nor does the Touch's face carry one[^t-touch-keys][^x-touch-manual]. Whether the Hops screens use them
+is not checked[^unchecked]. This said only the Hops screens and their factory button test use them<!--superseded-->,
+which is more than the firmware was read to show.
 
 This section was headed "No scan codes, and none can be had here"<!--superseded--> until the firmware
 was read, since no key had been read off a Touch and its configuration is not a file a host can open[^s200]; that stays

@@ -21,9 +21,9 @@ Generated from `packages/usb` and `REMOTES` in `packages/silhouettes/bin/remotes
 | `bcdDevice` | `0x1111`, skin 111 | [^r-elite-sysinfo] |
 | `/sys/sysinfo` | `arch 0x11`, 17; `skin 0x6F`, 111; `fw_ver 4.15.330`; `fw_type 0x00`; `link_packet_length 64`; `status normal`; and a serial, among fourteen fields, with no `guid` field. The identifying values never appear here | [^r-elite-sysinfo] |
 
-**One unit is told from another by the identity file's serial**, as on the Touch, [the Touch's
-usb.md](../harmony-touch/usb.md#telling-one-touch-from-another)[^r-elite-sysinfo]. Whether an Elite answers
-`/sys/guid` is not checked[^unchecked].
+**Its identity file carries a serial**[^r-elite-sysinfo]. On the Touch that serial is what tells one unit from
+another, [the Touch's usb.md](../harmony-touch/usb.md#telling-one-touch-from-another); that it does the same on an
+Elite is not checked, and neither is whether an Elite answers `/sys/guid`[^unchecked].
 
 ## What this library does with an Elite
 
@@ -31,7 +31,7 @@ usb.md](../harmony-touch/usb.md#telling-one-touch-from-another)[^r-elite-sysinfo
 |---|---|
 | **`openHarmony` refuses it**, by its product id, the Touch's, which the file based family's list holds | [^r-elite-sysinfo] |
 | **`openFileBasedRemote` opens it read only**, and its identity file answered | [^r-elite-sysinfo] |
-| **its request channel carries two reads and nothing else**: the provisioning information and the tags of the stored configuration, held to the build those requests were read on; every sync and recovery request is refused to it whatever the flags, `TOUCH_READ_ONLY_SKINS` in `packages/usb/src/rails.ts` | [^d36] |
+| **its request channel carries two reads and, on a read's line, the announcement that may come with it, and nothing else**: the provisioning information and the tags of the stored configuration, held to the build those requests were read on; every sync and recovery request is refused to it whatever the flags, `TOUCH_READ_ONLY_SKINS` in `packages/usb/src/rails.ts` | [^d36] |
 
 No write path of this library names an Elite[^d36]. Its setup is its hub's, so a setup of its own reaches it
 through the hub, [behaviour.md](behaviour.md).

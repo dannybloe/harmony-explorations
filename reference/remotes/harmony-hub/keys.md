@@ -1,7 +1,7 @@
 # Harmony Hub: keys
 
-**A hub has no keys of its own**: its one hardware program drives its radios, its infrared and a status light,
-and no keypad[^t-hub-hardware]. The keys that make it act are a paired remote's, which hands each press to the
+**The hub's firmware drives no keys**: its one hardware program drives its radios, its infrared and a status
+light, and no keypad[^t-hub-hardware]. The keys that make it act are a paired remote's, which hands each press to the
 hub as a request, [the remote and the
 hub](../../architectures/harmony-touch/remote-and-hub.md#how-a-remote-drives-its-hub)[^t-remote-hub], and the
 commands an application on the home network sends, [the hub's network](../../architectures/harmony-touch/hub/network.md)[^t-hub-network].
@@ -9,7 +9,7 @@ commands an application on the home network sends, [the hub's network](../../arc
 ## Every key on the drawing
 
 <!-- generated:keys -->
-No drawing of this model exists yet, so no key is listed here: the row for `harmony-hub` in `REMOTES` names none. A drawing added to `packages/silhouettes` fills this block.
+Nothing to draw and no key to list: its firmware drives no keys and no screen, as the row for `harmony-hub` in `REMOTES` says.
 
 Generated from `REMOTES` in `packages/silhouettes/bin/remotes.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->

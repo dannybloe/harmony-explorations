@@ -85,8 +85,8 @@ test('only the model folders named here are without a drawing, so a drawn model 
   // The Harmony 885 left this list when its drawing landed, and the Harmony 890 when the 890 Pro's did. This
   // test said only the Harmony 890 folder was without one until then. The Harmony 785 joined it with its folder,
   // read off two remotes before anybody drew its face, and left it when `h785.ts` landed. The Harmony Elite joined it
-  // with its folder, its face not yet read, and so did the Harmony Hub, which has no face: a hub has no keys and no
-  // screen, so its row stays here unless the list's question changes.
+  // with its folder, its face not yet read, and so did the Harmony Hub, which has no face: its firmware drives no keys
+  // and no screen, its row says so in `noFace`, and its blocks say there is nothing to draw.
   assert.deepEqual(undrawn, ['harmony-elite', 'harmony-hub']);
   for (const r of REMOTES) {
     if (r.drawing !== undefined) assert.ok(MODELS[r.drawing] !== undefined, `${r.folder}: no drawing ${r.drawing}`);

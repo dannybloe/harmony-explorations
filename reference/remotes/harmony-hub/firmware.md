@@ -9,7 +9,7 @@ what is the hub's own.
 | | value | evidence |
 |---|---|---|
 | version | **4.15.600**, the `fw_ver` of its identity file, the production build of the hubs' image | [^r-hub-sysinfo], [^s196] |
-| `fw_type` | `0x00`, running normally | [^r-hub-sysinfo] |
+| `fw_type` | `0x00`, the value a Touch states while it runs normally, [the Touch's firmware](../harmony-touch/firmware.md); that it means the same on a hub is the Touch's reading | [^r-hub-sysinfo], [^unchecked] |
 | the image | served for skins 97 and 106, byte identical; a preview build, 4.15.250, beside it | [^s196] |
 | a factory image | published on Logitech's content network with no key, for skin 106 and one remote skin only | [^s196] |
 

@@ -13,8 +13,9 @@ page says where.
 Generated from `MODELS_BY_SKIN` and `hasLongPress` in `packages/base/src/models.ts` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->
 
-`MODELS_BY_SKIN` has no record for skin 106, so every column but the last says so[^unchecked]; the last is
-Logitech's product table, which declares no long press for skin 106[^t-long-press].
+`MODELS_BY_SKIN` has no record for skin 106, so every column but the last says so[^unchecked]. The last is
+`SKINS_WITH_A_LONG_PRESS` in the same file, a list copied from Logitech's product records; no test holds that skin
+106 is absent from it, so whether Logitech's record for the hub declares a long press is not checked[^unchecked].
 
 ## What it does, and where each is described
 
@@ -36,5 +37,4 @@ Logitech's product table, which declares no long press for skin 106[^t-long-pres
 [^t-hub-hardware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
 [^t-hub-network]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
 [^t-hub-automation]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
-[^t-long-press]: Stated by Logitech, by their service. [The test](../../../packages/base/test/models.test.ts)
 [^unchecked]: Not checked.

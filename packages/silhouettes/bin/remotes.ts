@@ -119,13 +119,15 @@ interface RemoteFolder {
    */
   readonly rasterFrom?: string;
   /**
-   * Why a model has no screen although `SCREEN_SIZES` has a row for its architecture, said in words.
+   * Why a model has no face to draw, neither keys nor a screen, said in words as the end of a sentence.
    *
-   * **The Harmony Hub is that row.** A raster is keyed by architecture, and the hub reports the architecture its
-   * remotes report, 17, so without this its display block would print the remotes' raster for a box with no
-   * screen. The Harmony 300 and 350 need nothing of the kind: their architecture has no row at all.
+   * **The Harmony Hub is that row.** Its keys block would otherwise say a drawing is still to come, and its
+   * display block would print its remotes' raster, since a raster is keyed by architecture and the hub reports
+   * the architecture its remotes report, 17, and would show its panel and touch as `no record`. With this both
+   * blocks say there is nothing to draw and no panel. The Harmony 300 and 350 need nothing of the kind: they have
+   * keys and a drawing, and their architecture has no raster at all.
    */
-  readonly noScreen?: string;
+  readonly noFace?: string;
   /**
    * The files the folder holds, when they are not the ten every model folder has. Plan 009 section 5:
    * `test/remotes.test.ts` compares each folder with its row, so a folder that gains or loses a file
@@ -244,7 +246,7 @@ export const REMOTES: readonly RemoteFolder[] = [
   },
   {
     folder: 'harmony-hub', skins: [106], architecture: 17, fileBasedProduct: 0xc129,
-    noScreen: 'a hub has no screen; the row for its architecture is its remotes\'',
+    noFace: 'its firmware drives no keys and no screen',
   },
 ];
 
@@ -476,6 +478,14 @@ function keyTable(drawing: Drawing): string {
  * configurations is stated with its footnotes.
  */
 function noDrawingKeys(remote: RemoteFolder): string {
+  if (remote.noFace !== undefined) {
+    return [
+      `Nothing to draw and no key to list: ${remote.noFace}, as the row for \`${remote.folder}\` in \`REMOTES\` says.`,
+      '',
+      provenance('`REMOTES` in `packages/silhouettes/bin/remotes.ts`'),
+    ].join('\n');
+  }
+
   return [
     `No drawing of this model exists yet, so no key is listed here: the row for \`${remote.folder}\` in`
       + ' `REMOTES` names none. A drawing added to `packages/silhouettes` fills this block.',
@@ -520,9 +530,10 @@ function displayTable(remote: RemoteFolder, drawing: Drawing | undefined): strin
  * The display block of a model nobody has drawn: the codec's raster and the model table's fields, with
  * the drawing's row saying there is none. The refusal `displayTable` makes when a raster and a drawing
  * disagree has nothing to compare here, so it does not apply; the raster stands on the configurations, or on
- * what the row's `rasterFrom` names, and a row with `noScreen` gets no raster at all.
+ * what the row's `rasterFrom` names. A row with `noFace` gets `faceless` instead.
  */
 function undrawnDisplayTable(remote: RemoteFolder): string {
+  if (remote.noFace !== undefined) return faceless(remote, remote.noFace);
   const { architecture, skins } = remote;
   const size = SCREEN_SIZES[architecture];
   const panels = [...new Set(skins.map((s) => MODELS_BY_SKIN[s]?.panel ?? NO_RECORD))].join(', ');
@@ -530,12 +541,9 @@ function undrawnDisplayTable(remote: RemoteFolder): string {
     const m = MODELS_BY_SKIN[s];
     return m === undefined ? NO_RECORD : yes(m.touch);
   }))].join(', ');
-  // A model with no screen says so before the architecture's row is looked at, since that row may be another
-  // model's; a raster that is not measured from configurations names where it was read, as `displayTable` does.
+  // A raster that is not measured from configurations names where it was read, as `displayTable` does.
   let raster: string;
-  if (remote.noScreen !== undefined) {
-    raster = `| raster | none: ${remote.noScreen} | \`REMOTES\` in \`packages/silhouettes/bin/remotes.ts\` |`;
-  } else if (size === undefined) {
+  if (size === undefined) {
     raster = `| raster | none: no entry for architecture ${architecture} | \`SCREEN_SIZES\` in \`packages/config/src/screens/render.ts\` |`;
   } else {
     raster = `| raster | ${size.width} by ${size.height} pixels | \`SCREEN_SIZES\` in \`packages/config/src/screens/render.ts\`, ${remote.rasterFrom ?? 'measured from the configurations\' full screen pictures'} |`;
@@ -550,6 +558,25 @@ function undrawnDisplayTable(remote: RemoteFolder): string {
     `| touch | ${touch} | \`packages/base/src/models.ts\` |`,
     '',
     provenance('`packages/config`, `packages/usb` and the model folders\' rows'),
+  ].join('\n');
+}
+
+/**
+ * The display block of a model with no face: no raster, nothing to draw and no panel, each said rather than
+ * left as `no record`, which would read as a screen nobody has looked up. The architecture's raster is not
+ * consulted, since it may be another model's.
+ */
+function faceless(remote: RemoteFolder, why: string): string {
+  const from = '`REMOTES` in `packages/silhouettes/bin/remotes.ts`';
+  return [
+    '| field | value | from |',
+    '|---|---|---|',
+    `| raster | none: ${why} | ${from} |`,
+    `| raster on the drawing | nothing to draw | ${from} |`,
+    `| panel | none | ${from} |`,
+    `| touch | none | ${from} |`,
+    '',
+    provenance(from),
   ].join('\n');
 }
 
