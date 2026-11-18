@@ -161,8 +161,9 @@ test[^t-touch-activities-firmware]. How a key's name becomes a command is
 
 ## Holding a key
 
-**A long press exists on this model**: Logitech's product record declares `LongPressAction` for skin
-99[^t-long-press]. A key with one cannot also repeat, because the firmware has to wait to learn which was
+**A long press exists on this model**, measured below and read in its firmware; that Logitech's product record
+declares `LongPressAction` for skin 99 is the list in `packages/base/src/models.ts`, which no test holds for that
+skin[^unchecked]. A key with one cannot also repeat, because the firmware has to wait to learn which was
 meant, [how a Harmony works](../../how-a-harmony-works.md), and on the Touch that is read in the firmware:
 **a key with a long press sends nothing when it goes down, sends its long press once it has been held about
 600 ms, and sends its short press if it is let go before that**; a key without one keeps sending for as long
@@ -197,7 +198,6 @@ try[^t-touch-in-use].
 
 [^x-touch-manual]: Stated by Logitech, in the manual. [The Harmony Touch user guide](https://www.manualslib.com/manual/641224/Logitech-Harmony-Touch.html)
 [^s200]: Measured on a unit. [Section 200](../../../docs/findings.md#s200)
-[^t-long-press]: Stated by Logitech, by their service. [The test](../../../packages/base/test/models.test.ts)
 [^t-touch-activities]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-activities.test.ts)
 [^t-touch-activities-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_activities.py)
 [^unchecked]: Not checked.

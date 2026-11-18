@@ -224,16 +224,23 @@ A **long press** is a second, different action on one button, chosen by how long
 repeat: whether a code repeats while a key is down is a property of the code[^s127], and a button with a
 long press cannot repeat at all, because the remote has to wait to find out which of the two was meant.
 
-Logitech's service declares it, `LongPressAction`, on 37 of its 120 product records, 17 product names, and
-fifteen of those carry a skin[^t-long-press]. **Of the models described here three are on that list, the
-Harmony 350, the Harmony Touch and the Harmony Elite, and the Harmony Hub is not**; the test holds the list's
-length and the Harmony 350's place on it and not the others', so the Elite's and the hub's pages mark theirs
-not checked[^t-long-press][^unchecked]. This said two have one, the Harmony 350 and the Harmony Touch<!--superseded-->,
+Logitech's service declares it, `LongPressAction`, on product records of fifteen skins, which
+`SKINS_WITH_A_LONG_PRESS` in `packages/base/src/models.ts` lists[^t-long-press]; that list's note counts 37 of
+the 120 records over 17 product names, which no test holds[^unchecked]. **Of the models described here three are
+on that list, the Harmony 350, the Harmony Touch and the Harmony Elite, and the Harmony Hub is not**; the test
+holds the list's length and the Harmony 350's place on it and not the others', so the Touch's, the Elite's and
+the hub's pages mark theirs not checked, and the Touch's long press is measured on a unit
+instead[^t-long-press][^unchecked]. This said two have one, the Harmony 350 and the Harmony Touch<!--superseded-->,
 until the Elite and the hub had folders. Of the six models whose capabilities the service was asked for, the
 Harmony 350 is the only one that states it[^t-capabilities]. None of the three has a record in this
 library's skin table, [above](#skins-without-a-record), which is how this page could say until plan 009's
 step 4.4 that no model with a record has one and that the feature arrived with the Harmony Touch's
-generation; the first half was true and the second left out the Harmony 350:
+generation; the first half was true and the second left out the Harmony 350.
+
+**The names in the table are Logitech's product records', and few of them are held by a test.** The record's
+`Name` is held for skin 104 alone, `Harmony 350`[^t-capabilities]; the name the product table displays is held
+for skins 99, 104, 111 and 112, the Harmony Touch, Harmony 350, Harmony Elite and Harmony 950[^t-product-table].
+Every other name in the table is the list's note in `models.ts` and not checked[^unchecked]:
 
 | skin | the record's name | what Logitech sold it as |
 |---|---|---|
@@ -250,7 +257,8 @@ generation; the first half was true and the second left out the Harmony 350:
 | 113, 114 | PavarottiHub, PavarottiRemote | Harmony Express |
 | 116 | Orville | Harmony Pro 2400 |
 
-The other 22 records report skin 0, being regional duplicates of twelve of the same products[^t-long-press].
+The other 22 records, by the same note, report skin 0, being regional duplicates of twelve of the same
+products[^unchecked].
 It is a list rather than a column of the record because a column would be 35 copies of "no", a property
 of the table rather than of the product; the test holds the list and the records apart, so a model with a
 long press cannot be given a record unnoticed[^t-long-press]. On the Harmony 350 it is what makes the

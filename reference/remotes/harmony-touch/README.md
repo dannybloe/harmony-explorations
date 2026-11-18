@@ -59,7 +59,7 @@ checked**[^unchecked].
 | keys | 29 on the drawing: **27 keys on the keypad**, each with a bit of the key microcontroller, a Linux key code and a name in the firmware, and **two zones of the touch sensor** above the screen, Home and Favorites, [keys.md](keys.md#the-key-numbers) | [^x-touch-manual], [^t-touch-keys] |
 | devices | up to 15, by the manual and by Logitech's product table | [^x-touch-manual], [^t-touch-products] |
 | favourite channels | up to 50, by the manual and by Logitech's product table | [^x-touch-manual], [^t-touch-products] |
-| long press | yes | [^t-long-press] |
+| long press | yes: a key held about a second sends its long press command, measured with an infrared receiver and read in the firmware, [keys.md](keys.md#holding-a-key); that Logitech's product record declares one for skin 99 is not checked by a test | [^t-touch-in-use], [^t-touch-activities-firmware], [^unchecked] |
 | power | an internal, non replaceable lithium ion cell, charged in a dock; below 3.55 V the remote warns and switches itself off, [display.md](display.md#charging-and-the-battery) | [^x-touch-manual], [^t-touch-keys] |
 | clock | the remote keeps the time, set from the computer at every sync, in 12 or 24 hour form; in the two syncs down recorded the remote refused the client's write to its clock file, and the hand over of the remote's changes wrote none, [memory.md](memory.md); a sync sent without the clock write was committed | [^x-touch-manual], [^t-touch-sync], [^t-touch-both-ways], [^t-touch-second-sync] |
 | configuration | **not reachable as a file** under any name known here; six JSON documents and, with favourites, their documents and pictures, which the remote asks for in a sync, [answering a sync](../../architectures/harmony-touch/answering-a-sync.md) | [^s200], [^t-touch-sync] |
@@ -99,7 +99,8 @@ checked**[^unchecked].
 [^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync-both-ways.test.ts)
 [^s198]: Stated by Logitech, in their client. [Section 198](../../../docs/findings.md#s198)
 [^s196]: Stated by Logitech, by their service. [Section 196](../../../docs/findings.md#s196)
-[^t-long-press]: Stated by Logitech, by their service. [The test](../../../packages/base/test/models.test.ts)
+[^t-touch-in-use]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-full-bench-runs.test.ts)
+[^t-touch-activities-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_activities.py)
 [^t-touch-keys]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_keys.py)
 [^t-touch-products]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_host_client.py)
 [^d29]: Chosen by this project. [Decision 29](../../../docs/decisions.md#d29)

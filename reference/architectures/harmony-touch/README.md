@@ -3,9 +3,14 @@
 The Harmony Touch belongs to Logitech's last generation of Harmony products. Its firmware is a Linux
 system rather than a program for a small microcontroller, it talks to a computer by opening named files
 rather than by addressing memory, and it does not take a compiled configuration from the computer: it
-fetches its own, through the computer, over the network[^s196][^s198][^s203]. The Harmony Ultimate, Ultimate
-One, Ultimate Home, Elite and 950 run the same firmware image, and Logitech's hubs run a sibling of
-it[^s196].
+fetches its own, through the computer, over the network[^s196][^s198][^s203]. Logitech's package descriptor
+for the remotes' firmware image names the skins of the Touch, Ultimate, Ultimate One, Ultimate Home, Elite and
+950[^t-touch-package]; of the files Logitech's service serves, the Touch's and the 950's were compared and are
+byte identical, and the others were not[^s196][^unchecked]. Logitech's hubs run a sibling of it[^s196].
+
+> This said the Harmony Ultimate, Ultimate One, Ultimate Home, Elite and 950 run the same firmware
+> image<!--superseded--> as the Touch, on the ground of a byte comparison that covered the files served for skins
+> 99 and 112 alone[^s196].
 
 **One model of the generation has been read in depth, the Harmony Touch, on one firmware build, 4.15.330**; an
 Elite and a Hub have been read on the cable for little more than their identity, in their folders below. What this
@@ -125,9 +130,10 @@ too, on a microcontroller image rather than Linux[^s196]; their platform is
 
 A long press is a second action on one key, chosen by how long the key is held, and a key with one cannot
 also repeat, [how a Harmony works](../../how-a-harmony-works.md). **Logitech's product table declares it
-for fifteen skins, and none of them is one of the older models**: the Touch, skin 99, is among them,
-with the Ultimate, Ultimate One, Ultimate Home, Elite, 950, Pro 2400, Smart Control, Smart Keyboard, Home
-Control and Express[^t-long-press]. The Harmony 350, skin 104, declares it as well and is not of this
+for fifteen skins**, which `SKINS_WITH_A_LONG_PRESS` in `packages/base/src/models.ts` lists[^t-long-press]: by
+that list, the Touch, skin 99, is among them, with the Ultimate, Ultimate One, Ultimate Home, Elite, 950, Pro
+2400, Smart Control, Smart Keyboard, Home Control and Express, and a test holds the 950's place on it and not the
+others'[^t-long-press][^unchecked]. The Harmony 350, skin 104, declares it as well and is not of this
 generation[^t-long-press].
 
 On a Touch a key with a long press sends nothing on the press: its long action fires on the first hold report at least 550 ms after the press, about 600 ms in practice since a held key is reported every 300 ms, and its short action on release, [activities and buttons](activities-and-buttons.md#holding-a-key-and-the-long-press)[^t-touch-activities-firmware]. Which keys the client lets one be given to is not checked[^unchecked].
@@ -210,4 +216,5 @@ answers is a set of paths, [the model's memory page](../../remotes/harmony-touch
 [^t-touch-host]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_host.py)
 [^t-touch-hub]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_hub_firmware.py)
 [^d29]: Chosen by this project. [Decision 29](../../../docs/decisions.md#d29)
+[^t-touch-package]: Stated by Logitech. [The test](../../../tests/harmony_touch/test_harmony_touch_image.py)
 [^unchecked]: Not checked.

@@ -18,8 +18,9 @@ Generated from `MODELS_BY_SKIN` and `hasLongPress` in `packages/base/src/models.
 
 `MODELS_BY_SKIN` has no record for skin 99, so every column but the last says so, deliberately: a record
 states what a model's hardware can do, and nothing has read those fields out of this model's
-firmware[^unchecked]. **Long press** is Logitech's product table, where skin 99 declares
-`LongPressAction`[^t-long-press]; the platform's [README](../../architectures/harmony-touch/README.md) has
+firmware[^unchecked]. **Long press** is `SKINS_WITH_A_LONG_PRESS` in the same file, a list copied from
+Logitech's product records; no test holds skin 99's place on it, so whether Logitech's record declares one is not
+checked[^unchecked], while the long press itself is measured on a unit, [keys.md](keys.md#holding-a-key)[^t-touch-in-use]; the platform's [README](../../architectures/harmony-touch/README.md) has
 which other skins do.
 
 ## What Logitech states
@@ -226,7 +227,6 @@ channels and commands changed on the remote are not checked[^unchecked].
 
 [^unchecked]: Not checked.
 [^t-touch-products]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_host_client.py)
-[^t-long-press]: Stated by Logitech, by their service. [The test](../../../packages/base/test/models.test.ts)
 [^x-touch-manual]: Stated by Logitech, in the manual. [The Harmony Touch user guide](https://www.manualslib.com/manual/641224/Logitech-Harmony-Touch.html)
 [^s292]: Stated by Logitech, by their service. [Section 292](../../../docs/findings.md#s292)
 [^s202]: Stated by Logitech, by their service. [Section 202](../../../docs/findings.md#s202)
