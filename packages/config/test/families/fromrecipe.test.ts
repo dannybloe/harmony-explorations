@@ -73,17 +73,48 @@ test('what an application is refused, each naming what is wrong', () => {
 
 test('a recipe\'s choices reach the Harmony One, and a reference recipe can say it states them all', () => {
   proves(4, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it']);
-  // Every choice stated at its default builds as no choice stated; one changed changes the bytes.
+  // Every choice and every setting stated at its default builds as none stated; one changed changes the bytes. The
+  // One's screen light, Assistant at start and tour are settings, named as the settings name them, so the choices that
+  // carry them in the family's builders are no choices of a document's.
+  const settingChoices = ['screenLightSeconds', 'startupAssistant', 'welcomeTour'];
+  const look = Object.fromEntries(Object.entries(ONE_CHOICES).filter(([name]) => !settingChoices.includes(name)));
+  const atDefaults = {
+    GlowTime: ONE_CHOICES.screenLightSeconds,
+    startupAssistant: ONE_CHOICES.startupAssistant,
+    welcomeTour: ONE_CHOICES.welcomeTour,
+  };
   const plain = bytesOf(empty('Harmony One', 54));
-  assert.deepEqual(bytesOf({ ...(empty('Harmony One', 54) as object), choices: ONE_CHOICES }), plain);
-  assert.notDeepEqual(bytesOf({ ...(empty('Harmony One', 54) as object), choices: { screenLightSeconds: 30 } }), plain);
+  const one = { ...(empty('Harmony One', 54) as object), version: 2, choices: look, settings: atDefaults };
+  assert.deepEqual(bytesOf(one), plain);
+  assert.notDeepEqual(bytesOf({ ...(empty('Harmony One', 54) as object), version: 2, settings: { GlowTime: 30 } }), plain);
   assert.throws(() => bytesOf({ ...(empty('Harmony One', 54) as object), choices: { screenLight: 30 } }), /makes no choice called screenLight/);
   assert.throws(() => bytesOf({ ...(empty('Harmony One', 54) as object), choices: { otherDeviceIcon: 'no-such-icon' } }), /has no icon of that name/);
-  // What a recipe leaves to the defaults, by name: all of them, then none, and nothing for a family that makes none.
-  assert.deepEqual(unstatedChoices(empty('Harmony One', 54)), Object.keys(ONE_CHOICES).sort());
-  assert.deepEqual(unstatedChoices({ ...(empty('Harmony One', 54) as object), choices: ONE_CHOICES }), []);
-  assert.deepEqual(unstatedChoices({ ...(empty('Harmony 650', 72) as object), choices: OUR_FOUR_SLOT_CHOICES }), []);
-  assert.deepEqual(unstatedChoices(empty('Harmony Touch', 99)), []);
+  // A setting stated among the choices is a choice the family does not make, whatever its value: the settings' value
+  // would otherwise win over it unseen. On the 650 it sits inside the choices' settings, refused as a member it lacks.
+  const refusedWith = (message: string) => (error: unknown): boolean => error instanceof ComposeError && error.message === message;
+  for (const name of settingChoices) {
+    const stated = { ...(empty('Harmony One', 54) as object), choices: { [name]: ONE_CHOICES[name as keyof typeof ONE_CHOICES] } };
+    assert.throws(() => bytesOf(stated), refusedWith(`the Harmony One makes no choice called ${name}`));
+  }
+  for (const name of ['glowTime', 'tiltSensor', 'remoteAssistant']) {
+    const stated = { ...(empty('Harmony 650', 72) as object), choices: { settings: { [name]: false } } };
+    assert.throws(() => bytesOf(stated), refusedWith(`settings has no ${name}`));
+  }
+  // What a recipe leaves to the defaults, by name: all of them, then none; a family that makes no choice names its
+  // settings alone, the Touch's seven.
+  assert.deepEqual(unstatedChoices(empty('Harmony One', 54)), [...Object.keys(look), 'GlowTime', 'startupAssistant', 'welcomeTour'].sort());
+  assert.deepEqual(unstatedChoices({ ...(one as object), settings: {} }), ['GlowTime', 'startupAssistant', 'welcomeTour']);
+  assert.deepEqual(unstatedChoices(one), []);
+  // The 650 family's three in its settings and the rest in its choices' settings, as the references state them.
+  const own: Record<string, unknown> = { ...OUR_FOUR_SLOT_CHOICES.settings };
+  for (const name of ['glowTime', 'tiltSensor', 'remoteAssistant']) delete own[name];
+
+  const now = { ...(empty('Harmony 650', 72) as object), version: 2, choices: { ...OUR_FOUR_SLOT_CHOICES, settings: own } };
+  assert.deepEqual(unstatedChoices(now), ['GlowTime', 'RemoteAssistant', 'TiltSensor']);
+  assert.deepEqual(unstatedChoices({ ...now, settings: { GlowTime: 20, TiltSensor: true, RemoteAssistant: false } }), []);
+  assert.deepEqual(unstatedChoices(empty('Harmony Touch', 99)), [
+    'AccelFlag', 'EditLock', 'KeyBrightness', 'ScreenBrightness', 'ScreenLockFlag', 'ScreenTimeout', 'TwelveHourClock',
+  ]);
 });
 
 /**

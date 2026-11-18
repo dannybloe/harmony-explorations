@@ -19,14 +19,23 @@
  *   the check's `not-on-this-model` naming the requirement; and the build refuses with the class an application
  *   catches, `ComposeError`, or `NotBuiltError` with the same requirement, and builds exactly where the other two say
  *   nothing.
- * * **On a model whose build reads no setting from a document**, every compiled family's, `settings` answers not built,
+ * * **The same holds for the Harmony One and the Harmony 650**, whose families state their settings too: the One's
+ *   screen light, Assistant at start and tour, and the 600, 650 and 700's glow time, tilt sensor and Remote Assistant,
+ *   each over the empty configuration's reference, where a switch the empty configuration of ours cannot hold, the tour
+ *   or an Assistant, is not built with its requirement in all three. `settings` answers each family's three, the
+ *   reference's stated values as the person's.
+ * * **A setting stated among the choices is refused, by the check and the build in the same words**, on the Harmony
+ *   One and the Harmony 650: it is a choice the family does not make, a member of the 650's choices' `settings` among
+ *   them, judged by the one reader the build reads the choices by, `Family.choicesRefusal`. A control removes that
+ *   reader from the check and has to see the check pass what the build refuses.
+ * * **On a model whose build reads no setting from a document**, the Harmony 350's, `settings` answers not built,
  *   R47, and `setSetting` writes the document unjudged while `check` lists the field as one the build does not read.
  *
  * **The control**: one planted disagreement, a value the family's judgement is told to pass, has to be seen by the
  * agreement's comparison, so a comparison that cannot fail does not pass here.
  *
- * Scope: the Harmony Touch, whose family states its settings, and the Harmony One, 650 and 350 for the families that
- * state none. No remote.
+ * Scope: the Harmony Touch, the Harmony One and the Harmony 650, whose families state their settings, and the Harmony
+ * 350 for a family that states none. No remote.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -34,6 +43,9 @@ import { readFileSync } from 'node:fs';
 
 import { buildFromRecipe, ComposeError, harmonyTouch, NotBuiltError, recipe } from '../../src/node.ts';
 import { TOUCH_SETTINGS } from '../../src/families/harmony-touch/settings.ts';
+import { ONE } from '../../src/families/harmony-one/index.ts';
+import { ONE_SETTINGS } from '../../src/families/harmony-one/settings.ts';
+import { FOUR_SLOT_SETTINGS } from '../../src/families/harmony-600-650-700/settings.ts';
 import type { FamilySettings } from '../../src/families/settings.ts';
 import type { Recipe, RecipeSetting } from '../../src/recipe/recipe.ts';
 
@@ -49,6 +61,14 @@ const SOURCES = { builtAt: '2026-11-15T09:00:00', account: ACCOUNT };
 /** The bench Touch's test setup as a document, with the settings given in place of the seven it states. */
 function touchWith(settings: Readonly<Record<string, RecipeSetting>> | undefined): Recipe {
   const json = reference('touch-test');
+  delete json.settings;
+  if (settings !== undefined) json.settings = settings;
+  return recipe.open(json);
+}
+
+/** A reference of a compiled family as a document, with the settings given in place of those it states. */
+function referenceWith(name: string, settings: Readonly<Record<string, RecipeSetting>> | undefined): Recipe {
+  const json = reference(name);
   delete json.settings;
   if (settings !== undefined) json.settings = settings;
   return recipe.open(json);
@@ -100,8 +120,19 @@ test('settings answers every row the build writes, the default where none is sta
   assert.deepEqual(recipe.settings(touchWith(undefined))[0]!.takes, { kind: 'yes or no', choices: [true, false] });
 });
 
+test('the Harmony One and the Harmony 650 answer their families\' three settings, a reference\'s stated values as the person\'s', () => {
+  const answered = (name: string) => recipe.settings(recipe.open(reference(name))).map((one) => [one.name, one.value, one.isDefault, one.default]);
+  assert.deepEqual(answered('one-test'), [['GlowTime', 10, false, 10], ['startupAssistant', false, false, false], ['welcomeTour', false, false, false]]);
+  assert.deepEqual(answered('h650-test'), [['GlowTime', 20, false, 20], ['TiltSensor', true, false, true], ['RemoteAssistant', false, false, false]]);
+  // The control: with nothing stated each is its family's default, so the stated answers above could differ.
+  assert.deepEqual(recipe.settings(referenceWith('one-empty', undefined)).map((one) => one.isDefault), [true, true, true]);
+  const ranges = recipe.settings(referenceWith('h650-empty', undefined)).map((one) => one.takes);
+  assert.deepEqual(ranges[0], { kind: 'whole number', min: 0, max: 65535 });
+  assert.deepEqual(recipe.settings(referenceWith('one-empty', undefined))[0]!.takes, { kind: 'whole number', min: 1, max: 65535 });
+});
+
 test('on a model whose build reads no setting from a document, settings is not built, and setSetting writes what the check lists as not read', () => {
-  for (const name of ['one-test', 'h650-test', 'h350-test']) {
+  for (const name of ['h350-test']) {
     const document = recipe.open(reference(name));
     assert.throws(() => recipe.settings(document), (error: unknown) => error instanceof NotBuiltError && error.requirement === 47
       && error.contract === `recipe.settings for the ${document.model.name}`, name);
@@ -174,14 +205,21 @@ function cases(family: FamilySettings): [string, RecipeSetting][] {
   return out;
 }
 
-/** The three answers over every case, and the cases where they do not agree. */
-function disagreements(family: FamilySettings): { counted: Record<string, number>; differing: string[] } {
+/**
+ * The three answers over every case, and the cases where they do not agree, each case a document from `document` with
+ * that one setting stated: the Touch's test setup by default, or a compiled family's reference.
+ */
+function disagreements(
+  family: FamilySettings,
+  document: (settings: Readonly<Record<string, RecipeSetting>> | undefined) => Recipe = touchWith,
+): { counted: Record<string, number>; differing: string[] } {
+
   const counted: Record<string, number> = {};
   const differing: string[] = [];
-  const base = touchWith(undefined);
+  const base = document(undefined);
   for (const [name, value] of cases(family)) {
     const change = changeSays(base, name, value);
-    const stated = touchWith({ [name]: value });
+    const stated = document({ [name]: value });
     const check = checkSays(stated);
     const build = buildSays(stated);
     counted[change] = (counted[change] ?? 0) + 1;
@@ -189,6 +227,7 @@ function disagreements(family: FamilySettings): { counted: Record<string, number
     if (change !== check || !buildAgrees) differing.push(`${name} ${JSON.stringify(value)}: change ${change}, check ${check}, build ${build}`);
   }
   return { counted, differing };
+
 }
 
 test('the change, the check and the build agree on every setting: every row in and out of its range, every row not built, names the model lacks', () => {
@@ -197,6 +236,82 @@ test('the change, the check and the build agree on every setting: every row in a
   // Four yes or no rows of four values taken and two refused, three number rows of three taken and five refused; five
   // rows not built, two of them the look's; three names the model does not have.
   assert.deepEqual(counted, { ok: 25, invalid: 23, 'not built R47': 3, 'not built R42': 2, 'not-on-this-model': 3 });
+});
+
+test('the change, the check and the build agree on every setting of the Harmony One and the Harmony 650 too', () => {
+  const one = disagreements(ONE_SETTINGS, (settings) => referenceWith('one-empty', settings));
+  assert.deepEqual(one.differing, []);
+  // The light of two values taken and six refused, its text among them since a configuration holds a number; each
+  // switch off taken, on not built, and four other values refused; three names the One does not have.
+  assert.deepEqual(one.counted, { ok: 4, invalid: 14, 'not built R50': 1, 'not built R47': 1, 'not-on-this-model': 3 });
+  const four = disagreements(FOUR_SLOT_SETTINGS, (settings) => referenceWith('h650-empty', settings));
+  assert.deepEqual(four.differing, []);
+  // The glow time from 0; the tilt sensor both ways; the Assistant on not built.
+  assert.deepEqual(four.counted, { ok: 5, invalid: 14, 'not built R50': 1, 'not-on-this-model': 3 });
+});
+
+/**
+ * What the check and the build say of a reference whose choices `change` alters: the check's errors, each its code and
+ * message, and the build's refusal as its message, or `built`.
+ */
+function choicesVerdicts(name: string, change: (choices: Json) => void): { readonly check: string[]; readonly build: string } {
+  const json = reference(name);
+  change(json.choices);
+  const document = recipe.open(json);
+  const check = recipe.check(document)
+    .filter((one) => one.severity === 'error')
+    .map((one) => `${one.code}: ${one.message}`);
+
+  try {
+    buildFromRecipe(document, SOURCES);
+    return { check, build: 'built' };
+  } catch (error) {
+    if (!(error instanceof ComposeError)) throw error;
+    return { check, build: error.message };
+  }
+}
+
+test('a setting stated among the choices is refused by the check and the build alike, in the build\'s words', () => {
+  // Each at its default, so only where it is stated is wrong; and a name no family makes, refused by the same reader.
+  const one: Record<string, unknown> = { screenLightSeconds: 10, startupAssistant: false, welcomeTour: false, screenLight: 10 };
+  for (const [member, value] of Object.entries(one)) {
+    const said = `the Harmony One makes no choice called ${member}`;
+    assert.deepEqual(choicesVerdicts('one-empty', (choices) => { choices[member] = value; }), { check: [`invalid: ${said}`], build: said }, member);
+  }
+  for (const member of ['glowTime', 'tiltSensor', 'remoteAssistant']) {
+    const said = `settings has no ${member}`;
+    assert.deepEqual(choicesVerdicts('h650-empty', (choices) => { choices.settings[member] = false; }), { check: [`invalid: ${said}`], build: said }, member);
+  }
+  // The references as they are: nothing said, and built.
+  assert.deepEqual(choicesVerdicts('one-empty', () => {}), { check: [], build: 'built' });
+  assert.deepEqual(choicesVerdicts('h650-empty', () => {}), { check: [], build: 'built' });
+});
+
+test('the control: a check that does not ask the family\'s reader of the choices is seen to pass what the build refuses', () => {
+  const held = Object.getOwnPropertyDescriptor(ONE, 'choicesRefusal')!;
+  Object.defineProperty(ONE, 'choicesRefusal', { get: () => undefined, configurable: true });
+  try {
+    const said = 'the Harmony One makes no choice called screenLightSeconds';
+    assert.deepEqual(choicesVerdicts('one-empty', (choices) => { choices.screenLightSeconds = 10; }), { check: [], build: said });
+  } finally {
+    Object.defineProperty(ONE, 'choicesRefusal', held);
+  }
+});
+
+test('the control: on the Harmony One too, a light the change is told to take while the build refuses it is a disagreement', () => {
+  // The family's judgement as the registry hands it to the change and the check, made to pass a light of 0; the build
+  // judges by the family's own table, which still refuses it.
+  const lenient: FamilySettings = {
+    ...ONE_SETTINGS,
+    refusedValue: (name, value) => (name === 'GlowTime' && value === 0 ? undefined : ONE_SETTINGS.refusedValue(name, value)),
+  };
+  const held = Object.getOwnPropertyDescriptor(ONE, 'settings')!;
+  Object.defineProperty(ONE, 'settings', { get: () => lenient, configurable: true });
+  try {
+    assert.deepEqual(disagreements(lenient, (settings) => referenceWith('one-empty', settings)).differing, ['GlowTime 0: change ok, check ok, build refused']);
+  } finally {
+    Object.defineProperty(ONE, 'settings', held);
+  }
 });
 
 test('the control: a value the change is told to take while the build refuses it is seen as a disagreement', () => {

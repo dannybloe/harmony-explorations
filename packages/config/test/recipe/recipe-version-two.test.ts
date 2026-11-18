@@ -381,7 +381,9 @@ test('the steps, screens and keys of version 2 name what the document holds: the
  */
 const FILMS = [{ name: 'Films', steps: [{ device: 'Television', command: 'Netflix' }] }];
 const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document>[0]; readonly requirements: readonly (number | undefined)[]; readonly alone?: Parameters<typeof document>[0]; readonly everyBuild?: true }>> = {
-  'document.settings': { on: { top: { settings: { Brightness: 20 } } }, requirements: [47] },
+  // On the Harmony 350, whose family states no settings, so its build reads none: who reads the settings is told by the
+  // model's family, `unbuilt-fields.test.ts`, and on the Harmony One they are read by its compiled build.
+  'document.settings': { on: { top: { model: { name: 'Harmony 350', skin: 104 }, settings: { Brightness: 20 } } }, requirements: [47] },
   'document.highestIds': { on: { top: { highestIds: { device: 2 } } }, requirements: [undefined] },
   'device.timing': { on: { device: { timing: { interKeyDelay: 300, pressMinRepeats: 2 } } }, requirements: [16, 17] },
   'device.power': { on: { device: { power: { alwaysOn: true } } }, requirements: [14] },
@@ -442,7 +444,7 @@ test('every entry of the table of version 2 has a sample, reads in version 2, is
   }
 });
 
-test('every version 2 field stated at once is listed in the table\'s order, the highest ids not refused, and the references state none', () => {
+test('every version 2 field stated at once is listed in the table\'s order, the highest ids not refused, and the references state what their builds read', () => {
   const all = readRecipe(document({
     top: { settings: { Brightness: 20 }, highestIds: { device: 2 } },
     device: {
@@ -468,13 +470,13 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     ['enabled', 92], ['attention', 93],
   ]);
   // The highest ids and a definition's source change no byte a remote receives, so a build has nothing to refuse there,
-  // and the switch and the mark are read by every build.
-  const passedOver = ['highestIds', 'definition', 'enabled', 'attention'];
+  // the switch and the mark are read by every build, and the settings by the Harmony One's, whose family states them.
+  const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings'];
   const refusedThere = unbuiltFields(all)
     .map((one) => one.field)
     .filter((one) => passedOver.includes(one));
   assert.deepEqual(refusedThere, []);
-  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 4);
+  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 5);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
   // A person's inputs and a command taken away are named where they are, as the guard of a build names them.
   const named = versionTwoFields(all)
@@ -485,8 +487,9 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     'the device Television\'s command Guide, taken away',
   ]);
 
-  // The references of version 1 this repository builds state none, nor does the plain document; the Harmony Touch's,
-  // the one reference of version 2, states fields its build reads and nothing else, decision 43.
+  // The plain document states none. The references of the Harmony 350 are of version 1 and state none; those of the
+  // Harmony One and the Harmony 600, 650 and 700 are of version 2 for the remote's settings alone, which their builds
+  // read; the Harmony Touch's states fields its build reads and nothing else, decision 43.
   assert.deepEqual(versionTwoFields(readRecipe(document())), []);
   const folder = new URL('../references/', import.meta.url).pathname;
   const recipes = readdirSync(folder).filter((f) => f.endsWith('.json') && f !== 'references.json' && f !== 'john-doe-account.json');
@@ -511,6 +514,13 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
       assert.deepEqual(unbuiltFields(read), [], file);
       continue;
     }
-    assert.deepEqual(versionTwoFields(read), [], file);
+    if (file.startsWith('h350-')) {
+      assert.deepEqual(versionTwoFields(read), [], file);
+      continue;
+    }
+
+    assert.equal(read.version, 2, file);
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.field, one.readBy]), [['settings', ['compiled']]], file);
+    assert.deepEqual(unbuiltFields(read), [], file);
   }
 });

@@ -71,7 +71,7 @@ import {
   binds, resolveMaps, type MapBinder, type MapPlace, type MapScreenEntry, type MapSurface, type ResolvedKey, type ResolvedMaps, type ResolvedOwner,
 } from '../families/maps.ts';
 import { chooseByModel, mapsOfModel, NoFamilyError, settingsOfModel, type ModelChoice, type ModelMaps } from '../families/registry.ts';
-import { settingValue, type FamilySettings, type SettingKind } from '../families/settings.ts';
+import { settingValue, settingVerdict, type FamilySettings, type SettingKind } from '../families/settings.ts';
 import { notBuilt } from '../support/contract.ts';
 import { ResourceError } from '../support/resources.ts';
 import {
@@ -2434,8 +2434,9 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
  * questions read them, each an effect at its key; none where the model's maps are not built or a device's commands
  * cannot be read. `'original'` gives it back, and so does a code of its own, which it is then sent with.
  *
- * **A command the document added** is taken away whole, and refused while used, naming where, since the key or the
- * step that sends it is a person's choice that only they can replace.
+ * **A command the document added**, a code of its own the definition has no command for, such as a learned one, is
+ * settled the same way, each use an effect, and then goes from the document's own commands whole: there is no
+ * definition to mark it against, so nothing is left to give back, and adding it again takes its code.
  *
  * Refused: a tuning of a command the device does not have or that is taken away, where its definition says which it
  * has; `'original'` of a command the document added, which has no original; and `'removed'` of a command the device
@@ -2461,19 +2462,19 @@ export function setDeviceCommand(
   const added = defined === false && own?.code !== undefined;
   let entry: RecipeCommand | undefined;
   if (change === 'removed') {
-    if (defined === true) {
+    // A command of the definition is marked taken away; one the document added has no definition to mark it against,
+    // so it goes whole. Both settle what sent them by the one routine.
+    if (defined === true || own?.code !== undefined) {
       return commandTakenAway(
         document,
         now,
         command,
+        defined === true,
         sources,
       );
     }
 
-    if (own?.code === undefined) throw new ChangeRefused('unknown', place, `the document adds no command ${command} to ${now.name}`);
-    const used = commandUses(document).find((use) => use.device === now.name && use.command === command);
-    if (used !== undefined) throw new ChangeRefused('invalid', used.place, `${now.name}'s ${command} is still used by ${used.where}`);
-    entry = undefined;
+    throw new ChangeRefused('unknown', place, `the document adds no command ${command} to ${now.name}`);
   } else if (change === 'original') {
     if (added) throw new ChangeRefused('invalid', place, `${now.name}'s ${command} is the document's own and has no original code; 'removed' takes it away`);
     entry = undefined;
@@ -2627,16 +2628,19 @@ function definitionSendsWords(
 }
 
 /**
- * **A command of a device's definition taken away**, `setDeviceCommand` with `'removed'`: the mark in the document,
- * the definition left as it came, and everything that sent the command settled the way a removal of the device settles
- * what sent the device's commands, `removedDevice`, each an effect. In order:
+ * **A command of a device taken away**, `setDeviceCommand` with `'removed'`: for a command of the definition, `marked`,
+ * the mark in the document and the definition left as it came; for one the document added, the command gone from the
+ * document's own commands whole, since there is no definition to mark it against. Either way everything that sent the
+ * command is settled the way a removal of the device settles what sent the device's commands, `removedDevice`, each an
+ * effect, so the two cannot settle differently. In order:
  *
  * * every place a person's choice names the command, `commandUses`: a key's choice goes back to its default, `removed`;
  *   a screen entry is taken off, `removed`; a step at an activity's start or end is taken out, `removed`; a step of the
  *   device's own power, channel tuning or inputs is taken out of its list, `changed`; and a step of a sequence, said
  *   once per sequence, `changed` where the sequence keeps a step that sends and `removed` where it goes, followed by
  *   every key, entry and step that ran it, `removed`;
- * * a code or a tuning the document gave the command, which goes with it, `removed`;
+ * * a code or a tuning the document gave the command, which goes with it, `removed`; for a command the document
+ *   added, the command itself, said once in the same place;
  * * each list of the definition's own power, channel tuning or inputs that still sends the command, where the person
  *   states none over it, `missing`, `definitionListsSending`: the definition is left as it came, so nothing here takes
  *   that step out, and `check` lists it until the person states that list or gives the command back;
@@ -2650,6 +2654,7 @@ function commandTakenAway(
   document: Recipe,
   gone: RecipeDevice,
   command: string,
+  marked: boolean,
   sources: QuestionSources | undefined,
 ): Change {
 
@@ -2731,27 +2736,31 @@ function commandTakenAway(
 
   const own = gone.commands?.[command];
   if (own !== undefined && own.removed !== true) {
+    const message = marked
+      ? `the code or the tuning the document gave ${what} goes with it`
+      : `${what}, which the document added, goes with its code`;
     effects.push({
       place,
       effect: 'removed',
-      message: `the code or the tuning the document gave ${what} goes with it`,
+      message,
     });
   }
 
-  // The document: the mark on the device and its own lists without the command's steps, every owner's choices that
-  // sent it gone, and each activity settled as a removal settles it, a sequence going with its last step that sends.
-  const mark: RecipeDevice = {
-    ...gone,
-    commands: {
-      ...gone.commands,
-      [command]: { removed: true },
-    },
-  };
-  const marked: RecipeDevice = withoutCommandSteps(mark, command);
+  // The document: the device's own commands with the mark, or without the command where the document added it, and
+  // its own lists without the command's steps; every owner's choices that sent it gone; and each activity settled as a
+  // removal settles it, a sequence going with its last step that sends.
+  const commands: Record<string, RecipeCommand> = { ...gone.commands };
+  if (marked) commands[command] = { removed: true };
+  else delete commands[command];
+
+  const settled: RecipeDevice = withoutCommandSteps({
+    ...without(gone, 'commands'),
+    ...stated('commands', Object.keys(commands).length === 0 ? undefined : commands),
+  }, command);
 
   // A step of the definition's own power, channel tuning or inputs that sends the command is the definition's, left as
   // it came, so nothing here can take it out: it is said, as the check says it, so the person can state that list.
-  for (const list of definitionListsSending(marked, command, sources?.archive)) {
+  for (const list of definitionListsSending(settled, command, sources?.archive)) {
     effects.push({
       place,
       effect: 'missing',
@@ -2759,7 +2768,7 @@ function commandTakenAway(
     });
   }
   const devices = document.devices.map((one): RecipeDevice => {
-    const device = one.id === id ? marked : one;
+    const device = one.id === id ? settled : one;
     const keys = device.keys?.filter((key) => !sends(key.action));
 
     return {
@@ -3339,8 +3348,8 @@ export function setLook(document: Recipe, choices: Readonly<Record<string, unkno
 
 /**
  * The settings a document of the model may state, R47, as its family states them, `settingsOfModel`: undefined where
- * the family's build reads none from a document, every compiled family's; not built, as every call answers, for a model
- * no family serves yet.
+ * the family's build reads none from a document, the Harmony 300 and 350's and the Harmony 880 and 885's; not built, as
+ * every call answers, for a model no family serves yet.
  */
 function remoteSettingsOf(model: RecipeModel, asked: Asked): FamilySettings | undefined {
   servedBy(model, asked);
@@ -3348,45 +3357,27 @@ function remoteSettingsOf(model: RecipeModel, asked: Asked): FamilySettings | un
 }
 
 /**
- * **What a family says of one setting a document states**, the one judgement `setSetting` and `check` both take, so the
- * two code a setting alike and neither passes what the build refuses: nothing where the build writes the row and takes
- * the value; `invalid` for a value the build refuses, in the build's own words, `FamilySettings.refusedValue`; not built,
- * with the requirement, for a row the remote has and the build does not write yet; and not on this model for any other
- * name, naming the ones a document states.
- */
-type SettingVerdict =
-  | { readonly reason: 'invalid' | 'not-on-this-model'; readonly message: string }
-  | { readonly requirement: number };
-
-function settingVerdict(family: FamilySettings, model: string, name: string, value: RecipeSetting): SettingVerdict | undefined {
-  if (family.rows.some((one) => one.name === name)) {
-    const why = family.refusedValue(name, value);
-    return why === undefined ? undefined : { reason: 'invalid', message: why };
-  }
-  // Own names only, so a name such as `constructor` is no setting the table inherits.
-  if (Object.hasOwn(family.notBuilt, name)) return { requirement: family.notBuilt[name]! };
-  return { reason: 'not-on-this-model', message: `a ${model} has no setting ${name}: the settings a document states are ${family.rows.map((one) => one.name).join(', ')}` };
-}
-
-/**
  * One of the remote's own settings by its name, `Recipe.settings`: a text, a number or true or false; `'default'`
  * drops the choice and leaves the family's default, which `settings` answers. **Judged by the model's family where it
- * states its settings**, `FamilySettings`, by the one judgement `check` takes too, `settingVerdict`:
+ * states its settings**, `FamilySettings`, by the one judgement `check` and every build that reads settings take too,
+ * `settingVerdict` in `families/settings.ts`:
  *
  * * **invalid**: a value the build refuses for the row, outside its range or of another kind, in the build's words;
  * * **not on this model**: any other name, a setting the model does not have.
  *
- * **Where the family states none**, every compiled family, whose build reads no setting from a document, the name and
- * the value are written as given and not judged: a change writes the document whether or not the model's build reads
- * the field, and `check` lists the field as one the build does not read. Giving a setting back is judged by none of
- * these, so a document that holds a setting can always be put right.
+ * The Harmony Touch's, the Harmony One's and the Harmony 600, 650 and 700's families state theirs. **Where the family
+ * states none**, the Harmony 300 and 350's and the Harmony 880 and 885's, whose builds read no setting from a document,
+ * the name and the value are written as given and not judged: a change writes the document whether or not the model's
+ * build reads the field, and `check` lists the field as one the build does not read. Giving a setting back is judged by
+ * none of these, so a document that holds a setting can always be put right.
  *
  * Not built yet, `NotBuiltError`: a setting the remote has that the build does not write yet, such as a Harmony
- * Touch's vibration; and every setting but the default, for a model no family builds for, which `capabilitiesOf` shows
- * by leaving out its `properties.family`.
+ * Touch's vibration; a value of a setting the build does not write yet, such as a Harmony One's or a Harmony 650's
+ * Remote Assistant switched on; and every setting but the default, for a model no family builds for, which
+ * `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * @privateRemarks
- * R47.
+ * R47; the Assistant switched on, R50.
  */
 export function setSetting(document: Recipe, setting: string, value: number | boolean | string | 'default'): Change {
   changeable(document);
@@ -3394,8 +3385,13 @@ export function setSetting(document: Recipe, setting: string, value: number | bo
   if (typeof setting !== 'string' || setting === '' || setting === '__proto__') throw new ChangeRefused('invalid', place, `${String(setting)} is no setting's name`);
   if (value !== 'default') {
     const family = remoteSettingsOf(document.model, ['recipe.setSetting', 47]);
-    const verdict = family === undefined ? undefined : settingVerdict(family, document.model.name, setting, value);
-    if (verdict !== undefined && 'requirement' in verdict) return notBuilt(`recipe.setSetting for the ${document.model.name}'s setting ${setting}`, verdict.requirement);
+    const verdict = family === undefined ? undefined : settingVerdict(
+      family,
+      document.model.name,
+      setting,
+      value,
+    );
+    if (verdict !== undefined && 'requirement' in verdict) return notBuilt(`recipe.setSetting for the ${document.model.name}'s ${verdict.what}`, verdict.requirement);
     if (verdict !== undefined) throw new ChangeRefused(verdict.reason, place, verdict.message);
   }
   const settings: Record<string, RecipeSetting> = { ...document.settings };
@@ -3824,13 +3820,17 @@ export function screen(document: Recipe, owner: Owner, sources?: QuestionSources
  * table its build writes by, so what an application is shown is what is built.
  *
  * **Only the settings the build writes are listed.** A setting the document states that the model does not have, or
- * that the build does not write yet, is not answered here; `check` lists it, as `setSetting` refuses it.
+ * that the build does not write yet, is not answered here; `check` lists it, as `setSetting` refuses it. A value the
+ * build does not write yet, a Remote Assistant switched on, is answered as stated, and `check` lists it too.
  *
- * Not built yet, `NotBuiltError`: a model whose build reads no setting from a document, which is every compiled
- * family's, since the Harmony One's and the Harmony 600, 650 and 700's settings are build choices of their own, and
- * whether the Harmony 300 and 350 have any is not checked, so an empty list would say what is not known; and a model no
- * family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`. The Harmony Touch answers its
- * seven.
+ * **Which models answer**: the Harmony Touch its seven; the Harmony One three, `GlowTime`, how long the screen stays lit,
+ * `startupAssistant` and `welcomeTour`; the Harmony 600, 650 and 700 MyHarmony's three, `GlowTime`, `TiltSensor` and
+ * `RemoteAssistant`.
+ *
+ * Not built yet, `NotBuiltError`: a model whose build reads no setting from a document, the Harmony 300 and 350, whose
+ * settings are not checked, so an empty list would say what is not known, and the Harmony 880 and 885, whose build from
+ * a document is not built; and a model no family builds for, which `capabilitiesOf` shows by leaving out its
+ * `properties.family`.
  * Every answer is the caller's own, so changing one changes no other and not the document.
  *
  * @privateRemarks
@@ -3976,10 +3976,17 @@ export function check(document: Recipe, sources?: QuestionSources): Problem[] {
     say('error', 'over-limit', whole, activityLimitMessage(document.model.name, limits.maxActivities, `has ${takingPartCount(document)}`));
   }
 
+  // The document's choices, judged by the reader the family's build reads them by, `Family.choicesRefusal`, and said in
+  // the build's words: a choice the family does not make, a remote's setting stated among them included. Everything
+  // below that a family judges on a configuration built with the choices, the names and the build's own refusals, is
+  // judged only once the choices are taken, since the build refuses on them before it reaches any of it.
+  const choice = servedBy(document.model, asked);
+  const choicesRefused = choice.family.kind === 'compiled' ? choice.family.choicesRefusal?.(document) : undefined;
+  if (choicesRefused !== undefined) say('error', 'invalid', whole, choicesRefused);
+
   // A name the build would refuse to draw, asked of the model's family by its own judgement, `Family.nameRefusal`:
   // each device, and each activity that takes part, since the build leaves the others out.
-  const choice = servedBy(document.model, asked);
-  const drawable = choice.family.kind === 'compiled' ? choice.family.nameRefusal : undefined;
+  const drawable = choice.family.kind === 'compiled' && choicesRefused === undefined ? choice.family.nameRefusal : undefined;
   if (drawable !== undefined) {
     const skin = choice.skin;
     // Judging a name draws it, in the fonts the codec is supplied, and the main entry loads with none, `resources.ts`:
@@ -4003,7 +4010,7 @@ export function check(document: Recipe, sources?: QuestionSources): Problem[] {
   // by, `buildRefusals`, of the document the build reads, the activities that take no part taken out, and the
   // definitions it builds from: each said where it is, in the build's words, so a document the check passes is one the
   // build takes.
-  const refusals = choice.family.buildRefusals?.(
+  const refusals = choicesRefused !== undefined ? [] : choice.family.buildRefusals?.(
     { ...document, activities: activitiesTakingPart(document) },
     choice.skin,
     carriedCatalogue(document, sources?.archive),
@@ -4226,16 +4233,23 @@ export function check(document: Recipe, sources?: QuestionSources): Problem[] {
     }
   }
 
-  // The remote's own settings, held to the model's family by the judgement `setSetting` takes, `settingVerdict`, so the
-  // two code a setting alike and the build refuses nothing the check passed: a value the build refuses invalid, a
-  // setting the build does not write yet not built, said with its requirement, and any other name not on this model.
-  // Where the family states no settings, the field is said below as one the model's build does not read.
+  // The remote's own settings, held to the model's family by the judgement `setSetting` and every build take,
+  // `settingVerdict`, so the three code a setting alike and the build refuses nothing the check passed: a value the build
+  // refuses invalid, a setting or a value of one the build does not write yet not built, said with its requirement, and
+  // any other name not on this model. Where the family states no settings, the field is said below as one the model's
+  // build does not read.
   const remote = remoteSettingsOf(document.model, asked);
   for (const [name, value] of Object.entries(remote === undefined ? {} : document.settings ?? {})) {
-    const verdict = settingVerdict(remote!, model, name, value);
+    const verdict = settingVerdict(
+      remote!,
+      model,
+      name,
+      value,
+    );
     if (verdict === undefined) continue;
+
     const place: Place = { kind: 'setting', setting: name };
-    if ('requirement' in verdict) say('error', 'not-on-this-model', place, `the document states the setting ${name}, which nothing builds for a ${model} yet, R${verdict.requirement}`);
+    if ('requirement' in verdict) say('error', 'not-on-this-model', place, `the document states the ${verdict.what}, which nothing builds for a ${model} yet, R${verdict.requirement}`);
     else say('error', verdict.reason, place, verdict.message);
   }
 

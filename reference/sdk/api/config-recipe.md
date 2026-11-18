@@ -465,8 +465,9 @@ default answer changes, since a command taken away is offered by no default, rea
 questions read them, each an effect at its key; none where the model's maps are not built or a device's commands
 cannot be read. `'original'` gives it back, and so does a code of its own, which it is then sent with.
 
-**A command the document added** is taken away whole, and refused while used, naming where, since the key or the
-step that sends it is a person's choice that only they can replace.
+**A command the document added**, a code of its own the definition has no command for, such as a learned one, is
+settled the same way, each use an effect, and then goes from the document's own commands whole: there is no
+definition to mark it against, so nothing is left to give back, and adding it again takes its code.
 
 Refused: a tuning of a command the device does not have or that is taken away, where its definition says which it
 has; `'original'` of a command the document added, which has no original; and `'removed'` of a command the device
@@ -566,19 +567,22 @@ function setSetting(document: Recipe, setting: string, value: number | boolean |
 
 One of the remote's own settings by its name, [`Recipe.settings`](config.md#recipe): a text, a number or true or false; `'default'`
 drops the choice and leaves the family's default, which [`settings`](#recipesettings) answers. **Judged by the model's family where it
-states its settings**, [`FamilySettings`](config-types.md#familysettings), by the one judgement [`check`](#recipecheck) takes too, `settingVerdict`:
+states its settings**, [`FamilySettings`](config-types.md#familysettings), by the one judgement [`check`](#recipecheck) and every build that reads settings take too,
+`settingVerdict` in [`families/settings.ts`](../../../packages/config/src/families/settings.ts):
 
 * **invalid**: a value the build refuses for the row, outside its range or of another kind, in the build's words;
 * **not on this model**: any other name, a setting the model does not have.
 
-**Where the family states none**, every compiled family, whose build reads no setting from a document, the name and
-the value are written as given and not judged: a change writes the document whether or not the model's build reads
-the field, and [`check`](#recipecheck) lists the field as one the build does not read. Giving a setting back is judged by none of
-these, so a document that holds a setting can always be put right.
+The Harmony Touch's, the Harmony One's and the Harmony 600, 650 and 700's families state theirs. **Where the family
+states none**, the Harmony 300 and 350's and the Harmony 880 and 885's, whose builds read no setting from a document,
+the name and the value are written as given and not judged: a change writes the document whether or not the model's
+build reads the field, and [`check`](#recipecheck) lists the field as one the build does not read. Giving a setting back is judged by
+none of these, so a document that holds a setting can always be put right.
 
 Not built yet, [`NotBuiltError`](config.md#notbuilterror): a setting the remote has that the build does not write yet, such as a Harmony
-Touch's vibration; and every setting but the default, for a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows
-by leaving out its `properties.family`.
+Touch's vibration; a value of a setting the build does not write yet, such as a Harmony One's or a Harmony 650's
+Remote Assistant switched on; and every setting but the default, for a model no family builds for, which
+[`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Change`](#recipechange).
 
@@ -778,13 +782,17 @@ default, and the kind of value it takes, [`RemoteSettingAnswer`](#reciperemotese
 table its build writes by, so what an application is shown is what is built.
 
 **Only the settings the build writes are listed.** A setting the document states that the model does not have, or
-that the build does not write yet, is not answered here; [`check`](#recipecheck) lists it, as [`setSetting`](#recipesetsetting) refuses it.
+that the build does not write yet, is not answered here; [`check`](#recipecheck) lists it, as [`setSetting`](#recipesetsetting) refuses it. A value the
+build does not write yet, a Remote Assistant switched on, is answered as stated, and [`check`](#recipecheck) lists it too.
 
-Not built yet, [`NotBuiltError`](config.md#notbuilterror): a model whose build reads no setting from a document, which is every compiled
-family's, since the Harmony One's and the Harmony 600, 650 and 700's settings are build choices of their own, and
-whether the Harmony 300 and 350 have any is not checked, so an empty list would say what is not known; and a model no
-family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`. The Harmony Touch answers its
-seven.
+**Which models answer**: the Harmony Touch its seven; the Harmony One three, `GlowTime`, how long the screen stays lit,
+`startupAssistant` and `welcomeTour`; the Harmony 600, 650 and 700 MyHarmony's three, `GlowTime`, `TiltSensor` and
+`RemoteAssistant`.
+
+Not built yet, [`NotBuiltError`](config.md#notbuilterror): a model whose build reads no setting from a document, the Harmony 300 and 350, whose
+settings are not checked, so an empty list would say what is not known, and the Harmony 880 and 885, whose build from
+a document is not built; and a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its
+`properties.family`.
 Every answer is the caller's own, so changing one changes no other and not the document.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.RemoteSettingAnswer`](#reciperemotesettinganswer).

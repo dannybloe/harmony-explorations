@@ -1,6 +1,7 @@
 # Plan 019: what a setup holds that the recipe does not
 
-**Status: open.** Written 18 November 2026 for `todo.md` 4.5. [Decision 37](../decisions.md#d37) makes the recipe
+**Status: open.** Proposals 1, 2, 3 and 6 are built, as `todo.md` 4.5.1 to 4.5.4; proposals 4, 5 and 7 to 10
+are undecided. Written 18 November 2026 for `todo.md` 4.5. [Decision 37](../decisions.md#d37) makes the recipe
 the document an application holds for one remote and says what follows: "The recipe has to hold everything that
 belongs to a setup, since whatever it lacks an application will keep in a model of its own, and the translation this
 decision removes comes back." This plan goes through what a person can set on a Harmony One and on a Harmony Touch,

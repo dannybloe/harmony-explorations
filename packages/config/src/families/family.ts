@@ -373,8 +373,9 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
   readonly maps?: FamilyMaps;
   /**
    * The remote's own settings a document may state, `settings.ts`: the rows the build writes with their kind and
-   * default, the ones not built yet, and the build's judgement of a value. Absent where the build reads no setting
-   * from a document, which is every compiled family: their settings are build choices of their own.
+   * default, the ones not built yet, and the build's judgement of a value. Stated by the Harmony One's family and the
+   * Harmony 600, 650 and 700's; absent where the build reads no setting from a document, the Harmony 300 and 350's and
+   * the Harmony 880 and 885's.
    *
    * @privateRemarks
    * R47.
@@ -558,14 +559,24 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
     catalogue: CatalogueSource | undefined,
   ) => readonly BuildRefusal[];
   /**
-   * A recipe's choices over the family's defaults, checked: what `composeSetup`
-   * composes with when a recipe states choices, so a recipe's look reaches every builder the setup runs. Refuses a
-   * choice the family does not make. Absent where the family's setups are not composed by `composeSetup`.
+   * A recipe's choices over the family's defaults, with the members its remote settings set, checked: what
+   * `composeSetup` composes with, so a recipe's look and its settings reach every builder the setup runs. Taken from
+   * the whole recipe since a family's builders may read a setting among their choices, as the Harmony One's read its
+   * screen light. Refuses a choice the family does not make. Absent where the family's setups are not composed by
+   * `composeSetup`.
    *
    * @privateRemarks
-   * plan 014.
+   * plan 014; R47.
    */
-  readonly readChoices?: (given: Readonly<Record<string, unknown>>) => Choices;
+  readonly readChoices?: (recipe: Recipe) => Choices;
+  /**
+   * **Why the family refuses a document's choices**, in the words its build refuses them with, or undefined where it
+   * takes them: answered by the reader its build reads the choices by, never by a copy of its rule, so the toolkit's
+   * `check` lists exactly what the build refuses. A choice the family does not make is refused, and so is a member its
+   * remote settings set, which a document states in `settings` and never among its choices. **Optional**: a family
+   * that makes no choice leaves it out.
+   */
+  readonly choicesRefusal?: (recipe: Recipe) => string | undefined;
 }
 
 /** What a build from a recipe takes besides the recipe, `Family.fromRecipe`. */

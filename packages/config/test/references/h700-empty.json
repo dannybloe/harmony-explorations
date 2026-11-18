@@ -1,4 +1,5 @@
 {
+ "version": 2,
  "about": "The empty Harmony 700",
  "model": {
   "name": "Harmony 700",
@@ -62,9 +63,6 @@
    "Custom": null
   },
   "settings": {
-   "glowTime": 20,
-   "tiltSensor": true,
-   "remoteAssistant": false,
    "bootStep": false,
    "tourShown": false,
    "delayRestore": false,
@@ -74,5 +72,10 @@
    "powerOn": 15,
    "interDevice": 5
   }
+ },
+ "settings": {
+  "GlowTime": 20,
+  "TiltSensor": true,
+  "RemoteAssistant": false
  }
 }

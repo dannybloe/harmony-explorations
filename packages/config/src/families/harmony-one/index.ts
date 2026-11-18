@@ -7,7 +7,8 @@ import { screenFamilyRefusals } from '../../shared/setup.ts';
 import { ONE_ACTIVITY_KEYS } from './keypadrules.ts';
 import { oneDrawsName, oneScreenItems } from './screenitems.ts';
 import { composeOneActivityRow, composeOneActivityScreen, composeOneDeviceScreen } from './screens.ts';
-import { ONE_CHOICES, oneChoices, type OneChoices } from './choices.ts';
+import { ONE_CHOICES, type OneChoices } from './choices.ts';
+import { ONE_SETTINGS, oneChoicesRefusal, oneRecipeChoices } from './settings.ts';
 import { ONE_HARD_KEYS } from './devicekeys.ts';
 import { oneActivityMenu } from './activityscreen.ts';
 import { letterOneDonor, oneDonorFaces, withOneLook } from './look.ts';
@@ -65,5 +66,15 @@ export const ONE: Family<OneChoices> = {
   fromRecipe: oneFromRecipe,
   nameRefusal: oneNameRefusal,
   buildRefusals: (recipe, _skin, catalogue) => screenFamilyRefusals(recipe, catalogue, ONE_HARD_KEYS),
-  readChoices: oneChoices,
+  // The document's choices with the members its settings set. Composing keeps every value a setting takes, since a
+  // donor of Logitech's carries the tour and the Assistant; the build from a document judges first, `oneFromRecipe`.
+  readChoices: (recipe) => oneRecipeChoices(
+    recipe,
+    'composeSetup',
+    { everyValue: true },
+  ),
+  // The document's choices judged by the reader the build reads them by, so the check lists what the build refuses.
+  choicesRefusal: oneChoicesRefusal,
+  // The remote's own settings a document states, R47: the screen light, the Assistant at start and the tour.
+  settings: ONE_SETTINGS,
 };

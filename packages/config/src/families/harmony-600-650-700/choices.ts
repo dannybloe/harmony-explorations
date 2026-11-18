@@ -110,7 +110,12 @@ export interface FourSlotChoices extends CommonChoices {
    * a key starts.
    */
   readonly activityKeys: Readonly<Record<string, ActivityKey | undefined>>;
-  /** The remote's settings: how long the screen stays lit, the tilt sensor, Help and the rest. */
+  /**
+   * The wiring's settings: how long the screen stays lit, the tilt sensor, Help and the rest. **The first three are the
+   * remote's own settings**, which a document states in `settings` and never here, `FOUR_SLOT_SETTINGS` in
+   * `settings.ts`: they stay members because the wiring is built from this one object, and a build sets them from the
+   * document's settings, `fourSlotRecipeChoices`. The other four are choices of ours no person sets.
+   */
   readonly settings: Readonly<WiringSettings>;
   /** The delays a composed device starts with where the catalogue states none. */
   readonly delays: DelayDefaults;

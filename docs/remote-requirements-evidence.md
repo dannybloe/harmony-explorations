@@ -786,10 +786,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R47 Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults.
 
-* **Harmony One**, open, waiting on its family: Screen light, start assistant and tour are build choices; nothing reads the remote's settings, sets screen sounds or restores defaults.
-* **Harmony 600**, open, waiting on its family: Settings are not read back, and the tutorial choice was never shown on the 600; it has no touch sound.
-* **Harmony 650**, open, waiting on its family: Settings are only build choices, never read back or reset; the 650 has no touch sound.
-* **Harmony 700**, open, waiting on its family: Settings are written as build choices; nothing reads them back, and the tutorial and defaults are not offered.
+* **Harmony One**, open, waiting on its family: The screen light, the Assistant at start and the tour are the document's settings, answered and changed by the toolkit and built; the tour switched on is not built, and nothing reads the remote's settings, sets screen sounds or restores defaults.
+* **Harmony 600**, open, waiting on its family: The glow time, the tilt sensor and the Remote Assistant are the document's settings, answered and changed by the toolkit; they are not read back, and the tutorial choice was never shown on the 600; it has no touch sound.
+* **Harmony 650**, open, waiting on its family: The glow time, the tilt sensor and the Remote Assistant are the document's settings, answered and changed by the toolkit, never read back or reset; the 650 has no touch sound.
+* **Harmony 700**, open, waiting on its family: The glow time, the tilt sensor and the Remote Assistant are the document's settings, answered and changed by the toolkit; nothing reads them back, and the tutorial and defaults are not offered.
 * **Harmony 525**, open, waiting on its family: The manual offers settings such as backlight timing and help, and nothing reads or changes a 525's settings.
 * **Harmony 515**, open, waiting on its family: Nothing reads or changes a 515's settings.
 * **Harmony 885**, open, waiting on its family: The 885's settings are neither read nor changed by anything yet.
@@ -802,9 +802,9 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R48 How long the screen stays lit, and its brightness.
 
-* **Harmony One**, open, waiting on its family: How long the screen stays lit is a choice and was timed on the spare; brightness cannot be set.
+* **Harmony One**, open, waiting on its family: How long the screen stays lit is the setting GlowTime and was timed on the spare; brightness cannot be set.
 * **Harmony 600**, open, waiting on the remote itself: The stated 20 s screen light was seen on the 600; no other value was written, and a brightness setting is not known.
-* **Harmony 650**, open, waiting on the remote itself: The lit time is a build choice with no test note of ours, and no brightness setting is known.
+* **Harmony 650**, open, waiting on the remote itself: The lit time is the setting GlowTime with no test note of ours, and no brightness setting is known.
 * **Harmony 700**, open, waiting on the remote itself: The screen went dark at the 20 second default; no other timeout ran, and a brightness setting is not known.
 * **Harmony 525**, open, waiting on its family and the remote itself: The manual sets backlight timing and nothing composes it for the 525; brightness is not stated.
 * **Harmony 515**, open, waiting on its family and the remote itself: Nothing composes the 515's backlight timing; brightness is not known.
@@ -819,9 +819,9 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 ### R49 The motion sensor on or off.
 
 * **Harmony One**, unknown: The One lights when picked up, but whether that sensing can be switched off is not known.
-* **Harmony 600**, open, waiting on a run on a unit: The tilt sensor is a build choice, but no build with it off ran on the 600.
-* **Harmony 650**, open, waiting on a run on a unit: The tilt sensor is a build choice, but no test note shows our setting acting on the 650.
-* **Harmony 700**, open, waiting on a run on a unit: The tilt sensor choice exists, but no 700 build with it off was made or run.
+* **Harmony 600**, open, waiting on a run on a unit: The tilt sensor is the setting TiltSensor, but no build with it off ran on the 600.
+* **Harmony 650**, open, waiting on a run on a unit: The tilt sensor is the setting TiltSensor, but no test note shows our setting acting on the 650.
+* **Harmony 700**, open, waiting on a run on a unit: The tilt sensor is the setting TiltSensor, but no 700 build with it off was made or run.
 * **Harmony 525**, unknown: Motion wakes it from Deep Sleep, and whether that can be switched off is not stated. `reference/remotes/harmony-525/hardware.md#light-motion-and-infrared`.
 * **Harmony 515**, unknown: Whether the 515 wakes on motion, and whether that can be switched off, is not checked.
 * **Harmony 885**, open, waiting on its family: The 885's manual offers a tilt sensor switch; nothing sets it.
@@ -834,10 +834,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R50 The Remote Assistant and the "Starting Activity" message on or off.
 
-* **Harmony One**, open, waiting on its family: The assistant at start can be left out, but the assistant after an activity starts and the Starting screen cannot be switched.
-* **Harmony 600**, open, waiting on its family: The Remote Assistant is left out of every build; switching it on, or a start message, is not offered.
-* **Harmony 650**, open, waiting on the remote itself: The Remote Assistant is a build choice with no test note on the 650; a switch for the start message is not known.
-* **Harmony 700**, open, waiting on its family: The 700 is built with the Assistant off, unobserved on the unit; on, and the starting message, are not built.
+* **Harmony One**, open, waiting on its family: The assistant at start is a setting that answers not built when switched on, since a build of ours holds no Assistant; the assistant after an activity starts and the Starting screen cannot be switched.
+* **Harmony 600**, open, waiting on its family: The Remote Assistant is left out of every build; the setting switched on answers not built, and a start message is not offered.
+* **Harmony 650**, open, waiting on its family: The Remote Assistant is left out of every build; the setting switched on answers not built, and a switch for the start message is not known.
+* **Harmony 700**, open, waiting on its family: The 700 is built with the Assistant off, unobserved on the unit; the setting switched on answers not built, and the starting message is not built.
 * **Harmony 525**, open, waiting on its family: The manual offers the Remote Assistant switch on the 525, and nothing composes it.
 * **Harmony 515**, open, waiting on its family: Nothing composes the 515's Remote Assistant switch.
 * **Harmony 885**, open, waiting on its family: The 885's manual offers both; nothing composes or switches either.
@@ -1192,7 +1192,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R76 Change a recipe through functions that each return a new one and keep it consistent: add, change and remove a device, an activity, a key, a screen item, a sequence and a favourite, with no knowledge of how a recipe is laid out.
 
-* **Every remote**, open, waiting on the FHSDK: Every change is a function that returns a new recipe sharing nothing with the one given, the same call for every model; a key is set only on the Harmony One and the Harmony Touch, whose families state their maps, every other model answering not built, as every change needing the family does on the Harmony 525, 515, Elite and Hub, which no family serves. Still not built on any model: favourite channels, the look of the screens, a device's inputs, an activity's icon and its activity key, and taking away a command of a device's definition. A removal can leave a document the build refuses, which only the person can settle and which the check lists: on the Harmony 350 a long press device on a key with no short one, or Watch TV with no device changing channels. Removing the device an activity shows the favourites of takes them and the activity's mark with it and opens the activity on its default screen, and switching off or removing that activity gives them to no other, decision 46.
+* **Every remote**, open, waiting on the FHSDK: Every change is a function that returns a new recipe sharing nothing with the one given, the same call for every model; a key is set only on the Harmony One and the Harmony Touch, whose families state their maps, every other model answering not built, as every change needing the family does on the Harmony 525, 515, Elite and Hub, which no family serves. Still not built on any model: favourite channels, the look of the screens, and an activity's icon and its activity key. A removal can leave a document the build refuses, which only the person can settle and which the check lists: on the Harmony 350 a long press device on a key with no short one, or Watch TV with no device changing channels. Removing the device an activity shows the favourites of takes them and the activity's mark with it and opens the activity on its default screen, and switching off or removing that activity gives them to no other, decision 46.
 
 ### R77 Ask a recipe what it holds: what a key does, which devices an activity uses, what is not yet filled in.
 

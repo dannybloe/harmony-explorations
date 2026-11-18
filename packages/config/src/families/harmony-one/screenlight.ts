@@ -40,13 +40,25 @@ export function oneScreenLightTimer(c: Container): number | undefined {
 }
 
 /**
+ * **Why a screen light of `seconds` is refused**, or undefined where it is taken: anything but a whole number from 1 to a
+ * timer's sixteen bits, since the firmware clamps a longer duration and a timer of 0 is not one Logitech's compiles
+ * hold. The one rule `withScreenLight` refuses by and the family's judgement of a document's `GlowTime` asks,
+ * `ONE_SETTINGS`, so the toolkit's change, its check and the build say the same of a value, in these words.
+ */
+export function screenLightRefusal(seconds: unknown): string | undefined {
+  if (typeof seconds === 'number' && Number.isInteger(seconds) && seconds >= 1 && seconds <= LONGEST_TIMER) return undefined;
+
+  return `a screen light of ${String(seconds)} seconds is outside a timer's 1 to ${LONGEST_TIMER}`;
+}
+
+/**
  * The configuration with its screen light timer set to `seconds`, a same length edit of the timer's duration.
- * Refuses a configuration where the timer is not found and a duration the firmware would clamp.
+ * Refuses a configuration where the timer is not found and a duration the firmware would clamp, `screenLightRefusal`.
  */
 export function withScreenLight(c: Container, seconds: number): Container {
-  if (!Number.isInteger(seconds) || seconds < 1 || seconds > LONGEST_TIMER) {
-    throw new ComposeError(`a screen light of ${seconds} seconds is outside a timer's 1 to ${LONGEST_TIMER}`);
-  }
+  const refused = screenLightRefusal(seconds);
+  if (refused !== undefined) throw new ComposeError(refused);
+
   const index = oneScreenLightTimer(c);
   const timer = index === undefined ? undefined : timers(c)?.records[index];
   const at = timer === undefined ? undefined : c.blobOffsetOf(timer.address);

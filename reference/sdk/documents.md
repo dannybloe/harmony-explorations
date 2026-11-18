@@ -27,8 +27,9 @@ interface Recipe {
   /** Favourite channels, per device; absent is none. */
   readonly favourites?: readonly RecipeFavourites[];
   /**
-   * The model's family's choices over its defaults, `FourSlotChoices` for a Harmony 600, 650 or 700. Read
-   * by the family, which refuses one it does not make.
+   * The model's family's choices over its defaults, the look among them, `FourSlotChoices` for a Harmony 600, 650 or
+   * 700 and `OneChoices` for a Harmony One. Read by the family, which refuses one it does not make. **Never the remote's
+   * own settings**, which are `settings` on every model, and which the family refuses here as choices it does not make.
    */
   readonly choices?: Readonly<Record<string, unknown>>;
   /**
@@ -38,7 +39,9 @@ interface Recipe {
   readonly protocols?: readonly Readonly<Record<string, unknown>>[];
   /**
    * The remote's own settings a person chose, by the names the model's family gives them, each a text, a number
-   * or true or false; absent is the family's defaults. Which names there are is the family's to say. Version 2.
+   * or true or false; absent is the family's defaults. Which names there are is the family's to say: a Harmony Touch's
+   * seven rows, a Harmony One's `GlowTime`, `startupAssistant` and `welcomeTour`, a Harmony 600, 650 or 700's
+   * `GlowTime`, `TiltSensor` and `RemoteAssistant`. Version 2.
    */
   readonly settings?: Readonly<Record<string, RecipeSetting>>;
   /**

@@ -408,8 +408,8 @@ const ALLOWED_IMPORTS: readonly [string, readonly string[]][] = [
   ['../families/maps.ts', ['binds', 'resolveMaps']],
   ['../families/registry.ts', ['chooseByModel', 'mapsOfModel', 'NoFamilyError', 'settingsOfModel']],
   // The settings a model's family states, read as data through the generic interface and never a family's own module:
-  // the question, the change and the check judge a setting by the family's table, as the build does.
-  ['../families/settings.ts', ['settingValue']],
+  // the question, the change and the check judge a setting by the family's table and its one judgement, as the build does.
+  ['../families/settings.ts', ['settingValue', 'settingVerdict']],
   // Of the composers, a constant list of jobs and the reading of which protocol a code names.
   ['../compose/activityroles.ts', ['ACTIVITY_ROLE_NAMES']],
   ['../compose/cataloguecodes.ts', ['catalogueProtocol']],

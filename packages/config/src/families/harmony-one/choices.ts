@@ -122,6 +122,10 @@ export interface OneChoices extends CommonChoices {
    * How many seconds the screen stays lit, `withScreenLight`, findings section 400. Logitech's compiles all hold
    * 10, which is the default; the test setup takes longer, asked for at the bench on 16 October 2026 since ten
    * seconds is too short to test with.
+   *
+   * **This and the next two are the remote's own settings**, which a document states in `settings` and never in
+   * `choices`, `ONE_SETTINGS` in `settings.ts`: they stay members here because every builder composes with this one
+   * object, and a build sets them from the document's settings, `oneRecipeChoices`. This one is the setting `GlowTime`.
    */
   readonly screenLightSeconds: number;
   /**
@@ -175,7 +179,8 @@ export const ONE_CHOICES: OneChoices = {
 };
 
 /**
- * **A recipe's choices over `ONE_CHOICES`**, checked, plan 014, `Family.readChoices`: a choice
+ * **A recipe's choices over `ONE_CHOICES`**, checked, plan 014, which `oneRecipeChoices` in `settings.ts` takes with the
+ * members a document's settings set over them, for `Family.readChoices` and the build: a choice
  * the family does not make is refused by name, so a misspelt one is not silently the default, and an icon is refused
  * where Material Design Icons has none of that name. **Each choice is taken whole**: a recipe that states
  * `activityBox` states its fill and its rim, since a reference recipe states every choice anyway and a half stated box

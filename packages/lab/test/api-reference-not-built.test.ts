@@ -223,6 +223,10 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
     names: ['buildFromRecipe'],
     why: 'a Harmony Touch setting its build does not write yet',
   },
+  [keyOf('packages/config/src/families/settings.ts', 'statedSettings')]: {
+    names: ['buildFromRecipe'],
+    why: 'a setting, or a value of one, a compiled family\'s build does not write yet, such as the Remote Assistant switched on',
+  },
 };
 
 /** One name on the pages: the function it is, by `keyOf`, where it is one, and its public description in one line. */
@@ -369,13 +373,13 @@ test('the sites, the names they reach and the table are exactly these, so a chan
     .map((one) => one.shown)
     .sort();
 
-  assert.equal(sites.length, 28);
+  assert.equal(sites.length, 29);
   assert.deepEqual(direct, [
     'networkArchiveSource', 'recipe.favourites', 'recipe.setActivity', 'recipe.setFavourites', 'recipe.setKey',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
   ]);
   assert.deepEqual([...internal].sort(), Object.keys(BENEATH).sort());
-  assert.equal(Object.keys(BENEATH).length, 9);
+  assert.equal(Object.keys(BENEATH).length, 10);
   // Every name a stranger reads "Not built yet" under: the ten with a site of their own and the ten more only a row
   // reaches, the build and nine of the toolkit's.
   assert.deepEqual(claiming, [

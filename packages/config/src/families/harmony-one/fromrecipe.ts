@@ -7,8 +7,10 @@
  * configuration that is the result is blended; the one a setup is composed onto is not, since the blending runs once,
  * last, over every text the composers add, `EmptyOneOptions.blend`.
  *
- * **The recipe's choices over `ONE_CHOICES`**, `oneChoices`, in both: the empty configuration is built with them,
- * and `composeSetup` reads them again through `Family.readChoices` for every step it runs.
+ * **The recipe's choices over `ONE_CHOICES`, with the members its settings set**, `oneRecipeChoices`, in both: the
+ * empty configuration is built with them, and `composeSetup` reads them again through `Family.readChoices` for every
+ * step it runs. The settings are judged here first, as the toolkit's check judges them, so a setting switched on that a
+ * configuration of ours cannot hold, the welcome tour or the Remote Assistant, is not built rather than left out.
  */
 import { parse, type Container } from '../../container/gspm.ts';
 import { recipeToBuild, type Recipe } from '../../recipe/recipe.ts';
@@ -18,12 +20,13 @@ import { oneStartTitleRefusal } from './activityscreen.ts';
 import { oneChoices } from './choices.ts';
 import { oneDeviceNameRefusal } from './devicelists.ts';
 import { buildEmptyOneConfiguration } from './empty.ts';
+import { oneRecipeChoices } from './settings.ts';
 
 export function oneFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
-  // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
+  // A field of version 2 this family's build does not read stops this route as every other, decision 43, and an
   // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
   recipe = recipeToBuild(recipe, 'the Harmony One\'s fromRecipe', 'compiled');
-  const choices = oneChoices(recipe.choices ?? {});
+  const choices = oneRecipeChoices(recipe, 'the Harmony One\'s fromRecipe');
   if (recipe.devices.length === 0 && recipe.activities.length === 0) {
     return buildEmptyOneConfiguration({ skin, builtAt: sources.builtAt, choices }).bytes;
   }

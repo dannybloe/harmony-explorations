@@ -103,8 +103,9 @@ import { FOUR_SLOT } from './index.ts';
 import { buildScreenTexts, checkScreenTexts, describeScreenTexts, withScreenTexts } from './screentexts.ts';
 import { buildFirmwareScreens, checkFirmwareScreens, describeFirmwareScreens, withFirmwareScreens } from './firmwarescreens.ts';
 import {
-  FOUR_SLOT_CHOICES, OUR_FOUR_SLOT_CHOICES, type FourSlotChoices, type FourSlotChoicesGiven, fourSlotChoices,
+  FOUR_SLOT_CHOICES, OUR_FOUR_SLOT_CHOICES, type FourSlotChoices, fourSlotChoices,
 } from './choices.ts';
+import { fourSlotRecipeChoices } from './settings.ts';
 import { oneLook, ourStateColours, recolouredStates } from './statelook.ts';
 import { cornerPrograms, inOurLook } from './chrome.ts';
 import { cornerProgramAt, emptyFontTable } from './empty.ts';
@@ -160,7 +161,16 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   if (!ASSEMBLY_SKINS.has(target.skin) && !ours) {
     throw new AssemblyError(`the assembly takes the ${setup.model.name} on a donor of ours alone, an empty configuration, and this donor is Logitech's`);
   }
-  const choices = fourSlotChoices(setup.choices as FourSlotChoicesGiven | undefined, ours ? OUR_FOUR_SLOT_CHOICES : FOUR_SLOT_CHOICES);
+  // The recipe's choices with the wiring settings its remote settings set, `fourSlotRecipeChoices`. Every value a
+  // setting takes is assembled here, since a donor of Logitech's carries the Assistant; the build from a document judges
+  // what a donor of ours cannot hold before it gets here, `fourSlotFromRecipe`.
+  const choices = fourSlotRecipeChoices(
+    setup,
+    ours ? OUR_FOUR_SLOT_CHOICES : FOUR_SLOT_CHOICES,
+    'assembleSetup',
+    { everyValue: true },
+  );
+
   if (choices.blendLetters && choices.letters !== 'oxanium') {
     throw new AssemblyError('only our letters can be blended, since only theirs come with grey levels');
   }

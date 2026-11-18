@@ -7,8 +7,10 @@
  * source.
  *
  * **The two kinds of family read differently.** The Harmony Touch's documents are made from most of these fields, so its
- * build reads them, and a field it reads does not stop it; the compiled families' builds read none yet, so the same
- * field still stops a Harmony One's. A field the Touch's build does not read, a timing member its composer writes nothing
+ * build reads them, and a field it reads does not stop it; the compiled families' builds read none of these yet, so the
+ * same field still stops a Harmony One's. **The remote's settings are read by family and not by kind**: by the build of
+ * a model whose family states its settings, the Harmony Touch's, the Harmony One's and the Harmony 600, 650 and 700's,
+ * and by none of a model whose family states none, the Harmony 350's, whose build they stop. A field the Touch's build does not read, a timing member its composer writes nothing
  * of, a power member beside always on, a command's own code or sending, a command of the definition taken away, a
  * person's inputs, a device key pressed twice and an extra step running a sequence, stops both.
  *
@@ -105,8 +107,15 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
   ['sequences', { activity: { sequences: [{ name: 'Films', steps: [{ device: 'Television', command: 'Netflix' }] }] } }, 37, 'the activity Watch TV\'s sequences', true],
   ['screen label', { activity: { screen: [{ device: 'Television', command: 'Netflix', label: 'Films' }] } }, 34, 'the activity Watch TV\'s screen item 1\'s label', true],
   ['activity double press', { activity: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 40, 'the activity Watch TV\'s Play key, pressed twice', true],
-  ['settings', { top: { settings: { Brightness: 20 } } }, 47, 'the remote\'s settings', true],
 ];
+
+/**
+ * The remote's settings, held apart from `KINDS` since who reads them is told by the model's family: a name each
+ * family's own judgement says it does not have, which is what reaches the family once the guard is passed.
+ */
+const SETTINGS: Parameters<typeof document>[1] = { top: { settings: { Brightness: 20 } } };
+const H650 = { name: 'Harmony 650', skin: 72 } as const;
+const H350 = { name: 'Harmony 350', skin: 104 } as const;
 
 /**
  * A part that waits on nothing, where a device's definition came from: it changes no byte a remote receives, so no
@@ -174,7 +183,8 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
   }
   // Every field of the table reaches one sample here, so a field added to the table without a sample fails. The rows
   // waiting on nothing, the highest ids given and a definition's source, are held by the control below instead.
-  const sampled = new Set([...KINDS, ...EVERY_BUILD_READS].flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
+  const sampled = new Set([...KINDS, ...EVERY_BUILD_READS, ['settings', SETTINGS] as const]
+    .flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
   const waitingOnNothing = (row: typeof VERSION_TWO[number]): boolean =>
     row.requirements.every((one) => one === 'none');
   const waiting = VERSION_TWO.filter((one) => !waitingOnNothing(one));
@@ -195,6 +205,26 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
   // version 2 yet.
   const all = KINDS.flatMap(([, on]) => versionTwoFields(readRecipe(document(ONE, on))));
   assert.deepEqual(all.filter((one) => one.readBy.includes('compiled')), []);
+});
+
+test('the remote\'s settings are read by the build of a model whose family states them, and stop the build of one whose family states none', () => {
+  const where = 'the remote\'s settings';
+  for (const [model, kind] of [[ONE, 'compiled'], [H650, 'compiled'], [TOUCH, 'document']] as const) {
+    const read = readRecipe(document(model, SETTINGS));
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[where, 47, [kind]]], model.name);
+    assert.deepEqual(unbuiltFields(read), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, SETTINGS), { builtAt: BUILT_AT }), `settings on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, SETTINGS))).filter((one) => one.message.includes(where));
+    assert.deepEqual(listed, [], model.name);
+  }
+  // The control: the Harmony 350's family states none, so its build is stopped and its check lists the field.
+  const read = readRecipe(document(H350, SETTINGS));
+  assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[where, 47, []]]);
+  assert.deepEqual(unbuiltFields(read).map((one) => one.where), [where]);
+  stopsAsNotBuilt(() => buildFromRecipe(document(H350, SETTINGS), { builtAt: BUILT_AT }), `buildFromRecipe for ${where}`, 47, 'settings on the 350');
+  const listed = recipe.check(recipe.open(document(H350, SETTINGS)))
+    .filter((one) => one.message === `the document states ${where}, which the Harmony 350's build does not read yet`);
+  assert.deepEqual(listed.map((one) => one.severity), ['error']);
 });
 
 test('a field of version 2 stops the one build as not built, with its requirement, on the Harmony One always and on the Harmony Touch where its build does not read it', () => {

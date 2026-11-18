@@ -572,7 +572,7 @@ test('on both references a device\'s timing, power and channel tuning are set me
   }
 });
 
-test('on both references one command\'s code and tuning are set, answered, and put back to the original; a command added is taken away, but not while a key uses it', () => {
+test('on both references one command\'s code and tuning are set, answered, and put back to the original; a command added is taken away, and a key using it goes back to its default', () => {
   for (const [model, make] of BOTH) {
     const document = make();
     const own = kept(document, () => recipe.setDeviceCommand(document, 'd1', 'VolumeUp', { code: { keycode: 'NEC1:4:0:12' }, sending: { copies: 2, leadInMs: 40 } })).document;
@@ -592,7 +592,7 @@ test('on both references one command\'s code and tuning are set, answered, and p
     // One member of the tuning given back keeps the other; the original drops the whole entry.
     assert.deepEqual(recipe.setDeviceCommand(own, 'd1', 'VolumeUp', { sending: { copies: 'default' } }).document.devices[0]!.commands, { VolumeUp: { code: { keycode: 'NEC1:4:0:12' }, sending: { leadInMs: 40 } } }, model);
     assert.deepEqual(recipe.setDeviceCommand(own, 'd1', 'VolumeUp', 'original').document, document, model);
-    // A command the definition lacks is added by a code, used, refused removal while used, and removed when not.
+    // A command the definition lacks is added by a code, used, and taken away, the key using it settled.
     const added = recipe.setDeviceCommand(document, 'd1', 'Kids', { code: { learned: [{ mark: true, us: 9000 }, { mark: false, us: 4500 }] } }).document;
     const kids = {
       name: 'Kids',
@@ -601,9 +601,23 @@ test('on both references one command\'s code and tuning are set, answered, and p
       removed: false,
     };
     assert.deepEqual(recipe.commands(added, 'd1').at(-1), kids, model);
-    const used = recipe.setKey(added, { owner: { device: 'd1' }, key: 'Info' }, { device: 'd1', command: 'Kids' }).document;
-    assert.deepEqual(refused(() => recipe.setDeviceCommand(used, 'd1', 'Kids', 'removed')), ['invalid', { kind: 'key', owner: { device: 'd1' }, key: 'Info' }]);
-    assert.deepEqual(recipe.setDeviceCommand(added, 'd1', 'Kids', 'removed').document, document, model);
+    const info = { owner: { device: 'd1' }, key: 'Info' } as const;
+    const used = recipe.setKey(added, info, { device: 'd1', command: 'Kids' }).document;
+    const settled = recipe.setDeviceCommand(used, 'd1', 'Kids', 'removed');
+    const kidsAt = {
+      kind: 'command',
+      device: 'd1',
+      command: 'Kids',
+    };
+    const settledAt = [[{ kind: 'key', ...info }, 'removed'], [kidsAt, 'removed']];
+
+    // The key goes back to its default and the command with its code: the document before either was added. The
+    // control is the unused command, which settles nothing but itself.
+    assert.deepEqual(settled.effects.map((one) => [one.place, one.effect]), settledAt, model);
+    assert.deepEqual(settled.document, document, model);
+    const unused = recipe.setDeviceCommand(added, 'd1', 'Kids', 'removed');
+    assert.deepEqual(unused.effects.map((one) => [one.place, one.effect]), [[kidsAt, 'removed']], model);
+    assert.deepEqual(unused.document, document, model);
     // A tuning of a command the device does not have, and the original of one added.
     assert.deepEqual(refused(() => recipe.setDeviceCommand(document, 'd1', 'Dance', { sending: { copies: 2 } })), ['unknown', { kind: 'command', device: 'd1', command: 'Dance' }]);
     assert.deepEqual(refused(() => recipe.setDeviceCommand(added, 'd1', 'Kids', 'original')), ['invalid', { kind: 'command', device: 'd1', command: 'Kids' }]);
@@ -678,6 +692,84 @@ test('on the One a command of the definition taken away settles every place that
   // The command is named nowhere a person chose it: no use of it is left for the check to find.
   assert.deepEqual(JSON.stringify(change.document).match(/"command":"Info"/g), null);
   assert.ok((JSON.stringify(document).match(/"command":"Info"/g) ?? []).length > 0);
+});
+
+/**
+ * The Harmony One's reference with a command the document adds, a learned Kids on the KPN, sent from every place a
+ * person can choose a command: the KPN's own Info key and its own screen, its power on, the first step at TV kijken's
+ * start, a sequence sending it alone with the Guide key running it, and a sequence sending it beside ChannelUp.
+ */
+function oneKidsEverywhere(): Recipe {
+
+  const kids = { device: 'd4', command: 'Kids' } as const;
+  const learned = [{ mark: true, us: 9000 }, { mark: false, us: 4500 }];
+  const on = [{ kind: 'send', command: 'Kids' }, { kind: 'wait', ms: 500 }] as const;
+  const mixed = {
+    name: 'Mixed',
+    steps: [{ device: 'd4', command: 'ChannelUp' }, kids],
+  };
+  let document = oneTest();
+
+  document = recipe.setDeviceCommand(document, 'd4', 'Kids', { code: { learned } }).document;
+  document = recipe.setScreen(document, { device: 'd4' }, [kids, { device: 'd4', command: 'Guide' }]).document;
+  document = recipe.setDevice(document, 'd4', { power: { on } }).document;
+  document = recipe.setKey(document, { owner: { device: 'd4' }, key: 'Info' }, kids).document;
+  document = recipe.setActivity(document, 'a1', { start: [kids, { pause: 5 }] }).document;
+  document = recipe.addSequence(document, 'a1', { name: 'Kids alone', steps: [kids] }).document;
+  document = recipe.addSequence(document, 'a1', mixed).document;
+
+  return recipe.setKey(document, { owner: { activity: 'a1' }, key: 'Guide' }, { sequence: 's1' }).document;
+
+}
+
+/**
+ * Where taking the KPN's Kids away settles something on `oneKidsEverywhere`, written out by hand from what that
+ * document holds rather than from the toolkit's walk: the KPN's own Info key and screen entry, the step of its power,
+ * Kids alone going with the Guide key running it, Mixed keeping its ChannelUp, the first step at TV kijken's start,
+ * and last the command itself with its code. No press is said beside these: the two keys that sent it are said above,
+ * and no default named a command the definition does not have.
+ */
+const ONE_KIDS_SETTLED_AT: readonly (readonly [Place, string])[] = [
+  [{ kind: 'key', owner: { device: 'd4' }, key: 'Info' }, 'removed'],
+  [{ kind: 'screen-item', owner: { device: 'd4' }, item: 0 }, 'removed'],
+  [{ kind: 'command', device: 'd4', command: 'Kids' }, 'changed'],
+  [{ kind: 'sequence', sequence: 's1' }, 'removed'],
+  [{ kind: 'key', owner: { activity: 'a1' }, key: 'Guide' }, 'removed'],
+  [{ kind: 'sequence', sequence: 's2' }, 'changed'],
+  [{ kind: 'step', activity: 'a1', when: 'start', step: 0 }, 'removed'],
+  [{ kind: 'command', device: 'd4', command: 'Kids' }, 'removed'],
+];
+
+test('on the One a command the document added is taken away as one of the definition is, every place that sent it settled, and leaves no mark', () => {
+  const document = oneKidsEverywhere();
+  const change = kept(document, () => recipe.setDeviceCommand(document, 'd4', 'Kids', 'removed'));
+  const kpn = change.document.devices.find((one) => one.id === 'd4')!;
+  const watch = change.document.activities[0]!;
+  const sequences = watch.sequences?.map((one) => [one.name, one.steps]);
+
+  assert.deepEqual(change.effects.map((one) => [one.place, one.effect]), ONE_KIDS_SETTLED_AT);
+  assert.ok(change.effects.every((one) => one.message.length > 0));
+
+  // The command gone whole, no mark left, since there is no definition to mark it against, and the definition as it
+  // came; what stays is what did not send it.
+  assert.equal(kpn.commands, undefined);
+  assert.deepEqual(kpn.definition, document.devices.find((one) => one.id === 'd4')!.definition);
+  assert.deepEqual(kpn.power?.on, [{ kind: 'wait', ms: 500 }]);
+  assert.deepEqual(kpn.screen, [{ device: 'KPN', command: 'Guide' }]);
+  assert.deepEqual(sequences, [['Mixed', [{ device: 'KPN', command: 'ChannelUp' }]]]);
+  assert.deepEqual(watch.start, [{ pause: 5 }]);
+  assert.equal(watch.keys?.some((one) => one.key === 'Guide') ?? false, false);
+
+  // Named nowhere afterwards, so the check finds nothing that names it; the control is the document before.
+  assert.equal(JSON.stringify(change.document).includes('Kids'), false);
+  assert.ok(JSON.stringify(document).includes('Kids'));
+  const unknown = recipe
+    .check(change.document)
+    .filter((one) => one.code === 'unknown-command');
+  assert.deepEqual(unknown, []);
+
+  // No activity is marked, as with a command of the definition.
+  assert.deepEqual(change.document.activities.filter((one) => one.attention !== undefined), []);
 });
 
 test('on the One a command of the definition taken away marks no activity as needing attention, where removing its device marks each that used it', () => {
@@ -969,11 +1061,14 @@ test('an activity\'s devices changed take its power order along, and a device a 
 });
 
 test('on both references the remote\'s settings are set by name and given back, and a name no record can hold is refused', () => {
+  // A setting of each model's own, how long its screen stays lit: the One's light, the Touch's timeout.
+  const lit: Readonly<Record<string, string>> = { 'Harmony One': 'GlowTime', 'Harmony Touch': 'ScreenTimeout' };
   for (const [model, make] of BOTH) {
     const document = make();
-    const set = kept(document, () => recipe.setSetting(document, 'ScreenTimeout', 30)).document;
-    assert.equal(set.settings!['ScreenTimeout'], 30, model);
-    assert.deepEqual(recipe.setSetting(set, 'ScreenTimeout', document.settings?.['ScreenTimeout'] ?? 'default').document, document, model);
+    const name = lit[model]!;
+    const set = kept(document, () => recipe.setSetting(document, name, 30)).document;
+    assert.equal(set.settings![name], 30, model);
+    assert.deepEqual(recipe.setSetting(set, name, document.settings?.[name] ?? 'default').document, document, model);
     assert.deepEqual(refused(() => recipe.setSetting(document, '__proto__', 1)), ['invalid', { kind: 'setting', setting: '__proto__' }]);
   }
 });

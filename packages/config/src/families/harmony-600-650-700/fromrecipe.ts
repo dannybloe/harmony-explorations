@@ -23,6 +23,7 @@ import { ResourceError } from '../../support/resources.ts';
 import { activityRowLabel, fourSlotActivityLabelRefusal, fourSlotStartupRefusal } from './activityscreen.ts';
 import { assembleSetup } from './assemble.ts';
 import { FOUR_SLOT_CHOICES, fourSlotChoices, OUR_FOUR_SLOT_CHOICES, type FourSlotChoicesGiven } from './choices.ts';
+import { fourSlotRecipeChoices } from './settings.ts';
 import { inOurLook } from './chrome.ts';
 import { cornerLabelRefusal } from './devicescreen.ts';
 import { HARD_KEYS } from './devicemode.ts';
@@ -32,12 +33,15 @@ import { fourSlotLabelText } from './screenitems.ts';
 import { ourStateColours, withStateLook } from './statelook.ts';
 
 export function fourSlotFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
-  // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
+  // A field of version 2 this family's build does not read stops this route as every other, decision 43, and an
   // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
-  recipe = recipeToBuild(recipe, 'the Harmony 600, 650 and 700\'s fromRecipe', 'compiled');
-  const given = (recipe.choices ?? {}) as FourSlotChoicesGiven;
+  const route = 'the Harmony 600, 650 and 700\'s fromRecipe';
+  recipe = recipeToBuild(recipe, route, 'compiled');
+  // The document's choices with the wiring settings its remote settings set, judged first as the toolkit's check judges
+  // them, so the Remote Assistant switched on is not built rather than an assembly failing on a list it does not have.
+  const choices = fourSlotRecipeChoices(recipe, OUR_FOUR_SLOT_CHOICES, route);
   if (recipe.devices.length === 0 && recipe.activities.length === 0) {
-    return buildEmptyFourSlotConfiguration({ skin, builtAt: sources.builtAt, choices: fourSlotChoices(given, OUR_FOUR_SLOT_CHOICES) }).bytes;
+    return buildEmptyFourSlotConfiguration({ skin, builtAt: sources.builtAt, choices }).bytes;
   }
   // An activity's name the build would refuse by drawing it, judged as `check` judges it, `fourSlotNameRefusal`, before
   // anything is assembled and in the words `check` lists it with.
@@ -50,7 +54,7 @@ export function fourSlotFromRecipe(recipe: Recipe, skin: number, sources: Recipe
   if (label !== undefined) throw new ComposeError(label.message);
 
   const donor = buildEmptyFourSlotConfiguration({
-    skin, builtAt: sources.builtAt, choices: fourSlotChoices({ ...given, blendLetters: false }, OUR_FOUR_SLOT_CHOICES),
+    skin, builtAt: sources.builtAt, choices: { ...choices, blendLetters: false },
   });
   return assembleSetup(recipe, {
     donor: donor.bytes, builtAt: sources.builtAt, ...(sources.archive === undefined ? {} : { archive: sources.archive }),

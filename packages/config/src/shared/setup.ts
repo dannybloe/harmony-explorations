@@ -726,11 +726,15 @@ export function composeSetup(setup: Recipe, options: AssembleOptions): ComposedS
   if (target.family.composedSkins?.has(target.skin) !== true) {
     throw new AssemblyError(`composing a setup alone is measured on the Harmony One, skin 54, and the recipe is for the ${setup.model.name}, skin ${target.skin}`);
   }
-  // The recipe's choices over the family's, checked by the family, plan 014: every step below composes with these.
+  // The recipe's choices over the family's, with the members its settings set, checked by the family, plan 014: every
+  // step below composes with these.
   let choices = target.family.choices;
-  if (setup.choices !== undefined) {
-    if (target.family.readChoices === undefined) throw new AssemblyError(`${target.family.name} takes no choices from a recipe, and the recipe states some`);
-    choices = target.family.readChoices(setup.choices);
+  if (setup.choices !== undefined || setup.settings !== undefined) {
+    if (target.family.readChoices === undefined) {
+      throw new AssemblyError(`${target.family.name} takes no choices or settings from a recipe, and the recipe states some`);
+    }
+
+    choices = target.family.readChoices(setup);
   }
   let c = parse(options.donor);
   if (familyOf(c) !== target.family) throw new AssemblyError(`the donor is arch ${c.architecture}, which is not ${target.family.name}`);

@@ -699,6 +699,21 @@ export function wiringFrontIndex(spec: Pick<WiringSpec, 'model' | 'settings' | '
   return index;
 }
 
+/** The longest glow time, a timer's duration being sixteen bits. */
+const LONGEST_GLOW_TIME = 0xffff;
+
+/**
+ * **Why a glow time of `seconds` is refused**, or undefined where it is taken: anything but a whole number from 0 to a
+ * timer's sixteen bits. The one rule `buildWiring` refuses by, in the words the range check gave before it was a rule of
+ * its own, and the one the family's judgement of a document's `GlowTime` asks, `FOUR_SLOT_SETTINGS`, so the toolkit's
+ * change, its check and the build say the same of a value.
+ */
+export function glowTimeRefusal(seconds: unknown): string | undefined {
+  if (typeof seconds === 'number' && Number.isInteger(seconds) && seconds >= 0 && seconds <= LONGEST_GLOW_TIME) return undefined;
+
+  return `a glow time ${String(seconds)} is outside 0 to ${LONGEST_GLOW_TIME}`;
+}
+
 /** The model a skin names, or a refusal. */
 export function wiringModelOfSkin(skin: number): WiringModel {
   const model = WIRING_SKINS.get(skin);
@@ -714,7 +729,8 @@ export function wiringModelOfSkin(skin: number): WiringModel {
  * field it goes in.
  */
 export function buildWiring(spec: WiringSpec): BuiltWiring {
-  checkRange('a glow time', spec.settings.glowTime, 0xffff);
+  const glow = glowTimeRefusal(spec.settings.glowTime);
+  if (glow !== undefined) throw new WiringError(glow);
   if (spec.settings.bootStep && spec.model !== 'harmony-700') {
     throw new WiringError(`no ${spec.model} compile carries the boot list's 3F F715`);
   }

@@ -106,7 +106,8 @@ R76 to R78, and R12, R25 and R60, which are functions on a recipe and nothing el
   - [x] 4.5.1 Where a device's definition came from is kept in the document: `addDevice` and `refreshDevice` write the source they are given (plan 019, 1; decision 11)
   - [x] 4.5.2 A device's inputs as the person states them, member by member over the definition's, as timing is (plan 019, 2; R15)
   - [x] 4.5.3 A command of a device's definition taken away by a mark in the document, the carried definition left as it came (plan 019, 3; R19)
-  - [ ] 4.5.4 The Harmony One's and the 600, 650 and 700's remote settings answered by `settings` and `setSetting`, `choices` keeping the look alone (plan 019, 6)
+  - [x] 4.5.4 The Harmony One's and the 600, 650 and 700's remote settings answered by `settings` and `setSetting`, `choices` keeping the look alone (plan 019, 6)
+  - [ ] 4.5.5 Plan 019's undecided proposals decided: the Touch's favourites, pictures of the person's own, an activity's icon and help, the Touch's beyond Logitech items, the language, a record per remote (plan 019, 4, 5, 7 to 10)
 - [ ] 4.6 At the bench, when the remotes are to hand
   - [ ] 4.6.1 Harmony 350: a set whose Watch TV has no device changing channels, sent and its keys pressed, to learn which map it ends in; then its build follows decision 44 or the refusal stays with that reason
   - [ ] 4.6.2 Spare Harmony One: a device and an activity removed through the toolkit, built, synced and heard, so R13 and R26 are met on it

@@ -142,6 +142,18 @@ const documentByWord = (): Recipe => {
   for (const owner of [...json.devices, ...json.activities] as Json[]) {
     if (owner.keys !== undefined) owner.keys = (owner.keys as Json[]).map(({ scan, ...rest }) => ({ key: wordOf(scan as number), ...rest }));
   }
+
+  // The record predates the settings field, so its screen light, Assistant at start and tour stand among the choices;
+  // stated where a document states them today, in `settings` of version 2, with the values on file.
+  const { screenLightSeconds, startupAssistant, welcomeTour, ...look } = json.choices as Json;
+  json.version = 2;
+  json.choices = look;
+  json.settings = {
+    GlowTime: screenLightSeconds,
+    startupAssistant,
+    welcomeTour,
+  };
+
   return readRecipe(json);
 };
 

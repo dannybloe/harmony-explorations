@@ -30,7 +30,8 @@
  *
  * **Which build reads which field is one table**, `VERSION_TWO`: each part of a field says which kinds of family read
  * it, so the reader, the guard of every build and the toolkit's check all answer from it. The Harmony Touch's build
- * reads most of them, its documents being made from them; the compiled families' builds read none yet.
+ * reads most of them, its documents being made from them; the compiled families' builds read none yet but the remote's
+ * settings, which the Harmony One's and the Harmony 600, 650 and 700's read, and the two every build reads.
  *
  * **A document with a Harmony Touch's own block, `touch`, the earlier form, is refused**, naming the converter that
  * writes it in this shape, `harmonyTouch.describeTouchDocument` on the codec's `./build`. That form is read only by the
@@ -350,9 +351,11 @@ export type StatedFieldOwner = { readonly document: true } | { readonly device: 
 
 /**
  * A kind of family, as a family states it, `Family.kind` and `DocumentFamily.kind`: what `VERSION_TWO` says reads a part.
- * **Per kind, because the kind names the families exactly today**: every compiled family's build reads the same of
- * version 2, none of it, and the Harmony Touch's is the one document family. Should one compiled family come to read a
- * field another does not, a person's timing on the Harmony One and not on the Harmony 650, this becomes a family's name.
+ * **Per kind, because the kind names the families exactly for every field but one**: every compiled family's build
+ * reads the same of version 2, and the Harmony Touch's is the one document family. The one field compiled families read
+ * differently, the remote's settings, says its readers from the model's family, `settingsReadBy`. Should another field
+ * come to be read by one compiled family and not another, a person's timing on the Harmony One and not on the Harmony
+ * 650, this becomes a family's name.
  */
 export type BuildKind = Family['kind'] | DocumentFamily['kind'];
 
@@ -395,8 +398,12 @@ export interface VersionTwoField {
   readonly form?: string;
   /** Every requirement a part of this field can wait on, `none` where nothing is built from it. */
   readonly requirements: readonly [number | 'none', ...(number | 'none')[]];
-  /** The parts a stated value holds; for a form, the occurrences in the member's value, none where it holds none. */
-  readonly parts: (value: unknown) => readonly VersionTwoPart[];
+  /**
+   * The parts a stated value holds; for a form, the occurrences in the member's value, none where it holds none. Given
+   * the document's model too, for a field whose readers are told by the model's family rather than by its kind alone,
+   * the remote's settings.
+   */
+  readonly parts: (value: unknown, model: RecipeModel) => readonly VersionTwoPart[];
 }
 
 /** The repeat counts of `DeviceTiming`, R17; its other members are delays, R16. */
@@ -419,6 +426,24 @@ const DOCUMENTS: readonly BuildKind[] = ['document'];
  * it would without it. Neither is ever refused as not built.
  */
 const EVERY_BUILD: readonly BuildKind[] = ['compiled', 'document'];
+
+/**
+ * **Who reads the remote's settings**: the build of a model whose family states its settings, `FamilySettings` in
+ * `families/settings.ts`, the Harmony Touch's, the Harmony One's and the Harmony 600, 650 and 700's, which judges each
+ * setting by its own table, as the toolkit's check and change do; no build of a model whose family states none, the
+ * Harmony 300 and 350's and the Harmony 880 and 885's, nor of a model no family serves. Told by the family and not by
+ * its kind, since compiled families differ here, as `BuildKind` foresees.
+ */
+function settingsReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return family.settings === undefined ? [] : [family.kind];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
 
 /** A field stated whole: one part, what it is called, what it waits on and who reads it. */
 const entire = (what: string, requirement: number | 'none', readBy?: readonly BuildKind[]) =>
@@ -460,10 +485,16 @@ const extraSteps = (which: string) => (value: unknown): VersionTwoPart[] => {
  * since it changes no byte a remote receives.
  * The compiled families' builds read none of it yet, but for the two every build reads, decision 44: an activity
  * switched off, R92, which `takingPart` reads before any family builds, and an activity's mark of needing attention,
- * R93, which changes no build.
+ * R93, which changes no build; and the remote's settings, which the build of a model whose family states them reads,
+ * the Harmony One's and the Harmony 600, 650 and 700's among the compiled, `settingsReadBy`.
  */
 export const VERSION_TWO: readonly VersionTwoField[] = [
-  { owner: 'document', member: 'settings', requirements: [47], parts: entire('settings', 47, DOCUMENTS) },
+  {
+    owner: 'document',
+    member: 'settings',
+    requirements: [47],
+    parts: (_value, model) => [{ what: 'settings', requirement: 47, readBy: settingsReadBy(model) }],
+  },
   { owner: 'document', member: 'highestIds', requirements: ['none'], parts: entire('highest ids given', 'none') },
   {
     owner: 'device', member: 'timing', requirements: [16, 17],
@@ -564,7 +595,7 @@ export function versionTwoFields(recipe: Recipe): StatedField[] {
     for (const field of VERSION_TWO.filter((one) => one.owner === kind)) {
       const stated = (value as Record<string, unknown>)[field.member];
       if (stated === undefined) continue;
-      for (const part of field.parts(stated)) {
+      for (const part of field.parts(stated, recipe.model)) {
         out.push({
           field: field.member, owner, where: `${whose} ${part.what}`,
           requirement: part.requirement === 'none' ? undefined : part.requirement, readBy: part.readBy ?? [],
@@ -999,8 +1030,9 @@ export interface Recipe {
   /** Favourite channels, per device; absent is none. */
   readonly favourites?: readonly RecipeFavourites[];
   /**
-   * The model's family's choices over its defaults, `FourSlotChoices` for a Harmony 600, 650 or 700. Read
-   * by the family, which refuses one it does not make.
+   * The model's family's choices over its defaults, the look among them, `FourSlotChoices` for a Harmony 600, 650 or
+   * 700 and `OneChoices` for a Harmony One. Read by the family, which refuses one it does not make. **Never the remote's
+   * own settings**, which are `settings` on every model, and which the family refuses here as choices it does not make.
    */
   readonly choices?: Readonly<Record<string, unknown>>;
   /**
@@ -1013,7 +1045,9 @@ export interface Recipe {
   readonly protocols?: readonly Readonly<Record<string, unknown>>[];
   /**
    * The remote's own settings a person chose, by the names the model's family gives them, each a text, a number
-   * or true or false; absent is the family's defaults. Which names there are is the family's to say. Version 2.
+   * or true or false; absent is the family's defaults. Which names there are is the family's to say: a Harmony Touch's
+   * seven rows, a Harmony One's `GlowTime`, `startupAssistant` and `welcomeTour`, a Harmony 600, 650 or 700's
+   * `GlowTime`, `TiltSensor` and `RemoteAssistant`. Version 2.
    *
    * @privateRemarks
    * R47.

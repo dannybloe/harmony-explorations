@@ -14,7 +14,7 @@ import { composeFourSlotActivityRow, composeFourSlotActivityScreen } from './act
 import { composeFourSlotDeviceScreen } from './devicescreen.ts';
 import { composeActivityDeviceList } from './devicelist.ts';
 import { fourSlotActivityMenu, fourSlotMenuMarkerWriter } from './chrome.ts';
-import { FOUR_SLOT_CHOICES, type FourSlotChoices } from './choices.ts';
+import { FOUR_SLOT_CHOICES, OUR_FOUR_SLOT_CHOICES, type FourSlotChoices } from './choices.ts';
 import { FOUR_SLOT_ACTIVITY_KEY_EDITOR } from './activitykeys.ts';
 import { FOUR_SLOT_STATE_TABLES } from './statetables.ts';
 import { FOUR_SLOT_FONTS } from './fonts.ts';
@@ -22,6 +22,7 @@ import { FOUR_SLOT_SENDS } from './sends.ts';
 import { FOUR_SLOT_START, fourSlotActivityRewiring } from './start.ts';
 import { checkWiring } from './wiring.ts';
 import { fourSlotFromRecipe, fourSlotNameRefusal, fourSlotScreenLabelJudgement } from './fromrecipe.ts';
+import { FOUR_SLOT_SETTINGS, fourSlotChoicesRefusal } from './settings.ts';
 
 // The assembler, `assemble.ts`, and the screen records, backgrounds and comparison are the family's own modules
 // and take what they need from its other modules, so the index passes nothing on: it is the object the registry
@@ -57,4 +58,9 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
     ...screenFamilyRefusals(recipe, catalogue, HARD_KEYS),
     ...fourSlotScreenLabelJudgement(recipe, skin, catalogue),
   ],
+  // The document's choices judged by the reader the build reads them by, over the defaults of a build from a document,
+  // so the check lists what the build refuses.
+  choicesRefusal: (recipe) => fourSlotChoicesRefusal(recipe, OUR_FOUR_SLOT_CHOICES),
+  // The remote's own settings a document states, R47: MyHarmony's three, the glow time, the tilt sensor and the Assistant.
+  settings: FOUR_SLOT_SETTINGS,
 };

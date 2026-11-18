@@ -74,7 +74,7 @@ Open: 54, of which 29 its own or its family's work, 14 the FHSDK's work alone an
 - [ ] R47 Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. (waits on its family)
 - [ ] R48 How long the screen stays lit, and its brightness. (waits on the remote itself)
 - [ ] R49 The motion sensor on or off. (waits on a run on a unit)
-- [ ] R50 The Remote Assistant and the "Starting Activity" message on or off. (waits on the remote itself)
+- [ ] R50 The Remote Assistant and the "Starting Activity" message on or off. (waits on its family)
 - [ ] R51 The kind of help, Smart or Full. (find out first)
 - [ ] R52 The clock: the right time, how it is shown, and read back. (waits on its family)
 - [ ] R53 A slideshow of the user's pictures. (find out first)

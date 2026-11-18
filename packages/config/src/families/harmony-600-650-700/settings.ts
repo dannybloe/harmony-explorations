@@ -1,0 +1,177 @@
+/**
+ * **The Harmony 600, 650 and 700's own settings as a document states them**, R47, `FamilySettings` in
+ * `families/settings.ts`: the three MyHarmony offers these models, how long the screen stays lit, the tilt sensor and
+ * the Remote Assistant, `reference/remotes/harmony-650/features.md`, "Settings MyHarmony offers". A document states
+ * them in `Recipe.settings`, as it states a Harmony Touch's, so an application asks `settings` and `setSetting` of
+ * every model alike, decision 43; `choices` keeps the family's other choices, the look among them.
+ *
+ * **The names are Logitech's**, `GlowTime`, `TiltSensor` and `RemoteAssistant`, as MyHarmony names them: a name of
+ * Logitech's where Logitech has one, as a Harmony Touch's settings are named by the rows of its Settings document. The
+ * Harmony One's screen light is `GlowTime` too, being the same setting, `families/harmony-one/settings.ts`.
+ *
+ * **What the build does with them.** The family's builders read the wiring's settings, `WiringSettings`, out of the
+ * choices, `FourSlotChoices.settings`, under their own names, `glowTime`, `tiltSensor` and `remoteAssistant`, beside
+ * four that are not a person's to set and stay choices of ours: the Harmony 700's boot step, the tour's form, the
+ * restore of saved delays and Help, which no MyHarmony setting names and two of which wait on R44. So a build reads the
+ * document's choices, `fourSlotDocumentChoices`, and sets the three from its settings, both in `fourSlotRecipeChoices`.
+ * A document never states them in `choices`: there each is a member the choices' `settings` does not have, refused as
+ * any other it does not know, by the one reader the build and the toolkit's check both ask, `fourSlotChoicesRefusal`.
+ *
+ * **Why the tour's form is no setting, where the Harmony One's tour is one.** The One's `welcomeTour` keeps or leaves
+ * out sixteen screens and the Options items that reach them, findings sections 412 and 421, which a person sees on the
+ * remote. The form here, `WiringSettings.tourShown`, only chooses whether the tour's start list enters the tour's first
+ * screen or marks it seen and goes quiet, findings section 286, and a configuration of ours holds no tour screens to
+ * enter, `emptyModes`; what decides between the two forms on Logitech's compiles is not known,
+ * `reference/remotes/harmony-650/behaviour.md`. So it is a fact of how a configuration is put together and stays a
+ * choice, and a tour a person could keep or leave out, as on the One, has nothing of ours to build it from.
+ *
+ * **A glow time of 0 is taken and not checked.** The range is the timer's, sixteen bits from 0, `glowTimeRefusal`;
+ * what the remote does with a screen lit for no seconds has not been seen on any of the three models. Not checked.
+ *
+ * **What is not built.** Every configuration of ours leaves the Assistant out, since the lists its gate calls are not
+ * built, `wiring.ts`, so `RemoteAssistant` switched on waits on R50, which the toolkit and the build say rather than
+ * the assembly failing on a list it does not have. A setup assembled onto one of Logitech's compiles carries theirs,
+ * which is why `everyValue` lets that route take it.
+ *
+ * **Which architectures**: arch 14, the Harmony 600, 650 and 700, whose wiring is one catalogue, `wiring.ts`.
+ */
+import type { Recipe } from '../../recipe/recipe.ts';
+import {
+  choicesRefusal,
+  statedSettings,
+  yesOrNoRefusal,
+  type FamilySettings,
+  type StatedSettingsOptions,
+} from '../settings.ts';
+import {
+  ChoiceError,
+  FOUR_SLOT_CHOICES,
+  fourSlotChoices,
+  type FourSlotChoices,
+  type FourSlotChoicesGiven,
+} from './choices.ts';
+import { glowTimeRefusal } from './wiring.ts';
+
+/** The longest glow time, a timer's duration being sixteen bits, `glowTimeRefusal`. */
+const LONGEST_GLOW_TIME = 0xffff;
+
+/** The requirement a yes or no setting switched on waits on, the module header: the Assistant R50. */
+const ON_WAITS: Readonly<Record<string, number>> = {
+  RemoteAssistant: 50,
+};
+
+/** The family's defaults for the three, `FOUR_SLOT_CHOICES.settings`, so a document stating none builds as it did. */
+const DEFAULTS = FOUR_SLOT_CHOICES.settings;
+
+/**
+ * **The Harmony 600, 650 and 700's settings as their family states them**: the three rows with the defaults the
+ * family's builders use; the build's own judgement of a value, `glowTimeRefusal` for the light and true or false for
+ * the other two; the value not built yet, the Assistant on; and no row named as not built, since MyHarmony offers these
+ * models these three and no other, `reference/remotes/harmony-650/features.md`. No member of the family's choices is
+ * named as one the settings set, since the three sit inside its `settings` rather than at the top, where
+ * `fourSlotDocumentChoices` refuses them.
+ */
+export const FOUR_SLOT_SETTINGS: FamilySettings = {
+  rows: [
+    {
+      name: 'GlowTime',
+      takes: {
+        kind: 'whole number',
+        min: 0,
+        max: LONGEST_GLOW_TIME,
+      },
+      default: DEFAULTS.glowTime,
+    },
+    {
+      name: 'TiltSensor',
+      takes: {
+        kind: 'yes or no',
+        choices: [true, false],
+      },
+      default: DEFAULTS.tiltSensor,
+    },
+    {
+      name: 'RemoteAssistant',
+      takes: {
+        kind: 'yes or no',
+        choices: [true, false],
+      },
+      default: DEFAULTS.remoteAssistant,
+    },
+  ],
+  notBuilt: {},
+  refusedValue: (name, value) => (name === 'GlowTime' ? glowTimeRefusal(value) : yesOrNoRefusal(name, value)),
+  unbuiltValue: (name, value) => (value === true ? ON_WAITS[name] : undefined),
+};
+
+/** The members of the choices' `settings` the document's settings set, refused when the choices state one. */
+const SET_BY_SETTINGS = ['glowTime', 'tiltSensor', 'remoteAssistant'] as const;
+
+/**
+ * **A document's own choices as the family reads them**, over `defaults`, without its settings: `fourSlotChoices`,
+ * which refuses a choice the family does not make and a member a part of it does not have, and before it each of the
+ * three the settings set stated in the choices' `settings`, refused in the words `fourSlotChoices` refuses every member
+ * that `settings` does not have with. The choices hold the four wiring flags that are ours, and the setting's value
+ * would otherwise silently win over the one stated here.
+ */
+export function fourSlotDocumentChoices(recipe: Recipe, defaults: FourSlotChoices): FourSlotChoices {
+
+  // A document's choices are JSON the family has not read yet; `fourSlotChoices` refuses every name and member it does
+  // not make, which is the reading the type stands for.
+  const given = (recipe.choices ?? {}) as FourSlotChoicesGiven;
+  for (const key of SET_BY_SETTINGS) {
+    const stated = given.settings !== undefined && Object.hasOwn(given.settings, key);
+    if (stated) throw new ChoiceError(`settings has no ${key}`);
+  }
+
+  return fourSlotChoices(given, defaults);
+
+}
+
+/**
+ * **Why the family refuses a document's choices**, in the words the build refuses them with, or undefined where it
+ * takes them: `fourSlotDocumentChoices` asked over the defaults of a build from a document, the one reader the build
+ * reads them by, so the toolkit's check lists exactly what the build refuses. Which defaults does not change what is
+ * refused, since `fourSlotChoices` judges the choices given alone. `Family.choicesRefusal`.
+ */
+export function fourSlotChoicesRefusal(recipe: Recipe, defaults: FourSlotChoices): string | undefined {
+  return choicesRefusal(() => fourSlotDocumentChoices(recipe, defaults));
+}
+
+/**
+ * **What the family's builders compose a document with**: its own choices over `defaults`, `fourSlotDocumentChoices`,
+ * with the three wiring settings its remote settings set, each through the family's judgement, `statedSettings`,
+ * refusing what the toolkit's check lists. `route` names the build in a refusal; `everyValue` is for a setup assembled
+ * onto one of Logitech's compiles, which carries the Assistant.
+ */
+export function fourSlotRecipeChoices(
+  recipe: Recipe,
+  defaults: FourSlotChoices,
+  route: string,
+  options: StatedSettingsOptions = {},
+): FourSlotChoices {
+
+  const choices = fourSlotDocumentChoices(recipe, defaults);
+  const values = statedSettings(
+    FOUR_SLOT_SETTINGS,
+    recipe.model.name,
+    recipe.settings,
+    route,
+    options,
+  );
+
+  // Each row's value is of the kind its member holds, the row's `takes` says so and `statedSettings` judged it, which
+  // the type system cannot follow through the record of values by name.
+  const settings = {
+    ...choices.settings,
+    glowTime: values['GlowTime'] as number,
+    tiltSensor: values['TiltSensor'] as boolean,
+    remoteAssistant: values['RemoteAssistant'] as boolean,
+  };
+
+  return {
+    ...choices,
+    settings,
+  };
+
+}

@@ -1,4 +1,5 @@
 {
+ "version": 2,
  "about": "The Harmony 650's test setup, h650-test.json, for the Harmony One: the model the One, skin 54, the one the spare Harmony One reports, and the sequence's keys translated by key name, since a step names a key by the scan code of the model it is for.",
  "model": {
   "name": "Harmony One",
@@ -2744,9 +2745,6 @@
  ],
  "choices": {
   "deviceTitleFont": 9,
-  "screenLightSeconds": 10,
-  "startupAssistant": false,
-  "welcomeTour": false,
   "activityBox": {
    "fill": "#166fa7",
    "rim": "#bfeeff"
@@ -2830,6 +2828,11 @@
    "5": "audio-video"
   },
   "otherDeviceIcon": "remote"
+ },
+ "settings": {
+  "GlowTime": 10,
+  "startupAssistant": false,
+  "welcomeTour": false
  },
  "protocols": [
   {

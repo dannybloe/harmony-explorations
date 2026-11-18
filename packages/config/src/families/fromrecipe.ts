@@ -96,8 +96,9 @@ export type Built =
  * * `NotBuiltError`, what the document asks for is not built yet, each naming what it waits on. Not built yet: a model
  *   whose family builds nothing from a recipe yet; a field of version 2 the family does not read; a key the document
  *   chooses otherwise where the family builds no such choice, and a held press, a double press or a sequence on a key
- *   where it builds only a command; and on a Harmony Touch, a sequence as a step of an activity's start or end, and a
- *   setting its build does not write yet, such as its vibration;
+ *   where it builds only a command; on a Harmony Touch, a sequence as a step of an activity's start or end, and a
+ *   setting its build does not write yet, such as its vibration; on a Harmony One, its welcome tour or its Remote
+ *   Assistant at start switched on; and on a Harmony 600, 650 or 700, its Remote Assistant switched on;
  * * `RecipeError`, a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
  *   device the document carries no definition of. The same class refuses a recipe that is not one, before any of this,
  *   and a model no family serves.
@@ -182,19 +183,41 @@ function modelOf(json: unknown): { readonly name: string; readonly skin?: number
 }
 
 /**
- * **The choices a recipe leaves to its family's defaults**, by name: empty where the
- * recipe states every choice its family makes, which a reference recipe does, so that a default changed later cannot
- * change a reference without its recipe saying so. A family that makes no choice, a document family among them,
- * answers empty.
+ * **The choices and the remote's settings a recipe leaves to its family's defaults**, by name, both in one list: each
+ * choice the family makes that `choices` does not state, by its name there, and each setting the family states that
+ * `settings` does not, by its name there, such as `GlowTime`. Empty where the recipe states every choice its family
+ * makes and every setting its family states, which a reference recipe does, so that a default changed later cannot
+ * change a reference without its recipe saying so. A family that makes no choice and states no setting answers empty;
+ * a Harmony Touch, which makes no choice, answers the settings it leaves out.
+ *
+ * **A setting is not a choice**, even where the family's builders keep it among their choices, as the Harmony One's keep
+ * its screen light, `FamilySettings.settingChoices`: it is stated in the settings, and the family refuses it among the
+ * choices, so it is not asked for there.
  *
  * @privateRemarks
- * plan 014.
+ * plan 014; R47.
  */
 export function unstatedChoices(json: unknown): readonly string[] {
+
   const { family } = chooseByModel(modelOf(json));
-  if (family.kind === 'document') return [];
-  const given = (json as { choices?: Readonly<Record<string, unknown>> }).choices ?? {};
-  return Object.keys(family.choices).filter((name) => !(name in given)).sort();
+
+  // The recipe is the JSON the caller holds, not read yet: only its two fields are looked at, and only for their names.
+  const document = json as { choices?: Readonly<Record<string, unknown>>; settings?: Readonly<Record<string, unknown>> };
+  const given = document.choices ?? {};
+  const stated = document.settings ?? {};
+
+  // A choice of the builders that is a setting in a document, by its name among the choices, is never asked for there.
+  const settingChoices = new Set(family.settings?.settingChoices ?? []);
+  const choices = family.kind === 'document' ? [] : Object
+    .keys(family.choices)
+    .filter((name) => !settingChoices.has(name) && !(name in given));
+
+  const settings = (family.settings?.rows ?? [])
+    .map((row) => row.name)
+    .filter((name) => !(name in stated));
+
+  return [...choices, ...settings].sort();
+
 }
 
 /**

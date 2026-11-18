@@ -84,13 +84,32 @@ const BUILT_AT = '2026-10-24T10:23:01';
 const ONE_TEST_SHA256 = (JSON.parse(readFileSync(new URL('references.json', REFERENCES), 'utf8')) as Json[])
   .find((one) => one.name === 'one-test')?.sha256 as string;
 
-/** The test setup with keys chosen: per device or activity by name, the keys its map is given. */
-function withKeys(chosen: { devices?: Record<string, Json[]>; activities?: Record<string, Json[]> }, name = 'one-test'): Json {
+/**
+ * The test setup with keys chosen: per device or activity by name, the keys its map is given; and per activity by name,
+ * items added to the end of its screen, where a sequence a key runs is written so the reader finds it the activity's.
+ */
+function withKeys(
+  chosen: { devices?: Record<string, Json[]>; activities?: Record<string, Json[]>; screens?: Record<string, Json[]> },
+  name = 'one-test',
+): Json {
+
   const json = structuredClone(recipeJson(name));
   for (const device of json.devices as Json[]) if (chosen.devices?.[device.name] !== undefined) device.keys = chosen.devices[device.name];
-  for (const activity of json.activities as Json[]) if (chosen.activities?.[activity.name] !== undefined) activity.keys = chosen.activities[activity.name];
+  for (const activity of json.activities as Json[]) {
+    if (chosen.activities?.[activity.name] !== undefined) activity.keys = chosen.activities[activity.name];
+    if (chosen.screens?.[activity.name] !== undefined) activity.screen = [...(activity.screen ?? []), ...chosen.screens[activity.name]!];
+  }
+
   return json;
+
 }
+
+/**
+ * A sequence Sleep of Muziek's, written on its screen with its one step, Kodi's Info key: a document of version 2 names
+ * only a sequence of the activity's on a key, so a key that runs Sleep needs Muziek to hold one. Never composed, since
+ * the key that runs it is refused first.
+ */
+const MUZIEK_SLEEP = { Muziek: [{ sequence: 'Sleep', steps: [{ device: 'Kodi', scan: 10 }] }] };
 
 const configuration = (json: Json): Container => {
   const built = buildFromRecipe(json, { builtAt: BUILT_AT });
@@ -286,7 +305,7 @@ test('a held press and a sequence answer not built, and a scan no map binds, an 
   // Not built rather than refused: a held press, R38, and a sequence on a key, R37, are in the contract.
   refusedOnTheOne({ activities: { 'TV kijken': [{ key: 'Info', press: 'held', action: { device: 'KPN', command: 'Info' } }] } },
     /^composeSetupParts for the activity TV kijken's Info key, held is in the contract and not built yet, requirement R38$/, NotBuiltError);
-  refusedOnTheOne({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] } },
+  refusedOnTheOne({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, screens: MUZIEK_SLEEP },
     /^composeSetupParts for the activity Muziek's Info key, running the sequence Sleep is in the contract and not built yet, requirement R37$/, NotBuiltError);
   // The Activities key is on the keypad and no map binds it; ScreenNext is the page strip beside the screen; and
   // Favorites is a word of the Harmony Touch's that the Harmony One has no key of.
@@ -298,7 +317,8 @@ test('a held press and a sequence answer not built, and a scan no map binds, an 
   refusedOnTheOne({ devices: { 'LG TV': [{ key: 'VolumeUp', action: { device: 'Denon', command: 'VolumeUpLouder' } }] } },
     /^the device LG TV's VolumeUp key sends VolumeUpLouder, which Denon's definition does not have$/);
   // The one build answers the same, not built.
-  assert.throws(() => buildFromRecipe(withKeys({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] } }), { builtAt: BUILT_AT }),
+  const sleepOnInfo = withKeys({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, screens: MUZIEK_SLEEP });
+  assert.throws(() => buildFromRecipe(sleepOnInfo, { builtAt: BUILT_AT }),
     (error: unknown) => error instanceof NotBuiltError && error.requirement === 37);
 });
 

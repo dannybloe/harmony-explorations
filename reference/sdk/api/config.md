@@ -87,8 +87,9 @@ over what it holds. **A build says no in three ways an application tells apart, 
 * [`NotBuiltError`](#notbuilterror), what the document asks for is not built yet, each naming what it waits on. Not built yet: a model
   whose family builds nothing from a recipe yet; a field of version 2 the family does not read; a key the document
   chooses otherwise where the family builds no such choice, and a held press, a double press or a sequence on a key
-  where it builds only a command; and on a Harmony Touch, a sequence as a step of an activity's start or end, and a
-  setting its build does not write yet, such as its vibration;
+  where it builds only a command; on a Harmony Touch, a sequence as a step of an activity's start or end, and a
+  setting its build does not write yet, such as its vibration; on a Harmony One, its welcome tour or its Remote
+  Assistant at start switched on; and on a Harmony 600, 650 or 700, its Remote Assistant switched on;
 * [`RecipeError`](#recipeerror), a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
   device the document carries no definition of. The same class refuses a recipe that is not one, before any of this,
   and a model no family serves.
@@ -214,8 +215,9 @@ interface Recipe {
   /** Favourite channels, per device; absent is none. */
   readonly favourites?: readonly RecipeFavourites[];
   /**
-   * The model's family's choices over its defaults, `FourSlotChoices` for a Harmony 600, 650 or 700. Read
-   * by the family, which refuses one it does not make.
+   * The model's family's choices over its defaults, the look among them, `FourSlotChoices` for a Harmony 600, 650 or
+   * 700 and `OneChoices` for a Harmony One. Read by the family, which refuses one it does not make. **Never the remote's
+   * own settings**, which are `settings` on every model, and which the family refuses here as choices it does not make.
    */
   readonly choices?: Readonly<Record<string, unknown>>;
   /**
@@ -225,7 +227,9 @@ interface Recipe {
   readonly protocols?: readonly Readonly<Record<string, unknown>>[];
   /**
    * The remote's own settings a person chose, by the names the model's family gives them, each a text, a number
-   * or true or false; absent is the family's defaults. Which names there are is the family's to say. Version 2.
+   * or true or false; absent is the family's defaults. Which names there are is the family's to say: a Harmony Touch's
+   * seven rows, a Harmony One's `GlowTime`, `startupAssistant` and `welcomeTour`, a Harmony 600, 650 or 700's
+   * `GlowTime`, `TiltSensor` and `RemoteAssistant`. Version 2.
    */
   readonly settings?: Readonly<Record<string, RecipeSetting>>;
   /**
@@ -722,10 +726,16 @@ Uses [`OwnContext`](config-types.md#owncontext), [`harmonyTouch.Id`](config-harm
 function unstatedChoices(json: unknown): readonly string[]
 ```
 
-**The choices a recipe leaves to its family's defaults**, by name: empty where the
-recipe states every choice its family makes, which a reference recipe does, so that a default changed later cannot
-change a reference without its recipe saying so. A family that makes no choice, a document family among them,
-answers empty.
+**The choices and the remote's settings a recipe leaves to its family's defaults**, by name, both in one list: each
+choice the family makes that `choices` does not state, by its name there, and each setting the family states that
+`settings` does not, by its name there, such as `GlowTime`. Empty where the recipe states every choice its family
+makes and every setting its family states, which a reference recipe does, so that a default changed later cannot
+change a reference without its recipe saying so. A family that makes no choice and states no setting answers empty;
+a Harmony Touch, which makes no choice, answers the settings it leaves out.
+
+**A setting is not a choice**, even where the family's builders keep it among their choices, as the Harmony One's keep
+its screen light, [`FamilySettings.settingChoices`](config-types.md#familysettings): it is stated in the settings, and the family refuses it among the
+choices, so it is not asked for there.
 
 ## Editing it in place
 
