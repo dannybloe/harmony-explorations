@@ -9,8 +9,8 @@
  * **The two kinds of family read differently.** The Harmony Touch's documents are made from most of these fields, so its
  * build reads them, and a field it reads does not stop it; the compiled families' builds read none yet, so the same
  * field still stops a Harmony One's. A field the Touch's build does not read, a timing member its composer writes nothing
- * of, a power member beside always on, a command's own code or sending, a device key pressed twice and an extra step
- * running a sequence, stops both.
+ * of, a power member beside always on, a command's own code or sending, a command of the definition taken away, a
+ * person's inputs, a device key pressed twice and an extra step running a sequence, stops both.
  *
  * **Two fields every build reads**, an activity switched off and its attention mark, decision 44: the one build and every
  * route leave a switched off activity out before any family builds, and a mark changes no build, so neither stops a
@@ -18,7 +18,8 @@
  *
  * Held here one stated field per kind on the Harmony One, of a compiled family, and on the Harmony Touch, the document
  * family, each with its requirement and whether the Touch reads it; the control, a document of version 2 stating only
- * what no build has to read, goes past the refusal on both. **And every other route to a build refuses the same**, each
+ * what no build has to read, the highest ids given and where a device's definition came from, goes past the refusal
+ * on both. **And every other route to a build refuses the same**, each
  * family's own `fromRecipe`, the Harmony Touch's builder, and the composers of a setup, since this repository's scripts
  * and an application reach those without the one build. And the toolkit says the same: its check lists each field the
  * build of the document's model does not read as an error, and its changes, which follow none of these fields through
@@ -84,6 +85,14 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
   ['device screen', { device: { screen: [] } }, 35, 'the device Television\'s screen', true],
   ['command code', { device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' } } } } }, 19, 'the device Television\'s command Netflix\'s code', false],
   ['command sending', { device: { commands: { VolumeUp: { sending: { copies: 2 } } } } }, 89, 'the device Television\'s command VolumeUp\'s sending', false],
+  [
+    'command taken away',
+    { device: { commands: { Netflix: { removed: true } } } },
+    19,
+    'the device Television\'s command Netflix, taken away',
+    false,
+  ],
+  ['inputs', { device: { inputs: { list: [] } } }, 15, 'the device Television\'s inputs', false],
   ['device double press', { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 40, 'the device Television\'s Play key, pressed twice', false],
   ['opening screen', { activity: { opensOn: 'Favorites' } }, 91, 'the activity Watch TV\'s opening screen', true],
   ['favourites', { activity: { favourites: true } }, 45, 'the activity Watch TV\'s hold on the favourites', true],
@@ -98,6 +107,20 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
   ['activity double press', { activity: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 40, 'the activity Watch TV\'s Play key, pressed twice', true],
   ['settings', { top: { settings: { Brightness: 20 } } }, 47, 'the remote\'s settings', true],
 ];
+
+/**
+ * A part that waits on nothing, where a device's definition came from: it changes no byte a remote receives, so no
+ * build reads it and none refuses it, as with the highest ids given.
+ */
+const DEFINITION_WITH_A_SOURCE = {
+  device: {
+    definition: {
+      record: { codeset: 'Sony/KDL' },
+      commands: [],
+      source: 'archive',
+    },
+  },
+} as const;
 
 /**
  * The two fields every build reads, decision 44, each with its requirement and the words that say where it is: the
@@ -149,9 +172,25 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
       assert.deepEqual(unbuiltFields(read), [], `${kind} on the ${model.name}`);
     }
   }
-  // Every field of the table reaches one sample here, so a field added to the table without a sample fails.
+  // Every field of the table reaches one sample here, so a field added to the table without a sample fails. The rows
+  // waiting on nothing, the highest ids given and a definition's source, are held by the control below instead.
   const sampled = new Set([...KINDS, ...EVERY_BUILD_READS].flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
-  assert.deepEqual([...new Set(VERSION_TWO.filter((one) => one.member !== 'highestIds').map((one) => one.member))].sort(), [...sampled].sort());
+  const waitingOnNothing = (row: typeof VERSION_TWO[number]): boolean =>
+    row.requirements.every((one) => one === 'none');
+  const waiting = VERSION_TWO.filter((one) => !waitingOnNothing(one));
+  const onNothing = VERSION_TWO
+    .filter(waitingOnNothing)
+    .map((one) => one.member);
+  assert.deepEqual([...new Set(waiting.map((one) => one.member))].sort(), [...sampled].sort());
+  assert.deepEqual(onNothing, ['highestIds', 'definition']);
+  for (const model of [ONE, TOUCH]) {
+    const read = readRecipe(document(model, DEFINITION_WITH_A_SOURCE));
+    const parts = versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]);
+    const source = 'the device Television\'s definition\'s source';
+
+    assert.deepEqual(parts, [[source, undefined, []]], model.name);
+    assert.deepEqual(unbuiltFields(read), [], model.name);
+  }
   // No other part of the table names a compiled family as its reader: none of their builds reads any other field of
   // version 2 yet.
   const all = KINDS.flatMap(([, on]) => versionTwoFields(readRecipe(document(ONE, on))));
@@ -171,11 +210,15 @@ test('a field of version 2 stops the one build as not built, with its requiremen
 });
 
 test('the control: a document of version 2 stating only what no build reads, or what every build reads, goes past that refusal, on both kinds', () => {
-  // The highest ids given change no byte a remote receives, and a switch and a mark are read by every build. Past the
-  // refusal each family meets its own: no archive and no account for the Touch, no catalogue to compose the devices
-  // from for the One. Neither is the not built refusal.
+  // The highest ids given and a definition's source change no byte a remote receives, and a switch and a mark are
+  // read by every build. Past the refusal each family meets its own: no archive and no account for the Touch, no
+  // catalogue to compose the devices from for the One. Neither is the not built refusal.
   for (const model of [ONE, TOUCH]) {
     passesTheGuard(() => buildFromRecipe(document(model, { top: { highestIds: { device: 2 } } }), { builtAt: BUILT_AT }), model.name);
+    passesTheGuard(
+      () => buildFromRecipe(document(model, DEFINITION_WITH_A_SOURCE), { builtAt: BUILT_AT }),
+      `a definition's source on the ${model.name}`,
+    );
     for (const [kind, on] of EVERY_BUILD_READS) passesTheGuard(() => buildFromRecipe(document(model, on), { builtAt: BUILT_AT }), `${kind} on the ${model.name}`);
   }
 });
@@ -194,6 +237,14 @@ test('the toolkit\'s check lists each field the build of the document\'s model d
   // reads; the control for the latter is the first loop, which lists the One's fields.
   const ids = recipe.open(document(ONE, { top: { highestIds: { device: 5 } } }));
   assert.deepEqual(recipe.check(ids).filter((one) => one.severity === 'error'), []);
+  for (const model of [ONE, TOUCH]) {
+    const opened = recipe.open(document(model, DEFINITION_WITH_A_SOURCE));
+    const unread = recipe
+      .check(opened)
+      .filter((one) => one.code === 'not-on-this-model');
+
+    assert.deepEqual(unread, [], `a definition's source on the ${model.name}`);
+  }
   for (const [kind, on] of EVERY_BUILD_READS) {
     for (const model of [ONE, TOUCH]) {
       assert.deepEqual(recipe.check(recipe.open(document(model, on))).filter((one) => one.code === 'not-on-this-model'), [], `${kind} on the ${model.name}`);

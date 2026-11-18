@@ -284,6 +284,31 @@ export function wrapAtSpaces(text: string, widthOf: (line: string) => number | u
   return lines;
 }
 
+/**
+ * **Where a label breaks in one size or font**, measured by `widthOf`: whole where it fits, which for a label that can
+ * split is within `LABEL_WRAP_WIDTH` and for one that cannot within `LABEL_WIDTH`, and otherwise a label with spaces
+ * wrapped by `wrapAtSpaces` and one without split at its first word boundary, `labelBreak`. Undefined where it cannot
+ * be broken at all, a long label with no space and no word boundary, or where `widthOf` cannot measure it.
+ *
+ * **The one copy of the rule, for both pages that draw a corner label**: a device mode page, `labelLayout`, which walks
+ * it down the sizes of a ladder, and an activity's working screen, `fourSlotLabelLines`, which walks it down the
+ * configuration's own label fonts. It does not judge the lines it gives: whether each fits a corner, and what to do
+ * when one does not, is each caller's.
+ *
+ * Why an activity's screen breaks a name with no space too, rather than drawing it whole: Logitech's compiles draw the
+ * LG TV's `SmartMenu`, a catalogue name with no space, as `Smart` over `Menu` on the activities' working screens of the
+ * Harmony 650 and 700, exactly as that device's own page draws it, `reference/architectures/harmony-600-650-700/compiler.md`.
+ */
+export function labelLines(text: string, widthOf: (line: string) => number | undefined): string[] | undefined {
+
+  const split = labelBreak(text);
+  const whole = widthOf(text);
+  if (whole !== undefined && whole <= (split === undefined ? LABEL_WIDTH : LABEL_WRAP_WIDTH)) return [text];
+
+  return text.includes(' ') ? wrapAtSpaces(text, widthOf) : split;
+
+}
+
 /** The longest prefix of `text` that fits `limit` with `..` after it, in a size. */
 function cut(sizeOf: LabelSize, text: string, limit: number): string | undefined {
   for (let n = text.length; n > 0; n -= 1) {
@@ -305,11 +330,11 @@ export function labelLayout(text: string, ladder: readonly LabelSize[] = LABEL_S
   const split = labelBreak(text);
   for (let k = 0; k < ladder.length; k += 1) {
     const sizeOf = ladder[k] as LabelSize;
-    const whole = textWidthIn(sizeOf, text);
-    if (whole !== undefined && whole <= (split === undefined ? LABEL_WIDTH : LABEL_WRAP_WIDTH)) {
-      return { size: k, lines: [text] };
-    }
-    const lines = text.includes(' ') ? wrapAtSpaces(text, (line) => textWidthIn(sizeOf, line)) : split;
+    // Whole where it fits this size, and otherwise its two lines if each fits: the break is `labelLines`', which the
+    // activity's working screen breaks its corner labels by too. A label it gives whole is one that fits whole.
+    const lines = labelLines(text, (line) => textWidthIn(sizeOf, line));
+    if (lines?.length === 1) return { size: k, lines: [...lines] };
+
     if (lines !== undefined && lines.length === 2) {
       const widths = lines.map((part) => textWidthIn(sizeOf, part));
       if (widths.every((one) => one !== undefined && one <= LABEL_WIDTH)) return { size: k, lines: [...lines] };

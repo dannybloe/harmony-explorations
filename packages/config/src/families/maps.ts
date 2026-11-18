@@ -27,7 +27,15 @@
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { ActivityRoleName } from '../compose/activityroles.ts';
 import {
-  RecipeError, type Recipe, type RecipeActivity, type RecipeDevice, type RecipeKey, type RecipeKeyAction, type RecipePress, type RecipeScreenCommand,
+  RecipeError,
+  removedCommands,
+  type Recipe,
+  type RecipeActivity,
+  type RecipeDevice,
+  type RecipeKey,
+  type RecipeKeyAction,
+  type RecipePress,
+  type RecipeScreenCommand,
 } from '../recipe/recipe.ts';
 
 // ---------------------------------------------------------------------------------------------------
@@ -305,7 +313,11 @@ export function resolveMaps(maps: FamilyMaps, skin: number, document: Recipe, ca
     if (known !== undefined) return known;
     const device = document.devices.find((one) => one.name === name);
     if (device === undefined) throw new RecipeError(`an activity uses ${name}, which is no device of the document`);
-    const commands = maps.commands(device, catalogue);
+
+    // A command the person took away is no command of the device for any map, so no default key or screen entry
+    // offers it: the family is asked for the definition's commands and those are left out here, once for every family.
+    const removed = removedCommands(device);
+    const commands = maps.commands(device, catalogue).filter((one) => !removed.has(one.name));
     const view = { commands, map: maps.deviceMap(commands) };
     views.set(name, view);
     return view;

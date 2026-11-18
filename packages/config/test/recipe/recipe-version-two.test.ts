@@ -128,6 +128,81 @@ test('a device\'s commands take a code of either kind and a sending part, by com
   ]);
 });
 
+test('a command of the definition is taken away by the mark alone, true, with no code and no sending beside it', () => {
+  const commands = {
+    Netflix: { removed: true },
+    VolumeUp: { sending: { copies: 2 } },
+  };
+  const onlyTrue = /command Netflix is taken away only as true/;
+  const beside = /command Netflix is taken away and states a code or a sending beside it/;
+  const code = { keycode: 'NEC1:4:0:12' };
+
+  assert.deepEqual(readBack(document({ device: { commands } })).devices[0]!.commands, commands);
+  refuses('device', 'commands', [
+    [{ Netflix: { removed: false } }, onlyTrue],
+    [{ Netflix: { removed: 'yes' } }, onlyTrue],
+    [{ Netflix: { removed: true, code } }, beside],
+    [{ Netflix: { removed: true, sending: { copies: 2 } } }, beside],
+  ]);
+});
+
+test('a device\'s inputs take the catalogue\'s shape member by member, each input named once, and keep an empty list', () => {
+  const inputs = {
+    type: 2,
+    list: [
+      {
+        name: 'HDMI 1',
+        commands: [{ kind: 'send', command: 'InputHdmi1' }],
+        ports: ['HDMI'],
+      },
+      { name: 'TV' },
+    ],
+    next: [{ kind: 'send', command: 'InputNext' }],
+    start: [{ kind: 'wait', ms: 300 }],
+    canSkip: false,
+  };
+  assert.deepEqual(readBack(document({ device: { inputs } })).devices[0]!.inputs, inputs);
+  // A list of none is a person's statement that the device has no input to choose, and stays.
+  assert.deepEqual(readBack(document({ device: { inputs: { list: [] } } })).devices[0]!.inputs, { list: [] });
+  refuses('device', 'inputs', [
+    [{ type: -1 }, /inputs's type is not a whole number from 0/],
+    [{ list: 'HDMI 1' }, /inputs's list is not a list/],
+    [{ list: [{ commands: [] }] }, /input 1 has no name/],
+    [{ list: [{ name: 'HDMI 1' }, { name: 'HDMI 1' }] }, /inputs name one input twice/],
+    [
+      { list: [{ name: 'HDMI 1', commands: [{ kind: 'blink' }] }] },
+      /input 1's commands's step 1 is of no kind a step has/,
+    ],
+    [{ list: [{ name: 'HDMI 1', socket: 'HDMI' }] }, /has a field socket no recipe has/],
+    [{ list: [{ name: 'HDMI 1', ports: [''] }] }, /port 1 is not a name/],
+    [{ next: 'InputNext' }, /next is not a list/],
+    [{ canSkip: 1 }, /canSkip is not true or false/],
+    [{ cycle: true }, /has a field cycle no recipe has/],
+    [{}, /inputs states nothing/],
+  ]);
+});
+
+test('a carried definition says where it came from by a name, and a definition without one reads as not known', () => {
+  const definition = {
+    record: { codeset: 'codesets/aa/bb.json' },
+    commands: [{ name: 'Mute', keycode: 'G:NEC 32 Bit:()(0x1)():3' }],
+  };
+  const archived = {
+    ...definition,
+    source: 'archive',
+  };
+  const read = readBack(document({ device: { definition: archived } }));
+
+  assert.equal(read.devices[0]!.definition!.source, 'archive');
+  // Absent is not known, and nothing is put in its place.
+  assert.deepEqual(readBack(document({ device: { definition } })).devices[0]!.definition, definition);
+  refuses('device', 'definition', [
+    [{ ...definition, source: '' }, /definition's source is not a name/],
+    [{ ...definition, source: 1 }, /definition's source is not a name/],
+    [{ ...definition, origin: 'archive' }, /has a field origin no recipe has/],
+  ]);
+});
+
 test('a key takes a double press, of either owner, and refuses a press there is none of', () => {
   const keys = [{ key: 'Play', press: 'double', action: { nothing: true } }, { key: 'Play', action: { device: 'Television', command: 'Play' } }];
   assert.deepEqual(readBack(document({ device: { keys } })).devices[0]!.keys, keys);
@@ -310,10 +385,24 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   'document.highestIds': { on: { top: { highestIds: { device: 2 } } }, requirements: [undefined] },
   'device.timing': { on: { device: { timing: { interKeyDelay: 300, pressMinRepeats: 2 } } }, requirements: [16, 17] },
   'device.power': { on: { device: { power: { alwaysOn: true } } }, requirements: [14] },
+  'device.inputs': { on: { device: { inputs: { list: [{ name: 'HDMI 1' }] } } }, requirements: [15] },
   'device.channelTuning': { on: { device: { channelTuning: { fixedDigits: 2 } } }, requirements: [18] },
   'device.screen': { on: { device: { screen: [] } }, requirements: [35] },
   'device.commands': { on: { device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { copies: 2 } } } } }, requirements: [19, 89] },
   'device.keys.double': { on: { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, requirements: [40] },
+  // Where a definition came from changes no byte a remote receives, so no build has anything to refuse in it.
+  'device.definition.source': {
+    on: {
+      device: {
+        definition: {
+          record: { codeset: 'codesets/aa/bb.json' },
+          commands: [],
+          source: 'archive',
+        },
+      },
+    },
+    requirements: [undefined],
+  },
   'activity.opensOn': { on: { activity: { opensOn: 'Favorites' } }, requirements: [91] },
   'activity.favourites': { on: { activity: { favourites: true } }, requirements: [45] },
   'activity.powerOrder': { on: { activity: { powerOrder: ['Television', 'Receiver'] } }, requirements: [90] },
@@ -357,9 +446,11 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   const all = readRecipe(document({
     top: { settings: { Brightness: 20 }, highestIds: { device: 2 } },
     device: {
-      timing: { interKeyDelay: 300, pressMinRepeats: 2 }, power: { alwaysOn: true }, channelTuning: { fixedDigits: 2 }, screen: [],
-      commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { copies: 2 } } },
+      timing: { interKeyDelay: 300, pressMinRepeats: 2 }, power: { alwaysOn: true }, inputs: { list: [] },
+      channelTuning: { fixedDigits: 2 }, screen: [],
+      commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { copies: 2 } }, Guide: { removed: true } },
       keys: [{ key: 'Play', press: 'double', action: { nothing: true } }],
+      definition: { record: { codeset: 'codesets/aa/bb.json' }, commands: [], source: 'archive' },
     },
     activity: {
       opensOn: 'Favorites', favourites: true, powerOrder: ['Television', 'Receiver'], start: [{ pause: 5 }], end: [{ pause: 5 }], sequences: FILMS,
@@ -370,15 +461,29 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   }));
   assert.deepEqual(versionTwoFields(all).map((one) => [one.field, one.requirement]), [
     ['settings', 47], ['highestIds', undefined],
-    ['timing', 16], ['timing', 17], ['power', 14], ['channelTuning', 18], ['screen', 35], ['commands', 19], ['commands', 89], ['keys', 40],
+    ['timing', 16], ['timing', 17], ['power', 14], ['inputs', 15], ['channelTuning', 18], ['screen', 35],
+    ['commands', 19], ['commands', 89],
+    ['commands', 19], ['keys', 40], ['definition', undefined],
     ['opensOn', 91], ['favourites', 45], ['powerOrder', 90], ['start', 30], ['end', 30], ['sequences', 37], ['screen', 34], ['screen', 37], ['keys', 40],
     ['enabled', 92], ['attention', 93],
   ]);
-  // The highest ids change no byte a remote receives, so a build has nothing to refuse there, and the switch and the
-  // mark are read by every build.
-  assert.deepEqual(unbuiltFields(all).map((one) => one.field).filter((one) => ['highestIds', 'enabled', 'attention'].includes(one)), []);
-  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 3);
+  // The highest ids and a definition's source change no byte a remote receives, so a build has nothing to refuse there,
+  // and the switch and the mark are read by every build.
+  const passedOver = ['highestIds', 'definition', 'enabled', 'attention'];
+  const refusedThere = unbuiltFields(all)
+    .map((one) => one.field)
+    .filter((one) => passedOver.includes(one));
+  assert.deepEqual(refusedThere, []);
+  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 4);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
+  // A person's inputs and a command taken away are named where they are, as the guard of a build names them.
+  const named = versionTwoFields(all)
+    .filter((one) => one.field === 'inputs' || one.where.endsWith('taken away'))
+    .map((one) => one.where);
+  assert.deepEqual(named, [
+    'the device Television\'s inputs',
+    'the device Television\'s command Guide, taken away',
+  ]);
 
   // The references of version 1 this repository builds state none, nor does the plain document; the Harmony Touch's,
   // the one reference of version 2, states fields its build reads and nothing else, decision 43.

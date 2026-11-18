@@ -30,6 +30,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import {
   NotBuiltError, RECIPE_VERSION, RecipeError, fetchDevice, findDevices, networkArchiveSource, readRecipe, recipe,
 } from '../../src/index.ts';
+import type { Recipe } from '../../src/index.ts';
 import { archiveSourceAt } from '../../src/node.ts';
 
 /** Every function of the toolkit that is not built, with the requirement its refusal names. */
@@ -256,7 +257,16 @@ test('a device is added last with its definition and its protocols, under the ne
   const first = recipe.addDevice(fresh, { name: 'Television', device: carried('Made/TV') });
   assert.equal(JSON.stringify(fresh), before);
   assert.deepEqual(first.effects, []);
-  assert.deepEqual(first.document.devices, [{ id: 'd1', name: 'Television', device: 'Made/TV', definition: carried('Made/TV').definition }]);
+  // The definition kept with the source it was fetched from, decision 11.
+  assert.deepEqual(first.document.devices, [{
+    id: 'd1',
+    name: 'Television',
+    device: 'Made/TV',
+    definition: {
+      ...carried('Made/TV').definition,
+      source: 'made up',
+    },
+  }]);
   assert.deepEqual(first.document.protocols, [{ name: 'NEC 32 Bit' }]);
   const second = recipe.addDevice(first.document, { name: 'Receiver', device: carried('Made/AVR') }).document;
   assert.deepEqual(second.devices.map((one) => [one.id, one.name, one.device]), [['d1', 'Television', 'Made/TV'], ['d2', 'Receiver', 'Made/AVR']]);
@@ -264,9 +274,79 @@ test('a device is added last with its definition and its protocols, under the ne
   assert.deepEqual(second.protocols, [{ name: 'NEC 32 Bit' }]);
   assert.deepEqual(readRecipe(JSON.parse(JSON.stringify(second))), second);
   assert.deepEqual(recipe.devices(second), [
-    { id: 'd1', name: 'Television', entry: 'Made/TV', manufacturer: 'Made', model: 'TV', learned: false },
-    { id: 'd2', name: 'Receiver', entry: 'Made/AVR', manufacturer: 'Made', model: 'AVR', learned: false },
+    {
+      id: 'd1',
+      name: 'Television',
+      entry: 'Made/TV',
+      manufacturer: 'Made',
+      model: 'TV',
+      learned: false,
+      source: 'made up',
+    },
+    {
+      id: 'd2',
+      name: 'Receiver',
+      entry: 'Made/AVR',
+      manufacturer: 'Made',
+      model: 'AVR',
+      learned: false,
+      source: 'made up',
+    },
   ]);
+});
+
+test('where a definition came from is kept as the device given says, written again by a refresh, and never guessed for a document without it', () => {
+  // A definition of Logitech's archive says so in the document, and the list of devices answers it.
+  const archived = {
+    ...carried('Made/TV'),
+    source: 'archive',
+  };
+  const add = (device: typeof archived): Recipe => recipe
+    .addDevice(recipe.create(ONE), { name: 'Television', device })
+    .document;
+  const added = add(archived);
+  assert.equal(added.devices[0]!.definition!.source, 'archive');
+  assert.equal(recipe.devices(added)[0]!.source, 'archive');
+
+  // A source inside the definition given is not the one kept: the device's own word for where it was fetched is.
+  const disguised = {
+    ...archived,
+    definition: {
+      ...archived.definition,
+      source: 'learned',
+    },
+  };
+  assert.equal(add(disguised).devices[0]!.definition!.source, 'archive');
+
+  // Fetched again from another source, the definition is that source's now, and the document says so.
+  const library = {
+    ...carried('Made/TV'),
+    source: 'library',
+  };
+  const refreshed = recipe.refreshDevice(added, 'd1', library).document;
+  assert.equal(recipe.devices(refreshed)[0]!.source, 'library');
+
+  // A device given without the source it came from is refused, with or without an empty one, rather than kept as not
+  // known; the control is the same device with one, taken above.
+  const { source: _source, ...unsourced } = archived;
+  const empty = {
+    ...archived,
+    source: '',
+  };
+  for (const device of [unsourced, empty] as unknown as (typeof archived)[]) {
+    const addedAgain = refused(() => add(device));
+    const refreshedAgain = refused(() => recipe.refreshDevice(added, 'd1', device));
+
+    assert.deepEqual(addedAgain, ['invalid', { kind: 'document' }]);
+    assert.deepEqual(refreshedAgain, ['invalid', { kind: 'device', device: 'd1' }]);
+  }
+  // A document saved before the field existed opens and answers no source: absent is not known, and nothing fills it in.
+  const before = JSON.parse(JSON.stringify(added)) as { devices: { definition: Json }[] };
+  delete before.devices[0]!.definition['source'];
+  const opened = recipe.open(before);
+  assert.equal(opened.devices[0]!.definition!.source, undefined);
+  assert.equal('source' in recipe.devices(opened)[0]!, false);
+  assert.deepEqual(recipe.check(opened), recipe.check(added));
 });
 
 test('a device is refused under a name taken, with no name, with no definition, and as the sixteenth on a Harmony One', () => {
@@ -588,7 +668,7 @@ test('a device\'s new name follows it everywhere the document names it, and its 
   assert.deepEqual(recipe.setDevice(document, 'd1', {}).document, document);
 });
 
-test('a device\'s change is refused for a device the document does not hold, a name taken or empty, and a device key at no place; its inputs refuse as not built', () => {
+test('a device\'s change is refused for a device the document does not hold, a name taken or empty, and a device key at no place', () => {
   const document = everywhere();
   assert.deepEqual(refused(() => recipe.setDevice(document, 'd9', { name: 'Screen' })), ['unknown', { kind: 'device', device: 'd9' }]);
   assert.deepEqual(refused(() => recipe.setDevice(document, 'd1', { name: 'Receiver' })), ['invalid', { kind: 'device', device: 'd1' }]);
@@ -596,9 +676,119 @@ test('a device\'s change is refused for a device the document does not hold, a n
   assert.ok(refused(() => recipe.setDevice(document, 'd1', { name: '  ' })) !== undefined);
   // Its own name again is no name taken.
   assert.deepEqual(recipe.setDevice(document, 'd1', { name: 'Television' }).document, document);
-  // The inputs have no field in the document yet; power, timing and channel tuning are written, `toolkitchanges.test.ts`.
-  assert.throws(() => recipe.setDevice(document, 'd1', { inputs: 'default' }),
-    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.setDevice for its inputs' && error.requirement === 15);
+});
+
+test('a device\'s inputs are the person\'s over the definition\'s, member by member: answered, held to its commands, given back, and kept through a refresh', () => {
+  const document = small();
+  const hdmi2 = {
+    name: 'HDMI 2',
+    commands: [{ kind: 'send', command: 'VolumeUp' }],
+  } as const;
+  const inputsOf = (d: Recipe): unknown => d.devices[0]!.inputs;
+  const unknownInputs = (d: Recipe): unknown[] => recipe
+    .check(d)
+    .filter((one) => one.code === 'unknown-input')
+    .map((one) => one.place);
+
+  // The control: the definition's one input, before anything is stated.
+  assert.deepEqual(recipe.inputs(document, 'd1'), ['HDMI 1']);
+
+  const change = recipe.setDevice(document, 'd1', {
+    inputs: {
+      list: [hdmi2],
+      canSkip: true,
+    },
+  });
+  assert.deepEqual(inputsOf(change.document), { list: [hdmi2], canSkip: true });
+  assert.deepEqual(recipe.inputs(change.document, 'd1'), ['HDMI 2']);
+
+  // Watch TV switches the television to HDMI 1, which it no longer has: one effect at that choice, and the check lists
+  // the same place; the definition is untouched.
+  const missing = {
+    kind: 'activity-device',
+    activity: 'a1',
+    device: 'd1',
+  };
+  const effects = change.effects.map((one) => [one.place, one.effect]);
+  assert.deepEqual(effects, [[missing, 'missing']]);
+  assert.deepEqual(unknownInputs(change.document), [missing]);
+  assert.deepEqual(change.document.devices[0]!.definition, document.devices[0]!.definition);
+
+  // A member given back keeps the other; the whole given back is the document before, and reports nothing.
+  const skipBack = recipe.setDevice(change.document, 'd1', { inputs: { canSkip: 'default' } });
+  assert.deepEqual(inputsOf(skipBack.document), { list: [hdmi2] });
+  const back = recipe.setDevice(change.document, 'd1', { inputs: 'default' });
+  assert.deepEqual([back.document, back.effects], [document, []]);
+
+  // A list that keeps the input chosen reports nothing; a step naming a command the device lacks is refused where named.
+  const keeping = recipe.setDevice(document, 'd1', {
+    inputs: { list: [{ name: 'HDMI 1' }, { name: 'TV' }] },
+  });
+  assert.deepEqual(keeping.effects, []);
+  const dance = refused(() => recipe.setDevice(document, 'd1', {
+    inputs: { next: [{ kind: 'send', command: 'Dance' }] },
+  }));
+  assert.deepEqual(dance, ['unknown', { kind: 'command', device: 'd1', command: 'Dance' }]);
+  const twice = refused(() => recipe.setDevice(document, 'd1', {
+    inputs: { list: [{ name: 'TV' }, { name: 'TV' }] },
+  }));
+  assert.deepEqual(twice, ['invalid', { kind: 'device', device: 'd1' }]);
+
+  // Fetched again, the definition is replaced and the person's inputs stay, as their timing does.
+  const refreshed = recipe.refreshDevice(change.document, 'd1', carried('Made/TV'));
+  assert.deepEqual(inputsOf(refreshed.document), inputsOf(change.document));
+  assert.deepEqual(recipe.inputs(refreshed.document, 'd1'), ['HDMI 2']);
+
+  // A device carrying no definition answers the person's list, which is then the whole answer.
+  const bare = recipe.open({
+    ...least(),
+    version: 2,
+    devices: [{
+      name: 'Television',
+      device: 'Sony/KDL-32W705B',
+      inputs: { list: [{ name: 'AV' }] },
+    }],
+  });
+  assert.deepEqual(recipe.inputs(bare, 'd1'), ['AV']);
+});
+
+test('a definition fetched again without an input an activity chose reports it missing, as the check lists it, and the same definition reports nothing', () => {
+  const document = small();
+  const fewer = carried('Made/TV');
+  const record = {
+    ...fewer.definition.record,
+    inputs: {
+      type: 0,
+      list: [{ name: 'HDMI 2', commands: ['InputHdmi1'] }],
+    },
+  };
+  const lacking = {
+    ...fewer,
+    definition: {
+      ...fewer.definition,
+      record,
+    },
+  };
+  const change = recipe.refreshDevice(document, 'd1', lacking);
+  const missing = {
+    kind: 'activity-device',
+    activity: 'a1',
+    device: 'd1',
+  };
+  const unknownInputs = recipe
+    .check(change.document)
+    .filter((one) => one.code === 'unknown-input')
+    .map((one) => one.place);
+
+  assert.deepEqual(change.effects.map((one) => [one.place, one.effect]), [[missing, 'missing']]);
+  assert.deepEqual(unknownInputs, [missing]);
+
+  // The control: the definition it carried, fetched again, reports nothing.
+  assert.deepEqual(recipe.refreshDevice(document, 'd1', carried('Made/TV')).effects, []);
+
+  // And a person's list that holds the input stands over a definition that lacks it: nothing is missing.
+  const stated = recipe.setDevice(document, 'd1', { inputs: { list: [{ name: 'HDMI 1' }] } }).document;
+  assert.deepEqual(recipe.refreshDevice(stated, 'd1', lacking).effects, []);
 });
 
 test('an activity\'s name, kind and devices are changed, the devices whole and in the order given, and the rest of it stays', () => {
@@ -744,8 +934,9 @@ test('a device, an activity and an activity\'s device go to another position, an
 test('a device\'s commands and inputs are its definition\'s, in its order, and a device that carries none is refused and not answered with an empty list', () => {
   const document = small();
   assert.deepEqual(recipe.commands(document, 'd1'), [
-    { name: 'VolumeUp', changed: false, learned: false }, { name: 'VolumeDown', changed: false, learned: false },
-    { name: 'InputHdmi1', changed: false, learned: false },
+    { name: 'VolumeUp', changed: false, learned: false, removed: false },
+    { name: 'VolumeDown', changed: false, learned: false, removed: false },
+    { name: 'InputHdmi1', changed: false, learned: false, removed: false },
   ]);
   assert.deepEqual(recipe.inputs(document, 'd1'), ['HDMI 1']);
   assert.deepEqual(refused(() => recipe.commands(document, 'd9')), ['unknown', { kind: 'device', device: 'd9' }]);
@@ -764,11 +955,11 @@ test('the document\'s own commands of a device, of version 2, mark a command cha
   };
   const document = recipe.open(json);
   assert.deepEqual(recipe.commands(document, 'd1'), [
-    { name: 'VolumeUp', changed: true, learned: false },
+    { name: 'VolumeUp', changed: true, learned: false, removed: false },
     // How a command is sent is no change of its code.
-    { name: 'VolumeDown', changed: false, learned: false },
-    { name: 'InputHdmi1', changed: false, learned: false },
-    { name: 'Netflix', changed: true, learned: true },
+    { name: 'VolumeDown', changed: false, learned: false, removed: false },
+    { name: 'InputHdmi1', changed: false, learned: false, removed: false },
+    { name: 'Netflix', changed: true, learned: true, removed: false },
   ]);
   assert.deepEqual(recipe.devices(document).map((one) => [one.id, one.learned]), [['d1', true], ['d2', false]]);
   // The control: the same document without its own commands answers as the definition alone.

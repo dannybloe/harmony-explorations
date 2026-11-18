@@ -39,13 +39,14 @@
  *
  * **What is built and what refuses.** A fresh document and opening one; a device, an activity and a sequence added,
  * renamed, changed, moved and removed, with everything that named them settled through every field of version 2; a
- * definition fetched again; a key's every press, a screen whole, a device's timing, power and channel tuning, one
- * command's code and tuning, an activity's opening screen, favourites, power order and extra steps, and the remote's
- * settings; the lists, a device's commands and inputs, the sequences, what uses something, and the check; and the
- * questions about keys and screens, `keyNames`, `key`, `keys` and `screen`, for every model whose family states its
- * maps, decision 43, the Harmony One and the Harmony Touch, read off the maps the build binds by. A key's choice on a
- * model whose family has no maps yet refuses by name, `NotBuiltError`, as does every function and member with no
- * field in the document yet, favourites, the look, a device's inputs, an activity's icon and activity key;
+ * definition fetched again, the source it came from kept with it; a key's every press, a screen whole, a device's
+ * timing, power, inputs and channel tuning, one command's code and tuning, a command of the definition taken away, an
+ * activity's opening screen, favourites, power order and extra steps, and the remote's settings; the lists, a device's
+ * commands and inputs, the sequences, what uses something, and the check; and the questions about keys and screens,
+ * `keyNames`, `key`, `keys` and `screen`, for every model whose family states its maps, decision 43, the Harmony One
+ * and the Harmony Touch, read off the maps the build binds by. A key's choice on a model whose family has no maps yet
+ * refuses by name, `NotBuiltError`, as does every function and member with no field in the document yet, favourites,
+ * the look, an activity's icon and activity key;
  * `test/recipe/toolkit.test.ts` holds the list of those still refusing, which is the measure of what is left.
  *
  * **Ids are never given twice.** The document records the highest number given of each kind, `Recipe.highestIds`, and
@@ -57,7 +58,7 @@
  */
 import { BENCH_MODELS } from '@freeharmony-sdk/base/requirements';
 
-import type { DeviceChannelTuning, DeviceInputs, DeviceTiming, DriveStep } from '../catalogue/driving.ts';
+import type { DeviceChannelTuning, DeviceInput, DeviceInputs, DeviceTiming, DriveStep } from '../catalogue/driving.ts';
 import type { ArchiveProtocol } from '../catalogue/archive.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
@@ -74,10 +75,10 @@ import { settingValue, type FamilySettings, type SettingKind } from '../families
 import { notBuilt } from '../support/contract.ts';
 import { ResourceError } from '../support/resources.ts';
 import {
-  changesChannels, favouritesShownBy, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, unbuiltFields, type BuildRefusal,
+  changesChannels, favouritesShownBy, inputsOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, unbuiltFields, type BuildRefusal,
   type LeftOutReason,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
-  type RecipeDevice, type RecipeDeviceKey, type RecipeDevicePower, type RecipeKey, type RecipeKeyAction, type RecipeModel,
+  type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDevicePower, type RecipeKey, type RecipeKeyAction, type RecipeModel,
   type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending, type RecipeSequence,
   type RecipeSequenceStep, type RecipeSetting, type RecipeAttention, type RecipeAttentionKey,
 } from './recipe.ts';
@@ -306,7 +307,15 @@ export interface DeviceChanges {
    * R14.
    */
   readonly power?: MemberChanges<RecipeDevicePower> | 'default';
-  readonly inputs?: DeviceInputs | 'default';
+  /**
+   * Which inputs it has and how it changes them, in the catalogue's own member names, `DeviceInputs`: `list`, each
+   * input by the name an activity chooses it by with the steps that reach it, stated whole; and `next`, `previous`,
+   * `start`, `finish`, `type` and `canSkip`. Each step names a command of the device.
+   *
+   * @privateRemarks
+   * R15.
+   */
+  readonly inputs?: MemberChanges<DeviceInputs> | 'default';
   /**
    * The delays and the repeat counts, in the catalogue's own member names, `DeviceTiming`.
    *
@@ -533,6 +542,16 @@ export interface DeviceSummary {
   readonly type?: string;
   /** Whether any of its commands was learned rather than taken from a catalogue. */
   readonly learned: boolean;
+  /**
+   * Where its definition came from, as the document records it, `RecipeDefinition.source`: the name of the source it
+   * was fetched from, `archive` for `archiveSourceAt`'s results, Logitech's own device definitions, which are never
+   * shared. Absent where the document does not say: a device carrying no definition, or one carried before the
+   * document recorded where definitions came from.
+   *
+   * @privateRemarks
+   * Decision 11; decision 15.
+   */
+  readonly source?: string;
 }
 
 /** An activity as a list shows it. */
@@ -593,11 +612,16 @@ export interface SequenceSummary {
   readonly steps: readonly SequenceStep[];
 }
 
-/** One command of a device: its name, and whether a person changed its code or learned it. */
+/**
+ * One command of a device: its name, whether a person changed its code or learned it, and whether a person took it
+ * away. A command taken away is still listed, so an application can offer it back, `setDeviceCommand` with
+ * `'original'`; nothing else in the document offers or sends it.
+ */
 export interface CommandSummary {
   readonly name: string;
   readonly changed: boolean;
   readonly learned: boolean;
+  readonly removed: boolean;
 }
 
 /**
@@ -1363,13 +1387,11 @@ function named(value: unknown, what: string, place: Place = { kind: 'document' }
 }
 
 /**
- * The commands a device has, by name: its carried definition's, or where it carries none, those `archive` holds for
- * its entry; and either way those the document adds with a code of their own, `RecipeDevice.commands`. Undefined where
- * nothing says, a device carrying no definition with no archive given or one the archive cannot answer for: nothing is
- * then said about a command of it rather than something wrong, and the build, which is given a catalogue, refuses a
- * command the device does not have.
+ * The commands a device's definition has, by name, before anything the document says of them: its carried
+ * definition's, or where it carries none, those `archive` holds for its entry. Undefined where nothing says, a device
+ * carrying no definition with no archive given or one the archive cannot answer for.
  */
-function knownCommands(device: RecipeDevice, archive?: CatalogueSource): ReadonlySet<string> | undefined {
+function definedCommands(device: RecipeDevice, archive?: CatalogueSource): readonly string[] | undefined {
   let names: readonly string[] | undefined = device.definition?.commands.map((one) => one.name);
   if (names === undefined && archive !== undefined) {
     const slash = device.device.indexOf('/');
@@ -1380,33 +1402,95 @@ function knownCommands(device: RecipeDevice, archive?: CatalogueSource): Readonl
       names = undefined;
     }
   }
+  return names;
+}
+
+/**
+ * The commands a device has, by name: its definition's, `definedCommands`, without those the document takes away,
+ * `removedCommands`, and with those the document adds with a code of their own, `RecipeDevice.commands`. Undefined
+ * where nothing says which the definition has: nothing is then said about a command of it rather than something wrong,
+ * and the build, which is given a catalogue, refuses a command the device does not have.
+ */
+function knownCommands(device: RecipeDevice, archive?: CatalogueSource): ReadonlySet<string> | undefined {
+
+  const names = definedCommands(device, archive);
   if (names === undefined) return undefined;
+
+  const removed = removedCommands(device);
   const own = Object.entries(device.commands ?? {}).filter(([, one]) => one.code !== undefined).map(([name]) => name);
-  return new Set([...names, ...own]);
+
+  return new Set([...names.filter((name) => !removed.has(name)), ...own]);
+
 }
 
 /** Refuse a command a device does not have, where the document says which it has; `id` is the device's id. */
 function commandKnown(device: RecipeDevice, id: DeviceId, command: unknown): string {
   if (typeof command !== 'string' || command === '') throw new ChangeRefused('invalid', { kind: 'device', device: id }, `a command of ${device.name} is named by no name`);
   if (knownCommands(device)?.has(command) === false) {
-    throw new ChangeRefused('unknown', { kind: 'command', device: id, command }, `${device.name} has no command ${command}`);
+    // A command the person took away is named as such, so the person is told how to have it back.
+    const why = removedCommands(device).has(command)
+      ? `${device.name}'s ${command} is taken away, and 'original' gives it back`
+      : `${device.name} has no command ${command}`;
+    throw new ChangeRefused('unknown', { kind: 'command', device: id, command }, why);
   }
   return command;
 }
 
 /**
- * The inputs a device's carried definition names, or undefined where it carries none or states them in a form the
- * reader of the catalogue's records does not take, in which case nothing is said about an input rather than
- * something wrong.
+ * **A device's inputs as the document has them**: the person's, `RecipeDevice.inputs`, member by member over its
+ * carried definition's, through the one reading of the two together, `inputsOver`. The definition's are left out
+ * where it carries none or states them in a form the reader of the catalogue's records does not take; undefined where
+ * neither says anything.
+ */
+function inputsOfDevice(device: RecipeDevice): Partial<DeviceInputs> | undefined {
+
+  let catalogue: DeviceInputs | undefined;
+  try {
+    catalogue = device.definition === undefined ? undefined : deviceDriving(device.definition.record).inputs;
+  } catch {
+    catalogue = undefined;
+  }
+
+  return inputsOver(catalogue, device.inputs);
+
+}
+
+/**
+ * The names of the inputs a device has, `inputsOfDevice`'s list, or undefined where nothing states a list, in which
+ * case nothing is said about an input rather than something wrong.
  */
 function inputNames(device: RecipeDevice): ReadonlySet<string> | undefined {
-  if (device.definition === undefined) return undefined;
-  try {
-    const list = deviceDriving(device.definition.record).inputs?.list;
-    return list === undefined ? undefined : new Set(list.map((one) => one.name));
-  } catch {
-    return undefined;
-  }
+  const list = inputsOfDevice(device)?.list;
+  return list === undefined ? undefined : new Set(list.map((one) => one.name));
+}
+
+/**
+ * **The activities a change leaves switching `device` to an input it does not have**, each an effect, `missing`, at
+ * the activity's device, the place the check lists it at too: an activity's choice of input stays the person's, and
+ * `check` lists it until they choose again. Only what the change did: an input that was unknown before is not said
+ * again, and nothing is said where nothing states the device's inputs after it.
+ */
+function inputsMissing(
+  before: RecipeDevice,
+  after: RecipeDevice,
+  document: Recipe,
+): Effect[] {
+
+  const was = inputNames(before);
+  const now = inputNames(after);
+  if (now === undefined) return [];
+
+  return document.activities.flatMap((activity): Effect[] => {
+    const used = activity.devices.find((one) => one.device === after.name);
+    if (used?.input === undefined || now.has(used.input) || was?.has(used.input) === false) return [];
+
+    return [{
+      place: { kind: 'activity-device', activity: activity.id!, device: after.id! },
+      effect: 'missing',
+      message: `activity ${activity.name} switches ${after.name} to ${used.input}, which is not one of its inputs now`,
+    }];
+  });
+
 }
 
 /**
@@ -1450,13 +1534,32 @@ const sequencePlace = (activity: RecipeActivity, sequence: RecipeSequence, step?
   ? { kind: 'activity', activity: activity.id! }
   : step === undefined ? { kind: 'sequence', sequence: sequence.id } : { kind: 'sequence-step', sequence: sequence.id, step });
 
-/** The lists of steps a device's power and channel tuning state, each by its name for a sentence. */
+/**
+ * The lists of steps a device's power, channel tuning and inputs state, each by its name for a sentence: the steps an
+ * input is reached by are named by the input. A list of inputs that is not one, as a caller may pass before the reader
+ * has held it to its shape, names no steps here and is refused by the reader.
+ */
 function driveListsOf(device: RecipeDevice): [string, readonly DriveStep[] | undefined][] {
+
+  const listed: readonly unknown[] = Array.isArray(device.inputs?.list) ? device.inputs.list : [];
+  const reached = listed.flatMap((one): [string, readonly DriveStep[] | undefined][] => {
+    if (one === null || typeof one !== 'object') return [];
+
+    // An object a caller passed, read for the two members a sentence and a step need; the reader holds the rest.
+    const input = one as Partial<DeviceInput>;
+
+    return [[`input ${String(input.name)}`, input.commands]];
+  });
+
   return [
     ...(['on', 'off', 'toggle', 'onReset'] as const).map((member): [string, readonly DriveStep[] | undefined] => [`power ${member}`, device.power?.[member]]),
     ...(['start', 'finish', 'greaterTen', 'greaterHundred'] as const)
       .map((member): [string, readonly DriveStep[] | undefined] => [`channel tuning ${member}`, device.channelTuning?.[member]]),
+    ...(['next', 'previous', 'start', 'finish'] as const)
+      .map((member): [string, readonly DriveStep[] | undefined] => [`inputs ${member}`, device.inputs?.[member]]),
+    ...reached,
   ];
+
 }
 
 /** One place a document names a device's command, `commandUses`. */
@@ -1615,10 +1718,20 @@ const roleLeftMessage = (where: string, device: string): string => `${where} was
  * **Undefined, with why, where the keys cannot be known**: the model's family states no maps yet, or a device's
  * commands cannot be read, a definition neither carried nor in the archive given. An activity whose keys are known and
  * none changed answers an empty list.
+ *
+ * **And each device named, in `deviceKeys`**: the presses of its own map, device mode's, read the same way, for a
+ * change to a device's own commands, which its default keys follow.
  */
 function pressesChanged(
-  before: Recipe, after: Recipe, activities: readonly ActivityId[], sources: QuestionSources | undefined,
-): { readonly keys: ReadonlyMap<ActivityId, RecipeAttentionKey[]> } | { readonly why: string } {
+  before: Recipe,
+  after: Recipe,
+  activities: readonly ActivityId[],
+  sources: QuestionSources | undefined,
+  devices: readonly DeviceId[] = [],
+): {
+  readonly keys: ReadonlyMap<ActivityId, RecipeAttentionKey[]>;
+  readonly deviceKeys: ReadonlyMap<DeviceId, RecipeAttentionKey[]>;
+} | { readonly why: string } {
   let found: ModelMaps | undefined;
   try {
     found = mapsOfModel(before.model);
@@ -1641,10 +1754,8 @@ function pressesChanged(
   }
   const same = (a: RecipeKeyAction, b: RecipeKeyAction): boolean => JSON.stringify(a) === JSON.stringify(b);
   const NOTHING: RecipeKeyAction = { nothing: true };
-  const keys = new Map<ActivityId, RecipeAttentionKey[]>();
-  for (const id of activities) {
-    const old = was.activities.find((one) => one.id === id)?.keys ?? [];
-    const fresh = now.activities.find((one) => one.id === id)?.keys ?? [];
+  /** The presses of one owner's map that answer otherwise after than before. */
+  const diff = (old: readonly ResolvedKey[], fresh: readonly ResolvedKey[]): RecipeAttentionKey[] => {
     const changed: RecipeAttentionKey[] = [];
     // Every press either side answers, in the order the map before lists them and then any only the map after has.
     const presses = [...old, ...fresh.filter((one) => !old.some((other) => other.key === one.key && other.press === one.press))];
@@ -1653,9 +1764,22 @@ function pressesChanged(
       const after_ = fresh.find((one) => one.key === key && one.press === press)?.action ?? NOTHING;
       if (!same(then, after_)) changed.push({ key, press, was: then, now: after_ });
     }
-    keys.set(id, changed);
+    return changed;
+  };
+  const keys = new Map<ActivityId, RecipeAttentionKey[]>();
+  for (const id of activities) {
+    const before = was.activities.find((one) => one.id === id)?.keys ?? [];
+    const after = now.activities.find((one) => one.id === id)?.keys ?? [];
+    keys.set(id, diff(before, after));
   }
-  return { keys };
+  // A device's own map, device mode's, where the change is to the device itself and its default keys may follow.
+  const deviceKeys = new Map<DeviceId, RecipeAttentionKey[]>();
+  for (const id of devices) {
+    const before = was.devices.find((one) => one.id === id)?.keys ?? [];
+    const after = now.devices.find((one) => one.id === id)?.keys ?? [];
+    deviceKeys.set(id, diff(before, after));
+  }
+  return { keys, deviceKeys };
 }
 
 /** A press as a sentence names it: the key alone for a short press, with the press otherwise, `Guide held`. */
@@ -2014,15 +2138,37 @@ function activitySteps(document: Recipe, activity: RecipeActivity, steps: readon
   });
 }
 
-/** What was given for a device's definition, held to the shape a search fetches, or the refusal naming the device. */
+/**
+ * What was given for a device's definition, held to the shape a search fetches, or the refusal naming the device. **The
+ * source is required**: a definition kept without saying where it came from could never be told apart later from one
+ * that may be shared, so a device arriving without one is refused rather than written as not known.
+ */
 function carriedDefinition(carried: CarriedDevice, name: string, place: Place): CarriedDevice {
   const commands = carried?.definition?.commands;
   if (typeof carried?.entry !== 'string' || carried.entry === '' || !Array.isArray(commands)
+    || typeof carried.source !== 'string' || carried.source === ''
     || typeof carried.definition.record?.['codeset'] !== 'string' || !Array.isArray(carried.protocols)
     || commands.some((one) => typeof one?.name !== 'string' || typeof one?.keycode !== 'string')) {
-    throw new ChangeRefused('invalid', place, `what was given for ${name} is not a device with a definition: an entry, a record naming its codeset, commands each a name and a keycode, and its protocols`);
+    throw new ChangeRefused(
+      'invalid',
+      place,
+      `what was given for ${name} is not a device with a definition: the source it came from, an entry, a record naming its codeset, commands each a name and a keycode, and its protocols`,
+    );
   }
   return carried;
+}
+
+/**
+ * The definition a document keeps of a device given, `RecipeDefinition`: its record and commands as fetched, and the
+ * source the device came from, `CarriedDevice.source`, which `addDevice` and `refreshDevice` both write. Built member by
+ * member, so a source stated inside what was given is not the one kept: the search's word for where it fetched is.
+ */
+function keptDefinition(carried: CarriedDevice): RecipeDefinition {
+  return {
+    record: carried.definition.record,
+    commands: carried.definition.commands,
+    source: carried.source,
+  };
 }
 
 /** The document's protocol definitions with a device's added: one a device already brought is kept as it is. */
@@ -2093,13 +2239,16 @@ export function open(json: unknown): Recipe {
 /**
  * Add a device with its definition, last in the device list, under an id no device of the document has carried.
  * The definition is carried in the document, with the protocol definitions its commands are written in, so the setup
- * builds and stays editable when no source of devices answers any more. Refused over the model's device count, and
- * under a name another device has: the remote lists devices by name, and so does the recipe underneath.
+ * builds and stays editable when no source of devices answers any more. **Where the definition came from is kept with
+ * it**, the source the device was fetched from, `RecipeDefinition.source`, so a definition taken from Logitech's data
+ * says so for as long as the document holds it. Refused over the model's device count, under a name another device
+ * has, since the remote lists devices by name and so does the recipe underneath, and for a device given without the
+ * source it came from.
  *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * @privateRemarks
- * R10.
+ * R10; decision 11.
  */
 export function addDevice(document: Recipe, device: NewDevice): Change {
   changeable(document);
@@ -2116,7 +2265,12 @@ export function addDevice(document: Recipe, device: NewDevice): Change {
   const carried = carriedDefinition(device.device, name, whole);
   const protocols = protocolsWith(document, carried);
   const { id, document: counted } = givenId(document, 'device');
-  const added: RecipeDevice = { id, name, device: carried.entry, definition: carried.definition };
+  const added: RecipeDevice = {
+    id,
+    name,
+    device: carried.entry,
+    definition: keptDefinition(carried),
+  };
   const next: Recipe = { ...counted, devices: [...counted.devices, added], ...stated('protocols', protocols.length === 0 ? undefined : protocols) };
   return { document: finished(next, whole), effects: [] };
 }
@@ -2134,8 +2288,13 @@ export function addDevice(document: Recipe, device: NewDevice): Change {
  * Nothing refreshes on its own. Refused for a definition of another catalogue entry, which is another device and is
  * added as one.
  *
+ * **The source is written again**, from the device given, since the definition the document carries is that source's
+ * now. A person's inputs and the commands they took away stay, as every other choice does: a command taken away that
+ * the new definition has stays taken away, and one it lacks is reported `missing`, as is every activity switched to an
+ * input the device's inputs no longer have.
+ *
  * @privateRemarks
- * decision 43.
+ * decision 43; decision 11.
  */
 export function refreshDevice(document: Recipe, device: DeviceId, carried: CarriedDevice): Change {
   changeable(document);
@@ -2145,41 +2304,60 @@ export function refreshDevice(document: Recipe, device: DeviceId, carried: Carri
   if (fetched.entry !== now.device) {
     throw new ChangeRefused('invalid', place, `${now.name} is ${now.device} in the catalogue, and the definition given is of ${fetched.entry}: a definition fetched again is of the same entry, and another device is added as one`);
   }
-  const refreshed: RecipeDevice = { ...now, definition: fetched.definition };
+  // The source is the one the definition was fetched from this time, since the definition is that source's now.
+  const refreshed: RecipeDevice = { ...now, definition: keptDefinition(fetched) };
   const merged: Recipe = { ...withDevice(document, refreshed), protocols: protocolsWith(document, fetched) };
   const protocols = protocolsAfter(document, now, merged);
   const next: Recipe = { ...without(merged, 'protocols'), ...stated('protocols', protocols) };
   const known = knownCommands(refreshed)!;
+  const defined = new Set(definedCommands(refreshed));
   const effects: Effect[] = commandUses(next).filter((use) => use.device === now.name && !known.has(use.command)).map((use): Effect => ({
     place: use.place, effect: 'missing', message: `${use.where} names ${now.name}'s ${use.command}, which its new definition does not have`,
   }));
   for (const [name, one] of Object.entries(now.commands ?? {})) {
-    if (one.code === undefined && !known.has(name)) {
-      effects.push({ place: { kind: 'command', device, command: name }, effect: 'missing', message: `${now.name}'s ${name} is tuned, and its new definition has no command of that name` });
+    const at: Place = { kind: 'command', device, command: name };
+    // A command taken away stays taken away, and names nothing where the new definition has no command of that name.
+    if (one.removed === true) {
+      if (!defined.has(name)) {
+        effects.push({
+          place: at,
+          effect: 'missing',
+          message: `${now.name}'s ${name} is taken away, and its new definition has no command of that name`,
+        });
+      }
+    } else if (one.code === undefined && !known.has(name)) {
+      effects.push({ place: at, effect: 'missing', message: `${now.name}'s ${name} is tuned, and its new definition has no command of that name` });
     }
   }
+  // An activity's input of the device that the new definition's inputs no longer have, where the person states none.
+  effects.push(...inputsMissing(now, refreshed, next));
   return { document: finished(next, place), effects };
 }
 
 /**
  * Change a device, member by member: its name, which follows the device everywhere the document names it, since
  * underneath the recipe names a device by its name, and that is the toolkit keeping the whole consistent and not an
- * effect to report; whether it stays on between activities and its device key; and its power, timing, and channel tuning, each a person's member standing over the catalogue's, `DeviceChanges`. **This writes
- * the document**: whether the model's build reads a stated timing, power or tuning is what `check` lists, so a person's
- * choice is kept while the build for their model catches up.
+ * effect to report; whether it stays on between activities and its device key; and its power, timing, inputs and
+ * channel tuning, each a person's member standing over the catalogue's, `DeviceChanges`. **This writes the document**:
+ * whether the model's build reads a stated timing, power, inputs or tuning is what `check` lists, so a person's choice
+ * is kept while the build for their model catches up.
  *
- * Not built yet: its inputs, on every model; and a device key, for a model no family builds for, which `capabilitiesOf`
- * shows by leaving out its `properties.family`.
+ * **Its inputs** are kept apart from its definition, so a definition fetched again replaces none of them. A step of
+ * them names a command of the device, as a step of its power does. Every activity the change leaves switching the
+ * device to an input it no longer has is an effect, `missing`, at that activity's device, and `check` lists it until a
+ * person chooses again.
+ *
+ * Not built yet: a device key, for a model no family builds for, which `capabilitiesOf` shows by leaving out its
+ * `properties.family`.
  *
  * @privateRemarks
- * R12; R14; R16 and R17; R18.
+ * R12; R14; R15; R16 and R17; R18.
  */
 export function setDevice(document: Recipe, device: DeviceId, changes: DeviceChanges): Change {
   changeable(document);
   const now = deviceOf(document, device);
   const place: Place = { kind: 'device', device };
   given(changes, `${now.name}'s changes`, place);
-  if (changes.inputs !== undefined) return notBuilt('recipe.setDevice for its inputs', 15);
   let name = now.name;
   if (changes.name !== undefined) {
     name = named(changes.name, 'the device', place);
@@ -2201,7 +2379,7 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
     }
   }
   // Rebuilt member by member, so a field given back to its default leaves nothing behind.
-  const rest = without(now, 'name', 'poweredOnBetweenActivities', 'key', 'timing', 'power', 'channelTuning');
+  const rest = without(now, 'name', 'poweredOnBetweenActivities', 'key', 'timing', 'inputs', 'power', 'channelTuning');
   const kept = changes.keptOnBetweenActivities ?? now.poweredOnBetweenActivities === true;
   const key = changes.deviceKey === undefined ? now.key : changes.deviceKey === 'none' ? undefined : changes.deviceKey;
   const changed: RecipeDevice = {
@@ -2209,6 +2387,7 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
     ...(kept ? { poweredOnBetweenActivities: true } : {}),
     ...stated('key', key),
     ...stated('timing', members(now.timing, changes.timing, place, `${name}'s timing`)),
+    ...stated('inputs', members(now.inputs, changes.inputs, place, `${name}'s inputs`)),
     ...stated('power', members(now.power, changes.power, place, `${name}'s power`)),
     ...stated('channelTuning', members(now.channelTuning, changes.channelTuning, place, `${name}'s channel tuning`)),
   };
@@ -2226,26 +2405,53 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
   }
   let next = withDevice(document, changed);
   if (name !== now.name) next = renamedDevice(next, now.name, name);
-  return { document: finished(next, place), effects: [] };
+  // Checked first, so what the effects read is a document the reader takes, its inputs held to their shape.
+  const done = finished(next, place);
+  const after = done.devices.find((one) => one.id === device)!;
+  const effects = changes.inputs === undefined ? [] : inputsMissing(now, after, done);
+
+  return { document: done, effects };
+
 }
 
 /**
  * Change one command of a device, in the document's own commands of it, `RecipeDevice.commands`: a code
  * of its own, replacing the definition's or adding a command the definition lacks; how that one command is sent, member
  * by member; `'original'` to drop both and send the definition's code as the definition sends it; and `'removed'` to
- * take away a command the document added. **This writes the document**: whether the model's build reads a stated code
- * or tuning is what `check` lists.
+ * take a command away. **This writes the document**: whether the model's build reads a stated code, tuning or a command
+ * taken away is what `check` lists.
  *
- * Refused: a tuning of a command the device does not have, where its definition says which it has; `'original'` of a
- * command the document added, which has no original; and `'removed'` of a command still used, naming where, since the
- * key or the step that sends it is a person's choice that only they can replace.
+ * **A command of the device's definition taken away** is marked in the document, `RecipeCommand.removed`, and the
+ * definition is left as it came, so fetching it again keeps it taken away. Everything that sent it is settled as a
+ * removal of the device settles what sent the device's commands, each an effect at its place: a key's choice goes back
+ * to its default; a screen entry is taken off; a step of a sequence goes, and a sequence left with no step that sends
+ * goes with every key, entry and step that ran it; a step at an activity's start or end is taken out; and a step of the
+ * person's power, channel tuning or inputs is taken out of its list. A code or a tuning the document gave the
+ * command goes with it. A list of the definition's own power, channel tuning or inputs that still sends it, where the
+ * person states none over it, is an effect, `missing`, and `check` lists it, since the definition is left as it came
+ * and nothing takes that step out. Last, every press of the device's own map and of each activity that uses the device whose
+ * default answer changes, since a command taken away is offered by no default, read off the maps with `sources` as the
+ * questions read them, each an effect at its key; none where the model's maps are not built or a device's commands
+ * cannot be read. `'original'` gives it back, and so does a code of its own, which it is then sent with.
  *
- * Not built yet: `'removed'` of a command of the device's definition itself, which the document has no field for.
+ * **A command the document added** is taken away whole, and refused while used, naming where, since the key or the
+ * step that sends it is a person's choice that only they can replace.
+ *
+ * Refused: a tuning of a command the device does not have or that is taken away, where its definition says which it
+ * has; `'original'` of a command the document added, which has no original; and `'removed'` of a command the device
+ * neither defines nor is given, which includes every command of a device carrying no definition but those the document
+ * added.
  *
  * @privateRemarks
  * R19 and R89.
  */
-export function setDeviceCommand(document: Recipe, device: DeviceId, command: string, change: CommandChange | 'original' | 'removed'): Change {
+export function setDeviceCommand(
+  document: Recipe,
+  device: DeviceId,
+  command: string,
+  change: CommandChange | 'original' | 'removed',
+  sources?: QuestionSources,
+): Change {
   changeable(document);
   const now = deviceOf(document, device);
   const place: Place = { kind: 'command', device, command };
@@ -2255,7 +2461,15 @@ export function setDeviceCommand(document: Recipe, device: DeviceId, command: st
   const added = defined === false && own?.code !== undefined;
   let entry: RecipeCommand | undefined;
   if (change === 'removed') {
-    if (defined === true) return notBuilt('recipe.setDeviceCommand taking away a command of the device\'s definition', 19);
+    if (defined === true) {
+      return commandTakenAway(
+        document,
+        now,
+        command,
+        sources,
+      );
+    }
+
     if (own?.code === undefined) throw new ChangeRefused('unknown', place, `the document adds no command ${command} to ${now.name}`);
     const used = commandUses(document).find((use) => use.device === now.name && use.command === command);
     if (used !== undefined) throw new ChangeRefused('invalid', used.place, `${now.name}'s ${command} is still used by ${used.where}`);
@@ -2269,6 +2483,15 @@ export function setDeviceCommand(document: Recipe, device: DeviceId, command: st
     const code = change.code === undefined ? own?.code : change.code === 'original' ? undefined : change.code;
     // A command is the device's where its definition has it or the document gives it a code of its own.
     if (defined === false && code === undefined) throw new ChangeRefused('unknown', place, `${now.name} has no command ${command}, and a code is what adds one`);
+    // A command taken away is not sent, so it has no tuning to change: a code of its own gives it back, and so do
+    // `'original'` and a change whose code is `'original'`, which drop the mark with everything else stated of it.
+    if (own?.removed === true && change.code === undefined) {
+      throw new ChangeRefused(
+        'unknown',
+        place,
+        `${now.name}'s ${command} is taken away, and 'original' or a code of its own gives it back`,
+      );
+    }
     const sending = members(own?.sending, change.sending, place, `${now.name}'s ${command}'s sending`);
     entry = code === undefined && sending === undefined ? undefined : { ...stated('code', code), ...stated('sending', sending) };
   }
@@ -2277,6 +2500,324 @@ export function setDeviceCommand(document: Recipe, device: DeviceId, command: st
   else commands[command] = entry;
   const changed: RecipeDevice = { ...without(now, 'commands'), ...stated('commands', Object.keys(commands).length === 0 ? undefined : commands) };
   return { document: finished(withDevice(document, changed), place), effects: [] };
+}
+
+/** Whether a key's action, a screen entry or a step sends one command of one device, by the device's name. */
+const sendsCommand = (step: object, device: string, command: string): boolean =>
+  sendsTo(step, device) && 'command' in step && (step as { command: unknown }).command === command;
+
+/**
+ * A device's own lists of steps, its power, channel tuning and inputs, without the steps that send or hold `command`.
+ * **A list left empty stays**, as a person's list of none, since what it says, that nothing is sent there, is now true;
+ * leaving it out would hand the list back to the definition, whose steps may send the very command taken away.
+ */
+function withoutCommandSteps(device: RecipeDevice, command: string): RecipeDevice {
+
+  const drop = (steps: readonly DriveStep[] | undefined): readonly DriveStep[] | undefined =>
+    steps?.filter((step) => !((step.kind === 'send' || step.kind === 'hold') && step.command === command));
+
+  const power = device.power === undefined ? undefined : {
+    ...device.power,
+    ...stated('on', drop(device.power.on)),
+    ...stated('off', drop(device.power.off)),
+    ...stated('toggle', drop(device.power.toggle)),
+    ...stated('onReset', drop(device.power.onReset)),
+  };
+  const channelTuning = device.channelTuning === undefined ? undefined : {
+    ...device.channelTuning,
+    ...stated('start', drop(device.channelTuning.start)),
+    ...stated('finish', drop(device.channelTuning.finish)),
+    ...stated('greaterTen', drop(device.channelTuning.greaterTen)),
+    ...stated('greaterHundred', drop(device.channelTuning.greaterHundred)),
+  };
+  const inputs = device.inputs === undefined ? undefined : {
+    ...device.inputs,
+    ...stated('list', device.inputs.list?.map((one) => ({ ...one, ...stated('commands', drop(one.commands)) }))),
+    ...stated('next', drop(device.inputs.next)),
+    ...stated('previous', drop(device.inputs.previous)),
+    ...stated('start', drop(device.inputs.start)),
+    ...stated('finish', drop(device.inputs.finish)),
+  };
+
+  return {
+    ...device,
+    ...stated('power', power),
+    ...stated('channelTuning', channelTuning),
+    ...stated('inputs', inputs),
+  };
+
+}
+
+/**
+ * The record of a device's definition, as `definedCommands` finds its commands: the carried definition's, or where it
+ * carries none, the record `archive` holds for its entry. Undefined where nothing says.
+ */
+function definitionRecord(device: RecipeDevice, archive?: CatalogueSource): unknown {
+
+  if (device.definition !== undefined) return device.definition.record;
+  if (archive === undefined) return undefined;
+
+  const slash = device.device.indexOf('/');
+  if (slash <= 0) return undefined;
+
+  try {
+    return archive.device(device.device.slice(0, slash), device.device.slice(slash + 1));
+  } catch {
+    return undefined;
+  }
+
+}
+
+/**
+ * **The lists of a device's definition that still send or hold `command`**, by the words `driveListsOf` names them,
+ * `power on` or `input HDMI 1`: its power, channel tuning and inputs as the catalogue states them, each list counted
+ * only where the person states none over it, since a list the person states is theirs and the definition's is then not
+ * sent. The definition is left as it came, so a command taken away that one of these lists sends is still in it: the
+ * one derivation `setDeviceCommand` reports such a list from and `check` lists it by, so the two cannot disagree.
+ * None where nothing says what the definition holds, or its record states no driving the catalogue reads.
+ */
+function definitionListsSending(
+  device: RecipeDevice,
+  command: string,
+  archive?: CatalogueSource,
+): string[] {
+
+  const record = definitionRecord(device, archive);
+  if (record === undefined) return [];
+
+  let driving: ReturnType<typeof deviceDriving>;
+  try {
+    driving = deviceDriving(record);
+  } catch {
+    return [];
+  }
+
+  // The lists the person states, by name: one of these is theirs, and the definition's of that name is not sent.
+  const theirs = new Set(driveListsOf(device)
+    .filter((one) => one[1] !== undefined)
+    .map((one) => one[0]));
+  // A person's input list is stated whole, so with one stated no input of the definition's is reached at all.
+  const definition: RecipeDevice = {
+    ...device,
+    ...(driving.power === undefined ? {} : { power: driving.power }),
+    ...(driving.channelTuning === undefined ? {} : { channelTuning: driving.channelTuning }),
+    ...(driving.inputs === undefined ? {} : {
+      inputs: {
+        ...driving.inputs,
+        ...stated('list', device.inputs?.list === undefined ? driving.inputs.list : []),
+      },
+    }),
+  };
+  const sends = (step: DriveStep): boolean =>
+    (step.kind === 'send' || step.kind === 'hold') && step.command === command;
+
+  return driveListsOf(definition)
+    .filter((one) => !theirs.has(one[0]) && (one[1] ?? []).some(sends))
+    .map((one) => one[0]);
+
+}
+
+/** The sentence for a list of the definition still sending a command taken away, `definitionListsSending`. */
+function definitionSendsWords(
+  device: string,
+  command: string,
+  list: string,
+): string {
+  return `${device}'s definition sends ${command} in its ${list}, and ${command} is taken away`;
+}
+
+/**
+ * **A command of a device's definition taken away**, `setDeviceCommand` with `'removed'`: the mark in the document,
+ * the definition left as it came, and everything that sent the command settled the way a removal of the device settles
+ * what sent the device's commands, `removedDevice`, each an effect. In order:
+ *
+ * * every place a person's choice names the command, `commandUses`: a key's choice goes back to its default, `removed`;
+ *   a screen entry is taken off, `removed`; a step at an activity's start or end is taken out, `removed`; a step of the
+ *   device's own power, channel tuning or inputs is taken out of its list, `changed`; and a step of a sequence, said
+ *   once per sequence, `changed` where the sequence keeps a step that sends and `removed` where it goes, followed by
+ *   every key, entry and step that ran it, `removed`;
+ * * a code or a tuning the document gave the command, which goes with it, `removed`;
+ * * each list of the definition's own power, channel tuning or inputs that still sends the command, where the person
+ *   states none over it, `missing`, `definitionListsSending`: the definition is left as it came, so nothing here takes
+ *   that step out, and `check` lists it until the person states that list or gives the command back;
+ * * last, every press of the device's own map and of each activity using the device whose answer is otherwise now,
+ *   read off the maps before and after, `changed`, but those already said as a choice going back to its default.
+ *
+ * **No activity is marked as needing attention**: the mark is what a removal of a device sets, and a command taken
+ * away tells its effects as a change of an activity itself does, `pressEffects`.
+ */
+function commandTakenAway(
+  document: Recipe,
+  gone: RecipeDevice,
+  command: string,
+  sources: QuestionSources | undefined,
+): Change {
+
+  const name = gone.name;
+  const id = gone.id!;
+  const place: Place = { kind: 'command', device: id, command };
+  const sends = (step: object): boolean => sendsCommand(step, name, command);
+  const what = `${name}'s ${command}`;
+  const effects: Effect[] = [];
+  const said = new Set<string>();
+
+  for (const use of commandUses(document)) {
+    if (use.device !== name || use.command !== command) continue;
+
+    switch (use.place.kind) {
+      case 'key':
+        effects.push({
+          place: use.place,
+          effect: 'removed',
+          message: `${use.where} sent ${what} and goes back to its default`,
+        });
+        break;
+      case 'screen-item':
+        effects.push({
+          place: use.place,
+          effect: 'removed',
+          message: `${use.where} showed ${what}, which is taken off it`,
+        });
+        break;
+      case 'step':
+        effects.push({
+          place: use.place,
+          effect: 'removed',
+          message: `${use.where} sent ${what}, and is taken out`,
+        });
+        break;
+      case 'command':
+        effects.push({
+          place: use.place,
+          effect: 'changed',
+          message: `${use.where} loses the step that sent ${command}`,
+        });
+        break;
+      case 'sequence-step': {
+        // Said once per sequence, as a removal of the device says it, with what ran it where the sequence goes.
+        const { activity: owner, sequence } = sequenceOf(document, use.place.sequence);
+        if (said.has(sequence.id!)) break;
+
+        said.add(sequence.id!);
+        const goes = !sequence.steps.some((step) => 'device' in step && !sends(step));
+        const where = `activity ${owner.name}'s sequence ${sequence.name}`;
+        const at = sequencePlace(owner, sequence);
+        effects.push(goes
+          ? {
+            place: at,
+            effect: 'removed',
+            message: `${where} sent ${what} alone and goes with it`,
+          }
+          : {
+            place: at,
+            effect: 'changed',
+            message: `${where} loses the steps that sent ${what}`,
+          });
+        if (goes) {
+          for (const run of runsOf(owner, sequence.name, true)) {
+            effects.push({
+              place: run.place,
+              effect: 'removed',
+              message: `${run.where} goes with that sequence`,
+            });
+          }
+        }
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  const own = gone.commands?.[command];
+  if (own !== undefined && own.removed !== true) {
+    effects.push({
+      place,
+      effect: 'removed',
+      message: `the code or the tuning the document gave ${what} goes with it`,
+    });
+  }
+
+  // The document: the mark on the device and its own lists without the command's steps, every owner's choices that
+  // sent it gone, and each activity settled as a removal settles it, a sequence going with its last step that sends.
+  const mark: RecipeDevice = {
+    ...gone,
+    commands: {
+      ...gone.commands,
+      [command]: { removed: true },
+    },
+  };
+  const marked: RecipeDevice = withoutCommandSteps(mark, command);
+
+  // A step of the definition's own power, channel tuning or inputs that sends the command is the definition's, left as
+  // it came, so nothing here can take it out: it is said, as the check says it, so the person can state that list.
+  for (const list of definitionListsSending(marked, command, sources?.archive)) {
+    effects.push({
+      place,
+      effect: 'missing',
+      message: definitionSendsWords(name, command, list),
+    });
+  }
+  const devices = document.devices.map((one): RecipeDevice => {
+    const device = one.id === id ? marked : one;
+    const keys = device.keys?.filter((key) => !sends(key.action));
+
+    return {
+      ...without(device, 'keys', 'screen'),
+      ...stated('keys', keys === undefined || keys.length === 0 ? undefined : keys),
+      // A device's screen is stated whole, so one left empty is still the person's list, and stays.
+      ...stated('screen', device.screen?.filter((item) => !sends(item))),
+    };
+  });
+  const activities = document.activities.map((activity) => settledActivity(activity, undefined, new Set(), sends));
+  const next = finished({ ...document, devices, activities }, place);
+
+  // What the device's own map and each activity using it answer otherwise now, read off the maps as the questions read
+  // them; a press already said as a choice going back to its default is not said twice.
+  const users = document.activities.filter((one) => one.devices.some((used) => used.device === name));
+  const changed = pressesChanged(document, next, users.map((one) => one.id!), sources, [id]);
+  if ('keys' in changed) {
+    // A key's place by its owner, its key and its press, a short press whether or not the place states it.
+    const pressAt = (at: Place): string | undefined => {
+      if (at.kind !== 'key') return undefined;
+
+      return JSON.stringify([at.owner, at.key, at.press ?? 'short']);
+    };
+    const known = new Set(effects.map((one) => pressAt(one.place)));
+    const pressed = (
+      owner: Owner,
+      whose: string,
+      keys: readonly RecipeAttentionKey[],
+    ): Effect[] => keys.flatMap((one): Effect[] => {
+      // Placed as the presses a change of an activity reports are, `pressEffects`, the press always stated.
+      const at: Place = {
+        kind: 'key',
+        owner,
+        key: one.key,
+        press: one.press,
+      };
+      if (known.has(pressAt(at))) return [];
+
+      const was = actionWords(one.was);
+      const now = actionWords(one.now);
+
+      return [{
+        place: at,
+        effect: 'changed',
+        message: `${whose} ${pressWords(one)} sent ${was} and sends ${now} now`,
+      }];
+    });
+
+    const mapped = changed.deviceKeys.get(id) ?? [];
+    effects.push(...pressed({ device: id }, `${name}'s own map's`, mapped));
+    for (const activity of users) {
+      const keys = changed.keys.get(activity.id!) ?? [];
+      effects.push(...pressed({ activity: activity.id! }, `activity ${activity.name}'s`, keys));
+    }
+  }
+
+  return { document: next, effects };
+
 }
 
 /**
@@ -2987,9 +3528,17 @@ function removedDevice(document: Recipe, gone: RecipeDevice, sources: QuestionSo
  * An activity with a device of that name gone from it, where `device` is given, and with the sequences of `goneNames`
  * gone: every sequence left with no step sending a command goes too, and with every gone sequence, each key, screen
  * entry and extra step that ran it. A field left empty is no field, but a screen, which a person states whole.
+ *
+ * **What goes is what `sends`**: a key's action, a screen entry or a step it holds true of. By default everything that
+ * sends to `device`; a command taken away passes its own, every step, entry and key that sends that one command, with
+ * no device gone, `commandTakenAway`.
  */
-function settledActivity(activity: RecipeActivity, device: string | undefined, goneNames: Set<string>): RecipeActivity {
-  const sends = (step: object): boolean => device !== undefined && sendsTo(step, device);
+function settledActivity(
+  activity: RecipeActivity,
+  device: string | undefined,
+  goneNames: Set<string>,
+  sends: (step: object) => boolean = (step) => device !== undefined && sendsTo(step, device),
+): RecipeActivity {
   const sequences = (activity.sequences ?? []).flatMap((one): RecipeSequence[] => {
     if (goneNames.has(one.name)) return [];
     const steps = one.steps.filter((step) => !sends(step));
@@ -3072,6 +3621,8 @@ export function devices(document: Recipe): DeviceSummary[] {
       // A command whose code the document states as learned pulses, decision 43; no definition marks one as learned
       // yet, R11, so that is the only place a learned command can be.
       learned: Object.values(one.commands ?? {}).some((command) => command.code !== undefined && 'learned' in command.code),
+      // As the document records it, and absent where it does not: a source is never guessed, decision 11.
+      ...stated('source', one.definition?.source),
     };
   });
 }
@@ -3131,17 +3682,24 @@ export function sequences(document: Recipe): SequenceSummary[] {
  * A device's commands, by name, in its definition's own order, then any the document's own commands of the device
  * name that the definition does not, in the order they are stated. A command is changed where the document states a
  * code for it, of either kind, and learned where that code is learned pulses, `RecipeDevice.commands`; how it is
- * sent is no change of its code. Refused, as a `RecipeError`, for a device that carries no definition: its commands
- * are in a catalogue and not in the document, and an empty list would say it has none.
+ * sent is no change of its code. **A command taken away is listed, `removed`**, so it can be offered back; no key,
+ * screen or step offers it while it is. Refused, as a `RecipeError`, for a device that carries no definition: its
+ * commands are in a catalogue and not in the document, and an empty list would say it has none.
  */
 export function commands(document: Recipe, device: DeviceId): CommandSummary[] {
   opened(document);
   const one = deviceOf(document, device);
   if (one.definition === undefined) throw new RecipeError(`${one.name} carries no definition, so its commands are not in the document`);
   const own = one.commands ?? {};
+  const removed = removedCommands(one);
   const summary = (name: string): CommandSummary => {
     const code = Object.hasOwn(own, name) ? own[name]!.code : undefined;
-    return { name, changed: code !== undefined, learned: code !== undefined && 'learned' in code };
+    return {
+      name,
+      changed: code !== undefined,
+      learned: code !== undefined && 'learned' in code,
+      removed: removed.has(name),
+    };
   };
   const defined = one.definition.commands.map((command) => command.name);
   // A command the document adds by its name alone would otherwise be missing from the list while it is in the file.
@@ -3149,15 +3707,21 @@ export function commands(document: Recipe, device: DeviceId): CommandSummary[] {
 }
 
 /**
- * The inputs a device can be switched to, by the names an activity chooses one by; none for a device that states
- * no list of them, which is one that can only step through its inputs. Refused as `commands` is for a device that
- * carries no definition.
+ * The inputs a device can be switched to, by the names an activity chooses one by, in order: **the person's list where
+ * the document states one**, `RecipeDevice.inputs`, and the definition's otherwise; none for a device whose inputs state
+ * no list, which is one that can only step through its inputs. Refused as `commands` is for a device that carries no
+ * definition, unless the document states its list of inputs, which is then the whole answer.
+ *
+ * @privateRemarks
+ * R15.
  */
 export function inputs(document: Recipe, device: DeviceId): string[] {
   opened(document);
   const one = deviceOf(document, device);
-  if (one.definition === undefined) throw new RecipeError(`${one.name} carries no definition, so its inputs are not in the document`);
-  return [...(inputNames(one) ?? [])];
+  if (one.definition === undefined && one.inputs?.list === undefined) {
+    throw new RecipeError(`${one.name} carries no definition, so its inputs are not in the document`);
+  }
+  return (inputsOfDevice(one)?.list ?? []).map((input) => input.name);
 }
 
 /**
@@ -3631,10 +4195,33 @@ export function check(document: Recipe, sources?: QuestionSources): Problem[] {
     }
   }
   // A tuning of one command the device does not have: a command with a code of its own is the document's and is had.
+  // A command taken away is held to its definition's commands, `definedCommands`, since it is not among those the
+  // device has once it is gone, and a mark naming none of them takes nothing away. And a list of the definition's own
+  // power, channel tuning or inputs that still sends it is said, `definitionListsSending`, as taking it away said it:
+  // the definition is left as it came, so that step would send a command the person took away.
   for (const device of document.devices) {
     for (const [name, one] of Object.entries(device.commands ?? {})) {
-      if (one.code === undefined && commandsOf(device.name)?.has(name) === false) {
-        say('error', 'unknown-command', { kind: 'command', device: device.id!, command: name }, `${device.name}'s ${name} is tuned, and ${device.name} has no command of that name`);
+      const place: Place = { kind: 'command', device: device.id!, command: name };
+      if (one.removed === true) {
+        if (definedCommands(device, sources?.archive)?.includes(name) === false) {
+          const message = `${device.name}'s ${name} is taken away, and ${device.name}'s definition has no command of that name`;
+          say(
+            'error',
+            'unknown-command',
+            place,
+            message,
+          );
+        }
+        for (const list of definitionListsSending(device, name, sources?.archive)) {
+          say(
+            'error',
+            'unknown-command',
+            place,
+            definitionSendsWords(device.name, name, list),
+          );
+        }
+      } else if (one.code === undefined && commandsOf(device.name)?.has(name) === false) {
+        say('error', 'unknown-command', place, `${device.name}'s ${name} is tuned, and ${device.name} has no command of that name`);
       }
     }
   }

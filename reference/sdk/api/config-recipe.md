@@ -261,8 +261,11 @@ function addDevice(document: Recipe, device: NewDevice): Change
 
 Add a device with its definition, last in the device list, under an id no device of the document has carried.
 The definition is carried in the document, with the protocol definitions its commands are written in, so the setup
-builds and stays editable when no source of devices answers any more. Refused over the model's device count, and
-under a name another device has: the remote lists devices by name, and so does the recipe underneath.
+builds and stays editable when no source of devices answers any more. **Where the definition came from is kept with
+it**, the source the device was fetched from, [`RecipeDefinition.source`](config-types.md#recipedefinition), so a definition taken from Logitech's data
+says so for as long as the document holds it. Refused over the model's device count, under a name another device
+has, since the remote lists devices by name and so does the recipe underneath, and for a device given without the
+source it came from.
 
 Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
@@ -334,6 +337,11 @@ key, a screen entry, a step of a sequence or at a start or end, a step of the de
 of a command it no longer has. Each stays in the document, and [`check`](#recipecheck) lists it until a person chooses again.
 Nothing refreshes on its own. Refused for a definition of another catalogue entry, which is another device and is
 added as one.
+
+**The source is written again**, from the device given, since the definition the document carries is that source's
+now. A person's inputs and the commands they took away stay, as every other choice does: a command taken away that
+the new definition has stays taken away, and one it lacks is reported `missing`, as is every activity switched to an
+input the device's inputs no longer have.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`CarriedDevice`](config.md#carrieddevice), [`recipe.Change`](#recipechange).
 
@@ -411,34 +419,61 @@ function setDevice(document: Recipe, device: DeviceId, changes: DeviceChanges): 
 
 Change a device, member by member: its name, which follows the device everywhere the document names it, since
 underneath the recipe names a device by its name, and that is the toolkit keeping the whole consistent and not an
-effect to report; whether it stays on between activities and its device key; and its power, timing, and channel tuning, each a person's member standing over the catalogue's, [`DeviceChanges`](#recipedevicechanges). **This writes
-the document**: whether the model's build reads a stated timing, power or tuning is what [`check`](#recipecheck) lists, so a person's
-choice is kept while the build for their model catches up.
+effect to report; whether it stays on between activities and its device key; and its power, timing, inputs and
+channel tuning, each a person's member standing over the catalogue's, [`DeviceChanges`](#recipedevicechanges). **This writes the document**:
+whether the model's build reads a stated timing, power, inputs or tuning is what [`check`](#recipecheck) lists, so a person's choice
+is kept while the build for their model catches up.
 
-Not built yet: its inputs, on every model; and a device key, for a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof)
-shows by leaving out its `properties.family`.
+**Its inputs** are kept apart from its definition, so a definition fetched again replaces none of them. A step of
+them names a command of the device, as a step of its power does. Every activity the change leaves switching the
+device to an input it no longer has is an effect, `missing`, at that activity's device, and [`check`](#recipecheck) lists it until a
+person chooses again.
+
+Not built yet: a device key, for a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its
+`properties.family`.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recipe.DeviceChanges`](#recipedevicechanges), [`recipe.Change`](#recipechange).
 
 ### `recipe.setDeviceCommand`
 
 ```ts
-function setDeviceCommand(document: Recipe, device: DeviceId, command: string, change: CommandChange | 'original' | 'removed'): Change
+function setDeviceCommand(
+  document: Recipe,
+  device: DeviceId,
+  command: string,
+  change: CommandChange | 'original' | 'removed',
+  sources?: QuestionSources,
+): Change
 ```
 
 Change one command of a device, in the document's own commands of it, [`RecipeDevice.commands`](config.md#recipedevice): a code
 of its own, replacing the definition's or adding a command the definition lacks; how that one command is sent, member
 by member; `'original'` to drop both and send the definition's code as the definition sends it; and `'removed'` to
-take away a command the document added. **This writes the document**: whether the model's build reads a stated code
-or tuning is what [`check`](#recipecheck) lists.
+take a command away. **This writes the document**: whether the model's build reads a stated code, tuning or a command
+taken away is what [`check`](#recipecheck) lists.
 
-Refused: a tuning of a command the device does not have, where its definition says which it has; `'original'` of a
-command the document added, which has no original; and `'removed'` of a command still used, naming where, since the
-key or the step that sends it is a person's choice that only they can replace.
+**A command of the device's definition taken away** is marked in the document, [`RecipeCommand.removed`](config.md#recipecommand), and the
+definition is left as it came, so fetching it again keeps it taken away. Everything that sent it is settled as a
+removal of the device settles what sent the device's commands, each an effect at its place: a key's choice goes back
+to its default; a screen entry is taken off; a step of a sequence goes, and a sequence left with no step that sends
+goes with every key, entry and step that ran it; a step at an activity's start or end is taken out; and a step of the
+person's power, channel tuning or inputs is taken out of its list. A code or a tuning the document gave the
+command goes with it. A list of the definition's own power, channel tuning or inputs that still sends it, where the
+person states none over it, is an effect, `missing`, and [`check`](#recipecheck) lists it, since the definition is left as it came
+and nothing takes that step out. Last, every press of the device's own map and of each activity that uses the device whose
+default answer changes, since a command taken away is offered by no default, read off the maps with `sources` as the
+questions read them, each an effect at its key; none where the model's maps are not built or a device's commands
+cannot be read. `'original'` gives it back, and so does a code of its own, which it is then sent with.
 
-Not built yet: `'removed'` of a command of the device's definition itself, which the document has no field for.
+**A command the document added** is taken away whole, and refused while used, naming where, since the key or the
+step that sends it is a person's choice that only they can replace.
 
-Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recipe.CommandChange`](#recipecommandchange), [`recipe.Change`](#recipechange).
+Refused: a tuning of a command the device does not have or that is taken away, where its definition says which it
+has; `'original'` of a command the document added, which has no original; and `'removed'` of a command the device
+neither defines nor is given, which includes every command of a device carrying no definition but those the document
+added.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recipe.CommandChange`](#recipecommandchange), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.Change`](#recipechange).
 
 ### `recipe.setFavourites`
 
@@ -607,8 +642,9 @@ function commands(document: Recipe, device: DeviceId): CommandSummary[]
 A device's commands, by name, in its definition's own order, then any the document's own commands of the device
 name that the definition does not, in the order they are stated. A command is changed where the document states a
 code for it, of either kind, and learned where that code is learned pulses, [`RecipeDevice.commands`](config.md#recipedevice); how it is
-sent is no change of its code. Refused, as a [`RecipeError`](config.md#recipeerror), for a device that carries no definition: its commands
-are in a catalogue and not in the document, and an empty list would say it has none.
+sent is no change of its code. **A command taken away is listed, `removed`**, so it can be offered back; no key,
+screen or step offers it while it is. Refused, as a [`RecipeError`](config.md#recipeerror), for a device that carries no definition: its
+commands are in a catalogue and not in the document, and an empty list would say it has none.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recipe.CommandSummary`](#recipecommandsummary).
 
@@ -638,9 +674,10 @@ Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recip
 function inputs(document: Recipe, device: DeviceId): string[]
 ```
 
-The inputs a device can be switched to, by the names an activity chooses one by; none for a device that states
-no list of them, which is one that can only step through its inputs. Refused as [`commands`](#recipecommands) is for a device that
-carries no definition.
+The inputs a device can be switched to, by the names an activity chooses one by, in order: **the person's list where
+the document states one**, [`RecipeDevice.inputs`](config.md#recipedevice), and the definition's otherwise; none for a device whose inputs state
+no list, which is one that can only step through its inputs. Refused as [`commands`](#recipecommands) is for a device that carries no
+definition, unless the document states its list of inputs, which is then the whole answer.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid).
 
@@ -889,7 +926,12 @@ interface DeviceChanges {
   readonly keptOnBetweenActivities?: boolean;
   /** How it is powered, the catalogue's members and `alwaysOn`, a device never switched off. */
   readonly power?: MemberChanges<RecipeDevicePower> | 'default';
-  readonly inputs?: DeviceInputs | 'default';
+  /**
+   * Which inputs it has and how it changes them, in the catalogue's own member names, `DeviceInputs`: `list`, each
+   * input by the name an activity chooses it by with the steps that reach it, stated whole; and `next`, `previous`,
+   * `start`, `finish`, `type` and `canSkip`. Each step names a command of the device.
+   */
+  readonly inputs?: MemberChanges<DeviceInputs> | 'default';
   /** The delays and the repeat counts, in the catalogue's own member names, `DeviceTiming`. */
   readonly timing?: MemberChanges<DeviceTiming> | 'default';
   /** How a channel number is entered, its steps naming the device's commands by name. */
@@ -1095,10 +1137,13 @@ interface CommandSummary {
   readonly name: string;
   readonly changed: boolean;
   readonly learned: boolean;
+  readonly removed: boolean;
 }
 ```
 
-One command of a device: its name, and whether a person changed its code or learned it.
+One command of a device: its name, whether a person changed its code or learned it, and whether a person took it
+away. A command taken away is still listed, so an application can offer it back, [`setDeviceCommand`](#recipesetdevicecommand) with
+`'original'`; nothing else in the document offers or sends it.
 
 ### `recipe.CommandTuningAnswer`
 
@@ -1158,6 +1203,13 @@ interface DeviceSummary {
   readonly type?: string;
   /** Whether any of its commands was learned rather than taken from a catalogue. */
   readonly learned: boolean;
+  /**
+   * Where its definition came from, as the document records it, `RecipeDefinition.source`: the name of the source it
+   * was fetched from, `archive` for `archiveSourceAt`'s results, Logitech's own device definitions, which are never
+   * shared. Absent where the document does not say: a device carrying no definition, or one carried before the
+   * document recorded where definitions came from.
+   */
+  readonly source?: string;
 }
 ```
 

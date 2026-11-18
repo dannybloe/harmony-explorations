@@ -7,7 +7,7 @@
 import { u24 } from '../../support/bytes.ts';
 import { namedContentEnd } from '../../container/coverage.ts';
 import {
-  fontsBySize, HARD_KEYS, LABEL_WIDTH, LABEL_WRAP_WIDTH, ladderOf, pageCounter, sizeOfSet, TITLE_RUNG, wrapAtSpaces,
+  fontsBySize, HARD_KEYS, LABEL_WIDTH, labelLines, ladderOf, pageCounter, sizeOfSet, TITLE_RUNG,
 } from './devicemode.ts';
 import { Writer } from '../../container/emit.ts';
 import { activityKeyedRecords } from './activityscreen.ts';
@@ -78,14 +78,17 @@ import { OUR_LOOK_SKINS } from './backgrounds.ts';
  * line wider than a corner holds, draw it in the first of `smaller` that can, or refuse it. Returns the
  * font and the glyph codes per line, one or two.
  *
- * **The rule is `devicemode.ts`'s**, section 330: a label with no space stays whole, one no wider than
- * `LABEL_WRAP_WIDTH` stays whole, and a wider one is broken by `wrapAtSpaces`, measured here in the
- * configuration's own label font rather than in a size's table. Its two numbers were constants of this
- * file, 58 and 59, measured over the 13 Logitech compiles' corner labels by section 323, until section
- * 330 made them the ones section 325 measured over device mode pages; both measurements are on
- * `LABEL_WRAP_WIDTH`'s docstring. A two line label's lines sit `TWO_LINE_RISE` apart, 25 and 40 in the
- * top row and 75 and 90 in the bottom, on all 880 such labels section 323 counted, which is the label
- * font's line height and also had a copy here.
+ * **The rule is `devicemode.ts`'s, `labelLines`**, section 330: a label no wider than `LABEL_WRAP_WIDTH` stays
+ * whole, a wider one with spaces is broken by `wrapAtSpaces`, and a wider one with no space is split at its first
+ * word boundary, `labelBreak`, as a device page splits it, measured here in the configuration's own label font
+ * rather than in a size's table. A label with no space and no word boundary stays whole up to `LABEL_WIDTH`. Splitting
+ * a name with no space is what Logitech's working screens do: they draw the LG TV's `SmartMenu` as `Smart` over `Menu`,
+ * as its device page does. Section 323's census cannot show it, since it read each label back with its two lines
+ * joined by a space, so a name split at a word boundary counts there as one broken at a space. Its two
+ * numbers, 58 and 59, are the device mode pages' of section 325 and agree with section 323's corner labels;
+ * both measurements are on `LABEL_WRAP_WIDTH`'s docstring. A two line label's lines sit `TWO_LINE_RISE`
+ * apart, 25 and 40 in the top row and 75 and 90 in the bottom, on all 880 such labels section 323
+ * counted, which is the label font's line height.
  *
  * **A label its font cannot hold goes down a size**, `smaller`: the compiler
  * draws `Antenna`, 60 pixels in the page's font, in another font, section 323, the one such corner label
@@ -106,9 +109,8 @@ export function fourSlotLabelLines(
     // one below or to the refusal in the page's own font.
     if (one !== font && !spellsIn(map, c, oneSet, label, one)) continue;
     const width = (text: string): number => textWidth(c, oneSet, codesFor(map, c, oneSet, text, one));
-    const lines = !label.includes(' ') || width(label) <= LABEL_WRAP_WIDTH
-      ? [label]
-      : wrapAtSpaces(label, width) as string[];
+    // Where it cannot break at all, it is tried whole, and the width check below sends it a size down or refuses it.
+    const lines = labelLines(label, width) ?? [label];
     const tooWide = lines.find((line) => width(line) > LABEL_WIDTH);
     if (lines.length <= 2 && tooWide === undefined) {
       return { font: one, lines: lines.map((line) => codesFor(map, c, oneSet, line, one)) };

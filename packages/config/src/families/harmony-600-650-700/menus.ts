@@ -276,13 +276,26 @@ export function growFourSlotMenu(
   // Where the builder places the label, one line in the caller's font.
   const placed = menuLabelPlaces(current, layout.rows, layout.used, { font, lines: [[...codes]] })[0];
   if (placed === undefined) throw new ComposeError('a label was placed nowhere');
+  const insertAt = (program[bar] as ScreenInstruction).start;
+  const reselectAt = insertAt + (program[bar] as ScreenInstruction).length;
   // A font select only where the page has another font in effect at the bar: the compiler never
   // selects the font already selected, 0 of the 820 selects on the four arch 14 configurations.
   const inEffect = program.slice(0, bar).findLast((one) => one.opcode === SCREEN_SELECT_FONT)?.operands[0];
-  const drawn = new Uint8Array([
-    ...(inEffect === font ? [] : [SCREEN_SELECT_FONT, font]),
-    SCREEN_TEXT_INLINE, placed.x, placed.y, ...codes, 0,
-  ]);
+  const fontSelect = inEffect === font ? [] : [SCREEN_SELECT_FONT, font];
+  // The label inline, or on the activity menu by reference where an inline copy of its letters already sits above
+  // it, `labelHomeAbove`.
+  // The reference's address is written once the insertions below it have moved that copy.
+  const key = codes.join(',');
+  const above = labelHomeAbove(
+    kind,
+    inlineHomes(current),
+    codes,
+    current.flashBase + insertAt,
+  );
+  const label = above === undefined
+    ? [SCREEN_TEXT_INLINE, placed.x, placed.y, ...codes, 0]
+    : [SCREEN_TEXT_AT, placed.x, placed.y, 0, 0, 0];
+  const drawn = new Uint8Array([...fontSelect, ...label]);
   // The font the bottom word is drawn in, which the label must not take from it: a page whose title and
   // bottom word share a font selects none before the word, which on an empty menu of ours, the only page
   // with no label, leaves the label's font in effect there. So the word's font is selected again after the
@@ -291,8 +304,6 @@ export function growFourSlotMenu(
   const wordFont = program.slice(0, bar).findLast((one) => one.opcode === SCREEN_SELECT_FONT)?.operands[0];
   const reselect = font !== wordFont && tail[0]?.opcode !== SCREEN_SELECT_FONT && wordFont !== undefined
     ? new Uint8Array([SCREEN_SELECT_FONT, wordFont]) : new Uint8Array(0);
-  const insertAt = (program[bar] as ScreenInstruction).start;
-  const reselectAt = insertAt + (program[bar] as ScreenInstruction).length;
   if (reselect.length > 0) {
     const reselectHole = relocate(current, reselectAt, reselect.length);
     reselectHole.bytes.set(reselect, reselectAt);
@@ -301,6 +312,14 @@ export function growFourSlotMenu(
   const programHole = relocate(current, insertAt, drawn.length);
   programHole.bytes.set(drawn, insertAt);
   current = parse(programHole.bytes);
+  if (above !== undefined) {
+    // The copy is still the one inline copy of these letters, now higher by what went in below it; the reference
+    // points at it where it is now, and the page check below reads the label back through it.
+    const home = inlineHomes(current).get(key);
+    if (home === undefined) throw new ComposeError(`the inline copy a label of menu ${menu} points at was lost`);
+    current.blob.set(new Writer(3).u24(home).bytes, insertAt + fontSelect.length + 3);
+    current = parse(current.blob);
+  }
 
   // The background the page draws now, built, and read after the insertion so no address is stale.
   const chrome = fourSlotMenuChrome(current, kind);
@@ -339,10 +358,51 @@ export const FOUR_SLOT_MAX_PAGES = 9;
  * the title and the bottom word, and the ones it draws inline, the counter and the label. The two
  * inline kinds are section 312's kept difference, and were section 294's until an activity's own list
  * was built, section 352, which points every text it can: `paginateFourSlot` restates every counter
- * through `pageTexts`, which keeps the borrowers of an inline text it changes, and a new label has no
- * copy anywhere to point at.
+ * through `pageTexts`, which keeps the borrowers of an inline text it changes, and a new label has
+ * a copy to point at only where `labelHomeAbove` finds one.
  */
 const NEW_PAGE_POINTED: ReadonlySet<string> = new Set(['title', 'bottom']);
+
+/**
+ * **The inline copy an activity menu row written at flash address `at` points at**, or undefined where it is drawn
+ * inline: an inline copy of the same letters at or above `at`, which is where the row would otherwise become the lower
+ * copy. A device list's label, any `kind` but the activity menu, is always drawn inline.
+ *
+ * Why: every text drawn more than once is drawn inline once, at its lowest copy, and pointed at from everywhere else,
+ * and the start up screens are checked against that each time an activity is composed, `assertTextsAtHome`. An
+ * activity's start up screen is composed before its menu row, and it draws inline whatever it is first to draw,
+ * such as the second line of a title that wraps, `Muziekzender` alone under `Starting`, or `Muziek` under `Starting
+ * Klassiek`. The menu's pages sit below the start up screens, so a row of the same letters written inline there would
+ * be the lowest copy, and the next activity's check would find the start up screen's copy away from it. Pointing the
+ * row at the copy already drawn keeps that copy the one inline copy. A device list's labels are device names, which
+ * no start up screen draws on its own line, so the case is the activity menu's alone, and the device lists keep their
+ * labels inline.
+ *
+ * **The form is a text by reference pointing up, which Logitech's compiles do not hold**: theirs all point down, and
+ * none holds a start up title line that is also a menu row, `startuptitlewrap.test.ts` in the config tests. Only a
+ * build from a document lays the texts out again once the composers are done, `withScreenTexts` in its assembly, the
+ * lowest copy inline and every other pointing down at it, so the configuration it writes holds the row inline and the
+ * start up screen's line by reference, Logitech's form. A caller that composes an activity and its row with the
+ * composers and writes the result as it is keeps the reference pointing up. The reader here takes the letters at the
+ * address a reference names whichever side they lie; what the remote's firmware does with one pointing up is not read.
+ *
+ * **The copy cannot leave while the row points at it, on this family.** Nothing removes an activity from a Harmony
+ * 600, 650 or 700 configuration in place: a removal is a change to the document and a build of it, which lays every
+ * text out again. The one generic remover of modes, `dropModes`, refuses the start up screen while the activity's
+ * start still enters it.
+ */
+function labelHomeAbove(
+  kind: FourSlotMenuKind,
+  homes: ReadonlyMap<string, number>,
+  codes: readonly number[],
+  at: number,
+): number | undefined {
+
+  if (kind !== 'activity menu') return undefined;
+  const home = homes.get(codes.join(','));
+  return home !== undefined && home >= at ? home : undefined;
+
+}
 
 /**
  * A new last page on an arch 14 menu whose last page is full, holding the one item being added, and
@@ -446,9 +506,31 @@ export function openFourSlotMenuPage(
       number: total, total, titleFont, counterFont, labels: [{ font, lines: [[...codes]] }],
     });
     const homes = inlineHomes(now);
+    // The page goes in at the menu's own entry, `appendModePage`, so an inline copy at or above the entry is one the
+    // new label would otherwise sit below: an activity menu's label points at it, `labelHomeAbove`, and the title and
+    // the bottom word point at their copies wherever they are.
+    const entry = modeRecords(now)?.[menu]?.address;
+    if (entry === undefined) throw new ComposeError(`menu ${menu} stopped reading`);
+    const home = (part: Extract<MenuPart, { op: 'text' }>): number | undefined => {
+      if (part.role === 'label') {
+        return labelHomeAbove(
+          kind,
+          homes,
+          part.codes,
+          entry,
+        );
+      }
+      return NEW_PAGE_POINTED.has(part.role) ? homes.get(part.codes.join(',')) : undefined;
+    };
+    const bytesOf = (shifted: (address: number) => number): Uint8Array => menuPartsBytes(
+      parts,
+      home,
+      (one) => [...new Writer(3).u24(shifted(one)).bytes],
+    );
+
     return {
-      length: menuPageBytes(parts, homes, NEW_PAGE_POINTED, (address) => address).length,
-      build: (shifted) => menuPageBytes(parts, homes, NEW_PAGE_POINTED, shifted),
+      length: bytesOf((address) => address).length,
+      build: bytesOf,
     };
   });
 

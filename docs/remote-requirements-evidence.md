@@ -210,19 +210,19 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R15 Set how a device changes inputs and which inputs it has.
 
-* **Harmony One**, open, waiting on the FHSDK and its family: Direct inputs come from the catalogue; how a device changes inputs cannot be set, and inputs through a menu are refused.
-* **Harmony 600**, open, waiting on the FHSDK and its family: Direct inputs ran on the 600; inputs chosen through a menu are refused, and a recipe cannot state a device's inputs.
-* **Harmony 650**, open, waiting on the FHSDK and its family: Direct and stepped inputs compose, inputs chosen through a menu are refused, and no test note shows an input on the 650.
-* **Harmony 700**, open, waiting on the FHSDK and its family: Direct and stepped inputs ran on the 700, but inputs chosen through a menu are refused by the composer.
-* **Harmony 525**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 525.
-* **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 515.
-* **Harmony 885**, open, waiting on the FHSDK and its family: A composed device's inputs are refused on the 885.
-* **Harmony 785**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 785.
-* **Harmony 300**, open, waiting on the FHSDK and its family: Inputs come from the catalogue only; how a device changes input cannot be set, and a stepping input is refused.
-* **Harmony 350**, open, waiting on the FHSDK and its family: Direct inputs work; an input that steps or mixes codes and states is refused.
-* **Harmony Touch**, open, waiting on the FHSDK: A device's inputs and how it changes them come only from its catalogue entry; nothing lets them be set.
-* **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing sets a device's inputs in an Elite's setup.
-* **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing sets a device's inputs in a hub's setup.
+* **Harmony One**, open, waiting on the FHSDK and its family: Direct inputs come from the catalogue; how a device changes inputs cannot be set, and inputs through a menu are refused. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony 600**, open, waiting on the FHSDK and its family: Direct inputs ran on the 600, and inputs chosen through a menu are refused. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony 650**, open, waiting on the FHSDK and its family: Direct and stepped inputs compose, inputs chosen through a menu are refused, and no test note shows an input on the 650. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony 700**, open, waiting on the FHSDK and its family: Direct and stepped inputs ran on the 700, but inputs chosen through a menu are refused by the composer. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony 525**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 525. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 515. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony 885**, open, waiting on the FHSDK and its family: A composed device's inputs are refused on the 885. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony 785**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 785. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony 300**, open, waiting on the FHSDK and its family: Inputs come from the catalogue only; how a device changes input cannot be set, and a stepping input is refused. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony 350**, open, waiting on the FHSDK and its family: Direct inputs work; an input that steps or mixes codes and states is refused. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony Touch**, open, waiting on the FHSDK: A device's inputs and how it changes them come only from its catalogue entry in a build. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing sets a device's inputs in an Elite's setup. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing sets a device's inputs in a hub's setup. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
 
 ### R16 Set a device's delays, and put them back to their defaults.
 
@@ -274,19 +274,19 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R19 Add, fix and remove a device's command, and put a fixed one back to its original code.
 
-* **Harmony One**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
-* **Harmony 600**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
-* **Harmony 650**, open, waiting on the FHSDK: Commands can be chosen when composing a device; the toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
-* **Harmony 700**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
-* **Harmony 525**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
-* **Harmony 515**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
-* **Harmony 885**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
-* **Harmony 785**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
-* **Harmony 300**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
-* **Harmony 350**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
-* **Harmony Touch**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
-* **Harmony Elite**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
-* **Harmony Hub**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back, but no build reads a command's own code yet, and taking away a command of the definition is not built.
+* **Harmony One**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony 600**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony 650**, open, waiting on the FHSDK: Commands can be chosen when composing a device; the toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony 700**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony 525**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony 515**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony 885**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony 785**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony 300**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony 350**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony Touch**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony Elite**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony Hub**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
 
 ### R20 Export and import codes as Pronto Hex.
 

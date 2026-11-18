@@ -37,7 +37,14 @@
  * Touch family's reader of it, for the converter and for the tests that rebuild what was sent to a remote from it.
  */
 import type { Model } from '@freeharmony-sdk/base/models';
-import type { DeviceChannelTuning, DevicePower, DeviceTiming, DriveStep } from '../catalogue/driving.ts';
+import type {
+  DeviceChannelTuning,
+  DeviceInput,
+  DeviceInputs,
+  DevicePower,
+  DeviceTiming,
+  DriveStep,
+} from '../catalogue/driving.ts';
 import { ACTIVITY_ROLE_NAMES, type ActivityRoleName } from '../compose/activityroles.ts';
 import type { Pulse } from '../infrared/irframe.ts';
 import { notBuilt } from '../support/contract.ts';
@@ -133,6 +140,18 @@ export interface RecipeDevice {
    */
   readonly timing?: Partial<DeviceTiming>;
   /**
+   * A person's statement of the device's inputs, in the catalogue's own shape, `DeviceInputs`: which inputs it has, by
+   * the names an activity chooses one by, with the steps that reach each, and the steps that move between them, `next`,
+   * `previous`, `start` and `finish`. **Member by member, as `timing` is**: each member stated stands over the
+   * definition's, and each one left out keeps the definition's. `list` is stated whole, an empty list for a device with
+   * no input to choose. Kept apart from `definition` so that fetching the definition again replaces nothing a person
+   * chose. Version 2.
+   *
+   * @privateRemarks
+   * R15; decision 43.
+   */
+  readonly inputs?: Partial<DeviceInputs>;
+  /**
    * A person's choice of how the device is powered: the catalogue's own members, `DevicePower`, each given
    * standing over the catalogue's, and `alwaysOn`, a device that is never switched off, which the catalogue does not
    * state. Kept on between activities is `poweredOnBetweenActivities`, the field version 1 has. Version 2.
@@ -160,8 +179,8 @@ export interface RecipeDevice {
   readonly screen?: readonly RecipeScreenCommand[];
   /**
    * A person's changes to single commands of the device, by command name: a code replacing the definition's,
-   * and the sending part, which is room only: nothing builds it yet. Kept apart from `definition` for the same reason
-   * as `timing`. Version 2.
+   * the sending part, which is room only: nothing builds it yet, and a command of the definition taken away. Kept apart
+   * from `definition` for the same reason as `timing`, so the definition stays as it came. Version 2.
    *
    * @privateRemarks
    * R19.
@@ -197,10 +216,59 @@ export interface RecipeSending {
   readonly leadInMs?: number;
 }
 
-/** One command a person changed, `RecipeDevice.commands`: a code of its own, how it is sent, or both. */
+/**
+ * One command a person changed, `RecipeDevice.commands`: a code of its own, how it is sent, or both; or, for a command
+ * of the device's definition, the mark that it is taken away.
+ */
 export interface RecipeCommand {
   readonly code?: RecipeCommandCode;
   readonly sending?: RecipeSending;
+  /**
+   * **Taken away**: the definition has this command and the person does not want it. Stated only as `true`, and
+   * alone, since a command taken away has no code and is not sent. The definition is left as it came, so fetching it
+   * again keeps the command taken away, and dropping the mark gives the command back. A device's commands, its default
+   * keys and screen among them, are its definition's without the ones taken away, `removedCommands`. Version 2.
+   *
+   * @privateRemarks
+   * R19.
+   */
+  readonly removed?: true;
+}
+
+/**
+ * **The commands of a device the document takes away**, `RecipeCommand.removed`, by name: the one reading of the
+ * mark, which the toolkit's changes, its questions and its check ask, and the maps a key's default is derived from,
+ * `resolveMaps`, so none of them offers a command the person took away.
+ */
+export function removedCommands(device: RecipeDevice): ReadonlySet<string> {
+
+  const marked = Object
+    .entries(device.commands ?? {})
+    .filter((entry) => entry[1].removed === true)
+    .map((entry) => entry[0]);
+
+  return new Set(marked);
+
+}
+
+/**
+ * **A device's inputs as a build would drive them**: the definition's, `catalogue`, with each member a person states
+ * in `RecipeDevice.inputs` standing over it, member by member. Undefined where neither states any. The one reading of
+ * the two together, which the toolkit's questions and its check ask, so the inputs an activity is held to are the ones
+ * a person sees.
+ *
+ * @privateRemarks
+ * R15.
+ */
+export function inputsOver(
+  catalogue: DeviceInputs | undefined,
+  stated: Partial<DeviceInputs> | undefined,
+): Partial<DeviceInputs> | undefined {
+
+  if (catalogue === undefined && stated === undefined) return undefined;
+
+  return { ...catalogue, ...stated };
+
 }
 
 /** A device's definition carried in a recipe, `RecipeDevice.definition`. */
@@ -209,6 +277,19 @@ export interface RecipeDefinition {
   readonly record: Readonly<Record<string, unknown>>;
   /** The commands of the codeset the record names, each its name and its keycode, the protocol and the numbers it sends. */
   readonly commands: readonly { readonly name: string; readonly keycode: string }[];
+  /**
+   * **Where the definition came from**: the name of the source it was fetched from, as the search names a result's
+   * origin, `DeviceSource.name`. `archive` names `archiveSourceAt`'s results, Logitech's own device definitions, which
+   * are Logitech's data: usable on the machine that fetched them and on the person's own remote, and never shared with
+   * anyone else. Written by `recipe.addDevice` and `recipe.refreshDevice` from the device they are given. **Absent means
+   * not known**, as in a document saved before the field existed: nothing fills it in by guessing, since a guess is
+   * exactly what the field is there to rule out. Version 2.
+   *
+   * @privateRemarks
+   * Decision 11 asks every definition to carry its provenance from the first version; decision 15 rules that one taken
+   * from the archive is never shared.
+   */
+  readonly source?: string;
 }
 
 /**
@@ -373,8 +454,10 @@ const extraSteps = (which: string) => (value: unknown): VersionTwoPart[] => {
  * the settings; a device's timing in the members its composer writes, `TIMING_READ_BY_DOCUMENTS`, its being
  * always on, its channel tuning and its screen; an activity's opening screen, favourites, power order, extra steps but
  * one running a sequence, sequences, a screen entry's label and a sequence named on its screen, and a double press,
- * which its gestures have. **What it does not**: the rest of a device's timing and power, a command's code and how it is
- * sent, which its composer writes nothing of, and a device key's double press, which no key of a device's map has.
+ * which its gestures have. **What it does not**: the rest of a device's timing and power, a person's inputs, a
+ * command's code, how it is sent and a command taken away, which its composer writes nothing of, and a device key's
+ * double press, which no key of a device's map has. A definition's source is read by no build and refused by none,
+ * since it changes no byte a remote receives.
  * The compiled families' builds read none of it yet, but for the two every build reads, decision 44: an activity
  * switched off, R92, which `takingPart` reads before any family builds, and an activity's mark of needing attention,
  * R93, which changes no build.
@@ -405,16 +488,31 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
       ];
     },
   },
+  // A person's inputs: no build reads them yet, each family's composer and the Harmony Touch's reading the definition's
+  // inputs from the catalogue, so every build refuses a document stating them rather than build the definition's in
+  // their place.
+  { owner: 'device', member: 'inputs', requirements: [15], parts: entire('inputs', 15) },
   { owner: 'device', member: 'channelTuning', requirements: [18], parts: entire('channel tuning', 18, DOCUMENTS) },
   { owner: 'device', member: 'screen', requirements: [35], parts: entire('screen', 35, DOCUMENTS) },
   {
+    // A command taken away waits on R19 with a command's code: no build leaves a command of the definition out yet,
+    // so every build refuses a document taking one away rather than send it.
     owner: 'device', member: 'commands', requirements: [19, 89],
     parts: (value) => Object.entries(value as Readonly<Record<string, RecipeCommand>>).flatMap(([name, command]) => [
       ...(command.code === undefined ? [] : [{ what: `command ${name}'s code`, requirement: 19 }]),
       ...(command.sending === undefined ? [] : [{ what: `command ${name}'s sending`, requirement: 89 }]),
+      ...(command.removed === true ? [{ what: `command ${name}, taken away`, requirement: 19 }] : []),
     ]),
   },
   { owner: 'device', member: 'keys', form: 'double', requirements: [40], parts: doubles() },
+  // Where a carried definition came from changes no byte a remote receives, so no build has anything to read in it.
+  {
+    owner: 'device',
+    member: 'definition',
+    form: 'source',
+    requirements: ['none'],
+    parts: (value) => ((value as RecipeDefinition).source === undefined ? [] : [{ what: 'definition\'s source', requirement: 'none' }]),
+  },
   { owner: 'activity', member: 'opensOn', requirements: [91], parts: entire('opening screen', 91, DOCUMENTS) },
   { owner: 'activity', member: 'favourites', requirements: [45], parts: entire('hold on the favourites', 45, DOCUMENTS) },
   { owner: 'activity', member: 'powerOrder', requirements: [90], parts: entire('power order', 90, DOCUMENTS) },
@@ -1203,13 +1301,28 @@ function sendingOf(value: unknown, what: string): RecipeSending {
   };
 }
 
-/** A device's changed commands, `RecipeDevice.commands`, by command name; `what` names the device. */
+/**
+ * A device's changed commands, `RecipeDevice.commands`, by command name; `what` names the device. A command taken away
+ * is `{ removed: true }` and nothing else: a code or a tuning beside the mark would say the command is both gone and
+ * sent, and `false` is said by leaving the mark out.
+ */
 function commandsOf(value: unknown, what: string): Record<string, RecipeCommand> {
   const all = something(object(value, `${what}'s commands`), `${what}'s commands`);
   const out: Record<string, RecipeCommand> = {};
   for (const [name, one] of Object.entries(all)) {
     const at = `${what}'s command ${keyName(name, `${what}'s commands`)}`;
-    const c = something(fields(one, at, [], ['code', 'sending']), at);
+    const c = something(fields(one, at, [], ['code', 'sending', 'removed']), at);
+
+    if (c.removed !== undefined) {
+      if (c.removed !== true) throw new RecipeError(`${at} is taken away only as true, and kept is said by leaving the mark out`);
+      if (c.code !== undefined || c.sending !== undefined) {
+        throw new RecipeError(`${at} is taken away and states a code or a sending beside it, and a command taken away is not sent`);
+      }
+
+      out[name] = { removed: true };
+      continue;
+    }
+
     out[name] = {
       ...(c.code === undefined ? {} : { code: commandCodeOf(c.code, `${at}'s code`) }),
       ...(c.sending === undefined ? {} : { sending: sendingOf(c.sending, `${at}'s sending`) }),
@@ -1401,16 +1514,77 @@ function attentionOf(value: unknown, what: string): RecipeAttention[] {
   });
 }
 
-/** A carried definition: a record naming its codeset, and commands each a name and a keycode. */
-function definitionOf(value: unknown, what: string): RecipeDefinition {
-  const d = fields(value, what, ['record', 'commands']);
+/**
+ * A carried definition: a record naming its codeset, commands each a name and a keycode, and in version 2 the name of
+ * the source it came from, a form of version 2 inside a member version 1 has, gated where it is read.
+ */
+function definitionOf(value: unknown, what: string, version: number): RecipeDefinition {
+  const d = fields(value, what, ['record', 'commands'], ['source']);
   const record = object(d.record, `${what}'s record`);
   text(record.codeset, `${what}'s record's codeset`);
   const commands = list(d.commands, `${what}'s commands`).map((one, k) => {
     const c = fields(one, `${what}'s command ${k + 1}`, ['name', 'keycode']);
     return { name: text(c.name, `${what}'s command ${k + 1}'s name`), keycode: text(c.keycode, `${what}'s command ${k + 1}'s keycode`) };
   });
-  return { record, commands };
+
+  if (d.source === undefined) return { record, commands };
+
+  formOfVersionTwo(version, 'device', 'definition', 'source', `${what}'s source`);
+
+  return {
+    record,
+    commands,
+    source: text(d.source, `${what}'s source`),
+  };
+
+}
+
+/**
+ * The members of `DeviceInputs`, which a person's inputs may state. The type check below holds the list to the
+ * catalogue's type, as `TIMING_MEMBERS` is held, so a member added there is a member this reader takes.
+ */
+const INPUTS_MEMBERS = ['type', 'list', 'next', 'previous', 'start', 'finish', 'canSkip'] as const satisfies readonly (keyof DeviceInputs)[];
+const INPUTS_COVER_THE_CATALOGUE: [Exclude<keyof DeviceInputs, typeof INPUTS_MEMBERS[number]>] extends [never] ? true : false = true;
+void INPUTS_COVER_THE_CATALOGUE;
+
+/**
+ * A person's inputs, `RecipeDevice.inputs`, in the catalogue's shape, read member by member as `channelTuningOf` reads
+ * a tuning: `type`, the catalogue's undecoded number, a whole number from 0; `list`, each input a name, the steps that
+ * reach it and the names of its sockets, each name once, since an activity chooses an input by its name; the four
+ * lists of steps between inputs; and `canSkip`. An empty list is kept, for the reason `powerOf` gives.
+ */
+function inputsOf(value: unknown, what: string): Partial<DeviceInputs> {
+
+  const i = something(fields(value, what, [], INPUTS_MEMBERS), what);
+  const steps = (member: 'next' | 'previous' | 'start' | 'finish'): Partial<DeviceInputs> =>
+    (i[member] === undefined ? {} : { [member]: driveStepsOf(i[member], `${what}'s ${member}`) });
+
+  const listed = i.list === undefined ? undefined : list(i.list, `${what}'s list`).map((one, k): DeviceInput => {
+    const at = `${what}'s input ${k + 1}`;
+    const input = fields(one, at, ['name'], ['commands', 'ports']);
+    const ports = input.ports === undefined ? undefined
+      : list(input.ports, `${at}'s ports`).map((port, p) => text(port, `${at}'s port ${p + 1}`));
+
+    return {
+      name: text(input.name, `${at}'s name`),
+      ...(input.commands === undefined ? {} : { commands: driveStepsOf(input.commands, `${at}'s commands`) }),
+      ...(ports === undefined ? {} : { ports }),
+    };
+  });
+
+  const names = (listed ?? []).map((one) => one.name);
+  if (new Set(names).size !== names.length) throw new RecipeError(`${what} name one input twice`);
+
+  return {
+    ...(i.type === undefined ? {} : { type: whole(i.type, `${what}'s type`) }),
+    ...(listed === undefined ? {} : { list: listed }),
+    ...steps('next'),
+    ...steps('previous'),
+    ...steps('start'),
+    ...steps('finish'),
+    ...(i.canSkip === undefined ? {} : { canSkip: truth(i.canSkip, `${what}'s canSkip`) }),
+  };
+
 }
 
 /** The remote's settings, `Recipe.settings`: a name each, and a text, a number or true or false. */
@@ -1490,8 +1664,9 @@ export function readRecipe(json: unknown): Recipe {
       ...(d.poweredOnBetweenActivities === undefined ? {} : { poweredOnBetweenActivities: d.poweredOnBetweenActivities as boolean }),
       ...(key === undefined ? {} : { key }),
       ...(d.keys === undefined ? {} : { keys: keysOf(d.keys, what, version, 'device') }),
-      ...(d.definition === undefined ? {} : { definition: definitionOf(d.definition, `${what}'s definition`) }),
+      ...(d.definition === undefined ? {} : { definition: definitionOf(d.definition, `${what}'s definition`, version) }),
       ...(d.timing === undefined ? {} : { timing: timingOf(d.timing, `${what}'s timing`) }),
+      ...(d.inputs === undefined ? {} : { inputs: inputsOf(d.inputs, `${what}'s inputs`) }),
       ...(d.power === undefined ? {} : { power: powerOf(d.power, `${what}'s power`) }),
       ...(d.channelTuning === undefined ? {} : { channelTuning: channelTuningOf(d.channelTuning, `${what}'s channel tuning`) }),
       // A screen list stated whole may be empty: a device whose screen shows nothing is a choice.

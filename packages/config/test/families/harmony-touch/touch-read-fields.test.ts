@@ -15,7 +15,8 @@
  * * **not read**: the part is read by no kind the Touch is, and the build refuses as not built, naming the part and the
  *   requirement the table gives it; this is the control, that a change the table does not mark read is stopped rather
  *   than built and found equal;
- * * **none**: the part waits on no requirement, `highestIds`, and the documents are the reference's.
+ * * **none**: the part waits on no requirement, `highestIds` and where a device's definition came from, and the
+ *   documents are the reference's.
  *
  * Two rows every build reads, decision 44: an activity switched off is a read part whose documents differ, the activity
  * left out; and an activity's attention mark is a read part whose documents are the reference's, since a mark is a
@@ -129,6 +130,31 @@ const CASES: Case[] = [
   })),
   { row: 'device screen', label: 'a device screen of one entry', expect: 'read', where: 'the device Blu-ray\'s screen', change: (d) => { device(d, 'Blu-ray').screen = [{ device: 'Blu-ray', command: 'Stop' }]; } },
   { row: 'device commands', label: 'a command\'s own sending', expect: 'not read', where: 'the device Blu-ray\'s command Stop\'s sending', change: (d) => { device(d, 'Blu-ray').commands = { Stop: { sending: { copies: 5 } } }; } },
+  {
+    // A command of the definition taken away: no build reads the mark yet, so a build that took no notice of it would
+    // still send the command the person took away.
+    row: 'device commands',
+    label: 'a command of the definition taken away',
+    expect: 'not read',
+    where: 'the device Blu-ray\'s command Audio, taken away',
+    change: (d) => { device(d, 'Blu-ray').commands = { Audio: { removed: true } }; },
+  },
+  {
+    // A person's inputs: no build reads them yet, so a build that took no notice would choose the definition's.
+    row: 'device inputs',
+    label: 'a person\'s inputs',
+    expect: 'not read',
+    where: 'the device Blu-ray\'s inputs',
+    change: (d) => { device(d, 'Blu-ray').inputs = { list: [] }; },
+  },
+  {
+    // Where a definition came from changes no byte a remote receives.
+    row: 'device definition source',
+    label: 'where a definition came from',
+    expect: 'none',
+    where: 'the device Blu-ray\'s definition\'s source',
+    change: (d) => { device(d, 'Blu-ray').definition.source = 'archive'; },
+  },
   { row: 'device keys double', label: 'a double press in a device\'s own map', expect: 'not read', where: 'the device Blu-ray\'s Menu key, pressed twice', change: (d) => { device(d, 'Blu-ray').keys = [{ key: 'Menu', press: 'double', action: { device: 'Blu-ray', command: 'Stop' } }]; } },
   { row: 'activity opensOn', label: 'the screen an activity opens on', expect: 'read', where: 'the activity Listen to Music\'s opening screen', change: (d) => { activity(d, 'Listen to Music').opensOn = 'Gesturepad'; } },
   {
@@ -180,7 +206,9 @@ test('every row of the table has a case and every case names a row, and the memb
   const readMembers = (row: string): string[] => CASES.filter((one) => one.row === row && one.expect === 'read').map((one) => one.member!);
   assert.deepEqual(readMembers('device timing'), ['interKeyDelay', 'interDeviceDelay', 'powerOnDelay', 'inputDelay', 'pressMinRepeats']);
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
-  assert.deepEqual(['read', 'not read', 'none'].map((expect) => CASES.filter((one) => one.expect === expect).length), [24, 12, 1]);
+  const counts = ['read', 'not read', 'none']
+    .map((expect) => CASES.filter((one) => one.expect === expect).length);
+  assert.deepEqual(counts, [24, 14, 2]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -194,7 +222,7 @@ test('each case states the part it says, and the table says of it what the case 
   }
 });
 
-test('a field the table says the Harmony Touch reads changes its six documents, but an attention mark, which changes nothing by design, one marked unread is refused as not built, and highestIds changes nothing', () => {
+test('a field the table says the Harmony Touch reads changes its six documents, but an attention mark, which changes nothing by design, one marked unread is refused as not built, and a part waiting on nothing, highestIds or a definition\'s source, changes nothing', () => {
   const plain = build(reference());
   const outcomes: Record<Expect, string[]> = { read: [], 'not read': [], none: [] };
   for (const one of CASES) {
@@ -209,5 +237,5 @@ test('a field the table says the Harmony Touch reads changes its six documents, 
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [24, 12, 1]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [24, 14, 2]);
 });

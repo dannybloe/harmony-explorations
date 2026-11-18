@@ -88,6 +88,15 @@ interface RecipeDevice {
    */
   readonly timing?: Partial<DeviceTiming>;
   /**
+   * A person's statement of the device's inputs, in the catalogue's own shape, `DeviceInputs`: which inputs it has, by
+   * the names an activity chooses one by, with the steps that reach each, and the steps that move between them, `next`,
+   * `previous`, `start` and `finish`. **Member by member, as `timing` is**: each member stated stands over the
+   * definition's, and each one left out keeps the definition's. `list` is stated whole, an empty list for a device with
+   * no input to choose. Kept apart from `definition` so that fetching the definition again replaces nothing a person
+   * chose. Version 2.
+   */
+  readonly inputs?: Partial<DeviceInputs>;
+  /**
    * A person's choice of how the device is powered: the catalogue's own members, `DevicePower`, each given
    * standing over the catalogue's, and `alwaysOn`, a device that is never switched off, which the catalogue does not
    * state. Kept on between activities is `poweredOnBetweenActivities`, the field version 1 has. Version 2.
@@ -106,8 +115,8 @@ interface RecipeDevice {
   readonly screen?: readonly RecipeScreenCommand[];
   /**
    * A person's changes to single commands of the device, by command name: a code replacing the definition's,
-   * and the sending part, which is room only: nothing builds it yet. Kept apart from `definition` for the same reason
-   * as `timing`. Version 2.
+   * the sending part, which is room only: nothing builds it yet, and a command of the definition taken away. Kept apart
+   * from `definition` for the same reason as `timing`, so the definition stays as it came. Version 2.
    */
   readonly commands?: Readonly<Record<string, RecipeCommand>>;
 }

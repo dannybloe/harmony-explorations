@@ -369,20 +369,19 @@ test('the sites, the names they reach and the table are exactly these, so a chan
     .map((one) => one.shown)
     .sort();
 
-  assert.equal(sites.length, 30);
+  assert.equal(sites.length, 28);
   assert.deepEqual(direct, [
-    'networkArchiveSource', 'recipe.favourites', 'recipe.setActivity', 'recipe.setDevice', 'recipe.setDeviceCommand',
-    'recipe.setFavourites', 'recipe.setKey', 'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings',
-    'syncDocument',
+    'networkArchiveSource', 'recipe.favourites', 'recipe.setActivity', 'recipe.setFavourites', 'recipe.setKey',
+    'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
   ]);
   assert.deepEqual([...internal].sort(), Object.keys(BENEATH).sort());
   assert.equal(Object.keys(BENEATH).length, 9);
-  // Every name a stranger reads "Not built yet" under: the twelve with a site of their own and the nine more only a
-  // row reaches, the build and eight of the toolkit's.
+  // Every name a stranger reads "Not built yet" under: the ten with a site of their own and the ten more only a row
+  // reaches, the build and nine of the toolkit's.
   assert.deepEqual(claiming, [
     'buildFromRecipe', 'networkArchiveSource', 'recipe.addActivity', 'recipe.addDevice', 'recipe.check',
     'recipe.create', 'recipe.favourites', 'recipe.key', 'recipe.keyNames', 'recipe.keys', 'recipe.screen',
-    'recipe.setActivity', 'recipe.setDevice', 'recipe.setDeviceCommand', 'recipe.setFavourites', 'recipe.setKey',
+    'recipe.setActivity', 'recipe.setDevice', 'recipe.setFavourites', 'recipe.setKey',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
   ]);
 

@@ -15,7 +15,7 @@
  *
  * **Why each is listed rather than settled by a change**, decision 44: which device goes on a key's short press, which
  * device's channels Watch TV changes, which command an activity's screen was meant to show, which of two commands
- * drawn under one label it meant, a name that wraps otherwise and favourite channels on a model whose build writes none
+ * drawn under one label it meant, a name too wide to draw and favourite channels on a model whose build writes none
  * are each the person's to choose, so the check lists them and the build refuses them until they do. **The one a change
  * settles itself** is an activity opening on the favourites of a device removed: the removal gives it its default
  * opening screen, as it gives a key that sent the device's commands its default, decision 46, so every removal on the
@@ -226,25 +226,27 @@ test('Watch TV on a Harmony 350 with no device changing channels is listed and r
   });
 });
 
-test('a Harmony 650 activity whose start up title wraps onto an activity menu row is listed and refused alike', () => {
+test('a Harmony 650 activity whose start up title wraps onto an activity menu row\'s letters is passed and built alike, and one too wide for its row is listed and refused alike', () => {
   const json = written('h650-test');
   const named = (name: string): Recipe => ({
     ...json,
     activities: json.activities.map((one, k) => (k === 1 ? { ...one, name } : one)),
   });
 
-  // Refused: a name alone on the title's second line, its own row's letters, and a last word that is another
-  // activity's whole name, Muziek. Taken: names whose second line holds other text, or that fit one line.
-  const refused = ['WWWWWWWW', 'Muziekzender', 'Klassiek Muziek'];
-  const taken = ['Abcdefghijkl', 'Radio luisteren'];
-  for (const name of [...refused, ...taken]) {
+  // Taken: a name alone on the title's second line, which draws its own row's letters there, WWWWWWWW and
+  // Muziekzender; a last word that is another activity's whole name, Muziek; names whose second line holds other
+  // text, or that fit one line. The menu row points at the start up screen's copy of the letters, so the activities
+  // composed after it pass the check of every start up screen. Refused: a name wider than a row of the activity menu.
+  const taken = ['WWWWWWWW', 'Muziekzender', 'Klassiek Muziek', 'Abcdefghijkl', 'Radio luisteren'];
+  const refused = ['WWWWWWWWW'];
+  for (const name of [...taken, ...refused]) {
     const found = verdicts(named(name));
     assert.ok(agree(found), `${name}: ${JSON.stringify(found)}`);
     assert.equal(found.refusal !== undefined, refused.includes(name), name);
   }
 
   withoutNameRefusal('Harmony 650', () => {
-    assert.equal(agree(verdicts(named('WWWWWWWW'))), false);
+    assert.equal(agree(verdicts(named('WWWWWWWWW'))), false);
   });
 });
 
@@ -267,7 +269,7 @@ function onScreen(name: string, device: string, command: string): Recipe {
 
 }
 
-test('an activity screen command its device\'s own screen does not show is listed and refused alike', () => {
+test('an activity screen command its device\'s own screen does not show, or whose name it cannot draw uncut, is listed and refused alike, and one with no space that breaks at a word boundary is taken', () => {
   // Pause is on a key of the Plasma on both models, so not on its own screen; Caption is on the LG TV's screen, and
   // PowerToggle too, which a Harmony 650 page draws on two lines, Power and Toggle, and an activity's screen shows.
   for (const [model, reference] of [['Harmony One', 'one-test'], ['Harmony 650', 'h650-test']] as const) {
@@ -285,14 +287,24 @@ test('an activity screen command its device\'s own screen does not show is liste
     });
   }
 
-  // On the Harmony 650 a command its device's screen shows, broken at a word boundary there, whose name an activity's
-  // screen draws whole and cannot fit in a corner.
-  const subtitle = onScreen('h650-test', 'Plasma', 'TeletextSubtitle');
-  const found = verdicts(subtitle);
+  // On the Harmony 650 a command its device's screen shows, broken at a word boundary there, is broken there on an
+  // activity's screen too and taken: TeletextSubtitle, Teletext over Subtitle.
+  assert.deepEqual(verdicts(onScreen('h650-test', 'Plasma', 'TeletextSubtitle')), { errors: [], refusal: undefined });
+
+  // One with no space and no word boundary, too wide for a corner in every label font, a device page cuts with `..`
+  // and an activity's screen, which never cuts, cannot draw: made up and carried by the Plasma.
+  const cut = withCommands(written('h650-test'), 'Plasma', ['Supercalifragilistic']);
+  const uncut: Recipe = {
+    ...cut,
+    activities: cut.activities.map((one, k) => (k === 0
+      ? { ...one, screen: [...(one.screen ?? []), { device: 'Plasma', command: 'Supercalifragilistic' }] }
+      : one)),
+  };
+  const found = verdicts(uncut);
   assert.ok(agree(found), JSON.stringify(found));
-  assert.match(found.refusal ?? '', /screen shows Plasma's TeletextSubtitle, whose label it cannot draw/);
+  assert.match(found.refusal ?? '', /screen shows Plasma's Supercalifragilistic, whose label it cannot draw/);
   withoutRule('Harmony 650', /whose label it cannot draw/, () => {
-    assert.equal(agree(verdicts(subtitle)), false);
+    assert.equal(agree(verdicts(uncut)), false);
   });
 });
 
@@ -368,13 +380,15 @@ test('a Harmony 650 activity screen sequence whose name its screen cannot draw i
       }),
     })),
   });
-  const found = verdicts(named('TeletextSubtitle'));
+  const found = verdicts(named('Supercalifragilistic'));
   assert.ok(agree(found), JSON.stringify(found));
-  assert.match(found.refusal ?? '', /screen shows the sequence TeletextSubtitle, whose label it cannot draw: /);
-  // The control on the document: its own name, Radio, is drawn and taken; and on the rule.
+  assert.match(found.refusal ?? '', /screen shows the sequence Supercalifragilistic, whose label it cannot draw: /);
+  // The control on the document: its own name, Radio, is drawn and taken, and so is a name with no space that breaks
+  // at its word boundary, TeletextSubtitle, on two lines; and on the rule.
   assert.deepEqual(verdicts(named('Radio')), { errors: [], refusal: undefined });
+  assert.deepEqual(verdicts(named('TeletextSubtitle')), { errors: [], refusal: undefined });
   withoutRule('Harmony 650', /the sequence .* whose label it cannot draw/, () => {
-    assert.equal(agree(verdicts(named('TeletextSubtitle'))), false);
+    assert.equal(agree(verdicts(named('Supercalifragilistic'))), false);
   });
 });
 

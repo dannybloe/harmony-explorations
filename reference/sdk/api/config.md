@@ -362,10 +362,18 @@ step of any kind but a command or a pause, [`reference/architectures/harmony-tou
 interface RecipeCommand {
   readonly code?: RecipeCommandCode;
   readonly sending?: RecipeSending;
+  /**
+   * **Taken away**: the definition has this command and the person does not want it. Stated only as `true`, and
+   * alone, since a command taken away has no code and is not sent. The definition is left as it came, so fetching it
+   * again keeps the command taken away, and dropping the mark gives the command back. A device's commands, its default
+   * keys and screen among them, are its definition's without the ones taken away, `removedCommands`. Version 2.
+   */
+  readonly removed?: true;
 }
 ```
 
-One command a person changed, [`RecipeDevice.commands`](#recipedevice): a code of its own, how it is sent, or both.
+One command a person changed, [`RecipeDevice.commands`](#recipedevice): a code of its own, how it is sent, or both; or, for a command
+of the device's definition, the mark that it is taken away.
 
 Uses [`RecipeCommandCode`](#recipecommandcode), [`RecipeSending`](#recipesending).
 
@@ -422,6 +430,15 @@ interface RecipeDevice {
    */
   readonly timing?: Partial<DeviceTiming>;
   /**
+   * A person's statement of the device's inputs, in the catalogue's own shape, `DeviceInputs`: which inputs it has, by
+   * the names an activity chooses one by, with the steps that reach each, and the steps that move between them, `next`,
+   * `previous`, `start` and `finish`. **Member by member, as `timing` is**: each member stated stands over the
+   * definition's, and each one left out keeps the definition's. `list` is stated whole, an empty list for a device with
+   * no input to choose. Kept apart from `definition` so that fetching the definition again replaces nothing a person
+   * chose. Version 2.
+   */
+  readonly inputs?: Partial<DeviceInputs>;
+  /**
    * A person's choice of how the device is powered: the catalogue's own members, `DevicePower`, each given
    * standing over the catalogue's, and `alwaysOn`, a device that is never switched off, which the catalogue does not
    * state. Kept on between activities is `poweredOnBetweenActivities`, the field version 1 has. Version 2.
@@ -440,8 +457,8 @@ interface RecipeDevice {
   readonly screen?: readonly RecipeScreenCommand[];
   /**
    * A person's changes to single commands of the device, by command name: a code replacing the definition's,
-   * and the sending part, which is room only: nothing builds it yet. Kept apart from `definition` for the same reason
-   * as `timing`. Version 2.
+   * the sending part, which is room only: nothing builds it yet, and a command of the definition taken away. Kept apart
+   * from `definition` for the same reason as `timing`, so the definition stays as it came. Version 2.
    */
   readonly commands?: Readonly<Record<string, RecipeCommand>>;
 }
@@ -450,7 +467,7 @@ interface RecipeDevice {
 One device: what the remote calls it, its catalogue entry as `<manufacturer>/<file>`, and MyHarmony's
 "I want to keep this device on when switching Activities", absent meaning off.
 
-Uses [`RecipeDeviceKey`](#recipedevicekey), [`RecipeKey`](#recipekey), [`RecipeDefinition`](config-types.md#recipedefinition), [`DeviceTiming`](#devicetiming), [`RecipeDevicePower`](#recipedevicepower), [`DeviceChannelTuning`](#devicechanneltuning), [`RecipeScreenCommand`](#recipescreencommand), [`RecipeCommand`](#recipecommand).
+Uses [`RecipeDeviceKey`](#recipedevicekey), [`RecipeKey`](#recipekey), [`RecipeDefinition`](config-types.md#recipedefinition), [`DeviceTiming`](#devicetiming), [`DeviceInputs`](#deviceinputs), [`RecipeDevicePower`](#recipedevicepower), [`DeviceChannelTuning`](#devicechanneltuning), [`RecipeScreenCommand`](#recipescreencommand), [`RecipeCommand`](#recipecommand).
 
 ### `RecipeDeviceKey`
 

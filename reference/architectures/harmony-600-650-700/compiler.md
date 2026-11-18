@@ -495,10 +495,21 @@ every working screen item, 64 per copy and 23 distinct, is an item of one device
 same list under the same label, so a command is named by its device and label (`activityScreenRows`).
 Which commands, and in which order, is the platform's soft button list and an input[^s323]. They fill four
 corners a page in the order given, and a label is broken onto two lines as a device page's: kept whole
-without a space or within 58 pixels, else greedily at spaces within 58, any threshold from 55 to 58
-placing all 2037 measured corner labels, at y 25 and 40 (75 and 90 in the bottom row), each line placed on
-its own[^s323][^s368]. No corner label line in the page's label font is wider than 59 pixels, and the one
-60 pixel word is drawn in another font[^s323].
+within 58 pixels, else greedily at spaces within 58, any threshold from 55 to 58 placing all 2037 measured
+corner labels, at y 25 and 40 (75 and 90 in the bottom row), each line placed on its own[^s323][^s368].
+**A name with no space is split at its first word boundary, as a device page splits it**: the LG TV's
+catalogue name `SmartMenu` is drawn `Smart` over `Menu` on the working screens of 11 compiles of the
+Harmony 650 and 700, in the font and at the places its device page draws it, and of the 151 working screen
+items of the 21 compiles of the three models that run a list a device page shows, 150 carry the lines that
+page draws[^t-activity-label-break]. No compile of a Harmony 600 draws `SmartMenu` on a working screen, so
+on the 600 this rests on the 650's and 700's compiles[^t-activity-label-break].
+
+> This said a label was kept whole without a space on a working screen until the working screens were held
+> against their device pages: the census above reads each label back with its two lines joined by a space,
+> so it counts a name split at a word boundary as one broken at a space and cannot tell the two apart.
+
+No corner label line in the page's label font is wider than 59 pixels, and the one 60 pixel word is drawn
+in another font[^s323].
 
 ### The records keyed by the activity counter
 
@@ -1006,3 +1017,4 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^s120]: Measured in configurations. [Section 120](../../../docs/findings.md#s120)
 [^s35]: Measured in configurations. [Section 35](../../../docs/findings.md#s35)
 [^s60]: Measured in configurations. [Section 60](../../../docs/findings.md#s60)
+[^t-activity-label-break]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/activitylabelbreak.test.ts)

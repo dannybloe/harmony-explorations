@@ -13,7 +13,7 @@
  * last, over every text it adds, and refuses a donor that is blended already.
  */
 import { parse, type Container } from '../../container/gspm.ts';
-import { recipeToBuild, takingPart, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
+import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
 import type { RecipeSources } from '../family.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { itemsDrawingName, type DeviceScreenItem } from '../../compose/activityroles.ts';
@@ -40,8 +40,7 @@ export function fourSlotFromRecipe(recipe: Recipe, skin: number, sources: Recipe
     return buildEmptyFourSlotConfiguration({ skin, builtAt: sources.builtAt, choices: fourSlotChoices(given, OUR_FOUR_SLOT_CHOICES) }).bytes;
   }
   // An activity's name the build would refuse by drawing it, judged as `check` judges it, `fourSlotNameRefusal`, before
-  // anything is assembled and in the words `check` lists it with: a start up title clashing with another activity's
-  // row label is otherwise found only when a later activity is composed, in words that name neither.
+  // anything is assembled and in the words `check` lists it with.
   for (const activity of recipe.activities) {
     const why = fourSlotNameRefusal(recipe, skin, 'activity', activity.name);
     if (why !== undefined) throw new ComposeError(`the build cannot draw the activity ${activity.name}'s name: ${why}`);
@@ -79,16 +78,12 @@ export function fourSlotNameRefusal(recipe: Recipe, skin: number, owner: 'device
   if (owner === 'device') return cornerLabelRefusal(on.device, template, name);
   // An activity's name is drawn twice: as its activity menu row's label, in the device pages' label font where the
   // page holds no label yet and in the font of the label already there otherwise, which is the same one unless that
-  // label needed another to be spelled; and as the title of its start up screen, whose lines are held to every row
-  // label of the activity menu, the activities that take part, `startupTitleClash`.
+  // label needed another to be spelled; and as the title of its start up screen. A second title line with the letters
+  // of a row, its own or another activity's, is built, so the other activities' names do not enter the judgement.
   const row = activityRowLabel(on.device, name, template.labelFont);
   if (row.refusal !== undefined) return row.refusal;
 
-  const others = takingPart(recipe).recipe.activities
-    .filter((one) => one.name !== name)
-    .map((one) => activityRowLabel(on.device, one.name, template.labelFont).codes);
-
-  return fourSlotStartupRefusal(on.activity, name, [row.codes, ...others]);
+  return fourSlotStartupRefusal(on.activity, name);
 
 }
 
@@ -98,8 +93,8 @@ export function fourSlotNameRefusal(recipe: Recipe, skin: number, owner: 'device
  * corner labels are judged in, since the label fonts and their inks are the same in either state's look:
  *
  * - each entry's command, and each sequence's name, drawn as a row's label by the builder's own drawing,
- *   `fourSlotActivityLabelRefusal`. A command whose name a device page breaks at a word boundary or cuts, and an
- *   activity's screen draws whole, is one only the person can settle, by choosing another;
+ *   `fourSlotActivityLabelRefusal`. A command whose name a device page cuts, and an activity's screen draws whole or
+ *   on two lines and never cut, is one only the person can settle, by choosing another;
  * - each entry's command against the other commands of its device's own screen, `catalogue`'s, by the rule the build
  *   resolves an entry by, `itemsDrawingName`: a page that lays out or cuts two of them to one label leaves an activity's
  *   screen unable to say which it runs. Where `catalogue` cannot say what a device's screen shows, this is not judged.
