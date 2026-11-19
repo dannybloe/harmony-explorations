@@ -92,6 +92,32 @@ The reference states what a 700 does with a configuration; these are the runs it
   ones, with none, with one flat and one full, and with the cable put in while the screen was dark; it was
   not run on the cheap charger. Neither charger's data lines were measured.
 
+## Adopted and written through its record
+
+On 19 November 2026, the third unit written through the adoption door of decision 47, after the spare Harmony One and
+the Harmony 650, on build 2.8. Its identity matched the lab's `units/h700.txt`.
+
+| step | outcome |
+|---|---|
+| adoption, `adopt-remote.ts --unit h700` | the whole configuration region read twice and identical; the record kept in the lab as `adopted/h700.json` |
+| the document | the test setup, the repository's reference `h700-test-bright.json` copied into the lab's `work/adoption-700/` |
+| dry run, `write-config.ts --document h700-test.json --adopted h700` | a configuration of 1027563 bytes with our record in it; 14 blocks to write, every block compared with the record's copy first and matching |
+| the committed sync | all 14 blocks written, the whole configuration read back byte for byte, the remote restarted; the record returned by the sync kept in place of the first, the first beside it |
+| the configuration built | our record in it reads back as the document the sync used, as `recipe.open` gives it, checked on the built file |
+| a second dry run through the returned record | stopped twice before it finished, nothing written either time; see below. Once the remote answered again: the region matches the returned record byte for byte, and a sync at a new moment would write 3 blocks |
+| on the remote | the test setup's activities there and a device answering, by the word of the person at the bench |
+
+**The remote stopped answering on the cable after this session, which no 700 here had done before.** The order: the
+write and its restart; the first dry run through the returned record read eight of its sixteen blocks normally and
+then lost the remote, `hid_read_timeout` and then "Device is disconnected"; the person at the bench checked the remote
+off the cable and plugged it back in; two dry runs and one identity read each got no answer to `GET_VERSION`, "no
+reply to command 0x10 within 3 polls of 2000 ms", the second dry run and the identity read after an unplug and a key
+press. Throughout, the remote enumerated as `Harmony Remote 0-2.8.0`, under a new path after each plug, its screen
+showed "USB Connected", and no other process held it. **A restart of the remote by the person at the bench, off the
+cable, cleared it**: the identity read answered and the dry run above ran whole. What caused it is not known; the
+Harmony One's strandings, `docs/test-notes/harmony-one.md`, are the nearest record, and there a battery pull cleared
+it.
+
 ## Other records
 
 * **Firmware images**: the 2.8 package and the two files decoded from it are in the lab's `firmware/`, with

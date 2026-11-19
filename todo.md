@@ -128,7 +128,7 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
   - [x] 5.4.2 At the bench: the spare Harmony One adopted and a document synced to it through its record, then synced again through the record the sync returned
   - [ ] 5.4.3 At the bench: the Harmony 600 adopted and synced through its record the same way
   - [x] 5.4.4 At the bench: the Harmony 650 adopted and synced through its record the same way
-  - [ ] 5.4.5 At the bench: the Harmony 700 adopted and synced through its record the same way
+  - [x] 5.4.5 At the bench: the Harmony 700 adopted and synced through its record the same way
   - [ ] 5.4.6 The Harmony 300 and 350: adoption is built (`adoptFileBasedRemote`); a sync of a document through the record is not, and waits on their sync of a document (5.1)
   - [x] 5.4.7 The Harmony Touch adopted by a sync that changes nothing (decision 47) and synced through its record, built against the pretend Touch (`adoptTouch`, keeper `adopted-document`); the backup is the six documents by address and tag with a body only for what was handed up, so a put back of a document it holds no body of is not possible
   - [x] 5.4.8 Decide whether a sync through a record refuses a unit on the bench's own list, which the libraries cannot tell since those identities live in the lab: no, a practice of the bench and not code (decision 47)
@@ -214,8 +214,8 @@ R2 to R4, R83. A configuration read off a remote or built by us comes back as a 
   - [x] 14.1.1 Confirm no firmware seeks base slot 0 on the images not yet scanned, per architecture: left are the Harmony 650 0.4 and 700 2.5 images and reads that bypass the seeker; the 600 and 650 0.2 builds, the One 3.4, the 700 2.8 and the 525 are scanned (sections 81, 274, 392)
   - [x] 14.1.2 The codec writes and reads the record, kept apart from Logitech's name tree, and a configuration without one reads as having none
   - [x] 14.1.3 Written to a bench remote and read back, the remote running unchanged: the spare Harmony One, through its adoption record, the record reading back as the document synced (`docs/test-notes/harmony-one.md`)
-  - [x] 14.1.4 The same on a Harmony 650, through its adoption record (`docs/test-notes/harmony-650.md`)
-  - [ ] 14.1.5 The same on a Harmony 600 or 700 and on a Harmony 300 or 350, whose builds carry the record and which no remote has run yet
+  - [x] 14.1.4 The same on a Harmony 650 and a Harmony 700, through their adoption records (`docs/test-notes/harmony-650.md`, `docs/test-notes/harmony-700.md`)
+  - [ ] 14.1.5 The same on a Harmony 600 and on a Harmony 300 or 350, whose builds carry the record and which no remote has run yet
 - [ ] 14.2 A configuration Logitech's software built taken over as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again (R83)
 
 ## 15. The Harmony Hub and the Harmony Elite

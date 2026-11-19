@@ -87,7 +87,8 @@ and no `--dump` is named: the record is the compare base and the restore point.
 * A rerun after a stop takes the same document; the script builds at the moment of the last run that erased,
   so a dry run in between does not move it.
 
-Done so far: not yet run on the 700; the spare Harmony One and the 650 have been through it.
+Done so far: the 700 once, `docs/test-notes/harmony-700.md`, "Adopted and written through its record"; after it the
+remote stopped answering on the cable until it was restarted off the cable, which that section records.
 
 When a write stops part way, rerun it with exactly the same arguments, and do not unplug the remote or
 take its batteries out first.

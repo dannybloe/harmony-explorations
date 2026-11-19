@@ -699,7 +699,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   'harmony-700': {
     1: open(BENCH, 'readConfig is tested on the family\'s samples, but the 700 unit was only ever read as raw regions, never through it.'),
     2: open(FAMILY, 'The reader handles the 700\'s compiles, but deviceModeMaps still picks a help screen for their A/V switch, pinned as a fault.'),
-    6: open(BENCH, 'A 700 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; no unit has been adopted and written at the bench.'),
+    6: open(BENCH, 'A 700 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; a bench unit was adopted and written through its record, docs/test-notes/harmony-700.md, and no bench run test pins it yet.'),
     8: open(SHARED, 'The settings store reader exists, but the store read was never sent to a 700 and nothing detects changes.'),
     10: open(SHARED, 'Catalogue devices with commands, power and inputs ran on the 700; choosing among a device\'s code set versions is not offered.'),
     11: open(FAMILY, 'Learning is not offered on this model, so a device taught from its original remote cannot be built.'),
