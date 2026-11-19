@@ -84,8 +84,9 @@ test('no model folder is without a drawing, so a drawn model cannot lose its dra
   const undrawn = REMOTES.filter((r) => r.drawing === undefined).map((r) => r.folder).sort();
   // The Harmony 885 left this list when its drawing landed, and the Harmony 890 when the 890 Pro's did. This
   // test said only the Harmony 890 folder was without one until then. The Harmony 785 joined it with its folder,
-  // read off two remotes before anybody drew its face, and left it when `h785.ts` landed.
-  assert.deepEqual(undrawn, []);
+  // read off two remotes before anybody drew its face, and left it when `h785.ts` landed. The Harmony 555 is on it
+  // the same way: its folder from a unit's reads, its face waiting for photographs or a line drawing.
+  assert.deepEqual(undrawn, ['harmony-555']);
   for (const r of REMOTES) {
     if (r.drawing !== undefined) assert.ok(MODELS[r.drawing] !== undefined, `${r.folder}: no drawing ${r.drawing}`);
   }

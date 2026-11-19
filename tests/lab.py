@@ -1333,6 +1333,18 @@ IMAGES = {
     # The same unit's configuration region, 0x820000 to 0x870000, read twice and identical.
     'h515_region': '20261113T0925Z-h515-region-region.bin',
     'h515_region_2': '20261113T0925Z-h515-region-2-region.bin',
+    # A Harmony 555, second hand, as it came, 19 November 2026, read only.
+    'h555_asfound_config': 'h555-asfound-config.bin',
+    # The same unit's two stored firmware images, 64 KiB each from 0x810000 and 0x800000, and the two
+    # images kkong42 posted for a Harmony 555 as harmony-decompiler issue 42: the applications byte
+    # identical, the safe mode images two builds, which `tests/harmony_5xx/test_harmony_555.py` asserts.
+    'h555_application_firmware': '20261119T0608Z-h555-application-firmware-region.bin',
+    'h555_safemode_firmware': '20261119T0608Z-h555-safemode-firmware-region.bin',
+    'h555_contributed_application': 'H555-Firmware.bin',
+    'h555_contributed_safemode': 'H555-Safemode.bin',
+    # The same unit's configuration region, 0x820000 to 0x870000, read twice and identical.
+    'h555_region': '20261119T0608Z-h555-region-region.bin',
+    'h555_region_2': '20261119T0608Z-h555-region-2-region.bin',
     # The spare Harmony One either side of a sync, 7 August 2026. The change was decided and
     # written down before it was made, which no other pair here can say, and the second half was
     # compiled by the live service rather than found. findings.md section 58.
@@ -1806,6 +1818,11 @@ PARSEABLE_EXCLUDED = ('vendor_region_user_config', 'vendor_region_embedded_confi
                       'h515_application_firmware', 'h515_contributed_application',
                       # Its configuration region, which holds the as found configuration again.
                       'h515_region', 'h515_region_2',
+                      # The bench Harmony 555, out for the same reason: its configuration, the two
+                      # copies of its application image, whose safe mode container at 0x8000 parses,
+                      # and its configuration region, which holds the configuration again.
+                      'h555_asfound_config', 'h555_application_firmware',
+                      'h555_contributed_application', 'h555_region', 'h555_region_2',
                       # The two bench Harmony 885s' configurations and regions, out of the corpus
                       # wide totals: each unit's is counted nowhere yet, and whether a bench
                       # configuration joins the corpus is a decision of its own, as for the 650's.

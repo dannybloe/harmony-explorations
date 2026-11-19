@@ -152,6 +152,17 @@ nav:
           - Firmware: remotes/harmony-525/firmware.md
           - USB: remotes/harmony-525/usb.md
           - Other: remotes/harmony-525/misc.md
+      - Harmony 555:
+          - remotes/harmony-555/README.md
+          - Keys: remotes/harmony-555/keys.md
+          - Display: remotes/harmony-555/display.md
+          - Features: remotes/harmony-555/features.md
+          - Behaviour: remotes/harmony-555/behaviour.md
+          - Hardware: remotes/harmony-555/hardware.md
+          - Memory: remotes/harmony-555/memory.md
+          - Firmware: remotes/harmony-555/firmware.md
+          - USB: remotes/harmony-555/usb.md
+          - Other: remotes/harmony-555/misc.md
       - Harmony 600:
           - remotes/harmony-600/README.md
           - Keys: remotes/harmony-600/keys.md
