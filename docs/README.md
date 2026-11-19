@@ -332,7 +332,8 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 re-exported, so the entries carry exactly the names they did.
                                 The composers are laid out by plan 007: src/shared/ holds what
                                 every remote's configuration is built from (devices, activities,
-                                infrared, power, spelling text, menus), src/families/<name>/
+                                infrared, power, spelling text, menus, and the printing a
+                                regional twin is laid out as), src/families/<name>/
                                 what differs per kind of remote, each folder named after its
                                 remotes as reference/architectures/ names them
                                 (harmony-600-650-700, harmony-one; harmony-300-350, a device,

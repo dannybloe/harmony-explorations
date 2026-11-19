@@ -353,6 +353,49 @@ export function architectureRecord(architecture: number, skin: number): Uint8Arr
   return out;
 }
 
+/**
+ * **A laid out configuration stating another skin**, and nothing else changed: the architecture record's skin byte
+ * written and the trailer checksum it moves written again. The way a regional printing is built, as its twin's layout
+ * with its own number stated, `laidOutAs` in `shared/printing.ts`; the same bytes as laying the whole configuration out
+ * again with the other skin, since the skin is in the record alone and the record is the frame's.
+ *
+ * Refuses bytes that are not one configuration, a configuration that states no architecture record, and a skin that is
+ * not one byte, `architectureRecord`. Returns a copy; the bytes given are left as they were.
+ */
+export function withStatedSkin(bytes: Uint8Array, skin: number): Uint8Array {
+
+  const c = parse(bytes);
+  const slot = c.architectureSlot;
+  const section = slot === undefined ? undefined : c.sections[slot];
+  const at = section === undefined ? undefined : c.blobOffsetOf(section.address);
+
+  if (at === undefined || c.architecture === undefined) {
+    throw new LayoutError('the configuration states no architecture record, so no skin can be stated in it');
+  }
+
+  // The record as the frame writes it for this skin, its first four bytes, which are all a laid out record states;
+  // building it is also what refuses a skin that is not one byte.
+  const record = architectureRecord(c.architecture, skin).subarray(0, 4);
+  const out = Uint8Array.from(bytes);
+  const start = c.blobOffset + at;
+
+  // Anything but the skin differing from the record the frame would write is a record this did not lay out.
+  if (out[start] !== record[0] || out[start + 1] !== record[1] || out[start + 3] !== record[3]) {
+    throw new LayoutError('the architecture record is not one the frame lays out, so its skin is not stated again');
+  }
+
+  out[start + 2] = skin;
+
+  // The trailer, over the container's own extent within the bytes given.
+  const end = c.blobOffset + c.blob.length;
+  const container = out.subarray(c.blobOffset, end);
+  new DataView(container.buffer, container.byteOffset, container.length)
+    .setUint16(container.length - TRAILER_CHECKSUM_OFFSET, trailerChecksum(container), true);
+
+  return out;
+
+}
+
 /** The seven field bytes for a stamp: through `clockRecordFields` for a time, as given otherwise. */
 function stampFields(builtAt: string | Uint8Array): Uint8Array {
   if (typeof builtAt !== 'string') {

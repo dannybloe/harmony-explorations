@@ -28,6 +28,7 @@
  * route below it, each family's `fromRecipe`, the composers of a setup and the Harmony Touch's builder, since this
  * repository's scripts and an application through a family's own entries reach those without passing here.
  */
+import { regionalTwin } from '@freeharmony-sdk/base/models';
 import { withOurRecord } from '../assembly/ourrecord.ts';
 import { carriedCatalogue } from '../catalogue/carried.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
@@ -78,6 +79,16 @@ export interface BuildSources {
    * Decision 48; R3.
    */
   readonly record?: boolean;
+  /**
+   * **The skin the configuration states**, the number the remote it is written to reports where that is known: the
+   * document's own, or the other printing of the same remote, `regionalTwin` in the model table, which is built as the
+   * document's model is and states the number given. The document's own where not given. A skin that is neither is
+   * refused, since a configuration stating it would be another model's.
+   *
+   * @privateRemarks
+   * Decision 23: a configuration of ours states the number the remote reports, so a sync gives the remote's here.
+   */
+  readonly skin?: number;
 }
 
 /**
@@ -127,7 +138,7 @@ export type Built =
  *   a family builds meets yet: the one model unread, the Harmony 665, its family refuses first;
  * * `RecipeError`, a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
  *   device the document carries no definition of. The same class refuses a recipe that is not one, before any of this,
- *   and a model no family serves.
+ *   a model no family serves, and a skin to state, `BuildSources.skin`, that is no printing of the document's model.
  *
  * **Asking beforehand.** Whether a model's documents build at all, the first of the not built cases and a model no
  * family serves, is answered before anything is built by `capabilitiesOf`, its `builds`, from the same question this
@@ -149,7 +160,10 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
     if (error instanceof NoFamilyError) throw new RecipeError(error.message);
     throw error;
   }
-  const { family, skin } = choice;
+  const { family } = choice;
+  // The number the configuration states: the remote's printing where the caller knows it, decision 23, which a family
+  // lays out as its twin's where it does not lay that printing out itself, `laidOutAs`.
+  const skin = statedSkin(choice.skin, sources.skin, model.name);
   // A family that builds nothing from a recipe, the Harmony 880 and 885's today: what is missing is the build, R4. The
   // question is the registry's `buildsFromRecipe`, which `capabilitiesOf` asks too, so the answer an application reads
   // beforehand and this refusal are one.
@@ -219,6 +233,20 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
     leftOut,
     record: ourRecord(parse(carried))!,
   };
+
+}
+
+/**
+ * The skin a build states, `BuildSources.skin`: the one given where it is the document's own or that skin's regional
+ * twin, the document's own where none is given, and a refusal otherwise, naming both.
+ */
+function statedSkin(own: number, given: number | undefined, name: string): number {
+
+  if (given === undefined || given === own || given === regionalTwin(own)) return given ?? own;
+
+  const twin = regionalTwin(own);
+  const printings = twin === undefined ? `skin ${own}` : `skin ${own} or ${twin}`;
+  throw new RecipeError(`a configuration for the ${name} states ${printings}, and skin ${given} was asked for`);
 
 }
 

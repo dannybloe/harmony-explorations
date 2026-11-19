@@ -373,7 +373,8 @@ export interface BenchModel {
  * @privateRemarks
  * The bench model.
  * Decision 40. A unit of each is on the bench. **The skins are only those this library can tell apart as this model.** The Harmony One and the 600, 650 and 700
- * each have a European skin beside the American one, the same hardware in another region, `models.ts`. The Harmony
+ * each have a European skin beside the American one, the same hardware in another region, `models.ts`, its
+ * `regionalTwin`, which a document of either is built as and which `test/requirements.test.ts` holds these to. The Harmony
  * 525 is skin 22 alone: skin 18, the 520, is the same row of the comparison table and a different keypad, without
  * the colour keys. The Harmony 515 is skin 67 alone: skin 68, the 510, is its regional twin by the model
  * table, and whether the 510's face is the 515's is not checked. The Harmony 885 is skin 17 alone for the same reason, the 880, skin 15, carrying a pair of chevrons

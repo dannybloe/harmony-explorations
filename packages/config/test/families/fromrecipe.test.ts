@@ -13,7 +13,8 @@ import assert from 'node:assert/strict';
 import '../../src/support/resources.node.ts';
 import { readFileSync } from 'node:fs';
 
-import { buildFromRecipe, ComposeError, NotBuiltError, RecipeError, unstatedChoices } from '../../src/node.ts';
+import { buildFromRecipe, ComposeError, NotBuiltError, parse, RecipeError, unstatedChoices } from '../../src/node.ts';
+import { slow } from '@freeharmony-sdk/lab';
 import { carriedCatalogue } from '../../src/catalogue/carried.ts';
 import { buildTouchDocuments, ourBackground, readTouchDocument } from '../../src/families/harmony-touch/fromnothing.ts';
 import { touchSetupOfDocument } from '../../src/families/harmony-touch/recipemaps.ts';
@@ -74,6 +75,85 @@ test('what an application is refused, each naming what is wrong', () => {
   refused({ ...(empty('Harmony One', 54) as object), touch: {} }, at, /a Harmony Touch's own block, touch, the earlier form .*describeTouchDocument/);
   // A device on a Harmony 300 or 350 needs its device key, and a key is checked as the recipe is read.
   refused({ ...(empty('Harmony 350', 104) as object), devices: [{ name: 'TV', device: 'LG/OLED65G26LA', key: { place: -1 } }] }, at, /no place/);
+});
+
+/**
+ * Where two configurations differ, by blob offset, and where the first states its skin and its trailer checksum: what a
+ * build of one printing and a build of the other are held to.
+ */
+function differences(a: Uint8Array, b: Uint8Array): { readonly at: number[]; readonly skinAt: number; readonly trailer: number[] } {
+
+  assert.equal(a.length, b.length, 'the same length');
+
+  const c = parse(a);
+  const record = c.sections[c.architectureSlot!]!;
+  const skinAt = c.blobOffset + c.blobOffsetOf(record.address)! + 2;
+  const end = c.blobOffset + c.blob.length;
+  // The trailer word sits before the four bytes of the end marker.
+  const trailer = [end - 6, end - 5];
+  const at = [...a.keys()].filter((k) => a[k] !== b[k]);
+
+  return { at, skinAt, trailer };
+
+}
+
+/** The European printing of each model with its own, by Logitech's names and skins, and the reference of each. */
+const PRINTINGS = [
+  { own: ['Harmony One', 54], twin: ['Harmony One EMEA', 59], reference: 'one-test' },
+  { own: ['Harmony 600', 71], twin: ['Harmony 600 EMEA', 73], reference: 'h600-five' },
+  { own: ['Harmony 650', 72], twin: ['Harmony 650 EMEA', 74], reference: 'h650-test' },
+  { own: ['Harmony 700', 66], twin: ['Harmony 700 EMEA', 69], reference: 'h700-test-bright' },
+] as const;
+
+/** A reference recipe, as its document is held in the repository, for the model given. */
+function referenceAs(reference: string, name: string, skin: number): unknown {
+  const json = JSON.parse(readFileSync(new URL(`../references/${reference}.json`, import.meta.url), 'utf8')) as object;
+  return { ...json, model: { name, skin } };
+}
+
+/**
+ * The two printings of a remote are one remote whose keys carry other words, `reference/remotes/README.md`, so a
+ * document of either builds the same configuration but for the number it states: the European One, skin 59, is laid
+ * out as skin 54, the one layout of ours, and the European 700, 69, and 650, 74, as their models' 66 and 72,
+ * `laidOutAs`. The Harmony 600's two were both laid out before, and are held here to the same rule. Until the twins were
+ * laid out so, skin 59 and 69 were refused outright and skin 74 built empty but refused a device.
+ */
+function heldToItsTwin(own: readonly [string, number], twin: readonly [string, number], json: (name: string, skin: number) => unknown): void {
+  const a = bytesOf(json(...own));
+  const b = bytesOf(json(...twin));
+  const { at, skinAt, trailer } = differences(a, b);
+  // The skin differs, and nothing else does but the trailer checksum that the skin moves.
+  assert.ok(at.includes(skinAt), `${twin[0]} states its own skin`);
+  assert.deepEqual(at.filter((k) => k !== skinAt && !trailer.includes(k)), [], `${twin[0]} differs from the ${own[0]} in its skin alone`);
+  assert.deepEqual([a[skinAt], b[skinAt]], [own[1], twin[1]]);
+  assert.equal((parse(b).versionWord ?? 0) & 0xff, twin[1]);
+}
+
+test('a regional printing\'s empty document builds its twin\'s configuration with its own skin stated, for the Harmony One, 600, 650 and 700', () => {
+  for (const one of PRINTINGS) heldToItsTwin(one.own, one.twin, empty);
+});
+
+test('a regional printing\'s setup builds its twin\'s configuration with its own skin stated, each model\'s reference setup', slow(), () => {
+  for (const one of PRINTINGS) heldToItsTwin(one.own, one.twin, (name, skin) => referenceAs(one.reference, name, skin));
+});
+
+test('a build states the skin the remote reports, either printing of the document\'s model, and refuses another model\'s', () => {
+  // Decision 23: a configuration states the number the remote reports, which a sync gives as `BuildSources.skin`. A
+  // Harmony One document built for a remote of the European printing is that printing's build, our record apart, and
+  // a European 600's document built for a 600 that reports 71 is the 600's.
+  const stated = (json: unknown, skin: number): Uint8Array => {
+    const built = buildFromRecipe(json, { builtAt: BUILT_AT, record: false, skin });
+    assert.equal(built.kind === 'configuration' ? built.skin : undefined, skin);
+    return (built as { bytes: Uint8Array }).bytes;
+  };
+  assert.deepEqual(stated(empty('Harmony One', 54), 59), bytesOf(empty('Harmony One EMEA', 59)));
+  assert.deepEqual(stated(empty('Harmony 600 EMEA', 73), 71), bytesOf(empty('Harmony 600', 71)));
+  assert.deepEqual(stated(empty('Harmony 700', 66), 66), bytesOf(empty('Harmony 700', 66)));
+  // The control: a skin that is no printing of the document's model, and a model with one printing asked for another.
+  for (const [json, skin] of [[empty('Harmony One', 54), 72], [empty('Harmony 650', 72), 73], [empty('Harmony 350', 104), 79]] as const) {
+    assert.throws(() => buildFromRecipe(json, { builtAt: BUILT_AT, skin }), (error: unknown) => error instanceof RecipeError
+      && /states skin \d+( or \d+)?, and skin \d+ was asked for/.test(error.message));
+  }
 });
 
 test('a recipe\'s choices reach the Harmony One, and a reference recipe can say it states them all', () => {

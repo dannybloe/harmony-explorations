@@ -34,10 +34,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
+import { capabilitiesOf } from '@freeharmony-sdk/config';
 import { FILE_FAMILY_UNITS } from '@freeharmony-sdk/usb/write';
 
 import { SWITCHED_OFF } from '../../src/sync.ts';
-import { ADOPTED_WRITE_MODELS, SYNC_STATES, adoptionAnswer } from '../../src/write.ts';
+import { ADOPTED_WRITE_MODELS, SYNC_STATES, adoptionAnswer, syncIsBuilt } from '../../src/write.ts';
 import { FILE_FLAGS, standInEnvironment } from './no-hardware.ts';
 import { runFileSync, runFileSyncCommittedAll, type FileRun } from './sync-attached-file-run.ts';
 
@@ -263,9 +264,20 @@ test('the door adds nothing to the bench\'s list, and the Harmony 300 and 350 ar
   assert.deepEqual(adoptionAnswer({ skin: 104 }), { model: 'Harmony 350', adopt: true, write: true, builds: ['1.4.0'] });
   assert.deepEqual(adoptionAnswer({ skin: 79 }), { model: 'Harmony 300', adopt: true, write: true, builds: ['1.4.0'] });
   // The skin every Harmony 300 enumerates with names the model, so a 300 found on the cable is answered before it is
-  // opened; the control is a skin of no model, which is not.
-  assert.deepEqual(adoptionAnswer({ skin: 78 }), { model: 'Harmony 300', adopt: true, write: true, builds: ['1.4.0'] });
+  // opened, adopted; the control is a skin of no model, which is not.
   assert.equal(adoptionAnswer({ skin: 77 }).adopt, false);
+  // It is also the US printing's own number, which nothing builds a configuration for. Before the remote is read the
+  // number does not say which printing is on the cable, so the answer is the model's; of a remote that was read, which
+  // its firmware build in the question shows, it is adopted and not written, as the build and the sync answer it. A
+  // European 300's record states its own, 79, written.
+  assert.equal(adoptionAnswer({ skin: 78 }).write, true);
+  const us = adoptionAnswer({ skin: 78, firmware: '1.4.0' });
+  assert.deepEqual([us.model, us.adopt, us.write, us.reason], ['Harmony 300', true, false, 'sync-not-built']);
+  assert.match(us.message ?? '', /US printing/);
+  assert.doesNotMatch(us.message ?? '', /HARMONY_|\bnode\b|\.ts\b/);
+  assert.equal(capabilitiesOf(78)?.builds ?? false, false);
+  assert.equal(syncIsBuilt({ name: 'Harmony 300', skin: 78 }), false);
+  assert.equal(syncIsBuilt({ name: 'Harmony 300', skin: 79 }), true);
   const unread = adoptionAnswer({ skin: 104, firmware: '1.5.0' });
   assert.deepEqual([unread.adopt, unread.write, unread.reason], [true, false, 'build-not-read']);
   assert.equal(adoptionAnswer({ skin: 104, firmware: '1.4.0' }).write, true);

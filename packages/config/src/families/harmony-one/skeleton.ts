@@ -91,8 +91,11 @@ export class OneSkeletonError extends Error {}
 const ARCHITECTURE = 12;
 
 /**
- * The skins a Harmony One of ours is laid out for: 54, the Harmony One the spare reports, decision 23. Skin 59, the
- * European One, numbers its first 60 codes otherwise, section 427, so the stated font table is skin 54's alone.
+ * The skins a Harmony One of ours is laid out for: 54, the Harmony One the spare reports, decision 23. Logitech's
+ * compiles of skin 59, the European One, number their first 60 codes otherwise, section 427, so the stated font table
+ * is skin 54's alone, and a configuration of ours stating 59 is laid out as 54's with 59 stated, `oneFromRecipe` through
+ * `laidOutAs`. Every Harmony One read reports 54, so a sync states 54, decision 23; a configuration stating 59 is not
+ * known to run on any remote, none of skin 59 having been read.
  */
 export const ONE_SKELETON_SKINS: ReadonlySet<number> = new Set([54]);
 

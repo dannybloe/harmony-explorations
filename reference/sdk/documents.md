@@ -352,6 +352,13 @@ interface BuildSources {
    * documents carry no record of ours either way: its form has no place the libraries may write one to.
    */
   readonly record?: boolean;
+  /**
+   * **The skin the configuration states**, the number the remote it is written to reports where that is known: the
+   * document's own, or the other printing of the same remote, `regionalTwin` in the model table, which is built as the
+   * document's model is and states the number given. The document's own where not given. A skin that is neither is
+   * refused, since a configuration stating it would be another model's.
+   */
+  readonly skin?: number;
 }
 ```
 

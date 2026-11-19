@@ -12,8 +12,10 @@
  * step it runs. The settings are judged here first, as the toolkit's check judges them, so a setting switched on that a
  * configuration of ours cannot hold, the welcome tour or the Remote Assistant, is not built rather than left out.
  */
+import { withStatedSkin } from '../../assembly/frame.ts';
 import { parse, type Container } from '../../container/gspm.ts';
 import { recipeToBuild, type Recipe } from '../../recipe/recipe.ts';
+import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
 import { composeSetup } from '../../shared/setup.ts';
 import type { RecipeSources } from '../family.ts';
 import { oneStartTitleRefusal } from './activityscreen.ts';
@@ -21,8 +23,23 @@ import { oneChoices } from './choices.ts';
 import { oneDeviceNameRefusal } from './devicelists.ts';
 import { buildEmptyOneConfiguration } from './empty.ts';
 import { oneRecipeChoices } from './settings.ts';
+import { ONE_SKELETON_SKINS } from './skeleton.ts';
 
+/**
+ * The configuration `recipe` describes, stating `skin`. The European Harmony One, skin 59, is laid out as skin 54, the
+ * one layout of ours, `ONE_SKELETON_SKINS`, and states 59: the same bytes but for that number.
+ */
 export function oneFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
+
+  const laidOut = laidOutAs(skin, ONE_SKELETON_SKINS);
+  const bytes = laidOutFromRecipe(recipe, laidOut, sources);
+
+  return laidOut === skin ? bytes : withStatedSkin(bytes, skin);
+
+}
+
+/** `oneFromRecipe` for a skin the skeleton lays out. */
+function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
   // A field of version 2 this family's build does not read stops this route as every other, decision 43, and an
   // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
   recipe = recipeToBuild(recipe, 'the Harmony One\'s fromRecipe', 'compiled');
@@ -31,7 +48,8 @@ export function oneFromRecipe(recipe: Recipe, skin: number, sources: RecipeSourc
     return buildEmptyOneConfiguration({ skin, builtAt: sources.builtAt, choices }).bytes;
   }
   const donor = buildEmptyOneConfiguration({ skin, builtAt: sources.builtAt, blend: false, choices });
-  return composeSetup(recipe, {
+  // Handed to the composer as the printing it is laid out as, which the composer holds to the skins it was run on.
+  return composeSetup(asLaidOut(recipe, skin), {
     donor: donor.bytes, builtAt: sources.builtAt, ...(sources.archive === undefined ? {} : { archive: sources.archive }),
   }).bytes;
 }
@@ -50,7 +68,9 @@ const JUDGED_AT = '2026-01-01T00:00:00';
  * `oneFromRecipe`'s, by the builders' own judgements, a device's name on a device list's row, `oneDeviceNameRefusal`,
  * and an activity's on its start up title, `oneStartTitleRefusal`.
  */
-export function oneNameRefusal(recipe: Recipe, skin: number, owner: 'device' | 'activity', name: string): string | undefined {
+export function oneNameRefusal(recipe: Recipe, stated: number, owner: 'device' | 'activity', name: string): string | undefined {
+  // Judged on the layout the build lays out, so the European One is judged on skin 54's.
+  const skin = laidOutAs(stated, ONE_SKELETON_SKINS);
   const choices = oneChoices(recipe.choices ?? {});
   const key = `${skin} ${JSON.stringify(recipe.choices ?? {})}`;
   let c = JUDGED_ON.get(key);

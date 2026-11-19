@@ -16,5 +16,17 @@ The table of models alone, for a page that loads one module at a time. Every nam
 * `MotionSensor`: documented on [`@freeharmony-sdk/base`](base.md#motionsensor).
 * `OUT_OF_TRANSPORT_REACH`: documented on [`@freeharmony-sdk/base`](base.md#out_of_transport_reach).
 * `Panel`: documented on [`@freeharmony-sdk/base`](base.md#panel).
+
+### `regionalTwin`
+
+```ts
+function regionalTwin(skin: number): number | undefined
+```
+
+**The other printing of the same remote**: the skin of the model this skin's record names as its alias, where the two
+records name each other and one name is the other's with Logitech's regional word, " EMEA", added. 59 for 54, the
+Harmony One, and 54 for 59; 73 and 71 for the Harmony 600, 74 and 72 for the 650, 69 and 66 for the 700. Undefined for
+every other skin.
+
 * `SKINS_WITH_A_LONG_PRESS`: documented on [`@freeharmony-sdk/base`](base.md#skins_with_a_long_press).
 * `SKINS_WITHOUT_A_MODEL_RECORD`: documented on [`@freeharmony-sdk/base`](base.md#skins_without_a_model_record).

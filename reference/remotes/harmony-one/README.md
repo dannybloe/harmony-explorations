@@ -67,6 +67,9 @@ other is not checked[^unchecked].
 ## Not checked
 
 * Whether a skin 59 remote differs from a skin 54 one in anything but the region[^unchecked].
+* Whether any remote reports skin 59, and so whether a configuration stating 59 that Logitech did not compile runs
+  on one. The SDK builds a document of either skin as one configuration and states the number the remote reports,
+  [the SDK guide](../../sdk/guide.md)[^unchecked].
 * What makes a compile carry skin 54 or 59[^unchecked].
 * Any firmware for this model other than 3.4[^unchecked].
 

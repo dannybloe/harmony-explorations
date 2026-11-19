@@ -94,6 +94,24 @@ test('a committed sync through a record writes each built model and ends with th
   assert.equal(stale.holdsTheBuild, true, 'the remote still holds the first sync\'s configuration');
 });
 
+test('a document of the other printing is written through each model\'s record, the configuration stating the record\'s number', () => {
+  // The Harmony One, 600, 650 and 700 each come in two printings, one remote whose keys carry other words: a document
+  // of the European printing, "Harmony 600 EMEA" of skin 73, through the record of a Harmony 600 that reports 71. The
+  // configuration written states the number the remote reports, decision 23, and is the build of that document for
+  // that number, so the remote holds what a build stating 71 gives. Until the sync compared models, each was refused
+  // before anything was opened, the document's skin against the record's.
+  const models = ['Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 700'] as const;
+  const runs = runAdoptedCommitted(models.map((model) => ({ commit: true, model, twinDocument: true })));
+  const reported = { 'Harmony One': 54, 'Harmony 600': 71, 'Harmony 650': 72, 'Harmony 700': 66 };
+  for (const [k, run] of runs.entries()) {
+    const model = models[k]!;
+    assert.equal(run.outcome.result, 'written', `${model}: ${run.outcome.message}`);
+    assert.equal(run.statedSkin, reported[model], model);
+    assert.equal(run.holdsTheLastBuild, true, model);
+    assert.equal(run.recordMatchesTheRemote, true, model);
+  }
+});
+
 test('a write that grows past the configuration held, then one shorter than it, each from the record the last returned', () => {
   // Two generations on a Harmony One: the empty setup held, the test setup written over it, several blocks longer, so
   // the write erases blocks past the configuration the remote held, which the record holds a copy of; then the empty

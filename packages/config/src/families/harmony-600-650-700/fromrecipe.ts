@@ -12,6 +12,7 @@
  * blended when the choices say so, and the one a setup is assembled onto never has, since `assembleSetup` blends once,
  * last, over every text it adds, and refuses a donor that is blended already.
  */
+import { withStatedSkin } from '../../assembly/frame.ts';
 import { parse, type Container } from '../../container/gspm.ts';
 import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
 import type { RecipeSources } from '../family.ts';
@@ -19,6 +20,7 @@ import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { itemsDrawingName, type DeviceScreenItem } from '../../compose/activityroles.ts';
 import { deviceScreenOf } from '../../shared/setup.ts';
 import { ComposeError } from '../../shared/core.ts';
+import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
 import { ResourceError } from '../../support/resources.ts';
 import { activityRowLabel, fourSlotActivityLabelRefusal, fourSlotStartupRefusal } from './activityscreen.ts';
 import { assembleSetup } from './assemble.ts';
@@ -30,9 +32,25 @@ import { HARD_KEYS } from './devicemode.ts';
 import { buildEmptyFourSlotConfiguration } from './empty.ts';
 import { fourSlotTemplate } from './menus.ts';
 import { fourSlotLabelText } from './screenitems.ts';
+import { FOUR_SLOT_LAID_OUT_SKINS } from './skins.ts';
 import { ourStateColours, withStateLook } from './statelook.ts';
 
+/**
+ * The configuration `recipe` describes, stating `skin`. A printing the family's builders do not lay out themselves is
+ * laid out as its regional twin's and states its own number, `FOUR_SLOT_LAID_OUT_SKINS`: the European 700's 69 builds
+ * the 700's bytes with 69 in them, and the European 650's 74 the 650's.
+ */
 export function fourSlotFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
+
+  const laidOut = laidOutAs(skin, FOUR_SLOT_LAID_OUT_SKINS);
+  const bytes = laidOutFromRecipe(recipe, laidOut, sources);
+
+  return laidOut === skin ? bytes : withStatedSkin(bytes, skin);
+
+}
+
+/** `fourSlotFromRecipe` for a skin the family lays out. */
+function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
   // A field of version 2 this family's build does not read stops this route as every other, decision 43, and an
   // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
   const route = 'the Harmony 600, 650 and 700\'s fromRecipe';
@@ -56,7 +74,8 @@ export function fourSlotFromRecipe(recipe: Recipe, skin: number, sources: Recipe
   const donor = buildEmptyFourSlotConfiguration({
     skin, builtAt: sources.builtAt, choices: { ...choices, blendLetters: false },
   });
-  return assembleSetup(recipe, {
+  // Handed to the assembly as the printing it is laid out as, which the assembly holds to the donor's skin.
+  return assembleSetup(asLaidOut(recipe, skin), {
     donor: donor.bytes, builtAt: sources.builtAt, ...(sources.archive === undefined ? {} : { archive: sources.archive }),
   }).bytes;
 }
@@ -209,7 +228,9 @@ export function fourSlotScreenLabelJudgement(
 }
 
 /** The configurations a recipe's names and labels are judged on, `JUDGED_ON`, built where not built yet. */
-function judgedOn(recipe: Recipe, skin: number): { readonly device: Container; readonly activity: Container } {
+function judgedOn(recipe: Recipe, stated: number): { readonly device: Container; readonly activity: Container } {
+  // Judged on the layout the build lays out, so a printing laid out as its twin's is judged on its twin's.
+  const skin = laidOutAs(stated, FOUR_SLOT_LAID_OUT_SKINS);
   const given = (recipe.choices ?? {}) as FourSlotChoicesGiven;
   const key = `${skin} ${JSON.stringify(given)}`;
   let judged = JUDGED_ON.get(key);

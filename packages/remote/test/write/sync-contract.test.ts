@@ -36,7 +36,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { buildFromRecipe, NotBuiltError, recipe, type BuildSources, type Recipe, type RecipeModel } from '@freeharmony-sdk/config/node';
+import { buildFromRecipe, NotBuiltError, parse, recipe, type BuildSources, type Recipe, type RecipeModel } from '@freeharmony-sdk/config/node';
 import { BENCH_MODELS, type BenchModel } from '@freeharmony-sdk/base/requirements';
 import { modelForSkin } from '@freeharmony-sdk/base';
 import { readVersion } from '@freeharmony-sdk/usb';
@@ -286,7 +286,7 @@ test('a sync is built for a model exactly where a sync of its document to a pret
 
 });
 
-test('a document of a European printing syncs as its model\'s does, the write path chosen by the model and not by the printing\'s name', async () => {
+test('a document of either printing syncs to a remote of either printing of its model, and the configuration states the remote\'s number', async () => {
 
   // Every printing of every model whose sync is built, by the name its skin carries: "Harmony 600 EMEA" for skin 73.
   // The write paths are keyed by the model's name, so a gate that asked by the printing's own name refused every
@@ -297,7 +297,7 @@ test('a document of a European printing syncs as its model\'s does, the write pa
     .filter((model) => model.name !== TOUCH.name)
     .filter((model) => model.skins.every((skin) => modelForSkin(skin) !== undefined))
     .filter((model) => syncIsBuilt({ name: model.name, skin: model.skins[0]! }))
-    .flatMap((model) => model.skins.map((skin) => ({ name: `Harmony ${modelForSkin(skin)!.name}`, skin })));
+    .flatMap((model) => model.skins.map((skin) => ({ name: `Harmony ${modelForSkin(skin)!.name}`, skin, of: model })));
 
   // The control that the list holds the printings the gate refused: names that are not the model's own.
   assert.deepEqual(
@@ -308,29 +308,45 @@ test('a document of a European printing syncs as its model\'s does, the write pa
     ],
   );
 
-  // Each printing's sync gets past the gate and runs to the end. Two printings have no build yet, and each is refused
-  // in the build in its own words rather than at the gate: the European One, whose layout is skin 54's alone since
-  // skin 59 numbers its first codes otherwise, and the European 700, whose empty configuration is built for skin 66.
-  const ends: Record<string, string> = {};
+  /** The skin the configuration a pretend remote holds states, read off it as an application reads a remote. */
+  const statedBy = async (remote: PretendRemote): Promise<number | undefined> => {
+    const { reader, profile } = pretendReader(remote);
+    const word = parse((await readConfig(reader, profile)).bytes).versionWord;
+    return word === undefined ? undefined : word & 0xff;
+  };
+
+  // Each printing's document to a remote of each printing of its model: to its own, and to its regional twin, which
+  // reports the other number. Every one is written, the build answering as `syncIsBuilt` does, and the configuration
+  // states the number the remote reports, decision 23, whichever printing the document is for. Until the sync compared
+  // models, a document of the other printing was refused at the identify phase, and the European One's and 700's own
+  // syncs were refused in the build, their layouts being skin 54's and 66's alone.
+  const ends: string[] = [];
   for (const asked of printings) {
-    const document = recipe.create(asked);
-    const ended = await run(document, pretendRemote({ model: document.model }), { sources: SOURCES });
-    ends[asked.name] = ended.outcome.result === 'written'
-      ? 'written'
-      : `${ended.outcome.result}: ${ended.outcome.message ?? ''}`;
-    if (ended.outcome.result === 'written') assert.equal(syncIsBuilt(document.model), true, asked.name);
+    assert.equal(syncIsBuilt(asked), true, asked.name);
+    for (const on of asked.of.skins) {
+      const document = recipe.create({ name: asked.name, skin: asked.skin });
+      const remote = pretendRemote({ model: { name: `Harmony ${modelForSkin(on)!.name}`, skin: on } });
+      const ended = await run(document, remote, { sources: SOURCES });
+      const stated = ended.outcome.result === 'written' ? await statedBy(remote) : undefined;
+      ends.push(`${asked.skin} to ${on}: ${ended.outcome.result}${stated === undefined ? ` ${ended.outcome.message ?? ''}` : `, states ${stated}`}`);
+    }
   }
 
-  assert.deepEqual(ends, {
-    'Harmony One': 'written',
-    'Harmony One EMEA': 'refused: a Harmony One of ours is laid out for skin 54, not skin 59',
-    'Harmony 600': 'written',
-    'Harmony 600 EMEA': 'written',
-    'Harmony 650': 'written',
-    'Harmony 650 EMEA': 'written',
-    'Harmony 700': 'written',
-    'Harmony 700 EMEA': 'refused: an empty configuration is built for the Harmony 600, 650 and 700, not skin 69',
-  });
+  assert.deepEqual(ends, [
+    '54 to 54: written, states 54', '54 to 59: written, states 59',
+    '59 to 54: written, states 54', '59 to 59: written, states 59',
+    '71 to 71: written, states 71', '71 to 73: written, states 73',
+    '73 to 71: written, states 71', '73 to 73: written, states 73',
+    '72 to 72: written, states 72', '72 to 74: written, states 74',
+    '74 to 72: written, states 72', '74 to 74: written, states 74',
+    '66 to 66: written, states 66', '66 to 69: written, states 69',
+    '69 to 66: written, states 66', '69 to 69: written, states 69',
+  ]);
+
+  // The control: a document of another model is still refused at the identify phase, the printing compare widened
+  // to the model and no further.
+  const other = await run(recipe.create({ name: 'Harmony 700 EMEA', skin: 69 }), pretendRemote({ model: { name: 'Harmony 650', skin: 72 } }));
+  assert.deepEqual(other.words, ['identify', '= refused']);
 
 });
 

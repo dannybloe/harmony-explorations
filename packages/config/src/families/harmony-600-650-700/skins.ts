@@ -32,3 +32,12 @@ export const ASSEMBLY_SKINS: ReadonlySet<number> = new Set([72]);
  * Logitech's compiles for either has had the chain run on it, so one of them as the donor is refused.
  */
 export const OUR_DONOR_SKINS: ReadonlySet<number> = new Set([66, 71, 73]);
+
+/**
+ * **The skins this family's builders lay a configuration out for from a recipe**, each one its builders' tables were
+ * measured on, the wiring's among them, `wiring.ts`: the Harmony 700's 66, the Harmony 600's 71 and 73 and the Harmony
+ * 650's 72. A configuration stating another printing of one of these remotes, the European 650's 74 or the European
+ * 700's 69, is laid out as its twin's and states its own number, `laidOutAs` in `shared/printing.ts`. The 600's two are
+ * both here because both were laid out before that rule existed, and each builds the other's bytes with its own number.
+ */
+export const FOUR_SLOT_LAID_OUT_SKINS: ReadonlySet<number> = new Set([66, 71, 72, 73]);

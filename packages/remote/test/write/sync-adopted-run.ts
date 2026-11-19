@@ -19,7 +19,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-import { buildFromRecipe, recipe, type Recipe } from '@freeharmony-sdk/config/node';
+import { buildFromRecipe, parse, recipe, type Recipe } from '@freeharmony-sdk/config/node';
 import type { FoundRemote, HarmonyRemote } from '@freeharmony-sdk/usb';
 import { CONFIG_REGION_BASE, ERASE_BLOCK_SIZE } from '@freeharmony-sdk/usb/rails';
 import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
@@ -72,7 +72,20 @@ export interface AdoptedScenario {
   readonly failWrite?: number;
   /** The record's copy has its first block's header damaged, so its configuration's length cannot be read off it. */
   readonly headerUnreadable?: boolean;
+  /**
+   * The document synced is the empty setup of the model's other printing, its regional twin, `TWIN_SKINS`: a "Harmony
+   * One EMEA" of skin 59 through the record of a Harmony One that reports 54.
+   */
+  readonly twinDocument?: boolean;
 }
+
+/** The other printing of each model's remote, as the model table names them: Logitech's name and the skin. */
+const TWIN_SKINS: Readonly<Record<keyof typeof SYNC_MODELS, { readonly name: string; readonly skin: number }>> = {
+  'Harmony One': { name: 'Harmony One EMEA', skin: 59 },
+  'Harmony 600': { name: 'Harmony 600 EMEA', skin: 73 },
+  'Harmony 650': { name: 'Harmony 650 EMEA', skin: 74 },
+  'Harmony 700': { name: 'Harmony 700 EMEA', skin: 69 },
+};
 
 export interface AdoptedRun {
   /** The events as short words, in order. */
@@ -98,6 +111,8 @@ export interface AdoptedRun {
   readonly holdsTheLastBuild: boolean;
   /** Whether the second sync, where there is one, left the remote as the first left it. */
   readonly secondLeftAsItWas: boolean;
+  /** The skin the configuration on the remote states at the end, read off its architecture record. */
+  readonly statedSkin: number | undefined;
 }
 
 const words = (events: readonly SyncEvent[]): string[] => events.map((event) => (event.kind === 'phase' ? event.phase
@@ -120,7 +135,11 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   const blockSize = ERASE_BLOCK_SIZE[on.architecture]!;
   const plain = recipe.create(on.model);
   const documentOf = (which: 'empty' | 'test-setup' | undefined): Recipe => (which === 'test-setup' ? testSetup() : plain);
-  const buildOf = (document: Recipe, builtAt: string): Uint8Array => (buildFromRecipe(document, { builtAt }) as { bytes: Uint8Array }).bytes;
+  // Built as a sync builds it, stating the number the remote reports, decision 23.
+  const buildOf = (document: Recipe, builtAt: string): Uint8Array => (buildFromRecipe(document, {
+    builtAt,
+    skin: on.model.skin,
+  }) as { bytes: Uint8Array }).bytes;
   const held = buildOf(plain, HELD_AT);
   const built = buildOf(plain, BUILT_AT);
 
@@ -180,7 +199,9 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     ? { vendorId: 0x046d, productId: 0xc12b, path: undefined, product: 'Harmony Remote', manufacturer: 'Logitech', release: 0x1099 }
     : { vendorId: 0x046d, productId: on.product, path: undefined, product: 'Harmony Remote', manufacturer: 'Logitech', release: on.release };
   const touch = recipe.create({ name: 'Harmony Touch' });
-  const firstDocument = scenario.touchDocument === true ? touch : documentOf(scenario.firstDocument);
+  const twin = recipe.create(TWIN_SKINS[scenario.model ?? 'Harmony One']);
+  const firstDocument = scenario.touchDocument === true ? touch
+    : scenario.twinDocument === true ? twin : documentOf(scenario.firstDocument);
   const secondDocument = scenario.secondDocument === undefined ? firstDocument : documentOf(scenario.secondDocument);
   // The nth flash write of the first sync fails, as a pulled cable would; the second sync's writes go through.
   let writes = 0;
@@ -254,8 +275,19 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     erasedBlocks: erased.size,
     holdsTheLastBuild: flash.subarray(base, base + lastBuild.length).every((b, i) => b === lastBuild[i]),
     secondLeftAsItWas: flash.every((b, i) => b === afterFirst[i]),
+    statedSkin: statedSkinOf(flash.subarray(base)),
   };
 
+}
+
+/** The skin the configuration at the start of `region` states, the low byte of its version word, or undefined. */
+function statedSkinOf(region: Uint8Array): number | undefined {
+  try {
+    const word = parse(region).versionWord;
+    return word === undefined ? undefined : word & 0xff;
+  } catch {
+    return undefined;
+  }
 }
 
 /**

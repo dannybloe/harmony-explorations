@@ -431,8 +431,11 @@ adopted one by its record's skin and firmware build, which is how a sync judges 
 
 * `model-not-built`: no record is taken of the model, [`ADOPTABLE_MODELS`](remote-adopt.md#adoptable_models); the Harmony 885 among them, which waits
   for a build from a document.
-* `sync-not-built`: a record is taken of the model, and no sync writes one through it yet. No adoptable model gets
-  this answer while every one of them is written through its record; it stays for a model adopted before its sync.
+* `sync-not-built`: a record is taken of the model, and no sync writes one through it yet: the Harmony 300's US
+  printing, skin 78, which nothing builds a configuration for, once the remote is read. Every Harmony 300
+  enumerates with that skin whatever its printing, so before it is opened the number says only that it is a 300, and
+  the answer is the model's; its record states the printing its identity file states, with its firmware build, and
+  there a US one's answers not written and a European one's, 79, written.
 * `build-not-read`: the firmware build given is not one of `builds`, and `write` is false. For a model read into its
   record `adopt` stays true, since a backup of such a remote is as good as any; for a Harmony Touch it is false
   too, since adopting one is itself a sync, which its session refuses on such a build. The words say which.

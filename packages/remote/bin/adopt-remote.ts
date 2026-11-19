@@ -135,7 +135,10 @@ async function main(): Promise<void> {
   process.stdout.write(`${record.model}, firmware ${record.firmware}, unit ${record.unit.slice(0, 8)}...\n`);
   process.stdout.write(`backup of ${record.backup.kind} kept in ${path}\n`);
 
-  if (!answer.write) process.stdout.write(`not written through this record: ${answer.message ?? ''}\n`);
+  // Asked again of the record, which states the printing the remote's own identity gave: a Harmony 300 enumerates with
+  // its US printing's skin whatever its printing, so the answer before the read is not the one the record gets.
+  const kept = adoptionAnswer({ skin: record.skin, firmware: record.firmware });
+  if (!kept.write) process.stdout.write(`not written through this record: ${kept.message ?? ''}\n`);
 
 }
 

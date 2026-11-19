@@ -313,6 +313,41 @@ export function modelForSkin(skin: number | undefined): Model | undefined {
   return skin === undefined ? undefined : MODELS_BY_SKIN[skin];
 }
 
+/** The word Logitech's own names add to a model sold in Europe, the Middle East and Africa: "One EMEA" beside "One". */
+const REGIONAL_SUFFIX = ' EMEA';
+
+/**
+ * **The other printing of the same remote**: the skin of the model this skin's record names as its alias, where the two
+ * records name each other and one name is the other's with Logitech's regional word, " EMEA", added. 59 for 54, the
+ * Harmony One, and 54 for 59; 73 and 71 for the Harmony 600, 74 and 72 for the 650, 69 and 66 for the 700. Undefined for
+ * every other skin.
+ *
+ * @privateRemarks
+ * **Read off this table and never a second one**, so the pairs are the ones its rows already state. An alias alone is
+ * not a twin, `Model.alias`: the 520 and 525, the 880 and 885, the 720 and 785 and the 510 and 515 name each other and
+ * differ in their keypads, and none of those names carries the regional word. The Harmony 300's two printings, skins 78
+ * and 79, have no record here, `SKINS_WITHOUT_A_MODEL_RECORD`, and their keypads differ too, so neither has a twin.
+ * The bench models' skins, `BENCH_MODELS` in `requirements.ts`, are each a skin and its twin, which
+ * `test/requirements.test.ts` holds to this function.
+ */
+export function regionalTwin(skin: number): number | undefined {
+
+  const record = MODELS_BY_SKIN[skin];
+  if (record?.alias === undefined) return undefined;
+
+  const { name, alias } = record;
+  const regional = name === `${alias}${REGIONAL_SUFFIX}` || alias === `${name}${REGIONAL_SUFFIX}`;
+  if (!regional) return undefined;
+
+  const twins = Object
+    .entries(MODELS_BY_SKIN)
+    .filter((entry) => entry[1].name === alias && entry[1].alias === name);
+
+  // One record of each name, or the pair is not one remote's two printings and no answer is given.
+  return twins.length === 1 ? Number(twins[0]![0]) : undefined;
+
+}
+
 /**
  * Whether an architecture has a touch panel in any model this table knows.
  *

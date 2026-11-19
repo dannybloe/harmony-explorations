@@ -110,6 +110,7 @@ import {
   modelNameOfSkin,
   modelNotAdoptedBecause,
   notAdoptedBecause,
+  printingNothingBuilds,
   readAdoptionRecord,
   recordAfterDocuments,
   recordAfterWrite,
@@ -905,10 +906,12 @@ type SyncWay =
  * written into flash and the registry's choice for the others, `recipeTarget` refusing them. Undefined where it is;
  * the outcome to end with where it is not or a stop was asked.
  *
- * **For a file, the enumeration names the model and not the printing**: a Harmony 300 of either printing enumerates
- * with the family's base skin, 78, and states its own in its identity file, `reference/remotes/harmony-300/usb.md`. So a
- * skin of the document's model passes here, and the printing is the write's to compare, against the skin the remote's
- * identity file states, once it is opened.
+ * **The models are compared, not the printings**, `sameModel`. A document of either printing of a Harmony One, 600,
+ * 650 or 700 is for a remote of either, since the two are one remote whose keys carry other words, and the
+ * configuration written states the number the remote reports, decision 23, `BuildSources.skin`. **For a file the
+ * enumeration names the model and not the printing**: a Harmony 300 of either printing enumerates with the family's
+ * base skin, 78, and states its own in its identity file, `reference/remotes/harmony-300/usb.md`. So the printing is
+ * the write's to compare, against the skin the remote's identity file states, once it is opened.
  */
 function identify(r: Reporter, document: Recipe, way: SyncWay, reported: number | undefined): SyncOutcome | undefined {
   if (r.asked()) return r.stopped('identify');
@@ -919,25 +922,49 @@ function identify(r: Reporter, document: Recipe, way: SyncWay, reported: number 
   } catch (error) {
     return r.refused(said(error));
   }
-  const sameModel = way === 'file' && reported !== undefined && modelNameOfSkin(reported) !== undefined
-    && modelNameOfSkin(reported) === modelNameOfSkin(skin);
-  if (reported !== skin && !sameModel) {
+  if (reported !== skin && !(way !== 'documents' && sameModel(reported, skin))) {
     return r.refused(`the document is for a ${document.model.name}, skin ${skin}, and the remote on the cable reports ${reported === undefined ? 'no skin' : `skin ${reported}`}`);
   }
   return undefined;
 }
 
 /**
+ * Whether two skins are one model's, by the name the libraries give each skin's model, `modelNameOfSkin`: the two
+ * printings of a Harmony One, 600, 650 or 700, each the other's regional twin, and, for the skin a Harmony 300
+ * enumerates with, either of its printings. False where either names no model.
+ */
+function sameModel(reported: number | undefined, skin: number | undefined): boolean {
+
+  if (reported === undefined || skin === undefined) return false;
+
+  const model = modelNameOfSkin(reported);
+
+  return model !== undefined && model === modelNameOfSkin(skin);
+
+}
+
+/** What `checkAndBuild` takes besides the reporter and the request. */
+interface CheckAndBuildOptions {
+  /** A failure the pretend remote stands in for in either phase; an attached sync passes none. */
+  readonly inject?: (phase: 'check' | 'build') => string | undefined;
+  /** The skin the configuration states, the remote's own where the path knows it; the document's where not given. */
+  readonly skin?: number;
+}
+
+/**
  * The `check` and `build` phases, the same for every path: the document's check, refused on its first error with the
- * count of the rest, and the build from the request's sources, which leaves out the activities the document switches
+ * count of the rest, and the build from the request's sources, stating the remote's skin where `options` gives it, which leaves out the activities the document switches
  * off, R92, and those that use no device, decision 44, and says which and why, in the journal and on the outcome. A
  * note of the check, such as an activity with no device, stops nothing. `inject` lets the pretend remote stand in for a
  * document that fails either; an attached sync passes none.
  */
 function checkAndBuild(
-  r: Reporter, request: SyncRequest, inject?: (phase: 'check' | 'build') => string | undefined,
+  r: Reporter,
+  request: SyncRequest,
+  options: CheckAndBuildOptions = {},
 ): { readonly built: Built } | { readonly outcome: SyncOutcome } {
   const { document } = request;
+  const { inject, skin } = options;
   if (r.asked()) return { outcome: r.stopped('check') };
   r.enter('check');
   const checkFails = inject?.('check');
@@ -959,7 +986,9 @@ function checkAndBuild(
   if (buildFails !== undefined) return { outcome: r.refused(buildFails) };
   let built: Built;
   try {
-    built = buildFromRecipe(document, request.sources);
+    // The number the configuration states is the remote's where the path gives it, decision 23, so a document of the
+    // other printing builds as the remote's printing, `BuildSources.skin`.
+    built = buildFromRecipe(document, skin === undefined ? request.sources : { ...request.sources, skin });
   } catch (error) {
     // Every refusal of a build is the document's or the sources', and nothing has touched the remote.
     return { outcome: r.refused(said(error)) };
@@ -1754,7 +1783,12 @@ async function syncPretend(request: SyncRequest, remote: PretendRemote, way: Syn
 
   const refusedAtIdentify = identify(r, document, way, state.skin);
   if (refusedAtIdentify !== undefined) return refusedAtIdentify;
-  const made = checkAndBuild(r, request, (phase) => (failIn === phase ? PRETEND_FAILS[phase] : undefined));
+  // Into flash, the configuration states the skin the pretend remote reports, as on the cable; a file's printing is
+  // the document's, as the file path's is.
+  const made = checkAndBuild(r, request, {
+    inject: (phase) => (failIn === phase ? PRETEND_FAILS[phase] : undefined),
+    ...(way === 'flash' ? { skin: state.skin } : {}),
+  });
   if ('outcome' in made) return made.outcome;
   const { built } = made;
 
@@ -1870,7 +1904,10 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
   const refusedAtIdentify = identify(r, document, 'flash', reported);
   if (refusedAtIdentify !== undefined) return refusedAtIdentify;
 
-  const made = checkAndBuild(r, request);
+  // The configuration states the number the remote reports, decision 23, or its record's where the enumeration gave
+  // none; the document's where neither is known.
+  const stated = reported ?? adoption?.skin;
+  const made = checkAndBuild(r, request, stated === undefined ? {} : { skin: stated });
   if ('outcome' in made) return made.outcome;
   const { built } = made;
   if (built.kind !== 'configuration') return r.refused(`the ${document.model.name} is given documents, which this path does not write`);
@@ -2146,15 +2183,17 @@ function adoptionOf(
     };
   }
 
-  // The document's skin, as `identify` asks it, against the record's: a document for another printing of the model is
-  // refused by `identify` against the remote, and this says the same of the record without needing the remote.
+  // The document's skin, as `identify` asks it, against the record's. Into flash the models are compared: a document
+  // of the other printing of the record's model passes and is built stating the record's number, decision 23. A file's
+  // printing is the document's own and stays compared as it is. Anything else is refused here as `identify` refuses it
+  // against the remote, without needing the remote.
   let skin: number | undefined;
   try {
     skin = path === 'file' ? chooseByModel(document.model).skin : recipeTarget(document).skin;
   } catch {
     skin = undefined;
   }
-  if (skin !== undefined && skin !== record.skin) {
+  if (skin !== undefined && skin !== record.skin && (path !== 'flash' || !sameModel(skin, record.skin))) {
     return { refusal: `the document is for skin ${skin}, and the adoption record is of a remote of skin ${record.skin}`, record };
   }
 
@@ -2237,8 +2276,11 @@ export interface AdoptionAnswer {
  *
  * * `model-not-built`: no record is taken of the model, `ADOPTABLE_MODELS`; the Harmony 885 among them, which waits
  *   for a build from a document.
- * * `sync-not-built`: a record is taken of the model, and no sync writes one through it yet. No adoptable model gets
- *   this answer while every one of them is written through its record; it stays for a model adopted before its sync.
+ * * `sync-not-built`: a record is taken of the model, and no sync writes one through it yet: the Harmony 300's US
+ *   printing, skin 78, which nothing builds a configuration for, once the remote is read. Every Harmony 300
+ *   enumerates with that skin whatever its printing, so before it is opened the number says only that it is a 300, and
+ *   the answer is the model's; its record states the printing its identity file states, with its firmware build, and
+ *   there a US one's answers not written and a European one's, 79, written.
  * * `build-not-read`: the firmware build given is not one of `builds`, and `write` is false. For a model read into its
  *   record `adopt` stays true, since a backup of such a remote is as good as any; for a Harmony Touch it is false
  *   too, since adopting one is itself a sync, which its session refuses on such a build. The words say which.
@@ -2273,6 +2315,14 @@ export function adoptionAnswer(asked: {
       + 'it from another of its model, and it is not adopted');
   }
   if (!written) return no('sync-not-built', true, `a ${model} is adopted, and writing one through its record is not built yet`);
+  // A printing nothing builds for: adopted, since its backup is as good as any, and not written, since no build gives a
+  // configuration its number. Only of a remote that was read, which a firmware build in the question shows: the number
+  // of this printing is also what every remote of the model enumerates with, so before the read it does not say which
+  // printing is on the cable, and a European remote's owner must not be told no on it.
+  if (asked.skin !== undefined && asked.firmware !== undefined && printingNothingBuilds(asked.skin)) {
+    return no('sync-not-built', true, `this ${model} is the US printing, skin ${asked.skin}, which nothing builds a `
+      + 'configuration for yet: it can be adopted and is not written');
+  }
   if (asked.firmware !== undefined && !builds.includes(asked.firmware) && TOUCH_SYNC_MODELS.includes(model)) {
     return no('build-not-read', false, `this ${model} runs firmware ${asked.firmware}, and a ${model} is adopted and `
       + `written on build ${builds.join(' and ')} only, what each request of its sync does having been read in those and `

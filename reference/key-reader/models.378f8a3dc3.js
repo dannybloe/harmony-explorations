@@ -88,6 +88,20 @@ export function hasLongPress(skin) {
 export function modelForSkin(skin) {
     return skin === undefined ? undefined : MODELS_BY_SKIN[skin];
 }
+const REGIONAL_SUFFIX = ' EMEA';
+export function regionalTwin(skin) {
+    const record = MODELS_BY_SKIN[skin];
+    if (record?.alias === undefined)
+        return undefined;
+    const { name, alias } = record;
+    const regional = name === `${alias}${REGIONAL_SUFFIX}` || alias === `${name}${REGIONAL_SUFFIX}`;
+    if (!regional)
+        return undefined;
+    const twins = Object
+        .entries(MODELS_BY_SKIN)
+        .filter((entry) => entry[1].name === alias && entry[1].alias === name);
+    return twins.length === 1 ? Number(twins[0][0]) : undefined;
+}
 export function architectureHasTouch(architecture) {
     return Object.values(MODELS_BY_SKIN).some((m) => m.architecture === architecture && m.touch);
 }

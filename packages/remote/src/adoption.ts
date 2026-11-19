@@ -394,9 +394,18 @@ export function recordAfterWrite(record: AdoptionRecord, bytes: Uint8Array): Ado
  * that printing: the Harmony 300's US printing, skin 78. It is also the skin every Harmony 300 enumerates with,
  * whatever its printing, its identity file stating its own, `reference/remotes/harmony-300/usb.md`; so a Harmony 300
  * found on the cable is named as one before it is opened, and a US printing is adopted as one, its sync then refused by
- * the skin of the document, which no build gives 78.
+ * the skin of the document, which no build gives 78. `adoptionAnswer` says the same beforehand: a remote of such a skin
+ * is adopted and not written, `printingNothingBuilds`.
  */
 const SKINS_NOTHING_BUILDS: Readonly<Record<number, string>> = { 78: 'Harmony 300' };
+
+/**
+ * Whether a skin is a printing of an adoptable model that nothing builds a configuration for, `SKINS_NOTHING_BUILDS`:
+ * the Harmony 300's US printing, 78.
+ */
+export function printingNothingBuilds(skin: number): boolean {
+  return Object.hasOwn(SKINS_NOTHING_BUILDS, skin);
+}
 
 /**
  * The name the libraries give the model of a skin, by the models whose abilities they state, `capabilitiesOf`:

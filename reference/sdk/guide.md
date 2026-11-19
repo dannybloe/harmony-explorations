@@ -1732,8 +1732,17 @@ export function adoptedTouch(
 is written at all. A remote on a firmware build nobody has read is adopted and not written, and `adoptionAnswer`
 says so; a Harmony Touch on such a build is not adopted either, since adopting one is a sync. A sync through a
 record has been run on a Harmony One, a Harmony 600, a Harmony 650, a Harmony 700 and a Harmony Touch; for the
-Harmony 300 and 350 every sync through a record so far is against stand ins for the remote. The European printings
-of the Harmony One and the Harmony 700 are not built yet: a sync of a document for either is refused in its build.
+Harmony 300 and 350 every sync through a record so far is against stand ins for the remote.
+
+**The two printings of a model are one remote.** A document of either printing of a Harmony One, 600, 650 or 700, the
+model sold in Europe under the same name with "EMEA" added, checks, builds and syncs for a remote of either: the
+configuration is the same but for the model number it states, which is the number the remote reports, or its record
+where the sync goes through one; a build with no remote in sight, `buildFromRecipe` without `skin` among its sources,
+states the document's own. No remote reporting the European One's or the European 700's number has been read, so a
+configuration stating either is not known to run on one. The US printing of the Harmony 300 is not built:
+`capabilitiesOf` gives no answer for its number, `syncIsBuilt` answers false, and `adoptionAnswer` answers a remote
+reporting its number adopted and not written. Every Harmony 300 reports that number until it is read, so a European one is told apart
+once its record is taken, and is written.
 
 The functions that write are on subpaths of their own, `@freeharmony-sdk/remote/write` and
 `@freeharmony-sdk/usb/write`, and never on a main entry, so an application that only reads imports none of them. The

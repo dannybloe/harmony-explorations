@@ -30,7 +30,7 @@ import {
   REQUIREMENTS, requirement, requirementState, writtenStatus,
   type BenchModelKey, type Proof, type RequirementState, type RequirementWait,
 } from '../src/requirements.ts';
-import { MODELS_BY_SKIN } from '../src/models.ts';
+import { MODELS_BY_SKIN, regionalTwin } from '../src/models.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -258,6 +258,17 @@ test('a skin the model table holds is that model there, or its European twin', (
     }
   }
   assert.deepEqual(BENCH_MODELS.flatMap((model) => model.skins).filter((skin) => MODELS_BY_SKIN[skin] === undefined), [79, 104, 99, 111, 106]);
+});
+
+test('a bench model\'s skins are its first skin and that skin\'s regional twin, where it has one', () => {
+  // Two lists say which skins are one remote: these skins, which `capabilitiesOf` and the sync's compare of models read,
+  // and the model table's twins, `regionalTwin`, which a build of a twin's document is laid out by. Held equal here so
+  // that a printing the sync takes for a model is always one the build lays out as that model.
+  for (const model of BENCH_MODELS) {
+    const [first] = model.skins;
+    const twin = regionalTwin(first!);
+    assert.deepEqual(model.skins, twin === undefined ? [first] : [first, twin], model.name);
+  }
 });
 
 // ---------------------------------------------------------------------------------------------------

@@ -19,6 +19,7 @@ import {
   hasLongPress,
   modelForSkin,
 } from '../src/index.ts';
+import { regionalTwin } from '../src/models.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 
 test('the six confirmed skins name the models they were confirmed as', () => {
@@ -135,6 +136,30 @@ test('a regional pair is two skins of one model, and both resolve', () => {
     assert.equal(a.architecture, b.architecture, 'a regional pair is one architecture');
     assert.equal(b.name, `${a.name} EMEA`, 'the European member is named for it');
   }
+});
+
+test('a regional twin is the other printing of those four models alone, and no alias pair whose keypads differ', () => {
+  // `regionalTwin` is what lets a document of either printing build and sync for a remote of the model, so it answers
+  // for exactly the pairs above, both ways, and for nothing else in the table. The alias pairs of the test before
+  // last name each other too and differ in their keypads: they are the cases the regional word tells apart, and the
+  // control that a twin is not any alias.
+  const twins = Object
+    .keys(MODELS_BY_SKIN)
+    .map(Number)
+    .flatMap((skin) => {
+      const twin = regionalTwin(skin);
+      return twin === undefined ? [] : [[skin, twin]];
+    });
+
+  assert.deepEqual(twins, [[54, 59], [59, 54], [66, 69], [69, 66], [71, 73], [72, 74], [73, 71], [74, 72]]);
+
+  for (const skin of [18, 22, 15, 17, 44, 45, 67, 68, 41, 48]) {
+    assert.equal(modelForSkin(skin)?.alias !== undefined, true, `skin ${skin} has an alias`);
+    assert.equal(regionalTwin(skin), undefined, `skin ${skin} is not a printing of its alias`);
+  }
+
+  // The Harmony 300's two printings have no record, and a skin nobody recorded has no twin.
+  for (const skin of [78, 79, 0, 255]) assert.equal(regionalTwin(skin), undefined, `skin ${skin}`);
 });
 
 test('the two incompleteness lists are disjoint, and one of them is empty', () => {

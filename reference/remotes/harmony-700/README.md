@@ -64,6 +64,9 @@ The architecture folder: [harmony-600-650-700](../../architectures/harmony-600-6
 ## Not checked
 
 * Whether a skin 69 remote differs from skin 66 in anything but the region[^unchecked].
+* Whether a remote of one skin runs a configuration stating the other, as a Harmony 600 that reports 71 runs one
+  stating 73, [its page](../harmony-600/README.md). The SDK builds a document of either skin as one configuration and
+  states the number the remote reports, [the SDK guide](../../sdk/guide.md)[^unchecked].
 * Which device limit the remote or Logitech's software enforces: a 700 ran seven devices[^s386], and an
   eighth has not been tried[^unchecked].
 * The hardware version a 700 reports[^unchecked].

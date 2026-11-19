@@ -95,7 +95,7 @@ over what it holds. **A build says no in three ways an application tells apart, 
   a family builds meets yet: the one model unread, the Harmony 665, its family refuses first;
 * [`RecipeError`](#recipeerror), a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
   device the document carries no definition of. The same class refuses a recipe that is not one, before any of this,
-  and a model no family serves.
+  a model no family serves, and a skin to state, [`BuildSources.skin`](#buildsources), that is no printing of the document's model.
 
 **Asking beforehand.** Whether a model's documents build at all, the first of the not built cases and a model no
 family serves, is answered before anything is built by [`capabilitiesOf`](#capabilitiesof), its `builds`, from the same question this
@@ -124,6 +124,13 @@ interface BuildSources {
    * documents carry no record of ours either way: its form has no place the libraries may write one to.
    */
   readonly record?: boolean;
+  /**
+   * **The skin the configuration states**, the number the remote it is written to reports where that is known: the
+   * document's own, or the other printing of the same remote, `regionalTwin` in the model table, which is built as the
+   * document's model is and states the number given. The document's own where not given. A skin that is neither is
+   * refused, since a configuration stating it would be another model's.
+   */
+  readonly skin?: number;
 }
 ```
 
