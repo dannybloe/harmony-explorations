@@ -75,6 +75,27 @@ format's header records page until plan 009's step 4.1.
 * **The Devices key**: the model folder's predecessors claimed a Devices key on the 600 for a day; there
   is none, `reference/how-a-harmony-works.md`.
 
+## Adopted and written through its record
+
+On 19 November 2026, the fourth unit written through the adoption door of decision 47, after the spare Harmony One,
+the Harmony 650 and the Harmony 700, on build 0.2. Its identity matched the lab's `units/h600.txt`. It held a
+configuration of ours.
+
+| step | outcome |
+|---|---|
+| adoption, `adopt-remote.ts --unit h600` | the whole configuration region read twice and identical; the record kept in the lab as `adopted/h600.json` |
+| the document | the test setup, the repository's reference `h600-five.json` copied into the lab's `work/adoption-600/` |
+| the first dry run | refused before anything was opened: `syncDocument for an attached Harmony 600 EMEA is in the contract and not built yet`. The gate in front of a sync asked by the name the document gives its model, and the reference names the European printing, skin 73; fixed in the same session, the gate asking by the model's own name, with a test over every printing |
+| the second dry run | refused at identify, before anything was written: the document is for skin 73 and **the remote reports skin 71**, the Harmony 600 and not the European printing, although the configurations Logitech's service compiled for this unit state 73. The lab's copy of the document was set to the Harmony 600, skin 71 |
+| the third dry run | a configuration of 699395 bytes for skin 71 with our record in it; 11 blocks to write, every block compared with the record's copy first and matching |
+| the committed sync | all 11 blocks written, the whole configuration read back byte for byte, the remote restarted; the record returned by the sync kept in place of the first, the first beside it |
+| the configuration built | our record in it reads back as the document the sync used, as `recipe.open` gives it, checked on the built file |
+| a dry run through the returned record | the region matches the returned record byte for byte; a sync at a new moment would write 3 blocks |
+| on the remote | the test setup's activities there and a device answering, by the word of the person at the bench |
+
+**That the remote reports 71 while its compiles state 73** is what this unit shows and no more: which skin a
+European 600 reports, and why Logitech's service compiled 73 for this one, are not checked.
+
 ## Enumeration, read only
 
 ### Confirmed against the bench remote

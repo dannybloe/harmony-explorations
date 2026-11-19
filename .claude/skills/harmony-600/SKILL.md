@@ -100,7 +100,8 @@ and no `--dump` is named: the record is the compare base and the restore point.
 * A rerun after a stop takes the same document; the script builds at the moment of the last run that erased,
   so a dry run in between does not move it.
 
-Done so far: not yet run on the 600; the spare Harmony One, the 650 and the 700 have been through it.
+Done so far: the 600 once, `docs/test-notes/harmony-600.md`, "Adopted and written through its record". **The unit
+reports skin 71**, the Harmony 600, while Logitech's compiles for it state 73, so a document for it says skin 71.
 
 When a write stops part way, rerun it with exactly the same arguments, and do not unplug the remote or
 take its batteries out first. The 650 skill's notes on idle disconnects and out of sequence reads apply

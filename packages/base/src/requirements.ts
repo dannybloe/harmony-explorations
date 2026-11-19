@@ -566,7 +566,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   },
   // The Harmony 600.
   'harmony-600': {
-    6: open(BENCH, 'A 600 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; no unit has been adopted and written at the bench.'),
+    6: open(BENCH, 'A 600 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; a bench unit was adopted and written through its record, docs/test-notes/harmony-600.md, and no bench run test pins it yet.'),
     8: open(SHARED, 'Saved delays are read and cleared on the 600, but nothing compares with the last write or keeps them in a new build.'),
     10: open(SHARED, 'Catalogue devices with commands, power and inputs ran on the 600; choosing a code set version is not offered.'),
     11: open(FAMILY, 'Learning is not built for this family, so a device taught from its original remote cannot be made.'),
