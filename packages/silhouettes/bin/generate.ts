@@ -11,6 +11,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { DETAIL, MODELS, toSvg } from '../src/index.ts';
+import { LAB } from '@freeharmony-sdk/lab';
 import { commandLine } from '@freeharmony-sdk/lab/cli';
 
 const cli = commandLine({
@@ -21,12 +22,13 @@ const cli = commandLine({
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = resolve(HERE, '..', '..', '..');
 const OUT = join(REPO, 'reference', 'silhouettes');
-const LAB = resolve(REPO, '..', 'lab');
 
 /** The photograph each model was measured from, for the overlay. Lab only, never published. */
 const PHOTO: Readonly<Record<string, string>> = {
   h600: '600-full.jpg',
   h525: '525-full.jpg',
+  // The 525's drawing with two round keys out of the 555's manual, checked against the 555's own photograph.
+  h555: '555-full.jpg',
   // The one model measured off its photograph rather than traced, so this overlay is its only check.
   h885: '885-full.jpg',
   // The 885's drawing with its own band and nameplate, checked against the 880's own photograph.
@@ -52,6 +54,11 @@ function write(): void {
  * the right place lands on the key in the photograph and one that is not is obvious.
  */
 function preview(): void {
+
+  // The lab the rest of the tooling finds, `HARMONY_LAB` first, so a checkout that is not beside the lab
+  // writes into the lab and not into a folder of its own making.
+  if (LAB === undefined) throw new Error('no lab found: set HARMONY_LAB to write the preview');
+
   const dir = join(LAB, 'work', 'silhouettes');
   mkdirSync(dir, { recursive: true });
   const parts: string[] = [];

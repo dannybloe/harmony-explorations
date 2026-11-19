@@ -224,6 +224,14 @@ const H525: Model
 
 Uses [`Model`](#model).
 
+### `H555`
+
+```ts
+const H555: Model
+```
+
+Uses [`Model`](#model).
+
 ### `H600`
 
 ```ts

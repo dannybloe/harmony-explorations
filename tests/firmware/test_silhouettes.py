@@ -42,7 +42,7 @@ SVG = '{http://www.w3.org/2000/svg}'
 # Harmony 880 and 880 Pro beside the 885's. The Harmony 890 Pro's drawing is its folder's, the 890's.
 KEYS_PAGE = {
     'h300.svg': 'harmony-300', 'h300eu.svg': ('harmony-300', 'keys-h300eu'), 'h350.svg': 'harmony-350',
-    'h515.svg': 'harmony-515', 'h525.svg': 'harmony-525',
+    'h515.svg': 'harmony-515', 'h525.svg': 'harmony-525', 'h555.svg': 'harmony-555',
     'h600.svg': 'harmony-600', 'h650.svg': 'harmony-650', 'h700.svg': 'harmony-700', 'h885.svg': 'harmony-885',
     'h880.svg': ('harmony-885', 'keys-h880'), 'h880pro.svg': ('harmony-885', 'keys-h880pro'),
     'h890pro.svg': 'harmony-890', 'h720.svg': 'harmony-720', 'h785.svg': 'harmony-785',
@@ -347,6 +347,73 @@ class TestTheHarmony515Silhouette(TestTheHarmony525Silhouette):
             with self.subTest(word=word):
                 self.assertIn(word, theirs)
                 self.assertNotIn(word, mine)
+
+
+class TestTheHarmony555Silhouette(_SilhouetteConventions, unittest.TestCase):
+    """
+    The Harmony 525's face with two keys more: Sound and Picture on the two pills where the 525 prints Mute and
+    Prev, and Mute and Prev as round keys of their own above the number pad. The 525's shapes, the two round keys
+    out of the 555's manual, and the printing off a photograph, `packages/silhouettes/src/models/h555.ts`.
+    """
+
+    NAME = 'h555.svg'
+    # The 525's fifty and the two round keys. Nobody has counted the 555's keypad matrix, so this rests on the
+    # face alone, which the manual's drawing and the photograph agree on.
+    EXPECTED_BUTTONS = 52
+
+    @staticmethod
+    def _outline(button):
+        """The key's own outline, the first path in its group."""
+        return button.find(f'{SVG}path').get('d')
+
+    @staticmethod
+    def _rows(d):
+        """The y of every point a path names, for where a key sits down the face."""
+        numbers = [float(n) for n in re.findall(r'-?\d+(?:\.\d+)?', d)]
+        return numbers[1::2]
+
+    def test_the_nameplate_names_this_model_and_not_its_regional_pair(self):
+        text = _text(self.NAME)
+        self.assertIn('>Harmony 555<', text)
+        self.assertNotIn('>Harmony 525<', text)
+        self.assertNotIn('550 / 555', text)
+
+    def test_sound_and_picture_are_the_525_s_mute_and_prev_pills(self):
+        mine = _buttons(_tree(self.NAME).getroot())
+        theirs = _buttons(_tree(TestTheHarmony525Silhouette.NAME).getroot())
+        for ours, the_525s, word in (('k-sound', 'k-volume-mute', 'Sound'), ('k-picture', 'k-prev-channel', 'Picture')):
+            with self.subTest(key=ours):
+                self.assertEqual(self._outline(mine[ours]), self._outline(theirs[the_525s]))
+                printed = [t.text for t in mine[ours].iter(f'{SVG}text')]
+                self.assertEqual(printed, [word])
+
+    def test_mute_and_prev_are_round_keys_of_their_own_above_the_number_pad(self):
+        mine = _buttons(_tree(self.NAME).getroot())
+        theirs = _buttons(_tree(TestTheHarmony525Silhouette.NAME).getroot())
+        digits_start = min(self._rows(self._outline(mine['k-number1'])))
+        pills_end = max(self._rows(self._outline(mine['k-sound'])))
+        for key, word in (('k-volume-mute', 'Mute'), ('k-prev-channel', 'Prev')):
+            with self.subTest(key=key):
+                rows = self._rows(self._outline(mine[key]))
+                self.assertNotEqual(self._outline(mine[key]), self._outline(theirs[key]))
+                self.assertLess(max(rows), digits_start)
+                self.assertGreater(min(rows), pills_end)
+                printed = [t.text for t in mine[key].iter(f'{SVG}text')]
+                self.assertEqual(printed, [word])
+
+    def test_no_key_carries_a_code_or_the_525_s_candidates(self):
+        """
+        The 525's four soft key candidates are read in the 525's firmware. The 555 runs an application of its
+        own and has two keys the 525 does not, so its matrix is not the 525's by assumption, and nothing of the
+        525's codes comes over with its shapes. The zones are the face's, so they stay.
+        """
+        buttons = _buttons(_tree(self.NAME).getroot())
+        for name, element in buttons.items():
+            with self.subTest(button=name):
+                self.assertIsNone(element.get('data-scan'))
+                self.assertIsNone(element.get('data-scan-candidates'))
+        zones = [e.get('data-zone') for k, e in buttons.items() if k.startswith('k-soft-')]
+        self.assertEqual(sorted(zones), ['1', '2', '3', '4'])
 
 
 class TestTheHarmony600Silhouette(_SilhouetteConventions, unittest.TestCase):
@@ -1282,6 +1349,7 @@ class TestTheSilhouetteDirectory(unittest.TestCase):
         'h350.svg': TestTheHarmony350Silhouette,
         'h515.svg': TestTheHarmony515Silhouette,
         'h525.svg': TestTheHarmony525Silhouette,
+        'h555.svg': TestTheHarmony555Silhouette,
         'h600.svg': TestTheHarmony600Silhouette,
         'h650.svg': TestTheHarmony650Silhouette,
         'h700.svg': TestTheHarmony700Silhouette,
