@@ -49,6 +49,7 @@
  */
 import { sameBytes } from '@freeharmony-sdk/base/bytes';
 import { authoriseReport } from './authorise.ts';
+import { identifiesAUnit } from './identity.ts';
 import {
   DATA_PACKET_PAYLOAD,
   DONE_PACKET,
@@ -86,6 +87,43 @@ import { TRAILER_CHECKSUM_OFFSET, TRAILER_CHECKSUM_SEED } from './trailer.ts';
 import type { Transport } from './transport.ts';
 
 export class FileWriteError extends Error {}
+
+/**
+ * **A stop asked for and honoured**: every read and every judgement done, and nothing sent that changes the remote,
+ * `FileFamilyWrite.stop`.
+ */
+export class FileWriteStopped extends Error {}
+
+/**
+ * Where a file write is, for a caller that shows it, in the order it happens: the unit on the cable matched, what the
+ * remote holds judged, the write's commands from the open that erases to the last chunk answered, the read back and
+ * the check, and the reboot. **Never the account**, which is `say`'s or `log`'s, and never able to stop a write:
+ * whatever the observer throws is dropped.
+ *
+ * * `identified`: the remote's identity file and `/sys/guid` read and the unit matched, by its label or `adopted`.
+ * * `compared`: what the remote holds judged, `judgeCurrentContent`.
+ * * `writing`: `done` 0 immediately before the open for writing, which erases the configuration before the remote
+ *   answers it, then each write command answered, out of `total`.
+ * * `verifying`: every chunk answered and the file closed, about to be read back.
+ * * `verified`: read back identical and the check answered `m`: the remote holds the new configuration whole.
+ * * `restarting`: the reboot is about to be sent.
+ */
+export type FileWriteStep =
+  | { readonly step: 'identified'; readonly unit: string }
+  | { readonly step: 'compared'; readonly holds: CurrentContent }
+  | { readonly step: 'writing'; readonly done: number; readonly total: number }
+  | { readonly step: 'verifying' }
+  | { readonly step: 'verified' }
+  | { readonly step: 'restarting' };
+
+/** Tell an observer where a write is; what it throws is dropped, `FileWriteStep`. */
+function tell(onStep: ((at: FileWriteStep) => void) | undefined, at: FileWriteStep): void {
+  try {
+    onStep?.(at);
+  } catch {
+    // A caller's screen is never what stops a write, nor what leaves a remote with no configuration.
+  }
+}
 
 /** At most this many data packets per write command, the client's `packets.number`. */
 export const WRITE_PACKETS_PER_CHUNK = 50;
@@ -334,6 +372,29 @@ export function judgeCurrentContent(
   );
 }
 
+/**
+ * `judgeCurrentContent`, with the refusal worded for a user's own remote where `adopted`: the copy a sync holds is the
+ * one its adoption record says the remote was left holding, and the lab is the bench's word, so the same refusal says
+ * that instead. The judgement itself is the same function on the same bytes.
+ */
+function judgedAgainst(
+  adopted: boolean,
+  current: Uint8Array,
+  backup: Uint8Array,
+  container: Uint8Array,
+): CurrentContent {
+
+  try {
+    return judgeCurrentContent(current, backup, container);
+  } catch (error: unknown) {
+    if (!adopted || !(error instanceof RailError) || !error.message.startsWith('the remote holds')) throw error;
+    throw new RailError(`the remote holds a ${current.length} byte configuration that is neither the one its adoption `
+      + 'record says it was left holding nor the one being written, so it was changed since the record; opening its '
+      + 'configuration file for writing would erase it');
+  }
+
+}
+
 /** What the file write path reads off a remote before it decides anything, every one of them a read. */
 export interface FileWriteFacts {
   readonly sysinfo: ReadonlyMap<string, string>;
@@ -368,6 +429,8 @@ export interface FileConfigWrite {
   readonly reboot: boolean;
   /** Every line of the account, as it happens, so a caller can journal it before the next step. */
   readonly log?: (line: string) => void;
+  /** Where the write is, from the open that erases on, `FileWriteStep`; what it throws is dropped. */
+  readonly onStep?: (step: FileWriteStep) => void;
 }
 
 export interface FileWriteResult {
@@ -537,6 +600,8 @@ export async function writeFileConfig(
   log('file system reset: answered');
 
   // 4. The open, which erases. Its reply echoes the sequence number and carries the handle.
+  const chunks = chunksFor(request.container);
+  tell(request.onStep, { step: 'writing', done: 0, total: chunks.length });
   const openSequence = sequence.take();
   log(`opening ${request.path} for writing: the remote erases its configuration before it answers`);
   await send(transport, openForWritingReport(request.path, request.container.length, openSequence));
@@ -560,7 +625,6 @@ export async function writeFileConfig(
   let closed = false;
   let checkAnswer = '';
   let dataPackets = 0;
-  const chunks = chunksFor(request.container);
   try {
     // 5. The chunks. The count includes the command and, on the last chunk, the done packet: Logitech's
     // driver emits the template's done packet on the last pass of its repeat only. For one run this sent
@@ -588,6 +652,7 @@ export async function writeFileConfig(
       }
       log(`chunk ${index + 1} of ${chunks.length}: ${chunk.payloads.length} packets, ${sent} of `
         + `${request.container.length} bytes, answered 0x${expected.toString(16)}`);
+      tell(request.onStep, { step: 'writing', done: index + 1, total: chunks.length });
     }
     // The firmware bounds nothing, so this is the writer bounding itself, checked rather than assumed.
     if (sent !== request.container.length) {
@@ -623,6 +688,7 @@ export async function writeFileConfig(
   }
 
   // 8. The read back, through the read path, and the comparison.
+  tell(request.onStep, { step: 'verifying' });
   const back = await readFile(transport, request.path);
   const wanted = request.container.subarray(0, container.readLength);
   let difference: number | undefined;
@@ -646,9 +712,12 @@ export async function writeFileConfig(
     );
   }
 
+  tell(request.onStep, { step: 'verified' });
+
   // 9. The reboot, which nothing acknowledges reliably: the remote restarts.
   let rebooted = false;
   if (request.reboot) {
+    tell(request.onStep, { step: 'restarting' });
     await send(transport, rebootReport(sequence.take()));
     await transport.read(TIMEOUT_MS.reboot).catch(() => undefined);
     rebooted = true;
@@ -717,6 +786,100 @@ export interface FileFamilyWrite {
   readonly say: (line: string) => void;
   /** Called once a commit has been judged and immediately before its first command, where a caller arms its interrupt. */
   readonly onCommit?: () => void;
+  /** Where the run is, `FileWriteStep`, for a caller that shows it; never the account, and what it throws is dropped. */
+  readonly onStep?: (step: FileWriteStep) => void;
+  /**
+   * Ask the run to stop. Honoured at one point only: on a commit, after every read and every judgement, before
+   * `onCommit` and the first command that changes the remote, where the run ends with `FileWriteStopped` and nothing
+   * sent. Asked later it is not honoured, because the open for writing erases the configuration before it answers.
+   */
+  readonly stop?: AbortSignal;
+}
+
+/**
+ * **The models whose configuration file this writes onto a user's own remote, through an adoption record**, the
+ * second door beside `FILE_FAMILY_UNITS`: `AdoptedFileFamilyWrite`.
+ *
+ * @privateRemarks
+ * Decision 47, which names the Harmony 300 and 350 among the models whose write path a demonstration was performed on.
+ * A model added here is a line beside the demonstration that earns it, as a unit is a line in `FILE_FAMILY_UNITS`.
+ */
+export const ADOPTED_FILE_WRITE_MODELS = ['Harmony 300', 'Harmony 350'] as const;
+
+/**
+ * **A user's own Harmony 300 or 350, as its adoption record states it**: the model, the skin its identity file states,
+ * the unit's identity and the firmware build it ran when the record was taken. What the remote holds is not here: it
+ * is the write's `backup`, the record's backup or what the last write through the record left.
+ *
+ * @privateRemarks
+ * Decision 47. Plain values rather than the record itself, because the record's reader is in a package above this
+ * one; the same shape the configuration write takes for a user's own remote, with the skin beside it, since the skin
+ * is the second reading this write takes of which unit it is.
+ */
+export interface AdoptedFileUnit {
+  /** The model, one of `ADOPTED_FILE_WRITE_MODELS`; any other is refused before anything is opened. */
+  readonly model: string;
+  /** The skin the remote's identity file stated when it was adopted, which it has to state again. */
+  readonly skin: number;
+  /** The unit's identity as the record holds it, which `/sys/guid` has to match, by `assertFileWriteTarget`. */
+  readonly identity: Uint8Array;
+  /** The firmware build the record says the remote runs, as its identity file states one: `1.4.0`. */
+  readonly firmware: string;
+}
+
+/**
+ * **What `writeFileFamilyConfiguration` is given for a user's own remote**, the second door beside
+ * `FILE_FAMILY_UNITS`: what a write to a unit of the list is given but the unit and its identity, and the adopted unit
+ * in their place. `backup` is what the record says the remote holds.
+ *
+ * **What it adds to every rail of the write, none of which moves**, decision 47: the model has to be one of
+ * `ADOPTED_FILE_WRITE_MODELS`, the skin one whose builds were read, the build the record states one of those, and the
+ * identity one that tells a unit apart, each refused before anything is opened; on the cable the remote has to state
+ * the record's skin and a build that was read, in a dry run as in a commit, and its `/sys/guid` has to match the
+ * record's identity. What the remote holds is judged as for any unit, `judgeCurrentContent`, against the record's copy.
+ */
+export interface AdoptedFileFamilyWrite extends Omit<FileFamilyWrite, 'unit' | 'permittedUnit'> {
+  readonly adopted: AdoptedFileUnit;
+}
+
+/** The label an adopted unit goes by in the account, which no unit of `FILE_FAMILY_UNITS` has. */
+const ADOPTED_LABEL = 'adopted';
+
+/** The builds a skin of this family is written on through an adoption record: those read for our record. */
+function adoptedBuilds(skin: number): readonly string[] {
+  return Object.hasOwn(FILE_RECORD_READ_ON, skin) ? FILE_RECORD_READ_ON[skin]! : [];
+}
+
+/**
+ * The adopted unit as the write's unit, after every check that needs no remote: the refusals of
+ * `AdoptedFileFamilyWrite` that come before anything is opened, in its order.
+ */
+function adoptedFileUnit(adopted: AdoptedFileUnit): { readonly model: string; readonly skin: number } {
+
+  if (!(ADOPTED_FILE_WRITE_MODELS as readonly string[]).includes(adopted.model)) {
+    throw new RailError(`a ${adopted.model} is not a model whose configuration file this writes onto a user's own `
+      + `remote: those are ${ADOPTED_FILE_WRITE_MODELS.join(', ')}. Refusing before anything is opened.`);
+  }
+
+  // The build the record states, before anything is opened, so a user on a build nobody has read is told so without
+  // the remote being touched; the build the remote states is held to the same list again once it is opened.
+  const builds = adoptedBuilds(adopted.skin);
+
+  if (!builds.includes(adopted.firmware)) {
+    throw new RailError(`the record says the ${adopted.model} of skin ${adopted.skin} runs firmware `
+      + `${adopted.firmware}, and a configuration of ours is written on build ${builds.join(' and ') || 'none of that skin'} `
+      + 'only, the builds read for whether they reach our record. Refusing before anything is opened.');
+  }
+
+  // An identity that tells no unit apart would match every remote of the model, the trap `sameUnit` refuses on the
+  // cable; refused here as well, so a record that carries one never reaches the open.
+  if (!identifiesAUnit(adopted.identity)) {
+    throw new RailError('the record\'s unit identity carries no per unit value, so nothing can say whether the '
+      + 'remote on the cable is that unit. Refusing before anything is opened.');
+  }
+
+  return { model: adopted.model, skin: adopted.skin };
+
 }
 
 export interface FileFamilyWriteResult {
@@ -739,16 +902,19 @@ export interface FileFamilyWriteResult {
  * In order, and every line goes to `say` before the next step:
  *
  * 0. **The unit**, before anything else: its label has to be one of `FILE_FAMILY_UNITS`, which gives its model and
- *    skin.
+ *    skin; or, for a user's own remote, its adoption record's model, skin, build and identity are judged,
+ *    `AdoptedFileFamilyWrite`.
  * 1. **The container**, before anything is opened: `assertFileFamilyContainer`, and when that refuses, the same
  *    rail on the bytes with the end marker put back, which is what a file read off a remote needs.
  * 2. **`open`**, the caller's.
- * 3. **The facts**, `readFileWriteFacts`, reads only; the skin the remote states against the unit's model.
+ * 3. **The facts**, `readFileWriteFacts`, reads only; the skin the remote states against the unit's model, and for a
+ *    user's own remote the build it states against the builds read.
  * 4. **The same judgement a commit makes, without the flags**, so a dry run refuses where a commit would:
  *    `assertFileWriteTarget`, `assertRecordReadOn`, then `judgeCurrentContent`.
  * 5. Without `commit`, the account of what a commit would send, and nothing more.
- * 6. With it, `onCommit`, then `writeFileConfig`, whose own `assertFileWriteAllowed` is the rail with the two
- *    flags, and whose docstring is the sequence. Its result is reported.
+ * 6. With it, a stop honoured if one was asked, then `onCommit`, then `writeFileConfig`, whose own
+ *    `assertFileWriteAllowed` is the rail with the two flags, and whose docstring is the sequence. Its result is
+ *    reported.
  * 7. The transport closed, whatever happened.
  *
  * **The rails did not move**: each is asserted on the inputs and at the point the script asserted it, and
@@ -756,19 +922,32 @@ export interface FileFamilyWriteResult {
  * `RailError` whose message is the line the script printed; a fault of the remote is the `FileWriteError` or
  * transport error it was.
  */
-export async function writeFileFamilyConfiguration(request: FileFamilyWrite): Promise<FileFamilyWriteResult> {
+export async function writeFileFamilyConfiguration(
+  request: FileFamilyWrite | AdoptedFileFamilyWrite,
+): Promise<FileFamilyWriteResult> {
   const say = request.say;
-  const { permittedUnit, backup, reboot } = request;
+  const { backup, reboot } = request;
   const configPath = request.container.name;
+  // The door this write came through: the library's list, or an adoption record. Asked once, here.
+  const adopted = 'adopted' in request ? request.adopted : undefined;
 
-  // The unit, from the library's list and from nothing the caller says but its label, before anything else.
-  const label = request.unit.label;
-  const known = Object.hasOwn(FILE_FAMILY_UNITS, label) ? FILE_FAMILY_UNITS[label] : undefined;
-  if (known === undefined) {
-    throw new RailError(`${label} is not a unit of this family this may write: the units are the library's, `
-      + `${Object.keys(FILE_FAMILY_UNITS).join(', ')}, decision 26. Refusing before anything is opened.`);
+  // The unit, from the library's list and from nothing the caller says but its label, before anything else; or the
+  // adopted unit, judged on everything its record says before anything else, decision 47.
+  let unit: { readonly label: string; readonly record: string; readonly model: string; readonly skin: number };
+  let permittedUnit: Uint8Array;
+  if ('adopted' in request) {
+    unit = { label: ADOPTED_LABEL, record: 'the adoption record', ...adoptedFileUnit(request.adopted) };
+    permittedUnit = request.adopted.identity;
+  } else {
+    const label = request.unit.label;
+    const known = Object.hasOwn(FILE_FAMILY_UNITS, label) ? FILE_FAMILY_UNITS[label] : undefined;
+    if (known === undefined) {
+      throw new RailError(`${label} is not a unit of this family this may write: the units are the library's, `
+        + `${Object.keys(FILE_FAMILY_UNITS).join(', ')}, decision 26. Refusing before anything is opened.`);
+    }
+    unit = { label, record: request.unit.record, ...known };
+    permittedUnit = request.permittedUnit;
   }
-  const unit = { label, record: request.unit.record, ...known };
 
   // The container: whole, or as read and short of its end marker by exactly four bytes.
   let container: Uint8Array = request.container.bytes;
@@ -807,14 +986,25 @@ export async function writeFileFamilyConfiguration(request: FileFamilyWrite): Pr
         + `states 0x${unit.skin.toString(16)}: this is not the unit ${unit.label} names`);
     }
 
+    // A user's own remote on a build nobody has read is refused in a dry run as well, since a dry run there is how an
+    // application asks whether a write would go through; the record's build was judged before the open.
+    const build = facts.sysinfo.get('fw_ver');
+    if (adopted !== undefined && (build === undefined || !adoptedBuilds(skin).includes(build))) {
+      throw new RailError(`refused: the remote states firmware ${build ?? 'nothing'}, and a ${unit.model} is written `
+        + `through its record on build ${adoptedBuilds(skin).join(' and ')} only, the builds read for whether they reach `
+        + 'our record');
+    }
+
     // The same judgement a commit makes, without the flags: a dry run refuses where a commit would.
     let before: CurrentContent;
     try {
       assertFileWriteTarget({ path, sysinfo: facts.sysinfo, guid: facts.guid, permittedUnit, container });
       say(`/sys/guid matches ${unit.record}`);
+      tell(request.onStep, { step: 'identified', unit: adopted === undefined ? unit.label : `the adopted ${unit.model}` });
       assertRecordReadOn(facts.sysinfo, container);
-      before = judgeCurrentContent(facts.current, backup, container);
+      before = judgedAgainst(adopted !== undefined, facts.current, backup, container);
       say(`the remote holds ${before}`);
+      tell(request.onStep, { step: 'compared', holds: before });
     } catch (error: unknown) {
       if (error instanceof RailError) throw new RailError(`refused: ${error.message}`);
       throw error;
@@ -830,8 +1020,22 @@ export async function writeFileFamilyConfiguration(request: FileFamilyWrite): Pr
       return planned;
     }
 
+    // The one point a stop is honoured: every read and every judgement done, and nothing sent that changes the remote.
+    if (request.stop?.aborted === true) {
+      say('stopped before anything was written');
+      throw new FileWriteStopped('stopped before anything was written');
+    }
+
     request.onCommit?.();
-    const written = await writeFileConfig(transport, { path, container, permittedUnit, backup, reboot, log: say });
+    const written = await writeFileConfig(transport, {
+      path,
+      container,
+      permittedUnit,
+      backup,
+      reboot,
+      log: say,
+      ...(request.onStep === undefined ? {} : { onStep: request.onStep }),
+    });
     say(`verified: ${written.readBackLength} bytes read back identical, check answered ${written.checkAnswer}`
       + `${written.rebooted ? ', reboot sent' : ', no reboot sent'}`);
     return { ...planned, written };

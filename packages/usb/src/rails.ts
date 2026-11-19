@@ -1553,6 +1553,17 @@ export function assertFileWriteTarget(p: FileWritePermission): FileFamilyContain
  * itself, and only then are reports authorised for the guard, one at a time.
  */
 export function assertFileWriteAllowed(p: FileWritePermission): FileFamilyContainer {
+  assertFileWriteSwitchedOn();
+  return assertFileWriteTarget(p);
+}
+
+/**
+ * Throws unless both of the file write's flags are set, `HARMONY_ENABLE_WRITES` and `HARMONY_FILE_WRITE`: the first
+ * half of `assertFileWriteAllowed`, which asks it again, on its own so that a caller can ask it before it opens a
+ * remote, as the sync of a document asks it before it keeps anything or opens the remote. Asking it early moves
+ * nothing: the write still asks the whole rail where it always did.
+ */
+export function assertFileWriteSwitchedOn(): void {
   if (!WRITES_ENABLED) {
     throw new RailError(
       'writing is disabled: this build is read only (set HARMONY_ENABLE_WRITES=1 knowing why)',
@@ -1564,7 +1575,6 @@ export function assertFileWriteAllowed(p: FileWritePermission): FileFamilyContai
         + '/cfg/usercfg for writing erases the configuration before the remote even answers',
     );
   }
-  return assertFileWriteTarget(p);
 }
 
 // ---------------------------------------------------------------------------------------------------

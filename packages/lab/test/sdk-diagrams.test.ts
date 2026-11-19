@@ -204,7 +204,7 @@ test('the sync drawing chains the example\'s phases and every state', () => {
   const endings = source.slice(start, end);
   const states = [...endings.matchAll(/state: '([\w-]+)'/g)];
 
-  assert.equal(states.length, 7);
+  assert.equal(states.length, 9);
 
   for (const [, state] of states) {
     assert.ok(dot.includes(`>${state}</FONT>`), state);

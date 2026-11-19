@@ -56,14 +56,16 @@ export type { TouchAdoption, TouchAdoptionResult } from './adopttouch.ts';
 // Syncing a document: the one function an application writes a remote through, for every model, reporting as
 // events, and a pretend remote to run it against, which a read of a configuration, `readConfig` on the main entry,
 // reads through `pretendReader`. Built to a pretend remote and to an attached remote of the same models: a Harmony
-// One, 600, 650 or 700, over `writeConfiguration`, and a Harmony Touch, over `answerTouchSync`; for a document of any
-// other model it refuses by name, as not built yet. The keeper is one of two kinds, by the kind
-// of family the remote's model is chosen into: `CompiledKeeper` for a write into flash, `DocumentKeeper` for an
+// One, 600, 650 or 700, over `writeConfiguration`, a Harmony 300 or 350, over `writeFileFamilyConfiguration` on
+// `@freeharmony-sdk/usb/write`, and a Harmony Touch, over `answerTouchSync`; for a document of any other model it
+// refuses by name, as not built yet. The keeper is one kind per way the configuration reaches the remote:
+// `CompiledKeeper` for a write into flash, `FileKeeper` for a file put on the remote, `DocumentKeeper` for an
 // answered sync.
 // What a failed sync leaves a remote needing is a state of a closed list, `SYNC_STATES`, with what is true of the
 // remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence.
 // Whether that sync is there for a document's model is `syncIsBuilt`, asked before a sync is offered. A user's own
-// remote is synced through its adoption record, `AdoptedKeeper`, or for a Harmony Touch `AdoptedDocumentKeeper`, and
+// remote is synced through its adoption record, `AdoptedKeeper`, for a Harmony 300 or 350 `AdoptedFileKeeper`, or for
+// a Harmony Touch `AdoptedDocumentKeeper`, and
 // every such sync ends with the record to keep; which models are written that way is `ADOPTED_WRITE_MODELS`, and
 // whether a remote can be adopted and written, and why not, is `adoptionAnswer`, asked before trying.
 export {
@@ -77,7 +79,7 @@ export {
   syncIsBuilt,
 } from './sync.ts';
 export type {
-  AdoptedDocumentKeeper, AdoptedKeeper, AdoptedWriteModelName, AdoptionAnswer, AttachedRemote, CompiledKeeper,
-  DocumentKeeper, PretendFailure, PretendOptions, PretendRead, PretendRemote, RemoteKeeper,
+  AdoptedDocumentKeeper, AdoptedFileKeeper, AdoptedKeeper, AdoptedWriteModelName, AdoptionAnswer, AttachedRemote,
+  CompiledKeeper, DocumentKeeper, FileKeeper, PretendFailure, PretendOptions, PretendRead, PretendRemote, RemoteKeeper,
   SyncAttention, SyncEnding, SyncEvent, SyncOutcome, SyncPhase, SyncRemote, SyncRequest, SyncState,
 } from './sync.ts';

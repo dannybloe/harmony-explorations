@@ -13,7 +13,7 @@ import { guardFileProtocol } from '../../src/filepipe.ts';
 import { writeFileFamilyConfiguration, type FileFamilyWriteResult } from '../../src/filewrite.ts';
 import { IDENTITY_BYTES, IDENTITY_FIELDS } from '../../src/identity.ts';
 import { trailerChecksum } from '../../src/trailer.ts';
-import { FakeFileRemote } from './fake-file-remote.ts';
+import { FakeFileRemote } from '@freeharmony-sdk/testkit/fake-file-remote';
 
 /**
  * A synthetic container in this family's shape, `filewrite.test.ts`'s fixture: `GSPM`, `end_addr` naming the
@@ -58,6 +58,13 @@ export interface FileFamilyScenario {
   readonly fwVer?: string;
   /** A mark of our record written into the container's body, its checksum made right again; none when absent. */
   readonly recordMark?: 'FHSDKREC' | 'FHSDKOLD';
+  /**
+   * Write through an adoption record in place of the library's unit: the record of the unit with seed 1, a Harmony
+   * 350 of skin 0x68 on build 1.4.0, with any of these stated otherwise; `filler` is an identity of filler.
+   */
+  readonly adopted?: { readonly model?: string; readonly skin?: number; readonly firmware?: string; readonly filler?: boolean };
+  /** Ask for a stop before the run starts, which a commit honours after its judgement. */
+  readonly stop?: boolean;
 }
 
 export interface FileFamilyRun {
@@ -72,6 +79,8 @@ export interface FileFamilyRun {
   readonly flashHoldsIt: boolean;
   /** The first two bytes of every report sent, service and command. */
   readonly sent: string[];
+  /** The steps the run reported, by name. */
+  readonly steps: string[];
 }
 
 export async function runFileFamily(scenario: FileFamilyScenario): Promise<FileFamilyRun> {
@@ -94,10 +103,23 @@ export async function runFileFamily(scenario: FileFamilyScenario): Promise<FileF
     : scenario.asRead ? next.subarray(0, next.length - 4) : next;
   let result: FileFamilyRun['result'];
   let error: FileFamilyRun['error'];
+  const steps: string[] = [];
+  const stop = new AbortController();
+  if (scenario.stop === true) stop.abort();
+  // The door: a unit of the library's list by its label, or a user's own remote by what its record states.
+  const door = scenario.adopted === undefined
+    ? { unit: { label: scenario.label ?? 'h350', record: `units/${scenario.label ?? 'h350'}.txt` }, permittedUnit: guidFor(1) }
+    : {
+      adopted: {
+        model: scenario.adopted.model ?? 'Harmony 350',
+        skin: scenario.adopted.skin ?? 0x68,
+        identity: scenario.adopted.filler === true ? new Uint8Array(64).fill(0xee) : guidFor(1),
+        firmware: scenario.adopted.firmware ?? '1.4.0',
+      },
+    };
   try {
     const { container: written, ...rest } = await writeFileFamilyConfiguration({
-      unit: { label: scenario.label ?? 'h350', record: `units/${scenario.label ?? 'h350'}.txt` },
-      permittedUnit: guidFor(1),
+      ...door,
       container: { name: 'x.bin', bytes: handedIn },
       backup,
       commit: scenario.commit ?? false,
@@ -108,6 +130,8 @@ export async function runFileFamily(scenario: FileFamilyScenario): Promise<FileF
       },
       say: (line) => lines.push(line),
       onCommit: () => { onCommitAt = remote.sent.length; },
+      onStep: (step) => steps.push(step.step === 'writing' ? `writing ${step.done}/${step.total}` : step.step),
+      stop: stop.signal,
     });
     result = { ...rest, containerLength: written.length };
   } catch (thrown: unknown) {
@@ -125,6 +149,7 @@ export async function runFileFamily(scenario: FileFamilyScenario): Promise<FileF
     rebooted: remote.rebooted,
     flashHoldsIt: remote.flash.subarray(0, next.length).every((b, i) => b === next[i]),
     sent: remote.sent.map((r) => [...r.subarray(0, 2)].map((b) => b.toString(16).padStart(2, '0')).join(' ')),
+    steps,
   };
 }
 

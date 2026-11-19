@@ -43,10 +43,13 @@ const TYPES = [
  * the script's body had been; its rails are `writeFileConfig`'s and the transport's, unchanged. `FILE_FAMILY_UNITS`
  * joined with it after the review: the units it may write, which the library holds and the script reads.
  * `FILE_RECORD_READ_ON` and `carriesOurRecord` are the firmware builds a container carrying our record may reach
- * and how the write sees one, there for the test that holds the list to the codec's.
+ * and how the write sees one, there for the test that holds the list to the codec's. `ADOPTED_FILE_WRITE_MODELS` and
+ * `FileWriteStopped` are the door for a user's own remote and a stop honoured before anything is sent, which the sync
+ * of a document takes the file write through.
  */
 const WRITE_VALUES = [
-  'BlockWriteError', 'CONFIG_REGION_BASE', 'FILE_FAMILY_UNITS', 'FILE_RECORD_READ_ON', 'FileWriteError', 'MAX_TRANSFER',
+  'ADOPTED_FILE_WRITE_MODELS', 'BlockWriteError', 'CONFIG_REGION_BASE', 'FILE_FAMILY_UNITS', 'FILE_RECORD_READ_ON', 'FileWriteError',
+  'FileWriteStopped', 'MAX_TRANSFER',
   'NOMINAL_FLASH_SIZE', 'assertFirstWriteAllowed', 'assertUnitIsPermitted', 'blocksDiffering', 'carriesOurRecord',
   'chunksFor', 'failureLine',
   'firstDifference', 'judgeCurrentContent', 'neighbourBlocks', 'readFileWriteFacts', 'reportCount', 'transfersFor',
@@ -55,8 +58,8 @@ const WRITE_VALUES = [
 
 /** The write subpath, `./write`: the types and interfaces, which only the source shows; the three `FileFamily` ones with the whole file write. */
 const WRITE_TYPES = [
-  'BlockWrite', 'CurrentContent', 'FileConfigWrite', 'FileFamilyUnit', 'FileFamilyWrite', 'FileFamilyWriteResult',
-  'FileWriteFacts', 'FileWriteResult', 'WritePermission',
+  'AdoptedFileFamilyWrite', 'AdoptedFileUnit', 'BlockWrite', 'CurrentContent', 'FileConfigWrite', 'FileFamilyUnit',
+  'FileFamilyWrite', 'FileFamilyWriteResult', 'FileWriteFacts', 'FileWriteResult', 'FileWriteStep', 'WritePermission',
 ];
 
 /** Every subpath `package.json` exports, `.` the main entry. */

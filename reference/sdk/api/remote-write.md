@@ -256,17 +256,18 @@ Uses [`TouchSyncOptions`](remote-types.md#touchsyncoptions), [`Transport`](usb.m
 
 ## Syncing a document
 
-The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one of two kinds, by the kind of family the remote's model is chosen into: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered. A user's own remote is synced through its adoption record, [`AdoptedKeeper`](#adoptedkeeper), or for a Harmony Touch [`AdoptedDocumentKeeper`](#adopteddocumentkeeper), and every such sync ends with the record to keep; which models are written that way is [`ADOPTED_WRITE_MODELS`](#adopted_write_models), and whether a remote can be adopted and written, and why not, is [`adoptionAnswer`](#adoptionanswer), asked before trying.
+The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), a Harmony 300 or 350, over `writeFileFamilyConfiguration` on `@freeharmony-sdk/usb/write`, and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one kind per way the configuration reaches the remote: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`FileKeeper`](#filekeeper) for a file put on the remote, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered. A user's own remote is synced through its adoption record, [`AdoptedKeeper`](#adoptedkeeper), for a Harmony 300 or 350 [`AdoptedFileKeeper`](#adoptedfilekeeper), or for a Harmony Touch [`AdoptedDocumentKeeper`](#adopteddocumentkeeper), and every such sync ends with the record to keep; which models are written that way is [`ADOPTED_WRITE_MODELS`](#adopted_write_models), and whether a remote can be adopted and written, and why not, is [`adoptionAnswer`](#adoptionanswer), asked before trying.
 
 ### `ADOPTED_WRITE_MODELS`
 
 ```ts
-const ADOPTED_WRITE_MODELS = [...ADOPTED_CONFIG_WRITE_MODELS, 'Harmony Touch'] as const
+const ADOPTED_WRITE_MODELS = [...ADOPTED_CONFIG_WRITE_MODELS, 'Harmony Touch', ...ADOPTED_FILE_WRITE_MODELS] as const
 ```
 
 **The models a sync writes a user's own remote of through its adoption record**: those whose configuration is
-written into flash, [`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models), and the Harmony Touch, whose sync is answered,
-`TOUCH_SYNC_MODELS`. Every other adoptable model is adopted and not written yet, [`adoptionAnswer`](#adoptionanswer) says which.
+written into flash, [`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models), the Harmony Touch, whose sync is answered, `TOUCH_SYNC_MODELS`,
+and the Harmony 300 and 350, whose configuration is put on them as a file, `ADOPTED_FILE_WRITE_MODELS`. Every other
+adoptable model is adopted and not written yet, [`adoptionAnswer`](#adoptionanswer) says which.
 
 ### `AdoptedDocumentKeeper`
 
@@ -301,6 +302,36 @@ held, and the record as it was.
 that ended `written` it states the documents delivered, with their bodies and our tags, and the backup is the same.
 
 Uses [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`TouchSet`](#touchset), [`Transport`](usb.md#transport).
+
+### `AdoptedFileKeeper`
+
+```ts
+interface AdoptedFileKeeper {
+  readonly kind: 'adopted-file';
+  /** The record, as `adoptFileBasedRemote` made it or a sync last returned it; read back through `readAdoptionRecord` first. */
+  readonly record: AdoptionRecord;
+  /** Keep the configuration that is about to be written, before a committed write opens anything, as `FileKeeper.keep`. */
+  readonly keep: (configuration: Uint8Array) => void;
+  /** Open the remote; absent, the one found is opened through the file protocol's guard. A test hands in a stand in. */
+  readonly open?: () => Promise<Transport>;
+}
+```
+
+**The keeper of a user's own Harmony 300 or 350**: its adoption record, as [`adoptFileBasedRemote`](remote-adopt.md#adoptfilebasedremote) made it or a sync
+last returned it, in place of a label of `FILE_FAMILY_UNITS`, its identity and the copy of its file.
+
+**What the record adds to every rail of the file write, none of which moves**, `AdoptedFileFamilyWrite`: the model
+has to be a Harmony 300 or 350, the record's skin one whose builds were read and its build one of those, all refused
+before anything is opened; on the cable the remote has to state the record's skin and a build that was read, and its
+`/sys/guid` has to be the record's unit; and **the remote has to hold what the record says**, the backup or what the
+last sync through it wrote, compared before the open for writing erases it, or else hold no whole configuration, as
+a write that stopped part way leaves it. A document for another printing than the record's is refused before
+anything is opened.
+
+**What the record holds after a sync is the outcome's**, [`SyncOutcome.record`](#syncoutcome), as for [`AdoptedKeeper`](#adoptedkeeper): once the new
+configuration has read back whole, the record states it.
+
+Uses [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`Transport`](usb.md#transport).
 
 ### `AdoptedKeeper`
 
@@ -337,7 +368,7 @@ moments differ in, it finds a block that matches neither the record nor its buil
 the stopped write left it.
 
 **Not taken by a Harmony Touch**, whose record holds documents and whose sync is answered, [`AdoptedDocumentKeeper`](#adopteddocumentkeeper),
-nor by a Harmony 300 or 350, whose sync is not built.
+nor by a Harmony 300 or 350, whose record holds a file, [`AdoptedFileKeeper`](#adoptedfilekeeper).
 
 Uses [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`HarmonyRemote`](usb.md#harmonyremote).
 
@@ -400,7 +431,8 @@ adopted one by its record's skin and firmware build, which is how a sync judges 
 
 * `model-not-built`: no record is taken of the model, [`ADOPTABLE_MODELS`](remote-adopt.md#adoptable_models); the Harmony 885 among them, which waits
   for a build from a document.
-* `sync-not-built`: a record is taken, of a Harmony 300 or 350, and no sync writes one through it yet.
+* `sync-not-built`: a record is taken of the model, and no sync writes one through it yet. No adoptable model gets
+  this answer while every one of them is written through its record; it stays for a model adopted before its sync.
 * `build-not-read`: the firmware build given is not one of `builds`, and `write` is false. For a model read into its
   record `adopt` stays true, since a backup of such a remote is as good as any; for a Harmony Touch it is false
   too, since adopting one is itself a sync, which its session refuses on such a build. The words say which.
@@ -495,6 +527,36 @@ remote hands up in it, before the next step: that is this path's journal of cont
 
 Uses [`TouchSet`](#touchset), [`Transport`](usb.md#transport).
 
+### `FileKeeper`
+
+```ts
+interface FileKeeper {
+  readonly kind: 'file';
+  /** The unit's label, refused unless it is one of the library's `FILE_FAMILY_UNITS`, and where its record is kept. */
+  readonly unit: FileFamilyUnit;
+  /** That unit's recorded identity, which `/sys/guid` read off the remote has to match. */
+  readonly permittedUnit: Uint8Array;
+  /**
+   * The copy of the configuration file the unit holds, as read or whole: a write is refused where the remote holds
+   * a whole configuration that is neither this nor the one being written.
+   */
+  readonly backup: Uint8Array;
+  /**
+   * Keep the configuration that is about to be written, called once before a committed write opens anything, with the
+   * bytes built, so that whatever happens next the caller holds what the remote was being given.
+   */
+  readonly keep: (configuration: Uint8Array) => void;
+  /** Open the remote; absent, the one found is opened through the file protocol's guard. A test hands in a stand in. */
+  readonly open?: () => Promise<Transport>;
+}
+```
+
+The keeper of a remote that keeps its configuration as a file, a Harmony 300 or 350 of the libraries' list: the
+unit's record, and the copy of the file the remote holds, which is both the backup and what the remote's file is
+compared with before the open for writing erases it, `judgeCurrentContent`.
+
+Uses [`FileFamilyUnit`](usb-types.md#filefamilyunit), [`Transport`](usb.md#transport).
+
 ### `PretendFailure`
 
 ```ts
@@ -521,7 +583,12 @@ cable, reported where the real path meets it, and the outcome says what the real
 * `restart`: the restart fails, `failed` in `restart` with the remote holding the new configuration,
   `restart-owed`, and a restart by hand asked.
 * `neighbour`: the first erase of the write reaches the block beside it, `failed` in `write` and `neighbour-erased`,
-  as `writeBlock` reports it on the real remote. For flash only; a Harmony Touch erases nothing.
+  as `writeBlock` reports it on the real remote. For flash only; a Harmony Touch erases nothing, and a Harmony 300 or
+  350 erases its whole file at once, so for those two it fails nothing.
+
+**A Harmony 300 or 350** fails as its file write does: `write` with the file erased and written part way, `failed`
+in `write` and `file-write-unfinished`; `verify` with every byte sent and the file read back otherwise, `failed` in
+`verify` and `file-read-back-failed`; and `restart` as for flash. Any sync run again writes the file whole.
 * `read`: the next read stops answering part way, after the windows the retries allow, as [`readConfig`](remote.md#readconfig) meets it.
 
 The states are [`SYNC_STATES`](#sync_states)'; a restart withheld by a check, `restart-withheld`, has no stand in, since no model a
@@ -650,23 +717,30 @@ Uses [`PretendOptions`](#pretendoptions), [`PretendRemote`](#pretendremote-type)
 ### `RemoteKeeper`
 
 ```ts
-type RemoteKeeper = CompiledKeeper | DocumentKeeper | AdoptedKeeper | AdoptedDocumentKeeper;
+type RemoteKeeper =
+  | CompiledKeeper
+  | FileKeeper
+  | DocumentKeeper
+  | AdoptedKeeper
+  | AdoptedFileKeeper
+  | AdoptedDocumentKeeper;
 ```
 
 What a sync to an attached remote needs that only whoever keeps the remote holds: an application keeps them with
 its user's own data. **None of it is a permission**: which units may be written
-is the library's list, [`CONFIG_WRITE_UNITS`](#config_write_units) or [`TOUCH_SYNC_UNITS`](#touch_sync_units), and a label outside it is refused; a user's own
-remote is written through its adoption record, whose refusals are the library's too.
+is the library's list, [`CONFIG_WRITE_UNITS`](#config_write_units), `FILE_FAMILY_UNITS` or [`TOUCH_SYNC_UNITS`](#touch_sync_units), and a label outside it is
+refused; a user's own remote is written through its adoption record, whose refusals are the library's too.
 
-**A union by kind**, the kind of family the remote's model is chosen into, because a flash write and an answered
-sync need different things of a keeper: the compiled family's write compares every block with a read of what the
-remote held and identifies the unit among several records; a Harmony Touch's answerer reads nothing back, compares
-the one unit's serial, and keeps its whole run in a folder. A keeper of the other kind than the remote found is
-refused by name before anything is opened. **A user's own remote has a kind of each family**, [`AdoptedKeeper`](#adoptedkeeper) for a
-write into flash and [`AdoptedDocumentKeeper`](#adopteddocumentkeeper) for a Touch's answered sync: its adoption record in place of the list's
-labels, records and region read, or label, unit and addresses.
+**A union by the way the configuration reaches the remote**, because a flash write, a file put on the remote and an
+answered sync need different things of a keeper: the flash write compares every block with a read of what the
+remote held and identifies the unit among several records; the file write compares the remote's file with the copy
+the keeper holds and identifies the one unit by its record; a Harmony Touch's answerer reads nothing back, compares
+the one unit's serial, and keeps its whole run in a folder. A keeper of another way than the remote found is refused
+by name before anything is opened. **A user's own remote has a kind of each way**, [`AdoptedKeeper`](#adoptedkeeper) for a write into
+flash, [`AdoptedFileKeeper`](#adoptedfilekeeper) for a file and [`AdoptedDocumentKeeper`](#adopteddocumentkeeper) for a Touch's answered sync: its adoption record in
+place of the list's labels, records and region read, label, unit and file, or label, unit and addresses.
 
-Uses [`CompiledKeeper`](#compiledkeeper), [`DocumentKeeper`](#documentkeeper), [`AdoptedKeeper`](#adoptedkeeper), [`AdoptedDocumentKeeper`](#adopteddocumentkeeper).
+Uses [`CompiledKeeper`](#compiledkeeper), [`FileKeeper`](#filekeeper), [`DocumentKeeper`](#documentkeeper), [`AdoptedKeeper`](#adoptedkeeper), [`AdoptedFileKeeper`](#adoptedfilekeeper), [`AdoptedDocumentKeeper`](#adopteddocumentkeeper).
 
 ### `SYNC_ENDINGS`
 
@@ -684,6 +758,8 @@ const SYNC_ENDINGS = {
     { result: 'failed', remote: 'needs-recovery', state: 'read-back-failed' },
     { result: 'failed', remote: 'new-configuration', state: 'restart-owed' },
     { result: 'failed', remote: 'new-configuration', state: 'restart-withheld' },
+    { result: 'failed', remote: 'needs-recovery', state: 'file-write-unfinished' },
+    { result: 'failed', remote: 'needs-recovery', state: 'file-read-back-failed' },
   ],
   document: [
     { result: 'written', remote: 'new-configuration' },
@@ -704,14 +780,18 @@ nowhere.
 
 * `written`: the remote holds the document's configuration, read back and equal, or, on a Harmony Touch, committed
   by it.
-* `nothing-to-write`: the remote already held it; a write into flash only, [`SyncOutcome`](#syncoutcome)'s header says why.
+* `nothing-to-write`: the remote already held it; a write into flash only, [`SyncOutcome`](#syncoutcome)'s header says why. A
+  Harmony 300 or 350 is written again whatever it holds, as its write path does, so its sync never ends here.
 * `dry-run`: everything up to the first write was done and nothing was sent, `commit` being false.
 * `stopped`: a stop was asked and honoured, so the remote is as it was.
 * `refused`: a check or a rail refused before anything was written.
 * `failed`: something went wrong on the cable, in the remote or in its keeper; `remote` says what that left, as it
-  was before anything changed, needing its recovery part way, or, for flash, the new configuration whole with only
-  the restart owed, and `state` what is owed. A Harmony Touch swaps a set in only at its commit, so a failure never
-  leaves it the new one.
+  was before anything changed, needing its recovery part way, or, for flash and a file, the new configuration whole
+  with only the restart owed, and `state` what is owed. A Harmony Touch swaps a set in only at its commit, so a
+  failure never leaves it the new one.
+
+The kinds are those of the family the model is chosen into: `compiled` for every model whose configuration is one
+container, written into flash or put on the remote as a file, and `document` for a Harmony Touch.
 
 ### `SYNC_STATES`
 
@@ -751,6 +831,20 @@ const SYNC_STATES = {
     next: 'leave it as it is until what the check found is understood: no restart, by hand or over the cable, is '
       + 'offered for it',
   },
+  'file-write-unfinished': {
+    holds: 'no whole configuration: opening its configuration file for writing erased the one it held, and the new one '
+      + 'was written part way or not at all; it has not been restarted',
+    unplug: false,
+    next: 'leave it on its cable with its batteries in and run the sync again, which writes the whole configuration '
+      + 'from its start',
+  },
+  'file-read-back-failed': {
+    holds: 'the whole of the new configuration was sent, and the file did not read back as written, or the remote\'s own '
+      + 'check of it did not match; it has not been restarted',
+    unplug: false,
+    next: 'leave it on its cable with its batteries in and run the sync again, which writes the whole configuration '
+      + 'from its start',
+  },
   'stopped-in-hand-over': {
     holds: 'the set it held before, still committed; a sync may be left marked running on it, and a change made on its '
       + 'own screens may be waiting to be handed up',
@@ -784,6 +878,9 @@ asking for the batteries or keeping the person from unplugging, which it cannot 
 * `restart-owed`, the same: the new configuration is whole and the restart failed.
 * `restart-withheld`, the same: the new configuration is whole and a check before the restart withheld it. Only a
   Harmony 885's write withholds one, and no document builds for an 885 yet, so no sync reaches this state.
+* `file-write-unfinished`, a configuration put on a Harmony 300 or 350 as a file: the open for writing erased the
+  file and the write stopped part way. `restart-owed` is a file's too, where the reboot after it failed.
+* `file-read-back-failed`, the same: every byte was sent, and the file did not read back as written.
 * `stopped-in-hand-over`, a Harmony Touch: the sync stopped while the remote handed its own changes up.
 * `stopped-after-hand-over`, the same: the hand over had ended, and the sync then stopped.
 
@@ -816,8 +913,7 @@ with [`NotBuiltError`](config.md#notbuilterror) for a document of a model whose 
 remote that [`pretendRemote`](#pretendremote) did not make. A Harmony 885's document gets as far as the build and ends `refused`, since
 no document builds for an 885 yet.
 
-Not built yet: a sync of every model but the Harmony One, 600, 650, 700 and 885 and the Harmony Touch, a Harmony 300
-or 350 among them.
+Not built yet: a sync of every model but the Harmony One, 600, 650, 700, 885, 300 and 350 and the Harmony Touch.
 
 **Asking beforehand.** [`syncIsBuilt`](#syncisbuilt) with the document's model says whether this sync is there for it, both cases
 above at once: a model this function rejects, and a model whose document it takes and nothing builds. An application
@@ -900,8 +996,8 @@ interface SyncOutcome {
    */
   readonly leftOut?: readonly LeftOutActivity[];
   /**
-   * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`, and on
-   * no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
+   * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`,
+   * `AdoptedFileKeeper` or `AdoptedDocumentKeeper`, and on no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
    * new configuration whole, `written` or a restart owed or withheld, and the record as it was otherwise. The
    * application replaces the record it keeps with this one, whatever the result.
    */
@@ -939,8 +1035,8 @@ type SyncPhase =
 ```
 
 What a sync is doing, in the order it does it; a model's sync leaves out the phases it has no use for. A sync of a
-configuration written into flash runs `identify`, `check`, `build`, `backup`, `write`, `verify` and `restart`; a sync
-of a Harmony Touch runs `identify`, `check`, `build`, `hand-over` and `write`, and has no read back and no restart:
+configuration written into flash or put on a Harmony 300 or 350 as a file runs `identify`, `check`, `build`, `backup`,
+`write`, `verify` and `restart`; a sync of a Harmony Touch runs `identify`, `check`, `build`, `hand-over` and `write`, and has no read back and no restart:
 the remote commits what it gathered itself and goes on running, and the answerer reads nothing back.
 
 ### `SyncRemote`

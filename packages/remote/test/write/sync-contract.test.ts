@@ -25,6 +25,10 @@
  * `usb` is refused before anything acts, its own abort leaves it as it was, and a failure in the hand over or the write
  * leaves it needing its recovery, in the state of that phase, `stopped-in-hand-over` or `stopped-after-hand-over`.
  *
+ * **A Harmony 300 or 350's pretend sync has a write into flash's phases**, a file put on it whole in write commands:
+ * it is written again whatever it holds, never nothing to write, and a failure in the write or the read back leaves it
+ * with no whole configuration, in the file's own states, `file-write-unfinished` and `file-read-back-failed`.
+ *
  * **What is not claimed.** Anything about a remote: the pretend remote's stand ins report what the real write paths
  * report, and what a remote does with a document is the bench's to say.
  */
@@ -171,10 +175,10 @@ test('a document for another model, one the check refuses and one nothing builds
 });
 
 test('a document of a model whose sync is not built is refused by name to a pretend remote, as to an attached one', async () => {
-  // The Harmony 350 is written by a path of its own that `syncDocument` does not reach yet.
-  await assert.rejects(() => run(recipe.create({ name: 'Harmony 350' }), pretendRemote({ model: { name: 'Harmony 350' } })), (error: unknown) => {
+  // The Harmony 785 is a model the library knows that no write path takes a document of.
+  await assert.rejects(() => run(recipe.create({ name: 'Harmony 785' }), pretendRemote({ model: { name: 'Harmony 785' } })), (error: unknown) => {
     assert.ok(error instanceof NotBuiltError);
-    assert.deepEqual([error.contract, error.requirement], ['syncDocument for a pretend Harmony 350', 79]);
+    assert.deepEqual([error.contract, error.requirement], ['syncDocument for a pretend Harmony 785', 79]);
     return true;
   });
   // The control: a Harmony 600, whose configuration is written into flash, is synced.
@@ -256,6 +260,8 @@ test('a sync is built for a model exactly where a sync of its document to a pret
     'harmony-600',
     'harmony-650',
     'harmony-700',
+    'harmony-300',
+    'harmony-350',
     'harmony-touch',
   ]);
 
@@ -271,8 +277,8 @@ test('a sync is built for a model exactly where a sync of its document to a pret
     'harmony-515': 'no family',
     'harmony-885': 'nothing builds',
     'harmony-785': 'not built',
-    'harmony-300': 'not built',
-    'harmony-350': 'not built',
+    'harmony-300': 'written',
+    'harmony-350': 'written',
     'harmony-touch': 'written',
     'harmony-elite': 'no family',
     'harmony-hub': 'no family',
@@ -285,8 +291,11 @@ test('a document of a European printing syncs as its model\'s does, the write pa
   // Every printing of every model whose sync is built, by the name its skin carries: "Harmony 600 EMEA" for skin 73.
   // The write paths are keyed by the model's name, so a gate that asked by the printing's own name refused every
   // European unit before it was opened, while every check after it already went by the skin.
+  // The Harmony 300 and 350 are left out: each has one printing among the bench models, and the model table names
+  // neither, so no document of theirs carries a printing's name.
   const printings = BENCH_MODELS
     .filter((model) => model.name !== TOUCH.name)
+    .filter((model) => model.skins.every((skin) => modelForSkin(skin) !== undefined))
     .filter((model) => syncIsBuilt({ name: model.name, skin: model.skins[0]! }))
     .flatMap((model) => model.skins.map((skin) => ({ name: `Harmony ${modelForSkin(skin)!.name}`, skin })));
 
@@ -426,6 +435,60 @@ test('a pretend remote takes its time where it is given one, and one put togethe
   const made = { kind: 'pretend', model: ONE, holds: () => undefined } as PretendRemote;
   await assert.rejects(() => run(recipe.create(ONE), made), TypeError);
   assert.throws(() => pretendReader(made), TypeError);
+});
+
+// ---------------------------------------------------------------------------------------------------
+// A file put on the remote: the Harmony 300 and 350
+// ---------------------------------------------------------------------------------------------------
+
+/** The words a sync of a Harmony 300 or 350 reports that writes, pretend or attached: `sync-attached-file.test.ts`. */
+const FILE_WRITTEN = [
+  'identify', 'check', 'build', 'backup', '! do-not-unplug', 'write', 'write 1/1', 'verify', '! restarting', 'restart',
+  '! safe-to-unplug', '= written',
+];
+
+test('a sync to a pretend Harmony 300 or 350 runs a flash write\'s phases with one write command, and is written again whatever it holds', async () => {
+  for (const name of ['Harmony 300', 'Harmony 350']) {
+    const remote = pretendRemote({ model: { name } });
+    const document = recipe.create({ name });
+    const dry = await run(document, remote, { commit: false });
+    assert.deepEqual(dry.words, ['identify', 'check', 'build', 'backup', '= dry-run'], name);
+    assert.match(dry.outcome.message!, /^everything up to the write was done, and a configuration of \d+ bytes would be written whole, in 1 write command$/);
+    assert.equal(remote.holds(), undefined);
+    const { words, lines, outcome } = await run(document, remote);
+    assert.deepEqual(outcome, { result: 'written', remote: 'new-configuration' }, name);
+    assert.deepEqual(words, FILE_WRITTEN, name);
+    assert.ok(lines.every((line) => line.startsWith(`pretend ${name}: `)));
+    assert.equal(remote.holds(), document);
+    // The same document at the same moment again: written again, never nothing to write, as the file write writes
+    // the whole file whatever the remote holds. The control is the Harmony One's first test, which has nothing to write.
+    assert.deepEqual((await run(document, remote)).words, FILE_WRITTEN, name);
+  }
+});
+
+test('a failure asked for in each phase of a Harmony 350\'s sync ends where and as the file write ends it, and the sync after it writes the whole file', async () => {
+  const left: Record<'identify' | 'backup' | 'write' | 'verify' | 'restart', [SyncOutcome['remote'], SyncOutcome['state'], string]> = {
+    identify: ['as-before', undefined, 'the remote on the cable could not be identified, so nothing was written: the remote did not answer when it was asked which unit it is'],
+    backup: ['as-before', undefined, 'reading what the remote holds stopped, so nothing was written: the remote stopped answering'],
+    write: ['needs-recovery', 'file-write-unfinished', 'the write stopped part way, after the remote erased the configuration it held: the remote stopped answering'],
+    verify: ['needs-recovery', 'file-read-back-failed', 'the whole configuration was sent, and it did not read back as written: the write did not verify: the read back differs'],
+    restart: ['new-configuration', 'restart-owed', 'the configuration is written and read back, and the restart failed: the remote did not take the restart'],
+  };
+  const model = { name: 'Harmony 350' };
+  const document = recipe.create(model);
+  for (const phase of Object.keys(left) as (keyof typeof left)[]) {
+    const remote = pretendRemote({ model, failIn: phase });
+    const { outcome } = await run(document, remote);
+    const [state, owed, message] = left[phase];
+    assert.deepEqual([outcome.result, outcome.remote, outcome.phase, outcome.state, outcome.message], ['failed', state, phase, owed, message], phase);
+    assert.doesNotMatch(outcome.message!, BENCH, phase);
+    if (owed !== undefined) assert.equal(SYNC_STATES[owed].unplug, phase === 'restart', phase);
+    assert.equal(remote.holds(), phase === 'restart' ? document : undefined, phase);
+    // Once: the sync after it writes the file whole.
+    assert.equal((await run(document, remote)).outcome.result, 'written', phase);
+  }
+  // The control: an erase that reaches the block beside it is flash's, so a file's sync asked to fail there is written.
+  assert.equal((await run(document, pretendRemote({ model, failIn: 'neighbour' }))).outcome.result, 'written');
 });
 
 // ---------------------------------------------------------------------------------------------------

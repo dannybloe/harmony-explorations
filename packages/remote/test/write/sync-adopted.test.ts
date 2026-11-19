@@ -269,8 +269,9 @@ test('the door adds nothing to the bench\'s lists, and its models are models a r
   assert.deepEqual(Object.keys(FILE_FAMILY_UNITS), ['h350', 'h300']);
   for (const model of ADOPTED_WRITE_MODELS) assert.ok(Object.hasOwn(ADOPTABLE_MODELS, model), model);
   assert.ok(!(ADOPTED_WRITE_MODELS as readonly string[]).includes('Harmony 885'));
-  // Every model written through a record: the ones written into flash, and the Harmony Touch, whose sync is answered.
-  assert.deepEqual([...ADOPTED_WRITE_MODELS], [...ADOPTED_CONFIG_WRITE_MODELS, 'Harmony Touch']);
+  // Every model written through a record: the ones written into flash, the Harmony Touch, whose sync is answered, and
+  // the Harmony 300 and 350, whose configuration is put on them as a file, `sync-attached-file.test.ts`.
+  assert.deepEqual([...ADOPTED_WRITE_MODELS], [...ADOPTED_CONFIG_WRITE_MODELS, 'Harmony Touch', 'Harmony 300', 'Harmony 350']);
 });
 
 test('asked before trying: whether a remote can be adopted and written, and why not', () => {
@@ -290,7 +291,8 @@ test('asked before trying: whether a remote can be adopted and written, and why 
   assert.deepEqual([touch.adopt, touch.write, touch.reason], [false, false, 'build-not-read']);
   assert.match(touch.message ?? '', /adopting one is a sync/);
   assert.equal(adoptionAnswer({ skin: 17 }).reason, 'model-not-built');
-  assert.deepEqual([adoptionAnswer({ skin: 104 }).adopt, adoptionAnswer({ skin: 104 }).reason], [true, 'sync-not-built']);
+  // A Harmony 350 is adopted and written through its record, its file put on it, `sync-attached-file.test.ts`.
+  assert.deepEqual([adoptionAnswer({ skin: 104 }).adopt, adoptionAnswer({ skin: 104 }).write], [true, true]);
   assert.equal(adoptionAnswer({ skin: 54, identity: new Uint8Array(64).fill(0xee) }).reason, 'identity-not-readable');
   assert.equal(adoptionAnswer({ skin: 54, identity: identityFor(1) }).write, true);
   assert.equal(adoptionAnswer({ skin: undefined }).reason, 'model-not-built');

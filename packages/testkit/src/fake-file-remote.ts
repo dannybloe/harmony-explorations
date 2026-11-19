@@ -11,10 +11,16 @@
  * compares in, this answers the way `filewrite.ts` assumes and says so here, so a hardware run that
  * disagrees is a finding about the remote and not a fault in this file.
  *
- * Not a test file itself, so the runner does not pick it up; it is imported by `filewrite.test.ts`,
- * including from the subprocesses that run with the write flags set.
+ * **And it can fail where a sync has to say what a failure left**: answer nothing at all, as a remote that does not
+ * answer when it is opened; take nothing more once a number of write commands have arrived, as a cable pulled part way
+ * through the write, until the transport is closed and so opened again; and refuse the reboot, as a restart that was
+ * not taken. Each is a stand in for the cable, and none is a reading of the firmware.
+ *
+ * Not a test file itself, so the runner does not pick it up; it is imported by the file write path's tests in
+ * `packages/usb`, including from the subprocesses that run with the write flags set, and by the tests of the sync of a
+ * document to a Harmony 300 or 350 in `packages/remote`.
  */
-import type { Transport } from '../../src/transport.ts';
+import type { Transport } from '@freeharmony-sdk/usb';
 
 const SERVICE = 0xff;
 const REPORT = 64;
@@ -32,6 +38,16 @@ export interface FakeFileRemoteOptions {
   readonly usercfg: Uint8Array;
   /** Flip this byte of the file as it is programmed, to make the read back disagree. */
   readonly corruptAt?: number;
+  /** Answer nothing at all, from the first report on: a remote that does not answer when it is opened. */
+  readonly silent?: boolean;
+  /**
+   * Take nothing more once this many write commands have arrived, neither the next command nor its packets, and answer
+   * nothing: a cable pulled part way through the write. Once, until the transport is closed, as a cable plugged back
+   * in; the remote answers again after it.
+   */
+  readonly answersChunks?: number;
+  /** Refuse the reboot, as a restart that was not taken: its report is not accepted. */
+  readonly rebootFails?: boolean;
 }
 
 /** A report padded to the report length. */
@@ -56,6 +72,11 @@ export class FakeFileRemote implements Transport {
   private readonly files: Map<string, { handle: number; bytes: () => Uint8Array }>;
   private readonly replies: Uint8Array[] = [];
   private readonly corruptAt: number | undefined;
+  private readonly options: FakeFileRemoteOptions;
+  /** How many write commands have arrived, for `answersChunks`, whether the cable is pulled, and whether it was. */
+  private chunkCommands = 0;
+  private pulled = false;
+  private replugged = false;
   private reading: { bytes: Uint8Array; at: number } | undefined;
   /** While a chunk is open: the count it stated and how many packets have arrived, the command being 1. */
   private chunk: { count: number; seen: number } | undefined;
@@ -65,6 +86,7 @@ export class FakeFileRemote implements Transport {
   constructor(options: FakeFileRemoteOptions) {
     this.flash.set(options.usercfg, 0);
     this.corruptAt = options.corruptAt;
+    this.options = options;
     const sysinfo = new TextEncoder().encode(options.sysinfo);
     this.files = new Map([
       ['/sys/sysinfo', { handle: 20, bytes: () => sysinfo }],
@@ -83,7 +105,27 @@ export class FakeFileRemote implements Transport {
   }
 
   async write(report: Uint8Array): Promise<void> {
+
+    // The reboot refused before it is kept, so what was sent holds only what the remote accepted.
+    if (this.options.rebootFails === true && report[0] === SERVICE && report[1] === 0xff && report[5] === 0x00) {
+      throw new Error('the remote did not take the reboot');
+    }
+
     this.sent.push(Uint8Array.from(report));
+
+    // A pulled cable takes nothing: what was sent after it never reached the remote.
+    if (this.pulled) return;
+
+    const limit = this.options.answersChunks;
+    if (limit !== undefined && !this.replugged && this.chunk === undefined && report[0] === SERVICE && report[1] === 0x03) {
+      this.chunkCommands += 1;
+      if (this.chunkCommands > limit) {
+        this.pulled = true;
+        this.replies.length = 0;
+        return;
+      }
+    }
+
     if (this.chunk !== undefined) {
       this.dataPacket(report);
       return;
@@ -126,10 +168,22 @@ export class FakeFileRemote implements Transport {
   }
 
   async read(): Promise<Uint8Array | undefined> {
+
+    if (this.options.silent === true || this.pulled) return undefined;
+
     return this.replies.shift();
+
   }
 
-  async close(): Promise<void> {}
+  /** Closed, as a transport is at the end of a run: a pulled cable is plugged back in, and answers from the next open. */
+  async close(): Promise<void> {
+    if (this.pulled) {
+      this.pulled = false;
+      this.replugged = true;
+      this.reading = undefined;
+      this.chunk = undefined;
+    }
+  }
 
   // The open's reply sets the high bit of the sequence it echoes, as a Harmony 350 answered on its first
   // write: sequence 1 came back as 129.

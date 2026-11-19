@@ -7,6 +7,19 @@ what it is given and never has to import them.
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
 
+### `FileFamilyUnit`
+
+```ts
+interface FileFamilyUnit {
+  /** The name of its record; refused unless it is a key of `FILE_FAMILY_UNITS`, which gives its model and skin. */
+  readonly label: string;
+  /** Where the record is kept, for the account's line that the unit matched it. */
+  readonly record: string;
+}
+```
+
+The unit a file write is meant for, as the caller records it.
+
 ### `TouchAnswer`
 
 ```ts

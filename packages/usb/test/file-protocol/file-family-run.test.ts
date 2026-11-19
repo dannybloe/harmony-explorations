@@ -8,6 +8,9 @@
  * are judged on the reads alone, so a dry run refuses where a commit would; a dry run sends nothing but reads; a
  * commit in the shipped state meets the rail inside `writeFileConfig`; and with both flags the commit writes,
  * verifies and reboots, the caller's interrupt armed after the reads and before the first command that erases.
+ * Through an adoption record in place of a unit of the list, the record's model, build and identity are judged before
+ * anything is opened and its skin, build and unit on the reads, and the commit writes the same way; the steps a caller
+ * shows are reported as they happen; and a stop is honoured after the judgement and before anything that writes.
  * And the function is on the write subpath and on no other entry.
  *
  * **Width.** One family, the Harmony 300 and 350, which share the application and the protocol; the fake answers
@@ -113,6 +116,43 @@ describe('the file write as a library function, in the shipped state', () => {
     assert.match((await runFileFamily({ recordMark: 'FHSDKREC', fwVer: '1.4' })).error!.message, /states firmware 1\.4 on skin/);
   });
 
+  it('through an adoption record, refuses a model outside the door, a build not read and an identity of filler before anything is opened', async () => {
+    for (const [adopted, words] of [
+      [{ model: 'Harmony One' }, /^a Harmony One is not a model whose configuration file this writes onto a user's own remote/],
+      [{ firmware: '1.5.0' }, /runs firmware 1\.5\.0, and a configuration of ours is written on build 1\.4\.0 only/],
+      [{ skin: 0x77 }, /on build none of that skin only/],
+      [{ filler: true }, /carries no per unit value/],
+    ] as const) {
+      const run = await runFileFamily({ adopted });
+      assert.equal(run.error?.name, 'RailError', JSON.stringify(adopted));
+      assert.match(run.error!.message, words);
+      assert.match(run.error!.message, /Refusing before anything is opened\.$/);
+      assert.equal(run.opened, false);
+    }
+    // The control: the record of the unit on the cable, on the build read, is a dry run that reports its steps.
+    const control = await runFileFamily({ adopted: {} });
+    assert.equal(control.error, undefined, control.error?.message);
+    assert.deepEqual(control.steps, ['identified', 'compared']);
+    assert.ok(control.lines.includes('/sys/guid matches the adoption record'));
+  });
+
+  it('through an adoption record, refuses on the reads a remote on a build not read, another unit and another skin', async () => {
+    const build = await runFileFamily({ adopted: {}, fwVer: '1.5.0' });
+    assert.match(build.error?.message ?? '', /^refused: the remote states firmware 1\.5\.0, and a Harmony 350 is written through its record on build 1\.4\.0 only/);
+    const unit = await runFileFamily({ adopted: {}, onCable: 2 });
+    assert.match(unit.error?.message ?? '', /^refused: the remote on the cable is not the unit/);
+    // A record of a Harmony 300's skin on a remote stating a 350's: this is not the record's unit.
+    const skin = await runFileFamily({ adopted: { model: 'Harmony 300', skin: 0x4f } });
+    assert.match(skin.error?.message ?? '', /the remote states skin 0x68, and a Harmony 300 states 0x4f/);
+    // A remote holding what nobody holds a copy of, in words that name the record rather than the lab.
+    const held = await runFileFamily({ adopted: {}, remoteHolds: 'unknown' });
+    assert.match(held.error?.message ?? '', /neither the one its adoption record says it was left holding/);
+    for (const run of [build, unit, skin, held]) {
+      assert.equal(run.error?.name, 'RailError');
+      assert.ok(run.opened && onlyReads(run.sent) && !run.erased);
+    }
+  });
+
   it('a commit in the shipped state meets the rail inside the write, after the interrupt is armed and before any erase', async () => {
     const run = await runFileFamily({ commit: true });
     assert.match(run.error?.message ?? '', /HARMONY_ENABLE_WRITES=1/);
@@ -137,6 +177,23 @@ describe('the file write as a library function, with both flags set and the fake
     const firstWrite = after.findIndex((r) => !onlyReads([r]));
     assert.ok(firstWrite > 0 && onlyReads(after.slice(0, firstWrite)));
     assert.equal(after[firstWrite], 'ff ff', 'the first command that is not a read is the file system reset');
+  });
+
+  it('reports its steps as it goes, and through an adoption record writes the same way', () => {
+    const steps = ['identified', 'compared', 'writing 0/2', 'writing 1/2', 'writing 2/2', 'verifying', 'verified', 'restarting'];
+    const listed = withFlags({ commit: true });
+    assert.deepEqual(listed.steps, steps);
+    const adopted = withFlags({ commit: true, adopted: {} });
+    assert.equal(adopted.error, undefined, adopted.error?.message);
+    assert.ok(adopted.flashHoldsIt && adopted.rebooted);
+    assert.deepEqual(adopted.steps, steps);
+  });
+
+  it('honours a stop after the judgement and before anything that writes, and the run without one is the control', () => {
+    const stopped = withFlags({ commit: true, stop: true });
+    assert.equal(stopped.error?.name, 'FileWriteStopped');
+    assert.ok(onlyReads(stopped.sent) && !stopped.erased && stopped.onCommitAt === -1);
+    assert.deepEqual(stopped.steps, ['identified', 'compared']);
   });
 
   it('sends no reboot without one, the control', () => {

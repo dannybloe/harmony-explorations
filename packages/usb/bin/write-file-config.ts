@@ -13,7 +13,9 @@
  *
  * **The run is `writeFileFamilyConfiguration` in `src/filewrite.ts`**, on `@freeharmony-sdk/usb/write`,
  * so an application writes one of these remotes through the same function; this script keeps its
- * command line, the lab's unit records and models, the files and the journal.
+ * command line, the lab's unit records and models, the files and the journal. **A sync that starts from a document**,
+ * `syncDocument`, goes through the same function from `packages/remote/bin/file-family-sync.ts`, which this package
+ * may not reach.
  *
  * **With `--commit` and both flags it runs `writeFileConfig`**, whose docstring is the sequence: the
  * file system reset, the open for writing, which erases the configuration before the remote answers it,

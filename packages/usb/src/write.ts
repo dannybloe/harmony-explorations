@@ -38,11 +38,14 @@ export type { WritePermission } from './rails.ts';
 
 // The file based family's write path: the Harmony 300 and 350. A second protocol's writer beside the
 // first, behind its own rail, `assertFileWriteAllowed`. `writeFileFamilyConfiguration` is the whole run an
-// application calls: the container, the open, the judgement and `writeFileConfig`.
+// application calls: the container, the open, the judgement and `writeFileConfig`, to a unit of the list or to a
+// user's own remote through its adoption record, `AdoptedFileFamilyWrite`, reporting where it is as it goes.
 export {
+  ADOPTED_FILE_WRITE_MODELS,
   FILE_FAMILY_UNITS,
   FILE_RECORD_READ_ON,
   FileWriteError,
+  FileWriteStopped,
   carriesOurRecord,
   chunksFor,
   judgeCurrentContent,
@@ -52,6 +55,8 @@ export {
   writeFileFamilyConfiguration,
 } from './filewrite.ts';
 export type {
+  AdoptedFileFamilyWrite,
+  AdoptedFileUnit,
   CurrentContent,
   FileConfigWrite,
   FileFamilyUnit,
@@ -59,6 +64,7 @@ export type {
   FileFamilyWriteResult,
   FileWriteFacts,
   FileWriteResult,
+  FileWriteStep,
 } from './filewrite.ts';
 
 export {

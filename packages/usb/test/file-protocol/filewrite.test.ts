@@ -1,7 +1,7 @@
 /**
  * The file based family's write path, decision 26, tested against a fake remote.
  *
- * Nothing here touches a device. `fake-file-remote.ts` answers the way the 1.4 firmware reading says a
+ * Nothing here touches a device. The test kit's `fake-file-remote.ts` answers the way the 1.4 firmware reading says a
  * Harmony 300 or 350 does, so the whole sequence runs end to end and the exact bytes it sends are
  * asserted: the seven steps Logitech's client takes (`tests/logitech/test_file_family_write_route.py`) as the
  * firmware handles them (`tests/harmony_300_350/test_harmony_350_file_write.py`).
@@ -55,7 +55,7 @@ import {
 } from '../../src/rails.ts';
 import { trailerChecksum } from '../../src/trailer.ts';
 import { TransportError, type Transport } from '../../src/transport.ts';
-import { FakeFileRemote } from './fake-file-remote.ts';
+import { FakeFileRemote } from '@freeharmony-sdk/testkit/fake-file-remote';
 import { exportedNames } from '../package/entries.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 
@@ -402,7 +402,7 @@ function withEnv(extra: Record<string, string>, script: string): string {
       import * as rails from '${path('../../src/rails.ts')}';
       import { trailerChecksum } from '${path('../../src/trailer.ts')}';
       import { authoriseReport } from '${path('../../src/authorise.ts')}';
-      import { FakeFileRemote } from '${path('./fake-file-remote.ts')}';
+      import { FakeFileRemote } from '${path('../../../testkit/src/fake-file-remote.ts')}';
       ${CONTAINER_SOURCE}
       ${script}
     `],

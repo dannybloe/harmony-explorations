@@ -1376,6 +1376,17 @@ node packages/usb/bin/write-file-config.ts --unit h350 --config <file> --backup 
                        answered), the chunks, the check, the flush, the close, a read back compared
                        byte for byte, and the reboot. A file read off a remote has its end marker put
                        back. Every line is journalled beside `--config`. Unrun on a remote.
+node packages/remote/bin/file-family-sync.ts --unit h350 --backup <file> --document <file> [--commit]
+node packages/remote/bin/file-family-sync.ts --adopted <unit> --document <file> [--commit]
+                       sync a document to a Harmony 350 or 300 through `syncDocument`, the function an
+                       application calls: the recipe checked and built, and the file put on the remote
+                       by `writeFileFamilyConfiguration`, the same run as `write-file-config.ts`. A
+                       script of its own because the USB package may not reach `remote`. The unit is
+                       one of `FILE_FAMILY_UNITS` with the lab's copy of what it holds, or the unit's
+                       adoption record, which is replaced by the record a written sync returns.
+                       Without `--commit` a dry run that reads only; `--commit` needs
+                       HARMONY_ENABLE_WRITES=1 **and** HARMONY_FILE_WRITE=1. The document has to be in
+                       the lab; the journal and the built configuration go beside it. Unrun on a remote.
 node packages/usb/bin/touch-request.ts --request provisioning|confighash [--commit]
                        ask a Harmony Touch one of the two reads its request channel carries,
                        `todo/done/todo-touch.md` 6.4. Without `--commit` it opens nothing and prints the reports
@@ -1645,8 +1656,10 @@ node packages/remote/bin/adopt-remote.ts --unit <bench unit label> [--force]
                        region read twice, and the record kept in the lab's `adopted/`. Refuses any
                        remote that is not the bench unit named, so the door is tried on bench units
                        only. All reads. `write-config.ts --document <file> --adopted <unit>` then
-                       syncs through that record and keeps the record each sync returns. Opens the
-                       device.
+                       syncs through that record and keeps the record each sync returns. A Harmony
+                       300 or 350 is adopted through the file protocol's read only door, its identity
+                       file, `/sys/guid` and its configuration file read twice, and synced through by
+                       `file-family-sync.ts --adopted`. Opens the device.
 node packages/remote/bin/harvest.ts --record <id> --model <skin> --label <name> --device <make>/<file>.json
                        todo-logitech's harvest (chapter G2): catalogue devices onto an empty remote record of a
                        test account, a Logitech compile, the file and every reply into the lab's

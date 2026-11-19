@@ -176,18 +176,18 @@ assert.deepEqual([later.result, later.remote], ['refused', 'as-before']);
 
 // A sync rejects in two cases only, both before anything is opened. One is a
 // document of a model whose sync is not built, with `NotBuiltError`, such as a
-// Harmony 350's: every model but the Harmony One, 600, 650, 700 and 885 and
-// the Harmony Touch. The other is a pretend remote `pretendRemote` did not
-// make, with a `TypeError`.
-const harmony350 = {
-  name: 'Harmony 350',
+// Harmony 785's: every model but the Harmony One, 600, 650, 700, 885, 300 and
+// 350 and the Harmony Touch. The other is a pretend remote `pretendRemote` did
+// not make, with a `TypeError`.
+const harmony785 = {
+  name: 'Harmony 785',
 };
 
 const notBuilt = syncDocument({
   ...common,
-  document: recipe.create(harmony350),
+  document: recipe.create(harmony785),
   remote: pretendRemote({
-    model: harmony350,
+    model: harmony785,
   }),
 });
 
@@ -197,8 +197,45 @@ await assert.rejects(notBuilt, NotBuiltError);
 // document's model, is false in both cases above and true where a sync is
 // there.
 assert.equal(syncIsBuilt(harmony885), false);
-assert.equal(syncIsBuilt(harmony350), false);
+assert.equal(syncIsBuilt(harmony785), false);
 assert.equal(syncIsBuilt(document.model), true);
+
+// A Harmony 300 or 350 keeps its configuration as a file. Its sync goes
+// through the same phases as a configuration written into memory, and the
+// file is written whole every time, so the same document synced again is
+// written again rather than ending with nothing to write. The document is a
+// new one with no device: on these two every device needs a device key, which
+// the living room's devices above do not state.
+const harmony350 = {
+  name: 'Harmony 350',
+};
+
+const file = pretendRemote({
+  model: harmony350,
+});
+
+const fileDocument = recipe.create(harmony350);
+const filePhases: string[] = [];
+
+for (let time = 0; time < 2; time += 1) {
+
+  filePhases.length = 0;
+
+  const put = await syncDocument({
+    ...common,
+    document: fileDocument,
+    remote: file,
+    onEvent: (event) => {
+      if (event.kind === 'phase') {
+        filePhases.push(event.phase);
+      }
+    },
+  });
+
+  assert.equal(put.result, 'written');
+  assert.deepEqual(filePhases, configurationPhases);
+
+}
 
 // A Harmony Touch asks for its documents and is answered: no backup, no read
 // back and no restart, and a hand over of the changes made on its own screens

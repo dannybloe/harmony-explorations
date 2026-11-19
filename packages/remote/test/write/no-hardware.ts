@@ -1,10 +1,10 @@
 /**
  * What keeps a stand in run that commits away from the cable, for the runners that set the write flags,
- * `sync-attached-run.ts`, `sync-adopted-run.ts` and `adopt-touch-run.ts`.
+ * `sync-attached-run.ts`, `sync-adopted-run.ts`, `sync-attached-file-run.ts` and `adopt-touch-run.ts`.
  *
  * **Two halves.** The child's environment is built from the parent's with every `HARMONY_*` key dropped first and the
- * flags its path needs set after, `standInEnvironment`: the two write flags of a write into flash, or the two request
- * flags of a Touch's answered sync, `TOUCH_FLAGS`. So no other switch a shell happened to export, the other path's
+ * flags its path needs set after, `standInEnvironment`: the two write flags of a write into flash, the two of a file
+ * put on a Harmony 300 or 350, `FILE_FLAGS`, or the two request flags of a Touch's answered sync, `TOUCH_FLAGS`. So no other switch a shell happened to export, the other path's
  * flag, the Touch's recovery flag or an experiment's door, reaches a process that commits. And the child refuses to load `node-hid`,
  * `refuseTheCable`: the transport loads it only when it lists or opens a remote, `listHarmony` and `openHarmony`
  * among them, so with it refused nothing in the child can reach a device, whatever a keeper does. Each attempt is
@@ -21,6 +21,12 @@ import { registerHooks } from 'node:module';
 export const WRITE_FLAGS: Readonly<Record<string, string>> = {
   HARMONY_ENABLE_WRITES: '1',
   HARMONY_FIRST_WRITE: '1',
+};
+
+/** The two flags a file put on a Harmony 300 or 350 needs, and nothing else of the switches. */
+export const FILE_FLAGS: Readonly<Record<string, string>> = {
+  HARMONY_ENABLE_WRITES: '1',
+  HARMONY_FILE_WRITE: '1',
 };
 
 /** The two flags a Touch's answered sync needs, and nothing else of the switches: never its recovery flag. */

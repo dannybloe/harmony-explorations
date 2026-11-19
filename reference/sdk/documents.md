@@ -470,8 +470,8 @@ interface SyncOutcome {
    */
   readonly leftOut?: readonly LeftOutActivity[];
   /**
-   * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`, and on
-   * no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
+   * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`,
+   * `AdoptedFileKeeper` or `AdoptedDocumentKeeper`, and on no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
    * new configuration whole, `written` or a restart owed or withheld, and the record as it was otherwise. The
    * application replaces the record it keeps with this one, whatever the result.
    */
@@ -499,6 +499,8 @@ const SYNC_ENDINGS = {
     { result: 'failed', remote: 'needs-recovery', state: 'read-back-failed' },
     { result: 'failed', remote: 'new-configuration', state: 'restart-owed' },
     { result: 'failed', remote: 'new-configuration', state: 'restart-withheld' },
+    { result: 'failed', remote: 'needs-recovery', state: 'file-write-unfinished' },
+    { result: 'failed', remote: 'needs-recovery', state: 'file-read-back-failed' },
   ],
   document: [
     { result: 'written', remote: 'new-configuration' },
@@ -551,6 +553,20 @@ const SYNC_STATES = {
     unplug: false,
     next: 'leave it as it is until what the check found is understood: no restart, by hand or over the cable, is '
       + 'offered for it',
+  },
+  'file-write-unfinished': {
+    holds: 'no whole configuration: opening its configuration file for writing erased the one it held, and the new one '
+      + 'was written part way or not at all; it has not been restarted',
+    unplug: false,
+    next: 'leave it on its cable with its batteries in and run the sync again, which writes the whole configuration '
+      + 'from its start',
+  },
+  'file-read-back-failed': {
+    holds: 'the whole of the new configuration was sent, and the file did not read back as written, or the remote\'s own '
+      + 'check of it did not match; it has not been restarted',
+    unplug: false,
+    next: 'leave it on its cable with its batteries in and run the sync again, which writes the whole configuration '
+      + 'from its start',
   },
   'stopped-in-hand-over': {
     holds: 'the set it held before, still committed; a sync may be left marked running on it, and a change made on its '

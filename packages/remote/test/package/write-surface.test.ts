@@ -24,8 +24,8 @@ const WRITE_VALUES = [
 
 /** The write subpath: the types and interfaces, which only the source shows. */
 const WRITE_TYPES = [
-  'AdoptedConfigWrite', 'AdoptedConfigWriteModelName', 'AdoptedDocumentKeeper', 'AdoptedKeeper', 'AdoptedUnit', 'AdoptedWriteModelName', 'AdoptionAnswer', 'AttachedRemote', 'CompiledKeeper', 'ConfigWrite', 'ConfigWriteModel', 'ConfigWriteModelName', 'ConfigWriteResult', 'ConfigWriteStamp',
-  'ConfigWriteStep', 'ConfigWriteUnit', 'ConfigWriteUnitLabel', 'DocumentKeeper', 'PretendFailure', 'PretendOptions', 'PretendRead', 'PretendRemote', 'RemoteKeeper', 'SetAnswer', 'SyncAttention', 'SyncEnding', 'SyncEvent',
+  'AdoptedConfigWrite', 'AdoptedConfigWriteModelName', 'AdoptedDocumentKeeper', 'AdoptedFileKeeper', 'AdoptedKeeper', 'AdoptedUnit', 'AdoptedWriteModelName', 'AdoptionAnswer', 'AttachedRemote', 'CompiledKeeper', 'ConfigWrite', 'ConfigWriteModel', 'ConfigWriteModelName', 'ConfigWriteResult', 'ConfigWriteStamp',
+  'ConfigWriteStep', 'ConfigWriteUnit', 'ConfigWriteUnitLabel', 'DocumentKeeper', 'FileKeeper', 'PretendFailure', 'PretendOptions', 'PretendRead', 'PretendRemote', 'RemoteKeeper', 'SetAnswer', 'SyncAttention', 'SyncEnding', 'SyncEvent',
   'SyncOutcome', 'SyncPhase', 'SyncRemote', 'SyncRequest', 'SyncState', 'TouchAdoption', 'TouchAdoptionResult', 'TouchSet', 'TouchSyncMode', 'TouchSyncOutcome', 'TouchSyncRun', 'UnitRecords',
 ];
 

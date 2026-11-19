@@ -467,7 +467,7 @@ function classShape(checker: ts.TypeChecker, node: ts.ClassDeclaration): string 
 }
 
 /** The longest initializer printed as written: longer data is shown by its type. */
-const MAX_INITIALIZER_LINES = 60;
+const MAX_INITIALIZER_LINES = 80;
 
 /** A constant's shape: its written type, a function's signature, or short data as written. */
 function constantShape(checker: ts.TypeChecker, node: ts.VariableDeclaration): string {

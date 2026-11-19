@@ -129,11 +129,14 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
   - [x] 5.4.3 At the bench: the Harmony 600 adopted and synced through its record the same way
   - [x] 5.4.4 At the bench: the Harmony 650 adopted and synced through its record the same way
   - [x] 5.4.5 At the bench: the Harmony 700 adopted and synced through its record the same way
-  - [ ] 5.4.6 The Harmony 300 and 350: adoption is built (`adoptFileBasedRemote`); a sync of a document through the record is not, and waits on their sync of a document (5.1)
+  - [x] 5.4.6 The Harmony 300 and 350: adopted (`adoptFileBasedRemote`) and a document synced through the record, the whole file written by `writeFileFamilyConfiguration`, tested against stand ins (keepers `file` and `adopted-file`, `file-family-sync.ts`)
   - [x] 5.4.7 The Harmony Touch adopted by a sync that changes nothing (decision 47) and synced through its record, built against the pretend Touch (`adoptTouch`, keeper `adopted-document`); the backup is the six documents by address and tag with a body only for what was handed up, so a put back of a document it holds no body of is not possible
   - [x] 5.4.8 Decide whether a sync through a record refuses a unit on the bench's own list, which the libraries cannot tell since those identities live in the lab: no, a practice of the bench and not code (decision 47)
   - [x] 5.4.9 At the bench: the Harmony Touch adopted and a document synced to it through its record, then synced again through the record the sync returned
   - [ ] 5.4.10 The European Harmony One (skin 59) and Harmony 700 (skin 69): their build is refused while `capabilitiesOf` answers `builds` and `syncIsBuilt` true for them; build them, or answer false until then
+  - [ ] 5.4.11 At the bench: the Harmony 350 adopted and a document synced to it through its record, then synced again through the record the sync returned
+  - [ ] 5.4.12 At the bench: the Harmony 300 adopted and synced through its record the same way, the unit enumerating as skin 78 and stating 79
+  - [ ] 5.4.13 The bench Harmony 300 reports skin 78 while a 300's document is built for 79, so a sync through a 300's record is refused at the skin compare although `adoptionAnswer` says it writes; settle which skin the 300 family's documents and records carry
 
 ## 6. Finding devices, and the device library
 

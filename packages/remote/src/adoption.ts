@@ -390,12 +390,21 @@ export function recordAfterWrite(record: AdoptionRecord, bytes: Uint8Array): Ado
 }
 
 /**
+ * **The skins of a model a record is taken of whose abilities the codec states none of**, because nothing builds for
+ * that printing: the Harmony 300's US printing, skin 78. It is also the skin every Harmony 300 enumerates with,
+ * whatever its printing, its identity file stating its own, `reference/remotes/harmony-300/usb.md`; so a Harmony 300
+ * found on the cable is named as one before it is opened, and a US printing is adopted as one, its sync then refused by
+ * the skin of the document, which no build gives 78.
+ */
+const SKINS_NOTHING_BUILDS: Readonly<Record<number, string>> = { 78: 'Harmony 300' };
+
+/**
  * The name the libraries give the model of a skin, by the models whose abilities they state, `capabilitiesOf`:
- * which gives a European printing its model's name, "Harmony One" for skin 59 as for 54. Undefined for a skin of no
- * such model, which is no model a record is taken of.
+ * which gives a European printing its model's name, "Harmony One" for skin 59 as for 54; and for a printing nothing
+ * builds for, `SKINS_NOTHING_BUILDS`. Undefined for a skin of no such model, which is no model a record is taken of.
  */
 export function modelNameOfSkin(skin: number): string | undefined {
-  return capabilitiesOf(skin)?.name;
+  return capabilitiesOf(skin)?.name ?? (Object.hasOwn(SKINS_NOTHING_BUILDS, skin) ? SKINS_NOTHING_BUILDS[skin] : undefined);
 }
 
 /** The model of `ADOPTABLE_MODELS` a name is, or undefined. */

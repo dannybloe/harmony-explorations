@@ -1103,6 +1103,12 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 80, models: "every",
     test: "packages/remote/test/write/pretend-against-attached.test.ts",
+    title: "a sync to a pretend Harmony 300 or 350 reports what a sync to an attached one reports, event for event and outcome for outcome, reaching every ending of a file put on the remote",
+    bench: [],
+  },
+  {
+    requirement: 80, models: "every",
+    test: "packages/remote/test/write/pretend-against-attached.test.ts",
     title: "a sync to a pretend Harmony One reports what a sync to an attached one reports, event for event and outcome for outcome, reaching every ending of a write into flash",
     bench: [],
   },

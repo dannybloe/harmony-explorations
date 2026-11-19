@@ -53,6 +53,17 @@ silence about favourite channels was read as their absence.
   writes through it, and the two units it may write, `h350` and `h300` with their model and skin, are its own
   `FILE_FAMILY_UNITS`; the script is `packages/usb/bin/write-file-config.ts`, read only without `--commit`.
   A task that seems to need a write goes through it, not around it.
+* **A document is synced to either through `syncDocument`**, on `@freeharmony-sdk/remote/write`, which checks and
+  builds the recipe and hands the container to that same `writeFileFamilyConfiguration`; it adds no writer of its
+  own. Its keeper is `kind: 'file'` (a label of `FILE_FAMILY_UNITS`, the unit's identity and the copy of the file it
+  holds) or `kind: 'adopted-file'` (the unit's adoption record). **Every refusal comes before the open for writing**,
+  which erases the whole file before the remote answers: the switches on a commit, the record, the model and printing
+  before anything is opened; the skin, the build, `/sys/guid` and what the remote holds on the reads. The bench script
+  is `packages/remote/bin/file-family-sync.ts`, read only without `--commit`; `adopt-remote.ts --unit h350` or
+  `h300` adopts either through the read only door.
+* **The Harmony 300 enumerates as skin 78 whatever its printing**, while its identity file and its configuration say
+  79 on the European printing, so a sync tells it apart from the 350 by model, not by skin, and the printing is held
+  by the unit's list or the record, then by the identity file the write reads.
 * **Reading goes through `openFileBasedRemote`**, whose transport permits opening a file for reading,
   reading, closing and a ping and refuses everything else.
 * **Only paths on `INERT_PATHS` are opened.** `HARMONY_FILE_PATH_EXPERIMENT=1` is the named door in

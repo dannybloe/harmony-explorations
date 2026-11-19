@@ -72,4 +72,5 @@ verify, restart. For a remote sent documents: identify, check, build, hand-over,
 in one outcome, which leaves the remote holding the new configuration (written; failed: restart-owed; failed:
 restart-withheld, not reached by any model yet), as it was (nothing-to-write; dry-run; stopped; refused; failed) or
 needing its recovery (failed: write-unfinished; failed: neighbour-erased; failed: read-back-failed; failed:
-stopped-in-hand-over; failed: stopped-after-hand-over).](diagrams/sync.svg)
+file-write-unfinished; failed: file-read-back-failed; failed: stopped-in-hand-over; failed:
+stopped-after-hand-over).](diagrams/sync.svg)

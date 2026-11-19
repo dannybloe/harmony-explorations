@@ -36,7 +36,12 @@
  * failure in the compare, the write (with the same sync again), an erase that reaches the block beside its own, the
  * read back and the restart; for the Harmony 600, 650
  * and 700, written, on the same stand in; **one ending is reached by no case**, a restart withheld, which only a Harmony
- * 885's write does and no document builds for an 885 yet, and the test names it; for the Harmony Touch,
+ * 885's write does and no document builds for an 885 yet, and the test names it; for the Harmony 350, a file put on
+ * the remote, written, a dry run, a stop before the sync, during the compare and once the write began, a screen that
+ * throws, a remote of another model, no answer when opened, and a failure in the write (with the same sync again), the
+ * read back and the restart, and the Harmony 300 written; the endings of the compiled kind that are flash's alone are
+ * reached by the Harmony One's cases and those that are a file's alone by the file's, and each test names the other's;
+ * for the Harmony Touch,
  * written, written with an activity switched off, whose outcome names it on both sides, a dry run, a power source but usb in a dry run and a commit, no answer when opened in a dry run and a
  * commit, a stop before the sync, while it builds and once the hand over began, a screen that throws, a remote of
  * another model, the remote's own abort, and a failure in the hand over and once the sync started, one of these an
@@ -62,6 +67,7 @@ import {
 } from '../../src/write.ts';
 import { BUILT_AT, HELD_AT, SYNC_MODELS, runSync, runSyncCommittedAll, type SyncScenario } from './sync-attached-run.ts';
 import { ACCOUNT, runTouchSync, runTouchSyncCommittedAll, switchedOffTouchDocument, type TouchScenario } from './sync-attached-touch-run.ts';
+import { runFileSync, runFileSyncCommittedAll, type FileRun, type FileScenario } from './sync-attached-file-run.ts';
 
 const ONE: RecipeModel = { name: 'Harmony One', skin: 54 };
 const TOUCH: RecipeModel = { name: 'Harmony Touch', skin: 99 };
@@ -239,6 +245,17 @@ const ONE_CASES: readonly Case<SyncScenario>[] = [
 /** The endings a write into flash has that no case reaches, each with why: a restart withheld, the Harmony 885's alone. */
 const ONE_UNREACHED = ['failed new-configuration restart-withheld'];
 
+/**
+ * The endings of the compiled kind that are a file's alone, a Harmony 300 or 350's, which a write into flash never
+ * reaches and the file's cases below do; and those that are flash's alone, which a file's sync never reaches: nothing
+ * to write, since the file write writes whatever the remote holds, and the three states of blocks part written.
+ */
+const FILE_ONLY = ['failed needs-recovery file-write-unfinished', 'failed needs-recovery file-read-back-failed'];
+const FLASH_ONLY = [
+  'nothing-to-write as-before', 'failed needs-recovery write-unfinished', 'failed needs-recovery neighbour-erased',
+  'failed needs-recovery read-back-failed', ...ONE_UNREACHED,
+];
+
 test('a sync to a pretend Harmony One reports what a sync to an attached one reports, event for event and outcome for outcome, reaching every ending of a write into flash', async () => {
   proves(80, 'every');
   const attached = await attachedRuns(ONE_CASES, runSync, runSyncCommittedAll);
@@ -251,8 +268,8 @@ test('a sync to a pretend Harmony One reports what a sync to an attached one rep
   }
   // Every ending a write into flash has, by the source's own list, reached on both sides, but the one no model a
   // document builds for reaches; and that one is still on the list, so it is not reached because it went.
-  assert.deepEqual([...reached].sort(), endings('compiled', ONE_UNREACHED));
-  assert.ok(ONE_UNREACHED.every((one) => SYNC_ENDINGS.compiled.map(ending).includes(one)));
+  assert.deepEqual([...reached].sort(), endings('compiled', [...ONE_UNREACHED, ...FILE_ONLY]));
+  assert.ok([...ONE_UNREACHED, ...FILE_ONLY].every((one) => SYNC_ENDINGS.compiled.map(ending).includes(one)));
 
   // The control: the same comparison, run on the failing write with the pretend remote told to fail in the read back
   // instead, has to fail, and on the event words.
@@ -324,6 +341,78 @@ test('a sync to a pretend Harmony Touch reports what a sync to an attached one r
   const wrong = TOUCH_CASES.find((one) => one.name === 'a hand over that fails')!;
   const ours = await pretend({ ...wrong.pretend, remote: { ...wrong.pretend.remote, failIn: 'write' } });
   assert.throws(() => compare(wrong.name, attached[TOUCH_CASES.indexOf(wrong)]!, ours, wrong.words, false), (error: unknown) => {
+    assert.ok(error instanceof AssertionError);
+    assert.deepEqual(error.actual, ours.words, 'the comparison failed on the event words');
+    return true;
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------
+// A Harmony 300 or 350, a file put on the remote
+// ---------------------------------------------------------------------------------------------------
+
+const H350: RecipeModel = { name: 'Harmony 350' };
+/** The pretend Harmony 350 holding what the attached stand in holds: the same document built at the other moment. */
+const H350_HOLDING = { model: H350, holds: recipe.create(H350), heldSources: { builtAt: HELD_AT } } as const;
+const filePretend = (remote: PretendOptions, more: Partial<PretendRun> = {}): PretendRun =>
+  ({ document: recipe.create(H350), sources: ONE_SOURCES, remote, commit: true, ...more });
+
+/** A run of the attached file sync as the comparison takes it: its second sync, where there is one, as the same again. */
+const reportedFile = (run: FileRun): Reported => ({
+  words: run.words,
+  outcome: run.outcome,
+  told: run.told,
+  ...(run.second === undefined ? {} : { again: run.second }),
+});
+
+const FILE_CASES: readonly Case<FileScenario>[] = [
+  { name: 'written', attached: { commit: true }, committed: true, pretend: filePretend(H350_HOLDING) },
+  { name: 'a dry run', attached: {}, committed: false, pretend: filePretend(H350_HOLDING, { commit: false }) },
+  { name: 'a stop before the sync', attached: { commit: true, stopAt: 'start' }, committed: true, pretend: filePretend(H350_HOLDING, { stopAt: 'start' }) },
+  { name: 'a stop during the compare', attached: { commit: true, stopAt: 'backup' }, committed: true, pretend: filePretend(H350_HOLDING, { stopAt: 'backup' }) },
+  { name: 'a stop once the write began', attached: { commit: true, stopAt: 'write' }, committed: true, pretend: filePretend(H350_HOLDING, { stopAt: 'write' }) },
+  { name: 'a screen that throws', attached: { commit: true, observerThrows: true }, committed: true, pretend: filePretend(H350_HOLDING, { observerThrows: true }) },
+  // A Harmony 300's document to a remote that enumerates as a 350, on both sides.
+  { name: 'a remote of another model', attached: { commit: true, documentModel: 'Harmony 300' }, committed: true,
+    pretend: { document: recipe.create({ name: 'Harmony 300' }), sources: ONE_SOURCES, remote: { model: H350 }, commit: true } },
+  { name: 'no answer when opened', attached: { commit: true, silent: true }, committed: true,
+    pretend: filePretend({ ...H350_HOLDING, failIn: 'identify' }), words: { theirs: /no reply to command 0x0 within \d+ ms/, ours: NO_ANSWER } },
+  { name: 'a write that fails part way, and the same sync again', attached: { commit: true, answersChunks: 0, then: 'same' }, committed: true,
+    pretend: filePretend({ ...H350_HOLDING, failIn: 'write' }, { again: true }),
+    words: { theirs: /no reply to the write chunk 1 within \d+ ms/, ours: 'the remote stopped answering' } },
+  { name: 'a read back that fails', attached: { commit: true, corruptAt: 100 }, committed: true,
+    pretend: filePretend({ ...H350_HOLDING, failIn: 'verify' }),
+    words: { theirs: /the read back differs from byte 100\. No reboot was sent; write the backup through this path to put the unit back/, ours: 'the read back differs' } },
+  { name: 'a restart that fails', attached: { commit: true, rebootFails: true }, committed: true,
+    pretend: filePretend({ ...H350_HOLDING, failIn: 'restart' }), words: { theirs: 'the remote did not take the reboot', ours: 'the remote did not take the restart' } },
+  // The Harmony 300, on the same stand in, written: its enumeration names the family's base skin, its identity file its own.
+  { name: 'written, a Harmony 300', attached: { commit: true, model: 'Harmony 300' }, committed: true,
+    pretend: {
+      document: recipe.create({ name: 'Harmony 300' }), sources: ONE_SOURCES, commit: true,
+      remote: { model: { name: 'Harmony 300' }, holds: recipe.create({ name: 'Harmony 300' }), heldSources: { builtAt: HELD_AT } },
+    } },
+];
+
+test('a sync to a pretend Harmony 300 or 350 reports what a sync to an attached one reports, event for event and outcome for outcome, reaching every ending of a file put on the remote', async () => {
+  proves(80, 'every');
+  const attached = (await attachedRuns(FILE_CASES, runFileSync, runFileSyncCommittedAll)).map(reportedFile);
+  const reached = new Set<string>();
+  for (const [k, one] of FILE_CASES.entries()) {
+    const ours = await pretend(one.pretend);
+    compare(one.name, attached[k]!, ours, one.words, one.pretend.again === true);
+    benchFree(one.name, ours, attached[k]!);
+    reached.add(ending(ours.outcome));
+  }
+  // Every ending of the compiled kind a file's sync can reach, by the source's own list, reached on both sides; the
+  // ones it cannot are flash's, reached by the Harmony One's cases, and still on the list.
+  assert.deepEqual([...reached].sort(), endings('compiled', FLASH_ONLY));
+  assert.ok(FLASH_ONLY.every((one) => SYNC_ENDINGS.compiled.map(ending).includes(one)));
+
+  // The control: the same comparison, run on the failing write with the pretend remote told to fail in the read back
+  // instead, has to fail, and on the event words.
+  const wrong = FILE_CASES.find((one) => one.name.startsWith('a write that fails part way'))!;
+  const ours = await pretend({ ...wrong.pretend, remote: { ...wrong.pretend.remote, failIn: 'verify' } });
+  assert.throws(() => compare(wrong.name, attached[FILE_CASES.indexOf(wrong)]!, ours, wrong.words, true), (error: unknown) => {
     assert.ok(error instanceof AssertionError);
     assert.deepEqual(error.actual, ours.words, 'the comparison failed on the event words');
     return true;

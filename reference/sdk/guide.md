@@ -1131,18 +1131,18 @@ assert.deepEqual([later.result, later.remote], ['refused', 'as-before']);
 
 // A sync rejects in two cases only, both before anything is opened. One is a
 // document of a model whose sync is not built, with `NotBuiltError`, such as a
-// Harmony 350's: every model but the Harmony One, 600, 650, 700 and 885 and
-// the Harmony Touch. The other is a pretend remote `pretendRemote` did not
-// make, with a `TypeError`.
-const harmony350 = {
-  name: 'Harmony 350',
+// Harmony 785's: every model but the Harmony One, 600, 650, 700, 885, 300 and
+// 350 and the Harmony Touch. The other is a pretend remote `pretendRemote` did
+// not make, with a `TypeError`.
+const harmony785 = {
+  name: 'Harmony 785',
 };
 
 const notBuilt = syncDocument({
   ...common,
-  document: recipe.create(harmony350),
+  document: recipe.create(harmony785),
   remote: pretendRemote({
-    model: harmony350,
+    model: harmony785,
   }),
 });
 
@@ -1152,8 +1152,45 @@ await assert.rejects(notBuilt, NotBuiltError);
 // document's model, is false in both cases above and true where a sync is
 // there.
 assert.equal(syncIsBuilt(harmony885), false);
-assert.equal(syncIsBuilt(harmony350), false);
+assert.equal(syncIsBuilt(harmony785), false);
 assert.equal(syncIsBuilt(document.model), true);
+
+// A Harmony 300 or 350 keeps its configuration as a file. Its sync goes
+// through the same phases as a configuration written into memory, and the
+// file is written whole every time, so the same document synced again is
+// written again rather than ending with nothing to write. The document is a
+// new one with no device: on these two every device needs a device key, which
+// the living room's devices above do not state.
+const harmony350 = {
+  name: 'Harmony 350',
+};
+
+const file = pretendRemote({
+  model: harmony350,
+});
+
+const fileDocument = recipe.create(harmony350);
+const filePhases: string[] = [];
+
+for (let time = 0; time < 2; time += 1) {
+
+  filePhases.length = 0;
+
+  const put = await syncDocument({
+    ...common,
+    document: fileDocument,
+    remote: file,
+    onEvent: (event) => {
+      if (event.kind === 'phase') {
+        filePhases.push(event.phase);
+      }
+    },
+  });
+
+  assert.equal(put.result, 'written');
+  assert.deepEqual(filePhases, configurationPhases);
+
+}
 
 // A Harmony Touch asks for its documents and is answered: no backup, no read
 // back and no restart, and a hand over of the changes made on its own screens
@@ -1364,7 +1401,8 @@ the USB package, which a caller cannot skip. Two things keep an application read
 made otherwise:
 
 * **The switches.** A write is refused unless the process was started with them in its environment: a write into a
-  remote's flash needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_FIRST_WRITE=1`, a Harmony Touch's sync
+  remote's flash needs `HARMONY_ENABLE_WRITES=1` and `HARMONY_FIRST_WRITE=1`, a file put on a Harmony 300 or 350
+  `HARMONY_ENABLE_WRITES=1` and `HARMONY_FILE_WRITE=1`, a Harmony Touch's sync
   `HARMONY_ENABLE_WRITES=1` and `HARMONY_TOUCH_REQUESTS=1`. Without them a sync ends as refused with the remote as it
   was, and says that the switches did not let it change the remote.
 * **The list of remotes.** Which remotes may be written is the libraries' own list, each by the label of its record.
@@ -1389,8 +1427,8 @@ every check above it refuses unless:
   compared before anything is erased over every block of the configuration the record says it holds and every
   block the write erases. A remote changed since, by Logitech's software or by another application, is refused,
   and adopting it again takes a new backup;
-* **its model is one the SDK writes through a record**: the Harmony One, 600, 650 and 700 into flash, and the
-  Harmony Touch by an answered sync, below;
+* **its model is one the SDK writes through a record**: the Harmony One, 600, 650 and 700 into flash, the Harmony
+  300 and 350 as a file, below, and the Harmony Touch by an answered sync, below;
 * **its firmware build is one whose write end was read**, checked against the record before the remote is opened
   and against the remote before anything is sent, with a refusal that says which builds are read.
 
@@ -1585,6 +1623,18 @@ software since is answered as unchanged for the rest of that sync and nothing of
 refused with the remote as it was. The record the sync returns states the documents delivered, with their bodies
 and tags, and the next sync goes through it.
 
+**A Harmony 300 or 350 keeps its configuration as a file**, and a sync puts the whole file on it. Neither model is
+found by `listHarmony` or opened by `openHarmony`, which refuse the family; `listFileBasedRemotes` finds one and
+`openFileBasedRemote` opens it, through a transport that opens a file for reading and nothing else. On the
+libraries' list a sync is handed `keeper: { kind: 'file', unit, permittedUnit, backup, keep }`: the unit's label and
+record, its identity, and the copy of the configuration file it holds now. A user's own is adopted by
+`adoptFileBasedRemote`, on `@freeharmony-sdk/remote/adopt`, which reads its identity file, its identity and its
+configuration file twice, and is synced through as `keeper: { kind: 'adopted-file', record, keep }`. Opening the
+file for writing erases it before the remote answers, so **everything is checked before that open**: the unit, the
+firmware build, and that the remote holds the backup, the record's configuration, this configuration already or no
+configuration at all; anything else is refused with nothing written. The file is written whole every time, so a
+sync that stopped part way is finished by any later sync, at any moment, and a sync never ends with nothing to write.
+
 <!-- example:packages/remote/examples/adopt-touch.ts -->
 ```ts
 // Adopting a Harmony Touch: its documents cannot be read off it, so it is
@@ -1678,12 +1728,12 @@ export function adoptedTouch(
 ```
 <!-- /example -->
 
-**What is still not possible.** A Harmony 300 or 350 is adopted, and no sync writes one through its record
-yet. A Harmony 885 is not adopted, since no configuration of it is built from a document yet, and no other model
+**What is still not possible.** A Harmony 885 is not adopted, since no configuration of it is built from a document yet, and no other model
 is written at all. A remote on a firmware build nobody has read is adopted and not written, and `adoptionAnswer`
 says so; a Harmony Touch on such a build is not adopted either, since adopting one is a sync. A sync through a
-record has been run on a Harmony One and a Harmony 650; for every other model, the Harmony Touch among them, every
-sync through a record so far is against stand ins for the remote.
+record has been run on a Harmony One, a Harmony 600, a Harmony 650, a Harmony 700 and a Harmony Touch; for the
+Harmony 300 and 350 every sync through a record so far is against stand ins for the remote. The European printings
+of the Harmony One and the Harmony 700 are not built yet: a sync of a document for either is refused in its build.
 
 The functions that write are on subpaths of their own, `@freeharmony-sdk/remote/write` and
 `@freeharmony-sdk/usb/write`, and never on a main entry, so an application that only reads imports none of them. The
