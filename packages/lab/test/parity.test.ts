@@ -177,8 +177,9 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // bench run on it and the monitor's log, 1079 with the bench Touch's power source as first read.
   // 1105 with the 26 files of the test setup's recipe synced to the bench Touch through `syncDocument`: the document,
   // the set its build kept, the journals of the dry run and the commit, the three config hash reads, and the committed
-  // sync of eight request lists with the replies to its kept write and its picture list's write.
-  assert.equal(Object.keys(pythonImages()).length, 1105, 'every fixture tests/lab.py names');
+  // sync of eight request lists with the replies to its kept write and its picture list's write. 1112 with the bench
+  // Harmony 555's seven: its configuration, its region read twice, its two firmware images and the two kkong42 posted.
+  assert.equal(Object.keys(pythonImages()).length, 1112, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {
@@ -273,7 +274,8 @@ test('the two sides exclude the same fixtures from the parseable population', ()
   // configuration plus one catalogue device, whose container is counted under `h885_a_config`.
   // 164 with B's configuration as the first composed file wrote it and read it back. 165 with the next composed file, 166 with B's region before its write, 168 with that file as written and read back, 171 with the first Harmony 785's configuration and whole flash twice, 174 with the second's, 176 with the
   // Harmony 515's configuration region read twice, 178 with the spare Harmony One's region before a document was
-  // first synced to it and after.
-  assert.equal(names.length, 178, 'each one a container already counted, that container plus a known '
+  // first synced to it and after. 183 with the bench Harmony 555's configuration, its region read twice and the two
+  // copies of its application image, out of the totals like the 515's.
+  assert.equal(names.length, 183, 'each one a container already counted, that container plus a known '
     + 'edit, or a compare base whose remote is not yet in the corpus');
 });

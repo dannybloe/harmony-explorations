@@ -80,10 +80,10 @@
  * the two files, finding a stopped run's journal, opening the one remote attached, the journal file, the signal
  * handler and printing. Every line the library reports is printed and appended to the journal as before.
  */
-import { appendFileSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 
-import { imagePath, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
+import { LAB, imagePath, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
 import { HarmonyRemote, RailError, RemoteError, listHarmony, openHarmony } from '@freeharmony-sdk/usb';
 import { BlockWriteError, failureLine } from '@freeharmony-sdk/usb/write';
 import { localTimestamp, recipe } from '@freeharmony-sdk/config/node';
@@ -94,7 +94,9 @@ import {
   writeConfiguration,
   type ConfigWriteUnit,
   type ConfigWriteUnitLabel,
+  type RemoteKeeper,
 } from '../src/write.ts';
+import { readAdoptionRecord } from '../src/adopt.ts';
 import { stoppedAfterErase } from '../src/stamp.ts';
 import { SWITCHED_OFF } from '../src/sync.ts';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
@@ -109,8 +111,9 @@ const cli = commandLine({
     '       ... --commit --restart-only    section 282: the restart and nothing else',
     "       ... --as-is                    write the file's own stamp, for putting a compile back unchanged",
     '       ... --document <file> --dump <lab region read> [--commit]   sync a document, as an application does',
+    '       ... --document <file> --adopted <unit> [--commit]   the same through the unit\'s adoption record',
   ].join('\n'),
-  values: ['config', 'document', 'dump'],
+  values: ['config', 'document', 'dump', 'adopted'],
   flags: ['commit', 'no-restart', 'no-invalidate', 'drop-only', 'restart-only', 'as-is'],
 });
 
@@ -395,6 +398,7 @@ async function main(): Promise<void> {
     await syncTheDocument(cli.value('document') as string);
     return;
   }
+  if (cli.value('adopted') !== undefined) fail('--adopted syncs a document, so it goes with --document');
   const configPath = cli.value('config') ?? fail('--config is the container to put on the remote');
   journalPath = `${configPath}.write-${new Date().toISOString().replace(/[:.]/g, '')}.log`;
   appendFileSync(journalPath, `# ${cli.argv.slice(1).join(' ')}\n`);
@@ -515,18 +519,37 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     if (cli.flag(flag)) fail(`--${flag} is a control of the configuration write and is not offered with --document`);
   }
   if (cli.value('config') !== undefined) fail('--config and --document are two ways to say what is written; give one');
-  const dumpName = cli.value('dump')
+
+  // Through an adoption record, the door an application writes a user's own remote by: the record replaces the
+  // region read and the unit list, and the sync compares the remote against the record itself.
+  const adoptedUnit = cli.value('adopted');
+
+  if (adoptedUnit !== undefined && cli.value('dump') !== undefined) {
+    fail('--dump and --adopted are two ways to say what the remote holds now; give one');
+  }
+
+  const recordPath = adoptedUnit === undefined ? undefined : join(LAB ?? '<no lab>', 'adopted', `${adoptedUnit}.json`);
+
+  if (recordPath !== undefined && !existsSync(recordPath)) {
+    fail(`no adoption record ${recordPath}; adopt the unit first with adopt-remote.ts --unit ${adoptedUnit}`);
+  }
+
+  const dumpName = adoptedUnit !== undefined ? undefined : cli.value('dump')
     ?? fail("--dump names the lab region read holding this unit's current content");
-  if (!ALL_DUMPS.has(dumpName)) {
+  if (dumpName !== undefined && !ALL_DUMPS.has(dumpName)) {
     fail(`${dumpName} is not one of a permitted unit's own region reads (${[...ALL_DUMPS].join(', ')})`);
   }
-  const dumpPath = imagePath(dumpName);
-  if (dumpPath === undefined) fail(`no lab image called ${dumpName}`);
+  const dumpPath = dumpName === undefined ? undefined : imagePath(dumpName);
+  if (dumpName !== undefined && dumpPath === undefined) fail(`no lab image called ${dumpName}`);
 
   // A run that stopped past its erase left a part of its build on the remote: this one builds at that moment.
+  // Only runs that erased count: a dry run, or a committed run refused before its first erase, changed nothing on
+  // the remote, so its journal says nothing about what the remote holds. Taking the last journal of any kind hid a
+  // stopped write's moment behind a dry run made to look at that write, and then behind the refusal that followed.
   const journals = readdirSync(dirname(documentPath))
     .filter((name) => name.startsWith(`${basename(documentPath)}.sync-`) && name.endsWith('.log'))
     .map((name) => join(dirname(documentPath), name))
+    .filter((path) => /^erasing /m.test(readFileSync(path, 'utf8')))
     .sort();
   const previous = journals.at(-1) === undefined ? undefined : readFileSync(journals.at(-1) as string, 'utf8');
   const resumed = previous !== undefined && stoppedAfterErase(previous)
@@ -542,19 +565,30 @@ async function syncTheDocument(documentPath: string): Promise<void> {
   if (attached.length === 0) fail('no remote is attached');
   if (attached.length > 1) fail(`${attached.length} remotes are attached; this writes, so it refuses to guess`);
 
+  // Beside the document, before the remote is opened, so the lab holds what went onto it.
+  const keep = (bytes: Uint8Array): void => writeFileSync(`${documentPath}.built.bin`, bytes);
+
+  const keeper: RemoteKeeper = recordPath !== undefined
+    ? {
+      kind: 'adopted',
+      // Read back through the checks a sync makes itself, so a damaged record is refused before anything opens.
+      record: readAdoptionRecord(JSON.parse(readFileSync(recordPath, 'utf8'))),
+      keep,
+    }
+    : {
+      kind: 'compiled',
+      units: UNITS,
+      records: { text: unitIdentity, where: unitIdentityPath },
+      region: { name: dumpName as string, bytes: new Uint8Array(readFileSync(dumpPath as string)) },
+      keep,
+    };
+
   const outcome = await syncDocument({
     document,
     remote: {
       kind: 'attached',
       found: attached[0] as (typeof attached)[number],
-      keeper: {
-        kind: 'compiled',
-        units: UNITS,
-        records: { text: unitIdentity, where: unitIdentityPath },
-        region: { name: dumpName, bytes: new Uint8Array(readFileSync(dumpPath)) },
-        // Beside the document, before the remote is opened, so the lab holds what went onto it.
-        keep: (bytes) => writeFileSync(`${documentPath}.built.bin`, bytes),
-      },
+      keeper,
     },
     sources: { builtAt },
     commit: cli.flag('commit'),
@@ -568,6 +602,15 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     },
     journal: (line) => say(`${line}\n`),
   });
+
+  // The record to keep from now on replaces the old one, which is kept beside it, as an application stores
+  // `outcome.record` in place of what it handed in. A dry run returns the record unchanged and is not kept again.
+  if (recordPath !== undefined && outcome.record !== undefined && outcome.result === 'written') {
+    copyFileSync(recordPath, `${recordPath}.${new Date().toISOString().replace(/[:.]/g, '')}.before`);
+    writeFileSync(recordPath, `${JSON.stringify(outcome.record, null, 2)}\n`);
+    say(`the adoption record after this write is kept in ${recordPath}\n`);
+  }
+
   if (!['written', 'dry-run', 'nothing-to-write'].includes(outcome.result)) {
     process.stderr.write(`${outcome.result}${outcome.phase === undefined ? '' : ` in ${outcome.phase}`}: ${outcome.message ?? ''}\n`);
     // The library names the state the remote was left in and no command; the bench's way back is worded here from it.

@@ -54,9 +54,9 @@ const NOT_RUN: Readonly<Record<string, string>> = {
 
 test('the scan found the scripts, rather than nothing', () => {
   // Without this a wrong path would make every check below pass on no files. The count moves with every script
-  // added or removed, so a script that appears or goes shows in this diff.
+  // added or removed, so a script that appears or goes shows in this diff. 84 with `remote/bin/adopt-remote.ts`.
   const all = scripts();
-  assert.equal(all.length, 83);
+  assert.equal(all.length, 84);
   for (const one of [...Object.keys(ENTRY_POINT_CHECKS), ...Object.keys(NOT_RUN)]) assert.ok(all.includes(one), one);
 });
 

@@ -1075,6 +1075,12 @@ because the guidance was too long to keep in this file. Among them (this said "e
   rounds of hardware guessed a framing that sat in one function of the mirrored client, section 200.
   The failure mode is momentum rather than ignorance, so the trigger is the **act** of experimenting
   and not the subject being worked on.
+* **`onboarding-a-remote`**, everything that happens when a remote joins the bench, in order: the
+  prediction committed before the read, enumeration without opening, the identity recorded into the lab, the
+  reads per family with their commands, every read filed and registered, the test notes, the tests, the
+  public reference, the code tables and the drawing a person supplies, the per remote skill and checklist,
+  and what is a decision rather than onboarding. Derived from how the earlier remotes were added, each step
+  naming the remotes it was established on.
 * **`code-navigation`**, ask the language index rather than grepping for a symbol, with the two
   pitfalls that make it worse than grep when they are not known: the IDE does not index Python and
   answers anyway, from the directory, and the reply's `resolvedSymbol` is what says so.
@@ -1630,6 +1636,14 @@ node packages/remote/bin/read-region.ts --label <name> --address 0x820000 [--cou
                        previous one, so it never leaves the lab. Refuses a range outside the config
                        region unless `--anywhere`, which is about what the artefact gets filed as
                        rather than about what is safe to read. Opens the device.
+node packages/remote/bin/adopt-remote.ts --unit <bench unit label> [--force]
+                       adopts the one remote attached through the door an application writes a
+                       user's own remote by, decision 47: its identity and its whole configuration
+                       region read twice, and the record kept in the lab's `adopted/`. Refuses any
+                       remote that is not the bench unit named, so the door is tried on bench units
+                       only. All reads. `write-config.ts --document <file> --adopted <unit>` then
+                       syncs through that record and keeps the record each sync returns. Opens the
+                       device.
 node packages/remote/bin/harvest.ts --record <id> --model <skin> --label <name> --device <make>/<file>.json
                        todo-logitech's harvest (chapter G2): catalogue devices onto an empty remote record of a
                        test account, a Logitech compile, the file and every reply into the lab's

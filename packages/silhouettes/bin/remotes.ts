@@ -205,6 +205,10 @@ export const REMOTES: readonly RemoteFolder[] = [
   { folder: 'harmony-525', skins: [22], drawing: 'h525', architecture: 9 },
   // Skin 67 alone, as the drawing serves it; whether skin 68, the Harmony 510, has this face is not checked.
   { folder: 'harmony-515', skins: [67], drawing: 'h515', architecture: 9 },
+  // Skin 48 alone, read off a remote. Skin 41, the Harmony 550, is its regional twin in `MODELS_BY_SKIN`, and
+  // whether the two share a face is not checked. No drawing yet: the face needs photographs or a manual's line
+  // drawing, so the keys and display blocks say none exists.
+  { folder: 'harmony-555', skins: [48], architecture: 9 },
   // **Architecture 17 is what the remote reports**, `/sys/sysinfo` read off a unit, section 200, and
   // Logitech's own specification says 18, section 197. The drawing takes the remote's word and so
   // does this row; the folder states both.

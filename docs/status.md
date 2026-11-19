@@ -111,9 +111,10 @@ reach them at all, never mind parse them.
 
 There is a sharper version of the same point. Logitech's own discontinuation notice of 28 May 2025
 names forty models whose accounts it closed, and **not one of them is arch 12 or arch 14**; they
-are the older EasyZapper platform, spanning at least six architectures. Three of the bench's models are
-on it, the Harmony 525, 515 and 885; this said the bench held two remotes from the platform that came
-after<!--superseded--> until they arrived. [The product line](../reference/logitech/product-line.md) has the
+are the older EasyZapper platform, spanning at least six architectures. Five of the bench's models are
+on it, the Harmony 515, 525, 555, 785 and 885; it said three, the 525, 515 and 885, leaving the 785
+out, until the 555 arrived. This said the bench held two
+remotes from the platform that came after<!--superseded--> until they arrived. [The product line](../reference/logitech/product-line.md) has the
 list and [the architectures](../reference/architectures/README.md) the mapping.
 
 That gap is what step 8 exists for, and **as of 12 August 2026 it is not what the project spends its

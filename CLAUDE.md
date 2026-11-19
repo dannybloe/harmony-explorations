@@ -303,6 +303,9 @@ in Python `lab.require(...)` guards a loop up front. `make test-nolab` and `make
 
 That directory has its own `CLAUDE.md`. Analysis happens there, only shareable output lands here.
 
+**When a remote joins the bench, load the `onboarding-a-remote` skill first**: it holds every step from the first
+enumeration to the last document, and which of them are decisions rather than onboarding.
+
 **Treat the lab as an archaeology site, not as a drawer**, decision 12. **Before deriving anything,
 ask whether the site already answers it**: `make lab-check PATH_ARG=<path>` prints the register's rows
 for a path, and `bin/lab-register-hook.py` interrupts the first touch of each lab directory so it
@@ -497,7 +500,7 @@ architecture numbers are this project's internal handle and map to nothing on th
 
 | architecture | the remote to name | where it is described |
 |---|---|---|
-| 9 | Harmony 525 or 515; one of each on the bench | `reference/architectures/harmony-5xx/` |
+| 9 | Harmony 525, 515 or 555; one of each on the bench, the 555 read only | `reference/architectures/harmony-5xx/` |
 | 12 | Harmony One, or the spare Harmony One | `reference/architectures/harmony-one/` |
 | 14 | Harmony 600, Harmony 650 or Harmony 700. All three are on the bench and they enumerate alike, so name which | `reference/architectures/harmony-600-650-700/` |
 | 8 | Harmony 880, 885 or 785; two 885s are on the bench, permitted write targets by decision 30, one block written back on unit A, two 785s since decision 34, read only so far, and the rest is contributed configurations and images | `reference/architectures/harmony-880-885/` |

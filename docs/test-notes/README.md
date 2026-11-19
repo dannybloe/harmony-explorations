@@ -7,6 +7,7 @@ Harmony and never our bench.
 * [Harmony 350](harmony-350.md)
 * [Harmony 515](harmony-515.md)
 * [Harmony 525](harmony-525.md)
+* [Harmony 555](harmony-555.md)
 * [Harmony 600](harmony-600.md)
 * [Harmony 650](harmony-650.md)
 * [Harmony 700](harmony-700.md)
@@ -20,7 +21,7 @@ Harmony and never our bench.
 
 ## The units
 
-**Eighteen units are on the bench**, and this list is the hardware, not the model families. This said sixteen remotes until a Harmony Elite set, a remote and its hub, arrived, fourteen until two Harmony 785s arrived, thirteen until a Harmony 515 arrived, eleven until two Harmony 885s arrived, and nine
+**Nineteen units are on the bench**, and this list is the hardware, not the model families. This said eighteen until a Harmony 555 arrived, sixteen remotes until a Harmony Elite set, a remote and its hub, arrived, fourteen until two Harmony 785s arrived, thirteen until a Harmony 515 arrived, eleven until two Harmony 885s arrived, and nine
 until plan 009 step 6.1, two units short: the friend's Harmony One and Harmony 525 of decision 21 had not
 reached it, and before that it said seven, the same count `CLAUDE.md` had corrected for itself.
 
@@ -34,6 +35,7 @@ reached it, and before that it said seven, the same count `CLAUDE.md` had correc
 | two Harmony 785s | yes, since 13 November 2026, decision 34; no write path names a 785 yet | nothing; read only, each unit's identity, configuration and whole flash | [harmony-785.md](harmony-785.md) |
 | a Harmony Elite set, the remote and its Harmony Hub, second hand | no, decision 36: read in full, nothing written | nothing; the identity of each, and the remote's two request channel reads | [harmony-elite.md](harmony-elite.md) |
 | a Harmony 515, second hand | yes, since 13 November 2026, decision 35; no write path names a 515 yet | nothing; read only | [harmony-515.md](harmony-515.md) |
+| a Harmony 555, second hand | no: no decision permits writing it | nothing; read only, its identity, configuration, configuration region twice and both firmware images | [harmony-555.md](harmony-555.md) |
 | a Harmony 600 | yes, since 29 September 2026 | a block back unchanged, section 302, then configurations; its saved delay cleared over USB once, section 305 | [harmony-600.md](harmony-600.md) |
 | a Harmony 650, second hand | yes, since 27 September 2026, and it may be reprogrammed as the work needs | the first arch 14 write, section 281, then configurations | [harmony-650.md](harmony-650.md) |
 | a Harmony 700 | yes, since 29 September 2026 | repaired out of safe mode by a reinstall request, section 295; firmware staged from 2.5 to 2.8, section 297; then configurations, sections 300 onwards | [harmony-700.md](harmony-700.md) |

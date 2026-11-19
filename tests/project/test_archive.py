@@ -99,7 +99,9 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # identifies a unit. The digest before it was 88a6f4aa.
 # Repinned for a sentence added in place under decision 47: a Harmony Touch is adopted by a sync that changes
 # nothing, the set it hands up being the backup. The digest before it was 38576e77.
-DECISIONS_DIGEST = "a3e5e7458bb4353c2c79bec5e3d5f9db7c5d4e20eb95717b1941a6cccabdd66c"
+# Repinned for a correction in place under decision 47: a unit on the bench list is adopted only to test the door,
+# where it said a unit on the list is not adopted. The digest before it was a3e5e745.
+DECISIONS_DIGEST = "83ff486b1639b3f50586cc9d87a70f3487a67218f6a204573d646e95ce598e77"
 
 SECTIONS = 436
 DECISIONS = 48

@@ -373,3 +373,24 @@ never in the sixty presses of the last, which were pressed one at a time; a seco
 group was still going out, sent after a fixed wait, would look the same as a key that registers twice, and nothing
 here tells them apart. Nor whether the box counts the One's four codes as one press or as more, since it was not
 listening.
+
+### The spare adopted and written through its record
+
+On 19 November 2026, the first write through the adoption door of decision 47, on the spare Harmony One. Its identity
+was read first and matched the lab's `units/one_spare.txt`.
+
+| step | outcome |
+|---|---|
+| adoption, `adopt-remote.ts --unit one_spare` | the whole configuration region read twice and identical; the record kept in the lab as `adopted/one_spare.json` |
+| dry run of the test setup, `write-config.ts --document one-test.json --adopted one_spare` | a configuration of 913333 bytes with our record in it; 12 blocks to write, every block compared with the record's copy first and matching |
+| the committed sync | **stopped by the session, not by the remote**, in the third of twelve blocks: the write had been started inside a monitor whose output filter let every chunk through, and the monitor was stopped for its output rate, taking the write with it |
+| a dry run after the stop | recognised all three touched blocks as an interrupted write of the same file, at the stopped run's moment |
+| the committed rerun | built at a new moment, because the bench script took the dry run's journal as the last run, and was **refused before any erase**, the remote differing from the record at `0x40004`. The script now takes only journals of runs that erased |
+| the rerun at the stopped run's moment | all twelve blocks written, the whole configuration read back byte for byte, the remote restarted; the record returned by the sync kept in place of the first, the first beside it |
+| on the remote | it started normally and showed the test setup's activities, by eye |
+| the configuration read back | byte for byte the file built; our record in it reads back as the document the sync used, as `recipe.open` gives it, with the ids it adds |
+| a second dry run through the returned record | the region matches the returned record byte for byte; a sync at a new moment would change 6 bytes in 3 blocks |
+| a second committed sync through the returned record | at a new moment, 3 blocks written, the whole configuration read back byte for byte, the remote restarted, and the record it returned kept in place of the one before; it started normally and showed the test setup's activities, by eye |
+
+Two lessons for the bench, both about the session and not about the remote: a write is never run under a watcher that
+can stop it, and a dry run between a stopped write and its rerun must not change which moment the rerun builds at.

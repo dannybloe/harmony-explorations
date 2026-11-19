@@ -1245,7 +1245,10 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    **The switches stay**, `HARMONY_ENABLE_WRITES=1` with the write path's own: the application turns them on
    deliberately, for example when its user allows writing, and without them the libraries stay read only. **The bench
    units keep their own list**, by the label of their records in the lab, and nothing about adoption adds to it: the
-   adoption record is a second door beside the list, and a unit on the list is not adopted.
+   adoption record is a second door beside the list, and a unit on the list is adopted only to test the door.
+   *Corrected on 19 November 2026*: this said a unit on the list is not adopted, which contradicted testing the door
+   on bench units only; the bench script that adopts refuses any unit that is not on the list, so the door is tried
+   on nothing else.
 
    **The everyday Harmony One stays excluded while the libraries are developed.** It is a user's own remote and the
    adoption door would take it; this project tests that door on the bench units only, and changing that is a decision

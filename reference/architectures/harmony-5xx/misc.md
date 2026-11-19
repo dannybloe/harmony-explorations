@@ -5,8 +5,8 @@ other files, and a kind of note that recurs gets a file of its own.
 
 ## Why an architecture folder for one model measured
 
-This library's model table places seven models on this architecture and one has been measured, so a fact
-measured on the 525 is stated here as the architecture's with that scope named, and a fact a second model
+This library's model table places seven models on this architecture and one was measured when the folder
+was made, so a fact measured on the 525 is stated here as the architecture's with that scope named, and a fact a second model
 contradicts can be corrected in one place. The folder is named for the series rather than the one model,
 the same way [the Harmony 600, 650 and 700's folder](../harmony-600-650-700/README.md) lists a Harmony 665
 nothing has been read of.

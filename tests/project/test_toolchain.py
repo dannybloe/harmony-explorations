@@ -403,7 +403,9 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # and 115 with `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, the hub paired remote. 116 with
         # `tests/firmware/test_base_slot_0_unread.py`, which holds the codec's lists of firmware builds our record is
         # written for to the images in which base slot 0 was found never read.
-        self.assertEqual(len(files), 116, 'the Python test files')
+        # 116 with `tests/harmony_5xx/test_harmony_555.py`, the first Harmony 555's reads.
+        # 117 with both, merged.
+        self.assertEqual(len(files), 117, 'the Python test files')
         with_block = 0
         for path in files:
             with open(path, encoding='utf-8') as handle:
@@ -474,7 +476,9 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # `tests/harmony_touch/test_harmony_hub_firmware.py`, which carries one. 113 with
         # `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, which carries one. 114 with
         # `tests/firmware/test_base_slot_0_unread.py`, which carries one.
-        self.assertEqual(with_block, 114,
+        # `tests/harmony_5xx/test_harmony_555.py`, which carries one.
+        # 115 with both, merged.
+        self.assertEqual(with_block, 115,
                          'files carrying a __main__ block, of %d' % len(files))
 
 
@@ -995,7 +999,9 @@ class APythonBoundOnACorpusTotalIsExact(unittest.TestCase):
         # and 115 with `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, the hub paired remote. 116 with
         # `tests/firmware/test_base_slot_0_unread.py`, which holds the codec's lists of firmware builds our record is
         # written for to the images in which base slot 0 was found never read.
-        self.assertEqual(len(scanned), 116, 'Python test files, which moves when one is added')
+        # 116 with `tests/harmony_5xx/test_harmony_555.py`, the first Harmony 555's reads.
+        # 117 with both, merged.
+        self.assertEqual(len(scanned), 117, 'Python test files, which moves when one is added')
         self.assertIn(self.CONTROL, found, 'the pattern matches nothing it should match')
 
     def test_every_remaining_bound_says_why_it_is_not_a_measurement(self):
@@ -1696,7 +1702,10 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # `reference/ir-archive-sample/`, the files of the infrared archive the tests read, decision 42. 196 with
         # `work/sync-skeleton/`, the document synced to the spare Harmony One. 198 with `work/agent-14-1/`, our record
         # in base slot 0.
-        self.assertEqual(len(named), 198, "lab paths the register names")
+        # `dumps/danny/harmony-555-asfound/`, the bench Harmony 555's configuration as it arrived.
+        # 201 with both, merged, and with `adopted/` and `work/adoption-one/`, the adoption records and the first write
+        # through one.
+        self.assertEqual(len(named), 201, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1820,8 +1829,10 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # and 170 with `reference/ir-archive-sample/`, the infrared archive's sample, decision 42,
         # and 171 with `work/sync-skeleton/`, the document synced to the spare Harmony One, and 173 with
         # `work/agent-14-1/`, our record in base slot 0.
-        self.assertEqual(len(rows), 173)
-        self.assertEqual(len(dict(rows)), 173, 'a duplicated path would make a query ambiguous')
+        # 173 with `dumps/danny/harmony-555-asfound/`, the bench Harmony 555's configuration as it arrived.
+        # 176 with both, merged, and with `adopted/` and `work/adoption-one/`.
+        self.assertEqual(len(rows), 176)
+        self.assertEqual(len(dict(rows)), 176, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):
