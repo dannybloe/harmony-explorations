@@ -21,13 +21,13 @@ Work for the Harmony 555 that no requirement names. The unit is read only: no de
 
 ### 2. What needs a person at the bench
 
-- [ ] Photographs of the face for the drawing, taken straight on, the whole remote in frame with a ruler beside it, and close ups of the printing on each key, or a page of a Logitech manual with a line drawing of the 555 (R43).
+- [x] Photographs of the face for the drawing, taken straight on, the whole remote in frame with a ruler beside it, and close ups of the printing on each key, or a page of a Logitech manual with a line drawing of the 555 (R43).
 - [ ] Whether the 555's face is the 525's or the 550's, looked at holding them.
 - [ ] Each key's scan code measured with the key page, every key pressed once (R43).
 
 ### 3. With no remote
 
-- [ ] The drawing in `packages/silhouettes`, from that source, by the `draw-remote` skill, and its preview checked by a person.
+- [x] The drawing in `packages/silhouettes`, from that source, by the `draw-remote` skill, and its preview checked by a person.
 - [ ] The 555's own application read for its write end and its erase bounds, before any write path names it.
 
 ### 4. Read only, with the remote

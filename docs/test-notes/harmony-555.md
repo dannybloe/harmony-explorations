@@ -52,4 +52,5 @@ own 67, the skin a container names is not always the remote's own model; the ref
 them. The face was read holding the unit: the 525's, with Sound and Picture on the two pills where the 525
 prints Mute and Prev, and Mute and Prev each a small round key of their own above the number pad. That reading,
 the manual's line drawing and the forum photograph are what `packages/silhouettes/src/models/h555.ts` is drawn
-from; its preview has not been checked by a person yet. No key has been pressed for a scan code.
+from; its preview was checked by a person and accepted as drawn, the round keys at the manual's place and
+size where the photograph puts them slightly further in and larger. No key has been pressed for a scan code.
