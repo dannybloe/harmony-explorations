@@ -128,7 +128,7 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
   - [ ] 5.4.4 At the bench: the Harmony 650 adopted and synced through its record the same way
   - [ ] 5.4.5 At the bench: the Harmony 700 adopted and synced through its record the same way
   - [ ] 5.4.6 The Harmony 300 and 350: adoption is built (`adoptFileBasedRemote`); a sync of a document through the record is not, and waits on their sync of a document (5.1)
-  - [ ] 5.4.7 The Harmony Touch: decide how a user's own Touch is adopted, since its documents cannot be read off it over the cable for a whole backup
+  - [ ] 5.4.7 The Harmony Touch adopted by a sync that changes nothing, the set it hands up as the backup (decision 47), built against the pretend Touch
   - [x] 5.4.8 Decide whether a sync through a record refuses a unit on the bench's own list, which the libraries cannot tell since those identities live in the lab: no, a practice of the bench and not code (decision 47)
 
 ## 6. Finding devices, and the device library

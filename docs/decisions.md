@@ -1227,7 +1227,11 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    **adopted** first: the FHSDK reads which unit it is, the identity block's two GUIDs on a remote that has one and the
    serial on a Harmony Touch, then its whole configuration twice, and refuses unless the two reads are identical. What
    it returns is the **adoption record**: the model, the unit's identity and the whole backup. The application keeps
-   it with the user's data, as it keeps the serial, and the FHSDK stores nothing.
+   it with the user's data, as it keeps the serial, and the FHSDK stores nothing. **A Harmony Touch is adopted by a
+   sync that changes nothing**, added on 19 November 2026: its documents cannot be read off it for a backup, so the
+   adoption runs the sync that answers what the remote asks with what it hands up, and the backup is the set it handed
+   up. That sync is a write, the documents going back unchanged under a tag of ours, and it is the route the bench
+   Touch was put back by.
 
    **A sync to a user's remote takes that record in place of a label of the library's list**, and every rail of a write
    stays as it is. On top of them the write refuses unless the unit on the cable is the record's unit, by the same

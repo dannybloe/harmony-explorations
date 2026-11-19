@@ -97,7 +97,9 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # Repinned for decisions 47 and 48, two new entries: a user's own remote is written through an adoption record the
 # application holds, beside the bench list, and every configuration we build carries a record of ours that never
 # identifies a unit. The digest before it was 88a6f4aa.
-DECISIONS_DIGEST = "38576e7739f6312719c56cda9c01a4184d4ce3db5a6803454d88a57967686c43"
+# Repinned for a sentence added in place under decision 47: a Harmony Touch is adopted by a sync that changes
+# nothing, the set it hands up being the backup. The digest before it was 38576e77.
+DECISIONS_DIGEST = "a3e5e7458bb4353c2c79bec5e3d5f9db7c5d4e20eb95717b1941a6cccabdd66c"
 
 SECTIONS = 436
 DECISIONS = 48
