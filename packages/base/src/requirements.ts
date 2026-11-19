@@ -1131,7 +1131,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   // The Harmony 350.
   'harmony-350': {
     2: open(FAMILY, 'The public readers name devices and read 13 of 14 delays; Watch TV and what each key sends are read only through internals.'),
-    6: open(BENCH, 'A 350 never seen is adopted, its identity and configuration file read twice into a record, and written through that record only, the remote compared with the record before the file is opened for writing, tested against stand ins; no bench unit has been adopted and written through its record yet.'),
+    6: open(BENCH, 'A 350 never seen is adopted, its identity and configuration file read twice into a record, and written through that record only, the remote compared with the record before the file is opened for writing, tested against stand ins; a bench unit was adopted and synced through its record, docs/test-notes/harmony-350.md, and no bench run test pins it yet.'),
     8: open(SHARED, 'The writer refuses a file it did not write, shown on the unit; keeping or discarding that change is not offered.'),
     10: open(SHARED, 'Catalogue devices compose and were heard on the unit; choosing among a device\'s code set versions is not offered.'),
     11: open(FAMILY, 'Nothing builds a device from commands taught from its original remote on this family.'),

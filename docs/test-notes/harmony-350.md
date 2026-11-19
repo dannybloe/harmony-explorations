@@ -246,6 +246,23 @@ keys were heard selecting them, short and long, 3.3 above.
   after a power code was listed here until Watch TV sent three in 3.3.
 * No firmware version has been read off the unit beyond the product string's 1.4.0.
 
+## Adopted and synced through its record
+
+On 19 November 2026, the door an application writes a user's own remote through, decision 47, tried on the bench
+350 by `adopt-remote.ts --unit h350` and `file-family-sync.ts --adopted h350`, through `syncDocument`. Its identity
+matched the lab's `units/h350.txt` by `/sys/guid`.
+
+| step | outcome |
+|---|---|
+| the first adoption | no answer to the first command, `no reply to command 0x0 within 5000 ms`, after the remote had sat on the cable a long while; nothing read. Unplugged, plugged in and a key pressed |
+| adoption | the configuration file read twice and identical, 124166 bytes as served; the record kept in the lab as `adopted/h350.json`, firmware 1.4.0 |
+| the document | the test setup, the repository's reference `h350-test.json` copied into the lab's `work/adoption-350/` |
+| dry run | a configuration of 132090 bytes for skin 104 with our record in it; the remote held the record's backup |
+| the committed sync | the file opened for writing, 43 write commands, the check answering `m`, 132086 bytes read back identical to what was sent less the end marker the remote does not serve, the reboot sent; the record returned kept in place of the first, the first beside it, its written copy byte for byte the file built |
+| the configuration built | our record in it reads back as the document the sync used, as `recipe.open` gives it, checked on the built file |
+| a dry run through the returned record | first no answer, `no reply to command 0x0`, straight after the reboot; after an unplug, a key and a plug the remote held the record's written copy. The script's line for that says "the remote holds the backup", which names the argument and not the copy; a todo item |
+| on the remote | the test setup's activities started and the devices answered, watched on the infrared monitor by the person at the bench |
+
 ## Its application read, and compared with the 300's
 
 On 31 October 2026 the unit's `/fw/normalmode` was read twice, read only, identical both times
