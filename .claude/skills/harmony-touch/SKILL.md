@@ -123,6 +123,14 @@ and land the answer in the reference afterwards with its source.
   listener reaches exactly on the last chunk, `TouchAnnouncement` in `touchsession.ts`; Logitech's client's
   number, which the remote can reach one chunk early on a line whose last chunk is short, is sent only when
   asked for, by the tests that compare the session's bytes with theirs.
+* **Adoption, the door an application writes a user's own Touch through**, decision 47, has a bench route in the
+  same script: `touch-sync.ts --adopt [--force]`, the sync that changes nothing, which keeps the record in the lab's
+  `adopted/touch.json` and refuses a unit that is not `units/touch.txt` before anything acts; then
+  `touch-sync.ts --document <lab file> --account <lab file> --adopted touch`, the sync through that record, which keeps
+  the record it returns in place of the old one, the old one beside it as `.before`. Both are writes behind the two
+  flags, each a dry run without `--commit`; **run a commit with `run_in_background` and watch its output with a
+  separate monitor**, since a monitor that is stopped takes the run with it. What the record holds is each of the six
+  documents by address and tag, with a body only for what the remote handed up, `docs/decisions.md` decision 47.
 * **The only route onto it is `openFileBasedRemote`, read only, and it has been taken**: the two files on
   `INERT_PATHS` that a Touch answers are read, and the reference holds what they gave; and **one name of the
   Touch's own, its power source `/tde/powerstate`**, may be opened for reading on the Touch's product id alone,

@@ -1706,7 +1706,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 201 with both, merged, and with `adopted/` and `work/adoption-one/`, the adoption records and the first write
         # through one.
         # 202 with `work/adoption-650/`, the write through an adoption record to the Harmony 650.
-        self.assertEqual(len(named), 202, "lab paths the register names")
+        # 203 with `work/adoption-touch/`, the Harmony Touch adopted and synced through its record.
+        self.assertEqual(len(named), 203, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1832,9 +1833,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # `work/agent-14-1/`, our record in base slot 0.
         # 173 with `dumps/danny/harmony-555-asfound/`, the bench Harmony 555's configuration as it arrived.
         # 176 with both, merged, and with `adopted/` and `work/adoption-one/`.
-        # 177 with `work/adoption-650/`.
-        self.assertEqual(len(rows), 177)
-        self.assertEqual(len(dict(rows)), 177, 'a duplicated path would make a query ambiguous')
+        # 177 with `work/adoption-650/`, 178 with `work/adoption-touch/`.
+        self.assertEqual(len(rows), 178)
+        self.assertEqual(len(dict(rows)), 178, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):

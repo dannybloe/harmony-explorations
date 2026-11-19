@@ -6,8 +6,10 @@
  *   HARMONY_ENABLE_WRITES=1 HARMONY_TOUCH_REQUESTS=1 \
  *     node packages/remote/bin/touch-sync.ts --unchanged | --set <lab folder> --commit
  *   node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> [--archive <checkout>] [--commit]
+ *   node packages/remote/bin/touch-sync.ts --adopt [--force] [--commit]
+ *   node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> --adopted touch [--commit]
  *
- * **Three modes.**
+ * **Four modes, and a way through a record.**
  *
  * * `--unchanged`: every document and picture answered 304 against the tag the remote sent; a picture it sent
  *   no tag for answered 404, which aborts nothing, and a document it sent no tag for refused, since the
@@ -44,6 +46,18 @@
  *   the read only route, refused on any source but `usb` as a commit would be, `syncDocument`.
  *   **A remote not found** is refused with the check a person can make, `TOUCH_NOT_FOUND`: a cable that carries
  *   power and no data charges the remote while the computer never sees it.
+ * * `--adopt`: **the bench's way to try the door an application adopts a user's own Touch through**, `adoptTouch`,
+ *   decision 47. It is a write: the sync that changes nothing, every document the remote hands up given back under
+ *   a tag of ours and the rest answered 304. The record it returns goes to the lab's `adopted/touch.json`, never
+ *   overwritten without `--force`, since a sync through it compares the remote against it. **The bench's own rail
+ *   on top of the library's**: the library adopts any Touch, which is the point of the door, so before anything acts
+ *   this reads the identity file through the read only route and refuses a unit that is not the lab's
+ *   `units/touch.txt`. Without `--commit` it enumerates and prints the plan, and opens nothing.
+ * * `--adopted touch` with `--document`: the same sync, through that record instead of the lab's unit record and
+ *   account addresses: a keeper `adopted-document`, the remote compared with the record before anything is
+ *   delivered, and after a written result the record it returns kept in place of the old one, which goes beside it
+ *   with the moment as `.before`. `--account` is still read for the build, which takes the identifiers the documents
+ *   carry from it.
  *
  * **Without `--commit`, `--unchanged` and `--set` open nothing.** They print the mode, and for a set the gate's verdict, which a commit
  * would meet first, the answers by kind and how many tags are stated; whether the lab holds the unit record and
@@ -108,17 +122,19 @@
  * other, which the remote committed, `packages/usb/test/touch/touch-own-set-sync.test.ts`.
  * This said nothing in the script had been run against a remote<!--superseded--> until a preflight read the runs.
  */
-import { appendFileSync, existsSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve, sep } from 'node:path';
 
 import { archiveAt, localTimestamp, recipe } from '@freeharmony-sdk/config/node';
 import { IR_ARCHIVE, LAB, newReadFolder, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
-import { listFileBasedRemotes, openFileBasedRemote, unitIdentityFromText } from '@freeharmony-sdk/usb';
-import { TOUCH_PRODUCT_ID, TOUCH_RECOVERY_DOOR, TOUCH_REQUEST_DOOR, WRITES_ENABLED } from '@freeharmony-sdk/usb/rails';
+import { listFileBasedRemotes, openFileBasedRemote, readSysInfo, unitIdentityFromText, unitIdentityText, type Transport } from '@freeharmony-sdk/usb';
+import { TOUCH_PRODUCT_ID, TOUCH_RECOVERY_DOOR, TOUCH_REQUEST_DOOR, WRITES_ENABLED, touchUnitIdentity } from '@freeharmony-sdk/usb/rails';
 
 import type { TouchAccountFile } from '../experiments/touchnothingset.ts';
 import { RECOVERY, SYNC_LINES, TOUCH_NOT_FOUND, prepareSet, type TouchSet, type TouchSyncMode } from '../src/touchsync.ts';
-import { SYNC_STATES, TOUCH_SYNC_UNITS, answerTouchSync, assertTouchSyncAllowed, syncDocument } from '../src/write.ts';
+import { SYNC_STATES, TOUCH_SYNC_UNITS, adoptTouch, answerTouchSync, assertTouchSyncAllowed, syncDocument } from '../src/write.ts';
+import { readAdoptionRecord, type AdoptionRecord } from '../src/adopt.ts';
+import type { RemoteKeeper } from '../src/sync.ts';
 import { SWITCHED_OFF } from '../src/sync.ts';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 
@@ -128,9 +144,11 @@ const cli = commandLine({
     '       HARMONY_ENABLE_WRITES=1 HARMONY_TOUCH_REQUESTS=1 \\',
     '         node packages/remote/bin/touch-sync.ts --unchanged | --set <lab folder> --commit',
     '       node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> [--archive <checkout>] [--commit]',
+    '       node packages/remote/bin/touch-sync.ts --adopt [--force] [--commit]',
+    '       node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> --adopted touch [--commit]',
   ].join('\n'),
-  values: ['set', 'document', 'account', 'archive'],
-  flags: ['unchanged', 'commit'],
+  values: ['set', 'document', 'account', 'archive', 'adopted'],
+  flags: ['unchanged', 'commit', 'adopt', 'force'],
 });
 
 /** The lab record the request channel compares against: the library's one Touch, `TOUCH_SYNC_UNITS`. */
@@ -220,12 +238,36 @@ async function syncTheDocument(documentFile: string): Promise<void> {
   const setPath = `${documentPath}.built-set.json`;
   let folder: string | undefined;
 
+  // Made at a commit, never by a dry run.
+  const makeFolder = (): string => {
+    folder = newReadFolder(lab, 'touch-sync-document');
+    return folder;
+  };
+
+  // Beside the document, before the remote is opened, so the lab holds what was being given to it.
+  const keepSet = (set: TouchSet): void => {
+    writeFileSync(setPath, `${JSON.stringify(set, null, 1)}\n`);
+    say(`kept the set built, ${set.answers.length} answers, in ${basename(setPath)}`);
+  };
+
+  // Through an adoption record, `--adopted`: the record in place of the unit record and the account's addresses.
+  const adopted = cli.value('adopted');
+  const recordPath = adopted === undefined ? undefined : adoptedRecordPath(adopted);
+  const adoptedKeeper: RemoteKeeper | undefined = recordPath === undefined ? undefined : {
+    kind: 'adopted-document',
+    record: readAdoptionRecord(JSON.parse(readFileSync(recordPath, 'utf8'))),
+    folder: makeFolder,
+    keep: keepSet,
+  };
+
+  if (recordPath !== undefined) console.log(`through the adoption record ${recordPath}`);
+
   const outcome = await syncDocument({
     document,
     remote: {
       kind: 'attached',
       found: touches[0] as (typeof touches)[number],
-      keeper: {
+      keeper: adoptedKeeper ?? {
         kind: 'document',
         label: UNIT,
         // A dry run reads the identity file, for the build, and the power source, and compares nothing, so it
@@ -233,16 +275,8 @@ async function syncTheDocument(documentFile: string): Promise<void> {
         // an empty record besides.
         permittedUnit: record === undefined ? new Uint8Array(0) : unitIdentityFromText(record),
         addresses: account.addresses,
-        // Made at a commit, never by a dry run.
-        folder: () => {
-          folder = newReadFolder(lab, 'touch-sync-document');
-          return folder;
-        },
-        // Beside the document, before the remote is opened, so the lab holds what was being given to it.
-        keep: (set) => {
-          writeFileSync(setPath, `${JSON.stringify(set, null, 1)}\n`);
-          say(`kept the set built, ${set.answers.length} answers, in ${basename(setPath)}`);
-        },
+        folder: makeFolder,
+        keep: keepSet,
       },
     },
     sources: {
@@ -263,6 +297,13 @@ async function syncTheDocument(documentFile: string): Promise<void> {
   });
   if (folder !== undefined) console.log(`\nkept in ${folder}`);
   console.log(`journal: ${journalPath}`);
+
+  // The record a written sync returns is the one to go through next; the old one is kept beside it.
+  if (recordPath !== undefined && outcome.record !== undefined && outcome.result === 'written') {
+    copyFileSync(recordPath, `${recordPath}.${new Date().toISOString().replace(/[:.]/g, '')}.before`);
+    writeFileSync(recordPath, `${JSON.stringify(outcome.record, null, 2)}\n`);
+    say(`kept the record the sync returned in ${basename(recordPath)}, the one before beside it`);
+  }
   if (!['written', 'dry-run'].includes(outcome.result)) {
     console.error(`${outcome.result}${outcome.phase === undefined ? '' : ` in ${outcome.phase}`}: ${outcome.message ?? ''}`);
     // The library names the state the remote was left in and no command; at the bench the way back is the read and
@@ -279,12 +320,98 @@ async function syncTheDocument(documentFile: string): Promise<void> {
   }
 }
 
+/** The lab's adoption record of a bench unit, `adopted/<unit>.json`; only the bench's own Touch is adopted here. */
+function adoptedRecordPath(unit: string): string {
+  if (unit !== UNIT) fail(`--adopted names ${unit}; the bench adopts its own Touch only, ${UNIT}`);
+  if (LAB === undefined) fail('there is no lab directory, and the adoption record is kept in it');
+  return join(LAB, 'adopted', `${UNIT}.json`);
+}
+
+/**
+ * `--adopt`: adopt the one Harmony Touch attached through `adoptTouch` and keep its record in the lab. Refuses a unit
+ * that is not the lab's before anything acts, by the identity file read through the read only route. Ends the process
+ * with 1 unless a record was kept or it was a dry run.
+ */
+async function adoptTheTouch(): Promise<void> {
+  const commit = cli.flag('commit');
+  if (LAB === undefined) fail('there is no lab directory, and the record and the run are kept in it');
+  const lab = LAB;
+  const record = unitIdentity(UNIT);
+  if (record === undefined) {
+    fail(`no unit record at ${unitIdentityPath(UNIT)}; the bench adopts its own unit only: read one with `
+      + `read-file-identity.ts --product 0xc12b --record ${UNIT}`);
+  }
+  const recordPath = adoptedRecordPath(UNIT);
+  if (existsSync(recordPath) && !cli.flag('force')) {
+    fail(`${recordPath} exists; a sync through it compares the remote against it, so it is replaced only with --force`);
+  }
+
+  // Enumerated, not opened.
+  const touches = (await listFileBasedRemotes()).filter((found) => found.productId === TOUCH_PRODUCT_ID);
+  if (touches.length === 0) fail(TOUCH_NOT_FOUND);
+  if (touches.length > 1) fail(`${touches.length} remotes of the Touch's product id are attached; this writes, so it refuses to guess`);
+
+  console.log('mode: adopt, the sync that changes nothing, through adoptTouch; the record goes to '
+    + `${recordPath}`);
+  printPlan(record);
+  if (!commit) {
+    console.log('\ndry run: nothing was opened. --commit needs the unit record, HARMONY_ENABLE_WRITES=1 and HARMONY_TOUCH_REQUESTS=1.');
+    return;
+  }
+
+  // The bench's rail: the identity file read before `adoptTouch` sends anything that acts, and any unit but the
+  // lab's refused with the transport closed. `adoptTouch` reads it again and its session refuses a unit swapped since.
+  const open = async (): Promise<Transport> => {
+    const transport = await openFileBasedRemote({ productId: TOUCH_PRODUCT_ID });
+    try {
+      const unit = unitIdentityText(touchUnitIdentity(await readSysInfo(transport)));
+      if (unit !== record.trim().toLowerCase()) {
+        throw new Error(`the Touch on the cable is not ${UNIT}: its identity differs from ${unitIdentityPath(UNIT)}; nothing acted`);
+      }
+      return transport;
+    } catch (error: unknown) {
+      await transport.close();
+      throw error;
+    }
+  };
+
+  const folder = newReadFolder(lab, 'touch-adopt');
+  const result = await adoptTouch({
+    open,
+    folder,
+    log: (text) => console.log(text),
+    report: (line) => console.log(line),
+  });
+  console.log(`\nkept in ${folder}`);
+
+  if (result.record === undefined) {
+    console.error(`no record: ${result.reason ?? `the sync ended ${result.outcome.ending}`}`);
+    if (result.outcome.ending === 'refused' && result.outcome.acted) {
+      console.error(`recovery: ${RECOVERY}`);
+      console.error('do not unplug the remote before that read has answered');
+    }
+    process.exit(1);
+  }
+
+  mkdirSync(join(lab, 'adopted'), { recursive: true });
+  writeFileSync(recordPath, `${JSON.stringify(result.record, null, 2)}\n`);
+  const kept: AdoptionRecord = result.record;
+  console.log(`${kept.model}, firmware ${kept.firmware}, unit ${kept.unit.slice(0, 8)}...`);
+  console.log(`backup of ${kept.backup.kind} kept in ${recordPath}`);
+}
+
 async function main(): Promise<void> {
   const unchanged = cli.flag('unchanged');
   const setFolder = cli.value('set');
   const documentFile = cli.value('document');
-  if ([unchanged, setFolder !== undefined, documentFile !== undefined].filter(Boolean).length !== 1) {
-    fail('one of --unchanged, --set <lab folder> or --document <lab file>, not two and not none');
+  const adopt = cli.flag('adopt');
+  if ([unchanged, setFolder !== undefined, documentFile !== undefined, adopt].filter(Boolean).length !== 1) {
+    fail('one of --unchanged, --set <lab folder>, --document <lab file> or --adopt, not two and not none');
+  }
+  if (cli.value('adopted') !== undefined && documentFile === undefined) fail('--adopted goes with --document');
+  if (adopt) {
+    await adoptTheTouch();
+    return;
   }
   if (documentFile !== undefined) {
     await syncTheDocument(documentFile);
