@@ -6,9 +6,10 @@ An activity based infrared universal remote from Logitech's classic generation, 
 Standing words and their meaning are in [the reference's README](../../README.md).
 
 **What has been measured on a unit is its identity and its firmware**: what it reports on the cable, the two
-firmware images it stores, and the model record of a configuration read off it.[^t-harmony-555] Its face has not
-been drawn and nothing has been written to one, so everything the [Harmony 525's](../harmony-525/README.md) folder
-says about the keys and about writing applies to the 525 and not yet to this model.
+firmware images it stores, and the model record of a configuration read off it.[^t-harmony-555] Its face is the
+[Harmony 525's](../harmony-525/README.md) with two keys more, drawn from the manual's line drawing and a
+photograph, [keys.md](keys.md). Nothing has been written to one, so everything the 525's folder says about scan
+codes and about writing applies to the 525 and not yet to this model.
 
 ## Skins
 
@@ -35,14 +36,14 @@ and 41 the Harmony 550,[^s207] and the forum table pairs the two as regional nam
 | firmware | application 3.0, a build of its own and not the 525's 3.0, [firmware.md](firmware.md)[^t-harmony-555] |
 | board | revision 3.0, [hardware.md](hardware.md)[^t-harmony-555] |
 | screen | 96 by 64 pixels, the architecture's raster, [display.md](display.md) |
-| keys | not drawn, [keys.md](keys.md)[^unchecked] |
+| keys | 52 on the drawing, the 525's 50 and two round keys of its own, [keys.md](keys.md) |
 | devices | at most 15, by the forum table, [features.md](features.md)[^x-forum-table] |
 
 ## The files
 
 | file | what it holds |
 |---|---|
-| [keys.md](keys.md) | the keys, which are not drawn yet |
+| [keys.md](keys.md) | the keys, and where the face differs from the 525's |
 | [display.md](display.md) | the screen |
 | [features.md](features.md) | the device limit and the keys the forum table credits it with |
 | [behaviour.md](behaviour.md) | what the remote does for the person holding it |

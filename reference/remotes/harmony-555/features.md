@@ -14,7 +14,7 @@ Generated from `MODELS_BY_SKIN` and `hasLongPress` in `packages/base/src/models.
 
 **At most 15 devices**, a page button and sound and picture keys are the community comparison table's,
 against 12 devices and neither key for the Harmony 525.[^x-forum-table] No configuration has shown any of it
-either way.[^unchecked]
+either way.[^unchecked] The face has the two keys, printed Sound and Picture, [keys.md](keys.md).[^x-forum-table]
 
 ## Not checked
 

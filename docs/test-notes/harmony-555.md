@@ -49,4 +49,7 @@ own 67, the skin a container names is not always the remote's own model; the ref
 [header records](../../reference/config-format/header-records.md) carry it.
 
 **Still read only.** The processor's internal flash and its EEPROM were not read, since no library script reads
-them; the face, the keys and the screen have not been looked at for the reference.
+them. The face was read holding the unit: the 525's, with Sound and Picture on the two pills where the 525
+prints Mute and Prev, and Mute and Prev each a small round key of their own above the number pad. That reading,
+the manual's line drawing and the forum photograph are what `packages/silhouettes/src/models/h555.ts` is drawn
+from; its preview has not been checked by a person yet. No key has been pressed for a scan code.

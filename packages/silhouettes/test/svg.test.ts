@@ -177,6 +177,9 @@ test('a detail level leaves out what it says it leaves out', () => {
       // The 525's printing less the words Mute and Prev, which become the mute and back symbols, two parts each.
       h515: { text: 42, marks: 40, keys: 50 },
       h525: { text: 44, marks: 36, keys: 50 },
+      // The 525's 44 with Sound and Picture where it prints Mute and Prev, and Mute and Prev again beside the
+      // two round keys: 46. The marks are the 525's 36, a bar on each colour key in place of a dot, one part each.
+      h555: { text: 46, marks: 36, keys: 52 },
       h600: { text: 37, marks: 56, keys: 54 },
       // The 600's printing with only the nameplate's number changed.
       h650: { text: 37, marks: 56, keys: 54 },
