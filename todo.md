@@ -138,7 +138,8 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
   - [x] 5.4.9 At the bench: the Harmony Touch adopted and a document synced to it through its record, then synced again through the record the sync returned
   - [ ] 5.4.10 The printings nothing builds for yet: the European Harmony One (skin 59) and Harmony 700 (skin 69), whose build is refused while `capabilitiesOf` answers `builds` and `syncIsBuilt` true, and the US Harmony 300 (skin 78), adopted and its sync refused at the skin compare; build them, or answer false where the printing is known
   - [x] 5.4.11 At the bench: the Harmony 350 adopted and a document synced to it through its record, then synced again through the record the sync returned
-  - [ ] 5.4.12 At the bench: the Harmony 300 adopted and synced through its record the same way, the unit enumerating as skin 78 and stating 79
+  - [x] 5.4.12 At the bench: the Harmony 300 adopted and synced through its record the same way, the unit enumerating as skin 78 and stating 79
+  - [ ] 5.4.15 Harmony 300: a recorded infrared run of the configuration built as a 300, its long press devices, its four favourite keys and Watch TV, since the first run was looked at and not recorded
   - [x] 5.4.13 Which skin a Harmony 300's record and documents carry: the record takes the skin of the remote's identity file, 79 on the bench 300 as its documents, so its sync is not blocked; the 78 every 300 enumerates with cannot tell the printings apart before the remote is opened, so the answer then stays the model's, and a US printing's sync is refused in its build (5.4.10)
   - [ ] 5.4.14 A file family sync through an adoption record says "the remote holds the backup" where the remote holds the record's written copy; name the copy that matched
 
@@ -225,7 +226,7 @@ R2 to R4, R83. A configuration read off a remote or built by us comes back as a 
   - [x] 14.1.4 The same on a Harmony 650 and a Harmony 700, through their adoption records (`docs/test-notes/harmony-650.md`, `docs/test-notes/harmony-700.md`)
   - [x] 14.1.5 The same on a Harmony 600, through its adoption record (`docs/test-notes/harmony-600.md`)
   - [x] 14.1.6 The same on a Harmony 350, through its adoption record (`docs/test-notes/harmony-350.md`)
-  - [ ] 14.1.7 The same on a Harmony 300, whose build carries the record and which no 300 has run yet
+  - [x] 14.1.7 The same on a Harmony 300, through its adoption record (`docs/test-notes/harmony-300.md`)
 - [ ] 14.2 A configuration Logitech's software built taken over as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again (R83)
 
 ## 15. The Harmony Hub and the Harmony Elite

@@ -1061,7 +1061,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     1: open(FAMILY, 'The file was read off the unit twice, identical, but no library read restores the end marker and checks the trailer.'),
     2: open(FAMILY, 'Devices and power on delays are read from 300 files, but no library reader says what each key sends.'),
     4: open(BENCH, 'A recipe naming the 300 builds the 350\'s layout, eight devices with long presses and televisions; the 350\'s build of the same setup ran on the 300 and every expected code was heard, but a build naming the 300 was not sent to it.'),
-    6: open(BENCH, 'A 300 never seen is adopted, its identity and configuration file read twice into a record, and written through that record only, the remote compared with the record before the file is opened for writing, tested against stand ins; no bench unit has been adopted and written through its record yet.'),
+    6: open(BENCH, 'A 300 never seen is adopted, its identity and configuration file read twice into a record, and written through that record only, the remote compared with the record before the file is opened for writing, tested against stand ins; a bench unit was adopted and synced through its record, docs/test-notes/harmony-300.md, and no bench run test pins it yet.'),
     8: unknown('Whether a Harmony 300 ever changes its own configuration is not known; it has no help to fix delays.'),
     10: open(SHARED, 'Catalogue devices with power and inputs were built and heard on the unit, but no code set version can be chosen.'),
     11: unknown('Whether the 300 can learn is not known, and nothing composes a learned device for this family.'),

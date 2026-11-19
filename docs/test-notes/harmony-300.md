@@ -75,6 +75,27 @@ asked on 7 October 2026 ([accounts.md](accounts.md)), was on this list until pla
 `tests/logitech/test_product_capabilities.py` holds the whole answer and `tests/logitech/test_host_client.py` skin 78's
 favourite maximum of 5.
 
+## Adopted, and the first configuration built as a 300 synced through its record
+
+On 19 November 2026, the door an application writes a user's own remote through, decision 47, on the bench 300 by
+`adopt-remote.ts --unit h300` and `file-family-sync.ts --adopted h300`, through `syncDocument`. The unit held the
+Harmony 350's final build, as the run of 2 November left it.
+
+| step | outcome |
+|---|---|
+| adoption | the first try got no reply to its first request, as usual on this family; after a replug and a key, the configuration file read twice and identical, 124166 bytes as served; the record kept in the lab as `adopted/h300.json`, skin 79, firmware 1.4.0 |
+| the document | the Harmony 350's test setup, the repository's reference, with its model set to the Harmony 300, skin 79, in the lab's `work/adoption-300/` |
+| the first dry runs | refused in the build, each in turn: a television, then, with devices removed, a device on a long press, "the infrared table holds 4 groups, so there is no group 6". Both were the build holding a 300's document to what Logitech's service gives the model, which this unit had already run past; the build was changed in the same session to give a 300 what a 350 gets |
+| the dry run after that | the check refused the setup's five favourite channels, the European 300's keypad having four favourite keys; the fifth channel taken out of the lab's copy. Then a configuration of 132068 bytes for skin 79 with our record in it, eight devices, and the remote holding the record's backup |
+| the committed sync | the file written in 43 write commands, 132064 bytes read back identical less the end marker, the check answering `m`, the reboot sent; the record returned kept in place of the first, the first beside it |
+| the configuration built | our record in it reads back as the document the sync used, as `recipe.open` gives it, checked on the built file |
+| on the remote | asked for: a device key's short press, a long press, the four favourite keys and Watch TV, on the infrared monitor. The person at the bench: everything works, "I think"; nothing was recorded, and which of the four was tried is not written down |
+| a dry run through the returned record | the first try got no reply to its first request; the second found the remote holding the record's written copy |
+
+**This is the first configuration built as a Harmony 300 that a 300 has run**; the earlier runs on this unit were
+the 350's builds. **Not recorded**: an infrared run of it, so the long press groups, the four favourite keys and the
+television's stored command on this build rest on that one look.
+
 ## Not done
 
 * No skin 78 Harmony 300 has been pressed, so the US printing's codes and what its colour keys send are
