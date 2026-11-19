@@ -17,11 +17,15 @@
  * `@freeharmony-sdk/usb`'s guarded transports; the flags are read by the rails, never by a caller.
  */
 
-// Writing a configuration: to a remote of the compiled families, the Harmony One, 600, 650, 700 and 885.
+// Writing a configuration: to a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a unit of
+// the libraries' list by its label, or a user's own Harmony One, 600, 650 or 700 by its adoption record.
 export {
-  CONFIG_WRITE_MODELS, CONFIG_WRITE_UNITS, ConfigWriteRefusal, ConfigWriteStopped, writeConfiguration,
+  ADOPTED_WRITE_MODELS, CONFIG_WRITE_MODELS, CONFIG_WRITE_UNITS, ConfigWriteRefusal, ConfigWriteStopped, writeConfiguration,
 } from './writeconfig.ts';
 export type {
+  AdoptedConfigWrite,
+  AdoptedUnit,
+  AdoptedWriteModelName,
   ConfigWrite,
   ConfigWriteModel,
   ConfigWriteModelName,
@@ -48,9 +52,13 @@ export type { SetAnswer, TouchSet, TouchSyncMode, TouchSyncOutcome, TouchSyncRun
 // answered sync.
 // What a failed sync leaves a remote needing is a state of a closed list, `SYNC_STATES`, with what is true of the
 // remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence.
-// Whether that sync is there for a document's model is `syncIsBuilt`, asked before a sync is offered.
-export { SYNC_ENDINGS, SYNC_STATES, pretendReader, pretendRemote, syncDocument, syncIsBuilt } from './sync.ts';
+// Whether that sync is there for a document's model is `syncIsBuilt`, asked before a sync is offered. A user's own
+// remote is synced through its adoption record, `AdoptedKeeper`, and every such sync ends with the record to keep;
+// whether a remote can be adopted and written that way, and why not, is `adoptionAnswer`, asked before trying.
+export {
+  SYNC_ENDINGS, SYNC_STATES, adoptionAnswer, pretendReader, pretendRemote, syncDocument, syncIsBuilt,
+} from './sync.ts';
 export type {
-  AttachedRemote, CompiledKeeper, DocumentKeeper, PretendFailure, PretendOptions, PretendRead, PretendRemote, RemoteKeeper,
+  AdoptedKeeper, AdoptionAnswer, AttachedRemote, CompiledKeeper, DocumentKeeper, PretendFailure, PretendOptions, PretendRead, PretendRemote, RemoteKeeper,
   SyncAttention, SyncEnding, SyncEvent, SyncOutcome, SyncPhase, SyncRemote, SyncRequest, SyncState,
 } from './sync.ts';

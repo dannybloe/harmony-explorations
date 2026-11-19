@@ -1,0 +1,743 @@
+/**
+ * Adopting a user's own remote: reading which unit it is and its whole configuration region, twice, into a record
+ * the application keeps, decision 47. **Reads only**: nothing here sends a command that changes a remote. Its public
+ * names are on the read side's own subpath, `./adopt`, and the sync that takes the record is on `./write`; the rest
+ * of this module is what the sync shares with it.
+ *
+ * **Why a record, and why the application holds it.** The libraries write a remote of their own bench by the label
+ * of its record in this project's lab, and a user's remote is in no list of the libraries'. So a remote the
+ * application has never seen is adopted first: its identity read off the unit, the identity block's two GUIDs, and
+ * its whole configuration region read twice and refused unless the two reads are identical. The record is plain
+ * data, kept by the application with its user's own data as it keeps a remote's serial; the libraries store nothing.
+ * A sync through the record then refuses any other unit, and any remote that no longer holds what the record says it
+ * was left holding.
+ *
+ * **What a record holds**, `AdoptionRecord`: the model, its skin and architecture, the firmware build the remote
+ * ran, the unit's identity as hex, the backup, and what the last sync through it wrote where one has. Bytes are
+ * base64, each with the SHA-256 of its bytes beside it, so a record damaged in storage is refused by
+ * `readAdoptionRecord` rather than compared with a remote. JSON round trips it unchanged.
+ *
+ * **What a backup is, per family.** For the Harmony One, 600, 650 and 700, the whole region a configuration write
+ * may reach, from the configuration's base to the writable ceiling the rails state, `WRITABLE_CEILING`: the same
+ * span the bench reads before a first write. Whole, so a later configuration of any length a write accepts erases
+ * only blocks the record holds a copy of, and the remote is never adopted again only because its configuration grew.
+ * For the Harmony 300 and 350, the configuration file whole, its end marker put back, the form their write takes.
+ *
+ * **What is not adopted**: every other model, `ADOPTABLE_MODELS`. **The Harmony Touch** is the one the decision
+ * names that is refused here, because its configuration cannot be read off it over the cable: its documents are
+ * answered to it in a sync and nothing on the request channel's read tier hands them back, so no whole backup can be
+ * taken of it. The Harmony 885 waits for a build from a document, as the decision says. Both say so in their own
+ * words, `NOT_ADOPTED_BECAUSE`.
+ *
+ * @privateRemarks
+ * Decision 47, requirement R6. The everyday Harmony One of this project's bench is a user's remote like any other
+ * and nothing here names it; it is kept out of the door by practice on the bench, as the decision says.
+ */
+import { createHash } from 'node:crypto';
+
+import { capabilitiesOf } from '@freeharmony-sdk/config';
+import { bytes as byteUtil } from '@freeharmony-sdk/config/internal';
+import {
+  identifiesAUnit,
+  parseSysInfo,
+  readFile,
+  readVersion,
+  unitIdentityFromText,
+  unitIdentityText,
+  type Transport,
+} from '@freeharmony-sdk/usb';
+import {
+  CONFIG_REGION_BASE,
+  RailError,
+  WRITABLE_CEILING,
+  assertFileFamilyContainer,
+} from '@freeharmony-sdk/usb/rails';
+import { readFlashWindow } from '@freeharmony-sdk/usb/readwindow';
+
+import {
+  DEFAULT_CHUNK_BYTES,
+  ReadError,
+  readConfig,
+  type ConfigReader,
+  type ReadOptions,
+  type RemoteProfile,
+} from './read.ts';
+
+/** What a stored record says it is, so a file of some other kind is refused by name rather than by a missing field. */
+export const ADOPTION_RECORD_KIND = 'harmony adoption record';
+
+/** The version of the record's shape, `AdoptionRecord.version`. A record of another version is refused. */
+export const ADOPTION_RECORD_VERSION = 1;
+
+/** How an adoptable model's configuration is read, and the architecture every remote of it states. */
+interface Adoptable {
+  readonly read: 'region' | 'file';
+  readonly architecture: number;
+}
+
+/**
+ * **The models a remote can be adopted of**, by the libraries' name, with how its configuration is read and the
+ * architecture every remote of it states. `region` is a configuration read out of flash, `adoptRemote`; `file` is
+ * the Harmony 300 and 350's configuration file, `adoptFileBasedRemote`. Which of them a sync writes through the
+ * record is the write's own list, `ADOPTED_WRITE_MODELS` on `@freeharmony-sdk/remote/write`, and `adoptionAnswer`
+ * there says it of a found remote.
+ */
+export const ADOPTABLE_MODELS = {
+  'Harmony One': { read: 'region', architecture: 12 },
+  'Harmony 600': { read: 'region', architecture: 14 },
+  'Harmony 650': { read: 'region', architecture: 14 },
+  'Harmony 700': { read: 'region', architecture: 14 },
+  'Harmony 300': { read: 'file', architecture: 16 },
+  'Harmony 350': { read: 'file', architecture: 16 },
+} as const satisfies Readonly<Record<string, Adoptable>>;
+
+/** A model of `ADOPTABLE_MODELS`, by the libraries' name. */
+type AdoptableModel = keyof typeof ADOPTABLE_MODELS;
+
+/**
+ * **The models the decision names and leaves out, each in its own words**, for the person whose remote it is. The
+ * Harmony Touch's is no gap in a list, since no whole backup can be read off it; the Harmony 885 is named as
+ * waiting, so its words say what it waits for. Every other model gets the general words, `notAdoptedBecause`.
+ */
+const NOT_ADOPTED_BECAUSE: Readonly<Record<string, string>> = {
+  'Harmony Touch': 'a Harmony Touch\'s configuration cannot be read off it over the cable, so no whole backup of '
+    + 'it can be taken, and it is not adopted',
+  'Harmony 885': 'a Harmony 885 is not adopted yet: nothing builds its configuration from a document, so there is '
+    + 'nothing to write it with',
+};
+
+/** The one file a Harmony 300 or 350 keeps its configuration in, and the one a record of either backs up. */
+const CONFIGURATION_FILE = '/cfg/usercfg';
+
+/** The end marker a read of the configuration file leaves off, `PTYY`, put back so the backup is a whole container. */
+const FILE_END_MARKER = new Uint8Array([0x50, 0x54, 0x59, 0x59]);
+
+/**
+ * Bytes a record holds: where on the remote they are, the bytes as base64, and the SHA-256 of the bytes as hex,
+ * which `readAdoptionRecord` checks so a record damaged in storage is refused before anything compares it with a
+ * remote.
+ *
+ * * `region`: the configuration region read out of flash, from `address`, the configuration's base, to the
+ *   writable ceiling.
+ * * `file`: a configuration file, `path`, whole, its end marker included.
+ */
+export type AdoptedContent =
+  | {
+    readonly kind: 'region';
+    readonly address: number;
+    readonly base64: string;
+    readonly sha256: string;
+  }
+  | {
+    readonly kind: 'file';
+    readonly path: string;
+    readonly base64: string;
+    readonly sha256: string;
+  };
+
+/** Where a content is, without its bytes: what `contentOf` is told to put them at. */
+type ContentPlace =
+  | { readonly kind: 'region'; readonly address: number }
+  | { readonly kind: 'file'; readonly path: string };
+
+/**
+ * **A user's own remote, adopted**: plain data an application keeps with its user's data, as JSON, and hands to a
+ * sync in place of a label of the libraries' list. Made by `adoptRemote` or `adoptFileBasedRemote`, read back from
+ * storage by `readAdoptionRecord`, and returned updated by every sync through it, `SyncOutcome.record`, which is the
+ * one the application keeps from then on.
+ */
+export interface AdoptionRecord {
+  /** `ADOPTION_RECORD_KIND`, so a stored file says what it is. */
+  readonly kind: typeof ADOPTION_RECORD_KIND;
+  /** `ADOPTION_RECORD_VERSION`. */
+  readonly version: typeof ADOPTION_RECORD_VERSION;
+  /** The model by the libraries' name, one of `ADOPTABLE_MODELS`: "Harmony One". */
+  readonly model: string;
+  /** The skin the remote reported, which says which printing of the model it is and is held to the model. */
+  readonly skin: number;
+  /** The architecture the remote reported, the model's. */
+  readonly architecture: number;
+  /** The firmware build the remote reported when it was adopted, as it reports it: "3.4". */
+  readonly firmware: string;
+  /**
+   * Which unit it is: the part of its identity that tells units apart, as 64 hex characters, the form
+   * `unitIdentityText` gives and `unitIdentityFromText` reads. The identity block's two GUIDs on every model adopted.
+   */
+  readonly unit: string;
+  /** What the remote held when it was adopted, read twice and identical. Never changed by a sync. */
+  readonly backup: AdoptedContent;
+  /**
+   * What the last sync through this record left on the remote, where a sync has written one and it differs from the
+   * backup; absent, the remote holds the backup. A sync refuses a remote that holds anything else.
+   */
+  readonly written?: AdoptedContent;
+}
+
+/**
+ * Why a remote is not adopted, or not written through its record; the same words for a refusal and for
+ * `adoptionAnswer`'s answer, so an application tells its user one reason whichever way it asked.
+ *
+ * * `model-not-built`: the libraries take no record of this model yet, `ADOPTABLE_MODELS`.
+ * * `sync-not-built`: a record is taken of it, and no sync writes it through the record yet.
+ * * `build-not-read`: the remote runs a firmware build whose write end nobody has read, so it is adopted and not
+ *   written.
+ * * `identity-not-readable`: its identity carries no per unit value, so nothing can tell it from another of its
+ *   model.
+ * * `reads-differ`: the two reads of its configuration, or of its identity, were not identical, so neither is a
+ *   backup.
+ * * `not-the-model`: the remote states an architecture or a skin that is not the model's.
+ * * `record-damaged`: a stored record is not one this reads: another kind or version, a missing field, or bytes
+ *   that do not match their digest.
+ */
+export type AdoptionReason =
+  | 'model-not-built'
+  | 'sync-not-built'
+  | 'build-not-read'
+  | 'identity-not-readable'
+  | 'reads-differ'
+  | 'not-the-model'
+  | 'record-damaged';
+
+/** A refusal to adopt a remote or to read a stored record, with its reason as data. */
+export class AdoptionError extends Error {
+
+  readonly reason: AdoptionReason;
+
+  constructor(reason: AdoptionReason, message: string) {
+    super(message);
+    this.reason = reason;
+  }
+
+}
+
+/**
+ * What adoption needs of a remote whose configuration is read out of flash: what a read takes, and the identity
+ * block. `HarmonyRemote` is one, and so is the reader a pretend remote gives, `pretendReader`.
+ */
+export interface AdoptionReader extends ConfigReader {
+  readUnitIdentity(): Promise<Uint8Array>;
+}
+
+/** The SHA-256 of some bytes, as lower case hex. */
+function digest(bytes: Uint8Array): string {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+/** Bytes as a record holds them, at the place another content of the same record names. */
+function contentOf(place: ContentPlace, bytes: Uint8Array): AdoptedContent {
+
+  const base64 = Buffer.from(bytes).toString('base64');
+  const sha256 = digest(bytes);
+
+  if (place.kind === 'region') {
+    return {
+      kind: 'region',
+      address: place.address,
+      base64,
+      sha256,
+    };
+  }
+
+  return {
+    kind: 'file',
+    path: place.path,
+    base64,
+    sha256,
+  };
+
+}
+
+/** Whether a text is base64 as a record writes it: whole groups of four, padded at the end only. */
+function isBase64(text: unknown): text is string {
+  return typeof text === 'string' && text.length % 4 === 0 && /^[A-Za-z0-9+/]*={0,2}$/.test(text);
+}
+
+/**
+ * The bytes a record holds, checked against their digest; `AdoptionError` with `record-damaged` where they are not
+ * base64 or do not match it.
+ */
+export function bytesOfContent(content: AdoptedContent): Uint8Array {
+
+  // Node's decoder skips what is not base64 rather than refusing it, so the alphabet is checked first.
+  if (!isBase64(content.base64)) {
+    throw new AdoptionError('record-damaged', 'the record\'s bytes are not base64');
+  }
+
+  const bytes = new Uint8Array(Buffer.from(content.base64, 'base64'));
+
+  if (digest(bytes) !== content.sha256) {
+
+    const message = 'the record\'s bytes do not match their digest, so they were changed or cut short in storage';
+
+    throw new AdoptionError('record-damaged', message);
+  }
+
+  return bytes;
+
+}
+
+/** What a record says its remote holds now: what the last sync wrote, or the backup. */
+export function heldBy(record: AdoptionRecord): AdoptedContent {
+  return record.written ?? record.backup;
+}
+
+/**
+ * The record after a write that left `bytes` on the remote: the same record with `written` stating them, or without
+ * it where they are the backup again. The backup itself never changes.
+ */
+export function recordAfterWrite(record: AdoptionRecord, bytes: Uint8Array): AdoptionRecord {
+
+  const { written: _, ...rest } = record;
+  const backup = bytesOfContent(record.backup);
+
+  if (byteUtil.sameBytes(backup, bytes)) return rest;
+
+  return {
+    ...rest,
+    written: contentOf(record.backup, bytes),
+  };
+
+}
+
+/**
+ * The name the libraries give the model of a skin, by the models whose abilities they state, `capabilitiesOf`:
+ * which gives a European printing its model's name, "Harmony One" for skin 59 as for 54. Undefined for a skin of no
+ * such model, which is no model a record is taken of.
+ */
+export function modelNameOfSkin(skin: number): string | undefined {
+  return capabilitiesOf(skin)?.name;
+}
+
+/** The model of `ADOPTABLE_MODELS` a name is, or undefined. */
+function adoptableModel(name: string | undefined): AdoptableModel | undefined {
+  // The cast names what `hasOwn` establishes, which the compiler does not carry over to the string.
+  return name !== undefined && Object.hasOwn(ADOPTABLE_MODELS, name) ? name as AdoptableModel : undefined;
+}
+
+/** The model of `ADOPTABLE_MODELS` a skin names, by the libraries' name for it, or undefined. */
+function adoptableModelOf(skin: number): AdoptableModel | undefined {
+  return adoptableModel(modelNameOfSkin(skin));
+}
+
+/**
+ * Why a remote of a model is not adopted, by the libraries' name for it, in a sentence for the person whose remote
+ * it is: the model's own words where the decision names it, `NOT_ADOPTED_BECAUSE`, and the general ones otherwise.
+ * `which` names a remote of no known model.
+ */
+export function modelNotAdoptedBecause(model: string | undefined, which = 'a remote of no known model'): string {
+
+  const own = model === undefined ? undefined : NOT_ADOPTED_BECAUSE[model];
+
+  if (own !== undefined) return own;
+
+  const named = model === undefined ? which : `a ${model}`;
+  const adoptable = Object.keys(ADOPTABLE_MODELS).join(', ');
+
+  return `${named} is not a model the libraries adopt yet: those are ${adoptable}`;
+
+}
+
+/** Why a remote is not adopted, by the skin it reports: `modelNotAdoptedBecause` of the model the skin names. */
+export function notAdoptedBecause(skin: number | undefined): string {
+
+  if (skin === undefined) return modelNotAdoptedBecause(undefined, 'a remote that reports no skin');
+
+  return modelNotAdoptedBecause(modelNameOfSkin(skin), `a remote of skin ${skin}`);
+
+}
+
+/** The identity's discriminator as a record holds it, or the refusal of one that tells no unit apart. */
+function unitOf(identity: Uint8Array): string {
+
+  if (!identifiesAUnit(identity)) {
+
+    const message = 'the remote\'s identity carries no per unit value, its GUID fields being uniform filler, so '
+      + 'nothing could tell it from another remote of its model, and it is not adopted';
+
+    throw new AdoptionError('identity-not-readable', message);
+  }
+
+  return unitIdentityText(identity);
+
+}
+
+/** The refusal of two reads that differ, which is worth reading again. */
+function readsDiffer(): AdoptionError {
+
+  const message = 'the two reads of the remote\'s configuration differ, so neither is a backup to write it '
+    + 'against; it is not adopted. Reading it again is worth trying';
+
+  return new AdoptionError('reads-differ', message);
+
+}
+
+/**
+ * Read `length` bytes of flash from `from` in windows a read asks for, each asked for again on a failure as a read
+ * is, `readFlashWindow`.
+ */
+async function readSpan(
+  reader: ConfigReader,
+  from: number,
+  length: number,
+  options: ReadOptions,
+): Promise<Uint8Array> {
+
+  const chunk = options.chunkBytes ?? DEFAULT_CHUNK_BYTES;
+  const out = new Uint8Array(length);
+
+  for (let at = 0; at < length; at += chunk) {
+
+    const count = Math.min(chunk, length - at);
+
+    const got = await readFlashWindow(
+      reader,
+      from + at,
+      count,
+      options.onRetry,
+    );
+
+    if (got.bytes.length !== count) {
+      throw new ReadError(`read ${got.bytes.length} of ${count} bytes at 0x${(from + at).toString(16)}`);
+    }
+
+    out.set(got.bytes, at);
+  }
+
+  return out;
+
+}
+
+/**
+ * **Adopt a remote whose configuration is read out of flash**: the Harmony One, 600, 650 or 700. Takes what a read
+ * takes, the reader and the profile of its model, plus the identity block, `AdoptionReader`, and returns the record.
+ *
+ * In order: the configuration read whole and checked, `readConfig`, and the rest of the region a write may reach
+ * read after it; the remote's model and architecture judged by the version block that read began with; the identity
+ * block read and refused unless it tells the unit apart; then the configuration and the rest read a second time, the
+ * identity read again, and refused unless both reads, both version blocks and both identities are identical. The
+ * options are a read's, told for each read in turn. **Reads only.** A remote that holds no configuration, or one
+ * whose read fails its own checks, is the read's `ReadError`, as it is for a read.
+ *
+ * Refuses with `AdoptionError`: a profile or a skin of a model not in `ADOPTABLE_MODELS` (`model-not-built`, from
+ * the profile before anything is read); a skin whose model's architecture differs from what the remote states
+ * (`not-the-model`); an identity of filler (`identity-not-readable`); and two reads or two identities that differ
+ * (`reads-differ`).
+ *
+ * **Not refused here: a firmware build whose write end was not read.** A backup of such a remote is as good as any,
+ * and the record says which build it ran; the sync refuses to write it, and `adoptionAnswer` says so up front.
+ */
+export async function adoptRemote(
+  reader: AdoptionReader,
+  profile: RemoteProfile,
+  options: ReadOptions = {},
+): Promise<AdoptionRecord> {
+
+  const architecture = profile.architecture;
+
+  const adoptable = Object
+    .values(ADOPTABLE_MODELS)
+    .some((model) => model.read === 'region' && model.architecture === architecture);
+
+  if (!adoptable) throw new AdoptionError('model-not-built', modelNotAdoptedBecause(profile.model));
+
+  const base = CONFIG_REGION_BASE[architecture]!;
+  const length = WRITABLE_CEILING[architecture]! - base;
+
+  /** One whole read: the configuration through `readConfig`, then the rest of the region a write may reach. */
+  const readOnce = async (): Promise<{ readonly versionBlock: Uint8Array; readonly region: Uint8Array }> => {
+
+    const read = await readConfig(reader, profile, options);
+    const held = read.bytes.length;
+
+    if (held > length) {
+      throw new ReadError(`a configuration of ${held} bytes reaches past the region a write may reach`);
+    }
+
+    const rest = await readSpan(
+      reader,
+      base + held,
+      length - held,
+      options,
+    );
+
+    const region = new Uint8Array(length);
+    region.set(read.bytes, 0);
+    region.set(rest, held);
+
+    return { versionBlock: read.versionBlock, region };
+
+  };
+
+  const first = await readOnce();
+
+  // The model, by the skin the remote reports, and held to the architecture it states.
+  const version = readVersion(first.versionBlock);
+  const model = adoptableModelOf(version.skin);
+
+  if (model === undefined || ADOPTABLE_MODELS[model].read !== 'region') {
+    throw new AdoptionError('model-not-built', notAdoptedBecause(version.skin));
+  }
+
+  if (version.architecture !== ADOPTABLE_MODELS[model].architecture || version.architecture !== architecture) {
+
+    const message = `the remote reports skin ${version.skin}, a ${model}, and architecture `
+      + `${version.architecture}, which is not a ${model}'s; it is not adopted`;
+
+    throw new AdoptionError('not-the-model', message);
+  }
+
+  const unit = unitOf(await reader.readUnitIdentity());
+
+  // The second read, whole, and the two compared: a read that inserted or lost bytes passes its own checks only by
+  // chance twice in the same way, which is why the decision asks for two.
+  const second = await readOnce();
+
+  // And the identity again after it, so the record's unit and its backup are known to come off one remote: one
+  // swapped for another of its model between the reads would otherwise give a backup of one unit under the other's
+  // identity.
+  const again = unitOf(await reader.readUnitIdentity());
+
+  if (again !== unit) {
+
+    const message = 'the remote\'s identity changed between the two reads, so the backup is not known to be the '
+      + 'unit\'s; it is not adopted';
+
+    throw new AdoptionError('reads-differ', message);
+  }
+
+  const sameVersion = byteUtil.sameBytes(first.versionBlock, second.versionBlock);
+  const sameRegion = byteUtil.sameBytes(first.region, second.region);
+
+  if (!sameVersion || !sameRegion) throw readsDiffer();
+
+  return {
+    kind: ADOPTION_RECORD_KIND,
+    version: ADOPTION_RECORD_VERSION,
+    model,
+    skin: version.skin,
+    architecture,
+    firmware: version.firmware,
+    unit,
+    backup: contentOf({ kind: 'region', address: base }, first.region),
+  };
+
+}
+
+/**
+ * **Adopt a remote of the file based family**: a Harmony 300 or 350, through the transport `openFileBasedRemote`
+ * gives. Reads the identity file, `/sys/guid`, which holds the same identity block the other remotes keep in memory,
+ * and the configuration file twice; returns the record, its backup the file whole with its end marker put back.
+ * **Reads only**, every path on the file protocol's list of paths that may be opened.
+ *
+ * Refuses with `AdoptionError`: a remote that states another architecture or a skin of neither model
+ * (`model-not-built`), the Harmony Touch among them, whose configuration cannot be read off it; an identity of
+ * filler (`identity-not-readable`); two reads that differ (`reads-differ`). A configuration file that is empty or is
+ * not a whole configuration once its end marker is put back is a `ReadError`.
+ */
+export async function adoptFileBasedRemote(transport: Transport): Promise<AdoptionRecord> {
+  return adoptFiles((path) => readFile(transport, path));
+}
+
+/**
+ * `adoptFileBasedRemote` over any way of reading a file off the remote by its path, so the adoption's own steps are
+ * tried with a stand in for the transport; the remote's three files, the identity file, `/sys/guid` and the
+ * configuration, are read through `read` and nothing else.
+ */
+export async function adoptFiles(read: (path: string) => Promise<Uint8Array>): Promise<AdoptionRecord> {
+
+  const sysinfo = parseSysInfo(Buffer.from(await read('/sys/sysinfo')).toString('ascii'));
+  const field = (name: string): number => Number.parseInt(sysinfo.get(name) ?? '', 16);
+  const architecture = field('arch');
+  const stated = field('skin');
+  const skin = Number.isNaN(stated) ? undefined : stated;
+
+  // The model by the skin, held to the file family and to the architecture the remote states, before anything else
+  // is read: the Harmony Touch, the Elite and the hubs report a skin of no model read as a file, and say why.
+  const model = skin === undefined ? undefined : adoptableModelOf(skin);
+  const family = model === undefined ? undefined : ADOPTABLE_MODELS[model];
+
+  if (model === undefined || family?.read !== 'file' || architecture !== family.architecture) {
+    throw new AdoptionError('model-not-built', notAdoptedBecause(skin));
+  }
+
+  const unit = unitOf(await read('/sys/guid'));
+
+  /** One read of the configuration file, its end marker put back and the whole held to the family's container rail. */
+  const readOnce = async (): Promise<Uint8Array> => {
+
+    const asRead = await read(CONFIGURATION_FILE);
+
+    if (asRead.length === 0) {
+      throw new ReadError(`${CONFIGURATION_FILE} is empty: the remote holds no configuration`);
+    }
+
+    const whole = byteUtil.concatBytes([asRead, FILE_END_MARKER]);
+
+    try {
+      assertFileFamilyContainer(whole);
+    } catch (error) {
+      if (!(error instanceof RailError)) throw error;
+      throw new ReadError(`${CONFIGURATION_FILE} is not a whole configuration: ${error.message}`);
+    }
+
+    return whole;
+
+  };
+
+  const first = await readOnce();
+  const second = await readOnce();
+
+  if (!byteUtil.sameBytes(first, second)) throw readsDiffer();
+
+  // Narrowed by the refusal above, which a `skin` of undefined cannot pass.
+  return {
+    kind: ADOPTION_RECORD_KIND,
+    version: ADOPTION_RECORD_VERSION,
+    model,
+    skin: skin!,
+    architecture,
+    firmware: sysinfo.get('fw_ver') ?? '',
+    unit,
+    backup: contentOf({ kind: 'file', path: CONFIGURATION_FILE }, first),
+  };
+
+}
+
+/** A refusal of a stored record, `record-damaged`, in words that say which part. */
+function damaged(what: string): AdoptionError {
+  return new AdoptionError('record-damaged', `the stored adoption record ${what}`);
+}
+
+/** One content of a stored record, checked against the record's model: its kind, where it is, and its bytes. */
+function storedContent(
+  value: unknown,
+  model: AdoptableModel,
+  what: string,
+): AdoptedContent {
+
+  if (typeof value !== 'object' || value === null) throw damaged(`has no ${what}`);
+
+  // A stored value is anything JSON gave; each field is asked for below before it is used.
+  const content = value as Record<string, unknown>;
+  const { base64, sha256 } = content;
+
+  if (typeof base64 !== 'string' || typeof sha256 !== 'string') throw damaged(`has no bytes in its ${what}`);
+
+  const { read, architecture } = ADOPTABLE_MODELS[model];
+
+  if (read === 'region') {
+
+    const address = CONFIG_REGION_BASE[architecture]!;
+
+    if (content['kind'] !== 'region' || content['address'] !== address) {
+      throw damaged(`'s ${what} is not the ${model}'s configuration region`);
+    }
+
+    const checked = {
+      kind: 'region',
+      address,
+      base64,
+      sha256,
+    } as const;
+
+    // The whole region a write may reach, as `adoptRemote` reads it: a copy of less would let a write erase a block
+    // nothing holds a copy of.
+    if (bytesOfContent(checked).length !== WRITABLE_CEILING[architecture]! - address) {
+      throw damaged(`'s ${what} is not the whole region a write may reach`);
+    }
+
+    return checked;
+  }
+
+  if (content['kind'] !== 'file' || content['path'] !== CONFIGURATION_FILE) {
+    throw damaged(`'s ${what} is not the ${model}'s configuration file`);
+  }
+
+  const checked = {
+    kind: 'file',
+    path: CONFIGURATION_FILE,
+    base64,
+    sha256,
+  } as const;
+
+  bytesOfContent(checked);
+
+  return checked;
+
+}
+
+/**
+ * **A stored record, read back**: the value `JSON.parse` gave, checked field by field and returned as a record, or
+ * `AdoptionError` with `record-damaged` naming what is wrong. Every byte it holds is checked against its digest and
+ * the identity against `identifiesAUnit`, so a record that would compare a remote with damaged bytes, or match
+ * every unit of its model, is refused before a sync opens anything. A sync through a record asks this itself.
+ */
+export function readAdoptionRecord(value: unknown): AdoptionRecord {
+
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw damaged('is not an object');
+
+  // A stored value is anything JSON gave; each field is asked for below before it is used.
+  const stored = value as Record<string, unknown>;
+
+  if (stored['kind'] !== ADOPTION_RECORD_KIND) {
+    throw damaged(`is not one: its kind is ${JSON.stringify(stored['kind'])}`);
+  }
+
+  if (stored['version'] !== ADOPTION_RECORD_VERSION) {
+    throw damaged(`is of version ${JSON.stringify(stored['version'])}, and this reads ${ADOPTION_RECORD_VERSION}`);
+  }
+
+  const {
+    model,
+    skin,
+    architecture,
+    firmware,
+    unit,
+  } = stored;
+
+  const adoptable = adoptableModel(typeof model === 'string' ? model : undefined);
+
+  if (adoptable === undefined) throw damaged(`names a model that is not adopted, ${JSON.stringify(model)}`);
+
+  if (typeof skin !== 'number' || adoptableModelOf(skin) !== adoptable) {
+    throw damaged(`gives a skin that is not a ${adoptable}'s`);
+  }
+
+  const stated = ADOPTABLE_MODELS[adoptable].architecture;
+
+  if (architecture !== stated) throw damaged(`gives an architecture that is not a ${adoptable}'s`);
+  if (typeof firmware !== 'string' || firmware === '') throw damaged('names no firmware build');
+
+  let identity: Uint8Array;
+
+  try {
+    identity = unitIdentityFromText(typeof unit === 'string' ? unit : '');
+  } catch {
+    throw damaged('holds no unit identity');
+  }
+
+  if (!identifiesAUnit(identity)) throw damaged('holds a unit identity that tells no unit apart');
+
+  const backup = storedContent(stored['backup'], adoptable, 'backup');
+
+  const written = stored['written'] === undefined
+    ? undefined
+    : storedContent(stored['written'], adoptable, 'last write');
+
+  if (written?.kind === 'region' && bytesOfContent(written).length !== bytesOfContent(backup).length) {
+    throw damaged('holds a last write that does not cover the region its backup does');
+  }
+
+  return {
+    kind: ADOPTION_RECORD_KIND,
+    version: ADOPTION_RECORD_VERSION,
+    model: adoptable,
+    skin,
+    architecture: stated,
+    firmware,
+    unit: unitIdentityText(identity),
+    backup,
+    ...(written === undefined ? {} : { written }),
+  };
+
+}

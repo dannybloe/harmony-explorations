@@ -29,13 +29,30 @@ interface ConfigRead {
    * normal value and the one worth noticing when it changes.
    */
   readonly retries: number;
+  /**
+   * **Our record, as the configuration read carries it**: the document a configuration of ours was built
+   * from, whole, with the FHSDK's version that built it, so an application that reads its own build back has that
+   * document again rather than a reconstruction. Undefined where the configuration carries none, as Logitech's and
+   * every build of ours from before the record do, and where the codec cannot read the container at all.
+   *
+   * It says who built the configuration and from what, and never which remote holds it: the same file can sit on two
+   * remotes.
+   */
+  readonly record: OurRecord | undefined;
+  /**
+   * Why a record marked as ours could not be read, damaged or of a version newer than this FHSDK reads; undefined
+   * where it read or where there is none. Said beside the read rather than thrown, since the configuration itself
+   * passed both closures and is still a good read, and never folded into `record` being undefined, since an
+   * application that rebuilt from "no record" would lose the document the record was meant to keep.
+   */
+  readonly recordUnreadable: string | undefined;
 }
 ```
 
 A configuration read off a remote, checked: the profile it was read with, its header, the remote's version
 block, and the bytes.
 
-Uses [`RemoteProfile`](#remoteprofile), [`ConfigHeader`](remote-read.md#configheader).
+Uses [`RemoteProfile`](#remoteprofile), [`ConfigHeader`](remote-read.md#configheader), [`OurRecord`](config.md#ourrecord-type).
 
 ### `ConfigReader`
 

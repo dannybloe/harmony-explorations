@@ -300,8 +300,8 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 for, todo/done/todo-sequence.md 7.3.8, with the four entries left at the top:
                                 src/container/, the container and its sections, read and
                                 encoded (gspm with clock and slots, ezhex, sections, tables,
-                                valuemap, actions, queue, memo, modezero, emit, coverage,
-                                summary, metadata);
+                                valuemap, actions, queue, memo, modezero, ourrecord, emit,
+                                coverage, summary, metadata);
                                 src/inventory/, what a configuration is for, as an application
                                 reads it (inventory, which re-exports its parts statevariables,
                                 instructions, compilerorder, activities, devices, keys and power,
@@ -321,7 +321,8 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 devicepower, inputs, sequence, activityroles,
                                 devicemode, screenrecords, screenparts); src/assembly/, a
                                 container built from nothing (frame, placer, assemble,
-                                statetables, firmwaresections, wiringparts, attribution); and
+                                statetables, firmwaresections, ourrecord, wiringparts,
+                                attribution); and
                                 src/support/, what everything leans on (bytes, deflate, the
                                 resources and their Node supplier). ./internal carries the
                                 modules of container, inventory, infrared, catalogue, screens,
@@ -579,7 +580,16 @@ packages/remote/                TS: read a config off a remote and file it, read
                                 documents are delivered as at the keeper's addresses, `touchSetOf`
                                 in `src/touchsync.ts`, hands it to `answerTouchSync` and turns its
                                 lines into events, again adding nothing; the keeper is a union by
-                                the kind of family, `CompiledKeeper` or `DocumentKeeper`, and a
+                                the kind of family, `CompiledKeeper` or `DocumentKeeper`, or a
+                                user's own remote's adoption record, `AdoptedKeeper`, decision 47,
+                                which `writeConfiguration` takes in place of a bench unit's label
+                                and compares, before erasing, with the configuration the remote
+                                holds and every block the write erases;
+                                the record is made by `adoptRemote` and `adoptFileBasedRemote` in
+                                `src/adoption.ts`, offered on their own read subpath `./adopt`,
+                                `src/adopt.ts`, off the main entry since they need the transport, and
+                                `adoptionAnswer` says before trying whether a remote is adopted
+                                and written and why not; a
                                 sync to an attached remote of any other model refuses by name; and the
                                 Harmony Touch's answerer, `src/touchsync.ts`, which drives a sync
                                 down through the request session, for the same kind of reason: it

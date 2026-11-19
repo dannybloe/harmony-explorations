@@ -72,7 +72,7 @@ export interface PageSpec {
  * The pages, in the order the website's menu lists them, which is alphabetical by package and then by entry, a
  * namespace of an entry directly after it; a name documented on two is documented on the first and linked from the
  * second. Only what an application builds on: each package's main entry, the config's Node entry, the
- * remote's read and write subpaths and the two namespaces of the config's main entry. Not `./internal`, `./build`,
+ * remote's read, adopt and write subpaths and the two namespaces of the config's main entry. Not `./internal`, `./build`,
  * `usb`'s other subpaths or `remote/file`, which serve this repository's scripts, tests and bench; each page's
  * introduction says in a line what those are for.
  */
@@ -90,6 +90,7 @@ export const PAGES: readonly PageSpec[] = [
   },
   { page: 'config-node.md', title: '@freeharmony-sdk/config/node', module: 'packages/config/src/node.ts' },
   { page: 'remote.md', title: '@freeharmony-sdk/remote', module: 'packages/remote/src/index.ts' },
+  { page: 'remote-adopt.md', title: '@freeharmony-sdk/remote/adopt', module: 'packages/remote/src/adopt.ts' },
   { page: 'remote-read.md', title: '@freeharmony-sdk/remote/read', module: 'packages/remote/src/read.ts' },
   { page: 'remote-write.md', title: '@freeharmony-sdk/remote/write', module: 'packages/remote/src/write.ts' },
   { page: 'silhouettes.md', title: '@freeharmony-sdk/silhouettes', module: 'packages/silhouettes/src/index.ts' },

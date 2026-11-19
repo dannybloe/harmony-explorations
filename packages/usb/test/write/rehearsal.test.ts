@@ -240,7 +240,10 @@ test('the config writer refuses a commit on a firmware build whose drop and rest
   // this asserted until the 600's empty configuration added the third.
   assert.match(script, /const H600_DUMPS = new Set<string>\(\[\s*(\/\/[^\n]*\n\s*)*'h600_after_rehearsal_region',\s*(\/\/[^\n]*\n\s*)*'h600_kpn45_region',/);
   assert.match(script, /const H700_DUMPS = new Set<string>\(\[\s*(\/\/[^\n]*\n\s*)*'h700_after_rehearsal_region',\s*(\/\/[^\n]*\n\s*)*'h700_delay90_region',/);
-  assert.match(library, /if \(commit && !model\.sequenceReadOn\.includes\(identity\.firmware\)\) \{\s*throw new ConfigWriteRefusal/);
+  // A commit on a build not read is refused on every path; a user's own remote, written through its adoption record,
+  // decision 47, is refused on one in a dry run too, so the condition names both and drops neither.
+  assert.match(library, /if \(\(commit \|\| adopted !== undefined\) && !model\.sequenceReadOn\.includes\(identity\.firmware\)\) \{\s*throw new ConfigWriteRefusal/);
+  assert.match(library, /const adopted = 'adopted' in request \? request\.adopted : undefined;/);
   assert.match(library, /const unit = candidates\.find\(\(one\) => one\.regions\.has\(dumpName\)\);/);
   // The two bench Harmony 885s, decision 30: their write end was read in the 885's
   // application 4.4, `tests/harmony_880_885/test_harmony_885_write_end.py`, which both units report. Their compare bases

@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./read": "./src/read.ts",
+    "./adopt": "./src/adopt.ts",
     "./file": "./src/file.ts",
     "./write": "./src/write.ts"
   },

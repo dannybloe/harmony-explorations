@@ -25,7 +25,8 @@ import type { Compatibility, StatedVersion } from './compatible.ts';
 
 /**
  * A change to a remote refused by one of the checks every write passes: a switch not set, a remote that is not
- * on the list of remotes that may be written, or an address, a length or a file outside what may be written. Each
+ * on the list of remotes that may be written nor the unit of the adoption record a write was given, or
+ * an address, a length or a file outside what may be written. Each
  * check runs before the command it judges is sent, so that command did nothing; but a write is many commands, and
  * a refusal part way through (of a later block, or of the restart) leaves what was already written in place. Read
  * the remote back before doing anything else when one is thrown after a write began.
@@ -447,8 +448,9 @@ export interface WritePermission {
    * The identity of the unit that **may** be written to, from wherever the caller keeps it.
    *
    * Not a table in this library, deliberately: a unit identifier is that unit's hardware identity, so this
-   * project's scripts keep it with their records of its own remotes and an application with its user's data.
-   * Either the whole block or the 32 byte discriminator, since a stored copy is the shorter one.
+   * project's scripts keep it with their records of its own remotes and an application with its user's data, in
+   * the adoption record it took of a user's own remote, decision 47. Either the whole block or the 32 byte
+   * discriminator, since a stored copy is the shorter one.
    */
   readonly permittedUnit: Uint8Array;
 }
@@ -522,7 +524,9 @@ export function assertConfigIsForThisRemote(
 }
 
 /**
- * Throws unless the remote on the cable is the one that may be written to.
+ * Throws unless the remote on the cable is the one that may be written to: a unit of a write path's own list, by
+ * the record its caller keeps, or a user's own remote, by the identity its adoption record holds, decision 47. The
+ * comparison is the same for both, and nothing here tells them apart.
  *
  * A byte comparison of what the unit reports against what the caller has recorded, section 226,
  * which replaces the boolean `targetIsTheSpareRemote`. Three refusals and the third is the one worth

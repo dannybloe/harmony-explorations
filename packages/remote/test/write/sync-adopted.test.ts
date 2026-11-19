@@ -1,0 +1,291 @@
+/**
+ * A sync of a document to a user's own remote through its adoption record, decision 47, against the pretend remote of
+ * the compiled families: no remote is touched by any of this, and every identity is made up.
+ *
+ * **What is claimed.**
+ *
+ * * **A committed sync through a record writes the Harmony One, 600, 650 and 700**, through `writeConfiguration` and
+ *   its rails as a bench unit's sync does, and ends with the record to keep: the backup as it was, and what the remote
+ *   now holds, which the next sync is compared with. The same document again at the same moment through that record
+ *   has nothing to write; a later one writes again; the record the first sync was given no longer says what the remote
+ *   holds, and a sync through it is refused with nothing sent.
+ * * **Each refusal the record adds**, each with a control that passes: another unit on the cable; a remote changed
+ *   since the record, in a block of its configuration the write would leave alone as well as in one it erases, while a
+ *   change past the configuration that the write leaves alone is not compared; a firmware build whose write
+ *   end was not read, stated by the record, refused before anything is opened, or reported by the remote, refused
+ *   before anything is sent; a model not built, the Harmony Touch's document to a keeper that holds a record and a
+ *   model outside the write's own list; a damaged record, refused before anything is opened; and without the write
+ *   flags, refused with the remote as it was.
+ * * **Every outcome of a sync through a record carries the record to keep**, the one given wherever the remote was
+ *   left as it was.
+ * * **The door adds nothing to the bench's lists**, and `adoptionAnswer` says up front what a sync would refuse by the
+ *   model and the build.
+ *
+ * **What is not claimed.** Anything about a remote: the stand in keeps flash as an array and asserts the real rails,
+ * `fake-classic-remote.ts`. A bench unit adopted and written through this door is the bench's to show.
+ *
+ * The runs that commit are processes of their own with the two write flags set, `sync-adopted-run.ts`; every other
+ * run is in this process, where the flags are not set, which is itself the control for the first of them.
+ */
+import { execFileSync } from 'node:child_process';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import assert from 'node:assert/strict';
+
+import { buildFromRecipe, recipe } from '@freeharmony-sdk/config/node';
+import { FILE_FAMILY_UNITS } from '@freeharmony-sdk/usb/write';
+
+import { ADOPTABLE_MODELS } from '../../src/adopt.ts';
+import { bytesOfContent } from '../../src/adoption.ts';
+import { SWITCHED_OFF } from '../../src/sync.ts';
+import {
+  ADOPTED_WRITE_MODELS, CONFIG_WRITE_UNITS, ConfigWriteRefusal, TOUCH_SYNC_UNITS, adoptionAnswer, writeConfiguration,
+  type AdoptedConfigWrite,
+} from '../../src/write.ts';
+import { identityFor } from './fake-classic-remote.ts';
+import { standInEnvironment } from './no-hardware.ts';
+import { runAdopted, runAdoptedCommitted, type AdoptedRun } from './sync-adopted-run.ts';
+
+/** The stand in's calls that change a remote. */
+const changes = (run: AdoptedRun): string[] => run.calls.filter((call) => /^(eraseFlash|writeFlash|invalidateCachedRegions|resetDevice)/.test(call));
+
+/** Asserts a run was refused with nothing sent, the remote as it was, and the record given carried on the outcome. */
+function refusedAsItWas(run: AdoptedRun, words: RegExp): void {
+  assert.equal(run.outcome.result, 'refused', run.outcome.message);
+  assert.equal(run.outcome.remote, 'as-before');
+  assert.match(run.outcome.message ?? '', words);
+  assert.deepEqual(changes(run), []);
+  assert.equal(run.unchanged, true);
+  assert.deepEqual(run.outcome.record, run.given, 'the record to keep is the one given');
+}
+
+test('a committed sync through a record writes each built model and ends with the record of what the remote holds', () => {
+  const runs = runAdoptedCommitted([
+    { commit: true, then: 'same' },
+    { commit: true, model: 'Harmony 600', then: 'later' },
+    { commit: true, model: 'Harmony 650' },
+    { commit: true, model: 'Harmony 700', then: 'stale' },
+  ]);
+  const [same, later, , stale] = runs as [AdoptedRun, AdoptedRun, AdoptedRun, AdoptedRun];
+  for (const run of runs) {
+    assert.equal(run.outcome.result, 'written', run.outcome.message);
+    // The first sync's configuration, but where a later one wrote over it.
+    assert.equal(run.holdsTheBuild, run !== later);
+    // The write's own order: the drop first, the restart last, and the blocks between.
+    const sent = changes(run);
+    assert.equal(sent[0], 'invalidateCachedRegions');
+    assert.equal(sent.at(-1), 'resetDevice');
+    // The record to keep: the backup unchanged, and what the remote now holds stated beside it.
+    const record = run.outcome.record!;
+    assert.deepEqual(record.backup, run.given.backup);
+    assert.notEqual(record.written, undefined);
+    // The record kept at the end, the last sync's, states what the remote holds; a refused sync's is the one given.
+    assert.equal(run.recordMatchesTheRemote, run !== stale);
+  }
+  // The same document at the same moment through the record returned: the remote already holds it.
+  assert.equal(same.second?.outcome.result, 'nothing-to-write');
+  assert.deepEqual(same.second?.outcome.record, same.outcome.record);
+  // A later moment through the record returned: written again, and the record moves on with the remote.
+  assert.equal(later.second?.outcome.result, 'written', later.second?.outcome.message);
+  assert.notDeepEqual(later.second?.outcome.record?.written, later.outcome.record?.written);
+  // The record the first sync was given no longer says what the remote holds: refused, and nothing more was sent.
+  assert.equal(stale.second?.outcome.result, 'refused');
+  assert.match(stale.second?.outcome.message ?? '', new RegExp(ConfigWriteRefusal.BACKUP_NOT_CURRENT));
+  assert.equal(stale.holdsTheBuild, true, 'the remote still holds the first sync\'s configuration');
+});
+
+test('a write that grows past the configuration held, then one shorter than it, each from the record the last returned', () => {
+  // Two generations on a Harmony One: the empty setup held, the test setup written over it, several blocks longer, so
+  // the write erases blocks past the configuration the remote held, which the record holds a copy of; then the empty
+  // setup again through the record that write returned, shorter than what the remote now holds.
+  const [run] = runAdoptedCommitted([
+    { commit: true, firstDocument: 'test-setup', then: 'later', secondDocument: 'empty' },
+  ]) as [AdoptedRun];
+  assert.equal(run.outcome.result, 'written', run.outcome.message);
+  assert.ok(run.outcome.record?.written !== undefined);
+  assert.equal(run.second?.outcome.result, 'written', run.second?.outcome.message);
+  assert.notDeepEqual(run.second?.outcome.record?.written, run.outcome.record?.written);
+  assert.deepEqual(run.second?.outcome.record?.backup, run.given.backup, 'the backup never moves');
+  // The remote ends with the second build, and the record kept at the end says what the whole region holds.
+  assert.equal(run.holdsTheLastBuild, true);
+  assert.equal(run.recordMatchesTheRemote, true);
+});
+
+test('a write stopped part way is finished by the same document at the same moment, and refused at another', () => {
+  // The twelfth transfer, past the stamps the two moments differ in, which sit some eighteen thousand bytes into the
+  // first block: a stopped write whose part written bytes are the same at both moments is one the later build can
+  // finish too, and rightly, since the block then holds nothing but its own bytes and erased ones.
+  const [resumed, moved] = runAdoptedCommitted([
+    { commit: true, failWrite: 12, then: 'same' },
+    { commit: true, failWrite: 12, then: 'later' },
+  ]) as [AdoptedRun, AdoptedRun];
+  for (const run of [resumed, moved]) {
+    assert.equal(run.outcome.result, 'failed', run.outcome.message);
+    // The record a stopped write returns is the one it was given: nothing was written whole.
+    assert.deepEqual(run.outcome.record, run.given);
+  }
+  // The same document built at the same moment recognises the blocks it left part written, and finishes.
+  assert.equal(resumed.second?.outcome.result, 'written', resumed.second?.outcome.message);
+  assert.equal(resumed.holdsTheLastBuild, true);
+  assert.equal(resumed.recordMatchesTheRemote, true);
+  // At another moment the build is other bytes: the part written block matches neither, and nothing more is sent.
+  assert.equal(moved.second?.outcome.result, 'refused', moved.second?.outcome.message);
+  assert.match(moved.second?.outcome.message ?? '', new RegExp(ConfigWriteRefusal.BACKUP_NOT_CURRENT));
+  assert.equal(moved.second?.outcome.remote, 'as-before');
+  assert.equal(moved.secondLeftAsItWas, true);
+});
+
+test('a child that commits gets the two write flags and no other switch, and refuses the cable', () => {
+  // The environment: every `HARMONY_*` key of the parent's dropped, a made up one standing in for a switch a shell
+  // exported, and only the two write flags set. Set and removed here; it is no switch any rail reads.
+  process.env['HARMONY_STAND_IN_PROBE'] = '1';
+  try {
+    const env = standInEnvironment();
+    assert.deepEqual(Object.keys(env).filter((key) => key.startsWith('HARMONY_')).sort(), ['HARMONY_ENABLE_WRITES', 'HARMONY_FIRST_WRITE']);
+  } finally {
+    delete process.env['HARMONY_STAND_IN_PROBE'];
+  }
+  // The refusal of the cable bites: a child that registers it and asks for the native module the transport lists and
+  // opens remotes through is refused, and the module does not load. Nothing is listed or opened either way.
+  const probe = execFileSync(process.execPath, [fileURLToPath(new URL('no-hardware.ts', import.meta.url))], { encoding: 'utf8' });
+  assert.deepEqual(JSON.parse(probe), { loaded: false, asked: 1 });
+});
+
+test('without the write flags a committed sync through a record is refused with the remote as it was', async () => {
+  assert.equal(process.env['HARMONY_ENABLE_WRITES'], undefined);
+  const run = await runAdopted({ commit: true });
+  refusedAsItWas(run, new RegExp(SWITCHED_OFF));
+  assert.equal(run.unchanged, true);
+  // The rail's own words, which name the switch, are in the journal and not in the outcome.
+  assert.ok(run.lines.some((line) => /HARMONY_ENABLE_WRITES/.test(line)));
+});
+
+test('a dry run through a record compares every block of the configuration held and says what a commit would write', async () => {
+  const run = await runAdopted({});
+  assert.equal(run.outcome.result, 'dry-run', run.outcome.message);
+  assert.deepEqual(run.outcome.record, run.given);
+  assert.deepEqual(changes(run), []);
+  // Every block of the configuration the record says the remote holds is read and compared, the ones the write leaves
+  // as they are among them; the write's blocks all lie inside it here, the same document at another moment.
+  const compared = run.words.filter((word) => word.startsWith('backup '));
+  assert.equal(compared.at(-1), `backup ${run.heldBlocks}/${run.heldBlocks}`);
+  assert.ok(run.erasedBlocks < run.heldBlocks, 'some block of the configuration is one the write leaves alone');
+  assert.ok(run.lines.some((line) => /a block this write leaves as it is/.test(line)));
+  // And not the whole region the record holds, which reaches the writable ceiling.
+  assert.ok(run.heldBlocks < bytesOfContent(run.given.backup).length / 0x10000);
+});
+
+test('a record whose configuration\'s length cannot be read is compared over the whole region it holds', async () => {
+  const run = await runAdopted({ headerUnreadable: true });
+  const whole = bytesOfContent(run.given.backup).length / 0x10000;
+  const compared = run.words.filter((word) => word.startsWith('backup '));
+  // Every block of the region, the configuration's and every one past it, where a readable header compares fewer.
+  assert.equal(compared.at(-1), `backup ${whole}/${whole}`, run.outcome.message);
+  assert.ok(whole > run.heldBlocks);
+});
+
+test('another unit on the cable is refused before anything is written; the record\'s own unit is the control', async () => {
+  const other = await runAdopted({ onCable: 2 });
+  refusedAsItWas(other, /not the unit/);
+  assert.equal(other.opened, 1);
+  assert.equal((await runAdopted({ onCable: 1 })).outcome.result, 'dry-run');
+});
+
+test('a remote changed since the record is refused, in a block of its configuration the write leaves alone and in one it erases', async () => {
+  const untouched = await runAdopted({ changedAt: 'untouched' });
+  refusedAsItWas(untouched, new RegExp(ConfigWriteRefusal.BACKUP_NOT_CURRENT));
+  const written = await runAdopted({ changedAt: 'written' });
+  refusedAsItWas(written, new RegExp(ConfigWriteRefusal.BACKUP_NOT_CURRENT));
+  // The control that the compare covers the configuration and not the whole region: a byte changed past it, in a
+  // block the write leaves alone, is not compared, and the dry run goes through. The other control is the dry run
+  // above, on the same remote unchanged.
+  const remains = await runAdopted({ changedAt: 'remains' });
+  assert.equal(remains.outcome.result, 'dry-run', remains.outcome.message);
+});
+
+test('a firmware build whose write end was not read is refused: the record\'s before anything is opened, the remote\'s before anything is sent', async () => {
+  const stated = await runAdopted({ recordFirmware: '3.3' });
+  refusedAsItWas(stated, /firmware 3\.3/);
+  assert.equal(stated.opened, 0);
+  const reported = await runAdopted({ remoteFirmware: 0x33 });
+  refusedAsItWas(reported, new RegExp(ConfigWriteRefusal.BUILD_NOT_READ));
+  assert.equal(reported.opened, 1);
+  // The control: the record's own build, which the remote reports, is the dry run above.
+});
+
+test('a model not built is refused before anything is opened: a Harmony Touch\'s document, and a model outside the door\'s list', async () => {
+  const touch = await runAdopted({ touchDocument: true });
+  assert.equal(touch.outcome.result, 'refused');
+  assert.match(touch.outcome.message ?? '', /no whole backup/);
+  assert.equal(touch.opened, 0);
+
+  // The write's own refusal, asked directly: a Harmony 885 is written by the bench and not through a record. The
+  // configuration is a Harmony One's, so the control below passes every check before the open.
+  const bytes = (buildFromRecipe(recipe.create({ name: 'Harmony One', skin: 54 }), { builtAt: '2026-11-01T08:00:00' }) as { bytes: Uint8Array }).bytes;
+  const region = new Uint8Array(Math.ceil(bytes.length / 0x10000) * 0x10000).fill(0xff);
+  region.set(bytes, 0);
+  let opened = 0;
+  const request: AdoptedConfigWrite = {
+    config: { name: 'a configuration', bytes },
+    region: { name: 'a record', bytes: region },
+    adopted: { model: 'Harmony 885', identity: identityFor(1), firmware: '4.4' },
+    stamp: { kind: 'as-is' },
+    commit: false,
+    invalidate: true,
+    restart: true,
+    open: async () => {
+      opened += 1;
+      throw new Error('never opened');
+    },
+    saveStamped: () => undefined,
+    say: () => undefined,
+  };
+  await assert.rejects(writeConfiguration(request), (error) => error instanceof ConfigWriteRefusal && /Harmony 885/.test(error.message));
+  // And the bench's controls, and an identity of filler, through the door: each refused before anything is opened.
+  await assert.rejects(writeConfiguration({ ...request, adopted: { ...request.adopted, model: 'Harmony One', firmware: '3.4' }, only: 'drop' }), ConfigWriteRefusal);
+  await assert.rejects(writeConfiguration({ ...request, adopted: { ...request.adopted, model: 'Harmony One', firmware: '3.4' }, restart: false }), ConfigWriteRefusal);
+  await assert.rejects(writeConfiguration({
+    ...request, adopted: { model: 'Harmony One', firmware: '3.4', identity: new Uint8Array(64).fill(0xee) },
+  }), (error) => error instanceof ConfigWriteRefusal && /no per unit value/.test(error.message));
+  assert.equal(opened, 0);
+  // The control: the same request for a Harmony One on its build gets as far as the open.
+  await assert.rejects(writeConfiguration({ ...request, adopted: { ...request.adopted, model: 'Harmony One', firmware: '3.4' } }), /never opened/);
+  assert.equal(opened, 1);
+});
+
+test('a damaged record is refused before anything is opened, with no record to keep on the outcome', async () => {
+  const run = await runAdopted({ damaged: true });
+  assert.equal(run.outcome.result, 'refused');
+  assert.match(run.outcome.message ?? '', /digest/);
+  assert.equal(run.opened, 0);
+  assert.equal(run.outcome.record, undefined);
+});
+
+test('the door adds nothing to the bench\'s lists, and its models are models a record is taken of', () => {
+  assert.deepEqual(Object.keys(CONFIG_WRITE_UNITS), ['h885_a', 'h885_b', 'one_spare', 'h650', 'h600', 'h700']);
+  assert.deepEqual([...TOUCH_SYNC_UNITS], ['touch']);
+  assert.deepEqual(Object.keys(FILE_FAMILY_UNITS), ['h350', 'h300']);
+  for (const model of ADOPTED_WRITE_MODELS) assert.ok(Object.hasOwn(ADOPTABLE_MODELS, model), model);
+  assert.ok(!(ADOPTED_WRITE_MODELS as readonly string[]).includes('Harmony 885'));
+});
+
+test('asked before trying: whether a remote can be adopted and written, and why not', () => {
+  assert.deepEqual(adoptionAnswer({ skin: 54 }), { model: 'Harmony One', adopt: true, write: true, builds: ['3.4'] });
+  assert.deepEqual(adoptionAnswer({ skin: 59, firmware: '3.4' }), { model: 'Harmony One', adopt: true, write: true, builds: ['3.4'] });
+  // A build nobody has read: adopted, and not written, and the words say both.
+  const unread = adoptionAnswer({ skin: 66, firmware: '2.5' });
+  assert.deepEqual([unread.adopt, unread.write, unread.reason], [true, false, 'build-not-read']);
+  assert.match(unread.message ?? '', /can be adopted/);
+  assert.match(unread.message ?? '', /not written/);
+  assert.equal(adoptionAnswer({ skin: 66, firmware: '2.8' }).write, true);
+  const touch = adoptionAnswer({ skin: 99 });
+  assert.deepEqual([touch.adopt, touch.write, touch.reason], [false, false, 'model-not-built']);
+  assert.match(touch.message ?? '', /no whole backup/);
+  assert.equal(adoptionAnswer({ skin: 17 }).reason, 'model-not-built');
+  assert.deepEqual([adoptionAnswer({ skin: 104 }).adopt, adoptionAnswer({ skin: 104 }).reason], [true, 'sync-not-built']);
+  assert.equal(adoptionAnswer({ skin: 54, identity: new Uint8Array(64).fill(0xee) }).reason, 'identity-not-readable');
+  assert.equal(adoptionAnswer({ skin: 54, identity: identityFor(1) }).write, true);
+  assert.equal(adoptionAnswer({ skin: undefined }).reason, 'model-not-built');
+  // No answer names a command, a path or a switch.
+  for (const skin of [17, 54, 66, 99, 104, 999]) assert.doesNotMatch(adoptionAnswer({ skin, firmware: '0.0' }).message ?? '', /HARMONY_|\bnode\b|\.ts\b/);
+});

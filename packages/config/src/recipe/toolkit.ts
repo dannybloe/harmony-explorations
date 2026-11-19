@@ -72,6 +72,7 @@ import {
 } from '../families/maps.ts';
 import { chooseByModel, mapsOfModel, NoFamilyError, settingsOfModel, type ModelChoice, type ModelMaps } from '../families/registry.ts';
 import { settingValue, settingVerdict, type FamilySettings, type SettingKind } from '../families/settings.ts';
+import { encodeOurRecord, OurRecordError } from '../container/ourrecord.ts';
 import { notBuilt } from '../support/contract.ts';
 import { ResourceError } from '../support/resources.ts';
 import {
@@ -634,6 +635,19 @@ export interface CommandSummary {
  */
 export interface QuestionSources {
   readonly archive?: CatalogueSource;
+}
+
+/**
+ * What the check is given beside the document: the question's sources, and whether the build it stands for carries
+ * our record, as `BuildSources.record` says it, true where not given. So a check judges the document by
+ * the same build it is about to be handed to: a record too large to carry, and a record on a model none of whose
+ * firmware builds is read for one, are said only where the build would write a record.
+ *
+ * @privateRemarks
+ * Decision 48; R3.
+ */
+export interface CheckSources extends QuestionSources {
+  readonly record?: boolean;
 }
 
 /**
@@ -3926,6 +3940,42 @@ function placeOfRefusal(document: Recipe, refusal: BuildRefusal): Place {
 }
 
 /**
+ * What the build would refuse about our record for `document`, decision 48, or undefined: nothing where the record is
+ * left out or the family is a document family, which carries none; on a compiled family, a model none of whose firmware
+ * builds is read for a record, `Family.recordReadOn`, and a document whose record would pass `OUR_RECORD_MAX_BYTES`.
+ * The size is the encoder's own answer, the document encoded as the build encodes it, since a document an application
+ * holds is the object it hands the build; it costs a few milliseconds on a document of seven devices.
+ */
+function recordProblem(
+  document: Recipe,
+  carried: boolean | undefined,
+  asked: Asked,
+): { readonly code: ProblemCode; readonly message: string } | undefined {
+
+  if (carried === false) return undefined;
+
+  const choice = servedBy(document.model, asked);
+  if (choice.family.kind !== 'compiled' || choice.family.fromRecipe === undefined) return undefined;
+
+  if ((choice.family.recordReadOn?.[choice.skin] ?? []).length === 0) {
+    return {
+      code: 'not-on-this-model',
+      message: `the build carries our record, which nothing builds for a ${document.model.name} yet, R3: none of its firmware builds is read for it, and a build that leaves the record out takes the document`,
+    };
+  }
+
+  try {
+    encodeOurRecord(document);
+  } catch (error) {
+    if (error instanceof OurRecordError) return { code: 'over-limit', message: error.message };
+    throw error;
+  }
+
+  return undefined;
+
+}
+
+/**
  * Every problem of a document as a list, without building it. Empty is a document a build takes; a build and a
  * sync refuse while the list holds an error, and say the same problems. Each problem is a sentence a person reads,
  * with the place it concerns.
@@ -3953,12 +4003,16 @@ function placeOfRefusal(document: Recipe, refusal: BuildRefusal): Place {
  * for want of the fonts to draw it in, and a Harmony Touch showing no favourite channels though an activity changes
  * channels.
  *
+ * **Held to our record**, where the build carries one, `CheckSources.record`: a document whose record
+ * would pass `OUR_RECORD_MAX_BYTES` is over the limit, and a record on a model none of whose firmware builds is read for
+ * one, the Harmony 665, is not built, as the build refuses both.
+ *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * @privateRemarks
- * decision 43; R78.
+ * decision 43; decision 48; R78.
  */
-export function check(document: Recipe, sources?: QuestionSources): Problem[] {
+export function check(document: Recipe, sources?: CheckSources): Problem[] {
   opened(document);
   const problems: Problem[] = [];
   const say = (severity: 'error' | 'note', code: ProblemCode, place: Place, message: string): void => {
@@ -3975,6 +4029,9 @@ export function check(document: Recipe, sources?: QuestionSources): Problem[] {
   if (limits.maxActivities !== undefined && takingPartCount(document) > limits.maxActivities) {
     say('error', 'over-limit', whole, activityLimitMessage(document.model.name, limits.maxActivities, `has ${takingPartCount(document)}`));
   }
+
+  const record = recordProblem(document, sources?.record, asked);
+  if (record !== undefined) say('error', record.code, whole, record.message);
 
   // The document's choices, judged by the reader the family's build reads them by, `Family.choicesRefusal`, and said in
   // the build's words: a choice the family does not make, a remote's setting stated among them included. Everything

@@ -83,13 +83,16 @@ The remote a recipe describes, built from nothing. Takes the recipe as parsed JS
 over what it holds. **A build says no in three ways an application tells apart, on every model**:
 
 * [`ComposeError`](#composeerror), the build refuses the document: the families refuse what they will not build with it or a
-  subclass of it, [`support/refusal.ts`](../../../packages/config/src/support/refusal.ts);
+  subclass of it, [`support/refusal.ts`](../../../packages/config/src/support/refusal.ts), and so does the build for a document too large for our record to carry,
+  [`OUR_RECORD_MAX_BYTES`](#our_record_max_bytes);
 * [`NotBuiltError`](#notbuilterror), what the document asks for is not built yet, each naming what it waits on. Not built yet: a model
   whose family builds nothing from a recipe yet; a field of version 2 the family does not read; a key the document
   chooses otherwise where the family builds no such choice, and a held press, a double press or a sequence on a key
   where it builds only a command; on a Harmony Touch, a sequence as a step of an activity's start or end, and a
   setting its build does not write yet, such as its vibration; on a Harmony One, its welcome tour or its Remote
-  Assistant at start switched on; and on a Harmony 600, 650 or 700, its Remote Assistant switched on;
+  Assistant at start switched on; on a Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
+  a model none of whose firmware builds is read for it, unless [`BuildSources.record`](#buildsources) leaves it out, which no model
+  a family builds meets yet: the one model unread, the Harmony 665, its family refuses first;
 * [`RecipeError`](#recipeerror), a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
   device the document carries no definition of. The same class refuses a recipe that is not one, before any of this,
   and a model no family serves.
@@ -113,6 +116,14 @@ interface BuildSources {
   readonly archive?: CatalogueSource;
   /** The Harmony Touch's account: the identifiers its documents carry, read off the remote and never in a recipe. */
   readonly account?: TouchAccount;
+  /**
+   * **Whether the configuration carries our record**, true where not given: the document, whole, with the FHSDK's
+   * version, in base slot 0, so that the configuration read back off a remote is this document again, `ourRecord`.
+   * False leaves it out, for a build compared with a file that was written before the record existed, or for a model
+   * none of whose firmware builds is read for it, which a build otherwise refuses as not built. A Harmony Touch's
+   * documents carry no record of ours either way: its form has no place the libraries may write one to.
+   */
+  readonly record?: boolean;
 }
 ```
 
@@ -127,6 +138,11 @@ type Built =
   | {
     readonly kind: 'configuration'; readonly model: string; readonly skin: number; readonly bytes: Uint8Array;
     readonly leftOut: readonly LeftOutActivity[];
+    /**
+     * Our record as the configuration carries it, read back off the bytes built: the document, the FHSDK's version
+     * and the record's size. Absent where `BuildSources.record` left it out.
+     */
+    readonly record?: OurRecord;
   }
   | {
     readonly kind: 'documents'; readonly model: string; readonly skin: number;
@@ -142,7 +158,7 @@ way on every model. Said here because the bytes or documents built cannot say it
 in them, and a person who switched one off and forgot, or removed its last device, would otherwise see it vanish
 unexplained.
 
-Uses [`LeftOutActivity`](#leftoutactivity), [`harmonyTouch.SyncDocuments`](config-harmony-touch.md#harmonytouchsyncdocuments), [`OwnPicture`](config-types.md#ownpicture).
+Uses [`LeftOutActivity`](#leftoutactivity), [`OurRecord`](#ourrecord-type), [`harmonyTouch.SyncDocuments`](config-harmony-touch.md#harmonytouchsyncdocuments), [`OwnPicture`](config-types.md#ownpicture).
 
 ### `builtDigest`
 
@@ -199,52 +215,6 @@ wrong, by where it is.
 
 Uses [`Recipe`](#recipe).
 
-### `Recipe`
-
-```ts
-interface Recipe {
-  /**
-   * The version of the recipe's format, a whole number from 1; absent is 1. It moves when a field changes meaning,
-   * so that a document saved by an older application is brought up on opening rather than misread.
-   */
-  readonly version?: number;
-  readonly about?: string;
-  readonly model: RecipeModel;
-  readonly devices: readonly RecipeDevice[];
-  readonly activities: readonly RecipeActivity[];
-  /** Favourite channels, per device; absent is none. */
-  readonly favourites?: readonly RecipeFavourites[];
-  /**
-   * The model's family's choices over its defaults, the look among them, `FourSlotChoices` for a Harmony 600, 650 or
-   * 700 and `OneChoices` for a Harmony One. Read by the family, which refuses one it does not make. **Never the remote's
-   * own settings**, which are `settings` on every model, and which the family refuses here as choices it does not make.
-   */
-  readonly choices?: Readonly<Record<string, unknown>>;
-  /**
-   * The protocol definitions the carried devices' commands are written in, as the archive's protocol files hold
-   * them; served before the archive's, by name.
-   */
-  readonly protocols?: readonly Readonly<Record<string, unknown>>[];
-  /**
-   * The remote's own settings a person chose, by the names the model's family gives them, each a text, a number
-   * or true or false; absent is the family's defaults. Which names there are is the family's to say: a Harmony Touch's
-   * seven rows, a Harmony One's `GlowTime`, `startupAssistant` and `welcomeTour`, a Harmony 600, 650 or 700's
-   * `GlowTime`, `TiltSensor` and `RemoteAssistant`. Version 2.
-   */
-  readonly settings?: Readonly<Record<string, RecipeSetting>>;
-  /**
-   * The highest number the toolkit has given an id of each kind, so that an id is never given twice: a device added
-   * after one was removed takes a new number, and nothing keyed by the old id, a favourite on a Harmony Touch among
-   * them, passes to it. Version 2. See `RecipeIds`.
-   */
-  readonly highestIds?: RecipeIds;
-}
-```
-
-A recipe. The activities are in the order the activity menu lists them.
-
-Uses [`RecipeModel`](#recipemodel), [`RecipeDevice`](#recipedevice), [`RecipeActivity`](#recipeactivity), [`RecipeFavourites`](#recipefavourites), [`RecipeSetting`](#recipesetting), [`RecipeIds`](#recipeids).
-
 ### `RECIPE_VERSION`
 
 ```ts
@@ -254,248 +224,6 @@ const RECIPE_VERSION = 2
 The version of the recipe's format this reads and writes, [`Recipe.version`](#recipe). Version 2 adds the fields of one shape
 for every model, and changes the meaning of none, so a document of version 1 reads as before.
 
-### `RecipeActivity`
-
-```ts
-interface RecipeActivity {
-  /** The activity's id in this document, as `RecipeDevice.id` is a device's. */
-  readonly id?: string;
-  readonly name: string;
-  readonly type: string;
-  /**
-   * The devices it uses. **None is allowed and kept**: an activity with no device stays in the document,
-   * and every build and sync leaves it out and says so, `leftOutBecause`, until a device is added.
-   */
-  readonly devices: readonly RecipeActivityDevice[];
-  readonly screen?: readonly RecipeScreenItem[];
-  /** The keys a person chose otherwise in this activity's map; absent is none. */
-  readonly keys?: readonly RecipeKey[];
-  /**
-   * The screen the activity opens on, by the word the model's family names it by; absent is the family's
-   * default. Which words there are is the family's to say, so this reader takes any. Version 2.
-   */
-  readonly opensOn?: string;
-  /**
-   * Whether this activity shows the favourite channels, at most one activity of a document saying true. A favourite
-   * belongs to the device whose codes tune it, and the activity shows those of the device it changes channels with,
-   * its `ChannelChanging` role, so the mark shows nothing while the activity has no such device, and nothing while it
-   * is switched off or uses no device, since a build leaves it out. Absent and false alike leave this activity showing
-   * none, and no rule gives them to another. Version 2.
-   */
-  readonly favourites?: boolean;
-  /**
-   * The order the activity switches its devices on and off in, by their names: every device of the activity once.
-   * Absent is the family's default. Version 2.
-   */
-  readonly powerOrder?: readonly string[];
-  /** Extra steps when the activity starts; absent is none. Version 2. */
-  readonly start?: readonly RecipeActivityStep[];
-  /** Extra steps when the activity ends; absent is none. Version 2. */
-  readonly end?: readonly RecipeActivityStep[];
-  /** The activity's own sequences, each named once within it. Version 2. */
-  readonly sequences?: readonly RecipeSequence[];
-  /**
-   * **Switched off**: stated only as `false`, since an activity is on unless it says otherwise, and a
-   * field stating what holds anyway is said by leaving it out. A person switches an activity off on purpose, to keep it
-   * in the document without giving it to the remote: every build leaves it out, `takingPart`, before any family builds,
-   * and says which it left out. Kept apart from everything else about the activity, so switching it on again gives back
-   * the activity it was, under the same id. Version 2.
-   */
-  readonly enabled?: false;
-  /**
-   * **Needs attention**: why a change may have left the activity in a state the person does not want,
-   * one reason or more, each as data an application words itself, `RecipeAttention`. **Stored, because it cannot be
-   * worked out again**: once a device is removed, nothing left in the document says what the activity's keys did with
-   * it. It changes no build: an activity needing attention is built and synced as it is, since it is never invalid. The
-   * toolkit sets it when a device the activity used is removed, and an application clears it by one call. Version 2.
-   */
-  readonly attention?: readonly RecipeAttention[];
-}
-```
-
-One activity: its name, MyHarmony's type, its devices, and its working screen's items in order, which
-a person chooses and the compile does not derive. Absent or empty is a screen with no item.
-
-Uses [`RecipeActivityDevice`](#recipeactivitydevice), [`RecipeScreenItem`](#recipescreenitem), [`RecipeKey`](#recipekey), [`RecipeActivityStep`](#recipeactivitystep), [`RecipeSequence`](#recipesequence), [`RecipeAttention`](config-types.md#recipeattention).
-
-### `RecipeActivityDevice`
-
-```ts
-interface RecipeActivityDevice {
-  readonly device: string;
-  readonly input?: string;
-  readonly roles: readonly ActivityRoleName[];
-}
-```
-
-One device's part in an activity: the input it is switched to, by the catalogue's name, and its roles.
-
-Uses [`ActivityRoleName`](#activityrolename).
-
-### `RecipeActivityStep`
-
-```ts
-type RecipeActivityStep = RecipeCommandStep | { readonly sequence: string } | RecipeChannelStep;
-```
-
-One step an activity takes at its start or its end beyond what its devices need anyway: a device's command, a
-pause in tenths of a second, one of the activity's sequences by its name, or a channel tuned through a device,
-[`RecipeChannelStep`](#recipechannelstep). The first three are the toolkit's `ActivityStep`'s; the channel is the document's alone, since
-the toolkit's step has no channel. Devices by name, since the recipe names a device by its name underneath. Version 2.
-
-Uses [`RecipeCommandStep`](#recipecommandstep), [`RecipeChannelStep`](#recipechannelstep).
-
-### `RecipeChannelStep`
-
-```ts
-interface RecipeChannelStep {
-  readonly device: string;
-  readonly channel: string;
-}
-```
-
-A channel tuned through one of the activity's devices as a step at its start or its end: the channel's digits
-**as text**, so a leading zero survives, as a favourite channel's does, and the device tunes it the way its channel
-tuning says. A step of the activity's own and never of a sequence: a Harmony Touch, the one remote whose documents
-were measured holding one, keeps a channel step among an activity's start steps, and its engine skips a sequence's
-step of any kind but a command or a pause, [`reference/architectures/harmony-touch/activities-and-buttons.md`](../../architectures/harmony-touch/activities-and-buttons.md). Version 2.
-
-### `RecipeCommand`
-
-```ts
-interface RecipeCommand {
-  readonly code?: RecipeCommandCode;
-  readonly sending?: RecipeSending;
-  /**
-   * **Taken away**: the definition has this command and the person does not want it. Stated only as `true`, and
-   * alone, since a command taken away has no code and is not sent. The definition is left as it came, so fetching it
-   * again keeps the command taken away, and dropping the mark gives the command back. A device's commands, its default
-   * keys and screen among them, are its definition's without the ones taken away, `removedCommands`. Version 2.
-   */
-  readonly removed?: true;
-}
-```
-
-One command a person changed, [`RecipeDevice.commands`](#recipedevice): a code of its own, how it is sent, or both; or, for a command
-of the device's definition, the mark that it is taken away.
-
-Uses [`RecipeCommandCode`](#recipecommandcode), [`RecipeSending`](#recipesending).
-
-### `RecipeCommandCode`
-
-```ts
-type RecipeCommandCode = { readonly keycode: string } | { readonly learned: readonly Pulse[] };
-```
-
-A code for one command: the catalogue's own notation, or pulses learned from the device's original remote. The toolkit's `CommandCode` is this.
-
-Uses [`Pulse`](#pulse).
-
-### `RecipeCommandStep`
-
-```ts
-type RecipeCommandStep = { readonly device: string; readonly command: string } | { readonly pause: number };
-```
-
-One step of a version 2 sequence: a device's command by the device's name and the command's, or a pause in
-tenths of a second, as the toolkit's `SequenceStep` and the version 1 steps count a pause.
-
-### `RecipeDevice`
-
-```ts
-interface RecipeDevice {
-  /**
-   * The device's id in this document, which the toolkit gives it and addresses it by, `recipe/toolkit.ts`: kept
-   * through every rename, so an application's selection and undo never hold a name. Absent in a recipe written by
-   * hand, which the toolkit's `open` gives one; the builders do not read it.
-   */
-  readonly id?: string;
-  readonly name: string;
-  readonly device: string;
-  readonly poweredOnBetweenActivities?: boolean;
-  /**
-   * The device key it goes on, on a remote with a key per device and no screen, the Harmony 300 and 350: the key's
-   * place as `DevicePlace` counts it, from 0, `DEVICE_KEYS` in the family's `keys.ts`, and a short or a long press, short unless given. A
-   * person chooses it in MyHarmony, so it is the recipe's, and only that family reads it.
-   */
-  readonly key?: RecipeDeviceKey;
-  /** The keys a person chose otherwise in this device's own map, device mode's; absent is none. */
-  readonly keys?: readonly RecipeKey[];
-  /**
-   * The device's definition carried in the recipe: the catalogue's record of it and its codeset's
-   * commands, served before any archive, `carriedCatalogue` in `catalogue/carried.ts`. Absent, the build reads the
-   * catalogue entry `device` names from the archive it is given.
-   */
-  readonly definition?: RecipeDefinition;
-  /**
-   * A person's timing for the device, in the catalogue's own member names, `DeviceTiming`, each member
-   * given standing over the catalogue's and every other the catalogue's. Kept apart from `definition` so that fetching
-   * the definition again replaces the catalogue's statement and never the person's. Version 2.
-   */
-  readonly timing?: Partial<DeviceTiming>;
-  /**
-   * A person's statement of the device's inputs, in the catalogue's own shape, `DeviceInputs`: which inputs it has, by
-   * the names an activity chooses one by, with the steps that reach each, and the steps that move between them, `next`,
-   * `previous`, `start` and `finish`. **Member by member, as `timing` is**: each member stated stands over the
-   * definition's, and each one left out keeps the definition's. `list` is stated whole, an empty list for a device with
-   * no input to choose. Kept apart from `definition` so that fetching the definition again replaces nothing a person
-   * chose. Version 2.
-   */
-  readonly inputs?: Partial<DeviceInputs>;
-  /**
-   * A person's choice of how the device is powered: the catalogue's own members, `DevicePower`, each given
-   * standing over the catalogue's, and `alwaysOn`, a device that is never switched off, which the catalogue does not
-   * state. Kept on between activities is `poweredOnBetweenActivities`, the field version 1 has. Version 2.
-   */
-  readonly power?: RecipeDevicePower;
-  /**
-   * A person's choice of how a channel number is entered, in the catalogue's shape, `DeviceChannelTuning`, whose
-   * steps name the device's commands by name. **Member by member, as `timing` is**: each member stated, the digits or
-   * one of the four lists, stands over the catalogue's, and each one left out keeps the catalogue's. Version 2.
-   */
-  readonly channelTuning?: DeviceChannelTuning;
-  /**
-   * The device's screen list in device mode as a person chose it, stated whole: every entry in order, an empty
-   * list for none. Absent is what the family derives. Version 2.
-   */
-  readonly screen?: readonly RecipeScreenCommand[];
-  /**
-   * A person's changes to single commands of the device, by command name: a code replacing the definition's,
-   * the sending part, which is room only: nothing builds it yet, and a command of the definition taken away. Kept apart
-   * from `definition` for the same reason as `timing`, so the definition stays as it came. Version 2.
-   */
-  readonly commands?: Readonly<Record<string, RecipeCommand>>;
-}
-```
-
-One device: what the remote calls it, its catalogue entry as `<manufacturer>/<file>`, and MyHarmony's
-"I want to keep this device on when switching Activities", absent meaning off.
-
-Uses [`RecipeDeviceKey`](#recipedevicekey), [`RecipeKey`](#recipekey), [`RecipeDefinition`](config-types.md#recipedefinition), [`DeviceTiming`](#devicetiming), [`DeviceInputs`](#deviceinputs), [`RecipeDevicePower`](#recipedevicepower), [`DeviceChannelTuning`](#devicechanneltuning), [`RecipeScreenCommand`](#recipescreencommand), [`RecipeCommand`](#recipecommand).
-
-### `RecipeDeviceKey`
-
-```ts
-interface RecipeDeviceKey {
-  readonly place: number;
-  readonly press?: 'short' | 'long';
-}
-```
-
-A device key, [`RecipeDevice.key`](#recipedevice).
-
-### `RecipeDevicePower`
-
-```ts
-interface RecipeDevicePower extends Partial<DevicePower> {
-  readonly alwaysOn?: boolean;
-}
-```
-
-[`RecipeDevice.power`](#recipedevice): the catalogue's power members a person states, and whether the device is always on.
-
-Uses [`DevicePower`](#devicepower).
-
 ### `RecipeError`
 
 ```ts
@@ -503,192 +231,6 @@ class RecipeError extends Error {}
 ```
 
 A recipe that cannot be read, or names a model nothing here can build for.
-
-### `RecipeFavourites`
-
-```ts
-interface RecipeFavourites {
-  readonly device: string;
-  readonly channels: readonly string[];
-}
-```
-
-One device's favourite channels, in the order of the remote's favourite keys: the device by its setup
-name, and each channel as **text**, because Logitech's service holds a channel as text and a leading
-zero is a channel of its own ("07" is not "7"), [`reference/logitech/service.md`](../../logitech/service.md), "Button maps". A digit,
-a dot or a dash only, the characters MyHarmony's favourites screen reads a channel number for.
-
-**Built for the Harmony 300 and 350 alone**, whose build composes them onto the device's map. Every other family's
-build refuses a recipe that states any, since none of them writes a favourite channel, rather than build a
-configuration without what the recipe asked for, and `check` lists them for those models from the same rule,
-[`Family.buildRefusals`](config-types.md#family).
-
-### `RecipeIds`
-
-```ts
-interface RecipeIds {
-  readonly device?: number;
-  readonly activity?: number;
-  readonly sequence?: number;
-}
-```
-
-[`Recipe.highestIds`](#recipe): per kind, the highest number an id of that kind has carried, the toolkit's ids being a letter
-and a number, `d3` a device's, `a2` an activity's, `s1` a sequence's. Three numbers is the smallest record that
-keeps the ids apart without listing every id ever given; a kind absent is one that never had an id past what the
-document holds now. No build reads it, nor needs to: it changes no byte a remote receives.
-
-### `RecipeKey`
-
-```ts
-interface RecipeKey {
-  readonly key: string;
-  readonly press?: RecipePress;
-  readonly action: RecipeKeyAction;
-}
-```
-
-A person's choice for one key, over what the builders derive for it, [`RecipeDevice.keys`](#recipedevice) for a device's own map in
-device mode and [`RecipeActivity.keys`](#recipeactivity) for an activity's: the key by Logitech's word for it, the press, short unless
-given, and what it does instead: a command of any device of the recipe, by the device's name and the command's, a
-sequence of the same owner's screen by its name, or nothing at all. A key not listed keeps what the builders give
-it, so a recipe never copies a default.
-
-**The key is named by its word, `VolumeMute`, `Info`, `Number0`, never by a number.** The words are Logitech's,
-the ones every model's drawing carries, `packages/silhouettes` and `reference/silhouettes/`, and they are the same
-key on every model that has it, where a scan code is a number inside one family's firmware: Mute is scan 9 on a
-Harmony One and another number on a Harmony 650, and a Harmony Touch has no scan codes at all. So a document moved
-to another model still means the same keys, and only the family that builds for the model turns a word into its
-own number, [`Family.recipeKeys`](config-types.md#family). Which words a model takes is the family's to say, and the toolkit asks it,
-`recipe.keyNames`; this module only reads that a key has a name.
-
-Uses [`RecipePress`](#recipepress), [`RecipeKeyAction`](#recipekeyaction).
-
-### `RecipeKeyAction`
-
-```ts
-type RecipeKeyAction =
-  | { readonly device: string; readonly command: string }
-  | { readonly sequence: string }
-  | { readonly nothing: true };
-```
-
-What a key does: a device's command, by the device's name and the command's, one of the activity's sequences,
-or nothing.
-
-### `RecipeModel`
-
-```ts
-interface RecipeModel {
-  readonly name: string;
-  readonly skin?: number;
-}
-```
-
-The model a recipe is for: Logitech's name and the skin where known.
-
-### `RecipePress`
-
-```ts
-type RecipePress = 'short' | 'held' | 'double';
-```
-
-How a key is pressed, wherever a key's choice or a key's place names one: `held` is the long press, a second
-command chosen by how long the key is down, which is a property of the key, and not repeating while held, which is
-the command's, [`reference/how-a-harmony-works.md`](../../how-a-harmony-works.md); `double` is two presses in quick succession, which a Harmony
-Touch's gestures take. `double` is of version 2. Which presses a model has is its family's to say.
-
-### `RecipeScreenCommand`
-
-```ts
-interface RecipeScreenCommand {
-  readonly device: string;
-  readonly command: string;
-  readonly label?: string;
-}
-```
-
-A command entry of a screen list: a device's command, by the device's name and the command's, and in version 2 the
-label the screen shows for it, absent for the command's own name. The steps of a version 1 screen use no label.
-
-### `RecipeScreenItem`
-
-```ts
-type RecipeScreenItem =
-  | RecipeScreenCommand
-  | { readonly sequence: string; readonly steps: readonly RecipeSequenceStep[] }
-  | { readonly sequence: string; readonly steps?: undefined };
-```
-
-One item of an activity's working screen: a device's command by the label that device's own screen
-draws it under, or a sequence, Logitech's "sequence" of MyHarmony. **Two forms of a sequence**: version 1 states
-one where it sits, by its name and its steps, a step sending the command a device's key sends by the key's scan
-code, `keys.md`, or pausing, in tenths of a second; version 2 names one of the activity's own sequences,
-[`RecipeActivity.sequences`](#recipeactivity), whose steps name commands and never a scan, so a document moved to another model means
-the same commands. `steps` is what tells the two apart: present on the first form, never on the second.
-
-Uses [`RecipeScreenCommand`](#recipescreencommand), [`RecipeSequenceStep`](#recipesequencestep).
-
-### `RecipeSending`
-
-```ts
-interface RecipeSending {
-  readonly copies?: number;
-  readonly heldPaceMs?: number;
-  readonly leadInMs?: number;
-}
-```
-
-How one command is sent, where a person tuned it over what its code states: the copies of the code in the first
-block, the pace of the held block in milliseconds, and the silence before the first block in milliseconds, the lead
-in the compiled families' composers already take per command. **Room only**: the place is in the document so its
-shape does not move again, and no build reads it.
-
-### `RecipeSequence`
-
-```ts
-interface RecipeSequence {
-  readonly id?: string;
-  readonly name: string;
-  readonly steps: readonly RecipeCommandStep[];
-}
-```
-
-A named sequence an activity owns: its id in the document, which the toolkit gives it as it gives a device's,
-its name, and its steps, at least one of them sending a command. It draws on its activity's devices; a key, a
-screen item and an extra step of the same activity name it. Version 2.
-
-Uses [`RecipeCommandStep`](#recipecommandstep).
-
-### `RecipeSequenceStep`
-
-```ts
-type RecipeSequenceStep = { readonly device: string; readonly scan: number } | { readonly pause: number };
-```
-
-One step of a sequence as version 1 states it: a device's key by its scan code, or a pause.
-
-### `RecipeSetting`
-
-```ts
-type RecipeSetting = string | number | boolean;
-```
-
-One setting's value, [`Recipe.settings`](#recipe).
-
-### `RecipeTarget` (type)
-
-```ts
-interface RecipeTarget {
-  readonly skin: number;
-  readonly model: Model;
-  readonly family: Family;
-}
-```
-
-The model a recipe names, its skin and its definition, and the family that builds for it.
-
-Uses [`Model`](base.md#model), [`Family`](config-types.md#family-type).
 
 ### `recipeTarget`
 
@@ -3106,6 +2648,539 @@ interface ScreenVariant {
 One way a page can look, and the choices in its program that give it.
 
 Uses [`RenderedPage`](#renderedpage), [`ScreenChoice`](#screenchoice).
+
+## Our record
+
+What a configuration we built says about itself, the document it was built from among it, read back off a configuration as `ourRecord(parse(bytes))`; undefined on one that carries none.
+
+### `OUR_RECORD_MAX_BYTES`
+
+```ts
+const OUR_RECORD_MAX_BYTES = 0x10000
+```
+
+The most bytes a record may take, the mark to the padding's end.
+
+### `OurRecord` (type)
+
+```ts
+interface OurRecord {
+  readonly version: number;
+  readonly sdkVersion: string;
+  readonly document: unknown;
+  readonly size: number;
+}
+```
+
+What a configuration of ours carries, read back: the record's own version, the FHSDK's version that
+built it, and the document it was built from, as the application handed it to the build, parsed
+again. `size` is the record's bytes in the configuration.
+
+### `ourRecord`
+
+```ts
+function ourRecord(c: Container): OurRecord | undefined
+```
+
+**The record `c` carries**, read back, or undefined where it carries none: a configuration with
+nothing between its name tree and base slot 1, Logitech's among them, one whose bytes there are not
+marked as ours, and one whose record an edit retired. A record that is marked as ours and does not
+read, damaged or of a newer version, is refused with [`OurRecordError`](#ourrecorderror) rather than read as none,
+since a document an application rebuilds from has to be the one that was built.
+
+Uses [`Container`](#container), [`OurRecord`](#ourrecord-type).
+
+### `OurRecordError`
+
+```ts
+class OurRecordError extends Error {}
+```
+
+A record that is marked as ours and cannot be read, damaged or of a version newer than this FHSDK
+reads, and a document that cannot be carried.
+
+### `Recipe`
+
+```ts
+interface Recipe {
+  /**
+   * The version of the recipe's format, a whole number from 1; absent is 1. It moves when a field changes meaning,
+   * so that a document saved by an older application is brought up on opening rather than misread.
+   */
+  readonly version?: number;
+  readonly about?: string;
+  readonly model: RecipeModel;
+  readonly devices: readonly RecipeDevice[];
+  readonly activities: readonly RecipeActivity[];
+  /** Favourite channels, per device; absent is none. */
+  readonly favourites?: readonly RecipeFavourites[];
+  /**
+   * The model's family's choices over its defaults, the look among them, `FourSlotChoices` for a Harmony 600, 650 or
+   * 700 and `OneChoices` for a Harmony One. Read by the family, which refuses one it does not make. **Never the remote's
+   * own settings**, which are `settings` on every model, and which the family refuses here as choices it does not make.
+   */
+  readonly choices?: Readonly<Record<string, unknown>>;
+  /**
+   * The protocol definitions the carried devices' commands are written in, as the archive's protocol files hold
+   * them; served before the archive's, by name.
+   */
+  readonly protocols?: readonly Readonly<Record<string, unknown>>[];
+  /**
+   * The remote's own settings a person chose, by the names the model's family gives them, each a text, a number
+   * or true or false; absent is the family's defaults. Which names there are is the family's to say: a Harmony Touch's
+   * seven rows, a Harmony One's `GlowTime`, `startupAssistant` and `welcomeTour`, a Harmony 600, 650 or 700's
+   * `GlowTime`, `TiltSensor` and `RemoteAssistant`. Version 2.
+   */
+  readonly settings?: Readonly<Record<string, RecipeSetting>>;
+  /**
+   * The highest number the toolkit has given an id of each kind, so that an id is never given twice: a device added
+   * after one was removed takes a new number, and nothing keyed by the old id, a favourite on a Harmony Touch among
+   * them, passes to it. Version 2. See `RecipeIds`.
+   */
+  readonly highestIds?: RecipeIds;
+}
+```
+
+A recipe. The activities are in the order the activity menu lists them.
+
+Uses [`RecipeModel`](#recipemodel), [`RecipeDevice`](#recipedevice), [`RecipeActivity`](#recipeactivity), [`RecipeFavourites`](#recipefavourites), [`RecipeSetting`](#recipesetting), [`RecipeIds`](#recipeids).
+
+### `RecipeActivity`
+
+```ts
+interface RecipeActivity {
+  /** The activity's id in this document, as `RecipeDevice.id` is a device's. */
+  readonly id?: string;
+  readonly name: string;
+  readonly type: string;
+  /**
+   * The devices it uses. **None is allowed and kept**: an activity with no device stays in the document,
+   * and every build and sync leaves it out and says so, `leftOutBecause`, until a device is added.
+   */
+  readonly devices: readonly RecipeActivityDevice[];
+  readonly screen?: readonly RecipeScreenItem[];
+  /** The keys a person chose otherwise in this activity's map; absent is none. */
+  readonly keys?: readonly RecipeKey[];
+  /**
+   * The screen the activity opens on, by the word the model's family names it by; absent is the family's
+   * default. Which words there are is the family's to say, so this reader takes any. Version 2.
+   */
+  readonly opensOn?: string;
+  /**
+   * Whether this activity shows the favourite channels, at most one activity of a document saying true. A favourite
+   * belongs to the device whose codes tune it, and the activity shows those of the device it changes channels with,
+   * its `ChannelChanging` role, so the mark shows nothing while the activity has no such device, and nothing while it
+   * is switched off or uses no device, since a build leaves it out. Absent and false alike leave this activity showing
+   * none, and no rule gives them to another. Version 2.
+   */
+  readonly favourites?: boolean;
+  /**
+   * The order the activity switches its devices on and off in, by their names: every device of the activity once.
+   * Absent is the family's default. Version 2.
+   */
+  readonly powerOrder?: readonly string[];
+  /** Extra steps when the activity starts; absent is none. Version 2. */
+  readonly start?: readonly RecipeActivityStep[];
+  /** Extra steps when the activity ends; absent is none. Version 2. */
+  readonly end?: readonly RecipeActivityStep[];
+  /** The activity's own sequences, each named once within it. Version 2. */
+  readonly sequences?: readonly RecipeSequence[];
+  /**
+   * **Switched off**: stated only as `false`, since an activity is on unless it says otherwise, and a
+   * field stating what holds anyway is said by leaving it out. A person switches an activity off on purpose, to keep it
+   * in the document without giving it to the remote: every build leaves it out, `takingPart`, before any family builds,
+   * and says which it left out. Kept apart from everything else about the activity, so switching it on again gives back
+   * the activity it was, under the same id. Version 2.
+   */
+  readonly enabled?: false;
+  /**
+   * **Needs attention**: why a change may have left the activity in a state the person does not want,
+   * one reason or more, each as data an application words itself, `RecipeAttention`. **Stored, because it cannot be
+   * worked out again**: once a device is removed, nothing left in the document says what the activity's keys did with
+   * it. It changes no build: an activity needing attention is built and synced as it is, since it is never invalid. The
+   * toolkit sets it when a device the activity used is removed, and an application clears it by one call. Version 2.
+   */
+  readonly attention?: readonly RecipeAttention[];
+}
+```
+
+One activity: its name, MyHarmony's type, its devices, and its working screen's items in order, which
+a person chooses and the compile does not derive. Absent or empty is a screen with no item.
+
+Uses [`RecipeActivityDevice`](#recipeactivitydevice), [`RecipeScreenItem`](#recipescreenitem), [`RecipeKey`](#recipekey), [`RecipeActivityStep`](#recipeactivitystep), [`RecipeSequence`](#recipesequence), [`RecipeAttention`](config-types.md#recipeattention).
+
+### `RecipeActivityDevice`
+
+```ts
+interface RecipeActivityDevice {
+  readonly device: string;
+  readonly input?: string;
+  readonly roles: readonly ActivityRoleName[];
+}
+```
+
+One device's part in an activity: the input it is switched to, by the catalogue's name, and its roles.
+
+Uses [`ActivityRoleName`](#activityrolename).
+
+### `RecipeActivityStep`
+
+```ts
+type RecipeActivityStep = RecipeCommandStep | { readonly sequence: string } | RecipeChannelStep;
+```
+
+One step an activity takes at its start or its end beyond what its devices need anyway: a device's command, a
+pause in tenths of a second, one of the activity's sequences by its name, or a channel tuned through a device,
+[`RecipeChannelStep`](#recipechannelstep). The first three are the toolkit's `ActivityStep`'s; the channel is the document's alone, since
+the toolkit's step has no channel. Devices by name, since the recipe names a device by its name underneath. Version 2.
+
+Uses [`RecipeCommandStep`](#recipecommandstep), [`RecipeChannelStep`](#recipechannelstep).
+
+### `RecipeChannelStep`
+
+```ts
+interface RecipeChannelStep {
+  readonly device: string;
+  readonly channel: string;
+}
+```
+
+A channel tuned through one of the activity's devices as a step at its start or its end: the channel's digits
+**as text**, so a leading zero survives, as a favourite channel's does, and the device tunes it the way its channel
+tuning says. A step of the activity's own and never of a sequence: a Harmony Touch, the one remote whose documents
+were measured holding one, keeps a channel step among an activity's start steps, and its engine skips a sequence's
+step of any kind but a command or a pause, [`reference/architectures/harmony-touch/activities-and-buttons.md`](../../architectures/harmony-touch/activities-and-buttons.md). Version 2.
+
+### `RecipeCommand`
+
+```ts
+interface RecipeCommand {
+  readonly code?: RecipeCommandCode;
+  readonly sending?: RecipeSending;
+  /**
+   * **Taken away**: the definition has this command and the person does not want it. Stated only as `true`, and
+   * alone, since a command taken away has no code and is not sent. The definition is left as it came, so fetching it
+   * again keeps the command taken away, and dropping the mark gives the command back. A device's commands, its default
+   * keys and screen among them, are its definition's without the ones taken away, `removedCommands`. Version 2.
+   */
+  readonly removed?: true;
+}
+```
+
+One command a person changed, [`RecipeDevice.commands`](#recipedevice): a code of its own, how it is sent, or both; or, for a command
+of the device's definition, the mark that it is taken away.
+
+Uses [`RecipeCommandCode`](#recipecommandcode), [`RecipeSending`](#recipesending).
+
+### `RecipeCommandCode`
+
+```ts
+type RecipeCommandCode = { readonly keycode: string } | { readonly learned: readonly Pulse[] };
+```
+
+A code for one command: the catalogue's own notation, or pulses learned from the device's original remote. The toolkit's `CommandCode` is this.
+
+Uses [`Pulse`](#pulse).
+
+### `RecipeCommandStep`
+
+```ts
+type RecipeCommandStep = { readonly device: string; readonly command: string } | { readonly pause: number };
+```
+
+One step of a version 2 sequence: a device's command by the device's name and the command's, or a pause in
+tenths of a second, as the toolkit's `SequenceStep` and the version 1 steps count a pause.
+
+### `RecipeDevice`
+
+```ts
+interface RecipeDevice {
+  /**
+   * The device's id in this document, which the toolkit gives it and addresses it by, `recipe/toolkit.ts`: kept
+   * through every rename, so an application's selection and undo never hold a name. Absent in a recipe written by
+   * hand, which the toolkit's `open` gives one; the builders do not read it.
+   */
+  readonly id?: string;
+  readonly name: string;
+  readonly device: string;
+  readonly poweredOnBetweenActivities?: boolean;
+  /**
+   * The device key it goes on, on a remote with a key per device and no screen, the Harmony 300 and 350: the key's
+   * place as `DevicePlace` counts it, from 0, `DEVICE_KEYS` in the family's `keys.ts`, and a short or a long press, short unless given. A
+   * person chooses it in MyHarmony, so it is the recipe's, and only that family reads it.
+   */
+  readonly key?: RecipeDeviceKey;
+  /** The keys a person chose otherwise in this device's own map, device mode's; absent is none. */
+  readonly keys?: readonly RecipeKey[];
+  /**
+   * The device's definition carried in the recipe: the catalogue's record of it and its codeset's
+   * commands, served before any archive, `carriedCatalogue` in `catalogue/carried.ts`. Absent, the build reads the
+   * catalogue entry `device` names from the archive it is given.
+   */
+  readonly definition?: RecipeDefinition;
+  /**
+   * A person's timing for the device, in the catalogue's own member names, `DeviceTiming`, each member
+   * given standing over the catalogue's and every other the catalogue's. Kept apart from `definition` so that fetching
+   * the definition again replaces the catalogue's statement and never the person's. Version 2.
+   */
+  readonly timing?: Partial<DeviceTiming>;
+  /**
+   * A person's statement of the device's inputs, in the catalogue's own shape, `DeviceInputs`: which inputs it has, by
+   * the names an activity chooses one by, with the steps that reach each, and the steps that move between them, `next`,
+   * `previous`, `start` and `finish`. **Member by member, as `timing` is**: each member stated stands over the
+   * definition's, and each one left out keeps the definition's. `list` is stated whole, an empty list for a device with
+   * no input to choose. Kept apart from `definition` so that fetching the definition again replaces nothing a person
+   * chose. Version 2.
+   */
+  readonly inputs?: Partial<DeviceInputs>;
+  /**
+   * A person's choice of how the device is powered: the catalogue's own members, `DevicePower`, each given
+   * standing over the catalogue's, and `alwaysOn`, a device that is never switched off, which the catalogue does not
+   * state. Kept on between activities is `poweredOnBetweenActivities`, the field version 1 has. Version 2.
+   */
+  readonly power?: RecipeDevicePower;
+  /**
+   * A person's choice of how a channel number is entered, in the catalogue's shape, `DeviceChannelTuning`, whose
+   * steps name the device's commands by name. **Member by member, as `timing` is**: each member stated, the digits or
+   * one of the four lists, stands over the catalogue's, and each one left out keeps the catalogue's. Version 2.
+   */
+  readonly channelTuning?: DeviceChannelTuning;
+  /**
+   * The device's screen list in device mode as a person chose it, stated whole: every entry in order, an empty
+   * list for none. Absent is what the family derives. Version 2.
+   */
+  readonly screen?: readonly RecipeScreenCommand[];
+  /**
+   * A person's changes to single commands of the device, by command name: a code replacing the definition's,
+   * the sending part, which is room only: nothing builds it yet, and a command of the definition taken away. Kept apart
+   * from `definition` for the same reason as `timing`, so the definition stays as it came. Version 2.
+   */
+  readonly commands?: Readonly<Record<string, RecipeCommand>>;
+}
+```
+
+One device: what the remote calls it, its catalogue entry as `<manufacturer>/<file>`, and MyHarmony's
+"I want to keep this device on when switching Activities", absent meaning off.
+
+Uses [`RecipeDeviceKey`](#recipedevicekey), [`RecipeKey`](#recipekey), [`RecipeDefinition`](config-types.md#recipedefinition), [`DeviceTiming`](#devicetiming), [`DeviceInputs`](#deviceinputs), [`RecipeDevicePower`](#recipedevicepower), [`DeviceChannelTuning`](#devicechanneltuning), [`RecipeScreenCommand`](#recipescreencommand), [`RecipeCommand`](#recipecommand).
+
+### `RecipeDeviceKey`
+
+```ts
+interface RecipeDeviceKey {
+  readonly place: number;
+  readonly press?: 'short' | 'long';
+}
+```
+
+A device key, [`RecipeDevice.key`](#recipedevice).
+
+### `RecipeDevicePower`
+
+```ts
+interface RecipeDevicePower extends Partial<DevicePower> {
+  readonly alwaysOn?: boolean;
+}
+```
+
+[`RecipeDevice.power`](#recipedevice): the catalogue's power members a person states, and whether the device is always on.
+
+Uses [`DevicePower`](#devicepower).
+
+### `RecipeFavourites`
+
+```ts
+interface RecipeFavourites {
+  readonly device: string;
+  readonly channels: readonly string[];
+}
+```
+
+One device's favourite channels, in the order of the remote's favourite keys: the device by its setup
+name, and each channel as **text**, because Logitech's service holds a channel as text and a leading
+zero is a channel of its own ("07" is not "7"), [`reference/logitech/service.md`](../../logitech/service.md), "Button maps". A digit,
+a dot or a dash only, the characters MyHarmony's favourites screen reads a channel number for.
+
+**Built for the Harmony 300 and 350 alone**, whose build composes them onto the device's map. Every other family's
+build refuses a recipe that states any, since none of them writes a favourite channel, rather than build a
+configuration without what the recipe asked for, and `check` lists them for those models from the same rule,
+[`Family.buildRefusals`](config-types.md#family).
+
+### `RecipeIds`
+
+```ts
+interface RecipeIds {
+  readonly device?: number;
+  readonly activity?: number;
+  readonly sequence?: number;
+}
+```
+
+[`Recipe.highestIds`](#recipe): per kind, the highest number an id of that kind has carried, the toolkit's ids being a letter
+and a number, `d3` a device's, `a2` an activity's, `s1` a sequence's. Three numbers is the smallest record that
+keeps the ids apart without listing every id ever given; a kind absent is one that never had an id past what the
+document holds now. No build reads it, nor needs to: it changes no byte a remote receives.
+
+### `RecipeKey`
+
+```ts
+interface RecipeKey {
+  readonly key: string;
+  readonly press?: RecipePress;
+  readonly action: RecipeKeyAction;
+}
+```
+
+A person's choice for one key, over what the builders derive for it, [`RecipeDevice.keys`](#recipedevice) for a device's own map in
+device mode and [`RecipeActivity.keys`](#recipeactivity) for an activity's: the key by Logitech's word for it, the press, short unless
+given, and what it does instead: a command of any device of the recipe, by the device's name and the command's, a
+sequence of the same owner's screen by its name, or nothing at all. A key not listed keeps what the builders give
+it, so a recipe never copies a default.
+
+**The key is named by its word, `VolumeMute`, `Info`, `Number0`, never by a number.** The words are Logitech's,
+the ones every model's drawing carries, `packages/silhouettes` and `reference/silhouettes/`, and they are the same
+key on every model that has it, where a scan code is a number inside one family's firmware: Mute is scan 9 on a
+Harmony One and another number on a Harmony 650, and a Harmony Touch has no scan codes at all. So a document moved
+to another model still means the same keys, and only the family that builds for the model turns a word into its
+own number, [`Family.recipeKeys`](config-types.md#family). Which words a model takes is the family's to say, and the toolkit asks it,
+`recipe.keyNames`; this module only reads that a key has a name.
+
+Uses [`RecipePress`](#recipepress), [`RecipeKeyAction`](#recipekeyaction).
+
+### `RecipeKeyAction`
+
+```ts
+type RecipeKeyAction =
+  | { readonly device: string; readonly command: string }
+  | { readonly sequence: string }
+  | { readonly nothing: true };
+```
+
+What a key does: a device's command, by the device's name and the command's, one of the activity's sequences,
+or nothing.
+
+### `RecipeModel`
+
+```ts
+interface RecipeModel {
+  readonly name: string;
+  readonly skin?: number;
+}
+```
+
+The model a recipe is for: Logitech's name and the skin where known.
+
+### `RecipePress`
+
+```ts
+type RecipePress = 'short' | 'held' | 'double';
+```
+
+How a key is pressed, wherever a key's choice or a key's place names one: `held` is the long press, a second
+command chosen by how long the key is down, which is a property of the key, and not repeating while held, which is
+the command's, [`reference/how-a-harmony-works.md`](../../how-a-harmony-works.md); `double` is two presses in quick succession, which a Harmony
+Touch's gestures take. `double` is of version 2. Which presses a model has is its family's to say.
+
+### `RecipeScreenCommand`
+
+```ts
+interface RecipeScreenCommand {
+  readonly device: string;
+  readonly command: string;
+  readonly label?: string;
+}
+```
+
+A command entry of a screen list: a device's command, by the device's name and the command's, and in version 2 the
+label the screen shows for it, absent for the command's own name. The steps of a version 1 screen use no label.
+
+### `RecipeScreenItem`
+
+```ts
+type RecipeScreenItem =
+  | RecipeScreenCommand
+  | { readonly sequence: string; readonly steps: readonly RecipeSequenceStep[] }
+  | { readonly sequence: string; readonly steps?: undefined };
+```
+
+One item of an activity's working screen: a device's command by the label that device's own screen
+draws it under, or a sequence, Logitech's "sequence" of MyHarmony. **Two forms of a sequence**: version 1 states
+one where it sits, by its name and its steps, a step sending the command a device's key sends by the key's scan
+code, `keys.md`, or pausing, in tenths of a second; version 2 names one of the activity's own sequences,
+[`RecipeActivity.sequences`](#recipeactivity), whose steps name commands and never a scan, so a document moved to another model means
+the same commands. `steps` is what tells the two apart: present on the first form, never on the second.
+
+Uses [`RecipeScreenCommand`](#recipescreencommand), [`RecipeSequenceStep`](#recipesequencestep).
+
+### `RecipeSending`
+
+```ts
+interface RecipeSending {
+  readonly copies?: number;
+  readonly heldPaceMs?: number;
+  readonly leadInMs?: number;
+}
+```
+
+How one command is sent, where a person tuned it over what its code states: the copies of the code in the first
+block, the pace of the held block in milliseconds, and the silence before the first block in milliseconds, the lead
+in the compiled families' composers already take per command. **Room only**: the place is in the document so its
+shape does not move again, and no build reads it.
+
+### `RecipeSequence`
+
+```ts
+interface RecipeSequence {
+  readonly id?: string;
+  readonly name: string;
+  readonly steps: readonly RecipeCommandStep[];
+}
+```
+
+A named sequence an activity owns: its id in the document, which the toolkit gives it as it gives a device's,
+its name, and its steps, at least one of them sending a command. It draws on its activity's devices; a key, a
+screen item and an extra step of the same activity name it. Version 2.
+
+Uses [`RecipeCommandStep`](#recipecommandstep).
+
+### `RecipeSequenceStep`
+
+```ts
+type RecipeSequenceStep = { readonly device: string; readonly scan: number } | { readonly pause: number };
+```
+
+One step of a sequence as version 1 states it: a device's key by its scan code, or a pause.
+
+### `RecipeSetting`
+
+```ts
+type RecipeSetting = string | number | boolean;
+```
+
+One setting's value, [`Recipe.settings`](#recipe).
+
+### `RecipeTarget` (type)
+
+```ts
+interface RecipeTarget {
+  readonly skin: number;
+  readonly model: Model;
+  readonly family: Family;
+}
+```
+
+The model a recipe names, its skin and its definition, and the family that builds for it.
+
+Uses [`Model`](base.md#model), [`Family`](config-types.md#family-type).
+
+### `SDK_VERSION`
+
+```ts
+const SDK_VERSION = '0.0.0'
+```
+
+The FHSDK's version, which every record states: the version the libraries' packages carry. It is
+`0.0.0` until the first numbered release.
 
 ## Reading a configuration
 

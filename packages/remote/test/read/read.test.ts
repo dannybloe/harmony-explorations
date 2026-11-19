@@ -10,7 +10,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { decodePayload, parse } from '@freeharmony-sdk/config/node';
+import { buildFromRecipe, decodePayload, parse, SDK_VERSION } from '@freeharmony-sdk/config/node';
+import { ourRecordExtent, TRAILER_CHECKSUM_OFFSET, trailerChecksum } from '@freeharmony-sdk/config/internal';
 import { load, skipUnless } from '@freeharmony-sdk/lab';
 
 import { PROFILES, profileFor, ReadError, readConfig, type ConfigReader, type RemoteProfile } from '../../src/index.ts';
@@ -398,3 +399,52 @@ test('a window that never answers fails the read rather than being retried forev
     assert.equal(flaky.asked.filter((a) => a.address === failAt).length, MAX_WINDOW_RETRIES + 1,
       'the budget is attempts in total, not retries after an unlimited first go');
   });
+
+/**
+ * **Our record, read off the remote with the configuration**, decision 48: a build of ours read back gives the
+ * document it was built from, a configuration without one gives none, and a record marked as ours that does not read
+ * is said beside a read that is otherwise good, never read as none. The fake serves each model's build as the one
+ * build gives it, at the address the remote maps it at, so the read finds the record by the same route it would on
+ * the cable: the Harmony One by its own product id, the 600, 650 and 700 by the one they share.
+ */
+test('a configuration of ours read off a remote gives back the document it was built from', async () => {
+  proves(3, ['harmony-one', 'harmony-600', 'harmony-650', 'harmony-700']);
+  const models = [
+    ['Harmony One', 54, ONE],
+    ['Harmony 600', 71, H600],
+    ['Harmony 650', 72, H600],
+    ['Harmony 700', 66, H600],
+  ] as const;
+  for (const [name, skin, product] of models) {
+    const json = { model: { name, skin }, devices: [], activities: [] };
+    const profile = profileFor(product);
+    const built = buildFromRecipe(json, { builtAt: '2026-11-18T12:00:00' });
+    assert.equal(built.kind, 'configuration');
+    const bytes = (built as { bytes: Uint8Array }).bytes;
+    const read = await readConfig(fakeRemote(bytes, profile).reader, profile);
+    assert.deepEqual(read.record?.document, json, name);
+    assert.equal(read.recordUnreadable, undefined, name);
+  }
+
+  // The control: the same build with the record left out reads as carrying none.
+  const json = { model: { name: 'Harmony 600', skin: 71 }, devices: [], activities: [] };
+  const profile = profileFor(H600);
+  const plain = buildFromRecipe(json, { builtAt: '2026-11-18T12:00:00', record: false }) as { bytes: Uint8Array };
+  const none = await readConfig(fakeRemote(plain.bytes, profile).reader, profile);
+  assert.equal(none.record, undefined);
+  assert.equal(none.recordUnreadable, undefined);
+
+  // A record whose CRC-32 no longer matches its text, the trailer summed again so the read itself is good: the read
+  // goes through and says why the record does not read.
+  const damaged = (buildFromRecipe(json, { builtAt: '2026-11-18T12:00:00' }) as { bytes: Uint8Array }).bytes.slice();
+  const c = parse(damaged);
+  const at = c.blobOffset + ourRecordExtent(c)!.start;
+  // The CRC follows the mark, the version, the length, the FHSDK's version and the text's length.
+  damaged[at + 8 + 1 + 3 + 1 + SDK_VERSION.length + 4]! ^= 0x01;
+  const sum = trailerChecksum(damaged);
+  damaged[damaged.length - TRAILER_CHECKSUM_OFFSET] = sum & 0xff;
+  damaged[damaged.length - TRAILER_CHECKSUM_OFFSET + 1] = sum >> 8;
+  const unreadable = await readConfig(fakeRemote(damaged, profile).reader, profile);
+  assert.equal(unreadable.record, undefined);
+  assert.match(unreadable.recordUnreadable ?? '', /does not match its CRC-32/);
+});

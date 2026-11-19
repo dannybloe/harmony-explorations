@@ -27,8 +27,13 @@ const BUILT_AT = '2026-11-09T12:00:00';
 
 const empty = (name: string, skin: number): unknown => ({ model: { name, skin }, devices: [], activities: [] });
 
+/**
+ * The configuration as the family builds it, our record left out: the record carries the document whole, so it differs
+ * wherever two documents differ, even two that build the same configuration, as a document with every choice stated at
+ * its default and one stating none. What the record adds is held by `ourrecord.test.ts` beside this file.
+ */
 function bytesOf(json: unknown): Uint8Array {
-  const built = buildFromRecipe(json, { builtAt: BUILT_AT });
+  const built = buildFromRecipe(json, { builtAt: BUILT_AT, record: false });
   assert.equal(built.kind, 'configuration');
   return (built as { bytes: Uint8Array }).bytes;
 }

@@ -106,6 +106,10 @@ export { readRecipe, recipeTarget, RecipeError, RECIPE_VERSION } from './recipe/
 // the family chosen by the recipe's model.
 export { buildFromRecipe, builtDigest, unstatedChoices } from './families/fromrecipe.ts';
 export type { BuildSources, Built, LeftOutActivity, LeftOutReason, TouchAccount } from './families/fromrecipe.ts';
+// Our record: what a configuration we built says about itself, the document it was built from among it,
+// read back off a configuration as `ourRecord(parse(bytes))`; undefined on one that carries none.
+export { OUR_RECORD_MAX_BYTES, OurRecordError, SDK_VERSION, ourRecord } from './container/ourrecord.ts';
+export type { OurRecord } from './container/ourrecord.ts';
 export type {
   Recipe,
   RecipeActivity,

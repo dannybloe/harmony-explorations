@@ -25,6 +25,14 @@ import { oneFromRecipe, oneNameRefusal } from './fromrecipe.ts';
 import { ONE_RECIPE_KEYS } from './recipekeys.ts';
 import { ONE_MAPS } from './recipemaps.ts';
 
+/**
+ * The Harmony One's firmware builds on which our record may be written, `Family.recordReadOn`: 3.4, the build whose
+ * section seeker, `0x2BA76`, is called for raw slots 2 to 19 and never 0 or 1, and whose one routine that addresses
+ * the container's header from a constant, `0x2BA2C`, is called by the seeker and by the validator alone. Skin 59, the
+ * One EMEA, beside 54, since a Harmony One reporting 54 ran configurations stating 59.
+ */
+export const ONE_RECORD_READ_ON: Readonly<Record<number, readonly string[]>> = { 54: ['3.4'], 59: ['3.4'] };
+
 export const ONE: Family<OneChoices> = {
   kind: 'compiled',
   name: 'the Harmony One',
@@ -64,6 +72,8 @@ export const ONE: Family<OneChoices> = {
   composedSkins: new Set([54]),
   // The configuration a recipe describes, from nothing, plan 014.
   fromRecipe: oneFromRecipe,
+  // Where our record is written, decision 48.
+  recordReadOn: ONE_RECORD_READ_ON,
   nameRefusal: oneNameRefusal,
   buildRefusals: (recipe, _skin, catalogue) => screenFamilyRefusals(recipe, catalogue, ONE_HARD_KEYS),
   // The document's choices with the members its settings set. Composing keeps every value a setting takes, since a

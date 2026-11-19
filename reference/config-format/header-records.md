@@ -79,6 +79,70 @@ A level 1 name is three parts, `<label>_<qualifier>_<values>`:
 No firmware routine reads this section, so the correspondence with base slot 13 rests on the index and
 the range agreeing, not on a consumer.[^s81]
 
+### No build read reaches base slot 0
+
+**On every firmware build read for it, no read found in the code reaches base slot 0, and the trailer checksum crosses
+it.** Each of these programs reaches a configuration's header through one routine that sets the read address to the container's
+start plus an offset held in one variable, and three things hold on every image:[^t-slot-0-unread]
+
+1. **The section seeker is never asked for raw slot 0 or 1.** It computes `0x0B + 4 * slot`, and every call site
+   stores a literal slot just before the call: raw slots 2 to 19 but 8 on the Harmony One, 3 to 17 on the
+   Harmony 600, 650 and 700, and 3 to 12 on the Harmony 300 and 350.
+2. **The header routine is called by the seeker and the boot validator alone**, six call sites, the validator's
+   five with offsets 0, the end marker's, 4, 4 and 0. So the pointers at `0x0B` and `0x0F` are read by nothing
+   that names them.
+3. **Nothing else names the container's start from a constant**: every other read of a configuration starts
+   from an address taken from data, a pointer the configuration states or a position saved from an earlier read.
+
+The one read that crosses base slot 0's bytes is the validator's trailer checksum, which sums every word from
+the start to `end_addr` and interprets none.[^t-slot-0-unread]
+
+| build | section seeker | header routine |
+|---|---|---|
+| Harmony One 3.4 | `0x2BA76` | `0x2BA2C` |
+| Harmony 600 0.2 and Harmony 650 0.2 | `0x18020` | `0x18008` |
+| Harmony 650 0.4 | `0x10B72` | `0x10B5A` |
+| Harmony 700 2.5 | `0x182E8` | `0x182D0` |
+| Harmony 700 2.8 | `0x10B92` | `0x10B7A` |
+| Harmony 300 and 350 1.4, as packaged and as read off a remote | `0x10BCE` | `0x10BBA` |
+
+**What it does not show.** An address assembled in data memory from constants would escape the third check, so on
+the five Harmony 600, 650 and 700 builds every variable later moved into the table pointer's top byte was scanned for
+a stored constant start. Each build has one, a 3 that is the first of the light levels' fallback, 3, 5, 10 and 32, in
+a scratch byte the handlers that read an address operand share; those handlers fill it with the address the
+configuration states, or the position being read, before it reaches the table pointer, so the 3 never becomes an
+address.[^t-slot-0-unread] The Harmony One and the Harmony 300 and 350 were not scanned this way,[^unchecked] and
+where a configuration states an address, it is the configuration that decides what it reaches. On the
+Harmony 525 the seeker is never asked for raw slot 0 or 1 either,[^s274] and its header routine is not read for
+this; the Harmony 880, 885, 890 and 895 are not read for it at all.[^unchecked]
+
+### Our record, after the tree
+
+**A configuration this project builds carries a record of its own in base slot 0, after the tree's `0xBEEF` and
+before base slot 1**, and only for a model whose firmware builds are listed above: what built it, and the
+document it was built from, whole, so that reading it back off a remote gives that document again.[^d48] The tree
+is left as Logitech's software writes it, so a reader that walks the frame by its own length never meets it, and
+base slot 1's pointer lands after the record rather than on the tree's terminator. A configuration without one,
+Logitech's among them, holds nothing between the two.[^s15]
+
+```
++0x00  char[8]  "FHSDKREC"      the mark
++0x08  u8       1               the record's own version
++0x09  u24      length          bytes from +0x0C to the record's end
++0x0C  u8       n               the length of the FHSDK's version
++0x0D  char[n]  version         printable ASCII
+       u32      text length     the document's JSON, in UTF-8 bytes
+       u32      CRC-32          of those bytes
+       u16      k               how many pieces the text is deflated in
+       k times  u16 size, then a raw deflate stream of up to 32768 bytes of the text
+       0 to 15  zero bytes, so the whole record is a multiple of 16 bytes
+```
+
+Little endian, as the rest of the container. The whole record is at most 64 KiB, a bound of this project's
+rather than the format's, since nothing on the remote bounds base slot 0; a document of seven devices takes about
+8 KB.[^d48] **It never identifies a unit**: the same file can sit on two remotes, so the record says
+who built a configuration and from what, and nothing about which remote holds it.[^d47]
+
 ## Base slot 1: the architecture record
 
 Seven bytes, and the only place a configuration states which remote it is for. A configuration read off
@@ -301,3 +365,7 @@ one Harmony One before and after a sync with Logitech's service, is ordered corr
 [^t-885-stamp]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_stamp.py)
 [^t-885-stamp-c]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_stamp.py)
 [^t-885-stamp-client]: Stated by Logitech, in their client. [The test](../../tests/harmony_880_885/test_harmony_885_stamp.py)
+[^s274]: Read in the firmware. [Section 274](../../docs/findings.md#s274)
+[^t-slot-0-unread]: Read in the firmware. [The test](../../tests/firmware/test_base_slot_0_unread.py)
+[^d47]: Chosen by this project. [Decision 47](../../docs/decisions.md#d47)
+[^d48]: Chosen by this project. [Decision 48](../../docs/decisions.md#d48)

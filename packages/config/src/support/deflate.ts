@@ -701,12 +701,21 @@ class BitsIn {
   }
 }
 
-/** The output, grown as it fills. */
+/** The output, grown as it fills, and refused past `limit` bytes. */
 class BytesOut {
   bytes = new Uint8Array(1 << 16);
   length = 0;
 
+  readonly limit: number;
+
+  constructor(limit: number = Infinity) {
+    this.limit = limit;
+  }
+
   room(more: number): void {
+    // A bound a caller sets on what a stream may inflate to, so a few bytes that claim gigabytes are refused as the
+    // output passes it rather than after the memory is spent.
+    if (this.length + more > this.limit) throw new InflateError(`the stream inflates past ${this.limit} bytes`);
     if (this.length + more <= this.bytes.length) return;
     let size = this.bytes.length * 2;
     while (size < this.length + more) size *= 2;
@@ -762,9 +771,14 @@ function dynamicCodes(input: BitsIn): { readonly literals: Decoding; readonly di
 }
 
 /** The raw stream starting at `at`, inflated, and the byte after its last block. */
-function inflateFrom(stream: Uint8Array, at: number): { readonly out: Uint8Array; readonly end: number } {
+function inflateFrom(
+  stream: Uint8Array,
+  at: number,
+  limit: number = Infinity,
+): { readonly out: Uint8Array; readonly end: number } {
+
   const input = new BitsIn(stream, at);
-  const out = new BytesOut();
+  const out = new BytesOut(limit);
   let last = 0;
   do {
     last = input.bits(1);
@@ -817,9 +831,12 @@ function inflateFrom(stream: Uint8Array, at: number): { readonly out: Uint8Array
   return { out: out.bytes.slice(0, out.length), end: input.at };
 }
 
-/** A raw deflate stream inflated, what a ZIP entry holds, as Node's `inflateRawSync` inflates it. */
-export function inflateRaw(stream: Uint8Array): Uint8Array {
-  return inflateFrom(stream, 0).out;
+/**
+ * A raw deflate stream inflated, what a ZIP entry holds, as Node's `inflateRawSync` inflates it. `limit`, where given,
+ * is the most bytes it may inflate to, and a stream that would give more is refused with `InflateError`.
+ */
+export function inflateRaw(stream: Uint8Array, limit?: number): Uint8Array {
+  return inflateFrom(stream, 0, limit).out;
 }
 
 /** Adler-32, RFC 1950 section 8, the check a zlib stream ends with. */

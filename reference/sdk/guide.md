@@ -1370,8 +1370,199 @@ made otherwise:
 * **The list of remotes.** Which remotes may be written is the libraries' own list, each by the label of its record.
   A label outside the list is refused before anything is opened; the remote on the cable is then opened to read and
   its own identity compared with the record, and a remote that does not match is refused before anything is written.
-  The list holds the remotes the SDK's writes are proven on. **Writing a user's own remote is not built yet**, so
-  an application can sync to the pretend remote and to no remote of its user's.
+  The list holds the remotes the SDK's writes are proven on, and an application never adds to it.
+
+**A user's own remote is written through its adoption record.** Before the first sync the application adopts the
+remote: `adoptRemote`, on its own subpath `@freeharmony-sdk/remote/adopt`, reads, with reads alone, which model it
+is, which unit it is by its identity block, and the whole region a configuration may be written into, twice, and
+refuses unless the two reads and the identity read after each are identical. Whole, so a later configuration of any
+length the remote takes is written without adopting the remote again. What it gives is plain data the application
+stores as JSON with its user's other data, the bytes as base64 beside a SHA-256 of each; the SDK stores nothing.
+`readAdoptionRecord` reads a stored one back and refuses one that was damaged. The subpath is off the main entry,
+since adopting needs the transport's identity read and a hash the main entry's read does without.
+
+A sync is then handed the record in place of a label, `keeper: { kind: 'adopted', record, keep }`, and on top of
+every check above it refuses unless:
+
+* **the remote on the cable is the record's unit**, by the same comparison the libraries' list is held to;
+* **the remote still holds what the record says**: the backup, or what the last sync through the record wrote,
+  compared before anything is erased over every block of the configuration the record says it holds and every
+  block the write erases. A remote changed since, by Logitech's software or by another application, is refused,
+  and adopting it again takes a new backup;
+* **its model is one the SDK writes through a record**: the Harmony One, 600, 650 and 700;
+* **its firmware build is one whose write end was read**, checked against the record before the remote is opened
+  and against the remote before anything is sent, with a refusal that says which builds are read.
+
+**Every sync through a record ends with the record to keep from then on**, `outcome.record`, which states what the
+remote was left holding; the application replaces the one it stored with it, whatever the outcome. A sync whose
+write stopped part way returns the same record, and **only the same document with the same `builtAt` finishes it**:
+that build is the bytes the stopped write was sending, so the blocks it left part written are recognised as its own.
+So the application keeps the `builtAt` of a sync beside the record until a sync through it ends written or with
+nothing to write; a rerun at another moment is refused, with the remote as the stopped write left it, wherever the
+stopped write had already sent bytes the two moments differ in.
+
+**An application asks before it offers any of this**: `adoptionAnswer`, given the skin a remote enumerates with,
+says whether the SDK adopts it and writes it, and if not why, in a word for the code and a sentence for the person:
+its model is not built, its sync is not built, its firmware build is not read, or its identity tells no unit apart.
+
+<!-- example:packages/remote/examples/adopt-attached.ts -->
+```ts
+// Adopting the remote on the cable: asked first whether it can be adopted and
+// written, then read whole twice into a record the application keeps as JSON,
+// and that record handed to a sync. A module and not a program, since running
+// it would claim a remote: the examples' test calls `adoptAttached` with a
+// pretend remote in place of `openToAdopt`.
+import {
+  profileFor,
+  type RemoteProfile,
+} from '@freeharmony-sdk/remote';
+import {
+  adoptRemote,
+  readAdoptionRecord,
+  type AdoptionReader,
+  type AdoptionRecord,
+} from '@freeharmony-sdk/remote/adopt';
+import {
+  adoptionAnswer,
+  type AttachedRemote,
+} from '@freeharmony-sdk/remote/write';
+import {
+  HarmonyRemote,
+  listHarmony,
+  openHarmony,
+  skinId,
+  type FoundRemote,
+} from '@freeharmony-sdk/usb';
+
+/**
+ * What an adoption needs of a remote: something to read through that also
+ * reads the remote's identity block, the profile of its model, and a way to
+ * let go.
+ */
+export interface OpenedToAdopt {
+  readonly reader: AdoptionReader;
+  readonly profile: RemoteProfile;
+  readonly close: () => Promise<void>;
+}
+
+/**
+ * The one Harmony on the cable, asked about before it is opened. The skin it
+ * enumerates with names its model, and `adoptionAnswer` says whether the
+ * libraries adopt and write that model, and if not, why, in a sentence for
+ * the person whose remote it is.
+ */
+export async function findToAdopt(): Promise<FoundRemote> {
+
+  const attached = await listHarmony();
+
+  if (attached.length !== 1) {
+
+    const message = `${attached.length} remotes are attached; attach one, `
+      + 'or open the one wanted by its path';
+
+    throw new Error(message);
+  }
+
+  const found = attached[0]!;
+
+  // A remote whose enumeration states no release names no skin, and the
+  // answer for no skin is that its model is not one the libraries adopt.
+  const skin = found.release === undefined ? undefined : skinId(found.release);
+  const answer = adoptionAnswer({ skin });
+
+  if (!answer.adopt || !answer.write) {
+    throw new Error(answer.message);
+  }
+
+  return found;
+
+}
+
+/**
+ * The remote found, opened to read. `HarmonyRemote` reads its configuration
+ * and its identity block through a transport that passes reads alone.
+ */
+export async function openToAdopt(): Promise<OpenedToAdopt> {
+
+  const found = await findToAdopt();
+  const profile = profileFor(found.productId);
+
+  const transport = await openHarmony({
+    productId: profile.productId,
+  });
+
+  const remote = new HarmonyRemote(transport, {
+    architecture: profile.architecture,
+  });
+
+  return {
+    reader: remote,
+    profile,
+    close: () => remote.close(),
+  };
+
+}
+
+/**
+ * Adopt a remote: its model, which unit it is, and everything its
+ * configuration region holds, read twice and refused unless the two reads are
+ * identical. The record is plain data, its bytes as base64 with a SHA-256
+ * each, so `JSON.stringify` stores it and `readAdoptionRecord` reads it back.
+ */
+export async function adoptAttached(
+  open: () => Promise<OpenedToAdopt> = openToAdopt,
+): Promise<string> {
+
+  const {
+    reader,
+    profile,
+    close,
+  } = await open();
+
+  try {
+    const record = await adoptRemote(reader, profile);
+    return JSON.stringify(record);
+  } finally {
+    await close();
+  }
+
+}
+
+/**
+ * The remote to hand a sync: the one found, with the record the application
+ * kept for it. A sync through it ends with the record to keep from then on,
+ * `outcome.record`, which the application stores in place of this one.
+ */
+export function adoptedRemote(
+  found: FoundRemote,
+  stored: string,
+  keepConfiguration: (configuration: Uint8Array) => void,
+): AttachedRemote {
+
+  // Read back through the checks a sync makes itself, so a stored record that
+  // was damaged is found here, before a sync is offered.
+  const record: AdoptionRecord = readAdoptionRecord(JSON.parse(stored));
+
+  return {
+    kind: 'attached',
+    found,
+    keeper: {
+      kind: 'adopted',
+      record,
+      keep: keepConfiguration,
+    },
+  };
+
+}
+```
+<!-- /example -->
+
+**What is still not possible.** A Harmony Touch is not adopted: its documents cannot be read off it over the cable,
+so there is no whole backup to take. A Harmony 300 or 350 is adopted, and no sync writes one through its record
+yet. A Harmony 885 is not adopted, since no configuration of it is built from a document yet, and no other model
+is written at all. A remote on a firmware build nobody has read is adopted and not written, and `adoptionAnswer`
+says so. None of this has yet been run on a remote itself: every sync through a record so far is against stand ins
+for the remote.
 
 The functions that write are on subpaths of their own, `@freeharmony-sdk/remote/write` and
 `@freeharmony-sdk/usb/write`, and never on a main entry, so an application that only reads imports none of them. The

@@ -153,6 +153,18 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 3, models: ["harmony-300", "harmony-350"],
+    test: "packages/config/test/families/ourrecord.test.ts",
+    title: "on every compiled family a recorded configuration lays out again, emits, sums and accounts as itself",
+    bench: [],
+  },
+  {
+    requirement: 3, models: ["harmony-one", "harmony-600", "harmony-650", "harmony-700"],
+    test: "packages/remote/test/read/read.test.ts",
+    title: "a configuration of ours read off a remote gives back the document it was built from",
+    bench: [],
+  },
+  {
     requirement: 4, models: ["harmony-one"],
     test: "packages/config/test/families/fromrecipe.test.ts",
     title: "a recipe's choices reach the Harmony One, and a reference recipe can say it states them all",

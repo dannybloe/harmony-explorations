@@ -14,9 +14,14 @@
 import {
   bytes as byteUtil,
   FAMILIES,
+  OurRecordError,
+  ourRecord,
+  parse,
   TRAILER_CHECKSUM_OFFSET,
   trailerChecksum,
+  type Container,
   type Family,
+  type OurRecord,
 } from '@freeharmony-sdk/config/internal';
 // The subpath rather than the barrel, deliberately: `readwindow.ts` imports nothing, and this module is
 // consumed on its own as `@freeharmony-sdk/remote/read` precisely so that the read comes without the transport.
@@ -212,6 +217,26 @@ export interface ConfigRead {
    * Section 223.
    */
   readonly retries: number;
+  /**
+   * **Our record, as the configuration read carries it**: the document a configuration of ours was built
+   * from, whole, with the FHSDK's version that built it, so an application that reads its own build back has that
+   * document again rather than a reconstruction. Undefined where the configuration carries none, as Logitech's and
+   * every build of ours from before the record do, and where the codec cannot read the container at all.
+   *
+   * It says who built the configuration and from what, and never which remote holds it: the same file can sit on two
+   * remotes.
+   *
+   * @privateRemarks
+   * Decisions 47 and 48; R3.
+   */
+  readonly record: OurRecord | undefined;
+  /**
+   * Why a record marked as ours could not be read, damaged or of a version newer than this FHSDK reads; undefined
+   * where it read or where there is none. Said beside the read rather than thrown, since the configuration itself
+   * passed both closures and is still a good read, and never folded into `record` being undefined, since an
+   * application that rebuilt from "no record" would lose the document the record was meant to keep.
+   */
+  readonly recordUnreadable: string | undefined;
 }
 
 /** How a read is run: the size of each request, and whom it tells of its progress and its retries. */
@@ -335,5 +360,40 @@ export async function readConfig(
     );
   }
 
-  return { profile, header, versionBlock, bytes, durationMs: now() - started, retries };
+  const { record, recordUnreadable } = recordOf(bytes);
+
+  return {
+    profile,
+    header,
+    versionBlock,
+    bytes,
+    durationMs: now() - started,
+    retries,
+    record,
+    recordUnreadable,
+  };
+
+}
+
+/**
+ * Our record out of a configuration read whole, `ConfigRead.record`, or why it does not read. A container the codec
+ * does not parse carries no record this can find, so it reads as none: the read's own closures have judged the bytes
+ * already, and whether the codec reads every architecture is not this function's question.
+ */
+function recordOf(bytes: Uint8Array): { readonly record: OurRecord | undefined; readonly recordUnreadable: string | undefined } {
+
+  let c: Container;
+  try {
+    c = parse(bytes);
+  } catch {
+    return { record: undefined, recordUnreadable: undefined };
+  }
+
+  try {
+    return { record: ourRecord(c), recordUnreadable: undefined };
+  } catch (error) {
+    if (error instanceof OurRecordError) return { record: undefined, recordUnreadable: error.message };
+    throw error;
+  }
+
 }

@@ -1319,6 +1319,17 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly fromRecipe?: (recipe: Recipe, skin: number, sources: RecipeSources) => Uint8Array;
   /**
+   * **The firmware builds, by skin, on which our record may be written**: each a build in which no read of base
+   * slot 0 was found. `buildFromRecipe` writes the record for a skin listed here and refuses a skin that is not, as not
+   * built, since a model none of whose builds is read gets no record rather than an unchecked one.
+   *
+   * **The skin says the model and not the build.** A build of ours cannot know which firmware build the remote it is
+   * written to runs: that is known only on the cable. So the list's other half is the write paths', which refuse every
+   * build they do not list. A regional twin's skin is listed with its model's builds, since a configuration stating it
+   * runs on that model's remote. Absent where the family's configurations carry no record.
+   */
+  readonly recordReadOn?: Readonly<Record<number, readonly string[]>>;
+  /**
    * **Why the build from `recipe` refuses a name it draws**, in the builder's own sentence, or undefined where it draws
    * it: a device's on its row or label, an activity's on its start up screen. Asked by the toolkit's `check`, so a
    * document a build refuses for a name is listed before the build, `name-not-drawable`; answered by the family's own

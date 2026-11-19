@@ -399,6 +399,72 @@ async function awaitReply(transport: Transport, command: number, timeoutMs: numb
   }
 }
 
+// ---------------------------------------------------------------------------------------------------
+// Our record, and the firmware builds it is read for
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * The firmware builds of this family a configuration carrying our record may be written to, by skin, each build
+ * as the remote's identity file states it in `fw_ver`: the Harmony 350's skin and the Harmony 300's two.
+ *
+ * @privateRemarks
+ * Decision 48. A build of ours puts a record of the document it was built from into base slot 0, and the codec's
+ * family lists the builds whose firmware was read and found never to look there, `NO_SCREEN_RECORD_READ_ON`. Only
+ * the write knows which build the remote on the cable runs, so the write is where an unread build is refused.
+ *
+ * **A copy of the codec's list, held to it by a test**, `packages/remote/test/write/record-builds.test.ts`, because
+ * this package cannot import the codec: the dependency runs the other way. The codec states a build as its image
+ * does, `1.4`, and the identity file as `1.4.0`, so the test compares the two forms; this list keeps the remote's
+ * form so the comparison here is exact and a `1.4.1` would be refused rather than taken for `1.4`.
+ */
+export const FILE_RECORD_READ_ON: Readonly<Record<number, readonly string[]>> = {
+  0x68: ['1.4.0'],
+  0x4e: ['1.4.0'],
+  0x4f: ['1.4.0'],
+};
+
+/**
+ * The two marks a record of ours opens with: a record as built, and one an edit retired, whose bytes stay where
+ * they were. Both are bytes in base slot 0 that a firmware build might read, so both need a build that does not.
+ */
+const RECORD_MARKS = ['FHSDKREC', 'FHSDKOLD'].map((mark) => new TextEncoder().encode(mark));
+
+/**
+ * Whether `container` holds either mark anywhere.
+ *
+ * A search rather than a reading of base slot 0, since this package has no reader of the container's structure.
+ * The search can only err towards a refusal: eight bytes that spell a mark somewhere else, in a label a person
+ * typed for instance, make a record seem present, and the write then asks for a build that is listed, which the
+ * bench units run anyway.
+ */
+export function carriesOurRecord(container: Uint8Array): boolean {
+  return RECORD_MARKS.some((mark) => {
+    for (let at = container.indexOf(mark[0]!); at >= 0 && at + mark.length <= container.length;
+      at = container.indexOf(mark[0]!, at + 1)) {
+      if (mark.every((byte, k) => container[at + k] === byte)) return true;
+    }
+    return false;
+  });
+}
+
+/**
+ * Throws a `RailError` when `container` carries our record and the remote whose identity file is `sysinfo` runs a
+ * firmware build `FILE_RECORD_READ_ON` does not list for its skin. A container with no record passes on any build:
+ * what it holds is Logitech's own layout, which every build reads.
+ */
+export function assertRecordReadOn(sysinfo: ReadonlyMap<string, string>, container: Uint8Array): void {
+  if (!carriesOurRecord(container)) return;
+  const stated = sysinfo.get('skin');
+  const skin = stated === undefined ? Number.NaN : Number.parseInt(stated, 16);
+  const build = sysinfo.get('fw_ver');
+  const read = Object.hasOwn(FILE_RECORD_READ_ON, skin) ? FILE_RECORD_READ_ON[skin]! : [];
+  if (build === undefined || !read.includes(build)) {
+    throw new RailError(`the configuration carries our record, and the remote states firmware ${build ?? 'nothing'} `
+      + `on skin ${stated ?? 'nothing'}, a build nobody has read for whether it reaches the record; read for it: `
+      + `${read.join(', ') || 'none on this skin'}`);
+  }
+}
+
 /**
  * Write `request.container` to `/cfg/usercfg` and read it back.
  *
@@ -406,7 +472,8 @@ async function awaitReply(transport: Transport, command: number, timeoutMs: numb
  *
  * 1. **Read the facts**: the identity file, `/sys/guid` and the configuration as it stands. Reads only.
  * 2. **Judge them**: `assertFileWriteAllowed`, the two flags, the path, the architecture, the packet
- *    length, the unit and the container; then `judgeCurrentContent`, so nothing the lab cannot restore
+ *    length, the unit and the container; `assertRecordReadOn`, so a container carrying our record reaches only a
+ *    firmware build read for it; then `judgeCurrentContent`, so nothing the lab cannot restore
  *    is erased. Nothing has been sent that changes the remote until both have passed.
  * 3. **Reset the file system**, which only closes an open file.
  * 4. **Open `/cfg/usercfg` for writing**, which erases it. From here a failure leaves the remote with no
@@ -452,6 +519,8 @@ export async function writeFileConfig(
     permittedUnit: request.permittedUnit,
     container: request.container,
   });
+  // Our record only on a firmware build read for it, judged on the build the remote just stated.
+  assertRecordReadOn(facts.sysinfo, request.container);
   log(`the unit matches its record, and the container is ${request.container.length} bytes with `
     + `checksum 0x${container.storedChecksum.toString(16).padStart(4, '0')}`);
   const before = judgeCurrentContent(facts.current, request.backup, request.container);
@@ -676,7 +745,7 @@ export interface FileFamilyWriteResult {
  * 2. **`open`**, the caller's.
  * 3. **The facts**, `readFileWriteFacts`, reads only; the skin the remote states against the unit's model.
  * 4. **The same judgement a commit makes, without the flags**, so a dry run refuses where a commit would:
- *    `assertFileWriteTarget`, then `judgeCurrentContent`.
+ *    `assertFileWriteTarget`, `assertRecordReadOn`, then `judgeCurrentContent`.
  * 5. Without `commit`, the account of what a commit would send, and nothing more.
  * 6. With it, `onCommit`, then `writeFileConfig`, whose own `assertFileWriteAllowed` is the rail with the two
  *    flags, and whose docstring is the sequence. Its result is reported.
@@ -743,6 +812,7 @@ export async function writeFileFamilyConfiguration(request: FileFamilyWrite): Pr
     try {
       assertFileWriteTarget({ path, sysinfo: facts.sysinfo, guid: facts.guid, permittedUnit, container });
       say(`/sys/guid matches ${unit.record}`);
+      assertRecordReadOn(facts.sysinfo, container);
       before = judgeCurrentContent(facts.current, backup, container);
       say(`the remote holds ${before}`);
     } catch (error: unknown) {

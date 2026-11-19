@@ -54,6 +54,10 @@ export interface FileFamilyScenario {
   readonly onCable?: number;
   /** What the remote holds: the backup (absent), or a configuration the caller holds no copy of. */
   readonly remoteHolds?: 'backup' | 'unknown';
+  /** The firmware build the identity file states; `1.4.0`, the build read for our record, when absent. */
+  readonly fwVer?: string;
+  /** A mark of our record written into the container's body, its checksum made right again; none when absent. */
+  readonly recordMark?: 'FHSDKREC' | 'FHSDKOLD';
 }
 
 export interface FileFamilyRun {
@@ -73,8 +77,13 @@ export interface FileFamilyRun {
 export async function runFileFamily(scenario: FileFamilyScenario): Promise<FileFamilyRun> {
   const backup = container(5000, 1);
   const next = container(62 * 50 + 100, 2);
+  if (scenario.recordMark !== undefined) {
+    // Past `LWJL` at 0x47, where the synthetic body is only pattern bytes, and the checksum stated again.
+    next.set(new TextEncoder().encode(scenario.recordMark), 0x60);
+    new DataView(next.buffer).setUint16(next.length - 6, trailerChecksum(next), true);
+  }
   const remote = new FakeFileRemote({
-    sysinfo: SYSINFO,
+    sysinfo: scenario.fwVer === undefined ? SYSINFO : SYSINFO.replace('fw_ver 1.4.0', `fw_ver ${scenario.fwVer}`),
     guid: guidFor(scenario.onCable ?? 1),
     usercfg: scenario.remoteHolds === 'unknown' ? container(4000, 3) : backup,
   });

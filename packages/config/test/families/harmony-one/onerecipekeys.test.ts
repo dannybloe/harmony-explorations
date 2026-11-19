@@ -66,9 +66,9 @@ import '../../../src/support/resources.node.ts';
 import {
   activities, buildFromRecipe, builtDigest, type Container, deviceModeMaps, devices, keyCodes, parse, readRecipe,
 } from '../../../src/node.ts';
-import { handlerSets, modeRecords, taggedList, diffRanges } from '../../../src/internal.ts';
+import { encodeOurRecord, handlerSets, modeRecords, taggedList, diffRanges } from '../../../src/internal.ts';
 import { TRAILER_CHECKSUM_OFFSET } from '../../../src/container/gspm.ts';
-import { composeSetup, AssemblyError } from '../../../src/build.ts';
+import { composeSetup, AssemblyError, withOurRecord } from '../../../src/build.ts';
 import { buildEmptyOneConfiguration } from '../../../src/families/harmony-one/empty.ts';
 import { ONE_KEYPAD_SCANS, ONE_RECIPE_KEYS } from '../../../src/families/harmony-one/recipekeys.ts';
 import { carriedCatalogue } from '../../../src/catalogue/carried.ts';
@@ -111,8 +111,12 @@ function withKeys(
  */
 const MUZIEK_SLEEP = { Muziek: [{ sequence: 'Sleep', steps: [{ device: 'Kodi', scan: 10 }] }] };
 
+/**
+ * The configuration a document builds, our record left out: the record carries the document whole, so it differs
+ * between two documents that choose different keys, and the claims here are about the chosen entries alone.
+ */
 const configuration = (json: Json): Container => {
-  const built = buildFromRecipe(json, { builtAt: BUILT_AT });
+  const built = buildFromRecipe(json, { builtAt: BUILT_AT, record: false });
   assert.equal(built.kind, 'configuration');
   return parse((built as { bytes: Uint8Array }).bytes);
 };
@@ -204,7 +208,9 @@ const built = () => {
 
 test('without key choices the test setup builds to the fingerprint its reference recorded', slow(), () => {
   const { base } = built();
-  assert.equal(builtDigest({ kind: 'configuration', model: 'Harmony One', skin: 54, bytes: base.blob, leftOut: [] }), ONE_TEST_SHA256);
+  // Built here without our record; the reference's fingerprint is of the build with it, which is this one and the record.
+  const bytes = withOurRecord(base.blob, encodeOurRecord(recipeJson('one-test')));
+  assert.equal(builtDigest({ kind: 'configuration', model: 'Harmony One', skin: 54, bytes, leftOut: [] }), ONE_TEST_SHA256);
 });
 
 /**

@@ -58,6 +58,7 @@ import {
   HarmonyRemote,
   architectureFromVersion,
   compareIntendedVersion,
+  identifiesAUnit,
   readVersion,
   unitIdentityFromText,
   unitIdentityText,
@@ -81,7 +82,7 @@ import { readFlashWindow } from '@freeharmony-sdk/usb/readwindow';
 import { QueueError, StateTableError, assertQueueFits, assertStateTableConsistent, parse } from '@freeharmony-sdk/config/node';
 import { ACTION_QUEUE_INSTRUCTIONS, trailerChecksum, worstQueueRun } from '@freeharmony-sdk/config/internal';
 
-import { profileFor, readConfig } from './read.ts';
+import { HEADER_PROBE, parseHeader, profileFor, readConfig } from './read.ts';
 import { StampError, stampForWrite } from './stamp.ts';
 
 /**
@@ -220,9 +221,27 @@ export const CONFIG_WRITE_MODELS = {
 export type ConfigWriteModelName = keyof typeof CONFIG_WRITE_MODELS;
 
 /**
+ * **The models a user's own remote may be written on, through an adoption record**, the second door beside
+ * `CONFIG_WRITE_UNITS`: `AdoptedConfigWrite`. Each is a model whose whole write, from the cache drop to the restart,
+ * was demonstrated on a unit of that model, and whose write end is read in the builds `CONFIG_WRITE_MODELS` lists.
+ *
+ * @privateRemarks
+ * Decision 47. **The Harmony 885 is in `CONFIG_WRITE_MODELS` and not here**: its write was demonstrated, but no document
+ * builds for it yet, so a user's 885 has nothing to be written with; the decision names it as waiting for that build.
+ * A model added here is a line beside the demonstration that earns it, as a unit is a line in `CONFIG_WRITE_UNITS`.
+ */
+export const ADOPTED_WRITE_MODELS = [
+  'Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 700',
+] as const satisfies readonly ConfigWriteModelName[];
+
+/** A model a user's own remote is written on through an adoption record, one of `ADOPTED_WRITE_MODELS`. */
+export type AdoptedWriteModelName = (typeof ADOPTED_WRITE_MODELS)[number];
+
+/**
  * **The remotes that may be written, and no others**: the remotes the SDK's writes are proven on, each by the label of
  * its record, with what it is called and its model. `writeConfiguration` refuses any other label before it opens
- * anything. Writing a user's own remote is not built yet, so an application reaches no remote through this list.
+ * anything. A user's own remote is never added here: it is written through its adoption record, `AdoptedConfigWrite`,
+ * a second door beside this list that adds nothing to it.
  *
  * @privateRemarks
  * `CLAUDE.md` "Never write to a remote". The script's table of targets was this list until the write became a function, and an independent review of that
@@ -349,6 +368,99 @@ export interface ConfigWrite {
   readonly warn?: (line: string) => void;
 }
 
+/**
+ * **A user's own remote, as its adoption record states it**: the model, the unit's identity and the firmware build
+ * the remote ran when the record was taken. What the remote holds is not here: it is the write's `region`, the
+ * record's backup or what the last write through the record left, which every block is compared with.
+ *
+ * @privateRemarks
+ * Decision 47. Plain values rather than the record itself, so this module stays below the record's reader, `adopt.ts`,
+ * and a caller other than `syncDocument` has to state each of the three to reach the door.
+ */
+export interface AdoptedUnit {
+  /** The model, one of `ADOPTED_WRITE_MODELS`; any other is refused before anything is opened. */
+  readonly model: string;
+  /**
+   * The unit's identity as the record holds it, the identity block's discriminator. The remote on the cable has to
+   * match it by its own identity block, `assertUnitIsPermitted`, the comparison the list's units take.
+   */
+  readonly identity: Uint8Array;
+  /** The firmware build the record says the remote runs, refused before anything is opened unless its write end was read. */
+  readonly firmware: string;
+}
+
+/**
+ * **What `writeConfiguration` is given for a user's own remote**, the second door beside `CONFIG_WRITE_UNITS`: what a
+ * write to a unit of the list is given but the units and their records, and the adopted unit in their place.
+ *
+ * **What it adds to every rail of a write, none of which moves**: the model has to be one of `ADOPTED_WRITE_MODELS`,
+ * and the build the record states one whose write end was read, both refused before anything is opened; on the cable
+ * the remote has to state the model's architecture and run a build whose write end was read, refused in a dry run as
+ * in a commit; its identity block has to match the record's; and **every block of the configuration `region` holds is
+ * read and compared with the remote before anything is erased**, not only the blocks that will be written, as well as
+ * every block the write erases, so a remote whose configuration was changed since, by Logitech's software for
+ * instance, is refused rather than written. The blocks past that configuration that the write leaves alone are not
+ * compared: the remote runs nothing from them, and the moment a write erases one it is compared like any other. The
+ * controls a measurement takes are not offered through it: `only`, `invalidate: false` and `restart: false` are refused.
+ *
+ * @privateRemarks
+ * Decision 47.
+ */
+export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records'> {
+  readonly adopted: AdoptedUnit;
+}
+
+/** The label an adopted unit goes by in the account, which no unit of `CONFIG_WRITE_UNITS` has. */
+const ADOPTED_LABEL = 'adopted';
+
+/**
+ * The adopted unit as a target of the write, after every check that needs no remote: the refusals of `AdoptedConfigWrite`
+ * that come before anything is opened, in its order. `region` is the record's own, so it is the one region this unit has.
+ */
+function adoptedTarget(request: AdoptedConfigWrite): Target {
+
+  const { adopted } = request;
+  // The cast names what `includes` just established, which the compiler does not carry over to the string.
+  const model = (ADOPTED_WRITE_MODELS as readonly string[]).includes(adopted.model)
+    ? adopted.model as AdoptedWriteModelName
+    : undefined;
+
+  if (model === undefined) {
+    throw new ConfigWriteRefusal(`a ${adopted.model} is not a model a user's own remote is written on: those are `
+      + `${ADOPTED_WRITE_MODELS.join(', ')}. Refusing before anything is opened.`);
+  }
+
+  // The build the record states, before anything is opened, so a user on a build nobody has read is told so without
+  // the remote being touched; the build the remote reports is held to the same list again once it is opened.
+  const builds: readonly string[] = CONFIG_WRITE_MODELS[model].sequenceReadOn;
+  if (!builds.includes(adopted.firmware)) {
+    throw new ConfigWriteRefusal(`the record says the ${model} runs firmware ${adopted.firmware}, and the cache drop and `
+      + `the restart this sends have been read in build ${builds.join(' and ')} only, ${ConfigWriteRefusal.BUILD_NOT_READ}. `
+      + 'Refusing before anything is opened.');
+  }
+
+  // An identity that tells no unit apart would match every remote of the model, the trap `sameUnit` refuses on the
+  // cable; refused here as well, so a record that carries one never reaches the open.
+  if (!identifiesAUnit(adopted.identity)) {
+    throw new ConfigWriteRefusal('the record\'s unit identity carries no per unit value, so nothing can say whether the '
+      + 'remote on the cable is that unit. Refusing before anything is opened.');
+  }
+
+  // The bench's controls, each a measurement on a unit of this project's and none a step of an ordinary write.
+  if (request.only !== undefined || !request.invalidate || !request.restart) {
+    throw new ConfigWriteRefusal('a user\'s own remote is written whole, with the cache drop first and the restart '
+      + 'last: the controls that leave either out, or send one alone, are the bench\'s. Refusing before anything is opened.');
+  }
+
+  return {
+    label: ADOPTED_LABEL,
+    name: `the adopted ${model}`,
+    model,
+    regions: new Set([request.region.name]),
+  };
+
+}
+
 /** How a configuration write ended, and what it wrote. */
 export interface ConfigWriteResult {
   /** How the run ended: nothing differed, a dry run, one of the two controls, or a written configuration. */
@@ -373,11 +485,16 @@ interface Target extends ConfigWriteUnit {
 }
 
 /**
- * Write `request.config` to the unit on the cable, as the header lists. Resolves with what was done; throws a
- * `ConfigWriteRefusal` for every refusal, and lets a fault of the remote or of a rail through as it is.
+ * Write `request.config` to the unit on the cable, as the header lists: a unit of `CONFIG_WRITE_UNITS` by its label,
+ * or a user's own remote by its adoption record, `AdoptedConfigWrite`, which says what that door adds. Resolves with
+ * what was done; throws a `ConfigWriteRefusal` for every refusal, and lets a fault of the remote or of a rail through
+ * as it is.
  */
-export async function writeConfiguration(request: ConfigWrite): Promise<ConfigWriteResult> {
+export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWrite): Promise<ConfigWriteResult> {
   const say = request.say;
+  // The door this write came through: the bench list, or an adoption record. Asked once, here, so every step below
+  // that differs between the two reads it from one place.
+  const adopted = 'adopted' in request ? request.adopted : undefined;
   const { config, region } = request;
   const configPath = config.name;
   const dumpName = region.name;
@@ -408,7 +525,7 @@ export async function writeConfiguration(request: ConfigWrite): Promise<ConfigWr
   const permitted: Readonly<Record<string, { readonly name: string; readonly model: ConfigWriteModelName }>> =
     CONFIG_WRITE_UNITS;
   const targets: Record<number, Target[]> = {};
-  for (const unit of request.units) {
+  for (const unit of 'adopted' in request ? [] : request.units) {
     const known = Object.hasOwn(permitted, unit.label) ? permitted[unit.label] : undefined;
     if (known === undefined) {
       throw new ConfigWriteRefusal(`${unit.label} is not a unit this may write: the units are the library's, `
@@ -417,6 +534,20 @@ export async function writeConfiguration(request: ConfigWrite): Promise<ConfigWr
     const { architecture } = CONFIG_WRITE_MODELS[known.model];
     (targets[architecture] ??= []).push({ ...known, label: unit.label, regions: unit.regions });
   }
+
+  // **The adoption door**, in the same place as the list's check and before anything else is done: the record's model,
+  // its build and its identity judged, and the one unit it names made the only target, under its model's
+  // architecture, so the steps below choose it by what the remote reports exactly as they choose a bench unit.
+  if ('adopted' in request) {
+    const target = adoptedTarget(request);
+    targets[CONFIG_WRITE_MODELS[target.model].architecture] = [target];
+  }
+
+  // Where the unit's record is: the caller's records for a bench unit, the adoption record's identity for a user's own
+  // remote, which then goes through the same identity check below.
+  const records: UnitRecords = 'adopted' in request
+    ? { text: () => unitIdentityText(request.adopted.identity), where: () => 'the adoption record' }
+    : request.records;
 
   let wanted: Uint8Array = config.bytes;
 
@@ -515,7 +646,10 @@ export async function writeConfiguration(request: ConfigWrite): Promise<ConfigWr
         + "Refusing rather than comparing one unit against another's content.");
     }
     const model: ConfigWriteModel = CONFIG_WRITE_MODELS[unit.model];
-    if (commit && !model.sequenceReadOn.includes(identity.firmware)) {
+    // A bench unit's dry run may read a remote on a build not read, which is how a new build is looked at; a user's
+    // own remote is refused in a dry run as well, since a dry run there is how an application asks whether a write
+    // would go through.
+    if ((commit || adopted !== undefined) && !model.sequenceReadOn.includes(identity.firmware)) {
       throw new ConfigWriteRefusal(`${unit.name} reports firmware ${identity.firmware}, and the cache drop and the `
         + `restart this sends have been read in ${model.sequenceReadOn.length === 0 ? 'no build of it yet'
           : `build ${model.sequenceReadOn.join(' and ')} only`}, ${ConfigWriteRefusal.BUILD_NOT_READ}`);
@@ -526,18 +660,18 @@ export async function writeConfiguration(request: ConfigWrite): Promise<ConfigWr
     if (!invalidate && model.dropRequired !== undefined) {
       throw new ConfigWriteRefusal(`--no-invalidate is refused for ${unit.name}: ${model.dropRequired}`);
     }
-    const stored = request.records.text(unit.label);
+    const stored = records.text(unit.label);
     if (stored === undefined) {
       // The records are the caller's, so where they are kept is the caller's own words, `UnitRecords.where`.
       throw new ConfigWriteRefusal(`the records hold no identity for ${unit.label}, so nothing `
         + 'can say whether the remote on the cable is the one this may write to. Two remotes of one '
-        + `model enumerate identically. Its record belongs at ${request.records.where(unit.label)}`);
+        + `model enumerate identically. Its record belongs at ${records.where(unit.label)}`);
     }
     const permitted = unitIdentityFromText(stored);
     const identityBlock = await remote.readUnitIdentity();
     assertUnitIsPermitted({ identityBlock, permittedUnit: permitted });
     say(`unit identity ${unitIdentityText(identityBlock).slice(0, 8)}..., which `
-      + `matches the recorded ${unit.label}`);
+      + `matches ${adopted === undefined ? `the recorded ${unit.label}` : 'the adoption record'}`);
     step({ step: 'identified', unit: unit.name });
 
     const base = CONFIG_REGION_BASE[architecture];
@@ -688,6 +822,50 @@ export async function writeConfiguration(request: ConfigWrite): Promise<ConfigWr
     // with a test, because a boundary read the wrong way erases one block of a pair and leaves the
     // other holding the old byte, and every per block read back would still pass.
     const blocks = blocksDiffering(dump, target, base, blockSize);
+
+    // **Through the adoption door, the configuration the record says the remote holds is compared whole**, every
+    // block of it this write will not erase, exactly and before anything is erased: a remote whose configuration was
+    // changed since, by Logitech's software or by a restore, is not the remote the record describes, so it is refused
+    // here, before the nothing to write below can claim a remote holds what it was never asked. The blocks this write
+    // erases are compared by the loop further down, which also recognises a write of this file left unfinished.
+    //
+    // **Why not the whole region the record holds.** It reaches the writable ceiling, megabytes of blocks past the
+    // configuration that the remote runs nothing from; reading every one of them at every sync would cost a whole
+    // backup's read each time and protect nothing a write touches, since a block past the configuration is compared
+    // the moment a write erases it. A remote changed by another program states a different configuration in its
+    // first block, which is always inside the extent compared here.
+    //
+    // The extent is the configuration's own length, from its header in the record's copy, rounded up to whole blocks;
+    // a copy whose header cannot be read is compared whole, so a doubt costs a read and never skips one. A bench
+    // unit's write compares only the blocks it erases, as it always has.
+    const untouched: number[] = [];
+    if (adopted !== undefined) {
+      let extent = dump.length;
+      try {
+        const held = parseHeader(dump.subarray(0, HEADER_PROBE), profileFor(productId));
+        extent = Math.min(dump.length, Math.ceil(held.length / blockSize) * blockSize);
+      } catch {
+        // Compared whole, as said above.
+      }
+      for (let offset = 0; offset < extent; offset += blockSize) {
+        if (!blocks.includes(base + offset)) untouched.push(base + offset);
+      }
+    }
+    const compareTotal = untouched.length + blocks.length;
+    for (const [k, block] of untouched.entries()) {
+      say(`reading 0x${block.toString(16)} off the remote to compare, a block this write leaves as it is`);
+      const live = await readBlock(block);
+      step({ step: 'comparing', done: k + 1, total: compareTotal });
+      const intended = dump.subarray(block - base, block - base + blockSize);
+      const differs = firstDifference(live, intended);
+      if (differs !== undefined) {
+        throw new ConfigWriteRefusal(`the remote differs from ${dumpName} at `
+          + `0x${(block + differs).toString(16)}: 0x${live[differs]!.toString(16)} on the remote, `
+          + `0x${intended[differs]!.toString(16)} in the record. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}: it was `
+          + 'changed since the record was taken or last written, and nothing was written.');
+      }
+    }
+
     if (blocks.length === 0 && !dropOnly && !restartOnly) {
       say('the config is byte identical to the dump: there is nothing to write');
       return result('nothing to write', blocks, 0);
@@ -739,12 +917,13 @@ export async function writeConfiguration(request: ConfigWrite): Promise<ConfigWr
     // second block that turns out not to match the dump would be discovered with the first already
     // rewritten, which is the one state this sequence must not create.
     let interrupted = 0;
-    let compared = 0;
+    // Counted on from the blocks the adoption door compared above, none for a bench unit.
+    let compared = untouched.length;
     for (const plan of plans) {
       say(`reading 0x${plan.block.toString(16)} off the remote to compare`);
       const live = await readBlock(plan.block);
       compared += 1;
-      step({ step: 'comparing', done: compared, total: plans.length });
+      step({ step: 'comparing', done: compared, total: compareTotal });
       const differs = firstDifference(live, plan.intended);
       // **A block an earlier run erased and did not finish writing is known content too**, which the
       // failure message promised and this compare did not deliver until 3 September 2026:

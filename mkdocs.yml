@@ -383,6 +383,7 @@ nav:
           - "config: recipe": sdk/api/config-recipe.md
           - config/node: sdk/api/config-node.md
           - remote: sdk/api/remote.md
+          - remote/adopt: sdk/api/remote-adopt.md
           - remote/read: sdk/api/remote-read.md
           - remote/write: sdk/api/remote-write.md
           - silhouettes: sdk/api/silhouettes.md

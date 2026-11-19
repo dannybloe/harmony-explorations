@@ -1,0 +1,294 @@
+/**
+ * One sync of a document to a user's own remote through its adoption record, decision 47, against the pretend remote
+ * of the compiled families, for `sync-adopted.test.ts`.
+ *
+ * **What it sets up, with no lab and no remote.** The flash of a Harmony One, 600, 650 or 700 holding the model's
+ * empty setup built at one moment, with a block of remains above it and a pattern everywhere else; the remote adopted
+ * off that flash by `adoptRemote`, as an application adopts one, so the record holds the whole region a write may
+ * reach; the record put through JSON and read back, as an application stores it; then, as a scenario says, the record
+ * or the remote changed, and the document synced through the record.
+ * The identities are made up, `identityFor`. The rails are real: the stand in asserts each rail its `HarmonyRemote`
+ * counterpart asserts, `fake-classic-remote.ts`.
+ *
+ * **Why a file of its own**, as `sync-attached-run.ts` is: a committed write is refused unless the two write flags are
+ * in the environment, which the rails read as they load, so a run that commits is a process of its own with them set.
+ * Imported, it is the same run in the test's own process, where neither flag is set.
+ */
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import { buildFromRecipe, recipe, type Recipe } from '@freeharmony-sdk/config/node';
+import type { FoundRemote, HarmonyRemote } from '@freeharmony-sdk/usb';
+import { CONFIG_REGION_BASE, ERASE_BLOCK_SIZE } from '@freeharmony-sdk/usb/rails';
+import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
+
+import { adoptRemote, readAdoptionRecord, type AdoptionRecord } from '../../src/adopt.ts';
+import { bytesOfContent, heldBy } from '../../src/adoption.ts';
+import { profileFor } from '../../src/index.ts';
+import { syncDocument, type SyncEvent, type SyncOutcome } from '../../src/write.ts';
+import { FakeClassicRemote, identityFor } from './fake-classic-remote.ts';
+import { failIfTheCableWasAsked, refuseTheCable, standInEnvironment } from './no-hardware.ts';
+import { BUILT_AT, HELD_AT, SYNC_MODELS } from './sync-attached-run.ts';
+
+/** A moment after `BUILT_AT`, for a second sync that writes again. */
+export const LATER_AT = '2026-11-15T09:00:00';
+
+export interface AdoptedScenario {
+  /** Which model is on the cable and synced: a Harmony One unless given. */
+  readonly model?: keyof typeof SYNC_MODELS;
+  readonly commit?: boolean;
+  /** Which unit is on the cable when it is synced: 1, the unit adopted, unless given. */
+  readonly onCable?: number;
+  /** The firmware build the remote reports when it is synced, as the version block packs it; the adopted one's unless given. */
+  readonly remoteFirmware?: number;
+  /** The firmware build the record states, changed after the adoption. */
+  readonly recordFirmware?: string;
+  /**
+   * A byte of the remote changed after the adoption: `untouched`, in a block of the configuration the remote holds that
+   * the write leaves alone; `written`, in the configuration's first block, which the write erases; `remains`, in the
+   * block of remains past the configuration, which the write leaves alone and a sync does not compare.
+   */
+  readonly changedAt?: 'untouched' | 'written' | 'remains';
+  /** One character of the stored record's backup changed, as storage that damaged it would. */
+  readonly damaged?: boolean;
+  /** The document synced is a Harmony Touch's, for a keeper that holds an adoption record. */
+  readonly touchDocument?: boolean;
+  /**
+   * After the first sync, a second one: `same`, the same document at the same moment through the record the first
+   * returned; `later`, at a later moment through that record; `stale`, at a later moment through the record the first
+   * was given, which no longer says what the remote holds.
+   */
+  readonly then?: 'same' | 'later' | 'stale';
+  /**
+   * The document of the first sync and of the second: the model's empty setup unless given, or, on a Harmony One, the
+   * SDK's test setup of it, `one-test.json`, whose configuration is longer than the empty one by several blocks, so a
+   * write of it grows past the configuration the remote held, and a write of the empty one after it is shorter.
+   */
+  readonly firstDocument?: 'empty' | 'test-setup';
+  readonly secondDocument?: 'empty' | 'test-setup';
+  /** Fail the nth flash write of the first sync, counted from 1, as a pulled cable would. */
+  readonly failWrite?: number;
+  /** The record's copy has its first block's header damaged, so its configuration's length cannot be read off it. */
+  readonly headerUnreadable?: boolean;
+}
+
+export interface AdoptedRun {
+  /** The events as short words, in order. */
+  readonly words: string[];
+  readonly outcome: SyncOutcome;
+  readonly second?: { readonly words: string[]; readonly outcome: SyncOutcome };
+  /** The record the sync was given, after its JSON round trip. */
+  readonly given: AdoptionRecord;
+  /** The stand in's calls, consecutive reads folded, of the syncs and not of the adoption. */
+  readonly calls: string[];
+  readonly lines: readonly string[];
+  readonly opened: number;
+  readonly kept: number;
+  /** Whether the remote ends holding the first sync's build, and whether its flash is as it was when synced. */
+  readonly holdsTheBuild: boolean;
+  readonly unchanged: boolean;
+  /** Whether the record the last sync returned states what the remote's region holds at the end. */
+  readonly recordMatchesTheRemote: boolean;
+  /** How many erase blocks the configuration the remote held when synced takes, and how many of them the write erases. */
+  readonly heldBlocks: number;
+  readonly erasedBlocks: number;
+  /** Whether the remote ends holding the last sync's build, from its base. */
+  readonly holdsTheLastBuild: boolean;
+  /** Whether the second sync, where there is one, left the remote as the first left it. */
+  readonly secondLeftAsItWas: boolean;
+}
+
+const words = (events: readonly SyncEvent[]): string[] => events.map((event) => (event.kind === 'phase' ? event.phase
+  : event.kind === 'progress' ? `${event.phase} ${event.done}/${event.total}`
+    : event.kind === 'attention' ? `! ${event.attention}` : `= ${event.outcome.result}`));
+
+/** The SDK's test setup of the Harmony One, the document the guide's examples start from. */
+function testSetup(): Recipe {
+  const file = new URL('../../../config/test/references/one-test.json', import.meta.url);
+  return recipe.open(JSON.parse(readFileSync(file, 'utf8')));
+}
+
+/** The SHA-256 of some bytes as hex, as a record states it. */
+const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex');
+
+export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun> {
+
+  const on = SYNC_MODELS[scenario.model ?? 'Harmony One'];
+  const base = CONFIG_REGION_BASE[on.architecture]!;
+  const blockSize = ERASE_BLOCK_SIZE[on.architecture]!;
+  const plain = recipe.create(on.model);
+  const documentOf = (which: 'empty' | 'test-setup' | undefined): Recipe => (which === 'test-setup' ? testSetup() : plain);
+  const buildOf = (document: Recipe, builtAt: string): Uint8Array => (buildFromRecipe(document, { builtAt }) as { bytes: Uint8Array }).bytes;
+  const held = buildOf(plain, HELD_AT);
+  const built = buildOf(plain, BUILT_AT);
+
+  // The configuration, a block of remains above it, and a pattern everywhere else.
+  const region = new Uint8Array((Math.ceil(held.length / blockSize) + 1) * blockSize).fill(0x5a);
+  region.set(held, 0);
+  const flash = new Uint8Array(NOMINAL_FLASH_SIZE[on.architecture]!).fill(0x3c);
+  flash.set(region, base);
+
+  // Adopted as an application adopts it, reaching the block of remains, and stored and read back as JSON.
+  const adopting = new FakeClassicRemote({
+    architecture: on.architecture, firmware: on.firmware, flash, identity: identityFor(1), skin: on.model.skin,
+  });
+  const adopted = await adoptRemote(adopting, profileFor(on.product));
+  let given = readAdoptionRecord(JSON.parse(JSON.stringify(adopted)));
+  // The header's magic damaged in the record's copy and on the remote alike, so the two still agree and only the
+  // length of the configuration cannot be read: the compare then has to cover the whole region.
+  if (scenario.headerUnreadable === true) {
+    const copy = bytesOfContent(given.backup);
+    copy[0] = copy[0]! ^ 0xff;
+    flash[base] = flash[base]! ^ 0xff;
+    given = { ...given, backup: { ...given.backup, base64: Buffer.from(copy).toString('base64'), sha256: sha256(copy) } };
+  }
+  if (scenario.recordFirmware !== undefined) given = { ...given, firmware: scenario.recordFirmware };
+  if (scenario.damaged === true) {
+    const text = given.backup.base64;
+    const at = Math.floor(text.length / 2);
+    given = { ...given, backup: { ...given.backup, base64: `${text.slice(0, at)}${text[at] === 'A' ? 'B' : 'A'}${text.slice(at + 1)}` } };
+  }
+  // The blocks of the configuration held, and which of them the build differs in, which are the ones a write erases:
+  // the same document at two moments differs in its stamps alone.
+  const heldBlocks = Math.ceil(held.length / blockSize);
+  const erased = new Set<number>();
+  for (let at = 0; at < Math.max(held.length, built.length); at += 1) {
+    if (held[at] !== built[at]) erased.add(Math.floor(at / blockSize));
+  }
+  const leftAlone = [...Array(heldBlocks).keys()].find((block) => !erased.has(block));
+  if (scenario.changedAt === 'untouched') {
+    if (leftAlone === undefined) throw new Error('the build differs in every block of the configuration held, so no block is left alone');
+    flash[base + leftAlone * blockSize + 7] = flash[base + leftAlone * blockSize + 7]! ^ 0xa5;
+  }
+  if (scenario.changedAt === 'written') flash[base + 100] = flash[base + 100]! ^ 0xa5;
+  if (scenario.changedAt === 'remains') flash[base + region.length - 7] = flash[base + region.length - 7]! ^ 0xa5;
+  // What the remote holds when it is synced, which a sync that sends nothing leaves as it is.
+  const before = Uint8Array.from(flash);
+
+  const remote = new FakeClassicRemote({
+    architecture: on.architecture,
+    firmware: scenario.remoteFirmware ?? on.firmware,
+    flash,
+    identity: identityFor(scenario.onCable ?? 1),
+    skin: on.model.skin,
+  });
+  // A Harmony Touch's document goes to the Touch's path, which asks the remote's enumeration first: a Touch's product
+  // id and skin 99, so the keeper is what that path refuses.
+  const found: FoundRemote = scenario.touchDocument === true
+    ? { vendorId: 0x046d, productId: 0xc12b, path: undefined, product: 'Harmony Remote', manufacturer: 'Logitech', release: 0x1099 }
+    : { vendorId: 0x046d, productId: on.product, path: undefined, product: 'Harmony Remote', manufacturer: 'Logitech', release: on.release };
+  const touch = recipe.create({ name: 'Harmony Touch' });
+  const firstDocument = scenario.touchDocument === true ? touch : documentOf(scenario.firstDocument);
+  const secondDocument = scenario.secondDocument === undefined ? firstDocument : documentOf(scenario.secondDocument);
+  // The nth flash write of the first sync fails, as a pulled cable would; the second sync's writes go through.
+  let writes = 0;
+  let failing = scenario.failWrite !== undefined;
+  const write = remote.writeFlash.bind(remote);
+  remote.writeFlash = async (p, address, data): Promise<void> => {
+    writes += 1;
+    if (failing && writes === scenario.failWrite) throw new Error('the cable was pulled');
+    await write(p, address, data);
+  };
+  const lines: string[] = [];
+  let opened = 0;
+  let kept = 0;
+
+  const once = async (
+    document: Recipe,
+    record: AdoptionRecord,
+    builtAt: string,
+  ): Promise<{ words: string[]; outcome: SyncOutcome }> => {
+    const events: SyncEvent[] = [];
+    const outcome = await syncDocument({
+      document,
+      remote: {
+        kind: 'attached',
+        found,
+        keeper: {
+          kind: 'adopted',
+          record,
+          keep: () => {
+            kept += 1;
+          },
+          open: async () => {
+            opened += 1;
+            return { remote: remote as unknown as HarmonyRemote, productId: on.product };
+          },
+        },
+      },
+      sources: { builtAt },
+      commit: scenario.commit ?? false,
+      onEvent: (event) => events.push(event),
+      journal: (line) => lines.push(line),
+    });
+    return { words: words(events), outcome };
+  };
+
+  const first = await once(firstDocument, given, BUILT_AT);
+  failing = false;
+  const afterFirst = Uint8Array.from(flash);
+  const secondAt = scenario.then === 'same' ? BUILT_AT : LATER_AT;
+  const next = scenario.then === undefined ? undefined
+    : scenario.then === 'stale' ? await once(secondDocument, given, LATER_AT)
+      : await once(secondDocument, first.outcome.record!, secondAt);
+  const lastBuild = scenario.touchDocument === true ? built
+    : next === undefined ? buildOf(firstDocument, BUILT_AT) : buildOf(secondDocument, secondAt);
+
+  // The record the application would keep at the end: the last sync's.
+  const returned = (next ?? first).outcome.record;
+  const now = flash.subarray(base, base + bytesOfContent(adopted.backup).length);
+  return {
+    ...first,
+    ...(next === undefined ? {} : { second: next }),
+    given,
+    calls: remote.calls,
+    lines,
+    opened,
+    kept,
+    holdsTheBuild: flash.subarray(base, base + built.length).every((b, i) => b === built[i]),
+    unchanged: flash.every((b, i) => b === before[i]),
+    recordMatchesTheRemote: returned !== undefined && bytesOfContent(heldBy(returned)).every((b, i) => b === now[i]),
+    heldBlocks,
+    erasedBlocks: erased.size,
+    holdsTheLastBuild: flash.subarray(base, base + lastBuild.length).every((b, i) => b === lastBuild[i]),
+    secondLeftAsItWas: flash.every((b, i) => b === afterFirst[i]),
+  };
+
+}
+
+/**
+ * Several runs in one process of their own with the two write flags set, which is how a test commits: the rails read
+ * the flags once, as they load, so the test's own process, which has neither, cannot.
+ */
+export function runAdoptedCommitted(scenarios: readonly AdoptedScenario[]): AdoptedRun[] {
+  const out = execFileSync(process.execPath, [fileURLToPath(import.meta.url)], {
+    input: JSON.stringify(scenarios),
+    // Every other `HARMONY_*` switch dropped, and only the two write flags set, `no-hardware.ts`.
+    env: standInEnvironment(),
+    encoding: 'utf8',
+    maxBuffer: 1 << 28,
+  });
+  return JSON.parse(out) as AdoptedRun[];
+}
+
+async function main(): Promise<void> {
+  // Nothing in this process may reach the cable: `node-hid` refused before anything runs, and the process failed
+  // at its end if anything asked for it, `no-hardware.ts`.
+  const cable = refuseTheCable();
+  const chunks: Buffer[] = [];
+  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
+  const asked = JSON.parse(Buffer.concat(chunks).toString('utf8')) as AdoptedScenario[];
+  const runs: AdoptedRun[] = [];
+  for (const scenario of asked) runs.push(await runAdopted(scenario));
+  failIfTheCableWasAsked(cable);
+  process.stdout.write(JSON.stringify(runs));
+}
+
+if (import.meta.main) {
+  main().catch((error: unknown) => {
+    process.stderr.write(`${error instanceof Error ? error.stack ?? error.message : String(error)}\n`);
+    process.exit(1);
+  });
+}

@@ -1,0 +1,23 @@
+/**
+ * `@freeharmony-sdk/remote/adopt`: adopting a user's own remote, its identity and its whole configuration region read
+ * twice into a record the application keeps, and a stored record read back.
+ *
+ * **Reads only**, so it is not a write subpath; a sync through the record is on `./write`. **Off the main entry**,
+ * because adopting reads the transport's identity and file commands and hashes what it reads, and the main entry is
+ * the read an application can load without them.
+ *
+ * **Explicit names**, held by `test/package/surface.test.ts`, as the main entry's are: the module behind them,
+ * `adoption.ts`, also holds what the sync shares with it, which is no application's business.
+ */
+
+// Adopting a remote: one whose configuration is read out of flash, or one of the file based family.
+export { ADOPTABLE_MODELS, adoptFileBasedRemote, adoptRemote } from './adoption.ts';
+export type { AdoptionReader } from './adoption.ts';
+
+// The record an application keeps, and reading a stored one back.
+export { ADOPTION_RECORD_KIND, ADOPTION_RECORD_VERSION, readAdoptionRecord } from './adoption.ts';
+export type { AdoptedContent, AdoptionRecord } from './adoption.ts';
+
+// Why a remote is not adopted, as data.
+export { AdoptionError } from './adoption.ts';
+export type { AdoptionReason } from './adoption.ts';

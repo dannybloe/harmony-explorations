@@ -20,7 +20,8 @@
  *
  * **The rails do not move.** This function will choose a write path and call it; every rail is still asserted
  * inside that path, on the same inputs, and which units may be written is still the library's list and never a
- * caller's, `packages/usb/src/rails.ts`. Writing a user's own remote is R6, a decision of its own before it is built.
+ * caller's, `packages/usb/src/rails.ts`. A user's own remote is written through a second door beside that list, its
+ * adoption record, decision 47, which adds its own refusals to every rail and moves none: `AdoptedKeeper`.
  *
  * **Built**: a sync to an attached remote of a model whose configuration is written into flash, the Harmony One, 600,
  * 650 and 700, through `writeConfiguration` and nothing else; a sync to an attached Harmony Touch, a remote that asks
@@ -65,22 +66,38 @@
  * of a model that read serves offers both, `pretendReader`, over what it holds. A Harmony Touch's documents have no
  * read of their own on any entry yet, so a pretend Touch offers none either.
  */
+import { randomBytes } from 'node:crypto';
+
 import {
   buildFromRecipe, capabilitiesOf, chooseByModel, NoFamilyError, NotBuiltError, recipe, recipeTarget,
   type BuildSources, type Built, type LeftOutActivity, type LeftOutReason, type Recipe, type RecipeModel,
 } from '@freeharmony-sdk/config/node';
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import {
-  HarmonyRemote, openFileBasedRemote, openHarmony, RailError, readTouchPowerSource, skinId, type FoundRemote,
-  type TouchPowerSource, type Transport,
+  HarmonyRemote, identifiesAUnit, openFileBasedRemote, openHarmony, RailError, readTouchPowerSource, skinId,
+  unitIdentityFromText, type FoundRemote, type TouchPowerSource, type Transport,
 } from '@freeharmony-sdk/usb';
+import { IDENTITY_BYTES, IDENTITY_FIELDS } from '@freeharmony-sdk/usb/internal';
 import { encodeVersionBlock } from '@freeharmony-sdk/usb/protocol';
 import { ERASE_BLOCK_SIZE } from '@freeharmony-sdk/usb/rails';
 import { BlockWriteError, blocksDiffering } from '@freeharmony-sdk/usb/write';
-import { PROFILES, ReadError, type ConfigReader, type RemoteProfile } from './read.ts';
+import { PROFILES, ReadError, type RemoteProfile } from './read.ts';
 import {
-  CONFIG_WRITE_MODELS, ConfigWriteRefusal, ConfigWriteStopped, writeConfiguration,
-  type ConfigWriteResult, type ConfigWriteStep, type ConfigWriteUnit, type UnitRecords,
+  ADOPTABLE_MODELS,
+  bytesOfContent,
+  heldBy,
+  modelNameOfSkin,
+  modelNotAdoptedBecause,
+  notAdoptedBecause,
+  readAdoptionRecord,
+  recordAfterWrite,
+  type AdoptionReader,
+  type AdoptionReason,
+  type AdoptionRecord,
+} from './adoption.ts';
+import {
+  ADOPTED_WRITE_MODELS, CONFIG_WRITE_MODELS, ConfigWriteRefusal, ConfigWriteStopped, writeConfiguration,
+  type AdoptedWriteModelName, type ConfigWriteResult, type ConfigWriteStep, type ConfigWriteUnit, type UnitRecords,
 } from './writeconfig.ts';
 import {
   RECOVERY, RUN_STOPPED, SYNC_LINES, abortCost, answerTouchSync, assertTouchSyncAllowed, assertTouchSyncUnit,
@@ -183,6 +200,17 @@ export interface SyncOutcome {
    * Decision 44; switching an activity off is R92.
    */
   readonly leftOut?: readonly LeftOutActivity[];
+  /**
+   * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`, and on
+   * no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
+   * new configuration whole, `written` or a restart owed or withheld, and the record as it was otherwise. The
+   * application replaces the record it keeps with this one, whatever the result.
+   *
+   * @privateRemarks
+   * Decision 47: the remote has to hold the backup or what the last sync of the record wrote, so the record learns
+   * what was written from the sync that wrote it, and from nothing else.
+   */
+  readonly record?: AdoptionRecord;
 }
 
 /**
@@ -322,15 +350,17 @@ export type SyncEnding = (typeof SYNC_ENDINGS)[keyof typeof SYNC_ENDINGS][number
 /**
  * What a sync to an attached remote needs that only whoever keeps the remote holds: an application keeps them with
  * its user's own data. **None of it is a permission**: which units may be written
- * is the library's list, `CONFIG_WRITE_UNITS` or `TOUCH_SYNC_UNITS`, and a label outside it is refused.
+ * is the library's list, `CONFIG_WRITE_UNITS` or `TOUCH_SYNC_UNITS`, and a label outside it is refused; a user's own
+ * remote is written through its adoption record, whose refusals are the library's too.
  *
  * **A union by kind**, the kind of family the remote's model is chosen into, because a flash write and an answered
  * sync need different things of a keeper: the compiled family's write compares every block with a read of what the
  * remote held and identifies the unit among several records; a Harmony Touch's answerer reads nothing back, compares
  * the one unit's serial, and keeps its whole run in a folder. A keeper of the other kind than the remote found is
- * refused by name before anything is opened.
+ * refused by name before anything is opened. **A user's own remote has a third kind**, `AdoptedKeeper`: its adoption
+ * record in place of the list's labels, records and region read.
  */
-export type RemoteKeeper = CompiledKeeper | DocumentKeeper;
+export type RemoteKeeper = CompiledKeeper | DocumentKeeper | AdoptedKeeper;
 
 /**
  * The keeper of a remote whose configuration is written into flash: the records that say which unit it is, and the
@@ -389,6 +419,40 @@ export interface DocumentKeeper {
   readonly keep: (set: TouchSet) => void;
   /** Open the Touch; absent, the one found is opened through the file protocol's guard. A test hands in a stand in. */
   readonly open?: () => Promise<Transport>;
+}
+
+/**
+ * **The keeper of a user's own remote**: its adoption record in place of a label of the libraries' list.
+ * Every rail of a write stays as it is, and the record adds its own refusals on top of them, `AdoptedConfigWrite`
+ * says which: the unit on the cable has to be the record's, by the same comparison the list's units take; it has to
+ * hold the configuration the record says it was left holding, and the blocks the write erases as the record has them;
+ * its model has to be one of `ADOPTED_WRITE_MODELS`
+ * and its firmware build one whose write end was read, the build refused before anything is opened.
+ *
+ * **What the record holds after a sync is the outcome's**, `SyncOutcome.record`: every sync through a record ends with
+ * the record to keep from then on, which states what the remote was left holding. The application replaces the one
+ * it keeps with it, whatever the outcome. One whose write stopped part way is the same record, and **only the same
+ * document built at the same moment, the same `sources.builtAt`, finishes it**: run again, that build is the bytes the
+ * stopped write was sending, so the blocks it left part written are recognised as its own and written over. So an
+ * application keeps the moment of a sync beside the record until a sync through it ends written or with nothing to
+ * write. A rerun at another moment builds other bytes, and once the stopped write had sent any of the bytes the two
+ * moments differ in, it finds a block that matches neither the record nor its build and is refused with the remote as
+ * the stopped write left it.
+ *
+ * **Not taken by a Harmony Touch**, whose configuration cannot be read off it, so it has no record to give, nor by a
+ * Harmony 300 or 350, whose sync is not built.
+ */
+export interface AdoptedKeeper {
+  readonly kind: 'adopted';
+  /** The record, as `adoptRemote` made it or a sync last returned it; read back through `readAdoptionRecord` first. */
+  readonly record: AdoptionRecord;
+  /**
+   * Keep the configuration that is about to be written, called once before a committed write with the bytes built,
+   * so that whatever happens next the caller holds what the remote was being given, as `CompiledKeeper.keep`.
+   */
+  readonly keep: (configuration: Uint8Array) => void;
+  /** Open the remote; absent, the one found is opened through the guarded transport. A test hands in a stand in. */
+  readonly open?: () => Promise<{ readonly remote: HarmonyRemote; readonly productId: number }>;
 }
 
 /** A remote found on the cable, `listHarmony`, with what its keeper holds for it. */
@@ -517,6 +581,11 @@ export interface PretendOptions {
    * which is what a test wants. A number the caller picks: it is no measurement of any remote.
    */
   readonly stepMs?: number;
+  /**
+   * The identity block a read of it gives, `PretendRead.reader`, 64 bytes; absent, one made up for this pretend remote
+   * alone, so two pretend remotes are two units.
+   */
+  readonly identity?: Uint8Array;
 }
 
 /**
@@ -525,7 +594,11 @@ export interface PretendOptions {
  * reads it as it reads a remote on the cable, with the same progress, the same checks and the same failures.
  */
 export interface PretendRead {
-  readonly reader: ConfigReader;
+  /**
+   * What a read takes and what an adoption takes besides, the identity block: `adoptRemote(read.reader, read.profile)`
+   * adopts a pretend remote as it adopts one on the cable.
+   */
+  readonly reader: AdoptionReader;
   readonly profile: RemoteProfile;
 }
 
@@ -598,6 +671,12 @@ interface Reporter {
    * 44: the one place every path, attached or pretend, says it, so the two say it alike.
    */
   readonly leftOut: (activities: readonly LeftOutActivity[]) => void;
+  /**
+   * The adoption record every outcome after this carries, `SyncOutcome.record`: set once a sync through a record has
+   * read it, and again once the remote holds a new configuration whole. The one place an outcome gains it, so no way
+   * a sync through a record ends goes without it.
+   */
+  readonly record: (record: AdoptionRecord) => void;
 }
 
 /**
@@ -625,8 +704,11 @@ function reporterOf(request: SyncRequest, say: (line: string) => void, log: (lin
   let current: SyncPhase | undefined;
   // The activities the build left out, attached to whatever outcome follows the build.
   let left: readonly LeftOutActivity[] = [];
+  // The adoption record to keep, attached to whatever outcome follows the moment it was set.
+  let kept: AdoptionRecord | undefined;
   const end = (given: SyncOutcome): SyncOutcome => {
-    const outcome: SyncOutcome = left.length === 0 ? given : { ...given, leftOut: left.map((one) => ({ ...one })) };
+    const withLeft: SyncOutcome = left.length === 0 ? given : { ...given, leftOut: left.map((one) => ({ ...one })) };
+    const outcome: SyncOutcome = kept === undefined ? withLeft : { ...withLeft, record: kept };
     say(`${outcome.result}${outcome.phase === undefined ? '' : ` in ${outcome.phase}`}, the remote ${outcome.remote}`
       + `${outcome.state === undefined ? '' : `, ${outcome.state}`}${outcome.message === undefined ? '' : `: ${outcome.message}`}`);
     emit({ kind: 'outcome', outcome });
@@ -659,6 +741,9 @@ function reporterOf(request: SyncRequest, say: (line: string) => void, log: (lin
         const these = activities.filter((one) => one.reason === reason);
         if (these.length > 0) say(`left out, ${words}: ${these.map((one) => `activity ${one.name}${one.id === undefined ? '' : ` (${one.id})`}`).join(', ')}`);
       }
+    },
+    record: (record) => {
+      kept = record;
     },
   };
 }
@@ -701,7 +786,10 @@ function checkAndBuild(
   if (checkFails !== undefined) return { outcome: r.refused(checkFails) };
   let errors: ReturnType<typeof recipe.check>;
   try {
-    errors = recipe.check(document).filter((one) => one.severity === 'error');
+    // Judged by the build it stands for: a build that leaves our record out, `BuildSources.record`, is checked with it
+    // left out, so a record too large to carry does not refuse a sync whose build would never write it.
+    const checkSources = request.sources.record === undefined ? undefined : { record: request.sources.record };
+    errors = recipe.check(document, checkSources).filter((one) => one.severity === 'error');
   } catch (error) {
     return { outcome: r.refused(said(error)) };
   }
@@ -760,7 +848,12 @@ const FLASH_FAILED = {
  * own interrupted blocks; once it has read back whole it holds the new configuration and only the restart is owed,
  * `restart-withheld` where a check before the restart refused it and `restart-owed` where the restart itself failed.
  */
-async function intoFlash(r: Reporter, request: SyncRequest, write: FlashWrite): Promise<SyncOutcome> {
+async function intoFlash(
+  r: Reporter,
+  request: SyncRequest,
+  write: FlashWrite,
+  onWhole?: () => void,
+): Promise<SyncOutcome> {
   // What the write reports, turned into phases and progress. `at`, `began`, `verified` and `restarting` are what a
   // failure is judged by: the phase whose work was going on, whether anything that changes the remote was sent,
   // whether the whole configuration read back as written, and whether the restart was sent.
@@ -793,6 +886,9 @@ async function intoFlash(r: Reporter, request: SyncRequest, write: FlashWrite): 
       // is entered with the restart itself, so a screen moves on when the remote is about to leave the cable.
       verified = true;
       at = 'restart';
+      // The remote holds the new configuration whole from here, whatever the restart does: a sync through an adoption
+      // record now states that in the record it returns, so the next sync compares with what is there.
+      onWhole?.();
     } else {
       restarting = true;
       r.emit({ kind: 'attention', attention: 'restarting', message: ATTENTION.restarting });
@@ -1033,6 +1129,10 @@ interface PretendState {
   readonly architecture: number | undefined;
   /** Its configuration region from the region's base, whole blocks where it was written; undefined is erased. */
   region: Uint8Array | undefined;
+  /** The identity block it gives a read, `PretendOptions.identity`. */
+  readonly identity: Uint8Array;
+  /** The firmware build its version block states, `pretendFirmware`. */
+  readonly firmware: number;
 }
 
 /** Every pretend remote made here, by its object: what tells one made by `pretendRemote` from one put together. */
@@ -1059,6 +1159,9 @@ const PRETEND_HELD_AT = '2026-01-01T00:00:00';
 export function pretendRemote(options: PretendOptions): PretendRemote {
   const stepMs = options.stepMs ?? 0;
   if (!Number.isFinite(stepMs) || stepMs < 0) throw new RangeError(`a pretend remote cannot take ${String(options.stepMs)} milliseconds over a step`);
+  if (options.identity !== undefined && options.identity.length !== IDENTITY_BYTES) {
+    throw new RangeError(`a pretend remote's identity block is ${IDENTITY_BYTES} bytes, and this is ${options.identity.length}`);
+  }
   // The model as the library knows it: a skin to report, an architecture, and the kind of family that builds for it.
   let choice: ReturnType<typeof chooseByModel>;
   try {
@@ -1087,10 +1190,37 @@ export function pretendRemote(options: PretendOptions): PretendRemote {
     skin: choice.skin,
     architecture: choice.model?.architecture,
     region,
+    identity: Uint8Array.from(options.identity ?? madeUpIdentity()),
+    firmware: pretendFirmware(options.model.name),
   };
   const remote: PretendRemote = { kind: 'pretend', model: options.model, holds: () => state.holds };
   PRETEND.set(remote, state);
   return remote;
+}
+
+/**
+ * An identity block made up for one pretend remote: the serial field's filler, as every remote's, and two GUIDs of
+ * random bytes, so a pretend remote is a unit of its own and an adoption of it identifies it.
+ */
+function madeUpIdentity(): Uint8Array {
+  const block = new Uint8Array(IDENTITY_BYTES);
+  block.fill(0xee, IDENTITY_FIELDS.serial, IDENTITY_FIELDS.guidA);
+  block.set(randomBytes(IDENTITY_FIELDS.trailer - IDENTITY_FIELDS.guidA), IDENTITY_FIELDS.guidA);
+  return block;
+}
+
+/**
+ * The firmware build a pretend remote states in its version block, as the block's first field packs it, `0x34` for
+ * 3.4: the first build its model's write end was read in, so a pretend remote answers as a remote that can be written
+ * would, and 0 for a model with none.
+ */
+function pretendFirmware(model: string): number {
+  // The cast names what `hasOwn` just established, which the compiler does not carry over to the string.
+  const builds: readonly string[] = Object.hasOwn(CONFIG_WRITE_MODELS, model)
+    ? CONFIG_WRITE_MODELS[model as keyof typeof CONFIG_WRITE_MODELS].sequenceReadOn
+    : [];
+  const first = builds[0]?.split('.').map(Number);
+  return first === undefined ? 0 : (first[0]! << 4) | first[1]!;
 }
 
 /** One step of a pretend remote's time, `PretendOptions.stepMs`. */
@@ -1315,7 +1445,7 @@ export function pretendReader(remote: PretendRemote): PretendRead {
   }
   /** Where a read told to fail stops answering: half way into the configuration, past the windows before it. */
   let failsFrom: number | undefined;
-  const reader: ConfigReader = {
+  const reader: AdoptionReader = {
     getVersion: async () => {
       await pause(state);
       // The first command of every read: a failure asked for the next read is this read's.
@@ -1323,7 +1453,12 @@ export function pretendReader(remote: PretendRemote): PretendRead {
         state.failIn = undefined;
         failsFrom = Math.floor((state.region?.length ?? 0) / 2);
       }
-      return encodeVersionBlock({ architecture: state.architecture!, skin: state.skin });
+      return encodeVersionBlock({ architecture: state.architecture!, skin: state.skin, firmware: state.firmware });
+    },
+    // The identity block, as `HarmonyRemote.readUnitIdentity` gives it: what an adoption of a pretend remote reads.
+    readUnitIdentity: async () => {
+      await pause(state);
+      return Uint8Array.from(state.identity);
     },
     readFlash: async (address, count) => {
       await pause(state);
@@ -1346,23 +1481,45 @@ export function pretendReader(remote: PretendRemote): PretendRead {
 
 /**
  * A sync to an attached remote whose configuration is written into flash: the document checked and built, and the
- * configuration written by `writeConfiguration`, whose steps become the events through `intoFlash`.
+ * configuration written by `writeConfiguration`, whose steps become the events through `intoFlash`. The remote is a
+ * unit of the libraries' list, by its keeper's label, or a user's own, by its adoption record, `AdoptedKeeper`; the
+ * write is the same function and the record's checks are added to it, never put in place of any.
  */
 async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promise<SyncOutcome> {
   const { document, journal } = request;
   const r = reporterOf(request, (line) => journal(`sync: ${line}`), journal);
+  const reported = remote.found.release === undefined ? undefined : skinId(remote.found.release);
 
-  // Which model is on the cable, as far as its enumeration says: the skin a remote reports without being opened.
-  // Which unit it is, is read off the remote by the write, after every check that needs no remote has passed.
-  const refusedAtIdentify = identify(r, document, false, remote.found.release === undefined ? undefined : skinId(remote.found.release));
-  if (refusedAtIdentify !== undefined) return refusedAtIdentify;
   // The keeper has to hold what a flash write needs: a keeper of a remote that asks for documents holds no region read
   // and no records of these units, and handing it on would fail inside the write for a reason nobody named.
   const keeper = remote.keeper;
-  if (keeper.kind !== 'compiled') {
+  if (keeper.kind === 'document') {
+    const refusedAtIdentify = identify(r, document, false, reported);
+    if (refusedAtIdentify !== undefined) return refusedAtIdentify;
     return r.refused(`the remote on the cable is a ${document.model.name}, whose configuration is written into flash, and its keeper `
       + 'holds what a sync of a remote that asks for documents needs, not the region read and unit records a write into flash compares with');
   }
+
+  // **A user's own remote**: the record read back and judged before anything else, so every outcome from here on
+  // carries the record to keep, and a model, a build or a skin the record refuses is refused before anything is
+  // opened, a build nobody has read among them, decision 47.
+  let adoption: Adoption | undefined;
+  if (keeper.kind === 'adopted') {
+    const judged = adoptionOf(keeper.record, document, reported);
+    if ('refusal' in judged) {
+      if (judged.record !== undefined) r.record(judged.record);
+      const refusedAtIdentify = identify(r, document, false, reported);
+      if (refusedAtIdentify !== undefined) return refusedAtIdentify;
+      return r.refused(judged.refusal);
+    }
+    adoption = judged;
+    r.record(adoption.record);
+  }
+
+  // Which model is on the cable, as far as its enumeration says: the skin a remote reports without being opened.
+  // Which unit it is, is read off the remote by the write, after every check that needs no remote has passed.
+  const refusedAtIdentify = identify(r, document, false, reported);
+  if (refusedAtIdentify !== undefined) return refusedAtIdentify;
 
   const made = checkAndBuild(r, request);
   if ('outcome' in made) return made.outcome;
@@ -1382,31 +1539,187 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
       return r.end({ result: 'failed', remote: 'as-before', phase: 'build', message: said(error) });
     }
   }
-  return intoFlash(r, request, async (onStep) => {
-    return writeConfiguration({
-      config: { name: `the configuration built for ${document.model.name}`, bytes: built.bytes },
+
+  const open = keeper.open ?? (async () => ({
+    remote: new HarmonyRemote(await openHarmony({
+      productId: remote.found.productId, ...(remote.found.path === undefined ? {} : { path: remote.found.path }),
+    })),
+    productId: remote.found.productId,
+  }));
+  const common = {
+    config: { name: `the configuration built for ${document.model.name}`, bytes: built.bytes },
+    // The build stamped it, `BuildSources.builtAt`, and the same document built again at the same moment is the
+    // same bytes, so a run after a stop writes what this one was writing.
+    stamp: { kind: 'as-is' },
+    commit: request.commit,
+    invalidate: true,
+    restart: true,
+    open,
+    // Never called, since nothing is stamped here; what is written was kept above.
+    saveStamped: keeper.keep,
+    say: journal,
+    ...(request.stop === undefined ? {} : { stop: request.stop }),
+  } as const;
+
+  if (keeper.kind === 'compiled') {
+    return intoFlash(r, request, async (onStep) => writeConfiguration({
+      ...common,
       region: keeper.region,
       units: keeper.units,
       records: keeper.records,
-      // The build stamped it, `BuildSources.builtAt`, and the same document built again at the same moment is the
-      // same bytes, so a run after a stop writes what this one was writing.
-      stamp: { kind: 'as-is' },
-      commit: request.commit,
-      invalidate: true,
-      restart: true,
-      open: keeper.open ?? (async () => ({
-        remote: new HarmonyRemote(await openHarmony({
-          productId: remote.found.productId, ...(remote.found.path === undefined ? {} : { path: remote.found.path }),
-        })),
-        productId: remote.found.productId,
-      })),
-      // Never called, since nothing is stamped here; what is written was kept above.
-      saveStamped: keeper.keep,
-      say: journal,
       onStep,
-      ...(request.stop === undefined ? {} : { stop: request.stop }),
-    });
+    }));
+  }
+
+  // Through the record: what it says the remote holds is what the write compares the remote with, and once the new
+  // configuration is whole on the remote, the record returned states it, over what it held. The keeper is an adopted
+  // one here, and a refusal of its record has returned above, so the record was judged.
+  if (adoption === undefined) return r.refused('the adoption record was not judged, so nothing was opened');
+  const { record, held } = adoption;
+  // The record holds the whole region a write may reach, so a configuration longer than it is one no write takes; it
+  // is refused here in words, before anything is opened, rather than failing on the copy below.
+  if (built.bytes.length > held.length) {
+    return r.refused(`the new configuration is ${built.bytes.length} bytes, and the region a ${record.model} is written `
+      + `into holds ${held.length}, so no write takes it`);
+  }
+  const after = Uint8Array.from(held);
+  after.set(built.bytes, 0);
+  return intoFlash(r, request, async (onStep) => writeConfiguration({
+    ...common,
+    region: { name: ADOPTED_REGION, bytes: held },
+    adopted: { model: record.model, identity: unitIdentityFromText(record.unit), firmware: record.firmware },
+    onStep,
+  }), () => r.record(recordAfterWrite(record, after)));
+}
+
+/** What a region an adoption record holds is called in a write's account and its refusals. */
+const ADOPTED_REGION = 'the adoption record\'s copy of what the remote holds';
+
+/** A record judged fit for a sync: the record as read back, and the region it says the remote holds. */
+interface Adoption {
+  readonly record: AdoptionRecord;
+  readonly held: Uint8Array;
+}
+
+/**
+ * **A record judged before anything is opened**, decision 47: read back whole, `readAdoptionRecord`; of a model a
+ * sync writes through a record, `ADOPTED_WRITE_MODELS`; on a firmware build whose write end was read; and of the skin
+ * the document is for and the remote on the cable reports. The refusal in words for a person, with the record as read
+ * back where it was, so the outcome still carries the record to keep.
+ */
+function adoptionOf(
+  given: AdoptionRecord,
+  document: Recipe,
+  reported: number | undefined,
+): Adoption | { readonly refusal: string; readonly record?: AdoptionRecord } {
+
+  let record: AdoptionRecord;
+  try {
+    record = readAdoptionRecord(given);
+  } catch (error) {
+    return { refusal: said(error) };
+  }
+
+  const answer = adoptionAnswer({ skin: record.skin, firmware: record.firmware });
+  if (!answer.write) return { refusal: answer.message ?? 'the remote is not written through its record', record };
+
+  if (reported !== undefined && reported !== record.skin) {
+    return {
+      refusal: `the adoption record is of a ${record.model} of skin ${record.skin}, and the remote on the cable reports `
+        + `skin ${reported}, so it is not the record's remote`,
+      record,
+    };
+  }
+
+  // The document's skin, as `identify` asks it, against the record's: a document for another printing of the model is
+  // refused by `identify` against the remote, and this says the same of the record without needing the remote.
+  let skin: number | undefined;
+  try {
+    skin = recipeTarget(document).skin;
+  } catch {
+    skin = undefined;
+  }
+  if (skin !== undefined && skin !== record.skin) {
+    return { refusal: `the document is for skin ${skin}, and the adoption record is of a remote of skin ${record.skin}`, record };
+  }
+
+  const held = heldBy(record);
+  return { record, held: bytesOfContent(held) };
+
+}
+
+/**
+ * Whether a remote can be adopted and written through its record, and if not, why, `adoptionAnswer`'s answer. Every
+ * field is data an application acts on; `message` is a sentence for its user that names no command, path or switch.
+ */
+export interface AdoptionAnswer {
+  /** The model by the libraries' name, or undefined for a skin they give no name. */
+  readonly model: string | undefined;
+  /** Whether a record of it can be taken: `adoptRemote` or `adoptFileBasedRemote` reads it. */
+  readonly adopt: boolean;
+  /**
+   * Whether a sync writes it through its record, as far as what was asked says: with no firmware build given, whether
+   * its model is written on the builds `builds` lists; with one, whether it is one of them.
+   */
+  readonly write: boolean;
+  /** The firmware builds a remote of the model is written on through its record, the ones whose write end was read. */
+  readonly builds: readonly string[];
+  /** Why not, where `adopt` or `write` is false: the first of the reasons that stops it. */
+  readonly reason?: AdoptionReason;
+  /** The same, in a sentence for the person whose remote it is. */
+  readonly message?: string;
+}
+
+/**
+ * **Whether a remote can be adopted and written, and if not, why**, asked before trying: of a remote
+ * found on the cable by the skin it enumerates with, `skinId` of its release, before anything is opened; of an
+ * adopted one by its record's skin and firmware build, which is how a sync judges it.
+ *
+ * * `model-not-built`: no record is taken of the model, `ADOPTABLE_MODELS`; a Harmony Touch among them, whose
+ *   configuration cannot be read off it, and the Harmony 885, which waits for a build from a document.
+ * * `sync-not-built`: a record is taken, of a Harmony 300 or 350, and no sync writes one through it yet.
+ * * `build-not-read`: the firmware build given is not one of `builds`: `adopt` stays true, since a backup of such a
+ *   remote is as good as any, and `write` is false, with the words saying both.
+ * * `identity-not-readable`: the identity given tells no unit apart.
+ *
+ * A remote this answers `write: true` for is still refused by the sync where the remote on the cable is not the
+ * record's unit, no longer holds what the record says, or reports another build than the ones read: those are read
+ * off the remote, and this asks nothing of it.
+ */
+export function adoptionAnswer(asked: {
+  readonly skin: number | undefined;
+  readonly firmware?: string;
+  readonly identity?: Uint8Array;
+}): AdoptionAnswer {
+
+  const model = asked.skin === undefined ? undefined : modelNameOfSkin(asked.skin);
+  const adoptable = model !== undefined && Object.hasOwn(ADOPTABLE_MODELS, model);
+  const written = adoptable && (ADOPTED_WRITE_MODELS as readonly string[]).includes(model);
+  // The cast names what `written` established, that the model is one of `ADOPTED_WRITE_MODELS`.
+  const builds: readonly string[] = written ? CONFIG_WRITE_MODELS[model as AdoptedWriteModelName].sequenceReadOn : [];
+  const no = (reason: AdoptionReason, adopt: boolean, message: string): AdoptionAnswer => ({
+    model,
+    adopt,
+    write: false,
+    builds,
+    reason,
+    message,
   });
+
+  if (!adoptable) return no('model-not-built', false, notAdoptedBecause(asked.skin));
+  if (asked.identity !== undefined && !identifiesAUnit(asked.identity)) {
+    return no('identity-not-readable', false, `this ${model}'s identity carries no per unit value, so nothing could tell `
+      + 'it from another of its model, and it is not adopted');
+  }
+  if (!written) return no('sync-not-built', true, `a ${model} is adopted, and writing one through its record is not built yet`);
+  if (asked.firmware !== undefined && !builds.includes(asked.firmware)) {
+    return no('build-not-read', true, `this ${model} runs firmware ${asked.firmware}: it can be adopted, its backup taken `
+      + `as any other's, and it is not written, since a ${model} is written on build ${builds.join(' and ')} only, what `
+      + 'the end of a write sends having been read in those and in no other');
+  }
+
+  return { model, adopt: true, write: true, builds };
+
 }
 
 /**
@@ -1489,6 +1802,8 @@ async function syncAttachedTouch(request: SyncRequest, remote: AttachedRemote): 
   const refusedAtIdentify = identify(r, document, true, remote.found.release === undefined ? undefined : skinId(remote.found.release));
   if (refusedAtIdentify !== undefined) return refusedAtIdentify;
   const keeper = remote.keeper;
+  // In the words of the model the document is for, which say why its remote has no record to give.
+  if (keeper.kind === 'adopted') return r.refused(modelNotAdoptedBecause(document.model.name));
   if (keeper.kind !== 'document') {
     return r.refused(`the remote on the cable is a ${document.model.name}, which asks for its documents and is answered, and its keeper `
       + 'holds what a write into flash needs, not the unit record, the account\'s addresses and the folder an answered sync keeps');

@@ -254,7 +254,8 @@ test('the document built at the moment the sync\'s journal states is what the re
     const document = documentByWord();
     const after = lab.require_(WRITTEN);
     const differing = (builtAt: string): number => {
-      const built = buildFromRecipe(document, { builtAt });
+      // Our record left out: the sync ran before a build carried one, so the bytes the remote held have none.
+      const built = buildFromRecipe(document, { builtAt, record: false });
       assert.equal(built.kind, 'configuration');
       const bytes = (built as { bytes: Uint8Array }).bytes;
       assert.equal(bytes.length, 905173);

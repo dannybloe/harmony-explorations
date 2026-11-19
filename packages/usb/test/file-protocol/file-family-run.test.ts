@@ -95,6 +95,24 @@ describe('the file write as a library function, in the shipped state', () => {
     assert.match(script, /^const UNITS = FILE_FAMILY_UNITS;$/m);
   });
 
+  it('refuses a container carrying our record, built or retired, on a firmware build not read for it, on the reads alone', async () => {
+    for (const recordMark of ['FHSDKREC', 'FHSDKOLD'] as const) {
+      const run = await runFileFamily({ recordMark, fwVer: '1.5.0' });
+      assert.equal(run.error?.name, 'RailError');
+      assert.equal(run.error?.message, 'refused: the configuration carries our record, and the remote states firmware '
+        + '1.5.0 on skin 0x68, a build nobody has read for whether it reaches the record; read for it: 1.4.0');
+      assert.ok(run.opened && onlyReads(run.sent) && !run.erased);
+    }
+    // The controls: the same record on the build read for it, and no record on the unread build, both pass.
+    for (const scenario of [{ recordMark: 'FHSDKREC', fwVer: '1.4.0' }, { fwVer: '1.5.0' }] as const) {
+      const run = await runFileFamily(scenario);
+      assert.equal(run.error, undefined, run.error?.message);
+      assert.equal(run.result?.before, 'the backup');
+    }
+    // A build stated in the codec's form is not the remote's: refused, never taken for 1.4.0.
+    assert.match((await runFileFamily({ recordMark: 'FHSDKREC', fwVer: '1.4' })).error!.message, /states firmware 1\.4 on skin/);
+  });
+
   it('a commit in the shipped state meets the rail inside the write, after the interrupt is armed and before any erase', async () => {
     const run = await runFileFamily({ commit: true });
     assert.match(run.error?.message ?? '', /HARMONY_ENABLE_WRITES=1/);
@@ -125,6 +143,15 @@ describe('the file write as a library function, with both flags set and the fake
     const run = withFlags({ commit: true, reboot: false });
     assert.ok(run.flashHoldsIt && !run.rebooted);
     assert.match(run.lines.at(-1)!, /, no reboot sent$/);
+  });
+
+  it('writes a container carrying our record to the build read for it, and commits nothing to another', () => {
+    const read = withFlags({ commit: true, recordMark: 'FHSDKREC' });
+    assert.equal(read.error, undefined, read.error?.message);
+    assert.ok(read.flashHoldsIt);
+    const unread = withFlags({ commit: true, recordMark: 'FHSDKREC', fwVer: '1.5.0' });
+    assert.match(unread.error?.message ?? '', /carries our record, and the remote states firmware 1\.5\.0/);
+    assert.ok(onlyReads(unread.sent) && !unread.erased && unread.onCommitAt === -1);
   });
 });
 

@@ -3,9 +3,10 @@
 The FreeHarmony SDK is a set of TypeScript libraries for building an application that sets up Logitech Harmony
 remotes without Logitech's service: it creates and changes the setup of a remote, says what every key will do,
 checks the setup, builds the files the remote runs from it, sends them to a remote and reads back what a remote
-holds. Sending them to a user's own remote is not built yet: a sync runs against a pretend remote, which answers as a
-remote on the cable does, and writes only the remotes on the libraries' own list, the ones its writes are proven
-on. Everything else on this site is what those libraries are built on: how a Harmony works, what each model is,
+holds. A sync runs against a pretend remote, which answers as a remote on the cable does, against the remotes on the
+libraries' own list, the ones its writes are proven on, and against a user's own Harmony One, 600, 650 or 700
+through a record the application takes of it first; that last has been run against stand ins for a remote and not
+yet on a remote itself. Everything else on this site is what those libraries are built on: how a Harmony works, what each model is,
 and how its files and its cable work.
 
 An application holds one **document** per remote: plain data, the same shape for every model, that goes to disk and
@@ -26,7 +27,7 @@ hands it to a build or a sync. It never needs to know how a remote's files are l
 | package | what an application takes from it |
 |---|---|
 | [`@freeharmony-sdk/config`](api/config.md) | the document and its toolkit, [`recipe`](api/config-recipe.md); the build; finding a device; what each model can do; reading a configuration file. It loads in a browser or a renderer as well as Node, and its [Node entry](api/config-node.md) adds what reads the disk |
-| [`@freeharmony-sdk/remote`](api/remote.md) | reading a remote's configuration, and on [its write subpath](api/remote-write.md) the sync of a document to a remote and a pretend remote to try it against |
+| [`@freeharmony-sdk/remote`](api/remote.md) | reading a remote's configuration; on [its adopt subpath](api/remote-adopt.md) the record of a user's own remote a sync writes it through; and on [its write subpath](api/remote-write.md) the sync of a document to a remote and a pretend remote to try it against |
 | [`@freeharmony-sdk/usb`](api/usb.md) | finding a remote on the USB cable and opening it to read. It depends on `node-hid`, a native module, so it runs where Node does and not in a browser |
 | [`@freeharmony-sdk/base`](api/base.md) | the table of models, the key codes, and the list of what the SDK must do for an application, with each model's status |
 | [`@freeharmony-sdk/silhouettes`](api/silhouettes.md) | each model's front face as data and as a drawing, so an interface can show the remote and tell which key was clicked |
@@ -54,5 +55,7 @@ since the packages name each other by version and no registry holds them. They n
 ## Reading a remote is safe; writing one is switched off
 
 Nothing in these libraries changes a remote unless the process was started with the switches that allow it, so an
-application stays read only until it is deliberately given them, and which remotes may be written is the libraries'
-own list, which holds no user's remote yet. [The guide's last section](guide.md#writing-to-a-remote) says what that means for an application.
+application stays read only until it is deliberately given them. Which remotes may be written is the libraries' own
+list, or a user's own remote adopted first: a record of which unit it is and everything it held, which a sync
+compares with the remote before it writes anything. [The guide's last section](guide.md#writing-to-a-remote) says
+what that means for an application and what is still not possible.

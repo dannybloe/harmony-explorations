@@ -3,9 +3,9 @@
   "name": "one-empty",
   "about": "The empty Harmony One",
   "builtAt": "2026-10-24T10:10:02",
-  "sha256": "01e78320ae5ed1e6f950fb13a56f72ae2c34152cdebfe598d4112de571ea6320",
-  "size": 486460,
-  "onRemote": "written to the spare Harmony One: read back identical, starts on My Activities",
+  "sha256": "5faa1e5db8a1aac4e7a63307e09508e096ee8e4f71072142e7a1e248d81e7992",
+  "size": 487180,
+  "onRemote": "written to the spare Harmony One: read back identical, starts on My Activities. Since decision 48 the build carries our record, which no remote has run; with the record left out it is the build this describes",
   "benchFile": "work/one-track/empty/empty-one.bin",
   "stampedAt": "2026-10-24T10:10:02"
  },
@@ -13,9 +13,9 @@
   "name": "one-test",
   "about": "The Harmony One test setup",
   "builtAt": "2026-10-24T10:23:01",
-  "sha256": "a998441ed59734047eef5579e8eab1fd5c818df8ce988e672bdb244e6b64e254",
-  "size": 905173,
-  "onRemote": "written to the spare Harmony One: all 16 codes heard are the file's own",
+  "sha256": "3efb138ccb4fbe30640871433dbc45a7998b7a7ae7aa8af465009d4015790767",
+  "size": 913269,
+  "onRemote": "written to the spare Harmony One: all 16 codes heard are the file's own. Since decision 48 the build carries our record, which no remote has run; with the record left out it is the build this describes",
   "benchFile": "work/one-track/empty/setup-on-empty.bin",
   "stampedAt": "2026-10-24T10:23:01"
  },
@@ -23,25 +23,25 @@
   "name": "h650-empty",
   "about": "The empty Harmony 650",
   "builtAt": "2026-10-12T12:00:00",
-  "sha256": "6e62b7911075bad8ca9a92ca1f72a04e8ccb65c7f7c942ea36b06ab4a789b6d3",
-  "size": 380078,
-  "onRemote": "not as it is: the build written to the Harmony 650 differs from this one only by four later fixes, c4069e91, cda1bd82, 5c16715e and c9848a29"
+  "sha256": "2b0aea91a237601881ad9a060a6f78fdf1c0148b1a7b74ad830d9dbd0866b625",
+  "size": 380766,
+  "onRemote": "not as it is: the build written to the Harmony 650 differs from this one only by four later fixes, c4069e91, cda1bd82, 5c16715e and c9848a29. Since decision 48 the build carries our record, which no remote has run; with the record left out it is the build this describes"
  },
  {
   "name": "h650-test",
   "about": "The Harmony 650 test setup",
   "builtAt": "2026-10-13T12:00:00",
-  "sha256": "f5703037bebaf548fe1f054e4a996690762fc8315746207a12f144f795afa487",
-  "size": 851139,
-  "onRemote": "not as it is: the build written to the Harmony 650 differs from this one by 9 bytes, the later fixes 5c16715e and c9848a29"
+  "sha256": "4be3c6ee7d96e902400d72af2e2d3a1336ca3e46c92d87829944562b6821399d",
+  "size": 859571,
+  "onRemote": "not as it is: the build written to the Harmony 650 differs from this one by 9 bytes, the later fixes 5c16715e and c9848a29. Since decision 48 the build carries our record, which no remote has run; with the record left out it is the build this describes"
  },
  {
   "name": "h600-empty",
   "about": "The empty Harmony 600, in its one grey",
   "builtAt": "2026-10-14T12:00:00",
-  "sha256": "850e902c8825fdd013ee73376120e422523917e57ec26a4996a0b57a35a4a7b8",
-  "size": 380078,
-  "onRemote": "written to the Harmony 600, section 387: grey 2 and blended letters seen and kept",
+  "sha256": "7bf7c686b3291a98523149bb04d19325d0ce41f99a81a94434108682cfa4d310",
+  "size": 380782,
+  "onRemote": "written to the Harmony 600, section 387: grey 2 and blended letters seen and kept. Since decision 48 the build carries our record, which no remote has run; with the record left out it is the build this describes",
   "benchFile": "work/h600-from-nothing/empty-600-73-grey2-blended.bin",
   "stampedAt": "2026-10-14T17:41:47"
  },
@@ -49,9 +49,9 @@
   "name": "h600-five",
   "about": "Five devices of the test setup on the Harmony 600",
   "builtAt": "2026-10-14T12:00:00",
-  "sha256": "92b2d6ddb5e46e26421f1a6dd0cbc4fa629a7002819f29e89f6d9aa23ab21e06",
-  "size": 692195,
-  "onRemote": "written to the Harmony 600, section 389: every code as predicted in all eleven steps",
+  "sha256": "d8baef8718e49dae4c8c925a3886b546262ecd7ab99cbb6d6346ee337902ae1e",
+  "size": 699379,
+  "onRemote": "written to the Harmony 600, section 389: every code as predicted in all eleven steps. Since decision 48 the build carries our record, which no remote has run; with the record left out it is the build this describes",
   "benchFile": "work/h600-from-nothing/setup5-600-blended.bin",
   "stampedAt": "2026-10-14T19:07:03"
  },
@@ -59,17 +59,17 @@
   "name": "h700-empty",
   "about": "The empty Harmony 700",
   "builtAt": "2026-10-13T12:00:00",
-  "sha256": "f1d966a8dc9fbbccf2a95950f62865049e0bab8d2f70baa3781810fdae697ec2",
-  "size": 548006,
-  "onRemote": "not as it is: the build written to the Harmony 700, section 383, differs from this one by 4 bytes, the later fixes 5c16715e and c9848a29"
+  "sha256": "f4f9dcf1a39ecc7fadda40b97986a7c29ff2d47470173546c1f61aa880cc7d4d",
+  "size": 548694,
+  "onRemote": "not as it is: the build written to the Harmony 700, section 383, differs from this one by 4 bytes, the later fixes 5c16715e and c9848a29. Since decision 48 the build carries our record, which no remote has run; with the record left out it is the build this describes"
  },
  {
   "name": "h700-test-bright",
   "about": "The test setup on the Harmony 700, in the bench test colours",
   "builtAt": "2026-10-14T12:00:00",
-  "sha256": "86a358a45102373fd57a6c739b4121c2282528e472e0a88c8ad31fcb5b2841f0",
-  "size": 1019067,
-  "onRemote": "written to the Harmony 700, section 386: every code as before, titles two rows lower",
+  "sha256": "5cf7fc2fe26735aa1d6369d659608f9359a795ca19c1a27e423d784b664fb9d1",
+  "size": 1027515,
+  "onRemote": "written to the Harmony 700, section 386: every code as before, titles two rows lower. Since decision 48 the build carries our record, which no remote has run; with the record left out it is the build this describes",
   "benchFile": "work/h700-from-nothing/setup7-lower-700.bin",
   "stampedAt": "2026-10-14T15:34:01"
  },
@@ -77,17 +77,17 @@
   "name": "h350-empty",
   "about": "The empty Harmony 350",
   "builtAt": "2026-11-01T17:46:31",
-  "sha256": "a768d0cfb6e0d6827be3306c51817efa4ab48be166fc7ca7641ec500014e3c28",
-  "size": 1105,
-  "onRemote": "not as it is: the empty build written to the Harmony 350 came before the event 0xFF binding of a01d84ab, decision 28"
+  "sha256": "78f88eea4b1afab198fb7c995b63650503bc53f2bbb2c0ef62ca929ce7190686",
+  "size": 1233,
+  "onRemote": "not as it is: the empty build written to the Harmony 350 came before the event 0xFF binding of a01d84ab, decision 28. Since decision 48 the build carries our record, which no remote has run; with the record left out it is the build this describes"
  },
  {
   "name": "h350-test",
   "about": "The Harmony 350 test setup, which ran on the Harmony 300 too",
   "builtAt": "2026-11-01T17:46:24",
-  "sha256": "0eca8ffb90e3d5627ff0d9593d8758bad909e9b543baac4067750d15a8e328cb",
-  "size": 124170,
-  "onRemote": "written to the Harmony 350 and the Harmony 300: 33 of 33 codes heard on both",
+  "sha256": "c02d6a6bfe0ba977ede510c84d86f7e311b0612c10f3cb87686cf4ddc3c4024e",
+  "size": 132042,
+  "onRemote": "written to the Harmony 350 and the Harmony 300: 33 of 33 codes heard on both. Since decision 48 the build carries our record, which no remote has run; with the record left out it is the build this describes",
   "benchFile": "work/setups/h350-test/from-nothing-5.4.bin"
  },
  {

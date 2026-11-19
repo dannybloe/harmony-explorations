@@ -41,7 +41,9 @@ export type { WritePermission } from './rails.ts';
 // application calls: the container, the open, the judgement and `writeFileConfig`.
 export {
   FILE_FAMILY_UNITS,
+  FILE_RECORD_READ_ON,
   FileWriteError,
+  carriesOurRecord,
   chunksFor,
   judgeCurrentContent,
   readFileWriteFacts,

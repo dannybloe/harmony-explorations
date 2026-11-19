@@ -45,6 +45,8 @@ export interface FakeClassicRemoteOptions {
   readonly identity: Uint8Array;
   /** What data memory answers, by address; 0 elsewhere. */
   readonly ram?: Readonly<Record<number, number>>;
+  /** The skin the version block states, which an adoption reads the model by; 0 where a test does not need it. */
+  readonly skin?: number;
 }
 
 export class FakeClassicRemote {
@@ -70,7 +72,12 @@ export class FakeClassicRemote {
 
   async getVersion(): Promise<Uint8Array> {
     this.note('getVersion');
-    return encodeVersionBlock({ architecture: this.options.architecture, firmware: this.options.firmware, flash: [0x1f, 0xc8] });
+    return encodeVersionBlock({
+      architecture: this.options.architecture,
+      firmware: this.options.firmware,
+      flash: [0x1f, 0xc8],
+      skin: this.options.skin ?? 0,
+    });
   }
 
   async readUnitIdentity(): Promise<Uint8Array> {

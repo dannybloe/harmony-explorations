@@ -344,6 +344,14 @@ interface BuildSources {
   readonly archive?: CatalogueSource;
   /** The Harmony Touch's account: the identifiers its documents carry, read off the remote and never in a recipe. */
   readonly account?: TouchAccount;
+  /**
+   * **Whether the configuration carries our record**, true where not given: the document, whole, with the FHSDK's
+   * version, in base slot 0, so that the configuration read back off a remote is this document again, `ourRecord`.
+   * False leaves it out, for a build compared with a file that was written before the record existed, or for a model
+   * none of whose firmware builds is read for it, which a build otherwise refuses as not built. A Harmony Touch's
+   * documents carry no record of ours either way: its form has no place the libraries may write one to.
+   */
+  readonly record?: boolean;
 }
 ```
 
@@ -356,6 +364,11 @@ type Built =
   | {
     readonly kind: 'configuration'; readonly model: string; readonly skin: number; readonly bytes: Uint8Array;
     readonly leftOut: readonly LeftOutActivity[];
+    /**
+     * Our record as the configuration carries it, read back off the bytes built: the document, the FHSDK's version
+     * and the record's size. Absent where `BuildSources.record` left it out.
+     */
+    readonly record?: OurRecord;
   }
   | {
     readonly kind: 'documents'; readonly model: string; readonly skin: number;
@@ -456,6 +469,13 @@ interface SyncOutcome {
    * `Built.leftOut`, and the journal has a line of it.
    */
   readonly leftOut?: readonly LeftOutActivity[];
+  /**
+   * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`, and on
+   * no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
+   * new configuration whole, `written` or a restart owed or withheld, and the record as it was otherwise. The
+   * application replaces the record it keeps with this one, whatever the result.
+   */
+  readonly record?: AdoptionRecord;
 }
 ```
 
@@ -588,6 +608,23 @@ interface ConfigRead {
    * normal value and the one worth noticing when it changes.
    */
   readonly retries: number;
+  /**
+   * **Our record, as the configuration read carries it**: the document a configuration of ours was built
+   * from, whole, with the FHSDK's version that built it, so an application that reads its own build back has that
+   * document again rather than a reconstruction. Undefined where the configuration carries none, as Logitech's and
+   * every build of ours from before the record do, and where the codec cannot read the container at all.
+   *
+   * It says who built the configuration and from what, and never which remote holds it: the same file can sit on two
+   * remotes.
+   */
+  readonly record: OurRecord | undefined;
+  /**
+   * Why a record marked as ours could not be read, damaged or of a version newer than this FHSDK reads; undefined
+   * where it read or where there is none. Said beside the read rather than thrown, since the configuration itself
+   * passed both closures and is still a good read, and never folded into `record` being undefined, since an
+   * application that rebuilt from "no record" would lose the document the record was meant to keep.
+   */
+  readonly recordUnreadable: string | undefined;
 }
 ```
 

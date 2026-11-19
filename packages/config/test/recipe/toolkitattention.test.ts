@@ -85,14 +85,15 @@ const reference = (name: string): Recipe => recipe.open(JSON.parse(readFileSync(
  * A document built, once per file for each document: the tests build the same reference documents, as they are and
  * with their last activity removed, as the controls of several claims, and a Harmony One or 650 build is seconds each.
  * Keyed by the document's whole JSON, so two documents share a build only when they are the same document; every build
- * is a real one, and the tests only read what it gives.
+ * is a real one, and the tests only read what it gives. Our record is left out: it carries the document whole, marks
+ * and activities switched off included, and these claims are about what the remote is given to run.
  */
 const BUILDS = new Map<string, Built>();
 const build = (document: Recipe): Built => {
   const key = JSON.stringify(document);
   let built = BUILDS.get(key);
   if (built === undefined) {
-    built = buildFromRecipe(document, { builtAt: BUILT_AT, account: ACCOUNT as never });
+    built = buildFromRecipe(document, { builtAt: BUILT_AT, account: ACCOUNT as never, record: false });
     BUILDS.set(key, built);
   }
   return built;

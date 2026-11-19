@@ -122,6 +122,14 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
 - [ ] 5.2 Events instead of lines: the phase, the progress, what the user must do or leave, the outcome; the journal stays as it is (R66, R79)
 - [ ] 5.3 A stop asked by the application, honoured only where it is safe, per write path
 - [ ] 5.4 The user's own remote: one never seen is identified, backed up whole and verified, and from then on that unit alone is written; through the adoption record of decision 47 (R6)
+  - [x] 5.4.1 Adoption and the sync through a record for the Harmony One, 600, 650 and 700, with `adoptionAnswer`, tested against stand ins (`adoptRemote`, `readAdoptionRecord`, keeper `adopted`)
+  - [ ] 5.4.2 At the bench: the spare Harmony One adopted and a document synced to it through its record, then synced again through the record the sync returned
+  - [ ] 5.4.3 At the bench: the Harmony 600 adopted and synced through its record the same way
+  - [ ] 5.4.4 At the bench: the Harmony 650 adopted and synced through its record the same way
+  - [ ] 5.4.5 At the bench: the Harmony 700 adopted and synced through its record the same way
+  - [ ] 5.4.6 The Harmony 300 and 350: adoption is built (`adoptFileBasedRemote`); a sync of a document through the record is not, and waits on their sync of a document (5.1)
+  - [ ] 5.4.7 The Harmony Touch: decide how a user's own Touch is adopted, since its documents cannot be read off it over the cable for a whole backup
+  - [x] 5.4.8 Decide whether a sync through a record refuses a unit on the bench's own list, which the libraries cannot tell since those identities live in the lab: no, a practice of the bench and not code (decision 47)
 
 ## 6. Finding devices, and the device library
 
@@ -200,8 +208,8 @@ R72. The import from a user's own account is optional and never a dependency (de
 R2 to R4, R83. A configuration read off a remote or built by us comes back as a recipe, so a setup can be edited and rebuilt. Two different things: one of our own builds read back whole, through a record of ours carried inside, and one Logitech's software built taken over, which is last and not for the first version.
 
 - [ ] 14.1 A record of our own in every configuration we write, its contents decision 48 (ours, its version, the FHSDK's version, the document whole): carried in base slot 0, which the firmware never reads (section 81) (R3)
-  - [ ] 14.1.1 Confirm no firmware seeks base slot 0 on the images not yet scanned, per architecture: left are the Harmony 650 0.4 and 700 2.5 images and reads that bypass the seeker; the 600 and 650 0.2 builds, the One 3.4, the 700 2.8 and the 525 are scanned (sections 81, 274, 392)
-  - [ ] 14.1.2 The codec writes and reads the record, kept apart from Logitech's name tree, and a configuration without one reads as having none
+  - [x] 14.1.1 Confirm no firmware seeks base slot 0 on the images not yet scanned, per architecture: left are the Harmony 650 0.4 and 700 2.5 images and reads that bypass the seeker; the 600 and 650 0.2 builds, the One 3.4, the 700 2.8 and the 525 are scanned (sections 81, 274, 392)
+  - [x] 14.1.2 The codec writes and reads the record, kept apart from Logitech's name tree, and a configuration without one reads as having none
   - [ ] 14.1.3 Written to a bench remote and read back, the remote running unchanged
 - [ ] 14.2 A configuration Logitech's software built taken over as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again (R83)
 

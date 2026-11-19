@@ -139,9 +139,11 @@ test('a dry run does everything up to the write and sends nothing, and the prete
   const remote = pretendRemote({ model: ONE, holds: before });
   const other = recipe.create(ONE);
   const { words, outcome } = await run(other, remote, { commit: false });
-  // The two differ in their stamps alone, which sit in one block: one block compared, one that would be written.
-  assert.deepEqual(outcome, { result: 'dry-run', remote: 'as-before', message: 'everything up to the write was done, and 1 block would be written' });
-  assert.deepEqual(words, ['identify', 'check', 'build', 'backup', 'backup 1/1', '= dry-run']);
+  // The two configurations differ in their stamps and in our record, which carries each document whole: the stamps and
+  // the record sit in the first block, and the trailer checksum, which the record's bytes move, in the last. Two
+  // blocks compared, two that would be written; the same document at another moment differs in one, the test above.
+  assert.deepEqual(outcome, { result: 'dry-run', remote: 'as-before', message: 'everything up to the write was done, and 2 blocks would be written' });
+  assert.deepEqual(words, ['identify', 'check', 'build', 'backup', 'backup 1/2', 'backup 2/2', '= dry-run']);
   assert.equal(remote.holds(), before);
   // The control: the same sync committed is written and held.
   assert.equal((await run(other, remote)).outcome.result, 'written');

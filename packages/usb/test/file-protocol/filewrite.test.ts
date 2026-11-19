@@ -440,8 +440,13 @@ const WRITE_LENGTH = 62 * 50 * 2 + 100;
 const RUN = `
   const backup = container(5000, 1);
   const next = container(${WRITE_LENGTH}, 2);
+  if (process.env.RECORD_MARK !== undefined) {
+    next.set(new TextEncoder().encode(process.env.RECORD_MARK), 0x60);
+    new DataView(next.buffer).setUint16(next.length - 6, trailerChecksum(next), true);
+  }
+  const sysinfo = process.env.FW_VER === undefined ? SYSINFO : SYSINFO.replace('fw_ver 1.4.0', 'fw_ver ' + process.env.FW_VER);
   const remote = new FakeFileRemote({
-    sysinfo: SYSINFO, guid: guidFor(Number(process.env.UNIT_ON_THE_CABLE ?? 1)), usercfg: backup,
+    sysinfo, guid: guidFor(Number(process.env.UNIT_ON_THE_CABLE ?? 1)), usercfg: backup,
     corruptAt: process.env.CORRUPT_AT === undefined ? undefined : Number(process.env.CORRUPT_AT),
   });
   const lines = [];
@@ -540,6 +545,17 @@ describe('the whole write against a fake remote, with both flags set', () => {
     assert.match(result.outcome, /^RailError: the remote on the cable is not the unit/);
     assert.equal(result.erased, false);
     assert.ok(onlyReads(result.sent), 'only the reads went out');
+  });
+
+  it('refuses our record on a firmware build not read for it before anything is erased, and writes it on the one read', () => {
+    const unread = run({ RECORD_MARK: 'FHSDKREC', FW_VER: '1.5.0' });
+    assert.match(unread.outcome, /^RailError: the configuration carries our record, and the remote states firmware 1\.5\.0 on skin 0x68/);
+    assert.equal(unread.erased, false);
+    assert.ok(onlyReads(unread.sent));
+    // The control: the same container on the build read for it is written.
+    const read = run({ RECORD_MARK: 'FHSDKREC' });
+    assert.equal(read.outcome, 'written', read.lines.join('\n'));
+    assert.ok(read.flashHoldsIt);
   });
 
   it('refuses another path before anything is erased', () => {

@@ -603,7 +603,7 @@ Uses [`Recipe`](config.md#recipe), [`recipe.ActivitySummary`](#recipeactivitysum
 ### `recipe.check`
 
 ```ts
-function check(document: Recipe, sources?: QuestionSources): Problem[]
+function check(document: Recipe, sources?: CheckSources): Problem[]
 ```
 
 Every problem of a document as a list, without building it. Empty is a document a build takes; a build and a
@@ -633,9 +633,13 @@ in, each where the family's build refuses it. Beside them the family's notes, wh
 for want of the fonts to draw it in, and a Harmony Touch showing no favourite channels though an activity changes
 channels.
 
+**Held to our record**, where the build carries one, [`CheckSources.record`](#recipechecksources): a document whose record
+would pass [`OUR_RECORD_MAX_BYTES`](config.md#our_record_max_bytes) is over the limit, and a record on a model none of whose firmware builds is read for
+one, the Harmony 665, is not built, as the build refuses both.
+
 Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
-Uses [`Recipe`](config.md#recipe), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.Problem`](#recipeproblem).
+Uses [`Recipe`](config.md#recipe), [`recipe.CheckSources`](#recipechecksources), [`recipe.Problem`](#recipeproblem).
 
 ### `recipe.commands`
 
@@ -1137,6 +1141,21 @@ did, `was`, and what it does, `now`, each a device's command by the device's nam
 By name and not by id, as the record it is: the device it sent to may be gone.
 
 Uses [`RecipeAttentionKey`](config-types.md#recipeattentionkey).
+
+### `recipe.CheckSources`
+
+```ts
+interface CheckSources extends QuestionSources {
+  readonly record?: boolean;
+}
+```
+
+What the check is given beside the document: the question's sources, and whether the build it stands for carries
+our record, as [`BuildSources.record`](config.md#buildsources) says it, true where not given. So a check judges the document by
+the same build it is about to be handed to: a record too large to carry, and a record on a model none of whose
+firmware builds is read for one, are said only where the build would write a record.
+
+Uses [`recipe.QuestionSources`](#recipequestionsources).
 
 ### `recipe.CommandSummary`
 

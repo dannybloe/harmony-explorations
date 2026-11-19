@@ -28,6 +28,22 @@ import { FOUR_SLOT_SETTINGS, fourSlotChoicesRefusal } from './settings.ts';
 // and take what they need from its other modules, so the index passes nothing on: it is the object the registry
 // hands out.
 
+/**
+ * The Harmony 600, 650 and 700's firmware builds on which our record may be written, `Family.recordReadOn`: the
+ * 600's and 650's 0.2, the 650's 0.4 and the 700's 2.5 and 2.8, each image's section seeker called for raw slots 3 to
+ * 17 and never 0 or 1, and its one routine that addresses the container's header from a constant called by the seeker
+ * and by the validator alone. Each regional twin, 73, 74 and 69, beside its model, since a Harmony 600 whose firmware
+ * reports 71 runs configurations stating 73. The Harmony 665, skin 75, is not listed: no image of it is read.
+ */
+export const FOUR_SLOT_RECORD_READ_ON: Readonly<Record<number, readonly string[]>> = {
+  71: ['0.2'],
+  73: ['0.2'],
+  72: ['0.2', '0.4'],
+  74: ['0.2', '0.4'],
+  66: ['2.5', '2.8'],
+  69: ['2.5', '2.8'],
+};
+
 export const FOUR_SLOT: Family<FourSlotChoices> = {
   kind: 'compiled',
   name: 'the Harmony 600, 650 and 700',
@@ -53,6 +69,8 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   activityDeviceList: (c, activity) => composeActivityDeviceList(c, activity).bytes,
   // The configuration a recipe describes, from nothing, plan 014.
   fromRecipe: fourSlotFromRecipe,
+  // Where our record is written, decision 48.
+  recordReadOn: FOUR_SLOT_RECORD_READ_ON,
   nameRefusal: fourSlotNameRefusal,
   buildRefusals: (recipe, skin, catalogue) => [
     ...screenFamilyRefusals(recipe, catalogue, HARD_KEYS),

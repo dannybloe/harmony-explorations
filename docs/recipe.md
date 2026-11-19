@@ -419,6 +419,22 @@ empty configuration is stored, committed and started"; whether a set with activi
 does the same is not checked on a remote, and a put back after either should carry the favourites documents. The other activities keep their ids, and so does the one switched off, so switching it on again builds it
 under the id it had. `packages/remote/test/write/touch-toolkit-path.test.ts` takes one through a pretend Touch.
 
+**Every configuration a build gives carries the document it was built from**, R3, decision 48. On a compiled family
+`buildFromRecipe` writes our record into base slot 0 after Logitech's name tree, where no firmware build read reaches,
+[the header records](../reference/config-format/header-records.md#our-record-after-the-tree): the document as handed
+to the build, whole, deflated, with the FHSDK's version, and answers it back as `Built.record`, read off the bytes it
+built. `ourRecord(parse(bytes))` on the main entry reads it out of any configuration, undefined where it carries none,
+Logitech's and every build from before the record among them; and `readConfig` in `@freeharmony-sdk/remote` answers
+it on every read as `ConfigRead.record`, with `recordUnreadable` beside it when a record marked as ours does not read,
+damaged or of a newer version, rather than reading that as none. `BuildSources.record: false` leaves it out, and the
+check takes the same switch, `CheckSources.record`. Two refusals come with it, in the build and in `recipe.check`
+alike: a document whose record would pass 64 KiB, `OUR_RECORD_MAX_BYTES`, is over the limit, and a record on a model
+none of whose firmware builds is read for one is not built yet, R3, which today is only the Harmony 665, whose family
+does not build it either. The record is padded to a multiple of 16 bytes, so one document built at two moments still
+differs in the one erase block its stamps are in. A Harmony Touch's documents carry none: its form has no place the
+libraries may write one to, and its documents already carry tags of ours. The record never says which remote holds a
+configuration, decision 47.
+
 ## Against FreeHarmony's data model
 
 Checked against FreeHarmony's `src/shared/content.ts` and `remote.ts` as they stood on 12 October 2026.

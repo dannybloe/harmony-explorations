@@ -41,6 +41,7 @@ import {
   reachablePrograms,
 } from '../screens/screen.ts';
 import { countedPointers, valueMaps } from './valuemap.ts';
+import { ourRecordExtent } from './ourrecord.ts';
 import { IR_CLASS_STREAM, IR_HEADER_CLASSES, irBlockLength, irClass, irClass5Body, irGroups,
   irHeaderLength, irRecordBlocks, irRecordStart, irSymbolBlock, irSymbolTable } from '../infrared/ir.ts';
 import { eventMap, handlerSets, logArea, modeRecords, modeTable, stateRecords, stateTable,
@@ -205,6 +206,11 @@ function readClaims(c: Container, withPictures: boolean, refusals: string[]): Cl
   if (tree !== undefined && !tree.isNull && extent !== undefined) {
     at(tree.address, extent, 'slot-0-tree');
   }
+  // Our record, decision 48: after the tree's terminator and before base slot 1, its extent its own length field's.
+  // Claimed apart from the tree, since the tree's length stops at its terminator and a reader of Logitech's walks
+  // the tree by that length alone, `ourrecord.ts`.
+  const record = ourRecordExtent(c);
+  if (record !== undefined) add(record.start, record.length, 'slot-0-record');
 
   // Base slot 8's leading action list, `u8 count; { u16 operand; u8 opcode }[count]`, which is
   // what section 27 used to fix where the section's records begin. Everything above it in the

@@ -639,7 +639,8 @@ class RailError extends Error {}
 ```
 
 A change to a remote refused by one of the checks every write passes: a switch not set, a remote that is not
-on the list of remotes that may be written, or an address, a length or a file outside what may be written. Each
+on the list of remotes that may be written nor the unit of the adoption record a write was given, or
+an address, a length or a file outside what may be written. Each
 check runs before the command it judges is sent, so that command did nothing; but a write is many commands, and
 a refusal part way through (of a later block, or of the restart) leaves what was already written in place. Read
 the remote back before doing anything else when one is thrown after a write began.

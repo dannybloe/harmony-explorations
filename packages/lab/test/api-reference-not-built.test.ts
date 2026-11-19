@@ -205,7 +205,8 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
   },
   [keyOf('packages/config/src/families/fromrecipe.ts', 'builtFrom')]: {
     names: ['buildFromRecipe'],
-    why: 'the build itself, which buildFromRecipe wraps to tidy up after it',
+    why: 'the build itself, which buildFromRecipe wraps to tidy up after it: a family that builds nothing from a recipe, '
+      + 'a key choice its family builds no choice for, and our record on a model none of whose firmware builds is read for one',
   },
   [keyOf('packages/config/src/shared/setup.ts', 'checkStatedKeys')]: {
     names: ['buildFromRecipe'],
@@ -373,7 +374,8 @@ test('the sites, the names they reach and the table are exactly these, so a chan
     .map((one) => one.shown)
     .sort();
 
-  assert.equal(sites.length, 29);
+  // 30 since the build's third site, our record on a model none of whose firmware builds is read for one.
+  assert.equal(sites.length, 30);
   assert.deepEqual(direct, [
     'networkArchiveSource', 'recipe.favourites', 'recipe.setActivity', 'recipe.setFavourites', 'recipe.setKey',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',

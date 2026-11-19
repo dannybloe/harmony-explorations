@@ -30,6 +30,8 @@ export * from './assembly/placer.ts';
 // wiring is built on.
 export * from './assembly/statetables.ts';
 export * from './assembly/firmwaresections.ts';
+// Our record put into a built configuration, after the name tree.
+export * from './assembly/ourrecord.ts';
 export { WiringError, builtPieces, withWiring } from './assembly/wiringparts.ts';
 export type { BuiltWiring, DeviceTimer, WiringChecked, WiringInstruction } from './assembly/wiringparts.ts';
 // The machinery every family builds a mode record with, and the screen part encoder.

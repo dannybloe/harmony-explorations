@@ -400,8 +400,10 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # `tests/harmony_880_885/test_harmony_885_first_config_write.py`. 109 with `tests/harmony_880_885/test_harmony_885_borrowed_letters.py`. 110 with
         # `tests/harmony_touch/test_harmony_touch_empty_screens.py`, merged from main. 111 with `tests/project/test_proves.py`, 112 with the first Harmony 785's read, 113 with
         # `tests/harmony_880_885/test_harmony_880pro_keys.py`. 114 with `tests/harmony_touch/test_harmony_hub_firmware.py`, the hubs' image read,
-        # and 115 with `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, the hub paired remote.
-        self.assertEqual(len(files), 115, 'the Python test files')
+        # and 115 with `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, the hub paired remote. 116 with
+        # `tests/firmware/test_base_slot_0_unread.py`, which holds the codec's lists of firmware builds our record is
+        # written for to the images in which base slot 0 was found never read.
+        self.assertEqual(len(files), 116, 'the Python test files')
         with_block = 0
         for path in files:
             with open(path, encoding='utf-8') as handle:
@@ -470,8 +472,9 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # `tests/harmony_880_885/test_harmony_785_first_read.py`, which carries one. 111 with
         # `tests/harmony_880_885/test_harmony_880pro_keys.py`, which carries one. 112 with
         # `tests/harmony_touch/test_harmony_hub_firmware.py`, which carries one. 113 with
-        # `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, which carries one.
-        self.assertEqual(with_block, 113,
+        # `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, which carries one. 114 with
+        # `tests/firmware/test_base_slot_0_unread.py`, which carries one.
+        self.assertEqual(with_block, 114,
                          'files carrying a __main__ block, of %d' % len(files))
 
 
@@ -989,8 +992,10 @@ class APythonBoundOnACorpusTotalIsExact(unittest.TestCase):
         # `tests/harmony_880_885/test_harmony_885_first_config_write.py`. 109 with `tests/harmony_880_885/test_harmony_885_borrowed_letters.py`. 110 with
         # `tests/harmony_touch/test_harmony_touch_empty_screens.py`, merged from main. 111 with `tests/project/test_proves.py`, 112 with the first Harmony 785's read, 113 with
         # `tests/harmony_880_885/test_harmony_880pro_keys.py`. 114 with `tests/harmony_touch/test_harmony_hub_firmware.py`, the hubs' image read,
-        # and 115 with `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, the hub paired remote.
-        self.assertEqual(len(scanned), 115, 'Python test files, which moves when one is added')
+        # and 115 with `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, the hub paired remote. 116 with
+        # `tests/firmware/test_base_slot_0_unread.py`, which holds the codec's lists of firmware builds our record is
+        # written for to the images in which base slot 0 was found never read.
+        self.assertEqual(len(scanned), 116, 'Python test files, which moves when one is added')
         self.assertIn(self.CONTROL, found, 'the pattern matches nothing it should match')
 
     def test_every_remaining_bound_says_why_it_is_not_a_measurement(self):
@@ -1689,8 +1694,9 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # `dumps/max schnindler/`, a contributed Harmony 880 Pro. 193 with `work/harmony-hub/`, the Harmony Hub's first read.
         # 194 with `work/harmony-hub-firmware/`, the hub's firmware unpacked and decompiled. 195 with
         # `reference/ir-archive-sample/`, the files of the infrared archive the tests read, decision 42. 196 with
-        # `work/sync-skeleton/`, the document synced to the spare Harmony One.
-        self.assertEqual(len(named), 197, "lab paths the register names")
+        # `work/sync-skeleton/`, the document synced to the spare Harmony One. 198 with `work/agent-14-1/`, our record
+        # in base slot 0.
+        self.assertEqual(len(named), 198, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1812,9 +1818,10 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 167 with `dumps/max schnindler/`, a contributed Harmony 880 Pro, and 168 with `work/harmony-hub/`,
         # and 169 with `work/harmony-hub-firmware/`, the hub's firmware unpacked and decompiled,
         # and 170 with `reference/ir-archive-sample/`, the infrared archive's sample, decision 42,
-        # and 171 with `work/sync-skeleton/`, the document synced to the spare Harmony One.
-        self.assertEqual(len(rows), 172)
-        self.assertEqual(len(dict(rows)), 172, 'a duplicated path would make a query ambiguous')
+        # and 171 with `work/sync-skeleton/`, the document synced to the spare Harmony One, and 173 with
+        # `work/agent-14-1/`, our record in base slot 0.
+        self.assertEqual(len(rows), 173)
+        self.assertEqual(len(dict(rows)), 173, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):
@@ -2060,7 +2067,9 @@ class TheWriteReviewWithholdListIsComplete(unittest.TestCase):
         # answerer end to end against the pretend Touch with the request flags set.
         # 43 with the API reference generator's test, which names the write members the reference leaves off its
         # pages in order to hold that they stay off.
-        self.assertEqual(len(must), 43, 'the withhold list should resolve to 43 paths, got %s'
+        # 45 with the sync through a user's adoption record: its runner and test, which drive the configuration write
+        # end to end against the fake remote with the write flags set, and name which of its steps a refusal sends.
+        self.assertEqual(len(must), 45, 'the withhold list should resolve to 45 paths, got %s'
                          % sorted(must))
 
     def test_every_may_read_path_is_clean_of_the_write_path(self):
@@ -2196,7 +2205,13 @@ class TheWriteReviewWithholdListIsComplete(unittest.TestCase):
         # 52 with `packages/lab/test/api-reference.test.ts`, which names the write members the API reference leaves
         # off its pages, `writeFlash` among them, to hold that they stay off. It went on the withhold list in the same
         # commit; the list was re-read.
-        self.assertEqual(len(stating), 52,
+        # 53 with `packages/remote/test/write/sync-adopted.test.ts`, which names the flash write among the steps a
+        # refused sync through an adoption record never sends. It went on the withhold list in the same commit, with
+        # its runner; the list was re-read.
+        # 54 with `packages/remote/test/write/sync-adopted-run.ts`, which fails the fake remote's flash write part way to
+        # hold that a stopped write through an adoption record is finished only at the same moment. It was already on
+        # the withhold list with its test; the list was re-read.
+        self.assertEqual(len(stating), 54,
                          'the number of files stating the write path moved, so re-read the withhold '
                          'list before restamping this: %s' % stating)
 

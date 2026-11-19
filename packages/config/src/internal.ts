@@ -23,6 +23,8 @@ export * from './container/tables.ts';
 export * from './container/actions.ts';
 export * from './container/queue.ts';
 export * from './container/modezero.ts';
+// Our record: encoded, found and read back in base slot 0, after the name tree.
+export * from './container/ourrecord.ts';
 // What a configuration holds, read whole: devices, activities, keys, delays and the state variables.
 export * from './inventory/inventory.ts';
 export * from './container/summary.ts';

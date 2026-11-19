@@ -37,8 +37,9 @@ const bytes = (built: Built): Uint8Array => {
 test('a recipe with its codes carried builds as the archive does, byte for byte, with no archive', skipWithoutIrArchiveSample(), () => {
   proves(73, 'every');
   const carried = carryCodes(SMALL, IR_ARCHIVE_SAMPLE!);
-  const fromArchive = bytes(buildFromRecipe(SMALL, { builtAt: BUILT_AT, archive: archiveAt(IR_ARCHIVE_SAMPLE!) }));
-  const fromRecipe = bytes(buildFromRecipe(carried, { builtAt: BUILT_AT }));
+  // Our record left out on both: it carries the document, and the two documents differ by the codes one carries.
+  const fromArchive = bytes(buildFromRecipe(SMALL, { builtAt: BUILT_AT, archive: archiveAt(IR_ARCHIVE_SAMPLE!), record: false }));
+  const fromRecipe = bytes(buildFromRecipe(carried, { builtAt: BUILT_AT, record: false }));
   assert.deepEqual(fromRecipe, fromArchive);
   // The control: one code changed in the carried copy changes the build, so the build read the carried codes.
   const devices = carried['devices'] as { definition: { commands: { name: string; keycode: string }[] } }[];
@@ -46,7 +47,7 @@ test('a recipe with its codes carried builds as the archive does, byte for byte,
   const at = commands.findIndex((c) => c.name === 'VolumeUp');
   const other = commands.find((c) => c.keycode !== commands[at]!.keycode)!;
   commands[at] = { ...commands[at]!, keycode: other.keycode };
-  assert.notDeepEqual(bytes(buildFromRecipe(carried, { builtAt: BUILT_AT })), fromArchive);
+  assert.notDeepEqual(bytes(buildFromRecipe(carried, { builtAt: BUILT_AT, record: false })), fromArchive);
 });
 
 test('the carried catalogue serves the recipe\'s devices first, the archive\'s after, and refuses what neither holds', () => {

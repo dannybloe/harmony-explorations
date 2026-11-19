@@ -105,8 +105,9 @@ const TOUCH_SYNC_UNITS: readonly ['touch']
 ```
 
 **The Harmony Touches that may be synced, and no others**, each by the label of its record. [`answerTouchSync`](#answertouchsync) refuses
-any other label before it opens anything, so the list is the library's and not a caller's. Syncing a user's own
-remote is not built yet.
+any other label before it opens anything, so the list is the library's and not a caller's. A user's own Touch is
+not synced: the adoption record a user's own remote is written through needs a whole backup, and a Touch's
+configuration cannot be read off it, [`adoptFileBasedRemote`](remote-adopt.md#adoptfilebasedremote).
 
 ### `TouchSet`
 
@@ -183,7 +184,100 @@ Uses [`TouchSyncOptions`](remote-types.md#touchsyncoptions), [`Transport`](usb.m
 
 ## Syncing a document
 
-The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one of two kinds, by the kind of family the remote's model is chosen into: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered.
+The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one of two kinds, by the kind of family the remote's model is chosen into: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered. A user's own remote is synced through its adoption record, [`AdoptedKeeper`](#adoptedkeeper), and every such sync ends with the record to keep; whether a remote can be adopted and written that way, and why not, is [`adoptionAnswer`](#adoptionanswer), asked before trying.
+
+### `AdoptedKeeper`
+
+```ts
+interface AdoptedKeeper {
+  readonly kind: 'adopted';
+  /** The record, as `adoptRemote` made it or a sync last returned it; read back through `readAdoptionRecord` first. */
+  readonly record: AdoptionRecord;
+  /**
+   * Keep the configuration that is about to be written, called once before a committed write with the bytes built,
+   * so that whatever happens next the caller holds what the remote was being given, as `CompiledKeeper.keep`.
+   */
+  readonly keep: (configuration: Uint8Array) => void;
+  /** Open the remote; absent, the one found is opened through the guarded transport. A test hands in a stand in. */
+  readonly open?: () => Promise<{ readonly remote: HarmonyRemote; readonly productId: number }>;
+}
+```
+
+**The keeper of a user's own remote**: its adoption record in place of a label of the libraries' list.
+Every rail of a write stays as it is, and the record adds its own refusals on top of them, [`AdoptedConfigWrite`](#adoptedconfigwrite)
+says which: the unit on the cable has to be the record's, by the same comparison the list's units take; it has to
+hold the configuration the record says it was left holding, and the blocks the write erases as the record has them;
+its model has to be one of [`ADOPTED_WRITE_MODELS`](#adopted_write_models)
+and its firmware build one whose write end was read, the build refused before anything is opened.
+
+**What the record holds after a sync is the outcome's**, [`SyncOutcome.record`](#syncoutcome): every sync through a record ends with
+the record to keep from then on, which states what the remote was left holding. The application replaces the one
+it keeps with it, whatever the outcome. One whose write stopped part way is the same record, and **only the same
+document built at the same moment, the same `sources.builtAt`, finishes it**: run again, that build is the bytes the
+stopped write was sending, so the blocks it left part written are recognised as its own and written over. So an
+application keeps the moment of a sync beside the record until a sync through it ends written or with nothing to
+write. A rerun at another moment builds other bytes, and once the stopped write had sent any of the bytes the two
+moments differ in, it finds a block that matches neither the record nor its build and is refused with the remote as
+the stopped write left it.
+
+**Not taken by a Harmony Touch**, whose configuration cannot be read off it, so it has no record to give, nor by a
+Harmony 300 or 350, whose sync is not built.
+
+Uses [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`HarmonyRemote`](usb.md#harmonyremote).
+
+### `AdoptionAnswer` (type)
+
+```ts
+interface AdoptionAnswer {
+  /** The model by the libraries' name, or undefined for a skin they give no name. */
+  readonly model: string | undefined;
+  /** Whether a record of it can be taken: `adoptRemote` or `adoptFileBasedRemote` reads it. */
+  readonly adopt: boolean;
+  /**
+   * Whether a sync writes it through its record, as far as what was asked says: with no firmware build given, whether
+   * its model is written on the builds `builds` lists; with one, whether it is one of them.
+   */
+  readonly write: boolean;
+  /** The firmware builds a remote of the model is written on through its record, the ones whose write end was read. */
+  readonly builds: readonly string[];
+  /** Why not, where `adopt` or `write` is false: the first of the reasons that stops it. */
+  readonly reason?: AdoptionReason;
+  /** The same, in a sentence for the person whose remote it is. */
+  readonly message?: string;
+}
+```
+
+Whether a remote can be adopted and written through its record, and if not, why, [`adoptionAnswer`](#adoptionanswer)'s answer. Every
+field is data an application acts on; `message` is a sentence for its user that names no command, path or switch.
+
+Uses [`AdoptionReason`](remote-adopt.md#adoptionreason).
+
+### `adoptionAnswer`
+
+```ts
+function adoptionAnswer(asked: {
+  readonly skin: number | undefined;
+  readonly firmware?: string;
+  readonly identity?: Uint8Array;
+}): AdoptionAnswer
+```
+
+**Whether a remote can be adopted and written, and if not, why**, asked before trying: of a remote
+found on the cable by the skin it enumerates with, [`skinId`](usb.md#skinid) of its release, before anything is opened; of an
+adopted one by its record's skin and firmware build, which is how a sync judges it.
+
+* `model-not-built`: no record is taken of the model, [`ADOPTABLE_MODELS`](remote-adopt.md#adoptable_models); a Harmony Touch among them, whose
+  configuration cannot be read off it, and the Harmony 885, which waits for a build from a document.
+* `sync-not-built`: a record is taken, of a Harmony 300 or 350, and no sync writes one through it yet.
+* `build-not-read`: the firmware build given is not one of `builds`: `adopt` stays true, since a backup of such a
+  remote is as good as any, and `write` is false, with the words saying both.
+* `identity-not-readable`: the identity given tells no unit apart.
+
+A remote this answers `write: true` for is still refused by the sync where the remote on the cable is not the
+record's unit, no longer holds what the record says, or reports another build than the ones read: those are read
+off the remote, and this asks nothing of it.
+
+Uses [`AdoptionAnswer`](#adoptionanswer-type).
 
 ### `AttachedRemote`
 
@@ -336,6 +430,11 @@ interface PretendOptions {
    * which is what a test wants. A number the caller picks: it is no measurement of any remote.
    */
   readonly stepMs?: number;
+  /**
+   * The identity block a read of it gives, `PretendRead.reader`, 64 bytes; absent, one made up for this pretend remote
+   * alone, so two pretend remotes are two units.
+   */
+  readonly identity?: Uint8Array;
 }
 ```
 
@@ -347,7 +446,11 @@ Uses [`RecipeModel`](config.md#recipemodel), [`Recipe`](config.md#recipe), [`Bui
 
 ```ts
 interface PretendRead {
-  readonly reader: ConfigReader;
+  /**
+   * What a read takes and what an adoption takes besides, the identity block: `adoptRemote(read.reader, read.profile)`
+   * adopts a pretend remote as it adopts one on the cable.
+   */
+  readonly reader: AdoptionReader;
   readonly profile: RemoteProfile;
 }
 ```
@@ -356,7 +459,7 @@ A read of a pretend remote, as [`readConfig`](remote.md#readconfig) takes one: t
 remote's model, which says where its configuration starts. `readConfig(read.reader, read.profile, options)` then
 reads it as it reads a remote on the cable, with the same progress, the same checks and the same failures.
 
-Uses [`ConfigReader`](remote.md#configreader), [`RemoteProfile`](remote.md#remoteprofile).
+Uses [`AdoptionReader`](remote-adopt.md#adoptionreader), [`RemoteProfile`](remote.md#remoteprofile).
 
 ### `pretendReader`
 
@@ -414,20 +517,22 @@ Uses [`PretendOptions`](#pretendoptions), [`PretendRemote`](#pretendremote-type)
 ### `RemoteKeeper`
 
 ```ts
-type RemoteKeeper = CompiledKeeper | DocumentKeeper;
+type RemoteKeeper = CompiledKeeper | DocumentKeeper | AdoptedKeeper;
 ```
 
 What a sync to an attached remote needs that only whoever keeps the remote holds: an application keeps them with
 its user's own data. **None of it is a permission**: which units may be written
-is the library's list, [`CONFIG_WRITE_UNITS`](#config_write_units) or [`TOUCH_SYNC_UNITS`](#touch_sync_units), and a label outside it is refused.
+is the library's list, [`CONFIG_WRITE_UNITS`](#config_write_units) or [`TOUCH_SYNC_UNITS`](#touch_sync_units), and a label outside it is refused; a user's own
+remote is written through its adoption record, whose refusals are the library's too.
 
 **A union by kind**, the kind of family the remote's model is chosen into, because a flash write and an answered
 sync need different things of a keeper: the compiled family's write compares every block with a read of what the
 remote held and identifies the unit among several records; a Harmony Touch's answerer reads nothing back, compares
 the one unit's serial, and keeps its whole run in a folder. A keeper of the other kind than the remote found is
-refused by name before anything is opened.
+refused by name before anything is opened. **A user's own remote has a third kind**, [`AdoptedKeeper`](#adoptedkeeper): its adoption
+record in place of the list's labels, records and region read.
 
-Uses [`CompiledKeeper`](#compiledkeeper), [`DocumentKeeper`](#documentkeeper).
+Uses [`CompiledKeeper`](#compiledkeeper), [`DocumentKeeper`](#documentkeeper), [`AdoptedKeeper`](#adoptedkeeper).
 
 ### `SYNC_ENDINGS`
 
@@ -660,6 +765,13 @@ interface SyncOutcome {
    * `Built.leftOut`, and the journal has a line of it.
    */
   readonly leftOut?: readonly LeftOutActivity[];
+  /**
+   * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`, and on
+   * no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
+   * new configuration whole, `written` or a restart owed or withheld, and the record as it was otherwise. The
+   * application replaces the record it keeps with this one, whatever the result.
+   */
+  readonly record?: AdoptionRecord;
 }
 ```
 
@@ -679,7 +791,7 @@ still handed the remote's own changes up and committed, so it is `written`.
 or switch, since an application's user has none of them; what an application acts
 on is `result`, `remote`, `phase` and `state`.
 
-Uses [`SyncEnding`](#syncending), [`SyncPhase`](#syncphase), [`SyncState`](#syncstate), [`LeftOutActivity`](config.md#leftoutactivity).
+Uses [`SyncEnding`](#syncending), [`SyncPhase`](#syncphase), [`SyncState`](#syncstate), [`LeftOutActivity`](config.md#leftoutactivity), [`AdoptionRecord`](remote-adopt.md#adoptionrecord).
 
 ### `SyncPhase`
 
@@ -755,7 +867,72 @@ Uses [`SYNC_STATES`](#sync_states).
 
 ## Writing a configuration
 
-To a remote of the compiled families, the Harmony One, 600, 650, 700 and 885.
+To a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a unit of the libraries' list by its label, or a user's own Harmony One, 600, 650 or 700 by its adoption record.
+
+### `ADOPTED_WRITE_MODELS`
+
+```ts
+const ADOPTED_WRITE_MODELS = [
+  'Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 700',
+] as const satisfies readonly ConfigWriteModelName[]
+```
+
+**The models a user's own remote may be written on, through an adoption record**, the second door beside
+[`CONFIG_WRITE_UNITS`](#config_write_units): [`AdoptedConfigWrite`](#adoptedconfigwrite). Each is a model whose whole write, from the cache drop to the restart,
+was demonstrated on a unit of that model, and whose write end is read in the builds [`CONFIG_WRITE_MODELS`](#config_write_models) lists.
+
+### `AdoptedConfigWrite`
+
+```ts
+interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records'> {
+  readonly adopted: AdoptedUnit;
+}
+```
+
+**What [`writeConfiguration`](#writeconfiguration) is given for a user's own remote**, the second door beside [`CONFIG_WRITE_UNITS`](#config_write_units): what a
+write to a unit of the list is given but the units and their records, and the adopted unit in their place.
+
+**What it adds to every rail of a write, none of which moves**: the model has to be one of [`ADOPTED_WRITE_MODELS`](#adopted_write_models),
+and the build the record states one whose write end was read, both refused before anything is opened; on the cable
+the remote has to state the model's architecture and run a build whose write end was read, refused in a dry run as
+in a commit; its identity block has to match the record's; and **every block of the configuration `region` holds is
+read and compared with the remote before anything is erased**, not only the blocks that will be written, as well as
+every block the write erases, so a remote whose configuration was changed since, by Logitech's software for
+instance, is refused rather than written. The blocks past that configuration that the write leaves alone are not
+compared: the remote runs nothing from them, and the moment a write erases one it is compared like any other. The
+controls a measurement takes are not offered through it: `only`, `invalidate: false` and `restart: false` are refused.
+
+Uses [`ConfigWrite`](#configwrite), [`AdoptedUnit`](#adoptedunit).
+
+### `AdoptedUnit`
+
+```ts
+interface AdoptedUnit {
+  /** The model, one of `ADOPTED_WRITE_MODELS`; any other is refused before anything is opened. */
+  readonly model: string;
+  /**
+   * The unit's identity as the record holds it, the identity block's discriminator. The remote on the cable has to
+   * match it by its own identity block, `assertUnitIsPermitted`, the comparison the list's units take.
+   */
+  readonly identity: Uint8Array;
+  /** The firmware build the record says the remote runs, refused before anything is opened unless its write end was read. */
+  readonly firmware: string;
+}
+```
+
+**A user's own remote, as its adoption record states it**: the model, the unit's identity and the firmware build
+the remote ran when the record was taken. What the remote holds is not here: it is the write's `region`, the
+record's backup or what the last write through the record left, which every block is compared with.
+
+### `AdoptedWriteModelName`
+
+```ts
+type AdoptedWriteModelName = (typeof ADOPTED_WRITE_MODELS)[number];
+```
+
+A model a user's own remote is written on through an adoption record, one of [`ADOPTED_WRITE_MODELS`](#adopted_write_models).
+
+Uses [`ADOPTED_WRITE_MODELS`](#adopted_write_models).
 
 ### `CONFIG_WRITE_MODELS`
 
@@ -783,7 +960,8 @@ const CONFIG_WRITE_UNITS: Readonly<Record<string, { readonly name: string; reado
 
 **The remotes that may be written, and no others**: the remotes the SDK's writes are proven on, each by the label of
 its record, with what it is called and its model. [`writeConfiguration`](#writeconfiguration) refuses any other label before it opens
-anything. Writing a user's own remote is not built yet, so an application reaches no remote through this list.
+anything. A user's own remote is never added here: it is written through its adoption record, [`AdoptedConfigWrite`](#adoptedconfigwrite),
+a second door beside this list that adds nothing to it.
 
 ### `ConfigWrite`
 
@@ -1015,10 +1193,12 @@ Where a caller keeps its units' records: the text of each, and where it is kept,
 ### `writeConfiguration`
 
 ```ts
-async function writeConfiguration(request: ConfigWrite): Promise<ConfigWriteResult>
+async function writeConfiguration(request: ConfigWrite | AdoptedConfigWrite): Promise<ConfigWriteResult>
 ```
 
-Write `request.config` to the unit on the cable, as the header lists. Resolves with what was done; throws a
-[`ConfigWriteRefusal`](#configwriterefusal) for every refusal, and lets a fault of the remote or of a rail through as it is.
+Write `request.config` to the unit on the cable, as the header lists: a unit of [`CONFIG_WRITE_UNITS`](#config_write_units) by its label,
+or a user's own remote by its adoption record, [`AdoptedConfigWrite`](#adoptedconfigwrite), which says what that door adds. Resolves with
+what was done; throws a [`ConfigWriteRefusal`](#configwriterefusal) for every refusal, and lets a fault of the remote or of a rail through
+as it is.
 
-Uses [`ConfigWrite`](#configwrite), [`ConfigWriteResult`](#configwriteresult).
+Uses [`ConfigWrite`](#configwrite), [`AdoptedConfigWrite`](#adoptedconfigwrite), [`ConfigWriteResult`](#configwriteresult).

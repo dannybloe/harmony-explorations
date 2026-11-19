@@ -69,6 +69,7 @@ import {
   trailerChecksum,
 } from '../container/gspm.ts';
 import { claims } from '../container/coverage.ts';
+import { retiringOurRecord } from '../container/ourrecord.ts';
 import { parameterGroups, timers } from '../container/tables.ts';
 import { IR_QUANTITY_CAP } from '../infrared/ir.ts';
 import { STATE_WRITE_BASE, stateVariableSite } from '../container/actions.ts';
@@ -293,6 +294,12 @@ export function applyEdits(c: Container, edits: Edit[]): EditReport {
       bytes[at] = edit.bytes[i] as number;
     }
   }
+  // Our record holds the document the configuration was built from, and an edit changes the
+  // configuration and not that document, so any edit but a save's stamp and clock retires it: its mark
+  // is overwritten and it reads as none, `container/ourrecord.ts`. A save's stamps are the one change a
+  // configuration of ours takes on its way to a remote and still is the document's build.
+  const retiring = retiringOurRecord(c);
+  if (retiring !== undefined && !onlyStamps(c, c.blob, bytes)) bytes.set(retiring.bytes, retiring.start);
   // The one field the remote checks, and a weak one: a u16 XOR of little endian words, blind to two
   // transposed words. Recomputed rather than carried, so a passing file is at least self consistent.
   const sum = trailerChecksum(bytes);
@@ -300,6 +307,29 @@ export function applyEdits(c: Container, edits: Edit[]): EditReport {
   bytes[at] = sum & 0xff;
   bytes[at + 1] = (sum >>> 8) & 0xff;
   return { bytes, changed: diffRanges(c.blob, bytes) };
+}
+
+/**
+ * Whether every byte `after` changes in `before` lies in the build's stamps, base slot 3's clock record
+ * and base slot 13's clock records, the places `timestampEdit` and `clockStateEdits` write. A container
+ * either of them refuses has no stamps of that kind, so nothing there counts as one.
+ */
+function onlyStamps(c: Container, before: Uint8Array, after: Uint8Array): boolean {
+
+  // Any valid moment gives the same places; only the values differ.
+  const places: Edit[] = [];
+  for (const stamp of [timestampEdit, clockStateEdits]) {
+    try {
+      places.push(...stamp(c, '2026-01-01T00:00:00'));
+    } catch (error) {
+      if (!(error instanceof EditError)) throw error;
+    }
+  }
+
+  return diffRanges(before, after).every((run) => places.some(
+    (place) => run.start >= place.start && run.start + run.length <= place.start + place.bytes.length,
+  ));
+
 }
 
 /**

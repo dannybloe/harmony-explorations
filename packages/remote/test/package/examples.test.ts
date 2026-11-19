@@ -17,7 +17,7 @@
  *
  * **The read of a remote on the cable is a function and not a program**, `examples/read-attached.ts`, since running
  * it would open a remote. It is typechecked with the rest, and called here with a pretend remote in place of the
- * cable, the same function an application calls.
+ * cable, the same function an application calls. So is the adoption of one, `examples/adopt-attached.ts`.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,7 +29,7 @@ import { promisify } from 'node:util';
 const EXAMPLES = new URL('../../examples/', import.meta.url);
 
 /** The modules the examples share, imported by them and not programs of their own. */
-const SHARED = ['library.ts', 'read-attached.ts'];
+const SHARED = ['adopt-attached.ts', 'library.ts', 'read-attached.ts'];
 
 const programs = readdirSync(EXAMPLES).filter((name) => name.endsWith('.ts') && !SHARED.includes(name)).sort();
 
@@ -85,4 +85,24 @@ test('the read of a remote on the cable reads a pretend remote handed in its pla
   const failing = pretendRemote({ model: { name: 'Harmony One' }, holds: recipe.create({ name: 'Harmony One' }), failIn: 'read' });
   await assert.rejects(readRemote(async () => ({ ...pretendReader(failing), close: async () => { closed += 1; } })));
   assert.equal(closed, 2);
+});
+
+test('the adoption of a remote on the cable adopts a pretend remote handed in its place, into a record a sync takes', async () => {
+  const { adoptAttached, adoptedRemote } = await import('../../examples/adopt-attached.ts');
+  const { pretendReader, pretendRemote } = await import('@freeharmony-sdk/remote/write');
+  const { recipe } = await import('@freeharmony-sdk/config/node');
+  const remote = pretendRemote({ model: { name: 'Harmony One' }, holds: recipe.create({ name: 'Harmony One' }) });
+  let closed = 0;
+  const stored = await adoptAttached(async () => ({ ...pretendReader(remote), close: async () => { closed += 1; } }));
+  assert.equal(closed, 1);
+  const record = JSON.parse(stored) as { model: string; backup: { kind: string } };
+  assert.equal(record.model, 'Harmony One');
+  assert.equal(record.backup.kind, 'region');
+  const found = { vendorId: 0x046d, productId: 0xc11f, path: undefined, product: 'Harmony Remote', manufacturer: 'Logitech', release: 0 };
+  const attached = adoptedRemote(found, stored, () => {});
+  assert.equal(attached.keeper.kind, 'adopted');
+  // A stored record with a byte of its backup changed is found damaged before a sync is offered.
+  const damaged = stored.replace(/"base64":"(.)/, (_whole, first: string) => `"base64":"${first === 'A' ? 'B' : 'A'}`);
+  assert.notEqual(damaged, stored);
+  assert.throws(() => adoptedRemote(found, damaged, () => {}), /digest|SHA|differ|record/i);
 });

@@ -42,10 +42,13 @@ const TYPES = [
  * the whole file write for the Harmony 300 and 350 as one function an application calls, where
  * the script's body had been; its rails are `writeFileConfig`'s and the transport's, unchanged. `FILE_FAMILY_UNITS`
  * joined with it after the review: the units it may write, which the library holds and the script reads.
+ * `FILE_RECORD_READ_ON` and `carriesOurRecord` are the firmware builds a container carrying our record may reach
+ * and how the write sees one, there for the test that holds the list to the codec's.
  */
 const WRITE_VALUES = [
-  'BlockWriteError', 'CONFIG_REGION_BASE', 'FILE_FAMILY_UNITS', 'FileWriteError', 'MAX_TRANSFER', 'NOMINAL_FLASH_SIZE',
-  'assertFirstWriteAllowed', 'assertUnitIsPermitted', 'blocksDiffering', 'chunksFor', 'failureLine',
+  'BlockWriteError', 'CONFIG_REGION_BASE', 'FILE_FAMILY_UNITS', 'FILE_RECORD_READ_ON', 'FileWriteError', 'MAX_TRANSFER',
+  'NOMINAL_FLASH_SIZE', 'assertFirstWriteAllowed', 'assertUnitIsPermitted', 'blocksDiffering', 'carriesOurRecord',
+  'chunksFor', 'failureLine',
   'firstDifference', 'judgeCurrentContent', 'neighbourBlocks', 'readFileWriteFacts', 'reportCount', 'transfersFor',
   'withEndMarker', 'writeBlock', 'writeFileConfig', 'writeFileFamilyConfiguration',
 ];

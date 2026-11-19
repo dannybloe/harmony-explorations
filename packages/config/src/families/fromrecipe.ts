@@ -28,8 +28,12 @@
  * route below it, each family's `fromRecipe`, the composers of a setup and the Harmony Touch's builder, since this
  * repository's scripts and an application through a family's own entries reach those without passing here.
  */
+import { withOurRecord } from '../assembly/ourrecord.ts';
 import { carriedCatalogue } from '../catalogue/carried.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
+import { parse } from '../container/gspm.ts';
+import { encodeOurRecord, ourRecord, OurRecordError, type OurRecord } from '../container/ourrecord.ts';
+import { ComposeError } from '../shared/core.ts';
 import { readRecipe, RecipeError, refuseUnbuiltFields, statedKeys, takingPart, type LeftOutActivity, type LeftOutReason } from '../recipe/recipe.ts';
 import { keepingGlyphFacts } from '../screens/text.ts';
 import { notBuilt } from '../support/contract.ts';
@@ -63,6 +67,17 @@ export interface BuildSources {
   readonly archive?: CatalogueSource;
   /** The Harmony Touch's account: the identifiers its documents carry, read off the remote and never in a recipe. */
   readonly account?: TouchAccount;
+  /**
+   * **Whether the configuration carries our record**, true where not given: the document, whole, with the FHSDK's
+   * version, in base slot 0, so that the configuration read back off a remote is this document again, `ourRecord`.
+   * False leaves it out, for a build compared with a file that was written before the record existed, or for a model
+   * none of whose firmware builds is read for it, which a build otherwise refuses as not built. A Harmony Touch's
+   * documents carry no record of ours either way: its form has no place the libraries may write one to.
+   *
+   * @privateRemarks
+   * Decision 48; R3.
+   */
+  readonly record?: boolean;
 }
 
 /**
@@ -80,6 +95,14 @@ export type Built =
   | {
     readonly kind: 'configuration'; readonly model: string; readonly skin: number; readonly bytes: Uint8Array;
     readonly leftOut: readonly LeftOutActivity[];
+    /**
+     * Our record as the configuration carries it, read back off the bytes built: the document, the FHSDK's version
+     * and the record's size. Absent where `BuildSources.record` left it out.
+     *
+     * @privateRemarks
+     * Decision 48.
+     */
+    readonly record?: OurRecord;
   }
   | {
     readonly kind: 'documents'; readonly model: string; readonly skin: number;
@@ -92,13 +115,16 @@ export type Built =
  * over what it holds. **A build says no in three ways an application tells apart, on every model**:
  *
  * * `ComposeError`, the build refuses the document: the families refuse what they will not build with it or a
- *   subclass of it, `support/refusal.ts`;
+ *   subclass of it, `support/refusal.ts`, and so does the build for a document too large for our record to carry,
+ *   `OUR_RECORD_MAX_BYTES`;
  * * `NotBuiltError`, what the document asks for is not built yet, each naming what it waits on. Not built yet: a model
  *   whose family builds nothing from a recipe yet; a field of version 2 the family does not read; a key the document
  *   chooses otherwise where the family builds no such choice, and a held press, a double press or a sequence on a key
  *   where it builds only a command; on a Harmony Touch, a sequence as a step of an activity's start or end, and a
  *   setting its build does not write yet, such as its vibration; on a Harmony One, its welcome tour or its Remote
- *   Assistant at start switched on; and on a Harmony 600, 650 or 700, its Remote Assistant switched on;
+ *   Assistant at start switched on; on a Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
+ *   a model none of whose firmware builds is read for it, unless `BuildSources.record` leaves it out, which no model
+ *   a family builds meets yet: the one model unread, the Harmony 665, its family refuses first;
  * * `RecipeError`, a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
  *   device the document carries no definition of. The same class refuses a recipe that is not one, before any of this,
  *   and a model no family serves.
@@ -165,11 +191,35 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
       leftOut,
     };
   }
+  // Our record, decision 48, encoded before anything is built, so a document too large to carry is refused before the
+  // seconds a build takes.
+  let record: Uint8Array | undefined;
+  if (sources.record !== false) {
+    try {
+      record = encodeOurRecord(json);
+    } catch (error) {
+      if (error instanceof OurRecordError) throw new ComposeError(error.message);
+      throw error;
+    }
+  }
+  const bytes = family.fromRecipe!(recipe, skin, { builtAt: sources.builtAt, ...(archive === undefined ? {} : { archive }) });
+  if (record === undefined) return { kind: 'configuration', model: model.name, skin, bytes, leftOut };
+  // Written only for a skin whose family lists a firmware build read for it, `recordReadOn`: a model none of whose
+  // builds is read gets no record rather than an unchecked one, and is refused as not built unless the caller leaves
+  // the record out. Asked after the family's build, so a model the family itself does not build yet, the Harmony 665
+  // today, is refused for that first, in the family's words. Which build the remote runs is the write's to check.
+  if ((family.recordReadOn?.[skin] ?? []).length === 0) notBuilt(`our record in a configuration for the ${model.name}`, 3);
+  // The record put in after the tree, and read back off the result, so what the build says it wrote is what an
+  // application reading the remote will find.
+  const carried = withOurRecord(bytes, record);
+
   return {
     kind: 'configuration', model: model.name, skin,
-    bytes: family.fromRecipe!(recipe, skin, { builtAt: sources.builtAt, ...(archive === undefined ? {} : { archive }) }),
+    bytes: carried,
     leftOut,
+    record: ourRecord(parse(carried))!,
   };
+
 }
 
 /** The model a recipe names, read before the rest so the family's own reader reads the rest. */

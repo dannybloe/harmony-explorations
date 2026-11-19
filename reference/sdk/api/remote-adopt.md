@@ -1,0 +1,229 @@
+# `@freeharmony-sdk/remote/adopt`
+
+<!-- introduction -->
+
+<!-- /introduction -->
+
+<!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
+
+## Adopting a remote
+
+One whose configuration is read out of flash, or one of the file based family.
+
+The record an application keeps, and reading a stored one back.
+
+### `ADOPTABLE_MODELS`
+
+```ts
+const ADOPTABLE_MODELS = {
+  'Harmony One': { read: 'region', architecture: 12 },
+  'Harmony 600': { read: 'region', architecture: 14 },
+  'Harmony 650': { read: 'region', architecture: 14 },
+  'Harmony 700': { read: 'region', architecture: 14 },
+  'Harmony 300': { read: 'file', architecture: 16 },
+  'Harmony 350': { read: 'file', architecture: 16 },
+} as const satisfies Readonly<Record<string, Adoptable>>
+```
+
+**The models a remote can be adopted of**, by the libraries' name, with how its configuration is read and the
+architecture every remote of it states. `region` is a configuration read out of flash, [`adoptRemote`](#adoptremote); `file` is
+the Harmony 300 and 350's configuration file, [`adoptFileBasedRemote`](#adoptfilebasedremote). Which of them a sync writes through the
+record is the write's own list, [`ADOPTED_WRITE_MODELS`](remote-write.md#adopted_write_models) on `@freeharmony-sdk/remote/write`, and [`adoptionAnswer`](remote-write.md#adoptionanswer)
+there says it of a found remote.
+
+### `AdoptedContent`
+
+```ts
+type AdoptedContent =
+  | {
+    readonly kind: 'region';
+    readonly address: number;
+    readonly base64: string;
+    readonly sha256: string;
+  }
+  | {
+    readonly kind: 'file';
+    readonly path: string;
+    readonly base64: string;
+    readonly sha256: string;
+  };
+```
+
+Bytes a record holds: where on the remote they are, the bytes as base64, and the SHA-256 of the bytes as hex,
+which [`readAdoptionRecord`](#readadoptionrecord) checks so a record damaged in storage is refused before anything compares it with a
+remote.
+
+* `region`: the configuration region read out of flash, from `address`, the configuration's base, to the
+  writable ceiling.
+* `file`: a configuration file, `path`, whole, its end marker included.
+
+### `adoptFileBasedRemote`
+
+```ts
+async function adoptFileBasedRemote(transport: Transport): Promise<AdoptionRecord>
+```
+
+**Adopt a remote of the file based family**: a Harmony 300 or 350, through the transport [`openFileBasedRemote`](usb.md#openfilebasedremote)
+gives. Reads the identity file, `/sys/guid`, which holds the same identity block the other remotes keep in memory,
+and the configuration file twice; returns the record, its backup the file whole with its end marker put back.
+**Reads only**, every path on the file protocol's list of paths that may be opened.
+
+Refuses with [`AdoptionError`](#adoptionerror): a remote that states another architecture or a skin of neither model
+(`model-not-built`), the Harmony Touch among them, whose configuration cannot be read off it; an identity of
+filler (`identity-not-readable`); two reads that differ (`reads-differ`). A configuration file that is empty or is
+not a whole configuration once its end marker is put back is a [`ReadError`](remote.md#readerror).
+
+Uses [`Transport`](usb.md#transport), [`AdoptionRecord`](#adoptionrecord).
+
+### `ADOPTION_RECORD_KIND`
+
+```ts
+const ADOPTION_RECORD_KIND = 'harmony adoption record'
+```
+
+What a stored record says it is, so a file of some other kind is refused by name rather than by a missing field.
+
+### `ADOPTION_RECORD_VERSION`
+
+```ts
+const ADOPTION_RECORD_VERSION = 1
+```
+
+The version of the record's shape, [`AdoptionRecord.version`](#adoptionrecord). A record of another version is refused.
+
+### `AdoptionReader`
+
+```ts
+interface AdoptionReader extends ConfigReader {
+  readUnitIdentity(): Promise<Uint8Array>;
+}
+```
+
+What adoption needs of a remote whose configuration is read out of flash: what a read takes, and the identity
+block. [`HarmonyRemote`](usb.md#harmonyremote) is one, and so is the reader a pretend remote gives, [`pretendReader`](remote-write.md#pretendreader).
+
+Uses [`ConfigReader`](remote.md#configreader).
+
+### `AdoptionRecord`
+
+```ts
+interface AdoptionRecord {
+  /** `ADOPTION_RECORD_KIND`, so a stored file says what it is. */
+  readonly kind: typeof ADOPTION_RECORD_KIND;
+  /** `ADOPTION_RECORD_VERSION`. */
+  readonly version: typeof ADOPTION_RECORD_VERSION;
+  /** The model by the libraries' name, one of `ADOPTABLE_MODELS`: "Harmony One". */
+  readonly model: string;
+  /** The skin the remote reported, which says which printing of the model it is and is held to the model. */
+  readonly skin: number;
+  /** The architecture the remote reported, the model's. */
+  readonly architecture: number;
+  /** The firmware build the remote reported when it was adopted, as it reports it: "3.4". */
+  readonly firmware: string;
+  /**
+   * Which unit it is: the part of its identity that tells units apart, as 64 hex characters, the form
+   * `unitIdentityText` gives and `unitIdentityFromText` reads. The identity block's two GUIDs on every model adopted.
+   */
+  readonly unit: string;
+  /** What the remote held when it was adopted, read twice and identical. Never changed by a sync. */
+  readonly backup: AdoptedContent;
+  /**
+   * What the last sync through this record left on the remote, where a sync has written one and it differs from the
+   * backup; absent, the remote holds the backup. A sync refuses a remote that holds anything else.
+   */
+  readonly written?: AdoptedContent;
+}
+```
+
+**A user's own remote, adopted**: plain data an application keeps with its user's data, as JSON, and hands to a
+sync in place of a label of the libraries' list. Made by [`adoptRemote`](#adoptremote) or [`adoptFileBasedRemote`](#adoptfilebasedremote), read back from
+storage by [`readAdoptionRecord`](#readadoptionrecord), and returned updated by every sync through it, [`SyncOutcome.record`](remote-write.md#syncoutcome), which is the
+one the application keeps from then on.
+
+Uses [`ADOPTION_RECORD_KIND`](#adoption_record_kind), [`ADOPTION_RECORD_VERSION`](#adoption_record_version), [`AdoptedContent`](#adoptedcontent).
+
+### `adoptRemote`
+
+```ts
+async function adoptRemote(
+  reader: AdoptionReader,
+  profile: RemoteProfile,
+  options: ReadOptions = {},
+): Promise<AdoptionRecord>
+```
+
+**Adopt a remote whose configuration is read out of flash**: the Harmony One, 600, 650 or 700. Takes what a read
+takes, the reader and the profile of its model, plus the identity block, [`AdoptionReader`](#adoptionreader), and returns the record.
+
+In order: the configuration read whole and checked, [`readConfig`](remote.md#readconfig), and the rest of the region a write may reach
+read after it; the remote's model and architecture judged by the version block that read began with; the identity
+block read and refused unless it tells the unit apart; then the configuration and the rest read a second time, the
+identity read again, and refused unless both reads, both version blocks and both identities are identical. The
+options are a read's, told for each read in turn. **Reads only.** A remote that holds no configuration, or one
+whose read fails its own checks, is the read's [`ReadError`](remote.md#readerror), as it is for a read.
+
+Refuses with [`AdoptionError`](#adoptionerror): a profile or a skin of a model not in [`ADOPTABLE_MODELS`](#adoptable_models) (`model-not-built`, from
+the profile before anything is read); a skin whose model's architecture differs from what the remote states
+(`not-the-model`); an identity of filler (`identity-not-readable`); and two reads or two identities that differ
+(`reads-differ`).
+
+**Not refused here: a firmware build whose write end was not read.** A backup of such a remote is as good as any,
+and the record says which build it ran; the sync refuses to write it, and [`adoptionAnswer`](remote-write.md#adoptionanswer) says so up front.
+
+Uses [`AdoptionReader`](#adoptionreader), [`RemoteProfile`](remote.md#remoteprofile), [`ReadOptions`](remote.md#readoptions), [`AdoptionRecord`](#adoptionrecord).
+
+### `readAdoptionRecord`
+
+```ts
+function readAdoptionRecord(value: unknown): AdoptionRecord
+```
+
+**A stored record, read back**: the value `JSON.parse` gave, checked field by field and returned as a record, or
+[`AdoptionError`](#adoptionerror) with `record-damaged` naming what is wrong. Every byte it holds is checked against its digest and
+the identity against [`identifiesAUnit`](usb.md#identifiesaunit), so a record that would compare a remote with damaged bytes, or match
+every unit of its model, is refused before a sync opens anything. A sync through a record asks this itself.
+
+Uses [`AdoptionRecord`](#adoptionrecord).
+
+## Why a remote is not adopted, as data
+
+### `AdoptionError`
+
+```ts
+class AdoptionError extends Error {
+  readonly reason: AdoptionReason;
+  constructor(reason: AdoptionReason, message: string);
+}
+```
+
+A refusal to adopt a remote or to read a stored record, with its reason as data.
+
+Uses [`AdoptionReason`](#adoptionreason).
+
+### `AdoptionReason`
+
+```ts
+type AdoptionReason =
+  | 'model-not-built'
+  | 'sync-not-built'
+  | 'build-not-read'
+  | 'identity-not-readable'
+  | 'reads-differ'
+  | 'not-the-model'
+  | 'record-damaged';
+```
+
+Why a remote is not adopted, or not written through its record; the same words for a refusal and for
+[`adoptionAnswer`](remote-write.md#adoptionanswer)'s answer, so an application tells its user one reason whichever way it asked.
+
+* `model-not-built`: the libraries take no record of this model yet, [`ADOPTABLE_MODELS`](#adoptable_models).
+* `sync-not-built`: a record is taken of it, and no sync writes it through the record yet.
+* `build-not-read`: the remote runs a firmware build whose write end nobody has read, so it is adopted and not
+  written.
+* `identity-not-readable`: its identity carries no per unit value, so nothing can tell it from another of its
+  model.
+* `reads-differ`: the two reads of its configuration, or of its identity, were not identical, so neither is a
+  backup.
+* `not-the-model`: the remote states an architecture or a skin that is not the model's.
+* `record-damaged`: a stored record is not one this reads: another kind or version, a missing field, or bytes
+  that do not match their digest.

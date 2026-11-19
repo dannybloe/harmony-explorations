@@ -40,16 +40,16 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R3 Read a configuration back into a recipe, so a setup can be edited and rebuilt; from our own builds whole, favourites included, through a record of ours carried inside.
 
-* **Harmony One**, open, waiting on the FHSDK: Nothing turns a One configuration back into a recipe, and no record of ours is carried inside one yet.
-* **Harmony 600**, open, waiting on the FHSDK: Nothing turns a compiled configuration back into a recipe, and the record of ours carried inside a configuration is not built.
-* **Harmony 650**, open, waiting on the FHSDK: Nothing reads a compiled 650 configuration back into a recipe, and the record of ours carried inside is not built.
-* **Harmony 700**, open, waiting on the FHSDK: Nothing turns a compiled configuration back into a recipe, and no record of ours is carried inside one.
+* **Harmony One**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives back the document it was built from".
+* **Harmony 600**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives back the document it was built from".
+* **Harmony 650**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives back the document it was built from".
+* **Harmony 700**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives back the document it was built from".
 * **Harmony 525**, open, waiting on the FHSDK and its family: Nothing turns a compiled configuration back into a recipe, and nothing builds for the 525 that could carry a record of ours.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing turns a compiled configuration back into a recipe, and nothing builds for the 515.
 * **Harmony 885**, open, waiting on the FHSDK and its family: Nothing turns a compiled 885 configuration back into a recipe.
 * **Harmony 785**, open, waiting on the FHSDK and its family: Nothing turns a compiled 785 configuration back into a recipe.
-* **Harmony 300**, open, waiting on the FHSDK: Nothing reads a configuration of this family back into a recipe.
-* **Harmony 350**, open, waiting on the FHSDK: Nothing reads a 350 configuration back into a recipe, and no record of ours is carried inside.
+* **Harmony 300**, proven by `packages/config/test/families/ourrecord.test.ts`, "on every compiled family a recorded configuration lays out again, emits, sums and accounts as itself".
+* **Harmony 350**, proven by `packages/config/test/families/ourrecord.test.ts`, "on every compiled family a recorded configuration lays out again, emits, sums and accounts as itself".
 * **Harmony Touch**, proven by `packages/config/test/families/harmony-touch/touch-setup.test.ts`, "describing Logitech's own documents and composing the description gives the same remote: every device, activity, map, favourite and finding, compared by name".
 * **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing reads a setup back into a recipe on this generation.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing reads a setup back into a recipe on this generation.
@@ -88,17 +88,17 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R6 Write the user's own remote: take a remote never seen, record its identity and a full backup, and from then on write to that unit only.
 
-* **Harmony One**, open, waiting on the FHSDK: The writer permits only the bench units on its list; a One never seen cannot be recorded and made a write target.
-* **Harmony 600**, open, waiting on the FHSDK: Every write path permits only the bench units' records; taking up a remote never seen as a write target is not built.
-* **Harmony 650**, open, waiting on the FHSDK: Writes go only to units on the bench's fixed list; a stranger's 650 cannot be recorded and made a write target.
-* **Harmony 700**, open, waiting on the FHSDK: Writes are permitted only to the bench units the library lists; a remote never seen cannot be taken on.
+* **Harmony One**, open, waiting on a run on a unit: A One never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; no unit has been adopted and written at the bench.
+* **Harmony 600**, open, waiting on a run on a unit: A 600 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; no unit has been adopted and written at the bench.
+* **Harmony 650**, open, waiting on a run on a unit: A 650 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; no unit has been adopted and written at the bench.
+* **Harmony 700**, open, waiting on a run on a unit: A 700 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; no unit has been adopted and written at the bench.
 * **Harmony 525**, open, waiting on the FHSDK and the remote itself: Writes are limited to the bench unit's record, and nothing takes in an unseen 525 as a write target.
 * **Harmony 515**, open, waiting on the FHSDK and the remote itself: The bench unit's identity and configuration region are recorded, but no write path takes a 515 or adopts one never seen.
-* **Harmony 885**, open, waiting on the FHSDK: The writer's unit list holds only the two bench 885s; nothing records and adopts a remote never seen.
+* **Harmony 885**, open, waiting on the FHSDK: The writer's unit list holds only the two bench 885s; an 885 is not adopted while no configuration of it is built from a document.
 * **Harmony 785**, open, waiting on the FHSDK and the remote itself: Both bench 785s are recorded with a full backup, but no write path takes a 785 or adopts one never seen.
-* **Harmony 300**, open, waiting on the FHSDK: The writer serves only the two bench units on its own list; a remote never seen cannot be recorded and written.
-* **Harmony 350**, open, waiting on the FHSDK: The writer's unit list holds the bench units only; a remote never seen cannot be recorded and written.
-* **Harmony Touch**, open, waiting on the FHSDK: The answerer syncs only the one bench unit named in its own list; a stranger's Touch cannot be recorded and written.
+* **Harmony 300**, open, waiting on the FHSDK: A 300 never seen is adopted, its identity and configuration file read twice into a record, but no sync writes it through that record yet.
+* **Harmony 350**, open, waiting on the FHSDK: A 350 never seen is adopted, its identity and configuration file read twice into a record, but no sync writes it through that record yet.
+* **Harmony Touch**, open, waiting on the FHSDK: The answerer syncs only the bench unit on its own list; a Touch is not adopted, since its documents cannot be read off it over the cable for a whole backup.
 * **Harmony Elite**, open, waiting on the FHSDK and the remote itself: No write path names an Elite, the bench's or a stranger's.
 * **Harmony Hub**, open, waiting on the FHSDK and the remote itself: No write path names a hub, the bench's or a stranger's.
 

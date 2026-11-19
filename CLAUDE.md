@@ -392,7 +392,8 @@ transport:
   How both work is `reference/architectures/harmony-600-650-700/firmware.md`, and the
   `recovering-a-remote` skill holds the route. Nothing writes the processor's flash, and this is not a
   route to modifying firmware.
-* **Ten units may be written to and no others**, by the unit check above. **The config writer refuses
+* **Ten units may be written to from the bench and no others**, by the unit check above; an application's adopted
+  unit is checked by the same comparison against its adoption record, decision 47. **The config writer refuses
   a commit on a firmware build whose cache drop and restart nobody has read**, because those two commands
   are the firmware's; the builds read are in the architecture's `usb.md`. The block rehearsal sends
   neither and has no such check.

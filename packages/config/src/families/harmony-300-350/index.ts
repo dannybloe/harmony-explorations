@@ -60,6 +60,20 @@ const refuses = (why: string) => (): never => {
   throw new ComposeError(why);
 };
 
+/**
+ * The Harmony 300 and 350's firmware builds on which our record may be written, `Family.recordReadOn`: 1.4, read in
+ * both images that state it, the package's, which a Harmony 350 runs, and the Harmony 300's own build; in each the
+ * section seeker is called for raw slots 3 to 12 and never 0 or 1, and the one routine that addresses the container's
+ * header from a constant is called by the seeker and by the validator alone. The Harmony 300's two skins, 78 and 79,
+ * beside the Harmony 350's 104. The file write, which cannot import this package, refuses any other build from a copy
+ * of this list, `FILE_RECORD_READ_ON`, and `packages/remote/test/write/record-builds.test.ts` holds the two equal.
+ */
+export const NO_SCREEN_RECORD_READ_ON: Readonly<Record<number, readonly string[]>> = {
+  104: ['1.4'],
+  78: ['1.4'],
+  79: ['1.4'],
+};
+
 export const NO_SCREEN_FAMILY: Family = {
   kind: 'compiled',
   name: NAME,
@@ -92,6 +106,8 @@ export const NO_SCREEN_FAMILY: Family = {
   powerOnDelayCopies: noScreenPowerOnDelayCopies,
   // The configuration a recipe describes, from nothing, plan 014.
   fromRecipe: noScreenFromRecipe,
+  // Where our record is written, decision 48.
+  recordReadOn: NO_SCREEN_RECORD_READ_ON,
   buildRefusals: (recipe) => noScreenBuildRefusals(recipe),
 };
 

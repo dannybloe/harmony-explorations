@@ -24,6 +24,7 @@ import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
 
 import { syncDocument, type SyncEvent, type SyncOutcome } from '../../src/write.ts';
 import { FakeClassicRemote, identityFor } from './fake-classic-remote.ts';
+import { failIfTheCableWasAsked, refuseTheCable, standInEnvironment } from './no-hardware.ts';
 
 const ONE = { name: 'Harmony One', skin: 54 };
 
@@ -264,7 +265,8 @@ export function runSyncCommitted(scenario: SyncScenario): SyncRun {
 export function runSyncCommittedAll(scenarios: readonly SyncScenario[]): SyncRun[] {
   const out = execFileSync(process.execPath, [fileURLToPath(import.meta.url)], {
     input: JSON.stringify(scenarios),
-    env: { ...process.env, HARMONY_ENABLE_WRITES: '1', HARMONY_FIRST_WRITE: '1' },
+    // Every other `HARMONY_*` switch dropped, and only the two write flags set, `no-hardware.ts`.
+    env: standInEnvironment(),
     encoding: 'utf8',
     maxBuffer: 1 << 26,
   });
@@ -272,16 +274,22 @@ export function runSyncCommittedAll(scenarios: readonly SyncScenario[]): SyncRun
 }
 
 async function main(): Promise<void> {
+  // Nothing in this process may reach the cable: `node-hid` refused before anything runs, and the process failed
+  // at its end if anything asked for it, `no-hardware.ts`.
+  const cable = refuseTheCable();
   const chunks: Buffer[] = [];
   for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
   // A list of scenarios is run one after another and answered as a list; one scenario alone, as itself.
   const asked = JSON.parse(Buffer.concat(chunks).toString('utf8')) as SyncScenario | SyncScenario[];
   if (!Array.isArray(asked)) {
-    process.stdout.write(JSON.stringify(await runSync(asked)));
+    const run = await runSync(asked);
+    failIfTheCableWasAsked(cable);
+    process.stdout.write(JSON.stringify(run));
     return;
   }
   const runs: SyncRun[] = [];
   for (const scenario of asked) runs.push(await runSync(scenario));
+  failIfTheCableWasAsked(cable);
   process.stdout.write(JSON.stringify(runs));
 }
 
