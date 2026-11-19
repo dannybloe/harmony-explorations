@@ -93,8 +93,39 @@ Harmony 350's final build, as the run of 2 November left it.
 | a dry run through the returned record | the first try got no reply to its first request; the second found the remote holding the record's written copy |
 
 **This is the first configuration built as a Harmony 300 that a 300 has run**; the earlier runs on this unit were
-the 350's builds. **Not recorded**: an infrared run of it, so the long press groups, the four favourite keys and the
-television's stored command on this build rest on that one look.
+the 350's builds.
+
+### The recorded infrared run
+
+`packages/bench/irtests/done/300-built-as-300.json`, fifteen steps and 31 expected codes, every expectation derived
+from the built file, `packages/bench/test/harmony-300-350/builtas300.test.ts`, and committed before the run. The
+batteries were taken out and put back before it, by the person at the bench; for how long is not recorded. A first
+start was stopped in step 2, `reads/20261119T145847Z-ir-test-harmony-300-*.json`; the whole run is
+`reads/20261119T145910Z-ir-test-harmony-300-the-test-setup-built-as-a-harmony-300.json`: 24 of 31 held, and every
+code heard was one this file holds.
+
+| steps | heard |
+|---|---|
+| 1, 3, 5, 7, the four short press devices | as predicted |
+| 2 and 4, the long presses on TV and Cable/Sat | the Knoll's Timer from infrared group 4 and Kodi's Exit from group 5; in step 4 a first try sent the Plasma's codes, a short press, and the try after it held |
+| 6 and 8, the long presses on DVD and VCR/Aux | the short press device's code last, the Denon's 1 (twice) and the KPN's Stop: not held in this run |
+| 9 | the Plasma's PowerOn and then its PowerOff, the order the file seeds |
+| 10, Watch TV | the LG TV's PowerOff, the Denon's power off (code 27) and the KPN's PowerToggle: the off sequence, complete |
+| 11 and 12, the four favourite keys | the KPN's 1, 2 and 3, and its 6 three times about a third of a second apart |
+| 13, Teletext | nothing |
+| 14 | the KPN's Channel Up and 1 |
+| 15, Watch TV | the LG TV's PowerOn, the Denon's power on (code 26), the KPN's PowerToggle and, two seconds later, the Denon's CBL/SAT input: the on sequence, complete |
+
+**Steps 6 and 8 done again**, `irtests/done/300-built-as-300-long-presses.json`, the lab's
+`reads/20261119T150504Z-ir-test-harmony-300-built-as-a-harmony-300-the-two-long-presses-again.json`: 4 of 4, the
+Switch's Input1 from group 6 and the Sony HT's Stop from group 7. So all four long press devices, groups 4 to 7,
+were heard from this build; why the two did not take in the whole run is not measured, hold times not being recorded.
+
+**Watch TV ran in the other order**, off at step 10 and on at step 15, each sequence whole. The activity had been
+started on this unit after the sync and before the batteries came out, so the remote held "Watch TV is on" through
+that battery pull, while the Plasma's variable stood at off, which is both its seed and what an untouched variable
+would hold. What this does not settle: whether a longer time without batteries reseeds the state; the seeder runs
+only when its memory check fails, `reference/architectures/harmony-300-350/memory.md`.
 
 ## Not done
 

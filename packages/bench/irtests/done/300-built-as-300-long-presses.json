@@ -1,0 +1,32 @@
+{
+  "name": "Harmony 300, built as a Harmony 300: the two long presses again",
+  "description": "Steps 6 and 8 of 300-built-as-300.json done again, on the same file. In the full run both sent the short press device's code as their last code, the Denon's 1 and the KPN's Stop, which is what a key let go before it flashes sends; the other two long presses, TV and Cable/Sat, chose the Knoll and Kodi. Predicted: 1 the Switch chosen, the Denon's VolumeUp and the Switch's Input1 on 1, from infrared group 6; 2 the Sony HT chosen, the Denon's VolumeUp and its Stop, from group 7. Hold the device key until it flashes.",
+  "steps": [
+    {
+      "instruction": "Long press DVD → Volume Up → 1",
+      "expect": [
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Switch",
+          "command": "Input1"
+        }
+      ]
+    },
+    {
+      "instruction": "Long press VCR/Aux → Volume Up → Stop",
+      "expect": [
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Sony_HT",
+          "command": "Stop"
+        }
+      ]
+    }
+  ]
+}
