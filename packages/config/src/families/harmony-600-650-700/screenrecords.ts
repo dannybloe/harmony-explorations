@@ -14,7 +14,7 @@ import { activityRowListBody, deviceListRowBody } from './devicelist.ts';
 import { describeWiring } from './wiring.ts';
 import { fixedLineScreenParts, startupPicture } from './activityscreen.ts';
 import { FOUR_SLOT_ITEMS, FOUR_SLOT_ROWS } from './geometry.ts';
-import { MAP_VALUE_OPCODE, KEY_EVENT_PRESS, KEY_EVENT_SHIFT, SELECT_BINDING_SET, SELECT_BINDING_SET_MASK, activities, compilerTagOrder, ENTER_MODE, RUN_SCREEN_PROGRAM } from '../../inventory/inventory.ts';
+import { MAP_VALUE_OPCODE, KEY_EVENT_PRESS, KEY_EVENT_SHIFT, SELECT_BINDING_SET, SELECT_BINDING_SET_MASK, activities, activityBindings, compilerTagOrder, ENTER_MODE, RUN_SCREEN_PROGRAM } from '../../inventory/inventory.ts';
 import { type Container } from '../../container/gspm.ts';
 import { ComposeError, type ValueReader, blobReader } from '../../compose/compose.ts';
 import { type ContainerLayout, type ContainerPiece, layOutContainer, takeApart } from '../../assembly/frame.ts';
@@ -575,4 +575,32 @@ export function activityEntriesByName(c: Container, names: readonly string[]): n
     }
     return (found[0] as (typeof found)[number]).set;
   });
+}
+
+/**
+ * The base slot 9 entries of a configuration's activities in the order `values` gives them, for `inActivityOrder`:
+ * each activity by its value, the number `CurrentActivityState` takes while it runs, and its entry the key map the
+ * chain from that value selects, `activityBindings`, which reads no drawn string. Refused where a value selects no
+ * entry or more than one.
+ *
+ * This is the lookup a build uses, since it knows each activity's value from composing it. `activityEntriesByName`
+ * goes through the names the screens draw, and a build's own screens can hide one: where the start up screen of
+ * `Zondagse Muziek` breaks its title over `Muziek` and the two share a menu page, both claim `Muziek`, the reader
+ * drops it as the page's chrome, and the shorter activity reads as unnamed.
+ */
+export function activityEntriesByValue(c: Container, values: readonly number[]): number[] {
+
+  const bindings = activityBindings(c);
+
+  return values.map((value) => {
+    const sets = new Set(bindings
+      .filter((one) => one.activity === value)
+      .map((one) => one.set));
+    if (sets.size !== 1) {
+      throw new ScreenRecordError(`the configuration's activity ${value} selects ${sets.size} key maps`);
+    }
+
+    return [...sets][0] as number;
+  });
+
 }

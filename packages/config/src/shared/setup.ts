@@ -106,7 +106,8 @@ export interface SetupParts {
  * keep on applied to its activities, and the activities it lacks composed. Shared by `assembleSetup` and
  * `composeSetup`, which differ in what runs after: the assembly builds every part a generator exists for,
  * and `composeSetup` keeps the donor's but for the parts its family's builders make, `Family.composedBuilders`,
- * which it tells of the devices composed, `devicesComposed`.
+ * which it tells of the devices composed, `devicesComposed`. `activityValues` is each of the setup's activities'
+ * value in the setup's order, the donor's and the composed ones alike, which the assembly orders its activity menu by.
  */
 export function composeSetupParts(
   donor: Container, setup: Recipe, target: RecipeTarget, options: AssembleOptions, parts: SetupParts,
@@ -114,6 +115,7 @@ export function composeSetupParts(
 ): {
   container: Container; composed: { devices: string[]; activities: string[] }; keptOn: string[];
   devicesComposed: ComposedDeviceNote[]; donorInfrared: DonorInfrared[];
+  activityValues: readonly number[];
 } {
   let c = donor;
   // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
@@ -138,7 +140,13 @@ export function composeSetupParts(
   }
   const names = setup.activities.map((one) => one.name);
   if (new Set(names).size !== names.length) throw new AssemblyError('the setup names one activity twice');
-  for (const name of activities(c).map((one) => spoken(one.name))) {
+
+  // The donor's activities by name, read once, off the donor, before any composer draws a screen. Every later step
+  // asks this map rather than reading names again: the reader names an activity from the strings its screens draw,
+  // `activityNames`, and once this build has drawn its own screens a name that is the end of another's can be read
+  // as nobody's. An activity composed here is known by the value it is given instead, step 4.
+  const donorActivities = new Map(activities(c).map((one) => [spoken(one.name), one.activity]));
+  for (const name of donorActivities.keys()) {
     if (!names.includes(name)) {
       throw new AssemblyError(`the donor holds an activity called ${name} that the setup does not, and no composer removes one`);
     }
@@ -151,7 +159,16 @@ export function composeSetupParts(
   //     none refuses them, as does every choice no builder makes yet, rather than building a file whose key does
   //     something else than the recipe says. What each command's list is can only be said once its device is composed.
   const chosen = statedKeys(setup);
-  if (chosen.length > 0) checkStatedKeys(chosen, setup, parts.family, options.archive, labelOf, activities(c).map((one) => spoken(one.name)));
+  if (chosen.length > 0) {
+    checkStatedKeys(
+      chosen,
+      setup,
+      parts.family,
+      options.archive,
+      labelOf,
+      [...donorActivities.keys()],
+    );
+  }
 
   // 1b. An activity's screen command its device's own screen does not show, refused before anything is composed in
   //     the words the toolkit's check lists it with, `screenCommandRefusals`: of the devices composed here only, since
@@ -247,7 +264,7 @@ export function composeSetupParts(
   // 3. Keep on between activities, section 340, on the activities already there. A device with no
   //    power variable is always on. The activities composed below leave a kept on device on themselves.
   const keptOn: string[] = [];
-  const present = activities(c).map((one) => spoken(one.name));
+  const present = [...donorActivities.keys()];
   /** The power variable of a setup device, by its label in the container. */
   const powerOf = (name: string): number | undefined => {
     const label = labelOf(name);
@@ -299,10 +316,31 @@ export function composeSetupParts(
   // 4. The setup's activities the donor lacks, in the setup's order: the start and the keypad from the
   //    roles, section 323, the inputs by their names, the working screen from the recipe, its
   //    sequences first, the menu row and the activity's own device list, `compose-activity.ts`'s route.
+  //    Each activity's value is kept in the setup's order, the donor's as read off the donor and a composed one's as
+  //    its composer chose it, so a later step finds the activity without reading its name back.
+  const activityValues: number[] = [];
   for (const activity of setup.activities) {
-    if (activities(c).some((one) => spoken(one.name) === activity.name)) continue;
+    const held = donorActivities.get(activity.name);
+    if (held !== undefined) {
+      activityValues.push(held);
+      continue;
+    }
+
     try {
-      c = composeSetupActivity(c, setup, activity, options, parts, labelOf, powerOf, composedDevices, donorInputs, listOfChoice);
+      const added = composeSetupActivity(
+        c,
+        setup,
+        activity,
+        options,
+        parts,
+        labelOf,
+        powerOf,
+        composedDevices,
+        donorInputs,
+        listOfChoice,
+      );
+      c = added.container;
+      activityValues.push(added.activity);
     } catch (error) {
       if (error instanceof ComposeError || error instanceof AssemblyError) {
         throw new AssemblyError(`composing ${activity.name}: ${error.message}`);
@@ -337,7 +375,14 @@ export function composeSetupParts(
     const power = composedDevices.get(name)?.power?.type;
     return { name, label, ...(power === undefined ? {} : { power }) };
   });
-  return { container: c, composed, keptOn, devicesComposed, donorInfrared };
+  return {
+    container: c,
+    composed,
+    keptOn,
+    devicesComposed,
+    donorInfrared,
+    activityValues,
+  };
 }
 
 /**
@@ -510,14 +555,15 @@ function groupOfDevice(c: Container, label: string | undefined, name: string): n
  * Logitech's compiler numbers its own, section 321; the devices the setup keeps on between activities get
  * no write of 0, section 340; the working screen from the recipe, a sequence composed first as
  * `composeSequence` composes one; then the menu row, the activity's own device list, and its activity key
- * by its type, section 314.
+ * by its type, section 314. Returns the configuration with the activity in it, and the activity's value, the number
+ * the remote keeps for the running activity, which identifies it everywhere else in the configuration.
  */
 function composeSetupActivity(
   c: Container, setup: Recipe, activity: RecipeActivity, options: AssembleOptions, parts: SetupParts,
   labelOf: (name: string) => string | undefined, powerOf: (name: string) => number | undefined,
   composedDevices: ReadonlyMap<string, ComposedCatalogueDevice>, donorInputs: ReadonlyMap<string, ComposedInputs>,
   listOfChoice: (one: StatedKey, at: Container) => number | undefined,
-): Container {
+): { container: Container; activity: number } {
   // A family whose remotes have activity keys knows which a type takes; the Harmony One has none.
   if (parts.choices.activityKeys !== undefined && !(activity.type in parts.choices.activityKeys)) {
     throw new AssemblyError(`${activity.name}'s type ${activity.type} is not one this assembly knows`);
@@ -647,7 +693,7 @@ function composeSetupActivity(
       throw new AssemblyError(`${activity.name}'s sequence pauses name ${pauseGroups.join(', ')} where its start switches on ${started.join(', ')}`);
     }
   }
-  return after;
+  return { container: after, activity: built.activity };
 }
 
 

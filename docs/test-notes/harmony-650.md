@@ -165,7 +165,13 @@ identity was read first and matched the lab's `units/h650.txt`.
 
 **A builder defect found on the way**: with Klassiek Muziek placed after Muziek in the document, `recipe.check` passes
 and the build throws, saying the configuration holds no activity called Muziek. Check and build disagree. The
-document was ordered with Klassiek Muziek first to get past it; the defect is not fixed.
+document was ordered with Klassiek Muziek first to get past it. Fixed since, and the description was narrower than
+the cause: the build failed whenever Muziek and Klassiek Muziek shared a page of the activity menu, two to a page,
+which in this document happened with Muziekzender ahead of Muziek. Klassiek Muziek's start up screen draws
+`Starting Klassiek` over `Muziek`, so both activities' screens say `Muziek`, the reader that names an activity from
+its screens dropped it as the page's chrome, and the build looked its activities up by that name to order the menu.
+The build now finds each activity by the value it was composed with, and the check had nothing to refuse:
+`packages/config/test/families/harmony-600-650-700/activitynameends.test.ts`, on the 600, 650, 700 and One.
 
 ## Where the 650's work is planned
 

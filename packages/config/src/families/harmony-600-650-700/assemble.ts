@@ -114,7 +114,7 @@ import { ASSEMBLY_SKINS, OUR_DONOR_SKINS } from './skins.ts';
 import { buildWiring, checkWiring, describeWiring, wiringModelOfSkin, type WiringSettings, type WiringSpec } from './wiring.ts';
 import { builtPieces, withWiring } from '../../assembly/wiringparts.ts';
 import { modeZeroKeyList } from './modezero.ts';
-import { activityEntriesByName, buildScreenRecords, checkScreenRecords, describeScreenRecords, inActivityOrder, withScreenRecords } from './screenrecords.ts';
+import { activityEntriesByValue, buildScreenRecords, checkScreenRecords, describeScreenRecords, inActivityOrder, withScreenRecords } from './screenrecords.ts';
 import { SCREEN_STATES, checkStateBackgrounds, ourPictureName, withStateBackgrounds } from './backgrounds.ts';
 import { LOGITECH_REPLACED, buildOurPictures, buildPictures, checkOurPictures, checkPictures, describePictures, withPictures } from './pictures.ts';
 
@@ -220,14 +220,14 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   const setupParts = composeSetupParts(c, setup, target, options,
     { family: FOUR_SLOT, choices }, note);
   c = setupParts.container;
-  const { composed, keptOn } = setupParts;
-  const names = setup.activities.map((one) => one.name);
+  const { composed, keptOn, activityValues } = setupParts;
   const namedBefore = new Set([...namedByDonor, ...namedLists(c)]);
 
-  // 5. The idle device list, the activity menu in the setup's order, and Off.
+  // 5. The idle device list, the activity menu in the setup's order, and Off. Each activity is found by the value
+  //    the composers gave it, never by its name read back off the screens they drew, `activityEntriesByValue`.
   let layout = takeApart(c);
   const records = describeScreenRecords(c, layout);
-  const spec = inActivityOrder(records.spec, activityEntriesByName(c, names));
+  const spec = inActivityOrder(records.spec, activityEntriesByValue(c, activityValues));
   c = parse(layOutContainer(withScreenRecords(layout, buildScreenRecords(spec, c), records.place)).bytes);
   note('screen records');
 
