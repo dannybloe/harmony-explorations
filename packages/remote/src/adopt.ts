@@ -2,7 +2,8 @@
  * `@freeharmony-sdk/remote/adopt`: adopting a user's own remote, its identity and its whole configuration region read
  * twice into a record the application keeps, and a stored record read back.
  *
- * **Reads only**, so it is not a write subpath; a sync through the record is on `./write`. **Off the main entry**,
+ * **Reads only**, so it is not a write subpath; a sync through the record is on `./write`, and so is the adoption of
+ * a Harmony Touch, `adoptTouch`, whose documents cannot be read and which is adopted by a sync. **Off the main entry**,
  * because adopting reads the transport's identity and file commands and hashes what it reads, and the main entry is
  * the read an application can load without them.
  *
@@ -16,7 +17,7 @@ export type { AdoptionReader } from './adoption.ts';
 
 // The record an application keeps, and reading a stored one back.
 export { ADOPTION_RECORD_KIND, ADOPTION_RECORD_VERSION, readAdoptionRecord } from './adoption.ts';
-export type { AdoptedContent, AdoptionRecord } from './adoption.ts';
+export type { AdoptedContent, AdoptedDocument, AdoptionRecord } from './adoption.ts';
 
 // Why a remote is not adopted, as data.
 export { AdoptionError } from './adoption.ts';

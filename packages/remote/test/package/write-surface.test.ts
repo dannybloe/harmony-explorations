@@ -18,19 +18,19 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 
 /** The write subpath: the names that exist at run time. */
 const WRITE_VALUES = [
-  'ADOPTED_WRITE_MODELS', 'CONFIG_WRITE_MODELS', 'CONFIG_WRITE_UNITS', 'ConfigWriteRefusal', 'ConfigWriteStopped', 'RECOVERY', 'SYNC_ENDINGS', 'SYNC_LINES', 'SYNC_STATES', 'TOUCH_SYNC_UNITS',
-  'adoptionAnswer', 'answerTouchSync', 'assertTouchSyncAllowed', 'prepareSet', 'pretendReader', 'pretendRemote', 'syncDocument', 'syncIsBuilt', 'writeConfiguration',
+  'ADOPTED_CONFIG_WRITE_MODELS', 'ADOPTED_WRITE_MODELS', 'CONFIG_WRITE_MODELS', 'CONFIG_WRITE_UNITS', 'ConfigWriteRefusal', 'ConfigWriteStopped', 'RECOVERY', 'SYNC_ENDINGS', 'SYNC_LINES', 'SYNC_STATES', 'TOUCH_SYNC_UNITS',
+  'adoptTouch', 'adoptionAnswer', 'answerTouchSync', 'assertTouchSyncAllowed', 'prepareSet', 'pretendReader', 'pretendRemote', 'syncDocument', 'syncIsBuilt', 'writeConfiguration',
 ];
 
 /** The write subpath: the types and interfaces, which only the source shows. */
 const WRITE_TYPES = [
-  'AdoptedConfigWrite', 'AdoptedKeeper', 'AdoptedUnit', 'AdoptedWriteModelName', 'AdoptionAnswer', 'AttachedRemote', 'CompiledKeeper', 'ConfigWrite', 'ConfigWriteModel', 'ConfigWriteModelName', 'ConfigWriteResult', 'ConfigWriteStamp',
+  'AdoptedConfigWrite', 'AdoptedConfigWriteModelName', 'AdoptedDocumentKeeper', 'AdoptedKeeper', 'AdoptedUnit', 'AdoptedWriteModelName', 'AdoptionAnswer', 'AttachedRemote', 'CompiledKeeper', 'ConfigWrite', 'ConfigWriteModel', 'ConfigWriteModelName', 'ConfigWriteResult', 'ConfigWriteStamp',
   'ConfigWriteStep', 'ConfigWriteUnit', 'ConfigWriteUnitLabel', 'DocumentKeeper', 'PretendFailure', 'PretendOptions', 'PretendRead', 'PretendRemote', 'RemoteKeeper', 'SetAnswer', 'SyncAttention', 'SyncEnding', 'SyncEvent',
-  'SyncOutcome', 'SyncPhase', 'SyncRemote', 'SyncRequest', 'SyncState', 'TouchSet', 'TouchSyncMode', 'TouchSyncOutcome', 'TouchSyncRun', 'UnitRecords',
+  'SyncOutcome', 'SyncPhase', 'SyncRemote', 'SyncRequest', 'SyncState', 'TouchAdoption', 'TouchAdoptionResult', 'TouchSet', 'TouchSyncMode', 'TouchSyncOutcome', 'TouchSyncRun', 'UnitRecords',
 ];
 
 /** The functions that write to a remote, which no entry but the write subpath may offer. */
-const WRITERS = ['writeConfiguration', 'answerTouchSync', 'syncDocument'];
+const WRITERS = ['writeConfiguration', 'answerTouchSync', 'syncDocument', 'adoptTouch'];
 
 test('the write subpath exports exactly its list, by explicit names', async () => {
   const names = entryNames(WRITE);

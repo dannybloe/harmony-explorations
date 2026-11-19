@@ -9,6 +9,65 @@ application calls `syncDocument`; the write paths below it are offered for tools
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
 
+## Adopting a user's own Harmony Touch
+
+A sync that changes nothing, whose account is the record. Here and not on `./adopt` beside the reads that adopt the other models, because that sync is a write.
+
+### `adoptTouch`
+
+```ts
+async function adoptTouch(run: TouchAdoption): Promise<TouchAdoptionResult>
+```
+
+**Adopt a user's own Harmony Touch**: the switches asked first, [`assertTouchSyncAllowed`](#asserttouchsyncallowed); the Touch opened and its
+identity file read, through the read only route, before anything acts; the model held to the Touch by its skin
+and architecture, its firmware build to one whose request names are read, and its serial to one that tells it
+apart; its power source read; a session over the unit just read, which reads the identity file again and refuses
+any other; and the sync that changes nothing, `syncTouch` with `unchanged`. Resolves with the sync's outcome and,
+where it finished, the record. The transport is closed whatever happens.
+
+Throws before anything that acts was sent: [`RailError`](usb.md#railerror) for the switches, the session's checks or a power read
+refused; [`AdoptionError`](remote-adopt.md#adoptionerror) with `model-not-built` for a remote that is not a Harmony Touch, `build-not-read` for a
+build whose request names nobody has read, and `identity-not-readable` for a serial that tells no unit apart.
+
+Uses [`TouchAdoption`](#touchadoption), [`TouchAdoptionResult`](#touchadoptionresult).
+
+### `TouchAdoption`
+
+```ts
+interface TouchAdoption extends Pick<
+  TouchSyncOptions,
+  'folder' | 'report' | 'pollMs' | 'maxEmptyLists' | 'maxHandOuts'
+> {
+  /** Open the Touch, `openFileBasedRemote` for one on the cable; called once the switches have passed. */
+  open(): Promise<Transport>;
+  /** The session's own lines, one per request and the identity read, which do not start with `sync:`. */
+  readonly log?: (line: string) => void;
+}
+```
+
+What [`adoptTouch`](#adopttouch) takes: how to open the Touch, the folder its sync is kept in, and the sync's own settings.
+
+Uses [`TouchSyncOptions`](remote-types.md#touchsyncoptions), [`Transport`](usb.md#transport).
+
+### `TouchAdoptionResult`
+
+```ts
+interface TouchAdoptionResult {
+  readonly outcome: TouchSyncOutcome;
+  readonly record?: AdoptionRecord;
+  /** Why a sync that finished left no record. */
+  readonly reason?: string;
+}
+```
+
+How an adoption of a Touch ended: the sync's outcome, and the record where the sync finished and asked for every
+configuration document. A sync that did not finish leaves no record, and its outcome says what it left the remote
+in, as an answered sync's does; one that finished without asking for all six leaves none either, `reason` saying so,
+since a record without an address of each says nothing of where a later sync answers it.
+
+Uses [`TouchSyncOutcome`](#touchsyncoutcome), [`AdoptionRecord`](remote-adopt.md#adoptionrecord).
+
 ## Answering a Harmony Touch's sync
 
 The whole run, the switches it checks first, and what a caller hands it.
@@ -158,10 +217,23 @@ interface TouchSyncOutcome {
   readonly answered: number;
   /** The keys of what the remote handed up, each kept in the run's folder before its answer. */
   readonly handedUp: readonly string[];
+  /**
+   * Every configuration document the sync down asked for, as the remote holds it once the run finished, by key:
+   * `AdoptedDocument`. On an ending of `finished` only.
+   */
+  readonly held?: readonly AdoptedDocument[];
+  /**
+   * Set where `TouchSyncOptions.holding` found the remote changed: the run delivered nothing and the remote holds what
+   * it held, its own changes committed under a tag of ours. The ending is `refused`, `reason` saying what differed,
+   * and no recovery is owed, since no sync is left running.
+   */
+  readonly notHeld?: boolean;
 }
 ```
 
 How a Touch's sync ended, why where it was refused, and what was sent.
+
+Uses [`AdoptedDocument`](remote-adopt.md#adopteddocument).
 
 ### `TouchSyncRun`
 
@@ -184,7 +256,51 @@ Uses [`TouchSyncOptions`](remote-types.md#touchsyncoptions), [`Transport`](usb.m
 
 ## Syncing a document
 
-The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one of two kinds, by the kind of family the remote's model is chosen into: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered. A user's own remote is synced through its adoption record, [`AdoptedKeeper`](#adoptedkeeper), and every such sync ends with the record to keep; whether a remote can be adopted and written that way, and why not, is [`adoptionAnswer`](#adoptionanswer), asked before trying.
+The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one of two kinds, by the kind of family the remote's model is chosen into: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered. A user's own remote is synced through its adoption record, [`AdoptedKeeper`](#adoptedkeeper), or for a Harmony Touch [`AdoptedDocumentKeeper`](#adopteddocumentkeeper), and every such sync ends with the record to keep; which models are written that way is [`ADOPTED_WRITE_MODELS`](#adopted_write_models), and whether a remote can be adopted and written, and why not, is [`adoptionAnswer`](#adoptionanswer), asked before trying.
+
+### `ADOPTED_WRITE_MODELS`
+
+```ts
+const ADOPTED_WRITE_MODELS = [...ADOPTED_CONFIG_WRITE_MODELS, 'Harmony Touch'] as const
+```
+
+**The models a sync writes a user's own remote of through its adoption record**: those whose configuration is
+written into flash, [`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models), and the Harmony Touch, whose sync is answered,
+`TOUCH_SYNC_MODELS`. Every other adoptable model is adopted and not written yet, [`adoptionAnswer`](#adoptionanswer) says which.
+
+### `AdoptedDocumentKeeper`
+
+```ts
+interface AdoptedDocumentKeeper {
+  readonly kind: 'adopted-document';
+  /** The record, as `adoptTouch` made it or a sync last returned it; read back through `readAdoptionRecord` first. */
+  readonly record: AdoptionRecord;
+  /** Make the folder the run is kept in, new or empty, as `DocumentKeeper.folder`; never called by a dry run. */
+  readonly folder: () => string;
+  /** Keep the set that is about to be delivered, before a committed sync opens anything, as `DocumentKeeper.keep`. */
+  readonly keep: (set: TouchSet) => void;
+  /** Open the Touch; absent, the one found is opened through the file protocol's guard. A test hands in a stand in. */
+  readonly open?: () => Promise<Transport>;
+}
+```
+
+**The keeper of a user's own Harmony Touch**: its adoption record, as [`adoptTouch`](#adopttouch) made it or a sync last returned
+it, in place of a label of [`TOUCH_SYNC_UNITS`](#touch_sync_units) and the account's addresses, and the folder the run is kept in.
+
+**What the record adds to every rail of an answered sync, none of which moves**: the model has to be a Harmony
+Touch and the build the record states one whose request names were read, both refused before anything is opened;
+every one of the six configuration documents has to have an address in the record, which is where the set is
+answered; the session compares the remote's serial with the record's unit and refuses any other before anything
+acts; and **the remote has to hold what the record says**, judged twice, [`TouchSyncOptions.holding`](remote-types.md#touchsyncoptions): by what it
+hands up, since anything handed up is a change made on its own screens since, which stops the run before the sync
+starts; and by the tag it reports for each document of the record as it asks for it, a difference answering the
+rest of the sync unchanged so it commits nothing of the set. Either ends `refused` with the remote holding what it
+held, and the record as it was.
+
+**What the record holds after a sync is the outcome's**, [`SyncOutcome.record`](#syncoutcome), as for [`AdoptedKeeper`](#adoptedkeeper): after a sync
+that ended `written` it states the documents delivered, with their bodies and our tags, and the backup is the same.
+
+Uses [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`TouchSet`](#touchset), [`Transport`](usb.md#transport).
 
 ### `AdoptedKeeper`
 
@@ -207,7 +323,7 @@ interface AdoptedKeeper {
 Every rail of a write stays as it is, and the record adds its own refusals on top of them, [`AdoptedConfigWrite`](#adoptedconfigwrite)
 says which: the unit on the cable has to be the record's, by the same comparison the list's units take; it has to
 hold the configuration the record says it was left holding, and the blocks the write erases as the record has them;
-its model has to be one of [`ADOPTED_WRITE_MODELS`](#adopted_write_models)
+its model has to be one of [`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models)
 and its firmware build one whose write end was read, the build refused before anything is opened.
 
 **What the record holds after a sync is the outcome's**, [`SyncOutcome.record`](#syncoutcome): every sync through a record ends with
@@ -220,10 +336,20 @@ write. A rerun at another moment builds other bytes, and once the stopped write 
 moments differ in, it finds a block that matches neither the record nor its build and is refused with the remote as
 the stopped write left it.
 
-**Not taken by a Harmony Touch**, whose configuration cannot be read off it, so it has no record to give, nor by a
-Harmony 300 or 350, whose sync is not built.
+**Not taken by a Harmony Touch**, whose record holds documents and whose sync is answered, [`AdoptedDocumentKeeper`](#adopteddocumentkeeper),
+nor by a Harmony 300 or 350, whose sync is not built.
 
 Uses [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`HarmonyRemote`](usb.md#harmonyremote).
+
+### `AdoptedWriteModelName`
+
+```ts
+type AdoptedWriteModelName = (typeof ADOPTED_WRITE_MODELS)[number];
+```
+
+A model a user's own remote is written on through its adoption record, one of [`ADOPTED_WRITE_MODELS`](#adopted_write_models).
+
+Uses [`ADOPTED_WRITE_MODELS`](#adopted_write_models).
 
 ### `AdoptionAnswer` (type)
 
@@ -231,14 +357,20 @@ Uses [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`HarmonyRemote`](usb.m
 interface AdoptionAnswer {
   /** The model by the libraries' name, or undefined for a skin they give no name. */
   readonly model: string | undefined;
-  /** Whether a record of it can be taken: `adoptRemote` or `adoptFileBasedRemote` reads it. */
+  /**
+   * Whether a record of it can be taken: `adoptRemote` or `adoptFileBasedRemote` reads it, and for a Harmony Touch
+   * `adoptTouch` takes it by a sync that changes nothing.
+   */
   readonly adopt: boolean;
   /**
    * Whether a sync writes it through its record, as far as what was asked says: with no firmware build given, whether
    * its model is written on the builds `builds` lists; with one, whether it is one of them.
    */
   readonly write: boolean;
-  /** The firmware builds a remote of the model is written on through its record, the ones whose write end was read. */
+  /**
+   * The firmware builds a remote of the model is written on through its record: for a write into flash the ones
+   * whose write end was read, for a Harmony Touch the ones whose request names were read.
+   */
   readonly builds: readonly string[];
   /** Why not, where `adopt` or `write` is false: the first of the reasons that stops it. */
   readonly reason?: AdoptionReason;
@@ -266,11 +398,12 @@ function adoptionAnswer(asked: {
 found on the cable by the skin it enumerates with, [`skinId`](usb.md#skinid) of its release, before anything is opened; of an
 adopted one by its record's skin and firmware build, which is how a sync judges it.
 
-* `model-not-built`: no record is taken of the model, [`ADOPTABLE_MODELS`](remote-adopt.md#adoptable_models); a Harmony Touch among them, whose
-  configuration cannot be read off it, and the Harmony 885, which waits for a build from a document.
+* `model-not-built`: no record is taken of the model, [`ADOPTABLE_MODELS`](remote-adopt.md#adoptable_models); the Harmony 885 among them, which waits
+  for a build from a document.
 * `sync-not-built`: a record is taken, of a Harmony 300 or 350, and no sync writes one through it yet.
-* `build-not-read`: the firmware build given is not one of `builds`: `adopt` stays true, since a backup of such a
-  remote is as good as any, and `write` is false, with the words saying both.
+* `build-not-read`: the firmware build given is not one of `builds`, and `write` is false. For a model read into its
+  record `adopt` stays true, since a backup of such a remote is as good as any; for a Harmony Touch it is false
+  too, since adopting one is itself a sync, which its session refuses on such a build. The words say which.
 * `identity-not-readable`: the identity given tells no unit apart.
 
 A remote this answers `write: true` for is still refused by the sync where the remote on the cable is not the
@@ -517,7 +650,7 @@ Uses [`PretendOptions`](#pretendoptions), [`PretendRemote`](#pretendremote-type)
 ### `RemoteKeeper`
 
 ```ts
-type RemoteKeeper = CompiledKeeper | DocumentKeeper | AdoptedKeeper;
+type RemoteKeeper = CompiledKeeper | DocumentKeeper | AdoptedKeeper | AdoptedDocumentKeeper;
 ```
 
 What a sync to an attached remote needs that only whoever keeps the remote holds: an application keeps them with
@@ -529,10 +662,11 @@ remote is written through its adoption record, whose refusals are the library's 
 sync need different things of a keeper: the compiled family's write compares every block with a read of what the
 remote held and identifies the unit among several records; a Harmony Touch's answerer reads nothing back, compares
 the one unit's serial, and keeps its whole run in a folder. A keeper of the other kind than the remote found is
-refused by name before anything is opened. **A user's own remote has a third kind**, [`AdoptedKeeper`](#adoptedkeeper): its adoption
-record in place of the list's labels, records and region read.
+refused by name before anything is opened. **A user's own remote has a kind of each family**, [`AdoptedKeeper`](#adoptedkeeper) for a
+write into flash and [`AdoptedDocumentKeeper`](#adopteddocumentkeeper) for a Touch's answered sync: its adoption record in place of the list's
+labels, records and region read, or label, unit and addresses.
 
-Uses [`CompiledKeeper`](#compiledkeeper), [`DocumentKeeper`](#documentkeeper), [`AdoptedKeeper`](#adoptedkeeper).
+Uses [`CompiledKeeper`](#compiledkeeper), [`DocumentKeeper`](#documentkeeper), [`AdoptedKeeper`](#adoptedkeeper), [`AdoptedDocumentKeeper`](#adopteddocumentkeeper).
 
 ### `SYNC_ENDINGS`
 
@@ -869,17 +1003,19 @@ Uses [`SYNC_STATES`](#sync_states).
 
 To a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a unit of the libraries' list by its label, or a user's own Harmony One, 600, 650 or 700 by its adoption record.
 
-### `ADOPTED_WRITE_MODELS`
+### `ADOPTED_CONFIG_WRITE_MODELS`
 
 ```ts
-const ADOPTED_WRITE_MODELS = [
+const ADOPTED_CONFIG_WRITE_MODELS = [
   'Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 700',
 ] as const satisfies readonly ConfigWriteModelName[]
 ```
 
-**The models a user's own remote may be written on, through an adoption record**, the second door beside
-[`CONFIG_WRITE_UNITS`](#config_write_units): [`AdoptedConfigWrite`](#adoptedconfigwrite). Each is a model whose whole write, from the cache drop to the restart,
-was demonstrated on a unit of that model, and whose write end is read in the builds [`CONFIG_WRITE_MODELS`](#config_write_models) lists.
+**The models whose configuration this write puts into a user's own remote, through an adoption record**, the
+second door beside [`CONFIG_WRITE_UNITS`](#config_write_units): [`AdoptedConfigWrite`](#adoptedconfigwrite). Each is a model whose whole write, from the cache
+drop to the restart, was demonstrated on a unit of that model, and whose write end is read in the builds
+[`CONFIG_WRITE_MODELS`](#config_write_models) lists. A Harmony Touch is written through its record too, by an answered sync rather than
+into flash, so it is not here: every model a sync writes through a record is [`ADOPTED_WRITE_MODELS`](#adopted_write_models).
 
 ### `AdoptedConfigWrite`
 
@@ -892,7 +1028,7 @@ interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records'> {
 **What [`writeConfiguration`](#writeconfiguration) is given for a user's own remote**, the second door beside [`CONFIG_WRITE_UNITS`](#config_write_units): what a
 write to a unit of the list is given but the units and their records, and the adopted unit in their place.
 
-**What it adds to every rail of a write, none of which moves**: the model has to be one of [`ADOPTED_WRITE_MODELS`](#adopted_write_models),
+**What it adds to every rail of a write, none of which moves**: the model has to be one of [`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models),
 and the build the record states one whose write end was read, both refused before anything is opened; on the cable
 the remote has to state the model's architecture and run a build whose write end was read, refused in a dry run as
 in a commit; its identity block has to match the record's; and **every block of the configuration `region` holds is
@@ -904,11 +1040,21 @@ controls a measurement takes are not offered through it: `only`, `invalidate: fa
 
 Uses [`ConfigWrite`](#configwrite), [`AdoptedUnit`](#adoptedunit).
 
+### `AdoptedConfigWriteModelName`
+
+```ts
+type AdoptedConfigWriteModelName = (typeof ADOPTED_CONFIG_WRITE_MODELS)[number];
+```
+
+A model whose configuration is written into a user's own remote, one of [`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models).
+
+Uses [`ADOPTED_CONFIG_WRITE_MODELS`](#adopted_config_write_models).
+
 ### `AdoptedUnit`
 
 ```ts
 interface AdoptedUnit {
-  /** The model, one of `ADOPTED_WRITE_MODELS`; any other is refused before anything is opened. */
+  /** The model, one of `ADOPTED_CONFIG_WRITE_MODELS`; any other is refused before anything is opened. */
   readonly model: string;
   /**
    * The unit's identity as the record holds it, the identity block's discriminator. The remote on the cable has to
@@ -923,16 +1069,6 @@ interface AdoptedUnit {
 **A user's own remote, as its adoption record states it**: the model, the unit's identity and the firmware build
 the remote ran when the record was taken. What the remote holds is not here: it is the write's `region`, the
 record's backup or what the last write through the record left, which every block is compared with.
-
-### `AdoptedWriteModelName`
-
-```ts
-type AdoptedWriteModelName = (typeof ADOPTED_WRITE_MODELS)[number];
-```
-
-A model a user's own remote is written on through an adoption record, one of [`ADOPTED_WRITE_MODELS`](#adopted_write_models).
-
-Uses [`ADOPTED_WRITE_MODELS`](#adopted_write_models).
 
 ### `CONFIG_WRITE_MODELS`
 

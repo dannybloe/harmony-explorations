@@ -17,7 +17,9 @@
  *
  * **The read of a remote on the cable is a function and not a program**, `examples/read-attached.ts`, since running
  * it would open a remote. It is typechecked with the rest, and called here with a pretend remote in place of the
- * cable, the same function an application calls. So is the adoption of one, `examples/adopt-attached.ts`.
+ * cable, the same function an application calls. So is the adoption of one, `examples/adopt-attached.ts`, and of a
+ * Harmony Touch, `examples/adopt-touch.ts`, which is a write and is called here without the switches, so its refusal
+ * before anything is opened is what is run; the run that acts is `test/write/adopt-touch.test.ts`'s.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -29,7 +31,7 @@ import { promisify } from 'node:util';
 const EXAMPLES = new URL('../../examples/', import.meta.url);
 
 /** The modules the examples share, imported by them and not programs of their own. */
-const SHARED = ['adopt-attached.ts', 'library.ts', 'read-attached.ts'];
+const SHARED = ['adopt-attached.ts', 'adopt-touch.ts', 'library.ts', 'read-attached.ts'];
 
 const programs = readdirSync(EXAMPLES).filter((name) => name.endsWith('.ts') && !SHARED.includes(name)).sort();
 
@@ -105,4 +107,31 @@ test('the adoption of a remote on the cable adopts a pretend remote handed in it
   const damaged = stored.replace(/"base64":"(.)/, (_whole, first: string) => `"base64":"${first === 'A' ? 'B' : 'A'}`);
   assert.notEqual(damaged, stored);
   assert.throws(() => adoptedRemote(found, damaged, () => {}), /digest|SHA|differ|record/i);
+});
+
+test('the adoption of a Harmony Touch is refused without the switches before anything is opened, and a stored record of one is handed to a sync', async () => {
+  const { adoptTheTouch, adoptedTouch } = await import('../../examples/adopt-touch.ts');
+  const { RailError } = await import('@freeharmony-sdk/usb/rails');
+  let opened = 0;
+  await assert.rejects(adoptTheTouch('/nonexistent/never-made', async () => {
+    opened += 1;
+    throw new Error('never opened');
+  }), RailError);
+  assert.equal(opened, 0);
+
+  // A record of a Touch as an adoption gives one, made up: the six documents by address and tag.
+  const { documentsContent, ADOPTION_RECORD_KIND, ADOPTION_RECORD_VERSION } = await import('../../src/adoption.ts');
+  const { harmonyTouch } = await import('@freeharmony-sdk/config/build');
+  const documents = harmonyTouch.CONFIGURATION_DOCUMENTS.map((key, i) => ({ key, uri: `harmony://Account/1/${key}`, etag: `tag-${i}` }));
+  const stored = JSON.stringify({
+    kind: ADOPTION_RECORD_KIND, version: ADOPTION_RECORD_VERSION, model: 'Harmony Touch', skin: 99, architecture: 17,
+    firmware: '4.15.330', unit: '0123456789abcdef'.repeat(4), backup: documentsContent(documents),
+  });
+  const found = { vendorId: 0x046d, productId: 0xc12b, path: undefined, product: 'Harmony Remote', manufacturer: 'Logitech', release: 0x1099 };
+  const attached = adoptedTouch(found, stored, () => '/nonexistent/never-made', () => {});
+  assert.equal(attached.keeper.kind, 'adopted-document');
+  // A stored record with its digest changed is found damaged before a sync is offered.
+  const damaged = stored.replace(/"sha256":"(.)/, (_whole, first: string) => `"sha256":"${first === 'a' ? 'b' : 'a'}`);
+  assert.notEqual(damaged, stored);
+  assert.throws(() => adoptedTouch(found, damaged, () => '', () => {}), /digest|SHA|differ|record/i);
 });

@@ -22,14 +22,17 @@ const ADOPTABLE_MODELS = {
   'Harmony 700': { read: 'region', architecture: 14 },
   'Harmony 300': { read: 'file', architecture: 16 },
   'Harmony 350': { read: 'file', architecture: 16 },
+  'Harmony Touch': { read: 'documents', architecture: 17 },
 } as const satisfies Readonly<Record<string, Adoptable>>
 ```
 
 **The models a remote can be adopted of**, by the libraries' name, with how its configuration is read and the
 architecture every remote of it states. `region` is a configuration read out of flash, [`adoptRemote`](#adoptremote); `file` is
-the Harmony 300 and 350's configuration file, [`adoptFileBasedRemote`](#adoptfilebasedremote). Which of them a sync writes through the
-record is the write's own list, [`ADOPTED_WRITE_MODELS`](remote-write.md#adopted_write_models) on `@freeharmony-sdk/remote/write`, and [`adoptionAnswer`](remote-write.md#adoptionanswer)
-there says it of a found remote.
+the Harmony 300 and 350's configuration file, [`adoptFileBasedRemote`](#adoptfilebasedremote); `documents` is the Harmony Touch's, whose
+documents cannot be read off it, so it is adopted by a sync that changes nothing, [`adoptTouch`](remote-write.md#adopttouch) on
+`@freeharmony-sdk/remote/write`, since that sync is a write, and the architecture is the one its firmware reports.
+Which of them a sync writes through the record is the write's own list, [`ADOPTED_WRITE_MODELS`](remote-write.md#adopted_write_models) there, and
+[`adoptionAnswer`](remote-write.md#adoptionanswer) there says it of a found remote.
 
 ### `AdoptedContent`
 
@@ -46,6 +49,11 @@ type AdoptedContent =
     readonly path: string;
     readonly base64: string;
     readonly sha256: string;
+  }
+  | {
+    readonly kind: 'documents';
+    readonly base64: string;
+    readonly sha256: string;
   };
 ```
 
@@ -56,6 +64,25 @@ remote.
 * `region`: the configuration region read out of flash, from `address`, the configuration's base, to the
   writable ceiling.
 * `file`: a configuration file, `path`, whole, its end marker included.
+* `documents`: a Harmony Touch's configuration documents as a sync saw them, [`AdoptedDocument`](#adopteddocument), as JSON: each
+  document's address and the tag the remote holds it under, and its body where the sync had it in hand. Only a
+  document the remote handed up, or one a sync delivered, has a body: a Touch's documents cannot be read off it,
+  so the tags are what says what it holds, and a put back of a document without a body is not possible.
+
+### `AdoptedDocument`
+
+```ts
+interface AdoptedDocument {
+  readonly key: string;
+  readonly uri: string;
+  readonly etag?: string;
+  readonly resource?: unknown;
+}
+```
+
+A Harmony Touch's configuration document as a sync saw it, which a record of kind `documents` holds: its key, one
+of the six, its address, the tag the remote holds it under, absent where the remote asked for it with none, and
+its body where the sync had it in hand.
 
 ### `adoptFileBasedRemote`
 
@@ -210,6 +237,7 @@ type AdoptionReason =
   | 'identity-not-readable'
   | 'reads-differ'
   | 'not-the-model'
+  | 'adopted-by-a-sync'
   | 'record-damaged';
 ```
 
@@ -225,5 +253,7 @@ Why a remote is not adopted, or not written through its record; the same words f
 * `reads-differ`: the two reads of its configuration, or of its identity, were not identical, so neither is a
   backup.
 * `not-the-model`: the remote states an architecture or a skin that is not the model's.
+* `adopted-by-a-sync`: a Harmony Touch, which a read does not adopt, since its documents cannot be read off it;
+  [`adoptTouch`](remote-write.md#adopttouch) adopts it by a sync that changes nothing.
 * `record-damaged`: a stored record is not one this reads: another kind or version, a missing field, or bytes
   that do not match their digest.

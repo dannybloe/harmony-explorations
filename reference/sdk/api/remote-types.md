@@ -51,6 +51,23 @@ interface TouchSyncOptions {
   readonly maxEmptyLists?: number;
   /** How often one address may be handed out in the run before it refuses; `MAX_HAND_OUTS` when absent. */
   readonly maxHandOuts?: number;
+  /**
+   * **What the remote is expected to hold**, for a sync through a user's adoption record: each
+   * configuration document by its key, with the tag the record says the remote holds it under, or undefined where the
+   * record saw it asked for with none. Absent, nothing is compared.
+   *
+   * Given, the run compares twice, and where either finds the remote changed it delivers nothing and ends `notHeld`:
+   *
+   * * **what the remote hands up**: a document handed up in the hand over is a change made on its own screens since
+   *   the record, so the run stops after the hand over, the change committed under a tag of ours as in any sync and no
+   *   sync started, as a clash with the set stops;
+   * * **the tags it reports**: each list of the sync down is compared before any of it is answered, every document of
+   *   the record against the tag its request carries. A difference before anything was delivered answers the rest of
+   *   the sync as `unchanged` answers it, every document 304 against its own tag, so the sync is committed with what
+   *   the remote held and nothing of the set; one after an answer of 200 was written is a refusal mid sync, which
+   *   cannot be undone, and the reference's order makes it the unexpected case: the six documents come first.
+   */
+  readonly holding?: ReadonlyMap<string, string | undefined>;
 }
 ```
 

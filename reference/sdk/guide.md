@@ -1389,7 +1389,8 @@ every check above it refuses unless:
   compared before anything is erased over every block of the configuration the record says it holds and every
   block the write erases. A remote changed since, by Logitech's software or by another application, is refused,
   and adopting it again takes a new backup;
-* **its model is one the SDK writes through a record**: the Harmony One, 600, 650 and 700;
+* **its model is one the SDK writes through a record**: the Harmony One, 600, 650 and 700 into flash, and the
+  Harmony Touch by an answered sync, below;
 * **its firmware build is one whose write end was read**, checked against the record before the remote is opened
   and against the remote before anything is sent, with a refusal that says which builds are read.
 
@@ -1472,6 +1473,12 @@ export async function findToAdopt(): Promise<FoundRemote> {
 
   if (!answer.adopt || !answer.write) {
     throw new Error(answer.message);
+  }
+
+  // A Harmony Touch is adopted and written too, and by a sync rather than by
+  // the reads this example makes: `examples/adopt-touch.ts`.
+  if (answer.model === 'Harmony Touch') {
+    throw new Error('a Harmony Touch is adopted by a sync, adoptTouch');
   }
 
   return found;
@@ -1557,12 +1564,126 @@ export function adoptedRemote(
 ```
 <!-- /example -->
 
-**What is still not possible.** A Harmony Touch is not adopted: its documents cannot be read off it over the cable,
-so there is no whole backup to take. A Harmony 300 or 350 is adopted, and no sync writes one through its record
+**A Harmony Touch is adopted by a sync that changes nothing.** Its documents cannot be read off it over the cable,
+so there is nothing to read twice: `adoptTouch`, on `@freeharmony-sdk/remote/write` since it is a write, runs the sync
+a Touch is given when nothing is to change. Whatever was changed on the remote's own screens it hands up, and is
+given back unchanged under a tag of ours; every document it then asks for is answered as unchanged, against the tag
+it holds it under. It needs the Touch's switches, `HARMONY_ENABLE_WRITES=1` and `HARMONY_TOUCH_REQUESTS=1`, refuses
+a remote that is not a Touch, a build whose requests nobody has read and a serial that tells no unit apart before
+anything acts, and gives a record of the same shape as any other: the unit is the Touch's serial, as a digest, and
+the backup is of kind `documents`, each of the six configuration documents by its address and the tag the remote
+holds it under, with a body only for a document it handed up. **That is all the record can hold**: a document the
+remote did not hand up never crossed the cable, so a record of a Touch is a statement of what it holds and not a
+copy of it, and putting back a document it holds no body of is not possible.
+
+A sync is handed that record as `keeper: { kind: 'adopted-document', record, folder, keep }`, and on top of the
+checks of any sync of a Touch it refuses unless the Touch on the cable is the record's unit, by its serial, before
+anything acts, and **still holds what the record says**, judged in two ways: anything the remote hands up is a
+change made on it since, so the sync stops after the hand over, before the sync itself, with nothing delivered; and
+each document the remote asks for has to carry the tag the record has for it, so a remote synced by Logitech's
+software since is answered as unchanged for the rest of that sync and nothing of the set reaches it. Both end
+refused with the remote as it was. The record the sync returns states the documents delivered, with their bodies
+and tags, and the next sync goes through it.
+
+<!-- example:packages/remote/examples/adopt-touch.ts -->
+```ts
+// Adopting a Harmony Touch: its documents cannot be read off it, so it is
+// adopted by a sync that changes nothing, and the record that sync gives is
+// what a later sync goes through. A module and not a program, since running it
+// would act on a remote: the examples' test calls both functions without the
+// switches and with no remote, and the adoption is refused before it opens one.
+import {
+  readAdoptionRecord,
+  type AdoptionRecord,
+} from '@freeharmony-sdk/remote/adopt';
+import {
+  adoptTouch,
+  type AttachedRemote,
+  type TouchSet,
+} from '@freeharmony-sdk/remote/write';
+import {
+  openFileBasedRemote,
+  type FoundRemote,
+  type Transport,
+} from '@freeharmony-sdk/usb';
+
+/** The Touch's product id, which the file protocol opens it by. */
+const TOUCH = 0xc12b;
+
+/** The Touch on the cable, opened through the file protocol's guard. */
+function openTheTouch(): Promise<Transport> {
+  return openFileBasedRemote({ productId: TOUCH });
+}
+
+/**
+ * Adopt the Touch on the cable. **This is a write**: the remote hands up what
+ * was changed on its own screens and is given it back unchanged, and every
+ * other document is answered as unchanged, so it needs the Touch's switches,
+ * `HARMONY_ENABLE_WRITES=1` and `HARMONY_TOUCH_REQUESTS=1`, and refuses
+ * without them before anything is opened. `folder` is new or empty: the sync
+ * keeps every request and answer in it.
+ */
+export async function adoptTheTouch(
+  folder: string,
+  open: () => Promise<Transport> = openTheTouch,
+): Promise<string> {
+
+  const adopted = await adoptTouch({ open, folder });
+
+  if (adopted.record === undefined) {
+
+    const ending = `the adoption sync ended ${adopted.outcome.ending}, `
+      + (adopted.outcome.reason ?? 'no reason given');
+
+    throw new Error(adopted.reason ?? ending);
+  }
+
+  const record = adopted.record;
+
+  // Plain data, as any record: the documents by address and tag, and the
+  // body of each the remote handed up, with a SHA-256 over them.
+  return JSON.stringify(record);
+
+}
+
+/**
+ * The Touch to hand a sync: the one found, with the record the application
+ * kept for it. The sync refuses another Touch, by its serial, and a Touch that
+ * no longer holds what the record says, by the tags it reports and by
+ * anything it hands up, with nothing delivered.
+ */
+export function adoptedTouch(
+  found: FoundRemote,
+  stored: string,
+  folder: () => string,
+  keepSet: (set: TouchSet) => void,
+): AttachedRemote {
+
+  // Read back through the checks a sync makes itself, so a stored record that
+  // was damaged is found here, before a sync is offered.
+  const record: AdoptionRecord = readAdoptionRecord(JSON.parse(stored));
+
+  return {
+    kind: 'attached',
+    found,
+    keeper: {
+      kind: 'adopted-document',
+      record,
+      folder,
+      keep: keepSet,
+    },
+  };
+
+}
+```
+<!-- /example -->
+
+**What is still not possible.** A Harmony 300 or 350 is adopted, and no sync writes one through its record
 yet. A Harmony 885 is not adopted, since no configuration of it is built from a document yet, and no other model
 is written at all. A remote on a firmware build nobody has read is adopted and not written, and `adoptionAnswer`
-says so. None of this has yet been run on a remote itself: every sync through a record so far is against stand ins
-for the remote.
+says so; a Harmony Touch on such a build is not adopted either, since adopting one is a sync. A sync through a
+record has been run on a Harmony One and a Harmony 650; for every other model, the Harmony Touch among them, every
+sync through a record so far is against stand ins for the remote.
 
 The functions that write are on subpaths of their own, `@freeharmony-sdk/remote/write` and
 `@freeharmony-sdk/usb/write`, and never on a main entry, so an application that only reads imports none of them. The

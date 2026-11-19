@@ -1231,7 +1231,10 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    sync that changes nothing**, added on 19 November 2026: its documents cannot be read off it for a backup, so the
    adoption runs the sync that answers what the remote asks with what it hands up, and the backup is the set it handed
    up. That sync is a write, the documents going back unchanged under a tag of ours, and it is the route the bench
-   Touch was put back by.
+   Touch was put back by. *Corrected on 19 November 2026*, when it was built: a Touch hands up only the documents
+   changed on its own screens and every other document it asks for is answered unchanged, so its body never crosses
+   the cable. The backup is each of the six documents by address and tag, with a body only for what was handed up,
+   and a document it holds no body of cannot be put back from it.
 
    **A sync to a user's remote takes that record in place of a label of the library's list**, and every rail of a write
    stays as it is. On top of them the write refuses unless the unit on the cable is the record's unit, by the same

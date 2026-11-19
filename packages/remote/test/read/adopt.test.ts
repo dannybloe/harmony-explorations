@@ -260,9 +260,9 @@ test('a Harmony 350 is adopted by its files: its identity, and its configuration
   assert.deepEqual(readAdoptionRecord(JSON.parse(JSON.stringify(record))), record);
 });
 
-test('a Harmony Touch is refused by its identity file alone, in words that say no whole backup can be taken of it', async () => {
+test('a Harmony Touch is refused by a read on its identity file alone, in words that say it is adopted by a sync', async () => {
   const { asked, read } = a350({ sysinfo: 'arch 11\nskin 63\nfw_ver 4.15.330\n' });
-  await assert.rejects(adoptFiles(read), (error) => reasonOf(error) === 'model-not-built' && /no whole backup/.test((error as Error).message));
+  await assert.rejects(adoptFiles(read), (error) => reasonOf(error) === 'adopted-by-a-sync' && /adopted by a sync/.test((error as Error).message));
   assert.deepEqual(asked, ['/sys/sysinfo']);
 });
 

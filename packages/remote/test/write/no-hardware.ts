@@ -1,10 +1,11 @@
 /**
  * What keeps a stand in run that commits away from the cable, for the runners that set the write flags,
- * `sync-attached-run.ts` and `sync-adopted-run.ts`.
+ * `sync-attached-run.ts`, `sync-adopted-run.ts` and `adopt-touch-run.ts`.
  *
  * **Two halves.** The child's environment is built from the parent's with every `HARMONY_*` key dropped first and the
- * two write flags set after, `standInEnvironment`, so no other switch a shell happened to export, a Touch's request
- * flag or an experiment's door, reaches a process that commits. And the child refuses to load `node-hid`,
+ * flags its path needs set after, `standInEnvironment`: the two write flags of a write into flash, or the two request
+ * flags of a Touch's answered sync, `TOUCH_FLAGS`. So no other switch a shell happened to export, the other path's
+ * flag, the Touch's recovery flag or an experiment's door, reaches a process that commits. And the child refuses to load `node-hid`,
  * `refuseTheCable`: the transport loads it only when it lists or opens a remote, `listHarmony` and `openHarmony`
  * among them, so with it refused nothing in the child can reach a device, whatever a keeper does. Each attempt is
  * counted, and a child that saw one fails loudly at its end, even where the sync caught the error and reported it as
@@ -16,23 +17,29 @@
  */
 import { registerHooks } from 'node:module';
 
-/** The two flags a committed write needs, and nothing else of the switches. */
-const WRITE_FLAGS = {
+/** The two flags a committed write into flash needs, and nothing else of the switches. */
+export const WRITE_FLAGS: Readonly<Record<string, string>> = {
   HARMONY_ENABLE_WRITES: '1',
   HARMONY_FIRST_WRITE: '1',
 };
 
+/** The two flags a Touch's answered sync needs, and nothing else of the switches: never its recovery flag. */
+export const TOUCH_FLAGS: Readonly<Record<string, string>> = {
+  HARMONY_ENABLE_WRITES: '1',
+  HARMONY_TOUCH_REQUESTS: '1',
+};
+
 /**
  * The environment of a child that commits against a stand in: the parent's, with every `HARMONY_*` key replaced by
- * the two flags.
+ * the flags given, the two write flags when none are.
  */
-export function standInEnvironment(): NodeJS.ProcessEnv {
+export function standInEnvironment(flags: Readonly<Record<string, string>> = WRITE_FLAGS): NodeJS.ProcessEnv {
 
   const kept = Object.entries(process.env).filter((entry) => !entry[0].startsWith('HARMONY_'));
 
   return {
     ...Object.fromEntries(kept),
-    ...WRITE_FLAGS,
+    ...flags,
   };
 
 }

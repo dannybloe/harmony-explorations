@@ -88,9 +88,9 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R6 Write the user's own remote: take a remote never seen, record its identity and a full backup, and from then on write to that unit only.
 
-* **Harmony One**, open, waiting on a run on a unit: A One never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; no unit has been adopted and written at the bench.
+* **Harmony One**, open, waiting on a run on a unit: A One never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; a bench unit was adopted and written through its record, docs/test-notes/harmony-one.md, and no bench run test pins it yet.
 * **Harmony 600**, open, waiting on a run on a unit: A 600 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; no unit has been adopted and written at the bench.
-* **Harmony 650**, open, waiting on a run on a unit: A 650 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; no unit has been adopted and written at the bench.
+* **Harmony 650**, open, waiting on a run on a unit: A 650 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; a bench unit was adopted and written through its record, docs/test-notes/harmony-650.md, and no bench run test pins it yet.
 * **Harmony 700**, open, waiting on a run on a unit: A 700 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; no unit has been adopted and written at the bench.
 * **Harmony 525**, open, waiting on the FHSDK and the remote itself: Writes are limited to the bench unit's record, and nothing takes in an unseen 525 as a write target.
 * **Harmony 515**, open, waiting on the FHSDK and the remote itself: The bench unit's identity and configuration region are recorded, but no write path takes a 515 or adopts one never seen.
@@ -98,7 +98,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 785**, open, waiting on the FHSDK and the remote itself: Both bench 785s are recorded with a full backup, but no write path takes a 785 or adopts one never seen.
 * **Harmony 300**, open, waiting on the FHSDK: A 300 never seen is adopted, its identity and configuration file read twice into a record, but no sync writes it through that record yet.
 * **Harmony 350**, open, waiting on the FHSDK: A 350 never seen is adopted, its identity and configuration file read twice into a record, but no sync writes it through that record yet.
-* **Harmony Touch**, open, waiting on the FHSDK: The answerer syncs only the bench unit on its own list; a Touch is not adopted, since its documents cannot be read off it over the cable for a whole backup.
+* **Harmony Touch**, open, waiting on a run on a unit: A Touch never seen is adopted by a sync that changes nothing, its record the documents it asked for by address and tag and the ones it handed up whole, and synced through that record only, refused where it reports another tag or hands up a change, tested against a stand in; no unit has been adopted and synced at the bench, and the record holds no copy of a document it did not hand up.
 * **Harmony Elite**, open, waiting on the FHSDK and the remote itself: No write path names an Elite, the bench's or a stranger's.
 * **Harmony Hub**, open, waiting on the FHSDK and the remote itself: No write path names a hub, the bench's or a stranger's.
 

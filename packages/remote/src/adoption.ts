@@ -71,16 +71,18 @@ export const ADOPTION_RECORD_VERSION = 1;
 
 /** How an adoptable model's configuration is read, and the architecture every remote of it states. */
 interface Adoptable {
-  readonly read: 'region' | 'file';
+  readonly read: 'region' | 'file' | 'documents';
   readonly architecture: number;
 }
 
 /**
  * **The models a remote can be adopted of**, by the libraries' name, with how its configuration is read and the
  * architecture every remote of it states. `region` is a configuration read out of flash, `adoptRemote`; `file` is
- * the Harmony 300 and 350's configuration file, `adoptFileBasedRemote`. Which of them a sync writes through the
- * record is the write's own list, `ADOPTED_WRITE_MODELS` on `@freeharmony-sdk/remote/write`, and `adoptionAnswer`
- * there says it of a found remote.
+ * the Harmony 300 and 350's configuration file, `adoptFileBasedRemote`; `documents` is the Harmony Touch's, whose
+ * documents cannot be read off it, so it is adopted by a sync that changes nothing, `adoptTouch` on
+ * `@freeharmony-sdk/remote/write`, since that sync is a write, and the architecture is the one its firmware reports.
+ * Which of them a sync writes through the record is the write's own list, `ADOPTED_WRITE_MODELS` there, and
+ * `adoptionAnswer` there says it of a found remote.
  */
 export const ADOPTABLE_MODELS = {
   'Harmony One': { read: 'region', architecture: 12 },
@@ -89,19 +91,21 @@ export const ADOPTABLE_MODELS = {
   'Harmony 700': { read: 'region', architecture: 14 },
   'Harmony 300': { read: 'file', architecture: 16 },
   'Harmony 350': { read: 'file', architecture: 16 },
+  'Harmony Touch': { read: 'documents', architecture: 17 },
 } as const satisfies Readonly<Record<string, Adoptable>>;
 
 /** A model of `ADOPTABLE_MODELS`, by the libraries' name. */
 type AdoptableModel = keyof typeof ADOPTABLE_MODELS;
 
 /**
- * **The models the decision names and leaves out, each in its own words**, for the person whose remote it is. The
- * Harmony Touch's is no gap in a list, since no whole backup can be read off it; the Harmony 885 is named as
- * waiting, so its words say what it waits for. Every other model gets the general words, `notAdoptedBecause`.
+ * **The models the decision names and that a read does not adopt, each in its own words**, for the person whose
+ * remote it is. The Harmony Touch is adopted by a sync and not by a read, since its documents cannot be read off it;
+ * the Harmony 885 is named as waiting, so its words say what it waits for. Every other model gets the general words,
+ * `notAdoptedBecause`.
  */
 const NOT_ADOPTED_BECAUSE: Readonly<Record<string, string>> = {
-  'Harmony Touch': 'a Harmony Touch\'s configuration cannot be read off it over the cable, so no whole backup of '
-    + 'it can be taken, and it is not adopted',
+  'Harmony Touch': 'a Harmony Touch\'s documents cannot be read off it over the cable, so it is adopted by a sync '
+    + 'that changes nothing, adoptTouch, and not by a read',
   'Harmony 885': 'a Harmony 885 is not adopted yet: nothing builds its configuration from a document, so there is '
     + 'nothing to write it with',
 };
@@ -120,6 +124,10 @@ const FILE_END_MARKER = new Uint8Array([0x50, 0x54, 0x59, 0x59]);
  * * `region`: the configuration region read out of flash, from `address`, the configuration's base, to the
  *   writable ceiling.
  * * `file`: a configuration file, `path`, whole, its end marker included.
+ * * `documents`: a Harmony Touch's configuration documents as a sync saw them, `AdoptedDocument`, as JSON: each
+ *   document's address and the tag the remote holds it under, and its body where the sync had it in hand. Only a
+ *   document the remote handed up, or one a sync delivered, has a body: a Touch's documents cannot be read off it,
+ *   so the tags are what says what it holds, and a put back of a document without a body is not possible.
  */
 export type AdoptedContent =
   | {
@@ -133,12 +141,30 @@ export type AdoptedContent =
     readonly path: string;
     readonly base64: string;
     readonly sha256: string;
+  }
+  | {
+    readonly kind: 'documents';
+    readonly base64: string;
+    readonly sha256: string;
   };
+
+/**
+ * A Harmony Touch's configuration document as a sync saw it, which a record of kind `documents` holds: its key, one
+ * of the six, its address, the tag the remote holds it under, absent where the remote asked for it with none, and
+ * its body where the sync had it in hand.
+ */
+export interface AdoptedDocument {
+  readonly key: string;
+  readonly uri: string;
+  readonly etag?: string;
+  readonly resource?: unknown;
+}
 
 /** Where a content is, without its bytes: what `contentOf` is told to put them at. */
 type ContentPlace =
   | { readonly kind: 'region'; readonly address: number }
-  | { readonly kind: 'file'; readonly path: string };
+  | { readonly kind: 'file'; readonly path: string }
+  | { readonly kind: 'documents' };
 
 /**
  * **A user's own remote, adopted**: plain data an application keeps with its user's data, as JSON, and hands to a
@@ -186,6 +212,8 @@ export interface AdoptionRecord {
  * * `reads-differ`: the two reads of its configuration, or of its identity, were not identical, so neither is a
  *   backup.
  * * `not-the-model`: the remote states an architecture or a skin that is not the model's.
+ * * `adopted-by-a-sync`: a Harmony Touch, which a read does not adopt, since its documents cannot be read off it;
+ *   `adoptTouch` adopts it by a sync that changes nothing.
  * * `record-damaged`: a stored record is not one this reads: another kind or version, a missing field, or bytes
  *   that do not match their digest.
  */
@@ -196,6 +224,7 @@ export type AdoptionReason =
   | 'identity-not-readable'
   | 'reads-differ'
   | 'not-the-model'
+  | 'adopted-by-a-sync'
   | 'record-damaged';
 
 /** A refusal to adopt a remote or to read a stored record, with its reason as data. */
@@ -238,6 +267,8 @@ function contentOf(place: ContentPlace, bytes: Uint8Array): AdoptedContent {
     };
   }
 
+  if (place.kind === 'documents') return { kind: 'documents', base64, sha256 };
+
   return {
     kind: 'file',
     path: place.path,
@@ -274,6 +305,65 @@ export function bytesOfContent(content: AdoptedContent): Uint8Array {
 
   return bytes;
 
+}
+
+/** A Touch's documents as the bytes a record of kind `documents` holds: their JSON, in the order of their keys. */
+function documentBytes(documents: readonly AdoptedDocument[]): Uint8Array {
+
+  const ordered = [...documents].sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+
+  return new TextEncoder().encode(JSON.stringify(ordered));
+
+}
+
+/** A Touch's documents as a record holds them, `AdoptedContent` of kind `documents`. */
+export function documentsContent(documents: readonly AdoptedDocument[]): AdoptedContent {
+  return contentOf({ kind: 'documents' }, documentBytes(documents));
+}
+
+/** Whether a value read back is a document as `AdoptedDocument` states one. */
+function isAdoptedDocument(value: unknown): value is AdoptedDocument {
+
+  if (typeof value !== 'object' || value === null) return false;
+
+  // Asked field by field below; a value from JSON is anything until then.
+  const document = value as Record<string, unknown>;
+  const etag = document['etag'];
+
+  return typeof document['key'] === 'string'
+    && typeof document['uri'] === 'string'
+    && (etag === undefined || typeof etag === 'string');
+
+}
+
+/**
+ * The documents a content of kind `documents` holds, checked against its digest and read back;
+ * `AdoptionError` with `record-damaged` where they are not documents.
+ */
+export function documentsOf(content: AdoptedContent): readonly AdoptedDocument[] {
+
+  if (content.kind !== 'documents') throw damaged('holds no documents where a Harmony Touch\'s are expected');
+
+  let parsed: unknown;
+
+  try {
+    parsed = JSON.parse(new TextDecoder().decode(bytesOfContent(content)));
+  } catch (error) {
+    if (error instanceof AdoptionError) throw error;
+    throw damaged('holds documents that are not JSON');
+  }
+
+  if (!Array.isArray(parsed) || !parsed.every(isAdoptedDocument)) {
+    throw damaged('holds documents that are not each a key, an address and a tag');
+  }
+
+  return parsed;
+
+}
+
+/** The record after a sync left a Touch holding `documents`, as `recordAfterWrite` states it. */
+export function recordAfterDocuments(record: AdoptionRecord, documents: readonly AdoptedDocument[]): AdoptionRecord {
+  return recordAfterWrite(record, documentBytes(documents));
 }
 
 /** What a record says its remote holds now: what the last sync wrote, or the backup. */
@@ -315,8 +405,21 @@ function adoptableModel(name: string | undefined): AdoptableModel | undefined {
 }
 
 /** The model of `ADOPTABLE_MODELS` a skin names, by the libraries' name for it, or undefined. */
-function adoptableModelOf(skin: number): AdoptableModel | undefined {
+export function adoptableModelOf(skin: number): AdoptableModel | undefined {
   return adoptableModel(modelNameOfSkin(skin));
+}
+
+/**
+ * The refusal of a remote a read does not adopt, by the skin it reports: a Harmony Touch's own, which a sync adopts,
+ * and `model-not-built` for every other.
+ */
+function notAdoptedByARead(skin: number | undefined): AdoptionError {
+
+  const model = skin === undefined ? undefined : adoptableModelOf(skin);
+  const bySync = model !== undefined && ADOPTABLE_MODELS[model].read === 'documents';
+
+  return new AdoptionError(bySync ? 'adopted-by-a-sync' : 'model-not-built', notAdoptedBecause(skin));
+
 }
 
 /**
@@ -474,9 +577,7 @@ export async function adoptRemote(
   const version = readVersion(first.versionBlock);
   const model = adoptableModelOf(version.skin);
 
-  if (model === undefined || ADOPTABLE_MODELS[model].read !== 'region') {
-    throw new AdoptionError('model-not-built', notAdoptedBecause(version.skin));
-  }
+  if (model === undefined || ADOPTABLE_MODELS[model].read !== 'region') throw notAdoptedByARead(version.skin);
 
   if (version.architecture !== ADOPTABLE_MODELS[model].architecture || version.architecture !== architecture) {
 
@@ -557,7 +658,7 @@ export async function adoptFiles(read: (path: string) => Promise<Uint8Array>): P
   const family = model === undefined ? undefined : ADOPTABLE_MODELS[model];
 
   if (model === undefined || family?.read !== 'file' || architecture !== family.architecture) {
-    throw new AdoptionError('model-not-built', notAdoptedBecause(skin));
+    throw notAdoptedByARead(skin);
   }
 
   const unit = unitOf(await read('/sys/guid'));
@@ -624,6 +725,17 @@ function storedContent(
   if (typeof base64 !== 'string' || typeof sha256 !== 'string') throw damaged(`has no bytes in its ${what}`);
 
   const { read, architecture } = ADOPTABLE_MODELS[model];
+
+  if (read === 'documents') {
+
+    if (content['kind'] !== 'documents') throw damaged(`'s ${what} is not a ${model}'s documents`);
+
+    const checked = { kind: 'documents', base64, sha256 } as const;
+
+    documentsOf(checked);
+
+    return checked;
+  }
 
   if (read === 'region') {
 

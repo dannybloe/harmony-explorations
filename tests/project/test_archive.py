@@ -101,7 +101,10 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # nothing, the set it hands up being the backup. The digest before it was 38576e77.
 # Repinned for a correction in place under decision 47: a unit on the bench list is adopted only to test the door,
 # where it said a unit on the list is not adopted. The digest before it was a3e5e745.
-DECISIONS_DIGEST = "83ff486b1639b3f50586cc9d87a70f3487a67218f6a204573d646e95ce598e77"
+# Repinned for a correction in place under decision 47: a Harmony Touch's backup is each of the six documents by
+# address and tag with a body only for what it handed up, since a document answered unchanged never crosses the
+# cable. The digest before it was 83ff486b.
+DECISIONS_DIGEST = "99b29e831ba1b9723497422b6cff888357f6f712da284d3ec3dace643779a800"
 
 SECTIONS = 436
 DECISIONS = 48

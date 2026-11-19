@@ -588,8 +588,11 @@ packages/remote/                TS: read a config off a remote and file it, read
                                 the record is made by `adoptRemote` and `adoptFileBasedRemote` in
                                 `src/adoption.ts`, offered on their own read subpath `./adopt`,
                                 `src/adopt.ts`, off the main entry since they need the transport, and
-                                `adoptionAnswer` says before trying whether a remote is adopted
-                                and written and why not; a
+                                for a Harmony Touch by `adoptTouch`, `src/adopttouch.ts`, a sync that
+                                changes nothing and so on `./write`, whose record a sync takes as
+                                `AdoptedDocumentKeeper` and compares by the tags the remote reports
+                                and by what it hands up; `adoptionAnswer` says before trying whether
+                                a remote is adopted and written and why not; a
                                 sync to an attached remote of any other model refuses by name; and the
                                 Harmony Touch's answerer, `src/touchsync.ts`, which drives a sync
                                 down through the request session, for the same kind of reason: it

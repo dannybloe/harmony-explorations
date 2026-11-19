@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 39, of which 19 its own or its family's work, 9 the FHSDK's work alone and 11 a run on a unit alone.
+Open: 39, of which 19 its own or its family's work, 8 the FHSDK's work alone and 12 a run on a unit alone.
 
 ## The whole configuration
 
@@ -18,7 +18,7 @@ Open: 39, of which 19 its own or its family's work, 9 the FHSDK's work alone and
 - [x] R3 Read a configuration back into a recipe, so a setup can be edited and rebuilt; from our own builds whole, favourites included, through a record of ours carried inside.
 - [x] R4 Build a whole configuration from a recipe.
 - [ ] R5 Write a configuration to the remote, verified by reading it back, and the remote runs it. (waits on its family)
-- [ ] R6 Write the user's own remote: take a remote never seen, record its identity and a full backup, and from then on write to that unit only. (waits on the FHSDK)
+- [ ] R6 Write the user's own remote: take a remote never seen, record its identity and a full backup, and from then on write to that unit only. (waits on a run on a unit)
 - [ ] R7 Refuse a configuration that does not fit the model or would be mishandled, and say what is over. (waits on its family)
 - [ ] R8 Detect changes made on the remote since the app last wrote it, the help's own delay fixes among them, and keep or discard them. (waits on the FHSDK)
 

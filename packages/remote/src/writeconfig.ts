@@ -221,21 +221,23 @@ export const CONFIG_WRITE_MODELS = {
 export type ConfigWriteModelName = keyof typeof CONFIG_WRITE_MODELS;
 
 /**
- * **The models a user's own remote may be written on, through an adoption record**, the second door beside
- * `CONFIG_WRITE_UNITS`: `AdoptedConfigWrite`. Each is a model whose whole write, from the cache drop to the restart,
- * was demonstrated on a unit of that model, and whose write end is read in the builds `CONFIG_WRITE_MODELS` lists.
+ * **The models whose configuration this write puts into a user's own remote, through an adoption record**, the
+ * second door beside `CONFIG_WRITE_UNITS`: `AdoptedConfigWrite`. Each is a model whose whole write, from the cache
+ * drop to the restart, was demonstrated on a unit of that model, and whose write end is read in the builds
+ * `CONFIG_WRITE_MODELS` lists. A Harmony Touch is written through its record too, by an answered sync rather than
+ * into flash, so it is not here: every model a sync writes through a record is `ADOPTED_WRITE_MODELS`.
  *
  * @privateRemarks
  * Decision 47. **The Harmony 885 is in `CONFIG_WRITE_MODELS` and not here**: its write was demonstrated, but no document
  * builds for it yet, so a user's 885 has nothing to be written with; the decision names it as waiting for that build.
  * A model added here is a line beside the demonstration that earns it, as a unit is a line in `CONFIG_WRITE_UNITS`.
  */
-export const ADOPTED_WRITE_MODELS = [
+export const ADOPTED_CONFIG_WRITE_MODELS = [
   'Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 700',
 ] as const satisfies readonly ConfigWriteModelName[];
 
-/** A model a user's own remote is written on through an adoption record, one of `ADOPTED_WRITE_MODELS`. */
-export type AdoptedWriteModelName = (typeof ADOPTED_WRITE_MODELS)[number];
+/** A model whose configuration is written into a user's own remote, one of `ADOPTED_CONFIG_WRITE_MODELS`. */
+export type AdoptedConfigWriteModelName = (typeof ADOPTED_CONFIG_WRITE_MODELS)[number];
 
 /**
  * **The remotes that may be written, and no others**: the remotes the SDK's writes are proven on, each by the label of
@@ -378,7 +380,7 @@ export interface ConfigWrite {
  * and a caller other than `syncDocument` has to state each of the three to reach the door.
  */
 export interface AdoptedUnit {
-  /** The model, one of `ADOPTED_WRITE_MODELS`; any other is refused before anything is opened. */
+  /** The model, one of `ADOPTED_CONFIG_WRITE_MODELS`; any other is refused before anything is opened. */
   readonly model: string;
   /**
    * The unit's identity as the record holds it, the identity block's discriminator. The remote on the cable has to
@@ -393,7 +395,7 @@ export interface AdoptedUnit {
  * **What `writeConfiguration` is given for a user's own remote**, the second door beside `CONFIG_WRITE_UNITS`: what a
  * write to a unit of the list is given but the units and their records, and the adopted unit in their place.
  *
- * **What it adds to every rail of a write, none of which moves**: the model has to be one of `ADOPTED_WRITE_MODELS`,
+ * **What it adds to every rail of a write, none of which moves**: the model has to be one of `ADOPTED_CONFIG_WRITE_MODELS`,
  * and the build the record states one whose write end was read, both refused before anything is opened; on the cable
  * the remote has to state the model's architecture and run a build whose write end was read, refused in a dry run as
  * in a commit; its identity block has to match the record's; and **every block of the configuration `region` holds is
@@ -421,13 +423,13 @@ function adoptedTarget(request: AdoptedConfigWrite): Target {
 
   const { adopted } = request;
   // The cast names what `includes` just established, which the compiler does not carry over to the string.
-  const model = (ADOPTED_WRITE_MODELS as readonly string[]).includes(adopted.model)
-    ? adopted.model as AdoptedWriteModelName
+  const model = (ADOPTED_CONFIG_WRITE_MODELS as readonly string[]).includes(adopted.model)
+    ? adopted.model as AdoptedConfigWriteModelName
     : undefined;
 
   if (model === undefined) {
-    throw new ConfigWriteRefusal(`a ${adopted.model} is not a model a user's own remote is written on: those are `
-      + `${ADOPTED_WRITE_MODELS.join(', ')}. Refusing before anything is opened.`);
+    throw new ConfigWriteRefusal(`a ${adopted.model} is not a model whose configuration this writes into a user's `
+      + `own remote: those are ${ADOPTED_CONFIG_WRITE_MODELS.join(', ')}. Refusing before anything is opened.`);
   }
 
   // The build the record states, before anything is opened, so a user on a build nobody has read is told so without

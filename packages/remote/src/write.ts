@@ -20,12 +20,17 @@
 // Writing a configuration: to a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a unit of
 // the libraries' list by its label, or a user's own Harmony One, 600, 650 or 700 by its adoption record.
 export {
-  ADOPTED_WRITE_MODELS, CONFIG_WRITE_MODELS, CONFIG_WRITE_UNITS, ConfigWriteRefusal, ConfigWriteStopped, writeConfiguration,
+  ADOPTED_CONFIG_WRITE_MODELS,
+  CONFIG_WRITE_MODELS,
+  CONFIG_WRITE_UNITS,
+  ConfigWriteRefusal,
+  ConfigWriteStopped,
+  writeConfiguration,
 } from './writeconfig.ts';
 export type {
   AdoptedConfigWrite,
+  AdoptedConfigWriteModelName,
   AdoptedUnit,
-  AdoptedWriteModelName,
   ConfigWrite,
   ConfigWriteModel,
   ConfigWriteModelName,
@@ -43,6 +48,11 @@ export {
 } from './touchsync.ts';
 export type { SetAnswer, TouchSet, TouchSyncMode, TouchSyncOutcome, TouchSyncRun } from './touchsync.ts';
 
+// Adopting a user's own Harmony Touch: a sync that changes nothing, whose account is the record. Here and not on
+// `./adopt` beside the reads that adopt the other models, because that sync is a write.
+export { adoptTouch } from './adopttouch.ts';
+export type { TouchAdoption, TouchAdoptionResult } from './adopttouch.ts';
+
 // Syncing a document: the one function an application writes a remote through, for every model, reporting as
 // events, and a pretend remote to run it against, which a read of a configuration, `readConfig` on the main entry,
 // reads through `pretendReader`. Built to a pretend remote and to an attached remote of the same models: a Harmony
@@ -53,12 +63,21 @@ export type { SetAnswer, TouchSet, TouchSyncMode, TouchSyncOutcome, TouchSyncRun
 // What a failed sync leaves a remote needing is a state of a closed list, `SYNC_STATES`, with what is true of the
 // remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence.
 // Whether that sync is there for a document's model is `syncIsBuilt`, asked before a sync is offered. A user's own
-// remote is synced through its adoption record, `AdoptedKeeper`, and every such sync ends with the record to keep;
-// whether a remote can be adopted and written that way, and why not, is `adoptionAnswer`, asked before trying.
+// remote is synced through its adoption record, `AdoptedKeeper`, or for a Harmony Touch `AdoptedDocumentKeeper`, and
+// every such sync ends with the record to keep; which models are written that way is `ADOPTED_WRITE_MODELS`, and
+// whether a remote can be adopted and written, and why not, is `adoptionAnswer`, asked before trying.
 export {
-  SYNC_ENDINGS, SYNC_STATES, adoptionAnswer, pretendReader, pretendRemote, syncDocument, syncIsBuilt,
+  ADOPTED_WRITE_MODELS,
+  SYNC_ENDINGS,
+  SYNC_STATES,
+  adoptionAnswer,
+  pretendReader,
+  pretendRemote,
+  syncDocument,
+  syncIsBuilt,
 } from './sync.ts';
 export type {
-  AdoptedKeeper, AdoptionAnswer, AttachedRemote, CompiledKeeper, DocumentKeeper, PretendFailure, PretendOptions, PretendRead, PretendRemote, RemoteKeeper,
+  AdoptedDocumentKeeper, AdoptedKeeper, AdoptedWriteModelName, AdoptionAnswer, AttachedRemote, CompiledKeeper,
+  DocumentKeeper, PretendFailure, PretendOptions, PretendRead, PretendRemote, RemoteKeeper,
   SyncAttention, SyncEnding, SyncEvent, SyncOutcome, SyncPhase, SyncRemote, SyncRequest, SyncState,
 } from './sync.ts';

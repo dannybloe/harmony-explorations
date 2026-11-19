@@ -147,6 +147,8 @@ import {
 } from '@freeharmony-sdk/usb/rails';
 import { openTouchRequestSession, type TouchRequestSession } from '@freeharmony-sdk/usb/touchsession';
 
+import type { AdoptedDocument } from './adoption.ts';
+
 // ---------------------------------------------------------------------------------------------------
 // The requests, by the rail's own lists
 // ---------------------------------------------------------------------------------------------------
@@ -161,6 +163,13 @@ export const SYNC = TOUCH_SYNC_REQUESTS[1] as string;
 export const READ_LIST = TOUCH_SYNC_REQUESTS[2] as string;
 /** Write the answers. */
 export const WRITE_ANSWERS = TOUCH_SYNC_REQUESTS[3] as string;
+
+/**
+ * Said at the end of a refusal for a remote changed since its adoption record. Such a run committed what the remote
+ * held under a tag of ours, so the record no longer matches it and every later sync through the same record would be
+ * refused the same way: decision 47's answer is a new backup, which for a Touch is a new adoption.
+ */
+const ADOPT_AGAIN = 'the record no longer describes this remote, so it is adopted again before a sync through a record';
 
 /** The two endings the remote queues, each answered as Logitech's client answers them. */
 export const FINISHED = 'proxy://Finished';
@@ -591,6 +600,23 @@ export interface TouchSyncOptions {
   readonly maxEmptyLists?: number;
   /** How often one address may be handed out in the run before it refuses; `MAX_HAND_OUTS` when absent. */
   readonly maxHandOuts?: number;
+  /**
+   * **What the remote is expected to hold**, for a sync through a user's adoption record: each
+   * configuration document by its key, with the tag the record says the remote holds it under, or undefined where the
+   * record saw it asked for with none. Absent, nothing is compared.
+   *
+   * Given, the run compares twice, and where either finds the remote changed it delivers nothing and ends `notHeld`:
+   *
+   * * **what the remote hands up**: a document handed up in the hand over is a change made on its own screens since
+   *   the record, so the run stops after the hand over, the change committed under a tag of ours as in any sync and no
+   *   sync started, as a clash with the set stops;
+   * * **the tags it reports**: each list of the sync down is compared before any of it is answered, every document of
+   *   the record against the tag its request carries. A difference before anything was delivered answers the rest of
+   *   the sync as `unchanged` answers it, every document 304 against its own tag, so the sync is committed with what
+   *   the remote held and nothing of the set; one after an answer of 200 was written is a refusal mid sync, which
+   *   cannot be undone, and the reference's order makes it the unexpected case: the six documents come first.
+   */
+  readonly holding?: ReadonlyMap<string, string | undefined>;
 }
 
 /** How a Touch's sync ended, why where it was refused, and what was sent. */
@@ -616,6 +642,17 @@ export interface TouchSyncOutcome {
   readonly answered: number;
   /** The keys of what the remote handed up, each kept in the run's folder before its answer. */
   readonly handedUp: readonly string[];
+  /**
+   * Every configuration document the sync down asked for, as the remote holds it once the run finished, by key:
+   * `AdoptedDocument`. On an ending of `finished` only.
+   */
+  readonly held?: readonly AdoptedDocument[];
+  /**
+   * Set where `TouchSyncOptions.holding` found the remote changed: the run delivered nothing and the remote holds what
+   * it held, its own changes committed under a tag of ours. The ending is `refused`, `reason` saying what differed,
+   * and no recovery is owed, since no sync is left running.
+   */
+  readonly notHeld?: boolean;
 }
 
 /** A refusal of ours, carried to the one place that turns it into an outcome. */
@@ -728,6 +765,11 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
   let lists = 0;
   let answered = 0;
   const handedUp: string[] = [];
+  /** The configuration documents as the remote will hold them, by key, `AdoptedDocument`. */
+  const held = new Map<string, AdoptedDocument>();
+  /** Why the remote is not what `holding` expects, once a comparison found it; and whether a 200 was written. */
+  let notHeld: string | undefined;
+  let delivered = false;
   /** Where the run is, for what an abort would cost when it stops: before the hand over, in it, or after it. */
   let stage: 'before' | 'hand over' | 'sync' = 'before';
   /** How often each address was handed out in this run, the second defence against a list repeated for ever. */
@@ -785,6 +827,7 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
   const phase = async (
     name: 'hand over' | 'sync',
     answer: (r: RemoteRequest) => Promise<WrittenAnswer | { refuse: string }>,
+    beforeList?: (requests: readonly RemoteRequest[]) => void,
   ): Promise<'finished' | 'aborted'> => {
     let empty = 0;
     let n = 0;
@@ -810,6 +853,8 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
             + `${maxHandOuts}, so its answers are not being taken`);
         }
       }
+      // Asked of the whole list before any of it is answered, which is where a sync through a record compares.
+      beforeList?.(requests);
       const answers: WrittenAnswer[] = [];
       for (const r of requests) {
         const a = await answer(r);
@@ -830,7 +875,8 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
   const costOfAnAbort = (): string => abortCost(stage, handedUp);
 
   const end = (outcome: Omit<TouchSyncOutcome, 'acted' | 'stage' | 'lists' | 'answered' | 'handedUp'>): TouchSyncOutcome => {
-    const whole = { ...outcome, acted, stage, lists, answered, handedUp };
+    const finished = outcome.ending === 'finished' ? { held: [...held.values()] } : {};
+    const whole = { ...outcome, acted, stage, lists, answered, handedUp, ...finished };
     if (outcome.ending === 'refused') {
       report(`sync: refused, ${outcome.reason ?? 'no reason given'}`);
       if (whole.recovery !== undefined) report(`sync: recovery, ${whole.recovery}`);
@@ -877,7 +923,47 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
       if (lists > 0) return { refuse: `the remote handed up ${describe(r.uri)} without a list or a type name its own reader needs, or with a field it raises on, so it is not echoed` };
     }
     const answer = { 'body-type': 'application/json' as const, resource: document };
-    return { statusCode: '200', uri: r.uri, ...answer, etag: ourTag(answer) };
+    const etag = ourTag(answer);
+    if (r.uri.startsWith('harmony://')) held.set(key, { key, uri: r.uri, etag, resource: document });
+    return { statusCode: '200', uri: r.uri, ...answer, etag };
+  }
+
+  /**
+   * One list of the sync down compared with `holding` before any of it is answered: the first difference sets
+   * `notHeld`, or is a refusal once a 200 was written, the option says why.
+   */
+  function compareWithTheRecord(requests: readonly RemoteRequest[]): void {
+    const holding = options.holding;
+    if (holding === undefined || notHeld !== undefined) return;
+    for (const r of requests) {
+      const key = keyOf(r.uri);
+      if (!r.uri.startsWith('harmony://') || !holding.has(key)) continue;
+      const tag = typeof r.etag === 'string' && r.etag.length > 0 ? r.etag : undefined;
+      if (tag === holding.get(key)) continue;
+      const why = `the remote holds ${describe(r.uri)} under ${tag === undefined ? 'no tag' : 'another tag'} than the `
+        + 'adoption record says, so it was changed since';
+      if (delivered) throw new Refusal(`${why}, and an answer of 200 had already been written in this sync`);
+      notHeld = why;
+      return;
+    }
+  }
+
+  /** A configuration document's answer in the sync down, kept as the remote will hold it, `held`. */
+  function heldAfter(r: RemoteRequest, a: WrittenAnswer): void {
+    if (!r.uri.startsWith('harmony://') || r.verb.toLowerCase() !== 'get') return;
+    const key = keyOf(r.uri);
+    if (a.statusCode === '200') {
+      delivered = true;
+      held.set(key, { key, uri: r.uri, ...(a.etag === undefined ? {} : { etag: a.etag }), resource: a.resource });
+    } else if (a.statusCode === '304') {
+      const before = held.get(key);
+      held.set(key, {
+        key,
+        uri: r.uri,
+        ...(a.etag === undefined ? {} : { etag: a.etag }),
+        ...(before?.resource === undefined ? {} : { resource: before.resource }),
+      });
+    }
   }
 
   // 1. The gate, before anything is sent.
@@ -934,6 +1020,17 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
 
     // The hand over ended at `proxy://Finished`, so it has committed: an abort from here on costs no tag.
     stage = 'sync';
+    // Through an adoption record: anything handed up is a change made on the remote since the record, so stop here,
+    // before the sync request, with nothing delivered and no sync left running, `TouchSyncOptions.holding`.
+    if (options.holding !== undefined && handedUp.length > 0) {
+      return end({
+        ending: 'refused',
+        reason: `the remote handed up ${handedUp.map((k) => (k.includes(':') ? 'a favourites document' : k)).join(' and ')}`
+          + ', a change made on it since the adoption record, so it no longer holds what the record says; the change is '
+          + `committed on the remote as it is and nothing was delivered; ${ADOPT_AGAIN}`,
+        notHeld: true,
+      });
+    }
     // A change the remote handed up to a document the set also holds would be overwritten by the set's copy
     // at the commit, the change made on the remote reverted, the trap for a set built from the remote's own
     // documents before that change. So stop here, before the sync request: the change is kept in the lab and committed on the
@@ -953,7 +1050,16 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
     if (status === '202') throw new Refusal('the remote answered the sync request 202, a sync is already marked running');
     if (status !== '200') throw new Refusal(`the sync request answered status ${status ?? 'none'}`);
     report('sync: started');
-    const ending = await phase('sync', async (r) => answerOf(r, mode));
+    // Through a record, each list compared before it is answered; once the remote is found changed, the rest of the
+    // sync is answered as `unchanged` answers it, so it commits what the remote held and nothing of the set.
+    const ending = await phase('sync', async (r) => {
+      const a = answerOf(r, notHeld === undefined ? mode : { kind: 'unchanged' });
+      if (!('refuse' in a)) heldAfter(r, a);
+      return a;
+    }, compareWithTheRecord);
+    if (notHeld !== undefined) {
+      return end({ ending: 'refused', reason: `${notHeld}; nothing was delivered; ${ADOPT_AGAIN}`, notHeld: true });
+    }
     return end({ ending });
   } catch (error: unknown) {
     const reason = error instanceof Refusal ? error.message
@@ -1040,8 +1146,27 @@ export interface TouchSyncRun extends Omit<TouchSyncOptions, 'session' | 'powerS
  */
 export async function answerTouchSync(run: TouchSyncRun): Promise<TouchSyncOutcome> {
   assertTouchSyncAllowed();
-  const { open, permittedUnit, log, label, ...options } = run;
+  const { label, ...rest } = run;
   assertTouchSyncUnit(label);
+  return answerOnTheCable(rest);
+}
+
+/**
+ * **A sync to a user's own Touch, through its adoption record**, decision 47: `answerTouchSync` with the record in
+ * place of a label of `TOUCH_SYNC_UNITS`. The flags are asked first, as there; the unit the session compares with is
+ * the record's, by the serial, `permittedUnit`; and `holding` says what the record says the remote holds, which the
+ * run compares, `TouchSyncOptions.holding`. Not on any entry: `syncDocument` calls it with a judged record.
+ */
+export async function answerAdoptedTouchSync(
+  run: Omit<TouchSyncRun, 'label'> & { readonly holding: ReadonlyMap<string, string | undefined> },
+): Promise<TouchSyncOutcome> {
+  assertTouchSyncAllowed();
+  return answerOnTheCable(run);
+}
+
+/** The run from the open to the closed transport, once the flags and the unit's door have passed. */
+async function answerOnTheCable(run: Omit<TouchSyncRun, 'label'>): Promise<TouchSyncOutcome> {
+  const { open, permittedUnit, log, ...options } = run;
   const transport = await open();
   try {
     // A read, ping, open for reading, read and close, before the session opens `/sys/hlapi` for anything.

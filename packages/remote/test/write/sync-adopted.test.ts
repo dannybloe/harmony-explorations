@@ -39,7 +39,7 @@ import { ADOPTABLE_MODELS } from '../../src/adopt.ts';
 import { bytesOfContent } from '../../src/adoption.ts';
 import { SWITCHED_OFF } from '../../src/sync.ts';
 import {
-  ADOPTED_WRITE_MODELS, CONFIG_WRITE_UNITS, ConfigWriteRefusal, TOUCH_SYNC_UNITS, adoptionAnswer, writeConfiguration,
+  ADOPTED_CONFIG_WRITE_MODELS, ADOPTED_WRITE_MODELS, CONFIG_WRITE_UNITS, ConfigWriteRefusal, TOUCH_SYNC_UNITS, adoptionAnswer, writeConfiguration,
   type AdoptedConfigWrite,
 } from '../../src/write.ts';
 import { identityFor } from './fake-classic-remote.ts';
@@ -213,10 +213,10 @@ test('a firmware build whose write end was not read is refused: the record\'s be
   // The control: the record's own build, which the remote reports, is the dry run above.
 });
 
-test('a model not built is refused before anything is opened: a Harmony Touch\'s document, and a model outside the door\'s list', async () => {
+test('a keeper or a model the path does not take is refused before anything is opened: a record for a write into flash given for a Harmony Touch, and a model outside the door\'s list', async () => {
   const touch = await runAdopted({ touchDocument: true });
   assert.equal(touch.outcome.result, 'refused');
-  assert.match(touch.outcome.message ?? '', /no whole backup/);
+  assert.match(touch.outcome.message ?? '', /adoption record for a write into flash/);
   assert.equal(touch.opened, 0);
 
   // The write's own refusal, asked directly: a Harmony 885 is written by the bench and not through a record. The
@@ -241,6 +241,8 @@ test('a model not built is refused before anything is opened: a Harmony Touch\'s
     say: () => undefined,
   };
   await assert.rejects(writeConfiguration(request), (error) => error instanceof ConfigWriteRefusal && /Harmony 885/.test(error.message));
+  // A Harmony Touch is written through its record by an answered sync, never by this door into flash.
+  await assert.rejects(writeConfiguration({ ...request, adopted: { ...request.adopted, model: 'Harmony Touch', firmware: '4.15.330' } }), (error) => error instanceof ConfigWriteRefusal && /Harmony Touch/.test(error.message));
   // And the bench's controls, and an identity of filler, through the door: each refused before anything is opened.
   await assert.rejects(writeConfiguration({ ...request, adopted: { ...request.adopted, model: 'Harmony One', firmware: '3.4' }, only: 'drop' }), ConfigWriteRefusal);
   await assert.rejects(writeConfiguration({ ...request, adopted: { ...request.adopted, model: 'Harmony One', firmware: '3.4' }, restart: false }), ConfigWriteRefusal);
@@ -267,6 +269,8 @@ test('the door adds nothing to the bench\'s lists, and its models are models a r
   assert.deepEqual(Object.keys(FILE_FAMILY_UNITS), ['h350', 'h300']);
   for (const model of ADOPTED_WRITE_MODELS) assert.ok(Object.hasOwn(ADOPTABLE_MODELS, model), model);
   assert.ok(!(ADOPTED_WRITE_MODELS as readonly string[]).includes('Harmony 885'));
+  // Every model written through a record: the ones written into flash, and the Harmony Touch, whose sync is answered.
+  assert.deepEqual([...ADOPTED_WRITE_MODELS], [...ADOPTED_CONFIG_WRITE_MODELS, 'Harmony Touch']);
 });
 
 test('asked before trying: whether a remote can be adopted and written, and why not', () => {
@@ -278,9 +282,13 @@ test('asked before trying: whether a remote can be adopted and written, and why 
   assert.match(unread.message ?? '', /can be adopted/);
   assert.match(unread.message ?? '', /not written/);
   assert.equal(adoptionAnswer({ skin: 66, firmware: '2.8' }).write, true);
-  const touch = adoptionAnswer({ skin: 99 });
-  assert.deepEqual([touch.adopt, touch.write, touch.reason], [false, false, 'model-not-built']);
-  assert.match(touch.message ?? '', /no whole backup/);
+  // A Harmony Touch is adopted and written on the build whose request names were read, and on no other build is it
+  // adopted either, since adopting one is a sync.
+  assert.deepEqual(adoptionAnswer({ skin: 99 }), { model: 'Harmony Touch', adopt: true, write: true, builds: ['4.15.330'] });
+  assert.equal(adoptionAnswer({ skin: 99, firmware: '4.15.330' }).write, true);
+  const touch = adoptionAnswer({ skin: 99, firmware: '4.15.329' });
+  assert.deepEqual([touch.adopt, touch.write, touch.reason], [false, false, 'build-not-read']);
+  assert.match(touch.message ?? '', /adopting one is a sync/);
   assert.equal(adoptionAnswer({ skin: 17 }).reason, 'model-not-built');
   assert.deepEqual([adoptionAnswer({ skin: 104 }).adopt, adoptionAnswer({ skin: 104 }).reason], [true, 'sync-not-built']);
   assert.equal(adoptionAnswer({ skin: 54, identity: new Uint8Array(64).fill(0xee) }).reason, 'identity-not-readable');

@@ -65,6 +65,12 @@ export async function findToAdopt(): Promise<FoundRemote> {
     throw new Error(answer.message);
   }
 
+  // A Harmony Touch is adopted and written too, and by a sync rather than by
+  // the reads this example makes: `examples/adopt-touch.ts`.
+  if (answer.model === 'Harmony Touch') {
+    throw new Error('a Harmony Touch is adopted by a sync, adoptTouch');
+  }
+
   return found;
 
 }
