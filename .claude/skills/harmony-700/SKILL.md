@@ -67,6 +67,28 @@ as the Harmony 650's in `harmony-650` with the 700's names.
    build other than 2.8, whose cache drop and restart were read,
    `reference/architectures/harmony-600-650-700/firmware.md`.
 
+**Through an adoption record, the route an application takes**, decision 47. No region read is registered
+and no `--dump` is named: the record is the compare base and the restore point.
+
+    node packages/remote/bin/adopt-remote.ts --unit h700
+    node packages/remote/bin/write-config.ts --document <document.json> --adopted h700
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document <document.json> --adopted h700 --commit
+
+* The adoption reads the identity and the whole configuration region twice into the lab's `adopted/h700.json`
+  and refuses a unit that does not match `units/h700.txt`; an existing record is replaced only with `--force`.
+* The write builds the document with our record inside, as `<document>.built.bin`, and compares every block it
+  will erase with the record's copy before the first erase. After a written result it keeps the record the sync
+  returned in place of the old one, which goes beside it as `.before`. The next sync goes through the new one.
+* Give the document a folder of its own under the lab's `work/`, since the built file and the journals land
+  beside it, and register that folder.
+* **Run the commit with `run_in_background` and watch its output file with a separate monitor.** A write
+  started inside a monitor dies with it, and a monitor is stopped when its output runs too fast.
+* A rerun after a stop takes the same document; the script builds at the moment of the last run that erased,
+  so a dry run in between does not move it.
+
+Done so far: not yet run on the 700; the spare Harmony One and the 650 have been through it.
+
 When a write stops part way, rerun it with exactly the same arguments, and do not unplug the remote or
 take its batteries out first.
 

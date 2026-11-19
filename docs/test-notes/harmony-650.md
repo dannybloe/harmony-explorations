@@ -149,6 +149,24 @@ Runs with an archive section of their own, whose bench half the reference states
   is the measurement behind the reference's "a pause holds back the whole activity",
   `reads/20261008T152233Z-ir-test-harmony-650-a-sequence-on-red-in-tv-kijken.json`.
 
+### Adopted and written through its record
+
+On 19 November 2026, the second unit written through the adoption door of decision 47, after the spare Harmony One. Its
+identity was read first and matched the lab's `units/h650.txt`.
+
+| step | outcome |
+|---|---|
+| adoption, `adopt-remote.ts --unit h650` | the whole configuration region read twice and identical; the record kept in the lab as `adopted/h650.json` |
+| the document | the unit's own setup with long names: activities Muziekzender and Klassiek Muziek beside Muziek, and TeletextSubtitle on Plasma kijken's screen; `work/adoption-650/h650-long-names.json` |
+| dry run, `write-config.ts --document h650-long-names.json --adopted h650` | a configuration of 859773 bytes with our record in it; 14 blocks to write, every block compared with the record's copy first and matching |
+| the committed sync | all 14 blocks written, the whole configuration read back byte for byte, the remote restarted; the record returned by the sync kept in place of the first, the first beside it |
+| on the remote | the activity menu, the start up screens of the new activities and TeletextSubtitle on two lines all as the file draws them, by eye |
+| the configuration built | our record in it reads back as the document the sync used, as `recipe.open` gives it, checked on the built file; the read back had already matched it byte for byte |
+
+**A builder defect found on the way**: with Klassiek Muziek placed after Muziek in the document, `recipe.check` passes
+and the build throws, saying the configuration holds no activity called Muziek. Check and build disagree. The
+document was ordered with Klassiek Muziek first to get past it; the defect is not fixed.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

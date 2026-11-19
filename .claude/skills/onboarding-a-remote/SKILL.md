@@ -1,6 +1,6 @@
 ---
 name: onboarding-a-remote
-description: "Everything that has to happen when a remote joins the bench, in order, from the first enumeration to the last document: the prediction committed before the read, enumeration without opening, the identity recorded, the reads per family (classic, file based, Touch like, hub like) with their exact commands, every lab read filed and registered, the test notes, the tests that pin the reads, the public reference pages, the code tables, the drawing a person has to supply, the per remote skill and checklist, and what is a decision and not part of onboarding (a write permission, joining the bench models, CLAUDE.md). Use when a new remote or a new unit of a known model arrives, before plugging it in for the first time, and in every agent brief for onboarding work."
+description: "Everything that has to happen when a remote joins the bench, in order, from the first enumeration to the last document: the prediction committed before the read, enumeration without opening, the identity recorded, the reads per family (classic, file based, Touch like, hub like) with their exact commands, every lab read filed and registered, the test notes, the tests that pin the reads, the public reference pages, the code tables, the drawing a person has to supply, the per remote skill and checklist, and what is a decision and not part of onboarding (a write permission and the adoption that follows it, joining the bench models, CLAUDE.md). Use when a new remote or a new unit of a known model arrives, before plugging it in for the first time, and in every agent brief for onboarding work."
 ---
 
 # Onboarding a remote
@@ -40,7 +40,8 @@ id names the family, the skin in `bcdDevice` the model: several models share an 
 
 ## 3. The identity, recorded into the lab
 
-The unit record is what every write rail compares against, so it is taken on first contact. It lives only in the
+The unit record is what every write rail and the adoption of step 12 compare against, so it is taken on first
+contact. It lives only in the
 lab's `units/<label>.txt`; **its value is never copied into the repository**, a test, a commit or a reply.
 
 | family | command | established on |
@@ -103,9 +104,12 @@ channel stays closed until its engine is read in its own image (Hub).
 
 `docs/test-notes/harmony-<model>.md`, our unit only: "The unit" (where it came from, whether it may be written),
 the prediction if it lives there, then one section per session with a table of what was read and the outcome, and
-the lab names. `docs/test-notes/README.md` gets the list entry, the unit row and the unit count with its history.
-The root `README.md` names the bench remotes and what can be done with each, and `docs/status.md` counts bench
-models in places; both move with the new one (515, 785, 555).
+the lab names. Then the documents that list the bench, each moved with the new remote (515, 785, 555):
+
+* **`docs/test-notes/README.md`**: the list entry, the unit row and the unit count with its history.
+* **The root `README.md`**: the sentence naming the bench remotes, and the paragraph saying what can be done with
+  each; a model on a sibling's platform says what it shares and what is its own.
+* **`docs/status.md`**: the places that count bench models.
 
 ## 7. The tests that pin the reads
 
@@ -121,9 +125,17 @@ quote.
 **Nothing about our bench goes here**: no unit, label, read, session, date of a read or person.
 
 1. `reference/remotes/harmony-<model>/`, the ten files `MODEL_FILES` names (README, keys, display, features,
-   behaviour, hardware, memory, firmware, usb, misc), copied in shape from a sibling, every fact with a footnote in
-   `reference/README.md`'s convention: `[^t-harmony-<model>]: Measured on a unit. [The test](...)`, `-c` for
-   "Measured in configurations.", `[^unchecked]: Not checked.` Whatever is not measured says "Not checked".
+   behaviour, hardware, memory, firmware, usb, misc), **all ten made at onboarding, however little is measured**,
+   copied in shape from a sibling, every fact with a footnote in `reference/README.md`'s convention:
+   `[^t-harmony-<model>]: Measured on a unit. [The test](...)`, `-c` for "Measured in configurations.",
+   `[^x-<name>]` for a third party, `[^unchecked]: Not checked.` The placeholders are part of the page:
+   * **The generated blocks**, copied as empty marker pairs and filled by step 2's generator, never by hand:
+     `<!-- generated:skins -->` in the README, `keys` in keys.md, `display` in display.md, `capabilities` in
+     features.md and `usb-identity` in usb.md, each closed by `<!-- /generated -->`. Without a
+     drawing the keys and display blocks say none exists, and the hand written text above them says so too.
+   * **A "Not checked" section** at the end of every topic page (not the README), listing what is open for this model, each line with
+     `[^unchecked]`: the face and keys, the scan codes, the screen, what a sibling's page states that this model
+     was never measured for. A sibling's fact is never carried over as this model's.
 2. Its row in `REMOTES`, `packages/silhouettes/bin/remotes.ts`: folder, skins, architecture, and `drawing` only once
    one exists. Then `make remote-reference-write` and `make remote-reference`.
 3. `mkdocs.yml` nav, beside its siblings.
@@ -148,7 +160,8 @@ Established on the 515 and 785 at onboarding, the 300, 350 and Touch earlier; th
 
 `.claude/skills/harmony-<model>/SKILL.md` in the shape of `harmony-515` and `harmony-785`: it holds no facts, says
 what to read first, the unit, the reads that were taken with their commands, where writing stands, and where
-things live. One per bench model.
+things live. One per bench model. Once writing is permitted, the write procedure goes in it too, the route through an
+adoption record included, as in `harmony-650`.
 
 ## 11. The checklist
 
@@ -162,6 +175,13 @@ remote's own work" written by hand, which the generator keeps.
 
 * **A write permission**, its own entry in `docs/decisions.md`, then the unit in a rail's list, one block written
   back unchanged and only then a real write. Never part of onboarding.
+* **Adoption**, the door through which an application writes a user's own remote, decision 47. It reads only,
+  `node packages/remote/bin/adopt-remote.ts --unit <label>`, the identity checked against step 3's record and the
+  whole configuration region read twice into the lab's `adopted/<label>.json`, but its only purpose is a write, so
+  it follows the write permission and never comes before it. It applies to a model `adoptionAnswer` says the
+  libraries write (the Harmony One, 600, 650 and 700); the 300 and 350 are adopted by `adoptFileBasedRemote` with
+  no bench script, and the Touch through a sync that changes nothing. A write through the record is in the model's
+  skill; the spare Harmony One and the 650 have been through it (`docs/test-notes/`).
 * **Joining the corpus wide totals**, `BENCH_MODELS`, and opening a request channel.
 * **`CLAUDE.md`**: its architecture table and the bench table under "Never write to a remote" are edited by the
   coordinating session only. An onboarding session proposes the lines and does not touch the file.

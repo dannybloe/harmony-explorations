@@ -99,8 +99,9 @@ R76 to R78, and R12, R25 and R60, which are functions on a recipe and nothing el
   - [x] 4.1.1 A 600, 650 or 700 activity name that breaks alone onto the start up screen's second line, such as Muziekzender, builds instead of being refused: the builder keeps its drawn copies so that the two lines do not clash
   - [x] 4.1.2 A long command name with no space on a 600, 650 or 700 activity screen is laid out on two lines, as the device page lays it out, instead of being refused
 - [x] 4.2 Ask a document: what a key does, which devices an activity uses, what is not yet filled in (R77); whole on the Harmony One and the Touch, all but the keys and screens on the 600, 650, 700, 885, 785, 300 and 350, whose families state no maps yet, and not built on the 525, 515, Elite and Hub, which no family serves
-- [x] 4.3 Check a document without building it: every problem as a list, each naming the place it concerns (R78, R7)
+- [ ] 4.3 Check a document without building it: every problem as a list, each naming the place it concerns (R78, R7)
   - [x] 4.3.1 Problems the check passes and the build refuses, each listed by the check in the build's words from the rule the build refuses by: a Harmony 350 removal leaving a long press device with no short one or Watch TV with no device changing channels; a command on an activity's screen its device's own screen does not show on the One, 600, 650 and 700, or whose name the 600, 650 and 700's activity screen cannot draw; favourite channels on the One, 600, 650, 700 and Touch; the 650's one letter name, 2.5.7; and a Harmony Touch removal of the device Watch TV shows the favourites of, which the removal settles itself under decision 46, giving Watch TV its default opening screen, the check listing such a screen only where a document states it otherwise
+  - [ ] 4.3.2 An activity named Klassiek Muziek placed after one named Muziek: the check passes and the build throws that no activity is called Muziek; fix the build, and the check if it should refuse (`docs/test-notes/harmony-650.md`)
 - [x] 4.4 A fresh document for a model, within the limits the capability API states, so an application starts from something valid; empty, checked clean and building on the Harmony One, 600, 650, 700, 300 and 350, and on the Touch once given the catalogue, whose limits the API does not state; checked clean on the 885 and 785, whose family builds nothing from a document yet; not built on the 525, 515, Elite and Hub
 - [ ] 4.5 Everything a setup holds is in the recipe: go through what an application would otherwise keep in a model of its own (decision 37), [plan 019](docs/plans/019-whats-outside-the-recipe.md)
   - [x] 4.5.1 Where a device's definition came from is kept in the document: `addDevice` and `refreshDevice` write the source they are given (plan 019, 1; decision 11)
@@ -112,7 +113,7 @@ R76 to R78, and R12, R25 and R60, which are functions on a recipe and nothing el
   - [ ] 4.6.1 Harmony 350: a set whose Watch TV has no device changing channels, sent and its keys pressed, to learn which map it ends in; then its build follows decision 44 or the refusal stays with that reason
   - [ ] 4.6.2 Spare Harmony One: a device and an activity removed through the toolkit, built, synced and heard, so R13 and R26 are met on it
   - [ ] 4.6.3 Harmony Touch: a set with no activity marked for the favourite channels synced and taken (decision 46)
-  - [ ] 4.6.4 Harmony 650: a set built from its document with activities named Muziekzender and Klassiek Muziek beside Muziek and TeletextSubtitle on an activity's screen, written, its start up screens, activity menu and two line label seen as the file draws them (4.1.1, 4.1.2)
+  - [x] 4.6.4 Harmony 650: a set built from its document with activities named Muziekzender and Klassiek Muziek beside Muziek and TeletextSubtitle on an activity's screen, written, its start up screens, activity menu and two line label seen as the file draws them (4.1.1, 4.1.2)
 
 ## 5. Sync for an application
 
@@ -125,7 +126,7 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
   - [x] 5.4.1 Adoption and the sync through a record for the Harmony One, 600, 650 and 700, with `adoptionAnswer`, tested against stand ins (`adoptRemote`, `readAdoptionRecord`, keeper `adopted`)
   - [x] 5.4.2 At the bench: the spare Harmony One adopted and a document synced to it through its record, then synced again through the record the sync returned
   - [ ] 5.4.3 At the bench: the Harmony 600 adopted and synced through its record the same way
-  - [ ] 5.4.4 At the bench: the Harmony 650 adopted and synced through its record the same way
+  - [x] 5.4.4 At the bench: the Harmony 650 adopted and synced through its record the same way
   - [ ] 5.4.5 At the bench: the Harmony 700 adopted and synced through its record the same way
   - [ ] 5.4.6 The Harmony 300 and 350: adoption is built (`adoptFileBasedRemote`); a sync of a document through the record is not, and waits on their sync of a document (5.1)
   - [ ] 5.4.7 The Harmony Touch adopted by a sync that changes nothing, the set it hands up as the backup (decision 47), built against the pretend Touch
@@ -211,7 +212,8 @@ R2 to R4, R83. A configuration read off a remote or built by us comes back as a 
   - [x] 14.1.1 Confirm no firmware seeks base slot 0 on the images not yet scanned, per architecture: left are the Harmony 650 0.4 and 700 2.5 images and reads that bypass the seeker; the 600 and 650 0.2 builds, the One 3.4, the 700 2.8 and the 525 are scanned (sections 81, 274, 392)
   - [x] 14.1.2 The codec writes and reads the record, kept apart from Logitech's name tree, and a configuration without one reads as having none
   - [x] 14.1.3 Written to a bench remote and read back, the remote running unchanged: the spare Harmony One, through its adoption record, the record reading back as the document synced (`docs/test-notes/harmony-one.md`)
-  - [ ] 14.1.4 The same on a Harmony 600, 650 or 700 and on a Harmony 300 or 350, whose builds carry the record and which no remote has run yet
+  - [x] 14.1.4 The same on a Harmony 650, through its adoption record (`docs/test-notes/harmony-650.md`)
+  - [ ] 14.1.5 The same on a Harmony 600 or 700 and on a Harmony 300 or 350, whose builds carry the record and which no remote has run yet
 - [ ] 14.2 A configuration Logitech's software built taken over as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again (R83)
 
 ## 15. The Harmony Hub and the Harmony Elite

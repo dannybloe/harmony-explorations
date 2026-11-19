@@ -92,6 +92,28 @@ a write that stopped after its first erase is built at that run's moment, which 
 run's journal. Its first run on the spare is `docs/test-notes/harmony-one.md`, "Four keys chosen in a
 document".
 
+**Through an adoption record, the route an application takes**, decision 47. No region read is registered
+and no `--dump` is named: the record is the compare base and the restore point.
+
+    node packages/remote/bin/adopt-remote.ts --unit one_spare
+    node packages/remote/bin/write-config.ts --document <document.json> --adopted one_spare
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document <document.json> --adopted one_spare --commit
+
+* The adoption reads the identity and the whole configuration region twice into the lab's `adopted/one_spare.json`
+  and refuses a unit that does not match `units/one_spare.txt`; an existing record is replaced only with `--force`.
+* The write builds the document with our record inside, as `<document>.built.bin`, and compares every block it
+  will erase with the record's copy before the first erase. After a written result it keeps the record the sync
+  returned in place of the old one, which goes beside it as `.before`. The next sync goes through the new one.
+* Give the document a folder of its own under the lab's `work/`, since the built file and the journals land
+  beside it, and register that folder.
+* **Run the commit with `run_in_background` and watch its output file with a separate monitor.** A write
+  started inside a monitor dies with it, and a monitor is stopped when its output runs too fast.
+* A rerun after a stop takes the same document; the script builds at the moment of the last run that erased,
+  so a dry run in between does not move it.
+
+Done so far: the spare Harmony One, twice, `docs/test-notes/harmony-one.md`, "The spare adopted and written through its record".
+
 When a write stops part way, rerun it with exactly the same arguments, and do not unplug the remote or
 take its battery out first.
 
