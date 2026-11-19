@@ -5,6 +5,8 @@ that switches several devices on, which Logitech does not call a full activity. 
 choices for this model and not limits of the remote**: the Harmony 300 runs a configuration compiled for a
 Harmony 350, with eight devices and a long press, once one entry is added,
 [the family's page](../../architectures/harmony-300-350/README.md#making-a-harmony-300-behave-as-a-harmony-350).
+A document this project builds for a Harmony 300 takes that layout, and where it still differs from a 350's build is
+on the same page.
 
 ## The capability fields
 

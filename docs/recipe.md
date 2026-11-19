@@ -135,7 +135,9 @@ six documents it builds differ from the earlier form's in the control port of fi
 of each map's buttons, `packages/remote/test/touch/touch-version-two-set.test.ts`.
 
 **Favourite channels are built for the Harmony 300 and 350 alone.** Their build composes each device's
-channels onto its map, `composeNoScreenFavourites`. The build of the Harmony One, 600, 650 and 700 and
+channels onto its map, one channel to a favourite key, `composeNoScreenFavourites`: the 350's five keys, and the
+European Harmony 300's four, the keys printed 1 to 4, `FAVOURITE_SCANS`. More channels than the printing has keys for
+are refused in words that say so. The build of the Harmony One, 600, 650 and 700 and
 the Harmony Touch's refuse a recipe that states any, since none of them writes a favourite channel and a
 configuration built without them would be missing what its recipe asked for; `check` lists them for those
 models as the build refuses them, from the same rule, `Family.buildRefusals`.
@@ -336,7 +338,8 @@ on the 600, 650 and 700 one whose name an activity's corner cannot draw on two l
 (`not-on-this-model`); on the Harmony Touch an activity opening on favourites it does not
 show (`invalid`), which a removal of the device it changed channels with settles itself; and on the Harmony 300 and 350 a device with no device key, a place that is none, two devices
 on one press of one key, a device on a long press with no device on the short press of its key, and Watch TV with no
-device or two changing channels (`invalid`). A removal that leaves the last two is not settled by the removal: which
+device or two changing channels (`invalid`), and favourite channels more than the printing's keypad has keys for
+(`not-on-this-model`). A removal that leaves the last two is not settled by the removal: which
 device goes where is the person's, so the check lists it and the build refuses it until they choose.
 
 **A build says no in three ways an application tells apart, on every model**, from `buildFromRecipe`: `ComposeError`,

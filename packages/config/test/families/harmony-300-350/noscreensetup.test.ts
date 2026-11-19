@@ -58,8 +58,9 @@
  * **Sources checked first**: the family's composers and their tests, `noscreen.test.ts`, `noscreenremove.test.ts`,
  * `noscreenfavourites.test.ts` and `noscreenactivity.test.ts`; the reference's `harmony-300-350/memory.md`; the lab's
  * `work/setups/h350-test/chapter4-reading.md`. Logitech's client compiles nothing for this family, the service does.
- * **Which architectures**: the Harmony 350 alone, one setup on one account; the Harmony 300 has no long press and no
- * favourite key table and is not run.
+ * **Which architectures**: the Harmony 350 alone, one setup on one account, since Logitech's service compiles no long
+ * press for the Harmony 300; the same setup built for a 300 is held against the 350's build of it,
+ * `noscreenfromnothing.test.ts`.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

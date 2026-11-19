@@ -20,7 +20,7 @@
  * | base slot 0, the name tree | Root and State, no variable named | `buildNoScreenStateTables` |
  * | base slots 1 and 3 | the architecture record for the skin, and the build stamp | the frame |
  * | base slot 2, the log area | the family's constant region | `noScreenLogArea` |
- * | base slot 5, the infrared table | the model's allocation of empty groups, eight on a Harmony 350 and four on a Harmony 300 | `INFRARED_GROUPS_BY_SKIN` |
+ * | base slot 5, the infrared table | eight empty groups, one for each press of each device key, on the Harmony 300 as on the 350, where Logitech's compiles give a 300 four | `infraredGroupsOf` |
  * | raw slot 5, the start up events | the eleven calls, whose first selects no map, since there is no device to select | `noScreenStartUpTable` |
  * | raw slot 6, the key map table | one entry, the key table | `countedTable` |
  * | base slot 10, the action lists | the six of the start up and the thirteen of the send events, nineteen | `noScreenStartUpLists`, `noScreenSendEventLists` |
@@ -72,7 +72,7 @@ import {
   noScreenSendEventLists, type NoScreenSendEventNumbers, noScreenStartUpLists, type NoScreenStartUpNumbers, noScreenStartUpTable, SEND_EVENT_PINS,
 } from './constants.ts';
 import { inCompilerOrder, keyMaps, withMapEntries } from './devices.ts';
-import { KEY_MAP_SLOT, START_UP_SLOT, TIMER_SLOT } from './keys.ts';
+import { DEVICE_KEYS, KEY_MAP_SLOT, START_UP_SLOT, TIMER_SLOT } from './keys.ts';
 import { noScreenMetadataSection, noScreenZipTime } from './metadata.ts';
 import { buildNoScreenStateTables, type NoScreenStateTables } from './statetables.ts';
 
@@ -85,6 +85,11 @@ import { buildNoScreenStateTables, type NoScreenStateTables } from './statetable
  * service's, `test/families/harmony-300-350/noscreenempty.test.ts`. **Skin 78, the Harmony 300's other printing, is not here**: no
  * configuration stating it has been read, and a table by skin answers only for the skins measured, so a build for it
  * is refused rather than given 79's answer. A table by skin rather than a test of it, `code-for-a-family`.
+ *
+ * **A build of ours does not take the Harmony 300's four**, `infraredGroupsOf`: they follow the four devices Logitech's
+ * service lets a Harmony 300 hold, a choice of the service and not a limit of the remote, and a configuration with
+ * eight groups and all four long presses ran on a Harmony 300 with every group heard. This table is what Logitech's
+ * compiles hold, and which skins have been read.
  */
 export const INFRARED_GROUPS_BY_SKIN: Readonly<Record<number, number>> = { 104: 8, 79: 4 };
 
@@ -162,14 +167,19 @@ function merge(into: Map<number, ContainerPiece>, from: ReadonlyMap<number, Cont
   }
 }
 
-/** The infrared groups a skin's configurations allocate, or a refusal naming the skins measured. */
+/**
+ * The infrared groups a configuration of ours allocates for `skin`: one for each press of each device key, a short
+ * and a long, eight, the Harmony 350's allocation in Logitech's current compiles, on the Harmony 300 as on the 350,
+ * since the 300 sends from all eight, `INFRARED_GROUPS_BY_SKIN`. A skin no configuration has been read of is refused,
+ * naming the skins read.
+ */
 export function infraredGroupsOf(skin: number): number {
-  const groups = INFRARED_GROUPS_BY_SKIN[skin];
-  if (groups === undefined) {
+  if (INFRARED_GROUPS_BY_SKIN[skin] === undefined) {
     throw new ComposeError(`no configuration of skin ${skin} has been read, so its infrared allocation is not known; `
       + `the skins measured are ${Object.keys(INFRARED_GROUPS_BY_SKIN).join(' and ')}`);
   }
-  return groups;
+
+  return 2 * DEVICE_KEYS.length;
 }
 
 /**

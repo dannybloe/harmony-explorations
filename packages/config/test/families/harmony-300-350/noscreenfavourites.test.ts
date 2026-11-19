@@ -37,7 +37,8 @@
  * **Sources checked first**: Logitech's client compiles nothing for this family; `reference/config-format/state.md`
  * "Base slot 16: the number sender", the 350's `features.md` and `keys.md`, the archive's sections 154, 156 and
  * 262, and the lab reading above, which agrees on every fact used here. **Which architectures**: the Harmony 350
- * alone; the Harmony 300 holds its favourites on other keys and is refused.
+ * against Logitech's compiles; the Harmony 300's four favourite keys, in printed order, are held against the 350's
+ * build of the same setup in `noscreenfromnothing.test.ts`, and its one compile's order is read here.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -234,8 +235,8 @@ test('the favourites composer refuses what no compile shows', needsCompiles, () 
   const { first, ours } = composed();
   const compose = (c: Container, channels: readonly string[], device = KPN) => () =>
     composeNoScreenFavourites(c, archiveAt(IR_ARCHIVE_SAMPLE!), { ...device, channels });
-  assert.throws(compose(first, ['1', '2', '3', '4', '5', '6']), /6 favourite channels/);
-  assert.throws(compose(first, []), /0 favourite channels/);
+  assert.throws(compose(first, ['1', '2', '3', '4', '5', '6']), /has 5 favourite keys, one channel each, and 6 channels are given/);
+  assert.throws(compose(first, []), /and 0 channels are given/);
   assert.throws(compose(first, ['0']), /of 0 is in no compile/);
   assert.throws(compose(first, ['12a']), /decimal digits/);
   assert.throws(compose(first, ['70000']), /does not fit/);
@@ -247,11 +248,14 @@ test('the favourites composer refuses what no compile shows', needsCompiles, () 
   assert.throws(compose(first, ['1'], { ...KPN, name: 'Nobody' }), ComposeError);
 });
 
-test('the favourites composer refuses the Harmony 300, whose favourite keys are in another order',
+test('the Harmony 300\'s one compile with favourites holds them on its four favourite keys in another order than the printed one, which the composer does not copy',
   needing(skipWithoutLab(), skipWithoutIrArchiveSample(), skipUnless('h300_programmed_config')), () => {
     const c = parse(require_('h300_programmed_config'));
-    assert.throws(() => composeNoScreenFavourites(c, archiveAt(IR_ARCHIVE_SAMPLE!), { ...KPN, channels: ['1'] }), /skin 79/);
-    // The order it differs by: the one map with favourites sends 1, 2, 3 and 666 from scans 8, 2, 9 and 34.
+    // Composed onto it, the channels are refused for the record its number sender holds already, and no longer for
+    // the skin: skin 79 has keys for them.
+    assert.throws(() => composeNoScreenFavourites(c, archiveAt(IR_ARCHIVE_SAMPLE!), { ...KPN, channels: ['1'] }), /holds a record already/);
+    // The order it differs by: the one map with favourites sends 1, 2, 3 and 666 from scans 8, 2, 9 and 34, where the
+    // keys printed 1 to 4 raise 8, 9, 2 and 34, the order the composer puts channels in.
     const maps = c.pointerArray(6)!.map((address) => taggedList(c, address)!.entries);
     const withFavourites = maps.filter((entries) => entries.some((one) => one.tag === 0x88 && spelled(c, one).startsWith('(7a:')));
     assert.equal(withFavourites.length, 1);

@@ -108,7 +108,7 @@ export const NO_SCREEN_FAMILY: Family = {
   fromRecipe: noScreenFromRecipe,
   // Where our record is written, decision 48.
   recordReadOn: NO_SCREEN_RECORD_READ_ON,
-  buildRefusals: (recipe) => noScreenBuildRefusals(recipe),
+  buildRefusals: noScreenBuildRefusals,
 };
 
 export {

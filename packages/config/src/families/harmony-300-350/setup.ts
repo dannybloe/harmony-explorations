@@ -46,8 +46,9 @@
  * `withoutNoScreenDevice` can take out taken out, composed back to the whole setup with the five favourite
  * channels, and held part by part against Logitech's second compile. And in `noscreenfromnothing.test.ts`:
  * the whole setup composed onto the empty configuration, the activity and the Denon's inputs ours too, held against
- * the same compile part by part. The Harmony 350 alone, one setup; the Harmony 300 has no long press and no favourite
- * key table, and its devices on short presses alone are not run through here.
+ * the same compile part by part. The Harmony 350 alone, one setup, against Logitech's compiles; the same setup for the
+ * Harmony 300 is held against the 350's build of it, `noscreenfromnothing.test.ts`, since Logitech's service never
+ * compiled it for a 300.
  */
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { type Container, parse } from '../../container/gspm.ts';
@@ -349,7 +350,7 @@ export interface NoScreenSetupFromNothing extends NoScreenSetupRequest {
  * setup's skin, `buildEmptyNoScreenConfiguration`, with every device, the activity and the favourite channels
  * composed onto it by `composeNoScreenSetup`. **Nothing goes in but the setup, its keys, a moment and the infrared
  * catalogue**: no Logitech container, which `noscreenattribution.test.ts` checks. The skin is the setup's,
- * refused where the setup states none, since the infrared allocation is the model's, `INFRARED_GROUPS_BY_SKIN`.
+ * refused where the setup states none, since the architecture record states it, `infraredGroupsOf`.
  *
  * **Then event `0xFF` is bound**, decision 28: the entry that makes a Harmony 300 send from groups 4 to 7, so the
  * file serves a Harmony 300 and a Harmony 350 alike. It is put in last, `withAcknowledgingEntry`, onto an empty

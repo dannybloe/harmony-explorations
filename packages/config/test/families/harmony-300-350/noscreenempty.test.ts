@@ -55,9 +55,10 @@
  * **Width.** Architecture 16, skins 104 and 79, the Harmony 350 and the European Harmony 300; skin 78 is refused,
  * no configuration stating it having been read. Compared against three compiles of Logitech's current service.
  *
- * **The infrared allocation, and a correction it made.** The empty configuration takes eight groups on a Harmony 350
- * and four on a Harmony 300, `INFRARED_GROUPS_BY_SKIN`, which is what 12 of the 13 compiles hold whatever their
- * devices. The thirteenth, the contributed Harmony 350 configuration compiled in 2017, holds seven, groups 4 and 6
+ * **The infrared allocation, and a correction it made.** Logitech's compiles hold eight groups on a Harmony 350 and
+ * four on a Harmony 300, `INFRARED_GROUPS_BY_SKIN`, 12 of the 13 whatever their devices; the empty configuration of
+ * ours takes eight on both, `infraredGroupsOf`, since the 300's four follow the four devices Logitech's service lets
+ * it hold and a 300 sends from all eight. The thirteenth, the contributed Harmony 350 configuration compiled in 2017, holds seven, groups 4 and 6
  * empty and no group 7: so the allocation follows the compiler, as raw slot 8's timers were found to, and the
  * Harmony 350's reference page saying "eight in every configuration"<!--superseded--> was wider than its evidence, which predated
  * that file being read. Eight is what the current service writes, so it is what this builds.
@@ -83,6 +84,7 @@ import {
   EMPTY_ZONE_HOURS,
   inCompilerOrder,
   INFRARED_GROUPS_BY_SKIN,
+  infraredGroupsOf,
   layOutContainer,
   noScreenDigitEntryTable,
   noScreenLogArea,
@@ -175,7 +177,7 @@ function account(bytes: Uint8Array, skin: number, builtAt: string): { disagreeme
   const lists = new Map([...noScreenStartUpLists(EMPTY_LIST_NUMBERS.startUp), ...noScreenSendEventLists(EMPTY_LIST_NUMBERS.sendEvents)]);
   const state = buildNoScreenStateTables({ devices: [], activity: false }, builtAt).built;
   const parameters = noScreenParameterBlock();
-  const groups = INFRARED_GROUPS_BY_SKIN[skin]!;
+  const groups = infraredGroupsOf(skin);
 
   // The key table and the key map table that names it.
   const { sendEvents } = EMPTY_LIST_NUMBERS;
@@ -223,8 +225,9 @@ function account(bytes: Uint8Array, skin: number, builtAt: string): { disagreeme
 
 test('the empty Harmony 350 and Harmony 300 configurations pass the writer\'s check, from a skin and a moment alone', () => {
   proves(61, ['harmony-350'], ['docs/test-notes/harmony-350.md', 'packages/config/test/families/harmony-300-350/noscreenemptyunit.test.ts']);
-  // 1105 and 1081 bytes since the entry was added, four more than before: the entry binding event 0xFF.
-  for (const [skin, length, groups] of [[104, 1105, 8], [79, 1081, 4]] as const) {
+  // 1105 bytes on both models: the entry binding event 0xFF, and eight infrared groups on the Harmony 300 as on the
+  // 350, where Logitech's compiles give a 300 four.
+  for (const [skin, length, groups] of [[104, 1105, 8], [79, 1105, 8]] as const) {
     const built = buildEmptyNoScreenConfiguration({ skin, builtAt: MOMENT });
     assert.equal(built.bytes.length, length, `skin ${skin}: length`);
     assert.equal(built.container.allChecksPass, true, `skin ${skin}: every container check`);
@@ -379,9 +382,11 @@ test('the empty configuration is every part of the three smallest Logitech compi
     assert.equal(named.length, nTheirs - nOurs, `${path}: every further variable of theirs is named`);
     assert.ok(named.every((name) => A_DEVICES.test(name)), `${path}: and is a device's or the activity's`);
     assert.deepEqual(nameNodes(ours)!.map((node) => node.name), ['Root', 'State']);
-    // The infrared table: the same allocation, and each of their groups that holds no device as empty as ours.
+    // The infrared table: eight groups of ours, where Logitech's compiles of the Harmony 300 hold four, and each of
+    // their groups that holds no device as empty as ours.
     const [gOurs, gTheirs] = [irGroups(ours)!, irGroups(theirs)!];
-    assert.equal(gOurs.length, gTheirs.length, `${path}: groups`);
+    assert.equal(gOurs.length, 8, `${path}: our groups`);
+    assert.equal(gTheirs.length, INFRARED_GROUPS_BY_SKIN[skin], `${path}: their groups`);
     assert.ok(gOurs.every((group) => group.addresses.length === 0));
     for (const group of gTheirs.filter((one) => one.addresses.length === 0)) {
       assert.deepEqual([...theirs.blob.subarray(group.start, group.start + 3)], [0, 0, 0], `${path}: an empty group`);

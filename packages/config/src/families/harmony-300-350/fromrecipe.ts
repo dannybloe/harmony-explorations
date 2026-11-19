@@ -11,6 +11,7 @@ import { ComposeError } from '../../shared/core.ts';
 import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
 import type { RecipeSources } from '../family.ts';
 import { buildEmptyNoScreenConfiguration } from './empty.ts';
+import { favouriteKeysRefusal } from './favourites.ts';
 import { buildNoScreenSetup, devicePlaceRefusals, type DevicePlace, watchTvRefusals } from './setup.ts';
 
 export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
@@ -23,7 +24,7 @@ export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: Recipe
   if (sources.archive === undefined) throw new ComposeError('the Harmony 300 and 350 compose their devices from the catalogue, and no archive was given');
   // What the person has to settle, refused before anything is composed in the words the toolkit's check lists it with,
   // `noScreenBuildRefusals`.
-  const refused = noScreenBuildRefusals(recipe)[0];
+  const refused = noScreenBuildRefusals(recipe, skin)[0];
   if (refused !== undefined) throw new ComposeError(refused.message);
 
   return buildNoScreenSetup(sources.archive, { recipe, keys: devicePlacesOf(recipe), builtAt: sources.builtAt }).bytes;
@@ -32,13 +33,15 @@ export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: Recipe
 /**
  * **What the Harmony 300 and 350's build from `recipe` refuses that only the person can settle**,
  * `Family.buildRefusals`: a device with no device key, the places its key gives the devices, `devicePlaceRefusals`,
- * and Watch TV with no device or two to end in, `watchTvRefusals`. `recipe` is the one the build reads, the activities
- * that take no part taken out; nothing here needs a device's commands.
+ * favourite channels the keypad of `skin` cannot hold, `favouriteKeysRefusal`, and Watch TV with no device or two to
+ * end in, `watchTvRefusals`. `recipe` is the one the build reads, the activities that take no part taken out; nothing
+ * here needs a device's commands.
  *
  * @privateRemarks
  * R78.
  */
-export function noScreenBuildRefusals(recipe: Recipe): BuildRefusal[] {
+export function noScreenBuildRefusals(recipe: Recipe, skin: number): BuildRefusal[] {
+
   const unplaced = recipe.devices
     .filter((device) => device.key === undefined)
     .map((device): BuildRefusal => ({
@@ -47,9 +50,19 @@ export function noScreenBuildRefusals(recipe: Recipe): BuildRefusal[] {
       message: `device ${device.name} states no device key, which the Harmony 300 and 350 need for every device`,
     }));
 
+  const favourites = (recipe.favourites ?? []).flatMap((one): BuildRefusal[] => {
+    const why = favouriteKeysRefusal(skin, one.channels.length);
+    return why === undefined ? [] : [{
+      owner: { favourites: one.device },
+      code: 'not-on-this-model',
+      message: `${one.device}'s favourite channels: ${why}`,
+    }];
+  });
+
   return [
     ...unplaced,
     ...devicePlaceRefusals(recipe.devices.map((device) => device.name), devicePlacesOf(recipe)),
+    ...favourites,
     ...watchTvRefusals(recipe),
   ];
 

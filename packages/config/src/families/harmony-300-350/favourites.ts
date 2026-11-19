@@ -102,6 +102,22 @@ function routeOf(channel: string): 'number' | 'digits' {
 }
 
 /**
+ * **Why `count` favourite channels on one device cannot be composed for `skin`**, or undefined where they can: the keys
+ * they go on are a row of `FAVOURITE_SCANS`, one key per channel, so a skin with no row has no keys known for them, and
+ * more channels than the row's keys, or none, are more than the keypad holds or nothing to put on it. The composer
+ * refuses, and the build from a recipe refuses before anything is composed in the same words, `noScreenBuildRefusals`.
+ */
+export function favouriteKeysRefusal(skin: number, count: number): string | undefined {
+  const scans = FAVOURITE_SCANS[skin];
+  if (scans === undefined) return `no compile read for skin ${skin} says which key each favourite channel goes on`;
+  if (count === 0 || count > scans.length) {
+    return `the keypad of skin ${skin} has ${scans.length} favourite keys, one channel each, and ${count} channels are given`;
+  }
+
+  return undefined;
+}
+
+/**
  * Compose favourite channels onto a Harmony 350 configuration, on one device. Restamped at the end.
  *
  * The digits a channel sends are the device's one block copies, `deviceDigitLists` in `digits.ts`. Logitech's
@@ -114,10 +130,10 @@ export function composeNoScreenFavourites(
 ): ComposedNoScreenFavourites {
   if (c.architecture === undefined) throw new ComposeError('the container states no architecture');
   const skin = (c.versionWord ?? -1) & 0xff;
-  const scans = FAVOURITE_SCANS[skin];
-  if (scans === undefined) throw new ComposeError(`no compile read for skin ${skin} says which key each favourite channel goes on`);
   const count = request.channels.length;
-  if (count === 0 || count > scans.length) throw new ComposeError(`${count} favourite channels, where the keys hold 1 to ${scans.length}`);
+  const refused = favouriteKeysRefusal(skin, count);
+  if (refused !== undefined) throw new ComposeError(refused);
+  const scans = FAVOURITE_SCANS[skin]!;
   const routes = request.channels.map(routeOf);
   const senderSlot = archSlot(c.architecture, NUMBER_SENDER_SLOT);
   const senders = numberSenders(c);

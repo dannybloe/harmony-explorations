@@ -74,14 +74,24 @@ The entry is four bytes in the key map, which grows the file by four, put where 
 it, between the entries for events `0x2D` and `0x30`; every other map, action list and infrared group is
 unchanged[^t-event-ff-entry-c].
 
-**Every configuration this project builds for the family carries the entry**, so there is one build for both models
-and nothing in it names which. The codec's builders put it into each configuration they build from nothing, the empty
+**Every configuration this project builds for the family carries the entry**, so a build for either model sends
+from all eight groups and the entry itself names neither. The codec's builders put it into each configuration they build from nothing, the empty
 one included, as a call of whatever list the `0x30` entry calls; a configuration with eight devices built that way
 binds `0xFF` once, between `0x2D` and `0x30` as above, and differs from Logitech's compile of the same setup in its key
 table by that entry alone[^t-noscreen-acknowledging-c]. What the codec composes onto one of Logitech's own compiles
 keeps that compile's key table, so it carries the entry only if the compile did. **One such build sends the same codes
 from the same keys on a Harmony 300 and a Harmony 350**, the long press devices in groups 4 to 7 and an activity
 included, with no hang on either[^t-noscreen-final-u].
+
+**A document for a Harmony 300 builds what the remote can do, the 350's layout**: eight infrared groups whatever the
+devices, a long press on each device key and televisions, where Logitech's service gives a 300 four devices and no
+long press. The same document built for each model differs only where the European 300's keypad does. Its favourite
+channels go on the four keys printed 1 to 4, the third on the key the 350 has as its fifth favourite, since the 350's
+third is the 300's Teletext key, and a fifth channel is refused. A television's Home or Internet, which the 350 puts on
+its fifth favourite key, is stored with nothing calling it, as Logitech's compiles for a 300 store it. And the skin
+differs. Every record, action list, transition, timer and sender is the same[^t-noscreen-from-nothing-c]. What a
+300 build of ours still leaves out is the Teletext key's own binding, which Logitech's compiles for a 300
+give[^t-noscreen-attribution].
 
 **Why it is needed.** The two applications are one program but for one routine, [firmware.md](firmware.md#the-two-models-images-compared).
 A send from an infrared group above 3 gets a send kind of `0xFF`. The 350's build keeps two bits of it, so every
@@ -179,4 +189,6 @@ bootloaders and safe mode images are different builds, [firmware.md](firmware.md
 [^t-event-ff-entry-c]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreeneventff.test.ts)
 [^t-noscreen-final-u]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts)
 [^t-noscreen-acknowledging-c]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenacknowledging.test.ts)
+[^t-noscreen-from-nothing-c]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenfromnothing.test.ts)
+[^t-noscreen-attribution]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenattribution.test.ts)
 [^t-long-press]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_long_press.py)

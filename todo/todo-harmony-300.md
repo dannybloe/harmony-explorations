@@ -9,14 +9,14 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 39, of which 25 its own or its family's work, 9 the FHSDK's work alone and 5 a run on a unit alone.
+Open: 39, of which 20 its own or its family's work, 9 the FHSDK's work alone and 10 a run on a unit alone.
 
 ## The whole configuration
 
 - [ ] R1 Read the configuration off the remote, whole and checked. (waits on its family)
 - [ ] R2 Understand a configuration: its devices, activities, keys, screens, delays and codes, and what each key will send. (waits on its family)
 - [x] R3 Read a configuration back into a recipe, so a setup can be edited and rebuilt; from our own builds whole, favourites included, through a record of ours carried inside.
-- [ ] R4 Build a whole configuration from a recipe. (waits on its family)
+- [ ] R4 Build a whole configuration from a recipe. (waits on a run on a unit)
 - [x] R5 Write a configuration to the remote, verified by reading it back, and the remote runs it.
 - [ ] R6 Write the user's own remote: take a remote never seen, record its identity and a full backup, and from then on write to that unit only. (waits on a run on a unit)
 - [x] R7 Refuse a configuration that does not fit the model or would be mishandled, and say what is over.
@@ -26,7 +26,7 @@ Open: 39, of which 25 its own or its family's work, 9 the FHSDK's work alone and
 
 - [ ] R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. (waits on the FHSDK)
 - [ ] R11 Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. (find out first)
-- [ ] R13 Remove a device, and say and settle what happens to the activities and favourites that used it. (waits on the FHSDK and its family)
+- [ ] R13 Remove a device, and say and settle what happens to the activities and favourites that used it. (waits on a run on a unit)
 - [ ] R14 Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. (waits on the FHSDK)
 - [ ] R15 Set how a device changes inputs and which inputs it has. (waits on the FHSDK and its family)
 - [ ] R16 Set a device's delays, and put them back to their defaults. (waits on the FHSDK)
@@ -37,9 +37,9 @@ Open: 39, of which 25 its own or its family's work, 9 the FHSDK's work alone and
 
 ## Activities
 
-- [ ] R21 Create an activity of a kind with its devices; starting, switching and Off behave as the manuals describe. (waits on its family)
+- [ ] R21 Create an activity of a kind with its devices; starting, switching and Off behave as the manuals describe. (waits on a run on a unit)
 - [ ] R22 Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. (waits on its family)
-- [ ] R23 Set each device's input in an activity, or leave it alone. (waits on its family)
+- [ ] R23 Set each device's input in an activity, or leave it alone. (waits on a run on a unit)
 - [ ] R24 Include a pass through device in an activity. (waits on its family)
 - [ ] R26 Remove an activity. (waits on a run on a unit)
 - [ ] R30 Add steps to an activity's start and end: commands, pauses, a sequence. (waits on its family)
@@ -54,7 +54,7 @@ Open: 39, of which 25 its own or its family's work, 9 the FHSDK's work alone and
 - [ ] R33 Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. (waits on its family)
 - [ ] R37 Make a named sequence with pauses and put it on a key or the screen, within what the remote survives. (waits on its family)
 - [ ] R38 Give a key a second command when held. (waits on its family)
-- [ ] R39 Put devices on the device keys, a short and a long press each. (waits on its family)
+- [ ] R39 Put devices on the device keys, a short and a long press each. (waits on a run on a unit)
 - [ ] R43 Draw the remote's face and know which key is which. (waits on the remote itself)
 
 ## Favourites

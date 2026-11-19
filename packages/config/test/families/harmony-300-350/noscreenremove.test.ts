@@ -49,7 +49,8 @@
  * **Sources checked first**: the composer and its tests, `noscreen.test.ts`; the reference's
  * `harmony-300-350/memory.md`; the lab's `work/setups/h350-test/chapter4-reading.md`. Logitech's client removes a
  * device from the account and asks the service for a new compile, so it holds no removal of its own to read.
- * **Which architectures**: the Harmony 350 alone; the Harmony 300 has no long press and has not been run.
+ * **Which architectures**: the Harmony 350 alone, against Logitech's compiles of it; Logitech's service gives the
+ * Harmony 300 no long press, so no compile of theirs has one to remove, and this removal has not been run on it.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

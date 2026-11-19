@@ -313,19 +313,22 @@ test('a television\'s fifth favourite key holds its Home, else its Internet, on 
   needs, () => {
     const seen: Record<string, string> = {};
     for (const [file, c] of Object.entries(compiles())) {
+      // A skin whose keypad has no such key states no scan, the Harmony 300's, whose televisions store the command
+      // uncalled instead, `noscreenstored.test.ts`.
       const five = FAVOURITE_FIVE[(c.versionWord ?? 0) & 0xff];
-      if (five === undefined) continue;
+      if (five?.scan === undefined) continue;
+      const scan = five.scan;
       const numberSent = new Set<number>();
       for (const one of accountOf(file, c)) {
         if (one.group === undefined) continue;
         const map = mapOf(c, one.group);
         const entries = taggedList(c, c.pointerArray(6)![map]!)!.entries;
-        const entry = entries.find((e) => e.tag === (PRESS | five.scan));
+        const entry = entries.find((e) => e.tag === (PRESS | scan));
         // The favourites' device's map binds the first favourite key, scan 8, as well; on any other map the key holds
         // the device's own command.
         const channels = entries.some((e) => e.tag === (PRESS | 8));
         const expected = one.type === 1 ? five.prefer.find((name) => one.commands.includes(name)) : undefined;
-        const state = entry === undefined ? 'none' : channels ? 'channel' : groupsSent(c, map, PRESS | five.scan).join(',') === String(one.group) ? 'own' : 'other';
+        const state = entry === undefined ? 'none' : channels ? 'channel' : groupsSent(c, map, PRESS | scan).join(',') === String(one.group) ? 'own' : 'other';
         if (state === 'channel') numberSent.add(one.group);
         seen[`${file} ${one.name}`] = `${expected ?? '-'} ${state}`;
       }

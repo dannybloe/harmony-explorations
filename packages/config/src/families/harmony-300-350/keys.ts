@@ -128,17 +128,23 @@ export const TELEVISION_TYPE = 1;
 export const RECEIVER_TYPE = 5;
 
 /**
- * The commands a television's fifth favourite key takes in its own map, first the device has, per skin, since the
- * key is the Harmony 350's: `Fav5` in the service's mode maps. The test setup's LG holds Home there and its plasma
- * Internet, and the plasma holds Internet there in both other Harmony 350 compiles it is in; no device of another
- * type binds it on any compile. **One compile disagrees**: the bench 350's first configuration, compiled for its
- * previous owner, binds nothing there on a Philips television with a Home command, and nothing says whether that
- * owner changed it; the test setup's compile is the one composed against, so it decides. **The order of the two
- * is not measured**: no television read has both commands, so putting Internet first fails no test, a control
- * run and reverted.
+ * The commands a television's fifth favourite key takes in its own map, first the device has, per skin, and the key's
+ * scan where the skin's keypad has the key: `Fav5` in the service's mode maps, the Harmony 350's. The test setup's LG
+ * holds Home there and its plasma Internet, and the plasma holds Internet there in both other Harmony 350 compiles it
+ * is in; no device of another type binds it on any compile. **One compile disagrees**: the bench 350's first
+ * configuration, compiled for its previous owner, binds nothing there on a Philips television with a Home command,
+ * and nothing says whether that owner changed it; the test setup's compile is the one composed against, so it
+ * decides. **The order of the two is not measured**: no television read has both commands, so putting Internet first
+ * fails no test, a control run and reverted.
+ *
+ * **The European Harmony 300's keypad has no such key**: four favourite keys and Teletext where the 350 has five,
+ * `reference/remotes/harmony-300/keys.md`. Its row has no scan, and the command is stored with a send list nothing
+ * calls and bound to no key, as both of Logitech's Harmony 300 compiles whose television has either command store it,
+ * 2 of 2, `noscreenstored.test.ts`; the order of the two is taken from the 350's row, neither television having both.
  */
-export const FAVOURITE_FIVE: Readonly<Record<number, { readonly scan: number; readonly prefer: readonly string[] }>> = {
+export const FAVOURITE_FIVE: Readonly<Record<number, { readonly scan?: number; readonly prefer: readonly string[] }>> = {
   104: { scan: 2, prefer: ['Home', 'Internet'] },
+  79: { prefer: ['Home', 'Internet'] },
 };
 
 /**
@@ -232,8 +238,9 @@ export const DEVICE_KEYS: readonly { readonly place: string; readonly scan: numb
  * The infrared group a long press device takes is this plus its key's place: on all
  * four keys of Logitech's compile of the Harmony 350 test setup, groups 4 to 7 for the top left to the bottom
  * right, and on the one long press of another owner's Harmony 350 compile that selects a device of its own,
- * `reference/architectures/harmony-300-350/memory.md` "Which infrared group a device takes". The Harmony 300 has
- * no long press, so a long press is this family's fact on the 350 alone.
+ * `reference/architectures/harmony-300-350/memory.md` "Which infrared group a device takes". Logitech's service gives
+ * the Harmony 300 no long press, a choice of the service and not a limit of the remote: a 350 build with all four long
+ * presses ran on a Harmony 300, groups 4 to 7 heard, so a build of ours gives the 300 the same groups.
  */
 export const LONG_PRESS_GROUP_BASE = DEVICE_KEYS.length;
 
@@ -246,13 +253,17 @@ export const LONG_PRESS_GROUP_BASE = DEVICE_KEYS.length;
  * records how they were. So the order is scored on one compile and measured with five channels; fewer take the
  * first of them, which is our choice, since no compile holds fewer on a Harmony 350. Which scan is which printed key is `reference/remotes/harmony-350/keys.md`.
  *
- * **The Harmony 300 has no entry**: its one compile with favourites holds 1, 2, 3 and 666 on scans 8, 2, 9 and 34,
- * another order on another keypad, `reference/remotes/harmony-300/features.md`, and one compile is one sample with
- * nothing to say how the channels were entered, so a favourite composed for it is refused until a second is read.
- * A table by skin rather than a test of the skin, so the composer asks it a question.
+ * **The European Harmony 300, skin 79, has four favourite keys**, printed 1 to 4, which raise scans 8, 9, 2 and 34,
+ * pressed on a unit, `reference/remotes/harmony-300/keys.md`; scan 11, the 350's third favourite, is its Teletext
+ * key. The channels go on them in printed order, our choice: its one compile with favourites holds 1, 2, 3 and 666 on
+ * scans 8, 2, 9 and 34, channel 2 on the key printed 3, which is not explained, and one compile says nothing of how the
+ * channels were entered. A fifth channel has no key on that printing. Skin 78, the US printing with five, has no row:
+ * no configuration of it has been read. A table by skin rather than a test of the skin, so the composer asks it a
+ * question.
  */
 export const FAVOURITE_SCANS: Readonly<Record<number, readonly number[]>> = {
   104: [8, 9, 11, 34, 2],
+  79: [8, 9, 2, 34],
 };
 
 /**

@@ -43,8 +43,8 @@
  *   reaches it.
  * * **A television's fifth favourite command on the Harmony 300**, Home or else Internet, which the 350 binds on its
  *   fifth favourite key, `FAVOURITE_FIVE`, and the 300's keypad lacks: whole, uncalled, on both Harmony 300 compiles'
- *   televisions with either, 2 of 2. Measured and not built: the device composer refuses a television on a skin
- *   `FAVOURITE_FIVE` has no row for, and no Harmony 300 setup is built here.
+ *   televisions with either, 2 of 2. The device composer stores it so on the 300's skin, whose row of `FAVOURITE_FIVE`
+ *   names no key; built on the test setup and held against the 350's build of it, `noscreenfromnothing.test.ts`.
  * * **One list no class explains**: another owner's LG 60PV250N-ZA stores a whole OK, uncalled, beside the OK its
  *   OK key sends. Its catalogue entry states no channel tuning, and that compile is of an earlier owner whose
  *   catalogue may have differed, since two of its command names differ from the archive's, `IDENTIFIED`. Left as it

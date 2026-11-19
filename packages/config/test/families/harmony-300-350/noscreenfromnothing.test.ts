@@ -92,7 +92,9 @@
  * `TELEVISION_STORED_UNBOUND` fails the third test at the LG TV's records, one fewer, and the channel finish's copy
  * left out fails it the same way; the mode maps' count closure, every button counted whether assigned or not, misses
  * the KPN's bindings by 35, the test of the account's maps; and our KPN map against the second compile's, in place of
- * the other account's, differs on 31 tags where the other account's differs on 2, the test after it.
+ * the other account's, differs on 31 tags where the other account's differs on 2, the test after it; and giving the
+ * Harmony 300's row of `FAVOURITE_FIVE` the 350's key, scan 2, leaves the two televisions' maps alike and fails the
+ * last test at its map differences.
  *
  * **Sources checked first**: plan 011; the family's composers and their
  * tests, `noscreensetup.test.ts`, `noscreenactivity.test.ts`, `noscreenempty.test.ts`, `noscreenstatetables.test.ts`
@@ -105,8 +107,8 @@
  * how the favourites were saved; and MyHarmony's decompiled source, which saves a Harmony 350's favourites with
  * `UpdateDeviceModeButtonMaps`, `reference/logitech/service.md`.
  * **Which architectures**: one setup, built for the Harmony 350's skin; with event `0xFF` bound since 5.4 the same
- * file is the Harmony 300's too, decision 28. It cannot be built for a Harmony 300's own skin: the setup puts four
- * devices on long presses, groups 4 to 7, and the 300's configurations allocate four groups, the last test.
+ * file is the Harmony 300's too, decision 28. Built for the Harmony 300's own skin it holds the same eight groups, long
+ * presses included, and differs from the 350's build only where the European keypad does, the last test.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -477,25 +479,69 @@ test('built from nothing, the KPN\'s map is the same catalogue KPN\'s on an acco
   });
 
 // ---------------------------------------------------------------------------------------------------------------
-// The Harmony 300, 5.4: the 350's build is its file, since a build for its own skin is refused.
+// The Harmony 300: the test setup built for its own skin, against the 350's build of it.
 
-test('the test setup cannot be built for the Harmony 300\'s own skin, so the Harmony 350 build, with event 0xFF bound, is the file for both',
+/**
+ * The tags of each map, by device name, whose bindings two builds do not share, written `tag` for a binding the first
+ * has alone, `tag+` for one the second has alone, and `tag~` for one both have and bind otherwise.
+ */
+function mapDifferences(a: Container, b: Container): Record<string, string[]> {
+
+  const left = maps(a);
+  const right = maps(b);
+  const out: Record<string, string[]> = {};
+  for (const name of Object.keys({ ...left, ...right })) {
+    const one = left[name] ?? {};
+    const other = right[name] ?? {};
+    const tags = [...new Set([...Object.keys(one), ...Object.keys(other)])].sort();
+    const differ = tags.flatMap((tag) => {
+      if (one[tag] === other[tag]) return [];
+      if (other[tag] === undefined) return [tag];
+      return one[tag] === undefined ? [`${tag}+`] : [`${tag}~`];
+    });
+    if (differ.length > 0) out[name] = differ;
+  }
+
+  return out;
+
+}
+
+test('the test setup builds for the Harmony 300\'s own skin as for the 350, every device and long press in the same eight groups, and differs from the 350\'s build only where the European keypad does',
   needsArchive, () => {
     proves(7, ['harmony-300']);
-    // Skin 79, the bench Harmony 300's: the device composer refuses a television's favourite key, whose command is
-    // measured on the 350 alone, and even a setup with no television refuses a long press, since the 300's
-    // configurations allocate four infrared groups and a long press takes a group from 4 up.
-    const as300: Recipe = { ...RECIPE, model: { ...RECIPE.model, skin: 79 } };
-    assert.throws(() => buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: as300, keys: KEYS, builtAt: MOMENT }),
-      (error: unknown) => error instanceof ComposeError && /television's favourite key .* not skin 79/.test(error.message));
-    const twoDevices: Recipe = {
-      ...as300, devices: as300.devices.filter((one) => one.name === 'Denon' || one.name === 'Switch'), activities: [], favourites: [],
-    };
-    assert.throws(() => buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: twoDevices, keys: KEYS, builtAt: MOMENT }),
-      (error: unknown) => error instanceof ComposeError && /holds 4 groups, so there is no group 6/.test(error.message));
-    // The control: the same two devices on the 350's skin build, so it is the skin that refuses and not the pair.
-    assert.doesNotThrow(() => buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: { ...twoDevices, model: RECIPE.model }, keys: KEYS, builtAt: MOMENT }));
-    // And the 350's build carries what the 300 needs: event 0xFF bound, the first test, and eight groups, four of them
-    // long presses a 300 sends from only through that entry.
-    assert.equal(irGroups(built().ours)!.length, 8);
+    // Four favourite channels, the European keypad's four keys: the fifth has no key there, and is refused saying so.
+    const four = [{ device: 'KPN', channels: ['1', '2', '3', '666'] }];
+    const as300: Recipe = { ...RECIPE, model: { name: 'Harmony 300', skin: 79 }, favourites: four };
+    const as350: Recipe = { ...RECIPE, favourites: four };
+    assert.throws(() => buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: { ...RECIPE, model: as300.model }, keys: KEYS, builtAt: MOMENT }),
+      (error: unknown) => error instanceof ComposeError && /^the keypad of skin 79 has 4 favourite keys, one channel each, and 5 channels are given$/.test(error.message));
+
+    const out = buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: as300, keys: KEYS, builtAt: MOMENT });
+    const ours = parse(out.bytes);
+    const theirs = parse(buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: as350, keys: KEYS, builtAt: MOMENT }).bytes);
+    assertFileFamilyContainer(out.bytes);
+    assert.equal(ours.versionWord! & 0xff, 79);
+    assert.equal(theirs.versionWord! & 0xff, 104);
+    // Every device in the group its key and press give it, the four long presses in groups 4 to 7, as on the 350.
+    assert.deepEqual(out.composed.map((one) => [one.name, one.group]), [
+      ['LG TV', 0], ['Plasma', 1], ['Denon', 2], ['KPN', 3], ['Kodi', 5], ['Switch', 6], ['Sony HT', 7], ['Knoll', 4],
+    ]);
+    assert.equal(irGroups(ours)!.length, 8);
+
+    // The same records in every group, the same lists, the same state variables and transitions, the same timers, start
+    // up and number sender: by content, part by part.
+    assert.deepEqual(records(ours), records(theirs));
+    assert.equal(surplus(allLists(ours), allLists(theirs)) + surplus(allLists(theirs), allLists(ours)), 0);
+    assert.deepEqual(transitions(ours), transitions(theirs));
+    assert.deepEqual(timerRecords(ours), timerRecords(theirs));
+    assert.deepEqual(startUp(ours), startUp(theirs));
+    assert.deepEqual(senders(ours), senders(theirs));
+
+    // What differs is four bindings of three maps, scan 2 (tag 0x82) and scan 11 (0x8b): the televisions' Home and
+    // Internet, which the 350 binds on its fifth favourite key, are bound on no key and their lists called by nothing,
+    // and the third favourite channel goes on the key printed 3, scan 2, where the 350's third is scan 11, the 300's
+    // Teletext key. Two entries fewer, four bytes each.
+    assert.deepEqual(mapDifferences(theirs, ours), { LG_TV: ['82'], Plasma: ['82'], KPN: ['82+', '8b'] });
+    assert.equal(maps(ours)['KPN']!['82'], maps(theirs)['KPN']!['8b']);
+    assert.equal(theirs.blob.length - ours.blob.length, 8);
   });

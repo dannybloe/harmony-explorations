@@ -465,7 +465,7 @@ export function noScreenAttributedBytes(c: Container, options: NoScreenAttributi
   const skin = archAt === undefined ? -1 : c.blob[archAt + 2] ?? -1;
   const deviceScans = new Set([
     ...NO_SCREEN_HARD_KEYS.map((one) => one.scan), POWER_SCAN, INPUT_KEY.scan, ...VOLUME_SCANS,
-    ...(FAVOURITE_FIVE[skin] === undefined ? [] : [FAVOURITE_FIVE[skin]!.scan]), ...(FAVOURITE_SCANS[skin] ?? []),
+    ...(FAVOURITE_FIVE[skin]?.scan === undefined ? [] : [FAVOURITE_FIVE[skin]!.scan!]), ...(FAVOURITE_SCANS[skin] ?? []),
   ]);
   const keyTableTags = new Set([
     ...DEVICE_KEYS.flatMap((key) => [PRESS | key.scan, RELEASE | key.scan, HELD | key.scan]), PRESS | WATCH_TV_SCAN,

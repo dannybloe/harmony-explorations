@@ -486,19 +486,23 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
       if (entry !== undefined) borrowed.set(scan, entry.operand);
     }
   }
-  // A television's fifth favourite key, per skin.
+  // A television's fifth favourite command, per skin: on that key where the skin's keypad has it, and otherwise stored
+  // with the commands below that no key binds.
+  let fifthUnbound: string[] = [];
   if (type === TELEVISION_TYPE) {
     const skin = (c.versionWord ?? -1) & 0xff;
     const five = FAVOURITE_FIVE[skin];
-    if (five === undefined) throw new ComposeError(`which command a television's favourite key takes is measured on the Harmony 350 alone, not skin ${skin}`);
+    if (five === undefined) throw new ComposeError(`where a television's Home or Internet goes is read for no configuration of skin ${skin}`);
     const command = five.prefer.find((name) => planned.wanted.includes(name));
-    if (command !== undefined) own.set(five.scan, command);
+    if (command !== undefined && five.scan !== undefined) own.set(five.scan, command);
+    if (command !== undefined && five.scan === undefined) fifthUnbound = [command];
   }
-  // And what Logitech stores with a send list and binds to no key of this keypad: Teletext on any device, and a
-  // television's Back where the setup holds another device, `TELEVISION_STORED_UNBOUND`.
+  // And what Logitech stores with a send list and binds to no key of this keypad: Teletext on any device, a
+  // television's Back where the setup holds another device, `TELEVISION_STORED_UNBOUND`, and its fifth favourite
+  // command on a keypad without that key.
   const ownNames = new Set(own.values());
   const storedUnbound = [...STORED_UNBOUND,
-    ...(type === TELEVISION_TYPE && request.alone !== true ? TELEVISION_STORED_UNBOUND : [])];
+    ...(type === TELEVISION_TYPE && request.alone !== true ? TELEVISION_STORED_UNBOUND : []), ...fifthUnbound];
   const unbound = storedUnbound.filter((name) => planned.wanted.includes(name) && !ownNames.has(name));
   // The channel tuning's finish, whose one block copy goes in beside the digits' below; asked here, before anything
   // is composed, so that a device it is refused for is refused with nothing done.

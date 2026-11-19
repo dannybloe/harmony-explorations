@@ -628,8 +628,9 @@ version 2 the model's build does not read is listed naming the model, since the 
 **Held to what the model's build refuses that only the person can settle**, by the rules the build refuses by,
 [`Family.buildRefusals`](config-types.md#family), in the build's words: favourite channels a family writes none of, a screen entry of a command
 its device's own screen does not show, a screen entry's label its activity's screen cannot draw or its device's own
-screen draws for another command too, a device key that leaves a long press alone and Watch TV with no device to end
-in, each where the family's build refuses it. Beside them the family's notes, which stop nothing: a label not judged
+screen draws for another command too, a device key that leaves a long press alone, favourite channels more than the
+keypad has keys for and Watch TV with no device to end in, each where the family's build refuses it. Beside them the
+family's notes, which stop nothing: a label not judged
 for want of the fonts to draw it in, and a Harmony Touch showing no favourite channels though an activity changes
 channels.
 

@@ -311,7 +311,7 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 7, models: ["harmony-300"],
     test: "packages/config/test/families/harmony-300-350/noscreenfromnothing.test.ts",
-    title: "the test setup cannot be built for the Harmony 300's own skin, so the Harmony 350 build, with event 0xFF bound, is the file for both",
+    title: "the test setup builds for the Harmony 300's own skin as for the 350, every device and long press in the same eight groups, and differs from the 350's build only where the European keypad does",
     bench: [],
   },
   {

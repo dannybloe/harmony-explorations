@@ -412,3 +412,82 @@ test('favourite channels are listed and refused alike where the build writes non
   const h350 = verdicts(written('h350-test'));
   assert.deepEqual(h350, { errors: [], refusal: undefined });
 });
+
+/**
+ * The Harmony 350's reference as a document for the Harmony 300, the European printing, skin 79, the name the
+ * registry gives that skin: the same devices on the same keys and the same favourite channels.
+ */
+function forHarmony300(json: Recipe): Recipe {
+  return {
+    ...json,
+    model: {
+      name: 'Harmony 300',
+      skin: 79,
+    },
+  };
+}
+
+/** `document` with the devices named removed one after another, as a person removes them. */
+function removedInTurn(document: Recipe, names: readonly string[]): Recipe {
+
+  let after = recipe.open(document);
+  for (const name of names) {
+    const device = after.devices.find((one) => one.name === name);
+    assert.ok(device !== undefined, `the document holds ${name}`);
+    after = recipe.remove(after, { device: device.id! }).document;
+  }
+
+  return after;
+
+}
+
+/** The four favourite channels the European Harmony 300's keypad has keys for, of the reference's five on the KPN. */
+const FOUR_FAVOURITES = [{ device: 'KPN', channels: ['1', '2', '3', '666'] }];
+
+/** Each device a document's build holds, by its name in the configuration, with the infrared group it took. */
+function groupsBuilt(document: Recipe): Record<string, number | undefined> {
+
+  const built = buildFromRecipe(recipe.open(document), { builtAt: BUILT_AT, account: ACCOUNT });
+  assert.equal(built.kind, 'configuration');
+  if (built.kind !== 'configuration') return {};
+
+  return Object.fromEntries(devices(parse(built.bytes))
+    .filter((one) => one.name !== undefined)
+    .map((one) => [one.name!, one.group]));
+
+}
+
+test('the Harmony 350\'s test setup for a Harmony 300 builds, televisions and long presses included, and its fifth favourite channel, which the European keypad has no key for, is listed and refused alike', () => {
+  const as300 = forHarmony300(written('h350-test'));
+  const found = verdicts(as300);
+  assert.ok(agree(found), JSON.stringify(found));
+  assert.equal(found.refusal, 'KPN\'s favourite channels: the keypad of skin 79 has 4 favourite keys, one channel each, and 5 channels are given');
+
+  // With the four channels it has keys for, it builds: every device in the group its key and press give it, the long
+  // presses in groups 4 to 7, the two televisions among them.
+  const four: Recipe = { ...as300, favourites: FOUR_FAVOURITES };
+  assert.deepEqual(verdicts(four), { errors: [], refusal: undefined });
+  assert.deepEqual(groupsBuilt(four), {
+    LG_TV: 0, Plasma: 1, Denon: 2, KPN: 3, Knoll: 4, Kodi: 5, Switch: 6, Sony_HT: 7,
+  });
+
+  withoutRule('Harmony 300', /favourite keys/, () => {
+    assert.equal(agree(verdicts(as300)), false);
+  });
+});
+
+test('the Harmony 350\'s test setup for a Harmony 300 with four devices removed builds the four left, the Switch and the Sony HT on their long presses', () => {
+  // The path a person takes: the two televisions removed, which leaves the Kodi and the Knoll alone on their keys and
+  // is listed so, beside the fifth favourite channel; and those two removed as well, which leaves the favourite alone.
+  const twoGone = removedInTurn(forHarmony300(written('h350-test')), ['LG TV', 'Plasma']);
+  assert.ok(agree(verdicts(twoGone), 3), JSON.stringify(verdicts(twoGone)));
+  const fourGone = removedInTurn(twoGone, ['Kodi', 'Knoll']);
+  assert.deepEqual(fourGone.devices.map((one) => one.name), ['Denon', 'KPN', 'Switch', 'Sony HT']);
+  const found = verdicts(fourGone);
+  assert.ok(agree(found), JSON.stringify(found));
+  assert.match(found.refusal ?? '', /^KPN's favourite channels: /);
+
+  const four: Recipe = { ...fourGone, favourites: FOUR_FAVOURITES };
+  assert.deepEqual(verdicts(four), { errors: [], refusal: undefined });
+  assert.deepEqual(groupsBuilt(four), { Denon: 2, KPN: 3, Switch: 6, Sony_HT: 7 });
+});

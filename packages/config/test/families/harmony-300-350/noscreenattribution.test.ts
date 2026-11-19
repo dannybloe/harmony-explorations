@@ -46,7 +46,7 @@
  * | the bench 350 with three devices | 68985 | 68983 | 2, a key map | the empty map of a device with no infrared commands, a Chromecast, which no composer of ours writes: the device composer refuses a device with no power steps |
  * | the bench 350 programmed | 83840 | 83838 | 2, a key map | the same device's empty map |
  * | the Harmony 300 compiled in 2011 | 41234 | 40633 | 601: 597 of lists, 4 of a map | the plain send pair `{7D, 7C}` with no cancel, 79 lists, which section 278 found to be the older compiles' and our send is not; the 300's device key press that switches the pin and selects, two lists; an activity list with no flag, the older shape; two power on lists calling those plain sends; and one favourite key's binding on the television's map |
- * | the bench 300 programmed | 97474 | 97422 | 52: 28 of lists, 24 of maps | the 300's press that selects, four lists; six bindings of the 300's favourite keys, which `FAVOURITE_SCANS` states for the Harmony 350 alone |
+ * | the bench 300 programmed | 97474 | 97438 | 36: 28 of lists, 8 of maps | the 300's press that selects, four lists; two bindings of its Teletext key, scan 11, which no composer of ours binds: the family's key table is the 350's, whose scan 11 is a favourite key |
  *
  * **Unclaimed is 0 on all seven** and on our build: every byte a generator does not write sits in a region a reader
  * knows. **Contested**, a list a second writer gives back as well, is 0 on five and 7 bytes on the two with a channel
@@ -178,7 +178,7 @@ test('on Logitech\'s seven compiles every byte is a generator\'s but parts no co
     h350_three_devices_config: { total: 68985, generated: 68983, carried: { 'raw-6-map': 2 }, unclaimed: 0, contested: 0 },
     h350_programmed_config: { total: 83840, generated: 83838, carried: { 'raw-6-map': 2 }, unclaimed: 0, contested: 0 },
     h300_config: { total: 41234, generated: 40633, carried: { 'slot-10-list': 597, 'raw-6-map': 4 }, unclaimed: 0, contested: 0 },
-    h300_programmed_config: { total: 97474, generated: 97422, carried: { 'slot-10-list': 28, 'raw-6-map': 24 }, unclaimed: 0, contested: 0 },
+    h300_programmed_config: { total: 97474, generated: 97438, carried: { 'slot-10-list': 28, 'raw-6-map': 8 }, unclaimed: 0, contested: 0 },
   });
 });
 
@@ -227,11 +227,12 @@ test('what is left on Logitech\'s compiles is a codeless device\'s empty map and
     lists: { '7d 7c': 79, '1f:e9 1f:ff': 2, '7f 7c 7f 7c 1f:ff': 1, '7f 7c': 2 },
     entries: ['1:8b'],
   });
-  // The programmed Harmony 300: the press that selects on its four device keys, and its favourite keys, scans 8, 9, 11,
-  // 34 and 2 on the KPN's map and 11 on the DVD's, which `FAVOURITE_SCANS` and `FAVOURITE_FIVE` state for skin 104 only.
+  // The programmed Harmony 300: the press that selects on its four device keys, and its Teletext key, scan 11, on the
+  // KPN's map and the DVD's, which the family's key table, the 350's, does not bind. Its four favourite channels, on
+  // scans 8, 2, 9 and 34 of the KPN's map, are keys `FAVOURITE_SCANS` states for skin 79.
   assert.deepEqual(all['h300_programmed_config'], {
     lists: { '1f:e9 1f:ff': 4 },
-    entries: ['1:89', '1:88', '1:8b', '1:82', '1:a2', '3:8b'],
+    entries: ['1:8b', '3:8b'],
   });
 });
 
@@ -312,8 +313,9 @@ test('our build of the test setup from nothing is every byte a generator\'s, non
 });
 
 test('the empty configurations of both models are every byte a generator\'s, the accounting of noscreenempty.test.ts again', () => {
-  // Four bytes longer than 5.1.5 built them, 1101 and 1077: the entry binding event 0xFF, 5.4, the constants' too.
-  for (const [skin, length] of [[104, 1105], [79, 1081]] as const) {
+  // 1105 bytes on both models: the entry binding event 0xFF, the constants' too, and eight infrared groups on the
+  // Harmony 300 as on the 350.
+  for (const [skin, length] of [[104, 1105], [79, 1105]] as const) {
     const a = noScreenAttributedBytes(buildEmptyNoScreenConfiguration({ skin, builtAt: MOMENT }).container);
     assert.equal(a.total, length, `skin ${skin}`);
     assert.equal(sum(a.generated), length, `skin ${skin}`);
