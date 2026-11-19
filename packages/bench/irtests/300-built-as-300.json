@@ -1,0 +1,212 @@
+{
+  "name": "Harmony 300, the test setup built as a Harmony 300",
+  "description": "On the Harmony 300, the European printing. The remote holds lab work/adoption-300/h300-test.json.built.bin: the Harmony 350's test setup with its model set to the Harmony 300, skin 79, built by this project from the document beside it and synced to the unit through its adoption record. Eight devices on the four device keys' short and long presses, Watch TV with the LG TV's and the Denon's inputs, and four favourite channels on the KPN, 1, 2, 3 and 666, on the four keys printed 1 to 4 around TV Input; the key between the lower two, Teletext, holds no favourite on this printing. packages/bench/test/harmony-300-350/builtas300.test.ts derives every step's expectation from that file. Before the run, take the batteries out and put them back, so the remote starts from the state the file seeds: everything off. The remote was used since its write, so without that the power steps start from whatever state it kept. The steps are those of 300-5-3-final.json, which heard 33 of 33 on a file built for the 350's five favourite keys, but for the favourites (31 codes expected here, the fifth favourite's two digits gone): step 11 presses the keys printed 1, 2 and 3, step 12 the key printed 4, and step 13 Teletext. Predicted per step: 1 the LG TV's own VolumeUp and Info; 2 the Knoll chosen, the Denon's VolumeUp and the Knoll's Timer on Up, from infrared group 4; 3 the Plasma's own VolumeUp and Menu; 4 Kodi chosen, the Denon's VolumeUp and Kodi's Exit, from group 5; 5 the Denon's VolumeUp and Info; 6 the Switch chosen, the Denon's VolumeUp and the Switch's Input1 on 1, from group 6; 7 the KPN chosen, the Denon's VolumeUp and the KPN's ChannelPrev; 8 the Sony HT chosen, the Denon's VolumeUp and its Stop, from group 7; 9 the Plasma's PowerOn and then its PowerOff, the PowerOff waiting out the Plasma's 5 s power on delay; the other way round means the remote kept another state; 10 Watch TV from everything off: the LG TV's PowerOn, the Denon's power on (code 26 of this file), the KPN's PowerToggle, and then the Denon's CBL/SAT input, held back by the Denon's 2 s power on delay; wait about fifteen seconds before the next step; Watch TV leaves the remote in the KPN's mode; 11 channels 1, 2 and 3, one KPN digit each (codes 36, 37 and 38); 12 channel 666, the KPN's 6 (code 41) three times, which the monitor may show as one press with repeats; 13 Teletext: nothing, by the file, so anything heard in this step is a finding; 14 the KPN's Channel Up and its 1 (codes 13 and 1); 15 Watch TV again: the LG TV's PowerOff, the Denon's power off (code 27) and the KPN's PowerToggle, and no input. The KPN's digits and the Denon's power codes are expected by their number in this file, since the catalogue gives each name to two codes of the device. A long press is held until the device key flashes; let go earlier it counts as a short press, and the step then sends the short press device's codes: repeat the step and note it. In the favourite block, Favourite 1 is the key printed 1 left of TV Input and Favourite 3 the key printed 3 right of it; the row below is Favourite 2, Teletext and Favourite 4, left to right.",
+  "steps": [
+    {
+      "instruction": "TV → Volume Up → Info",
+      "expect": [
+        {
+          "device": "LG_TV",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "LG_TV",
+          "command": "Info"
+        }
+      ]
+    },
+    {
+      "instruction": "Long press TV → Volume Up → Up",
+      "expect": [
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Knoll",
+          "command": "Timer"
+        }
+      ]
+    },
+    {
+      "instruction": "Cable/Sat → Volume Up → Menu",
+      "expect": [
+        {
+          "device": "Plasma",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Plasma",
+          "command": "Menu"
+        }
+      ]
+    },
+    {
+      "instruction": "Long press Cable/Sat → Volume Up → Exit",
+      "expect": [
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Kodi",
+          "command": "Exit"
+        }
+      ]
+    },
+    {
+      "instruction": "DVD → Volume Up → Info",
+      "expect": [
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Denon",
+          "command": "Info"
+        }
+      ]
+    },
+    {
+      "instruction": "Long press DVD → Volume Up → 1",
+      "expect": [
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Switch",
+          "command": "Input1"
+        }
+      ]
+    },
+    {
+      "instruction": "VCR/Aux → Volume Up → Previous Channel",
+      "expect": [
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "KPN",
+          "command": "ChannelPrev"
+        }
+      ]
+    },
+    {
+      "instruction": "Long press VCR/Aux → Volume Up → Stop",
+      "expect": [
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Sony_HT",
+          "command": "Stop"
+        }
+      ]
+    },
+    {
+      "instruction": "Cable/Sat → Power → Power",
+      "expect": [
+        {
+          "device": "Plasma",
+          "command": "PowerOn"
+        },
+        {
+          "device": "Plasma",
+          "command": "PowerOff"
+        }
+      ]
+    },
+    {
+      "instruction": "Watch TV",
+      "expect": [
+        {
+          "device": "LG_TV",
+          "command": "PowerOn"
+        },
+        {
+          "device": "Denon",
+          "code": 26,
+          "config": "work/adoption-300/h300-test.json.built.bin"
+        },
+        {
+          "device": "KPN",
+          "command": "PowerToggle"
+        },
+        {
+          "device": "Denon",
+          "command": "InputCbl/Sat"
+        }
+      ]
+    },
+    {
+      "instruction": "Favourite 1 → Favourite 2 → Favourite 3",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 36,
+          "config": "work/adoption-300/h300-test.json.built.bin"
+        },
+        {
+          "device": "KPN",
+          "code": 37,
+          "config": "work/adoption-300/h300-test.json.built.bin"
+        },
+        {
+          "device": "KPN",
+          "code": 38,
+          "config": "work/adoption-300/h300-test.json.built.bin"
+        }
+      ]
+    },
+    {
+      "instruction": "Favourite 4",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 41,
+          "config": "work/adoption-300/h300-test.json.built.bin"
+        }
+      ]
+    },
+    {
+      "instruction": "Teletext",
+      "expect": []
+    },
+    {
+      "instruction": "Channel Up → 1",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 13,
+          "config": "work/adoption-300/h300-test.json.built.bin"
+        },
+        {
+          "device": "KPN",
+          "code": 1,
+          "config": "work/adoption-300/h300-test.json.built.bin"
+        }
+      ]
+    },
+    {
+      "instruction": "Watch TV",
+      "expect": [
+        {
+          "device": "LG_TV",
+          "command": "PowerOff"
+        },
+        {
+          "device": "Denon",
+          "code": 27,
+          "config": "work/adoption-300/h300-test.json.built.bin"
+        },
+        {
+          "device": "KPN",
+          "command": "PowerToggle"
+        }
+      ]
+    }
+  ]
+}

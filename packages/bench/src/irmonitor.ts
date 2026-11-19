@@ -89,6 +89,9 @@ export const BENCH_CONFIGS: readonly string[] = [
   // The bench Harmony 300's own configuration, the four devices Logitech's service put on it, written back
   // unchanged over the file protocol, and the bench test of that write.
   'h300_programmed_config',
+  // The test setup built as a Harmony 300, four favourite keys, which the bench Harmony 300 holds since its sync
+  // through its adoption record: by path, since it is the built file beside its document and no lab table names it.
+  'work/adoption-300/h300-test.json.built.bin',
 ];
 
 /**
