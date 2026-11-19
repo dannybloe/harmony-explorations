@@ -34,6 +34,7 @@ import { readFileSync } from 'node:fs';
 
 import { buildFromRecipe, NotBuiltError, recipe, type BuildSources, type Recipe, type RecipeModel } from '@freeharmony-sdk/config/node';
 import { BENCH_MODELS, type BenchModel } from '@freeharmony-sdk/base/requirements';
+import { modelForSkin } from '@freeharmony-sdk/base';
 import { readVersion } from '@freeharmony-sdk/usb';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 import { ReadError, readConfig, type ReadProgress } from '../../src/index.ts';
@@ -275,6 +276,51 @@ test('a sync is built for a model exactly where a sync of its document to a pret
     'harmony-touch': 'written',
     'harmony-elite': 'no family',
     'harmony-hub': 'no family',
+  });
+
+});
+
+test('a document of a European printing syncs as its model\'s does, the write path chosen by the model and not by the printing\'s name', async () => {
+
+  // Every printing of every model whose sync is built, by the name its skin carries: "Harmony 600 EMEA" for skin 73.
+  // The write paths are keyed by the model's name, so a gate that asked by the printing's own name refused every
+  // European unit before it was opened, while every check after it already went by the skin.
+  const printings = BENCH_MODELS
+    .filter((model) => model.name !== TOUCH.name)
+    .filter((model) => syncIsBuilt({ name: model.name, skin: model.skins[0]! }))
+    .flatMap((model) => model.skins.map((skin) => ({ name: `Harmony ${modelForSkin(skin)!.name}`, skin })));
+
+  // The control that the list holds the printings the gate refused: names that are not the model's own.
+  assert.deepEqual(
+    printings.map((one) => one.name),
+    [
+      'Harmony One', 'Harmony One EMEA', 'Harmony 600', 'Harmony 600 EMEA',
+      'Harmony 650', 'Harmony 650 EMEA', 'Harmony 700', 'Harmony 700 EMEA',
+    ],
+  );
+
+  // Each printing's sync gets past the gate and runs to the end. Two printings have no build yet, and each is refused
+  // in the build in its own words rather than at the gate: the European One, whose layout is skin 54's alone since
+  // skin 59 numbers its first codes otherwise, and the European 700, whose empty configuration is built for skin 66.
+  const ends: Record<string, string> = {};
+  for (const asked of printings) {
+    const document = recipe.create(asked);
+    const ended = await run(document, pretendRemote({ model: document.model }), { sources: SOURCES });
+    ends[asked.name] = ended.outcome.result === 'written'
+      ? 'written'
+      : `${ended.outcome.result}: ${ended.outcome.message ?? ''}`;
+    if (ended.outcome.result === 'written') assert.equal(syncIsBuilt(document.model), true, asked.name);
+  }
+
+  assert.deepEqual(ends, {
+    'Harmony One': 'written',
+    'Harmony One EMEA': 'refused: a Harmony One of ours is laid out for skin 54, not skin 59',
+    'Harmony 600': 'written',
+    'Harmony 600 EMEA': 'written',
+    'Harmony 650': 'written',
+    'Harmony 650 EMEA': 'written',
+    'Harmony 700': 'written',
+    'Harmony 700 EMEA': 'refused: an empty configuration is built for the Harmony 600, 650 and 700, not skin 69',
   });
 
 });

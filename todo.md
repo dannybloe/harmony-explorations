@@ -133,6 +133,7 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
   - [x] 5.4.7 The Harmony Touch adopted by a sync that changes nothing (decision 47) and synced through its record, built against the pretend Touch (`adoptTouch`, keeper `adopted-document`); the backup is the six documents by address and tag with a body only for what was handed up, so a put back of a document it holds no body of is not possible
   - [x] 5.4.8 Decide whether a sync through a record refuses a unit on the bench's own list, which the libraries cannot tell since those identities live in the lab: no, a practice of the bench and not code (decision 47)
   - [x] 5.4.9 At the bench: the Harmony Touch adopted and a document synced to it through its record, then synced again through the record the sync returned
+  - [ ] 5.4.10 The European Harmony One (skin 59) and Harmony 700 (skin 69): their build is refused while `capabilitiesOf` answers `builds` and `syncIsBuilt` true for them; build them, or answer false until then
 
 ## 6. Finding devices, and the device library
 

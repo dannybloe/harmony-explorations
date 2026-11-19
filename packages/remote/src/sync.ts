@@ -1830,13 +1830,29 @@ export function adoptionAnswer(asked: {
 const TOUCH_SYNC_MODELS: readonly string[] = ['Harmony Touch'];
 
 /**
- * Whether a write path behind `syncDocument` takes a document of the model, by the name the document gives it: the
- * Harmony Touch's answered sync, `TOUCH_SYNC_MODELS`, or a write into flash, `CONFIG_WRITE_MODELS`. The one place
- * this is decided, so `syncDocument`'s refusal and `syncIsBuilt` cannot come apart; both read the two lists the write
- * paths already keep, and add none of their own.
+ * The name the write paths know a document's model by: the model's own, which a European printing shares with the
+ * model it is a printing of, "Harmony 600" for a document that says "Harmony 600 EMEA", skin 73. Asked by the skin
+ * the registry chooses for the document's model, as every check after this one asks, and the document's own name
+ * where the registry chooses none.
  */
-function writePathTakes(model: string): boolean {
-  return TOUCH_SYNC_MODELS.includes(model) || Object.hasOwn(CONFIG_WRITE_MODELS, model);
+function writeModelName(model: RecipeModel): string {
+  try {
+    return capabilitiesOf(chooseByModel(model).skin)?.name ?? model.name;
+  } catch (error) {
+    if (error instanceof NoFamilyError) return model.name;
+    throw error;
+  }
+}
+
+/**
+ * Whether a write path behind `syncDocument` takes a document of the model, by the model's own name,
+ * `writeModelName`: the Harmony Touch's answered sync, `TOUCH_SYNC_MODELS`, or a write into flash,
+ * `CONFIG_WRITE_MODELS`. The one place this is decided, so `syncDocument`'s refusal and `syncIsBuilt` cannot come
+ * apart; both read the two lists the write paths already keep, and add none of their own.
+ */
+function writePathTakes(model: RecipeModel): boolean {
+  const name = writeModelName(model);
+  return TOUCH_SYNC_MODELS.includes(name) || Object.hasOwn(CONFIG_WRITE_MODELS, name);
 }
 
 /**
@@ -1856,7 +1872,7 @@ function writePathTakes(model: string): boolean {
  */
 export function syncIsBuilt(model: RecipeModel): boolean {
 
-  if (!writePathTakes(model.name)) return false;
+  if (!writePathTakes(model)) return false;
 
   // The skin the build would be chosen by, so the answer is the one the build gives for this document's model. A
   // name and skin the registry refuses build nothing, and a sync of them ends refused.
@@ -2052,14 +2068,15 @@ async function syncAttachedTouch(request: SyncRequest, remote: AttachedRemote): 
 export async function syncDocument(request: SyncRequest): Promise<SyncOutcome> {
   const remote = request.remote;
   const model = request.document.model.name;
+  const known = writeModelName(request.document.model);
   // The path is chosen by the document's model: a Touch's document to a Touch's path, which refuses a remote that
   // enumerates as another model, and so on for flash. Which remote is attached never chooses the path, so a document
   // is never handed to a write path that was not built for it, and a pretend remote takes the same path.
-  const documents = TOUCH_SYNC_MODELS.includes(model);
+  const documents = TOUCH_SYNC_MODELS.includes(known);
   // A model no write path takes, the question `syncIsBuilt` asks too. The Harmony 885 is written by
   // `writeConfiguration` and built from no document yet, which its build says; the Harmony 300 and 350 are written
   // by a path of their own, not behind this function yet, so a pretend remote of theirs refuses as an attached one does.
-  if (!writePathTakes(model)) {
+  if (!writePathTakes(request.document.model)) {
     throw new NotBuiltError(`syncDocument for ${remote.kind === 'pretend' ? 'a pretend' : 'an attached'} ${model}`, 79);
   }
   if (remote.kind === 'pretend') return syncPretend(request, remote, documents);
