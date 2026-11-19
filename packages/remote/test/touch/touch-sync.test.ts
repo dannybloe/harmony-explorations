@@ -645,7 +645,7 @@ describe('the script', () => {
 
     const both = script(['--document', document, '--unchanged'], lab);
     assert.equal(both.status, 1);
-    assert.match(both.out, /one of --unchanged, --set <lab folder> or --document <lab file>, not two and not none/);
+    assert.match(both.out, /one of --unchanged, --set <lab folder>, --document <lab file> or --adopt, not two and not none/);
     const away = script(['--document', outsideDocument, '--account', bare], lab);
     assert.equal(away.status, 1);
     assert.match(away.out, /the document .* is not inside the lab/);

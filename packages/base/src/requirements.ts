@@ -1199,7 +1199,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   'harmony-touch': {
     1: open(MODEL, 'No route reads the Touch\'s stored documents back; the firmware\'s put and request route is read but has never been sent.'),
     5: open(FAMILY, 'answerTouchSync delivers and the remote commits and runs it, but no library step verifies afterwards; the hash check is a script\'s.'),
-    6: open(BENCH, 'A Touch never seen is adopted by a sync that changes nothing, its record the documents it asked for by address and tag and the ones it handed up whole, and synced through that record only, refused where it reports another tag or hands up a change, tested against a stand in; no unit has been adopted and synced at the bench, and the record holds no copy of a document it did not hand up.'),
+    6: open(BENCH, 'A Touch never seen is adopted by a sync that changes nothing, its record the documents it asked for by address and tag and the ones it handed up whole, and synced through that record only, refused where it reports another tag or hands up a change, tested against a stand in; the bench unit was adopted and synced through its record twice, docs/test-notes/harmony-touch.md, and no bench run test pins it yet; the record holds no copy of a document it did not hand up.'),
     7: open(FAMILY, 'The gate refuses sets the remote would mishandle and names each, but nothing refuses more than the 15 devices Logitech states.'),
     8: open(SHARED, 'The hand over keeps what the remote hands up and stops on a clash, but offers no keep or discard choice.'),
     10: open(SHARED, 'Devices are built from catalogue entries and heard, but the builder takes the entry\'s one code set and offers no version choice.'),

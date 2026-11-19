@@ -922,6 +922,28 @@ through a hub, with no flag set. Predicted before the read: the text `usb`, sinc
 `packages/usb/test/touch/touch-power-read.test.ts` holds the bytes. **Not read on this unit**: any other source, a
 charger, the cradle, or a port that gives `usb_charge`.
 
+## Adopted and synced through its record
+
+On 19 November 2026, the door an application writes a user's own Touch through, decision 47, tried on the bench unit
+by `touch-sync.ts --adopt` and `--adopted touch`, a person at the bench. The unit held the set built from nothing in
+its earlier form, as the runs of 16 November left it. In order, each read before the next:
+
+| what | result |
+|---|---|
+| `getconfighash` | 200, equal to the last read of 16 November, `reads/20261119T0954Z-touch-confighash`; the unit matched its record |
+| `--adopt`, no `--commit` | the Touch enumerated, nothing opened |
+| `--adopt --commit` | the identity file read and matched against `units/touch.txt` before anything acted; power source `usb`; the hand over handed up nothing; eight request lists, every document, favourites document and picture answered 304, and the finish. The record kept as `adopted/touch.json`: the six documents by address and tag, none with a body, `reads/20261119T0957Z-touch-adopt` |
+| `--document --adopted touch`, no `--commit` | the test setup, the repository's reference copied into the lab's `work/adoption-touch/`, built into 6 documents and 2 pictures the gate passes; power source `usb` |
+| `--document --adopted touch --commit` | compared with the record before anything was delivered; the hand over handed up nothing; the device list and the key maps answered 200, the other four documents, three more and ten pictures 304, and the finish; written. The record the sync returned kept in place of the first, the first beside it, its written part holding the two delivered documents whole, `reads/20261119T1007Z-touch-sync-document` |
+| off the cable | the activities there and the devices answering, by the word of the person at the bench |
+| a second dry run and `--commit` through the returned record | every request answered 304 and the finish; written, and the record it returned identical to the one before, `reads/20261119T1018Z-touch-sync-document` |
+
+**What it shows**: a Touch adopted by a sync that changes nothing, the remote compared with its record before a sync
+delivers, and the record a sync returns describing the remote well enough for the next sync to pass its comparison.
+**What it does not show**: either refusal on a unit, a Touch changed on its own screens or by another computer since
+its record, which the stand in tests cover; and a put back from the record, which holds no body of the four documents
+answered unchanged. The unit was left on the test setup in the document shape every remote shares.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been
