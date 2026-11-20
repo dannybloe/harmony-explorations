@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 38, of which 19 its own or its family's work, 9 the FHSDK's work alone and 10 a run on a unit alone.
+Open: 37, of which 19 its own or its family's work, 9 the FHSDK's work alone and 9 a run on a unit alone.
 
 ## The whole configuration
 
@@ -54,7 +54,7 @@ Open: 38, of which 19 its own or its family's work, 9 the FHSDK's work alone and
 - [ ] R33 Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. (waits on its family)
 - [ ] R37 Make a named sequence with pauses and put it on a key or the screen, within what the remote survives. (waits on its family)
 - [ ] R38 Give a key a second command when held. (waits on its family)
-- [ ] R39 Put devices on the device keys, a short and a long press each. (waits on a run on a unit)
+- [x] R39 Put devices on the device keys, a short and a long press each.
 - [ ] R43 Draw the remote's face and know which key is which. (waits on the remote itself)
 
 ## Favourites

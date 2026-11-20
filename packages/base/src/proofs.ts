@@ -585,6 +585,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/bench/test/harmony-touch/touch-setup-runs.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
+    requirement: 39, models: ["harmony-300"],
+    test: "packages/bench/test/harmony-300-350/builtas300.test.ts",
+    title: "the four long press steps send from infrared groups 4 to 7, the four favourite keys send the KPN's digits, and Teletext sends nothing",
+    bench: ["docs/test-notes/harmony-300.md#the-recorded-infrared-run"],
+  },
+  {
     requirement: 39, models: ["harmony-350"],
     test: "packages/config/test/families/harmony-300-350/noscreen.test.ts",
     title: "a long press device takes group 4 plus its key's place on all four keys, the group Logitech's compile gives the same device",

@@ -662,7 +662,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 515**, impossible: The 515 has the 525's face, with no device keys; its Devices key opens a list. `reference/remotes/harmony-515/keys.md#every-key-on-the-drawing`.
 * **Harmony 885**, impossible: The 885 has one Device key and a device list, and no device keys. `reference/remotes/harmony-885/keys.md#harmony-885-skin-17`.
 * **Harmony 785**, unknown: The face is drawn, but whether any of the 785's keys picks a device is not read. `reference/remotes/harmony-785/keys.md#harmony-785-keys`.
-* **Harmony 300**, open, waiting on a run on a unit: The device keys selected a device short and another long on the 300 from a recipe naming the Harmony 350; a recipe naming the 300 builds the same long presses, but was not sent to the 300.
+* **Harmony 300**, proven by `packages/bench/test/harmony-300-350/builtas300.test.ts`, "the four long press steps send from infrared groups 4 to 7, the four favourite keys send the KPN's digits, and Teletext sends nothing". Shown on a unit in `docs/test-notes/harmony-300.md#the-recorded-infrared-run`.
 * **Harmony 350**, proven by `packages/config/test/families/harmony-300-350/noscreen.test.ts`, "a long press device takes group 4 plus its key's place on all four keys, the group Logitech's compile gives the same device"; `packages/config/test/recipe/references.test.ts`, "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them". Shown on a unit in `docs/test-notes/harmony-350.md`, `packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts`.
 * **Harmony Touch**, impossible: The Touch has no device keys; its keys and touch zones list none. `reference/remotes/harmony-touch/keys.md#every-key-on-the-drawing`.
 * **Harmony Elite**, unknown: The Elite's keys are not read, so whether it has device keys is not known here.
@@ -760,7 +760,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 515**, unknown: Whether the 515 has favourite channels at all is not checked.
 * **Harmony 885**, open, waiting on the FHSDK and its family: Unit B's own configuration holds favourites, but the toolkit's change of favourite channels is not built and nothing composes a favourite for the 885.
 * **Harmony 785**, open, waiting on the FHSDK and its family: The bench units' configurations hold favourites, but the toolkit's change of favourite channels is not built and nothing composes a favourite for the 785.
-* **Harmony 300**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built; a recipe naming the 300 puts up to four channels on the European keys printed 1 to 4, not sent to the 300, and a 350 build sent one channel from the European Teletext key.
+* **Harmony 300**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built; a recipe naming the 300 puts up to four channels on the European keys printed 1 to 4, heard on the 300 from such a build, and a 350 build sent one channel from the European Teletext key.
 * **Harmony 350**, open, waiting on the FHSDK and its family: Five channels kept as text were heard in order, but the toolkit's change of favourite channels is not built, so none is removed or reordered through it, and names cannot show.
 * **Harmony Touch**, open, waiting on the FHSDK and its family: Adding and reordering were shown in the remote's own favourites documents, but a Touch document states no favourite channel and the toolkit's change of them is not built.
 * **Harmony Elite**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and nothing composes favourite channels for an Elite.
@@ -1080,7 +1080,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 515**, open, waiting on its family: Read progress is shown, but nothing makes a 515 show it is being written.
 * **Harmony 885**, open, waiting on its family and the remote itself: Read progress exists, but the 885 showed nothing during a write, and nothing makes it show one.
 * **Harmony 785**, open, waiting on its family: Read progress is shown, but nothing makes a 785 show it is being written.
-* **Harmony 300**, open, waiting on its family and the remote itself: Neither the read nor the write reports progress, and whether the keys light while writing is not checked.
+* **Harmony 300**, open, waiting on its family and the remote itself: The writer reports each chunk as it goes; whether the keys light while writing is not checked.
 * **Harmony 350**, open, waiting on the remote itself: The writer reports each chunk as it goes; what the remote shows while written is not recorded or offered.
 * **Harmony Touch**, open, waiting on its family and the remote itself: The answerer logs each request list but gives no progress measure, and what the remote shows meanwhile is not recorded.
 * **Harmony Elite**, open, waiting on the remote itself: Nothing is read or written at length on an Elite, so nothing reports progress.
