@@ -209,6 +209,10 @@ R62 to R67. What the remote tells the application about itself.
 R69 to R71. Logitech's own unmodified firmware only, and only on the Harmony 600, 650 and 700 (decision 18).
 
 - [ ] 12.1 Know the firmware state and whether a newer version exists, install a firmware from a file or from Logitech's update service, and bring a stuck remote back, per model that decision 18 allows (R69, R70, R71)
+- [ ] 12.2 After the first release: a remote's firmware saved as a file of its own, on every model the FHSDK supports, cut by the image's own stated length and checked whole so nothing of the owner's configuration is in it; an SDK function, so an application's whole backup of a remote can hold it and the file can be archived
+  - [ ] 12.2.1 Per model, where the firmware sits and what states its length and checksum: the One, 600, 650 and 700 first, then the 525, 515, 555, 885 and 785; the Touch, 300 and 350 need their firmware names read first, which are never opened now
+- [ ] 12.3 After 12.2: firmware fetched for an install from a folder the user names or from a public archive, never shipped with the FHSDK or an application, as the device catalogue is fetched
+- [ ] 12.4 After 12.2: a remote on a firmware build the FHSDK does not write offered a build it does, per model 12.1 installs on; decision 18 is widened when 12.1, 12.3 or this needs it and not before
 
 ## 13. Logitech's service
 
