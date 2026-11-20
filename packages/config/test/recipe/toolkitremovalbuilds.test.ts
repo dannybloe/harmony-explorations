@@ -31,8 +31,10 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { slow } from '@freeharmony-sdk/lab';
+import { proves } from '@freeharmony-sdk/testkit/proof';
 import '../../src/support/resources.node.ts';
 import {
+  activities,
   buildFromRecipe,
   chooseByModel,
   ComposeError,
@@ -235,3 +237,35 @@ for (const [model, reference, refusedAtTheLast] of [
     assert.equal(builds, order.length - refusedAtTheLast + document.activities.length);
   });
 }
+
+test('the Harmony One\'s test setup with the Switch and the activity Plasma kijken removed builds without either, the document synced to the spare', () => {
+  proves(13, ['harmony-one'], ['docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit']);
+  proves(26, ['harmony-one'], ['docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit']);
+
+  // The two removals of the bench run, in its order: the device first, which takes the Switch out of Kodi kijken and
+  // marks that activity for the person, then the activity.
+  let document = opened('one-test');
+  const removed = recipe.remove(document, { device: document.devices.find((one) => one.name === 'Switch')!.id! });
+  assert.deepEqual(
+    removed.effects.map((one) => one.message),
+    [
+      'activity Kodi kijken no longer uses Switch',
+      'activity Kodi kijken needs attention: Switch was removed, and no key of the activity does otherwise now',
+    ],
+  );
+  document = removed.document;
+  document = recipe.remove(document, { activity: document.activities.find((one) => one.name === 'Plasma kijken')!.id! }).document;
+
+  assert.deepEqual(recipe.check(document), []);
+  const built = buildFromRecipe(document, { builtAt: BUILT_AT, account: ACCOUNT });
+  assert.equal(built.kind, 'configuration');
+  const c = parse((built as { bytes: Uint8Array }).bytes);
+  assert.deepEqual(
+    devices(c).map((one) => one.name).sort(),
+    ['Denon', 'KPN', 'Kodi', 'LG_TV', 'Plasma', 'Sony_HT'],
+  );
+  assert.deepEqual(
+    activities(c).sort((a, b) => a.activity - b.activity).map((one) => one.name),
+    ['TV kijken', 'Film kijken', 'Muziek', 'Kodi kijken'],
+  );
+});

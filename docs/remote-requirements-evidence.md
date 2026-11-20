@@ -178,7 +178,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R13 Remove a device, and say and settle what happens to the activities and favourites that used it.
 
-* **Harmony One**, open, waiting on a run on a unit: The toolkit removes a device and settles every activity, key, screen entry, step and sequence that used it, tested on the One's reference document; no document a removal returned has been built and sent to the spare.
+* **Harmony One**, proven by `packages/config/test/recipe/toolkitremovalbuilds.test.ts`, "the Harmony One's test setup with the Switch and the activity Plasma kijken removed builds without either, the document synced to the spare". Shown on a unit in `docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit`.
 * **Harmony 600**, open, waiting on a run on a unit: The toolkit's removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it; no document it returned has been built and sent to the 600.
 * **Harmony 650**, open, waiting on a run on a unit: The toolkit removes a device, settles everything that used it and marks each activity that used it, tested on the 650's reference document; no document a removal returned has been built and sent to the 650.
 * **Harmony 700**, open, waiting on a run on a unit: The toolkit's removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it; no document it returned has been built and sent to the 700.
@@ -380,7 +380,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R26 Remove an activity.
 
-* **Harmony One**, open, waiting on a run on a unit: The toolkit removes an activity with its sequences, tested on the One's reference document, and a document without its last activity builds, held by the tests of an activity switched off; no such build has been sent to the spare.
+* **Harmony One**, proven by `packages/config/test/recipe/toolkitremovalbuilds.test.ts`, "the Harmony One's test setup with the Switch and the activity Plasma kijken removed builds without either, the document synced to the spare". Shown on a unit in `docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit`.
 * **Harmony 600**, open, waiting on a run on a unit: The toolkit removes an activity with its sequences, the same call for every model, and a document without its last activity builds, held by the tests of an activity switched off; no such build has been sent to the 600.
 * **Harmony 650**, open, waiting on a run on a unit: The toolkit removes an activity with its sequences, and a 650 document without its last activity builds, held by the tests of an activity switched off; no such build was shown on the 650.
 * **Harmony 700**, open, waiting on a run on a unit: The toolkit removes an activity from any document, and a setup lacking one activity ran on the 700, but no document a removal returned has been built and sent to it.

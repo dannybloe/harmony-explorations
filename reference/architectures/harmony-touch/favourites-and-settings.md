@@ -263,7 +263,12 @@ in braces, and the Roku, Sonos and Heos ones[^t-touch-favourites-firmware]. On t
 tuning device's document the only one asked for, though every device carries a profile
 address[^t-touch-favourites]. **With no activity none is asked for**, measured with a set whose lists were all empty, and
 a commit keeps only what its sync asked for, so by the reading such a set drops every favourites document the remote
-held, [answering a sync](answering-a-sync.md#the-smallest-set-of-documents)[^t-touch-empty].
+held, [answering a sync](answering-a-sync.md#the-smallest-set-of-documents)[^t-touch-empty]. **The same holds with
+activities and none of them a favourites activity**: a set whose one favourites activity was left out, another activity
+still changing channels with the same device, was asked for no favourites document, and after its commit the remote
+offered no favourites anywhere; a later set that held the three documents was asked for each and showed them
+again[^t-touch-no-favourites-activity]. Whether the stored documents themselves are deleted was not
+read[^unchecked].
 
 **On a Touch synced through a computer all three kinds are asked for without an entity tag, every time**: the
 remote's screens ask for them, read each document's file before its tag, and during a sync read files from the
@@ -431,6 +436,8 @@ to the remote in the sync measured carried the field[^t-touch-favourites].
 [^t-touch-favourites-of-ours]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-favourites-runs.test.ts)
 [^t-touch-settings-of-ours]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-settings-runs.test.ts)
 [^t-touch-settings-defaults]: Stated by Logitech, by their service. [The test](../../../packages/config/test/families/harmony-touch/touch-setting-defaults.test.ts)
+[^t-touch-no-favourites-activity]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-no-favourites-activity.test.ts)
+
 [^t-touch-empty]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-empty-runs.test.ts)
 [^t-touch-from-nothing]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-from-nothing-runs.test.ts)
 [^t-touch-empty-reading]: Read in the firmware. [The test](../../../packages/config/test/families/harmony-touch/touch-empty.test.ts)

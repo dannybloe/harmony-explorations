@@ -402,3 +402,21 @@ was read first and matched the lab's `units/one_spare.txt`.
 
 Two lessons for the bench, both about the session and not about the remote: a write is never run under a watcher that
 can stop it, and a dry run between a stopped write and its rerun must not change which moment the rerun builds at.
+
+### A device and an activity removed through the toolkit
+
+On 20 November 2026, on the spare, through its adoption record. The document was the test setup it held, with the
+device Switch and then the activity Plasma kijken removed by the toolkit's `remove`: the removal took the Switch out
+of Kodi kijken and marked that activity as needing attention, and the check listed nothing. The document and its
+journals are the lab's `work/removal-one/`.
+
+| step | outcome |
+|---|---|
+| dry run, `write-config.ts --document one-removed.json --adopted one_spare` | a configuration of 906468 bytes; 14 blocks to write, every one matching the record's copy first |
+| the committed sync | all 14 blocks written, the whole configuration read back byte for byte, the remote restarted, and the record it returned kept in place of the one before |
+| on the remote, by eye | the activity list without Plasma kijken, Kodi kijken alone on its second page; the device list without the Switch |
+| the bench run, `irtests/done/one-removal.json` | 6 of 6 expectations held: Kodi kijken from everything off sent the LG's power on, Kodi's power and the LG to HDMI 3, three codes and none of the Switch, where the setup before also sent the Switch's power and input; volume up sent the LG's; Off sent the LG's power off and Kodi's power |
+
+The run is the lab's `reads/20261120T155933Z-ir-test-spare-harmony-one-a-device-and-an-activity-removed-through-the-toolkit.json`.
+`packages/config/test/recipe/toolkitremovalbuilds.test.ts` makes the same two removals and holds what the build then
+holds. **Not shown**: the keys of Kodi kijken beyond volume, and the other three activities, which were not started.

@@ -1,0 +1,33 @@
+{
+  "name": "Spare Harmony One: a device and an activity removed through the toolkit",
+  "description": "The test setup with the Switch and the activity Plasma kijken removed by the toolkit's remove, built from the document and synced through the spare's record. Kodi kijken used the Switch and keeps the LG and Kodi. Predicted, from everything off: the activity list holds TV kijken, Film kijken and Muziek on page 1 and Kodi kijken alone on page 2, no Plasma kijken; Kodi kijken sends the LG's power on, Kodi's power and the LG to HDMI 3, and no code of the Switch, where before it also sent the Switch's power and Input 2; its device list shows no Switch; volume is the LG's; Off sends the LG's power off and Kodi's power.",
+  "steps": [
+    {
+      "instruction": "Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Activities → page 2 → Kodi kijken, wait until the remote is done",
+      "expect": [
+        { "device": ["LG TV", "LG_TV", "LG", "TV"], "command": "PowerOn" },
+        { "device": "Kodi", "command": "PowerToggle" },
+        { "device": ["LG TV", "LG_TV", "LG", "TV"], "command": "InputHdmi3" }
+      ]
+    },
+    {
+      "instruction": "Volume up",
+      "expect": [
+        { "device": ["LG TV", "LG_TV", "LG", "TV"], "command": "VolumeUp" }
+      ]
+    },
+    {
+      "instruction": "Devices (bottom right), page through the list"
+    },
+    {
+      "instruction": "Off, wait until the remote is done",
+      "expect": [
+        { "device": ["LG TV", "LG_TV", "LG", "TV"], "command": "PowerOff" },
+        { "device": "Kodi", "command": "PowerToggle" }
+      ]
+    }
+  ]
+}

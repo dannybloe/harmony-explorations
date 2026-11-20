@@ -411,6 +411,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/bench/test/harmony-touch/touch-removal-runs.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
+    requirement: 13, models: ["harmony-one"],
+    test: "packages/config/test/recipe/toolkitremovalbuilds.test.ts",
+    title: "the Harmony One's test setup with the Switch and the activity Plasma kijken removed builds without either, the document synced to the spare",
+    bench: ["docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit"],
+  },
+  {
     requirement: 20, models: "every",
     test: "packages/config/test/infrared/pronto.test.ts",
     title: "a Pronto header states the carrier as a count and the sections as pairs",
@@ -523,6 +529,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/config/test/families/harmony-touch/touch-removal.test.ts",
     title: "taking out an activity and a device takes out everything naming them and changes nothing else",
     bench: ["packages/bench/test/harmony-touch/touch-removal-runs.test.ts", "docs/test-notes/harmony-touch.md"],
+  },
+  {
+    requirement: 26, models: ["harmony-one"],
+    test: "packages/config/test/recipe/toolkitremovalbuilds.test.ts",
+    title: "the Harmony One's test setup with the Switch and the activity Plasma kijken removed builds without either, the document synced to the spare",
+    bench: ["docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit"],
   },
   {
     requirement: 29, models: ["harmony-600"],

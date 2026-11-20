@@ -952,6 +952,32 @@ delivers, and the record a sync returns describing the remote well enough for th
 its record, which the stand in tests cover; and a put back from the record, which holds no body of the four documents
 answered unchanged. The unit was left on the test setup in the document shape every remote shares.
 
+## No activity showing the favourites
+
+On 20 November 2026, the case decision 46 leaves a person in, on the bench unit, a person at the bench. The document
+was the test setup the unit held, with Watch TV, the activity that showed the favourite channels, switched off through
+the toolkit's `setActivity`; the toolkit said no activity shows them while it is off, and the check added a note that
+Switch Box, which changes channels with the same device, could. The lab's `work/no-favourites-touch/`.
+
+| what | result |
+|---|---|
+| `--document --adopted touch`, no `--commit` | built into 6 documents and 2 pictures the gate passes, Watch TV left out; power source `usb` |
+| `--document --adopted touch --commit` | the unit matched its record; the hand over handed up nothing; four request lists where a full sync has eight: the six documents, an empty list, two pictures, the finish. **No favourites document was asked for.** Written, and the record the sync returned kept, `reads/20261120T1624Z-touch-sync-document` |
+| off the cable, by eye | Watch TV gone and the other four activities there; Switch Box started and worked, and offered no favourite channels; no favourites anywhere on the remote |
+| the put back, `--set work/no-favourites-touch/back --commit` | the test setup's six documents and two pictures as the last sync through the record built them, with the three favourites documents and seven station logos of the put back of the empty configuration; eight request lists, the three favourites documents asked for one after the other and ten pictures; finished, `reads/20261120T1629Z-touch-sync-set` |
+| off the cable, by eye | Watch TV back, opening on the favourite channels with their logos |
+| `--adopt --force --commit` | the sync that changes nothing, eight request lists, finished; the record replaced, since the put back went around it, `reads/20261120T1630Z-touch-adopt` |
+
+**What it shows**: a set with activities and none showing the favourites makes the remote ask for no favourites
+document, and after its commit the remote offers no favourites, as the reading of the empty configuration's run said
+of a set with no activity at all; and a put back that carries the three documents brings them back. **What it does
+not show**: that the documents were deleted from the remote's storage, which nothing read; what a put back answering
+304 for them would leave, which was not tried; and the pictures, which were not looked into. **What follows for the
+libraries**: a sync through a record keeps no body of a favourites document, so a person who switches that activity
+off and on again through an application gets their favourites back only from somewhere that still holds them; that
+is open, `todo/todo-harmony-touch.md`. `packages/config/test/families/harmony-touch/touch-no-favourites-activity.test.ts`
+holds the same change against what the codec says the remote asks for.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been

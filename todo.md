@@ -115,8 +115,8 @@ R76 to R78, and R12, R25 and R60, which are functions on a recipe and nothing el
   - [ ] 4.5.5 Plan 019's undecided proposals decided: the Touch's favourites, pictures of the person's own, an activity's icon and help, the Touch's beyond Logitech items, the language, a record per remote (plan 019, 4, 5, 7 to 10)
 - [ ] 4.6 At the bench, when the remotes are to hand
   - [ ] 4.6.1 Harmony 350: a set whose Watch TV has no device changing channels, sent and its keys pressed, to learn which map it ends in; then its build follows decision 44 or the refusal stays with that reason
-  - [ ] 4.6.2 Spare Harmony One: a device and an activity removed through the toolkit, built, synced and heard, so R13 and R26 are met on it
-  - [ ] 4.6.3 Harmony Touch: a set with no activity marked for the favourite channels synced and taken (decision 46)
+  - [x] 4.6.2 Spare Harmony One: a device and an activity removed through the toolkit, built, synced and heard, 6 of 6, so R13 and R26 are met on it (`docs/test-notes/harmony-one.md`)
+  - [x] 4.6.3 Harmony Touch: a set with no activity marked for the favourite channels synced and taken (decision 46): the remote asked for no favourites document and offered none afterwards, and a put back carrying the three brought them back (`docs/test-notes/harmony-touch.md`)
   - [x] 4.6.4 Harmony 650: a set built from its document with activities named Muziekzender and Klassiek Muziek beside Muziek and TeletextSubtitle on an activity's screen, written, its start up screens, activity menu and two line label seen as the file draws them (4.1.1, 4.1.2)
 
 ## 5. Sync for an application

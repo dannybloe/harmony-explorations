@@ -121,6 +121,7 @@ Open: 37, of which 18 its own or its family's work, 9 the FHSDK's work alone and
 Work for the Harmony Touch that no requirement above names, written by hand and kept when the list is regenerated.
 
 The open items of the Touch track, `todo/done/todo-touch.md`, which is archived with its ticked items; the numbers are that track's.
+- [ ] A sync that leaves no activity showing the favourite channels makes the remote drop its favourites, and nothing an application holds can give them back: the adoption record keeps no body of a favourites document and a sync answers a request for one with 304. Decide what a sync does there, warn before it, keep the three documents in the record, or both (`docs/test-notes/harmony-touch.md`, "No activity showing the favourites")
 
 ### 10. After the finish line
 
