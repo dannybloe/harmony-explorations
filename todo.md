@@ -71,10 +71,10 @@ waits on the FHSDK alone is ticked by the chapters below, which do that work onc
   - [x] 2.3.14 A new activity's screen list on a Touch: its number pad and the favourites are derived, the rest starts empty for the person to fill, since no rule over the devices' commands came near the one sample
   - [x] 2.3.15 An activity is never invalid and no role is required, decision 44: a removal marks each activity that used the device as needing attention, with every press it changed, and the activity is still synced; an application clears the mark; an activity switched off is left out of a build and a sync, which say so
 - [x] 2.4 A pretend remote an application reads and syncs against with nothing attached, its progress and its failures included (R80)
-- [ ] 2.5 What an application asks of the FHSDK that no contract covers, gone through against the requirements once the skeleton stands
+- [x] 2.5 What an application asks of the FHSDK that no contract covers, gone through against the requirements once the skeleton stands
   - [x] 2.5.1 A message an application shows carries no bench command line: after a Harmony Touch sync that acted on the remote, the way back is a state the outcome names
   - [x] 2.5.2 A failure's words name the phase it happened in: a read back that differs is not a write that stopped part way
-  - [ ] 2.5.3 Whether a pretend remote is among the remotes an application lists, and whether reading a Harmony Touch's documents off the remote is a contract, since none exists; a pretend Touch holds the document and not the set it was sent, and nothing reads it back
+  - [x] 2.5.3 Whether a pretend remote is among the remotes an application lists, and whether reading a Harmony Touch's documents off the remote is a contract: decided, a pretend remote is made by the application and never listed among attached ones, and reading what a remote holds is a contract on every supported model, built with the take over, 14.2.1
   - [x] 2.5.4 What a sync does to an activity that is running: Logitech's client asks nothing before a sync and tells the person afterwards to switch every device off before starting an activity; tried once on the bench Harmony Touch, and what an application says to a person follows from it: the Touch kept the activity running and Off still switched its devices off, so an application has nothing to say there; a sync that changes the running activity itself is not checked
   - [x] 2.5.5 An activity that cannot work at all, such as one with no device: decided as no device, no activity, decision 44; built as one rule for every model, left out of a build and a sync like a switched off one with the reason `no-device`, noted by the check, not counted against the limit
   - [x] 2.5.6 The check takes a few hundred milliseconds a call, since judging a name means drawing it, and judges no name when an application has supplied no fonts: what an application that checks on every edit needs: measured, a check after the first costs about 11 ms on a Harmony One, 60 to 150 ms on a 600, 650 and 700 and under a millisecond on a 350 and a Touch, and with no fonts it says names were not judged; making it faster waits until an application feels it
@@ -233,6 +233,8 @@ R2 to R4, R83. A configuration read off a remote or built by us comes back as a 
   - [x] 14.1.6 The same on a Harmony 350, through its adoption record (`docs/test-notes/harmony-350.md`)
   - [x] 14.1.7 The same on a Harmony 300, through its adoption record (`docs/test-notes/harmony-300.md`)
 - [ ] 14.2 A configuration Logitech's software built taken over as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again (R83)
+  - [ ] 14.2.1 What a remote holds read as one function on every supported model: a configuration out of flash is read today; a Harmony Touch's documents and a Harmony 300 or 350's file are read inside an adoption only, and a pretend Touch or 300 or 350 offers no read
+  - [ ] 14.2.2 What was read turned into a document as well as it can be, per model, saying what could not be taken over
 
 ## 15. The Harmony Hub and the Harmony Elite
 
