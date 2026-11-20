@@ -29,6 +29,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import test from 'node:test';
+import { proves } from '@freeharmony-sdk/testkit/proof';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
@@ -60,6 +61,11 @@ function refusedAsItWas(run: AdoptedRun, words: RegExp): void {
 }
 
 test('a committed sync through a record writes each built model and ends with the record of what the remote holds', () => {
+  // Each of these models has a bench unit that was adopted and written through its record, the route tested here.
+  proves(6, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-spare-adopted-and-written-through-its-record']);
+  proves(6, ['harmony-600'], ['docs/test-notes/harmony-600.md#adopted-and-written-through-its-record']);
+  proves(6, ['harmony-650'], ['docs/test-notes/harmony-650.md#adopted-and-written-through-its-record']);
+  proves(6, ['harmony-700'], ['docs/test-notes/harmony-700.md#adopted-and-written-through-its-record']);
   const runs = runAdoptedCommitted([
     { commit: true, then: 'same' },
     { commit: true, model: 'Harmony 600', then: 'later' },

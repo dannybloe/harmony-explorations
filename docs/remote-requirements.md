@@ -81,16 +81,16 @@ Over the 76 requirements that have a status per model. Possible is every one but
 
 | remote | proven | open | unknown | impossible | proven of possible | checklist |
 |---|---|---|---|---|---|---|
-| Harmony One | 15 | 48 | 3 | 10 | 15 of 66 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
-| Harmony 600 | 16 | 48 | 4 | 8 | 16 of 68 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
-| Harmony 650 | 11 | 53 | 3 | 9 | 11 of 67 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
-| Harmony 700 | 15 | 48 | 5 | 8 | 15 of 68 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
+| Harmony One | 16 | 47 | 3 | 10 | 16 of 66 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
+| Harmony 600 | 17 | 47 | 4 | 8 | 17 of 68 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
+| Harmony 650 | 12 | 52 | 3 | 9 | 12 of 67 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
+| Harmony 700 | 16 | 47 | 5 | 8 | 16 of 68 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
 | Harmony 525 | 6 | 50 | 10 | 10 | 6 of 66 | [todo-harmony-525.md](../todo/todo-harmony-525.md) |
 | Harmony 515 | 4 | 52 | 12 | 8 | 4 of 68 | [todo-harmony-515.md](../todo/todo-harmony-515.md) |
 | Harmony 885 | 9 | 53 | 4 | 10 | 9 of 66 | [todo-harmony-885.md](../todo/todo-harmony-885.md) |
 | Harmony 785 | 3 | 59 | 8 | 6 | 3 of 70 | [todo-harmony-785.md](../todo/todo-harmony-785.md) |
-| Harmony 300 | 13 | 33 | 7 | 23 | 13 of 53 | [todo-harmony-300.md](../todo/todo-harmony-300.md) |
-| Harmony 350 | 13 | 35 | 6 | 22 | 13 of 54 | [todo-harmony-350.md](../todo/todo-harmony-350.md) |
+| Harmony 300 | 14 | 32 | 7 | 23 | 14 of 53 | [todo-harmony-300.md](../todo/todo-harmony-300.md) |
+| Harmony 350 | 14 | 34 | 6 | 22 | 14 of 54 | [todo-harmony-350.md](../todo/todo-harmony-350.md) |
 | Harmony Touch | 24 | 38 | 6 | 8 | 24 of 68 | [todo-harmony-touch.md](../todo/todo-harmony-touch.md) |
 | Harmony Elite | 0 | 61 | 9 | 6 | 0 of 70 | [todo-harmony-elite.md](../todo/todo-harmony-elite.md) |
 | Harmony Hub | 0 | 54 | 14 | 8 | 0 of 68 | [todo-harmony-hub.md](../todo/todo-harmony-hub.md) |
@@ -101,17 +101,17 @@ Each remote's open requirements by whose work is missing, every one counted once
 
 | remote | open | its own or its family's work | the FHSDK's work alone | a run on a unit alone |
 |---|---|---|---|---|
-| Harmony One | 48 | 32 | 9 | 7 |
-| Harmony 600 | 48 | 30 | 10 | 8 |
-| Harmony 650 | 53 | 29 | 12 | 12 |
-| Harmony 700 | 48 | 29 | 11 | 8 |
+| Harmony One | 47 | 32 | 9 | 6 |
+| Harmony 600 | 47 | 30 | 10 | 7 |
+| Harmony 650 | 52 | 29 | 12 | 11 |
+| Harmony 700 | 47 | 29 | 11 | 7 |
 | Harmony 525 | 50 | 48 | 2 | 0 |
 | Harmony 515 | 52 | 51 | 1 | 0 |
 | Harmony 885 | 53 | 47 | 5 | 1 |
 | Harmony 785 | 59 | 57 | 1 | 1 |
-| Harmony 300 | 33 | 19 | 9 | 5 |
-| Harmony 350 | 35 | 21 | 10 | 4 |
-| Harmony Touch | 38 | 19 | 8 | 11 |
+| Harmony 300 | 32 | 19 | 9 | 4 |
+| Harmony 350 | 34 | 21 | 10 | 3 |
+| Harmony Touch | 38 | 19 | 9 | 10 |
 | Harmony Elite | 61 | 59 | 1 | 1 |
 | Harmony Hub | 54 | 51 | 2 | 1 |
 

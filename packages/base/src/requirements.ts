@@ -503,7 +503,6 @@ function unknown(why: string, reference: readonly string[] = []): RequirementSta
 const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, RequirementState>>>> = {
   // The Harmony One.
   'harmony-one': {
-    6: open(BENCH, 'A One never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; a bench unit was adopted and written through its record, docs/test-notes/harmony-one.md, and no bench run test pins it yet.'),
     8: open(SHARED_FAMILY, 'Nothing reads back what was changed on the One itself, such as its Options settings, so no change is detected or kept.'),
     10: open(SHARED_FAMILY, 'Catalogue devices compose and were heard, but no code set version can be chosen and inputs chosen through a menu are refused.'),
     11: open(FAMILY, 'Nothing learns on a One, so a device the catalogue lacks cannot be built from taught commands.'),
@@ -567,7 +566,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   },
   // The Harmony 600.
   'harmony-600': {
-    6: open(BENCH, 'A 600 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; a bench unit was adopted and written through its record, docs/test-notes/harmony-600.md, and no bench run test pins it yet.'),
     8: open(SHARED, 'Saved delays are read and cleared on the 600, but nothing compares with the last write or keeps them in a new build.'),
     10: open(SHARED, 'Catalogue devices with commands, power and inputs ran on the 600; choosing a code set version is not offered.'),
     11: open(FAMILY, 'Learning is not built for this family, so a device taught from its original remote cannot be made.'),
@@ -631,7 +629,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   // The Harmony 650.
   'harmony-650': {
     4: open(BENCH, 'The 650 test setup builds to its fingerprint, but no test note records a recipe build running, and the build the remote ran differs.'),
-    6: open(BENCH, 'A 650 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; a bench unit was adopted and written through its record, docs/test-notes/harmony-650.md, and no bench run test pins it yet.'),
     8: open(SHARED, 'The settings store was read once inside a read of the internal pages, but the settings read was never sent to a 650, and nothing detects changes made on the remote or offers keeping or discarding them.'),
     10: open(SHARED, 'Catalogue devices compose and ran on the 650, but nothing lets the user choose between a device\'s code sets.'),
     11: open(FAMILY, 'Teaching commands from an original remote needs learning, and nothing in the FHSDK learns through a 650.'),
@@ -699,7 +696,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   // The Harmony 700.
   'harmony-700': {
     2: open(FAMILY, 'The reader handles the 700\'s compiles, but deviceModeMaps still picks a help screen for their A/V switch, pinned as a fault.'),
-    6: open(BENCH, 'A 700 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; a bench unit was adopted and written through its record, docs/test-notes/harmony-700.md, and no bench run test pins it yet.'),
     8: open(SHARED, 'The settings store reader exists, but the store read was never sent to a 700 and nothing detects changes.'),
     10: open(SHARED, 'Catalogue devices with commands, power and inputs ran on the 700; choosing among a device\'s code set versions is not offered.'),
     11: open(FAMILY, 'Learning is not offered on this model, so a device taught from its original remote cannot be built.'),
@@ -1059,7 +1055,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   // The Harmony 300.
   'harmony-300': {
     2: open(FAMILY, 'Devices and power on delays are read from 300 files, but no library reader says what each key sends.'),
-    6: open(BENCH, 'A 300 never seen is adopted, its identity and configuration file read twice into a record, and written through that record only, the remote compared with the record before the file is opened for writing, tested against stand ins; a bench unit was adopted and synced through its record, docs/test-notes/harmony-300.md, and no bench run test pins it yet.'),
     8: unknown('Whether a Harmony 300 ever changes its own configuration is not known; it has no help to fix delays.'),
     10: open(SHARED, 'Catalogue devices with power and inputs were built and heard on the unit, but no code set version can be chosen.'),
     11: unknown('Whether the 300 can learn is not known, and nothing composes a learned device for this family.'),
@@ -1125,7 +1120,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   // The Harmony 350.
   'harmony-350': {
     2: open(FAMILY, 'The public readers name devices and read 13 of 14 delays; Watch TV and what each key sends are read only through internals.'),
-    6: open(BENCH, 'A 350 never seen is adopted, its identity and configuration file read twice into a record, and written through that record only, the remote compared with the record before the file is opened for writing, tested against stand ins; a bench unit was adopted and synced through its record, docs/test-notes/harmony-350.md, and no bench run test pins it yet.'),
     8: open(SHARED, 'The writer refuses a file it did not write, shown on the unit; keeping or discarding that change is not offered.'),
     10: open(SHARED, 'Catalogue devices compose and were heard on the unit; choosing among a device\'s code set versions is not offered.'),
     11: open(FAMILY, 'Nothing builds a device from commands taught from its original remote on this family.'),
@@ -1192,7 +1186,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   'harmony-touch': {
     1: open(MODEL, 'No route reads the Touch\'s stored documents back: a sync hands up what changed on the remote, and nothing asks it for the set it holds.'),
     5: open(FAMILY, 'answerTouchSync delivers and the remote commits and runs it, but no library step verifies afterwards; the hash check is a script\'s.'),
-    6: open(BENCH, 'A Touch never seen is adopted by a sync that changes nothing, its record the documents it asked for by address and tag and the ones it handed up whole, and synced through that record only, refused where it reports another tag or hands up a change, tested against a stand in; the bench unit was adopted and synced through its record twice, docs/test-notes/harmony-touch.md, and no bench run test pins it yet; the record holds no copy of a document it did not hand up.'),
+    6: open(SHARED, 'A Touch never seen is adopted by a sync that changes nothing and synced through that record only, refused where it reports another tag or hands up a change, on a stand in and twice on the bench unit, docs/test-notes/harmony-touch.md; the record is no full backup, since it holds no copy of a document the remote did not hand up, and nothing reads the stored set off a Touch.'),
     7: open(FAMILY, 'The gate refuses sets the remote would mishandle and names each, but nothing refuses more than the 15 devices Logitech states.'),
     8: open(SHARED, 'The hand over keeps what the remote hands up and stops on a clash, but offers no keep or discard choice.'),
     10: open(SHARED, 'Devices are built from catalogue entries and heard, but the builder takes the entry\'s one code set and offers no version choice.'),

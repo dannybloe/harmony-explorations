@@ -303,6 +303,42 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-885.md#7-november-2026-the-first-whole-configuration-unit-bs-own-restarted"],
   },
   {
+    requirement: 6, models: ["harmony-600"],
+    test: "packages/remote/test/write/sync-adopted.test.ts",
+    title: "a committed sync through a record writes each built model and ends with the record of what the remote holds",
+    bench: ["docs/test-notes/harmony-600.md#adopted-and-written-through-its-record"],
+  },
+  {
+    requirement: 6, models: ["harmony-650"],
+    test: "packages/remote/test/write/sync-adopted.test.ts",
+    title: "a committed sync through a record writes each built model and ends with the record of what the remote holds",
+    bench: ["docs/test-notes/harmony-650.md#adopted-and-written-through-its-record"],
+  },
+  {
+    requirement: 6, models: ["harmony-700"],
+    test: "packages/remote/test/write/sync-adopted.test.ts",
+    title: "a committed sync through a record writes each built model and ends with the record of what the remote holds",
+    bench: ["docs/test-notes/harmony-700.md#adopted-and-written-through-its-record"],
+  },
+  {
+    requirement: 6, models: ["harmony-one"],
+    test: "packages/remote/test/write/sync-adopted.test.ts",
+    title: "a committed sync through a record writes each built model and ends with the record of what the remote holds",
+    bench: ["docs/test-notes/harmony-one.md#the-spare-adopted-and-written-through-its-record"],
+  },
+  {
+    requirement: 6, models: ["harmony-300"],
+    test: "packages/remote/test/write/sync-attached-file.test.ts",
+    title: "through a record each model is written, and the record returned says what it holds; the same document again is written again, a later one moves the record on, and a stale record is refused",
+    bench: ["docs/test-notes/harmony-300.md#adopted-and-the-first-configuration-built-as-a-300-synced-through-its-record"],
+  },
+  {
+    requirement: 6, models: ["harmony-350"],
+    test: "packages/remote/test/write/sync-attached-file.test.ts",
+    title: "through a record each model is written, and the record returned says what it holds; the same document again is written again, a later one moves the record on, and a stale record is refused",
+    bench: ["docs/test-notes/harmony-350.md#adopted-and-synced-through-its-record"],
+  },
+  {
     requirement: 7, models: ["harmony-650", "harmony-700"],
     test: "packages/config/test/compose/composecatalogue.test.ts",
     title: "several devices are refused past the model's device count, under a label already taken, and as an empty list",

@@ -32,6 +32,7 @@
  * control for the first of them.
  */
 import test from 'node:test';
+import { proves } from '@freeharmony-sdk/testkit/proof';
 import assert from 'node:assert/strict';
 
 import { capabilitiesOf } from '@freeharmony-sdk/config';
@@ -87,6 +88,9 @@ test('a committed sync writes the Harmony 300 and 350 to a unit of the list: the
 });
 
 test('through a record each model is written, and the record returned says what it holds; the same document again is written again, a later one moves the record on, and a stale record is refused', () => {
+  // Both models have a bench unit that was adopted and synced through its record, the route tested here.
+  proves(6, ['harmony-300'], ['docs/test-notes/harmony-300.md#adopted-and-the-first-configuration-built-as-a-300-synced-through-its-record']);
+  proves(6, ['harmony-350'], ['docs/test-notes/harmony-350.md#adopted-and-synced-through-its-record']);
   const [same, later, stale] = runFileSyncCommittedAll([
     { commit: true, keeper: 'adopted-file', then: 'same' },
     { commit: true, keeper: 'adopted-file', model: 'Harmony 300', then: 'later' },
