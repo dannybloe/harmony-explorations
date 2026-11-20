@@ -83,6 +83,9 @@ import { withHitPage } from './menus.ts';
 import { grownList } from './menupages.ts';
 import { appendMode } from '../../shared/modes.ts';
 import type { ComposedDeviceNote } from '../family.ts';
+import type { BuildRefusal, Recipe } from '../../recipe/recipe.ts';
+import { ArchiveError } from '../../catalogue/archive.ts';
+import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import {
   HELP_HIT_PARTS, type HitPart, type OneHitPagesPlace, hitPageAreasOf, hitPageRunOf, oneHitPagesPlace, withOneHitPages,
 } from './hitpages.ts';
@@ -232,6 +235,39 @@ export const NOTHING_LINE = 'Nothing to do';
  */
 export const HELP_FIXED_ROWS: readonly string[] = [ATTEMPT_LINE, ATTEMPT_TEXT, FIXED, IF_NOT_TEXT, NOTHING_LINE];
 
+/** The refusal of a chain none of whose devices is sent unasked, in words for the person whose setup it is. */
+export const NO_DEVICE_SENT_UNASKED = 'no device of the setup has separate on and off codes, and the Harmony One\'s '
+  + 'help for a device left on is built only where one has';
+
+/**
+ * **A setup none of whose devices has separate on and off codes**, the one refusal of the power off help a person's
+ * choice of devices alone brings on, in the words `helpScreens` refuses with, for `Family.buildRefusals`: a device is
+ * sent unasked exactly where the catalogue states its power as discrete, `composedHelpDevice`, and a chain with no
+ * such device has a shape only a Dutch compile shows. Says nothing of a setup with no device, whose chain is the two
+ * screens the empty configuration holds, nor of one a device of which the catalogue cannot be read for, which the
+ * build refuses on first.
+ */
+export function oneHelpRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
+
+  if (catalogue === undefined || recipe.devices.length === 0) return [];
+
+  for (const device of recipe.devices) {
+    const at = device.device.indexOf('/');
+    if (at <= 0) return [];
+    let type;
+    try {
+      type = catalogue.driving(device.device.slice(0, at), device.device.slice(at + 1)).power?.type;
+    } catch (error) {
+      if (!(error instanceof ArchiveError)) throw error;
+      return [];
+    }
+    if (type !== 'toggle') return [];
+  }
+
+  return [{ owner: 'document', code: 'not-on-this-model', message: NO_DEVICE_SENT_UNASKED }];
+
+}
+
 /**
  * The template's screens for a chain asking about `devices`, in the order a description lists them: the attempt
  * screen, the "If not" question, then per device its first question, the question after a resend, the first
@@ -270,7 +306,7 @@ export function helpScreens(devices: readonly HelpDevice[]): HelpScreen[] {
   // A chain none of whose devices is sent unasked has no "If not" question: the attempt screen sends nothing and a
   // timer goes on to the first device, as with no device at all. Only the Dutch compile shows it, by the blind
   // reviewer of section 415, so it is refused rather than built in a shape no English compile holds.
-  if (resent === 0) throw new ScreenRecordError('a chain whose devices are none sent unasked holds no "If not" question, a shape no English compile shows');
+  if (resent === 0) throw new ScreenRecordError(NO_DEVICE_SENT_UNASKED);
   const names = devices.map((_, i) => helpScreenNames(i));
   return [
     // The power off lists of every device resent unasked, in the chain's order, then the "If not" question entered.

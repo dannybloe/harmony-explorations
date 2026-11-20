@@ -250,13 +250,33 @@ function firstPowerOffs(c: Container, variable: number): Uint8Array {
 export function activityPowerTargets(
   c: Container, on: readonly number[], keepOn: readonly number[] = [],
 ): { variable: number; value: number }[] {
-  const allOff = allOffList(c);
-  if (allOff === undefined) throw new ComposeError('no single list switches every device off');
   return [
     ...on.map((variable) => ({ variable, value: 1 })),
-    ...allOff.variables.filter((one) => !on.includes(one) && !keepOn.includes(one))
+    ...switchedOffWhenIdle(c).filter((one) => !on.includes(one) && !keepOn.includes(one))
       .map((variable) => ({ variable, value: 0 })),
   ];
+}
+
+/**
+ * The power variables the remote writes 0 into when no activity is left running, in the order it writes them: the
+ * all off list's, `allOffList`, and for a configuration with one device, which has no such list, the one write the
+ * idle record's case queues itself, the form `firstPowerOffs` gives a first device. A configuration whose one
+ * device that case does not switch off, and one with several devices and no single list, is refused, as is one
+ * with no device at all, where no start of ours has been built.
+ */
+function switchedOffWhenIdle(c: Container): number[] {
+  const allOff = allOffList(c);
+  if (allOff !== undefined) return allOff.variables;
+
+  const power = deviceVariables(c).filter((one) => one.property === 'Power').map((one) => one.index);
+  const [only] = power;
+  if (power.length === 1 && only !== undefined) {
+    const record = idleOffRecord(c, only);
+    const queued = record.target === undefined || record.nothing === true ? undefined : caseQueued(c, record.target);
+    if (queued?.opcode === STATE_WRITE_BASE + only && queued.operand === 0) return [only];
+  }
+
+  throw new ComposeError('no single list switches every device off');
 }
 
 /**

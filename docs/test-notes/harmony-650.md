@@ -178,7 +178,9 @@ which in this document happened with Muziekzender ahead of Muziek. Klassiek Muzi
 `Starting Klassiek` over `Muziek`, so both activities' screens say `Muziek`, the reader that names an activity from
 its screens dropped it as the page's chrome, and the build looked its activities up by that name to order the menu.
 The build now finds each activity by the value it was composed with, and the check had nothing to refuse:
-`packages/config/test/families/harmony-600-650-700/activitynameends.test.ts`, on the 600, 650, 700 and One.
+`packages/config/test/families/harmony-600-650-700/activitynameends.test.ts`, on the 600, 650, 700 and One. The
+reader names the shorter activity too since: a string every activity of a menu page draws is one activity's name
+where it is that activity's only candidate, and the same test reads both names back.
 
 ## Where the 650's work is planned
 

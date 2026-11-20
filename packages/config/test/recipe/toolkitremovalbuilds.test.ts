@@ -22,7 +22,7 @@
  * device list's names, and every device id any of the six documents names among the device list's ids.
  *
  * The screen families' builds take seconds each, so their whole paths run in the slow tier; the everyday run holds the
- * Harmony 650 after four removals, one build, and the Harmony 300, 350 and Touch paths whole.
+ * Harmony 650 after four removals and with one device left, two builds, and the Harmony 300, 350 and Touch paths whole.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -209,20 +209,29 @@ test('the Harmony 650\'s test setup with four devices removed builds those that 
   assert.equal(holds(document, 'the Harmony 650 without four devices'), true);
 });
 
-for (const [model, reference] of [
-  ['Harmony One', 'one-test'],
-  ['Harmony 650', 'h650-test'],
-  ['Harmony 700', 'h700-test-bright'],
-  ['Harmony 600', 'h600-five'],
+test('the Harmony 650\'s test setup with every device but one removed builds, its activities started with one device', () => {
+  // With one device the idle record's own case switches it off and no list switches every device off, so an
+  // activity's start reads the device to switch off from that case.
+  let document = opened('h650-test');
+  for (const device of document.devices.slice(0, -1)) document = recipe.remove(document, { device: device.id! }).document;
+  assert.equal(document.devices.length, 1);
+  assert.ok(document.activities.some((one) => one.devices.length > 0), 'an activity still uses the device');
+  assert.equal(holds(document, 'the Harmony 650 with one device'), true);
+});
+
+for (const [model, reference, refusedAtTheLast] of [
+  ['Harmony One', 'one-test', 1],
+  ['Harmony 650', 'h650-test', 0],
+  ['Harmony 700', 'h700-test-bright', 0],
+  ['Harmony 600', 'h600-five', 0],
 ] as const) {
-  // The last two devices stay: with one device left and an activity still using it these builds refuse, since they
-  // switch a lone device off from the idle record's own case and leave no list that switches every device off for an
-  // activity's start to read, and the check does not list it. Not a removal's doing: the same document written whole
-  // is refused alike.
-  test(`the ${model}'s test setup with each device but the last two and then each activity removed in turn: built at every step`, slow(), () => {
+  // The last device stays, so the last step leaves one device and the activities using it. On the Harmony One that
+  // device, the Sony HT, has one code for on and off, and its build refuses a setup with no device of separate on and
+  // off codes, which the check lists in the same words.
+  test(`the ${model}'s test setup with each device but the last and then each activity removed in turn: built or refused as the check says at every step`, slow(), () => {
     const document = opened(reference);
-    const order = document.devices.slice(0, -2).map((one) => one.name);
+    const order = document.devices.slice(0, -1).map((one) => one.name);
     const builds = removedInTurn(document, `the ${model}`, order);
-    assert.equal(builds, order.length + document.activities.length);
+    assert.equal(builds, order.length - refusedAtTheLast + document.activities.length);
   });
 }

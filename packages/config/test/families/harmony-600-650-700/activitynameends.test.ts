@@ -141,6 +141,13 @@ function fourSlotBuilds(reference: string): void {
   assert.deepEqual(menuRows(c), names, reference);
   assert.deepEqual(workingTitles(c), names, reference);
 
+  // And read back by name: the reader gives each activity the document's name, the shorter one too, though both
+  // activities of its menu page draw it.
+  const named = activities(c)
+    .sort((x, y) => x.activity - y.activity)
+    .map((one) => one.name);
+  assert.deepEqual(named, names, reference);
+
   // The shape the refusal needed, so the test still holds it: the two share a menu page, and the longer one's start
   // up screen draws the shorter name on a line of its own.
   const values = [...new Set(activityBindings(c).map((one) => one.activity))].sort((a, b) => a - b);

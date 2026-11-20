@@ -375,7 +375,9 @@ export interface ActivityName {
  * its splash screen is a verb plus the name, so the two share the name and neither equals it.
  *
  * **A string several activities of one page claim is chrome**, a title or a footer, and is dropped.
- * That is what separates the label from the "Starting" splash text every row shares.
+ * That is what separates the label from the "Starting" splash text every row shares. The exception is a
+ * string that is one activity's only candidate while every other claimant has another: that activity's name, which
+ * another's screens also draw, as an activity called Muziek has beside one called Zondagse Muziek.
  *
  * **A label the menu wrapped onto a second row** is looked for last, and only for an activity nothing
  * else resolved.
@@ -540,8 +542,27 @@ export function activityNames(c: Container): ActivityName[] {
         claims.set(key, (claims.get(key) ?? 0) + 1);
       }
       const sharedElsewhere = elsewhere.get(page) ?? new Set<string>();
+      // **A string every activity of the page claims is one activity's own name where it is that activity's only
+      // candidate and every other claimant has another**: an activity called Muziek beside one called Zondagse
+      // Muziek, whose start up screen draws `Muziek` on a line of its own, so both claim it. A title or a footer is
+      // never anybody's only candidate on such a page, since each activity also claims its own label. The string
+      // then stays with the one that has nothing else, and the propagation below takes it from the others.
+      // Judged over what the other chrome rules leave, since a footer the page's siblings draw too is claimed by
+      // every activity as well.
+      const elsewhereOrTaken = (key: string): boolean => taken.has(key) || sharedElsewhere.has(sameRowElsewhere(key));
+      const left = new Map(on.map((draft) => [draft, [...draft.candidates.keys()].filter((key) => !elsewhereOrTaken(key))]));
+      const ownNames = new Set<string>();
+      for (const [key, count] of claims) {
+        if (on.length < 2 || count !== on.length || elsewhereOrTaken(key)) continue;
+        const only = on.filter((draft) => left.get(draft)?.length === 1);
+        if (only.length === 1 && on.every((draft) => draft === only[0] || (left.get(draft)?.length ?? 0) > 1)) ownNames.add(key);
+      }
       for (const draft of on) {
         for (const key of [...draft.candidates.keys()]) {
+          if (ownNames.has(key)) {
+            if ((left.get(draft)?.length ?? 0) > 1) draft.candidates.delete(key);
+            continue;
+          }
           const everyone = on.length > 1 && claims.get(key) === on.length;
           const already = taken.has(key);
           if (everyone || already || sharedElsewhere.has(sameRowElsewhere(key))) {

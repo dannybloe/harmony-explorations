@@ -18,6 +18,7 @@ import { checkOneWiring } from './wiring.ts';
 import { ONE_SENDS } from './sends.ts';
 import { ONE_START } from './start.ts';
 import { withOneComposedBuilders } from './builders.ts';
+import { oneHelpRefusals } from './helpscreens.ts';
 import { withOneActivityMenuRow } from './activitymenu.ts';
 import { withOneActivityDeviceList } from './devicelists.ts';
 import { oneMenuMarkerWriter } from './menus.ts';
@@ -75,7 +76,10 @@ export const ONE: Family<OneChoices> = {
   // Where our record is written, decision 48.
   recordReadOn: ONE_RECORD_READ_ON,
   nameRefusal: oneNameRefusal,
-  buildRefusals: (recipe, _skin, catalogue) => screenFamilyRefusals(recipe, catalogue, ONE_HARD_KEYS),
+  buildRefusals: (recipe, _skin, catalogue) => [
+    ...screenFamilyRefusals(recipe, catalogue, ONE_HARD_KEYS),
+    ...oneHelpRefusals(recipe, catalogue),
+  ],
   // The document's choices with the members its settings set. Composing keeps every value a setting takes, since a
   // donor of Logitech's carries the tour and the Assistant; the build from a document judges first, `oneFromRecipe`.
   readChoices: (recipe) => oneRecipeChoices(

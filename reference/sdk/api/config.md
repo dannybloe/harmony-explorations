@@ -2056,7 +2056,9 @@ said exactly, which is what the Harmony 700 needs: its menu label is the name pl
 its splash screen is a verb plus the name, so the two share the name and neither equals it.
 
 **A string several activities of one page claim is chrome**, a title or a footer, and is dropped.
-That is what separates the label from the "Starting" splash text every row shares.
+That is what separates the label from the "Starting" splash text every row shares. The exception is a
+string that is one activity's only candidate while every other claimant has another: that activity's name, which
+another's screens also draw, as an activity called Muziek has beside one called Zondagse Muziek.
 
 **A label the menu wrapped onto a second row** is looked for last, and only for an activity nothing
 else resolved.

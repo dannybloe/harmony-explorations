@@ -434,7 +434,7 @@ test('a description with a name changed, two devices swapped, a device\'s resend
   // some left; a second power off list likewise.
   assert.throws(() => tamper((spec) => { spec.devices[0]!.resend = false; }), /list 26 is built two ways/);
   // Neither device sent unasked: a chain with no "If not" question, which only the Dutch compile shows, refused.
-  assert.throws(() => tamper((spec) => { for (const one of spec.devices) one.resend = false; }), /none sent unasked/);
+  assert.throws(() => tamper((spec) => { for (const one of spec.devices) one.resend = false; }), /no device of the setup has separate on and off codes/);
   assert.throws(() => tamper((spec) => { spec.devices[1]!.offLists = 2; }), /too few numbers/);
   // The attempt screen's numbers in walk order: its enter list's index, then that list's two power off lists, the
   // "If not" question's mode and the timer it starts, then its leave list's index. Its enter list moved one on is
