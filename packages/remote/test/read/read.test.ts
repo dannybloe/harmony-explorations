@@ -409,6 +409,8 @@ test('a window that never answers fails the read rather than being retried forev
  */
 test('a configuration of ours read off a remote gives back the document it was built from', async () => {
   proves(3, ['harmony-one', 'harmony-600', 'harmony-650', 'harmony-700']);
+  // The read here is the one an adoption makes of a 700 on the cable, whole and checked, twice.
+  proves(1, ['harmony-700'], ['docs/test-notes/harmony-700.md#adopted-and-written-through-its-record']);
   const models = [
     ['Harmony One', 54, ONE],
     ['Harmony 600', 71, H600],

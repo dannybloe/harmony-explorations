@@ -212,6 +212,7 @@ describe('a container this family accepts, and the ones it would not', () => {
   const FAMILY_CONFIGS = FILE_BASED_FAMILY.full;
   it('accepts all five configurations read off the family, once the end marker is on', skipUnless(...FAMILY_CONFIGS), () => {
     proves(1, ['harmony-350'], ['docs/test-notes/harmony-350.md#what-has-been-read-off-it']);
+    proves(1, ['harmony-300'], ['docs/test-notes/harmony-300.md#the-two-reads']);
     proves(58, ['harmony-350'], ['docs/test-notes/harmony-350.md#what-has-been-read-off-it']);
     for (const name of FAMILY_CONFIGS) {
       const stored = load(name);

@@ -45,6 +45,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-650.md#memory-as-read"],
   },
   {
+    requirement: 1, models: ["harmony-700"],
+    test: "packages/remote/test/read/read.test.ts",
+    title: "a configuration of ours read off a remote gives back the document it was built from",
+    bench: ["docs/test-notes/harmony-700.md#adopted-and-written-through-its-record"],
+  },
+  {
     requirement: 1, models: ["harmony-one"],
     test: "packages/remote/test/read/read.test.ts",
     title: "an undamaged read passes both closures",
@@ -67,6 +73,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/usb/test/file-protocol/filepipe.test.ts",
     title: "opens, reassembles the data packets, stops at the terminator and closes",
     bench: ["docs/test-notes/harmony-350.md#what-has-been-read-off-it"],
+  },
+  {
+    requirement: 1, models: ["harmony-300"],
+    test: "packages/usb/test/file-protocol/filewrite.test.ts",
+    title: "accepts all five configurations read off the family, once the end marker is on",
+    bench: ["docs/test-notes/harmony-300.md#the-two-reads"],
   },
   {
     requirement: 1, models: ["harmony-350"],

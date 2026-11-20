@@ -698,7 +698,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   },
   // The Harmony 700.
   'harmony-700': {
-    1: open(BENCH, 'readConfig is tested on the family\'s samples, but the 700 unit was only ever read as raw regions, never through it.'),
     2: open(FAMILY, 'The reader handles the 700\'s compiles, but deviceModeMaps still picks a help screen for their A/V switch, pinned as a fault.'),
     6: open(BENCH, 'A 700 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; a bench unit was adopted and written through its record, docs/test-notes/harmony-700.md, and no bench run test pins it yet.'),
     8: open(SHARED, 'The settings store reader exists, but the store read was never sent to a 700 and nothing detects changes.'),
@@ -1059,7 +1058,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   },
   // The Harmony 300.
   'harmony-300': {
-    1: open(FAMILY, 'The file was read off the unit twice, identical, but no library read restores the end marker and checks the trailer.'),
     2: open(FAMILY, 'Devices and power on delays are read from 300 files, but no library reader says what each key sends.'),
     4: open(BENCH, 'A recipe naming the 300 builds the 350\'s layout, eight devices with long presses and televisions; the 350\'s build of the same setup ran on the 300 and every expected code was heard, but a build naming the 300 was not sent to it.'),
     6: open(BENCH, 'A 300 never seen is adopted, its identity and configuration file read twice into a record, and written through that record only, the remote compared with the record before the file is opened for writing, tested against stand ins; a bench unit was adopted and synced through its record, docs/test-notes/harmony-300.md, and no bench run test pins it yet.'),
