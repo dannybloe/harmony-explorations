@@ -95,7 +95,7 @@ R75, decision 39. FreeHarmony takes the FHSDK by version through its `package.js
 
 R76 to R78, and R12, R25 and R60, which are functions on a recipe and nothing else; decision 37. Functions on the recipe as plain data, so an application needs no knowledge of how one is laid out; what each change must settle is R13, R19, R26, R28 to R39 and R45.
 
-- [ ] 4.1 Change a document: add, change and remove a device, an activity, a key, a screen item, a sequence and a favourite, each returning a new document and keeping the whole consistent; renaming and removing among them (R76, R12, R13, R25, R26)
+- [x] 4.1 Change a document: add, change and remove a device, an activity, a key, a screen item, a sequence and a favourite, each returning a new document and keeping the whole consistent; renaming and removing among them (R76, R12, R13, R25, R26)
   - [x] 4.1.1 A 600, 650 or 700 activity name that breaks alone onto the start up screen's second line, such as Muziekzender, builds instead of being refused: the builder keeps its drawn copies so that the two lines do not clash
   - [x] 4.1.2 A long command name with no space on a 600, 650 or 700 activity screen is laid out on two lines, as the device page lays it out, instead of being refused
 - [x] 4.2 Ask a document: what a key does, which devices an activity uses, what is not yet filled in (R77); whole on the Harmony One and the Touch, all but the keys and screens on the 600, 650, 700, 885, 785, 300 and 350, whose families state no maps yet, and not built on the 525, 515, Elite and Hub, which no family serves
@@ -224,7 +224,7 @@ R72. The import from a user's own account is optional and never a dependency (de
 
 R2 to R4, R83. A configuration read off a remote or built by us comes back as a recipe, so a setup can be edited and rebuilt. Two different things: one of our own builds read back whole, through a record of ours carried inside, and one Logitech's software built taken over, which is last and not for the first version.
 
-- [ ] 14.1 A record of our own in every configuration we write, its contents decision 48 (ours, its version, the FHSDK's version, the document whole): carried in base slot 0, which the firmware never reads (section 81) (R3)
+- [x] 14.1 A record of our own in every configuration we write, its contents decision 48 (ours, its version, the FHSDK's version, the document whole): carried in base slot 0, which the firmware never reads (section 81) (R3)
   - [x] 14.1.1 Confirm no firmware seeks base slot 0 on the images not yet scanned, per architecture: left are the Harmony 650 0.4 and 700 2.5 images and reads that bypass the seeker; the 600 and 650 0.2 builds, the One 3.4, the 700 2.8 and the 525 are scanned (sections 81, 274, 392)
   - [x] 14.1.2 The codec writes and reads the record, kept apart from Logitech's name tree, and a configuration without one reads as having none
   - [x] 14.1.3 Written to a bench remote and read back, the remote running unchanged: the spare Harmony One, through its adoption record, the record reading back as the document synced (`docs/test-notes/harmony-one.md`)
