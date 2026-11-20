@@ -829,7 +829,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   // The Harmony 515, on the Harmony 525's platform with an application of its own, 3.4. Its bench unit has only been
   // read, decision 35, so everything that touches a write is open, and what the 525 shows is not assumed.
   'harmony-515': {
-    2: open(FAMILY, 'Devices, activities and screens are read in 515 configurations through the 525\'s readers, but no view predicts what each key sends.'),
+    2: open(FAMILY, 'Devices, activities and screens are read in 515 configurations through the 525\'s readers, and the key readers run on the 525\'s configurations of this platform, but no test reads a 515 configuration\'s keys.'),
     3: open(SHARED_FAMILY, 'Nothing turns a compiled configuration back into a recipe, and nothing builds for the 515.'),
     4: open(FAMILY, 'No codec family serves the 515, so nothing builds a configuration for it from a recipe.'),
     5: open(MODEL, 'No write path names the 515; its write end has not been read in its application 3.4.'),
@@ -904,7 +904,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   },
   // The Harmony 885.
   'harmony-885': {
-    2: open(FAMILY, 'Devices, activities, screens and codes are read on the 885, but no view predicts what each key sends there.'),
     3: open(SHARED_FAMILY, 'Nothing turns a compiled 885 configuration back into a recipe.'),
     4: open(FAMILY, 'No build from a recipe serves the 885; a device can only be composed onto an existing configuration.'),
     6: open(SHARED, 'The writer\'s unit list holds only the two bench 885s; an 885 is not adopted while no configuration of it is built from a document.'),
@@ -956,7 +955,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     61: open(FAMILY, 'No empty configuration is built for the 885.'),
     65: unknown('One read takes a hardware measurement, but what it measures is not identified, so a battery level is not known.', ['reference/architectures/harmony-880-885/usb.md#reading-flash']),
     66: open(FAMILY_MODEL, 'Read progress exists, but the 885 showed nothing during a write, and nothing makes it show one.'),
-    69: open(SHARED_FAMILY, 'Nothing tells an 885 in its bootloader from a running one, and no list of firmware versions is held.'),
+    69: open(SHARED_FAMILY, 'The version block\'s software type names a bootloader, read in the images and never seen from an 885 in that state, and no list of firmware versions is held.'),
     70: impossible(['docs/decisions.md#d18'], 'Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here.'),
     71: open(FAMILY, 'Nothing in the libraries brings a stuck 885 back; its recovery has only been read in the firmware.'),
     72: impossible(['reference/remotes/harmony-885/features.md#logitechs-service'], 'Logitech\'s service has the 885\'s skins switched off and refuses its serial, so it serves no 885 account.'),
@@ -975,7 +974,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   // The Harmony 785, on the Harmony 880 and 885's platform with the Harmony 720's application. Both bench units have
   // only been read, decision 34, so everything that touches a write is open, and what the 885 shows is not assumed.
   'harmony-785': {
-    2: open(FAMILY, 'Devices, activities, screens and codes read on the 785 through the 885\'s family, but no view predicts what each key sends there.'),
+    2: open(FAMILY, 'Devices, activities, screens and codes read on the 785 through the 885\'s family, and the key readers run on the 885\'s configurations, but no test reads a 785 configuration\'s keys.'),
     3: open(SHARED_FAMILY, 'Nothing turns a compiled 785 configuration back into a recipe.'),
     4: open(FAMILY, 'No build from a recipe serves the 785.'),
     5: open(MODEL, 'No write path names a 785; its write end has not been read in its application 4.5.'),
@@ -1033,7 +1032,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     65: unknown('One read takes a hardware measurement on the 885, but what it measures is not identified, and it was not read on a 785.', ['reference/architectures/harmony-880-885/usb.md#reading-flash']),
     66: open(FAMILY, 'Read progress is shown, but nothing makes a 785 show it is being written.'),
     67: open(BENCH, 'The key page reads the held key on the 885; it has not been tried on a 785.'),
-    69: open(SHARED_FAMILY, 'Nothing tells a 785 in its bootloader from a running one, and the two units carry different bootloader builds.'),
+    69: open(SHARED_FAMILY, 'The version block\'s software type names a bootloader, read in both units\' bootloader images, which are different builds, and never seen from a 785 in that state; no list of firmware versions is held.'),
     70: impossible(['docs/decisions.md#d18'], 'Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here.'),
     71: open(FAMILY, 'Nothing in the libraries brings a stuck 785 back.'),
     72: unknown('Whether Logitech\'s service still serves the 785\'s skin is not checked.'),
@@ -1300,7 +1299,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     69: open(SHARED_FAMILY, 'The firmware version is read, but its running or recovery state and whether a newer version exists are not.'),
     70: impossible(['docs/decisions.md#d18'], 'Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here.'),
     71: open(MODEL, 'The recovery requests are refused to an Elite by its rail, and nothing else brings one back.'),
-    72: open(SHARED_MODEL, 'The service client is on no public entry, so no import is offered; whether Logitech\'s service still sets an Elite up is not checked.'),
+    72: open(SHARED_MODEL, 'The service client is on no public entry, so no import is offered; Logitech\'s product table does not enable the Elite, and whether its service still sets one up is not tried.'),
     83: open(SHARED, 'Nothing turns the documents of a setup made with Logitech\'s software into a recipe; a setup is entered again.'),
     84: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: the Elite is its hub\'s remote, not a hub, and reaches the network through it.'),
     85: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: the Elite is its hub\'s remote, and the FHSDK sets no network for it.'),
@@ -1403,7 +1402,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
  * family and no model has a part in it.
  */
 const WHOLE_STATUSES: Readonly<Record<number, RequirementState>> = {
-  9: open(SHARED, 'The catalogue lists manufacturers and each one\'s models; nothing searches across them by type or helps with a typing error.'),
+  9: open(SHARED, 'The catalogue lists manufacturers and each one\'s models; findDevices searches the sources it is handed and forgives a typing error, but the archive read from a folder is the only source there is, and it wants a manufacturer named.'),
   57: open(SHARED, 'Code numbers are ranked against the catalogue\'s codesets, but no test identifies a device from a few taught commands.'),
   60: open(SHARED, 'Nothing adapts a setup to another model\'s limits, or copies devices and activities from one setup into another.'),
   68: open(SHARED, 'The probe builds a publishable report from a configuration and from a remote on the cable, but no run of it on a remote outside the thirteen bench models is recorded.'),
@@ -1411,9 +1410,9 @@ const WHOLE_STATUSES: Readonly<Record<number, RequirementState>> = {
   76: open(SHARED, 'Every change is a function that returns a new recipe sharing nothing with the one given, the same call for every model; a key is set only on the Harmony One and the Harmony Touch, whose families state their maps, every other model answering not built, as every change needing the family does on the Harmony 525, 515, Elite and Hub, which no family serves. Still not built on any model: favourite channels, the look of the screens, and an activity\'s icon and its activity key. A removal can leave a document the build refuses, which only the person can settle and which the check lists: on the Harmony 300 and 350 a long press device on a key with no short one, or Watch TV with no device changing channels. Removing the device an activity shows the favourites of takes them and the activity\'s mark with it and opens the activity on its default screen, and switching off or removing that activity gives them to no other, decision 46.'),
   77: open(SHARED, 'Which devices an activity uses, the sequences an activity holds and what is not filled in can be asked of any document; on the Harmony One and the Harmony Touch so can what every key of a device or an activity does, with how its command is sent or the steps of the sequence it runs, and what its screen shows, from the maps their builds bind by. Every other model answers not built, since its family has no maps yet or, on the Harmony 525, 515, Elite and Hub, no family serves it, and a document\'s favourite channels cannot be asked on any model.'),
   78: open(SHARED, 'The check lists a recipe\'s problems without building it, each naming its place and code: a name taken, a limit passed, a choice the model cannot bind or its family refuses, a command a device lacks, a field no build reads, a name a model cannot draw, an activity\'s screen command its device\'s own screen does not show or whose name its screen cannot draw, an activity opening on favourites it does not show, favourite channels a model\'s build writes none of or more than its keypad has keys for, and a device key or a Watch TV a Harmony 300 or 350 build cannot compose, each from the rule the build refuses by and in its words. Every case measured where the check passed and a build refused is listed; on the Harmony 525, 515, Elite and Hub, which no family serves, the check is not built.'),
-  79: open(SHARED, 'One function, syncDocument, chooses the write path by the document\'s model and reports its phases, progress, what a person must do or leave and its outcome as events, stopping only where it is safe; it is built for the Harmony One, 600, 650, 700, 300 and 350 and the Harmony Touch, the 300 and 350 tested against stand ins only, and not yet for the Harmony 885.'),
+  79: open(SHARED, 'One function, syncDocument, chooses the write path by the document\'s model and reports its phases, progress, what a person must do or leave and its outcome as events, stopping only where it is safe; it is built for the Harmony One, 600, 650, 700, 300 and 350 and the Harmony Touch, each synced on a bench unit, and not yet for the Harmony 885.'),
   81: open(SHARED, 'The archive is read from a checkout on disk, through a source a builder is handed; no source reads it over the network or keeps a cache.'),
-  82: open(SHARED, 'The catalogue is asked from the archive alone; nothing searches Logitech\'s service beside it or says per result where it came from.'),
+  82: open(SHARED, 'The catalogue is asked from the archive alone; each result says where it came from, but no source for Logitech\'s service, the archive over the network or a library exists beside it.'),
 };
 
 /**

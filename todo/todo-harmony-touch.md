@@ -129,4 +129,4 @@ The open items of the Touch track, `todo/done/todo-touch.md`, which is archived 
 
 ### Left out on purpose
 
-- [ ] The Harmony Touch's gestures: its engine reads them (`todo-touch.md` 5.1) and neither MyHarmony nor Harmony Desktop ever let a person set them, so FreeHarmony composing none loses nothing anyone had; left out of `todo-touch.md` chapters 6 to 9 on 5 November 2026
+The Harmony Touch's gestures, nothing to do: its engine reads them (`todo-touch.md` 5.1) and neither MyHarmony nor Harmony Desktop ever let a person set them, so FreeHarmony composing none loses nothing anyone had; left out of `todo-touch.md` chapters 6 to 9 on 5 November 2026

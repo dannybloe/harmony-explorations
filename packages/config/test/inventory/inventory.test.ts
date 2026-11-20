@@ -808,7 +808,7 @@ test('the codes of a list are kept in the order it sends them', skipWithoutLab()
 });
 
 test('the composed inventory says the same as the readers it composes', skipWithoutLab(), () => {
-  proves(2, ['harmony-one', 'harmony-600', 'harmony-650', 'harmony-525']);
+  proves(2, ['harmony-one', 'harmony-600', 'harmony-650', 'harmony-525', 'harmony-885']);
   // `inventory` exists so that an application does not assemble this itself, section 126, so the one
   // thing it must not do is answer differently.
   let checked = 0;

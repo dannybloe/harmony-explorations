@@ -153,7 +153,7 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
-    requirement: 2, models: ["harmony-one", "harmony-600", "harmony-650", "harmony-525"],
+    requirement: 2, models: ["harmony-one", "harmony-600", "harmony-650", "harmony-525", "harmony-885"],
     test: "packages/config/test/inventory/inventory.test.ts",
     title: "the composed inventory says the same as the readers it composes",
     bench: [],

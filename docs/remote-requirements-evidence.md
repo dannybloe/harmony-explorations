@@ -29,9 +29,9 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 650**, proven by `packages/config/test/families/harmony-600-650-700/compare.test.ts`, "a file compared with itself differs nowhere, and the view reaches every part of the 650 test setup"; `packages/config/test/inventory/inventory.test.ts`, "the composed inventory says the same as the readers it composes".
 * **Harmony 700**, open, waiting on its family: The reader handles the 700's compiles, but deviceModeMaps still picks a help screen for their A/V switch, pinned as a fault.
 * **Harmony 525**, proven by `packages/config/test/inventory/inventory.test.ts`, "the composed inventory says the same as the readers it composes".
-* **Harmony 515**, open, waiting on its family: Devices, activities and screens are read in 515 configurations through the 525's readers, but no view predicts what each key sends.
-* **Harmony 885**, open, waiting on its family: Devices, activities, screens and codes are read on the 885, but no view predicts what each key sends there.
-* **Harmony 785**, open, waiting on its family: Devices, activities, screens and codes read on the 785 through the 885's family, but no view predicts what each key sends there.
+* **Harmony 515**, open, waiting on its family: Devices, activities and screens are read in 515 configurations through the 525's readers, and the key readers run on the 525's configurations of this platform, but no test reads a 515 configuration's keys.
+* **Harmony 885**, proven by `packages/config/test/inventory/inventory.test.ts`, "the composed inventory says the same as the readers it composes".
+* **Harmony 785**, open, waiting on its family: Devices, activities, screens and codes read on the 785 through the 885's family, and the key readers run on the 885's configurations, but no test reads a 785 configuration's keys.
 * **Harmony 300**, open, waiting on its family: Devices and power on delays are read from 300 files, but no library reader says what each key sends.
 * **Harmony 350**, open, waiting on its family: The public readers name devices and read 13 of 14 delays; Watch TV and what each key sends are read only through internals.
 * **Harmony Touch**, proven by `packages/bench/test/harmony-touch/touch-full-bench-predicted.test.ts`, "the model names every code the five earlier runs heard, in order, and every pause of a start lies in its band"; `packages/config/test/families/harmony-touch/touch-reader.test.ts`, "the full sync reads whole: every command finds its protocol, every map its owner, every action its command".
@@ -138,7 +138,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R9 Find a device in the catalogue by manufacturer, model number and type, with help for typing errors.
 
-* **Every remote**, open, waiting on the FHSDK: The catalogue lists manufacturers and each one's models; nothing searches across them by type or helps with a typing error.
+* **Every remote**, open, waiting on the FHSDK: The catalogue lists manufacturers and each one's models; findDevices searches the sources it is handed and forgives a typing error, but the archive read from a folder is the only source there is, and it wants a manufacturer named.
 
 ### R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several.
 
@@ -1116,8 +1116,8 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 700**, open, waiting on the FHSDK: Safe mode was recognised on this unit, but nothing tells whether a newer firmware exists.
 * **Harmony 525**, open, waiting on the FHSDK: Safe mode is told apart by the version block measured on the unit, but nothing says whether newer firmware exists.
 * **Harmony 515**, open, waiting on the FHSDK and the remote itself: Nothing tells a 515 in safe mode from a running one by its own measurement, and safe mode must not be entered to find out.
-* **Harmony 885**, open, waiting on the FHSDK and its family: Nothing tells an 885 in its bootloader from a running one, and no list of firmware versions is held.
-* **Harmony 785**, open, waiting on the FHSDK and its family: Nothing tells a 785 in its bootloader from a running one, and the two units carry different bootloader builds.
+* **Harmony 885**, open, waiting on the FHSDK and its family: The version block's software type names a bootloader, read in the images and never seen from an 885 in that state, and no list of firmware versions is held.
+* **Harmony 785**, open, waiting on the FHSDK and its family: The version block's software type names a bootloader, read in both units' bootloader images, which are different builds, and never seen from a 785 in that state; no list of firmware versions is held.
 * **Harmony 300**, open, waiting on the FHSDK and its family: Nothing reports safe mode or the bootloader for this family, nor whether newer firmware exists.
 * **Harmony 350**, open, waiting on the FHSDK and its family: Safe mode shows in the product string and identity file, but nothing reports the state or a newer version.
 * **Harmony Touch**, open, waiting on the FHSDK and its family: The firmware version is read, but its running or recovery state and whether a newer version exists are not.
@@ -1171,7 +1171,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 300**, open, waiting on the FHSDK: Logitech's service still compiles for the 300, but the client is bound to test accounts and on no public entry.
 * **Harmony 350**, open, waiting on the FHSDK: Logitech's service serves the 350, but the service client is not on any public entry.
 * **Harmony Touch**, open, waiting on the FHSDK: Logitech's service serves the Touch, but the service client is on no public entry, so no import is offered.
-* **Harmony Elite**, open, waiting on the FHSDK and the remote itself: The service client is on no public entry, so no import is offered; whether Logitech's service still sets an Elite up is not checked.
+* **Harmony Elite**, open, waiting on the FHSDK and the remote itself: The service client is on no public entry, so no import is offered; Logitech's product table does not enable the Elite, and whether its service still sets one up is not tried.
 * **Harmony Hub**, open, waiting on the FHSDK: The service client is on no public entry, so no import is offered.
 
 ## The FHSDK as a whole
@@ -1204,7 +1204,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R79 Write a recipe to a remote through one function for every model, which reports its phases, its progress, what the user must do or leave and its outcome as events, and stops only where it is safe.
 
-* **Every remote**, open, waiting on the FHSDK: One function, syncDocument, chooses the write path by the document's model and reports its phases, progress, what a person must do or leave and its outcome as events, stopping only where it is safe; it is built for the Harmony One, 600, 650, 700, 300 and 350 and the Harmony Touch, the 300 and 350 tested against stand ins only, and not yet for the Harmony 885.
+* **Every remote**, open, waiting on the FHSDK: One function, syncDocument, chooses the write path by the document's model and reports its phases, progress, what a person must do or leave and its outcome as events, stopping only where it is safe; it is built for the Harmony One, 600, 650, 700, 300 and 350 and the Harmony Touch, each synced on a bench unit, and not yet for the Harmony 885.
 
 ### R80 A pretend remote an application reads and writes with nothing attached, its progress and its failures included.
 
@@ -1216,7 +1216,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R82 Find a device across every source at once, the archive and Logitech's service, each result saying where it came from.
 
-* **Every remote**, open, waiting on the FHSDK: The catalogue is asked from the archive alone; nothing searches Logitech's service beside it or says per result where it came from.
+* **Every remote**, open, waiting on the FHSDK: The catalogue is asked from the archive alone; each result says where it came from, but no source for Logitech's service, the archive over the network or a library exists beside it.
 
 ## An existing setup
 

@@ -9,12 +9,12 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 53, of which 47 its own or its family's work, 5 the FHSDK's work alone and 1 a run on a unit alone.
+Open: 52, of which 46 its own or its family's work, 5 the FHSDK's work alone and 1 a run on a unit alone.
 
 ## The whole configuration
 
 - [x] R1 Read the configuration off the remote, whole and checked.
-- [ ] R2 Understand a configuration: its devices, activities, keys, screens, delays and codes, and what each key will send. (waits on its family)
+- [x] R2 Understand a configuration: its devices, activities, keys, screens, delays and codes, and what each key will send.
 - [ ] R3 Read a configuration back into a recipe, so a setup can be edited and rebuilt; from our own builds whole, favourites included, through a record of ours carried inside. (waits on the FHSDK and its family)
 - [ ] R4 Build a whole configuration from a recipe. (waits on its family)
 - [x] R5 Write a configuration to the remote, verified by reading it back, and the remote runs it.

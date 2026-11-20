@@ -22,7 +22,7 @@ Work for the Harmony 555 that no requirement names. The unit is read only: no de
 ### 2. What needs a person at the bench
 
 - [x] Photographs of the face for the drawing, taken straight on, the whole remote in frame with a ruler beside it, and close ups of the printing on each key, or a page of a Logitech manual with a line drawing of the 555 (R43).
-- [ ] Whether the 555's face is the 525's or the 550's, looked at holding them.
+- [x] Whether the 555's face is the 525's or the 550's: read holding the unit, the 525's with Sound and Picture and round Mute and Prev (`docs/test-notes/harmony-555.md`); no 550 is here to hold beside it.
 - [ ] Each key's scan code measured with the key page, every key pressed once (R43).
 
 ### 3. With no remote

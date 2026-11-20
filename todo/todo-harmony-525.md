@@ -152,8 +152,8 @@ The open items of the preparation track, `todo/done/todo-prepare-525.md`, which 
 
 - [ ] 4.1 "A configuration fits one 64 KiB block" in the 525's memory page, refuted by two configurations, into `docs/superseded.md`
 - [ ] 4.2 The fill is "not read" on this platform in the 525's memory page and in state.md, against section 274's reading
-- [ ] 4.3 `docs/status.md` saying the platform's class 5 blocks are not read, overturned by section 82
-- [ ] 4.4 The 555's firmware, listed in `docs/status.md` and found nowhere in the reference
+- [x] 4.3 `docs/status.md` saying the platform's class 5 blocks are not read, overturned by section 82
+- [x] 4.4 The 555's firmware, listed in `docs/status.md` and found nowhere in the reference
 
 ### 5. The handover
 

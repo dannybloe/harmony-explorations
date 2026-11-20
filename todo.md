@@ -88,7 +88,7 @@ R75, decision 39. FreeHarmony takes the FHSDK by version through its `package.js
   - [x] 3.1.1 Two packages renamed before anything is released, folders and import names together: `codec` to `config` and `corpus` to `remote`, and every package under the prefix `@freeharmony-sdk`
   - [x] 3.1.2 No released package depends on the lab locator: the Logitech service client in `corpus` takes its credentials from its caller, and the bench scripts hand it the lab's
   - [x] 3.1.3 The route written down as a decision: the packed files attached to a GitHub release, npm possibly later; FreeHarmony's committed `package.json` names a released version and a local override to the folder next door is for development only, which adjusts decision 39, [decision 45](docs/decisions.md#d45)
-- [ ] 3.2 The first numbered release of `packages/*`, so somebody without this checkout can build on it, and FreeHarmony's `link:` dependency replaced by it; held back on 16 November 2026: nothing is released while the SDK cannot write a user's own remote, 5.4, so this item waits for it, and the rehearsal of the release already passes (`make release-check`)
+- [ ] 3.2 The first numbered release of `packages/*`, so somebody without this checkout can build on it, and FreeHarmony's `link:` dependency replaced by it; held back on 16 November 2026 until three things are in: writing a user's own remote, 5.4, which is done; taking over a configuration Logitech's software built, 14.2; and the catalogue over the network, 6.3; the rehearsal of the release already passes (`make release-check`)
 - [x] 3.3 The whole API documented for somebody building on it, published as the website's own section, `reference/sdk/`: a page per entry generated from the sources, the documents' shapes, and a guide whose examples run as tests, held by `make api-reference`, the pre-commit hook and the site workflow
 
 ## 4. The document toolkit
@@ -123,10 +123,10 @@ R76 to R78, and R12, R25 and R60, which are functions on a recipe and nothing el
 
 R5, R6, R66, R79. One way to write any remote, reporting what it does in a form a screen can show.
 
-- [ ] 5.1 One function that takes a document and a remote and chooses the write path by model (R79)
-- [ ] 5.2 Events instead of lines: the phase, the progress, what the user must do or leave, the outcome; the journal stays as it is (R66, R79)
-- [ ] 5.3 A stop asked by the application, honoured only where it is safe, per write path
-- [ ] 5.4 The user's own remote: one never seen is identified, backed up whole and verified, and from then on that unit alone is written; through the adoption record of decision 47 (R6)
+- [x] 5.1 One function that takes a document and a remote and chooses the write path by model (R79); `syncDocument`, built for the Harmony One, 600, 650, 700, 300, 350 and Touch, and answering not built for a model nothing writes yet
+- [x] 5.2 Events instead of lines: the phase, the progress, what the user must do or leave, the outcome; the journal stays as it is (R66, R79)
+- [x] 5.3 A stop asked by the application, honoured only where it is safe, per write path: honoured up to the first write, and one asked for after it lets the sync finish
+- [x] 5.4 The user's own remote: one never seen is identified, backed up whole and verified, and from then on that unit alone is written; through the adoption record of decision 47 (R6); the US Harmony 300 (skin 78) is not built, by decision: no build states its number, so its sync is refused and its adoption answers not built; a Harmony Touch's record is the six documents by address and tag, not a whole backup (5.4.7)
   - [x] 5.4.1 Adoption and the sync through a record for the Harmony One, 600, 650 and 700, with `adoptionAnswer`, tested against stand ins (`adoptRemote`, `readAdoptionRecord`, keeper `adopted`)
   - [x] 5.4.2 At the bench: the spare Harmony One adopted and a document synced to it through its record, then synced again through the record the sync returned
   - [x] 5.4.3 At the bench: the Harmony 600 adopted and synced through its record the same way
@@ -137,7 +137,6 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
   - [x] 5.4.8 Decide whether a sync through a record refuses a unit on the bench's own list, which the libraries cannot tell since those identities live in the lab: no, a practice of the bench and not code (decision 47)
   - [x] 5.4.9 At the bench: the Harmony Touch adopted and a document synced to it through its record, then synced again through the record the sync returned
   - [x] 5.4.10 The regional printings: a document of either printing of the Harmony One, 600, 650 or 700 checks, builds and syncs for a remote of either, the configuration stating the remote's number; the US Harmony 300 (skin 78) answered not built by `capabilitiesOf`, `syncIsBuilt` and `adoptionAnswer` alike
-  - [ ] 5.4.16 The US Harmony 300 (skin 78) is not built yet: no build states its number, so its sync is refused
   - [x] 5.4.11 At the bench: the Harmony 350 adopted and a document synced to it through its record, then synced again through the record the sync returned
   - [x] 5.4.12 At the bench: the Harmony 300 adopted and synced through its record the same way, the unit enumerating as skin 78 and stating 79
   - [x] 5.4.15 Harmony 300: a recorded infrared run of the configuration built as a 300, its long press devices, its four favourite keys and Watch TV, since the first run was looked at and not recorded
@@ -149,9 +148,9 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
 R9 to R11, R20, R72, R81, R82, decision 41. A device is stored as a definition with its provenance (decision 11); a recipe already carries one.
 
 - [ ] 6.1 How a device is stored in our own library, imported or learned, with its provenance
-- [ ] 6.2 Convert Logitech's database records into that format: the driving rules are read out of the archive (section 305), the conversion itself is open
+- [ ] 6.2 Logitech's database records into the library's format of 6.1: a record is already converted into a document's device definition, with its driving rules (`carriedDeviceAt`, `deviceDriving`), so what is left is the same into the library once 6.1 has stated its format
 - [ ] 6.3 The archive over the network: its index fetched, one device and its codeset at a time, kept in a local cache, behind the same source a builder is handed (R81)
-- [ ] 6.4 One search over every source, with help for typing errors, each result saying where it came from (R9, R82)
+- [ ] 6.4 One search over every source, with help for typing errors, each result saying where it came from (R9, R82); `findDevices` searches every source it is handed, forgives a typing error and names each result's source, and the archive read from a folder is the one source that exists: left are the network archive (6.3), Logitech's service (6.5) and the library (6.1) as sources, and a search with no manufacturer named
 - [ ] 6.5 The client of Logitech's service offered to an application under a named subpath, within decision 11's rules; the import itself is chapter 13 (R72)
 - [ ] 6.6 Which release of the archive an application's network source reads, a fixed one or the newest; the measurements over the whole archive and the raw side file stand at its release of 10 November 2026 (`make archive-measure`, decision 42)
 
@@ -199,7 +198,7 @@ R58 to R61. A backup of a whole remote is kept and put back; the rest is open.
 
 R62 to R67. What the remote tells the application about itself.
 
-- [ ] 11.1 `GET_VERSION` field 6 and field 9's accessor, the two fields of twelve with no reading (R64)
+- [ ] 11.1 `GET_VERSION` field 9's accessor, the one field of twelve with no reading; field 6 is read as the platform (R64)
 - [ ] 11.2 Read the battery before writing to a remote, and refuse or warn when it is too low; a threshold per model is a guess until measured, and a remote that is about 3 V fresh and reads under 2 V is likely too low (R65)
   - [ ] 11.2.1 The read has been sent to the Harmony 650 only, 2860 mV against 2.92 V on a meter (section 340); whether the One, 600 and 700 answer the same way is unchecked, and the Harmony 525 refuses it
 - [ ] 11.3 MyHarmony's sync changes the Harmony 650's screen to a USB logo with arrows around it while it writes, and ours leave the plain USB logo: find in MyHarmony's sync code which command does that, and whether a write should send it too (R66)
@@ -225,7 +224,7 @@ R72. The import from a user's own account is optional and never a dependency (de
 R2 to R4, R83. A configuration read off a remote or built by us comes back as a recipe, so a setup can be edited and rebuilt. Two different things: one of our own builds read back whole, through a record of ours carried inside, and one Logitech's software built taken over, which is last and not for the first version.
 
 - [x] 14.1 A record of our own in every configuration we write, its contents decision 48 (ours, its version, the FHSDK's version, the document whole): carried in base slot 0, which the firmware never reads (section 81) (R3)
-  - [x] 14.1.1 Confirm no firmware seeks base slot 0 on the images not yet scanned, per architecture: left are the Harmony 650 0.4 and 700 2.5 images and reads that bypass the seeker; the 600 and 650 0.2 builds, the One 3.4, the 700 2.8 and the 525 are scanned (sections 81, 274, 392)
+  - [x] 14.1.1 Confirm no firmware seeks base slot 0, per architecture: the 600 and 650 0.2 builds, the 650 0.4, the One 3.4, the 700 2.5 and 2.8 and the 525 are scanned (sections 81, 274, 392; `reference/config-format/header-records.md`); reads that bypass the seeker are not
   - [x] 14.1.2 The codec writes and reads the record, kept apart from Logitech's name tree, and a configuration without one reads as having none
   - [x] 14.1.3 Written to a bench remote and read back, the remote running unchanged: the spare Harmony One, through its adoption record, the record reading back as the document synced (`docs/test-notes/harmony-one.md`)
   - [x] 14.1.4 The same on a Harmony 650 and a Harmony 700, through their adoption records (`docs/test-notes/harmony-650.md`, `docs/test-notes/harmony-700.md`)
@@ -273,7 +272,7 @@ After the abilities: the two legacy platforms whose remaining work is their own,
       raised, and the whole eight step sequence sent (arch 12, sections 222 to 251)
 - [x] Write to a second architecture: one block unchanged on the Harmony 525 (section 269)
 - [x] Write to a third architecture: one block unchanged on the Harmony 650 (section 281)
-- [x] Infrared: 681 protocol families in the rhythm table, and blocks byte identical to Logitech's
+- [x] Infrared: 681 protocol families in the rhythm table, of which 46 write completely and 10 more but for 231 commands ([todo-logitech.md](todo/todo-logitech.md)), and for the families that write, blocks byte identical to Logitech's
       own compiler for the same codes
 - [x] Infrared capture over USB, read out of the firmware (section 98)
 - [x] Activities: how one is built, composed and written to the Harmony One, 650, 600 and 700, started, switched and turned off on the remote; the Harmony 525 is requirement R21 on its checklist
@@ -281,4 +280,4 @@ After the abilities: the two legacy platforms whose remaining work is their own,
 - [x] The compiler: a whole configuration built from nothing and used on the Harmony One, 600, 650, 700, 300, 350 and Touch, tracks in `todo/done/`
 - [x] Devices turned from catalogue entries into a compilation that works on a remote, on the Harmony One and the 650
 - [x] The write paths made safe: a sequence long enough to hang a remote refused (section 238), and the Harmony 650, 600 and 700 each a write target (sections 281, 295 to 305)
-- [x] The libraries as a base for an application: plan 013, plan 014 and [plan 015](docs/plans/015-requirements-and-capabilities.md), with the requirements, the capability API and code that names no todo
+- [x] The libraries as a base for an application: plan 013 but for FreeHarmony's own imports ([todo-fh.md](todo/todo-fh.md) 1.3), plan 014 and [plan 015](docs/plans/015-requirements-and-capabilities.md), with the requirements, the capability API and code that names no todo
