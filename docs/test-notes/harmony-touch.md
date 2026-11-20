@@ -96,6 +96,14 @@ section 201.
 * **The reader returned padding as content**: 124 bytes for an 83 byte file and 248 for a 234 byte one, fixed
   by cutting a read to the size the open states, section 201.
 
+## Listed by the libraries
+
+On 20 November 2026 the unit was plugged in and listed by the libraries' own listing, `listFileBasedRemotes`, which
+opens nothing and sends nothing. It was on the list of file based remotes, which `openHarmony` refuses, and not on the
+list of remotes the libraries open, with product id `0xC12B` and release word `0x1099`; `skinId` read that as skin 99
+and the answer about that skin named it a Harmony Touch. `packages/remote/test/write/sync-adopted.test.ts` walks the
+same values.
+
 ## Logitech's service and this unit
 
 The Touch's account record holds two devices and one activity, and every compile requested for it ends in

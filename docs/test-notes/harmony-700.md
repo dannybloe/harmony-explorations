@@ -56,6 +56,13 @@ with each outcome:
 half sized part the model might carry; the unit reports `15:1C`, EON's 2 MiB part, and the
 package's `Data.xml` states the same for skin 66, sections 295 and 297.
 
+## Listed by the libraries
+
+On 20 November 2026 the unit was plugged in and listed by the libraries' own listing, `listHarmony`, which opens
+nothing and sends nothing. It was on the list of remotes the libraries open, with product id `0xC122`, the Harmony
+600's and 650's too, and release word `0x1066`; `skinId` read that as skin 66 and the answer about that skin named it
+a Harmony 700. `packages/remote/test/write/sync-adopted.test.ts` walks the same values.
+
 ## What was sent to the unit
 
 The reference's [usb.md](../../reference/remotes/harmony-700/usb.md) states what a Harmony 700 answers;

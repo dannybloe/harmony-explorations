@@ -277,6 +277,14 @@ The history, moved here from the `probe-remote` skill by plan 009's step 6.2:
   `packages/usb/bin/end-session-experiment.ts`, gated by `assertSessionEndAllowed` and deliberately never run, because the
   controls made it unnecessary.
 
+### The spare listed by the libraries
+
+On 20 November 2026 the spare was plugged in and listed by the libraries' own listing, `listHarmony`, which opens
+nothing and sends nothing. It was on the list of remotes the libraries open, with product id `0xC121` and release
+word `0x1054`; `skinId` read that as skin 54 and the answer about that skin named it a Harmony One. Which of the two
+Ones it is, the listing does not say: that is read off the unit, below.
+`packages/remote/test/write/sync-adopted.test.ts` walks the same values.
+
 ### Telling the two Ones apart
 
 The two Harmony Ones on the bench enumerate identically, so the write rails compare the identity block read

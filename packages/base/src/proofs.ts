@@ -903,6 +903,42 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-525.md#the-first-session-8-august-2026"],
   },
   {
+    requirement: 62, models: ["harmony-350"],
+    test: "packages/remote/test/write/sync-adopted.test.ts",
+    title: "a remote found on the cable is named from its listing alone, before anything is opened",
+    bench: ["docs/test-notes/harmony-350.md#listed-by-the-libraries"],
+  },
+  {
+    requirement: 62, models: ["harmony-600"],
+    test: "packages/remote/test/write/sync-adopted.test.ts",
+    title: "a remote found on the cable is named from its listing alone, before anything is opened",
+    bench: ["docs/test-notes/harmony-600.md#listed-by-the-libraries"],
+  },
+  {
+    requirement: 62, models: ["harmony-650"],
+    test: "packages/remote/test/write/sync-adopted.test.ts",
+    title: "a remote found on the cable is named from its listing alone, before anything is opened",
+    bench: ["docs/test-notes/harmony-650.md#listed-by-the-libraries"],
+  },
+  {
+    requirement: 62, models: ["harmony-700"],
+    test: "packages/remote/test/write/sync-adopted.test.ts",
+    title: "a remote found on the cable is named from its listing alone, before anything is opened",
+    bench: ["docs/test-notes/harmony-700.md#listed-by-the-libraries"],
+  },
+  {
+    requirement: 62, models: ["harmony-one"],
+    test: "packages/remote/test/write/sync-adopted.test.ts",
+    title: "a remote found on the cable is named from its listing alone, before anything is opened",
+    bench: ["docs/test-notes/harmony-one.md#the-spare-listed-by-the-libraries"],
+  },
+  {
+    requirement: 62, models: ["harmony-touch"],
+    test: "packages/remote/test/write/sync-adopted.test.ts",
+    title: "a remote found on the cable is named from its listing alone, before anything is opened",
+    bench: ["docs/test-notes/harmony-touch.md#listed-by-the-libraries"],
+  },
+  {
     requirement: 62, models: ["harmony-one"],
     test: "packages/usb/test/transport/hardware.test.ts",
     title: "an attached Harmony is recognised by vendor and product range",

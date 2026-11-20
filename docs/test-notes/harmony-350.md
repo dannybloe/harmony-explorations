@@ -16,6 +16,14 @@ unit and stay on the terminal.
 
 Its configurations were changed only through Logitech's own service, by syncing, never from here.
 
+## Listed by the libraries
+
+On 20 November 2026 the unit was plugged in and listed by the libraries' own listing, `listFileBasedRemotes`, which
+opens nothing and sends nothing. It was on the list of file based remotes, which `openHarmony` refuses, and not on the
+list of remotes the libraries open, with product id `0xC124` and release word `0x1104`; `skinId` read that as skin 104
+and the answer about that skin named it a Harmony 350. `packages/remote/test/write/sync-adopted.test.ts` walks the
+same values.
+
 ## What has been read off it
 
 | read | how | section |

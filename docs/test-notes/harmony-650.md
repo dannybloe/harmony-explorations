@@ -73,6 +73,13 @@ Never in this repository. Checksums, where published, are in `docs/checksums.md`
 The unit's two internal pages are in the lab's `reads/` as region reads; `tests/lab.py` names the second
 `h650_page_ff` and the 0.2 application cut from the first `h650_bench_code`.
 
+## Listed by the libraries
+
+On 20 November 2026 the unit was plugged in and listed by the libraries' own listing, `listHarmony`, which opens
+nothing and sends nothing. It was on the list of remotes the libraries open, with product id `0xC122`, the Harmony
+600's and 700's too, and release word `0x1072`; `skinId` read that as skin 72 and the answer about that skin named it
+a Harmony 650. `packages/remote/test/write/sync-adopted.test.ts` walks the same values.
+
 ## What has been sent to this unit
 
 | command | standing and source |

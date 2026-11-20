@@ -98,6 +98,13 @@ European 600 reports, and why Logitech's service compiled 73 for this one, are n
 
 ## Enumeration, read only
 
+### Listed by the libraries
+
+On 20 November 2026 the unit was plugged in and listed by the libraries' own listing, `listHarmony`, which opens
+nothing and sends nothing. It was on the list of remotes the libraries open, with product id `0xC122` and release
+word `0x1071`; `skinId` read that as skin 71 and the answer about that skin named it a Harmony 600.
+`packages/remote/test/write/sync-adopted.test.ts` walks the same values.
+
 ### Confirmed against the bench remote
 
 The Harmony 600 was plugged into a Mac and enumerated read only, with `ioreg`. No command was

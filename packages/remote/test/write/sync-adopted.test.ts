@@ -34,6 +34,7 @@ import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 
 import { buildFromRecipe, recipe } from '@freeharmony-sdk/config/node';
+import { isFileBasedRemote, isHarmony, skinId } from '@freeharmony-sdk/usb';
 import { FILE_FAMILY_UNITS } from '@freeharmony-sdk/usb/write';
 
 import { ADOPTABLE_MODELS } from '../../src/adopt.ts';
@@ -296,6 +297,42 @@ test('the door adds nothing to the bench\'s lists, and its models are models a r
   // Every model written through a record: the ones written into flash, the Harmony Touch, whose sync is answered, and
   // the Harmony 300 and 350, whose configuration is put on them as a file, `sync-attached-file.test.ts`.
   assert.deepEqual([...ADOPTED_WRITE_MODELS], [...ADOPTED_CONFIG_WRITE_MODELS, 'Harmony Touch', 'Harmony 300', 'Harmony 350']);
+});
+
+/**
+ * What each bench unit enumerated with when the libraries listed it, opening nothing: the product id and the release
+ * word of its device descriptor, and the model the walk below has to name. The values are each unit's own, recorded
+ * in its test notes.
+ */
+const LISTED_ON_THE_BENCH = [
+  { product: 0xc121, release: 0x1054, fileBased: false, model: 'Harmony One' },
+  { product: 0xc122, release: 0x1071, fileBased: false, model: 'Harmony 600' },
+  { product: 0xc122, release: 0x1072, fileBased: false, model: 'Harmony 650' },
+  { product: 0xc122, release: 0x1066, fileBased: false, model: 'Harmony 700' },
+  { product: 0xc124, release: 0x1104, fileBased: true, model: 'Harmony 350' },
+  { product: 0xc12b, release: 0x1099, fileBased: true, model: 'Harmony Touch' },
+] as const;
+
+test('a remote found on the cable is named from its listing alone, before anything is opened', () => {
+  proves(62, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-spare-listed-by-the-libraries']);
+  proves(62, ['harmony-600'], ['docs/test-notes/harmony-600.md#listed-by-the-libraries']);
+  proves(62, ['harmony-650'], ['docs/test-notes/harmony-650.md#listed-by-the-libraries']);
+  proves(62, ['harmony-700'], ['docs/test-notes/harmony-700.md#listed-by-the-libraries']);
+  proves(62, ['harmony-350'], ['docs/test-notes/harmony-350.md#listed-by-the-libraries']);
+  proves(62, ['harmony-touch'], ['docs/test-notes/harmony-touch.md#listed-by-the-libraries']);
+
+  // The walk an application takes: which list the device is on by its product id, the skin out of the release word,
+  // and the model's name out of the answer about that skin. Nothing here opens a device.
+  for (const listed of LISTED_ON_THE_BENCH) {
+    assert.equal(isHarmony(0x046d, listed.product), !listed.fileBased, listed.model);
+    assert.equal(isFileBasedRemote(0x046d, listed.product), listed.fileBased, listed.model);
+    assert.equal(adoptionAnswer({ skin: skinId(listed.release) }).model, listed.model);
+  }
+
+  // The 600, 650 and 700 share a product id, so the release word alone tells them apart, and a word that is no
+  // release names none.
+  assert.equal(new Set(LISTED_ON_THE_BENCH.filter((listed) => listed.product === 0xc122).map((listed) => listed.model)).size, 3);
+  assert.equal(adoptionAnswer({ skin: skinId(0x10a1) }).model, undefined);
 });
 
 test('asked before trying: whether a remote can be adopted and written, and why not', () => {
