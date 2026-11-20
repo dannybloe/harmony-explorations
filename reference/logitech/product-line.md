@@ -77,6 +77,13 @@ and four Harman Kardon TC 30 variants[^s131]. Every European skin sits directly 
 American sibling, which is how the two numbers the classic client lacked, 59 and 73, turned out to be the
 Harmony One EMEA and the Harmony 600 EMEA[^s131].
 
+**In MyHarmony the region is computed from the skin, and nothing there chooses a skin by region.** The client
+takes a remote's skin from what the remote reports and turns it into a region through a fixed list: 66, 71, 72,
+78, 80, 82, 84, 86 and the Harmony Link are American, 69, 73, 74, 79, 81, 83 and 87 European, and every other
+skin has no region[^r-client-region]. The Harmony One's 54 is among those with none, and the client holds no
+constant for 59[^r-client-region]. So where a configuration states the European skin of a remote that reports the
+American one, the number was put there by the service; what the service decides it on is not checked[^unchecked].
+
 ## Not checked
 
 * Which of the retired remotes still answer Logitech's later software in any way[^unchecked].
@@ -84,4 +91,5 @@ Harmony One EMEA and the Harmony 600 EMEA[^s131].
 [^x-notice]: Stated by Logitech. [The discontinuation notice](https://members.harmonyremote.com/EasyZapper/Help/FAQShowById.asp?FaqId=1220)
 [^s131]: Stated by Logitech, by their service. [Section 131](../../docs/findings.md#s131)
 [^t-product-table]: Stated by Logitech, by their service. [The test](../../tests/logitech/test_host_client.py)
+[^r-client-region]: Stated by Logitech, in their client. MyHarmony's remote record, the property that returns a remote's region as a switch over its skin, and the skin constants beside it; the skin itself is parsed from the remote's USB device version or its identity file's skin field in the client's unit model.
 [^unchecked]: Not checked.

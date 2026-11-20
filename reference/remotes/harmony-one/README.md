@@ -32,7 +32,8 @@ Skin 54 is what a live remote reports, in its version block and in its USB `bcdD
 `0x1054`[^s57][^s113]. Skin 59 is the European model, as Logitech's service names it[^s131]. **Which skin
 a configuration carries is per configuration and not per remote**: configurations compiled for the same
 remote carry 59 or 54 depending on the compile[^s81b][^s131b]. What makes a compile choose one or the
-other is not checked[^unchecked].
+other is not checked[^unchecked]. Logitech's client does not choose it: it holds no European number for this
+model and gives a Harmony One no region at all, [the product line](../../logitech/product-line.md).
 
 ## Key numbers
 
@@ -70,7 +71,7 @@ other is not checked[^unchecked].
 * Whether any remote reports skin 59, and so whether a configuration stating 59 that Logitech did not compile runs
   on one. The SDK builds a document of either skin as one configuration and states the number the remote reports,
   [the SDK guide](../../sdk/guide.md)[^unchecked].
-* What makes a compile carry skin 54 or 59[^unchecked].
+* What makes a compile carry skin 54 or 59: the service's choice, since the client makes none[^unchecked].
 * Any firmware for this model other than 3.4[^unchecked].
 
 [^x-one-manual]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
