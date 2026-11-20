@@ -318,8 +318,12 @@ function holdsAConfiguration(asRead: Uint8Array): boolean {
   }
 }
 
-/** What the remote holds before the write, judged against the two things the lab can restore. */
-export type CurrentContent = 'the backup' | 'this configuration' | 'no configuration';
+/**
+ * What the remote holds before the write, judged against the two things the caller can restore. Through an adoption
+ * record the copy compared is the one the record says the remote was left holding, its backup or what the last sync
+ * wrote, so a match there is `what its record says` and never `the backup`.
+ */
+export type CurrentContent = 'the backup' | 'what its record says' | 'this configuration' | 'no configuration';
 
 /**
  * Throws unless erasing what the remote holds now loses nothing the lab cannot put back.
@@ -385,7 +389,8 @@ function judgedAgainst(
 ): CurrentContent {
 
   try {
-    return judgeCurrentContent(current, backup, container);
+    const judged = judgeCurrentContent(current, backup, container);
+    return adopted && judged === 'the backup' ? 'what its record says' : judged;
   } catch (error: unknown) {
     if (!adopted || !(error instanceof RailError) || !error.message.startsWith('the remote holds')) throw error;
     throw new RailError(`the remote holds a ${current.length} byte configuration that is neither the one its adoption `

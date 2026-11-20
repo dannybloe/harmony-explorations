@@ -142,7 +142,7 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
   - [x] 5.4.12 At the bench: the Harmony 300 adopted and synced through its record the same way, the unit enumerating as skin 78 and stating 79
   - [x] 5.4.15 Harmony 300: a recorded infrared run of the configuration built as a 300, its long press devices, its four favourite keys and Watch TV, since the first run was looked at and not recorded
   - [x] 5.4.13 Which skin a Harmony 300's record and documents carry: the record takes the skin of the remote's identity file, 79 on the bench 300 as its documents, so its sync is not blocked; the 78 every 300 enumerates with cannot tell the printings apart before the remote is opened, so the answer then stays the model's, and a US printing's sync is refused in its build (5.4.10)
-  - [ ] 5.4.14 A file family sync through an adoption record says "the remote holds the backup" where the remote holds the record's written copy; name the copy that matched
+  - [x] 5.4.14 A file family sync through an adoption record says "the remote holds what its record says" where the copy compared is the record's, its backup or what the last sync wrote
 
 ## 6. Finding devices, and the device library
 

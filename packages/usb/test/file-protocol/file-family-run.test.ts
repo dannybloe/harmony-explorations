@@ -134,6 +134,9 @@ describe('the file write as a library function, in the shipped state', () => {
     assert.equal(control.error, undefined, control.error?.message);
     assert.deepEqual(control.steps, ['identified', 'compared']);
     assert.ok(control.lines.includes('/sys/guid matches the adoption record'));
+    // The copy compared is the record's, its backup or what the last sync wrote, so the match is never called the backup.
+    assert.equal(control.result?.before, 'what its record says');
+    assert.ok(control.lines.includes('the remote holds what its record says'));
   });
 
   it('through an adoption record, refuses on the reads a remote on a build not read, another unit and another skin', async () => {
