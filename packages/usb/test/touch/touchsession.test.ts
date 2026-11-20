@@ -440,6 +440,7 @@ describe('the session, with the flags off', () => {
   });
 
   it('refuses another unit when it opens, before any request is built', async () => {
+    proves(63, ['harmony-touch'], ['docs/test-notes/harmony-touch.md#adopted-and-synced-through-its-record']);
     const remote = new FakeTouchRemote({ sysinfo: sysinfoText({ serial_number: OTHER_SERIAL }) });
     await assert.rejects(() => openTouchRequestSession(guardFileProtocol(remote), { permittedUnit: THIS_UNIT }),
       /not the unit/);

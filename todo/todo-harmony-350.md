@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 36, of which 22 its own or its family's work, 10 the FHSDK's work alone and 4 a run on a unit alone.
+Open: 35, of which 21 its own or its family's work, 10 the FHSDK's work alone and 4 a run on a unit alone.
 
 ## The whole configuration
 
@@ -83,7 +83,7 @@ Open: 36, of which 22 its own or its family's work, 10 the FHSDK's work alone an
 
 - [ ] R62 Find the attached remotes and their models without claiming them. (waits on the remote itself)
 - [x] R63 Tell one unit from another, and say when the wrong one is connected.
-- [ ] R64 The firmware version and hardware details. (waits on the remote itself)
+- [x] R64 The firmware version and hardware details.
 - [ ] R65 The battery level, and a warning or refusal before a write when it is low. (find out first)
 - [ ] R66 Progress during a read or a write, and the remote showing it is being written. (waits on the remote itself)
 - [ ] R67 Show live which key is pressed on a connected remote. (find out first)

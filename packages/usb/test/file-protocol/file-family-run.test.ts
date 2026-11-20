@@ -67,6 +67,7 @@ describe('the file write as a library function, in the shipped state', () => {
 
   it('refuses a remote stating another skin, another unit, and a configuration the caller holds no copy of, on the reads alone', async () => {
     proves(63, ['harmony-350'], ['docs/test-notes/harmony-350.md']);
+    proves(63, ['harmony-300'], ['docs/test-notes/harmony-300.md#adopted-and-the-first-configuration-built-as-a-300-synced-through-its-record']);
     // The record names the Harmony 300, whose skin the library holds, and the remote states a Harmony 350's.
     const skin = await runFileFamily({ label: 'h300' });
     assert.equal(skin.error?.message, 'the remote states skin 0x68, and a Harmony 300 states 0x4f: this is not the unit h300 names');

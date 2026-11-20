@@ -177,6 +177,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 4, models: ["harmony-300"],
+    test: "packages/bench/test/harmony-300-350/builtas300.test.ts",
+    title: "every expectation in the file is what the monitor will name the code the file sends",
+    bench: ["docs/test-notes/harmony-300.md#the-recorded-infrared-run"],
+  },
+  {
     requirement: 4, models: ["harmony-one"],
     test: "packages/config/test/families/fromrecipe.test.ts",
     title: "a recipe's choices reach the Harmony One, and a reference recipe can say it states them all",
@@ -375,6 +381,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 21, models: ["harmony-300"],
+    test: "packages/bench/test/harmony-300-350/builtas300.test.ts",
+    title: "every expectation in the file is what the monitor will name the code the file sends",
+    bench: ["docs/test-notes/harmony-300.md#the-recorded-infrared-run"],
+  },
+  {
     requirement: 21, models: ["harmony-600"],
     test: "packages/config/test/compose/compose.test.ts",
     title: "an activity composed on a Harmony 650, 600 and 700 opens on a start up screen of its own and ends on a working screen of its own",
@@ -415,6 +427,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/config/test/recipe/references.test.ts",
     title: "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them",
     bench: ["docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it"],
+  },
+  {
+    requirement: 23, models: ["harmony-300"],
+    test: "packages/bench/test/harmony-300-350/builtas300.test.ts",
+    title: "every expectation in the file is what the monitor will name the code the file sends",
+    bench: ["docs/test-notes/harmony-300.md#the-recorded-infrared-run"],
   },
   {
     requirement: 23, models: ["harmony-600"],
@@ -921,16 +939,34 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-one.md#telling-the-two-ones-apart"],
   },
   {
+    requirement: 63, models: ["harmony-300"],
+    test: "packages/usb/test/file-protocol/file-family-run.test.ts",
+    title: "refuses a remote stating another skin, another unit, and a configuration the caller holds no copy of, on the reads alone",
+    bench: ["docs/test-notes/harmony-300.md#adopted-and-the-first-configuration-built-as-a-300-synced-through-its-record"],
+  },
+  {
     requirement: 63, models: ["harmony-350"],
     test: "packages/usb/test/file-protocol/file-family-run.test.ts",
     title: "refuses a remote stating another skin, another unit, and a configuration the caller holds no copy of, on the reads alone",
     bench: ["docs/test-notes/harmony-350.md"],
   },
   {
+    requirement: 63, models: ["harmony-300"],
+    test: "packages/usb/test/file-protocol/filewrite.test.ts",
+    title: "refuses a different unit, and a unit whose GUIDs are filler",
+    bench: ["docs/test-notes/harmony-300.md#adopted-and-the-first-configuration-built-as-a-300-synced-through-its-record"],
+  },
+  {
     requirement: 63, models: ["harmony-350"],
     test: "packages/usb/test/file-protocol/filewrite.test.ts",
     title: "refuses a different unit, and a unit whose GUIDs are filler",
     bench: ["docs/test-notes/harmony-350.md"],
+  },
+  {
+    requirement: 63, models: ["harmony-touch"],
+    test: "packages/usb/test/touch/touchsession.test.ts",
+    title: "refuses another unit when it opens, before any request is built",
+    bench: ["docs/test-notes/harmony-touch.md#adopted-and-synced-through-its-record"],
   },
   {
     requirement: 63, models: ["harmony-600"],
@@ -991,6 +1027,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/usb/test/file-protocol/filepipe.test.ts",
     title: "parses a name and a value per line",
     bench: ["docs/test-notes/harmony-300.md#its-three-firmware-images-read-and-compared-with-the-350s"],
+  },
+  {
+    requirement: 64, models: ["harmony-350"],
+    test: "packages/usb/test/file-protocol/filepipe.test.ts",
+    title: "parses a name and a value per line",
+    bench: ["docs/test-notes/harmony-350.md#adopted-and-synced-through-its-record"],
   },
   {
     requirement: 64, models: ["harmony-touch"],

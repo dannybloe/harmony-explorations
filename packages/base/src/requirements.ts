@@ -632,7 +632,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   'harmony-650': {
     4: open(BENCH, 'The 650 test setup builds to its fingerprint, but no test note records a recipe build running, and the build the remote ran differs.'),
     6: open(BENCH, 'A 650 never seen is adopted, its identity and whole configuration region read twice into a record, and written through that record only, tested against stand ins; a bench unit was adopted and written through its record, docs/test-notes/harmony-650.md, and no bench run test pins it yet.'),
-    8: open(SHARED, 'The settings store has never been read on a 650, and nothing offers keeping or discarding changes made on the remote.'),
+    8: open(SHARED, 'The settings store was read once inside a read of the internal pages, but the settings read was never sent to a 650, and nothing detects changes made on the remote or offers keeping or discarding them.'),
     10: open(SHARED, 'Catalogue devices compose and ran on the 650, but nothing lets the user choose between a device\'s code sets.'),
     11: open(FAMILY, 'Teaching commands from an original remote needs learning, and nothing in the FHSDK learns through a 650.'),
     13: open(BENCH, 'The toolkit removes a device, settles everything that used it and marks each activity that used it, tested on the 650\'s reference document; no document a removal returned has been built and sent to the 650.'),
@@ -1059,7 +1059,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   // The Harmony 300.
   'harmony-300': {
     2: open(FAMILY, 'Devices and power on delays are read from 300 files, but no library reader says what each key sends.'),
-    4: open(BENCH, 'A recipe naming the 300 builds the 350\'s layout, eight devices with long presses and televisions; the 350\'s build of the same setup ran on the 300 and every expected code was heard, but a build naming the 300 was not sent to it.'),
     6: open(BENCH, 'A 300 never seen is adopted, its identity and configuration file read twice into a record, and written through that record only, the remote compared with the record before the file is opened for writing, tested against stand ins; a bench unit was adopted and synced through its record, docs/test-notes/harmony-300.md, and no bench run test pins it yet.'),
     8: unknown('Whether a Harmony 300 ever changes its own configuration is not known; it has no help to fix delays.'),
     10: open(SHARED, 'Catalogue devices with power and inputs were built and heard on the unit, but no code set version can be chosen.'),
@@ -1071,9 +1070,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     17: open(SHARED, 'Nothing sets how many times a device\'s commands repeat.'),
     18: open(SHARED, 'Channel digits and the tuning finish follow the catalogue; how a device tunes a number cannot be chosen.'),
     19: open(SHARED, 'The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command\'s own code or a command taken away yet.'),
-    21: open(BENCH, 'Watch TV ran on the 300 from a recipe naming the Harmony 350; a recipe naming the 300 builds it alike, televisions included, but was not sent to the 300.'),
     22: open(FAMILY, 'Only the channel changing role picks the map Watch TV ends in; other roles map no keys and learned commands are not handled.'),
-    23: open(BENCH, 'The inputs were heard on the 300 from a recipe naming the Harmony 350; a recipe naming the 300 builds them alike, but was not sent to the 300.'),
     24: open(FAMILY, 'A device with no role in an activity is neither tested nor run on a 300.'),
     26: open(BENCH, 'The toolkit removes the one activity, and a configuration with no activity builds, but none was written to a 300.'),
     27: impossible(['reference/remotes/harmony-300/display.md#harmony-300-display'], 'The 300 has no screen, so an activity icon has nowhere to show.'),
@@ -1106,7 +1103,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     55: open(FAMILY, 'Nothing puts a learned code into a configuration of this family.'),
     56: open(FAMILY, 'A learned code is recognised by the Harmony Touch\'s reader; nothing keeps one in a 300 configuration.'),
     61: open(BENCH, 'The empty configuration builds for the 300 and passes the writer\'s check, but was never written to a 300.'),
-    63: open(BENCH, 'Units are told apart by their identity file and the unit matched its record, but a wrong unit was refused only on a fake.'),
     65: unknown('A battery file is in the family\'s file table but was never read, so whether it holds a level is not known.'),
     66: open(FAMILY_MODEL, 'The writer reports each chunk as it goes; whether the keys light while writing is not checked.'),
     67: unknown('No way to watch key presses live over this family\'s file protocol is known.'),
@@ -1173,7 +1169,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     55: open(FAMILY, 'Nothing puts a learned code into a device of this family.'),
     56: open(FAMILY, 'A learned code is recognised by the Harmony Touch\'s reader; nothing keeps one in a 350 configuration.'),
     62: open(MODEL, 'Enumeration finds it unopened and reads skin 104, but no model record names skin 104 a Harmony 350.'),
-    64: open(MODEL, 'The identity text is read and parsed, but no firmware version beyond the product string\'s has been read off the unit.'),
     65: unknown('The battery file was never read, so whether the 350 reports a level is not known.', ['reference/remotes/harmony-350/usb.md#not-checked']),
     66: open(MODEL, 'The writer reports each chunk as it goes; what the remote shows while written is not recorded or offered.'),
     67: unknown('No way to read a key press off a connected 350 is known; its log stays erased.'),
@@ -1195,7 +1190,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   },
   // The Harmony Touch.
   'harmony-touch': {
-    1: open(MODEL, 'No route reads the Touch\'s stored documents back; the firmware\'s put and request route is read but has never been sent.'),
+    1: open(MODEL, 'No route reads the Touch\'s stored documents back: a sync hands up what changed on the remote, and nothing asks it for the set it holds.'),
     5: open(FAMILY, 'answerTouchSync delivers and the remote commits and runs it, but no library step verifies afterwards; the hash check is a script\'s.'),
     6: open(BENCH, 'A Touch never seen is adopted by a sync that changes nothing, its record the documents it asked for by address and tag and the ones it handed up whole, and synced through that record only, refused where it reports another tag or hands up a change, tested against a stand in; the bench unit was adopted and synced through its record twice, docs/test-notes/harmony-touch.md, and no bench run test pins it yet; the record holds no copy of a document it did not hand up.'),
     7: open(FAMILY, 'The gate refuses sets the remote would mishandle and names each, but nothing refuses more than the 15 devices Logitech states.'),
@@ -1231,7 +1226,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     55: open(BENCH, 'A learned code composes into a device in tests, but none has been sent from the unit.'),
     58: open(MODEL, 'The stored documents cannot be read off the remote, so a backup comes only from a recorded Logitech sync.'),
     62: open(MODEL, 'A Touch is listed as file based without being claimed, but its model is not named: skin 99 has no record.'),
-    63: open(BENCH, 'The unit is recorded and matched on the cable, but refusing a wrong unit is shown only in tests.'),
     65: open(SHARED_FAMILY, 'The firmware names battery charge readings, but nothing reads them and no write warns on a low battery.'),
     66: open(FAMILY_MODEL, 'The answerer logs each request list but gives no progress measure, and what the remote shows meanwhile is not recorded.'),
     67: unknown('Whether a Touch can report key presses live over USB is not known; it is never opened that way.'),

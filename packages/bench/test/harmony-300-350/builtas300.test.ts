@@ -144,6 +144,10 @@ test('the four long press steps send from infrared groups 4 to 7, the four favou
 
 test('every expectation in the file is what the monitor will name the code the file sends',
   needing(skipWithoutLab(), skipWithoutIrArchiveSample()), () => {
+    // That run heard a build made as a 300 whole: Watch TV off and on, each sequence complete, and the input set.
+    proves(4, ['harmony-300'], ['docs/test-notes/harmony-300.md#the-recorded-infrared-run']);
+    proves(21, ['harmony-300'], ['docs/test-notes/harmony-300.md#the-recorded-infrared-run']);
+    proves(23, ['harmony-300'], ['docs/test-notes/harmony-300.md#the-recorded-infrared-run']);
     const { c, blob } = container();
     assert.ok(BENCH_CONFIGS.includes(OURS), 'the file is on the bench\'s list, so the monitor names its codes');
     const book = new CodeBook((name) => (name === OURS ? blob : undefined), [OURS], IR_ARCHIVE_SAMPLE);

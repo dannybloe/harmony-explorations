@@ -254,6 +254,7 @@ describe('the target: the path, the remote and the unit', () => {
 
   it('refuses a different unit, and a unit whose GUIDs are filler', () => {
     proves(63, ['harmony-350'], ['docs/test-notes/harmony-350.md']);
+    proves(63, ['harmony-300'], ['docs/test-notes/harmony-300.md#adopted-and-the-first-configuration-built-as-a-300-synced-through-its-record']);
     assert.throws(() => assertFileWriteTarget({ ...permission, guid: ANOTHER_UNIT }), /not the unit/);
     const filler = new Uint8Array(IDENTITY_BYTES).fill(0xee);
     assert.throws(() => assertFileWriteTarget({ ...permission, guid: filler }), /cannot be identified/);

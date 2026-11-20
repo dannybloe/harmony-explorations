@@ -420,6 +420,7 @@ describe('the identity file is text, and the firmware states its field names', (
   it('parses a name and a value per line', () => {
     proves(64, ['harmony-300'], ['docs/test-notes/harmony-300.md#its-three-firmware-images-read-and-compared-with-the-350s']);
     proves(64, ['harmony-touch'], ['docs/test-notes/harmony-touch.md']);
+    proves(64, ['harmony-350'], ['docs/test-notes/harmony-350.md#adopted-and-synced-through-its-record']);
     const text = ['arch 0x10', 'skin 0x68', 'link_type hid', 'link_packet_length 64', ''].join('\n');
     const fields = parseSysInfo(text);
     assert.equal(fields.get('arch'), '0x10');

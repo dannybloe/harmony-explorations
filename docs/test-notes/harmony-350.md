@@ -244,7 +244,7 @@ keys were heard selecting them, short and long, 3.3 above.
   the top right and bottom right device keys were listed here until 3.3 heard them.
 * A long press held for one second rather than two has not been tried. A command to another device right
   after a power code was listed here until Watch TV sent three in 3.3.
-* No firmware version has been read off the unit beyond the product string's 1.4.0.
+* The firmware version is read off the unit's identity file, 1.4.0, on every sync and at its adoption, below. This said no version had been read beyond the product string's<!--superseded--> until 20 November 2026.
 
 ## Adopted and synced through its record
 

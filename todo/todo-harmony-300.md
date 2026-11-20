@@ -9,14 +9,14 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 37, of which 19 its own or its family's work, 9 the FHSDK's work alone and 9 a run on a unit alone.
+Open: 33, of which 19 its own or its family's work, 9 the FHSDK's work alone and 5 a run on a unit alone.
 
 ## The whole configuration
 
 - [x] R1 Read the configuration off the remote, whole and checked.
 - [ ] R2 Understand a configuration: its devices, activities, keys, screens, delays and codes, and what each key will send. (waits on its family)
 - [x] R3 Read a configuration back into a recipe, so a setup can be edited and rebuilt; from our own builds whole, favourites included, through a record of ours carried inside.
-- [ ] R4 Build a whole configuration from a recipe. (waits on a run on a unit)
+- [x] R4 Build a whole configuration from a recipe.
 - [x] R5 Write a configuration to the remote, verified by reading it back, and the remote runs it.
 - [ ] R6 Write the user's own remote: take a remote never seen, record its identity and a full backup, and from then on write to that unit only. (waits on a run on a unit)
 - [x] R7 Refuse a configuration that does not fit the model or would be mishandled, and say what is over.
@@ -37,9 +37,9 @@ Open: 37, of which 19 its own or its family's work, 9 the FHSDK's work alone and
 
 ## Activities
 
-- [ ] R21 Create an activity of a kind with its devices; starting, switching and Off behave as the manuals describe. (waits on a run on a unit)
+- [x] R21 Create an activity of a kind with its devices; starting, switching and Off behave as the manuals describe.
 - [ ] R22 Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. (waits on its family)
-- [ ] R23 Set each device's input in an activity, or leave it alone. (waits on a run on a unit)
+- [x] R23 Set each device's input in an activity, or leave it alone.
 - [ ] R24 Include a pass through device in an activity. (waits on its family)
 - [ ] R26 Remove an activity. (waits on a run on a unit)
 - [ ] R30 Add steps to an activity's start and end: commands, pauses, a sequence. (waits on its family)
@@ -81,7 +81,7 @@ Open: 37, of which 19 its own or its family's work, 9 the FHSDK's work alone and
 ## Status and identity
 
 - [x] R62 Find the attached remotes and their models without claiming them.
-- [ ] R63 Tell one unit from another, and say when the wrong one is connected. (waits on a run on a unit)
+- [x] R63 Tell one unit from another, and say when the wrong one is connected.
 - [x] R64 The firmware version and hardware details.
 - [ ] R65 The battery level, and a warning or refusal before a write when it is low. (find out first)
 - [ ] R66 Progress during a read or a write, and the remote showing it is being written. (waits on its family and the remote itself)
