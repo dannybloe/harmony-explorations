@@ -252,6 +252,10 @@ bin/lab-register-hook.py        prints the lab register's rows for a path at the
                                 opened, and interrupts the first touch of each directory so it cannot
                                 be scrolled past. The structural fix for a rule written down three
                                 times and broken eight, section 213. Fails open by design
+bin/open-reasons.py             prints why each open requirement of a remote is open; the commit hook runs
+                                it for a remote whose test notes a commit touches, since a tick is a
+                                test's and cannot go stale while the hand written reason beside an open
+                                requirement can. Never fails a commit
 bin/finding-gate-hook.py       the same shape for the `finding` skill: interrupts once per session
                                 when docs/findings.md gains a section, and points at the two
                                 reviewers. Added 6 September 2026 because the gate covers the claim

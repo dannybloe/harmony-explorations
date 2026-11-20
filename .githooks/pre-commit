@@ -133,4 +133,16 @@ case "$touched" in
 	;;
 esac
 
+# 7. The reasons a remote's open requirements are open, printed when its test notes change. A tick is a test's and
+#    cannot go out of date; the sentence beside an open requirement is written by hand, and bench work on a remote,
+#    which lands in its test notes, is what makes one untrue. Nothing can judge a sentence but a reader, so this
+#    prints them at that moment and never fails the commit.
+for f in $touched; do
+	case "$f" in
+	docs/test-notes/harmony-*.md)
+		key=${f#docs/test-notes/}
+		python3 bin/open-reasons.py "${key%.md}" >&2 || true ;;
+	esac
+done
+
 exit $fail
