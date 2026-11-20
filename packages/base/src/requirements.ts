@@ -545,7 +545,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     56: open(FAMILY, 'A learned code is recognised by the Harmony Touch\'s reader; nothing keeps one in a Harmony One configuration.'),
     59: open(BENCH, 'A whole backup has never been put back on a One; only one block of its own was written back unchanged.'),
     65: open(SHARED_MODEL, 'The One\'s battery reading has not been checked, and nothing warns or refuses a write when it is low.'),
-    66: open(SHARED_FAMILY, 'A read reports progress, but a write does not, and nothing makes the One show it is being written.'),
+    66: open(SHARED_FAMILY, 'A read and a write report progress, a write block by block, but nothing makes the One show it is being written.'),
     67: impossible(['reference/remotes/harmony-one/behaviour.md#on-the-cable'], 'On the cable the One\'s keypad handler stops, so a key press cannot be watched live.'),
     69: open(SHARED, 'The version block shows running or safe mode, but nothing knows whether a newer firmware exists.'),
     70: impossible(['docs/decisions.md#d18'], 'Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here.'),
@@ -1227,7 +1227,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     89: open(SHARED_MODEL, 'A command has no timing field in the documents, and how the remote plays a held code has not been read, so nothing tunes one command.'),
     90: open(BENCH, 'A recipe\'s power order for an activity is set by the toolkit and read by the Touch\'s build into the documents, but no document built from one has been sent to the unit.'),
     91: open(BENCH, 'A recipe\'s opening screen for an activity is set by the toolkit, held to the three screens the build takes, and read by the build into the documents; a set built from one was sent to the unit and ran, but nobody looked at which screen an activity opened on.'),
-    92: open(BENCH, 'A build leaves a switched off activity out of the documents, the same documents as without it, and a sync to a pretend Touch says which, but no such set has been sent to the unit.'),
+    92: open(BENCH, 'A build leaves a switched off activity out of the documents, the same documents as without it, and a sync says which: such a set was sent to the unit and the activity was gone from it, but it came back through a set put back, not through the document switched on again and synced.'),
   },
   // The Harmony Elite, the remote of the set: skin 111, on the Harmony Touch's image, provisioned from its hub. Nothing
   // is written to it, decision 36, and no family builds for it, so nothing here is proven but what a test proves for

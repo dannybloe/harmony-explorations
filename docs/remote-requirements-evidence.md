@@ -502,7 +502,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 785**, open, waiting on the FHSDK and its family: Nothing builds a 785 from a recipe yet, so nothing leaves an activity out of one.
 * **Harmony 300**, open, waiting on a run on a unit: A build from a recipe leaves a switched off activity out, the same configuration as one without it, but no such build has been sent to the 300.
 * **Harmony 350**, open, waiting on a run on a unit: A build from a recipe leaves its activity out when switched off, the same configuration as one without it, but no such build has been sent to the 350.
-* **Harmony Touch**, open, waiting on a run on a unit: A build leaves a switched off activity out of the documents, the same documents as without it, and a sync to a pretend Touch says which, but no such set has been sent to the unit.
+* **Harmony Touch**, open, waiting on a run on a unit: A build leaves a switched off activity out of the documents, the same documents as without it, and a sync says which: such a set was sent to the unit and the activity was gone from it, but it came back through a set put back, not through the document switched on again and synced.
 * **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing composes an Elite's setup, so nothing leaves an activity out of one.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing composes a hub's setup, so nothing leaves an activity out of one.
 
@@ -1072,7 +1072,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R66 Progress during a read or a write, and the remote showing it is being written.
 
-* **Harmony One**, open, waiting on the FHSDK and its family: A read reports progress, but a write does not, and nothing makes the One show it is being written.
+* **Harmony One**, open, waiting on the FHSDK and its family: A read and a write report progress, a write block by block, but nothing makes the One show it is being written.
 * **Harmony 600**, open, waiting on its family: Read progress is reported, but nothing makes the remote show it is being written.
 * **Harmony 650**, open, waiting on its family: A read reports progress, but nothing makes the 650 show that it is being written.
 * **Harmony 700**, open, waiting on its family: Read progress is reported, but nothing makes the remote show that it is being written.
