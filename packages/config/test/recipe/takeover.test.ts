@@ -1,5 +1,6 @@
 /**
- * **A takeover begun from a configuration, and a chosen device held against it**, `beginTakeover` and `choiceFit`,
+ * **A takeover begun from a configuration, a chosen device held against it, and the document it ends in**,
+ * `beginTakeover`, `choiceFit` and `finishTakeover`,
  * requirement R83, decision 50: what a configuration says of its devices and activities, what it leaves for a person
  * to say, and how many of a device's codes the code set of a device chosen for it holds.
  *
@@ -20,6 +21,12 @@
  * * The seventh, the receiver, holds 86 of its 110: the count is a count and no verdict, which is why an application
  *   shows it and the person judges. Which 24 its definition lacks is not gone into here.
  * * A device that sends nothing fits every choice with 0 of 0.
+ * * Finished, `finishTakeover`, with each device's own definition chosen and each activity's kind given, the document
+ *   holds the devices and the activities of the document the configuration was built from: every activity's devices
+ *   in order, each input by name and each role. With no kind given three of five are assumed right, each said to be
+ *   assumed, and the roles are still the document's.
+ * * A device with no choice is left out with every use of it, and an input the chosen device lists otherwise is said
+ *   to be uncertain or not named; each is in what the takeover says it left.
  *
  * **What is not claimed.** Anything about a configuration Logitech's software built: the lab holds those, and the
  * measure of this on them is the takeover's own scoring, not this file's. Nor that an activity's devices are all of
@@ -33,7 +40,8 @@ import { readFileSync } from 'node:fs';
 
 import '../../src/support/resources.node.ts';
 import {
-  beginTakeover, buildFromRecipe, choiceFit, codeKey, parse, recipe, type CarriedDevice, type Recipe, type RecipeDevice,
+  beginTakeover, buildFromRecipe, choiceFit, codeKey, finishTakeover, parse, recipe,
+  type CarriedDevice, type Recipe, type RecipeDevice, type TakeoverChoices,
 } from '../../src/node.ts';
 
 /** A reference setup's document, and the takeover begun from the configuration it builds to. */
@@ -55,8 +63,9 @@ const LEFT_ON = 3;
 for (const name of ['h650-test', 'one-test']) {
   test(`${name}: the takeover lists the devices and activities the remote shows, every device to be chosen and nothing to be named`, () => {
     const { takeover } = taken(name);
-    // The names as the configuration states them, which writes a space as an underscore.
-    assert.deepEqual(takeover.devices.map((one) => one.name), ['LG_TV', 'Plasma', 'Denon', 'KPN', 'Kodi', 'Switch', 'Sony_HT']);
+    // The names as the document gave them: a configuration writes a space as an underscore, and the takeover gives
+    // the space back.
+    assert.deepEqual(takeover.devices.map((one) => one.name), ['LG TV', 'Plasma', 'Denon', 'KPN', 'Kodi', 'Switch', 'Sony HT']);
     assert.deepEqual(takeover.devices.map((one) => one.numbers.length), [60, 63, 110, 35, 59, 7, 54]);
     assert.ok(takeover.devices.every((one) => one.numbers.length <= one.codes && new Set(one.numbers).size === one.numbers.length));
     assert.deepEqual(takeover.activities.map((one) => [one.name, one.devices]), [
@@ -141,6 +150,129 @@ for (const name of ['h650-test', 'one-test']) {
     assert.ok(receiver.missing.every((number) => takeover.devices[2]!.numbers.includes(number)));
   });
 }
+
+/** What a document says of its activities that a takeover is held to: kind, devices by name, inputs and roles. */
+const statedActivities = (document: Recipe) => {
+  const nameOf = new Map(document.devices.map((device) => [device.id ?? device.name, device.name]));
+  return document.activities.map((activity) => ({
+    name: activity.name,
+    type: activity.type,
+    devices: activity.devices.map((one) => ({
+      device: nameOf.get(one.device) ?? one.device,
+      input: one.input,
+      roles: one.roles,
+    })),
+  }));
+};
+
+/** The kinds a takeover assumes for the test setup's five activities: right on the first three. */
+const ASSUMED_TYPES = ['WatchTV', 'WatchDvd', 'ListenToMusic', 'WatchDvd', 'WatchTV'];
+
+for (const name of ['h650-test', 'one-test']) {
+  test(`${name}: finished with each device's own definition and each activity's kind, the document's devices and activities are the ones it was built from`, () => {
+
+    const { document, takeover } = taken(name);
+
+    const choices: TakeoverChoices = {
+      model: document.model,
+      devices: document.devices.map((device, index) => ({ device: index, chosen: asChoice(device) })),
+      activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
+    };
+
+    const finished = finishTakeover(takeover, choices);
+
+    assert.deepEqual(finished.left, []);
+    assert.deepEqual(finished.document.model, document.model);
+    assert.deepEqual(
+      finished.document.devices.map((one) => [one.name, one.device, one.definition?.commands.length]),
+      document.devices.map((one) => [one.name, one.device, one.definition?.commands.length]),
+    );
+
+    // Every activity: its devices in the document's order, each input by name, each role.
+    assert.deepEqual(statedActivities(finished.document), statedActivities(document));
+
+    // A document a build takes: the check finds nothing in it.
+    assert.deepEqual(recipe.check(finished.document), []);
+
+  });
+
+  test(`${name}: with no kind given each is assumed from the roles and said to be, and the roles are the document's all the same`, () => {
+
+    const { document, takeover } = taken(name);
+
+    const finished = finishTakeover(takeover, {
+      model: document.model,
+      devices: document.devices.map((device, index) => ({ device: index, chosen: asChoice(device) })),
+    });
+
+    assert.deepEqual(finished.left, takeover.activities.map((one) => ({ left: 'type-assumed', activity: one.index })));
+    assert.deepEqual(finished.document.activities.map((one) => one.type), ASSUMED_TYPES);
+
+    // A kind the document states as Custom cannot be read back, so two of five differ; a player's role follows the
+    // kind, and on these two the assumed kind gives the role the document states.
+    assert.deepEqual(
+      statedActivities(finished.document).map((one) => one.devices),
+      statedActivities(document).map((one) => one.devices),
+    );
+
+  });
+}
+
+test('a device no choice is made for is left out, with every use of it, and said to be', () => {
+
+  const { document, takeover } = taken('h650-test');
+
+  // Every device but the receiver, the third, which three activities use.
+  const finished = finishTakeover(takeover, {
+    model: document.model,
+    devices: document.devices.flatMap((device, index) => (index === 2 ? [] : [{ device: index, chosen: asChoice(device) }])),
+    activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
+  });
+
+  assert.deepEqual(finished.left, [
+    { left: 'device-left-out', device: 2 },
+    { left: 'activity-device-left-out', activity: 0, device: 2 },
+    { left: 'activity-device-left-out', activity: 1, device: 2 },
+  ]);
+  assert.deepEqual(finished.document.devices.map((one) => one.name), ['LG TV', 'Plasma', 'KPN', 'Kodi', 'Switch', 'Sony HT']);
+  assert.deepEqual(statedActivities(finished.document)[0]!.devices.map((one) => one.device), ['LG TV', 'KPN']);
+
+});
+
+test('an input is named by its place in the chosen device, and said to be uncertain or not named where the chosen device lists otherwise', () => {
+
+  const { document, takeover } = taken('h650-test');
+  const own = document.devices.map((device, index) => ({ device: index, chosen: asChoice(device) }));
+
+  /** The first device's own definition with its inputs cut to the first `count`. */
+  const cut = (count: number): CarriedDevice => {
+    const chosen = asChoice(document.devices[0]!);
+    const record = chosen.definition.record as { inputs: { list: unknown[] } };
+    return {
+      ...chosen,
+      definition: {
+        ...chosen.definition,
+        record: { ...record, inputs: { ...record.inputs, list: record.inputs.list.slice(0, count) } },
+      },
+    };
+  };
+
+  // The television is put on its fourth input by the first activity and on its sixth by the fourth. Cut to five
+  // inputs the fourth is still named, on a list of another length; the sixth is not there.
+  const finished = finishTakeover(takeover, {
+    model: document.model,
+    devices: [{ device: 0, chosen: cut(5) }, ...own.slice(1)],
+    activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
+  });
+
+  assert.deepEqual(finished.left, [
+    { left: 'input-uncertain', activity: 0, device: 0 },
+    { left: 'input-not-named', activity: 3, device: 0 },
+  ]);
+  assert.equal(finished.document.activities[0]!.devices[0]!.input, 'HDMI 1');
+  assert.equal(finished.document.activities[3]!.devices[0]!.input, undefined);
+
+});
 
 test('a device that sends nothing fits every choice with 0 of 0', () => {
   const { document } = taken('h650-test');

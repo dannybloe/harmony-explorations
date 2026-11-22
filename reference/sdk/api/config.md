@@ -1993,12 +1993,18 @@ interface Activity extends ActivityName {
   set: number;
   /** The devices it addresses, by infrared group, ascending. */
   devices: number[];
+  /**
+   * Every code its key map sends, in the map's order, a code two keys send stated twice: what `devices` is the
+   * groups of. Which command goes to which device is how a reader tells the device the volume keys drive from the
+   * one the channel keys do.
+   */
+  sends: InfraredCode[];
 }
 ```
 
 An activity, with the devices it drives and the key map it installs.
 
-Uses [`ActivityName`](#activityname).
+Uses [`ActivityName`](#activityname), [`InfraredCode`](#infraredcode).
 
 ### `ActivityBinding`
 
@@ -3727,6 +3733,35 @@ device that sends nothing fits every choice with 0 of 0.
 
 Uses [`TakeoverDevice`](#takeoverdevice), [`CarriedDevice`](#carrieddevice), [`ChoiceFit`](#choicefit-type).
 
+### `finishTakeover`
+
+```ts
+function finishTakeover(takeover: Takeover, choices: TakeoverChoices): TakenOver
+```
+
+**Finish a takeover**: the document for `choices.model` holding every device a choice was made for and every
+activity that has a name, and what was left or assumed on the way. The devices come in the remote's order and the
+activities in the remote's, each activity's devices in the order it switched them on. The document is a start a
+person looks over: `recipe.check` says what a build would refuse, as for any document.
+
+Refused as the toolkit refuses a change: a model no family builds for, two devices under one name, a device chosen
+twice, and more devices or activities than the model holds.
+
+Uses [`Takeover`](#takeover), [`TakeoverChoices`](#takeoverchoices), [`TakenOver`](#takenover).
+
+### `TakenOver`
+
+```ts
+interface TakenOver {
+  readonly document: Recipe;
+  readonly left: readonly TakeoverLeft[];
+}
+```
+
+A takeover finished: the document made, and what it does not carry or carries on an assumption.
+
+Uses [`Recipe`](#recipe), [`TakeoverLeft`](#takeoverleft).
+
 ### `Takeover`
 
 ```ts
@@ -3760,12 +3795,48 @@ interface TakeoverActivity {
   readonly switchesOff: readonly number[];
   /** The input its start puts a device on, one per device it states one for. */
   readonly inputs: readonly TakeoverInput[];
+  /**
+   * What its keys send while it runs, per device: the numbers of the codes, each once, as `TakeoverDevice.numbers`
+   * writes them. Which device the volume keys go to and which the channel keys is read from these, once each
+   * device is chosen and its commands have names.
+   */
+  readonly sends: readonly TakeoverSends[];
 }
 ```
 
 One activity of a setup being taken over.
 
-Uses [`TakeoverInput`](#takeoverinput).
+Uses [`TakeoverInput`](#takeoverinput), [`TakeoverSends`](#takeoversends).
+
+### `TakeoverActivityChoice`
+
+```ts
+interface TakeoverActivityChoice {
+  /** The remote's activity, by its `TakeoverActivity.index`. */
+  readonly activity: number;
+  /** Its name in the document; absent is the name the remote showed. Needed where none could be read. */
+  readonly name?: string;
+  /** Its kind, in Logitech's word for it, `WatchTV`; absent is assumed from the roles found. */
+  readonly type?: string;
+}
+```
+
+What a person says of one activity of the remote; every member may be left out.
+
+### `TakeoverChoices`
+
+```ts
+interface TakeoverChoices {
+  readonly model: RecipeModel;
+  /** At most one per device of the takeover. A device with none is left out and reported. */
+  readonly devices: readonly TakeoverDeviceChoice[];
+  readonly activities?: readonly TakeoverActivityChoice[];
+}
+```
+
+What a person chose for a takeover: the model the document is for, and a choice per device and activity.
+
+Uses [`RecipeModel`](#recipemodel), [`TakeoverDeviceChoice`](#takeoverdevicechoice), [`TakeoverActivityChoice`](#takeoveractivitychoice).
 
 ### `TakeoverDevice`
 
@@ -3788,13 +3859,34 @@ interface TakeoverDevice {
 
 One device of a setup being taken over.
 
+### `TakeoverDeviceChoice`
+
+```ts
+interface TakeoverDeviceChoice {
+  /** The remote's device, by its `TakeoverDevice.index`. */
+  readonly device: number;
+  readonly chosen: CarriedDevice;
+  /** Its name in the document; absent is the name the remote showed. Needed where none could be read. */
+  readonly name?: string;
+}
+```
+
+The device a person chose for one device of the remote, and the name to give it where the remote's is not kept.
+
+Uses [`CarriedDevice`](#carrieddevice).
+
 ### `TakeoverInput`
 
 ```ts
 interface TakeoverInput {
   readonly device: number;
-  /** The value the configuration writes for the input: a number of its own, the same for the same input. */
+  /**
+   * The value the configuration writes for the input, counted from 0: the input's place among the device's inputs
+   * as the software that built the configuration listed them.
+   */
   readonly value: number;
+  /** How many inputs the configuration keeps for the device: what `value` is a place among. */
+  readonly of: number;
   /**
    * The numbers of the codes the device is sent when it is switched to this input, each once, as
    * `TakeoverDevice.numbers` writes them: what the input's name is found by in the device chosen. Empty where the
@@ -3805,6 +3897,28 @@ interface TakeoverInput {
 ```
 
 One device put on an input by an activity's start.
+
+### `TakeoverLeft`
+
+```ts
+type TakeoverLeft =
+  | { readonly left: 'device-left-out'; readonly device: number }
+  | { readonly left: 'activity-device-left-out'; readonly activity: number; readonly device: number }
+  | { readonly left: 'activity-left-out'; readonly activity: number }
+  | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
+  | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
+  | { readonly left: 'type-assumed'; readonly activity: number };
+```
+
+One thing a takeover did not carry into the document, or carried on an assumption, a closed list:
+
+* `device-left-out`: no choice was made for the device, so the document does not hold it;
+* `activity-device-left-out`: the activity uses a device that was left out, and the document's activity does not;
+* `activity-left-out`: no name was read for the activity and none given, so the document does not hold it;
+* `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
+* `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
+  than the configuration keeps for the device;
+* `type-assumed`: the activity's kind was assumed from its devices' roles.
 
 ### `TakeoverOpen`
 
@@ -3820,6 +3934,17 @@ One thing a takeover still needs of a person, a closed list an application words
 * `choose-device`: which make and model the device is, chosen from a source of devices, or the statement that it
   is none of them, after which it keeps its codes as they are;
 * `name-device` and `name-activity`: a name, where the configuration states none that could be read.
+
+### `TakeoverSends`
+
+```ts
+interface TakeoverSends {
+  readonly device: number;
+  readonly numbers: readonly string[];
+}
+```
+
+The codes an activity's keys send to one device, [`TakeoverActivity.sends`](#takeoveractivity).
 
 ## The document toolkit
 

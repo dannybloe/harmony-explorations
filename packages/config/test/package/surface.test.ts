@@ -29,7 +29,7 @@ const VALUES = [
   'assertStateTableConsistent', 'beginTakeover', 'buildFromRecipe', 'builtDigest', 'capabilitiesOf', 'choiceFit', 'chooseByModel', 'clockStateEdits', 'codeKey', 'commandsOfCodeset',
   'configLanguage', 'decodePayload', 'describeChoices', 'deviceCount', 'deviceDelays', 'deviceDriving',
   'deviceListRows', 'deviceModeMaps', 'deviceOfRecord', 'devices', 'encodePng', 'familyKind', 'familyOfModel',
-  'fetchDevice', 'findDevices', 'framesOfPulses', 'fromFirstMark', 'harmonyTouch', 'identifyCodeset', 'introductionTour', 'inventory', 'irFrame',
+  'fetchDevice', 'findDevices', 'finishTakeover', 'framesOfPulses', 'fromFirstMark', 'harmonyTouch', 'identifyCodeset', 'introductionTour', 'inventory', 'irFrame',
   'irFrames', 'irGroups', 'irSendsPerPress', 'keyCodes', 'keyLabels', 'localTimestamp', 'manufacturersOfIndex',
   'metadataArchive', 'modelName', 'modelsOfIndex', 'networkArchiveSource', 'ourRecord', 'pageScans', 'parse', 'parseEzhex', 'payloadOf',
   'powerOnDelays', 'pulsesOfFrame', 'pulsesOfStatedCode', 'rasterPng', 'readPng', 'readPronto', 'readRecipe',
@@ -53,7 +53,8 @@ const TYPES = [
   'RecipeFavourites', 'RecipeIds', 'RecipeKey', 'RecipeKeyAction', 'RecipeModel', 'RecipePress', 'RecipeScreenCommand', 'RecipeScreenItem',
   'RecipeSending', 'RecipeSequence', 'RecipeSequenceStep', 'RecipeSetting', 'RecipeTarget',
   'RenderedPage', 'Requirement', 'RequirementAnswer', 'RequirementState', 'RequirementStatus', 'RequirementWait', 'ScreenChoice', 'ScreenVariant', 'StatedCode', 'StatedProtocol',
-  'Takeover', 'TakeoverActivity', 'TakeoverDevice', 'TakeoverInput', 'TakeoverOpen', 'TouchAccount',
+  'TakenOver', 'Takeover', 'TakeoverActivity', 'TakeoverActivityChoice', 'TakeoverChoices', 'TakeoverDevice', 'TakeoverDeviceChoice',
+  'TakeoverInput', 'TakeoverLeft', 'TakeoverOpen', 'TakeoverSends', 'TouchAccount',
 ];
 
 /** The Harmony Touch's view, `harmonyTouch` on the main entry: the names that exist at run time. */

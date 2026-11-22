@@ -79,13 +79,30 @@ export interface TakeoverActivity {
   readonly switchesOff: readonly number[];
   /** The input its start puts a device on, one per device it states one for. */
   readonly inputs: readonly TakeoverInput[];
+  /**
+   * What its keys send while it runs, per device: the numbers of the codes, each once, as `TakeoverDevice.numbers`
+   * writes them. Which device the volume keys go to and which the channel keys is read from these, once each
+   * device is chosen and its commands have names.
+   */
+  readonly sends: readonly TakeoverSends[];
+}
+
+/** The codes an activity's keys send to one device, `TakeoverActivity.sends`. */
+export interface TakeoverSends {
+  readonly device: number;
+  readonly numbers: readonly string[];
 }
 
 /** One device put on an input by an activity's start. */
 export interface TakeoverInput {
   readonly device: number;
-  /** The value the configuration writes for the input: a number of its own, the same for the same input. */
+  /**
+   * The value the configuration writes for the input, counted from 0: the input's place among the device's inputs
+   * as the software that built the configuration listed them.
+   */
   readonly value: number;
+  /** How many inputs the configuration keeps for the device: what `value` is a place among. */
+  readonly of: number;
   /**
    * The numbers of the codes the device is sent when it is switched to this input, each once, as
    * `TakeoverDevice.numbers` writes them: what the input's name is found by in the device chosen. Empty where the
@@ -141,7 +158,9 @@ export function beginTakeover(c: Container): Takeover {
 
     return {
       index,
-      name: one.name,
+      // A configuration writes a space of a device's name as an underscore, which a name of its own cannot hold,
+      // since the underscore is what parts a device's name from what follows it; so the space is given back.
+      name: one.name?.replaceAll('_', ' '),
       codes: one.codes,
       numbers: [...numbers],
     };
@@ -152,6 +171,7 @@ export function beginTakeover(c: Container): Takeover {
   const deviceOfVariable = new Map<number, number>();
   read.forEach((one, index) => one.variables.forEach((variable) => deviceOfVariable.set(variable, index)));
   const propertyOf = new Map(deviceVariables(c).map((one) => [one.index, one.property]));
+  const records = stateRecords(c);
 
   const made: TakeoverActivity[] = activities(c).map((one, index) => {
 
@@ -165,7 +185,13 @@ export function beginTakeover(c: Container): Takeover {
       const property = propertyOf.get(write.variable);
       if (property === POWER_PROPERTY) (write.value === 0 ? switchesOff : switchesOn).push(device);
       if (property === INPUT_PROPERTY) {
-        inputs.push({ device, value: write.value, numbers: switchNumbers(c, write.variable, write.value) });
+        inputs.push({
+          device,
+          value: write.value,
+          // A record states the highest value its variable takes, so the count is one more.
+          of: (records?.[write.variable]?.second ?? write.value) + 1,
+          numbers: switchNumbers(c, write.variable, write.value),
+        });
       }
     }
 
@@ -174,6 +200,18 @@ export function beginTakeover(c: Container): Takeover {
       return at === undefined ? [] : [at];
     });
 
+    // The numbers its keys send, gathered per device in the order a device is first sent to.
+    const sent = new Map<number, Set<string>>();
+
+    for (const code of one.sends) {
+      const at = indexOfGroup.get(code.group);
+      const address = groups[code.group]?.addresses[code.code];
+      const frame = address === undefined ? undefined : irFrame(c, address);
+      if (at === undefined || frame === undefined) continue;
+      if (!sent.has(at)) sent.set(at, new Set());
+      sent.get(at)!.add(codeKey(frame.value.toString(16)));
+    }
+
     return {
       index,
       name: one.name,
@@ -181,6 +219,7 @@ export function beginTakeover(c: Container): Takeover {
       switchesOn,
       switchesOff,
       inputs,
+      sends: [...sent].map(([device, numbers]) => ({ device, numbers: [...numbers] })),
     };
 
   });

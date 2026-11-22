@@ -12,7 +12,7 @@ import { IR_QUANTITY_OPCODE } from '../infrared/ir.ts';
 import { SCREEN_END, SCREEN_QUEUE_INSTRUCTION, screenProgram } from '../screens/screen.ts';
 import { characterMap, type ScreenString, screenStrings } from '../screens/text.ts';
 import { MAP_WALK_DEPTH, SHORTEST_USEFUL_LABEL } from './common.ts';
-import { deviceListRowMode, deviceModeMarker, infraredCodesPerList } from './devices.ts';
+import { deviceListRowMode, deviceModeMarker, type InfraredCode, infraredCodesPerList } from './devices.ts';
 import {
   ENTER_MODE, KEY_EVENT_PRESS, KEY_EVENT_SHIFT, MAP_VALUE_OPCODE, SCAN_CODE_MASK, SELECT_BINDING_SET,
   SELECT_BINDING_SET_MASK, SEND_INFRARED,
@@ -840,6 +840,12 @@ export interface Activity extends ActivityName {
   set: number;
   /** The devices it addresses, by infrared group, ascending. */
   devices: number[];
+  /**
+   * Every code its key map sends, in the map's order, a code two keys send stated twice: what `devices` is the
+   * groups of. Which command goes to which device is how a reader tells the device the volume keys drive from the
+   * one the channel keys do.
+   */
+  sends: InfraredCode[];
 }
 
 /**
@@ -864,12 +870,16 @@ export function activities(c: Container): Activity[] {
   return activityNames(c).map((one) => {
     const set = bindings.get(one.activity);
     const groups = new Set<number>();
+    const sends: InfraredCode[] = [];
     if (set !== undefined) {
       for (const entry of taggedList(c, sets?.addresses[set] as number)?.entries ?? []) {
-        for (const sent of codes.get(entry.operand) ?? []) groups.add(sent.group);
+        for (const sent of codes.get(entry.operand) ?? []) {
+          groups.add(sent.group);
+          sends.push(sent);
+        }
       }
     }
-    return { ...one, set: set ?? -1, devices: [...groups].sort((a, b) => a - b) };
+    return { ...one, set: set ?? -1, devices: [...groups].sort((a, b) => a - b), sends };
   });
 }
 

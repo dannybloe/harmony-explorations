@@ -152,7 +152,16 @@ export type {
   TakeoverDevice,
   TakeoverInput,
   TakeoverOpen,
+  TakeoverSends,
 } from './recipe/takeover.ts';
+export { finishTakeover } from './recipe/takenover.ts';
+export type {
+  TakenOver,
+  TakeoverActivityChoice,
+  TakeoverChoices,
+  TakeoverDeviceChoice,
+  TakeoverLeft,
+} from './recipe/takenover.ts';
 // Finding a device: across every source at once, and fetched as a definition a document carries.
 export { fetchDevice, findDevices } from './catalogue/search.ts';
 export { ARCHIVE_RELEASE, archiveReleases, networkArchiveSource } from './catalogue/network.ts';
