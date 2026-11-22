@@ -50,6 +50,13 @@ interface Recipe {
    * them, passes to it. Version 2. See `RecipeIds`.
    */
   readonly highestIds?: RecipeIds;
+  /**
+   * The language of the remote's fixed words, those that are no name a person gave: a code of two lower case letters,
+   * `en`, `nl`. Absent is English, `DEFAULT_LANGUAGE`. Which languages a model takes is its capabilities' to say,
+   * `ModelProperties.languages`, and the toolkit's check holds the code to that list; this reader holds it to its
+   * form alone. Version 2.
+   */
+  readonly language?: string;
 }
 ```
 

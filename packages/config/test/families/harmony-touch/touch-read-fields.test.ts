@@ -104,6 +104,7 @@ function memberRead(member: 'timing' | 'power', name: string, value: unknown): E
 const CASES: Case[] = [
   // The remote's settings: one row's value changed.
   { row: 'document settings', label: 'the screen brightness', expect: 'read', where: 'the remote\'s settings', change: (d) => { d.settings.ScreenBrightness = 50; } },
+  { row: 'document language', label: 'a language other than English', expect: 'not read', where: 'the remote\'s language', change: (d) => { d.language = 'nl'; } },
   { row: 'document highestIds', label: 'the highest ids given', expect: 'none', where: 'the remote\'s highest ids given', change: (d) => { d.highestIds = { device: 99, activity: 99, sequence: 99 }; } },
   // A device's timing and power, member by member, each stated alone on the Blu-ray, which states neither.
   ...Object.entries(TIMING).map(([name, value]): Case => {
@@ -209,7 +210,7 @@ test('every row of the table has a case and every case names a row, and the memb
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
   const counts = ['read', 'not read', 'none']
     .map((expect) => CASES.filter((one) => one.expect === expect).length);
-  assert.deepEqual(counts, [24, 15, 2]);
+  assert.deepEqual(counts, [24, 16, 2]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -238,5 +239,5 @@ test('a field the table says the Harmony Touch reads changes its six documents, 
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [24, 15, 2]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [24, 16, 2]);
 });

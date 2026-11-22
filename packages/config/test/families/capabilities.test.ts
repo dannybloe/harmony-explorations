@@ -34,19 +34,19 @@ const NO_SCREEN_PAGES = ['reference/how-a-harmony-works.md#a-remote-with-no-scre
 const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   'harmony-one': {
     architecture: 12, maxDevices: 15, family: { name: 'the Harmony One', kind: 'compiled' }, favourites: 24, panel: 'colour',
-    screen: { width: 176, height: 220 }, touch: true, longPress: false, references: [],
+    screen: { width: 176, height: 220 }, touch: true, longPress: false, languages: ['en'], references: [],
   },
   'harmony-600': {
     architecture: 14, maxDevices: 5, family: FOUR_SLOT, favourites: 23, panel: 'monochrome', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, references: [],
+    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], references: [],
   },
   'harmony-650': {
     architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, references: [],
+    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], references: [],
   },
   'harmony-700': {
     architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
-    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, references: [],
+    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], references: [],
   },
   // No family serves the Harmony 525, and its record holds no favourite channel buttons.
   'harmony-525': {
@@ -60,12 +60,12 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   },
   'harmony-885': {
     architecture: 8, maxDevices: 15, family: { name: 'the Harmony 880 and 885', kind: 'compiled' }, favourites: 16, panel: 'colour',
-    screen: { width: 128, height: 160 }, touch: false, longPress: false, references: [],
+    screen: { width: 128, height: 160 }, touch: false, longPress: false, languages: ['en'], references: [],
   },
   // The 885's family by the model table's architecture, and its own limits from the table's row for skin 45.
   'harmony-785': {
     architecture: 8, maxDevices: 12, family: { name: 'the Harmony 880 and 885', kind: 'compiled' }, favourites: 24, panel: 'colour',
-    screen: { width: 128, height: 160 }, touch: false, longPress: false, references: [],
+    screen: { width: 128, height: 160 }, touch: false, longPress: false, languages: ['en'], references: [],
   },
   // No model record: no architecture, device limit or favourites here, by design.
   'harmony-300': {
@@ -78,7 +78,7 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   },
   'harmony-touch': {
     family: { name: 'the Harmony Touch', kind: 'document' }, favourites: 50, screen: { width: 240, height: 320 }, touch: true,
-    longPress: true, textOnBackground: { colour: 'white', leastContrast: 4.5 }, references: ['reference/remotes/harmony-touch/display.md'],
+    longPress: true, textOnBackground: { colour: 'white', leastContrast: 4.5 }, languages: ['en'], references: ['reference/remotes/harmony-touch/display.md'],
   },
   // The set of decision 40: no model record and no family for either, so only what Logitech's product records say of
   // a long press is answered, yes for the Elite's skin and no for the hub's.

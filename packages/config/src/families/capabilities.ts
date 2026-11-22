@@ -26,6 +26,7 @@ import {
   type BenchModel, type BenchModelKey, type Requirement, type RequirementState,
 } from '@freeharmony-sdk/base/requirements';
 import { hasLongPress, modelForSkin, type Panel } from '@freeharmony-sdk/base/models';
+import { DEFAULT_LANGUAGE } from '../recipe/recipe.ts';
 import { SCREEN_SIZES } from '../screens/render.ts';
 import { FOUR_SLOT } from './harmony-600-650-700/index.ts';
 import { ACTIVITY_KEYS } from './harmony-600-650-700/activitykeys.ts';
@@ -74,6 +75,12 @@ export interface ModelProperties {
    * Left out for a model whose background a document does not choose.
    */
   readonly textOnBackground?: { readonly colour: 'white'; readonly leastContrast: number };
+  /**
+   * The languages a document of the model may state for the remote's fixed words, each a code of two lower case
+   * letters, the first the one a document is in where it states none. English alone at the start, for every model a
+   * family builds screens for; left out for a model with no screen or no family.
+   */
+  readonly languages?: readonly string[];
   /** The reference pages a value above rests on, for the values no code holds. */
   readonly references: readonly string[];
 }
@@ -184,6 +191,8 @@ function propertiesOf(model: BenchModel): ModelProperties {
     ...(own.activitiesAtMost === undefined ? {} : { activitiesAtMost: own.activitiesAtMost }),
     ...(own.activityKeys === undefined ? {} : { activityKeys: own.activityKeys }),
     ...(own.textOnBackground === undefined ? {} : { textOnBackground: own.textOnBackground }),
+    // The fixed words every build writes are English, and a remote with no screen shows none.
+    ...(family === undefined || panel === 'none' ? {} : { languages: [DEFAULT_LANGUAGE] }),
     references,
   };
 }

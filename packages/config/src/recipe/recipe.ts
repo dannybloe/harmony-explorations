@@ -488,6 +488,15 @@ const extraSteps = (which: string) => (value: unknown): VersionTwoPart[] => {
  * R93, which changes no build; and the remote's settings, which the build of a model whose family states them reads,
  * the Harmony One's and the Harmony 600, 650 and 700's among the compiled, `settingsReadBy`.
  */
+/**
+ * **The language a document is in where it states none**, English: the language every build writes the remote's fixed
+ * words in, those that are no name a person gave. A code of two lower case letters, as `Recipe.language` is.
+ *
+ * @privateRemarks
+ * R94; decision 49.
+ */
+export const DEFAULT_LANGUAGE = 'en';
+
 export const VERSION_TWO: readonly VersionTwoField[] = [
   {
     owner: 'document',
@@ -496,6 +505,14 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     parts: (_value, model) => [{ what: 'settings', requirement: 47, readBy: settingsReadBy(model) }],
   },
   { owner: 'document', member: 'highestIds', requirements: ['none'], parts: entire('highest ids given', 'none') },
+  // The language of the remote's fixed words: every build writes them in English, so English stated waits on nothing
+  // and any other language waits on R94, which no build reads yet.
+  {
+    owner: 'document',
+    member: 'language',
+    requirements: [94],
+    parts: (value) => (value === DEFAULT_LANGUAGE ? [] : [{ what: 'language', requirement: 94 }]),
+  },
   {
     owner: 'device', member: 'timing', requirements: [16, 17],
     parts: (value) => {
@@ -1071,6 +1088,16 @@ export interface Recipe {
    * them, passes to it. Version 2. See `RecipeIds`.
    */
   readonly highestIds?: RecipeIds;
+  /**
+   * The language of the remote's fixed words, those that are no name a person gave: a code of two lower case letters,
+   * `en`, `nl`. Absent is English, `DEFAULT_LANGUAGE`. Which languages a model takes is its capabilities' to say,
+   * `ModelProperties.languages`, and the toolkit's check holds the code to that list; this reader holds it to its
+   * form alone. Version 2.
+   *
+   * @privateRemarks
+   * R94; decision 49.
+   */
+  readonly language?: string;
 }
 
 /** One setting's value, `Recipe.settings`. */
@@ -1647,6 +1674,17 @@ function settingsOf(value: unknown): Record<string, RecipeSetting> {
   return out;
 }
 
+/** Whether a value is a language code as a document states one: two lower case letters. */
+export function isLanguageCode(value: unknown): value is string {
+  return typeof value === 'string' && /^[a-z]{2}$/.test(value);
+}
+
+/** The language a document states, `Recipe.language`, held to its form. */
+function languageOf(value: unknown): string {
+  if (!isLanguageCode(value)) throw new RecipeError('the language is not a code of two lower case letters');
+  return value;
+}
+
 /** The highest ids given, `Recipe.highestIds`, each a safe whole number from 0. */
 function highestIdsOf(value: unknown): RecipeIds {
   const ids = something(fields(value, 'the highest ids', [], ['device', 'activity', 'sequence']), 'the highest ids');
@@ -1873,5 +1911,6 @@ export function readRecipe(json: unknown): Recipe {
     }),
     ...(top.settings === undefined ? {} : { settings: settingsOf(top.settings) }),
     ...(highestIds === undefined ? {} : { highestIds }),
+    ...(top.language === undefined ? {} : { language: languageOf(top.language) }),
   };
 }

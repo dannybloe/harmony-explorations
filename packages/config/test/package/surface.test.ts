@@ -85,7 +85,7 @@ const TOUCH_TYPES = [
 const RECIPE_VALUES = [
   'ChangeRefused', 'PROBLEM_CODES', 'activities', 'addActivity', 'addDevice', 'addSequence', 'check', 'clearAttention', 'commands',
   'create', 'devices', 'favourites', 'inputs', 'key', 'keyNames', 'keys', 'markAttention', 'move', 'open', 'refreshDevice', 'remove', 'screen', 'sequences',
-  'setActivity', 'setDevice', 'setDeviceCommand', 'setFavourites', 'setKey', 'setLook', 'setScreen', 'setSequence',
+  'setActivity', 'setDevice', 'setDeviceCommand', 'setFavourites', 'setKey', 'setLanguage', 'setLook', 'setScreen', 'setSequence',
   'setSetting', 'settings', 'unfilled', 'uses',
 ];
 

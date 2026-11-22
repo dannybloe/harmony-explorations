@@ -186,8 +186,8 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
   [keyOf(TOOLKIT, 'servedBy')]: {
     names: [
       'recipe.addActivity', 'recipe.addDevice', 'recipe.check', 'recipe.create', 'recipe.key', 'recipe.keyNames',
-      'recipe.keys', 'recipe.screen', 'recipe.setActivity', 'recipe.setDevice', 'recipe.setKey', 'recipe.setScreen',
-      'recipe.setSetting', 'recipe.settings',
+      'recipe.keys', 'recipe.screen', 'recipe.setActivity', 'recipe.setDevice', 'recipe.setKey', 'recipe.setLanguage',
+      'recipe.setScreen', 'recipe.setSetting', 'recipe.settings',
     ],
     why: 'a document for a model no family builds for, met by every change, question and check that needs the family',
   },
@@ -383,12 +383,12 @@ test('the sites, the names they reach and the table are exactly these, so a chan
   ]);
   assert.deepEqual([...internal].sort(), Object.keys(BENEATH).sort());
   assert.equal(Object.keys(BENEATH).length, 10);
-  // Every name a stranger reads "Not built yet" under: the nine with a site of their own and the ten more only a row
-  // reaches, the build and nine of the toolkit's.
+  // Every name a stranger reads "Not built yet" under: the nine with a site of their own and the eleven more only a
+  // row reaches, the build and ten of the toolkit's.
   assert.deepEqual(claiming, [
     'buildFromRecipe', 'recipe.addActivity', 'recipe.addDevice', 'recipe.check',
     'recipe.create', 'recipe.favourites', 'recipe.key', 'recipe.keyNames', 'recipe.keys', 'recipe.screen',
-    'recipe.setActivity', 'recipe.setDevice', 'recipe.setFavourites', 'recipe.setKey',
+    'recipe.setActivity', 'recipe.setDevice', 'recipe.setFavourites', 'recipe.setKey', 'recipe.setLanguage',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
   ]);
 

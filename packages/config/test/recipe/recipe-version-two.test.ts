@@ -387,6 +387,8 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // model's family, `unbuilt-fields.test.ts`, and on the Harmony One they are read by its compiled build.
   'document.settings': { on: { top: { model: { name: 'Harmony 350', skin: 104 }, settings: { Brightness: 20 } } }, requirements: [47] },
   'document.highestIds': { on: { top: { highestIds: { device: 2 } } }, requirements: [undefined] },
+  // A language other than English, which is the one that waits: English stated waits on nothing.
+  'document.language': { on: { top: { language: 'nl' } }, requirements: [94] },
   'device.timing': { on: { device: { timing: { interKeyDelay: 300, pressMinRepeats: 2 } } }, requirements: [16, 17] },
   'device.power': { on: { device: { power: { alwaysOn: true } } }, requirements: [14] },
   'device.inputs': { on: { device: { inputs: { list: [{ name: 'HDMI 1' }] } } }, requirements: [15] },

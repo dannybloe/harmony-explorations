@@ -28,7 +28,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 
 import {
-  NotBuiltError, RECIPE_VERSION, RecipeError, fetchDevice, findDevices, networkArchiveSource, readRecipe, recipe,
+  NotBuiltError, RECIPE_VERSION, RecipeError, capabilitiesOf, fetchDevice, findDevices, networkArchiveSource, readRecipe, recipe,
 } from '../../src/index.ts';
 import type { Recipe } from '../../src/index.ts';
 import { archiveSourceAt } from '../../src/node.ts';
@@ -48,7 +48,7 @@ const NOT_BUILT: Record<string, number> = {
 const BUILT = [
   'activities', 'addActivity', 'addDevice', 'addSequence', 'check', 'clearAttention', 'commands', 'create', 'devices', 'inputs', 'key',
   'keyNames', 'keys', 'markAttention', 'move', 'open', 'refreshDevice', 'remove', 'screen', 'sequences', 'setActivity', 'setDevice',
-  'setDeviceCommand', 'setKey', 'setScreen', 'setSequence', 'setSetting', 'settings', 'unfilled', 'uses',
+  'setDeviceCommand', 'setKey', 'setLanguage', 'setScreen', 'setSequence', 'setSetting', 'settings', 'unfilled', 'uses',
 ];
 
 /** What a call threw, or undefined where it returned. A promise that rejects counts as a throw. */
@@ -826,6 +826,43 @@ test('an activity\'s change is refused for an activity or a device the document 
     assert.throws(() => recipe.setActivity(document, 'a1', changes),
       (error: unknown) => error instanceof NotBuiltError && error.contract === `recipe.setActivity for ${what}` && error.requirement === requirement);
   }
+});
+
+test('a language is stated as a code, held to the list the model\'s capabilities state by the change and the check alike, and English stated builds as English left out', () => {
+
+  const document = small();
+  const whole = { kind: 'document' };
+
+  // English is the one language a Harmony One's document states, and stating it or giving it back writes the field.
+  assert.deepEqual(capabilitiesOf('harmony-one')!.properties.languages, ['en']);
+  const english = recipe.setLanguage(document, 'en').document;
+  assert.equal(english.language, 'en');
+  assert.ok(!('language' in recipe.setLanguage(english, 'default').document));
+  assert.deepEqual({ ...english, language: undefined }, { ...document, language: undefined });
+
+  // A code the model does not list, and what is no code of two lower case letters.
+  assert.deepEqual(refused(() => recipe.setLanguage(document, 'nl')), ['not-on-this-model', whole]);
+  for (const wrong of ['EN', 'english', 'e', '']) assert.deepEqual(refused(() => recipe.setLanguage(document, wrong)), ['invalid', whole], wrong);
+
+  // A remote with no screen shows no fixed words: its capabilities list no language, and it takes none.
+  assert.equal(capabilitiesOf('harmony-350')!.properties.languages, undefined);
+  assert.deepEqual(refused(() => recipe.setLanguage(recipe.create({ name: 'Harmony 350' }), 'en')), ['not-on-this-model', whole]);
+
+  // The check says of a document what the change says: a language off the list is an error at the document, with the
+  // list in the sentence, and English is none. The reader takes any code of the form and refuses another form.
+  const languageProblems = (checked: Recipe) => recipe.check(checked).filter((one) => /language/.test(one.message));
+  const dutch = recipe.open({ ...JSON.parse(JSON.stringify(document)), language: 'nl' });
+
+  assert.deepEqual(languageProblems(english), []);
+  assert.deepEqual(
+    languageProblems(dutch).map((one) => [one.severity, one.code, one.place, one.message]).slice(0, 1),
+    [['error', 'not-on-this-model', whole, 'a Harmony One does not take the language nl: the languages a document states are en']],
+  );
+  assert.throws(() => recipe.open({ ...JSON.parse(JSON.stringify(document)), language: 'Dutch' }), /the language is not a code of two lower case letters/);
+
+  // Giving the choice back is judged by nothing, so the document is put right.
+  assert.deepEqual(languageProblems(recipe.setLanguage(dutch, 'default').document), []);
+
 });
 
 test('an activity\'s own icon is stated by name and given back with none, and the check holds the name to the icon set', () => {

@@ -898,17 +898,17 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R94 The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters.
 
-* **Harmony One**, open, waiting on the FHSDK and its family: The One's build states its fixed words itself, in English; no document states a language and no language file exists.
-* **Harmony 600**, open, waiting on the FHSDK and its family: The 600's build states its fixed words itself, in English; no document states a language and no language file exists.
-* **Harmony 650**, open, waiting on the FHSDK and its family: The 650's build states its fixed words itself, in English; no document states a language and no language file exists.
-* **Harmony 700**, open, waiting on the FHSDK and its family: The 700's build states its fixed words itself, in English; no document states a language and no language file exists.
+* **Harmony One**, open, waiting on the FHSDK and its family: A document states a language and the One's list holds English alone: its build states its fixed words itself, in English, and no language file exists.
+* **Harmony 600**, open, waiting on the FHSDK and its family: A document states a language and the 600's list holds English alone: its build states its fixed words itself, in English, and no language file exists.
+* **Harmony 650**, open, waiting on the FHSDK and its family: A document states a language and the 650's list holds English alone: its build states its fixed words itself, in English, and no language file exists.
+* **Harmony 700**, open, waiting on the FHSDK and its family: A document states a language and the 700's list holds English alone: its build states its fixed words itself, in English, and no language file exists.
 * **Harmony 525**, open, waiting on the FHSDK and its family: No family serves the 525, so nothing writes its fixed words in any language.
 * **Harmony 515**, open, waiting on the FHSDK and its family: No family serves the 515, so nothing writes its fixed words in any language.
-* **Harmony 885**, open, waiting on the FHSDK and its family: No document states a language, and nothing writes an 885's fixed words from a language file.
-* **Harmony 785**, open, waiting on the FHSDK and its family: No document states a language, and nothing writes a 785's fixed words from a language file.
+* **Harmony 885**, open, waiting on the FHSDK and its family: A document states a language and the 885's list holds English alone; nothing writes an 885's fixed words from a language file.
+* **Harmony 785**, open, waiting on the FHSDK and its family: A document states a language and the 785's list holds English alone; nothing writes a 785's fixed words from a language file.
 * **Harmony 300**, impossible: The 300 has no screen, so it shows no words. `reference/remotes/harmony-300/display.md#harmony-300-display`.
 * **Harmony 350**, impossible: The 350 has no screen, so it shows no words. `reference/remotes/harmony-350/display.md#harmony-350-display`.
-* **Harmony Touch**, open, waiting on the FHSDK and its family: The firmware words its own screens in thirteen languages and takes one from the account description, but no document states a language and nothing chooses one.
+* **Harmony Touch**, open, waiting on the FHSDK and its family: The firmware words its own screens in thirteen languages and takes one from the account description; a document states a language, but the Touch's list holds English alone and the build carries no code from the document.
 * **Harmony Elite**, unknown: Which languages an Elite's screens come in, and what chooses one, is not known.
 * **Harmony Hub**, impossible: A hub has no screen to show words on. `reference/architectures/harmony-touch/remote-and-hub.md#the-remotes-own-screen-engine`.
 

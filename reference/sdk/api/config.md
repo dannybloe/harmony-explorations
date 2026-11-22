@@ -2787,6 +2787,13 @@ interface Recipe {
    * them, passes to it. Version 2. See `RecipeIds`.
    */
   readonly highestIds?: RecipeIds;
+  /**
+   * The language of the remote's fixed words, those that are no name a person gave: a code of two lower case letters,
+   * `en`, `nl`. Absent is English, `DEFAULT_LANGUAGE`. Which languages a model takes is its capabilities' to say,
+   * `ModelProperties.languages`, and the toolkit's check holds the code to that list; this reader holds it to its
+   * form alone. Version 2.
+   */
+  readonly language?: string;
 }
 ```
 
@@ -4124,6 +4131,12 @@ interface ModelProperties {
    * Left out for a model whose background a document does not choose.
    */
   readonly textOnBackground?: { readonly colour: 'white'; readonly leastContrast: number };
+  /**
+   * The languages a document of the model may state for the remote's fixed words, each a code of two lower case
+   * letters, the first the one a document is in where it states none. English alone at the start, for every model a
+   * family builds screens for; left out for a model with no screen or no family.
+   */
+  readonly languages?: readonly string[];
   /** The reference pages a value above rests on, for the values no code holds. */
   readonly references: readonly string[];
 }

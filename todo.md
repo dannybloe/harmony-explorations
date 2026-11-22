@@ -208,7 +208,7 @@ R47 to R53. The remote's own settings rather than its devices and activities; Lo
     - [x] 9.6.3.1 The build: Settings names a picture of the colour's own and the two pictures delivered are that colour alone, held byte for byte to a picture drawn by the encoder
     - [ ] 9.6.3.2 Seen on the unit, a sync with a colour stated and one putting the picture of ours back
 - [ ] 9.7 A language for the remote's fixed words, Latin letters only (R94, decision 49)
-  - [ ] 9.7.1 A language code in the document, English at the start, and a model's languages in its capabilities; the check refuses a language not on its model's list
+  - [x] 9.7.1 A language code in the document, `Recipe.language`, two lower case letters, English where none is stated, set by `recipe.setLanguage`; a model's languages in its capabilities, `languages`, English alone for every model a family builds screens for and none for a remote with no screen; the change and the check refuse a language not on its model's list, and English stated builds as English left out
   - [ ] 9.7.2 The One's and the 600, 650 and 700's English words moved out of the builds into a language file per family; first counted
   - [ ] 9.7.3 A label a listed language's file lacks built in English and reported
   - [ ] 9.7.4 Accented letters: which our face holds and how the remote numbers them, on the One and the 650

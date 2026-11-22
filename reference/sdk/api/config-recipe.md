@@ -517,6 +517,22 @@ writes the document**: whether the model's build takes a held press or a sequenc
 
 Uses [`Recipe`](config.md#recipe), [`recipe.KeyPlace`](#recipekeyplace), [`recipe.KeyAction`](#recipekeyaction), [`recipe.Change`](#recipechange).
 
+### `recipe.setLanguage`
+
+```ts
+function setLanguage(document: Recipe, language: string | 'default'): Change
+```
+
+**The language of the remote's fixed words**, [`Recipe.language`](config.md#recipe), those that are no name a person gave: a code of two
+lower case letters, or `'default'`, which drops the choice and leaves English, `DEFAULT_LANGUAGE`. Refused as
+invalid for a value that is no such code, and as not on this model for a language the model's capabilities do not
+list, [`ModelProperties.languages`](config.md#modelproperties), the same list [`check`](#recipecheck) holds a document to. Giving the choice back is judged by
+neither, so a document holding a language its model does not take can always be put right.
+
+Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.Change`](#recipechange).
+
 ### `recipe.setLook`
 
 ```ts
