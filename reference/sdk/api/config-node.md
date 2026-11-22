@@ -16,6 +16,8 @@ A recipe given its codes out of a checkout, so a build of it needs no archive.
 
 The archive on disk as a source a device search asks, [`findDevices`](config.md#finddevices).
 
+A folder on disk as the cache the archive over the network keeps what it fetched in.
+
 ### `archiveAt`
 
 ```ts
@@ -184,6 +186,17 @@ sends. That works because a number is specific: 105006 distinct numbers over 208
 The keycodes are matched with a regular expression rather than parsed, deliberately. Parsing means
 materialising the rendered waveforms, which are 95% of the bytes and which nothing here wants, and the
 shape being matched is a single JSON string field.
+
+### `folderCache`
+
+```ts
+function folderCache(folder: string): DeviceCache
+```
+
+The cache of a network source kept in `folder`, which is made when the first file is kept. `get` answers undefined
+for a key nothing was kept under; any other failure of the disk is thrown, as the disk says it.
+
+Uses [`DeviceCache`](config.md#devicecache).
 
 ### `rawCaptureDevice`
 

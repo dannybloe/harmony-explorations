@@ -27,7 +27,8 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { IR_ARCHIVE_SAMPLE, skipWithoutIrArchiveSample } from '@freeharmony-sdk/lab';
@@ -36,7 +37,7 @@ import { proves } from '@freeharmony-sdk/testkit/proof';
 import {
   ARCHIVE_RELEASE, ArchiveError, archiveReleases, fetchDevice, findDevices, networkArchiveSource, type DeviceCache,
 } from '../../src/index.ts';
-import { archiveSourceAt } from '../../src/node.ts';
+import { archiveSourceAt, folderCache } from '../../src/node.ts';
 import { ARCHIVE_SCHEMA_VERSION } from '../../src/catalogue/archive.ts';
 import { ARCHIVE_NETWORK_BASE, ARCHIVE_RELEASES_URL, archiveUrl } from '../../src/catalogue/network.ts';
 
@@ -238,4 +239,45 @@ test('the releases the publisher lists are given newest first, kept for when the
   await assert.rejects(() => archiveReleases({ fetch: none, cache: memoryCache() }), /lists no release/);
   const page = async (): Promise<Uint8Array> => new TextEncoder().encode('{"message":"rate limit"}');
   await assert.rejects(() => archiveReleases({ fetch: page, cache: memoryCache() }), /is no list/);
+});
+
+test('a folder on disk as the cache: what is kept is read back by another cache over the folder, and a key that would leave the folder is refused', async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'folder-cache-'));
+  try {
+    const cache = folderCache(join(folder, 'not', 'made', 'yet'));
+    assert.equal(await cache.get('20261110/index.json'), undefined);
+    const bytes = new TextEncoder().encode('[1,2,3]');
+    await cache.set('20261110/devices/B&O/x y.json', bytes);
+    await cache.set('releases.json', bytes);
+    // Another cache over the same folder, as the application started again.
+    const again = folderCache(join(folder, 'not', 'made', 'yet'));
+    assert.deepEqual(await again.get('20261110/devices/B&O/x y.json'), bytes);
+    assert.deepEqual(await again.get('releases.json'), bytes);
+    // Kept whole under its own name, with no part written file left beside it.
+    assert.deepEqual(readdirSync(join(folder, 'not', 'made', 'yet')).sort(), ['20261110', 'releases.json']);
+    // A name out of somebody else's index never chooses where this writes or reads.
+    for (const key of ['../outside.json', '20261110/../../outside.json', '/etc/hosts', '20261110//x.json', '20261110/a\\..\\b', '.']) {
+      await assert.rejects(() => cache.set(key, bytes), ArchiveError, key);
+      await assert.rejects(() => cache.get(key), ArchiveError, key);
+    }
+    assert.ok(!existsSync(join(folder, 'outside.json')) && !existsSync(join(folder, 'not', 'outside.json')));
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
+});
+
+test('a network source over a folder cache fetches each file once across two sources', skipWithoutIrArchiveSample(), async () => {
+  const folder = mkdtempSync(join(tmpdir(), 'folder-cache-'));
+  try {
+    const first = sampleFetch();
+    const one = [networkArchiveSource({ fetch: first.fetch, cache: folderCache(folder) })];
+    const { found } = await findDevices(one, { ...TELEVISION, limit: 1 });
+    const fetched = await fetchDevice(one, found[0]!);
+    const refuses = async (): Promise<never> => { throw new Error('the network was asked'); };
+    const again = [networkArchiveSource({ fetch: refuses, cache: folderCache(folder) })];
+    assert.deepEqual(await findDevices(again, { ...TELEVISION, limit: 1 }), { found, failed: [] });
+    assert.deepEqual(await fetchDevice(again, found[0]!), fetched);
+  } finally {
+    rmSync(folder, { recursive: true, force: true });
+  }
 });

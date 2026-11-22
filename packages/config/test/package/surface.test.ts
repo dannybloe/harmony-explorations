@@ -102,7 +102,7 @@ const RECIPE_TYPES = [
 const NODE_VALUES = [
   'NODE_RESOURCES', 'archiveAt', 'archiveManifest', 'archiveProtocols', 'archiveSourceAt', 'carryCodes', 'catalogueByRhythm', 'catalogueCommands',
   'catalogueDevice', 'catalogueDriving', 'catalogueManufacturers', 'catalogueModels', 'catalogueRules',
-  'codeIndex', 'rawCaptureDevice', 'rawCaptureLine', 'rawDerivedState', 'segmentLengthsModule', 'statedSha256',
+  'codeIndex', 'folderCache', 'rawCaptureDevice', 'rawCaptureLine', 'rawDerivedState', 'segmentLengthsModule', 'statedSha256',
 ];
 
 /** What the Node entry adds to the main entry: the types and interfaces, which only the source shows. */

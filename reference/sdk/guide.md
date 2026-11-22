@@ -391,7 +391,9 @@ so the document builds and stays editable when no source answers any more. A sou
 fetch: on Node, `archiveSourceAt` of the config package's Node entry reads Logitech's device archive from a folder
 that holds one in its published layout, and `networkArchiveSource` reads the same archive over the network a device
 at a time: the application gives its own way to fetch a URL and its own cache, and the source asks for the archive's
-indexes and one device's files, each fetched once. The SDK ships no archive. Devices a person has taught the remote, or kept from
+indexes and one device's files, each fetched once and kept; on Node, `folderCache` of the Node entry is that cache
+as a folder on disk. It reads the newest release the publisher lists unless it is given one, and `archiveReleases`
+gives the list. The SDK ships no archive. Devices a person has taught the remote, or kept from
 an earlier document, are a source an application writes itself, as this example does.
 
 <!-- example:packages/remote/examples/add-device.ts -->

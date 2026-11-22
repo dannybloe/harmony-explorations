@@ -32,6 +32,8 @@ export { catalogueDriving } from './catalogue/driving.node.ts';
 export { carryCodes } from './catalogue/carried.node.ts';
 // The archive on disk as a source a device search asks, `findDevices`.
 export { archiveSourceAt } from './catalogue/search.node.ts';
+// A folder on disk as the cache the archive over the network keeps what it fetched in.
+export { folderCache } from './catalogue/cache.node.ts';
 export { catalogueRules, rawCaptureDevice, rawCaptureLine, rawDerivedState, statedSha256 } from './catalogue/catalogueraw.node.ts';
 // Resources: the resources as Node supplies them, supplied as this module loads.
 export { NODE_RESOURCES } from './support/resources.node.ts';
