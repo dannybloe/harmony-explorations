@@ -342,9 +342,12 @@ interface AdoptedKeeper {
   readonly record: AdoptionRecord;
   /**
    * Keep the configuration that is about to be written, called once before a committed write with the bytes built,
-   * so that whatever happens next the caller holds what the remote was being given, as `CompiledKeeper.keep`.
+   * so that whatever happens next the caller holds what the remote was being given, as `CompiledKeeper.keep`, and
+   * with the record to keep from that moment on: the one given, stating the moment this build was made at,
+   * `AdoptionRecord.builtAt`. An application stores it before it returns, since it is what finishes this write if the
+   * application does not live to see the outcome.
    */
-  readonly keep: (configuration: Uint8Array) => void;
+  readonly keep: (configuration: Uint8Array, record: AdoptionRecord) => void;
   /** Open the remote; absent, the one found is opened through the guarded transport. A test hands in a stand in. */
   readonly open?: () => Promise<{ readonly remote: HarmonyRemote; readonly productId: number }>;
 }
@@ -361,11 +364,14 @@ and its firmware build one whose write end was read, the build refused before an
 the record to keep from then on, which states what the remote was left holding. The application replaces the one
 it keeps with it, whatever the outcome. One whose write stopped part way is the same record, and **only the same
 document built at the same moment, the same `sources.builtAt`, finishes it**: run again, that build is the bytes the
-stopped write was sending, so the blocks it left part written are recognised as its own and written over. So an
-application keeps the moment of a sync beside the record until a sync through it ends written or with nothing to
-write. A rerun at another moment builds other bytes, and once the stopped write had sent any of the bytes the two
-moments differ in, it finds a block that matches neither the record nor its build and is refused with the remote as
-the stopped write left it.
+stopped write was sending, so the blocks it left part written are recognised as its own and written over. **The
+record keeps that moment itself**, [`AdoptionRecord.builtAt`](remote-adopt.md#adoptionrecord): a committed sync states it in the record it hands
+`keep` before anything is opened and in the record a write that began and did not end whole returns, and a sync
+through a record that states one builds at it, whatever moment it is given, until a write is whole. So the same
+document synced again through the record the application kept finishes a stopped write, with nothing kept beside
+it. Another document built at that moment is other bytes, and once the stopped write had sent any of the bytes the
+two differ in, the write finds a block that matches neither the record nor its build and is refused with the remote
+as the stopped write left it.
 
 **Not taken by a Harmony Touch**, whose record holds documents and whose sync is answered, [`AdoptedDocumentKeeper`](#adopteddocumentkeeper),
 nor by a Harmony 300 or 350, whose record holds a file, [`AdoptedFileKeeper`](#adoptedfilekeeper).

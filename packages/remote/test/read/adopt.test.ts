@@ -185,6 +185,10 @@ test('a stored record that is damaged, of another kind or version, or of no unit
   refused({ ...record, unit: 'ee'.repeat(32) });
   refused({ ...record, model: 'Harmony 885' });
   refused({ ...record, skin: 71 });
+  // The moment of a write not yet whole is text or absent, and a record stating one reads back with it.
+  refused({ ...record, builtAt: 20261115 });
+  refused({ ...record, builtAt: '' });
+  assert.equal(readAdoptionRecord({ ...record, builtAt: '2026-11-15T09:00:00' }).builtAt, '2026-11-15T09:00:00');
   refused(JSON.parse(JSON.stringify({ ...record, backup: undefined })) as unknown);
   // A backup a block short of the whole region, its digest made to match: undamaged bytes, and still refused, since a
   // write could erase a block it holds no copy of.

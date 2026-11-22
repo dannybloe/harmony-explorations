@@ -197,6 +197,19 @@ export interface AdoptionRecord {
    * backup; absent, the remote holds the backup. A sync refuses a remote that holds anything else.
    */
   readonly written?: AdoptedContent;
+  /**
+   * **The moment the build of a write that has begun and is not whole was made at**, as `BuildSources.builtAt` takes
+   * one: stated by a sync just before a committed write into flash opens anything, and gone once a write through the
+   * record is whole. While it is here, a sync through the record builds at this moment in place of the one it is
+   * given, so the same document builds to the bytes the stopped write was sending and the blocks it left part written
+   * are recognised as its own. So a write that stopped is run again from the document and the record alone.
+   * Stated for a configuration written into flash only: a Harmony 300 or 350's file is written whole again whatever
+   * it holds, and a Harmony Touch's documents take nothing from the moment.
+   *
+   * @privateRemarks
+   * Decision 49.
+   */
+  readonly builtAt?: string;
 }
 
 /**
@@ -377,7 +390,8 @@ export function heldBy(record: AdoptionRecord): AdoptedContent {
  */
 export function recordAfterWrite(record: AdoptionRecord, bytes: Uint8Array): AdoptionRecord {
 
-  const { written: _, ...rest } = record;
+  // Whole on the remote, so the moment of the build that put it there has nothing left to finish.
+  const { written: _, builtAt: __, ...rest } = record;
   const backup = bytesOfContent(record.backup);
 
   if (byteUtil.sameBytes(backup, bytes)) return rest;
@@ -888,6 +902,12 @@ export function readAdoptionRecord(value: unknown): AdoptionRecord {
     throw damaged('holds a last write that does not cover the region its backup does');
   }
 
+  const builtAt = stored['builtAt'];
+
+  if (builtAt !== undefined && (typeof builtAt !== 'string' || builtAt === '')) {
+    throw damaged('states the moment of an unfinished build that is no text');
+  }
+
   return {
     kind: ADOPTION_RECORD_KIND,
     version: ADOPTION_RECORD_VERSION,
@@ -898,6 +918,7 @@ export function readAdoptionRecord(value: unknown): AdoptionRecord {
     unit: unitIdentityText(identity),
     backup,
     ...(written === undefined ? {} : { written }),
+    ...(builtAt === undefined ? {} : { builtAt }),
   };
 
 }

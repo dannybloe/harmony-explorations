@@ -144,7 +144,7 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
   - [x] 5.4.13 Which skin a Harmony 300's record and documents carry: the record takes the skin of the remote's identity file, 79 on the bench 300 as its documents, so its sync is not blocked; the 78 every 300 enumerates with cannot tell the printings apart before the remote is opened, so the answer then stays the model's, and a US printing's sync is refused in its build (5.4.10)
   - [x] 5.4.14 A file family sync through an adoption record says "the remote holds what its record says" where the copy compared is the record's, its backup or what the last sync wrote
 - [ ] 5.5 The adoption record holds all an application keeps per remote beside the document (decision 49)
-  - [ ] 5.5.1 The moment the last build that erased was made at, kept in the record by a sync, so a write that stopped is run again from the document and the record alone
+  - [x] 5.5.1 The moment of a write that began and is not whole, `AdoptionRecord.builtAt`: stated by a sync into flash in the record its keeper is handed before anything is opened and in the record a stopped write returns, built at by the next sync through it whatever moment that is given, and gone once a write is whole; so a write that stopped is run again from the document and the record alone. A Harmony 300 or 350's file is written whole again and a Harmony Touch's documents take nothing from the moment, so neither states one
   - [ ] 5.5.2 A Harmony Touch's account description taken into the record at the adoption and read from it by a build
 
 ## 6. Finding devices, and the device library

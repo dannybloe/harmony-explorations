@@ -159,6 +159,16 @@ interface AdoptionRecord {
    * backup; absent, the remote holds the backup. A sync refuses a remote that holds anything else.
    */
   readonly written?: AdoptedContent;
+  /**
+   * **The moment the build of a write that has begun and is not whole was made at**, as `BuildSources.builtAt` takes
+   * one: stated by a sync just before a committed write into flash opens anything, and gone once a write through the
+   * record is whole. While it is here, a sync through the record builds at this moment in place of the one it is
+   * given, so the same document builds to the bytes the stopped write was sending and the blocks it left part written
+   * are recognised as its own. So a write that stopped is run again from the document and the record alone.
+   * Stated for a configuration written into flash only: a Harmony 300 or 350's file is written whole again whatever
+   * it holds, and a Harmony Touch's documents take nothing from the moment.
+   */
+  readonly builtAt?: string;
 }
 ```
 

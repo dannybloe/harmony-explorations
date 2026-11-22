@@ -96,7 +96,7 @@ import {
   type ConfigWriteUnitLabel,
   type RemoteKeeper,
 } from '../src/write.ts';
-import { readAdoptionRecord } from '../src/adopt.ts';
+import { readAdoptionRecord, type AdoptionRecord } from '../src/adopt.ts';
 import { stoppedAfterErase } from '../src/stamp.ts';
 import { SWITCHED_OFF } from '../src/sync.ts';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
@@ -568,12 +568,30 @@ async function syncTheDocument(documentPath: string): Promise<void> {
   // Beside the document, before the remote is opened, so the lab holds what went onto it.
   const keep = (bytes: Uint8Array): void => writeFileSync(`${documentPath}.built.bin`, bytes);
 
+  /**
+   * The record to keep from now on in place of the one stored; nothing where they are the same. The one it replaces
+   * goes beside it with the moment where `history` asks, after a write: the records between differ from it in the
+   * moment of a build alone.
+   */
+  const storeRecord = (record: AdoptionRecord, history = false): boolean => {
+    const text = `${JSON.stringify(record, null, 2)}\n`;
+    if (recordPath === undefined || readFileSync(recordPath, 'utf8') === text) return false;
+    if (history) copyFileSync(recordPath, `${recordPath}.${new Date().toISOString().replace(/[:.]/g, '')}.before`);
+    writeFileSync(recordPath, text);
+    return true;
+  };
+
   const keeper: RemoteKeeper = recordPath !== undefined
     ? {
       kind: 'adopted',
       // Read back through the checks a sync makes itself, so a damaged record is refused before anything opens.
       record: readAdoptionRecord(JSON.parse(readFileSync(recordPath, 'utf8'))),
-      keep,
+      // The record is stored with what was built, before the remote is opened, as an application stores it: it states
+      // the moment of this build, which is what finishes the write if this run does not live to see its outcome.
+      keep: (bytes, record) => {
+        keep(bytes);
+        storeRecord(record);
+      },
     }
     : {
       kind: 'compiled',
@@ -603,12 +621,11 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     journal: (line) => say(`${line}\n`),
   });
 
-  // The record to keep from now on replaces the old one, which is kept beside it, as an application stores
-  // `outcome.record` in place of what it handed in. A dry run returns the record unchanged and is not kept again.
-  if (recordPath !== undefined && outcome.record !== undefined && outcome.result === 'written') {
-    copyFileSync(recordPath, `${recordPath}.${new Date().toISOString().replace(/[:.]/g, '')}.before`);
-    writeFileSync(recordPath, `${JSON.stringify(outcome.record, null, 2)}\n`);
-    say(`the adoption record after this write is kept in ${recordPath}\n`);
+  // The record to keep from now on replaces the one stored, as an application stores `outcome.record` in place of
+  // what it holds, whatever the outcome: after a write it states what the remote holds, and after a write that began
+  // and is not whole, the moment of its build. A dry run returns the record unchanged, so nothing is stored for it.
+  if (outcome.record !== undefined && cli.flag('commit') && storeRecord(outcome.record, outcome.result === 'written')) {
+    say(`the adoption record after this run is kept in ${recordPath}\n`);
   }
 
   if (!['written', 'dry-run', 'nothing-to-write'].includes(outcome.result)) {

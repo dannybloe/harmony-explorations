@@ -46,7 +46,8 @@ import {
 } from '../../src/write.ts';
 import { identityFor } from './fake-classic-remote.ts';
 import { standInEnvironment } from './no-hardware.ts';
-import { runAdopted, runAdoptedCommitted, type AdoptedRun } from './sync-adopted-run.ts';
+import { LATER_AT, runAdopted, runAdoptedCommitted, type AdoptedRun } from './sync-adopted-run.ts';
+import { BUILT_AT } from './sync-attached-run.ts';
 
 /** The stand in's calls that change a remote. */
 const changes = (run: AdoptedRun): string[] => run.calls.filter((call) => /^(eraseFlash|writeFlash|invalidateCachedRegions|resetDevice)/.test(call));
@@ -136,28 +137,38 @@ test('a write that grows past the configuration held, then one shorter than it, 
   assert.equal(run.recordMatchesTheRemote, true);
 });
 
-test('a write stopped part way is finished by the same document at the same moment, and refused at another', () => {
+test('a write stopped part way is finished through the record it returned or handed its keeper, at whatever moment, and refused through the record from before', () => {
   // The twelfth transfer, past the stamps the two moments differ in, which sit some eighteen thousand bytes into the
   // first block: a stopped write whose part written bytes are the same at both moments is one the later build can
   // finish too, and rightly, since the block then holds nothing but its own bytes and erased ones.
-  const [resumed, moved] = runAdoptedCommitted([
+  const [same, later, kept, before] = runAdoptedCommitted([
     { commit: true, failWrite: 12, then: 'same' },
     { commit: true, failWrite: 12, then: 'later' },
-  ]) as [AdoptedRun, AdoptedRun];
-  for (const run of [resumed, moved]) {
+    { commit: true, failWrite: 12, then: 'kept' },
+    { commit: true, failWrite: 12, then: 'stale' },
+  ]) as [AdoptedRun, AdoptedRun, AdoptedRun, AdoptedRun];
+  for (const run of [same, later, kept, before]) {
     assert.equal(run.outcome.result, 'failed', run.outcome.message);
-    // The record a stopped write returns is the one it was given: nothing was written whole.
-    assert.deepEqual(run.outcome.record, run.given);
+    // The record a stopped write returns is the one it was given with the moment of its build, and so is the one its
+    // keeper was handed before anything was opened: nothing was written whole.
+    assert.deepEqual(run.outcome.record, { ...run.given, builtAt: BUILT_AT });
+    assert.deepEqual(run.keptRecord, run.outcome.record);
   }
-  // The same document built at the same moment recognises the blocks it left part written, and finishes.
-  assert.equal(resumed.second?.outcome.result, 'written', resumed.second?.outcome.message);
-  assert.equal(resumed.holdsTheLastBuild, true);
-  assert.equal(resumed.recordMatchesTheRemote, true);
-  // At another moment the build is other bytes: the part written block matches neither, and nothing more is sent.
-  assert.equal(moved.second?.outcome.result, 'refused', moved.second?.outcome.message);
-  assert.match(moved.second?.outcome.message ?? '', new RegExp(ConfigWriteRefusal.BACKUP_NOT_CURRENT));
-  assert.equal(moved.second?.outcome.remote, 'as-before');
-  assert.equal(moved.secondLeftAsItWas, true);
+  // The same document through either record builds at the record's moment, whatever moment the sync is given,
+  // recognises the blocks it left part written, and finishes; the record then states no moment.
+  for (const run of [same, later, kept]) {
+    assert.equal(run.second?.outcome.result, 'written', run.second?.outcome.message);
+    assert.equal(run.holdsTheLastBuild, true);
+    assert.equal(run.recordMatchesTheRemote, true);
+    assert.equal(run.second?.outcome.record?.builtAt, undefined);
+  }
+  assert.ok(later.lines.some((line) => line.includes(`built at its moment, ${BUILT_AT}, and not at ${LATER_AT}`)));
+  // The control: through the record from before the write, which states no moment, the build at another moment is
+  // other bytes: the part written block matches neither, and nothing more is sent.
+  assert.equal(before.second?.outcome.result, 'refused', before.second?.outcome.message);
+  assert.match(before.second?.outcome.message ?? '', new RegExp(ConfigWriteRefusal.BACKUP_NOT_CURRENT));
+  assert.equal(before.second?.outcome.remote, 'as-before');
+  assert.equal(before.secondLeftAsItWas, true);
 });
 
 test('a child that commits gets the two write flags and no other switch, and refuses the cable', () => {

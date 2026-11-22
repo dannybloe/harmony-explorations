@@ -58,9 +58,10 @@ export interface AdoptedScenario {
   /**
    * After the first sync, a second one: `same`, the same document at the same moment through the record the first
    * returned; `later`, at a later moment through that record; `stale`, at a later moment through the record the first
-   * was given, which no longer says what the remote holds.
+   * was given, which no longer says what the remote holds; `kept`, at a later moment through the record the first
+   * handed its keeper before it opened anything.
    */
-  readonly then?: 'same' | 'later' | 'stale';
+  readonly then?: 'same' | 'later' | 'stale' | 'kept';
   /**
    * The document of the first sync and of the second: the model's empty setup unless given, or, on a Harmony One, the
    * SDK's test setup of it, `one-test.json`, whose configuration is longer than the empty one by several blocks, so a
@@ -99,6 +100,8 @@ export interface AdoptedRun {
   readonly lines: readonly string[];
   readonly opened: number;
   readonly kept: number;
+  /** The record the first sync handed its keeper before it opened anything, where it handed one. */
+  readonly keptRecord?: AdoptionRecord;
   /** Whether the remote ends holding the first sync's build, and whether its flash is as it was when synced. */
   readonly holdsTheBuild: boolean;
   readonly unchanged: boolean;
@@ -215,6 +218,7 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   const lines: string[] = [];
   let opened = 0;
   let kept = 0;
+  let keptRecord: AdoptionRecord | undefined;
 
   const once = async (
     document: Recipe,
@@ -230,8 +234,9 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
         keeper: {
           kind: 'adopted',
           record,
-          keep: () => {
+          keep: (_configuration, about) => {
             kept += 1;
+            keptRecord ??= about;
           },
           open: async () => {
             opened += 1;
@@ -251,11 +256,15 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   failing = false;
   const afterFirst = Uint8Array.from(flash);
   const secondAt = scenario.then === 'same' ? BUILT_AT : LATER_AT;
+  // The record the second sync goes through: the one the first returned, the one it was given, `stale`, or the one
+  // it handed its keeper before it opened anything, `kept`, as an application that did not live to see the outcome has.
+  const through = scenario.then === 'stale' ? given : scenario.then === 'kept' ? keptRecord! : first.outcome.record!;
+  const handed = keptRecord;
   const next = scenario.then === undefined ? undefined
-    : scenario.then === 'stale' ? await once(secondDocument, given, LATER_AT)
-      : await once(secondDocument, first.outcome.record!, secondAt);
+    : await once(secondDocument, through, scenario.then === 'stale' ? LATER_AT : secondAt);
+  // A record that states the moment of a write not yet whole is built at that moment, whatever moment was given.
   const lastBuild = scenario.touchDocument === true ? built
-    : next === undefined ? buildOf(firstDocument, BUILT_AT) : buildOf(secondDocument, secondAt);
+    : next === undefined ? buildOf(firstDocument, BUILT_AT) : buildOf(secondDocument, through.builtAt ?? secondAt);
 
   // The record the application would keep at the end: the last sync's.
   const returned = (next ?? first).outcome.record;
@@ -268,6 +277,7 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     lines,
     opened,
     kept,
+    ...(handed === undefined ? {} : { keptRecord: handed }),
     holdsTheBuild: flash.subarray(base, base + built.length).every((b, i) => b === built[i]),
     unchanged: flash.every((b, i) => b === before[i]),
     recordMatchesTheRemote: returned !== undefined && bytesOfContent(heldBy(returned)).every((b, i) => b === now[i]),

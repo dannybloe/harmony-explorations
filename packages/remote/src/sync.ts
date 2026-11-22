@@ -518,11 +518,14 @@ export interface DocumentKeeper {
  * the record to keep from then on, which states what the remote was left holding. The application replaces the one
  * it keeps with it, whatever the outcome. One whose write stopped part way is the same record, and **only the same
  * document built at the same moment, the same `sources.builtAt`, finishes it**: run again, that build is the bytes the
- * stopped write was sending, so the blocks it left part written are recognised as its own and written over. So an
- * application keeps the moment of a sync beside the record until a sync through it ends written or with nothing to
- * write. A rerun at another moment builds other bytes, and once the stopped write had sent any of the bytes the two
- * moments differ in, it finds a block that matches neither the record nor its build and is refused with the remote as
- * the stopped write left it.
+ * stopped write was sending, so the blocks it left part written are recognised as its own and written over. **The
+ * record keeps that moment itself**, `AdoptionRecord.builtAt`: a committed sync states it in the record it hands
+ * `keep` before anything is opened and in the record a write that began and did not end whole returns, and a sync
+ * through a record that states one builds at it, whatever moment it is given, until a write is whole. So the same
+ * document synced again through the record the application kept finishes a stopped write, with nothing kept beside
+ * it. Another document built at that moment is other bytes, and once the stopped write had sent any of the bytes the
+ * two differ in, the write finds a block that matches neither the record nor its build and is refused with the remote
+ * as the stopped write left it.
  *
  * **Not taken by a Harmony Touch**, whose record holds documents and whose sync is answered, `AdoptedDocumentKeeper`,
  * nor by a Harmony 300 or 350, whose record holds a file, `AdoptedFileKeeper`.
@@ -533,9 +536,12 @@ export interface AdoptedKeeper {
   readonly record: AdoptionRecord;
   /**
    * Keep the configuration that is about to be written, called once before a committed write with the bytes built,
-   * so that whatever happens next the caller holds what the remote was being given, as `CompiledKeeper.keep`.
+   * so that whatever happens next the caller holds what the remote was being given, as `CompiledKeeper.keep`, and
+   * with the record to keep from that moment on: the one given, stating the moment this build was made at,
+   * `AdoptionRecord.builtAt`. An application stores it before it returns, since it is what finishes this write if the
+   * application does not live to see the outcome.
    */
-  readonly keep: (configuration: Uint8Array) => void;
+  readonly keep: (configuration: Uint8Array, record: AdoptionRecord) => void;
   /** Open the remote; absent, the one found is opened through the guarded transport. A test hands in a stand in. */
   readonly open?: () => Promise<{ readonly remote: HarmonyRemote; readonly productId: number }>;
 }
@@ -1041,6 +1047,7 @@ async function intoFlash(
   request: SyncRequest,
   write: FlashWrite,
   onWhole?: () => void,
+  onBegun?: () => void,
 ): Promise<SyncOutcome> {
   // What the write reports, turned into phases and progress. `at`, `began`, `verified` and `restarting` are what a
   // failure is judged by: the phase whose work was going on, whether anything that changes the remote was sent,
@@ -1061,6 +1068,9 @@ async function intoFlash(
       if (step.done === 0) {
         began = true;
         at = 'write';
+        // From here the remote holds a part of this build until the write is whole: a sync through an adoption
+        // record now states the build's moment in the record it returns, so the sync run again builds the same bytes.
+        onBegun?.();
         r.emit({ kind: 'attention', attention: 'do-not-unplug', message: ATTENTION['do-not-unplug'] });
         r.enter('write');
       } else {
@@ -1947,11 +1957,20 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
   // The configuration states the number the remote reports, decision 23, or its record's where the enumeration gave
   // none; the document's where neither is known.
   const stated = reported ?? adoption?.skin;
-  const made = checkAndBuild(r, request, stated === undefined ? {} : { skin: stated });
+  // The moment it is built at: the record's where it states one, the moment of a write through it that began and is
+  // not whole, so this build is the bytes that write was sending; the one given otherwise.
+  const builtAt = adoption?.builtAt ?? request.sources.builtAt;
+  if (builtAt !== request.sources.builtAt) {
+    r.say(`a write through this record began and is not whole, so this is built at its moment, ${builtAt}, and not at ${request.sources.builtAt}`);
+  }
+  const atMoment: SyncRequest = { ...request, sources: { ...request.sources, builtAt } };
+  const made = checkAndBuild(r, atMoment, stated === undefined ? {} : { skin: stated });
   if ('outcome' in made) return made.outcome;
   const { built } = made;
   if (built.kind !== 'configuration') return r.refused(`the ${document.model.name} is given documents, which this path does not write`);
-  r.say(`built a configuration of ${built.bytes.length} bytes for skin ${built.skin}, stamped ${request.sources.builtAt}`);
+  r.say(`built a configuration of ${built.bytes.length} bytes for skin ${built.skin}, stamped ${builtAt}`);
+  // The record from the moment a committed write is about to begin: the one judged, stating this build's moment.
+  const begun = adoption === undefined ? undefined : { ...adoption, builtAt };
 
   // What the remote is given is kept first, before a committed write opens anything, and after the last moment a stop
   // asked during the build is honoured, so a stopped sync keeps nothing. A keep that throws ends the sync `failed` in
@@ -1960,7 +1979,8 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
   if (r.asked()) return r.stopped('the remote was opened');
   if (request.commit) {
     try {
-      keeper.keep(built.bytes);
+      if (keeper.kind === 'adopted') keeper.keep(built.bytes, begun!);
+      else keeper.keep(built.bytes);
     } catch (error) {
       return r.end({ result: 'failed', remote: 'as-before', phase: 'build', message: said(error) });
     }
@@ -1982,7 +2002,10 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
     restart: true,
     open,
     // Never called, since nothing is stamped here; what is written was kept above.
-    saveStamped: keeper.keep,
+    saveStamped: (bytes: Uint8Array): void => {
+      if (keeper.kind === 'adopted') keeper.keep(bytes, begun!);
+      else keeper.keep(bytes);
+    },
     say: journal,
     ...(request.stop === undefined ? {} : { stop: request.stop }),
   } as const;
@@ -2017,7 +2040,7 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
     region: { name: ADOPTED_REGION, bytes: held },
     adopted: { model: record.model, identity: unitIdentityFromText(record.unit), firmware: record.firmware },
     onStep,
-  }), () => r.record(recordAfterWrite(record, after)));
+  }), () => r.record(recordAfterWrite(record, after)), () => r.record(begun!));
 }
 
 /**
