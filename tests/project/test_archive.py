@@ -104,10 +104,13 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # Repinned for a correction in place under decision 47: a Harmony Touch's backup is each of the six documents by
 # address and tag with a body only for what it handed up, since a document answered unchanged never crosses the
 # cable. The digest before it was 83ff486b.
-DECISIONS_DIGEST = "99b29e831ba1b9723497422b6cff888357f6f712da284d3ec3dace643779a800"
+# Repinned for decision 49, a new entry: what plan 019 left open about the document, the Touch's favourites and one
+# dark background colour, an icon by name, a command's own values, a language from the FHSDK's files and the adoption
+# record as the record per remote. The digest before it was 99b29e83.
+DECISIONS_DIGEST = "5e8748c4596bb5d59297f2d1032083f0ccfc54a2b90c967c93ab585f178cfde3"
 
 SECTIONS = 436
-DECISIONS = 48
+DECISIONS = 49
 
 
 def anchor_problems(findings, decisions):

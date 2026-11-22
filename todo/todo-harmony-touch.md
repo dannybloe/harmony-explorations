@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 36, of which 18 its own or its family's work, 9 the FHSDK's work alone and 9 a run on a unit alone.
+Open: 37, of which 19 its own or its family's work, 9 the FHSDK's work alone and 9 a run on a unit alone.
 
 ## The whole configuration
 
@@ -33,7 +33,7 @@ Open: 36, of which 18 its own or its family's work, 9 the FHSDK's work alone and
 - [ ] R17 Set how many times a device's commands repeat. (waits on the remote itself)
 - [ ] R18 Set how a device tunes a channel number. (waits on a run on a unit)
 - [ ] R19 Add, fix and remove a device's command, and put a fixed one back to its original code. (waits on the FHSDK)
-- [ ] R89 Tune one command of a device: how many times a press sends it, how long a held key waits before it repeats and how fast it then repeats, kept in the document and never replaced by the catalogue's value. (waits on the FHSDK and the remote itself)
+- [ ] R89 Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. (waits on the FHSDK and the remote itself)
 
 ## Activities
 
@@ -80,6 +80,7 @@ Open: 36, of which 18 its own or its family's work, 9 the FHSDK's work alone and
 - [ ] R51 The kind of help, Smart or Full. (find out first)
 - [ ] R52 The clock: the right time, how it is shown, and read back. (waits on its family)
 - [ ] R53 A slideshow of the user's pictures. (find out first)
+- [ ] R94 The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. (waits on the FHSDK and its family)
 
 ## Learning
 
@@ -121,7 +122,7 @@ Open: 36, of which 18 its own or its family's work, 9 the FHSDK's work alone and
 Work for the Harmony Touch that no requirement above names, written by hand and kept when the list is regenerated.
 
 The open items of the Touch track, `todo/done/todo-touch.md`, which is archived with its ticked items; the numbers are that track's.
-- [ ] A sync that leaves no activity showing the favourite channels makes the remote drop its favourites, and nothing an application holds can give them back: the adoption record keeps no body of a favourites document and a sync answers a request for one with 304. Decide what a sync does there, warn before it, keep the three documents in the record, or both (`docs/test-notes/harmony-touch.md`, "No activity showing the favourites")
+- [ ] A sync that leaves no activity showing the favourite channels makes the remote drop its favourites, and nothing an application holds can give them back: the adoption record keeps no body of a favourites document and a sync answers a request for one with 304. Decide what a sync does there, warn before it, keep the three documents in the record, or both (`docs/test-notes/harmony-touch.md`, "No activity showing the favourites") **Decided, decision 49**: the favourites are stated in the document, `todo.md` 7.8, so a later sync has them to give back; what a sync says before it leaves none showing is still open.
 
 ### 10. After the finish line
 

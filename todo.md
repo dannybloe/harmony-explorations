@@ -107,12 +107,12 @@ R76 to R78, and R12, R25 and R60, which are functions on a recipe and nothing el
   - [x] 4.3.5 Harmony 300: the test setup with four devices removed through `recipe.remove` threw "no group 6" because the build allocated the four groups Logitech's service gives a 300, not a removal's leftover; it allocates eight now, and removal then build is tested on the One, 600, 650, 700, 300, 350 and Touch (`docs/test-notes/harmony-300.md`)
   - [x] 4.3.6 One, 600, 650, 700: a document with one device and an activity builds, the activity's start reading the device to switch off from the idle case that switches it off; on the way, a Harmony One setup none of whose devices has separate on and off codes, which its build refuses at the power off help, is listed by the check in the build's words (`toolkitremovalbuilds.test.ts`); neither has run on a unit
 - [x] 4.4 A fresh document for a model, within the limits the capability API states, so an application starts from something valid; empty, checked clean and building on the Harmony One, 600, 650, 700, 300 and 350, and on the Touch once given the catalogue, whose limits the API does not state; checked clean on the 885 and 785, whose family builds nothing from a document yet; not built on the 525, 515, Elite and Hub
-- [ ] 4.5 Everything a setup holds is in the recipe: go through what an application would otherwise keep in a model of its own (decision 37), [plan 019](docs/plans/019-whats-outside-the-recipe.md)
+- [x] 4.5 Everything a setup holds is in the recipe: go through what an application would otherwise keep in a model of its own (decision 37), [plan 019](docs/plans/019-whats-outside-the-recipe.md)
   - [x] 4.5.1 Where a device's definition came from is kept in the document: `addDevice` and `refreshDevice` write the source they are given (plan 019, 1; decision 11)
   - [x] 4.5.2 A device's inputs as the person states them, member by member over the definition's, as timing is (plan 019, 2; R15)
   - [x] 4.5.3 A command of a device's definition taken away by a mark in the document, the carried definition left as it came (plan 019, 3; R19)
   - [x] 4.5.4 The Harmony One's and the 600, 650 and 700's remote settings answered by `settings` and `setSetting`, `choices` keeping the look alone (plan 019, 6)
-  - [ ] 4.5.5 Plan 019's undecided proposals decided: the Touch's favourites, pictures of the person's own, an activity's icon and help, the Touch's beyond Logitech items, the language, a record per remote (plan 019, 4, 5, 7 to 10)
+  - [x] 4.5.5 Plan 019's undecided proposals decided, decision 49: the Touch's favourites in the document (7.8), pictures inside the document and not built now (7.9), an activity's icon by name (7.7), the help kind with the help (7.5.1), a command's own values (7.6), a Touch's background as one dark colour (9.6), a language from the FHSDK's files (9.7), the adoption record as the record per remote (5.5); a key that starts an activity and a hidden activity not built
 - [ ] 4.6 At the bench, when the remotes are to hand
   - [ ] 4.6.1 Harmony 350: a set whose Watch TV has no device changing channels, sent and its keys pressed, to learn which map it ends in; then its build follows decision 44 or the refusal stays with that reason
   - [x] 4.6.2 Spare Harmony One: a device and an activity removed through the toolkit, built, synced and heard, 6 of 6, so R13 and R26 are met on it (`docs/test-notes/harmony-one.md`)
@@ -143,6 +143,9 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
   - [x] 5.4.15 Harmony 300: a recorded infrared run of the configuration built as a 300, its long press devices, its four favourite keys and Watch TV, since the first run was looked at and not recorded
   - [x] 5.4.13 Which skin a Harmony 300's record and documents carry: the record takes the skin of the remote's identity file, 79 on the bench 300 as its documents, so its sync is not blocked; the 78 every 300 enumerates with cannot tell the printings apart before the remote is opened, so the answer then stays the model's, and a US printing's sync is refused in its build (5.4.10)
   - [x] 5.4.14 A file family sync through an adoption record says "the remote holds what its record says" where the copy compared is the record's, its backup or what the last sync wrote
+- [ ] 5.5 The adoption record holds all an application keeps per remote beside the document (decision 49)
+  - [ ] 5.5.1 The moment the last build that erased was made at, kept in the record by a sync, so a write that stopped is run again from the document and the record alone
+  - [ ] 5.5.2 A Harmony Touch's account description taken into the record at the adoption and read from it by a build
 
 ## 6. Finding devices, and the device library
 
@@ -166,9 +169,19 @@ R10 to R19 devices, R21 to R30 activities, R31 to R44 keys and screens, R45 and 
   - [ ] 7.4.1 Untested: nesting deeper than one level, a sub-page on a device's own page, whether the hard Exit key returns from one, and whether going back returns to the page it left (the add-an-activity screen returns with push and pop, section 341)
   - [ ] 7.4.2 A composer for a sub-page, against the 650's favourites page as Logitech compiles it
 - [ ] 7.5 The remote's own help, the advanced help and its delay fixing in every activity: [todo-help.md](todo/todo-help.md) (R44)
-- [ ] 7.6 Tune one command of one device: how long a held key waits before it repeats and how fast it then repeats, kept in the document and never replaced by the catalogue's value, which Logitech did only through its support desk; R89
+  - [ ] 7.5.1 The kind of help, Smart or Full, decided and built with an activity's help (R51, decision 49); first what the two kinds are, from the manuals, since the reference does not say
+- [ ] 7.6 Tune one command of one device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, on the command in the document, used wherever the command is sent and never replaced by the catalogue's value, which Logitech did only through its support desk; R89, decision 49
   - [x] 7.6.1 A receiver's held volume measured on the infrared monitor, the everyday One beside the receiver's own remote: the same code in the same even stream, the One two percent faster, `docs/test-notes/harmony-one.md`
   - [ ] 7.6.2 At the receiver: whether its own remote gets the same late start and fast run, and whether codes sent further apart make it step evenly
+  - [ ] 7.6.3 The four values as fields of a command in the document, read, written and checked by the toolkit, a person's value over the catalogue's
+  - [ ] 7.6.4 The Harmony 600, 650 and 700, the One, the 885 and the 300 and 350: the build hands a command's values to the composer, which already takes them per command; a held code heard on each
+  - [ ] 7.6.5 The Harmony Touch: how its engine plays a held code read first, then the hold time carried as the step's duration and the rest where its documents allow
+- [ ] 7.7 An activity's own icon, a name in Material Design Icons that wins over its type's (R27, decision 49)
+  - [ ] 7.7.1 The field on an activity in the document, checked against the icon set
+  - [ ] 7.7.2 The Harmony One: drawn on the activity's menu row and start up screen
+  - [ ] 7.7.3 The Harmony Touch: drawn into the activity's own picture and delivered in the sync; which size and form the remote wants, and a run on the unit
+- [ ] 7.8 A Harmony Touch's favourite channels stated in the document, each with its name, built into the three favourites documents and given back by a sync that restores the activity showing them (R45, decision 49); its picture waits on 7.9
+- [ ] 7.9 Pictures of the person's own, inside the document as base64: a favourite's logo first; not built now (decision 49)
 
 ## 8. Learning codes
 
@@ -188,6 +201,16 @@ R47 to R53. The remote's own settings rather than its devices and activities; Lo
 - [ ] 9.3 TiltSensor, waking when picked up, on the Harmony 600 and 700: done on the 650 (sections 346, 347); the 600 and 700 are not compiled with it off (R49)
 - [ ] 9.4 The Harmony One's and the Harmony 525's settings, which Logitech's service does not list: where each lives (R47)
 - [ ] 9.5 Read and change a model's settings through the library, once 9.1 to 9.4 have found where each lives (R47)
+- [ ] 9.6 A Harmony Touch's background as one colour of the person's choice (R42, decision 49)
+  - [ ] 9.6.1 The colour in the document's settings; the model's capabilities state that it carries white text, and a function answers whether a colour does
+  - [ ] 9.6.2 The check refuses a colour too light for white text; the measure is a contrast against white
+  - [ ] 9.6.3 The build draws a picture of the colour, with its small twin, and delivers it as the background; seen on the unit
+- [ ] 9.7 A language for the remote's fixed words, Latin letters only (R94, decision 49)
+  - [ ] 9.7.1 A language code in the document, English at the start, and a model's languages in its capabilities; the check refuses a language not on its model's list
+  - [ ] 9.7.2 The One's and the 600, 650 and 700's English words moved out of the builds into a language file per family; first counted
+  - [ ] 9.7.3 A label a listed language's file lacks built in English and reported
+  - [ ] 9.7.4 Accented letters: which our face holds and how the remote numbers them, on the One and the 650
+  - [ ] 9.7.5 The Harmony Touch: the code carried in the account description, its twelve languages in Latin letters offered, and one seen on the unit
 
 ## 10. Backup and restore
 

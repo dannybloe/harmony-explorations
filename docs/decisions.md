@@ -1274,3 +1274,46 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    **It is never a rail**: which unit is on the cable is the remote's identity, decision 47, and whether a remote still
    holds what was written is a comparison of its bytes; the record answers only who built the configuration and from
    what.
+
+49. <a id="d49"></a>**What plan 019 left open about the document, decided.** *Taken on 22 November 2026*, on
+   [plan 019](plans/019-whats-outside-the-recipe.md)'s proposals 4, 5 and 7 to 10.
+
+   * **A Harmony Touch's favourite channels are stated in the document**, each with its name and its picture, so an
+     application keeps none of its own, and a sync that leaves and later restores the activity showing them has them
+     to give back. A sync that reads a remote's own changes to them into the document is not built.
+   * **A picture of the person's own sits inside the document, as base64**, when pictures are built: a picture for
+     these screens is small, and a document complete in one file needs no second thing handed over at a sync and no
+     refusal for a picture that is missing. **No picture of a person's own is built now**, on any model.
+   * **An activity may state an icon by its name in Material Design Icons**, which wins over the icon of its type.
+     The Harmony One draws it where it draws the type's; the Harmony Touch's build draws it into the activity's own
+     picture; a model that shows no icon ignores the field, so a document stays valid across models.
+   * **A Harmony Touch's background is one colour the person chooses, and no picture.** Its screens draw their text in
+     fixed colours and darken nothing behind it, [the Touch's display](../reference/remotes/harmony-touch/display.md),
+     so the colour has to carry white text: the model's capabilities state that, a function answers whether a colour
+     does, and the check refuses a colour that does not. The build draws a picture of that colour and delivers it as
+     the background. The Harmony One keeps its free choice of text and background colours, both being ours. The
+     Harmony Elite is not decided, nothing of its screens being held.
+   * **The kind of help, Smart or Full, is decided with the building of an activity's help**, `todo.md` 7.5, since no
+     build makes an activity's help yet.
+   * **A command's own parameters live on the command in the document**: how many times a press sends it, how long
+     one press holds it, how long a held key waits before it repeats and how fast it then repeats (R89). A person's
+     value wins over the catalogue's and holds wherever the command is sent. The Harmony Touch's hold time on a step
+     is how its build carries the second out, and is no field of its own.
+   * **A key that starts another activity and a hidden activity are not built**, on the Harmony Touch or elsewhere,
+     until a requirement asks for them.
+   * **The document states a language, and every fixed word a build writes comes from a language file.** The
+     document holds a language code and starts on English. The FHSDK holds a file per language per family, a label's
+     name to its text, English the first and for now the only one, and the builds of the compiled families take their
+     words from it and state none themselves. A model's capabilities list its languages, and the check refuses a document stating a language
+     not on its model's list. A label a listed language's file lacks is built in English and reported, so a
+     translation half done still builds. A language comes only from a file in the FHSDK: an application hands a
+     build none of its own, and a new translation arrives as a contribution to the repository. **Only languages written in Latin letters**, on every model: the Harmony Touch's
+     firmware words its own screens and holds Russian among its thirteen, and that one is not offered. On a Touch the
+     code chooses the firmware's language through the account description. Logitech's translations are theirs and
+     are not copied into a file of ours.
+   * **The adoption record of decision 47 is the record an application keeps per remote, and it gains two things**: the
+     moment the last build that erased was made at, so a write that stopped part way is run again from the document
+     and the record alone, and on a Harmony Touch the account's description, taken once at the adoption, since every
+     Touch build needs it. An application then keeps the document and the record and nothing else of ours. The folder
+     a Touch sync keeps its run in stays the application's choice, and a person's Logitech credentials are never in a
+     record. No second type is stated beside the record.

@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 46, of which 30 its own or its family's work, 10 the FHSDK's work alone and 6 a run on a unit alone.
+Open: 47, of which 31 its own or its family's work, 10 the FHSDK's work alone and 6 a run on a unit alone.
 
 ## The whole configuration
 
@@ -33,7 +33,7 @@ Open: 46, of which 30 its own or its family's work, 10 the FHSDK's work alone an
 - [ ] R17 Set how many times a device's commands repeat. (waits on the FHSDK)
 - [ ] R18 Set how a device tunes a channel number. (waits on the FHSDK and its family)
 - [ ] R19 Add, fix and remove a device's command, and put a fixed one back to its original code. (waits on the FHSDK)
-- [ ] R89 Tune one command of a device: how many times a press sends it, how long a held key waits before it repeats and how fast it then repeats, kept in the document and never replaced by the catalogue's value. (waits on the FHSDK)
+- [ ] R89 Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. (waits on the FHSDK)
 
 ## Activities
 
@@ -79,6 +79,7 @@ Open: 46, of which 30 its own or its family's work, 10 the FHSDK's work alone an
 - [ ] R51 The kind of help, Smart or Full. (find out first)
 - [ ] R52 The clock: the right time, how it is shown, and read back. (waits on its family)
 - [ ] R53 A slideshow of the user's pictures. (find out first)
+- [ ] R94 The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. (waits on the FHSDK and its family)
 
 ## Learning
 
