@@ -603,6 +603,14 @@ A family of either kind: `kind` tells them apart.
 
 Uses [`Family`](config-types.md#family-type), [`DocumentFamily`](#documentfamily).
 
+### `ARCHIVE_RELEASE`
+
+```ts
+const ARCHIVE_RELEASE = '20261110'
+```
+
+The release of the archive read where an application names none: the one the libraries were measured at.
+
 ### `CarriedDevice`
 
 ```ts
@@ -910,9 +918,8 @@ Uses [`DeviceCache`](#devicecache).
 function networkArchiveSource(options: NetworkArchiveOptions): DeviceSource
 ```
 
-**Not built yet**: the device archive read over the network a device at a time, from its own index, kept in the
-cache given. It throws [`NotBuiltError`](#notbuilterror) when called; [`archiveSourceAt`](config-node.md#archivesourceat) of `@freeharmony-sdk/config/node` reads an
-archive from a folder on disk instead.
+The archive over the network as a source: `find` and `fetch` as the archive on disk answers them, from files
+fetched through `options.fetch` and kept in `options.cache`.
 
 Uses [`NetworkArchiveOptions`](#networkarchiveoptions), [`DeviceSource`](#devicesource).
 

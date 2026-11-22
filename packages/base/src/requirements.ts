@@ -1413,7 +1413,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
  * family and no model has a part in it.
  */
 const WHOLE_STATUSES: Readonly<Record<number, RequirementState>> = {
-  9: open(SHARED, 'The catalogue lists manufacturers and each one\'s models; findDevices searches the sources it is handed and forgives a typing error, but the archive read from a folder is the only source there is, and it wants a manufacturer named.'),
+  9: open(SHARED, 'The catalogue lists manufacturers and each one\'s models; findDevices searches the sources it is handed and forgives a typing error, but the archive, read from a folder or over the network, is the only source there is, and it wants a manufacturer named.'),
   57: open(SHARED, 'Code numbers are ranked against the catalogue\'s codesets, but no test identifies a device from a few taught commands.'),
   60: open(SHARED, 'Nothing adapts a setup to another model\'s limits, or copies devices and activities from one setup into another.'),
   68: open(SHARED, 'The probe builds a publishable report from a configuration and from a remote on the cable, but no run of it on a remote outside the thirteen bench models is recorded.'),
@@ -1422,8 +1422,7 @@ const WHOLE_STATUSES: Readonly<Record<number, RequirementState>> = {
   77: open(SHARED, 'Which devices an activity uses, the sequences an activity holds and what is not filled in can be asked of any document; on the Harmony One and the Harmony Touch so can what every key of a device or an activity does, with how its command is sent or the steps of the sequence it runs, and what its screen shows, from the maps their builds bind by. Every other model answers not built, since its family has no maps yet or, on the Harmony 525, 515, Elite and Hub, no family serves it, and a document\'s favourite channels cannot be asked on any model.'),
   78: open(SHARED, 'The check lists a recipe\'s problems without building it, each naming its place and code: a name taken, a limit passed, a choice the model cannot bind or its family refuses, a command a device lacks, a field no build reads, a name a model cannot draw, an activity\'s screen command its device\'s own screen does not show or whose name its screen cannot draw, an activity opening on favourites it does not show, favourite channels a model\'s build writes none of or more than its keypad has keys for, a device key or a Watch TV a Harmony 300 or 350 build cannot compose, and a Harmony One setup none of whose devices has separate on and off codes, each from the rule the build refuses by and in its words. Every case measured where the check passed and a build refused is listed; on the Harmony 525, 515, Elite and Hub, which no family serves, the check is not built.'),
   79: open(SHARED, 'One function, syncDocument, chooses the write path by the document\'s model and reports its phases, progress, what a person must do or leave and its outcome as events, stopping only where it is safe; it is built for the Harmony One, 600, 650, 700, 300 and 350 and the Harmony Touch, each synced on a bench unit, and not yet for the Harmony 885.'),
-  81: open(SHARED, 'The archive is read from a checkout on disk, through a source a builder is handed; no source reads it over the network or keeps a cache.'),
-  82: open(SHARED, 'The catalogue is asked from the archive alone; each result says where it came from, but no source for Logitech\'s service, the archive over the network or a library exists beside it.'),
+  82: open(SHARED, 'The catalogue is asked from the archive, read from a folder or over the network; each result says where it came from, but no source for Logitech\'s service or a library exists beside it.'),
 };
 
 /**

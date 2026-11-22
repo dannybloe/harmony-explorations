@@ -15,11 +15,11 @@ import { saved as open } from './library.ts';
 
 // A source is anything that can find a device and fetch its definition. On
 // Node, `archiveSourceAt` of `@freeharmony-sdk/config/node` reads the device
-// archive from a folder that holds one; the SDK neither ships nor fetches an
-// archive, and the source that reads one over the network,
-// `networkArchiveSource`, is not built yet. This one is a small library of
-// devices an application kept: the definitions a saved document carries, here
-// the Harmony Touch's document beside these examples.
+// archive from a folder that holds one, and `networkArchiveSource` reads it
+// over the network a device at a time, through a fetch and a cache the
+// application gives. This one is a small library of devices an application
+// kept: the definitions a saved document carries, here the Harmony Touch's
+// document beside these examples.
 const saved = open('touch-test');
 
 const library: CarriedDevice[] = saved.devices.map((device) => ({

@@ -22,7 +22,7 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 
 /** The main entry: the names that exist at run time. */
 const VALUES = [
-  'ACTIVITY_ROLE_NAMES', 'ArchiveError', 'ComposeError', 'Container', 'DEVICE_TYPE_NAMES', 'EditError',
+  'ACTIVITY_ROLE_NAMES', 'ARCHIVE_RELEASE', 'ArchiveError', 'ComposeError', 'Container', 'DEVICE_TYPE_NAMES', 'EditError',
   'EzFileError', 'GspmError', 'INTENDED_VERSION_FIELDS', 'NoFamilyError', 'NotBuiltError', 'OUR_RECORD_MAX_BYTES', 'OurRecordError', 'PROTOCOLS', 'QueueError', 'RECIPE_VERSION', 'RecipeError',
   'ResourceError', 'SCREEN_SIZES', 'SDK_VERSION', 'StateTableError', 'activities', 'activityBindings', 'activityCount',
   'activityNames', 'activityScreens', 'allChecksPass', 'applyEdits', 'assertQueueFits',

@@ -138,7 +138,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R9 Find a device in the catalogue by manufacturer, model number and type, with help for typing errors.
 
-* **Every remote**, open, waiting on the FHSDK: The catalogue lists manufacturers and each one's models; findDevices searches the sources it is handed and forgives a typing error, but the archive read from a folder is the only source there is, and it wants a manufacturer named.
+* **Every remote**, open, waiting on the FHSDK: The catalogue lists manufacturers and each one's models; findDevices searches the sources it is handed and forgives a typing error, but the archive, read from a folder or over the network, is the only source there is, and it wants a manufacturer named.
 
 ### R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several.
 
@@ -1228,11 +1228,11 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R81 Read the catalogue over the network a device at a time, from its index, kept in a local cache; the whole archive on disk is the other source.
 
-* **Every remote**, open, waiting on the FHSDK: The archive is read from a checkout on disk, through a source a builder is handed; no source reads it over the network or keeps a cache.
+* **Every remote**, proven by `packages/config/test/catalogue/network.test.ts`, "the archive over the network finds what the archive on disk finds, and asks for indexes and the results' records alone".
 
 ### R82 Find a device across every source at once, the archive and Logitech's service, each result saying where it came from.
 
-* **Every remote**, open, waiting on the FHSDK: The catalogue is asked from the archive alone; each result says where it came from, but no source for Logitech's service, the archive over the network or a library exists beside it.
+* **Every remote**, open, waiting on the FHSDK: The catalogue is asked from the archive, read from a folder or over the network; each result says where it came from, but no source for Logitech's service or a library exists beside it.
 
 ## An existing setup
 

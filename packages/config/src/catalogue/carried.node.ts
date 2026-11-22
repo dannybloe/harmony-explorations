@@ -10,8 +10,9 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { archiveProtocolsByName, catalogueProtocol } from '../compose/cataloguecodes.ts';
+import { archiveProtocolsByName } from '../compose/cataloguecodes.ts';
 import { ArchiveError } from './archive.ts';
+import { carriedOf } from './carried.ts';
 import { archiveAt } from './catalogue.node.ts';
 
 type Json = Record<string, unknown>;
@@ -32,15 +33,7 @@ export function carriedDeviceAt(
   const record = JSON.parse(readFileSync(join(root, 'devices', slug, `${file}.json`), 'utf8')) as Json;
   const codeset = record['codeset'];
   if (typeof codeset !== 'string') throw new ArchiveError(`${slug}/${file} names no codeset`);
-  const parsed = JSON.parse(readFileSync(join(root, codeset), 'utf8')) as { commands?: { name: string; keycode: string }[] };
-  const commands = (parsed.commands ?? []).map((one) => ({ name: one.name, keycode: one.keycode }));
-  const used = new Map<string, unknown>();
-  for (const { keycode } of commands) {
-    const protocol = catalogueProtocol(keycode, protocols);
-    if (protocol === undefined) throw new ArchiveError(`${slug}/${file}'s keycode ${keycode} names no protocol definition`);
-    used.set(protocol.name, protocol);
-  }
-  return { record, commands, protocols: used };
+  return carriedOf(entry, record, JSON.parse(readFileSync(join(root, codeset), 'utf8')), protocols);
 }
 
 /** `recipe` as parsed JSON, with every device's definition and the protocols carried; the rest as it was. */

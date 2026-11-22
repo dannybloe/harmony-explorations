@@ -153,10 +153,10 @@ R9 to R11, R20, R72, R81, R82, decision 41. A device is stored as a definition w
 
 - [ ] 6.1 How a device is stored in our own library, imported or learned, with its provenance
 - [ ] 6.2 Logitech's database records into the library's format of 6.1: a record is already converted into a document's device definition, with its driving rules (`carriedDeviceAt`, `deviceDriving`), so what is left is the same into the library once 6.1 has stated its format
-- [ ] 6.3 The archive over the network: its index fetched, one device and its codeset at a time, kept in a local cache, behind the same source a builder is handed (R81)
-- [ ] 6.4 One search over every source, with help for typing errors, each result saying where it came from (R9, R82); `findDevices` searches every source it is handed, forgives a typing error and names each result's source, and the archive read from a folder is the one source that exists: left are the network archive (6.3), Logitech's service (6.5) and the library (6.1) as sources, and a search with no manufacturer named
+- [x] 6.3 The archive over the network: its index fetched, one device and its codeset at a time, kept in a local cache, behind the same source a builder is handed (R81); `networkArchiveSource`, through a fetch and a cache the application gives, each URL naming one release, and one search and fetch run against the publisher's server gave what the checkout gives
+- [ ] 6.4 One search over every source, with help for typing errors, each result saying where it came from (R9, R82); `findDevices` searches every source it is handed, forgives a typing error and names each result's source, and the archive, read from a folder or over the network, is the one source that exists: left are Logitech's service (6.5) and the library (6.1) as sources, and a search with no manufacturer named
 - [ ] 6.5 The client of Logitech's service offered to an application under a named subpath, within decision 11's rules; the import itself is chapter 13 (R72)
-- [ ] 6.6 Which release of the archive an application's network source reads, a fixed one or the newest; the measurements over the whole archive and the raw side file stand at its release of 10 November 2026 (`make archive-measure`, decision 42)
+- [ ] 6.6 Which release of the archive an application's network source reads, a fixed one or the newest; built as a fixed one, `ARCHIVE_RELEASE`, the release of 10 November 2026 the measurements over the whole archive and the raw side file stand at (`make archive-measure`, decision 42), which an application may name otherwise; left to decide is whether that stays the rule
 
 ## 7. Features
 

@@ -16,12 +16,13 @@
  * the disk's source is the Node entry's, `archiveSourceAt`, and the network's is given the application's own way to
  * fetch and its own cache, since the codec's core imports neither.
  *
- * **Built**: the search over the sources handed in, the fetch, and how well a candidate fits what was typed. The
- * network's archive source is not: it refuses by name, `NotBuiltError`, with the requirement it waits on.
+ * **Built**: the search over the sources handed in, the fetch, how well a candidate fits what was typed, and which
+ * manufacturers and models of the archive fit a query, the one ranking the archive on disk and the archive over the
+ * network, `networkArchiveSource` in `network.ts`, both give their results by.
  */
 import type { RecipeDefinition } from '../recipe/recipe.ts';
-import { notBuilt } from '../support/contract.ts';
 import { ArchiveError } from './archive.ts';
+import type { CatalogueManufacturer, CatalogueModel } from './catalogue.ts';
 
 // ---------------------------------------------------------------------------------------------------
 // How well a candidate fits what was typed
@@ -209,15 +210,93 @@ export async function fetchDevice(
   return source.fetch(found, options);
 }
 
+// ---------------------------------------------------------------------------------------------------
+// Which of the archive's manufacturers and models fit a query
+// ---------------------------------------------------------------------------------------------------
+
+/** The name results of the archive carry as their origin, read from a folder or over the network alike. */
+export const ARCHIVE_SOURCE_NAME = 'archive';
+
 /**
- * **Not built yet**: the device archive read over the network a device at a time, from its own index, kept in the
- * cache given. It throws `NotBuiltError` when called; `archiveSourceAt` of `@freeharmony-sdk/config/node` reads an
- * archive from a folder on disk instead.
- *
- * @privateRemarks
- * R81.
+ * How many manufacturers a search reads the models of: the ones that fit best. A typed name fits its own
+ * manufacturer and at most a handful of near spellings, `Sony` and `Sony Ericsson`; more would only be read to be
+ * ranked below them.
  */
-export function networkArchiveSource(options: NetworkArchiveOptions): DeviceSource {
-  void options;
-  return notBuilt('networkArchiveSource', 81);
+export const MANUFACTURERS_READ = 5;
+
+/** How many results an archive source gives where the query states no limit. */
+export const DEFAULT_ARCHIVE_LIMIT = 50;
+
+/** A manufacturer that fits what was typed, and how well. */
+export interface FittingManufacturer {
+  readonly maker: CatalogueManufacturer;
+  readonly match: number;
+}
+
+/** A device that fits what was typed for the manufacturer and the model, and how well the two fit together. */
+export interface FittingModel {
+  /** The manufacturer's name as the archive displays it. */
+  readonly maker: string;
+  readonly slug: string;
+  /** The device's file without its extension. */
+  readonly file: string;
+  readonly model: string;
+  readonly match: number;
+}
+
+/**
+ * **The manufacturers of the archive's top index whose models a search reads**: those that fit what was typed for the
+ * manufacturer, by name or by slug, at least `LEAST_MATCH`, best first and then by name, the first `MANUFACTURERS_READ`.
+ * The archive is laid out by manufacturer, so this is the first step of every search of it, whichever way its files
+ * are read.
+ */
+export function fittingManufacturers(
+  query: DeviceQuery,
+  manufacturers: readonly CatalogueManufacturer[],
+): FittingManufacturer[] {
+
+  const typed = query.manufacturer ?? '';
+
+  return manufacturers
+    .map((maker) => ({ maker, match: Math.max(matchOf(typed, maker.name), matchOf(typed, maker.slug)) }))
+    .filter((one) => one.match >= LEAST_MATCH)
+    .sort((a, b) => b.match - a.match || a.maker.name.localeCompare(b.maker.name))
+    .slice(0, MANUFACTURERS_READ);
+
+}
+
+/**
+ * **The devices of those manufacturers that fit the model typed**, best first with a stated order among equals. A
+ * device with no model name cannot be asked for by one; with no model typed, every device of a manufacturer is a
+ * candidate, ranked by how well the manufacturer fits. Both have to fit, each over the least fit, and the device's fit
+ * is the two multiplied: a doubt about the manufacturer and a doubt about the model are two doubts, so the model
+ * meant with one typing error ranks above its neighbour with two, whatever the manufacturer's fit was.
+ */
+export function fittingModels(
+  query: DeviceQuery,
+  makers: readonly (FittingManufacturer & { readonly models: readonly CatalogueModel[] })[],
+): FittingModel[] {
+
+  const candidates: FittingModel[] = [];
+
+  for (const { maker, match, models } of makers) {
+    for (const row of models) {
+      if (row.model === null) continue;
+      const fits = query.model === undefined || query.model.trim() === '' ? 1 : matchOf(query.model, row.model);
+      if (fits < LEAST_MATCH) continue;
+      candidates.push({
+        maker: maker.name,
+        slug: maker.slug,
+        file: row.file.replace(/\.json$/, ''),
+        model: row.model.trim(),
+        match: match * fits,
+      });
+    }
+  }
+
+  return candidates.sort((a, b) => b.match - a.match
+    || a.maker.localeCompare(b.maker)
+    || a.model.localeCompare(b.model)
+    || a.file.localeCompare(b.file));
+
 }

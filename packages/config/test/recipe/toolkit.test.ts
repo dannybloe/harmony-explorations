@@ -83,10 +83,11 @@ test('every function of the document toolkit is on the main entry and refuses by
   }
 });
 
-test('of the device search, the archive over the network refuses by name; the search, the fetch and the disk\'s source are built', async () => {
+test('the device search is built whole: the search, the fetch, the disk\'s source and the network\'s refuse nothing as not built', async () => {
   const cache = { get: async () => undefined, set: async () => undefined };
-  assertNotBuilt(await refusal(() => networkArchiveSource({ fetch: async () => new Uint8Array(), cache })), 'networkArchiveSource', 81);
-  // Built, and held by `test/catalogue/search.test.ts`: none of the three refuses as a function that is not built.
+  // Held by `test/catalogue/search.test.ts` and `network.test.ts`: none of the four refuses as a function that is not
+  // built. The network's source is made without anything being fetched.
+  assert.equal(networkArchiveSource({ fetch: async () => new Uint8Array(), cache }).name, 'archive');
   assert.deepEqual(await findDevices([], {}), { found: [], failed: [] });
   assert.ok(!((await refusal(() => fetchDevice([], { source: 'archive', entry: 'a/b', manufacturer: 'a', model: 'b', match: 1 }))) instanceof NotBuiltError));
   assert.equal(archiveSourceAt('/nowhere').name, 'archive');

@@ -1269,6 +1269,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 81, models: "every",
+    test: "packages/config/test/catalogue/network.test.ts",
+    title: "the archive over the network finds what the archive on disk finds, and asks for indexes and the results' records alone",
+    bench: [],
+  },
+  {
     requirement: 92, models: ["harmony-touch"],
     test: "packages/remote/test/write/touch-toolkit-path.test.ts",
     title: "a Harmony Touch document created, filled, changed, asked, checked, built, read back and synced to a pretend remote, then a device removed and another added, built, its ids and one key read back, and synced to the same pretend remote, then an activity switched off and on again",

@@ -378,11 +378,12 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 for the Harmony One and the Harmony Touch from the maps their
                                 builds bind by, docs/recipe.md "Asking a document what its keys
                                 do"; every other
-                                function, and the
-                                search's source over the network, refuses by name, `NotBuiltError`
+                                function refuses by name, `NotBuiltError`
                                 in src/support/contract.ts, with the requirement it waits on,
-                                decision 38. The search over the sources handed in, the fetch
-                                and the archive on disk as a source, src/catalogue/search.node.ts,
+                                decision 38. The search over the sources handed in, the fetch,
+                                the archive on disk as a source, src/catalogue/search.node.ts,
+                                and the archive over the network a device at a time, through a
+                                fetch and a cache the application gives, src/catalogue/network.ts,
                                 are built. Our letters are drawn from the typeface in fonts/
                                 (Oxanium, with its OFL.txt) by src/drawing/typeface.ts on src/drawing/raster.ts, the
                                 one rasteriser for outlines, with opentype.js reading the font;

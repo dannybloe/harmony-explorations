@@ -13,6 +13,7 @@
  * archive given, and a device neither holds is refused naming it. The protocols are the recipe's and then those of the
  * archive the recipe does not carry, by name.
  */
+import { catalogueProtocol } from '../compose/cataloguecodes.ts';
 import { ArchiveError, type ArchiveProtocol } from './archive.ts';
 import { deviceOfRecord, type CatalogueCommand, type CatalogueSource } from './catalogue.ts';
 import { deviceDriving } from './driving.ts';
@@ -65,4 +66,37 @@ export function carriedCatalogue(recipe: Recipe, archive?: CatalogueSource): Cat
       return archive?.driving(slug, file) ?? missing(`definition of ${entry(slug, file)}`);
     },
   };
+}
+
+/**
+ * **One device as a recipe carries it, out of the archive's own files of it**: its record as given, every command of
+ * its codeset as a name and a keycode, and the protocol definitions those keycodes name, by name. `record` and
+ * `codeset` are the device's file and its codeset's file as parsed JSON, and `protocols` the definitions to choose
+ * among, by name. The one reading of "what a device's definition is", which the archive on disk and the archive over
+ * the network both go through. A keycode naming no definition among them is refused, since a build would refuse it
+ * too.
+ */
+export function carriedOf(
+  entry: string,
+  record: Record<string, unknown>,
+  codeset: unknown,
+  protocols: ReadonlyMap<string, ArchiveProtocol>,
+): {
+  readonly record: Record<string, unknown>;
+  readonly commands: { name: string; keycode: string }[];
+  readonly protocols: Map<string, unknown>;
+} {
+
+  const parsed = codeset as { commands?: { name: string; keycode: string }[] };
+  const commands = (parsed.commands ?? []).map((one) => ({ name: one.name, keycode: one.keycode }));
+  const used = new Map<string, unknown>();
+
+  for (const { keycode } of commands) {
+    const protocol = catalogueProtocol(keycode, protocols);
+    if (protocol === undefined) throw new ArchiveError(`${entry}'s keycode ${keycode} names no protocol definition`);
+    used.set(protocol.name, protocol);
+  }
+
+  return { record, commands, protocols: used };
+
 }

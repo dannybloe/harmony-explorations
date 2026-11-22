@@ -17,20 +17,13 @@ import { DEVICE_TYPE_NAMES } from './catalogue.ts';
 import { ArchiveError } from './archive.ts';
 import { carriedDeviceAt } from './carried.node.ts';
 import { catalogueDevice, catalogueManufacturers, catalogueModels } from './catalogue.node.ts';
-import { LEAST_MATCH, matchOf, type CarriedDevice, type DeviceQuery, type DeviceSource, type FoundDevice } from './search.ts';
+import {
+  ARCHIVE_SOURCE_NAME, DEFAULT_ARCHIVE_LIMIT, fittingManufacturers, fittingModels,
+  type CarriedDevice, type DeviceQuery, type DeviceSource, type FoundDevice,
+} from './search.ts';
 
-/** The name results of this source carry as their origin. */
-export const ARCHIVE_SOURCE_NAME = 'archive';
-
-/**
- * How many manufacturers a search reads the models of: the ones that fit best. A typed name fits its own
- * manufacturer and at most a handful of near spellings, `Sony` and `Sony Ericsson`; more would only be read to be
- * ranked below them.
- */
-const MANUFACTURERS_READ = 5;
-
-/** How many results this source gives where the query states no limit. */
-const DEFAULT_LIMIT = 50;
+// The name results of this source carry as their origin, the archive's whichever way its files are read.
+export { ARCHIVE_SOURCE_NAME };
 
 /**
  * The archive checked out at `root` as a source. `find` reads indexes only, and a device's own file only for
@@ -47,30 +40,13 @@ export function archiveSourceAt(root: string): DeviceSource {
       if (query.manufacturer === undefined || query.manufacturer.trim() === '') {
         throw new ArchiveError('the archive is searched by manufacturer first, and the query names none');
       }
-      const makers = catalogueManufacturers(root)
-        .map((maker) => ({ maker, match: Math.max(matchOf(query.manufacturer!, maker.name), matchOf(query.manufacturer!, maker.slug)) }))
-        .filter((one) => one.match >= LEAST_MATCH)
-        .sort((a, b) => b.match - a.match || a.maker.name.localeCompare(b.maker.name))
-        .slice(0, MANUFACTURERS_READ);
-      const candidates: { maker: string; slug: string; file: string; model: string; match: number }[] = [];
-      for (const { maker, match } of makers) {
-        // A checkout may hold a part of the archive, the top index whole and some manufacturers' folders: it is
-        // searched for what it holds, and a manufacturer it names and does not hold has no device to give.
-        if (!existsSync(join(root, 'devices', maker.slug, 'index.json'))) continue;
-        for (const row of catalogueModels(root, maker.slug)) {
-          // A device with no model name cannot be asked for by one; with no model typed, every device of the
-          // manufacturer is a result, ranked by how well the manufacturer fits.
-          if (row.model === null) continue;
-          const fits = query.model === undefined || query.model.trim() === '' ? 1 : matchOf(query.model, row.model);
-          if (fits < LEAST_MATCH) continue;
-          // Both have to fit, each over the least fit, and the device's fit is the two multiplied: a doubt about the
-          // manufacturer and a doubt about the model are two doubts, so the model meant with one typing error
-          // ranks above its neighbour with two, whatever the manufacturer's fit was.
-          candidates.push({ maker: maker.name, slug: maker.slug, file: row.file.replace(/\.json$/, ''), model: row.model.trim(), match: match * fits });
-        }
-      }
-      candidates.sort((a, b) => b.match - a.match || a.maker.localeCompare(b.maker) || a.model.localeCompare(b.model) || a.file.localeCompare(b.file));
-      const limit = query.limit ?? DEFAULT_LIMIT;
+      // A checkout may hold a part of the archive, the top index whole and some manufacturers' folders: it is
+      // searched for what it holds, and a manufacturer it names and does not hold has no device to give.
+      const makers = fittingManufacturers(query, catalogueManufacturers(root))
+        .filter((one) => existsSync(join(root, 'devices', one.maker.slug, 'index.json')))
+        .map((one) => ({ ...one, models: catalogueModels(root, one.maker.slug) }));
+      const candidates = fittingModels(query, makers);
+      const limit = query.limit ?? DEFAULT_ARCHIVE_LIMIT;
       const found: FoundDevice[] = [];
       for (const one of candidates) {
         if (found.length >= limit) break;

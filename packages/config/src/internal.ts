@@ -54,6 +54,7 @@ export * from './catalogue/driving.ts';
 export * from './catalogue/catalogueraw.ts';
 // The catalogue a recipe carries, its devices' definitions served before any archive.
 export * from './catalogue/carried.ts';
+export * from './catalogue/network.ts';
 // The byte accounting behind M2, what the screen bytes are, the emitter, and in place edits.
 export * from './container/coverage.ts';
 export * from './screens/screencategories.ts';
