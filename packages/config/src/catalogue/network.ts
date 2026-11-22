@@ -14,8 +14,11 @@
  * record, its codeset, the index of protocol definitions, once, and each definition a code names, a handful.
  *
  * **One release, stated.** Every URL names a release of the archive by its tag, so what was fetched and cached is one
- * state of the archive and never a mix of two; the cache's keys carry the tag for the same reason. The release read
- * where none is given is `ARCHIVE_RELEASE`, the one this version of the libraries was measured at, decision 42.
+ * state of the archive and never a mix of two; the cache's keys carry the tag for the same reason. **The release read
+ * where none is given is the newest the publisher lists**, `archiveReleases`, asked once per source, decision 50; an
+ * application shows that list and hands an earlier release in where the newest gives trouble. The list is kept in the
+ * cache, so with no network a source reads the newest release the last list named. `ARCHIVE_RELEASE` is the release
+ * the libraries' own measurements over the whole archive stand at, decision 42, and nothing reads it by default.
  *
  * **The same search and the same definition as the archive on disk gives**: which manufacturers and models fit, in
  * which order, is `fittingManufacturers` and `fittingModels`, and what a device's definition is, `carriedOf`, each
@@ -41,8 +44,70 @@ import {
   type NetworkArchiveOptions,
 } from './search.ts';
 
-/** The release of the archive read where an application names none: the one the libraries were measured at. */
+/**
+ * The release of the archive the libraries' measurements over the whole of it were made at. A source reads the newest
+ * release unless it is given one; this is the one to hand in to read what was measured.
+ */
 export const ARCHIVE_RELEASE = '20261110';
+
+/** Where the publisher lists the archive's releases, newest first: the tags of its repository. */
+export const ARCHIVE_RELEASES_URL = 'https://api.github.com/repos/pickysysadmin/logitech-harmony-ir-archive/tags?per_page=100';
+
+/** The cache's key for the list of releases last fetched. */
+const RELEASES_KEY = 'releases.json';
+
+/** A release's tag: the day it was generated, eight digits. The repository's other tags are no release of the archive. */
+const RELEASE_TAG = /^\d{8}$/;
+
+/** The releases a fetched list of tags names, newest first, or the refusal of what is no such list. */
+function releasesOf(bytes: Uint8Array): string[] {
+
+  const parsed = parseJson(bytes, 'the list of releases');
+
+  if (!Array.isArray(parsed)) throw new ArchiveError('what came for the list of releases of the archive is no list');
+
+  return (parsed as readonly { readonly name?: unknown }[])
+    .map((one) => one.name)
+    .filter((name): name is string => typeof name === 'string' && RELEASE_TAG.test(name))
+    .sort()
+    .reverse();
+
+}
+
+/**
+ * **The releases of the archive the publisher offers**, newest first, by their tags: what an application shows a
+ * person who wants another release than the newest, and what a source reads the newest from. Fetched through the
+ * application's own fetch and kept in its cache; where the fetch fails, the list the cache last kept is given, and
+ * where it keeps none, the fetch's own refusal is thrown. A list naming no release is refused.
+ *
+ * @privateRemarks
+ * R81; decision 50.
+ */
+export async function archiveReleases(options: Pick<NetworkArchiveOptions, 'fetch' | 'cache'>): Promise<string[]> {
+
+  let releases: string[];
+
+  try {
+    const bytes = await options.fetch(ARCHIVE_RELEASES_URL);
+    releases = releasesOf(bytes);
+    if (releases.length > 0) await options.cache.set(RELEASES_KEY, bytes);
+  } catch (error) {
+    const kept = await options.cache.get(RELEASES_KEY);
+    if (kept === undefined) throw error;
+    releases = releasesOf(kept);
+  }
+
+  if (releases.length === 0) throw new ArchiveError('the publisher lists no release of the archive');
+
+  return releases;
+
+}
+
+/** The archive over the network as a source, which also says which release it reads. */
+export interface NetworkArchiveSource extends DeviceSource {
+  /** The release this source reads: the one it was given, or the newest the publisher lists, asked once. */
+  readonly release: () => Promise<string>;
+}
 
 /**
  * Where a release of the archive is served a file at a time: its publisher's repository, read raw by tag. A file's
@@ -68,13 +133,26 @@ interface ProtocolRow {
  * @privateRemarks
  * R81.
  */
-export function networkArchiveSource(options: NetworkArchiveOptions): DeviceSource {
+export function networkArchiveSource(options: NetworkArchiveOptions): NetworkArchiveSource {
 
-  const release = options.release ?? ARCHIVE_RELEASE;
+  /** The release read, settled once per source: a list that did not come is asked for again by the next call. */
+  let settled: Promise<string> | undefined;
+
+  const releaseRead = async (): Promise<string> => {
+    if (options.release !== undefined) return options.release;
+    settled ??= archiveReleases(options).then((releases) => releases[0]!);
+    try {
+      return await settled;
+    } catch (error) {
+      settled = undefined;
+      throw error;
+    }
+  };
 
   /** One file of the release as parsed JSON: out of the cache, or fetched and then kept. */
   const json = async (path: string): Promise<unknown> => {
 
+    const release = await releaseRead();
     const key = `${release}/${path}`;
     let bytes = await options.cache.get(key);
 
@@ -94,7 +172,16 @@ export function networkArchiveSource(options: NetworkArchiveOptions): DeviceSour
   let judged: Promise<void> | undefined;
 
   const layoutKnown = async (): Promise<void> => {
-    judged ??= json('manifest.json').then((manifest) => { archiveManifestOf(manifest); });
+    judged ??= json('manifest.json').then(async (manifest) => {
+      try {
+        archiveManifestOf(manifest);
+      } catch (error) {
+        if (!(error instanceof ArchiveError)) throw error;
+        // A layout this reader does not know is the one trouble a newer release is expected to give, so the refusal
+        // says what to do about it.
+        throw new ArchiveError(`release ${await releaseRead()} of the archive is not read: ${error.message}; an earlier release is`);
+      }
+    });
     try {
       await judged;
     } catch (error) {
@@ -106,6 +193,7 @@ export function networkArchiveSource(options: NetworkArchiveOptions): DeviceSour
 
   return {
     name: ARCHIVE_SOURCE_NAME,
+    release: releaseRead,
 
     async find(query: DeviceQuery): Promise<FoundDevice[]> {
 

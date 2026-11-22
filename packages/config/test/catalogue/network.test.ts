@@ -16,8 +16,9 @@
  * * What a search asks for: the manifest, the top index, the model indexes of the manufacturers that fit and the
  *   records of the results, and no codeset; a fetch asks for the device's record, its codeset, the index of
  *   definitions and the definitions its codes name, two of 684.
- * * Every URL names the release, the measured one unless another is given, and the cache's keys carry it; a second
- *   source over the same cache fetches nothing.
+ * * Every URL names the release, the newest the publisher lists unless one is given, decision 50, and the cache's keys
+ *   carry it; a second source over the same cache fetches nothing, with no network at all. The list of releases is
+ *   given newest first, kept for when the network is away, and names no tag that is not a release.
  * * A file that does not come fails the search for this source in the fetch's own words, and nothing is kept for it;
  *   what is no JSON is refused and not kept; a release of another layout is refused before any index is asked for.
  *
@@ -33,11 +34,11 @@ import { IR_ARCHIVE_SAMPLE, skipWithoutIrArchiveSample } from '@freeharmony-sdk/
 import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import {
-  ARCHIVE_RELEASE, ArchiveError, fetchDevice, findDevices, networkArchiveSource, type DeviceCache,
+  ARCHIVE_RELEASE, ArchiveError, archiveReleases, fetchDevice, findDevices, networkArchiveSource, type DeviceCache,
 } from '../../src/index.ts';
 import { archiveSourceAt } from '../../src/node.ts';
 import { ARCHIVE_SCHEMA_VERSION } from '../../src/catalogue/archive.ts';
-import { ARCHIVE_NETWORK_BASE, archiveUrl } from '../../src/catalogue/network.ts';
+import { ARCHIVE_NETWORK_BASE, ARCHIVE_RELEASES_URL, archiveUrl } from '../../src/catalogue/network.ts';
 
 /** A cache in memory, with what it holds in view. */
 function memoryCache(): DeviceCache & { readonly held: Map<string, Uint8Array> } {
@@ -57,6 +58,11 @@ function sampleFetch(release = ARCHIVE_RELEASE) {
   const asked: string[] = [];
   const prefix = `${ARCHIVE_NETWORK_BASE}/${release}/`;
   const fetch = async (url: string): Promise<Uint8Array> => {
+    // The publisher's list of tags: this release the newest, an earlier one, and a tag that is no release.
+    if (url === ARCHIVE_RELEASES_URL) {
+      asked.push('the list of releases');
+      return new TextEncoder().encode(JSON.stringify([{ name: 'raw-2026-09-02' }, { name: '20260829' }, { name: release }]));
+    }
     assert.ok(url.startsWith(prefix), `${url} names another release or another place`);
     const path = decodeURIComponent(url.slice(prefix.length));
     asked.push(path);
@@ -100,7 +106,9 @@ test('the archive over the network finds what the archive on disk finds, and ask
     }
     // The control on the comparison: the first query has a result, the television, and the last has none on both.
     assert.deepEqual((await network.find({ ...TELEVISION, limit: 1 })).map((one) => [one.entry, one.type]), [['Sony/KDL-32W705B', 'Television']]);
-    assert.deepEqual(asked.slice(0, 2), ['manifest.json', 'index.json']);
+    // No release was given, so the list of releases is asked first, once, and its newest read.
+    assert.deepEqual(asked.slice(0, 3), ['the list of releases', 'manifest.json', 'index.json']);
+    assert.equal(await network.release(), ARCHIVE_RELEASE);
     assert.ok(asked.every((path) => !path.startsWith('codesets/') && !path.startsWith('protocols/')), 'a search reads no codeset and no definition');
     assert.equal(new Set(asked).size, asked.length, 'no file is fetched twice');
     proves(81, 'every');
@@ -129,19 +137,21 @@ test('a second source over the same cache fetches nothing, and another release i
     const { found } = await findDevices(one, { ...TELEVISION, limit: 1 });
     const fetched = await fetchDevice(one, found[0]!);
     assert.ok(first.asked.length > 0);
-    assert.ok([...cache.held.keys()].every((key) => key.startsWith(`${ARCHIVE_RELEASE}/`)));
-    assert.deepEqual([...cache.held.keys()].sort(), first.asked.map((path) => `${ARCHIVE_RELEASE}/${path}`).sort());
+    const files = first.asked.filter((path) => path !== 'the list of releases');
+    assert.deepEqual([...cache.held.keys()].sort(), ['releases.json', ...files.map((path) => `${ARCHIVE_RELEASE}/${path}`)].sort());
 
+    // With no network at all: the newest release of the list the cache kept, and every file out of the cache.
     const refuses = async (): Promise<never> => { throw new Error('the network was asked'); };
     const again = [networkArchiveSource({ fetch: refuses, cache })];
     assert.deepEqual((await findDevices(again, { ...TELEVISION, limit: 1 })), { found, failed: [] });
     assert.deepEqual(await fetchDevice(again, found[0]!), fetched);
 
-    // Another release: nothing of the first is used, every URL names the other tag, `sampleFetch` asserting it.
+    // Another release, given: nothing of the first is used, every URL names the other tag, `sampleFetch` asserting
+    // it, and the list of releases is not asked for.
     const other = sampleFetch('20270101');
     const later = [networkArchiveSource({ fetch: other.fetch, cache, release: '20270101' })];
     assert.deepEqual((await findDevices(later, { ...TELEVISION, limit: 1 })).found, found);
-    assert.ok(other.asked.includes('index.json'));
+    assert.ok(other.asked.includes('index.json') && !other.asked.includes('the list of releases'));
   });
 
 test('a file that does not come fails this source in the fetch\'s words and is not kept; the next search asks again',
@@ -162,20 +172,21 @@ test('a file that does not come fails this source in the fetch\'s words and is n
 
 test('what is no JSON is refused and not kept, and a release of another layout is refused before any index is asked for', async () => {
   const cache = memoryCache();
-  const page = networkArchiveSource({ fetch: async () => new TextEncoder().encode('<html>not found</html>'), cache });
+  const page = networkArchiveSource({ fetch: async () => new TextEncoder().encode('<html>not found</html>'), cache, release: ARCHIVE_RELEASE });
   await assert.rejects(() => page.find(TELEVISION), (error) => error instanceof ArchiveError && /manifest\.json of the archive is not a file of it/.test(error.message));
   assert.equal(cache.held.size, 0);
 
   const asked: string[] = [];
   const other = networkArchiveSource({
     cache: memoryCache(),
+    release: ARCHIVE_RELEASE,
     fetch: async (url) => {
       asked.push(url);
       return new TextEncoder().encode(JSON.stringify({ schemaVersion: 99 }));
     },
   });
-  await assert.rejects(() => other.find(TELEVISION), /archive schema version 99/);
-  await assert.rejects(() => other.fetch({ source: 'archive', entry: 'Sony/KDL-32W705B', manufacturer: 'Sony', model: 'KDL-32W705B', match: 1 }), /archive schema version 99/);
+  await assert.rejects(() => other.find(TELEVISION), /release 20261110 of the archive is not read: archive schema version 99.*an earlier release is/);
+  await assert.rejects(() => other.fetch({ source: 'archive', entry: 'Sony/KDL-32W705B', manufacturer: 'Sony', model: 'KDL-32W705B', match: 1 }), /release 20261110 of the archive is not read: archive schema version 99.*an earlier release is/);
   assert.deepEqual(asked, [archiveUrl(ARCHIVE_RELEASE, 'manifest.json')]);
   // And a query naming no manufacturer is refused before anything is asked for at all.
   await assert.rejects(() => other.find({ model: 'KDL-32W705B' }), /searched by manufacturer first/);
@@ -195,10 +206,36 @@ test('a kind asked for is held by each result\'s own record, over an archive mad
     if (!Object.hasOwn(files, path)) throw new Error(`404 for ${path}`);
     return new TextEncoder().encode(JSON.stringify(files[path]));
   };
-  const source = networkArchiveSource({ fetch, cache: memoryCache() });
+  const source = networkArchiveSource({ fetch, cache: memoryCache(), release: ARCHIVE_RELEASE });
   const kinds = async (type?: string): Promise<unknown> => (await source.find({ manufacturer: 'Acme', model: 'X', ...(type === undefined ? {} : { type }) }))
     .map((one) => [one.entry, one.type]);
   assert.deepEqual(await kinds(), [['Acme/X-1', 'DVD'], ['Acme/X-2', 'StereoReceiver']]);
   assert.deepEqual(await kinds('StereoReceiver'), [['Acme/X-2', 'StereoReceiver']]);
   assert.deepEqual(await kinds('Television'), []);
+});
+
+test('the releases the publisher lists are given newest first, kept for when the network is away, and no other tag is one', async () => {
+  const cache = memoryCache();
+  const tags = [{ name: 'raw-2026-09-02' }, { name: '20260829' }, { name: '20261110' }, { name: 'v2' }];
+  let away = false;
+  const fetch = async (url: string): Promise<Uint8Array> => {
+    assert.equal(url, ARCHIVE_RELEASES_URL);
+    if (away) throw new Error('no connection');
+    return new TextEncoder().encode(JSON.stringify(tags));
+  };
+  // With nothing kept and no network, the fetch's own refusal.
+  away = true;
+  await assert.rejects(() => archiveReleases({ fetch, cache }), /no connection/);
+  away = false;
+  assert.deepEqual(await archiveReleases({ fetch, cache }), ['20261110', '20260829']);
+  away = true;
+  assert.deepEqual(await archiveReleases({ fetch, cache }), ['20261110', '20260829']);
+  // A source given no release reads the newest of the list, and one given a release reads that one unasked.
+  assert.equal(await networkArchiveSource({ fetch, cache }).release(), '20261110');
+  assert.equal(await networkArchiveSource({ fetch: async () => { throw new Error('asked'); }, cache: memoryCache(), release: '20260829' }).release(), '20260829');
+  // A list naming no release is refused, and so is what is no list.
+  const none = async (): Promise<Uint8Array> => new TextEncoder().encode(JSON.stringify([{ name: 'v2' }]));
+  await assert.rejects(() => archiveReleases({ fetch: none, cache: memoryCache() }), /lists no release/);
+  const page = async (): Promise<Uint8Array> => new TextEncoder().encode('{"message":"rate limit"}');
+  await assert.rejects(() => archiveReleases({ fetch: page, cache: memoryCache() }), /is no list/);
 });

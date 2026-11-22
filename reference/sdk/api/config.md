@@ -609,7 +609,21 @@ Uses [`Family`](config-types.md#family-type), [`DocumentFamily`](#documentfamily
 const ARCHIVE_RELEASE = '20261110'
 ```
 
-The release of the archive read where an application names none: the one the libraries were measured at.
+The release of the archive the libraries' measurements over the whole of it were made at. A source reads the newest
+release unless it is given one; this is the one to hand in to read what was measured.
+
+### `archiveReleases`
+
+```ts
+async function archiveReleases(options: Pick<NetworkArchiveOptions, 'fetch' | 'cache'>): Promise<string[]>
+```
+
+**The releases of the archive the publisher offers**, newest first, by their tags: what an application shows a
+person who wants another release than the newest, and what a source reads the newest from. Fetched through the
+application's own fetch and kept in its cache; where the fetch fails, the list the cache last kept is given, and
+where it keeps none, the fetch's own refusal is thrown. A list naming no release is refused.
+
+Uses [`NetworkArchiveOptions`](#networkarchiveoptions).
 
 ### `CarriedDevice`
 
@@ -903,7 +917,7 @@ interface NetworkArchiveOptions {
   /** Fetch one URL's bytes; refuses by throwing, which a search reports for that source and goes on with the others. */
   readonly fetch: (url: string) => Promise<Uint8Array>;
   readonly cache: DeviceCache;
-  /** The archive release to read, by its tag; absent is the one this version of the libraries was measured at. */
+  /** The archive release to read, by its tag; absent is the newest the publisher lists, `archiveReleases`. */
   readonly release?: string;
 }
 ```
@@ -912,16 +926,29 @@ What the network's archive source is given: the application's way to fetch a URL
 
 Uses [`DeviceCache`](#devicecache).
 
+### `NetworkArchiveSource` (type)
+
+```ts
+interface NetworkArchiveSource extends DeviceSource {
+  /** The release this source reads: the one it was given, or the newest the publisher lists, asked once. */
+  readonly release: () => Promise<string>;
+}
+```
+
+The archive over the network as a source, which also says which release it reads.
+
+Uses [`DeviceSource`](#devicesource).
+
 ### `networkArchiveSource`
 
 ```ts
-function networkArchiveSource(options: NetworkArchiveOptions): DeviceSource
+function networkArchiveSource(options: NetworkArchiveOptions): NetworkArchiveSource
 ```
 
 The archive over the network as a source: `find` and `fetch` as the archive on disk answers them, from files
 fetched through `options.fetch` and kept in `options.cache`.
 
-Uses [`NetworkArchiveOptions`](#networkarchiveoptions), [`DeviceSource`](#devicesource).
+Uses [`NetworkArchiveOptions`](#networkarchiveoptions), [`NetworkArchiveSource`](#networkarchivesource-type).
 
 ### `NoFamilyError`
 

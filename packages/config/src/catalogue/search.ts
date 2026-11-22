@@ -156,7 +156,7 @@ export interface NetworkArchiveOptions {
   /** Fetch one URL's bytes; refuses by throwing, which a search reports for that source and goes on with the others. */
   readonly fetch: (url: string) => Promise<Uint8Array>;
   readonly cache: DeviceCache;
-  /** The archive release to read, by its tag; absent is the one this version of the libraries was measured at. */
+  /** The archive release to read, by its tag; absent is the newest the publisher lists, `archiveReleases`. */
   readonly release?: string;
 }
 

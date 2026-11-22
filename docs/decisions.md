@@ -1317,3 +1317,24 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      Touch build needs it. An application then keeps the document and the record and nothing else of ours. The folder
      a Touch sync keeps its run in stays the application's choice, and a person's Logitech credentials are never in a
      record. No second type is stated beside the record.
+50. <a id="d50"></a>**A setup made with Logitech's software is taken over with the person choosing each device, and the archive over the network is read at its newest release.** *Taken on 22 November 2026*, for requirements R83 and R81.
+
+   * **The person chooses each device, one by one.** A configuration states a device's name and its codes as
+     numbers, and neither its make and model nor a command's name. Finding the device from its codes needs the whole
+     archive on disk, which an application reading the archive over the network does not hold. So a takeover hands
+     the application what is still open: which devices are to be chosen, which activities there are, and each name it
+     could not read, for the person to give.
+   * **Each choice is checked against the remote**: how many of the codes the remote sends for the device are in the
+     code set of the device chosen, said as a count, so a wrong choice shows before anything is built from it.
+   * **A device that is not found keeps its codes as they are.** The person gives it a name and, where wanted, its
+     kind, and each of its commands is named after the key or the screen label it sits on. A takeover is so always
+     completed, and no device is left out for not being in the archive.
+   * **A Harmony Touch's stored documents are read back after the first release, not before**, `todo.md` 14.2.3. The
+     one route that hands a stored document over changes its tag and reloads the remote's engine, was never run on a
+     unit and is refused by the request rail; opening it is a decision of its own. Until then a Touch set made with
+     Logitech's software is entered again, and a takeover covers the other models.
+   * **The archive over the network is read at the newest release the publisher lists**, which the FHSDK gives an
+     application as a list, newest first. Where the newest gives trouble, the application offers the person an
+     earlier one from that list. The measurements over the whole archive stay at the release they were made at,
+     decision 42, and bind no application to it.
+

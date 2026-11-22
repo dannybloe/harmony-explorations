@@ -144,7 +144,8 @@ export * as recipe from './recipe/toolkit.ts';
 export { NotBuiltError } from './support/contract.ts';
 // Finding a device: across every source at once, and fetched as a definition a document carries.
 export { fetchDevice, findDevices } from './catalogue/search.ts';
-export { ARCHIVE_RELEASE, networkArchiveSource } from './catalogue/network.ts';
+export { ARCHIVE_RELEASE, archiveReleases, networkArchiveSource } from './catalogue/network.ts';
+export type { NetworkArchiveSource } from './catalogue/network.ts';
 export type {
   CarriedDevice, DeviceCache, DeviceQuery, DeviceSearch, DeviceSource, FoundDevice, NetworkArchiveOptions,
 } from './catalogue/search.ts';

@@ -156,7 +156,7 @@ R9 to R11, R20, R72, R81, R82, decision 41. A device is stored as a definition w
 - [x] 6.3 The archive over the network: its index fetched, one device and its codeset at a time, kept in a local cache, behind the same source a builder is handed (R81); `networkArchiveSource`, through a fetch and a cache the application gives, each URL naming one release, and one search and fetch run against the publisher's server gave what the checkout gives
 - [ ] 6.4 One search over every source, with help for typing errors, each result saying where it came from (R9, R82); `findDevices` searches every source it is handed, forgives a typing error and names each result's source, and the archive, read from a folder or over the network, is the one source that exists: left are Logitech's service (6.5) and the library (6.1) as sources, and a search with no manufacturer named
 - [ ] 6.5 The client of Logitech's service offered to an application under a named subpath, within decision 11's rules; the import itself is chapter 13 (R72)
-- [ ] 6.6 Which release of the archive an application's network source reads, a fixed one or the newest; built as a fixed one, `ARCHIVE_RELEASE`, the release of 10 November 2026 the measurements over the whole archive and the raw side file stand at (`make archive-measure`, decision 42), which an application may name otherwise; left to decide is whether that stays the rule
+- [x] 6.6 Which release of the archive an application's network source reads: the newest the publisher lists, `archiveReleases` giving the list newest first, kept for when the network is away, and an earlier one handed in where the newest gives trouble (decision 50); the measurements over the whole archive and the raw side file stand at its release of 10 November 2026 (`make archive-measure`, decision 42)
 
 ## 7. Features
 
@@ -257,8 +257,17 @@ R2 to R4, R83. A configuration read off a remote or built by us comes back as a 
   - [x] 14.1.7 The same on a Harmony 300, through its adoption record (`docs/test-notes/harmony-300.md`)
 - [ ] 14.2 A configuration Logitech's software built taken over as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again (R83)
   - [x] 14.2.1 What a remote holds read as one function, `readHeld`, on every model that gives its configuration back: a Harmony One, 600, 650 or 700 out of flash and a Harmony 300 or 350 as its file, on the cable and pretend; a pretend 300 or 350 gives its files and is adopted through them; a Harmony Touch is refused by name, 14.2.3
-  - [ ] 14.2.2 What was read turned into a document as well as it can be, per model, saying what could not be taken over
-  - [ ] 14.2.3 A Harmony Touch gives no document back to a read: the one route that hands a stored one over is a resource put carrying no document, read in the firmware and never run on a unit (`reference/architectures/harmony-touch/api/README.md`), which changes the document's tag, reloads the engine and is refused by the request rail; whether that route is opened is a decision, then a run on the bench unit, and without it a Touch set made with Logitech's software is taken over only from what its adoption handed up
+  - [ ] 14.2.2 What was read turned into a document, per model, saying what could not be taken over; the person chooses each device, decision 50
+    - [ ] 14.2.2.1 A takeover begun from a configuration read: its devices by name with their codes, its activities, and what is still open, each device to choose and each name that could not be read, as data an application shows
+    - [ ] 14.2.2.2 A device chosen from a source checked against the remote: how many of the codes the remote sends for it are in the chosen device's code set, as a count
+    - [ ] 14.2.2.3 A device that is not found keeps its codes as they are, named and given a kind by the person, each command named after the key or the screen label it sits on
+    - [ ] 14.2.2.4 The activities taken over: their devices, inputs, order, extra steps and delays, and the keys and screen items a person chose otherwise than the build's defaults
+    - [ ] 14.2.2.5 The whole scored on the lab's compiles of setups whose documents are known, and on a bench unit: taken over, built, synced and heard to do what it did
+  - [ ] 14.2.3 After the first release: a Harmony Touch's stored documents read back, so a set made with Logitech's software is taken over; until then such a set is entered again and a takeover covers the other models. The one route is a resource put that names a document and carries none, read in the firmware and never run on a unit (`reference/architectures/harmony-touch/api/README.md`); it changes the document's tag, reloads the engine, resets a sync in progress and stays queued until an answer clears it, and the request rail refuses it
+    - [ ] 14.2.3.1 The firmware read once more for this route alone: what clears the queued put, what the remote hands over and under which tag, and what a put back costs
+    - [ ] 14.2.3.2 A decision that opens the request on the rail, behind the Touch's two switches, for the bench unit
+    - [ ] 14.2.3.3 One document read back on the bench Touch, with the recovery steps ready, and its tag put back; then all six
+    - [ ] 14.2.3.4 `readHeld` gives a Touch's documents, and the takeover of 14.2.2 takes them
 
 ## 15. The Harmony Hub and the Harmony Elite
 
