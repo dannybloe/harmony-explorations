@@ -681,7 +681,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     70: open(MODEL, 'The staging write and reinstall were never sent to a 650, and Logitech\'s update service does not serve it.'),
     71: open(MODEL, 'No recovery has been tried on a 650, and it has no staged application to reinstall.'),
     72: open(SHARED, 'Logitech\'s service still serves the 650, but our client is tied to the test accounts and is on no public entry.'),
-    83: open(SHARED, 'A configuration\'s devices and activities become a document once a person chooses each device, tested on our own 650 build; no 650 configuration Logitech\'s software built was tried. Keys and screen entries chosen otherwise, extra steps and a device not found are not taken over, and no taken over setup was synced.'),
+    83: open(SHARED, 'A configuration\'s devices and activities become a document once a person chooses each device, tested on our own 650 build and on Logitech\'s compile of the same setup. Keys and screen entries chosen otherwise, extra steps and a device not found are not taken over, and no taken over setup was synced.'),
     84: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: this model is not a hub, and the FHSDK reaches it over its cable.'),
     85: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: this model is not a hub, and the FHSDK sets no network for it.'),
     86: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: this model is not a hub; writing a remote of one\'s own is R6.'),

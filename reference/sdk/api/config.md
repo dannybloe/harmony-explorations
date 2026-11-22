@@ -3905,6 +3905,7 @@ type TakeoverLeft =
   | { readonly left: 'device-left-out'; readonly device: number }
   | { readonly left: 'activity-device-left-out'; readonly activity: number; readonly device: number }
   | { readonly left: 'activity-left-out'; readonly activity: number }
+  | { readonly left: 'activity-keys-left-out'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number };
@@ -3915,6 +3916,9 @@ One thing a takeover did not carry into the document, or carried on an assumptio
 * `device-left-out`: no choice was made for the device, so the document does not hold it;
 * `activity-device-left-out`: the activity uses a device that was left out, and the document's activity does not;
 * `activity-left-out`: no name was read for the activity and none given, so the document does not hold it;
+* `activity-keys-left-out`: a key of the activity sends a command of a device the activity neither switches on
+  nor puts on an input and that plays no part in it, a key a person chose, and the document's activity does not
+  hold that device or that key;
 * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
 * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
   than the configuration keeps for the device;

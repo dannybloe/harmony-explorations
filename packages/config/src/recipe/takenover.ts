@@ -71,6 +71,9 @@ export interface TakeoverChoices {
  * * `device-left-out`: no choice was made for the device, so the document does not hold it;
  * * `activity-device-left-out`: the activity uses a device that was left out, and the document's activity does not;
  * * `activity-left-out`: no name was read for the activity and none given, so the document does not hold it;
+ * * `activity-keys-left-out`: a key of the activity sends a command of a device the activity neither switches on
+ *   nor puts on an input and that plays no part in it, a key a person chose, and the document's activity does not
+ *   hold that device or that key;
  * * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
  * * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
  *   than the configuration keeps for the device;
@@ -80,6 +83,7 @@ export type TakeoverLeft =
   | { readonly left: 'device-left-out'; readonly device: number }
   | { readonly left: 'activity-device-left-out'; readonly activity: number; readonly device: number }
   | { readonly left: 'activity-left-out'; readonly activity: number }
+  | { readonly left: 'activity-keys-left-out'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number };
@@ -272,11 +276,20 @@ function devicesOf(
     }
 
     const sent = activity.sends.find((one) => one.device === index)?.numbers ?? [];
+    const roles = rolesOf(device, sent, put !== undefined, kind);
+
+    // A device the keys alone reach, with no part to play, is no device of the activity: a person put one of its
+    // commands on a key. A device the keys alone reach that changes the volume or the channels is one, since a
+    // device that is never switched off is switched on by no start.
+    if (!activity.switchesOn.includes(index) && put === undefined && roles.length === 0) {
+      left.push({ left: 'activity-keys-left-out', activity: activity.index, device: index });
+      continue;
+    }
 
     out.push({
       device: device.id,
       ...(input === undefined ? {} : { input }),
-      roles: rolesOf(device, sent, put !== undefined, kind),
+      roles,
     });
 
   }

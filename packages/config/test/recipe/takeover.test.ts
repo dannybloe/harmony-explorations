@@ -28,9 +28,14 @@
  * * A device with no choice is left out with every use of it, and an input the chosen device lists otherwise is said
  *   to be uncertain or not named; each is in what the takeover says it left.
  *
- * **What is not claimed.** Anything about a configuration Logitech's software built: the lab holds those, and the
- * measure of this on them is the takeover's own scoring, not this file's. Nor that an activity's devices are all of
- * the devices the activity uses: they are the ones the reader finds it addressing.
+ * * **On a configuration Logitech's software built**, its compile of the same test setup for a Harmony 650, read from
+ *   the lab: with the setup's devices chosen by name and each activity's kind given, the document's activities are
+ *   the setup's on five of five, devices, order, inputs and roles, and the one thing left is a key of one activity
+ *   that sends a command of a device the activity does not use.
+ *
+ * **What is not claimed.** Anything about another configuration Logitech's software built, a Harmony One's, 600's or
+ * 700's: none is held beside a document of its setup. Nor an input's name: a configuration states none, and an input
+ * is named by its place among the chosen device's inputs.
  *
  * **Which models**: built and read for the Harmony 650 and the Harmony One.
  */
@@ -38,9 +43,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import { require_, skipUnless } from '@freeharmony-sdk/lab';
+
 import '../../src/support/resources.node.ts';
 import {
-  beginTakeover, buildFromRecipe, choiceFit, codeKey, finishTakeover, parse, recipe,
+  beginTakeover, buildFromRecipe, choiceFit, codeKey, finishTakeover, parse, payloadOf, recipe,
   type CarriedDevice, type Recipe, type RecipeDevice, type TakeoverChoices,
 } from '../../src/node.ts';
 
@@ -271,6 +278,45 @@ test('an input is named by its place in the chosen device, and said to be uncert
   ]);
   assert.equal(finished.document.activities[0]!.devices[0]!.input, 'HDMI 1');
   assert.equal(finished.document.activities[3]!.devices[0]!.input, undefined);
+
+});
+
+test('Logitech\'s own compile of the test setup, taken over with the setup\'s devices chosen: the devices, inputs and roles of the document on five activities of five', skipUnless('h650_test_config'), () => {
+
+  const { document } = taken('h650-test');
+  const takeover = beginTakeover(parse(payloadOf(require_('h650_test_config'))));
+
+  // Logitech's software lists the devices and the activities in an order of its own, so each is found by name.
+  const choices = takeover.devices.map((device) => ({
+    device: device.index,
+    chosen: asChoice(document.devices.find((one) => one.name === device.name)!),
+  }));
+
+  // Each device's own definition holds every number the compile sends for it, and the receiver's 86 of 110 as on
+  // our own build.
+  assert.deepEqual(
+    takeover.devices.map((device, at) => [device.name, choiceFit(device, choices[at]!.chosen).held, device.numbers.length]),
+    [['Plasma', 63, 63], ['KPN', 35, 35], ['Denon', 86, 110], ['Kodi', 59, 59], ['Sony HT', 54, 54], ['LG TV', 60, 60], ['Switch', 7, 7]],
+  );
+
+  const finished = finishTakeover(takeover, {
+    model: document.model,
+    devices: choices,
+    activities: takeover.activities.map((activity) => ({
+      activity: activity.index,
+      type: document.activities.find((one) => one.name === activity.name)!.type,
+    })),
+  });
+
+  const wanted = new Map(statedActivities(document).map((one) => [one.name, one]));
+
+  assert.deepEqual(finished.document.activities.map((one) => one.name), ['Kodi kijken', 'Film kijken', 'Plasma kijken', 'Muziek', 'TV kijken']);
+  assert.deepEqual(statedActivities(finished.document), statedActivities(finished.document).map((one) => wanted.get(one.name)));
+
+  // One key of the film activity sends a command of the box, which the activity does not use: a key chosen in
+  // the account the compile was made from, said to be left out. Every input sits on a list of the length the
+  // compile keeps, so none is uncertain.
+  assert.deepEqual(finished.left, [{ left: 'activity-keys-left-out', activity: 1, device: 1 }]);
 
 });
 
