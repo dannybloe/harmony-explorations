@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { ArchiveError } from './archive.ts';
 import { archiveManifest, archiveProtocols } from './archive.node.ts';
 import {
-  codeKey, commandsOfCodeset, deviceOfRecord, manufacturersOfIndex, modelsOfIndex, type CatalogueCommand,
+  commandsOfCodeset, keycodeNumbers, deviceOfRecord, manufacturersOfIndex, modelsOfIndex, type CatalogueCommand,
   type CatalogueDevice, type CatalogueManufacturer, type CatalogueModel, type CatalogueSource,
 } from './catalogue.ts';
 import { catalogueDriving } from './driving.node.ts';
@@ -87,8 +87,7 @@ export function codeIndex(root: string): Map<string, string[]> {
       const at = `codesets/${bucket}/${file}`;
       const text = readFileSync(join(directory, bucket, file), 'utf8');
       for (const match of text.matchAll(/"keycode":\s*"([^"]*)"/g)) {
-        for (const value of match[1]!.matchAll(/\(0x([0-9A-Fa-f]+)\)/g)) {
-          const key = codeKey(value[1]!);
+        for (const key of keycodeNumbers(match[1]!)) {
           const list = out.get(key);
           if (list === undefined) out.set(key, [at]);
           else if (list[list.length - 1] !== at) list.push(at);

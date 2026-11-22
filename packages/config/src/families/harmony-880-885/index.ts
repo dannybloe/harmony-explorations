@@ -74,6 +74,7 @@ export const SIDE_KEYS: Family = {
   activityStart: refusing<ActivityStart>(`an activity's start is not composed for ${SIDE_KEYS_NAME} yet, requirement R21`),
   screenItems: notYet('reading a device page\'s items for an activity', 'R22'),
   drawsName: notYet('reading a device page\'s items for an activity', 'R22'),
+  activityScreenItems: notYet('reading an activity\'s screen', 'R22'),
   composeDeviceScreen: (c, label, rows, options) => composeSideKeysDeviceScreen(c, label, rows, options),
   activityMenu: notYet('the activity menu', 'R21'),
   menuMarkerWriter: notYet('the activity menu', 'R21'),

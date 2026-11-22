@@ -32,14 +32,12 @@ import {
   deviceModeMaps,
   devices,
   handlerSetRoles,
-  infraredCodesPerList, ENTER_MODE,
+  infraredCodesPerList,
 } from '../../inventory/inventory.ts';
 import { irGroups } from '../../infrared/ir.ts';
 import { recordSent } from '../../infrared/irframe.ts';
-import { caseQueued } from '../../inventory/inventory.ts';
-import { valueMaps } from '../../container/valuemap.ts';
 import { cornerCellAt, cornerLayoutOf } from '../../inventory/cornerlayout.ts';
-import { activityKeyedRecords } from './activityscreen.ts';
+import { fourSlotWorkingScreens } from './activityscreen.ts';
 
 /** What one binding shows and does, in names that mean the same in both files. */
 export interface ViewItem {
@@ -204,13 +202,7 @@ function workingScreens(c: Container): Map<number, number> {
   if (c.architecture === undefined || !ACTIVITY_KEYED_WORKING_ARCHITECTURES.has(c.architecture)) {
     return activityScreens(c)?.screens ?? new Map();
   }
-  const out = new Map<number, number>();
-  const record = valueMaps(c)?.[activityKeyedRecords(c).working];
-  for (const [value, target] of record?.entries ?? []) {
-    const queued = caseQueued(c, target);
-    if (queued?.opcode === ENTER_MODE) out.set(value, queued.operand);
-  }
-  return out;
+  return fourSlotWorkingScreens(c);
 }
 
 /** One way two views differ at one slot. */

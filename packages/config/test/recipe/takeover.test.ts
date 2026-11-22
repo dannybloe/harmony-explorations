@@ -23,19 +23,28 @@
  * * A device that sends nothing fits every choice with 0 of 0.
  * * Finished, `finishTakeover`, with each device's own definition chosen and each activity's kind given, the document
  *   holds the devices and the activities of the document the configuration was built from: every activity's devices
- *   in order, each input by name and each role. With no kind given three of five are assumed right, each said to be
- *   assumed, and the roles are still the document's.
+ *   in order, each input by name and each role, and every activity's screen, its one entry that runs several codes as
+ *   a sequence of the commands the document's steps name by a key. With no kind given three of five are assumed right,
+ *   each said to be assumed, and the roles are still the document's.
+ * * A screen a person chose otherwise, built and taken over, comes back whole and in order; a screen the remote's
+ *   family did not read is said not to be compared, and one the remote has none of is left as the build gives it.
  * * A device with no choice is left out with every use of it, and an input the chosen device lists otherwise is said
  *   to be uncertain or not named; each is in what the takeover says it left.
  *
  * * **On a configuration Logitech's software built**, its compile of the same test setup for a Harmony 650, read from
  *   the lab: with the setup's devices chosen by name and each activity's kind given, the document's activities are
- *   the setup's on five of five, devices, order, inputs and roles, and the one thing left is a key of one activity
- *   that sends a command of a device the activity does not use.
+ *   the setup's on five of five, devices, order, inputs and roles, and so are their screens; a key a person put a
+ *   sequence on comes with its pauses, and the one thing left is a key of one activity that sends a command of a device
+ *   the activity does not use.
+ * * **What a build of the Harmony 650 or the Harmony One does not read is said by the check and nothing else**: the
+ *   document states the sequences, and `recipe.check` lists each as not built, so built and taken over again is claimed
+ *   of the document with its sequences given back, the rest of it the same.
  *
  * **What is not claimed.** Anything about another configuration Logitech's software built, a Harmony One's, 600's or
  * 700's: none is held beside a document of its setup. Nor an input's name: a configuration states none, and an input
- * is named by its place among the chosen device's inputs.
+ * is named by its place among the chosen device's inputs. Nor a sequence on a key of our own build, which no build of
+ * the Harmony 650 or the Harmony One writes, nor a screen entry's label of its own, which neither build reads: the one
+ * sequence on a key read here is Logitech's, and no label of an entry's own is read at all.
  *
  * **Which models**: built and read for the Harmony 650 and the Harmony One.
  */
@@ -47,8 +56,8 @@ import { require_, skipUnless } from '@freeharmony-sdk/lab';
 
 import '../../src/support/resources.node.ts';
 import {
-  beginTakeover, buildFromRecipe, choiceFit, codeKey, finishTakeover, parse, payloadOf, recipe,
-  type CarriedDevice, type Recipe, type RecipeDevice, type TakeoverChoices,
+  beginTakeover, buildFromRecipe, choiceFit, chooseByModel, codeKey, finishTakeover, parse, payloadOf, recipe,
+  type CarriedDevice, type Recipe, type RecipeDevice, type Takeover, type TakeoverChoices,
 } from '../../src/node.ts';
 
 /** A reference setup's document, and the takeover begun from the configuration it builds to. */
@@ -146,15 +155,16 @@ for (const name of ['h650-test', 'one-test']) {
     assert.deepEqual(fits, [
       [60, 0, 0, 0, 0, 0, 0],
       [0, 63, 0, 0, 0, 0, 0],
-      [0, 0, 86, 0, 0, 0, 0],
+      [0, 0, 110, 0, 0, 0, 0],
       [0, 0, 0, 35, 0, 0, 0],
       [0, 0, 0, 0, 59, 0, 0],
       [0, 0, 0, 0, 0, 7, 0],
       [0, 0, 0, 0, 0, 0, 54],
     ]);
     const receiver = choiceFit(takeover.devices[2]!, asChoice(document.devices[2]!));
-    assert.deepEqual([receiver.held, receiver.of, receiver.missing.length], [86, 110, 24]);
-    assert.ok(receiver.missing.every((number) => takeover.devices[2]!.numbers.includes(number)));
+    // The receiver's older commands are written as a pair of numbers, the code and its inverted copy, and the first of
+    // the pair is the number the configuration sends: 24 of its 110 numbers are held that way.
+    assert.deepEqual([receiver.held, receiver.of, receiver.missing.length], [110, 110, 0]);
   });
 }
 
@@ -170,6 +180,39 @@ const statedActivities = (document: Recipe) => {
       roles: one.roles,
     })),
   }));
+};
+
+/**
+ * What a document's activities show on their screens, in the form a takeover states it: each entry a device's command
+ * by the device's name, with its label where it states one, or a sequence by its name and its steps, each a device's
+ * command by the device's name or a pause. A sequence the document writes where it sits, by the scan of a device's key,
+ * is read as the command that key sends in the device's own map, as the document answers it, `recipe.key`: the scan
+ * turned into the key's word by the model's family, so the commands are found without the takeover.
+ */
+const statedScreens = (document: Recipe) => {
+
+  const { family } = chooseByModel(document.model);
+  assert.ok(family.kind === 'compiled' && family.recipeKeys !== undefined, 'the model\'s family names its keys');
+  const words = family.recipeKeys;
+  const idOf = new Map(document.devices.map((device) => [device.name, device.id ?? device.name]));
+  const nameOf = new Map(document.devices.map((device) => [device.id ?? device.name, device.name]));
+
+  const commandOfScan = (device: string, scan: number) => {
+    const word = words.keys.find((one) => words.scanOf(one) === scan)!;
+    const action = recipe.key(document, { owner: { device: idOf.get(device)! }, key: word }).presses[0]!.action;
+    assert.ok('command' in action, `${device}'s key ${word} sends a command`);
+    return { device, command: action.command };
+  };
+
+  return document.activities.map((activity) => (activity.screen ?? []).map((item) => {
+    if ('device' in item) return { device: nameOf.get(item.device) ?? item.device, command: item.command, label: item.label };
+    const steps = item.steps ?? activity.sequences!.find((one) => one.name === item.sequence)!.steps;
+    return {
+      sequence: item.sequence,
+      steps: steps.map((step) => ('scan' in step ? commandOfScan(step.device, step.scan) : step)),
+    };
+  }));
+
 };
 
 /** The kinds a takeover assumes for the test setup's five activities: right on the first three. */
@@ -198,8 +241,19 @@ for (const name of ['h650-test', 'one-test']) {
     // Every activity: its devices in the document's order, each input by name, each role.
     assert.deepEqual(statedActivities(finished.document), statedActivities(document));
 
-    // A document a build takes: the check finds nothing in it.
-    assert.deepEqual(recipe.check(finished.document), []);
+    // Every activity's screen, its entries in order; the radio entry, which the document writes as two of the box's
+    // keys and a pause, is a sequence of the activity's of the two commands those keys send.
+    assert.deepEqual(statedScreens(finished.document), statedScreens(document));
+    assert.deepEqual(
+      finished.document.activities.map((one) => (one.sequences ?? []).map((sequence) => sequence.name)),
+      [[], [], [], [], ['Radio']],
+    );
+
+    // What a build would refuse is that sequence alone, which no build of these models reads yet: its two problems.
+    assert.deepEqual(
+      recipe.check(finished.document).map((one) => [one.code, 'activity' in one.place ? one.place.activity : undefined]),
+      [['not-on-this-model', finished.document.activities[4]!.id], ['not-on-this-model', finished.document.activities[4]!.id]],
+    );
 
   });
 
@@ -281,7 +335,7 @@ test('an input is named by its place in the chosen device, and said to be uncert
 
 });
 
-test('Logitech\'s own compile of the test setup, taken over with the setup\'s devices chosen: the devices, inputs and roles of the document on five activities of five', skipUnless('h650_test_config'), () => {
+test('Logitech\'s own compile of the test setup, taken over with the setup\'s devices chosen: the devices, inputs, roles and screens of the document on five activities of five, and a sequence on a key with its pauses', skipUnless('h650_test_config'), () => {
 
   const { document } = taken('h650-test');
   const takeover = beginTakeover(parse(payloadOf(require_('h650_test_config'))));
@@ -292,11 +346,10 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
     chosen: asChoice(document.devices.find((one) => one.name === device.name)!),
   }));
 
-  // Each device's own definition holds every number the compile sends for it, and the receiver's 86 of 110 as on
-  // our own build.
+  // Each device's own definition holds every number the compile sends for it.
   assert.deepEqual(
     takeover.devices.map((device, at) => [device.name, choiceFit(device, choices[at]!.chosen).held, device.numbers.length]),
-    [['Plasma', 63, 63], ['KPN', 35, 35], ['Denon', 86, 110], ['Kodi', 59, 59], ['Sony HT', 54, 54], ['LG TV', 60, 60], ['Switch', 7, 7]],
+    [['Plasma', 63, 63], ['KPN', 35, 35], ['Denon', 110, 110], ['Kodi', 59, 59], ['Sony HT', 54, 54], ['LG TV', 60, 60], ['Switch', 7, 7]],
   );
 
   const finished = finishTakeover(takeover, {
@@ -314,13 +367,34 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
   assert.deepEqual(statedActivities(finished.document), statedActivities(finished.document).map((one) => wanted.get(one.name)));
 
   // The film activity sends a command of the box, which the activity does not use: chosen in the account the compile
-  // was made from, said to be left out. The red key of the television activity sends several codes, which a document
-  // states as a sequence and the takeover does not read yet. Every input sits on a list of the length the compile
-  // keeps, so none is uncertain.
+  // was made from, said to be left out. Every input sits on a list of the length the compile keeps, so none is
+  // uncertain.
   assert.deepEqual(finished.left, [
     { left: 'activity-keys-left-out', activity: 1, device: 1 },
-    { left: 'key-left-out', activity: 4, scan: 13, key: 'Red' },
   ]);
+
+  // Every activity's screen is the setup's, the radio entry a sequence of the box's two commands and a pause of two
+  // seconds, as on our own build.
+  const screensOf = new Map(statedScreens(document).map((one, at) => [document.activities[at]!.name, one]));
+  assert.deepEqual(
+    statedScreens(finished.document),
+    finished.document.activities.map((one) => screensOf.get(one.name)),
+  );
+
+  // The red key of the television activity, a sequence a person made in the account: three of the box's codes with a
+  // pause of two seconds and one of twenty between them, read as three codes and two pauses, each pause written once
+  // per device of the activity and read as one. In the document a sequence of the activity's named by the key.
+  const red = takeover.activities[4]!.keys.find((one) => one.key === 'Red')!;
+  assert.deepEqual(red.steps.map((step) => ('pause' in step ? step.pause : step.device)), [1, 20, 1, 200, 1]);
+  const television = finished.document.activities[4]!;
+  assert.deepEqual(television.keys?.find((one) => one.key === 'Red')?.action, { sequence: 'Red' });
+  assert.deepEqual(television.sequences?.map((one) => [one.name, one.steps]), [['Red', [
+    { device: 'KPN', command: '1' },
+    { pause: 20 },
+    { device: 'KPN', command: '2' },
+    { pause: 200 },
+    { device: 'KPN', command: 'Red' },
+  ]]]);
 
   // The keys Logitech's compile binds otherwise than a build of the document would, stated in the document: 16 on
   // the five activities, each a command of a device the activity uses.
@@ -328,14 +402,31 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
   const BOX_KEYS = [['SkipBack', 'Replay'], ['SkipForward', 'Advance']];
 
   assert.deepEqual(
-    finished.document.activities.map((one) => (one.keys ?? []).map((key) => [key.key, 'command' in key.action ? key.action.command : undefined])),
+    finished.document.activities.map((one) => (one.keys ?? [])
+      .filter((key) => 'command' in key.action)
+      .map((key) => [key.key, 'command' in key.action ? key.action.command : undefined])),
     [KODI_KEYS, KODI_KEYS, BOX_KEYS, KODI_KEYS, BOX_KEYS],
   );
 
-  // A document a build takes, and built and taken over again it states the same keys and leaves nothing.
-  assert.deepEqual(recipe.check(finished.document), []);
+  // What a build of the Harmony 650 would refuse is the two sequences alone, which it does not read yet: the key's, and
+  // the activity's sequences and the screen entry running one where the radio sits.
+  const [, , plasma, , tv] = finished.document.activities.map((one) => one.id);
+  assert.deepEqual(recipe.check(finished.document).map((one) => [one.code, one.place]), [
+    ['not-on-this-model', { kind: 'key', owner: { activity: tv }, key: 'Red' }],
+    ['not-on-this-model', { kind: 'activity', activity: plasma }],
+    ['not-on-this-model', { kind: 'activity', activity: plasma }],
+    ['not-on-this-model', { kind: 'activity', activity: tv }],
+  ]);
 
-  const built = buildFromRecipe(finished.document, { builtAt: '2026-11-20T09:00:00' });
+  // So built and taken over again is the document with the two sequences given back, the red key to the build's and
+  // the radio entry left off the screen: it states the same keys and screens, and leaves nothing.
+  let given = recipe.setKey(finished.document, { owner: { activity: tv! }, key: 'Red' }, 'default').document;
+  given = recipe.setScreen(given, { activity: plasma! }, recipe.screen(given, { activity: plasma! }).items.flatMap((one) =>
+    ('device' in one ? [{ device: one.device, command: one.command }] : []))).document;
+  for (const one of recipe.sequences(given)) given = recipe.remove(given, { sequence: one.id }).document;
+  assert.deepEqual(recipe.check(given), []);
+
+  const built = buildFromRecipe(given, { builtAt: '2026-11-20T09:00:00' });
   const again = beginTakeover(parse((built as { bytes: Uint8Array }).bytes));
   const refinished = finishTakeover(again, {
     model: document.model,
@@ -353,9 +444,11 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
     one.name,
     new Map((one.keys ?? []).map((key) => [key.key, key.action])),
   ]));
+  const screensBy = (from: Recipe) => new Map(statedScreens(from).map((one, at) => [from.activities[at]!.name, one]));
 
   assert.deepEqual(refinished.left, []);
-  assert.deepEqual(keysOf(refinished.document), keysOf(finished.document));
+  assert.deepEqual(keysOf(refinished.document), keysOf(given));
+  assert.deepEqual(screensBy(refinished.document), screensBy(given));
 
 });
 
@@ -382,7 +475,7 @@ for (const name of ['h650-test', 'one-test']) {
 
     // The takeover reads the key by its word, with the one code it sends.
     const read = takeover.activities[0]!.keys.find((one) => one.key === 'Menu')!;
-    assert.equal(read.sends.length, 1);
+    assert.equal(read.steps.length, 1);
 
     const finished = finishTakeover(takeover, {
       model: document.model,
@@ -398,6 +491,65 @@ for (const name of ['h650-test', 'one-test']) {
 
   });
 }
+
+for (const name of ['h650-test', 'one-test']) {
+  test(`${name}: a screen a person chose otherwise comes back whole and in order`, () => {
+
+    const { document } = taken(name);
+    const idOf = (device: string) => document.devices.find((one) => one.name === device)!.id!;
+
+    // The first activity's screen given five entries in an order no default gives, two of them of a device the activity
+    // does not use: two pages on a Harmony 650, of four entries and one, and one page on a Harmony One.
+    const chosen = recipe.setScreen(document, { activity: document.activities[0]!.id! }, [
+      { device: idOf('KPN'), command: 'DVR' },
+      { device: idOf('Plasma'), command: 'Aspect' },
+      { device: idOf('KPN'), command: 'Teletext' },
+      { device: idOf('Plasma'), command: '3D' },
+      { device: idOf('Kodi'), command: 'Sleep' },
+    ]).document;
+
+    const built = buildFromRecipe(chosen, { builtAt: '2026-11-20T09:00:00' });
+    const takeover = beginTakeover(parse((built as { bytes: Uint8Array }).bytes));
+
+    const finished = finishTakeover(takeover, {
+      model: document.model,
+      devices: document.devices.map((one, index) => ({ device: index, chosen: asChoice(one) })),
+      activities: document.activities.map((one, index) => ({ activity: index, type: one.type })),
+    });
+
+    assert.deepEqual(finished.left, []);
+    assert.deepEqual(statedScreens(finished.document), statedScreens(chosen));
+    assert.deepEqual(statedScreens(finished.document)[0]!.map((one) => ('command' in one ? one.command : undefined)), [
+      'DVR', 'Aspect', 'Teletext', '3D', 'Sleep',
+    ]);
+
+  });
+}
+
+test('a screen the remote\'s family did not read is said not to be compared, and one the remote shows none of is the build\'s', () => {
+
+  const { document, takeover } = taken('h650-test');
+
+  // The first activity's screen as a family that reads none would leave it, the second's as a remote with no screen.
+  const altered: Takeover = {
+    ...takeover,
+    activities: takeover.activities.map((one, at) => {
+      if (at === 0) return { ...one, screen: 'not-read' };
+      if (at === 1) return { ...one, screen: 'none' };
+      return one;
+    }),
+  };
+
+  const finished = finishTakeover(altered, {
+    model: document.model,
+    devices: document.devices.map((one, index) => ({ device: index, chosen: asChoice(one) })),
+    activities: document.activities.map((one, index) => ({ activity: index, type: one.type })),
+  });
+
+  assert.deepEqual(finished.left, [{ left: 'screen-not-compared', activity: 0 }]);
+  assert.deepEqual(finished.document.activities.map((one) => one.screen?.length), [undefined, undefined, 1, 1, 4]);
+
+});
 
 test('a device that sends nothing fits every choice with 0 of 0', () => {
   const { document } = taken('h650-test');

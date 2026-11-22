@@ -191,6 +191,22 @@ export function codeKey(hex: string): string {
   return BigInt(`0x${hex}`).toString(16);
 }
 
+/**
+ * **The numbers a command's keycode spells**, each as `codeKey` writes one, in the keycode's order: what a code read
+ * off a configuration, `irFrame`, is held against. One reader, since a keycode has two forms and a reader of one
+ * alone loses the other without failing:
+ *
+ * * a number alone, `(0x2A4C028240C0)`;
+ * * a pair joined by an underscore, `(0x2178_0x2287)`, a code sent as a frame and then its inverted copy, the 15 bit
+ *   Sharp form a Denon receiver's older commands take. **The first of the pair is the number**: a configuration
+ *   built from such a command sends a code that reads as the first, and none that reads as the second, measured on
+ *   the 26 paired commands of the test setup's receiver, whose 24 distinct first numbers are exactly the numbers its
+ *   single form commands do not hold.
+ */
+export function keycodeNumbers(keycode: string): string[] {
+  return [...keycode.matchAll(/\(0x([0-9A-Fa-f]+)(?:_0x[0-9A-Fa-f]+)?\)/g)].map((value) => codeKey(value[1]!));
+}
+
 /** What an identification found: the codeset, how many of the asked for numbers it holds, and the margin. */
 export interface Identification {
   readonly codeset: string;

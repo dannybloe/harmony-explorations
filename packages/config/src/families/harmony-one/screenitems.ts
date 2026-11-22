@@ -9,21 +9,62 @@
  */
 import type { Container } from '../../container/gspm.ts';
 import { fontSets } from '../../screens/font.ts';
-import { ACTION_LIST_INDEX_OPCODE, modeRecords, taggedList } from '../../container/sections.ts';
+import { ACTION_LIST_INDEX_OPCODE, type ModePage, modeRecords, taggedList } from '../../container/sections.ts';
 import { characterMap, screenStrings } from '../../screens/text.ts';
 import { ComposeError } from '../../shared/core.ts';
 import type { DeviceScreenItem } from '../../compose/activityroles.ts';
 import { DEVICE_PAGE_SCANS, DEVICE_PAGE_SLOTS } from './menus.ts';
 import { padFontOf, ONE_PAD_HEIGHT, ONE_PAD_WIDTH, oneLabelLines } from './labels.ts';
+import { activityScreens } from '../../inventory/inventory.ts';
+import { touchPageOf } from '../../inventory/touch.ts';
+import { PAD_HITS } from './activityscreen.ts';
 
 export function oneScreenItems(c: Container, mode: number): DeviceScreenItem[] {
+  return padItems(c, mode, () => DEVICE_PAGE_SCANS);
+}
+
+/**
+ * **The items of each activity's working screen, by the activity's value**, the One family's `activityScreenItems`:
+ * the screen each activity shows while it runs, `activityScreens`, read pad by pad as a device's own pages are. The
+ * pads sit in the same six places, `DEVICE_PAGE_SLOTS`, and report other key codes: a working screen's hit page holds
+ * the Devices key first, and the Favorites key before it on an activity with favourites, so a pad is found by its
+ * area, `PAD_HITS`, and its code read off the page. An activity whose working screen the walk does not find is left
+ * out. Held by the takeover's tests on our builds of the test setup for the Harmony One; tried once on a compile of
+ * Logitech's for a Harmony One, where it read five activities' pads with their labels and two sequences, which no test
+ * holds, since no document of that setup is kept beside it.
+ */
+export function oneActivityScreenItems(c: Container): Map<number, DeviceScreenItem[]> {
+
+  const out = new Map<number, DeviceScreenItem[]>();
+
+  for (const [activity, mode] of activityScreens(c)?.screens ?? []) {
+    out.set(activity, padItems(c, mode, (page) => {
+      const areas = touchPageOf(c, page)?.areas ?? [];
+      return PAD_HITS.map((hit) => areas.find((one) => one.x === hit.x && one.y === hit.y)?.code);
+    }));
+  }
+
+  return out;
+
+}
+
+/**
+ * The items of every page of a mode, pad by pad in the order the pads fill `DEVICE_PAGE_SLOTS`, each the entry its
+ * page binds on the pad's code, `scansOf` giving the codes of one page in that order, undefined for a pad it has not.
+ */
+function padItems(
+  c: Container,
+  mode: number,
+  scansOf: (page: ModePage) => readonly (number | undefined)[],
+): DeviceScreenItem[] {
   const record = (modeRecords(c) ?? [])[mode];
   if (record === undefined) throw new ComposeError(`mode ${mode} does not exist`);
   const drawn = screenStrings(c, characterMap(c));
   const out: DeviceScreenItem[] = [];
   for (const page of record.pages) {
     const entries = taggedList(c, page.list)?.entries ?? [];
-    DEVICE_PAGE_SCANS.forEach((scan, k) => {
+    scansOf(page).forEach((scan, k) => {
+      if (scan === undefined) return;
       const entry = entries.find((one) => (one.tag & 0x3f) === scan && one.opcode === ACTION_LIST_INDEX_OPCODE);
       if (entry === undefined) return;
       const [x, y] = DEVICE_PAGE_SLOTS[k] as readonly [number, number];

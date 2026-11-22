@@ -415,6 +415,25 @@ export function activityKeyedRecords(c: Container): ActivityMaps {
   return activityMaps(c, arch14Starts(c));
 }
 
+/**
+ * **The mode of each activity's working screen, by the activity's value**: the working screen record keyed by the
+ * activity, `activityKeyedRecords`, each case queuing `0x7E <mode>`, section 329. A case that enters no mode is left
+ * out. Refused as `activityKeyedRecords` refuses, a configuration with no activity among them.
+ */
+export function fourSlotWorkingScreens(c: Container): Map<number, number> {
+
+  const out = new Map<number, number>();
+  const record = valueMaps(c)?.[activityKeyedRecords(c).working];
+
+  for (const [value, target] of record?.entries ?? []) {
+    const queued = caseQueued(c, target);
+    if (queued?.opcode === ENTER_MODE) out.set(value, queued.operand);
+  }
+
+  return out;
+
+}
+
 /** The activity counter's stem, `CurrentActivityState_0`, as `activityStateVariables` names it. */
 const COUNTER_STEM = `${ACTIVITY_STATE_NAME}_0`;
 

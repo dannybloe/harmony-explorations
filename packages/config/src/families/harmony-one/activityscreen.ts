@@ -108,8 +108,12 @@ const EDGE_AREAS: readonly Omit<TouchArea, 'self' | 'address'>[] = [
   { x: 765, width: 492, y: 1400, height: 2000, code: MENU_EDGE_SCANS[0] },
   { x: 3556, width: 492, y: 1400, height: 2000, code: MENU_EDGE_SCANS[1] },
 ];
-/** A pad's area and the key code it reports, in the order the pads fill `DEVICE_PAGE_SLOTS`. */
-const PAD_HITS: readonly Omit<TouchArea, 'self' | 'address'>[] = [
+/**
+ * A pad's area and the key code it reports, in the order the pads fill `DEVICE_PAGE_SLOTS`. The reader of an
+ * activity's screen finds each pad by its area alone, `oneActivityScreenItems`, since the code is a place in the page's
+ * own order and moves one along on an activity with favourites.
+ */
+export const PAD_HITS: readonly Omit<TouchArea, 'self' | 'address'>[] = [
   { x: 1257, width: 1284, y: 3016, height: 807, code: 49 },
   { x: 2422, width: 1134, y: 3016, height: 807, code: 50 },
   { x: 1257, width: 1284, y: 2144, height: 807, code: 51 },

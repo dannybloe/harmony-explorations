@@ -22,35 +22,51 @@
  *   the roles found, and reported as assumed.
  *
  * **What is not taken over yet, and is reported**: a device no choice was made for, with every activity's use of it;
- * an activity with no name read and none given; and a key that does something the document cannot state. **A key a
- * person chose otherwise is taken over**, `withChosenKeys`: each key of the remote's map is held against what a build
- * of the document gives it, and a difference is stated in the document. Not looked at, and so the build's defaults in
- * the document: the screen entries a person chose otherwise, extra steps and delays of a start, sequences and
- * favourites.
+ * an activity with no name read and none given; a key or a screen entry that does something the document cannot state;
+ * and an activity whose screen was not read. **A key and a screen a person chose otherwise are taken over**,
+ * `withChosenKeys` and `withChosenScreen`: each key of the remote's map, and the activity's screen as a whole, is held
+ * against what a build of the document gives it, and a difference is stated in the document. **A key or an entry that
+ * runs several codes is a sequence**, stated as one of the activity's own, `addSequence`, and run by the key or the
+ * entry; one sequence serves every key and entry that run the same steps. Not looked at, and so the build's defaults in
+ * the document: extra steps and delays of a start and an end, and favourites.
+ *
+ * **What a build of the document then does with it is the build's to say.** A sequence, and a screen entry's label of
+ * its own, are stated whatever the document's model, as the toolkit states every choice; the builds of the Harmony One
+ * and the Harmony 600, 650 and 700 read neither yet, so `recipe.check` lists each there, and the document keeps them
+ * until the build catches up.
  *
  * **Which models**: any the takeover reads and a document is made for; nothing here builds.
  *
  * @privateRemarks
  * R83; decision 50.
  */
-import { DEVICE_TYPE_NAMES, codeKey } from '../catalogue/catalogue.ts';
+import { DEVICE_TYPE_NAMES, keycodeNumbers } from '../catalogue/catalogue.ts';
 import { deviceDriving } from '../catalogue/driving.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
 import type { ActivityRoleName } from '../compose/activityroles.ts';
 import { NotBuiltError } from '../support/contract.ts';
 import type { Recipe, RecipeModel } from './recipe.ts';
-import type { Takeover, TakeoverActivity } from './takeover.ts';
+import type { Takeover, TakeoverActivity, TakeoverStep } from './takeover.ts';
 import {
   ChangeRefused,
   addActivity,
   addDevice,
+  addSequence,
   create,
   keys,
+  screen,
+  sequences,
   setKey,
+  setScreen,
   type ActivityDeviceChoice,
   type ActivityId,
   type DeviceId,
   type KeyAnswer,
+  type ScreenEntryAnswer,
+  type ScreenItem,
+  type SequenceId,
+  type SequenceStep,
+  type SequenceStepAnswer,
 } from './toolkit.ts';
 
 /** The device a person chose for one device of the remote, and the name to give it where the remote's is not kept. */
@@ -90,11 +106,19 @@ export interface TakeoverChoices {
  *   nor puts on an input and that plays no part in it, a key a person chose, and the document's activity does not
  *   hold that device or that key;
  * * `key-left-out`: a key of the activity does something a build of the document would not give it, and the document
- *   does not state it: the key has no word, its press sends several codes or one that is not read, the code goes to a
- *   device not found or is no command of the device chosen, or the model takes no such choice. A key of a device that
- *   was left out is not said again;
+ *   does not state it: the key has no word, a code it sends is not read, goes to a device not found or is no command of
+ *   the device chosen, or the model takes no such choice, of a command or of a sequence. A key of a device that was
+ *   left out is not said again;
  * * `keys-not-compared`: the model's keys cannot be asked for before a build, so none of the activity's keys was held
  *   against what a build gives it;
+ * * `screen-entry-left-out`: an entry of the activity's screen, by its place on the remote's screen counted from 0 and
+ *   the label drawn, that the document's screen does not hold: it sends nothing, a code it sends is not read, goes to a
+ *   device not found or is no command of the device chosen, or the model takes no such sequence. An entry of a device
+ *   that was left out is not said again;
+ * * `screen-left-out`: the activity's screen differs from what a build gives it, and the model takes no such screen,
+ *   one with no screen at all among them, so the document's activity keeps the build's;
+ * * `screen-not-compared`: the activity's screen was not read off the remote, `TakeoverActivity.screen`, or the model's
+ *   screens cannot be asked for before a build, so the document's activity keeps the build's;
  * * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
  * * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
  *   than the configuration keeps for the device;
@@ -107,6 +131,9 @@ export type TakeoverLeft =
   | { readonly left: 'activity-keys-left-out'; readonly activity: number; readonly device: number }
   | { readonly left: 'key-left-out'; readonly activity: number; readonly scan: number; readonly key?: string }
   | { readonly left: 'keys-not-compared'; readonly activity: number }
+  | { readonly left: 'screen-entry-left-out'; readonly activity: number; readonly entry: number; readonly label: string }
+  | { readonly left: 'screen-left-out'; readonly activity: number }
+  | { readonly left: 'screen-not-compared'; readonly activity: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number };
@@ -146,7 +173,7 @@ function numbersByName(chosen: CarriedDevice): Map<string, Set<string>> {
 
   for (const command of chosen.definition.commands) {
     const numbers = new Set<string>();
-    for (const value of command.keycode.matchAll(/\(0x([0-9A-Fa-f]+)\)/g)) numbers.add(codeKey(value[1]!));
+    for (const number of keycodeNumbers(command.keycode)) numbers.add(number);
     out.set(command.name, numbers);
   }
 
@@ -268,8 +295,13 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
 
   }
 
-  // The keys last, with every device and activity in place: what a build gives a key is asked of the whole document.
-  for (const one of taken) document = withChosenKeys(document, one.activity, one.id, chosenOf, left);
+  // The screens and the keys last, with every device and activity in place: what a build gives a key or a screen is
+  // asked of the whole document. The screen first, since the label an entry draws names the sequence it runs, and a key
+  // running the same steps runs the same sequence; and since a screen of several pages may bind keys of its own.
+  for (const one of taken) {
+    document = withChosenScreen(document, one.activity, one.id, chosenOf, left);
+    document = withChosenKeys(document, one.activity, one.id, chosenOf, left);
+  }
 
   return { document, left };
 
@@ -284,6 +316,9 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
  *
  * **Only what the remote binds is carried.** A key the build binds and the remote's map does not is left as the build
  * gives it: the remote did nothing there, and a command on it takes nothing away.
+ *
+ * **A key that runs several codes, or a code and a wait, runs a sequence**, the activity's own, `sequenceOfSteps`:
+ * one already stated with the same steps, an entry of the screen's, or one added under the key's word.
  *
  * What is not carried is reported and never guessed, `key-left-out`; a model whose keys cannot be asked for before a
  * build has none compared, `keys-not-compared`.
@@ -320,21 +355,48 @@ function withChosenKeys(
       });
     };
 
-    const sent = key.sends.length === 1 ? key.sends[0]! : undefined;
-    const device = sent?.device === undefined ? undefined : chosenOf.get(sent.device);
+    const answer = key.key === undefined ? undefined : answers.get(key.key);
+    const only = key.steps.length === 1 ? key.steps[0]! : undefined;
+
+    if (only === undefined || 'pause' in only) {
+
+      const steps = statedSteps(key.steps, chosenOf);
+
+      // A key of a device that was left out is said once already, with the device.
+      if (steps === 'device-left-out') continue;
+
+      if (key.key === undefined || answer === undefined || steps === undefined) {
+        leftOut();
+        continue;
+      }
+
+      const press = answer.presses.find((one) => one.press === 'short');
+      if (press !== undefined && 'sequence' in press && sameSteps(press.sequence.steps, steps)) continue;
+
+      try {
+        const run = sequenceOfSteps(out, id, key.key, steps);
+        out = setKey(run.document, { owner: { activity: id }, key: key.key }, { sequence: run.sequence }).document;
+      } catch (error) {
+        if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+        leftOut();
+      }
+
+      continue;
+
+    }
+
+    const sent = only;
+    const device = sent.device === undefined ? undefined : chosenOf.get(sent.device);
 
     // A key of a device that was left out is said once already, with the device.
-    if (sent?.device !== undefined && device === undefined) continue;
-    const answer = key.key === undefined ? undefined : answers.get(key.key);
+    if (sent.device !== undefined && device === undefined) continue;
 
-    if (key.key === undefined || answer === undefined || sent?.number === undefined || device === undefined) {
+    if (key.key === undefined || answer === undefined || sent.number === undefined || device === undefined) {
       leftOut();
       continue;
     }
 
-    const names = [...device.numbersOf]
-      .filter(([, numbers]) => numbers.has(sent.number!))
-      .map(([name]) => name);
+    const names = namesSpelling(device, sent.number);
     const built = answer.presses.find((one) => one.press === 'short')?.action;
     const same = built !== undefined
       && 'device' in built
@@ -358,6 +420,243 @@ function withChosenKeys(
   }
 
   return out;
+
+}
+
+/**
+ * **The screen of an activity a person chose otherwise, stated in the document.** The remote's entries, in order, are
+ * made the document's: a command where an entry sends one code, `withChosenKeys`' reading of a code, with the label the
+ * entry draws where that is a label of its own; a sequence of the activity's where it runs several, `sequenceOfSteps`,
+ * named by the label drawn. Held against what a build of the document puts on the screen, `screen`, the list whole,
+ * since a person states a screen whole: the same list states nothing, and another is stated, `setScreen`.
+ *
+ * **Which command, where several spell the code**: the one the label draws, `mayDraw`, and the first otherwise. **A
+ * label of its own** is stated only where the remote's label is neither the device's own for the command,
+ * `TakeoverScreenEntry.deviceLabel`, nor one the command's name may be drawn as: a build draws a command under its name.
+ *
+ * What cannot be carried is reported and never guessed: an entry, `screen-entry-left-out`, and the rest of the screen
+ * stated without it; the screen whole where the model refuses it, `screen-left-out`; and the screen not compared where
+ * it was not read or the model's screens cannot be asked for, `screen-not-compared`.
+ */
+function withChosenScreen(
+  document: Recipe,
+  activity: TakeoverActivity,
+  id: ActivityId,
+  chosenOf: ReadonlyMap<number, Chosen>,
+  left: TakeoverLeft[],
+): Recipe {
+
+  if (activity.screen === 'none') return document;
+
+  if (activity.screen === 'not-read') {
+    left.push({ left: 'screen-not-compared', activity: activity.index });
+    return document;
+  }
+
+  let out = document;
+  const items: ScreenItem[] = [];
+
+  for (const [at, entry] of activity.screen.entries()) {
+
+    const leftOut = (): void => {
+      left.push({
+        left: 'screen-entry-left-out',
+        activity: activity.index,
+        entry: at,
+        label: entry.label,
+      });
+    };
+
+    const only = entry.steps.length === 1 ? entry.steps[0]! : undefined;
+
+    // An entry that sends nothing goes somewhere on the remote, which a document's screen entry does not.
+    if (!entry.steps.some((step) => !('pause' in step))) {
+      leftOut();
+      continue;
+    }
+
+    if (only === undefined || 'pause' in only) {
+
+      const steps = statedSteps(entry.steps, chosenOf);
+
+      // An entry of a device that was left out is said once already, with the device.
+      if (steps === 'device-left-out') continue;
+
+      if (steps === undefined) {
+        leftOut();
+        continue;
+      }
+
+      try {
+        const run = sequenceOfSteps(out, id, entry.label === '' ? 'Sequence' : entry.label, steps);
+        out = run.document;
+        items.push({ sequence: run.sequence });
+      } catch (error) {
+        if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+        leftOut();
+      }
+
+      continue;
+
+    }
+
+    const device = only.device === undefined ? undefined : chosenOf.get(only.device);
+
+    if (only.device !== undefined && device === undefined) continue;
+
+    const names = device === undefined || only.number === undefined ? [] : namesSpelling(device, only.number);
+
+    if (device === undefined || names.length === 0) {
+      leftOut();
+      continue;
+    }
+
+    const command = names.find((name) => mayDraw(entry.label, name)) ?? names[0]!;
+    const own = entry.label !== '' && !entry.deviceLabel && !mayDraw(entry.label, command);
+
+    items.push({
+      device: device.id,
+      command,
+      ...(own ? { label: entry.label } : {}),
+    });
+
+  }
+
+  let built: readonly ScreenEntryAnswer[];
+  try {
+    built = screen(out, { activity: id }).items;
+  } catch (error) {
+    if (!(error instanceof NotBuiltError)) throw error;
+    left.push({ left: 'screen-not-compared', activity: activity.index });
+    return document;
+  }
+
+  // The same list as the build's states nothing, and drops any sequence added for it.
+  if (sameScreen(built, items)) return document;
+
+  try {
+    return setScreen(out, { activity: id }, items).document;
+  } catch (error) {
+    if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+    left.push({ left: 'screen-left-out', activity: activity.index });
+    return document;
+  }
+
+}
+
+/** Whether a build's screen answer is the list of entries given: each the same command and label, or the same sequence. */
+function sameScreen(built: readonly ScreenEntryAnswer[], items: readonly ScreenItem[]): boolean {
+
+  if (built.length !== items.length) return false;
+
+  return built.every((one, at) => {
+    const item = items[at]!;
+    if ('device' in one && 'device' in item) {
+      return one.device === item.device && one.command === item.command && one.label === item.label;
+    }
+    if ('sequence' in one && 'sequence' in item) return one.id === item.sequence;
+    return false;
+  });
+
+}
+
+/**
+ * Whether a label a remote draws may be `name` as a screen lays a name out: the same characters but for the spaces a
+ * page puts where it breaks a name over two lines, `PowerToggle` drawn as `Power Toggle`, or a name cut short where the
+ * label ends in `..`. Looser than a family's own judgement, `Family.drawsName`, which lays the name out in the
+ * configuration's letters: the takeover holds no configuration once begun, and asks this only to choose among commands
+ * that spell one code and to tell a label of an entry's own from the command's.
+ */
+function mayDraw(label: string, name: string): boolean {
+
+  const drawn = label.replaceAll(' ', '');
+  const whole = name.replaceAll(' ', '');
+
+  if (drawn === whole) return true;
+
+  return drawn.length > 2 && drawn.endsWith('..') && whole.startsWith(drawn.slice(0, -2));
+
+}
+
+/** The names of the chosen device's commands that spell `number`, in the definition's order. */
+function namesSpelling(device: Chosen, number: string): string[] {
+  return [...device.numbersOf]
+    .filter(([, numbers]) => numbers.has(number))
+    .map(([name]) => name);
+}
+
+/**
+ * A key's or an entry's steps as a sequence's steps in the document: each code the first command of its chosen device
+ * that spells it, each pause as it is. `device-left-out` where a code goes to a device no choice was made for, which is
+ * said once with the device; undefined where a code is not read, goes to a device not found, or is no command of the
+ * device chosen.
+ */
+function statedSteps(
+  steps: readonly TakeoverStep[],
+  chosenOf: ReadonlyMap<number, Chosen>,
+): SequenceStep[] | 'device-left-out' | undefined {
+
+  if (steps.some((step) => !('pause' in step) && step.device !== undefined && !chosenOf.has(step.device))) {
+    return 'device-left-out';
+  }
+
+  const out: SequenceStep[] = [];
+
+  for (const step of steps) {
+    if ('pause' in step) {
+      out.push({ pause: step.pause });
+      continue;
+    }
+    const device = step.device === undefined ? undefined : chosenOf.get(step.device);
+    const names = device === undefined || step.number === undefined ? [] : namesSpelling(device, step.number);
+    if (device === undefined || names.length === 0) return undefined;
+    out.push({ device: device.id, command: names[0]! });
+  }
+
+  return out;
+
+}
+
+/** Whether a sequence's steps as a question answers them are the steps given. */
+function sameSteps(answered: readonly SequenceStepAnswer[], steps: readonly SequenceStep[]): boolean {
+
+  if (answered.length !== steps.length) return false;
+
+  return answered.every((one, at) => {
+    const step = steps[at]!;
+    if ('pause' in one || 'pause' in step) return 'pause' in one && 'pause' in step && one.pause === step.pause;
+    return 'command' in one && one.device === step.device && one.command === step.command;
+  });
+
+}
+
+/**
+ * **The activity's sequence that runs `steps`**: one it holds already with the same steps, so a key and an entry that
+ * run the same steps run one sequence; or one added, `addSequence`, named `name`, or `name` and a number where the
+ * activity holds a sequence of that name already. The configuration keeps no name for a sequence on a key, so a key's
+ * is named by the key's word, and an entry's by the label it draws. Refused as `addSequence` refuses, a step sending to
+ * a device the activity does not use among them.
+ */
+function sequenceOfSteps(
+  document: Recipe,
+  activity: ActivityId,
+  name: string,
+  steps: readonly SequenceStep[],
+): { readonly document: Recipe; readonly sequence: SequenceId } {
+
+  const own = sequences(document).filter((one) => one.activity === activity);
+  const same = own.find((one) => sameSteps(one.steps, steps));
+
+  if (same !== undefined) return { document, sequence: same.id };
+
+  const taken = new Set(own.map((one) => one.name));
+  let free = name;
+  for (let count = 2; taken.has(free); count += 1) free = `${name} ${count}`;
+
+  const next = addSequence(document, activity, { name: free, steps }).document;
+  const added = sequences(next).find((one) => one.activity === activity && one.name === free)!;
+
+  return { document: next, sequence: added.id };
 
 }
 

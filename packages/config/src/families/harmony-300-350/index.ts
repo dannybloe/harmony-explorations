@@ -97,6 +97,8 @@ export const NO_SCREEN_FAMILY: Family = {
   activityStart: refusing<ActivityStart>(`${NAME}'s activity has no start sequence of the screen families' shape; it is composeNoScreenActivity`),
   screenItems: refuses(NO_SCREEN),
   drawsName: refuses(NO_SCREEN),
+  // No `activityScreenItems`: these remotes show an activity no screen, so there is none to read back and none to
+  // refuse, which is what leaving the member out says, `Family.activityScreenItems`.
   composeDeviceScreen: refuses(NO_SCREEN),
   activityMenu: refuses(NO_SCREEN),
   menuMarkerWriter: refuses(NO_SCREEN),

@@ -438,6 +438,15 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
   screenItems(c: Container, mode: number): DeviceScreenItem[];
   /** Whether an item is drawn the way this family draws a command called `name`. */
   drawsName(c: Container, item: DeviceScreenItem, name: string): boolean;
+  /**
+   * **The items of each activity's working screen**, the screen it shows while it runs, by the activity's value, page by
+   * page in this family's item order, each with its drawn label and the list it runs: what a person put on an activity's
+   * screen, read back. An activity whose working screen is not found is left out. The Harmony 600, 650 and 700's reads
+   * the record keyed by the activity, `fourSlotActivityScreenItems`; the Harmony One's the walk from device mode's
+   * Activities key and the pads by their areas, `oneActivityScreenItems`. **Absent on a family whose remotes show an
+   * activity no screen**, the Harmony 300 and 350's; the Harmony 880 and 885's refuses, not read yet.
+   */
+  activityScreenItems?(c: Container): ReadonlyMap<number, readonly DeviceScreenItem[]>;
   /** A device's own screen: its page or pages, `composeDeviceScreen`. */
   composeDeviceScreen(c: Container, label: string, rows: readonly ComposeRow[], options: WithChoices<ComposeScreenOptions, Choices>): ComposedScreen;
   /**

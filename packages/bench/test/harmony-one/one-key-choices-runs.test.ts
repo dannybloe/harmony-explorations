@@ -362,7 +362,11 @@ test('the start sent the first four codes the configuration\'s start states, in 
   // list states 100 tenths of a second; the files show the two numbers and not that one causes the other.
   assert.deepEqual(heard(codes, start[4]!), ['0.32']);
   assert.ok(!sends.includes('0.32'));
-  assert.deepEqual(stated.slice(1, 3), [{ kind: 'delay', group: 0, value: 1 }, { kind: 'delay', group: 0, value: 100 }]);
+  assert.deepEqual(stated.slice(1, 3), [
+    // The first wait is the send's own, straight after it to the same device; the second is a pause of the list.
+    { kind: 'delay', group: 0, value: 1, followsSend: true },
+    { kind: 'delay', group: 0, value: 100 },
+  ]);
   assert.equal(start[4]!.atMs - start[0]!.atMs, 10441);
   // Off, by code: each a power code stored under two or three numbers.
   assert.deepEqual(off.map((press) => heard(codes, press)), [['0.44', '0.64'], ['2.119', '2.81', '2.83'], ['3.29', '3.38']]);

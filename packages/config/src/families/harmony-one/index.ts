@@ -5,7 +5,7 @@
 import type { Family } from '../family.ts';
 import { screenFamilyRefusals } from '../../shared/setup.ts';
 import { ONE_ACTIVITY_KEYS } from './keypadrules.ts';
-import { oneDrawsName, oneScreenItems } from './screenitems.ts';
+import { oneActivityScreenItems, oneDrawsName, oneScreenItems } from './screenitems.ts';
 import { composeOneActivityRow, composeOneActivityScreen, composeOneDeviceScreen } from './screens.ts';
 import { ONE_CHOICES, type OneChoices } from './choices.ts';
 import { ONE_SETTINGS, oneChoicesRefusal, oneRecipeChoices } from './settings.ts';
@@ -41,6 +41,7 @@ export const ONE: Family<OneChoices> = {
   choices: ONE_CHOICES,
   screenItems: oneScreenItems,
   drawsName: oneDrawsName,
+  activityScreenItems: oneActivityScreenItems,
   activityKeyRules: ONE_ACTIVITY_KEYS,
   deviceModeKeys: ONE_HARD_KEYS,
   // A recipe's key choices, R31 and R32: an activity's through the shared composer, device mode's rebound in place.

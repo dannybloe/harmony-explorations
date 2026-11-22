@@ -153,7 +153,9 @@ export type {
   TakeoverInput,
   TakeoverKey,
   TakeoverOpen,
+  TakeoverScreenEntry,
   TakeoverSends,
+  TakeoverStep,
 } from './recipe/takeover.ts';
 export { finishTakeover } from './recipe/takenover.ts';
 // A colour of the person's choice, and whether white text reads on it.

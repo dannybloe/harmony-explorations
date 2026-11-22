@@ -3857,12 +3857,20 @@ interface TakeoverActivity {
    * otherwise is found by, held against what a build of the document gives the same key.
    */
   readonly keys: readonly TakeoverKey[];
+  /**
+   * The entries of the screen it shows while it runs, in the order the screen shows them, page by page: what screen
+   * entries a person chose are found by, held against what a build of the document puts on the activity's screen.
+   * `none` where the remote shows an activity no screen, a Harmony 300's or 350's; `not-read` where the screen was not
+   * read, since the remote's family reads no activity's screen yet, a Harmony 880's or 885's, no family serves the
+   * remote, or the reading found no working screen for the activity or refused the configuration.
+   */
+  readonly screen: readonly TakeoverScreenEntry[] | 'none' | 'not-read';
 }
 ```
 
 One activity of a setup being taken over.
 
-Uses [`TakeoverInput`](#takeoverinput), [`TakeoverSends`](#takeoversends), [`TakeoverKey`](#takeoverkey).
+Uses [`TakeoverInput`](#takeoverinput), [`TakeoverSends`](#takeoversends), [`TakeoverKey`](#takeoverkey), [`TakeoverScreenEntry`](#takeoverscreenentry).
 
 ### `TakeoverActivityChoice`
 
@@ -3946,7 +3954,8 @@ interface TakeoverInput {
   /**
    * The numbers of the codes the device is sent when it is switched to this input, each once, as
    * `TakeoverDevice.numbers` writes them: what the input's name is found by in the device chosen. Empty where the
-   * switch sends no code that reads as a frame.
+   * switch sends no code that reads as a frame, where the configuration sends nothing to reach the input, and for
+   * a device with one input, which keeps no switch; several where the input is reached by codes sent in a row.
    */
   readonly numbers: readonly string[];
 }
@@ -3967,14 +3976,16 @@ interface TakeoverKey {
    */
   readonly key?: string;
   /**
-   * The codes its press sends, in order, each by the device it goes to, a `TakeoverDevice.index`, and the number it
-   * spells; a code that does not read as a frame, or goes to a device not found, has no number or no device.
+   * What its press runs, in order, `TakeoverStep`: one code for a command, and for a sequence a person put on the key
+   * its codes and the pauses between them.
    */
-  readonly sends: readonly { readonly device?: number; readonly number?: string }[];
+  readonly steps: readonly TakeoverStep[];
 }
 ```
 
 One key of an activity's map, [`TakeoverActivity.keys`](#takeoveractivity).
+
+Uses [`TakeoverStep`](#takeoverstep).
 
 ### `TakeoverLeft`
 
@@ -3986,6 +3997,9 @@ type TakeoverLeft =
   | { readonly left: 'activity-keys-left-out'; readonly activity: number; readonly device: number }
   | { readonly left: 'key-left-out'; readonly activity: number; readonly scan: number; readonly key?: string }
   | { readonly left: 'keys-not-compared'; readonly activity: number }
+  | { readonly left: 'screen-entry-left-out'; readonly activity: number; readonly entry: number; readonly label: string }
+  | { readonly left: 'screen-left-out'; readonly activity: number }
+  | { readonly left: 'screen-not-compared'; readonly activity: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number };
@@ -4000,11 +4014,19 @@ One thing a takeover did not carry into the document, or carried on an assumptio
   nor puts on an input and that plays no part in it, a key a person chose, and the document's activity does not
   hold that device or that key;
 * `key-left-out`: a key of the activity does something a build of the document would not give it, and the document
-  does not state it: the key has no word, its press sends several codes or one that is not read, the code goes to a
-  device not found or is no command of the device chosen, or the model takes no such choice. A key of a device that
-  was left out is not said again;
+  does not state it: the key has no word, a code it sends is not read, goes to a device not found or is no command of
+  the device chosen, or the model takes no such choice, of a command or of a sequence. A key of a device that was
+  left out is not said again;
 * `keys-not-compared`: the model's keys cannot be asked for before a build, so none of the activity's keys was held
   against what a build gives it;
+* `screen-entry-left-out`: an entry of the activity's screen, by its place on the remote's screen counted from 0 and
+  the label drawn, that the document's screen does not hold: it sends nothing, a code it sends is not read, goes to a
+  device not found or is no command of the device chosen, or the model takes no such sequence. An entry of a device
+  that was left out is not said again;
+* `screen-left-out`: the activity's screen differs from what a build gives it, and the model takes no such screen,
+  one with no screen at all among them, so the document's activity keeps the build's;
+* `screen-not-compared`: the activity's screen was not read off the remote, [`TakeoverActivity.screen`](#takeoveractivity), or the model's
+  screens cannot be asked for before a build, so the document's activity keeps the build's;
 * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
 * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
   than the configuration keeps for the device;
@@ -4025,6 +4047,27 @@ One thing a takeover still needs of a person, a closed list an application words
   is none of them, after which it keeps its codes as they are;
 * `name-device` and `name-activity`: a name, where the configuration states none that could be read.
 
+### `TakeoverScreenEntry`
+
+```ts
+interface TakeoverScreenEntry {
+  /** The label the screen draws for it, its lines joined with a space; empty where it draws none that reads. */
+  readonly label: string;
+  /**
+   * Whether the label is the one the device's own screen draws for the same command: the entry sends one code, and an
+   * item of that device's own screen draws the same label and sends the same code. True is an entry showing a command
+   * as its device shows it; false is a label of the entry's own, or a command its device's own screen does not show.
+   */
+  readonly deviceLabel: boolean;
+  /** What a press of it runs, in order: one code for a command, several codes and their pauses for a sequence. */
+  readonly steps: readonly TakeoverStep[];
+}
+```
+
+One entry of an activity's screen, [`TakeoverActivity.screen`](#takeoveractivity).
+
+Uses [`TakeoverStep`](#takeoverstep).
+
 ### `TakeoverSends`
 
 ```ts
@@ -4035,6 +4078,23 @@ interface TakeoverSends {
 ```
 
 The codes an activity's keys send to one device, [`TakeoverActivity.sends`](#takeoveractivity).
+
+### `TakeoverStep`
+
+```ts
+type TakeoverStep =
+  | { readonly device?: number; readonly number?: string }
+  | { readonly pause: number };
+```
+
+One step of what a key or a screen entry runs, in order: a code, by the device it goes to, a [`TakeoverDevice.index`](#takeoverdevice),
+and the number it spells, either absent where the device is not found or the code does not read as a frame; or a
+wait of its own, in tenths of a second, a sequence's pause.
+
+**A pause is one wait however many devices it names**: a sequence's pause writes the wait once per device of the
+activity, in a run, [`compose/sequence.ts`](../../../packages/config/src/compose/sequence.ts), and the run is read as one pause. A run ends where the wait changes or a
+device comes round again, so two pauses of one length in a row stay two, as they were written; a remote that writes
+a long pause as several of a hundred tenths reads as several, which waits as long.
 
 ### `WHITE_TEXT_CONTRAST`
 

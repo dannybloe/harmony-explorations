@@ -860,6 +860,11 @@ export interface ActivityKey {
   scan: number;
   /** The codes the press sends, in order: one for a command, several for a list of them. */
   codes: InfraredCode[];
+  /**
+   * The action list the press runs: what the waits between its codes are read from, `actionListSteps`, where a key
+   * runs a sequence a person put on it.
+   */
+  list: number;
 }
 
 /**
@@ -894,7 +899,11 @@ export function activities(c: Container): Activity[] {
           sends.push(sent);
         }
         if ((entry.tag & EVENT_MASK) === EVENT_PRESS && sentByEntry.length > 0) {
-          keys.push({ scan: entry.tag & ~EVENT_MASK & 0xff, codes: [...sentByEntry] });
+          keys.push({
+            scan: entry.tag & ~EVENT_MASK & 0xff,
+            codes: [...sentByEntry],
+            list: entry.operand,
+          });
         }
       }
     }
@@ -923,7 +932,7 @@ export function activities(c: Container): Activity[] {
  */
 export const ACTIVITY_START_TAG = 1;
 
-/** One thing an activity's start sequence puts on the send queue, in order. */
+/** One thing an action list puts on the send queue, in order: an activity's start, a key's press, a screen entry's. */
 export interface QueuedStep {
   /** A code going out, or a quantity for the group named beside it. */
   kind: 'send' | 'delay';
@@ -931,6 +940,102 @@ export interface QueuedStep {
   group: number;
   /** The code number for a send, tenths of a second for a delay. */
   value: number;
+  /**
+   * True on a delay that comes straight after a send to the same group in the same list, and so belongs to that send:
+   * every send list of the Harmony One's and of the Harmony 600, 650 and 700's is the send and its quantity,
+   * `compose/sequence.ts`. A delay anywhere else is a wait of its own, a sequence's pause among them, which names the
+   * activity's devices one quantity each and sits in the sequence's own list, between the calls of its commands'
+   * send lists. Absent on a send and on a delay of its own.
+   */
+  followsSend?: boolean;
+}
+
+/** What `actionListSteps` follows besides the lists a list calls. */
+export interface ListStepsOptions {
+  /**
+   * Whether a write to a state variable is followed into the transition it triggers, as an activity's start is read,
+   * `activityStartSteps`; false by default, as a press is read, whose codes `infraredCodesPerList` reads the same way.
+   */
+  transitions?: boolean;
+}
+
+/**
+ * **What one action list puts on the send queue, in the order it puts it**: each send and each quantity, the lists it
+ * calls followed, and with `transitions` a state variable's write followed into the list its transition runs, section
+ * 86. The one walk of a list into sends and delays: an activity's start, `activityStartSteps`, and what a key or a
+ * screen entry runs, a sequence's pauses among it, are read through it.
+ *
+ * Bounded as `activityStartSteps` always was: a list visited once per branch, a transition starting a branch of its
+ * own, and a depth ceiling, since a transition may write the variable that started it back.
+ */
+export function actionListSteps(c: Container, list: number, options: ListStepsOptions = {}): QueuedStep[] {
+
+  const { transitions = false } = options;
+  const lists = c.actionLists();
+  const records = transitions ? stateRecords(c) : undefined;
+
+  if (lists === undefined) return [];
+
+  const steps: QueuedStep[] = [];
+  walkSteps(lists, records, list, steps);
+
+  return steps;
+
+}
+
+/**
+ * The walk behind `actionListSteps`, over lists and records read once, pushing onto `steps`: one function, so an
+ * activity's start with several start entries reads each through the same walk.
+ */
+function walkSteps(
+  lists: readonly (readonly Instruction[] | undefined)[],
+  records: ReturnType<typeof stateRecords>,
+  first: number,
+  steps: QueuedStep[],
+): void {
+
+  const walk = (index: number, seen: Set<number>, depth: number): void => {
+
+    const list = lists[index];
+
+    if (list === undefined || seen.has(index) || depth > WALK_DEPTH) return;
+    seen.add(index);
+
+    // The send just pushed from this list, while nothing else has come between it and the next instruction.
+    let sent: number | undefined;
+
+    for (const instruction of list) {
+      const after = sent;
+      sent = undefined;
+      if (instruction.opcode >= STATE_WRITE_BASE) {
+        if (records === undefined) continue;
+        // A write to a state variable, which runs whatever that value's transition names.
+        const variable = instruction.opcode - STATE_WRITE_BASE;
+        for (const value of records[variable]?.values ?? []) {
+          if (value.opcode !== ACTION_LIST_INDEX_OPCODE) continue;
+          if (value.to !== instruction.operand) continue;
+          walk(value.operand, new Set(), depth + 1);
+        }
+      } else if (instruction.opcode === SEND_INFRARED) {
+        sent = instruction.operand >>> 8;
+        steps.push({ kind: 'send', group: sent, value: instruction.operand & 0xff });
+      } else if (instruction.opcode === IR_QUANTITY_OPCODE) {
+        const group = instruction.operand >>> 8;
+        steps.push({
+          kind: 'delay',
+          group,
+          value: instruction.operand & 0xff,
+          ...(after === group ? { followsSend: true } : {}),
+        });
+      } else if (instruction.opcode === ACTION_LIST_INDEX_OPCODE) {
+        walk(instruction.operand, seen, depth + 1);
+      }
+    }
+
+  };
+
+  walk(first, new Set(), 0);
+
 }
 
 /**
@@ -954,32 +1059,10 @@ export function activityStartSteps(c: Container, set: number): QueuedStep[] {
   if (address === undefined) return [];
 
   const steps: QueuedStep[] = [];
-  const walk = (index: number, seen: Set<number>, depth: number): void => {
-    const list = lists[index];
-    if (list === undefined || seen.has(index) || depth > WALK_DEPTH) return;
-    seen.add(index);
-    for (const instruction of list) {
-      if (instruction.opcode >= STATE_WRITE_BASE) {
-        // A write to a state variable, which runs whatever that value's transition names.
-        const variable = instruction.opcode - STATE_WRITE_BASE;
-        for (const value of records[variable]?.values ?? []) {
-          if (value.opcode !== ACTION_LIST_INDEX_OPCODE) continue;
-          if (value.to !== instruction.operand) continue;
-          walk(value.operand, new Set(), depth + 1);
-        }
-      } else if (instruction.opcode === SEND_INFRARED) {
-        steps.push({ kind: 'send', group: instruction.operand >>> 8, value: instruction.operand & 0xff });
-      } else if (instruction.opcode === IR_QUANTITY_OPCODE) {
-        steps.push({ kind: 'delay', group: instruction.operand >>> 8, value: instruction.operand & 0xff });
-      } else if (instruction.opcode === ACTION_LIST_INDEX_OPCODE) {
-        walk(instruction.operand, seen, depth + 1);
-      }
-    }
-  };
   for (const entry of taggedList(c, address)?.entries ?? []) {
     if (entry.opcode !== ACTION_LIST_INDEX_OPCODE) continue;
     if (entry.tag !== ACTIVITY_START_TAG) continue;
-    walk(entry.operand, new Set(), 0);
+    walkSteps(lists, records, entry.operand, steps);
   }
   return steps;
 }

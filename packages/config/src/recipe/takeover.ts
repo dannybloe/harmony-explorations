@@ -28,21 +28,33 @@
  * An input is given as the value the configuration writes and the numbers of the codes that switch to it, since the
  * configuration states no input's name; the name comes with the device chosen.
  *
+ * **What a key and a screen entry run is read as steps**, `TakeoverStep`: each code it sends and each wait of its own
+ * between them, so a key or an entry that runs several codes, a sequence a person made, comes with its pauses. A wait
+ * that belongs to the code before it, the quantity every send list of the Harmony One's and of the Harmony 600, 650
+ * and 700's carries, is the device's own and no step, `QueuedStep.followsSend`.
+ *
+ * **An activity's screen is read through its remote's family**, `Family.activityScreenItems`: the entries of the screen
+ * the activity shows while it runs, each with the label drawn and what it runs. Read on the Harmony One and the
+ * Harmony 600, 650 and 700; a family that does not read it yet, the Harmony 880 and 885's, leaves it not read, and the
+ * Harmony 300 and 350 show an activity no screen.
+ *
  * **Which models**: the configurations whose devices and codes the readers read, a Harmony One, 600, 650 and 700's
  * among them; what each reader covers is its own to say. Nothing here builds, and nothing reads the disk.
  *
  * @privateRemarks
  * R83; decision 50.
  */
-import { codeKey } from '../catalogue/catalogue.ts';
+import { codeKey, keycodeNumbers } from '../catalogue/catalogue.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
 import type { Container } from '../container/gspm.ts';
+import { deviceScreenItems, type DeviceScreenItem } from '../compose/activityroles.ts';
 import { familyOf } from '../families/registry.ts';
 import { irGroups } from '../infrared/ir.ts';
 import { irFrame } from '../infrared/irframe.ts';
 import { SEND_INFRARED } from '../inventory/instructions.ts';
-import { activities, devices } from '../inventory/inventory.ts';
-import { activityStartWrites } from '../inventory/activities.ts';
+import { activities, devices, type InfraredCode, infraredCodesPerList } from '../inventory/inventory.ts';
+import { actionListSteps, activityStartWrites } from '../inventory/activities.ts';
+import { ComposeError } from '../support/refusal.ts';
 import { INPUT_PROPERTY, POWER_PROPERTY } from '../inventory/power.ts';
 import { deviceVariables } from '../inventory/statevariables.ts';
 import { STATE_WRITE_BASE } from '../container/actions.ts';
@@ -91,6 +103,42 @@ export interface TakeoverActivity {
    * otherwise is found by, held against what a build of the document gives the same key.
    */
   readonly keys: readonly TakeoverKey[];
+  /**
+   * The entries of the screen it shows while it runs, in the order the screen shows them, page by page: what screen
+   * entries a person chose are found by, held against what a build of the document puts on the activity's screen.
+   * `none` where the remote shows an activity no screen, a Harmony 300's or 350's; `not-read` where the screen was not
+   * read, since the remote's family reads no activity's screen yet, a Harmony 880's or 885's, no family serves the
+   * remote, or the reading found no working screen for the activity or refused the configuration.
+   */
+  readonly screen: readonly TakeoverScreenEntry[] | 'none' | 'not-read';
+}
+
+/**
+ * One step of what a key or a screen entry runs, in order: a code, by the device it goes to, a `TakeoverDevice.index`,
+ * and the number it spells, either absent where the device is not found or the code does not read as a frame; or a
+ * wait of its own, in tenths of a second, a sequence's pause.
+ *
+ * **A pause is one wait however many devices it names**: a sequence's pause writes the wait once per device of the
+ * activity, in a run, `compose/sequence.ts`, and the run is read as one pause. A run ends where the wait changes or a
+ * device comes round again, so two pauses of one length in a row stay two, as they were written; a remote that writes
+ * a long pause as several of a hundred tenths reads as several, which waits as long.
+ */
+export type TakeoverStep =
+  | { readonly device?: number; readonly number?: string }
+  | { readonly pause: number };
+
+/** One entry of an activity's screen, `TakeoverActivity.screen`. */
+export interface TakeoverScreenEntry {
+  /** The label the screen draws for it, its lines joined with a space; empty where it draws none that reads. */
+  readonly label: string;
+  /**
+   * Whether the label is the one the device's own screen draws for the same command: the entry sends one code, and an
+   * item of that device's own screen draws the same label and sends the same code. True is an entry showing a command
+   * as its device shows it; false is a label of the entry's own, or a command its device's own screen does not show.
+   */
+  readonly deviceLabel: boolean;
+  /** What a press of it runs, in order: one code for a command, several codes and their pauses for a sequence. */
+  readonly steps: readonly TakeoverStep[];
 }
 
 /** One key of an activity's map, `TakeoverActivity.keys`. */
@@ -104,10 +152,10 @@ export interface TakeoverKey {
    */
   readonly key?: string;
   /**
-   * The codes its press sends, in order, each by the device it goes to, a `TakeoverDevice.index`, and the number it
-   * spells; a code that does not read as a frame, or goes to a device not found, has no number or no device.
+   * What its press runs, in order, `TakeoverStep`: one code for a command, and for a sequence a person put on the key
+   * its codes and the pauses between them.
    */
-  readonly sends: readonly { readonly device?: number; readonly number?: string }[];
+  readonly steps: readonly TakeoverStep[];
 }
 
 /** The codes an activity's keys send to one device, `TakeoverActivity.sends`. */
@@ -129,7 +177,8 @@ export interface TakeoverInput {
   /**
    * The numbers of the codes the device is sent when it is switched to this input, each once, as
    * `TakeoverDevice.numbers` writes them: what the input's name is found by in the device chosen. Empty where the
-   * switch sends no code that reads as a frame.
+   * switch sends no code that reads as a frame, where the configuration sends nothing to reach the input, and for
+   * a device with one input, which keeps no switch; several where the input is reached by codes sent in a row.
    */
   readonly numbers: readonly string[];
 }
@@ -198,6 +247,82 @@ export function beginTakeover(c: Container): Takeover {
 
   });
 
+  // A code as a step: the device it goes to and the number it spells, either left out where it is not found.
+  const codeStep = (code: InfraredCode): TakeoverStep => {
+    const device = indexOfGroup.get(code.group);
+    const address = groups[code.group]?.addresses[code.code];
+    const frame = address === undefined ? undefined : irFrame(c, address);
+    return {
+      ...(device === undefined ? {} : { device }),
+      ...(frame === undefined ? {} : { number: codeKey(frame.value.toString(16)) }),
+    };
+  };
+
+  // What a list runs, as steps: each send a code, a wait that follows its send dropped, and every other wait a pause,
+  // a run of one wait over several devices one pause, `TakeoverStep`.
+  const stepsOf = (list: number): TakeoverStep[] => {
+
+    const out: TakeoverStep[] = [];
+    let run: Set<number> | undefined;
+
+    for (const step of actionListSteps(c, list)) {
+      if (step.kind === 'send') {
+        run = undefined;
+        out.push(codeStep({ group: step.group, code: step.value }));
+        continue;
+      }
+      if (step.followsSend === true) continue;
+      const last = out.at(-1);
+      const sameRun = run !== undefined
+        && last !== undefined
+        && 'pause' in last
+        && last.pause === step.value
+        && !run.has(step.group);
+      if (sameRun) {
+        run!.add(step.group);
+        continue;
+      }
+      run = new Set([step.group]);
+      out.push({ pause: step.value });
+    }
+
+    return out;
+
+  };
+
+  const screens = screenItems(c);
+  const codesOfList = infraredCodesPerList(c);
+
+  // A device's own screen items, read once per device, by its group; none where its family does not read them.
+  const ownItems = new Map<number, readonly DeviceScreenItem[]>();
+  const ownItemsOf = (group: number): readonly DeviceScreenItem[] => {
+    let found = ownItems.get(group);
+    if (found === undefined) {
+      try {
+        found = deviceScreenItems(c, group);
+      } catch (error) {
+        if (!(error instanceof ComposeError)) throw error;
+        found = [];
+      }
+      ownItems.set(group, found);
+    }
+    return found;
+  };
+
+  // Whether an item sends one code, and an item of that code's device's own screen sends it too under the same label.
+  const drawnAsItsDevice = (item: DeviceScreenItem): boolean => {
+    const sent = codesOfList.get(item.list) ?? [];
+    const code = sent.length === 1 ? sent[0]! : undefined;
+    if (code === undefined) return false;
+    return ownItemsOf(code.group).some((own) => {
+      const theirs = codesOfList.get(own.list) ?? [];
+      return own.label === item.label
+        && theirs.length === 1
+        && theirs[0]!.group === code.group
+        && theirs[0]!.code === code.code;
+    });
+  };
+
   // A device's own variables, by what each tracks: its power and its input.
   const deviceOfVariable = new Map<number, number>();
   read.forEach((one, index) => one.variables.forEach((variable) => deviceOfVariable.set(variable, index)));
@@ -248,17 +373,21 @@ export function beginTakeover(c: Container): Takeover {
       return {
         scan: key.scan,
         ...(word === undefined ? {} : { key: word }),
-        sends: key.codes.map((code) => {
-          const device = indexOfGroup.get(code.group);
-          const address = groups[code.group]?.addresses[code.code];
-          const frame = address === undefined ? undefined : irFrame(c, address);
-          return {
-            ...(device === undefined ? {} : { device }),
-            ...(frame === undefined ? {} : { number: codeKey(frame.value.toString(16)) }),
-          };
-        }),
+        steps: stepsOf(key.list),
       };
     });
+
+    // The screen, where the family read one for the activity.
+    const entries = typeof screens === 'string' ? screens : screens.get(one.activity);
+    const screen: TakeoverActivity['screen'] = entries === undefined
+      ? 'not-read'
+      : typeof entries === 'string'
+        ? entries
+        : entries.map((item) => ({
+          label: item.label,
+          deviceLabel: drawnAsItsDevice(item),
+          steps: stepsOf(item.list),
+        }));
 
     return {
       index,
@@ -269,6 +398,7 @@ export function beginTakeover(c: Container): Takeover {
       inputs,
       sends: [...sent].map(([device, numbers]) => ({ device, numbers: [...numbers] })),
       keys,
+      screen,
     };
 
   });
@@ -284,6 +414,27 @@ export function beginTakeover(c: Container): Takeover {
   ];
 
   return { devices: found, activities: made, open };
+
+}
+
+/**
+ * Every activity's screen items as the remote's family reads them, `Family.activityScreenItems`: `none` for a family
+ * whose remotes show an activity no screen, and `not-read` where no family serves the configuration, or its family
+ * reads no activity's screen yet or refuses this configuration.
+ */
+function screenItems(c: Container): ReadonlyMap<number, readonly DeviceScreenItem[]> | 'none' | 'not-read' {
+
+  const family = familyOf(c);
+
+  if (family === undefined) return 'not-read';
+  if (family.activityScreenItems === undefined) return 'none';
+
+  try {
+    return family.activityScreenItems(c);
+  } catch (error) {
+    if (!(error instanceof ComposeError)) throw error;
+    return 'not-read';
+  }
 
 }
 
@@ -359,7 +510,7 @@ function numbersOfChoice(chosen: CarriedDevice): Set<string> {
   const out = new Set<string>();
 
   for (const command of chosen.definition.commands) {
-    for (const value of command.keycode.matchAll(/\(0x([0-9A-Fa-f]+)\)/g)) out.add(codeKey(value[1]!));
+    for (const number of keycodeNumbers(command.keycode)) out.add(number);
   }
 
   return out;

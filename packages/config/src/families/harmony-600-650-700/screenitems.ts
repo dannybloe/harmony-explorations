@@ -11,6 +11,7 @@ import { ComposeError } from '../../shared/core.ts';
 import type { DeviceScreenItem } from '../../compose/activityroles.ts';
 import { FOUR_SLOT_ITEMS, fourSlotCellAt } from './geometry.ts';
 import { labelLayout, type LabelSize, ladderOf } from './devicemode.ts';
+import { fourSlotWorkingScreens } from './activityscreen.ts';
 
 export function fourSlotScreenItems(c: Container, mode: number): DeviceScreenItem[] {
   const record = (modeRecords(c) ?? [])[mode];
@@ -29,6 +30,23 @@ export function fourSlotScreenItems(c: Container, mode: number): DeviceScreenIte
     });
   }
   return out;
+}
+
+/**
+ * **The items of each activity's working screen, by the activity's value**, the four slot family's
+ * `activityScreenItems`: the screen each activity shows while it runs, `fourSlotWorkingScreens`, read corner by corner
+ * as a device's own pages are, `fourSlotScreenItems`, since an activity's working screen lays its items out in the
+ * same four corners. Read alike on Logitech's compile of the test setup for the Harmony 650 and on our builds of it.
+ * Refused as `fourSlotWorkingScreens` refuses.
+ */
+export function fourSlotActivityScreenItems(c: Container): Map<number, DeviceScreenItem[]> {
+
+  const out = new Map<number, DeviceScreenItem[]>();
+
+  for (const [activity, mode] of fourSlotWorkingScreens(c)) out.set(activity, fourSlotScreenItems(c, mode));
+
+  return out;
+
 }
 
 /**

@@ -8,7 +8,7 @@
 import type { Family } from '../family.ts';
 import { screenFamilyRefusals } from '../../shared/setup.ts';
 import { FOUR_SLOT_ACTIVITY_KEYS } from './keypadrules.ts';
-import { fourSlotDrawsName, fourSlotScreenItems } from './screenitems.ts';
+import { fourSlotActivityScreenItems, fourSlotDrawsName, fourSlotScreenItems } from './screenitems.ts';
 import { HARD_KEYS } from './devicemode.ts';
 import { composeFourSlotActivityRow, composeFourSlotActivityScreen } from './activityscreen.ts';
 import { composeFourSlotDeviceScreen } from './devicescreen.ts';
@@ -53,6 +53,7 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   choices: FOUR_SLOT_CHOICES,
   screenItems: fourSlotScreenItems,
   drawsName: fourSlotDrawsName,
+  activityScreenItems: fourSlotActivityScreenItems,
   activityKeyRules: FOUR_SLOT_ACTIVITY_KEYS,
   activityKeyEditor: FOUR_SLOT_ACTIVITY_KEY_EDITOR,
   stateTables: FOUR_SLOT_STATE_TABLES,
