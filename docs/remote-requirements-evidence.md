@@ -396,7 +396,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R27 Give an activity an icon.
 
-* **Harmony One**, open, waiting on the FHSDK: Icons are chosen per activity type in the look choices, never for one activity.
+* **Harmony One**, open, waiting on its family: A document states an activity's own icon by name and the check holds it to the icon set, but the One's build draws the icon of the activity's type and refuses a document stating one.
 * **Harmony 600**, unknown: No reference page says whether the 600's monochrome screen can show an activity icon.
 * **Harmony 650**, impossible: The 650 draws no device or activity icons. `reference/remotes/harmony-650/display.md#what-the-screen-does-not-show`.
 * **Harmony 700**, unknown: No page says whether a 700's activity menu can show an icon per activity.
@@ -406,7 +406,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 785**, open, waiting on the FHSDK and its family: Activities are not composed for the 785, so none gets an icon.
 * **Harmony 300**, impossible: The 300 has no screen, so an activity icon has nowhere to show. `reference/remotes/harmony-300/display.md#harmony-300-display`.
 * **Harmony 350**, impossible: The 350 has no screen to show an icon on. `reference/remotes/harmony-350/display.md#harmony-350-display`.
-* **Harmony Touch**, open, waiting on its family: The composer writes an activity with no picture of its own, so it shows its type's default picture.
+* **Harmony Touch**, open, waiting on its family: A document states an activity's own icon by name and the check holds it to the icon set, but the composer writes an activity with no picture of its own and refuses a document stating one.
 * **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing gives an activity of an Elite's setup an icon.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing gives an activity of a hub's setup an icon.
 

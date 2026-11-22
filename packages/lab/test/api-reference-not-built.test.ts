@@ -374,9 +374,9 @@ test('the sites, the names they reach and the table are exactly these, so a chan
     .map((one) => one.shown)
     .sort();
 
-  // 29: the build's three sites among them, the third our record on a model none of whose firmware builds is read
+  // 28: the build's three sites among them, the third our record on a model none of whose firmware builds is read
   // for one.
-  assert.equal(sites.length, 29);
+  assert.equal(sites.length, 28);
   assert.deepEqual(direct, [
     'recipe.favourites', 'recipe.setActivity', 'recipe.setFavourites', 'recipe.setKey',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',

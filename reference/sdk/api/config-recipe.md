@@ -192,6 +192,7 @@ const PROBLEM_CODES = [
   'unknown-device', 'unknown-command', 'unknown-input', 'unknown-key', 'unknown-sequence',
   'no-definition',
   'name-taken', 'name-not-drawable', 'names-not-judged',
+  'unknown-icon', 'icons-not-judged',
   'over-limit',
   'not-on-this-model',
   'invalid',
@@ -405,7 +406,7 @@ way to its default screen, each an effect at the activity, unless the change sta
 itself.
 **This writes the document**: whether the model's build reads a stated member is what [`check`](#recipecheck) lists.
 
-Not built yet: its icon and its activity key, on every model; the screen it opens on, for a model whose family does
+Not built yet: its activity key, on every model; the screen it opens on, for a model whose family does
 not name its screens yet; and, for a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its
 `properties.family`, a screen to open on and a change that makes the activity take part again.
 
@@ -844,7 +845,7 @@ interface ActivityChanges {
   readonly type?: string;
   /** The devices and their roles, in the order the activity lists them. */
   readonly devices?: readonly ActivityDeviceChoice[];
-  /** Its icon, by the name of one of the SDK's icons. */
+  /** Its own icon, by its name in Material Design Icons, over its type's; `'none'` gives the type's back. */
   readonly icon?: string | 'none';
   /** Extra steps at its start and its end, each list whole; `'default'` is none. */
   readonly start?: readonly ActivityStep[] | 'default';

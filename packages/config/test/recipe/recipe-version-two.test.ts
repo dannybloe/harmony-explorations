@@ -216,6 +216,8 @@ test('a key takes a double press, of either owner, and refuses a press there is 
 test('an activity\'s opening screen is a word its family names, which this reader does not judge', () => {
   assert.equal(readBack(document({ activity: { opensOn: 'Favorites' } })).activities[0]!.opensOn, 'Favorites');
   refuses('activity', 'opensOn', [[3, /opensOn is not a name/], ['', /opensOn is not a name/]]);
+  assert.equal(readBack(document({ activity: { icon: 'television-play' } })).activities[0]!.icon, 'television-play');
+  refuses('activity', 'icon', [[3, /icon is not a name/], ['', /icon is not a name/]]);
 });
 
 test('an activity\'s hold on the favourites is true or false, and two activities holding them are refused', () => {
@@ -406,6 +408,7 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
     requirements: [undefined],
   },
   'activity.opensOn': { on: { activity: { opensOn: 'Favorites' } }, requirements: [91] },
+  'activity.icon': { on: { activity: { icon: 'television-play' } }, requirements: [27] },
   'activity.favourites': { on: { activity: { favourites: true } }, requirements: [45] },
   'activity.powerOrder': { on: { activity: { powerOrder: ['Television', 'Receiver'] } }, requirements: [90] },
   'activity.start': { on: { activity: { start: [{ pause: 5 }] } }, requirements: [30] },

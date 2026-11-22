@@ -809,7 +809,7 @@ test('an activity\'s name, kind and devices are changed, the devices whole and i
   assert.deepEqual(recipe.setActivity(document, 'a1', {}).document, document);
 });
 
-test('an activity\'s change is refused for an activity or a device the document does not hold, a name taken, a device twice and a role no activity has; two members refuse as not built', () => {
+test('an activity\'s change is refused for an activity or a device the document does not hold, a name taken, a device twice and a role no activity has; its activity key refuses as not built', () => {
   const document = everywhere();
   assert.deepEqual(refused(() => recipe.setActivity(document, 'a9', { name: 'Films' })), ['unknown', { kind: 'activity', activity: 'a9' }]);
   assert.deepEqual(refused(() => recipe.setActivity(document, 'a1', { name: 'Listen' })), ['invalid', { kind: 'activity', activity: 'a1' }]);
@@ -820,12 +820,39 @@ test('an activity\'s change is refused for an activity or a device the document 
   assert.deepEqual(refused(() => recipe.setActivity(document, 'a1', { devices: [{ device: 'd2', roles: ['Dancing' as 'Volume'] }] })),
     ['invalid', { kind: 'device', device: 'd2' }]);
   const waits: [Parameters<typeof recipe.setActivity>[2], string, number][] = [
-    [{ icon: 'none' }, 'its icon', 27], [{ activityKey: 'none' }, 'its activity key', 29],
+    [{ activityKey: 'none' }, 'its activity key', 29],
   ];
   for (const [changes, what, requirement] of waits) {
     assert.throws(() => recipe.setActivity(document, 'a1', changes),
       (error: unknown) => error instanceof NotBuiltError && error.contract === `recipe.setActivity for ${what}` && error.requirement === requirement);
   }
+});
+
+test('an activity\'s own icon is stated by name and given back with none, and the check holds the name to the icon set', () => {
+
+  const document = everywhere();
+  const id = document.activities[0]!.id!;
+
+  const given = recipe.setActivity(document, id, { icon: 'television-play' }).document;
+  assert.equal(given.activities[0]!.icon, 'television-play');
+
+  // Every other member stays as it was, and none gives the type's icon back by leaving the field out.
+  assert.deepEqual({ ...given.activities[0]!, icon: undefined }, { ...document.activities[0]!, icon: undefined });
+  const back = recipe.setActivity(given, id, { icon: 'none' }).document;
+  assert.ok(!('icon' in back.activities[0]!));
+
+  assert.throws(() => recipe.setActivity(document, id, { icon: '' }), /icon/);
+
+  // With the icon list supplied, as this file's import of the Node entry does: a name of the set passes and a name
+  // outside it is an error at the activity. The control is the same check with the right name.
+  const unknown = (checked: Recipe) => recipe.check(checked).filter((one) => one.code === 'unknown-icon');
+  const wrong = recipe.setActivity(document, id, { icon: 'no-such-icon-of-ours' }).document;
+
+  assert.deepEqual(unknown(given), []);
+  assert.deepEqual(unknown(wrong).map((one) => [one.severity, one.place]), [['error', { kind: 'activity', activity: id }]]);
+  assert.match(unknown(wrong)[0]!.message, /icon no-such-icon-of-ours is no icon of Material Design Icons$/);
+  assert.deepEqual(recipe.check(wrong).filter((one) => one.code === 'icons-not-judged'), []);
+
 });
 
 test('what uses a device is every place that names it, and removing it settles exactly those places, each as an effect', () => {

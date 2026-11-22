@@ -1415,6 +1415,24 @@ test('through the main entry with nothing supplied, the check says once that it 
   assert.deepEqual(recipe.check(touchTest()).filter((one) => one.code === 'names-not-judged'), []);
 });
 
+test('through the main entry with nothing supplied, the check says once that it held no icon to the icon set, and of a document with no icon nothing', () => {
+
+  // The icon set is a file, which nothing here has supplied, so a name cannot be held to it: said once, at the
+  // document, as a note, and never by throwing. The control is the same document before an icon was stated.
+  const document = oneTest();
+  const judged = (checked: typeof document) => recipe.check(checked).filter((one) => one.code === 'icons-not-judged');
+  const withIcons = document.activities.slice(0, 2).reduce(
+    (now, activity) => recipe.setActivity(now, activity.id!, { icon: 'television-play' }).document,
+    document,
+  );
+
+  assert.deepEqual(judged(document), []);
+  assert.deepEqual(judged(withIcons).map((one) => [one.severity, one.place]), [['note', { kind: 'document' }]]);
+  assert.match(judged(withIcons)[0]!.message, /^no activity's icon was held to the icon set, since the codec was supplied no \w+/);
+  assert.deepEqual(recipe.check(withIcons).filter((one) => one.code === 'unknown-icon'), []);
+
+});
+
 test('through the main entry with nothing supplied, the check of a Harmony 600, 650 and 700 with screen entries says once that it judged no label, and throws nothing', () => {
   // A screen entry's label is judged by drawing it, and the drawing asks for the icon list, which nothing here has
   // supplied: the check says so once, as it does of the names, rather than throwing and taking the whole list with it.

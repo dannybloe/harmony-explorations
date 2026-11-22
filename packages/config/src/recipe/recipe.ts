@@ -545,6 +545,9 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     parts: (value) => ((value as RecipeDefinition).source === undefined ? [] : [{ what: 'definition\'s source', requirement: 'none' }]),
   },
   { owner: 'activity', member: 'opensOn', requirements: [91], parts: entire('opening screen', 91, DOCUMENTS) },
+  // An activity's own icon: no build draws one yet, so every build refuses a document stating it rather than draw the
+  // icon of its type in its place.
+  { owner: 'activity', member: 'icon', requirements: [27], parts: entire('icon', 27) },
   { owner: 'activity', member: 'favourites', requirements: [45], parts: entire('hold on the favourites', 45, DOCUMENTS) },
   { owner: 'activity', member: 'powerOrder', requirements: [90], parts: entire('power order', 90, DOCUMENTS) },
   { owner: 'activity', member: 'start', requirements: [30], parts: extraSteps('at its start') },
@@ -770,6 +773,15 @@ export interface RecipeActivity {
    * R91.
    */
   readonly opensOn?: string;
+  /**
+   * The activity's own icon, by its name in Material Design Icons, the set the builds draw from, `television-play`:
+   * it wins over the icon of the activity's type. Absent is the type's. The name is held to the set by the toolkit's
+   * check, where the set was supplied, and not by this reader, which loads with no icon list. Version 2.
+   *
+   * @privateRemarks
+   * R27; decision 49.
+   */
+  readonly icon?: string;
   /**
    * Whether this activity shows the favourite channels, at most one activity of a document saying true. A favourite
    * belongs to the device whose codes tune it, and the activity shows those of the device it changes channels with,
@@ -1773,6 +1785,7 @@ export function readRecipe(json: unknown): Recipe {
       name: a.name as string, type: text(a.type, `${what}'s type`), devices: used, ...(screen === undefined ? {} : { screen }),
       ...(keys === undefined ? {} : { keys }),
       ...(a.opensOn === undefined ? {} : { opensOn: text(a.opensOn, `${what}'s opensOn`) }),
+      ...(a.icon === undefined ? {} : { icon: text(a.icon, `${what}'s icon`) }),
       ...(a.favourites === undefined ? {} : { favourites: truth(a.favourites, `${what}'s favourites`) }),
       ...(powerOrder === undefined ? {} : { powerOrder }),
       ...(a.start === undefined ? {} : { start: activityStepsOf(a.start, `${what}'s start`, sequenceNames) }),

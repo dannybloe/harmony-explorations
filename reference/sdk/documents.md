@@ -149,6 +149,12 @@ interface RecipeActivity {
    */
   readonly opensOn?: string;
   /**
+   * The activity's own icon, by its name in Material Design Icons, the set the builds draw from, `television-play`:
+   * it wins over the icon of the activity's type. Absent is the type's. The name is held to the set by the toolkit's
+   * check, where the set was supplied, and not by this reader, which loads with no icon list. Version 2.
+   */
+  readonly icon?: string;
+  /**
    * Whether this activity shows the favourite channels, at most one activity of a document saying true. A favourite
    * belongs to the device whose codes tune it, and the activity shows those of the device it changes channels with,
    * its `ChannelChanging` role, so the mark shows nothing while the activity has no such device, and nothing while it
@@ -214,6 +220,7 @@ const PROBLEM_CODES = [
   'unknown-device', 'unknown-command', 'unknown-input', 'unknown-key', 'unknown-sequence',
   'no-definition',
   'name-taken', 'name-not-drawable', 'names-not-judged',
+  'unknown-icon', 'icons-not-judged',
   'over-limit',
   'not-on-this-model',
   'invalid',

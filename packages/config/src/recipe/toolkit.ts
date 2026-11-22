@@ -64,6 +64,7 @@ import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
 import { carriedCatalogue } from '../catalogue/carried.ts';
 import { deviceDriving } from '../catalogue/driving.ts';
+import { iconNames } from '../drawing/icons.ts';
 import { ACTIVITY_ROLE_NAMES, type ActivityRoleName } from '../compose/activityroles.ts';
 import { catalogueProtocol } from '../compose/cataloguecodes.ts';
 import { capabilitiesOf } from '../families/capabilities.ts';
@@ -192,6 +193,9 @@ export const PROBLEM_CODES = [
   // Two things a remote lists side by side under one name, or a name its screen cannot draw; and the note that names
   // could not be judged, since judging draws them and the codec was given nothing to draw with.
   'name-taken', 'name-not-drawable', 'names-not-judged',
+  // An activity's icon that is no icon of the set the builds draw from; and the note that no icon was held to the set,
+  // since the set is a file and the codec was not supplied it.
+  'unknown-icon', 'icons-not-judged',
   // More than the model takes, in a document that did not come through the toolkit's own changes.
   'over-limit',
   // Something the model cannot do at all, or that is not built for it yet.
@@ -403,7 +407,7 @@ export interface ActivityChanges {
   readonly type?: string;
   /** The devices and their roles, in the order the activity lists them. */
   readonly devices?: readonly ActivityDeviceChoice[];
-  /** Its icon, by the name of one of the SDK's icons.
+  /** Its own icon, by its name in Material Design Icons, over its type's; `'none'` gives the type's back.
    *
    * @privateRemarks
    * R27.
@@ -2945,7 +2949,7 @@ function openingScreen(model: RecipeModel, screen: string, place: Place, asked: 
  * itself.
  * **This writes the document**: whether the model's build reads a stated member is what `check` lists.
  *
- * Not built yet: its icon and its activity key, on every model; the screen it opens on, for a model whose family does
+ * Not built yet: its activity key, on every model; the screen it opens on, for a model whose family does
  * not name its screens yet; and, for a model no family builds for, which `capabilitiesOf` shows by leaving out its
  * `properties.family`, a screen to open on and a change that makes the activity take part again.
  *
@@ -2957,7 +2961,6 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
   changeable(document);
   const now = activityOf(document, activity);
   given(changes, `activity ${now.name}'s changes`, { kind: 'activity', activity });
-  if (changes.icon !== undefined) return notBuilt('recipe.setActivity for its icon', 27);
   if (changes.activityKey !== undefined) return notBuilt('recipe.setActivity for its activity key', 29);
   const place: Place = { kind: 'activity', activity };
   let name = now.name;
@@ -3030,10 +3033,16 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
   }
   // Switched off is stated as false and on by leaving the field out, so an activity switched on again is the one it was.
   const enabled = changes.enabled === undefined ? now.enabled : changes.enabled ? undefined : false;
+  // Its own icon by name, `'none'` giving the type's back. Whether the name is one of the set is the check's to say,
+  // since the set is a file the codec may not have been supplied.
+  const icon = changes.icon === undefined ? now.icon
+    : changes.icon === 'none' ? undefined
+    : named(changes.icon, `activity ${name}'s icon`, place);
   const changed: RecipeActivity = {
-    ...without(now, 'name', 'type', 'devices', 'opensOn', 'favourites', 'powerOrder', 'start', 'end', 'enabled'),
+    ...without(now, 'name', 'type', 'devices', 'opensOn', 'icon', 'favourites', 'powerOrder', 'start', 'end', 'enabled'),
     name, type: changes.type ?? now.type, devices: used,
     ...stated('opensOn', opensOn),
+    ...stated('icon', icon),
     ...stated('favourites', holds),
     ...stated('powerOrder', order),
     ...stated('start', steps('start')),
@@ -4061,6 +4070,23 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
     } catch (error) {
       if (!(error instanceof ResourceError)) throw error;
       say('note', 'names-not-judged', whole, `no name was judged against what a ${document.model.name} draws, since ${error.message}`);
+    }
+  }
+
+  // An activity's own icon is held to the set the builds draw from, by name. The set is a file, and the main entry
+  // loads with none, `resources.ts`: a check there says once that it held no icon to the set.
+  const withIcon = document.activities.filter((one) => one.icon !== undefined);
+  if (withIcon.length > 0) {
+    try {
+      const known = iconNames();
+      for (const activity of withIcon) {
+        if (!known.has(activity.icon!)) {
+          say('error', 'unknown-icon', { kind: 'activity', activity: activity.id! }, `activity ${activity.name}'s icon ${activity.icon} is no icon of Material Design Icons`);
+        }
+      }
+    } catch (error) {
+      if (!(error instanceof ResourceError)) throw error;
+      say('note', 'icons-not-judged', whole, `no activity's icon was held to the icon set, since ${error.message}`);
     }
   }
 
