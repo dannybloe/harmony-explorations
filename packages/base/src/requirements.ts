@@ -1227,7 +1227,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     89: open(SHARED_MODEL, 'A command has no timing field in the documents, and how the remote plays a held code has not been read, so nothing tunes one command.'),
     90: open(BENCH, 'A recipe\'s power order for an activity is set by the toolkit and read by the Touch\'s build into the documents, but no document built from one has been sent to the unit.'),
     91: open(BENCH, 'A recipe\'s opening screen for an activity is set by the toolkit, held to the three screens the build takes, and read by the build into the documents; a set built from one was sent to the unit and ran, but nobody looked at which screen an activity opened on.'),
-    92: open(BENCH, 'A build leaves a switched off activity out of the documents, the same documents as without it, and a sync says which: such a set was sent to the unit and the activity was gone from it, but it came back through a set put back, not through the document switched on again and synced.'),
   },
   // The Harmony Elite, the remote of the set: skin 111, on the Harmony Touch's image, provisioned from its hub. Nothing
   // is written to it, decision 36, and no family builds for it, so nothing here is proven but what a test proves for

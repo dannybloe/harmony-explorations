@@ -1,0 +1,35 @@
+{
+  "name": "Harmony Touch: an activity switched off and on again through the document",
+  "description": "Two stages, one sync each, both built from the test setup's document and synced through the unit's record. Stage 1: Listen to Music switched off by the toolkit. Predicted: the activity list holds Watch TV, Watch a Blu-ray, Switch Box and Play a Game and no Listen to Music; Watch TV still opens on the favourite channels; nothing of the first three steps differs from before. Stage 2: the same document with Listen to Music switched on again. Predicted: the activity is back in the list where it was, and from everything off it sends the Denon's power on, Plex's power and the Denon to its media player input.",
+  "steps": [
+    {
+      "instruction": "Stage 1. Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Stage 1. Activities, look through the list"
+    },
+    {
+      "instruction": "Stage 1. Watch TV, wait until the remote is done, then Off and wait"
+    },
+    {
+      "instruction": "Stage 2. Activities, look through the list"
+    },
+    {
+      "instruction": "Stage 2. Listen to Music, wait until the remote is done",
+      "expect": [
+        { "device": "Denon AV Receiver", "command": "PowerOn" },
+        { "device": "Plex", "command": "PowerToggle", "pauseMs": [800, 1350] },
+        { "device": "Denon AV Receiver", "command": "InputMediaPlayer", "pauseMs": [2800, 3150] }
+      ]
+    },
+    {
+      "instruction": "Stage 2. Volume up",
+      "expect": [
+        { "device": "Denon AV Receiver", "command": "VolumeUp" }
+      ]
+    },
+    {
+      "instruction": "Stage 2. Off, wait until the remote is done"
+    }
+  ]
+}

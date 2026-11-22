@@ -76,6 +76,7 @@ import {
   type BuildSources, type Recipe, type TouchAccount,
 } from '@freeharmony-sdk/config/node';
 import { pretendRemote, syncDocument, type SyncEvent, type SyncOutcome } from '@freeharmony-sdk/remote/write';
+import { proves } from '@freeharmony-sdk/testkit/proof';
 
 /**
  * The references' invented account, John Doe's, with a household address on the domain that resolves nowhere, as the
@@ -482,6 +483,8 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
 
     // 10. A third round: the film activity switched off, decision 44. The build leaves it out and says so, the sync's
     // journal and outcome name it, and switched on again it is built under the id it had.
+    // On a unit both halves were synced and looked at: the activity gone with the rest as it was, then back and heard.
+    proves(92, ['harmony-touch'], ['docs/test-notes/harmony-touch.md#an-activity-switched-off-and-on-again']);
     const withFilm = document;
     document = recipe.setActivity(document, 'a2', { enabled: false }).document;
     assert.deepEqual(recipe.activities(document).map((one) => [one.id, one.enabled]), [['a1', true], ['a2', false]]);

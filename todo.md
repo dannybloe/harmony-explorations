@@ -118,6 +118,7 @@ R76 to R78, and R12, R25 and R60, which are functions on a recipe and nothing el
   - [x] 4.6.2 Spare Harmony One: a device and an activity removed through the toolkit, built, synced and heard, 6 of 6, so R13 and R26 are met on it (`docs/test-notes/harmony-one.md`)
   - [x] 4.6.3 Harmony Touch: a set with no activity marked for the favourite channels synced and taken (decision 46): the remote asked for no favourites document and offered none afterwards, and a put back carrying the three brought them back (`docs/test-notes/harmony-touch.md`)
   - [x] 4.6.4 Harmony 650: a set built from its document with activities named Muziekzender and Klassiek Muziek beside Muziek and TeletextSubtitle on an activity's screen, written, its start up screens, activity menu and two line label seen as the file draws them (4.1.1, 4.1.2)
+  - [x] 4.6.5 Harmony Touch: Listen to Music switched off through the toolkit and synced, gone with the rest as it was, then switched on again and synced, back and heard 4 of 4, so R92 is met on it (`docs/test-notes/harmony-touch.md`)
 
 ## 5. Sync for an application
 

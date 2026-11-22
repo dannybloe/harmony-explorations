@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 37, of which 18 its own or its family's work, 9 the FHSDK's work alone and 10 a run on a unit alone.
+Open: 36, of which 18 its own or its family's work, 9 the FHSDK's work alone and 9 a run on a unit alone.
 
 ## The whole configuration
 
@@ -47,7 +47,7 @@ Open: 37, of which 18 its own or its family's work, 9 the FHSDK's work alone and
 - [x] R30 Add steps to an activity's start and end: commands, pauses, a sequence.
 - [ ] R90 Choose the order in which an activity switches its devices on and off. (waits on a run on a unit)
 - [ ] R91 Choose the screen an activity opens on, where the remote has more than one. (waits on a run on a unit)
-- [ ] R92 Switch an activity off, so the remote is given everything but it and is told which was left out, and on again as it was. (waits on a run on a unit)
+- [x] R92 Switch an activity off, so the remote is given everything but it and is told which was left out, and on again as it was.
 - [x] R93 Mark every activity that used a device removed from the document as needing attention, saying which of its keys now do otherwise and how, keep building and syncing it, and clear the mark.
 
 ## Keys and screens

@@ -91,7 +91,7 @@ Over the 76 requirements that have a status per model. Possible is every one but
 | Harmony 785 | 3 | 59 | 8 | 6 | 3 of 70 | [todo-harmony-785.md](../todo/todo-harmony-785.md) |
 | Harmony 300 | 14 | 32 | 7 | 23 | 14 of 53 | [todo-harmony-300.md](../todo/todo-harmony-300.md) |
 | Harmony 350 | 15 | 33 | 6 | 22 | 15 of 54 | [todo-harmony-350.md](../todo/todo-harmony-350.md) |
-| Harmony Touch | 25 | 37 | 6 | 8 | 25 of 68 | [todo-harmony-touch.md](../todo/todo-harmony-touch.md) |
+| Harmony Touch | 26 | 36 | 6 | 8 | 26 of 68 | [todo-harmony-touch.md](../todo/todo-harmony-touch.md) |
 | Harmony Elite | 0 | 61 | 9 | 6 | 0 of 70 | [todo-harmony-elite.md](../todo/todo-harmony-elite.md) |
 | Harmony Hub | 0 | 54 | 14 | 8 | 0 of 68 | [todo-harmony-hub.md](../todo/todo-harmony-hub.md) |
 
@@ -111,7 +111,7 @@ Each remote's open requirements by whose work is missing, every one counted once
 | Harmony 785 | 59 | 57 | 1 | 1 |
 | Harmony 300 | 32 | 19 | 9 | 4 |
 | Harmony 350 | 33 | 20 | 10 | 3 |
-| Harmony Touch | 37 | 18 | 9 | 10 |
+| Harmony Touch | 36 | 18 | 9 | 9 |
 | Harmony Elite | 61 | 59 | 1 | 1 |
 | Harmony Hub | 54 | 51 | 2 | 1 |
 

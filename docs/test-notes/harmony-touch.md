@@ -978,6 +978,28 @@ off and on again through an application gets their favourites back only from som
 is open, `todo/todo-harmony-touch.md`. `packages/config/test/families/harmony-touch/touch-no-favourites-activity.test.ts`
 holds the same change against what the codec says the remote asks for.
 
+## An activity switched off and on again
+
+On 22 November 2026, on the bench unit, a person at the bench: the test setup the unit held, with Listen to Music
+switched off through the toolkit's `setActivity` and synced, then the same document with it switched on again and
+synced. Listen to Music does not show the favourite channels, so the toolkit said nothing and the check noted nothing.
+The lab's `work/off-and-on-touch/`.
+
+| what | result |
+|---|---|
+| off: `--document --adopted touch`, no `--commit` | the build said it left out Listen to Music, switched off; 6 documents and 2 pictures the gate passes; power source `usb` |
+| off: `--document --adopted touch --commit` | the unit matched its record; the hand over handed up nothing; eight request lists, the favourites documents among them; finished, and the record the sync returned kept, `reads/20261122T1509Z-touch-sync-document` |
+| off the cable, by eye | the activity list held Watch TV, Watch a Blu-ray, Switch Box and Play a Game and no Listen to Music; Watch TV opened on the favourite channels |
+| on: `--document --adopted touch`, no `--commit` | nothing left out; 6 documents and 2 pictures the gate passes; power source `usb` |
+| on: `--document --adopted touch --commit` | the unit matched the record of the sync before; eight request lists; finished, the record kept, `reads/20261122T1516Z-touch-sync-document` |
+| off the cable, `touch-activity-off-and-on.json` in `packages/bench/irtests/done/` | Listen to Music back in the list; started from everything off it sent the Denon's power on, Plex's power 1180 ms later and the Denon to its media player input 2921 ms after that, and volume up was the Denon's: 4 of 4. The run was made whole after the second sync, so its first three steps show the set with the activity back; the look at the list without it was by eye before that sync |
+
+**What it shows**: a document with an activity switched off, synced through the unit's record, leaves the remote
+without that activity and with everything else, the favourites included; and the same document switched on again and
+synced brings the activity back as it was, its start heard with the delays it had. **What it does not show**: the
+activity that shows the favourites switched off and on, which is the section above and whose favourites a sync does
+not bring back; and an activity left out for having no device.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been

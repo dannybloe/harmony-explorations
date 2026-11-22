@@ -502,7 +502,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 785**, open, waiting on the FHSDK and its family: Nothing builds a 785 from a recipe yet, so nothing leaves an activity out of one.
 * **Harmony 300**, open, waiting on a run on a unit: A build from a recipe leaves a switched off activity out, the same configuration as one without it, but no such build has been sent to the 300.
 * **Harmony 350**, open, waiting on a run on a unit: A build from a recipe leaves its activity out when switched off, the same configuration as one without it, but no such build has been sent to the 350.
-* **Harmony Touch**, open, waiting on a run on a unit: A build leaves a switched off activity out of the documents, the same documents as without it, and a sync says which: such a set was sent to the unit and the activity was gone from it, but it came back through a set put back, not through the document switched on again and synced.
+* **Harmony Touch**, proven by `packages/remote/test/write/touch-toolkit-path.test.ts`, "a Harmony Touch document created, filled, changed, asked, checked, built, read back and synced to a pretend remote, then a device removed and another added, built, its ids and one key read back, and synced to the same pretend remote, then an activity switched off and on again". Shown on a unit in `docs/test-notes/harmony-touch.md#an-activity-switched-off-and-on-again`.
 * **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing composes an Elite's setup, so nothing leaves an activity out of one.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing composes a hub's setup, so nothing leaves an activity out of one.
 

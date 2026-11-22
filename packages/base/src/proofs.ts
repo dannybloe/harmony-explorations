@@ -1269,6 +1269,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 92, models: ["harmony-touch"],
+    test: "packages/remote/test/write/touch-toolkit-path.test.ts",
+    title: "a Harmony Touch document created, filled, changed, asked, checked, built, read back and synced to a pretend remote, then a device removed and another added, built, its ids and one key read back, and synced to the same pretend remote, then an activity switched off and on again",
+    bench: ["docs/test-notes/harmony-touch.md#an-activity-switched-off-and-on-again"],
+  },
+  {
     requirement: 93, models: ["harmony-one", "harmony-touch"],
     test: "packages/config/test/recipe/toolkitattention.test.ts",
     title: "on the Harmony One and the Harmony Touch removing a device marks every activity that used it, with every press whose answer changed",
