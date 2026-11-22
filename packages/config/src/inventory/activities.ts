@@ -955,5 +955,54 @@ export function activityStartSteps(c: Container, set: number): QueuedStep[] {
   return steps;
 }
 
+/** One value an activity's start writes to a state variable. */
+export interface StartWrite {
+  /** The variable, by its index among the state variables, `stateVariables`. */
+  variable: number;
+  value: number;
+}
+
+/**
+ * **What an activity's start writes to the state variables, in the order it writes it**: the start list of the
+ * handler set `set`, nested lists followed, the transitions a write triggers not. A start is written as the state it
+ * wants: each device it uses switched on, in the order it switches them, then each one's input, then every other
+ * device it knows of switched off, then the activity's own number, `activityStartSteps`' docstring. So this is what
+ * says which devices an activity uses and on which input, where the codes that follow from it say only what a remote
+ * in one state would send. A device the start does not write is left as it is.
+ *
+ * Read alike in the builds of a Harmony One, a 600, a 650 and a 700 and in configurations Logitech's software built
+ * for a One, a 600 and a 700; other architectures are not tried.
+ */
+export function activityStartWrites(c: Container, set: number): StartWrite[] {
+
+  const lists = c.actionLists();
+  const address = handlerSets(c)?.addresses[set];
+
+  if (lists === undefined || address === undefined) return [];
+
+  const writes: StartWrite[] = [];
+
+  const walk = (index: number, seen: Set<number>, depth: number): void => {
+    const list = lists[index];
+    if (list === undefined || seen.has(index) || depth > WALK_DEPTH) return;
+    seen.add(index);
+    for (const instruction of list) {
+      if (instruction.opcode >= STATE_WRITE_BASE) {
+        writes.push({ variable: instruction.opcode - STATE_WRITE_BASE, value: instruction.operand });
+      } else if (instruction.opcode === ACTION_LIST_INDEX_OPCODE) {
+        walk(instruction.operand, seen, depth + 1);
+      }
+    }
+  };
+
+  for (const entry of taggedList(c, address)?.entries ?? []) {
+    if (entry.opcode !== ACTION_LIST_INDEX_OPCODE || entry.tag !== ACTIVITY_START_TAG) continue;
+    walk(entry.operand, new Set(), 0);
+  }
+
+  return writes;
+
+}
+
 /** How deep `activityStartSteps` follows a chain before giving up. */
 const WALK_DEPTH = 8;

@@ -10,8 +10,11 @@
  *
  * **What is claimed.**
  *
- * * The takeover lists the setup's seven devices and five activities by the names the remote shows, each activity's
- *   devices among the seven, and leaves every device to be chosen and nothing to be named.
+ * * The takeover lists the setup's seven devices and five activities by the names the remote shows, and leaves every
+ *   device to be chosen and nothing to be named.
+ * * An activity's devices are the document's, in the document's order: those its start switches on, every other
+ *   device switched off but the one no start switches off, and an input for each device the document puts on one. Each input's numbers are one code,
+ *   and that code is the command of the device's own definition that switches to the input the document names.
  * * Held against its own definition a device's numbers are all in it, on six of the seven; held against any other
  *   device's, none is. **That zero is the control**: the count tells a right choice from a wrong one.
  * * The seventh, the receiver, holds 86 of its 110: the count is a count and no verdict, which is why an application
@@ -30,7 +33,7 @@ import { readFileSync } from 'node:fs';
 
 import '../../src/support/resources.node.ts';
 import {
-  beginTakeover, buildFromRecipe, choiceFit, parse, recipe, type CarriedDevice, type Recipe, type RecipeDevice,
+  beginTakeover, buildFromRecipe, choiceFit, codeKey, parse, recipe, type CarriedDevice, type Recipe, type RecipeDevice,
 } from '../../src/node.ts';
 
 /** A reference setup's document, and the takeover begun from the configuration it builds to. */
@@ -46,6 +49,9 @@ const asChoice = (device: RecipeDevice): CarriedDevice => ({
   source: 'archive', entry: device.device, definition: device.definition!, protocols: [],
 });
 
+/** The device of the test setups no activity's start switches off: a device left as it is where it is not used. */
+const LEFT_ON = 3;
+
 for (const name of ['h650-test', 'one-test']) {
   test(`${name}: the takeover lists the devices and activities the remote shows, every device to be chosen and nothing to be named`, () => {
     const { takeover } = taken(name);
@@ -54,9 +60,67 @@ for (const name of ['h650-test', 'one-test']) {
     assert.deepEqual(takeover.devices.map((one) => one.numbers.length), [60, 63, 110, 35, 59, 7, 54]);
     assert.ok(takeover.devices.every((one) => one.numbers.length <= one.codes && new Set(one.numbers).size === one.numbers.length));
     assert.deepEqual(takeover.activities.map((one) => [one.name, one.devices]), [
-      ['TV kijken', [2, 3]], ['Film kijken', [2, 4]], ['Muziek', [4, 6]], ['Kodi kijken', [0, 4]], ['Plasma kijken', [1, 3]],
+      ['TV kijken', [0, 3, 2]],
+      ['Film kijken', [1, 4, 2]],
+      ['Muziek', [4, 6]],
+      ['Kodi kijken', [0, 4, 5]],
+      ['Plasma kijken', [1, 3]],
     ]);
     assert.deepEqual(takeover.open, takeover.devices.map((one) => ({ need: 'choose-device', device: one.index })));
+  });
+
+  test(`${name}: an activity states the devices it switches on, in the document's order, the rest switched off, and each input by its code`, () => {
+
+    const { document, takeover } = taken(name);
+    const indexOf = new Map(document.devices.map((device, index) => [device.name, index]));
+
+    for (const [at, activity] of takeover.activities.entries()) {
+
+      const stated = document.activities[at]!.devices;
+      const used = stated.map((one) => indexOf.get(one.device)!);
+
+      // Switched on in the order the document lists the activity's devices. Every other device is switched off but
+      // one: no start of this setup switches the fourth device off, so an activity that does not use it says
+      // nothing of it, and it is in neither list.
+      assert.deepEqual(activity.switchesOn, used);
+      assert.deepEqual(activity.devices, used);
+      assert.deepEqual(
+        activity.switchesOff,
+        takeover.devices.map((one) => one.index).filter((one) => !used.includes(one) && one !== LEFT_ON),
+      );
+
+      // An input for exactly the devices the document puts on one, in the same order.
+      assert.deepEqual(
+        activity.inputs.map((input) => input.device),
+        stated.filter((one) => one.input !== undefined).map((one) => indexOf.get(one.device)!),
+      );
+
+    }
+
+    // Each input's numbers name the commands of the device's own definition that spell one of them. One code each;
+    // the switch's code is held by two commands of its definition, and the last is an input reached by one code sent
+    // more than once, of which the numbers say which code and not how often.
+    const commands = takeover.activities.map((activity) => activity.inputs.map((input) => {
+      assert.equal(input.numbers.length, 1);
+      return document.devices[input.device]!.definition!.commands
+        .filter((command) => [...command.keycode.matchAll(/\(0x([0-9A-Fa-f]+)\)/g)]
+          .some((value) => input.numbers.includes(codeKey(value[1]!))))
+        .map((command) => command.name);
+    }));
+
+    assert.deepEqual(commands, [
+      [['InputHdmi1'], ['InputCbl/Sat']],
+      [['InputHdmi2'], ['InputMediaPlayer']],
+      [['Function']],
+      [['InputHdmi3'], ['2', 'Input2']],
+      [['InputHdmi1']],
+    ]);
+
+    assert.deepEqual(
+      document.activities.map((activity) => activity.devices.flatMap((one) => one.input ?? [])),
+      [['HDMI 1', 'CBL/SAT'], ['HDMI 2', 'Media Player'], ['Audio 2'], ['HDMI 3', 'Input 2'], ['HDMI 1']],
+    );
+
   });
 
   test(`${name}: a device held against its own definition and against every other's`, () => {

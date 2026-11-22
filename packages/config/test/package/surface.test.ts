@@ -53,7 +53,7 @@ const TYPES = [
   'RecipeFavourites', 'RecipeIds', 'RecipeKey', 'RecipeKeyAction', 'RecipeModel', 'RecipePress', 'RecipeScreenCommand', 'RecipeScreenItem',
   'RecipeSending', 'RecipeSequence', 'RecipeSequenceStep', 'RecipeSetting', 'RecipeTarget',
   'RenderedPage', 'Requirement', 'RequirementAnswer', 'RequirementState', 'RequirementStatus', 'RequirementWait', 'ScreenChoice', 'ScreenVariant', 'StatedCode', 'StatedProtocol',
-  'Takeover', 'TakeoverActivity', 'TakeoverDevice', 'TakeoverOpen', 'TouchAccount',
+  'Takeover', 'TakeoverActivity', 'TakeoverDevice', 'TakeoverInput', 'TakeoverOpen', 'TouchAccount',
 ];
 
 /** The Harmony Touch's view, `harmonyTouch` on the main entry: the names that exist at run time. */

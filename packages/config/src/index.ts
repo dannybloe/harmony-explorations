@@ -145,7 +145,14 @@ export { NotBuiltError } from './support/contract.ts';
 // Taking over a setup made with other software: what a configuration read says of its devices and activities, what
 // it leaves for a person to say, and a chosen device held against the codes the remote sends for it.
 export { beginTakeover, choiceFit } from './recipe/takeover.ts';
-export type { ChoiceFit, Takeover, TakeoverActivity, TakeoverDevice, TakeoverOpen } from './recipe/takeover.ts';
+export type {
+  ChoiceFit,
+  Takeover,
+  TakeoverActivity,
+  TakeoverDevice,
+  TakeoverInput,
+  TakeoverOpen,
+} from './recipe/takeover.ts';
 // Finding a device: across every source at once, and fetched as a definition a document carries.
 export { fetchDevice, findDevices } from './catalogue/search.ts';
 export { ARCHIVE_RELEASE, archiveReleases, networkArchiveSource } from './catalogue/network.ts';

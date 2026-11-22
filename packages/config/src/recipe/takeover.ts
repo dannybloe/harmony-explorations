@@ -20,9 +20,13 @@
  * four or five had 51 or 59 codes and one number or none. A choice for such a device is held against nothing,
  * `ChoiceFit.of` saying so, and an application says the choice could not be checked.
  *
- * **An activity's devices are the ones the reader finds it addressing, and that is not all it uses.** Read from the
- * build of a setup whose document is known, three of five activities came back without a device they switch on and
- * put on an input and send no key to. The rest of an activity is taken over from its start, which is a later step.
+ * **An activity's devices are read from its start and from its keys together.** The start states the devices it
+ * switches on, in the order it switches them, the input each is put on, and the devices it switches off,
+ * `activityStartWrites`; the keys say which devices it sends a command to. Neither is all of it alone: read from the
+ * build of a setup whose document is known, the keys left out a device that is switched on and put on an input and
+ * sent no key in three of five activities, and a start says nothing of a device that is left on between activities.
+ * An input is given as the value the configuration writes and the numbers of the codes that switch to it, since the
+ * configuration states no input's name; the name comes with the device chosen.
  *
  * **Which models**: the configurations whose devices and codes the readers read, a Harmony One, 600, 650 and 700's
  * among them; what each reader covers is its own to say. Nothing here builds, and nothing reads the disk.
@@ -35,7 +39,13 @@ import type { CarriedDevice } from '../catalogue/search.ts';
 import type { Container } from '../container/gspm.ts';
 import { irGroups } from '../infrared/ir.ts';
 import { irFrame } from '../infrared/irframe.ts';
+import { SEND_INFRARED } from '../inventory/instructions.ts';
 import { activities, devices } from '../inventory/inventory.ts';
+import { activityStartWrites } from '../inventory/activities.ts';
+import { INPUT_PROPERTY, POWER_PROPERTY } from '../inventory/power.ts';
+import { deviceVariables } from '../inventory/statevariables.ts';
+import { STATE_WRITE_BASE } from '../container/actions.ts';
+import { ACTION_LIST_INDEX_OPCODE, stateRecords } from '../container/sections.ts';
 
 /** One device of a setup being taken over. */
 export interface TakeoverDevice {
@@ -58,8 +68,30 @@ export interface TakeoverActivity {
   readonly index: number;
   /** The name the remote shows for it; undefined where none could be read. */
   readonly name: string | undefined;
-  /** The devices it uses, by their `TakeoverDevice.index`. */
+  /**
+   * The devices it uses, by their `TakeoverDevice.index`: those its start switches on, in that order, then those it
+   * only puts on an input, then those it only sends a command to.
+   */
   readonly devices: readonly number[];
+  /** The devices its start switches on, in the order it switches them. */
+  readonly switchesOn: readonly number[];
+  /** The devices its start switches off. */
+  readonly switchesOff: readonly number[];
+  /** The input its start puts a device on, one per device it states one for. */
+  readonly inputs: readonly TakeoverInput[];
+}
+
+/** One device put on an input by an activity's start. */
+export interface TakeoverInput {
+  readonly device: number;
+  /** The value the configuration writes for the input: a number of its own, the same for the same input. */
+  readonly value: number;
+  /**
+   * The numbers of the codes the device is sent when it is switched to this input, each once, as
+   * `TakeoverDevice.numbers` writes them: what the input's name is found by in the device chosen. Empty where the
+   * switch sends no code that reads as a frame.
+   */
+  readonly numbers: readonly string[];
 }
 
 /**
@@ -116,14 +148,42 @@ export function beginTakeover(c: Container): Takeover {
 
   });
 
-  const made: TakeoverActivity[] = activities(c).map((one, index) => ({
-    index,
-    name: one.name,
-    devices: one.devices.flatMap((group) => {
+  // A device's own variables, by what each tracks: its power and its input.
+  const deviceOfVariable = new Map<number, number>();
+  read.forEach((one, index) => one.variables.forEach((variable) => deviceOfVariable.set(variable, index)));
+  const propertyOf = new Map(deviceVariables(c).map((one) => [one.index, one.property]));
+
+  const made: TakeoverActivity[] = activities(c).map((one, index) => {
+
+    const switchesOn: number[] = [];
+    const switchesOff: number[] = [];
+    const inputs: TakeoverInput[] = [];
+
+    for (const write of activityStartWrites(c, one.set)) {
+      const device = deviceOfVariable.get(write.variable);
+      if (device === undefined) continue;
+      const property = propertyOf.get(write.variable);
+      if (property === POWER_PROPERTY) (write.value === 0 ? switchesOff : switchesOn).push(device);
+      if (property === INPUT_PROPERTY) {
+        inputs.push({ device, value: write.value, numbers: switchNumbers(c, write.variable, write.value) });
+      }
+    }
+
+    const sentTo = one.devices.flatMap((group) => {
       const at = indexOfGroup.get(group);
       return at === undefined ? [] : [at];
-    }),
-  }));
+    });
+
+    return {
+      index,
+      name: one.name,
+      devices: [...new Set([...switchesOn, ...inputs.map((input) => input.device), ...sentTo])],
+      switchesOn,
+      switchesOff,
+      inputs,
+    };
+
+  });
 
   const open: TakeoverOpen[] = [
     ...found.map((one) => ({ need: 'choose-device', device: one.index }) as const),
@@ -136,6 +196,62 @@ export function beginTakeover(c: Container): Takeover {
   ];
 
   return { devices: found, activities: made, open };
+
+}
+
+/** How deep `switchNumbers` follows one write into the next before giving up, as the readers of a start do. */
+const SWITCH_DEPTH = 8;
+
+/**
+ * The numbers of the codes a variable's move to `value` sends, each once: what its transitions to that value run,
+ * whichever value it moves from, nested lists followed, and a write to another variable followed into that variable's
+ * own transitions, since a device with an input per code keeps a second variable between the input and its codes.
+ * Bounded in depth and by the writes already followed, since two variables may write each other.
+ */
+function switchNumbers(c: Container, variable: number, value: number): string[] {
+
+  const lists = c.actionLists();
+  const records = stateRecords(c);
+  const groups = irGroups(c) ?? [];
+  const numbers = new Set<string>();
+  const written = new Set<string>();
+
+  if (lists === undefined || records === undefined) return [];
+
+  const run = (opcode: number, operand: number, seen: Set<number>, depth: number): void => {
+
+    if (depth > SWITCH_DEPTH) return;
+
+    if (opcode >= STATE_WRITE_BASE) {
+      write(opcode - STATE_WRITE_BASE, operand, depth + 1);
+    } else if (opcode === ACTION_LIST_INDEX_OPCODE) {
+      if (seen.has(operand)) return;
+      seen.add(operand);
+      for (const instruction of lists[operand] ?? []) run(instruction.opcode, instruction.operand, seen, depth + 1);
+    } else if (opcode === SEND_INFRARED) {
+      const address = groups[operand >>> 8]?.addresses[operand & 0xff];
+      const frame = address === undefined ? undefined : irFrame(c, address);
+      if (frame !== undefined) numbers.add(codeKey(frame.value.toString(16)));
+    }
+
+  };
+
+  const write = (to: number, wanted: number, depth: number): void => {
+
+    const key = `${to}=${wanted}`;
+
+    if (written.has(key)) return;
+    written.add(key);
+
+    for (const transition of records[to]?.values ?? []) {
+      if (transition.to === wanted) run(transition.opcode, transition.operand, new Set(), depth);
+    }
+
+  };
+
+  write(variable, value, 0);
+
+  return [...numbers];
 
 }
 

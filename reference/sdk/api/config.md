@@ -3749,12 +3749,23 @@ interface TakeoverActivity {
   readonly index: number;
   /** The name the remote shows for it; undefined where none could be read. */
   readonly name: string | undefined;
-  /** The devices it uses, by their `TakeoverDevice.index`. */
+  /**
+   * The devices it uses, by their `TakeoverDevice.index`: those its start switches on, in that order, then those it
+   * only puts on an input, then those it only sends a command to.
+   */
   readonly devices: readonly number[];
+  /** The devices its start switches on, in the order it switches them. */
+  readonly switchesOn: readonly number[];
+  /** The devices its start switches off. */
+  readonly switchesOff: readonly number[];
+  /** The input its start puts a device on, one per device it states one for. */
+  readonly inputs: readonly TakeoverInput[];
 }
 ```
 
 One activity of a setup being taken over.
+
+Uses [`TakeoverInput`](#takeoverinput).
 
 ### `TakeoverDevice`
 
@@ -3776,6 +3787,24 @@ interface TakeoverDevice {
 ```
 
 One device of a setup being taken over.
+
+### `TakeoverInput`
+
+```ts
+interface TakeoverInput {
+  readonly device: number;
+  /** The value the configuration writes for the input: a number of its own, the same for the same input. */
+  readonly value: number;
+  /**
+   * The numbers of the codes the device is sent when it is switched to this input, each once, as
+   * `TakeoverDevice.numbers` writes them: what the input's name is found by in the device chosen. Empty where the
+   * switch sends no code that reads as a frame.
+   */
+  readonly numbers: readonly string[];
+}
+```
+
+One device put on an input by an activity's start.
 
 ### `TakeoverOpen`
 
