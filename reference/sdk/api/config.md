@@ -3682,6 +3682,116 @@ Hand the codec what it asks for. Later calls replace the resources they name and
 
 Uses [`CodecResources`](#codecresources).
 
+## Taking over a setup made with other software
+
+What a configuration read says of its devices and activities, what it leaves for a person to say, and a chosen device held against the codes the remote sends for it.
+
+### `beginTakeover`
+
+```ts
+function beginTakeover(c: Container): Takeover
+```
+
+**Begin the takeover of a configuration**: its devices with the numbers their codes spell, its activities with the
+devices each uses, and what is still open. Every device is to be chosen; a device or an activity whose name could
+not be read is to be named besides.
+
+Uses [`Container`](#container), [`Takeover`](#takeover).
+
+### `ChoiceFit` (type)
+
+```ts
+interface ChoiceFit {
+  /** How many of the numbers the remote's device sends the chosen device's code set holds. */
+  readonly held: number;
+  /** How many numbers the remote's device sends, `TakeoverDevice.numbers`: what `held` is out of. */
+  readonly of: number;
+  /** The numbers the chosen device's code set does not hold, as `TakeoverDevice.numbers` writes them. */
+  readonly missing: readonly string[];
+}
+```
+
+How a device chosen fits the device on the remote, [`choiceFit`](#choicefit).
+
+### `choiceFit`
+
+```ts
+function choiceFit(device: TakeoverDevice, chosen: CarriedDevice): ChoiceFit
+```
+
+**A choice of device held against the remote**: of the numbers the remote's device sends, how many the chosen
+device's code set holds, and which it does not. A count and never a verdict: the archive holds ranges of near
+identical code sets, one per model of a series, so a right choice may miss a code a person taught the remote, and
+a neighbour of the right model may hold them all. An application shows the count and lets the person judge. A
+device that sends nothing fits every choice with 0 of 0.
+
+Uses [`TakeoverDevice`](#takeoverdevice), [`CarriedDevice`](#carrieddevice), [`ChoiceFit`](#choicefit-type).
+
+### `Takeover`
+
+```ts
+interface Takeover {
+  readonly devices: readonly TakeoverDevice[];
+  readonly activities: readonly TakeoverActivity[];
+  /** What is still needed of a person, the devices first, in the configuration's order. */
+  readonly open: readonly TakeoverOpen[];
+}
+```
+
+A takeover begun: what was found in the configuration, and what is still open.
+
+Uses [`TakeoverDevice`](#takeoverdevice), [`TakeoverActivity`](#takeoveractivity), [`TakeoverOpen`](#takeoveropen).
+
+### `TakeoverActivity`
+
+```ts
+interface TakeoverActivity {
+  readonly index: number;
+  /** The name the remote shows for it; undefined where none could be read. */
+  readonly name: string | undefined;
+  /** The devices it uses, by their `TakeoverDevice.index`. */
+  readonly devices: readonly number[];
+}
+```
+
+One activity of a setup being taken over.
+
+### `TakeoverDevice`
+
+```ts
+interface TakeoverDevice {
+  /** Its place among the takeover's devices, which the activities and the open items name it by. */
+  readonly index: number;
+  /** The name the remote shows for it; undefined where the configuration states none that could be read. */
+  readonly name: string | undefined;
+  /** How many codes the configuration holds for it. */
+  readonly codes: number;
+  /**
+   * The numbers its codes spell, each once, as `codeKey` writes one: what a choice of device is held against. Fewer
+   * than `codes` where two codes spell one number or a code's rhythm is not read as a frame; empty for a device that
+   * sends nothing.
+   */
+  readonly numbers: readonly string[];
+}
+```
+
+One device of a setup being taken over.
+
+### `TakeoverOpen`
+
+```ts
+type TakeoverOpen =
+  | { readonly need: 'choose-device'; readonly device: number }
+  | { readonly need: 'name-device'; readonly device: number }
+  | { readonly need: 'name-activity'; readonly activity: number };
+```
+
+One thing a takeover still needs of a person, a closed list an application words itself:
+
+* `choose-device`: which make and model the device is, chosen from a source of devices, or the statement that it
+  is none of them, after which it keeps its codes as they are;
+* `name-device` and `name-activity`: a name, where the configuration states none that could be read.
+
 ## The document toolkit
 
 Everything an application does to one remote's setup, as functions on the recipe that each return a new one, the questions it asks one, and the check that lists every problem without building. One namespace, `recipe`, so that its short names, `remove`, `move`, [`devices`](#devices), stand apart from the readers of a compiled configuration above. What is not built yet refuses by name, [`NotBuiltError`](#notbuilterror).
