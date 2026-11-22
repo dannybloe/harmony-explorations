@@ -256,8 +256,9 @@ R2 to R4, R83. A configuration read off a remote or built by us comes back as a 
   - [x] 14.1.6 The same on a Harmony 350, through its adoption record (`docs/test-notes/harmony-350.md`)
   - [x] 14.1.7 The same on a Harmony 300, through its adoption record (`docs/test-notes/harmony-300.md`)
 - [ ] 14.2 A configuration Logitech's software built taken over as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again (R83)
-  - [ ] 14.2.1 What a remote holds read as one function on every supported model: a configuration out of flash is read today; a Harmony Touch's documents and a Harmony 300 or 350's file are read inside an adoption only, and a pretend Touch or 300 or 350 offers no read
+  - [x] 14.2.1 What a remote holds read as one function, `readHeld`, on every model that gives its configuration back: a Harmony One, 600, 650 or 700 out of flash and a Harmony 300 or 350 as its file, on the cable and pretend; a pretend 300 or 350 gives its files and is adopted through them; a Harmony Touch is refused by name, 14.2.3
   - [ ] 14.2.2 What was read turned into a document as well as it can be, per model, saying what could not be taken over
+  - [ ] 14.2.3 A Harmony Touch gives no document back to a read: the one route that hands a stored one over is a resource put carrying no document, read in the firmware and never run on a unit (`reference/architectures/harmony-touch/api/README.md`), which changes the document's tag, reloads the engine and is refused by the request rail; whether that route is opened is a decision, then a run on the bench unit, and without it a Touch set made with Logitech's software is taken over only from what its adoption handed up
 
 ## 15. The Harmony Hub and the Harmony Elite
 

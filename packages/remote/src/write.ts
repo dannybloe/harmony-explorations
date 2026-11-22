@@ -61,6 +61,8 @@ export type { TouchAdoption, TouchAdoptionResult } from './adopttouch.ts';
 // refuses by name, as not built yet. The keeper is one kind per way the configuration reaches the remote:
 // `CompiledKeeper` for a write into flash, `FileKeeper` for a file put on the remote, `DocumentKeeper` for an
 // answered sync.
+// What a remote holds is read by one function whatever the model, `readHeld`, of a remote on the cable and of a pretend
+// one; it reads only, and stands here beside the pretend remote it reads, whose own module the sync is.
 // What a failed sync leaves a remote needing is a state of a closed list, `SYNC_STATES`, with what is true of the
 // remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence.
 // Whether that sync is there for a document's model is `syncIsBuilt`, asked before a sync is offered. A user's own
@@ -73,11 +75,14 @@ export {
   SYNC_ENDINGS,
   SYNC_STATES,
   adoptionAnswer,
+  pretendFileReader,
   pretendReader,
   pretendRemote,
   syncDocument,
   syncIsBuilt,
 } from './sync.ts';
+export { DocumentsNotReadError, readHeld } from './held.ts';
+export type { AttachedToRead, HeldConfiguration, ReadableRemote } from './held.ts';
 export type {
   AdoptedDocumentKeeper, AdoptedFileKeeper, AdoptedKeeper, AdoptedWriteModelName, AdoptionAnswer, AttachedRemote,
   CompiledKeeper, DocumentKeeper, FileKeeper, PretendFailure, PretendOptions, PretendRead, PretendRemote, RemoteKeeper,

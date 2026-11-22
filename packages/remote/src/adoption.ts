@@ -111,10 +111,10 @@ const NOT_ADOPTED_BECAUSE: Readonly<Record<string, string>> = {
 };
 
 /** The one file a Harmony 300 or 350 keeps its configuration in, and the one a record of either backs up. */
-const CONFIGURATION_FILE = '/cfg/usercfg';
+export const CONFIGURATION_FILE = '/cfg/usercfg';
 
 /** The end marker a read of the configuration file leaves off, `PTYY`, put back so the backup is a whole container. */
-const FILE_END_MARKER = new Uint8Array([0x50, 0x54, 0x59, 0x59]);
+export const FILE_END_MARKER = new Uint8Array([0x50, 0x54, 0x59, 0x59]);
 
 /**
  * Bytes a record holds: where on the remote they are, the bytes as base64, and the SHA-256 of the bytes as hex,
@@ -664,14 +664,51 @@ export async function adoptFileBasedRemote(transport: Transport): Promise<Adopti
  */
 export async function adoptFiles(read: (path: string) => Promise<Uint8Array>): Promise<AdoptionRecord> {
 
+  const { model, skin, architecture, firmware } = await readFileModel(read);
+
+  const unit = unitOf(await read('/sys/guid'));
+
+  const first = await readConfigurationFile(read);
+  const second = await readConfigurationFile(read);
+
+  if (!byteUtil.sameBytes(first, second)) throw readsDiffer();
+
+  return {
+    kind: ADOPTION_RECORD_KIND,
+    version: ADOPTION_RECORD_VERSION,
+    model,
+    skin,
+    architecture,
+    firmware,
+    unit,
+    backup: contentOf({ kind: 'file', path: CONFIGURATION_FILE }, first),
+  };
+
+}
+
+/** Which Harmony 300 or 350 a remote of the file based family says it is, `readFileModel`. */
+export interface FileModel {
+  readonly model: 'Harmony 300' | 'Harmony 350';
+  readonly skin: number;
+  readonly architecture: number;
+  /** The firmware build the identity file states, empty where it states none. */
+  readonly firmware: string;
+}
+
+/**
+ * **Which model a remote of the file based family is**, from its identity file, `/sys/sysinfo`, read through `read`:
+ * the model by the skin, held to the file family and to the architecture the remote states, before anything else is
+ * read. The Harmony Touch, the Elite and the hubs report a skin of no model read as a file, and are refused with
+ * `AdoptionError`, `model-not-built`, in the words that say why.
+ */
+export async function readFileModel(read: (path: string) => Promise<Uint8Array>): Promise<FileModel> {
+
   const sysinfo = parseSysInfo(Buffer.from(await read('/sys/sysinfo')).toString('ascii'));
   const field = (name: string): number => Number.parseInt(sysinfo.get(name) ?? '', 16);
   const architecture = field('arch');
   const stated = field('skin');
   const skin = Number.isNaN(stated) ? undefined : stated;
 
-  // The model by the skin, held to the file family and to the architecture the remote states, before anything else
-  // is read: the Harmony Touch, the Elite and the hubs report a skin of no model read as a file, and say why.
   const model = skin === undefined ? undefined : adoptableModelOf(skin);
   const family = model === undefined ? undefined : ADOPTABLE_MODELS[model];
 
@@ -679,46 +716,39 @@ export async function adoptFiles(read: (path: string) => Promise<Uint8Array>): P
     throw notAdoptedByARead(skin);
   }
 
-  const unit = unitOf(await read('/sys/guid'));
-
-  /** One read of the configuration file, its end marker put back and the whole held to the family's container rail. */
-  const readOnce = async (): Promise<Uint8Array> => {
-
-    const asRead = await read(CONFIGURATION_FILE);
-
-    if (asRead.length === 0) {
-      throw new ReadError(`${CONFIGURATION_FILE} is empty: the remote holds no configuration`);
-    }
-
-    const whole = byteUtil.concatBytes([asRead, FILE_END_MARKER]);
-
-    try {
-      assertFileFamilyContainer(whole);
-    } catch (error) {
-      if (!(error instanceof RailError)) throw error;
-      throw new ReadError(`${CONFIGURATION_FILE} is not a whole configuration: ${error.message}`);
-    }
-
-    return whole;
-
-  };
-
-  const first = await readOnce();
-  const second = await readOnce();
-
-  if (!byteUtil.sameBytes(first, second)) throw readsDiffer();
-
-  // Narrowed by the refusal above, which a `skin` of undefined cannot pass.
+  // Narrowed by the refusal above, which a `skin` of undefined and a model of another family cannot pass.
   return {
-    kind: ADOPTION_RECORD_KIND,
-    version: ADOPTION_RECORD_VERSION,
-    model,
+    model: model as FileModel['model'],
     skin: skin!,
     architecture,
     firmware: sysinfo.get('fw_ver') ?? '',
-    unit,
-    backup: contentOf({ kind: 'file', path: CONFIGURATION_FILE }, first),
   };
+
+}
+
+/**
+ * **One read of a Harmony 300 or 350's configuration file**, through `read`: its end marker, which a read of the file
+ * leaves off, put back, and the whole held to the family's container rail, so what comes back is a whole container.
+ * A file that is empty, or is not a whole configuration with its marker back, is a `ReadError`.
+ */
+export async function readConfigurationFile(read: (path: string) => Promise<Uint8Array>): Promise<Uint8Array> {
+
+  const asRead = await read(CONFIGURATION_FILE);
+
+  if (asRead.length === 0) {
+    throw new ReadError(`${CONFIGURATION_FILE} is empty: the remote holds no configuration`);
+  }
+
+  const whole = byteUtil.concatBytes([asRead, FILE_END_MARKER]);
+
+  try {
+    assertFileFamilyContainer(whole);
+  } catch (error) {
+    if (!(error instanceof RailError)) throw error;
+    throw new ReadError(`${CONFIGURATION_FILE} is not a whole configuration: ${error.message}`);
+  }
+
+  return whole;
 
 }
 

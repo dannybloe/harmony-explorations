@@ -67,11 +67,10 @@
  * way. A Touch adds one phase, `hand-over`, and reports no progress, since nothing it reports gives a total; the
  * pretend remote of a Touch reports the same.
  *
- * **Reading.** The read of a remote an application has today is the read of a configuration out of flash,
- * `readConfig` on `@freeharmony-sdk/remote`'s main entry, which a `ConfigReader` and a `RemoteProfile` serve. A pretend remote
- * of a model that read serves offers both, `pretendReader`, over what it holds. A Harmony Touch's documents have no
- * read of their own on any entry yet, so a pretend Touch offers none either, and a pretend Harmony 300 or 350 offers no
- * read of its file.
+ * **Reading.** What a remote holds is read by `readHeld`, `held.ts`, whatever the model: a configuration out of flash
+ * through `readConfig`, which a `ConfigReader` and a `RemoteProfile` serve, and a Harmony 300 or 350's file through
+ * the file protocol's read only route. A pretend remote offers both, `pretendReader` and `pretendFileReader`, over what
+ * it holds. A Harmony Touch's documents are given back by no read, so a pretend Touch offers none either.
  */
 import { randomBytes } from 'node:crypto';
 
@@ -106,6 +105,8 @@ import {
   ADOPTABLE_MODELS,
   bytesOfContent,
   documentsOf,
+  CONFIGURATION_FILE,
+  FILE_END_MARKER,
   heldBy,
   modelNameOfSkin,
   modelNotAdoptedBecause,
@@ -1808,8 +1809,8 @@ async function syncPretend(request: SyncRequest, remote: PretendRemote, way: Syn
  * from what the pretend remote holds. The read itself is `readConfig`'s, so its progress, its retries and its checks
  * are a real read's; a remote holding none of ours reads as erased and is refused by the same check as a remote that
  * holds no configuration. Refused, as `profileFor` refuses a product id, for a model the read of a configuration does
- * not serve: a Harmony Touch, whose documents no entry reads yet, and the Harmony 300 and 350. That refusal is a thrown
- * `ReadError`.
+ * not serve: a Harmony Touch, whose documents no read gives back, and the Harmony 300 and 350, whose file is read
+ * through `pretendFileReader`. That refusal is a thrown `ReadError`.
  *
  * @privateRemarks
  * R80.
@@ -1850,6 +1851,45 @@ export function pretendReader(remote: PretendRemote): PretendRead {
     },
   };
   return { reader, profile };
+}
+
+/**
+ * **A read of a pretend Harmony 300 or 350**, as the adoption and the read of what a remote holds take one: a
+ * function that gives a file by its path, serving the three a read asks for from what the pretend remote holds. The
+ * identity file states the model's architecture and the skin and no firmware build; `/sys/guid` is the identity block
+ * the pretend remote was made with; and the configuration file is what it holds without its end marker, as a read of
+ * the file leaves it off, and empty where it holds none. Any other path is refused, as the file protocol's own list
+ * refuses one. A read told to fail, `PretendOptions.failIn` of `read`, stops answering at the configuration file,
+ * once. Refused with `ReadError` for a pretend remote of any other model.
+ *
+ * @privateRemarks
+ * R80.
+ */
+export function pretendFileReader(remote: PretendRemote): (path: string) => Promise<Uint8Array> {
+  const state = stateOf(remote);
+  if (wayOf(remote.model) !== 'file') {
+    throw new ReadError(`a ${remote.model.name} keeps its configuration in no file: only a Harmony 300 or 350 is read as one`);
+  }
+  return async (path) => {
+    await pause(state);
+    if (path === '/sys/sysinfo') {
+      // The architecture every remote of the model states, by the adoption's own table, which `wayOf` has held the
+      // model to above.
+      const architecture = ADOPTABLE_MODELS[remote.model.name as 'Harmony 300' | 'Harmony 350'].architecture;
+      const lines = [`arch ${architecture.toString(16)}`, `skin ${state.skin.toString(16)}`];
+      return new TextEncoder().encode(`${lines.join('\n')}\n`);
+    }
+    if (path === '/sys/guid') return Uint8Array.from(state.identity);
+    if (path === CONFIGURATION_FILE) {
+      if (state.failIn === 'read') {
+        state.failIn = undefined;
+        throw new Error('the remote stopped answering');
+      }
+      const held = state.region;
+      return held === undefined ? new Uint8Array(0) : held.slice(0, held.length - FILE_END_MARKER.length);
+    }
+    throw new ReadError(`a pretend ${remote.model.name} gives no file ${path}`);
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------

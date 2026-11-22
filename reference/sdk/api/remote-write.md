@@ -256,7 +256,7 @@ Uses [`TouchSyncOptions`](remote-types.md#touchsyncoptions), [`Transport`](usb.m
 
 ## Syncing a document
 
-The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), a Harmony 300 or 350, over `writeFileFamilyConfiguration` on `@freeharmony-sdk/usb/write`, and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one kind per way the configuration reaches the remote: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`FileKeeper`](#filekeeper) for a file put on the remote, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered. A user's own remote is synced through its adoption record, [`AdoptedKeeper`](#adoptedkeeper), for a Harmony 300 or 350 [`AdoptedFileKeeper`](#adoptedfilekeeper), or for a Harmony Touch [`AdoptedDocumentKeeper`](#adopteddocumentkeeper), and every such sync ends with the record to keep; which models are written that way is [`ADOPTED_WRITE_MODELS`](#adopted_write_models), and whether a remote can be adopted and written, and why not, is [`adoptionAnswer`](#adoptionanswer), asked before trying.
+The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), a Harmony 300 or 350, over `writeFileFamilyConfiguration` on `@freeharmony-sdk/usb/write`, and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one kind per way the configuration reaches the remote: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`FileKeeper`](#filekeeper) for a file put on the remote, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a remote holds is read by one function whatever the model, [`readHeld`](#readheld), of a remote on the cable and of a pretend one; it reads only, and stands here beside the pretend remote it reads, whose own module the sync is. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered. A user's own remote is synced through its adoption record, [`AdoptedKeeper`](#adoptedkeeper), for a Harmony 300 or 350 [`AdoptedFileKeeper`](#adoptedfilekeeper), or for a Harmony Touch [`AdoptedDocumentKeeper`](#adopteddocumentkeeper), and every such sync ends with the record to keep; which models are written that way is [`ADOPTED_WRITE_MODELS`](#adopted_write_models), and whether a remote can be adopted and written, and why not, is [`adoptionAnswer`](#adoptionanswer), asked before trying.
 
 ### `ADOPTED_WRITE_MODELS`
 
@@ -461,6 +461,27 @@ A remote found on the cable, [`listHarmony`](usb.md#listharmony), with what its 
 
 Uses [`FoundRemote`](usb.md#foundremote), [`RemoteKeeper`](#remotekeeper).
 
+### `AttachedToRead`
+
+```ts
+interface AttachedToRead {
+  readonly kind: 'attached';
+  readonly found: FoundRemote;
+  /**
+   * Open a remote whose configuration is in flash; absent, the one found is opened through `openHarmony`. A test
+   * hands in a stand in. The remote is closed when the read ends, however it ends.
+   */
+  readonly openFlash?: () => Promise<ConfigReader & { close(): Promise<void> }>;
+  /** Open a remote of the file based family; absent, the one found is opened through the file protocol's guard. */
+  readonly openFile?: () => Promise<Transport>;
+}
+```
+
+A remote found on the cable, [`listHarmony`](usb.md#listharmony) or [`listFileBasedRemotes`](usb.md#listfilebasedremotes), to be read. Which way it is read is taken
+from its product id, and which model it is from what the remote itself says once it is opened.
+
+Uses [`FoundRemote`](usb.md#foundremote), [`ConfigReader`](remote.md#configreader), [`Transport`](usb.md#transport).
+
 ### `CompiledKeeper`
 
 ```ts
@@ -530,6 +551,20 @@ remote hands up in it, before the next step: that is this path's journal of cont
 
 Uses [`TouchSet`](#touchset), [`Transport`](usb.md#transport).
 
+### `DocumentsNotReadError`
+
+```ts
+class DocumentsNotReadError extends ReadError {
+  constructor(model: string);
+}
+```
+
+The refusal of a remote whose configuration is documents it does not give back, a Harmony Touch: a [`ReadError`](remote.md#readerror), so
+a caller that handles a read that cannot go on handles this one, and a class of its own, so a caller that offers
+the adoption record's contents in its place can tell it apart.
+
+Uses [`ReadError`](remote.md#readerror).
+
 ### `FileKeeper`
 
 ```ts
@@ -559,6 +594,35 @@ unit's record, and the copy of the file the remote holds, which is both the back
 compared with before the open for writing erases it, `judgeCurrentContent`.
 
 Uses [`FileFamilyUnit`](usb-types.md#filefamilyunit), [`Transport`](usb.md#transport).
+
+### `HeldConfiguration`
+
+```ts
+interface HeldConfiguration {
+  readonly kind: 'configuration';
+  /**
+   * The model by the libraries' name, from the skin the remote states; undefined for a skin of no model the
+   * libraries name, whose configuration is read all the same.
+   */
+  readonly model: string | undefined;
+  /** The skin the remote states for itself. */
+  readonly skin: number;
+  /** The architecture the remote states for itself. */
+  readonly architecture: number;
+  /** How the remote keeps it: in flash, or as a file. */
+  readonly kept: 'flash' | 'file';
+  /** The container whole, its end marker included. */
+  readonly bytes: Uint8Array;
+  /** Our record where the configuration carries one, as `ConfigRead.record`. */
+  readonly record: OurRecord | undefined;
+  /** Why a record marked as ours could not be read, as `ConfigRead.recordUnreadable`. */
+  readonly recordUnreadable: string | undefined;
+}
+```
+
+A whole configuration a remote holds, as [`readHeld`](#readheld) gives it.
+
+Uses [`OurRecord`](config.md#ourrecord-type).
 
 ### `PretendFailure`
 
@@ -600,6 +664,22 @@ pretend remote is made of withholds one.
 A phase a model's sync does not have is never entered, so failing in it fails nothing.
 
 Uses [`SyncPhase`](#syncphase).
+
+### `pretendFileReader`
+
+```ts
+function pretendFileReader(remote: PretendRemote): (path: string) => Promise<Uint8Array>
+```
+
+**A read of a pretend Harmony 300 or 350**, as the adoption and the read of what a remote holds take one: a
+function that gives a file by its path, serving the three a read asks for from what the pretend remote holds. The
+identity file states the model's architecture and the skin and no firmware build; `/sys/guid` is the identity block
+the pretend remote was made with; and the configuration file is what it holds without its end marker, as a read of
+the file leaves it off, and empty where it holds none. Any other path is refused, as the file protocol's own list
+refuses one. A read told to fail, [`PretendOptions.failIn`](#pretendoptions) of `read`, stops answering at the configuration file,
+once. Refused with [`ReadError`](remote.md#readerror) for a pretend remote of any other model.
+
+Uses [`PretendRemote`](#pretendremote-type).
 
 ### `PretendOptions`
 
@@ -674,8 +754,8 @@ A read of a pretend remote: what [`readConfig`](remote.md#readconfig) takes, a r
 from what the pretend remote holds. The read itself is [`readConfig`](remote.md#readconfig)'s, so its progress, its retries and its checks
 are a real read's; a remote holding none of ours reads as erased and is refused by the same check as a remote that
 holds no configuration. Refused, as [`profileFor`](remote.md#profilefor) refuses a product id, for a model the read of a configuration does
-not serve: a Harmony Touch, whose documents no entry reads yet, and the Harmony 300 and 350. That refusal is a thrown
-[`ReadError`](remote.md#readerror).
+not serve: a Harmony Touch, whose documents no read gives back, and the Harmony 300 and 350, whose file is read
+through [`pretendFileReader`](#pretendfilereader). That refusal is a thrown [`ReadError`](remote.md#readerror).
 
 Uses [`PretendRemote`](#pretendremote-type), [`PretendRead`](#pretendread).
 
@@ -716,6 +796,32 @@ A pretend remote of a model, holding the configuration built from `options.holds
 `stepMs`.
 
 Uses [`PretendOptions`](#pretendoptions), [`PretendRemote`](#pretendremote-type).
+
+### `ReadableRemote`
+
+```ts
+type ReadableRemote = AttachedToRead | PretendRemote;
+```
+
+The remote a read is asked of: one found on the cable or a pretend one.
+
+Uses [`AttachedToRead`](#attachedtoread), [`PretendRemote`](#pretendremote-type).
+
+### `readHeld`
+
+```ts
+async function readHeld(remote: ReadableRemote, options: ReadOptions = {}): Promise<HeldConfiguration>
+```
+
+**Read what a remote holds**: its configuration whole, checked, with the model it says it is. A remote on the cable
+is opened, read and closed; a pretend one is read from what it holds. `options` are a read's, [`ReadOptions`](remote.md#readoptions): the
+progress and the retries of a read out of flash, and for a file one progress report once it is in hand.
+
+Throws [`ReadError`](remote.md#readerror) for a remote the read does not know, one that holds no configuration, and a configuration whose
+own checks fail; [`DocumentsNotReadError`](#documentsnotreaderror), a [`ReadError`](remote.md#readerror), for a Harmony Touch; and [`AdoptionError`](remote-adopt.md#adoptionerror) with
+`model-not-built` for a remote of the file based family that is neither a Harmony 300 nor a 350.
+
+Uses [`ReadableRemote`](#readableremote), [`ReadOptions`](remote.md#readoptions), [`HeldConfiguration`](#heldconfiguration).
 
 ### `RemoteKeeper`
 

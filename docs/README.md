@@ -576,7 +576,10 @@ packages/remote/                TS: read a config off a remote and file it, read
                                 pretended, through the same stages an attached sync goes through,
                                 so its events and outcomes are the real path's,
                                 `test/write/pretend-against-attached.test.ts`; `pretendReader`
-                                hands `readConfig` a reader over what it holds; and so is a sync
+                                hands `readConfig` a reader over what it holds, `pretendFileReader`
+                                a pretend Harmony 300 or 350's files, and `readHeld` in
+                                `src/held.ts` reads what any remote holds, on the cable or
+                                pretend, `test/read/held.test.ts`; and so is a sync
                                 to an attached Harmony One, 600, 650
                                 or 700, which hands the built configuration to
                                 `writeConfiguration` with the keeper's records of the unit and

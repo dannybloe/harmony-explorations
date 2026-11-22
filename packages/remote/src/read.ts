@@ -380,7 +380,7 @@ export async function readConfig(
  * does not parse carries no record this can find, so it reads as none: the read's own closures have judged the bytes
  * already, and whether the codec reads every architecture is not this function's question.
  */
-function recordOf(bytes: Uint8Array): { readonly record: OurRecord | undefined; readonly recordUnreadable: string | undefined } {
+export function recordOf(bytes: Uint8Array): { readonly record: OurRecord | undefined; readonly recordUnreadable: string | undefined } {
 
   let c: Container;
   try {

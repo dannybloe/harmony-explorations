@@ -1,0 +1,137 @@
+/**
+ * **What a remote holds is read by one function whatever the model**, `readHeld`: a configuration out of flash and a
+ * Harmony 300 or 350's file come back as the same thing, a whole container with the model the remote says it is, from
+ * a remote on the cable and from a pretend one alike; and a Harmony Touch, whose documents no read gives back, is
+ * refused by name. No remote is touched by any of this: the remotes on the cable are the stand ins of the write
+ * tests, and every identity is made up.
+ *
+ * **What is claimed.**
+ *
+ * * A pretend Harmony One, a pretend Harmony 350 and a pretend Harmony 300 each read as the configuration their
+ *   document builds to, byte for byte, with our record giving the document back. **The control** is the build itself:
+ *   the bytes compared are built here, apart from the pretend remote, at the moment it builds at.
+ * * A pretend Harmony 350 is adopted through its files, as one on the cable is, which nothing offered before a
+ *   pretend remote gave its files.
+ * * A remote on the cable is opened, read and closed, by either way, and closed when the read fails too.
+ * * A Harmony Touch, pretend or on the cable, is refused with `DocumentsNotReadError`, on the cable after its
+ *   identity file alone; a remote that holds nothing and a read that stops are a `ReadError` that is not that one.
+ *
+ * **What is not claimed.** Anything a remote does: that is the bench's to show.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+import { buildFromRecipe, recipe } from '@freeharmony-sdk/config/node';
+import { FakeFileRemote } from '@freeharmony-sdk/testkit/fake-file-remote';
+import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
+import { CONFIG_REGION_BASE } from '@freeharmony-sdk/usb/rails';
+
+import { adoptFiles, bytesOfContent } from '../../src/adoption.ts';
+import { ReadError } from '../../src/index.ts';
+import { DocumentsNotReadError, pretendFileReader, pretendRemote, readHeld } from '../../src/write.ts';
+import { FakeClassicRemote, identityFor } from '../write/fake-classic-remote.ts';
+
+const ONE = { name: 'Harmony One', skin: 54 };
+const H350 = { name: 'Harmony 350' };
+const H300 = { name: 'Harmony 300' };
+const TOUCH = { name: 'Harmony Touch' };
+
+/** The moment a pretend remote builds what it is made holding, where it is given none. */
+const HELD_AT = '2026-01-01T00:00:00';
+
+/** What a document builds to, apart from any pretend remote. */
+function built(model: { readonly name: string; readonly skin?: number }): Uint8Array {
+  const result = buildFromRecipe(recipe.create(model), { builtAt: HELD_AT });
+  assert.equal(result.kind, 'configuration');
+  return (result as { bytes: Uint8Array }).bytes;
+}
+
+/** A remote found on the cable, by its product id. */
+const found = (productId: number) => ({
+  vendorId: 0x046d, productId, path: undefined, product: undefined, manufacturer: undefined, release: undefined,
+});
+
+test('a pretend Harmony One reads as the configuration its document builds to, with the document in our record', async () => {
+  const document = recipe.create(ONE);
+  const progress: number[] = [];
+  const held = await readHeld(pretendRemote({ model: ONE, holds: document }), { onProgress: (p) => progress.push(p.done) });
+  assert.deepEqual([held.kind, held.model, held.skin, held.architecture, held.kept], ['configuration', 'Harmony One', 54, 12, 'flash']);
+  assert.deepEqual(held.bytes, built(ONE));
+  assert.deepEqual(held.record?.document, JSON.parse(JSON.stringify(document)));
+  assert.equal(progress.at(-1), held.bytes.length);
+});
+
+for (const [model, skin] of [[H350, 0x68], [H300, 79]] as const) {
+  test(`a pretend ${model.name} reads as the file its document builds to, whole with its end marker`, async () => {
+    const document = recipe.create(model);
+    const progress: number[] = [];
+    const held = await readHeld(pretendRemote({ model, holds: document }), { onProgress: (p) => progress.push(p.done) });
+    assert.deepEqual([held.kind, held.model, held.skin, held.architecture, held.kept], ['configuration', model.name, skin, 16, 'file']);
+    assert.deepEqual(held.bytes, built(model));
+    assert.deepEqual(held.record?.document, JSON.parse(JSON.stringify(document)));
+    assert.deepEqual(progress, [held.bytes.length]);
+  });
+}
+
+test('a pretend Harmony 350 is adopted through its files, and two of them are two units', async () => {
+  const first = await adoptFiles(pretendFileReader(pretendRemote({ model: H350, holds: recipe.create(H350) })));
+  const second = await adoptFiles(pretendFileReader(pretendRemote({ model: H350, holds: recipe.create(H350) })));
+  assert.deepEqual([first.model, first.architecture, first.backup.kind], ['Harmony 350', 16, 'file']);
+  assert.deepEqual(bytesOfContent(first.backup), built(H350));
+  assert.notEqual(first.unit, second.unit);
+});
+
+test('a pretend remote that holds nothing, and a read that stops, are a ReadError; the read after the stop is whole', async () => {
+  for (const model of [ONE, H350]) {
+    await assert.rejects(readHeld(pretendRemote({ model })), (error) => error instanceof ReadError && !(error instanceof DocumentsNotReadError));
+    const stops = pretendRemote({ model, holds: recipe.create(model), failIn: 'read' });
+    await assert.rejects(readHeld(stops));
+    assert.deepEqual((await readHeld(stops)).bytes, built(model));
+  }
+});
+
+test('a pretend file reader is a Harmony 300 or 350\'s alone, and gives no file but the three a read asks for', async () => {
+  assert.throws(() => pretendFileReader(pretendRemote({ model: ONE })), ReadError);
+  assert.throws(() => pretendFileReader(pretendRemote({ model: TOUCH })), ReadError);
+  await assert.rejects(pretendFileReader(pretendRemote({ model: H350 }))('/sys/reboot'), ReadError);
+});
+
+test('a Harmony One on the cable is opened, read and closed, and closed when the read fails', async () => {
+  const bytes = built(ONE);
+  const flash = new Uint8Array(NOMINAL_FLASH_SIZE[12]!).fill(0xff);
+  flash.set(bytes, CONFIG_REGION_BASE[12]!);
+  const remote = new FakeClassicRemote({ architecture: 12, firmware: 0x34, flash, identity: identityFor(1), skin: 54 });
+  const held = await readHeld({ kind: 'attached', found: found(0xc121), openFlash: async () => remote });
+  assert.deepEqual([held.model, held.kept], ['Harmony One', 'flash']);
+  assert.deepEqual(held.bytes, bytes);
+  assert.equal(remote.closed, true);
+
+  const empty = new FakeClassicRemote({
+    architecture: 12, firmware: 0x34, flash: new Uint8Array(NOMINAL_FLASH_SIZE[12]!).fill(0xff), identity: identityFor(1), skin: 54,
+  });
+  await assert.rejects(readHeld({ kind: 'attached', found: found(0xc121), openFlash: async () => empty }), ReadError);
+  assert.equal(empty.closed, true);
+});
+
+test('a product the read knows no base for is refused before anything is opened', async () => {
+  let opened = 0;
+  const openFlash = async (): Promise<never> => { opened += 1; throw new Error('opened'); };
+  await assert.rejects(readHeld({ kind: 'attached', found: found(0xc11f), openFlash }), ReadError);
+  assert.equal(opened, 0);
+});
+
+test('a Harmony 350 on the cable is read as its file, and a Harmony Touch is refused on its identity file alone', async () => {
+  const bytes = built(H350);
+  const h350 = new FakeFileRemote({ sysinfo: 'arch 10\nskin 68\nfw_ver 1.4.0\nlink_packet_length 64\n', guid: identityFor(3), usercfg: bytes });
+  const held = await readHeld({ kind: 'attached', found: found(0xc124), openFile: async () => h350 });
+  assert.deepEqual([held.model, held.skin, held.kept], ['Harmony 350', 0x68, 'file']);
+  assert.deepEqual(held.bytes, bytes);
+
+  const touch = new FakeFileRemote({ sysinfo: 'arch 11\nskin 63\nfw_ver 4.15.330\n', guid: identityFor(4), usercfg: new Uint8Array(0) });
+  await assert.rejects(readHeld({ kind: 'attached', found: found(0xc12b), openFile: async () => touch }), DocumentsNotReadError);
+});
+
+test('a pretend Harmony Touch is refused by name, with nothing read', async () => {
+  await assert.rejects(readHeld(pretendRemote({ model: TOUCH })), (error) => error instanceof DocumentsNotReadError
+    && /adoption record/.test((error as Error).message));
+});

@@ -18,14 +18,14 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 
 /** The write subpath: the names that exist at run time. */
 const WRITE_VALUES = [
-  'ADOPTED_CONFIG_WRITE_MODELS', 'ADOPTED_WRITE_MODELS', 'CONFIG_WRITE_MODELS', 'CONFIG_WRITE_UNITS', 'ConfigWriteRefusal', 'ConfigWriteStopped', 'RECOVERY', 'SYNC_ENDINGS', 'SYNC_LINES', 'SYNC_STATES', 'TOUCH_SYNC_UNITS',
-  'adoptTouch', 'adoptionAnswer', 'answerTouchSync', 'assertTouchSyncAllowed', 'prepareSet', 'pretendReader', 'pretendRemote', 'syncDocument', 'syncIsBuilt', 'writeConfiguration',
+  'ADOPTED_CONFIG_WRITE_MODELS', 'ADOPTED_WRITE_MODELS', 'CONFIG_WRITE_MODELS', 'CONFIG_WRITE_UNITS', 'ConfigWriteRefusal', 'ConfigWriteStopped', 'DocumentsNotReadError', 'RECOVERY', 'SYNC_ENDINGS', 'SYNC_LINES', 'SYNC_STATES', 'TOUCH_SYNC_UNITS',
+  'adoptTouch', 'adoptionAnswer', 'answerTouchSync', 'assertTouchSyncAllowed', 'prepareSet', 'pretendFileReader', 'pretendReader', 'pretendRemote', 'readHeld', 'syncDocument', 'syncIsBuilt', 'writeConfiguration',
 ];
 
 /** The write subpath: the types and interfaces, which only the source shows. */
 const WRITE_TYPES = [
-  'AdoptedConfigWrite', 'AdoptedConfigWriteModelName', 'AdoptedDocumentKeeper', 'AdoptedFileKeeper', 'AdoptedKeeper', 'AdoptedUnit', 'AdoptedWriteModelName', 'AdoptionAnswer', 'AttachedRemote', 'CompiledKeeper', 'ConfigWrite', 'ConfigWriteModel', 'ConfigWriteModelName', 'ConfigWriteResult', 'ConfigWriteStamp',
-  'ConfigWriteStep', 'ConfigWriteUnit', 'ConfigWriteUnitLabel', 'DocumentKeeper', 'FileKeeper', 'PretendFailure', 'PretendOptions', 'PretendRead', 'PretendRemote', 'RemoteKeeper', 'SetAnswer', 'SyncAttention', 'SyncEnding', 'SyncEvent',
+  'AdoptedConfigWrite', 'AdoptedConfigWriteModelName', 'AdoptedDocumentKeeper', 'AdoptedFileKeeper', 'AdoptedKeeper', 'AdoptedUnit', 'AdoptedWriteModelName', 'AdoptionAnswer', 'AttachedRemote', 'AttachedToRead', 'CompiledKeeper', 'ConfigWrite', 'ConfigWriteModel', 'ConfigWriteModelName', 'ConfigWriteResult', 'ConfigWriteStamp',
+  'ConfigWriteStep', 'ConfigWriteUnit', 'ConfigWriteUnitLabel', 'DocumentKeeper', 'FileKeeper', 'HeldConfiguration', 'PretendFailure', 'PretendOptions', 'PretendRead', 'PretendRemote', 'ReadableRemote', 'RemoteKeeper', 'SetAnswer', 'SyncAttention', 'SyncEnding', 'SyncEvent',
   'SyncOutcome', 'SyncPhase', 'SyncRemote', 'SyncRequest', 'SyncState', 'TouchAdoption', 'TouchAdoptionResult', 'TouchSet', 'TouchSyncMode', 'TouchSyncOutcome', 'TouchSyncRun', 'UnitRecords',
 ];
 

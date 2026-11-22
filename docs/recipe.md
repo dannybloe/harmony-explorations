@@ -407,8 +407,16 @@ is not built yet, so the remote is sent nothing more. No message names a command
 switch of this repository: a rail that refuses for a switch not set is reported in words of its own, its own words
 kept in the journal, and the bench's scripts word their commands from the state. A pretend Harmony Touch also takes
 `powerSource`, which refuses a sync on anything but `usb` as the remote's own check does, and `aborts`, the remote's
-own abort. A Harmony Touch's documents have no read on any entry yet, so `pretendReader` refuses a Touch, as it
-refuses every model the read of a configuration does not serve.
+own abort.
+
+**What a remote holds is read by one function whatever the model**, `readHeld` on `@freeharmony-sdk/remote/write`,
+of a remote found on the cable, `{ kind: 'attached', found }`, or a pretend one: a Harmony One, 600, 650 or 700's
+configuration out of flash and a Harmony 300 or 350's file come back as the same thing, the container whole, with the
+model the remote says it is and our record where it carries one. It sends reads only. A Harmony Touch is refused by
+name, `DocumentsNotReadError`: its documents are given back by no read, and what it holds is known from the syncs
+that delivered it, which its adoption record keeps. Underneath, `pretendReader` serves `readConfig` for a model whose
+configuration is in flash and `pretendFileReader` gives a pretend Harmony 300 or 350's files, which `adoptFiles`
+adopts it through.
 
 **An activity left out is said, not silently missing**, R92, decision 44. `buildFromRecipe` answers `leftOut`, each
 activity it left out by id, name and `reason`, `switched-off` or `no-device`, in the document's order, on every model,
