@@ -41,7 +41,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { buildFromRecipe, ComposeError, harmonyTouch, NotBuiltError, recipe } from '../../src/node.ts';
+import {
+  buildFromRecipe, capabilitiesOf, carriesWhiteText, ComposeError, contrastWithWhite, encodePng, harmonyTouch, NotBuiltError, recipe,
+} from '../../src/node.ts';
 import { TOUCH_SETTINGS } from '../../src/families/harmony-touch/settings.ts';
 import { ONE } from '../../src/families/harmony-one/index.ts';
 import { ONE_SETTINGS } from '../../src/families/harmony-one/settings.ts';
@@ -99,9 +101,96 @@ test('a Harmony Touch document builds with no setting stated, some or all: the f
   assert.deepEqual([read.screenTimeout.value, read.screenBrightness.value, read.screenLock.value], [30, 85, true]);
 });
 
+test('a background colour a document states is what the background is drawn as: Settings names a picture of its own, and the two pictures delivered are that colour alone', () => {
+
+  /** The names Settings gives the background, and the pictures a build delivers. */
+  const built = (document: Recipe) => {
+    const out = buildFromRecipe(document, SOURCES) as Extract<ReturnType<typeof buildFromRecipe>, { kind: 'documents' }>;
+    const rows = out.documents.Settings!.Settings as { Name: string; Values: string[] }[];
+    return {
+      named: ['UserImages', 'BackgroundImage'].map((name) => rows.find((row) => row.Name === name)!.Values[0]!),
+      pictures: out.pictures as readonly { uri: string; png: Uint8Array }[],
+    };
+  };
+
+  /** A picture of one colour, drawn here by the encoder alone: what the build's is held to, byte for byte. */
+  const plain = (width: number, height: number, [r, g, b]: readonly number[]): Uint8Array => {
+    const rgba = new Uint8Array(width * height * 4);
+    for (let at = 0; at < rgba.length; at += 4) rgba.set([r!, g!, b!, 255], at);
+    return encodePng(width, height, rgba, 4);
+  };
+
+  const ours = built(touchWith(undefined));
+  const blue = built(touchWith({ BackgroundColour: '#102040' }));
+  const green = built(touchWith({ BackgroundColour: '#0A3D1E' }));
+
+  // The screen's picture at 240 by 320 and its twin at 60 by 80, each the colour alone.
+  assert.deepEqual(blue.pictures.map((one) => Buffer.from(one.png)), [plain(240, 320, [0x10, 0x20, 0x40]), plain(60, 80, [0x10, 0x20, 0x40])].map((one) => Buffer.from(one)));
+  assert.deepEqual(green.pictures.map((one) => Buffer.from(one.png)), [plain(240, 320, [0x0a, 0x3d, 0x1e]), plain(60, 80, [0x0a, 0x3d, 0x1e])].map((one) => Buffer.from(one)));
+
+  // Settings names the picture delivered, both rows the same name, and the addresses end in it and in its twin's.
+  for (const one of [ours, blue, green]) {
+    assert.equal(one.named[0], one.named[1]);
+    assert.ok(one.pictures[0]!.uri.endsWith(`/${one.named[0]}`));
+    assert.ok(one.pictures[1]!.uri.endsWith(`/${one.named[0]!.replace(/\.png$/, '_small.png')}`));
+  }
+
+  // Each colour is a picture of its own, and none is the picture of ours: the control, that a colour changes anything.
+  assert.equal(new Set([ours.named[0], blue.named[0], green.named[0]]).size, 3);
+  assert.notDeepEqual(Buffer.from(ours.pictures[0]!.png), Buffer.from(blue.pictures[0]!.png));
+
+  // Nothing else of the six documents moves with the colour.
+  const six = (document: Recipe) => (buildFromRecipe(document, SOURCES) as Json).documents;
+  const { Settings: _a, ...restOurs } = six(touchWith(undefined));
+  const { Settings: _b, ...restBlue } = six(touchWith({ BackgroundColour: '#102040' }));
+  assert.deepEqual(restBlue, restOurs);
+
+});
+
+test('a colour too light for white text is refused by the change in words that say how light, and a dark one is taken; the question an application asks while a person picks says the same', () => {
+
+  const document = touchWith(undefined);
+
+  assert.equal(recipe.setSetting(document, 'BackgroundColour', '#102040').document.settings!['BackgroundColour'], '#102040');
+  assert.throws(
+    () => recipe.setSetting(document, 'BackgroundColour', '#ffff00'),
+    /BackgroundColour: #ffff00 is too light for the white text a Harmony Touch draws on its background, a contrast of 1\.1 to 1 where 4\.5 to 1 is the least taken/,
+  );
+  assert.throws(() => recipe.setSetting(document, 'BackgroundColour', 'blue'), /BackgroundColour takes a colour written #rrggbb/);
+
+  // The measure: white on white 1 to 1, white on black 21 to 1, and the line between taken and refused at 4.5.
+  assert.equal(contrastWithWhite('#ffffff'), 1);
+  assert.equal(contrastWithWhite('#000000'), 21);
+  assert.deepEqual(['#767676', '#777777'].map((colour) => [carriesWhiteText(colour), contrastWithWhite(colour)!.toFixed(2)]), [[true, '4.54'], [false, '4.48']]);
+  assert.deepEqual(['#102040', '#ffff00', 'blue', '#12345'].map((colour) => carriesWhiteText(colour)), [true, false, false, false]);
+
+  // The least contrast is a value handed in: the same grey passes at 4 to 1 and fails at 7 to 1. And the figure the
+  // change refuses by is the one the model's capabilities state, so an application's picker and the change agree.
+  assert.deepEqual([4, 4.5, 7].map((least) => carriesWhiteText('#777777', least)), [true, false, false]);
+  assert.deepEqual([4, 4.5, 7].map((least) => carriesWhiteText('#595959', least)), [true, true, true]);
+  const stated = capabilitiesOf('harmony-touch')!.properties.textOnBackground!;
+  assert.deepEqual(stated, { colour: 'white', leastContrast: 4.5 });
+  for (const colour of ['#767676', '#777777', '#102040', '#ffff00']) {
+    let taken = true;
+    try { recipe.setSetting(document, 'BackgroundColour', colour); } catch { taken = false; }
+    assert.equal(taken, carriesWhiteText(colour, stated.leastContrast), colour);
+  }
+
+  // A model whose family states no colour has no such setting.
+  assert.throws(() => recipe.setSetting(referenceWith('one-empty', undefined), 'BackgroundColour', '#102040'), /has no setting BackgroundColour/);
+
+});
+
 test('settings answers every row the build writes, the default where none is stated and the person\'s value where one is, text read as what it means', () => {
   const answers = recipe.settings(touchWith(undefined));
-  assert.deepEqual(answers.map((one) => [one.name, one.value, one.isDefault, one.default]), TOUCH_SETTINGS.rows.map((row) => [row.name, row.default, true, row.default]));
+  // Every row with its default, and after them the background's colour, which has no value while none is stated.
+  assert.deepEqual(answers.map((one) => [one.name, one.value, one.isDefault, one.default]), [
+    ...TOUCH_SETTINGS.rows.map((row) => [row.name, row.default, true, row.default]),
+    ['BackgroundColour', undefined, true, undefined],
+  ]);
+  assert.deepEqual(answers.at(-1)!.takes, { kind: 'colour' });
+  const coloured = recipe.settings(touchWith({ BackgroundColour: '#102040' })).at(-1)!;
+  assert.deepEqual([coloured.value, coloured.isDefault, coloured.default], ['#102040', false, undefined]);
   assert.deepEqual(answers.find((one) => one.name === 'ScreenTimeout')!.takes, { kind: 'whole number', min: 1, max: 30 });
   assert.deepEqual(answers.find((one) => one.name === 'EditLock')!.takes, { kind: 'yes or no', choices: [true, false] });
   // Stated: as text and as a value, and one equal to its default, which is still the person's.
@@ -113,7 +202,7 @@ test('settings answers every row the build writes, the default where none is sta
   // A value the build refuses is answered as the document states it, and a setting the model does not have is not
   // answered at all: `check` lists both.
   const wrong = recipe.settings(touchWith({ ScreenTimeout: 0, TouchSound: true }));
-  assert.deepEqual([wrong.length, wrong.find((one) => one.name === 'ScreenTimeout')!.value], [7, 0]);
+  assert.deepEqual([wrong.length, wrong.find((one) => one.name === 'ScreenTimeout')!.value], [8, 0]);
   // Every answer is the caller's own.
   const first = recipe.settings(touchWith(undefined));
   (first[0]!.takes as unknown as { choices: boolean[] }).choices.push(false);
@@ -195,10 +284,14 @@ function cases(family: FamilySettings): [string, RecipeSetting][] {
   const out: [string, RecipeSetting][] = [];
   for (const row of family.rows) {
     if (row.takes.kind === 'yes or no') out.push([row.name, true], [row.name, false], [row.name, 'true'], [row.name, 'false'], [row.name, 1], [row.name, 'yes']);
-    else {
+    else if (row.takes.kind === 'whole number') {
       const { min, max } = row.takes;
       out.push([row.name, min], [row.name, max], [row.name, String(max)], [row.name, min - 1], [row.name, max + 1], [row.name, min + 0.5], [row.name, true], [row.name, 'ten']);
     }
+  }
+  // A colour: two dark enough for white text, one too light, and three that are no colour written #rrggbb.
+  for (const name of family.colours ?? []) {
+    out.push([name, '#102040'], [name, '#000000'], [name, '#ffff00'], [name, 'blue'], [name, '#12345'], [name, 5]);
   }
   for (const name of Object.keys(family.notBuilt)) out.push([name, true]);
   out.push(['IsWiFiEnabled', true], ['TouchSound', true], ['constructor', 1]);
@@ -233,9 +326,10 @@ function disagreements(
 test('the change, the check and the build agree on every setting: every row in and out of its range, every row not built, names the model lacks', () => {
   const { counted, differing } = disagreements(TOUCH_SETTINGS);
   assert.deepEqual(differing, []);
-  // Four yes or no rows of four values taken and two refused, three number rows of three taken and five refused; five
-  // rows not built, two of them the look's; three names the model does not have.
-  assert.deepEqual(counted, { ok: 25, invalid: 23, 'not built R47': 3, 'not built R42': 2, 'not-on-this-model': 3 });
+  // Four yes or no rows of four values taken and two refused, three number rows of three taken and five refused, the
+  // background's colour with two taken and four refused; five rows not built, two of them the look's; three names the
+  // model does not have.
+  assert.deepEqual(counted, { ok: 27, invalid: 27, 'not built R47': 3, 'not built R42': 2, 'not-on-this-model': 3 });
 });
 
 test('the change, the check and the build agree on every setting of the Harmony One and the Harmony 650 too', () => {

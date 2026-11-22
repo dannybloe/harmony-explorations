@@ -712,7 +712,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 785**, open, waiting on its family: Nothing of ours chooses the look of a 785's screens.
 * **Harmony 300**, impossible: The 300 has no screen, so there is no look to choose. `reference/remotes/harmony-300/display.md#harmony-300-display`.
 * **Harmony 350**, impossible: The 350 has no screen. `reference/remotes/harmony-350/display.md#harmony-350-display`.
-* **Harmony Touch**, open, waiting on its family: Only our background picture is drawn and shown; typeface, inks, icons and theme are not offered.
+* **Harmony Touch**, open, waiting on its family: Our background picture was drawn and shown; a background of one colour of the person's choice is built and refused where too light for white text, but was not seen on a unit; typeface, inks, icons and theme are not offered.
 * **Harmony Elite**, open, waiting on its family: Nothing chooses the look of an Elite's screens.
 * **Harmony Hub**, impossible: A hub has no screen, so it has no look to choose. `reference/architectures/harmony-touch/remote-and-hub.md#the-remotes-own-screen-engine`.
 

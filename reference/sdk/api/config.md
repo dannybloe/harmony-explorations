@@ -3698,6 +3698,8 @@ Uses [`CodecResources`](#codecresources).
 
 What a configuration read says of its devices and activities, what it leaves for a person to say, and a chosen device held against the codes the remote sends for it.
 
+A colour of the person's choice, and whether white text reads on it.
+
 ### `beginTakeover`
 
 ```ts
@@ -3709,6 +3711,17 @@ devices each uses, and what is still open. Every device is to be chosen; a devic
 not be read is to be named besides.
 
 Uses [`Container`](#container), [`Takeover`](#takeover).
+
+### `carriesWhiteText`
+
+```ts
+function carriesWhiteText(colour: string, least: number = WHITE_TEXT_CONTRAST): boolean
+```
+
+**Whether white text reads on a background of this colour**: its contrast with white is at least `least`, which is
+[`WHITE_TEXT_CONTRAST`](#white_text_contrast) where none is given. False for a text that is no `#rrggbb`. What an application asks while a
+person picks a colour, with the least contrast the model's capabilities state, so the picker says no before the
+check does.
 
 ### `ChoiceFit` (type)
 
@@ -3738,6 +3751,15 @@ a neighbour of the right model may hold them all. An application shows the count
 device that sends nothing fits every choice with 0 of 0.
 
 Uses [`TakeoverDevice`](#takeoverdevice), [`CarriedDevice`](#carrieddevice), [`ChoiceFit`](#choicefit-type).
+
+### `contrastWithWhite`
+
+```ts
+function contrastWithWhite(colour: string): number | undefined
+```
+
+**The contrast of a colour with white**, 1 for white itself to 21 for black; undefined for a text that is no
+`#rrggbb`.
 
 ### `finishTakeover`
 
@@ -3956,6 +3978,14 @@ interface TakeoverSends {
 
 The codes an activity's keys send to one device, [`TakeoverActivity.sends`](#takeoveractivity).
 
+### `WHITE_TEXT_CONTRAST`
+
+```ts
+const WHITE_TEXT_CONTRAST = 4.5
+```
+
+The least contrast with white a background needs for white text to read on it where no other is given, the module header.
+
 ## The document toolkit
 
 Everything an application does to one remote's setup, as functions on the recipe that each return a new one, the questions it asks one, and the check that lists every problem without building. One namespace, `recipe`, so that its short names, `remove`, `move`, [`devices`](#devices), stand apart from the readers of a compiled configuration above. What is not built yet refuses by name, [`NotBuiltError`](#notbuilterror).
@@ -4087,6 +4117,13 @@ interface ModelProperties {
   readonly activitiesAtMost?: number;
   /** The keys printed on the remote that start an activity, by their printed names, where the family names them. */
   readonly activityKeys?: readonly string[];
+  /**
+   * The colour the model's screens draw their text in over a background of the person's choice, where a document may
+   * state the background as one colour, and the least contrast with that colour a background is taken at: a Harmony
+   * Touch's white, so a colour is taken only where `carriesWhiteText(colour, leastContrast)` says white reads on it.
+   * Left out for a model whose background a document does not choose.
+   */
+  readonly textOnBackground?: { readonly colour: 'white'; readonly leastContrast: number };
   /** The reference pages a value above rests on, for the values no code holds. */
   readonly references: readonly string[];
 }

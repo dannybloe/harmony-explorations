@@ -24,10 +24,10 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 const VALUES = [
   'ACTIVITY_ROLE_NAMES', 'ARCHIVE_RELEASE', 'ArchiveError', 'ComposeError', 'Container', 'DEVICE_TYPE_NAMES', 'EditError',
   'EzFileError', 'GspmError', 'INTENDED_VERSION_FIELDS', 'NoFamilyError', 'NotBuiltError', 'OUR_RECORD_MAX_BYTES', 'OurRecordError', 'PROTOCOLS', 'QueueError', 'RECIPE_VERSION', 'RecipeError',
-  'ResourceError', 'SCREEN_SIZES', 'SDK_VERSION', 'StateTableError', 'activities', 'activityBindings', 'activityCount',
+  'ResourceError', 'SCREEN_SIZES', 'SDK_VERSION', 'StateTableError', 'WHITE_TEXT_CONTRAST', 'activities', 'activityBindings', 'activityCount',
   'activityNames', 'activityScreens', 'allChecksPass', 'applyEdits', 'archiveReleases', 'assertQueueFits',
-  'assertStateTableConsistent', 'beginTakeover', 'buildFromRecipe', 'builtDigest', 'capabilitiesOf', 'choiceFit', 'chooseByModel', 'clockStateEdits', 'codeKey', 'commandsOfCodeset',
-  'configLanguage', 'decodePayload', 'describeChoices', 'deviceCount', 'deviceDelays', 'deviceDriving',
+  'assertStateTableConsistent', 'beginTakeover', 'buildFromRecipe', 'builtDigest', 'capabilitiesOf', 'carriesWhiteText', 'choiceFit', 'chooseByModel', 'clockStateEdits', 'codeKey', 'commandsOfCodeset',
+  'configLanguage', 'contrastWithWhite', 'decodePayload', 'describeChoices', 'deviceCount', 'deviceDelays', 'deviceDriving',
   'deviceListRows', 'deviceModeMaps', 'deviceOfRecord', 'devices', 'encodePng', 'familyKind', 'familyOfModel',
   'fetchDevice', 'findDevices', 'finishTakeover', 'framesOfPulses', 'fromFirstMark', 'harmonyTouch', 'identifyCodeset', 'introductionTour', 'inventory', 'irFrame',
   'irFrames', 'irGroups', 'irSendsPerPress', 'keyCodes', 'keyLabels', 'localTimestamp', 'manufacturersOfIndex',

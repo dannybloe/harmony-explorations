@@ -1345,9 +1345,11 @@ Uses [`CatalogueSource`](config.md#cataloguesource).
 ```ts
 interface RemoteSettingAnswer {
   readonly name: string;
-  readonly value: boolean | number | string;
+  /** Absent for a colour the document does not state: the build then draws what it draws on its own. */
+  readonly value?: boolean | number | string;
   readonly isDefault: boolean;
-  readonly default: boolean | number;
+  /** Absent for a colour, which has no default that is a colour. */
+  readonly default?: boolean | number;
   readonly takes: SettingKind;
 }
 ```
@@ -1475,7 +1477,8 @@ shows both, the person's value here and the problem there.
 ```ts
 type SettingKind =
   | { readonly kind: 'yes or no'; readonly choices: readonly [true, false] }
-  | { readonly kind: 'whole number'; readonly min: number; readonly max: number };
+  | { readonly kind: 'whole number'; readonly min: number; readonly max: number }
+  | { readonly kind: 'colour' };
 ```
 
 The kind of value a setting takes: yes or no, the two choices, or a whole number from `min` to `max`, both ends

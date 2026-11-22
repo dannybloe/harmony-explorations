@@ -855,9 +855,11 @@ export type { SettingKind };
  */
 export interface RemoteSettingAnswer {
   readonly name: string;
-  readonly value: boolean | number | string;
+  /** Absent for a colour the document does not state: the build then draws what it draws on its own. */
+  readonly value?: boolean | number | string;
   readonly isDefault: boolean;
-  readonly default: boolean | number;
+  /** Absent for a colour, which has no default that is a colour. */
+  readonly default?: boolean | number;
   readonly takes: SettingKind;
 }
 
@@ -3863,7 +3865,7 @@ export function settings(document: Recipe): RemoteSettingAnswer[] {
   const family = remoteSettingsOf(document.model, ['recipe.settings', 47]);
   if (family === undefined) return notBuilt(`recipe.settings for the ${document.model.name}`, 47);
   const stated: Readonly<Record<string, RecipeSetting>> = document.settings ?? {};
-  return family.rows.map((row): RemoteSettingAnswer => {
+  const rows = family.rows.map((row): RemoteSettingAnswer => {
     const takes: SettingKind = row.takes.kind === 'yes or no' ? { kind: 'yes or no', choices: [true, false] } : { ...row.takes };
     // Own names only, so a document's `constructor` is no value of a row.
     if (!Object.hasOwn(stated, row.name)) return { name: row.name, value: row.default, isDefault: true, default: row.default, takes };
@@ -3871,6 +3873,11 @@ export function settings(document: Recipe): RemoteSettingAnswer[] {
     const value = family.refusedValue(row.name, own) === undefined ? settingValue(row, own) : own;
     return { name: row.name, value, isDefault: false, default: row.default, takes };
   });
+  // A colour after the rows, as the document states it, or with no value where it states none.
+  const colours = (family.colours ?? []).map((name): RemoteSettingAnswer => (Object.hasOwn(stated, name)
+    ? { name, value: stated[name]!, isDefault: false, takes: { kind: 'colour' } }
+    : { name, isDefault: true, takes: { kind: 'colour' } }));
+  return [...rows, ...colours];
 }
 
 /**

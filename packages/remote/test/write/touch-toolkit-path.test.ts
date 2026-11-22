@@ -280,10 +280,10 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.deepEqual(changes.map((one) => one.effects), [[], [], [], [], []]);
 
     // The remote's own settings: the document states none, so each of the seven rows a Touch's build writes is the
-    // family's default, and the document checks and builds as it is.
+    // family's default, the background's colour has no value, and the document checks and builds as it is.
     assert.deepEqual(recipe.settings(document).map((one) => [one.name, one.value, one.isDefault]), [
       ['TwelveHourClock', false, true], ['ScreenBrightness', 85, true], ['ScreenTimeout', 10, true], ['ScreenLockFlag', true, true],
-      ['EditLock', false, true], ['KeyBrightness', 35, true], ['AccelFlag', true, true],
+      ['EditLock', false, true], ['KeyBrightness', 35, true], ['AccelFlag', true, true], ['BackgroundColour', undefined, true],
     ]);
     assert.deepEqual(checked(), [unmarked]);
     assert.equal(build(document).documents.Settings?.Settings?.length, 9);

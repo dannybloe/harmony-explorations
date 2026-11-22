@@ -36,7 +36,8 @@ import { ResourceError } from '../support/resources.ts';
  */
 export type SettingKind =
   | { readonly kind: 'yes or no'; readonly choices: readonly [true, false] }
-  | { readonly kind: 'whole number'; readonly min: number; readonly max: number };
+  | { readonly kind: 'whole number'; readonly min: number; readonly max: number }
+  | { readonly kind: 'colour' };
 
 /** One setting a family's build writes: its name, the kind of value it takes, and what the build writes unstated. */
 export interface FamilySetting {
@@ -55,8 +56,15 @@ export interface FamilySettings {
    */
   readonly notBuilt: Readonly<Record<string, number>>;
   /**
+   * **The settings that take a colour**, by name, `#rrggbb`: each written only where the document states it, with no
+   * default, since unstated the build draws what it draws on its own, a Harmony Touch's background the picture of
+   * ours. Kept apart from `rows`, whose every row has a value when the document states none. Absent where the family
+   * has none.
+   */
+  readonly colours?: readonly string[];
+  /**
    * Why the build refuses `value` for the row `name`, in the build's own words, or undefined where it takes it.
-   * Asked only of a name in `rows`.
+   * Asked only of a name in `rows` or in `colours`.
    */
   refusedValue(name: string, value: RecipeSetting): string | undefined;
   /**
@@ -131,6 +139,13 @@ export function settingVerdict(
     };
   }
 
+  // A colour the build draws from: judged by the family's own words, and taken where it has none.
+  if (family.colours?.includes(name) === true) {
+    const why = family.refusedValue(name, value);
+
+    return why === undefined ? undefined : { reason: 'invalid', message: why };
+  }
+
   // Own names only, so a name such as `constructor` is no setting the table inherits.
   if (Object.hasOwn(family.notBuilt, name)) {
     return {
@@ -139,7 +154,7 @@ export function settingVerdict(
     };
   }
 
-  const names = family.rows.map((one) => one.name).join(', ');
+  const names = [...family.rows.map((one) => one.name), ...(family.colours ?? [])].join(', ');
 
   return {
     reason: 'not-on-this-model',

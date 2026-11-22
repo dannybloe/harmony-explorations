@@ -63,6 +63,7 @@
  */
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { encodePng } from '../../screens/png.ts';
+import { colourChannels } from '../../support/colour.ts';
 import { readRecipe, type Recipe, recipeToBuild } from '../../recipe/recipe.ts';
 import { resource } from '../../support/resources.ts';
 import { deviceRecordOfArchive } from './archivedevice.ts';
@@ -177,13 +178,20 @@ const BACKGROUND_BOTTOM = [30, 96, 145] as const;
 /** The bright yellow band across its foot, so the picture is told from a built in one at a glance. */
 const BACKGROUND_BAND = [255, 214, 10] as const;
 
-/** One drawing of our background at a size: the two blues blended from top to bottom, and the band at a fortieth of its height. */
-function drawBackground(width: number, height: number): Uint8Array {
+/**
+ * One drawing of our background at a size: the two blues blended from top to bottom, and the band at a fortieth of its
+ * height; or, given a colour of the person's, `#rrggbb`, that colour alone over the whole of it.
+ */
+function drawBackground(width: number, height: number, colourGiven?: string): Uint8Array {
   const band = Math.max(2, Math.round(height / 40));
   const rgba = new Uint8Array(width * height * 4);
+  const plain = colourGiven === undefined ? undefined : colourChannels(colourGiven);
+  if (colourGiven !== undefined && plain === undefined) refuse(`the background's colour ${colourGiven} is not written #rrggbb`);
   for (let y = 0; y < height; y += 1) {
     const t = height === 1 ? 0 : y / (height - 1);
-    const colour = y >= height - 2 * band && y < height - band
+    const colour = plain !== undefined
+      ? plain
+      : y >= height - 2 * band && y < height - band
       ? BACKGROUND_BAND
       : BACKGROUND_TOP.map((top, c) => Math.round(top + (BACKGROUND_BOTTOM[c]! - top) * t));
     for (let x = 0; x < width; x += 1) {
@@ -220,10 +228,14 @@ export interface OurBackground {
  * matters: the screens make the twin's name with `string.gsub(v, ".png", "_small.png")`, a pattern in which the dot
  * matches any character, so a name holding a character and `png` before its end would be rewritten there too. And it
  * is one run of digits with no hyphen, never in the shape of an account identifier.
+ *
+ * **Given a colour of the person's**, `#rrggbb`, the background is that colour alone at the same two sizes and in the
+ * same form, R42, under the name its own bytes give it, so each colour is a picture of its own and the remote asks for
+ * it when the colour changes. Whether white text reads on the colour is judged before this, `backgroundColourRefusal`.
  */
-export function ourBackground(): OurBackground {
-  const picture = drawBackground(BACKGROUND_BOX.width, BACKGROUND_BOX.height);
-  const twin = drawBackground(BACKGROUND_TWIN_BOX.width, BACKGROUND_TWIN_BOX.height);
+export function ourBackground(colour?: string): OurBackground {
+  const picture = drawBackground(BACKGROUND_BOX.width, BACKGROUND_BOX.height, colour);
+  const twin = drawBackground(BACKGROUND_TWIN_BOX.width, BACKGROUND_TWIN_BOX.height, colour);
   const name = `${resource('sha256')(picture).slice(0, 32)}.png`;
   return { name, picture, twin, addresses: { picture: `${OUR_PICTURE_STORE}${name}`, twin: `${OUR_PICTURE_STORE}${name.replace(/\.png$/, '_small.png')}` } };
 }
@@ -243,8 +255,8 @@ export function ourBackground(): OurBackground {
  * decimal digits, or outside the range `SETTING_ROWS` gives it, which is where the remote mishandles a value or its own
  * screens cannot show it.
  */
-export function settingsOfRows(values: Readonly<Record<string, string>>, remoteName: string): Settings {
-  const background = ourBackground();
+export function settingsOfRows(values: Readonly<Record<string, string>>, remoteName: string, colour?: string): Settings {
+  const background = ourBackground(colour);
   for (const name of Object.keys(values)) {
     if (name === 'UserImages' || name === 'BackgroundImage') refuse(`${name} is not given a value: the background is the picture of ours a set delivers, \`ourBackground\``);
     if (!(SETTINGS_ROWS_WRITTEN as readonly string[]).includes(name)) refuse(`${name} is not a setting a Settings of ours writes`);
@@ -342,5 +354,10 @@ export function buildTouchDocuments(document: Recipe, options: { readonly archiv
   const parts = touchSetupOfDocument(document, options.archive);
   const written = catalogueOfDevices(document.devices.map((d, k) => ({ entry: d.device, id: parts.setup.devices[k]!.id })), parts.protocols, options.archive);
   const catalogue = withTuningAddress(written, parts.setup, options.account);
-  return sixOfSetup(parts.setup, catalogue, settingsOfRows(parts.settings, document.model.name), options.account);
+  return sixOfSetup(
+    parts.setup,
+    catalogue,
+    settingsOfRows(parts.settings, document.model.name, parts.background),
+    options.account,
+  );
 }

@@ -1476,8 +1476,15 @@ interface FamilySettings {
    */
   readonly notBuilt: Readonly<Record<string, number>>;
   /**
+   * **The settings that take a colour**, by name, `#rrggbb`: each written only where the document states it, with no
+   * default, since unstated the build draws what it draws on its own, a Harmony Touch's background the picture of
+   * ours. Kept apart from `rows`, whose every row has a value when the document states none. Absent where the family
+   * has none.
+   */
+  readonly colours?: readonly string[];
+  /**
    * Why the build refuses `value` for the row `name`, in the build's own words, or undefined where it takes it.
-   * Asked only of a name in `rows`.
+   * Asked only of a name in `rows` or in `colours`.
    */
   refusedValue(name: string, value: RecipeSetting): string | undefined;
   /**

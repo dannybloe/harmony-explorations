@@ -32,6 +32,7 @@ import { ACTIVITY_KEYS } from './harmony-600-650-700/activitykeys.ts';
 import { NO_SCREEN_FAMILY } from './harmony-300-350/index.ts';
 import { HARMONY_TOUCH_FAMILY } from './harmony-touch/family.ts';
 import { FAVOURITES_LIMIT } from './harmony-touch/favourites.ts';
+import { TOUCH_BACKGROUND_CONTRAST } from './harmony-touch/settings.ts';
 import { buildsFromRecipe, chooseByModel, familyKind, NoFamilyError, type AnyFamily } from './registry.ts';
 
 // The requirement types an application meets in an answer, so it needs no second import to name them.
@@ -66,6 +67,13 @@ export interface ModelProperties {
   readonly activitiesAtMost?: number;
   /** The keys printed on the remote that start an activity, by their printed names, where the family names them. */
   readonly activityKeys?: readonly string[];
+  /**
+   * The colour the model's screens draw their text in over a background of the person's choice, where a document may
+   * state the background as one colour, and the least contrast with that colour a background is taken at: a Harmony
+   * Touch's white, so a colour is taken only where `carriesWhiteText(colour, leastContrast)` says white reads on it.
+   * Left out for a model whose background a document does not choose.
+   */
+  readonly textOnBackground?: { readonly colour: 'white'; readonly leastContrast: number };
   /** The reference pages a value above rests on, for the values no code holds. */
   readonly references: readonly string[];
 }
@@ -130,6 +138,7 @@ function familyProperties(family: AnyFamily | undefined): Partial<ModelPropertie
     return {
       favourites: FAVOURITES_LIMIT,
       touch: true,
+      textOnBackground: { colour: 'white', leastContrast: TOUCH_BACKGROUND_CONTRAST },
       references: ['reference/remotes/harmony-touch/display.md'],
     };
   }
@@ -174,6 +183,7 @@ function propertiesOf(model: BenchModel): ModelProperties {
     longPress: model.skins.some((skin) => hasLongPress(skin)),
     ...(own.activitiesAtMost === undefined ? {} : { activitiesAtMost: own.activitiesAtMost }),
     ...(own.activityKeys === undefined ? {} : { activityKeys: own.activityKeys }),
+    ...(own.textOnBackground === undefined ? {} : { textOnBackground: own.textOnBackground }),
     references,
   };
 }

@@ -66,7 +66,7 @@ import { definitionOfRow, isDefinitionRefusal, keyCodeText } from './definition.
 import type { IrProtocol } from './documents.ts';
 import { catalogueOfEarlierSetupFile, setupOfEarlierSetupFile, type EarlierTouchSetupFile } from './earlierform.ts';
 import { HARMONY_TOUCH_MODEL, roleKindsOf } from './fromnothing.ts';
-import { SETTING_ROWS, settingText, TOUCH_SETTINGS } from './settings.ts';
+import { BACKGROUND_COLOUR, backgroundColourRefusal, SETTING_ROWS, settingText, TOUCH_SETTINGS } from './settings.ts';
 import type { SetupButton, SetupChannelTuning, SetupDevice, SetupPress, TouchSetup } from './setup.ts';
 
 const refuse = (message: string): never => {
@@ -598,6 +598,8 @@ function settingsOf(document: Recipe): Record<string, string> {
   const rows = TOUCH_SETTINGS.rows.map((one) => one.name);
   for (const name of Object.keys(stated)) {
     if (rows.includes(name)) continue;
+    // The background's colour is no row of Settings: the background is drawn from it, `backgroundColourOf`.
+    if (name === BACKGROUND_COLOUR) continue;
     // Own names only, so a name such as `constructor` is no row the table inherits.
     if (Object.hasOwn(TOUCH_SETTINGS.notBuilt, name)) notBuilt(`the Harmony Touch's Settings for the setting ${name}`, TOUCH_SETTINGS.notBuilt[name]!);
     refuse(`a Harmony Touch has no setting ${name}: the settings a document states are ${rows.join(', ')}`);
@@ -605,6 +607,25 @@ function settingsOf(document: Recipe): Record<string, string> {
   const out: Record<string, string> = {};
   for (const row of TOUCH_SETTINGS.rows) out[row.name] = settingText(row.name, stated[row.name] ?? row.default);
   return out;
+}
+
+/**
+ * **The colour a document states for the background**, `BACKGROUND_COLOUR`, or undefined where it states none and the
+ * background is the picture of ours. Refuses what `backgroundColourRefusal` refuses, in its words. Asked by the build
+ * of Settings, which names the background's picture, and by the build's pictures, which draw it, so the two agree.
+ */
+export function backgroundColourOf(document: Recipe): string | undefined {
+
+  const stated: Readonly<Record<string, RecipeSetting>> = document.settings ?? {};
+
+  if (!Object.hasOwn(stated, BACKGROUND_COLOUR)) return undefined;
+
+  const why = backgroundColourRefusal(stated[BACKGROUND_COLOUR]);
+
+  if (why !== undefined) refuse(why);
+
+  return stated[BACKGROUND_COLOUR] as string;
+
 }
 
 /**
@@ -643,6 +664,8 @@ export interface TouchDocumentParts {
   readonly protocols: Readonly<Record<string, number>>;
   /** The remote's settings by row, each as the text the remote reads. */
   readonly settings: Readonly<Record<string, string>>;
+  /** The background's colour where the document states one, `backgroundColourOf`. */
+  readonly background?: string;
 }
 
 /**
@@ -853,7 +876,14 @@ export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSourc
     };
   });
 
-  return { setup: { devices, activities }, protocols: protocolIdsOf(document, catalogue), settings: settingsOf(document) };
+  const background = backgroundColourOf(document);
+
+  return {
+    setup: { devices, activities },
+    protocols: protocolIdsOf(document, catalogue),
+    settings: settingsOf(document),
+    ...(background === undefined ? {} : { background }),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------

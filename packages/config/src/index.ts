@@ -155,6 +155,8 @@ export type {
   TakeoverSends,
 } from './recipe/takeover.ts';
 export { finishTakeover } from './recipe/takenover.ts';
+// A colour of the person's choice, and whether white text reads on it.
+export { carriesWhiteText, contrastWithWhite, WHITE_TEXT_CONTRAST } from './support/colour.ts';
 export type {
   TakenOver,
   TakeoverActivityChoice,

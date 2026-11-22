@@ -202,9 +202,11 @@ R47 to R53. The remote's own settings rather than its devices and activities; Lo
 - [ ] 9.4 The Harmony One's and the Harmony 525's settings, which Logitech's service does not list: where each lives (R47)
 - [ ] 9.5 Read and change a model's settings through the library, once 9.1 to 9.4 have found where each lives (R47)
 - [ ] 9.6 A Harmony Touch's background as one colour of the person's choice (R42, decision 49)
-  - [ ] 9.6.1 The colour in the document's settings; the model's capabilities state that it carries white text, and a function answers whether a colour does
-  - [ ] 9.6.2 The check refuses a colour too light for white text; the measure is a contrast against white
-  - [ ] 9.6.3 The build draws a picture of the colour, with its small twin, and delivers it as the background; seen on the unit
+  - [x] 9.6.1 The colour in the document's settings, `BackgroundColour` written `#rrggbb`, a kind of setting of its own with no default; the model's capabilities state that it carries white text, `textOnBackground`, and `carriesWhiteText` answers whether a colour does
+  - [x] 9.6.2 The change, the check and the build refuse a colour too light for white text, in one judgement; the measure is the contrast with white as the accessibility guidelines count it, and 4.5 to 1 the least taken, a choice of ours stated once for the model, `TOUCH_BACKGROUND_CONTRAST`, read by the judgement and by the capabilities, and handed to `carriesWhiteText` as a value
+  - [ ] 9.6.3 The build draws a picture of the colour, with its small twin, and delivers it as the background
+    - [x] 9.6.3.1 The build: Settings names a picture of the colour's own and the two pictures delivered are that colour alone, held byte for byte to a picture drawn by the encoder
+    - [ ] 9.6.3.2 Seen on the unit, a sync with a colour stated and one putting the picture of ours back
 - [ ] 9.7 A language for the remote's fixed words, Latin letters only (R94, decision 49)
   - [ ] 9.7.1 A language code in the document, English at the start, and a model's languages in its capabilities; the check refuses a language not on its model's list
   - [ ] 9.7.2 The One's and the 600, 650 and 700's English words moved out of the builds into a language file per family; first counted

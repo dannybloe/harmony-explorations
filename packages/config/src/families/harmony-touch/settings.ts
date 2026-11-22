@@ -60,6 +60,7 @@
  * templates file it under 18. The screens read are the production image's `juniper` skin.
  */
 import type { FamilySetting, FamilySettings } from '../settings.ts';
+import { contrastWithWhite, WHITE_TEXT_CONTRAST } from '../../support/colour.ts';
 import { ComposeRefusal } from './compose.ts';
 import type { Context, Settings } from './documents.ts';
 
@@ -294,6 +295,40 @@ export const TOUCH_SETTING_DEFAULTS = {
 } as const satisfies Readonly<Record<string, boolean | number>>;
 
 /**
+ * **The background as one colour of the person's choice**, the setting's name in a document: where stated, a set of
+ * ours draws its background as that colour alone, with its small twin, in place of the picture of ours, R42. Not a
+ * row of the remote's Settings: the remote holds a background as a picture's name, and the colour is what the picture
+ * is drawn from.
+ */
+export const BACKGROUND_COLOUR = 'BackgroundColour';
+
+/**
+ * **The least contrast with white a Harmony Touch's background is taken at**: the one place the figure is stated for
+ * this model, read by the judgement below and by the model's capabilities, so changing it here changes the change, the
+ * check, the build and what an application is told alike. The shared default, a choice of ours and no reading of the
+ * remote's screens.
+ */
+export const TOUCH_BACKGROUND_CONTRAST: number = WHITE_TEXT_CONTRAST;
+
+/**
+ * **Why a set of ours does not take a background colour**, or undefined where it does: a value that is no `#rrggbb`,
+ * and a colour too light for the white text a Harmony Touch's screens draw on their background,
+ * `reference/remotes/harmony-touch/display.md`, at `TOUCH_BACKGROUND_CONTRAST`. The one judgement the toolkit's change, its
+ * check and the build take.
+ */
+export function backgroundColourRefusal(value: unknown): string | undefined {
+
+  const contrast = typeof value === 'string' ? contrastWithWhite(value) : undefined;
+
+  if (contrast === undefined) return `${BACKGROUND_COLOUR} takes a colour written #rrggbb`;
+  if (contrast >= TOUCH_BACKGROUND_CONTRAST) return undefined;
+
+  return `${BACKGROUND_COLOUR}: ${value as string} is too light for the white text a Harmony Touch draws on its `
+    + `background, a contrast of ${contrast.toFixed(1)} to 1 where ${TOUCH_BACKGROUND_CONTRAST} to 1 is the least taken`;
+
+}
+
+/**
  * **The Harmony Touch's settings as its family states them**, `FamilySettings` in `families/settings.ts`: every row a
  * Settings of ours writes from a document, in the order it writes them, each with its kind from `SETTING_ROWS` and its
  * default from `TOUCH_SETTING_DEFAULTS`; and the rows the remote has that a Settings of ours does not write from a
@@ -316,8 +351,10 @@ export const TOUCH_SETTINGS: FamilySettings = {
     };
   }),
   notBuilt: { HapticFlag: 47, HapticEffect: 47, ActivityPressDuration: 47, BackgroundImage: 42, UserImages: 42 },
+  colours: [BACKGROUND_COLOUR],
   // The build's own check, asked rather than copied, so the toolkit refuses what the build refuses in its words.
   refusedValue: (name, value) => {
+    if (name === BACKGROUND_COLOUR) return backgroundColourRefusal(value);
     try {
       settingText(name, value);
       return undefined;

@@ -1211,7 +1211,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     39: impossible(['reference/remotes/harmony-touch/keys.md#every-key-on-the-drawing'], 'The Touch has no device keys; its keys and touch zones list none.'),
     40: open(BENCH, 'Gestures are composed in a whole setup, but no gesture has been performed on the unit and heard.'),
     41: open(FAMILY, 'Nothing renders the Touch\'s screens; the remote draws them from the documents.'),
-    42: open(FAMILY, 'Only our background picture is drawn and shown; typeface, inks, icons and theme are not offered.'),
+    42: open(FAMILY, 'Our background picture was drawn and shown; a background of one colour of the person\'s choice is built and refused where too light for white text, but was not seen on a unit; typeface, inks, icons and theme are not offered.'),
     44: open(FAMILY, 'The Touch has help on its screen, but nothing builds or checks it for activities of ours.'),
     45: open(SHARED_FAMILY, 'Adding and reordering were shown in the remote\'s own favourites documents, but a Touch document states no favourite channel and the toolkit\'s change of them is not built.'),
     47: open(FAMILY, 'Two settings were changed on the unit and a document takes its family\'s defaults; reading settings off the unit, the vibration and the tutorial are not done.'),

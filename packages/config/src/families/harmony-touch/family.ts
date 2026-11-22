@@ -24,7 +24,13 @@ import { buildTouchDocuments, ourBackground, readTouchDocument, type TouchAccoun
 import { readConfiguration, type Configuration } from './read.ts';
 import { withoutTouchEntries, type TouchRemoval } from './remove.ts';
 import { composeTouchSettings, TOUCH_SETTINGS, type OwnSettings } from './settings.ts';
-import { TOUCH_MAPS, touchFavouritesRefusals, touchFavouritesShownNote, touchOpeningRefusals } from './recipemaps.ts';
+import {
+  backgroundColourOf,
+  TOUCH_MAPS,
+  touchFavouritesRefusals,
+  touchFavouritesShownNote,
+  touchOpeningRefusals,
+} from './recipemaps.ts';
 
 /** The Harmony Touch's own types, as `DocumentFamily` asks for them. */
 export interface TouchTypes {
@@ -70,9 +76,10 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
     ...touchOpeningRefusals(recipe),
     ...touchFavouritesShownNote(recipe),
   ],
-  // Our background and its small twin, which every set of ours names in its Settings whatever the setup.
-  buildPictures: () => {
-    const background = ourBackground();
+  // Our background and its small twin, which every set of ours names in its Settings whatever the setup: the picture
+  // of ours, or the one colour the document states for it, the same reading the build of Settings takes.
+  buildPictures: (setup) => {
+    const background = ourBackground(backgroundColourOf(setup));
     return [{ uri: background.addresses.picture, png: background.picture }, { uri: background.addresses.twin, png: background.twin }];
   },
   empty: (documents) => emptyTouchDocuments(documents),
