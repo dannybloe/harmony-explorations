@@ -1195,13 +1195,16 @@ away. A command taken away is still listed, so an application can offer it back,
 ```ts
 interface CommandTuningAnswer {
   readonly copies?: SettingAnswer<number>;
+  readonly holdMs?: SettingAnswer<number>;
+  readonly heldDelayMs?: SettingAnswer<number>;
   readonly heldPaceMs?: SettingAnswer<number>;
   readonly leadInMs?: SettingAnswer<number>;
 }
 ```
 
-How one command is sent where a person tuned it, `RecipeDevice.commands[name].sending`: the copies of the code in the
-first block, the pace of the held block and the silence before the first block, each the person's. **Only what the
+How one command is sent where a person tuned it, `RecipeDevice.commands[name].sending`: how many times a press sends
+the code, how long one press holds it, how long a held key waits before it repeats, how fast it then repeats, and
+the silence before the first block, each the person's. **Only what the
 document states is answered**: what a command does untuned is in its code, which only a build turns into blocks, so
 a member not stated is left out rather than given a value no build has made.
 

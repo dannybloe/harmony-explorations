@@ -589,6 +589,17 @@ test('on both references one command\'s code and tuning are set, answered, and p
     const press = recipe.key(own, { owner: { device: 'd1' }, key: 'VolumeUp' }).presses[0]!;
     assert.ok('sending' in press);
     assert.deepEqual(press.sending.command, { copies: { value: 2, isDefault: false }, leadInMs: { value: 40, isDefault: false } }, model);
+    // The four values a person tunes, each set on the command, answered as the person's, and given back one by one.
+    const tuned = recipe.setDeviceCommand(own, 'd1', 'VolumeUp', { sending: { holdMs: 500, heldDelayMs: 300, heldPaceMs: 110 } }).document;
+    assert.deepEqual(tuned.devices[0]!.commands!['VolumeUp']!.sending, { copies: 2, leadInMs: 40, holdMs: 500, heldDelayMs: 300, heldPaceMs: 110 }, model);
+    const answered = recipe.key(tuned, { owner: { device: 'd1' }, key: 'VolumeUp' }).presses[0]!;
+    assert.ok('sending' in answered);
+    assert.deepEqual(Object.fromEntries(Object.entries(answered.sending.command!).map(([name, one]) => [name, one.value])), { copies: 2, holdMs: 500, heldDelayMs: 300, heldPaceMs: 110, leadInMs: 40 }, model);
+    assert.deepEqual(
+      recipe.setDeviceCommand(tuned, 'd1', 'VolumeUp', { sending: { holdMs: 'default', heldDelayMs: 'default' } }).document.devices[0]!.commands!['VolumeUp']!.sending,
+      { copies: 2, leadInMs: 40, heldPaceMs: 110 },
+      model,
+    );
     // One member of the tuning given back keeps the other; the original drops the whole entry.
     assert.deepEqual(recipe.setDeviceCommand(own, 'd1', 'VolumeUp', { sending: { copies: 'default' } }).document.devices[0]!.commands, { VolumeUp: { code: { keycode: 'NEC1:4:0:12' }, sending: { leadInMs: 40 } } }, model);
     assert.deepEqual(recipe.setDeviceCommand(own, 'd1', 'VolumeUp', 'original').document, document, model);

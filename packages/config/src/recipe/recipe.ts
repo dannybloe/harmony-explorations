@@ -203,17 +203,27 @@ export interface RecipeDevicePower extends Partial<DevicePower> {
 export type RecipeCommandCode = { readonly keycode: string } | { readonly learned: readonly Pulse[] };
 
 /**
- * How one command is sent, where a person tuned it over what its code states: the copies of the code in the first
- * block, the pace of the held block in milliseconds, and the silence before the first block in milliseconds, the lead
- * in the compiled families' composers already take per command. **Room only**: the place is in the document so its
- * shape does not move again, and no build reads it.
+ * How one command is sent, where a person tuned it over what its code and the catalogue state. **The four values a
+ * person tunes**, each on the command and used wherever the command is sent, a key, a screen entry, a sequence or a
+ * start: how many times one press sends the code, `copies`; how long one press holds it, `holdMs`; how long a held key
+ * waits before it repeats, `heldDelayMs`; and how fast it then repeats, `heldPaceMs`. Beside them the silence before the
+ * first block, `leadInMs`, the lead in the compiled families' composers already take per command. Every time is in
+ * milliseconds. A member left out is what the code and the catalogue state. **Room only**: the place is in the
+ * document so its shape does not move again, and no build reads it.
  *
  * @privateRemarks
- * R89.
+ * R89; decision 49.
  */
 export interface RecipeSending {
+  /** How many times one press sends the code, from 1. */
   readonly copies?: number;
+  /** How long one press holds the code, in milliseconds: a press that sends for that long whatever the finger does. */
+  readonly holdMs?: number;
+  /** How long a held key waits after its first send before it repeats, in milliseconds. */
+  readonly heldDelayMs?: number;
+  /** The time from one repeat of a held key to the next, in milliseconds. */
   readonly heldPaceMs?: number;
+  /** The silence before the first block, in milliseconds. */
   readonly leadInMs?: number;
 }
 
@@ -1366,9 +1376,11 @@ function commandCodeOf(value: unknown, what: string): RecipeCommandCode {
 
 /** How one command is sent, `RecipeSending`. */
 function sendingOf(value: unknown, what: string): RecipeSending {
-  const s = something(fields(value, what, [], ['copies', 'heldPaceMs', 'leadInMs']), what);
+  const s = something(fields(value, what, [], ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs']), what);
   return {
     ...(s.copies === undefined ? {} : { copies: whole(s.copies, `${what}'s copies`, 1) }),
+    ...(s.holdMs === undefined ? {} : { holdMs: milliseconds(s.holdMs, `${what}'s holdMs`) }),
+    ...(s.heldDelayMs === undefined ? {} : { heldDelayMs: milliseconds(s.heldDelayMs, `${what}'s heldDelayMs`) }),
     ...(s.heldPaceMs === undefined ? {} : { heldPaceMs: milliseconds(s.heldPaceMs, `${what}'s heldPaceMs`) }),
     ...(s.leadInMs === undefined ? {} : { leadInMs: milliseconds(s.leadInMs, `${what}'s leadInMs`) }),
   };

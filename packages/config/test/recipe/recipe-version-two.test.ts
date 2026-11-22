@@ -109,7 +109,7 @@ test('a device\'s commands take a code of either kind and a sending part, by com
   const commands = {
     Netflix: { code: { keycode: 'NEC1:4:0:12' } },
     PowerToggle: { code: { learned: [{ mark: true, us: 9000 }, { mark: false, us: 4500 }] } },
-    VolumeUp: { sending: { copies: 2, heldPaceMs: 108.5, leadInMs: 0 } },
+    VolumeUp: { sending: { copies: 2, holdMs: 500, heldDelayMs: 300, heldPaceMs: 108.5, leadInMs: 0 } },
   };
   assert.deepEqual(readBack(document({ device: { commands } })).devices[0]!.commands, commands);
   refuses('device', 'commands', [
@@ -121,6 +121,8 @@ test('a device\'s commands take a code of either kind and a sending part, by com
     [{ Netflix: { code: { learned: [{ mark: 1, us: 560 }] } } }, /pulse 1's mark is not true or false/],
     [{ VolumeUp: { sending: { copies: 0 } } }, /copies is not a whole number from 1/],
     [{ VolumeUp: { sending: { heldPaceMs: -1 } } }, /heldPaceMs is not a number of milliseconds from 0/],
+    [{ VolumeUp: { sending: { holdMs: -1 } } }, /holdMs is not a number of milliseconds from 0/],
+    [{ VolumeUp: { sending: { heldDelayMs: 'long' } } }, /heldDelayMs is not a number of milliseconds from 0/],
     [{ VolumeUp: { sending: { repeatMs: 100 } } }, /has a field repeatMs no recipe has/],
     [{ VolumeUp: { sending: {} } }, /sending states nothing/],
     [{ VolumeUp: { tuning: {} } }, /has a field tuning no recipe has/],
