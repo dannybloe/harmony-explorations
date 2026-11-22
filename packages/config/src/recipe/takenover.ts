@@ -22,8 +22,11 @@
  *   the roles found, and reported as assumed.
  *
  * **What is not taken over yet, and is reported**: a device no choice was made for, with every activity's use of it;
- * and an activity with no name read and none given. Not looked at, and so the build's defaults in the document: the
- * keys and screen entries a person chose otherwise, extra steps and delays of a start, sequences and favourites.
+ * an activity with no name read and none given; and a key that does something the document cannot state. **A key a
+ * person chose otherwise is taken over**, `withChosenKeys`: each key of the remote's map is held against what a build
+ * of the document gives it, and a difference is stated in the document. Not looked at, and so the build's defaults in
+ * the document: the screen entries a person chose otherwise, extra steps and delays of a start, sequences and
+ * favourites.
  *
  * **Which models**: any the takeover reads and a document is made for; nothing here builds.
  *
@@ -34,9 +37,21 @@ import { DEVICE_TYPE_NAMES, codeKey } from '../catalogue/catalogue.ts';
 import { deviceDriving } from '../catalogue/driving.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
 import type { ActivityRoleName } from '../compose/activityroles.ts';
+import { NotBuiltError } from '../support/contract.ts';
 import type { Recipe, RecipeModel } from './recipe.ts';
 import type { Takeover, TakeoverActivity } from './takeover.ts';
-import { addActivity, addDevice, create, type ActivityDeviceChoice, type DeviceId } from './toolkit.ts';
+import {
+  ChangeRefused,
+  addActivity,
+  addDevice,
+  create,
+  keys,
+  setKey,
+  type ActivityDeviceChoice,
+  type ActivityId,
+  type DeviceId,
+  type KeyAnswer,
+} from './toolkit.ts';
 
 /** The device a person chose for one device of the remote, and the name to give it where the remote's is not kept. */
 export interface TakeoverDeviceChoice {
@@ -74,6 +89,12 @@ export interface TakeoverChoices {
  * * `activity-keys-left-out`: a key of the activity sends a command of a device the activity neither switches on
  *   nor puts on an input and that plays no part in it, a key a person chose, and the document's activity does not
  *   hold that device or that key;
+ * * `key-left-out`: a key of the activity does something a build of the document would not give it, and the document
+ *   does not state it: the key has no word, its press sends several codes or one that is not read, the code goes to a
+ *   device not found or is no command of the device chosen, or the model takes no such choice. A key of a device that
+ *   was left out is not said again;
+ * * `keys-not-compared`: the model's keys cannot be asked for before a build, so none of the activity's keys was held
+ *   against what a build gives it;
  * * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
  * * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
  *   than the configuration keeps for the device;
@@ -84,6 +105,8 @@ export type TakeoverLeft =
   | { readonly left: 'activity-device-left-out'; readonly activity: number; readonly device: number }
   | { readonly left: 'activity-left-out'; readonly activity: number }
   | { readonly left: 'activity-keys-left-out'; readonly activity: number; readonly device: number }
+  | { readonly left: 'key-left-out'; readonly activity: number; readonly scan: number; readonly key?: string }
+  | { readonly left: 'keys-not-compared'; readonly activity: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number };
@@ -198,6 +221,8 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
   const saidOf = new Map((choices.activities ?? []).map((one) => [one.activity, one]));
   const chosenOf = new Map<number, Chosen>();
 
+  const taken: { activity: TakeoverActivity; id: ActivityId }[] = [];
+
   let document = create(choices.model);
 
   for (const device of takeover.devices) {
@@ -239,10 +264,100 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
     if (said?.type === undefined) left.push({ left: 'type-assumed', activity: activity.index });
 
     document = addActivity(document, { name, type, devices }).document;
+    taken.push({ activity, id: document.activities.at(-1)!.id! });
 
   }
 
+  // The keys last, with every device and activity in place: what a build gives a key is asked of the whole document.
+  for (const one of taken) document = withChosenKeys(document, one.activity, one.id, chosenOf, left);
+
   return { document, left };
+
+}
+
+/**
+ * **The keys of an activity a person chose otherwise, stated in the document.** Each key of the remote's map is held
+ * against what a build of the document gives the same key, `keys`: where the remote's key sends the command the build
+ * would bind, nothing is stated, and where it sends another command of a device the document holds, the document
+ * states it, `setKey`. A code several of the device's commands spell is the build's own command where that is one of
+ * them, and the first of them otherwise.
+ *
+ * **Only what the remote binds is carried.** A key the build binds and the remote's map does not is left as the build
+ * gives it: the remote did nothing there, and a command on it takes nothing away.
+ *
+ * What is not carried is reported and never guessed, `key-left-out`; a model whose keys cannot be asked for before a
+ * build has none compared, `keys-not-compared`.
+ */
+function withChosenKeys(
+  document: Recipe,
+  activity: TakeoverActivity,
+  id: ActivityId,
+  chosenOf: ReadonlyMap<number, Chosen>,
+  left: TakeoverLeft[],
+): Recipe {
+
+  if (activity.keys.length === 0) return document;
+
+  let answers: Map<string, KeyAnswer>;
+  try {
+    answers = new Map(keys(document, { activity: id }).map((one) => [one.key, one]));
+  } catch (error) {
+    if (!(error instanceof NotBuiltError)) throw error;
+    left.push({ left: 'keys-not-compared', activity: activity.index });
+    return document;
+  }
+
+  let out = document;
+
+  for (const key of activity.keys) {
+
+    const leftOut = (): void => {
+      left.push({
+        left: 'key-left-out',
+        activity: activity.index,
+        scan: key.scan,
+        ...(key.key === undefined ? {} : { key: key.key }),
+      });
+    };
+
+    const sent = key.sends.length === 1 ? key.sends[0]! : undefined;
+    const device = sent?.device === undefined ? undefined : chosenOf.get(sent.device);
+
+    // A key of a device that was left out is said once already, with the device.
+    if (sent?.device !== undefined && device === undefined) continue;
+    const answer = key.key === undefined ? undefined : answers.get(key.key);
+
+    if (key.key === undefined || answer === undefined || sent?.number === undefined || device === undefined) {
+      leftOut();
+      continue;
+    }
+
+    const names = [...device.numbersOf]
+      .filter(([, numbers]) => numbers.has(sent.number!))
+      .map(([name]) => name);
+    const built = answer.presses.find((one) => one.press === 'short')?.action;
+    const same = built !== undefined
+      && 'device' in built
+      && built.device === device.id
+      && names.includes(built.command);
+
+    if (same) continue;
+
+    if (names.length === 0) {
+      leftOut();
+      continue;
+    }
+
+    try {
+      out = setKey(out, { owner: { activity: id }, key: key.key }, { device: device.id, command: names[0]! }).document;
+    } catch (error) {
+      if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+      leftOut();
+    }
+
+  }
+
+  return out;
 
 }
 

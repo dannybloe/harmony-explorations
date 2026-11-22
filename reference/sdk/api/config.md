@@ -1999,12 +1999,18 @@ interface Activity extends ActivityName {
    * one the channel keys do.
    */
   sends: InfraredCode[];
+  /**
+   * What each key of its map sends when pressed, one per press entry of the set in the map's order, by the key's scan:
+   * the same codes as `sends`, kept apart per key, an entry that sends nothing left out. A key's press alone, since a
+   * release or a repeat entry is the same key again.
+   */
+  keys: ActivityKey[];
 }
 ```
 
 An activity, with the devices it drives and the key map it installs.
 
-Uses [`ActivityName`](#activityname), [`InfraredCode`](#infraredcode).
+Uses [`ActivityName`](#activityname), [`InfraredCode`](#infraredcode), [`ActivityKey`](config-types.md#activitykey).
 
 ### `ActivityBinding`
 
@@ -3846,12 +3852,17 @@ interface TakeoverActivity {
    * device is chosen and its commands have names.
    */
   readonly sends: readonly TakeoverSends[];
+  /**
+   * What each key of its map sends when pressed, by the key's scan code, in the map's order: what a key a person chose
+   * otherwise is found by, held against what a build of the document gives the same key.
+   */
+  readonly keys: readonly TakeoverKey[];
 }
 ```
 
 One activity of a setup being taken over.
 
-Uses [`TakeoverInput`](#takeoverinput), [`TakeoverSends`](#takeoversends).
+Uses [`TakeoverInput`](#takeoverinput), [`TakeoverSends`](#takeoversends), [`TakeoverKey`](#takeoverkey).
 
 ### `TakeoverActivityChoice`
 
@@ -3943,6 +3954,28 @@ interface TakeoverInput {
 
 One device put on an input by an activity's start.
 
+### `TakeoverKey`
+
+```ts
+interface TakeoverKey {
+  /** The key's scan code on the remote the configuration was read from. */
+  readonly scan: number;
+  /**
+   * Logitech's word for the key, the one a document names a key by, from the family of the remote the configuration
+   * was read from; undefined where no family serves that remote, its family names no keys, or it names none at this
+   * scan. A word holds on every model, where a scan is one family's.
+   */
+  readonly key?: string;
+  /**
+   * The codes its press sends, in order, each by the device it goes to, a `TakeoverDevice.index`, and the number it
+   * spells; a code that does not read as a frame, or goes to a device not found, has no number or no device.
+   */
+  readonly sends: readonly { readonly device?: number; readonly number?: string }[];
+}
+```
+
+One key of an activity's map, [`TakeoverActivity.keys`](#takeoveractivity).
+
 ### `TakeoverLeft`
 
 ```ts
@@ -3951,6 +3984,8 @@ type TakeoverLeft =
   | { readonly left: 'activity-device-left-out'; readonly activity: number; readonly device: number }
   | { readonly left: 'activity-left-out'; readonly activity: number }
   | { readonly left: 'activity-keys-left-out'; readonly activity: number; readonly device: number }
+  | { readonly left: 'key-left-out'; readonly activity: number; readonly scan: number; readonly key?: string }
+  | { readonly left: 'keys-not-compared'; readonly activity: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number };
@@ -3964,6 +3999,12 @@ One thing a takeover did not carry into the document, or carried on an assumptio
 * `activity-keys-left-out`: a key of the activity sends a command of a device the activity neither switches on
   nor puts on an input and that plays no part in it, a key a person chose, and the document's activity does not
   hold that device or that key;
+* `key-left-out`: a key of the activity does something a build of the document would not give it, and the document
+  does not state it: the key has no word, its press sends several codes or one that is not read, the code goes to a
+  device not found or is no command of the device chosen, or the model takes no such choice. A key of a device that
+  was left out is not said again;
+* `keys-not-compared`: the model's keys cannot be asked for before a build, so none of the activity's keys was held
+  against what a build gives it;
 * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
 * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
   than the configuration keeps for the device;

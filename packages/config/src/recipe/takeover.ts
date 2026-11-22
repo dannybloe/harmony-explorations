@@ -37,6 +37,7 @@
 import { codeKey } from '../catalogue/catalogue.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
 import type { Container } from '../container/gspm.ts';
+import { familyOf } from '../families/registry.ts';
 import { irGroups } from '../infrared/ir.ts';
 import { irFrame } from '../infrared/irframe.ts';
 import { SEND_INFRARED } from '../inventory/instructions.ts';
@@ -85,6 +86,28 @@ export interface TakeoverActivity {
    * device is chosen and its commands have names.
    */
   readonly sends: readonly TakeoverSends[];
+  /**
+   * What each key of its map sends when pressed, by the key's scan code, in the map's order: what a key a person chose
+   * otherwise is found by, held against what a build of the document gives the same key.
+   */
+  readonly keys: readonly TakeoverKey[];
+}
+
+/** One key of an activity's map, `TakeoverActivity.keys`. */
+export interface TakeoverKey {
+  /** The key's scan code on the remote the configuration was read from. */
+  readonly scan: number;
+  /**
+   * Logitech's word for the key, the one a document names a key by, from the family of the remote the configuration
+   * was read from; undefined where no family serves that remote, its family names no keys, or it names none at this
+   * scan. A word holds on every model, where a scan is one family's.
+   */
+  readonly key?: string;
+  /**
+   * The codes its press sends, in order, each by the device it goes to, a `TakeoverDevice.index`, and the number it
+   * spells; a code that does not read as a frame, or goes to a device not found, has no number or no device.
+   */
+  readonly sends: readonly { readonly device?: number; readonly number?: string }[];
 }
 
 /** The codes an activity's keys send to one device, `TakeoverActivity.sends`. */
@@ -140,6 +163,14 @@ export function beginTakeover(c: Container): Takeover {
 
   const groups = irGroups(c) ?? [];
   const read = devices(c);
+
+  // The words of the remote's keys, from its own family's table turned round; none where no family names its keys.
+  const named = familyOf(c)?.recipeKeys;
+  const wordOfScan = new Map<number, string>();
+  for (const word of named?.keys ?? []) {
+    const scan = named!.scanOf(word);
+    if (scan !== undefined) wordOfScan.set(scan, word);
+  }
 
   // A device is its infrared group where it has one; the activities name their devices by group.
   const indexOfGroup = new Map<number, number>();
@@ -212,6 +243,23 @@ export function beginTakeover(c: Container): Takeover {
       sent.get(at)!.add(codeKey(frame.value.toString(16)));
     }
 
+    const keys: TakeoverKey[] = one.keys.map((key) => {
+      const word = wordOfScan.get(key.scan);
+      return {
+        scan: key.scan,
+        ...(word === undefined ? {} : { key: word }),
+        sends: key.codes.map((code) => {
+          const device = indexOfGroup.get(code.group);
+          const address = groups[code.group]?.addresses[code.code];
+          const frame = address === undefined ? undefined : irFrame(c, address);
+          return {
+            ...(device === undefined ? {} : { device }),
+            ...(frame === undefined ? {} : { number: codeKey(frame.value.toString(16)) }),
+          };
+        }),
+      };
+    });
+
     return {
       index,
       name: one.name,
@@ -220,6 +268,7 @@ export function beginTakeover(c: Container): Takeover {
       switchesOff,
       inputs,
       sends: [...sent].map(([device, numbers]) => ({ device, numbers: [...numbers] })),
+      keys,
     };
 
   });

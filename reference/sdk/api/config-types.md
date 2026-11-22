@@ -49,6 +49,21 @@ position and its `SuggestedDisplay` the name, on every activity measured, `activ
 activity: what it is made of". The Touch acts on the number (its default picture, the gesture pad's play and
 pause target), and the engine only copies the name into an answer to other clients.
 
+### `ActivityKey`
+
+```ts
+interface ActivityKey {
+  /** The key's scan code, the low six bits of the entry's key code. */
+  scan: number;
+  /** The codes the press sends, in order: one for a command, several for a list of them. */
+  codes: InfraredCode[];
+}
+```
+
+One key of an activity's map and the codes its press sends, [`Activity.keys`](config.md#activity).
+
+Uses [`InfraredCode`](config.md#infraredcode).
+
 ### `ActivityKeyEditor`
 
 ```ts

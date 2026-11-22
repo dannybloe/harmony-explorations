@@ -313,12 +313,91 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
   assert.deepEqual(finished.document.activities.map((one) => one.name), ['Kodi kijken', 'Film kijken', 'Plasma kijken', 'Muziek', 'TV kijken']);
   assert.deepEqual(statedActivities(finished.document), statedActivities(finished.document).map((one) => wanted.get(one.name)));
 
-  // One key of the film activity sends a command of the box, which the activity does not use: a key chosen in
-  // the account the compile was made from, said to be left out. Every input sits on a list of the length the
-  // compile keeps, so none is uncertain.
-  assert.deepEqual(finished.left, [{ left: 'activity-keys-left-out', activity: 1, device: 1 }]);
+  // The film activity sends a command of the box, which the activity does not use: chosen in the account the compile
+  // was made from, said to be left out. The red key of the television activity sends several codes, which a document
+  // states as a sequence and the takeover does not read yet. Every input sits on a list of the length the compile
+  // keeps, so none is uncertain.
+  assert.deepEqual(finished.left, [
+    { left: 'activity-keys-left-out', activity: 1, device: 1 },
+    { left: 'key-left-out', activity: 4, scan: 13, key: 'Red' },
+  ]);
+
+  // The keys Logitech's compile binds otherwise than a build of the document would, stated in the document: 16 on
+  // the five activities, each a command of a device the activity uses.
+  const KODI_KEYS = [['SkipBack', 'SkipBackward'], ['PrevChannel', 'Prev'], ['Select', 'Ok'], ['Enter', 'Enter']];
+  const BOX_KEYS = [['SkipBack', 'Replay'], ['SkipForward', 'Advance']];
+
+  assert.deepEqual(
+    finished.document.activities.map((one) => (one.keys ?? []).map((key) => [key.key, 'command' in key.action ? key.action.command : undefined])),
+    [KODI_KEYS, KODI_KEYS, BOX_KEYS, KODI_KEYS, BOX_KEYS],
+  );
+
+  // A document a build takes, and built and taken over again it states the same keys and leaves nothing.
+  assert.deepEqual(recipe.check(finished.document), []);
+
+  const built = buildFromRecipe(finished.document, { builtAt: '2026-11-20T09:00:00' });
+  const again = beginTakeover(parse((built as { bytes: Uint8Array }).bytes));
+  const refinished = finishTakeover(again, {
+    model: document.model,
+    devices: again.devices.map((device) => ({
+      device: device.index,
+      chosen: asChoice(document.devices.find((one) => one.name === device.name)!),
+    })),
+    activities: again.activities.map((activity) => ({
+      activity: activity.index,
+      type: document.activities.find((one) => one.name === activity.name)!.type,
+    })),
+  });
+
+  const keysOf = (from: Recipe) => new Map(from.activities.map((one) => [
+    one.name,
+    new Map((one.keys ?? []).map((key) => [key.key, key.action])),
+  ]));
+
+  assert.deepEqual(refinished.left, []);
+  assert.deepEqual(keysOf(refinished.document), keysOf(finished.document));
 
 });
+
+for (const name of ['h650-test', 'one-test']) {
+  test(`${name}: a key a person chose otherwise comes back in the document, and every other key is the build's own`, () => {
+
+    const { document } = taken(name);
+
+    // The menu key of the first activity given a command of that activity's first device, one no default puts there.
+    const activity = document.activities[0]!;
+    const device = document.devices.find((one) => [one.id, one.name].includes(activity.devices[0]!.device))!;
+    const before = recipe.key(document, { owner: { activity: activity.id! }, key: 'Menu' });
+    const built0 = before.presses[0]?.action;
+    const command = device.definition!.commands.findLast((one) => one.keycode.includes('(0x')
+      && !(built0 !== undefined && 'command' in built0 && built0.command === one.name))!.name;
+    const chosen = recipe.setKey(
+      document,
+      { owner: { activity: activity.id! }, key: 'Menu' },
+      { device: device.id!, command },
+    ).document;
+
+    const built = buildFromRecipe(chosen, { builtAt: '2026-11-20T09:00:00' });
+    const takeover = beginTakeover(parse((built as { bytes: Uint8Array }).bytes));
+
+    // The takeover reads the key by its word, with the one code it sends.
+    const read = takeover.activities[0]!.keys.find((one) => one.key === 'Menu')!;
+    assert.equal(read.sends.length, 1);
+
+    const finished = finishTakeover(takeover, {
+      model: document.model,
+      devices: document.devices.map((one, index) => ({ device: index, chosen: asChoice(one) })),
+      activities: document.activities.map((one, index) => ({ activity: index, type: one.type })),
+    });
+
+    assert.deepEqual(finished.left, []);
+    assert.deepEqual(
+      finished.document.activities.map((one) => (one.keys ?? []).map((key) => [key.key, 'command' in key.action ? key.action.command : undefined])),
+      [[['Menu', command]], [], [], [], []],
+    );
+
+  });
+}
 
 test('a device that sends nothing fits every choice with 0 of 0', () => {
   const { document } = taken('h650-test');

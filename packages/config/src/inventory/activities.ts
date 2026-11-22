@@ -3,7 +3,7 @@
  * working screen each states, their names, the roles of the binding sets and the steps an activity's start queues.
  * Part of the inventory, `inventory.ts`.
  */
-import { Container, type Instruction } from '../container/gspm.ts';
+import { Container, EVENT_MASK, EVENT_PRESS, type Instruction } from '../container/gspm.ts';
 import {
   ACTION_LIST_INDEX_OPCODE, handlerSets, type ModePage, modePages, modeRecords, stateRecords, taggedList,
 } from '../container/sections.ts';
@@ -846,6 +846,20 @@ export interface Activity extends ActivityName {
    * one the channel keys do.
    */
   sends: InfraredCode[];
+  /**
+   * What each key of its map sends when pressed, one per press entry of the set in the map's order, by the key's scan:
+   * the same codes as `sends`, kept apart per key, an entry that sends nothing left out. A key's press alone, since a
+   * release or a repeat entry is the same key again.
+   */
+  keys: ActivityKey[];
+}
+
+/** One key of an activity's map and the codes its press sends, `Activity.keys`. */
+export interface ActivityKey {
+  /** The key's scan code, the low six bits of the entry's key code. */
+  scan: number;
+  /** The codes the press sends, in order: one for a command, several for a list of them. */
+  codes: InfraredCode[];
 }
 
 /**
@@ -871,15 +885,20 @@ export function activities(c: Container): Activity[] {
     const set = bindings.get(one.activity);
     const groups = new Set<number>();
     const sends: InfraredCode[] = [];
+    const keys: ActivityKey[] = [];
     if (set !== undefined) {
       for (const entry of taggedList(c, sets?.addresses[set] as number)?.entries ?? []) {
-        for (const sent of codes.get(entry.operand) ?? []) {
+        const sentByEntry = codes.get(entry.operand) ?? [];
+        for (const sent of sentByEntry) {
           groups.add(sent.group);
           sends.push(sent);
         }
+        if ((entry.tag & EVENT_MASK) === EVENT_PRESS && sentByEntry.length > 0) {
+          keys.push({ scan: entry.tag & ~EVENT_MASK & 0xff, codes: [...sentByEntry] });
+        }
       }
     }
-    return { ...one, set: set ?? -1, devices: [...groups].sort((a, b) => a - b), sends };
+    return { ...one, set: set ?? -1, devices: [...groups].sort((a, b) => a - b), sends, keys };
   });
 }
 

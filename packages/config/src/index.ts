@@ -151,6 +151,7 @@ export type {
   TakeoverActivity,
   TakeoverDevice,
   TakeoverInput,
+  TakeoverKey,
   TakeoverOpen,
   TakeoverSends,
 } from './recipe/takeover.ts';
