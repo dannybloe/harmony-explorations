@@ -11,10 +11,13 @@
 import { Writer } from '../container/emit.ts';
 import { type Container, parse } from '../container/gspm.ts';
 import { relocate } from '../edit/relocate.ts';
+import { applyEdits, EditError, setModeListEntry } from '../edit/edit.ts';
+import { devices } from '../inventory/inventory.ts';
+import { KEY_EVENT_PRESS, KEY_EVENT_SHIFT } from '../inventory/instructions.ts';
 import {
-  type ModeRecord, modePages, modeRecords, modeTable, pageListCopies, taggedList, taggedListPools,
+  ACTION_LIST_INDEX_OPCODE, type ModeRecord, modePages, modeRecords, modeTable, pageListCopies, taggedList, taggedListPools,
 } from '../container/sections.ts';
-import { ComposeError } from './core.ts';
+import { ComposeError, restamped } from './core.ts';
 
 /** A program of the mode's, sized before the block is placed and built once its addresses are known. */
 export interface ModeProgram {
@@ -284,4 +287,51 @@ export function appendModePage(
   if (swapRecord === undefined || swapOff === undefined) throw new ComposeError(`mode ${mode}'s entry moved out of reach`);
   placed.blob.set(new Writer(3).u24(base + program.length).bytes, swapOff + 6 + 3 * (swapRecord.pageCount - 1));
   return parse(placed.blob);
+}
+
+/**
+ * **Device mode's own map for the device of `group`, with the press of `scan` running `list`**, or swallowed where
+ * `list` is undefined: the configuration's bytes with one entry's operand and opcode changed, a same length edit,
+ * `setModeListEntry`. A swallow is the entry Logitech's compiler already writes for a key a device has no command for,
+ * opcode and operand 0, which matches the key and runs nothing, `reference/config-format/modes-and-keys.md`.
+ *
+ * **Only for a family whose device modes state an entry for the press of every key a person may choose**, so that
+ * changing what a key does is never a key added, which would grow the list and is a relocation, not this: every
+ * Harmony One device mode states all 46 key codes, section 420, and every Harmony 600, 650 and 700 device mode its
+ * family's device mode builder writes states one entry for each hard key of its table. Each family's `RecipeKeyBuilder`
+ * asks this with its own scan for a word it took, after the device is composed.
+ *
+ * The device's mode is the one the device list enters for it, `devices`, which reads it off the list's row and the pages
+ * the row reaches, never off the keypad map this changes. Refused, with `key` naming the key, where the device has no
+ * such mode, where the mode states no entry for the press, and where the edit itself refuses.
+ */
+export function bindDeviceModeKey(
+  c: Container,
+  group: number,
+  scan: number,
+  list: number | undefined,
+  key: string,
+): Uint8Array {
+
+  const mode = devices(c).find((one) => one.group === group)?.mode;
+  if (mode === undefined) throw new ComposeError(`device ${group} has no device mode the device list enters`);
+
+  const tag = (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | scan;
+  const record = (modeRecords(c) ?? [])[mode];
+  const entries = record === undefined ? undefined : taggedList(c, record.start)?.entries;
+  if (entries?.some((one) => one.tag === tag) !== true) {
+    throw new ComposeError(`device ${group}'s mode ${mode} states no entry for the ${key} key, scan ${scan}, so binding it would add a key`);
+  }
+
+  // The trailer restamped first on a copy, since `applyEdits` refuses a container whose checksum disagrees with its
+  // bytes and a composer's intermediate result is not always stamped.
+  const stamped = parse(restamped(Uint8Array.from(c.blob)));
+  const entry = list === undefined ? { operand: 0, opcode: 0 } : { operand: list, opcode: ACTION_LIST_INDEX_OPCODE };
+  try {
+    return applyEdits(stamped, setModeListEntry(stamped, mode, tag, entry)).bytes;
+  } catch (error) {
+    if (error instanceof EditError) throw new ComposeError(`binding the ${key} key of device ${group}'s mode: ${error.message}`);
+    throw error;
+  }
+
 }

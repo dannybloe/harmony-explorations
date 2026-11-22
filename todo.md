@@ -145,7 +145,7 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
   - [x] 5.4.14 A file family sync through an adoption record says "the remote holds what its record says" where the copy compared is the record's, its backup or what the last sync wrote
 - [ ] 5.5 The adoption record holds all an application keeps per remote beside the document (decision 49)
   - [x] 5.5.1 The moment of a write that began and is not whole, `AdoptionRecord.builtAt`: stated by a sync into flash in the record its keeper is handed before anything is opened and in the record a stopped write returns, built at by the next sync through it whatever moment that is given, and gone once a write is whole; so a write that stopped is run again from the document and the record alone. A Harmony 300 or 350's file is written whole again and a Harmony Touch's documents take nothing from the moment, so neither states one
-  - [ ] 5.5.2 A Harmony Touch's account description taken into the record at the adoption and read from it by a build
+  - [ ] 5.5.2 A Harmony Touch's account description taken into the record at the adoption and read from it by a build. Open first: where the adoption gets it from, since the sync that adopts a Touch changes nothing and so never sees the body of the document that holds six of its seven fields; the account's number alone is in the addresses the remote asks by
 
 ## 6. Finding devices, and the device library
 

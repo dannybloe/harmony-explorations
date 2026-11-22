@@ -466,7 +466,7 @@ const leastOf = (model: string): Recipe => {
 };
 
 test('every model whose family has no maps answers each question not built, naming the model and R77', () => {
-  const models = ['Harmony 600', 'Harmony 650', 'Harmony 700', 'Harmony 300', 'Harmony 350', 'Harmony 880', 'Harmony 885', 'Harmony 785'];
+  const models = ['Harmony 300', 'Harmony 350', 'Harmony 880', 'Harmony 885', 'Harmony 785'];
   for (const model of models) {
     const document = leastOf(model);
     for (const [name, call] of [
@@ -476,9 +476,13 @@ test('every model whose family has no maps answers each question not built, nami
       assert.throws(call, (error: unknown) => error instanceof NotBuiltError && error.requirement === 77 && error.contract === `recipe.${name} for the ${model}`, `${name} on the ${model}`);
     }
   }
-  // The control: the same document for the two models whose families have maps answers.
+  // The control: the same document for the models whose families have maps answers, the Harmony 600, 650 and 700 with
+  // the 41 keypad keys their maps bind.
   assert.equal(recipe.keys(leastOf('Harmony One'), { device: 'd1' }).length, 37);
   assert.equal(recipe.keys(leastOf('Harmony Touch'), { device: 'd1' }).length, 38);
+  for (const model of ['Harmony 600', 'Harmony 650', 'Harmony 700']) {
+    assert.equal(recipe.keys(leastOf(model), { device: 'd1' }).length, 41, model);
+  }
 });
 
 test('a document still carrying the Touch\'s own block is refused on opening and names the converter; the converted one answers', () => {

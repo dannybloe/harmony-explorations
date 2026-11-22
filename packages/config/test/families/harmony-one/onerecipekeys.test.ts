@@ -33,8 +33,10 @@
  *    every builder after the composers come out the same, which the key reading alone could not show.
  * 7. **What is not built refuses by name**: a held press, a sequence, a word no map binds, a device the recipe does not
  *    hold, a command the definition does not have; and a recipe stating keys for a family that builds none, the Harmony
- *    600, 650 and 700, the 300 and 350 and the Harmony Touch, both through the one build and through the family's own
- *    route, so that no route builds the file without the choice.
+ *    300 and 350 and the Harmony Touch's earlier setup file, both through the one build and through the family's own
+ *    route, so that no route builds the file without the choice. The Harmony 600, 650 and 700 build key choices too,
+ *    `test/families/harmony-600-650-700/recipekeys.test.ts`; here their own route is held to take a stated key to the
+ *    shared composer rather than refuse it at the family.
  * 8. **A recipe with no key choices builds what it built before**: the references' fingerprints,
  *    `test/recipe/references.test.ts`, are unchanged, and the build here without choices is checked against
  *    `one-test`'s recorded fingerprint too.
@@ -53,7 +55,7 @@
  * differences of the build with choices are not those of a key one scan off. The byte check rejects the build with
  * choices against the base when the chosen entries are not allowed to differ.
  *
- * **Scope.** The Harmony One alone, skin 54, the family that states `recipeKeys`. Read in configurations; no remote has
+ * **Scope.** The Harmony One alone, skin 54. Read in configurations; no remote has
  * been given a configuration with a key chosen otherwise, so what the remote does with one is not checked.
  */
 import test from 'node:test';
@@ -341,7 +343,7 @@ test('control: the refusal check fails on a recipe whose choice is one the build
 
 test('every family that builds no key choice answers not built for a recipe stating one, through the one build and through its own route', () => {
   const key = [{ key: 'VolumeUp', action: { nothing: true } }];
-  for (const name of ['h600-five', 'h650-test', 'h700-test-bright', 'h350-test']) {
+  for (const name of ['h350-test']) {
     const json = recipeJson(name);
     const first = (json.devices as Json[])[0] as Json;
     first.keys = key;
@@ -367,12 +369,18 @@ test('every family that builds no key choice answers not built for a recipe stat
   assert.throws(() => readEarlierTouchSetupFile(touch), /a Harmony Touch's keys are built from its own part/);
 });
 
-test('the Harmony 600 family\'s own route answers not built for a recipe stating keys at the shared composer', () => {
+test('the Harmony 600 family\'s own route takes a recipe stating keys to the shared composer, which judges each key by the family\'s words', () => {
   const recipe = readRecipe(withKeys({ devices: {} }, 'h600-five'));
   const first = recipe.devices[0]!;
-  const keyed = { ...recipe, devices: [{ ...first, keys: [{ key: 'VolumeUp', action: { nothing: true as const } }] }, ...recipe.devices.slice(1)] };
-  const four = chooseByModel(keyed.model);
-  assert.throws(() => four.family.kind === 'compiled' && four.family.fromRecipe?.(keyed, four.skin, { builtAt: BUILT_AT, archive: carriedCatalogue(keyed) as never }),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 32
-      && error.contract === `composeSetupParts for the device ${first.name}'s VolumeUp key on the Harmony 600, 650 and 700`);
+  const four = chooseByModel(recipe.model);
+  const keyed = (key: { key: string; press?: 'held' }) => ({ ...recipe, devices: [{ ...first, keys: [{ ...key, action: { nothing: true as const } }] }, ...recipe.devices.slice(1)] });
+  const route = (one: ReturnType<typeof keyed>) => () => four.family.kind === 'compiled' && four.family.fromRecipe?.(one, four.skin, { builtAt: BUILT_AT, archive: carriedCatalogue(one) as never });
+  // The family states its keys, so a key choice is no longer refused as a whole, R32: a held press is judged as one, R38,
+  // and a word of the Harmony One's that is no key of this family is refused by the family's name.
+  assert.throws(route(keyed({ key: 'VolumeUp', press: 'held' })),
+    (error: unknown) => error instanceof NotBuiltError && error.requirement === 38
+      && error.contract === `composeSetupParts for the device ${first.name}'s VolumeUp key, held`);
+  assert.throws(route(keyed({ key: 'Activities' })),
+    (error: unknown) => error instanceof AssemblyError
+      && error.message === `the device ${first.name}'s Activities key: Activities is no key the Harmony 600, 650 and 700's maps bind`);
 });

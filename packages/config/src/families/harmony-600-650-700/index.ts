@@ -23,6 +23,8 @@ import { FOUR_SLOT_START, fourSlotActivityRewiring } from './start.ts';
 import { checkWiring } from './wiring.ts';
 import { fourSlotFromRecipe, fourSlotNameRefusal, fourSlotScreenLabelJudgement } from './fromrecipe.ts';
 import { FOUR_SLOT_SETTINGS, fourSlotChoicesRefusal } from './settings.ts';
+import { FOUR_SLOT_RECIPE_KEYS } from './recipekeys.ts';
+import { FOUR_SLOT_MAPS } from './recipemaps.ts';
 
 // The assembler, `assemble.ts`, and the screen records, backgrounds and comparison are the family's own modules
 // and take what they need from its other modules, so the index passes nothing on: it is the object the registry
@@ -61,6 +63,10 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // The family's catalogue over the shared engine, `wiring.ts`.
   wiring: { check: checkWiring },
   deviceModeKeys: HARD_KEYS,
+  // A document's key choices, R31 and R32: an activity's through the shared composer, device mode's rebound in place.
+  recipeKeys: FOUR_SLOT_RECIPE_KEYS,
+  // The places, the commands carried and the default maps, decision 43, derived by the functions the build runs.
+  maps: FOUR_SLOT_MAPS,
   composeDeviceScreen: composeFourSlotDeviceScreen,
   activityMenu: fourSlotActivityMenu,
   menuMarkerWriter: fourSlotMenuMarkerWriter,

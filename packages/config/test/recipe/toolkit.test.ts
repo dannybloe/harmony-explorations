@@ -434,13 +434,13 @@ test('a key\'s choice is refused for an owner, a device, a command or a sequence
   assert.deepEqual(refused(() => recipe.setKey(document, key, { sequence: 's1' })), ['unknown', { kind: 'sequence', sequence: 's1' }]);
   // A key the model's maps do not bind: the Harmony One's Activities key, which its drawing names and no map binds.
   assert.deepEqual(refused(() => recipe.setKey(document, { ...key, key: 'Activities' }, { nothing: true })), ['unknown', { ...place, key: 'Activities' }]);
-  // A model whose builder takes no key's choice yet refuses by name, with the requirement of the map asked for,
-  // and gives a choice it holds back all the same.
-  const other = recipe.open({ ...least(), devices: [{ name: 'Television', device: 'Sony/KDL-32W705B', keys: [{ key: 'VolumeUp', action: { nothing: true } }] }] });
+  // A model whose builder takes no key's choice yet, the Harmony 350, refuses by name, with the requirement of the map
+  // asked for, and gives a choice it holds back all the same.
+  const other = recipe.open({ ...least(), model: { name: 'Harmony 350' }, devices: [{ name: 'Television', device: 'Sony/KDL-32W705B', keys: [{ key: 'VolumeUp', action: { nothing: true } }] }] });
   assert.throws(() => recipe.setKey(other, { owner: { device: 'd1' }, key: 'VolumeUp' }, { nothing: true }),
-    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.setKey for the Harmony 650' && error.requirement === 32);
+    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.setKey for the Harmony 350' && error.requirement === 32);
   assert.throws(() => recipe.setKey(other, { owner: { activity: 'a1' }, key: 'VolumeUp' }, { nothing: true }),
-    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.setKey for the Harmony 650' && error.requirement === 31);
+    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.setKey for the Harmony 350' && error.requirement === 31);
   assert.equal('keys' in recipe.setKey(other, { owner: { device: 'd1' }, key: 'VolumeUp' }, 'default').document.devices[0]!, false);
   // A device that carries no definition takes any command's name, since nothing here can say otherwise: the
   // build, which is given a catalogue, is where that one is refused.
@@ -484,8 +484,8 @@ test('the keys of a document\'s model are its family\'s places as data, 44 on th
   assert.deepEqual(recipe.keyNames(document)[0]!.presses, ['short']);
   // A model whose family has no maps yet answers not built, naming it, rather than answering that it has no keys; a
   // model no family serves answers not built too, the one answer every call gives it.
-  assert.throws(() => recipe.keyNames(recipe.open(least())),
-    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.keyNames for the Harmony 650' && error.requirement === 77);
+  assert.throws(() => recipe.keyNames(recipe.open({ ...least(), model: { name: 'Harmony 350' } })),
+    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.keyNames for the Harmony 350' && error.requirement === 77);
   assert.throws(() => recipe.keyNames(readRecipe({ ...least(), model: { name: 'Harmony 525' } })),
     (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.keyNames for the Harmony 525' && error.requirement === 77);
 });
@@ -543,16 +543,19 @@ test('the check lists every problem with its place and code, and a document with
     ['error', 'not-on-this-model', { kind: 'key', owner: { activity: 'a1' }, key: 'Favorites' }],
     ['error', 'unknown-key', { kind: 'key', owner: { activity: 'a1' }, key: 'Teleport' }],
   ]);
-  // A key's choice on a model whose builder takes none yet: the same file for a Harmony 650, and its control,
-  // the same file without the choice, which lists nothing. The device is called TV here, since a Harmony 650's corner
-  // does not hold Television, which the check would list as well.
-  const onA650 = (keys: boolean): [string, string, unknown][] => codes(recipe.open({
+  // A key's choice on a Harmony 650, judged by its own family's places: a short press of a keypad key its maps bind
+  // lists nothing, a held press is not on this model, since its places have the short press alone, and a key beside
+  // the screen, which no map of it binds, is unknown; the control, the same file without a choice, lists nothing. The
+  // device is called TV here, since a Harmony 650's corner does not hold Television, which the check would list as well.
+  const onA650 = (keys?: Json): [string, string, unknown][] => codes(recipe.open({
     model: { name: 'Harmony 650' },
-    devices: [{ name: 'TV', device: 'Made/TV', definition: carried('Made/TV').definition, ...(keys ? { keys: [{ key: 'VolumeUp', action: { nothing: true } }] } : {}) }],
+    devices: [{ name: 'TV', device: 'Made/TV', definition: carried('Made/TV').definition, ...(keys === undefined ? {} : { keys: [{ ...keys, action: { nothing: true } }] }) }],
     activities: [],
   }));
-  assert.deepEqual(onA650(true), [['error', 'not-on-this-model', { kind: 'key', owner: { device: 'd1' }, key: 'VolumeUp' }]]);
-  assert.deepEqual(onA650(false), []);
+  assert.deepEqual(onA650({ key: 'VolumeUp' }), []);
+  assert.deepEqual(onA650({ key: 'VolumeUp', press: 'held' }), [['error', 'not-on-this-model', { kind: 'key', owner: { device: 'd1' }, key: 'VolumeUp', press: 'held' }]]);
+  assert.deepEqual(onA650({ key: 'ScreenUpperLeft' }), [['error', 'unknown-key', { kind: 'key', owner: { device: 'd1' }, key: 'ScreenUpperLeft' }]]);
+  assert.deepEqual(onA650(), []);
   // Two devices and two activities under one name: the later one of each is the problem.
   assert.deepEqual(codes(damaged((json) => { json.devices[1]!['name'] = 'Television'; (json.activities[0]!['devices'] as Json[])[1]!['device'] = 'Television'; json.activities[0]!['devices'] = [(json.activities[0]!['devices'] as Json[])[0]]; })),
     [['error', 'name-taken', { kind: 'device', device: 'd2' }]]);

@@ -205,7 +205,13 @@ test('the lookup by model answers the maps of the families that state them, none
   const touch = mapsOfModel({ name: 'Harmony Touch' });
   assert.equal(touch?.skin, 99);
   assert.equal(typeof touch?.maps.places, 'function');
-  for (const model of [{ name: 'Harmony 650' }, { name: 'Harmony 350' }, { name: 'Harmony 885' }]) {
+  // The Harmony 600, 650 and 700's family states them, each model at its own first skin.
+  for (const [name, skin] of [['Harmony 600', 71], ['Harmony 650', 72], ['Harmony 700', 66]] as const) {
+    const four = mapsOfModel({ name });
+    assert.equal(four?.skin, skin, name);
+    assert.equal(typeof four?.maps.places, 'function', name);
+  }
+  for (const model of [{ name: 'Harmony 350' }, { name: 'Harmony 885' }]) {
     assert.equal(mapsOfModel(model), undefined, model.name);
   }
   assert.throws(() => mapsOfModel({ name: 'Harmony 525' }), NoFamilyError);

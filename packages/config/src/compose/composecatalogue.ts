@@ -51,7 +51,7 @@ import {
   type ComposeCommand, type ComposedDevice, composeDevice, composeDeviceScreen, type ComposedScreen, ComposeError,
   type ComposePowerStep, type JoinedPowerOff, joinPowerOff,
 } from './compose.ts';
-import { deviceModeLayout, type DeviceModeLayout, type HardKey } from './devicemode.ts';
+import { carriedLayout, deviceModeLayout, type DeviceModeLayout, type HardKey } from './devicemode.ts';
 import { catalogueDevicePower, type CataloguePower } from './devicepower.ts';
 import { commandIndex, composeDeviceInputs, type ComposedInputs, inputPlan } from './inputs.ts';
 export * from './donorinfrared.ts';
@@ -266,8 +266,7 @@ export function catalogueScreenCommands(
  * reading of it, for the composer and for `catalogueScreenCommands`.
  */
 function wholeDeviceScreen(layout: DeviceModeLayout, wanted: readonly string[]): string[] {
-  const carried = new Set(wanted);
-  return layout.screen.filter((name) => carried.has(name));
+  return carriedLayout(layout, new Set(wanted)).screen;
 }
 
 /**
@@ -396,15 +395,15 @@ export function composeCatalogueDevice(
     const k = wanted.indexOf(name);
     return k < 0 ? undefined : padList(k);
   };
-  // A whole device's screen holds only the names `wanted` holds, each of which has a list, so the cast holds.
-  const rows = layout === undefined
+  // A whole device laid out holding only what it carries, `carriedLayout`, the rule a family's maps answer a device's
+  // default map by too. Its keys and its screen hold only the names `wanted` holds, each of which has a list, so the
+  // casts hold.
+  const whole = layout === undefined ? undefined : carriedLayout(layout, new Set(wanted));
+  const rows = whole === undefined
     ? labels.map((name, k) => ({ label: name, list: padList(k) }))
-    : wholeDeviceScreen(layout, wanted).map((name) => ({ label: name, list: listOfName(name) as number }));
+    : whole.screen.map((name) => ({ label: name, list: listOfName(name) as number }));
   const keyLists = new Map<number, number>();
-  for (const [scan, name] of layout?.keys ?? []) {
-    const list = listOfName(name);
-    if (list !== undefined) keyLists.set(scan, list);
-  }
+  for (const [scan, name] of whole?.keys ?? []) keyLists.set(scan, listOfName(name) as number);
   const screen = composeDeviceScreen(current, label, rows, {
     ...(request.iconLike === undefined ? {} : { iconLike: request.iconLike }),
     ...(request.keysLike === undefined ? {} : { keysLike: request.keysLike }),

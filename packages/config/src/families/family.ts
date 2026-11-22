@@ -355,7 +355,8 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * The keys a recipe chooses otherwise, `RecipeKey`, built for this family: which keys a
    * recipe may name, by Logitech's word for each, and how a device mode's own map is rebound. Absent where the family builds none yet, and then a
    * recipe stating a key is refused rather than built without it, since an ignored choice gives a file the remote
-   * accepts and a key that does something else. The Harmony One has it, `families/harmony-one/recipekeys.ts`.
+   * accepts and a key that does something else. The Harmony One has it, `families/harmony-one/recipekeys.ts`, and the
+   * Harmony 600, 650 and 700, `families/harmony-600-650-700/recipekeys.ts`.
    *
    * @privateRemarks
    * Requirements R31 and R32.
@@ -365,7 +366,7 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * The family's maps, `maps.ts`: the model's places, the commands it carries for a device, and the
    * default maps of a device and of an activity, which `resolveMaps` puts the document's choices over for the build and
    * the questions alike. The same interface as a document family's, so a key is asked the same way of every model.
-   * Absent where the family states none yet, which is every compiled family.
+   * Stated by the Harmony One's family and the Harmony 600, 650 and 700's; absent where the family states none yet.
    *
    * @privateRemarks
    * decision 43.

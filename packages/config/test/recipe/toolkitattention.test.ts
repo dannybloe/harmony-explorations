@@ -54,10 +54,11 @@
  *   accepted per field.
  *
  * **What is not claimed**: that a remote behaves as the build says, and nothing of what a remote would do with an
- * activity of no device, since none is ever given one. The keys of the Harmony 600,
- * 650 and 700, the 880 and 885 and the 300 and 350 are not built yet, R77, so their marks name none.
+ * activity of no device, since none is ever given one. The keys of the 880 and 885 and
+ * the 300 and 350 are not built yet, R77, so their marks name none.
  *
- * Scope: the Harmony One, skin 54, the Harmony Touch, the Harmony 650 and the Harmony 350, their reference documents.
+ * Scope: the Harmony One, skin 54, the Harmony Touch, the Harmony 650 and the Harmony 350, their reference documents,
+ * and the Harmony 600's and 700's for the marks a removal leaves.
  * No remote. The two claims that build every model's reference three times build the Harmony One's and the 650's in
  * the slow tier, as `BUILT_IN_THE_SLOW_TIER` says why.
  */
@@ -426,14 +427,36 @@ test('on the Harmony One and the Harmony Touch removing a device marks every act
   assert.deepEqual(twice.activities[0]!.attention!.map((one) => [one.happened, one.device]), [['device-removed', 'Denon AV Receiver'], ['device-removed', 'LG TV']]);
 });
 
-test('on a Harmony 650, whose keys are not built yet, removing a device marks every activity that used it with no list of keys, and says why', () => {
-  const document = reference('h650-test');
-  const removed = kept(document, () => recipe.remove(document, { device: 'd2' }));
-  const message = 'Plasma was removed, and what the activity\'s keys do now is not known, since the keys of a Harmony 650 are not built yet, R77';
-  assert.deepEqual(removed.document.activities.map((one) => one.attention), [
-    undefined, [{ happened: 'device-removed', device: 'Plasma', message }], undefined, undefined, [{ happened: 'device-removed', device: 'Plasma', message }],
-  ]);
+test('on a Harmony 600, 650 and 700 removing a device marks every activity that used it, with every press whose answer changed', () => {
+  proves(93, ['harmony-600', 'harmony-650', 'harmony-700']);
+  // The plasma screen, in each model's reference: the activity watching a film used it and none of its keys changed, so
+  // it is marked with an empty list; the activity watching the plasma took its volume from it, and with no other device
+  // of that activity holding volume, those three send nothing.
+  const volume = [['VolumeUp', 'VolumeUp'], ['VolumeDown', 'VolumeDown'], ['VolumeMute', 'Mute']].map(([key, command]) => ({
+    key,
+    press: 'short',
+    was: { device: 'Plasma', command },
+    now: { nothing: true },
+  }));
+  const quiet = [{ happened: 'device-removed', device: 'Plasma', keys: [], message: 'Plasma was removed, and no key of the activity does otherwise now' }];
+  const loud = [{
+    happened: 'device-removed',
+    device: 'Plasma',
+    keys: volume,
+    message: 'Plasma was removed; of the activity\'s keys, VolumeUp, VolumeDown and VolumeMute send nothing now',
+  }];
+  // The Harmony 600's reference has four activities, Muziek left out; the 650's and the 700's five.
+  for (const [name, expected] of [
+    ['h600-five', [undefined, quiet, undefined, loud]],
+    ['h650-test', [undefined, quiet, undefined, undefined, loud]],
+    ['h700-test-bright', [undefined, quiet, undefined, undefined, loud]],
+  ] as const) {
+    const document = reference(name);
+    const removed = kept(document, () => recipe.remove(document, { device: 'd2' }));
+    assert.deepEqual(removed.document.activities.map((one) => one.attention), expected, name);
+  }
   // The control for "every activity that used it": the pass through Switch, which one activity uses, marks that one.
+  const document = reference('h650-test');
   assert.deepEqual(Object.keys(marks(recipe.remove(document, { device: 'd6' }).document)), ['a4']);
 });
 

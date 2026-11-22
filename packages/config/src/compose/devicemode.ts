@@ -135,6 +135,26 @@ export function deviceModeLayout(commands: readonly string[], hardKeys: readonly
 }
 
 /**
+ * **A layout holding only the commands a configuration carries**: every key whose command is not carried left unbound
+ * and every such command taken off the screen, so the next takes its place there. Nothing moves onto a key whose
+ * command was dropped, since the layout is computed over every command, carried or not, as the compiler's is, and a
+ * key's choice is made once.
+ *
+ * **The one reading of that rule**, for the build and for the maps alike: the catalogue composer lays a whole device
+ * out by it, `composeCatalogueDevice`, and a compiled family's maps answer a device's default map by it,
+ * `families/compiledmaps.ts`, so what an application is shown for a key before anything is built is what the build
+ * binds there. Generic: the layout is every family's, and so is dropping what a family cannot send.
+ */
+export function carriedLayout(layout: DeviceModeLayout, carried: ReadonlySet<string>): DeviceModeLayout {
+
+  const keys = new Map([...layout.keys].filter((entry) => carried.has(entry[1])));
+  const screen = layout.screen.filter((name) => carried.has(name));
+
+  return { keys, screen };
+
+}
+
+/**
  * Whether a catalogue keycode can be composed into a record at all: a code the notation reads, a family
  * with a rhythm, and a whole block the rhythm table can build. The same three checks `composeIrGroup`
  * refuses on, asked in advance so a whole device can leave out what it cannot send and say how much.

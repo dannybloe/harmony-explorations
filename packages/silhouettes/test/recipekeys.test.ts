@@ -10,11 +10,17 @@
  * codec for development only, the `architecture` skill's package table; so the comparison sits on the drawing's side
  * and asks the codec's main entry for the family, through the registry, as an application would.
  *
- * **What is claimed, for the Harmony One, the one family that builds a key's choice.** Of its 37 words, 36 name the
- * key the drawing carries at the same scan, `data-scan`; the 37th, `Enter`, is a key the drawing names and carries no
- * scan for, and its scan, 13, is argued in the family's table, `families/harmony-one/recipekeys.ts`. No word names a
- * key the drawing does not have, and none names another key than the drawing's at its scan. The other way round, every
- * keypad key the drawing gives a scan is a key the family offers. Counts exact.
+ * **What is claimed, for the Harmony One.** Of its 37 words, 36 name the key the drawing carries at the same scan,
+ * `data-scan`; the 37th, `Enter`, is a key the drawing names and carries no scan for, and its scan, 13, is argued in
+ * the family's table, `families/harmony-one/recipekeys.ts`. No word names a key the drawing does not have, and none
+ * names another key than the drawing's at its scan. The other way round, every keypad key the drawing gives a scan is a
+ * key the family offers. Counts exact.
+ *
+ * **And for the Harmony 600, 650 and 700**, one family and three drawings: of its 41 words, 40 name the key each drawing
+ * carries at the same scan, and the 41st, `Enter`, is a key every drawing names and carries no scan for, its scan, 54,
+ * argued in the family's table, `families/harmony-600-650-700/recipekeys.ts`. Every keypad key a drawing gives a scan
+ * is one the family offers; the one other key a drawing gives a scan, Help, is drawn as a key of the screen and is in no
+ * map this family builds.
  *
  * **Control**: the same comparison over the family's words with two scans swapped, and with one word misspelt, finds
  * each.
@@ -24,7 +30,7 @@ import { test } from 'node:test';
 
 import { chooseByModel } from '@freeharmony-sdk/config';
 
-import { ONE, keyOf, keyOfScan } from '../src/index.ts';
+import { H600, H650, H700, ONE, keyOf, keyOfScan } from '../src/index.ts';
 import type { Model } from '../src/types.ts';
 
 /** How a family's words for its keys stand against a model's drawing. */
@@ -65,13 +71,22 @@ function compare(model: Model, words: readonly string[], scanOf: (word: string) 
   return out;
 }
 
-/** The Harmony One family's words and the scan of each, from the codec's main entry, as an application asks. */
-function oneFamilyKeys(): { readonly words: readonly string[]; readonly scanOf: (word: string) => number | undefined } {
-  const { family } = chooseByModel({ name: 'Harmony One', skin: 54 });
-  assert.ok(family.kind === 'compiled' && family.recipeKeys !== undefined, 'the Harmony One family builds key choices');
+/** A model's family's words and the scan of each, from the codec's main entry, as an application asks. */
+function familyKeys(
+  name: string,
+  skin: number,
+): { readonly words: readonly string[]; readonly scanOf: (word: string) => number | undefined } {
+
+  const { family } = chooseByModel({ name, skin });
+  assert.ok(family.kind === 'compiled' && family.recipeKeys !== undefined, `the ${name}'s family builds key choices`);
   const builder = family.recipeKeys;
+
   return { words: builder.keys, scanOf: (word) => builder.scanOf(word) };
+
 }
+
+/** The Harmony One family's words. */
+const oneFamilyKeys = () => familyKeys('Harmony One', 54);
 
 test('the Harmony One family\'s 37 words for its keys are the drawing\'s: 36 at the drawing\'s own scan, Enter on a key the drawing carries no scan for, and none other', () => {
   const { words, scanOf } = oneFamilyKeys();
@@ -87,6 +102,26 @@ test('the Harmony One family\'s 37 words for its keys are the drawing\'s: 36 at 
   // The scan the family gives Enter is the one keypad scan of 1 to 40 the drawing gives no key and the family binds.
   assert.equal(scanOf('Enter'), 13);
   assert.equal(keyOfScan(ONE, 13), undefined);
+});
+
+test('the Harmony 600, 650 and 700 family\'s 41 words for its keys are each drawing\'s: 40 at the drawing\'s own scan, Enter on a key the drawing carries no scan for, and none other', () => {
+  for (const [model, name, skin] of [[H600, 'Harmony 600', 71], [H650, 'Harmony 650', 72], [H700, 'Harmony 700', 66]] as const) {
+    const { words, scanOf } = familyKeys(name, skin);
+    assert.equal(words.length, 41, name);
+    const found = compare(model, words, scanOf);
+    assert.equal(found.sameScan.length, 40, name);
+    assert.deepEqual(found.drawnWithoutScan, ['Enter'], name);
+    assert.deepEqual(found.notDrawn, [], name);
+    assert.deepEqual(found.differs, [], name);
+    assert.deepEqual(found.notOffered, [], name);
+    // The drawing's keys with a scan: the 40 keypad keys and Help, a key of the screen that no map of this family binds.
+    const scanned = model.keys.filter((key) => key.scan !== undefined);
+    assert.equal(scanned.length, 41, name);
+    assert.deepEqual(scanned.filter((key) => key.kind !== 'keypad').map((key) => [key.name, key.scan]), [['Help', 3]], name);
+    // The scan the family gives Enter is one the drawing gives no key.
+    assert.equal(scanOf('Enter'), 54, name);
+    assert.equal(keyOfScan(model, 54), undefined, name);
+  }
 });
 
 test('control: the comparison finds two words swapped between scans, and a word the drawing does not carry', () => {

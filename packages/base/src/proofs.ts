@@ -1281,6 +1281,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-touch.md#an-activity-switched-off-and-on-again"],
   },
   {
+    requirement: 93, models: ["harmony-600", "harmony-650", "harmony-700"],
+    test: "packages/config/test/recipe/toolkitattention.test.ts",
+    title: "on a Harmony 600, 650 and 700 removing a device marks every activity that used it, with every press whose answer changed",
+    bench: [],
+  },
+  {
     requirement: 93, models: ["harmony-one", "harmony-touch"],
     test: "packages/config/test/recipe/toolkitattention.test.ts",
     title: "on the Harmony One and the Harmony Touch removing a device marks every activity that used it, with every press whose answer changed",

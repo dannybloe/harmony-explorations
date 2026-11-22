@@ -48,12 +48,11 @@ import { readFileSync } from 'node:fs';
 import { slow } from '@freeharmony-sdk/lab';
 import '../../../src/support/resources.node.ts';
 import {
-  activities, buildFromRecipe, type Container, deviceModeMaps, devices, irFrame, irGroups, keyCodes, parse, readRecipe, statedCode,
+  activities, buildFromRecipe, type Container, deviceModeMaps, devices, irGroups, keyCodes, parse, readRecipe,
 } from '../../../src/node.ts';
-import {
-  blockOfStatedCode, handlerSets, infraredCodesPerList, irBlockWords, irHeaderPointers, IR_PULSE_MARK, modeRecords, taggedList,
-} from '../../../src/internal.ts';
-import { compiledBlockWords, deviceScreenItems, keyRulesIn } from '../../../src/build.ts';
+import { handlerSets, infraredCodesPerList, modeRecords, taggedList } from '../../../src/internal.ts';
+import { deviceScreenItems, keyRulesIn } from '../../../src/build.ts';
+import { namer } from '../commandnames.ts';
 import { carriedCatalogue } from '../../../src/catalogue/carried.ts';
 import { resolveMaps, type ResolvedMaps, type ResolvedOwner } from '../../../src/families/maps.ts';
 import { mapsOfModel } from '../../../src/families/registry.ts';
@@ -119,55 +118,6 @@ function madeUpDocument(): Json {
 
 /** The device's setup name as the configuration spells its label. */
 const spoken = (name: string | undefined): string => (name ?? '?').replaceAll('_', ' ');
-
-// ---------------------------------------------------------------------------------------------------
-// Naming a record by the device's own commands
-// ---------------------------------------------------------------------------------------------------
-
-/** A block as marks and silences from its first mark, so a lead in of silence does not decide a match. */
-function fromFirstMarkWords(pairs: readonly { mark: boolean; us: number }[]): string {
-  let k = 0;
-  while (k < pairs.length && !(pairs[k] as { mark: boolean }).mark) k += 1;
-  return pairs.slice(k).map((p) => `${p.mark ? 'm' : 's'}${p.us}`).join(',');
-}
-
-/** A built record's once block, spelt as `fromFirstMarkWords` spells it. */
-function recordWords(c: Container, record: number): string | undefined {
-  const once = irHeaderPointers(c, record)[0];
-  if (once === undefined || once === 0) return undefined;
-  const words = irBlockWords(c, once);
-  if (words === undefined) return undefined;
-  return fromFirstMarkWords(words.filter((w) => w !== 0).map((w) => ({ mark: (w & IR_PULSE_MARK) !== 0, us: w & 0x7fff })));
-}
-
-/** A command's once block as its code states it, built and spelt the same way. */
-function codeWords(keycode: string): string | undefined {
-  const block = blockOfStatedCode(keycode, undefined, 'once');
-  if (block === undefined) return undefined;
-  return fromFirstMarkWords(compiledBlockWords(block, 0).map((p) => ({ mark: p.mark, us: p.microseconds })));
-}
-
-/**
- * The names of a record of one device: every command of its carried definition whose once block is the record's word
- * for word, and where none is, every command whose stated frame value the record decodes to.
- */
-function namer(c: Container, commands: readonly { name: string; keycode: string }[]): (record: number) => Set<string> {
-  const byWords = new Map<string, Set<string>>();
-  const byValue = new Map<string, Set<string>>();
-  for (const command of commands) {
-    const words = codeWords(command.keycode);
-    if (words !== undefined) byWords.set(words, (byWords.get(words) ?? new Set()).add(command.name));
-    const value = statedCode(command.keycode)?.frames[0]?.value.toString(16);
-    if (value !== undefined) byValue.set(value, (byValue.get(value) ?? new Set()).add(command.name));
-  }
-  return (record) => {
-    const words = recordWords(c, record);
-    const named = words === undefined ? undefined : byWords.get(words);
-    if (named !== undefined && named.size > 0) return named;
-    const value = irFrame(c, record)?.value.toString(16);
-    return value === undefined ? new Set() : byValue.get(value) ?? new Set();
-  };
-}
 
 // ---------------------------------------------------------------------------------------------------
 // The build side: every keypad key of every map, as the device and the names of what its press sends

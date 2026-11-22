@@ -82,9 +82,9 @@ Over the 77 requirements that have a status per model. Possible is every one but
 | remote | proven | open | unknown | impossible | proven of possible | checklist |
 |---|---|---|---|---|---|---|
 | Harmony One | 18 | 46 | 3 | 10 | 18 of 67 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
-| Harmony 600 | 18 | 47 | 4 | 8 | 18 of 69 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
-| Harmony 650 | 13 | 52 | 3 | 9 | 13 of 68 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
-| Harmony 700 | 17 | 47 | 5 | 8 | 17 of 69 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
+| Harmony 600 | 19 | 46 | 4 | 8 | 19 of 69 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
+| Harmony 650 | 14 | 51 | 3 | 9 | 14 of 68 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
+| Harmony 700 | 18 | 46 | 5 | 8 | 18 of 69 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
 | Harmony 525 | 6 | 51 | 10 | 10 | 6 of 67 | [todo-harmony-525.md](../todo/todo-harmony-525.md) |
 | Harmony 515 | 4 | 53 | 12 | 8 | 4 of 69 | [todo-harmony-515.md](../todo/todo-harmony-515.md) |
 | Harmony 885 | 10 | 53 | 4 | 10 | 10 of 67 | [todo-harmony-885.md](../todo/todo-harmony-885.md) |
@@ -102,9 +102,9 @@ Each remote's open requirements by whose work is missing, every one counted once
 | remote | open | its own or its family's work | the FHSDK's work alone | a run on a unit alone |
 |---|---|---|---|---|
 | Harmony One | 46 | 34 | 8 | 4 |
-| Harmony 600 | 47 | 31 | 10 | 6 |
-| Harmony 650 | 52 | 29 | 12 | 11 |
-| Harmony 700 | 47 | 29 | 11 | 7 |
+| Harmony 600 | 46 | 29 | 10 | 7 |
+| Harmony 650 | 51 | 27 | 12 | 12 |
+| Harmony 700 | 46 | 27 | 11 | 8 |
 | Harmony 525 | 51 | 49 | 2 | 0 |
 | Harmony 515 | 53 | 52 | 1 | 0 |
 | Harmony 885 | 53 | 47 | 5 | 1 |

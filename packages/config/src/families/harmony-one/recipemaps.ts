@@ -3,7 +3,8 @@
  * carries of a device, a device's default map and an activity's, each derived by the same functions the One's build
  * runs, so what an application is shown for a key before anything is built is what the build gives that key.
  *
- * **Where each member's rule lives, and why none is restated here.**
+ * **Where each member's rule lives, and why none is restated here.** The three derived members are what every
+ * compiled family's maps share, `families/compiledmaps.ts`, asked with the One's own tables:
  *
  * * **The commands** are the shared catalogue composer's judgement, `catalogueCommandsCarried`, which is the one
  *   `catalogueDevicePlan` takes a whole device's commands by: every name of the codeset once, carried where its code
@@ -11,8 +12,8 @@
  * * **A device's default map** is the compiler's layout, `deviceModeLayout`, with the One's hard keys,
  *   `ONE_HARD_KEYS`, the table the build lays a whole device out by. The layout is computed over every command, carried
  *   or not, as the build computes it, and a command the build cannot carry is then dropped from the keys and the screen
- *   as the build drops it, `composeCatalogueDevice`, which leaves its key unbound and gives its place on the screen to
- *   the next; it does not move another command onto the key.
+ *   by the rule the build drops it by, `carriedLayout`, which leaves its key unbound and gives its place on the screen
+ *   to the next; it does not move another command onto the key.
  * * **An activity's default map** is section 323's rule, `activityKeysOfDevices`, the function the build's
  *   `activityKeysFromRoles` calls with the same rules read off a container. Here it is given each device's default map
  *   with keys in Logitech's words, and the One's rules, `ONE_ACTIVITY_KEYS`, in the same words, `keyRulesIn`.
@@ -33,13 +34,9 @@
  * same places, since the keypad and its scans are the same on each; the build is run on skin 54 only,
  * `composedSkins`, and refuses the others itself.
  */
-import { catalogueCommandsCarried } from '../../compose/composecatalogue.ts';
-import { activityKeysOfDevices, keyDevicesOfRoles, keyRulesIn, type ActivityKeyRules, type KeyRuleDevice } from '../../compose/activityroles.ts';
-import { deviceModeLayout } from '../../compose/devicemode.ts';
-import { RecipeError } from '../../recipe/recipe.ts';
-import type {
-  ActivityMap, ActivityMapBinding, DeviceMap, DeviceMapBinding, FamilyMaps, MapCommand, MapDeviceView, MapPlace, MapSurface,
-} from '../maps.ts';
+import { keyRulesIn, type ActivityKeyRules } from '../../compose/activityroles.ts';
+import { catalogueDeviceCommands, hardKeysDeviceMap, ruleActivityMap } from '../compiledmaps.ts';
+import type { FamilyMaps, MapPlace, MapSurface } from '../maps.ts';
 import { ONE_HARD_KEYS } from './devicekeys.ts';
 import { ONE_ACTIVITY_KEYS } from './keypadrules.ts';
 import { ONE_RECIPE_KEYS } from './recipekeys.ts';
@@ -96,24 +93,6 @@ export const oneActivityKeyWords = (): ActivityKeyRules<string> => {
 };
 
 /**
- * A device's default map: the compiler's layout over every command, with the One's hard keys, its scans turned into
- * words, and what the build cannot carry dropped from both halves. A scan the hard keys bind that has no word would be
- * a key the build binds and the maps cannot name, so it is refused rather than left out.
- */
-function oneDeviceMap(commands: readonly MapCommand[]): DeviceMap {
-  const layout = deviceModeLayout(commands.map((one) => one.name), ONE_HARD_KEYS);
-  const carried = new Set(commands.filter((one) => one.carried).map((one) => one.name));
-  const keys: DeviceMapBinding[] = [];
-  for (const [scan, command] of layout.keys) {
-    if (!carried.has(command)) continue;
-    const key = WORD_OF_SCAN.get(scan);
-    if (key === undefined) throw new RecipeError(`the Harmony One's hard keys bind scan ${scan}, which has no word`);
-    keys.push({ key, press: 'short', command });
-  }
-  return { keys, screen: layout.screen.filter((name) => carried.has(name)).map((command) => ({ command })) };
-}
-
-/**
  * **Whether a default screen's entry is drawn as `name`**, as the activity rule asks it of the control device's screen
  * for the Exit key and the lower arrow: where the entry's label, or its command's own name when it has none, is `name`.
  *
@@ -131,49 +110,22 @@ export function oneScreenEntryDraws(entry: { readonly command: string; readonly 
   return (entry.label ?? entry.command) === name;
 }
 
-/**
- * One device's default map as the activity rule reads it: its keys by word, and its screen's commands, each drawn as
- * `oneScreenEntryDraws` says.
- */
-function ruleDevice(view: MapDeviceView): KeyRuleDevice<string, string> {
-  return {
-    keys: new Map(view.map.keys.filter((one) => one.press === 'short').map((one) => [one.key, one.command])),
-    screen: () => view.map.screen.flatMap((one) => ('command' in one
-      ? [{ command: one.command, draws: (name: string) => oneScreenEntryDraws(one, name) }]
-      : [])),
-  };
-}
-
-/**
- * An activity's default map: the two devices its keys follow, from its devices' roles, `keyDevicesOfRoles`, the rule
- * over their default maps, and each key bound to the command of the device it came from. The screen is empty, as the
- * build leaves an activity's working screen where the document states none.
- */
-function oneActivityMap(activity: Parameters<FamilyMaps['activityMap']>[0], deviceOf: (device: string) => MapDeviceView): ActivityMap {
-  const { volume, control } = keyDevicesOfRoles(activity.devices, (one) => one.device);
-  const keys = activityKeysOfDevices(
-    oneActivityKeyWords(),
-    control === undefined ? undefined : ruleDevice(deviceOf(control)),
-    volume === undefined ? undefined : ruleDevice(deviceOf(volume)),
-  );
-  const bindings: ActivityMapBinding[] = [...keys].map(([key, one]) => ({
-    key, press: 'short', command: one.command, device: (one.from === 'control' ? control : volume) as string,
-  }));
-  return { keys: bindings, screen: [] };
-}
-
 export const ONE_MAPS: FamilyMaps = {
   places: () => ONE_PLACES,
-  // The device's catalogue entry as the build reads it, `<manufacturer>/<model>`. A person's own codes for single
-  // commands, `RecipeDevice.commands`, are not counted: no build reads them yet, and every build refuses a document
-  // stating them, `refuseUnbuiltFields`.
-  commands: (device, catalogue) => {
-    const [manufacturer, model] = device.device.split('/');
-    if (manufacturer === undefined || model === undefined) {
-      throw new RecipeError(`${device.name}'s device is not <manufacturer>/<model>`);
-    }
-    return catalogueCommandsCarried(catalogue, manufacturer, model);
-  },
-  deviceMap: oneDeviceMap,
-  activityMap: oneActivityMap,
+  // The device's catalogue entry as the build reads it, through what every compiled family's maps share.
+  commands: catalogueDeviceCommands,
+  // The compiler's layout with the One's hard keys, what the build cannot carry dropped, each scan in its word.
+  deviceMap: (commands) => hardKeysDeviceMap(
+    commands,
+    ONE_HARD_KEYS,
+    (scan) => WORD_OF_SCAN.get(scan),
+    'the Harmony One',
+  ),
+  // Section 323's rule in the One's words over the devices' default maps, a screen entry drawn as the One's pads draw it.
+  activityMap: (activity, deviceOf) => ruleActivityMap(
+    activity,
+    deviceOf,
+    oneActivityKeyWords(),
+    oneScreenEntryDraws,
+  ),
 };

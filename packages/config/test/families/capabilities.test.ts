@@ -232,17 +232,25 @@ test('the control: the answer follows what a family states, and the gate is told
   assert.equal(buildsFromRecipe(SIDE_KEYS), false);
   assert.equal(buildsFromRecipe(HARMONY_TOUCH_FAMILY), true);
 
-  // A document of a model that builds, asking for a key the build does not choose yet, is refused as not built by
-  // another requirement after the gate; the classifier throws it on rather than reading it as "does not build".
+  // A document of a model that builds, asking for a held press, which the build does not choose yet, is refused as not
+  // built by another requirement after the gate; the classifier throws it on rather than reading it as "does not build".
   const keyed = recipe.open({
     model: { name: 'Harmony 650', skin: 72 },
-    devices: [{ name: 'Television', device: 'Made/TV', keys: [{ key: 'VolumeUp', action: { nothing: true } }] }],
+    devices: [{
+      name: 'Television',
+      device: 'Made/TV',
+      keys: [{
+        key: 'VolumeUp',
+        press: 'held',
+        action: { nothing: true },
+      }],
+    }],
     activities: [],
   });
 
   assert.throws(
     () => getsPastTheGate(keyed),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 32,
+    (error: unknown) => error instanceof NotBuiltError && error.requirement === 38,
   );
 
 });

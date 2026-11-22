@@ -19,12 +19,9 @@
  * Measured on configurations, never on a unit: a device mode whose key sends another device's code is not in any
  * compile read, and what the remote does with one is not checked.
  */
-import { type Container, parse } from '../../container/gspm.ts';
-import { ACTION_LIST_INDEX_OPCODE, modeRecords, taggedList } from '../../container/sections.ts';
-import { applyEdits, EditError, setModeListEntry } from '../../edit/edit.ts';
-import { devices } from '../../inventory/inventory.ts';
-import { KEY_EVENT_PRESS, KEY_EVENT_SHIFT } from '../../inventory/instructions.ts';
-import { ComposeError, restamped } from '../../shared/core.ts';
+import type { Container } from '../../container/gspm.ts';
+import { ComposeError } from '../../shared/core.ts';
+import { bindDeviceModeKey } from '../../shared/modes.ts';
 import type { RecipeKeyBuilder } from '../family.ts';
 import { DEVICE_MODE_SCANS } from './devicepages.ts';
 
@@ -71,30 +68,13 @@ const SCAN_OF_KEY: ReadonlyMap<string, number> = new Map(ONE_KEYPAD_KEYS.map((on
 
 /**
  * Device mode's own map for the device of `group`, with the press of the key named `key` running `list`, or swallowed
- * where `list` is undefined. The device's mode is the one the device list enters for it, `devices`, which reads it
- * off the list's row and the pages the row reaches, never off the keypad map this changes.
+ * where `list` is undefined: the word turned into its scan here, and the entry rebound in place by the step every
+ * compiled family whose device modes state every key shares, `bindDeviceModeKey`.
  */
 function bindOneDeviceModeKey(c: Container, group: number, key: string, list: number | undefined): Uint8Array {
   const scan = SCAN_OF_KEY.get(key);
   if (scan === undefined || !ONE_KEYPAD_SCANS.has(scan)) throw new ComposeError(`a Harmony One device mode binds no key named ${key}`);
-  const mode = devices(c).find((one) => one.group === group)?.mode;
-  if (mode === undefined) throw new ComposeError(`device ${group} has no device mode the device list enters`);
-  const tag = (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | scan;
-  const record = (modeRecords(c) ?? [])[mode];
-  const entries = record === undefined ? undefined : taggedList(c, record.start)?.entries;
-  if (entries?.some((one) => one.tag === tag) !== true) {
-    throw new ComposeError(`device ${group}'s mode ${mode} states no entry for the ${key} key, scan ${scan}, which every device mode of the Harmony One does`);
-  }
-  // The trailer restamped first on a copy, since `applyEdits` refuses a container whose checksum disagrees with its
-  // bytes and a composer's intermediate result is not always stamped.
-  const stamped = parse(restamped(Uint8Array.from(c.blob)));
-  try {
-    const entry = list === undefined ? { operand: 0, opcode: 0 } : { operand: list, opcode: ACTION_LIST_INDEX_OPCODE };
-    return applyEdits(stamped, setModeListEntry(stamped, mode, tag, entry)).bytes;
-  } catch (error) {
-    if (error instanceof EditError) throw new ComposeError(`binding the ${key} key of device ${group}'s mode: ${error.message}`);
-    throw error;
-  }
+  return bindDeviceModeKey(c, group, scan, list, key);
 }
 
 export const ONE_RECIPE_KEYS: RecipeKeyBuilder = {

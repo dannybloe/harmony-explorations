@@ -43,8 +43,8 @@
  * timing, power, inputs and channel tuning, one command's code and tuning, a command of the definition taken away, an
  * activity's opening screen, favourites, power order and extra steps, and the remote's settings; the lists, a device's
  * commands and inputs, the sequences, what uses something, and the check; and the questions about keys and screens,
- * `keyNames`, `key`, `keys` and `screen`, for every model whose family states its maps, decision 43, the Harmony One
- * and the Harmony Touch, read off the maps the build binds by. A key's choice on a model whose family has no maps yet
+ * `keyNames`, `key`, `keys` and `screen`, for every model whose family states its maps, decision 43, the Harmony One,
+ * the Harmony 600, 650 and 700 and the Harmony Touch, read off the maps the build binds by. A key's choice on a model whose family has no maps yet
  * refuses by name, `NotBuiltError`, as does every function and member with no field in the document yet, favourites,
  * the look, an activity's icon and activity key;
  * `test/recipe/toolkit.test.ts` holds the list of those still refusing, which is the measure of what is left.
