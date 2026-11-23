@@ -37,7 +37,7 @@ import { Writer } from '../../container/emit.ts';
 import { type FontSet, fontSets } from '../../screens/font.ts';
 import { type Container, type Instruction, parse } from '../../container/gspm.ts';
 import {
-  activityBindings, caseQueued, compilerTagOrder, deviceModeMaps, ENTER_MODE, handlerSetRoles, MAP_VALUE_OPCODE,
+  activityBindings, caseQueued, compilerTagOrder, ENTER_MODE, handlerSetRoles, MAP_VALUE_OPCODE,
   SCREEN_ITEM_BEEP,
   SELECT_BINDING_SET, SELECT_BINDING_SET_MASK, stateVariables, ACTIVITY_STATE_NAME, idleActivityValue,
 } from '../../inventory/inventory.ts';
@@ -73,6 +73,7 @@ import { oneValueMapRoles, withOneScreenTable } from './caseprograms.ts';
 import { ScreenRecordError } from '../../compose/screenrecords.ts';
 import {
   fontOfFace, fontsOfFace, padFontOf, ONE_PAD_HEIGHT, ONE_PAD_WIDTH, type OneLabelLine, oneLabelLength, oneLabelLines,
+  oneDevicePageModes,
 } from './labels.ts';
 import { DEVICE_PAGE_SLOTS, MENU_COUNTER_XY, MENU_EDGE_SCANS, MODE_TITLE_X, MODE_TITLE_Y, pagingStyle, withHitPage } from './menus.ts';
 import {
@@ -221,7 +222,7 @@ function deviceHeader(c: Container): DeviceHeader {
   const records = modeRecords(c) ?? [];
   const lists = c.actionLists() ?? [];
   const found = new Map<string, DeviceHeader>();
-  for (const mode of new Set(deviceModeMaps(c).map((one) => one.mode))) {
+  for (const mode of oneDevicePageModes(c)) {
     const record = records[mode];
     const page = record?.pages[0];
     const call = page === undefined ? undefined : screenProgram(c, page.program)?.[0];

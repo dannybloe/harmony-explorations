@@ -245,12 +245,35 @@ function sentOneOf(device: Chosen, sent: readonly string[], names: ReadonlySet<s
 
 }
 
-/** The roles a device plays in an activity, read from what the activity's keys send it and where it is put. */
+/**
+ * The devices an activity's own volume keys send to, the keys its map names by a volume command's word, or undefined
+ * where no such key sends anything, a map whose family names no keys among them.
+ */
+function volumeKeyDevices(activity: TakeoverActivity): ReadonlySet<number> | undefined {
+
+  const out = new Set<number>();
+  for (const key of activity.keys) {
+    if (key.key === undefined || !VOLUME_COMMANDS.has(key.key)) continue;
+    for (const step of key.steps) if ('device' in step && step.device !== undefined) out.add(step.device);
+  }
+
+  return out.size > 0 ? out : undefined;
+
+}
+
+/**
+ * The roles a device plays in an activity, read from what the activity's keys send it and where it is put. The volume
+ * goes to the device the activity's volume keys send to, `volumeKeys`, where they send to any: a number the device's
+ * catalogue entry names a volume command can be the code another key sends, where the code set holds one code under
+ * two names, and an activity's keys follow one device for the volume. Where no volume key sends anything, it goes by the
+ * numbers alone.
+ */
 function rolesOf(
   device: Chosen,
   sent: readonly string[],
   onAnInput: boolean,
   kind: string | undefined,
+  volumeKeys: boolean | undefined,
 ): ActivityRoleName[] {
 
   const roles: ActivityRoleName[] = [];
@@ -258,7 +281,7 @@ function rolesOf(
   const isDisplay = DEVICE_TYPE_NAMES.get(device.chosen.definition.record['deviceType'] as number) === DISPLAY_KIND;
 
   if (isDisplay && onAnInput) roles.push('Display');
-  if (sentOneOf(device, sent, VOLUME_COMMANDS)) roles.push('Volume');
+  if (volumeKeys ?? sentOneOf(device, sent, VOLUME_COMMANDS)) roles.push('Volume');
   if (changesChannels) roles.push('ChannelChanging');
 
   // A device that tunes is sent a play command too, for what it recorded, and is no player for it. A display is
@@ -1046,6 +1069,7 @@ function devicesOf(
 ): ActivityDeviceChoice[] {
 
   const out: ActivityDeviceChoice[] = [];
+  const volume = volumeKeyDevices(activity);
 
   for (const index of activity.devices) {
 
@@ -1067,7 +1091,7 @@ function devicesOf(
     }
 
     const sent = activity.sends.find((one) => one.device === index)?.numbers ?? [];
-    const roles = rolesOf(device, sent, put !== undefined, kind);
+    const roles = rolesOf(device, sent, put !== undefined, kind, volume === undefined ? undefined : volume.has(index));
 
     // A device the keys alone reach, with no part to play, is no device of the activity: a person put one of its
     // commands on a key. A device the keys alone reach that changes the volume or the channels is one, since a

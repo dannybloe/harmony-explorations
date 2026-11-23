@@ -1263,6 +1263,17 @@ make infrared-census  the infrared records of the lab's configurations counted, 
                    The one source of the lab wide totals the documents quote, each quoted with its moment, since
                    the lab gains images; no test asserts one. Needs the lab, no network, a minute or so. Not in
                    `make all`. INFRARED_CENSUS_ARGS=--detail for each total per architecture
+make takeover-census  every configuration Logitech's software built that the lab holds, on the release's models
+                   built from a document, taken over, built and held beside the original by behaviour,
+                   decision 51: per activity what its start switches, what each key, step and screen entry
+                   sends, and per device in device mode each key and screen entry. Twice, every device on
+                   its own codes and a catalogue device chosen where the archive checkout names one. Counts
+                   what does not build by class and every class of difference with an example. The
+                   comparison is `bin/takeoverbehaviour.ts`, shared with `takeoverkept.test.ts`. Needs the
+                   lab, the checkout for the second run, no network; a build per configuration and run,
+                   so many minutes. Not in `make all`. TAKEOVER_CENSUS_ARGS=--model 'Harmony 650' --limit 2
+                   for a quick look, --detail for a line per configuration, --report <file> outside the
+                   repository for a copy of the output
 make analyze       ask Logitech's own analyser what a code in the corpus is and compare it with ours,
                    which is the only second opinion available on `irframe.ts` for a code no calibration
                    account generated. Needs HARMONY_LOGITECH_EMAIL and HARMONY_LOGITECH_PASSWORD and

@@ -50,7 +50,7 @@ import { type CharacterMap, characterMap } from '../../screens/text.ts';
 import { modeRecords } from '../../container/sections.ts';
 import { SCREEN_DRAW_IMAGE, SCREEN_SELECT_FONT, SCREEN_TEXT_AT, SCREEN_TEXT_INLINE, screenProgram } from '../../screens/screen.ts';
 import { DEVICE_LABEL_DROP, DEVICE_PAGE_SLOTS } from './menus.ts';
-import { deviceModeMaps } from '../../inventory/inventory.ts';
+import { deviceModeMaps, devices } from '../../inventory/inventory.ts';
 
 /** A line may take another word only while it stays this wide, its separator included. */
 export const ONE_LABEL_JOIN_WIDTH = 72;
@@ -195,12 +195,28 @@ export function padFontOf(c: Container): number | undefined {
 
 const PAD_FONTS: BytesMemo<number | undefined> = new WeakMap();
 
+/**
+ * **The device pages of a configuration**: the modes its device list enters, one per device, `devices`, and where the
+ * list names none, the modes whose own keys send a device's codes, `deviceModeMaps`. A page's lead byte names a hit page,
+ * whose number differs per configuration, so it cannot say which pages are a device's.
+ *
+ * **The list first, because a device's keys can fail to find its page**: a device whose own map sends nothing, as a
+ * device kept on its own codes none of whose names is a key's word does, has a page and no map `deviceModeMaps` finds,
+ * and where an activity sends that device alone the largest map sending it is the activity's. So on a document of such
+ * devices the keys alone find no page to read a pad's font from, and take an activity's header for a device page's.
+ */
+export function oneDevicePageModes(c: Container): Set<number> {
+
+  const listed = devices(c).flatMap((one) => (one.mode === undefined ? [] : [one.mode]));
+
+  return new Set(listed.length > 0 ? listed : deviceModeMaps(c).map((one) => one.mode));
+
+}
+
 function readPadFont(c: Container): number | undefined {
   const fonts = new Set<number>();
   const records = modeRecords(c) ?? [];
-  // The device pages are the modes the device list enters, one per device, `deviceModeMaps`; a page's lead
-  // byte names a hit page, whose number differs per configuration, so it cannot say which pages are a device's.
-  for (const mode of new Set(deviceModeMaps(c).map((one) => one.mode))) {
+  for (const mode of oneDevicePageModes(c)) {
     for (const page of records[mode]?.pages ?? []) {
       // A pad is its box picture drawn at one of the six places; a text inside a place where no box was
       // drawn is prose, which is drawn in another font.

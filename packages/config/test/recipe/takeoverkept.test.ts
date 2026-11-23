@@ -6,9 +6,10 @@
  *
  * **Over what.** Logitech's own compiles in the lab, taken over with no device chosen at all, so every device of the
  * remote is kept on its own codes: one per compiled family a release builds, the Harmony 650's test setup with its
- * extra steps, and in the slow tier a Harmony One's, a 600's and a 700's. Each is built from the document and the
+ * extra steps, and in the slow tier two of a Harmony One's, a 600's and a 700's. Each is built from the document and the
  * configuration built is taken over again; the two takeovers are held side by side, device by device and key by key,
- * every code as the runs it was kept as.
+ * every code as the runs it was kept as, by `behaviourOf` in `bin/takeoverbehaviour.ts`, the reading the takeover census
+ * holds every compile of the lab by, `bin/takeovercensus.ts`.
  *
  * **What is claimed.**
  *
@@ -49,9 +50,10 @@ import { needing, require_, skipUnless, slow } from '@freeharmony-sdk/lab';
 import '../../src/support/resources.node.ts';
 import {
   beginTakeover, buildFromRecipe, finishTakeover, parse, payloadOf, recipe,
-  type Recipe, type RecipeModel, type Takeover, type TakeoverStep,
+  type Recipe, type RecipeModel,
 } from '../../src/node.ts';
 import { learnedRawOf } from '../../src/families/harmony-touch/archivedevice.ts';
+import { behaviourOf, compared, type Renames } from '../../bin/takeoverbehaviour.ts';
 
 const BUILT_AT = '2026-11-20T09:00:00';
 
@@ -59,73 +61,12 @@ const BUILT_AT = '2026-11-20T09:00:00';
 const NO_POWER = 'the catalogue states the power as none, and no compile here shows how a device without a power action is composed';
 const ACCOUNT = JSON.parse(readFileSync(new URL('../references/john-doe-account.json', import.meta.url), 'utf8')) as never;
 
-/** What is changed before a build, and why each is in the header. */
-interface Before {
-  /** Device names the build cannot draw, by the remote's name. */
-  readonly names?: Readonly<Record<string, string>>;
-  /** Activity names likewise. */
-  readonly activityNames?: Readonly<Record<string, string>>;
+/** What is changed before a build, and why each is in the header: names, as `Renames`, and these. */
+interface Before extends Renames {
   /** Devices taken out of the document, by name. */
   readonly remove?: readonly string[];
   /** Whether the activities' screens are left to the build. */
   readonly screensToBuild?: boolean;
-}
-
-/** One takeover as compared: per device its distinct codes, per activity each key's and step's sends, and its screen. */
-interface Read {
-  readonly codes: Map<string, Set<string>>;
-  readonly keys: Map<string, Map<string, string>>;
-  readonly steps: Map<string, string>;
-  readonly screens: Map<string, string>;
-}
-
-/** A takeover read as `Read`, every name renamed as the document renames it, only what reaches a device of `kept`. */
-function readOf(takeover: Takeover, before: Before, kept: ReadonlySet<string>): Read {
-
-  const device = (index: number | undefined) => {
-    const name = index === undefined ? undefined : takeover.devices[index]?.name;
-    return name === undefined ? undefined : before.names?.[name] ?? name;
-  };
-  const activity = (name: string | undefined) => (name === undefined ? '' : before.activityNames?.[name] ?? name);
-  const sent = (steps: readonly TakeoverStep[]): string | undefined => {
-    const out = [];
-    for (const step of steps) {
-      if ('pause' in step) {
-        out.push({ pause: step.pause });
-        continue;
-      }
-      const name = device(step.device);
-      if (name === undefined || !kept.has(name) || step.code === undefined) return undefined;
-      out.push({ device: name, code: takeover.devices[step.device!]!.stored[step.code]!.kept });
-    }
-    return JSON.stringify(out);
-  };
-
-  const codes = new Map<string, Set<string>>();
-  for (const one of takeover.devices) {
-    const name = device(one.index);
-    if (name !== undefined && kept.has(name)) codes.set(name, new Set(one.stored.map((code) => JSON.stringify(code.kept))));
-  }
-
-  const keys = new Map<string, Map<string, string>>();
-  const steps = new Map<string, string>();
-  const screens = new Map<string, string>();
-  for (const one of takeover.activities) {
-    const words = new Map<string, string>();
-    for (const key of one.keys) {
-      const sends = sent(key.steps);
-      if (key.key !== undefined && sends !== undefined) words.set(key.key, sends);
-    }
-    keys.set(activity(one.name), words);
-    const [start, end] = [one.start, one.end].map((read) => (read === 'not-read' ? read : sent(read)));
-    steps.set(activity(one.name), JSON.stringify([start, end]));
-    if (typeof one.screen !== 'string') {
-      screens.set(activity(one.name), JSON.stringify(one.screen.map((entry) => [entry.label, sent(entry.steps)])));
-    }
-  }
-
-  return { codes, keys, steps, screens };
-
 }
 
 /**
@@ -170,34 +111,9 @@ function keptAndBuilt(image: string, model: RecipeModel, before: Before = {}) {
     finished,
     listed,
     document,
-    before: readOf(takeover, before, kept),
-    after: readOf(again, {}, kept),
+    before: behaviourOf(takeover, before, kept),
+    after: behaviourOf(again, {}, kept),
   };
-
-}
-
-/**
- * The two takeovers held side by side: for each device of the document how many codes it held before and after, and
- * whether its distinct codes are the same set; how many keys were compared, and those that differ.
- */
-function compared(before: Read, after: Read) {
-
-  const devices = [...before.codes].map(([name, codes]) => {
-    const again = after.codes.get(name) ?? new Set<string>();
-    const same = codes.size === again.size && [...codes].every((one) => again.has(one));
-    return [name, same];
-  });
-
-  let keys = 0;
-  const differ: string[] = [];
-  for (const [activity, words] of before.keys) {
-    for (const [word, sends] of words) {
-      keys += 1;
-      if (after.keys.get(activity)?.get(word) !== sends) differ.push(`${activity} ${word}`);
-    }
-  }
-
-  return { devices, keys, differ };
 
 }
 
@@ -241,6 +157,26 @@ test('Logitech\'s compile of a Harmony One kept on its own codes, the device it 
   assert.deepEqual(devices, [['Denon', true], ['PS3', true], ['TV', true], ['KPN', true]]);
   assert.deepEqual([keys, differ], [158, []]);
   assert.deepEqual(after.steps, before.steps);
+
+});
+
+test('Logitech\'s compile of a Harmony One with two devices and no activity kept on its own codes: nothing listed, built, and taken over again the same codes', needing(skipUnless('harvest_one_families_2'), slow()), () => {
+
+  // A device kept on its own codes whose own map sends nothing has a device page that no map sending only it finds, so
+  // the build reads its pad font off the pages the device list names, `oneDevicePageModes`; a build that looked for
+  // them by their maps alone found none here and refused the whole setup. The names are a contributor's, so only the
+  // counts are asserted.
+  const { finished, listed, before, after } = keptAndBuilt('harvest_one_families_2', { name: 'Harmony One' });
+
+  assert.deepEqual(listed, []);
+  assert.deepEqual(finished.devices.map((one) => [one.fromChosen, one.kept, one.notKept]), [
+    ['none-chosen', 47, 0], ['none-chosen', 109, 0],
+  ]);
+  assert.deepEqual(finished.left, []);
+
+  const { devices, keys, differ } = compared(before, after);
+  assert.deepEqual(devices.map((one) => one[1]), [true, true]);
+  assert.deepEqual([keys, differ], [0, []]);
 
 });
 

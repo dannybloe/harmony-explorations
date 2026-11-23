@@ -862,6 +862,57 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
 
 });
 
+test('Logitech\'s own compile of the test setup, the box chosen as a catalogue device whose volume commands are the codes of its arrows: the volume goes to the device the activity\'s volume keys send to, so the roles are the setup\'s', skipUnless('h650_test_config'), () => {
+
+  // Some code sets of the catalogue hold one code under two names, a set top box's arrow and its volume. Chosen for the
+  // box of the test setup, two of its activities send the box what the catalogue calls volume, on the arrow keys, and
+  // send the volume keys to another device. Read by the numbers alone two devices would hold the volume, which a
+  // document refuses, so the whole takeover would be refused with it.
+  const { document } = taken('h650-test');
+  const takeover = beginTakeover(parse(payloadOf(require_('h650_test_config'))));
+
+  const box = document.devices.find((one) => one.name === 'KPN')!;
+  const keycodeOf = (name: string) => box.definition!.commands.find((one) => one.name === name)!.keycode;
+  const twoNames: RecipeDevice = {
+    ...box,
+    definition: {
+      ...box.definition!,
+      commands: [
+        ...box.definition!.commands.filter((one) => one.name !== 'VolumeUp' && one.name !== 'VolumeDown'),
+        { ...box.definition!.commands.find((one) => one.name === 'DirectionRight')!, name: 'VolumeUp' },
+        { ...box.definition!.commands.find((one) => one.name === 'DirectionLeft')!, name: 'VolumeDown' },
+      ],
+    },
+  };
+  // The control: the box chosen this way spells its volume as the arrows' numbers, so the numbers alone would give it.
+  assert.deepEqual(keycodeOf('DirectionRight'), twoNames.definition!.commands.find((one) => one.name === 'VolumeUp')!.keycode);
+
+  const finished = finishTakeover(takeover, {
+    model: document.model,
+    devices: takeover.devices.map((device) => ({
+      device: device.index,
+      chosen: asChoice(device.name === 'KPN' ? twoNames : document.devices.find((one) => one.name === device.name)!),
+    })),
+    activities: takeover.activities.map((activity) => ({
+      activity: activity.index,
+      type: document.activities.find((one) => one.name === activity.name)!.type,
+    })),
+  });
+
+  const holding = (from: Recipe) => statedActivities(from).map((activity): [string, string[]] => [
+    activity.name,
+    activity.devices.filter((one) => one.roles?.includes('Volume')).map((one) => one.device),
+  ]);
+  // One device holds the volume in each activity, and it is the one the setup states, the box in none of them.
+  const setup = new Map(holding(document).map(([name, devices]) => [name, devices]));
+  assert.deepEqual(holding(finished.document), holding(finished.document).map(([name]) => [name, setup.get(name)]));
+  assert.deepEqual(holding(finished.document).map(([, devices]) => devices.length), [1, 1, 1, 1, 1]);
+  assert.ok(holding(finished.document).every(([, devices]) => !devices.includes('KPN')));
+  const wanted = new Map(statedActivities(document).map((one) => [one.name, one]));
+  assert.deepEqual(statedActivities(finished.document), statedActivities(finished.document).map((one) => wanted.get(one.name)));
+
+});
+
 /** The codes an action list sends, through every list it calls, in order; each list followed once. */
 function sendsOf(c: Container, list: number, seen = new Set<number>()): number[] {
 

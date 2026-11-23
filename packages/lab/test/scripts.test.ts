@@ -49,14 +49,16 @@ const ENTRY_POINT_CHECKS: Readonly<Record<string, string>> = {
 const NOT_RUN: Readonly<Record<string, string>> = {
   'config/bin/corpus.ts': 'the lists of containers the corpus tools and their tests share',
   'config/bin/drawings.ts': "the calibration drawings' keys, read by the codec's tests",
+  'config/bin/takeoverbehaviour.ts': 'what a configuration makes a remote do, read by the takeover census and its round trip tests',
   'keyreader/bin/drawings.ts': "the drawn models' words, read by bin/build.ts and the key reader's tests",
 };
 
 test('the scan found the scripts, rather than nothing', () => {
   // Without this a wrong path would make every check below pass on no files. The count moves with every script
-  // added or removed, so a script that appears or goes shows in this diff. 86 with `config/bin/infraredcensus.ts`.
+  // added or removed, so a script that appears or goes shows in this diff. 88 with `config/bin/takeovercensus.ts` and
+  // the module it reads its comparison from.
   const all = scripts();
-  assert.equal(all.length, 86);
+  assert.equal(all.length, 88);
   for (const one of [...Object.keys(ENTRY_POINT_CHECKS), ...Object.keys(NOT_RUN)]) assert.ok(all.includes(one), one);
 });
 

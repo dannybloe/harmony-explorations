@@ -122,13 +122,22 @@ const JUDGED_AT = '2026-01-01T00:00:00';
 export function fourSlotNameRefusal(recipe: Recipe, skin: number, owner: 'device' | 'activity', name: string): string | undefined {
   const on = judgedOn(recipe, skin);
   const template = fourSlotTemplate(on.device, undefined);
-  if (owner === 'device') return cornerLabelRefusal(on.device, template, name);
-  // An activity's name is drawn twice: as its activity menu row's label, in the device pages' label font where the
-  // page holds no label yet and in the font of the label already there otherwise, which is the same one unless that
-  // label needed another to be spelled; and as the title of its start up screen. A second title line with the letters
-  // of a row, its own or another activity's, is built, so the other activities' names do not enter the judgement.
-  const row = activityRowLabel(on.device, name, template.labelFont);
-  if (row.refusal !== undefined) return row.refusal;
+
+  // A letter no font of the configuration holds is refused by the speller, which throws where a width is judged: that
+  // is the build's own refusal of the name, so it is the answer, the same way the start up title's judgement answers.
+  try {
+    if (owner === 'device') return cornerLabelRefusal(on.device, template, name);
+    // An activity's name is drawn twice: as its activity menu row's label, in the device pages' label font where the
+    // page holds no label yet and in the font of the label already there otherwise, which is the same one unless that
+    // label needed another to be spelled; and as the title of its start up screen. A second title line with the
+    // letters of a row, its own or another activity's, is built, so the other activities' names do not enter the
+    // judgement.
+    const row = activityRowLabel(on.device, name, template.labelFont);
+    if (row.refusal !== undefined) return row.refusal;
+  } catch (error) {
+    if (error instanceof ComposeError) return error.message;
+    throw error;
+  }
 
   return fourSlotStartupRefusal(on.activity, name);
 

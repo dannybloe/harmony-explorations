@@ -1102,6 +1102,12 @@ test('check lists a name the build cannot draw, by the family\'s own judgement, 
     [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Movie Night Extra\'s name: \'Movie Night Extra\' is 123 pixels wide and a row holds 122: give it a shorter label'],
   ]);
   assert.deepEqual(named('h650-test', 'TV', 'Netflix and chill'), []);
+  // A letter the Harmony 650's label font does not hold is the speller's refusal, listed as the build's reason rather
+  // than thrown out of the check, so a setup taken over with an accented name is listed like any other it cannot draw.
+  assert.deepEqual(named('h650-test', 'Télé', 'Télé'), [
+    [{ kind: 'device', device: 'd1' }, 'the build cannot draw the device Télé\'s name: font 3 has no glyph for \'é\', so it cannot be drawn'],
+    [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Télé\'s name: font 3 has no glyph for \'é\', so it cannot be drawn'],
+  ]);
   // An activity switched off is left out of the build, so its name is not judged.
   let off = recipe.setActivity(recipe.open(reference('one-test')), 'a1', { name: long }).document;
   off = recipe.setActivity(off, 'a1', { enabled: false }).document;
