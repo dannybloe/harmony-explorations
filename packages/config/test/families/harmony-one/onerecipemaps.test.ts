@@ -480,6 +480,26 @@ test('made up: a device\'s stated screen changes no activity\'s keys, in the map
   assert.deepEqual(deviceScreenItems(c, player.group!).map((one) => one.label), ['Teletext', 'Subtitle Language', 'Menu', 'Info', 'Guide', 'Play']);
 });
 
+/**
+ * **A device page of fewer pads than the next device's draws no pad picture at the places it leaves empty**, and the
+ * next device takes each place's picture from the pages already built: on the composed path every place draws the
+ * first device's one pad box, so a place no held page draws takes that box. Read only off the pages held, the
+ * amplifier, composed after a player whose stated screen holds two entries, finds no picture for its third pad and is
+ * refused. Beside it the same document with the player's screen of six, whose pages draw every place; the counts are
+ * each device's entries, the amplifier's its four commands no key of its own map binds.
+ */
+test('made up: a device whose stated screen holds two entries is built, and the device composed after it takes every pad place', slow(), () => {
+  for (const [stated, expected] of [[2, [2, 4]], [6, [6, 4]]] as const) {
+    const json: Json = { ...madeUpDocument(), version: 2 };
+    json.devices[0].screen = ['Teletext', 'SubtitleLanguage', 'Menu', 'Info', 'Guide', 'Play'].slice(0, stated).map((command) => ({ device: 'Player', command }));
+    const result = buildFromRecipe(json, { builtAt: BUILT_AT });
+    assert.equal(result.kind, 'configuration');
+    const c = parse((result as { bytes: Uint8Array }).bytes);
+    const entries = ['Player', 'Amp'].map((name) => deviceScreenItems(c, devices(c).find((one) => spoken(one.name) === name)!.group!).length);
+    assert.deepEqual(entries, expected);
+  }
+});
+
 /** Nothing either map binds escapes the comparison on the made up document either. */
 test('made up: the build binds no scan outside the 37 places in a device mode, and code 55 alone in an activity', slow(), () => {
   assert.deepEqual(boundOutside(madeUp().c), { 'device Player': [], 'device Amp': [], 'activity Film': [55], 'activity Radio': [55] });
@@ -492,9 +512,9 @@ test('made up: the build binds no scan outside the 37 places in a device mode, a
  * container and a container holds drawn text and not a command's name, `families/harmony-one/recipemaps.ts`. Asked of
  * every item of each device's own screen in the build that sends a code, for every name the activity rule looks for and
  * for the item's own command's name, against the maps' default screen entry of that command: the item is named by the
- * records its key sends, one name each here since every code of the document is its own. The amplifier's screen holds
- * one item more, which draws no label and sends no code, running a value map; it is not a command, so it is counted and
- * not asked.
+ * records its key sends, one name each here since every code of the document is its own. An item that sends no code is
+ * counted and not asked; there is none, since the items are read by their areas on each page's hit page and a key below
+ * the screen, which a short page gives a pad's code, is not read as one.
  *
  * **The control is the measured parting**: the build draws the player's SubtitleLanguage as Subtitle Language too, two
  * lines either way, and the maps do not, which is why the rule's names, each of one line, are what the two must agree on.
@@ -540,7 +560,7 @@ test('made up: whether a screen item is drawn as a name is decided alike by the 
   // own name asks again: 5 and 2 on the player, 4 on the amplifier, whose screen draws none of the rule's names.
   assert.deepEqual(out, {
     Player: { items: 5, sendNothing: 0, asked: 20, drawn: 7 },
-    Amp: { items: 5, sendNothing: 1, asked: 16, drawn: 4 },
+    Amp: { items: 4, sendNothing: 0, asked: 16, drawn: 4 },
   });
   // The control: a name the pad draws alike on two lines, which the build takes and the maps do not.
   const player = devices(c).find((one) => spoken(one.name) === 'Player')!;

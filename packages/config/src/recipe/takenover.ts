@@ -403,13 +403,19 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
       document = setDeviceCommand(document, id, command, { code: device.stored[code]!.kept! }).document;
     }
 
+    // A code a further key of the device's own map sends too, `sharedKeyCommands`, under that key's command.
+    const aliases = sharedKeyCommands(document, id, device, keptOf, new Set([...added, ...(chosen?.definition.commands.map((one) => one.name) ?? [])]));
+    for (const [command, code] of aliases) {
+      document = setDeviceCommand(document, id, command, { code: device.stored[code]!.kept! }).document;
+    }
+
     for (const code of missing) {
       if (!keptOf.has(code)) left.push({ left: 'code-not-kept', device: device.index, code });
     }
 
     // The kept commands spell their numbers as a definition's do, so what an activity's keys send them reads the same.
     const numbersOf = numbersByName(carried);
-    for (const [code, command] of keptOf) {
+    for (const [code, command] of [...keptOf, ...[...aliases].map(([command, code]) => [code, command] as const)]) {
       const number = device.stored[code]!.number;
       if (number !== undefined) numbersOf.set(command, new Set([number]));
     }
@@ -630,6 +636,49 @@ function keptNames(
     used.add(free.toLowerCase());
     for (const code of codes) out.set(code, free);
 
+  }
+
+  return out;
+
+}
+
+/**
+ * **A code kept given again under the command of each further key of the device's own map that sends it**, by command
+ * name, on a model whose device keys a document cannot state, the Harmony 300 and 350's (R32). There the build lays on
+ * each key the command the family's map names for it, `TakeoverKey.command`, so a code two keys send, which `keptNames`
+ * names once, would be laid on one of them alone; under each further key's command too, the build lays it on both, the
+ * same code from two records where the remote held one. A name the device has already, `taken`, is left as it is.
+ * Empty where the model's device keys can be stated, since a key a build gives another is then stated instead,
+ * `withDeviceKeys`.
+ */
+function sharedKeyCommands(
+  document: Recipe,
+  id: DeviceId,
+  device: TakeoverDevice,
+  keptOf: ReadonlyMap<number, string>,
+  taken: ReadonlySet<string>,
+): Map<string, number> {
+
+  const out = new Map<string, number>();
+  if (device.keys === 'not-read') return out;
+
+  try {
+    keys(document, { device: id });
+    return out;
+  } catch (error) {
+    if (!(error instanceof NotBuiltError)) throw error;
+  }
+
+  const used = new Set([...taken].map((one) => one.toLowerCase()));
+
+  for (const key of device.keys) {
+    const only = key.steps.length === 1 ? key.steps[0]! : undefined;
+    if (only === undefined || 'pause' in only || only.device !== device.index || only.code === undefined) continue;
+    const name = keptOf.get(only.code);
+    const command = key.command;
+    if (name === undefined || command === undefined || command === name || used.has(command.toLowerCase())) continue;
+    used.add(command.toLowerCase());
+    out.set(command, only.code);
   }
 
   return out;
@@ -1512,7 +1561,8 @@ function devicesOf(
     }
 
     const put = activity.inputs.find((one) => one.device === index);
-    const listed = deviceDriving(device.chosen.definition.record).inputs?.list ?? [];
+    const driving = deviceDriving(device.chosen.definition.record);
+    const listed = driving.inputs?.list ?? [];
     const input = put === undefined ? undefined : listed[put.value]?.name;
 
     if (put !== undefined && input === undefined) {
@@ -1526,8 +1576,12 @@ function devicesOf(
 
     // A device the keys alone reach, with no part to play, is no device of the activity: a person put one of its
     // commands on a key. A device the keys alone reach that changes the volume or the channels is one, since a
-    // device that is never switched off is switched on by no start.
-    if (!activity.switchesOn.includes(index) && put === undefined && roles.length === 0) {
+    // device that is never switched off is switched on by no start. So is a device with no power to switch, which no
+    // start sends anything as a device of the activity or not: Logitech's compile lists it among the activity's own
+    // devices, first on the activity's device list with those it switches, and only a device of the activity is one a
+    // sequence of its keys or its screen may send to.
+    const unswitched = driving.power === undefined || driving.power.type === 'none';
+    if (!activity.switchesOn.includes(index) && put === undefined && roles.length === 0 && !unswitched) {
       left.push({ left: 'activity-keys-left-out', activity: activity.index, device: index });
       continue;
     }

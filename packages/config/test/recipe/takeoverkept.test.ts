@@ -67,9 +67,12 @@ import {
 } from '../../src/node.ts';
 import { learnedRawOf } from '../../src/families/harmony-touch/archivedevice.ts';
 import { irGroups } from '../../src/infrared/ir.ts';
+import { EVENT_PRESS } from '../../src/container/gspm.ts';
+import type { Family } from '../../src/families/family.ts';
 import {
-  asNumber, behaviourOf, compared, deviceModeOf, type Behaviour, type DeviceMode, type Renames,
+  alikeButCodes, asNumber, behaviourOf, compared, deviceModeOf, receivedAlike, type Behaviour, type DeviceMode, type Renames,
 } from '../../bin/takeoverbehaviour.ts';
+import type { RecipeLearnedCode } from '../../src/recipe/recipe.ts';
 
 const BUILT_AT = '2026-11-20T09:00:00';
 
@@ -357,7 +360,7 @@ test('Logitech\'s compile of a Harmony 600 taken over: a key it leaves doing not
 
 const H350 = { name: 'Harmony 350', skin: 104 } as const;
 
-test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on its key, its own map read, every code named by the key it sits on, and built and taken over again the keys of every device\'s map send the same but for three kinds the document cannot state', skipUnless('h350_programmed_config'), () => {
+test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on its key, its own map read, every code named by the key it sits on and a code two keys send under both, and built and taken over again the keys of every device\'s map send the same but for two kinds the document cannot state', skipUnless('h350_programmed_config'), () => {
 
   const { finished, document, before, after, deviceMode } = keptAndBuilt('h350_programmed_config', H350);
 
@@ -378,12 +381,23 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on
     return [codes.size, again.size, [...again].every((one) => codes.has(one))];
   }), [[51, 39, true], [45, 32, true], [45, 35, true]]);
 
-  // A device's map is its device mode on this remote. What differs is the document's to state and it states none of
-  // it, since a build's keys cannot be asked for on this family: the television's volume and mute on the box's and the
-  // games console's maps, which a build gives a device of no type from its own commands; a key of the box's that sends
-  // the code another key sends too, which a kept code names once; and the fifth favourite key of the television, which
-  // the family's map lays no command on.
-  assert.deepEqual(deviceModeSame(deviceMode), { keys: 110, keysSame: 102, entries: 0, entriesSame: 0 });
+  // The box's Play and Pause keys send one code, which is named once and given again under the second key's command,
+  // so the build lays it on both, the one code two commands of the document hold.
+  const sharing = document.devices.map((device) => {
+    const byCode = new Map<string, string[]>();
+    for (const [name, command] of Object.entries(device.commands ?? {})) {
+      const code = JSON.stringify(command.code);
+      byCode.set(code, [...(byCode.get(code) ?? []), name]);
+    }
+    return [...byCode.values()].filter((names) => names.length > 1);
+  });
+  assert.deepEqual(sharing, [[], [['Pause', 'Play']], []]);
+
+  // A device's map is its device mode on this remote. What differs is what the document cannot state, since a build's
+  // keys cannot be asked for on this family: the television's volume and mute on the box's and the games console's
+  // maps, which a build routes by the devices' types and a device kept on its own codes has none; and the fifth
+  // favourite key of the television, which the family lays a command on for a television alone.
+  assert.deepEqual(deviceModeSame(deviceMode), { keys: 110, keysSame: 103, entries: 0, entriesSame: 0 });
 
   // The control: taken over without the command each key takes in device mode, a code is named by its role or its
   // place alone, the build lays none of them on a key, and since the family stores only what a key binds, it is left
@@ -400,6 +414,46 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on
       }
     },
   }), /command 0 cannot toggle the power: there is no such command/);
+
+});
+
+/**
+ * **The Input key of the device on the TV key**, which every other device's map borrows on this family: the family names
+ * the code the TV mode device's own Input key sends by the command its build lays there, `Family.deviceOwnKeys`, so the
+ * build lays it on that device's map again and every other map borrows it. On this compile the television sends a code
+ * of its own on the Input key and the other two devices' maps send that code. The control: taken over with the family
+ * naming no command on the key, the code is named by its place, laid on no key, and all three Input keys are missing
+ * after the build. What still differs is the volume and mute one other map borrows from the television, three keys,
+ * which a build routes by the devices' types.
+ */
+/** The Input key's scan on the Harmony 300 and 350, `reference/remotes/harmony-350/keys.md`. */
+const INPUT_SCAN = 35;
+
+test('Logitech\'s compile of a Harmony 350 kept on its own codes: the Input key of the device on the TV key is named by the command the family lays there, and built and taken over again every device\'s Input key sends the same', skipUnless('h350_config'), () => {
+
+  const input = (deviceMode: readonly [Map<string, DeviceMode>, Map<string, DeviceMode>]) => deviceMode.map((modes) =>
+    [...modes.values()].map((mode) => mode.keys.get(EVENT_PRESS | INPUT_SCAN) !== undefined));
+
+  const { document, deviceMode } = keptAndBuilt('h350_config', H350);
+  assert.ok(document.devices[0]!.commands?.['InputNext'] !== undefined, 'the television\'s Input code is named InputNext');
+  assert.deepEqual(input(deviceMode), [[true, true, true], [true, true, true]]);
+  assert.deepEqual(deviceModeSame(deviceMode), { keys: 111, keysSame: 108, entries: 0, entriesSame: 0 });
+
+  // The control: the family's own maps read with no command named on any key.
+  const family = chooseByModel(H350).family;
+  const control = keptAndBuilt('h350_config', H350, {
+    takenOverIn: (run) => {
+      const own = Reflect.get(family, 'deviceOwnKeys') as NonNullable<Family['deviceOwnKeys']>;
+      assert.ok(Reflect.set(family, 'deviceOwnKeys', (c: Parameters<typeof own>[0], group: number) =>
+        own(c, group)?.map(({ scan, list }) => ({ scan, list }))), 'the family lets its own map reader be replaced');
+      try {
+        return run();
+      } finally {
+        Reflect.set(family, 'deviceOwnKeys', own);
+      }
+    },
+  });
+  assert.deepEqual(input(control.deviceMode), [[true, true, true], [false, false, false]]);
 
 });
 
@@ -473,5 +527,40 @@ test('Logitech\'s compile of a Harmony 650 kept on its own codes and built for a
 
   assert.equal(wanted.length, 482);
   assert.deepEqual(raws.slice().sort(), wanted.slice().sort());
+
+});
+
+/**
+ * **Two codes a receiver reads as one**, the census's `receivedAlike`: a frame of a pulse distance family, a lead in
+ * and 32 bits, read with one number. Sent with its durations a twentieth longer, or with two frames to a press where
+ * the other sends one, or with a held run the other lacks, it is received alike, and what still differs is said; sent
+ * with its durations two fifths longer, past `RECEIVER_TOLERANCE`, on another carrier, or as another number, it is not.
+ * And two sides differing in such codes alone are alike, `alikeButCodes`, where a pause between them is not.
+ */
+test('two codes of one family and number within a receiver\'s tolerance are received alike, and what still differs between them is said', () => {
+
+  const frame = (value: number, scale = 1): number[] => {
+    const at = (us: number) => Math.round(us * scale);
+    const bits = Array.from({ length: 32 }, (_, k) => ((value >>> (31 - k)) & 1) === 1);
+    return [at(9000), at(4500), ...bits.flatMap((one) => [at(560), at(one ? 1690 : 560)]), at(560), 40000];
+  };
+  const code = (learned: number[], extra: Partial<RecipeLearnedCode> = {}): RecipeLearnedCode =>
+    ({ learned, periodNs: 26316, ...extra });
+  const base = code(frame(0x20df10ef));
+
+  assert.deepEqual(receivedAlike(base, base), []);
+  assert.deepEqual(receivedAlike(base, code(frame(0x20df10ef, 1.05))), ['first frame durations']);
+  assert.deepEqual(receivedAlike(base, code([...frame(0x20df10ef), ...frame(0x20df10ef)])), ['frames per press']);
+  assert.deepEqual(receivedAlike(base, code(frame(0x20df10ef), { held: frame(0x20df10ef) })), ['held run']);
+  assert.deepEqual(receivedAlike(base, code(frame(0x20df10ef), { periodNs: 26800 })), ['carrier']);
+
+  assert.equal(receivedAlike(base, code(frame(0x20df10ef, 1.4))), undefined);
+  assert.equal(receivedAlike(base, code(frame(0x20df10ef), { periodNs: 30000 })), undefined);
+  assert.equal(receivedAlike(base, code(frame(0x20df906f))), undefined);
+
+  const sends = (one: RecipeLearnedCode, pause?: number) =>
+    JSON.stringify([{ device: 'Television', code: one }, ...(pause === undefined ? [] : [{ pause }])]);
+  assert.deepEqual(alikeButCodes(sends(base), sends(code(frame(0x20df10ef, 1.05)))), ['first frame durations']);
+  assert.equal(alikeButCodes(sends(base, 3), sends(code(frame(0x20df10ef, 1.05)), 4)), undefined);
 
 });

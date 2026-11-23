@@ -637,12 +637,14 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * list its press calls, in the map's order. A device key selects that map, so it is device mode, and the only map
    * such a device has, `reference/how-a-harmony-works.md`. Undefined where the group is on no device key or its key
    * selects no map. **Absent on a family whose device mode is a mode record**, which the inventory's readers find,
-   * `deviceModeMaps`.
+   * `deviceModeMaps`. A key's `command` is the command the family's build lays on that key of this device where it is
+   * not the one `deviceModeKeys` gives every device there: the Input key of the device on the TV key, whose input
+   * command every other map borrows.
    *
    * @privateRemarks
    * R32; R83.
    */
-  deviceOwnKeys?(c: Container, group: number): readonly { readonly scan: number; readonly list: number }[] | undefined;
+  deviceOwnKeys?(c: Container, group: number): readonly { readonly scan: number; readonly list: number; readonly command?: string }[] | undefined;
   /** A device's own screen: its page or pages, `composeDeviceScreen`. */
   composeDeviceScreen(c: Container, label: string, rows: readonly ComposeRow[], options: WithChoices<ComposeScreenOptions, Choices>): ComposedScreen;
   /**

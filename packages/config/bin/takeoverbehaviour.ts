@@ -18,7 +18,9 @@
  * **A code is compared as the caller says**, `CodeOf`: by default as the runs its record holds word for word,
  * `TakeoverCode.kept`, which is what a code kept on the remote's own codes comes back as; a caller that also builds
  * codes from the catalogue asks again as the durations joined, `asDurations`, or as the number the code spells,
- * `asNumber`, to say how far apart two codes that differ are.
+ * `asNumber`, to say how far apart two codes that differ are; and two codes of one number are asked whether a receiver
+ * reads them as one, `receivedAlike` within `RECEIVER_TOLERANCE`, and two sides whether they differ in such codes alone,
+ * `alikeButCodes`.
  *
  * **Only what reaches a device of the document is read**: a key, step or entry sending a code of a device that is not in
  * `kept` is left out of the maps, and listed in `uncompared` with the reason, so a caller counts what it could not hold
@@ -26,9 +28,10 @@
  */
 import { pulsesOfRun } from '../src/recipe/recipe.ts';
 import type { RecipeLearnedCode } from '../src/recipe/recipe.ts';
+import { codeReadings } from '../src/infrared/stated.ts';
 import type { Takeover, TakeoverCode, TakeoverStep } from '../src/recipe/takeover.ts';
 import { type Container, EVENT_PRESS } from '../src/container/gspm.ts';
-import { mergedIntervals } from '../src/infrared/irframe.ts';
+import { GAP_US, mergedIntervals, type Pulse } from '../src/infrared/irframe.ts';
 import { devices, infraredCodesPerList } from '../src/inventory/inventory.ts';
 import { deviceModeMaps } from '../src/inventory/keys.ts';
 import { deviceScreenItems } from '../src/compose/activityroles.ts';
@@ -85,6 +88,119 @@ export const asDurations: CodeOf = (code) => {
 
 /** A code as the number it spells, `TakeoverCode.number`: the command a device sees, whatever its timing. */
 export const asNumber: CodeOf = (code) => code.number;
+
+/**
+ * **How far two codes may stand apart and still be received as one**, which a census states beside its strict count:
+ * each flash and each pause of the first frame within a quarter of the other's, a margin receivers' decoders commonly
+ * allow, and the carriers within a twentieth, well inside the band an infrared receiver's filter passes. Measured on
+ * the census's catalogue choices, the 3039 pairs of codes sending one number with other durations were each of one
+ * family, of one first frame shape, at most 6% apart in a duration of it and at most 4.4% in a carrier, a Harmony 300's
+ * 38 kHz against the catalogue's 36.4 kHz; what set them apart was how many frames a press sends and whether a held key
+ * repeats a run of its own.
+ */
+export const RECEIVER_TOLERANCE = { duration: 0.25, carrier: 0.05 } as const;
+
+/** A run as its frames, each the flashes and pauses between two gaps a frame ends on, `GAP_US`, from its first flash. */
+function framesOfRun(run: readonly number[] | undefined): Pulse[][] {
+
+  const joined = run === undefined ? [] : mergedIntervals(pulsesOfRun(run));
+  const first = joined.findIndex((one) => one.mark);
+  const out: Pulse[][] = [[]];
+
+  for (const one of joined.slice(first < 0 ? joined.length : first)) {
+    if (!one.mark && one.us >= GAP_US) out.push([]);
+    else out.at(-1)!.push(one);
+  }
+
+  return out.filter((frame) => frame.length > 0);
+
+}
+
+/** A code's readings as family and value, `codeReadings`, a reading by the frame alone named `frame`. */
+function readingsOf(code: RecipeLearnedCode): string[] {
+  return codeReadings(pulsesOfRun(code.learned), code.periodNs)
+    .map((one) => `${one.family ?? 'frame'}:${one.values.join(',')}`)
+    .sort();
+}
+
+/**
+ * **Whether two codes held as pulses are received as one command**: the same family read with the same number,
+ * `codeReadings`, the first frame of the same flashes and pauses each within `RECEIVER_TOLERANCE.duration` of the
+ * other's, and the carriers within `RECEIVER_TOLERANCE.carrier`. Undefined where they are not; otherwise what still
+ * differs between them, which a receiver reads the same each frame but a device may count: how many frames one press
+ * sends, the run repeated while the key is held, the run sent on letting it go, the toggled group, the durations and
+ * the carrier inside the margins; an empty list where none does.
+ */
+export function receivedAlike(one: RecipeLearnedCode, two: RecipeLearnedCode): string[] | undefined {
+
+  const readings = readingsOf(one);
+  if (readings.length === 0 || JSON.stringify(readings) !== JSON.stringify(readingsOf(two))) return undefined;
+
+  const near = (a: number, b: number, margin: number) => Math.abs(a - b) <= margin * Math.max(a, b);
+  if (!near(one.periodNs, two.periodNs, RECEIVER_TOLERANCE.carrier)) return undefined;
+
+  const [a, b] = [framesOfRun(one.learned), framesOfRun(two.learned)];
+  const [first, other] = [a[0] ?? [], b[0] ?? []];
+  if (first.length === 0 || first.length !== other.length) return undefined;
+  if (first.some((pulse, k) => pulse.mark !== other[k]!.mark || !near(pulse.us, other[k]!.us, RECEIVER_TOLERANCE.duration))) {
+    return undefined;
+  }
+
+  const differs: string[] = [];
+  if (a.length !== b.length) differs.push('frames per press');
+  const runs = (run: readonly number[] | undefined) => JSON.stringify(framesOfRun(run).map((frame) => frame.length));
+  if (runs(one.held) !== runs(two.held)) differs.push('held run');
+  if (runs(one.release) !== runs(two.release)) differs.push('release run');
+  if ((one.toggled === undefined) !== (two.toggled === undefined)) differs.push('toggled group');
+  if (JSON.stringify(first) !== JSON.stringify(other)) differs.push('first frame durations');
+  if (one.periodNs !== two.periodNs) differs.push('carrier');
+
+  return differs;
+
+}
+
+/**
+ * **Whether two sides of a compared thing differ only in codes received alike**, `receivedAlike`: the same JSON, read
+ * as `exactly` writes it, but for codes held as pulses, which are held pairwise in order. What the codes that differ
+ * still differ in, each once, in a list; undefined where anything else differs or a pair of codes is not received
+ * alike. A string inside that parses as JSON, a screen entry's sends, is read the same way.
+ */
+export function alikeButCodes(one: string, two: string): string[] | undefined {
+
+  const differs = new Set<string>();
+
+  const parsed = (value: unknown): unknown => {
+    if (typeof value !== 'string' || !/^[[{]/.test(value)) return value;
+    try {
+      return JSON.parse(value);
+    } catch {
+      return value;
+    }
+  };
+  const isCode = (value: unknown): value is RecipeLearnedCode =>
+    typeof value === 'object' && value !== null && Array.isArray((value as RecipeLearnedCode).learned)
+    && typeof (value as RecipeLearnedCode).periodNs === 'number';
+
+  const walk = (a: unknown, b: unknown): boolean => {
+    [a, b] = [parsed(a), parsed(b)];
+    if (isCode(a) && isCode(b)) {
+      if (JSON.stringify(a) === JSON.stringify(b)) return true;
+      const what = receivedAlike(a, b);
+      if (what === undefined) return false;
+      for (const one of what) differs.add(one);
+      return true;
+    }
+    if (Array.isArray(a) && Array.isArray(b)) return a.length === b.length && a.every((item, k) => walk(item, b[k]));
+    if (typeof a === 'object' && a !== null && typeof b === 'object' && b !== null && !Array.isArray(a) && !Array.isArray(b)) {
+      const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+      return [...keys].every((key) => walk((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]));
+    }
+    return a === b;
+  };
+
+  return walk(one, two) ? [...differs].sort() : undefined;
+
+}
 
 /** Why a key, a step or an entry was not held side by side. */
 export type Uncompared =

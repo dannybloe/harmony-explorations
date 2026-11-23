@@ -1893,7 +1893,9 @@ test('an activity states the room it wants and the codes come out of the transit
     }
   }
   assert.equal(activityBindingsSeen, 63);
-  assert.equal(throughATransition, 424);
+  // A list two calls within one walk reach is counted at each, as the remote sends it at each; the walk cuts a list
+  // only where a branch calls itself back.
+  assert.equal(throughATransition, 443);
   // **The control, and it is not zero on purpose.** P5 of that document says inline sends exist and
   // does not explain them; a test asserting zero here would assert something false. They are on
   // arch 8 and arch 9 and on neither of the two containers the document was scored against.

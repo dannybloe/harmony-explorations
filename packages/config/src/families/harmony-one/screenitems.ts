@@ -19,8 +19,20 @@ import { activityScreens } from '../../inventory/inventory.ts';
 import { touchPageOf } from '../../inventory/touch.ts';
 import { PAD_HITS } from './activityscreen.ts';
 
+/**
+ * **The items of a device's pages**, each pad found by its area on the page's hit page, as an activity's working
+ * screen's are, `PAD_HITS`. A hit page numbers its areas in its own order, pads first and the two keys below the screen
+ * after them, so a page of fewer than six pads gives those keys the codes the later pads have on a full page: on a page
+ * of two, codes 50 and 51, on Logitech's compiles and our builds alike. Read by the full page's codes,
+ * `DEVICE_PAGE_SCANS`, the key below the screen a page's list binds read as a pad with no label. A page whose hit page
+ * is not read is read by those codes still.
+ */
 export function oneScreenItems(c: Container, mode: number): DeviceScreenItem[] {
-  return padItems(c, mode, () => DEVICE_PAGE_SCANS);
+  return padItems(c, mode, (page) => {
+    const areas = touchPageOf(c, page)?.areas;
+    if (areas === undefined) return DEVICE_PAGE_SCANS;
+    return PAD_HITS.map((hit) => areas.find((one) => one.x === hit.x && one.y === hit.y)?.code);
+  });
 }
 
 /**

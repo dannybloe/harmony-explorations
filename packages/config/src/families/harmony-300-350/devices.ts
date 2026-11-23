@@ -344,8 +344,13 @@ export function mapOfGroup(c: Container, group: number): number {
  * selects, `mapOfGroup`, each press bound to an action list, by its scan, in the map's order. The power key is among
  * them, and so are the keys the map borrows from another device's, the Input key and the volume, since a device's map
  * is what its key puts on the whole keypad. Undefined where the group is on no device key or its key selects no map.
+ *
+ * The device on the TV key's short press, group 0, the TV mode device, has its Input key named by the command the
+ * composer lays there for it, the first of `INPUT_KEY`'s, so a code kept from that key is named so and laid there again,
+ * and every other device's map borrows it, as the composer does; the table every device's map is laid out by,
+ * `NO_SCREEN_HARD_KEYS`, holds no Input, since every other device's Input is borrowed.
  */
-export function deviceOwnKeys(c: Container, group: number): { scan: number; list: number }[] | undefined {
+export function deviceOwnKeys(c: Container, group: number): { scan: number; list: number; command?: string }[] | undefined {
   let map: number;
   try {
     map = mapOfGroup(c, group);
@@ -357,7 +362,11 @@ export function deviceOwnKeys(c: Container, group: number): { scan: number; list
   if (entries === undefined) return undefined;
   return entries
     .filter((one) => (one.tag & (PRESS | RELEASE)) === PRESS && one.opcode === ACTION_LIST_INDEX_OPCODE)
-    .map((one) => ({ scan: one.tag & SCAN_MASK, list: one.operand }));
+    .map((one) => {
+      const scan = one.tag & SCAN_MASK;
+      const tvInput = group === 0 && scan === INPUT_KEY.scan;
+      return { scan, list: one.operand, ...(tvInput ? { command: INPUT_KEY.prefer[0] } : {}) };
+    });
 }
 
 /**

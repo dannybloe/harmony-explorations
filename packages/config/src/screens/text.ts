@@ -577,19 +577,44 @@ function formOf(shape: ResolveContext['shapes'][number]): ReturnType<typeof lett
   return shape.facts.form ?? undefined;
 }
 
-function structureOf(shape: ResolveContext['shapes'][number], inks: { shadowed: number; plain: number }): string {
-  shape.structure ??= `${shape.height}:${letterStructure(shape.glyph.rows, inks)}`;
+/**
+ * A blended glyph's structure, read with the inks of the one bit letters it was copied from. A configuration may
+ * letter in more than one ink per colouring, a set copied for a page whose text is not white among them, and a
+ * blended copy of such a set covers no pixel in the most common ink, so read with that ink alone every pixel it
+ * draws is part covered and its structure is only its outline, which another character's outline in another face
+ * can equal: on a Harmony One build lettered in two shadowed inks, a parenthesis read that way as a brace. So the
+ * glyph is read with the first ink of each colouring, most common first, under which it covers a pixel whole, and
+ * with the most common where it covers none under any.
+ */
+function structureOf(shape: ResolveContext['shapes'][number], inks: LettersInks): string {
+  if (shape.structure === undefined) {
+    const read = (one: { shadowed: number; plain: number }): string => letterStructure(shape.glyph.rows, one);
+    const first = { shadowed: inks.shadowed[0] ?? -1, plain: inks.plain[0] ?? -1 };
+    const tries = [
+      first,
+      ...inks.shadowed.slice(1).map((shadowed) => ({ shadowed, plain: first.plain })),
+      ...inks.plain.slice(1).map((plain) => ({ shadowed: first.shadowed, plain })),
+    ];
+    const whole = tries.map(read).find((structure) => /[WD]/.test(structure));
+    shape.structure = `${shape.height}:${whole ?? read(first)}`;
+  }
   return shape.structure;
 }
 
+/** The inks a configuration's one bit letters of ours were drawn in, per colouring, the most common first. */
+interface LettersInks {
+  shadowed: readonly number[];
+  plain: readonly number[];
+}
+
 /**
- * The inks a configuration's one bit letters of ours were drawn in: the most common ink among the glyphs
- * whose form is one of ours, per colouring. Undefined where there are none, and then no blended letter is
- * read either, since a blended set is always a copy of a one bit one, `blending.ts`.
+ * The inks a configuration's one bit letters of ours were drawn in: every ink among the glyphs whose form is one
+ * of ours, per colouring, the most common first. Undefined where there are none, and then no blended letter is
+ * read either, since a blended set is always a copy of a one bit one, `blending.ts`. A colouring with no one bit
+ * letter has no ink to find, and none of its letters is blended either; it reads with no ink, so its structure
+ * symbol matches nothing.
  */
-function lettersInks(
-  forms: Readonly<Record<string, string>>, context: ResolveContext,
-): { shadowed: number; plain: number } | undefined {
+function lettersInks(forms: Readonly<Record<string, string>>, context: ResolveContext): LettersInks | undefined {
   const counts = { shadowed: new Map<number, number>(), plain: new Map<number, number>() };
   for (const shape of context.shapes) {
     if (shape.blank) continue;
@@ -597,13 +622,11 @@ function lettersInks(
     if (form === undefined || forms[form.form] === undefined) continue;
     counts[form.lettering].set(form.ink, (counts[form.lettering].get(form.ink) ?? 0) + 1);
   }
-  const most = (m: Map<number, number>): number | undefined => [...m].sort((a, b) => b[1] - a[1])[0]?.[0];
-  const shadowed = most(counts.shadowed);
-  const plain = most(counts.plain);
-  if (shadowed === undefined && plain === undefined) return undefined;
-  // A colouring with no one bit letter has no ink to find, and none of its letters is blended either; a
-  // value no RGB565 pixel has keeps its structure symbol from matching anything.
-  return { shadowed: shadowed ?? -1, plain: plain ?? -1 };
+  const ordered = (m: Map<number, number>): number[] => [...m].sort((a, b) => b[1] - a[1]).map(([ink]) => ink);
+  const shadowed = ordered(counts.shadowed);
+  const plain = ordered(counts.plain);
+  if (shadowed.length === 0 && plain.length === 0) return undefined;
+  return { shadowed, plain };
 }
 
 /** Our own letters' alphabet, with the faces and weights that draw each form, `oxaniumAlphabet`. */

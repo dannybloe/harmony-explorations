@@ -42,8 +42,13 @@
  * mode what each key and each screen entry sends. A code is compared as the runs its record holds word for word; where
  * two differ, they are asked again as the durations they send and as the number they spell, so a difference says how
  * far apart the two are. **Two codes that send the same durations send the same thing**, so they count as equal, and
- * how many were stored in other words is counted beside the equal ones. Each class of difference is counted with one
- * example, a model and an activity or device name.
+ * how many were stored in other words is counted beside the equal ones. **Two codes a receiver reads as one count as
+ * equal too**, `receivedAlike`: one family read with one number, each flash and pause of the first frame within
+ * `RECEIVER_TOLERANCE` of the other's and the carriers likewise, whatever else differs, how many frames a press sends or
+ * the run a held key repeats among it, which is counted with them by what still differs; and the strict count, every
+ * code the same, is printed beside the equal one. Two codes of one number that are not received alike stay a
+ * difference, `the same number, other durations`. Each class of difference is counted with one example, a model and an
+ * activity or device name.
  *
  * **A screen the build cannot show is left to it**, which is an adjustment like the others: the build then lays out the
  * activity's screen itself, so its entries are counted as they come out, and differ where they differ.
@@ -76,6 +81,7 @@ import { finishTakeover, type TakeoverDeviceChoice } from '../src/recipe/takenov
 import * as recipe from '../src/recipe/toolkit.ts';
 import '../src/support/resources.node.ts';
 import {
+  alikeButCodes,
   asDurations,
   asNumber,
   behaviourOf,
@@ -84,6 +90,7 @@ import {
   type Behaviour,
   type CodeOf,
   type DeviceMode,
+  RECEIVER_TOLERANCE,
   type Renames,
 } from './takeoverbehaviour.ts';
 
@@ -420,6 +427,10 @@ interface Totals {
   differences: Tally;
   /** What counted as equal although its record was stored in other words, the same durations sent. */
   reworded: Tally;
+  /** What counted as equal as codes received alike, `receivedAlike`, by kind and what still differs. */
+  received: Tally;
+  /** Activities equal with no code counted equal only within a receiver's tolerance. */
+  activitiesStrict: number;
   uncompared: Tally;
 }
 
@@ -450,6 +461,8 @@ const zero = (): Totals => ({
   adjusted: new Tally(),
   differences: new Tally(),
   reworded: new Tally(),
+  received: new Tally(),
+  activitiesStrict: 0,
   uncompared: new Tally(),
 });
 
@@ -482,12 +495,24 @@ function howFar(sides: readonly (readonly [string | undefined, string | undefine
   for (const [at, [label]] of LEVELS.entries()) {
     const [one, two] = sides[at]!;
     // A number level that two codes reach by spelling none agrees on nothing.
-    if (one === two && !(at === 2 && one?.includes('"code":"(none)"'))) return at === 0 ? 'equal' : label;
+    if (one === two && !(at === 2 && one?.includes('"code":"(none)"'))) {
+      if (at !== 2) return at === 0 ? 'equal' : label;
+      // The same number: received as one where the codes are the same family within a receiver's tolerance, with what
+      // they still differ in; a real difference otherwise.
+      const alike = alikeButCodes(before, after);
+      return alike === undefined ? label : `${RECEIVED}: ${alike.join(', ') || 'nothing a receiver reads'}`;
+    }
   }
 
   return 'sends otherwise';
 
 }
+
+/**
+ * The outcome of `howFar` for two codes of one family sending one number within `RECEIVER_TOLERANCE`, `receivedAlike`,
+ * followed by what they still differ in. Counted equal, and counted beside the strict count.
+ */
+const RECEIVED = 'received alike';
 
 /** The outcome of `howFar` for two codes stored in other words that send the same durations. */
 const REWORDED = LEVELS[1]![0];
@@ -499,10 +524,14 @@ const REWORDED = LEVELS[1]![0];
 function sameBehaviour(outcome: string, kind: string, example: string, totals: Totals): boolean {
 
   if (outcome === REWORDED) totals.reworded.add(kind, example);
+  if (outcome.startsWith(RECEIVED)) totals.received.add(`${kind}: ${outcome.slice(RECEIVED.length + 2)}`, example);
 
-  return outcome === 'equal' || outcome === REWORDED;
+  return outcome === 'equal' || outcome === REWORDED || outcome.startsWith(RECEIVED);
 
 }
+
+/** Whether an outcome of `howFar` is equal only within a receiver's tolerance, which the strict count leaves out. */
+const onlyReceived = (outcome: string): boolean => outcome.startsWith(RECEIVED);
 
 // A code with no number, as the number level writes it, so two such codes never agree there.
 const NO_NUMBER: CodeOf = (code) => code.number ?? '(none)';
@@ -530,7 +559,9 @@ function compare(sides: Sides, totals: Totals, where: string): void {
   for (const [activity, words] of before.keys) {
 
     let equal = true;
+    let strict = true;
     const count = (kind: string, outcome: string, example: string) => {
+      if (onlyReceived(outcome)) strict = false;
       if (sameBehaviour(outcome, kind, `${where}, ${example}`, totals)) return true;
       equal = false;
       totals.differences.add(`${kind}: ${outcome}`, `${where}, ${example}`);
@@ -625,6 +656,7 @@ function compare(sides: Sides, totals: Totals, where: string): void {
     }
 
     if (equal) totals.activitiesEqual += 1;
+    if (equal && strict) totals.activitiesStrict += 1;
 
   }
 
@@ -943,6 +975,15 @@ function report(totals: Totals, indent: string): void {
     + `${of(totals.entriesEqual, totals.entries)}; start and end steps equal ${of(totals.stepsEqual, totals.steps)}`);
   line(`  device mode: keys equal ${of(totals.deviceKeysEqual, totals.deviceKeys)}; screen entries equal `
     + `${of(totals.deviceEntriesEqual, totals.deviceEntries)}`);
+  // The strict counts beside them: equal less what is equal only as codes received alike, by the kind counted.
+  if (totals.received.counts.size > 0) {
+    const alike = (kind: string) => [...totals.received.counts].reduce((sum, [key, one]) => sum + (key.startsWith(`${kind}: `) ? one.count : 0), 0);
+    line(`  strictly, every code the same: activities ${of(totals.activitiesStrict, totals.activities)}; keys `
+      + `${of(totals.keysEqual - alike('key'), totals.keys)}; screen entries ${of(totals.entriesEqual - alike('screen entry'), totals.entries)}; `
+      + `start and end steps ${of(totals.stepsEqual - alike('start and end steps'), totals.steps)}; device mode keys `
+      + `${of(totals.deviceKeysEqual - alike('device mode key'), totals.deviceKeys)}; device mode screen entries `
+      + `${of(totals.deviceEntriesEqual - alike('device screen entry'), totals.deviceEntries)}`);
+  }
 
   const section = (title: string, tally: Tally) => {
     if (tally.counts.size === 0) return;
@@ -954,6 +995,7 @@ function report(totals: Totals, indent: string): void {
   section('what the check listed as taken over, by class (configurations):', totals.listed);
   section('adjusted before the build, by what (times):', totals.adjusted);
   section('counted equal, the same durations stored in other words, by what:', totals.reworded);
+  section(`counted equal, received alike: one family and number, each duration of the first frame within ${RECEIVER_TOLERANCE.duration * 100}% and the carrier within ${RECEIVER_TOLERANCE.carrier * 100}%, by what and what still differs:`, totals.received);
   section('differences, by class:', totals.differences);
   section('not compared on the original, by why:', totals.uncompared);
 

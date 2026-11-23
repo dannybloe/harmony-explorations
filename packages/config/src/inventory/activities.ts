@@ -1002,7 +1002,10 @@ function walkSteps(
     const list = lists[index];
 
     if (list === undefined || seen.has(index) || depth > WALK_DEPTH) return;
-    seen.add(index);
+    // The lists this branch has come through, this one now among them: a list two calls of one list reach is run twice,
+    // as the remote runs it, a sequence calling one command's send list for each of two steps sending it; only a list
+    // calling itself back is cut.
+    const branch = new Set(seen).add(index);
 
     // The send just pushed from this list, while nothing else has come between it and the next instruction.
     let sent: number | undefined;
@@ -1031,7 +1034,7 @@ function walkSteps(
           ...(after === group ? { followsSend: true } : {}),
         });
       } else if (instruction.opcode === ACTION_LIST_INDEX_OPCODE) {
-        walk(instruction.operand, seen, depth + 1);
+        walk(instruction.operand, branch, depth + 1);
       }
     }
 

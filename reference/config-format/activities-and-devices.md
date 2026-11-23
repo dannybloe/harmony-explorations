@@ -278,8 +278,9 @@ of those six things is written in the activity[^unchecked].
 
 *The check that can fail*: walk the enter list following only the nested calls and count the sends; count
 again with `activityStartSteps`, which follows a state write into the transition it triggers, and a write
-that transition itself makes. Over the whole corpus **424** sends are found the second way and **12** the
-first[^t-inventory].
+that transition itself makes. Over the whole corpus **443** sends are found the second way and **12** the
+first[^t-inventory]. This said 424 while the walk visited a list once per walk rather than once per branch, so a list
+two calls reached sent once in the count where the remote sends it twice.
 
 **P4.** A builder produces an activity by deciding the target state of each device it drives, and the
 codes follow from the transitions the device already has. It never emits a send instruction of its own,

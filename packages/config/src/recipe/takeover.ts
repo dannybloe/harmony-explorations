@@ -594,11 +594,13 @@ export function beginTakeover(c: Container): Takeover {
   } catch (error) {
     if (!(error instanceof ComposeError)) throw error;
   }
-  const keyOfList = (scan: number, list: number): TakeoverKey[] => {
+  // A family that reads a device's own map itself may name the command a key of that device takes, `own`, where its
+  // device map gives that device another than every other's.
+  const keyOfList = (scan: number, list: number, own?: string): TakeoverKey[] => {
     const steps = stepsOf(list);
     if (!steps.some((step) => !('pause' in step))) return [];
     const word = wordOfScan.get(scan);
-    const command = commandOfScan.get(scan);
+    const command = own ?? commandOfScan.get(scan);
     return [{ scan, ...(word === undefined ? {} : { key: word }), ...(command === undefined ? {} : { command }), steps }];
   };
   const ownKeys = (group: number | undefined): TakeoverDevice['keys'] => {
@@ -609,7 +611,7 @@ export function beginTakeover(c: Container): Takeover {
       // A family whose device mode is a map of the device's own with no mode record, the Harmony 300's and 350's,
       // reads it itself, `Family.deviceOwnKeys`.
       const own = family?.deviceOwnKeys?.(c, group);
-      return own === undefined ? 'not-read' : own.flatMap((one) => keyOfList(one.scan, one.list));
+      return own === undefined ? 'not-read' : own.flatMap((one) => keyOfList(one.scan, one.list, one.command));
     }
     return record.entries.flatMap((entry): TakeoverKey[] => {
       if (entry.opcode !== ACTION_LIST_INDEX_OPCODE || (entry.tag & EVENT_MASK) !== EVENT_PRESS) return [];

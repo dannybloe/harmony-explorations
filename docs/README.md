@@ -120,7 +120,7 @@ docs/plans/003-how-an-activity-is-built-anatomy.md
                                 the anatomy of an activity, written from the factory Harmony One's
                                 single activity and then scored against a second and third specimen.
                                 Its load bearing claim is that an activity **sets a device's state
-                                variables** rather than listing codes, so 424 sends in the corpus
+                                variables** rather than listing codes, so 443 sends in the corpus
                                 are reached through a transition against 12 written inline. The spec of the
                                 composer chapter 1.2 asks for
 docs/adding-a-device.md         THE checklist for one goal: pick an appliance out of Logitech's

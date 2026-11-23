@@ -707,7 +707,7 @@ export function withOneDevicePage(
   if (background === undefined) throw new ComposeError('the device pages draw no background to take');
   const ownPad = opening === undefined ? undefined : picturesByContent(c).get(contentKey(opening.pad))?.[0];
   if (opening !== undefined && ownPad === undefined) throw new ComposeError('the first device page\'s pad picture left the bank');
-  const padPictures = DEVICE_PAGE_SLOTS.map(([x, y]) => {
+  const drawnAt = DEVICE_PAGE_SLOTS.map(([x, y]) => {
     if (ownPad !== undefined) return ownPad;
     for (const m of heldModes) {
       for (const page of records[m]?.pages ?? []) {
@@ -717,6 +717,13 @@ export function withOneDevicePage(
     }
     return undefined;
   });
+  // A place no held page draws, where the held devices' pages hold fewer pads than this one, takes the one pad picture
+  // the held pages draw at every place they draw, as every device page composed on this path does, all drawing the
+  // first device's box. Logitech's device pages draw a picture of each place's own, so where the held pages draw two
+  // or more, the place's picture is not known and stays refused below.
+  const drawnPictures = new Set(drawnAt.filter((one) => one !== undefined));
+  const everyPlace = drawnPictures.size === 1 ? [...drawnPictures][0] : undefined;
+  const padPictures = drawnAt.map((one) => one ?? everyPlace);
   const pictures = [typeof background === 'number' ? reading.targetOf(background) : background, ...pages.flatMap((page) => page.map((_, k) => {
     const address = padPictures[k];
     if (address === undefined) throw new ComposeError(`no device page draws a pad at place ${k + 1} to take its picture`);
