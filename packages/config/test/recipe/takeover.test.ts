@@ -366,12 +366,11 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
   assert.deepEqual(finished.document.activities.map((one) => one.name), ['Kodi kijken', 'Film kijken', 'Plasma kijken', 'Muziek', 'TV kijken']);
   assert.deepEqual(statedActivities(finished.document), statedActivities(finished.document).map((one) => wanted.get(one.name)));
 
-  // The film activity sends a command of the box, which the activity does not use: chosen in the account the compile
-  // was made from, said to be left out. Every input sits on a list of the length the compile keeps, so none is
-  // uncertain.
-  assert.deepEqual(finished.left, [
-    { left: 'activity-keys-left-out', activity: 1, device: 1 },
-  ]);
+  // Nothing is left out. The film activity's map holds one entry that is no call of a list, and whose number, read
+  // as a list's, would be a list sending a command of the box, a device the activity does not use: the reader passes
+  // it over, so no key of the activity is said to send another device's command. Every input sits on a list of the
+  // length the compile keeps, so none is uncertain.
+  assert.deepEqual(finished.left, []);
 
   // Every activity's screen is the setup's, the radio entry a sequence of the box's two commands and a pause of two
   // seconds, as on our own build.

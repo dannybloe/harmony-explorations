@@ -328,10 +328,13 @@ nine exceptions are per activity overrides, an amplifier's input selection being
 than structure[^s151].
 
 **Another device often holds the button in some of a device's activities.** Asked the other way round, over
-the same 1105 pairs: in every activity that drives the device the button is that device's on 938, another
-device holds it in at least one such activity on 131, nothing holds it in at least one on 117, and both on
-81. It is concentrated: the Harmony One's receiver in one configuration has 35 buttons, eight activities
-drive it, and 3 of the 35 are its own in all eight[^s151]. So a change written into every activity that
+the same 1105 pairs: in every activity that drives the device the button is that device's on 973, another
+device holds it in at least one such activity on 101, nothing holds it in at least one on 82, and both on
+51[^t-buttons-across-activities]. This said 938, 131, 117 and 81<!--superseded--> until the count stopped reading a map entry that
+enters a screen as a call of a list: such an entry carries the screen's number where a list's index would be, so
+a button that opens a screen was counted as sending whatever list had that number. It is concentrated: the
+Harmony One's receiver in one configuration has 35 buttons, eight activities drive it, and 3 of the 35 are its
+own in all eight[^t-buttons-across-activities]. So a change written into every activity that
 drives a device would take most of that receiver's buttons off another device, which is the writer's rule
 [below](#for-a-writer).
 
@@ -673,6 +676,8 @@ its keys and says where each name came from.
 [^s272]: Measured in configurations. [Section 272](../../docs/findings.md#s272)
 [^s273]: Measured in configurations. [Section 273](../../docs/findings.md#s273)
 [^s151]: Measured in configurations. [Section 151](../../docs/findings.md#s151)
+
+[^t-buttons-across-activities]: Measured in configurations. [`inventory.test.ts`](../../packages/config/test/inventory/inventory.test.ts), a device's button is often another device's in one of the activities that drive it.
 [^s68]: Measured in configurations. [Section 68](../../docs/findings.md#s68)
 [^s69b]: Measured in configurations. [Section 69](../../docs/findings.md#s69)
 [^s27]: Measured in configurations. [Section 27](../../docs/findings.md#s27)

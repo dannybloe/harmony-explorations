@@ -893,6 +893,9 @@ export function activities(c: Container): Activity[] {
     const keys: ActivityKey[] = [];
     if (set !== undefined) {
       for (const entry of taggedList(c, sets?.addresses[set] as number)?.entries ?? []) {
+        // An entry whose instruction is not a call of an action list names no list by its operand: one that enters a
+        // screen carries the screen's number there, which read as a list's would send that list's codes.
+        if (entry.opcode !== ACTION_LIST_INDEX_OPCODE) continue;
         const sentByEntry = codes.get(entry.operand) ?? [];
         for (const sent of sentByEntry) {
           groups.add(sent.group);

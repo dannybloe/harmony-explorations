@@ -1534,11 +1534,13 @@ test('a device\'s button is often another device\'s in one of the activities tha
   }
 
   // Exact, per this repository's rule about a corpus total.
-  assert.equal(pairs, 1105, 'the same population as the test above, reached a different way');
-  assert.equal(settled, 938, 'the button is this device\'s in every activity that drives it');
-  assert.equal(anotherDeviceSomewhere, 131, 'another device holds it in at least one of them');
-  assert.equal(unboundSomewhere, 117, 'nothing holds it in at least one of them');
-  assert.equal(both, 81, 'and these are both, which is why the three do not sum to the population');
+  // The population is the test above's, reached a different way; settled is a button that is this device's in every
+  // activity that drives it; another device holds it in at least one of them, or nothing does, and some are both, which
+  // is why the three do not sum to the population.
+  assert.deepEqual(
+    { pairs, settled, anotherDeviceSomewhere, unboundSomewhere, both },
+    { pairs: 1105, settled: 973, anotherDeviceSomewhere: 101, unboundSomewhere: 82, both: 51 },
+  );
 
   // The Harmony One's receiver, which is the case that makes the rail necessary rather than tidy: eight
   // activities drive it, and only three of its 35 buttons are its own in all eight.
