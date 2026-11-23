@@ -452,11 +452,9 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * **Whether the family's compiles keep an activity's extra steps where a takeover reads them**: the sends and the waits
    * its start runs of its own, through the lists it calls and not through a device's state, and the same of its leave
    * list, tag 2. True on the Harmony 600, 650 and 700's, read on a Harmony 650 compile by Logitech holding a pause and a
-   * command at an activity's start and a command at its end; of the 243 activities of the 68 distinct configurations of
-   * the family read, Logitech's and ours, that one is the only one whose start or leave list sends or waits of its own.
-   * The Harmony 600's and 700's compiles are taken to keep steps alike: none holding a step has been read. True on the
-   * Harmony One's, read on a Harmony One compile by Logitech holding the same three steps; of the 262 activities of the
-   * 53 distinct configurations of the family read, Logitech's and ours, that one again is the only one. Absent where the reading is not
+   * command at an activity's start and a command at its end; a Harmony 600 and a Harmony 700 configuration whose owners
+   * gave activities steps are read the same way, their lists not held against a configuration without the steps. True on the
+   * Harmony One's, read on a Harmony One compile by Logitech holding the same three steps. Absent where the reading is not
    * built for the family, and then a takeover says the steps of the family's activities are not read. A reader's
    * statement, apart from the build's, `ActivityStart.steps`.
    *

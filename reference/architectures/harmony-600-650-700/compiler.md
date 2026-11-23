@@ -614,8 +614,10 @@ fits 143 of 143 labels and was fitted on them[^unchecked].
 ### An activity's extra steps
 
 **An activity can be given extra steps at its start and at its end**: a pause, or a command of one of its
-devices. Of 243 activities in the 600, 650 and 700 configurations read, one holds any, on a Harmony 650
-compile made for it[^r-activity-steps]. There:
+devices. Where they sit was read on a Harmony 650 compile made for it[^r-activity-steps]. This said that compile was
+the only configuration holding any<!--superseded-->: a Harmony 600 and a Harmony 700 configuration, each set up by its owner in
+Logitech's software, hold steps too, three activities between them, and the same reader reads those as commands and
+a pause at the start and commands at the end[^r-activity-steps]. On the 650 compile:
 
 * **the start's steps are appended to the activity's input list**, after the input writes, so the enter
   list runs them before the unused devices are switched off, and the resume list, tag 5, which calls the
@@ -658,8 +660,8 @@ pauses the sequence runs[^t-activity-steps]. The Harmony One places the same ste
 [its compiler](../harmony-one/compiler.md#an-activitys-extra-steps).
 
 Not checked: what the remote does with a configuration holding steps, since none has been written to one;
-and the Harmony 600 and 700, where no compile holding a step has been read, so the same placement is
-assumed[^unchecked].
+and the Harmony 600's and 700's lists instruction by instruction, since their steps were read through the
+reader alone, with no configuration of the same setup without the steps to hold them against[^unchecked].
 
 ## The idle device list, the activity menu and Off, built whole
 
@@ -1090,7 +1092,7 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^s35]: Measured in configurations. [Section 35](../../../docs/findings.md#s35)
 [^s60]: Measured in configurations. [Section 60](../../../docs/findings.md#s60)
 [^t-activity-label-break]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/activitylabelbreak.test.ts)
-[^r-activity-steps]: Measured in configurations. Every activity of 68 distinct 600, 650 and 700 configurations, Logitech's compiles and ours, read through the takeover's reader of a start and a leave list; and the one compile holding steps, a Harmony 650's whose activity pauses three seconds and sends a command at its start and sends one at its end, its enter, input, leave and resume lists read instruction by instruction beside a compile of the same setup made before the steps were added.
+[^r-activity-steps]: Measured in configurations. Activities of 600, 650 and 700 configurations, Logitech's compiles and ours, read through the takeover's reader of a start and a leave list, which finds steps in one Harmony 600 configuration (two activities), one Harmony 700 configuration (one activity) and one Harmony 650 compile; and that compile, a Harmony 650's whose activity pauses three seconds and sends a command at its start and sends one at its end, its enter, input, leave and resume lists read instruction by instruction beside a compile of the same setup made before the steps were added.
 [^t-activity-steps]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/activitysteps.test.ts)
 [^t-takeover-steps]: Measured in configurations. [The test](../../../packages/config/test/recipe/takeover.test.ts)
 [^s355]: Read in the firmware. [Section 355](../../../docs/findings.md#s355)
