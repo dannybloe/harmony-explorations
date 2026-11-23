@@ -620,23 +620,38 @@ export function sequenceRefusals(recipe: Recipe, sends: SendShape): BuildRefusal
 /** A millisecond in the unit a block's durations are stored in, microseconds, `reference/config-format/infrared-records.md`. */
 const MICROSECONDS_PER_MILLISECOND = 1000;
 
+/** The values of `RecipeSending` that are times a block stores, each with the words a refusal names it by. */
+const SENDING_TIMES: readonly (readonly ['leadInMs' | 'heldDelayMs' | 'heldPaceMs', string])[] = [
+  ['leadInMs', 'a lead in'],
+  ['heldDelayMs', 'a wait before a held key repeats'],
+  ['heldPaceMs', 'a pace for a held key'],
+];
+
 /**
- * Why a lead in of `ms` milliseconds cannot be stored, or undefined where it can: a block's durations are whole
- * microseconds, so a lead in has to be one, and anything finer, a lead in shorter than one microsecond among it, is a
- * time no word holds. Any whole number of microseconds is spelt, over as many words as it needs, `compiledBlockWords`.
+ * Why the times a command's sending states cannot be stored, or undefined where they can, the first refused: a block's
+ * durations are whole microseconds, so each time has to be one, and anything finer, a time shorter than one microsecond
+ * among it, is a time no word holds. Any whole number of microseconds is spelt, over as many words as it needs,
+ * `compiledBlockWords`. Whether a wait or a pace is long enough for the code's frames is the composer's to say, since
+ * only the code knows how long its frames are, `catalogueSendingRefusal`.
  */
-function leadInRefusal(ms: number): string | undefined {
-  return leadInMicroseconds(ms) === undefined
-    ? `a lead in of ${ms} ms is not a whole number of microseconds, the unit a block's durations are stored in`
-    : undefined;
+function timeRefusal(sending: RecipeSending): string | undefined {
+  for (const [value, what] of SENDING_TIMES) {
+    const ms = sending[value];
+    if (ms !== undefined && microsecondsOf(ms) === undefined) {
+      return `${what} of ${ms} ms is not a whole number of microseconds, the unit a block's durations are stored in`;
+    }
+  }
+
+  return undefined;
+
 }
 
 /**
- * A lead in of `ms` milliseconds in whole microseconds, or undefined where it is none. A millisecond written with
+ * A time of `ms` milliseconds in whole microseconds, or undefined where it is none. A millisecond written with
  * decimals is a binary fraction, 12.345 times 1000 being a hair over 12345, so a product within a millionth of a whole
  * number is that number.
  */
-function leadInMicroseconds(ms: number): number | undefined {
+function microsecondsOf(ms: number): number | undefined {
   const us = ms * MICROSECONDS_PER_MILLISECOND;
   const whole = Math.round(us);
 
@@ -646,10 +661,10 @@ function leadInMicroseconds(ms: number): number | undefined {
 
 /**
  * **A device's tuning of how its commands are sent as the composer takes it**, `CommandSending` by the catalogue's
- * name of the command, from the document's `RecipeSending`: the count and the hold as they are, the lead in in the
- * microseconds a block stores. Undefined where the device tunes nothing. The two values no composer takes, how long a
- * held key waits and how fast it repeats, are not carried, since every build's guard refuses a document stating them
- * first, `VERSION_TWO`; a lead in no word can hold is refused here in the words the check lists it with,
+ * name of the command, from the document's `RecipeSending`: the count and the hold as they are, the lead in, the held
+ * key's wait and its pace in the microseconds a block stores. Undefined where the device tunes nothing. A value the
+ * model's family does not build never gets here, since every build's guard refuses a document stating it first,
+ * `VERSION_TWO`; a time no word can hold is refused here in the words the check lists it with,
  * `commandSendingRefusals`, which a build asks before this.
  *
  * @privateRemarks
@@ -665,12 +680,14 @@ export function commandSendingOf(device: RecipeDevice): Readonly<Record<string, 
   const out: Record<string, CommandSending> = {};
   for (const [name, command] of tuned) {
     const sending = command.sending!;
-    const why = sending.leadInMs === undefined ? undefined : leadInRefusal(sending.leadInMs);
+    const why = timeRefusal(sending);
     if (why !== undefined) throw new ComposeError(`the device ${device.name}'s command ${name} cannot be sent as stated: ${why}`);
     out[name] = {
       ...(sending.copies === undefined ? {} : { copies: sending.copies }),
       ...(sending.holdMs === undefined ? {} : { holdMs: sending.holdMs }),
-      ...(sending.leadInMs === undefined ? {} : { leadInUs: leadInMicroseconds(sending.leadInMs)! }),
+      ...(sending.leadInMs === undefined ? {} : { leadInUs: microsecondsOf(sending.leadInMs)! }),
+      ...(sending.heldDelayMs === undefined ? {} : { heldDelayUs: microsecondsOf(sending.heldDelayMs)! }),
+      ...(sending.heldPaceMs === undefined ? {} : { heldPaceUs: microsecondsOf(sending.heldPaceMs)! }),
     };
   }
 
@@ -683,10 +700,12 @@ export function commandSendingOf(device: RecipeDevice): Readonly<Record<string, 
  * refuses it with before anything is composed and `check` lists it with, R89, for the values `family` builds,
  * `Family.buildsSending`; a value it does not build is the guard's to refuse, `VERSION_TWO`:
  *
- * - a lead in no word can hold, a part of a microsecond, `leadInRefusal`;
+ * - a lead in, a held key's wait or its pace that no word can hold, a part of a microsecond, `timeRefusal`;
  * - a value the composer cannot build on that command's code, by the composer's own derivation,
  *   `catalogueSendingRefusal`: a count the code's definition and the row's block disagree about, a hold shorter than one
- *   press or on a family with no stated segment lengths, and a command the device does not have or cannot send;
+ *   press or on a family with no stated segment lengths, a held key's wait or pace on a command whose record does not
+ *   repeat, a command held for a time among them, or not longer than the frames it is counted over, and a command the
+ *   device does not have or cannot send;
  * - a lead in on a command a sequence sends, where the family's sequences send a command as its one block copy,
  *   `SendShape.sequenceRecords`, the Harmony 600, 650 and 700's: a copy is the record's first block less its opening
  *   silence, section 349, so the lead in would not reach the sequence. A step written by a device's key rather than a
@@ -728,9 +747,9 @@ export function commandSendingRefusals(
         });
       };
 
-      const lead = built.leadInMs === undefined ? undefined : leadInRefusal(built.leadInMs);
-      if (lead !== undefined) {
-        say(lead, 'invalid');
+      const time = timeRefusal(built);
+      if (time !== undefined) {
+        say(time, 'invalid');
         continue;
       }
 

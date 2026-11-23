@@ -122,7 +122,8 @@ one stored rhythm can serve several commands[^s61]. [Relocation](relocation.md) 
 
 The three pointers of a pointer group are three parts of one key press. At the end of every block the
 firmware samples the keypad and steps to the next pointer accordingly, read in the record streamer on the
-Harmony 600, 700 and One images[^s127]:
+Harmony 600, 700 and One images[^s127]; the Harmony 650's 0.2 image holds the Harmony 600's 0.2 streamer and its
+caller byte for byte, and its 0.4 the same four sense line tests in front of its own[^r-650-streamer]:
 
 | at the end of | key up | key down |
 |---|---|---|
@@ -152,6 +153,16 @@ Four shapes occur, over 3703 pointer groups, and slot 0 is never NULL[^s127b][^s
 **The interval between two sends of a held key is the held block's own duration**, since the firmware replays
 the whole block before it looks at the keypad again: 30.8 ms to 752 ms across the corpus, most between 60 and
 120 ms[^s127b]. That is what a person feels as the repeat rate, and `irRepeatPeriod` returns it.
+
+**The wait before a held key's first repeat is the once block's own duration**, by the same reading: the held block
+starts only when the once block has played whole[^s127]. Counted from the press's first frame it is the frames of
+the press and the silence after the last of them, the lead in in front not included. Logitech's compiler writes no
+number for it: the once block is the press's copies, each followed by the gap the protocol gives a frame, so on a
+receiver's volume code 50 ms of silence and then three frames 133 ms apart wait about 400 ms before the first
+repeat[^s127b]. Neither time is added by the firmware: the streamer's caller reads the keypad's sense lines itself
+rather than the key events, whose own repeat timer makes Help wait longer on the Harmony 650[^s340]. What sets the
+gate in front of those tests is not traced[^s127], and how long the step from one block to the next takes on the air
+is not measured[^unchecked].
 
 **A command named Power has its family's held block** like any other command: all twenty Power commands of
 seven devices Logitech compiled for a Harmony 650, and an LG television's power toggle compiled for a Harmony
@@ -281,7 +292,8 @@ Each of these is a way to write a configuration that the remote accepts and that
 
 * **A block cannot be edited in place without checking who else names it**, since blocks are shared[^s61], and
   on class 5 bodies, symbol tables and symbols are all shared[^s82].
-* **The repeat rate of a held key is the held block's trailing gap**, per code. A duration word carries at most
+* **The repeat rate of a held key is the held block's trailing gap**, per code, and the wait before the first
+  repeat the once block's: a block cannot be shorter than its own frames. A duration word carries at most
   32767 microseconds, so a gap already spelled over three words can be raised to 98301 microseconds without
   changing the block's length, and anything slower lengthens the block, which moves everything above it,
   [relocation](relocation.md)[^s127b].
@@ -310,6 +322,7 @@ Each of these is a way to write a configuration that the remote accepts and that
 * What calls the Harmony 650's clear of the toggle word, and where the Harmony One clears its own[^s365b].
 * What bits 4 and 5 of a send's tag mean to the Harmony 600 and 650[^s365b].
 * Why three PlayStation 3 records with a lead in carry no held block[^s338].
+* Whether a wait or a pace other than the protocol's is what a remote plays: none has been heard[^unchecked].
 
 [^s32]: Measured in configurations. [Section 32](../../docs/findings.md#s32)
 [^s61]: Measured in configurations. [Section 61](../../docs/findings.md#s61)
@@ -326,6 +339,8 @@ Each of these is a way to write a configuration that the remote accepts and that
 [^s337]: Read in the firmware. [Section 337](../../docs/findings.md#s337)
 [^s127b]: Measured in configurations. [Section 127](../../docs/findings.md#s127)
 [^s338]: Measured in configurations. [Section 338](../../docs/findings.md#s338)
+[^s340]: Read in the firmware. [Section 340](../../docs/findings.md#s340)
+[^r-650-streamer]: Read in the firmware. The Harmony 650's 0.2 image against the Harmony 600's 0.2: the streamer's caller, its four tests of the keypad's sense lines at `0x12674` and its call, and the 768 bytes of the streamer from `0x1683C`, the same bytes in both; the Harmony 650's 0.4 makes the same four tests at `0x12A3E` and calls its streamer at `0x17F78`.
 [^s309]: Measured in configurations. [Section 309](../../docs/findings.md#s309)
 [^s134]: Measured in configurations. [Section 134](../../docs/findings.md#s134)
 [^s365]: Measured in configurations. [Section 365](../../docs/findings.md#s365)

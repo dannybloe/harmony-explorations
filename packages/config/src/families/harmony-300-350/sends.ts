@@ -65,7 +65,11 @@ const notThis = (what: string) => (): never => {
  * block less its opening silence and with no held block, `activity.ts` and `digits.ts`, made from a plan of the device
  * that carries the person's count. A copy holds no lead in, so a lead in would not reach those sends, and a command held
  * for a time has no held block to copy from, which the copy's composer refuses, so the hold and the lead in are not
- * built here and every build refuses a document stating either, `VERSION_TWO`.
+ * built here and every build refuses a document stating either, `VERSION_TWO`. **How long a held key waits before it
+ * repeats and how fast it then repeats are not built here either**: on the remotes that build them they are the lengths
+ * of a record's first block and of its held block, because their record player steps between the two only at a block's
+ * end, and that player has not been read in a Harmony 300 or 350 image, so the stored form of either here is known by
+ * analogy alone.
  *
  * @privateRemarks
  * R89.

@@ -417,16 +417,25 @@ function fourSlotSequenceSendLists(group: number, code: number, quantity: number
 
 /** The four slot family's send, `Family.sends`. */
 /**
- * **Which values of how one command is sent this family's build builds**, `Family.buildsSending`: the three the shared
- * composer of a catalogue device's records takes per command, `CommandSending`, the count, the hold and the lead in,
- * each a property of the stored code and so of every record built from the command. A sequence here sends a command's
- * one block copy, the record's first block less its opening silence, `sequenceRecords` below, which carries the count
- * and the hold and no lead in, so a lead in on a command a sequence sends is refused, `commandSendingRefusals`.
+ * **Which values of how one command is sent this family's build builds**, `Family.buildsSending`: all five the shared
+ * composer of a catalogue device's records takes per command, `CommandSending`, the count, the hold, the lead in, and
+ * how long a held key waits before it repeats and how fast it then repeats, each a property of the stored code and so
+ * of every record built from the command. A sequence here sends a command's one block copy, the record's first block
+ * less its opening silence, `sequenceRecords` below, which carries the count and the hold and no lead in, so a lead in
+ * on a command a sequence sends is refused, `commandSendingRefusals`. The copy carries the held key's wait too, as the
+ * silence after its frames, so a longer wait makes the sequence's send of the command that much longer; it carries no
+ * pace, having no held block.
+ *
+ * **The wait and the pace are the lengths of the record's first block and of its held block**, because the record
+ * player steps from the first block to the held block, and from the held block to itself, only at a block's end and
+ * only while a key is down: read in the Harmony 600's 0.2 and the Harmony 700's 2.8 firmware, and the Harmony 650's 0.2
+ * holds the 600's player byte for byte, `reference/config-format/infrared-records.md`, "Once, held and tail". Nothing
+ * tuned has been heard on a unit.
  *
  * @privateRemarks
  * R89.
  */
-export const FOUR_SLOT_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'leadInMs'];
+export const FOUR_SLOT_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs'];
 
 export const FOUR_SLOT_SENDS: SendShape = {
   listsPerSend: 3,

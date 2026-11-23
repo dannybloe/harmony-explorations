@@ -617,6 +617,26 @@ interface ComposeCommand {
    */
   readonly holdMs?: number;
   /**
+   * **How long a held key waits before its first repeat**, in microseconds, counted from the first frame of the press:
+   * the first block's length after its lead in, `RecipeSending.heldDelayMs`. The firmware plays the first block whole
+   * and only then looks at the keypad, stepping to the held block while a key is down, so the first repeat starts
+   * exactly where the first block ends, `reference/config-format/infrared-records.md`, "Once, held and tail". The
+   * frames stay as the code states them and the silence after the last one is set to make up the length, which is the
+   * one part of the block Logitech's compiler takes from the protocol's frame length rather than from the code.
+   * Absent, that length is the protocol's, the press's copies each followed by its own gap.
+   *
+   * A record with no held block does not repeat, so a wait is refused there rather than written into a block nothing
+   * waits on: a command held for a time, `holdMs`, and a code whose family has no held block.
+   */
+  readonly heldDelayUs?: number;
+  /**
+   * **How long one repeat of a held key takes**, in microseconds: the held block's own length, frames and the silence
+   * after them, `RecipeSending.heldPaceMs`, since the firmware replays the held block whole for as long as the key is
+   * down, `reference/config-format/infrared-records.md`, "Once, held and tail". Set as the wait is, by the silence after
+   * the block's last frame. Absent, the protocol's frame length. Refused on a record with no held block, as the wait is.
+   */
+  readonly heldPaceUs?: number;
+  /**
    * The press's blocks where the caller derived them at the device's count: `once`
    * is the record's first block without its lead in and `held` the second.
    *
@@ -1225,11 +1245,12 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * **Which of a person's values of how one command is sent the family's build from a recipe builds**, version 2's
    * `RecipeSending`, each on the command it is stated on, wherever that command is sent. A family states the values
    * its build hands to the composer of a catalogue device's records, `CatalogueDeviceRequest.sending`, which takes a
-   * press's count, a hold and a lead in per command, `CommandSending`; a value it does not state, and every value on a
-   * family that states none, is refused as not built, `VERSION_TWO`, rather than built at the catalogue's value. How
-   * long a held key waits before it repeats and how fast it then repeats are the length of a record's first block and
-   * of its held block, which no composer takes a value for, so no family states them yet. The question is the
-   * registry's, `buildsSending`, which the reader's table and the toolkit's check both ask.
+   * press's count, a hold, a lead in, a held key's wait before it repeats and its pace per command, `CommandSending`; a
+   * value it does not state, and every value on a family that states none, is refused as not built, `VERSION_TWO`,
+   * rather than built at the catalogue's value. The wait and the pace are the lengths of a record's first block and of
+   * its held block, which a family states only where its record player has been read stepping between the two at a
+   * block's end. The question is the registry's, `buildsSending`, which the reader's table and the toolkit's check both
+   * ask.
    */
   readonly buildsSending?: readonly RecipeSendingValue[];
   /**

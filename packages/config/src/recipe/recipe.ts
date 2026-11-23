@@ -213,11 +213,12 @@ export type RecipeCommandCode = { readonly keycode: string } | { readonly learne
  * milliseconds. A member left out is what the code and the catalogue state.
  *
  * **Which builds read which value is told per value by the model's family**, `buildsSending`: a compiled family
- * hands the values its composer takes per command, the count, the hold and the lead in, to the composer of the
- * device's records, so each lands on every record built from the command, its own, a power step and an input step
- * sending it. How long a held key waits before it repeats and how fast it then repeats are the length of the record's
- * first block and of its held block, `reference/config-format/infrared-records.md`, "Once, held and tail", for which
- * no composer takes a value, so no build reads them yet and every build refuses a document stating one.
+ * hands the values it builds to the composer of the device's records, so each lands on every record built from the
+ * command, its own, a power step and an input step sending it. How long a held key waits before it repeats and how
+ * fast it then repeats are the lengths of the record's first block and of its held block,
+ * `reference/config-format/infrared-records.md`, "Once, held and tail", so they land on the records that repeat while
+ * held and not on a power step, which the remote never repeats; a family builds them only where its remote's record
+ * player has been read, and a build of any other refuses a document stating one.
  *
  * @privateRemarks
  * R89; decision 49.
@@ -227,9 +228,14 @@ export interface RecipeSending {
   readonly copies?: number;
   /** How long one press holds the code, in milliseconds: a press that sends for that long whatever the finger does. */
   readonly holdMs?: number;
-  /** How long a held key waits after its first send before it repeats, in milliseconds. */
+  /**
+   * How long a held key waits after its first send before it repeats, in milliseconds: from the start of the press's
+   * first frame, its lead in not counted, to the start of the first repeat. Longer than the press's own frames, since
+   * the repeat starts when the press has been sent. It is the length of what a press sends, so a tap of the key lasts
+   * that long too.
+   */
   readonly heldDelayMs?: number;
-  /** The time from one repeat of a held key to the next, in milliseconds. */
+  /** The time from one repeat of a held key to the next, in milliseconds: longer than one repeat's own frames. */
   readonly heldPaceMs?: number;
   /** The silence before the first block, in milliseconds. */
   readonly leadInMs?: number;

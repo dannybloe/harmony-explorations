@@ -35,7 +35,7 @@ import { hexOf, u24 } from '../support/bytes.ts';
 import { Writer } from '../container/emit.ts';
 import { archSlot, Container, parse } from '../container/gspm.ts';
 import {
-  IR_CLASS_STREAM, IR_POINTERS_PER_GROUP, IR_PULSE_MAX, IR_TABLE_SLOT, irBuildBlock, irBuildRecord, irGroups,
+  IR_BLOCK_LIMIT, IR_CLASS_STREAM, IR_POINTERS_PER_GROUP, IR_PULSE_MAX, IR_TABLE_SLOT, irBuildBlock, irBuildRecord, irGroups,
   type IrPulse,
 } from '../infrared/ir.ts';
 import { type Pulse } from '../infrared/irframe.ts';
@@ -99,6 +99,32 @@ export interface ComposeCommand {
    * sections 306 to 309; section 309. A person's hold is requirement R89.
    */
   readonly holdMs?: number;
+  /**
+   * **How long a held key waits before its first repeat**, in microseconds, counted from the first frame of the press:
+   * the first block's length after its lead in, `RecipeSending.heldDelayMs`. The firmware plays the first block whole
+   * and only then looks at the keypad, stepping to the held block while a key is down, so the first repeat starts
+   * exactly where the first block ends, `reference/config-format/infrared-records.md`, "Once, held and tail". The
+   * frames stay as the code states them and the silence after the last one is set to make up the length, which is the
+   * one part of the block Logitech's compiler takes from the protocol's frame length rather than from the code.
+   * Absent, that length is the protocol's, the press's copies each followed by its own gap.
+   *
+   * A record with no held block does not repeat, so a wait is refused there rather than written into a block nothing
+   * waits on: a command held for a time, `holdMs`, and a code whose family has no held block.
+   *
+   * @privateRemarks
+   * Requirement R89.
+   */
+  readonly heldDelayUs?: number;
+  /**
+   * **How long one repeat of a held key takes**, in microseconds: the held block's own length, frames and the silence
+   * after them, `RecipeSending.heldPaceMs`, since the firmware replays the held block whole for as long as the key is
+   * down, `reference/config-format/infrared-records.md`, "Once, held and tail". Set as the wait is, by the silence after
+   * the block's last frame. Absent, the protocol's frame length. Refused on a record with no held block, as the wait is.
+   *
+   * @privateRemarks
+   * Requirement R89.
+   */
+  readonly heldPaceUs?: number;
   /**
    * The press's blocks where the caller derived them at the device's count: `once`
    * is the record's first block without its lead in and `held` the second.
@@ -254,6 +280,56 @@ export function compiledBlockWords(
   return words;
 }
 
+/** A time in microseconds as milliseconds, for a refusal written in the unit a document states it in. */
+const inMilliseconds = (us: number): number => us / 1000;
+
+/**
+ * **A block's pulses with the silence after its last mark set, so the block lasts `lengthUs`**, counted from its first
+ * mark where `fromFirstMark` is set and from its start otherwise. Everything up to the last mark is kept as it was
+ * given, so the frames and the gaps between them stay the code's and only the trailing silence changes, which is spelt
+ * whole by `compiledBlockWords` and gives up its closing microsecond as every trailing gap does.
+ *
+ * The length has to be longer than what it is counted over, so that a silence is left: a block cannot be shorter than
+ * its own frames, and a held key's repeat or its first repeat cannot start before the frame in front of it has ended.
+ * `refusal` says why, given the frames' own length in microseconds.
+ *
+ * Generic: the three pointers of a group are played the same way on every family that builds a held wait or pace,
+ * `reference/config-format/infrared-records.md`, "Once, held and tail".
+ */
+function withLength(
+  pulses: readonly Pulse[],
+  lengthUs: number,
+  options: { readonly fromFirstMark: boolean; readonly refusal: (framesUs: number) => string },
+): Pulse[] {
+
+  const firstMark = pulses.findIndex((one) => one.mark);
+  const lastMark = pulses.findLastIndex((one) => one.mark);
+  if (firstMark < 0) throw new ComposeError('a block that sends no frame has no length a held key could be timed by');
+  const kept = pulses.slice(0, lastMark + 1);
+  const framesUs = kept
+    .slice(options.fromFirstMark ? firstMark : 0)
+    .reduce((sum, one) => sum + one.us, 0);
+  if (lengthUs <= framesUs) throw new ComposeError(options.refusal(framesUs));
+
+  return [...kept, { mark: false, us: lengthUs - framesUs }];
+
+}
+
+/**
+ * A built block, refused where this library could not read it back: `irBlockLength` walks at most `IR_BLOCK_LIMIT`
+ * bytes looking for a block's end, so a longer block, which a long silence spelt in words of at most 32767
+ * microseconds can make, would be written and then read as one that never ends. The format itself states no length
+ * for a block, and what the remote's player makes of a very long one is not read.
+ */
+function readableBlock(block: Uint8Array, what: string): Uint8Array {
+  if (block.length > IR_BLOCK_LIMIT) {
+    throw new ComposeError(`${what} would be ${block.length} bytes, past the ${IR_BLOCK_LIMIT} this library reads a block back to`);
+  }
+
+  return block;
+
+}
+
 export interface ComposedGroup {
   bytes: Uint8Array;
   /** The new device's group index, which is what an action list's send operand names. */
@@ -339,7 +415,15 @@ function irGroupContent(commands: readonly ComposeCommand[]): IrGroupContent {
   // toggle bit flipped, both built by the steps below so they cannot drift apart.
   type BuiltGroup = { once: Uint8Array; held?: Uint8Array; release?: Uint8Array };
   const groupOf = (command: ComposeCommand, read: StatedCode, given: StatedBlocks | undefined): BuiltGroup => {
+
+    // A wait or a pace for a held key is a property of a record that repeats, so where the record will have no held
+    // block it is refused rather than written into a block nothing waits on.
+    const heldTimed = command.heldDelayUs !== undefined || command.heldPaceUs !== undefined;
+    const noRepeat = `${command.stated} has no held block here, so a held key does not repeat it and how long it waits `
+      + 'and how fast it repeats cannot be built';
+
     if (command.holdMs !== undefined) {
+      if (heldTimed) throw new ComposeError(`${noRepeat}: a command held for a time is sent once, its frames counted for the hold`);
       // No held block: the record is played once, its frames counted for the hold. A lead in is the caller's,
       // none by default, section 309, the device's delay between devices on the Harmony 880 and 885. The default
       // path's bytes are held word for word against Logitech's Harmony 650 and 700 compiles, held steps included,
@@ -372,11 +456,32 @@ function irGroupContent(commands: readonly ComposeCommand[]): IrGroupContent {
     }
     // The release goes behind the third pointer, section 365, spelt as any trailing block is.
     const release = given?.release === undefined || given.release.length === 0 ? undefined : [...given.release];
+    if (heldTimed && held === undefined) throw new ComposeError(noRepeat);
+
+    // A person's wait and pace, R89: the first block made to last the wait from its first frame and the held block the
+    // pace, each by the silence after its last frame, which is where the protocol's own frame length entered the block.
+    // Untimed, the blocks are the code's as they were.
+    const { heldDelayUs, heldPaceUs } = command;
+    const timedOnce = heldDelayUs === undefined ? once : withLength(once, heldDelayUs, {
+      fromFirstMark: true,
+      refusal: (frames) => `${command.stated} cannot wait ${inMilliseconds(heldDelayUs)} ms before a held key repeats: `
+        + `the frames of its first block take ${inMilliseconds(frames)} ms from the first, so the wait has to be longer`,
+    });
+    const timedHeld = held === undefined || heldPaceUs === undefined ? held : withLength(held, heldPaceUs, {
+      fromFirstMark: false,
+      refusal: (frames) => `${command.stated} cannot repeat every ${inMilliseconds(heldPaceUs)} ms while its key is held: `
+        + `the frames of its held block take ${inMilliseconds(frames)} ms, so the pace has to be longer`,
+    });
+
+    const onceBlock = irBuildBlock(compiledBlockWords(timedOnce, command.leadInUs ?? COMPILED_LEAD_IN_US));
     return {
-      once: irBuildBlock(compiledBlockWords(once, command.leadInUs ?? COMPILED_LEAD_IN_US)),
-      ...(held === undefined ? {} : { held: irBuildBlock(compiledBlockWords(held)) }),
+      once: readableBlock(onceBlock, `the first block of ${command.stated}`),
+      ...(timedHeld === undefined ? {} : {
+        held: readableBlock(irBuildBlock(compiledBlockWords(timedHeld)), `the held block of ${command.stated}`),
+      }),
       ...(release === undefined ? {} : { release: irBuildBlock(compiledBlockWords(release, 0, { carve: false })) }),
     };
+
   };
   const built: { periodNs: number; groups: BuiltGroup[] }[] = [];
   for (const command of commands) {
@@ -461,7 +566,9 @@ function irGroupContent(commands: readonly ComposeCommand[]): IrGroupContent {
  * built as `composeIrGroup` builds every record, by the one derivation, and thrown away. Asked before anything is
  * composed by a check of a person's tuning of a command, `RecipeSending`, R89, so the words a document is refused with
  * beforehand are the ones the composer would refuse it with: a hold shorter than one press, a hold on a family with no
- * stated segment lengths, a held block demanded of a family that has none.
+ * stated segment lengths, a held block demanded of a family that has none, a wait or a pace for a held key on a record
+ * that does not repeat or not longer than the frames it is counted over, and a block too long for this library to read
+ * back.
  */
 export function commandRecordRefusal(command: ComposeCommand): string | undefined {
   try {

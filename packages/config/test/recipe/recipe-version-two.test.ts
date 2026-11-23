@@ -398,9 +398,10 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   'device.inputs': { on: { device: { inputs: { list: [{ name: 'HDMI 1' }] } } }, requirements: [15] },
   'device.channelTuning': { on: { device: { channelTuning: { fixedDigits: 2 } } }, requirements: [18] },
   'device.screen': { on: { device: { screen: [] } }, requirements: [35] },
-  // How fast a held key repeats, a value of how a command is sent no build reads; the count, the hold and the lead in
-  // are read by the Harmony One's build, `unbuilt-fields.test.ts`.
-  'device.commands': { on: { device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { heldPaceMs: 110 } } } } }, requirements: [19, 89] },
+  // On the Harmony 350, whose family builds the count alone, so its build reads no pace for a held key: who reads each
+  // value of how a command is sent is told by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One every
+  // value is read by its compiled build.
+  'device.commands': { on: { top: { model: H350 }, device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { heldPaceMs: 110 } } } } }, requirements: [19, 89] },
   'device.keys.double': { on: { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, requirements: [40] },
   // Where a definition came from changes no byte a remote receives, so no build has anything to refuse in it.
   'device.definition.source': {
@@ -483,15 +484,17 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     ['enabled', 92], ['attention', 93],
   ]);
   // The highest ids and a definition's source change no byte a remote receives, so a build has nothing to refuse there,
-  // the switch and the mark are read by every build, the settings by the Harmony One's, whose family states them, and
-  // the activity's sequences and its screen entry naming one by the Harmony One's, whose family builds them.
+  // the switch and the mark are read by every build, the settings by the Harmony One's, whose family states them, the
+  // activity's sequences and its screen entry naming one by the Harmony One's, whose family builds them, and the pace
+  // of a held key on the command by the Harmony One's, whose family builds every value of how a command is sent.
   const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings', 'sequences'];
   const refusedThere = unbuiltFields(all)
     .map((one) => one.field)
     .filter((one) => passedOver.includes(one));
   assert.deepEqual(refusedThere, []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 37), []);
-  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 7);
+  assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 89), []);
+  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 8);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
   // A person's inputs and a command taken away are named where they are, as the guard of a build names them.
   const named = versionTwoFields(all)

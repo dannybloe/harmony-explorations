@@ -101,9 +101,7 @@ export interface CatalogueDeviceRequest {
 
 /**
  * **How one command is sent where a person tuned it**, in what the composer takes: the document's `RecipeSending` with
- * its times in the units a record stores. Only the values a composer takes per command are here; the two it does not,
- * how long a held key waits before it repeats and how fast it repeats, are no field of it, so a family cannot be handed
- * one it would drop.
+ * its times in the units a record stores, every value of it, each a property of the stored code.
  *
  * * `copies`, how many times one press sends the code: the count `catalogueCommandBlocks` builds a press at, standing
  *   over the device's and the family's, `reference/infrared/sending.md`, "How many times a press sends a code".
@@ -112,6 +110,12 @@ export interface CatalogueDeviceRequest {
  *   command held for a time no longer repeats while its key is down, which is what holding for a time means.
  * * `leadInUs`, the silence in front of the first block, in microseconds, the unit a block's words store:
  *   `ComposeCommand.leadInUs`, "How Logitech's compiler spells a block" on the same page.
+ * * `heldDelayUs`, how long a held key waits before its first repeat, counted from the press's first frame, and
+ *   `heldPaceUs`, how long each repeat then takes: the first block's length after its lead in and the held block's
+ *   length, `ComposeCommand.heldDelayUs` and `heldPaceUs`, `reference/config-format/infrared-records.md`, "Once, held
+ *   and tail". **Only on the command's own records**, the ones a key, a screen entry, an input step and a sequence
+ *   send, which repeat while held: a power step's record is never held by the remote and keeps the length its code
+ *   gives it, `tunedPower`.
  *
  * @privateRemarks
  * R89; decision 49.
@@ -120,6 +124,8 @@ export interface CommandSending {
   readonly copies?: number;
   readonly holdMs?: number;
   readonly leadInUs?: number;
+  readonly heldDelayUs?: number;
+  readonly heldPaceUs?: number;
 }
 
 /** One device as composed, and what the composition chose, for a caller to report. */
@@ -207,7 +213,13 @@ interface CatalogueCodes {
 }
 
 /** What a person's tuning is put on: a command, `ComposeCommand`, or a power step sending one, `ComposePowerStep`. */
-type TunableCommand = { readonly stated: string; readonly holdMs?: number; readonly leadInUs?: number };
+type TunableCommand = {
+  readonly stated: string;
+  readonly holdMs?: number;
+  readonly leadInUs?: number;
+  readonly heldDelayUs?: number;
+  readonly heldPaceUs?: number;
+};
 
 function catalogueCodes(archive: CatalogueSource, manufacturer: string, model: string): CatalogueCodes {
   const entry = archive.device(manufacturer, model);
@@ -287,12 +299,15 @@ function catalogueCodes(archive: CatalogueSource, manufacturer: string, model: s
     if (sending === undefined) return withBlocks(one);
     const blocked = sending.copies === undefined ? withBlocks(one) : atCount(name, one, sending.copies);
 
-    // The hold and the lead in are the composer's own per command parameters, so they go on as they are: a person's
-    // stands over a power step's hold from the catalogue and over the lead in the family gives a power step.
+    // The hold, the lead in, the held wait and the pace are the composer's own per command parameters, so they go on as
+    // they are: a person's stands over a power step's hold from the catalogue and over the lead in the family gives a
+    // power step. A power step is handed no wait or pace, `tunedPower`.
     return {
       ...blocked,
       ...(sending.holdMs === undefined ? {} : { holdMs: sending.holdMs }),
       ...(sending.leadInUs === undefined ? {} : { leadInUs: sending.leadInUs }),
+      ...(sending.heldDelayUs === undefined ? {} : { heldDelayUs: sending.heldDelayUs }),
+      ...(sending.heldPaceUs === undefined ? {} : { heldPaceUs: sending.heldPaceUs }),
     };
 
   };
@@ -317,6 +332,10 @@ function refuseUntunable(codes: CatalogueCodes, sending: Readonly<Record<string,
  * A catalogue device's power steps with a person's tuning of the commands they send, `CatalogueCodes.tuned`, the
  * catalogue's names beside the steps step for step, `CataloguePower.onCommands`: the one derivation of a tuned power
  * step, for a composition and for the check of a tuning before one.
+ *
+ * **The count, the hold and the lead in reach a step; the held wait and the pace do not.** A step's record is one block
+ * the remote never repeats, `deviceRecords` in `shared/devices.ts`, so there is no repeat for either to time, and the
+ * step keeps the length its code gives it rather than the command's held wait written into a block nothing waits on.
  */
 function tunedPower(
   codes: CatalogueCodes,
@@ -324,8 +343,13 @@ function tunedPower(
   sending: Readonly<Record<string, CommandSending>> | undefined,
 ): CataloguePower {
 
+  const forStep = (one: CommandSending | undefined): CommandSending | undefined => (one === undefined ? undefined : {
+    ...(one.copies === undefined ? {} : { copies: one.copies }),
+    ...(one.holdMs === undefined ? {} : { holdMs: one.holdMs }),
+    ...(one.leadInUs === undefined ? {} : { leadInUs: one.leadInUs }),
+  });
   const steps = (all: readonly ComposePowerStep[], names: readonly string[]): ComposePowerStep[] => all
-    .map((one, k) => codes.tuned(names[k]!, one, sending?.[names[k]!]));
+    .map((one, k) => codes.tuned(names[k]!, one, forStep(sending?.[names[k]!])));
 
   return {
     ...power,

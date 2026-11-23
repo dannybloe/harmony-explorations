@@ -68,16 +68,21 @@ const pair = (group: number, record: number, amount: number): ListBody =>
 
 /** The One family's send, `Family.sends`. */
 /**
- * **Which values of how one command is sent this family's build builds**, `Family.buildsSending`: the three the shared
- * composer of a catalogue device's records takes per command, `CommandSending`, the count, the hold and the lead in,
- * each a property of the stored code and so of every record built from the command. Every place this family sends a
- * command from sends one of those records, a sequence included, since its sequences send the record a command's key
- * sends, `sequenceRecords` below.
+ * **Which values of how one command is sent this family's build builds**, `Family.buildsSending`: all five the shared
+ * composer of a catalogue device's records takes per command, `CommandSending`, the count, the hold, the lead in, and
+ * how long a held key waits before it repeats and how fast it then repeats, each a property of the stored code and so
+ * of every record built from the command. Every place this family sends a command from sends one of those records, a
+ * sequence included, since its sequences send the record a command's key sends, `sequenceRecords` below.
+ *
+ * **The wait and the pace are the lengths of the record's first block and of its held block**, because the Harmony
+ * One's record player steps from the first block to the held block, and from the held block to itself, only at a
+ * block's end and only while a key or the touch screen is held, read in its 3.4 firmware,
+ * `reference/config-format/infrared-records.md`, "Once, held and tail". Nothing tuned has been heard on a unit.
  *
  * @privateRemarks
  * R89.
  */
-export const ONE_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'leadInMs'];
+export const ONE_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs'];
 
 export const ONE_SENDS: SendShape = {
   listsPerSend: 1,
