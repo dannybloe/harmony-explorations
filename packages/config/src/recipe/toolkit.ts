@@ -71,7 +71,9 @@ import { capabilitiesOf } from '../families/capabilities.ts';
 import {
   binds, resolveMaps, type MapBinder, type MapPlace, type MapScreenEntry, type MapSurface, type ResolvedKey, type ResolvedMaps, type ResolvedOwner,
 } from '../families/maps.ts';
-import { chooseByModel, mapsOfModel, NoFamilyError, settingsOfModel, type ModelChoice, type ModelMaps } from '../families/registry.ts';
+import {
+  buildsSequences, chooseByModel, mapsOfModel, NoFamilyError, settingsOfModel, type ModelChoice, type ModelMaps,
+} from '../families/registry.ts';
 import { settingValue, settingVerdict, type FamilySettings, type SettingKind } from '../families/settings.ts';
 import { encodeOurRecord, OurRecordError } from '../container/ourrecord.ts';
 import { notBuilt } from '../support/contract.ts';
@@ -931,13 +933,23 @@ function impossibleOn(model: RecipeModel, requirement: number, asked: Asked): bo
 }
 
 /**
- * Whether the model's build takes a held press, a double press and a sequence on a key where its places have them.
- * **Asked of the kind of family, not of a remote**: a compiled family builds a recipe's keys through the shared
- * composer, which refuses all three, `checkStatedKeys` in `shared/setup.ts`; a document family resolves every press its
- * places have and builds each, the Harmony Touch's `touchSetupOfDocument`.
+ * Whether the model's build takes a held press and a double press where its places have them. **Asked of the kind of
+ * family, not of a remote**: a compiled family builds a recipe's keys through the shared composer, which refuses both,
+ * `checkStatedKeys` in `shared/setup.ts`; a document family resolves every press its places have and builds each, the
+ * Harmony Touch's `touchSetupOfDocument`.
  */
 function keyFormsBuilt(model: RecipeModel, asked: Asked): boolean {
   return servedBy(model, asked).family.kind === 'document';
+}
+
+/**
+ * Whether the model's build takes a sequence on a key: the registry's question, `buildsSequences`, the one the reader's
+ * table asks of an activity's own sequences, so a key running one and the sequence itself are listed alike. The Harmony
+ * Touch's build, and the Harmony One's and the Harmony 600, 650 and 700's, whose shared composer composes the sequence
+ * and binds the key to it.
+ */
+function keySequencesBuilt(model: RecipeModel, asked: Asked): boolean {
+  return buildsSequences(servedBy(model, asked).family);
 }
 
 /**
@@ -4037,8 +4049,9 @@ function recordProblem(
  *
  * **Held to the model's places**, the ones `keyNames` lists and the build binds by: a key's choice on a
  * word that is no key of the model, on a key the owner's map does not bind, with a press the key does not have, or on
- * a key the model's build takes no choice on; a held press, a double press or a sequence on a key where the model's
- * build takes none, `keyFormsBuilt`; and a choice the model's family refuses, `FamilyMaps.refusedChoice`.
+ * a key the model's build takes no choice on; a held press or a double press where the model's build takes none,
+ * `keyFormsBuilt`, and a sequence on a key where it takes none, `keySequencesBuilt`; and a choice the model's family
+ * refuses, `FamilyMaps.refusedChoice`.
  *
  * **Held to each device's commands**, where the document says which it has: its carried definition, or `sources`'
  * archive for a device carrying none, and the commands the document adds. A key's choice, a screen entry of any owner,
@@ -4192,6 +4205,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
   const modelMaps = mapsOf(document.model, asked);
   const places = modelMaps?.maps.places(modelMaps.skin);
   const forms = keyFormsBuilt(document.model, asked);
+  const keySequences = keySequencesBuilt(document.model, asked);
   /** A word the model has no key of: another model's key is not on this model, a word no model has is unknown. */
   const noKey = (place: Place, what: string, word: string): void => {
     if (keyWordsOfEveryModel().has(word)) say('error', 'not-on-this-model', place, `${what} chooses what the ${word} key does, and a ${model} has no ${word} key, which other models have`);
@@ -4265,7 +4279,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
         } else if (!sequences.has(key.action.sequence)) {
           say('error', 'unknown-sequence', place, `${what} runs the sequence ${key.action.sequence} on the ${key.key} key, which is not one of the activity's`);
           held = false;
-        } else if (!forms) {
+        } else if (!keySequences) {
           say('error', 'not-on-this-model', place, `${what} puts a sequence on the ${key.key} key, which nothing builds for a ${model} yet`);
         }
       } else if ('device' in key.action) {

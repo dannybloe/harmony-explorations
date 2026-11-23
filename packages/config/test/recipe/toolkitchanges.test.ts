@@ -464,7 +464,7 @@ test('setKey answers not on this model for a press the key lacks, a gesture in a
   }
 });
 
-test('the check lists a pad choice the Touch\'s family refuses with the family\'s own sentence, and a sequence on a One\'s key as nothing the One builds', () => {
+test('the check lists a pad choice the Touch\'s family refuses with the family\'s own sentence, and a sequence on a key only where the model\'s build takes none', () => {
   const json = copy(touchTest()) as Json;
   json.devices[4].keys = [{ key: 'Number1', action: { device: 'KPN', command: 'Info' } }];
   const problems = recipe.check(recipe.open(json));
@@ -473,11 +473,19 @@ test('the check lists a pad choice the Touch\'s family refuses with the family\'
   // The control: the command the pad draws there lists nothing.
   json.devices[4].keys = [{ key: 'Number1', action: { device: 'KPN', command: '1' } }];
   assert.deepEqual(recipe.check(recipe.open(json)), []);
-  // A sequence on a key is written on the One, whose build takes none, and the check says so where it is.
+  // A sequence on a key is written on the One, whose build takes it, so the check lists nothing at the key.
   const one = oneStated();
-  const said = recipe.check(one).filter((p) => p.place.kind === 'key');
+  assert.deepEqual(recipe.check(one).filter((p) => p.place.kind === 'key'), []);
+  // The control: the same document for a Harmony 350, whose build takes no sequence, has the check say so where it is,
+  // beside the key choice the 350's build takes on no key of an activity.
+  const h350 = copy(one) as Json;
+  h350.model = { name: 'Harmony 350', skin: 104 };
+  // The One's settings and choices are no 350's.
+  delete h350.settings;
+  delete h350.choices;
+  const said = recipe.check(recipe.open(h350)).filter((p) => p.place.kind === 'key' && /sequence/.test(p.message));
   assert.deepEqual(said.map((p) => [p.code, p.place]), [['not-on-this-model', { kind: 'key', owner: { activity: 'a1' }, key: 'Info' }]]);
-  assert.match(said[0]!.message, /puts a sequence on the Info key, which nothing builds for a Harmony One yet/);
+  assert.match(said[0]!.message, /puts a sequence on the Info key, which nothing builds for a Harmony 350 yet/);
 });
 
 // ---------------------------------------------------------------------------------------------------

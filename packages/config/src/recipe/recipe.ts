@@ -51,7 +51,7 @@ import type { Pulse } from '../infrared/irframe.ts';
 import { notBuilt } from '../support/contract.ts';
 import type { DocumentFamily } from '../families/document.ts';
 import type { Family } from '../families/family.ts';
-import { chooseByModel, NoFamilyError, type ModelChoice } from '../families/registry.ts';
+import { buildsSequences, chooseByModel, NoFamilyError, type ModelChoice } from '../families/registry.ts';
 
 // Logitech's name for a model record, which the registry holds since it chooses by model, plan 013; exported here as
 // it was, for the callers that took it from the recipe.
@@ -362,8 +362,9 @@ export type StatedFieldOwner = { readonly document: true } | { readonly device: 
 /**
  * A kind of family, as a family states it, `Family.kind` and `DocumentFamily.kind`: what `VERSION_TWO` says reads a part.
  * **Per kind, because the kind names the families exactly for every field but one**: every compiled family's build
- * reads the same of version 2, and the Harmony Touch's is the one document family. The one field compiled families read
- * differently, the remote's settings, says its readers from the model's family, `settingsReadBy`. Should another field
+ * reads the same of version 2, and the Harmony Touch's is the one document family. The two fields compiled families read
+ * differently, the remote's settings and an activity's own sequences, say their readers from the model's family,
+ * `settingsReadBy` and `sequencesReadBy`. Should another field
  * come to be read by one compiled family and not another, a person's timing on the Harmony One and not on the Harmony
  * 650, this becomes a family's name.
  */
@@ -411,7 +412,7 @@ export interface VersionTwoField {
   /**
    * The parts a stated value holds; for a form, the occurrences in the member's value, none where it holds none. Given
    * the document's model too, for a field whose readers are told by the model's family rather than by its kind alone,
-   * the remote's settings.
+   * the remote's settings and an activity's own sequences.
    */
   readonly parts: (value: unknown, model: RecipeModel) => readonly VersionTwoPart[];
 }
@@ -451,6 +452,27 @@ function settingsReadBy(model: RecipeModel): readonly BuildKind[] {
     return family.settings === undefined ? [] : [family.kind];
   } catch (error) {
     if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
+ * **Who reads an activity's own sequences**, on a screen entry and on a key: every document family's build, the Harmony
+ * Touch's, whatever the document's model, as before; and the build of a model whose compiled family builds them, the
+ * Harmony One's and the Harmony 600, 650 and 700's, `buildsSequences`. No build of a model whose compiled family does
+ * not, the Harmony 300 and 350's and the Harmony 880 and 885's, so theirs refuse a document stating one. Told by the
+ * family and not by its kind, as the remote's settings are, `settingsReadBy`.
+ *
+ * @privateRemarks
+ * R37.
+ */
+function sequencesReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return family.kind === 'compiled' && buildsSequences(family) ? EVERY_BUILD : DOCUMENTS;
+  } catch (error) {
+    if (error instanceof NoFamilyError) return DOCUMENTS;
     throw error;
   }
 }
@@ -495,8 +517,10 @@ const extraSteps = (which: string) => (value: unknown): VersionTwoPart[] => {
  * since it changes no byte a remote receives.
  * The compiled families' builds read none of it yet, but for the two every build reads, decision 44: an activity
  * switched off, R92, which `takingPart` reads before any family builds, and an activity's mark of needing attention,
- * R93, which changes no build; and the remote's settings, which the build of a model whose family states them reads,
- * the Harmony One's and the Harmony 600, 650 and 700's among the compiled, `settingsReadBy`.
+ * R93, which changes no build; the remote's settings, which the build of a model whose family states them reads,
+ * the Harmony One's and the Harmony 600, 650 and 700's among the compiled, `settingsReadBy`; and an activity's own
+ * sequences with a screen entry naming one, which the build of a model whose family builds them reads, the same two
+ * families', `sequencesReadBy`.
  */
 /**
  * **The language a document is in where it states none**, English: the language every build writes the remote's fixed
@@ -579,7 +603,14 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   { owner: 'activity', member: 'powerOrder', requirements: [90], parts: entire('power order', 90, DOCUMENTS) },
   { owner: 'activity', member: 'start', requirements: [30], parts: extraSteps('at its start') },
   { owner: 'activity', member: 'end', requirements: [30], parts: extraSteps('at its end') },
-  { owner: 'activity', member: 'sequences', requirements: [37], parts: entire('sequences', 37, DOCUMENTS) },
+  // An activity's own sequences and a screen entry naming one: read by the Touch's build, and by a compiled family's
+  // where the family builds them, `sequencesReadBy`.
+  {
+    owner: 'activity',
+    member: 'sequences',
+    requirements: [37],
+    parts: (_value, model) => [{ what: 'sequences', requirement: 37, readBy: sequencesReadBy(model) }],
+  },
   {
     owner: 'activity', member: 'screen', form: 'label', requirements: [34],
     parts: (value) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
@@ -587,8 +618,8 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   },
   {
     owner: 'activity', member: 'screen', form: 'sequence', requirements: [37],
-    parts: (value) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
-      ('sequence' in item && item.steps === undefined ? [{ what: `screen item ${at + 1}, the sequence ${item.sequence}`, requirement: 37, readBy: DOCUMENTS }] : [])),
+    parts: (value, model) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
+      ('sequence' in item && item.steps === undefined ? [{ what: `screen item ${at + 1}, the sequence ${item.sequence}`, requirement: 37, readBy: sequencesReadBy(model) }] : [])),
   },
   { owner: 'activity', member: 'keys', form: 'double', requirements: [40], parts: doubles(DOCUMENTS) },
   { owner: 'activity', member: 'enabled', requirements: [92], parts: entire('switch', 92, EVERY_BUILD) },

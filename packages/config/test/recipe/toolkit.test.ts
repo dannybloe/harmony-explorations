@@ -510,9 +510,10 @@ test('the check lists every problem with its place and code, and a document with
   // An input the device does not have, where its definition says which it has.
   assert.deepEqual(codes(damaged((json) => { (json.activities[0]!['devices'] as Json[])[0]!['input'] = 'HDMI 9'; })),
     [['error', 'unknown-input', { kind: 'activity-device', activity: 'a1', device: 'd1' }]]);
-  // A key given a command its device does not have, a device that is not there, a held press and a sequence, the
-  // one written out on the activity's screen: a key running a sequence the activity does not name is refused by the
-  // reader itself, so it never reaches the check.
+  // A key given a command its device does not have, a device that is not there and a held press; and a sequence, the
+  // one written out on the activity's screen, which the Harmony One's build puts on a key, so the check lists nothing
+  // there. A key running a sequence the activity does not name is refused by the reader itself, so it never reaches
+  // the check.
   assert.throws(() => damaged((json) => { json.activities[0]!['keys'] = [{ key: 'Rewind', action: { sequence: 'Movie night' } }]; }),
     (error: unknown) => error instanceof RecipeError && /Rewind key runs the sequence Movie night, which is not one of the activity's/.test(error.message));
   assert.deepEqual(codes(damaged((json) => {
@@ -527,7 +528,6 @@ test('the check lists every problem with its place and code, and a document with
     ['error', 'unknown-command', { kind: 'key', owner: { activity: 'a1' }, key: 'VolumeUp' }],
     ['error', 'unknown-device', { kind: 'key', owner: { activity: 'a1' }, key: 'VolumeDown' }],
     ['error', 'not-on-this-model', { kind: 'key', owner: { activity: 'a1' }, key: 'VolumeMute', press: 'held' }],
-    ['error', 'not-on-this-model', { kind: 'key', owner: { activity: 'a1' }, key: 'Rewind' }],
   ]);
   // The same in a device's own map.
   assert.deepEqual(codes(damaged((json) => { json.devices[1]!['keys'] = [{ key: 'VolumeUp', action: { device: 'Television', command: 'Dance' } }]; })),

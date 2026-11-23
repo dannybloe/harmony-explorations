@@ -629,8 +629,9 @@ with the place it concerns.
 
 **Held to the model's places**, the ones [`keyNames`](#recipekeynames) lists and the build binds by: a key's choice on a
 word that is no key of the model, on a key the owner's map does not bind, with a press the key does not have, or on
-a key the model's build takes no choice on; a held press, a double press or a sequence on a key where the model's
-build takes none, `keyFormsBuilt`; and a choice the model's family refuses, [`FamilyMaps.refusedChoice`](config-types.md#familymaps).
+a key the model's build takes no choice on; a held press or a double press where the model's build takes none,
+`keyFormsBuilt`, and a sequence on a key where it takes none, `keySequencesBuilt`; and a choice the model's family
+refuses, [`FamilyMaps.refusedChoice`](config-types.md#familymaps).
 
 **Held to each device's commands**, where the document says which it has: its carried definition, or `sources`'
 archive for a device carrying none, and the commands the document adds. A key's choice, a screen entry of any owner,

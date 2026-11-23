@@ -31,9 +31,10 @@
  * the document: extra steps and delays of a start and an end, and favourites.
  *
  * **What a build of the document then does with it is the build's to say.** A sequence, and a screen entry's label of
- * its own, are stated whatever the document's model, as the toolkit states every choice; the builds of the Harmony One
- * and the Harmony 600, 650 and 700 read neither yet, so `recipe.check` lists each there, and the document keeps them
- * until the build catches up.
+ * its own, are stated whatever the document's model, as the toolkit states every choice. The builds of the Harmony One
+ * and the Harmony 600, 650 and 700 build a sequence on a key and on a screen entry, `Family.buildsSequences`, and read
+ * no label of an entry's own yet, so `recipe.check` lists such a label there, and the document keeps it until the build
+ * catches up.
  *
  * **Which models**: any the takeover reads and a document is made for; nothing here builds.
  *

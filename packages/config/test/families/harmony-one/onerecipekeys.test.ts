@@ -31,7 +31,7 @@
  * 6. **The choice is the only byte that moves.** Each chosen key replaces a key already bound, so the builds are the
  *    same length and differ in the chosen entries' bytes and the trailer checksum alone: the look, the screens and
  *    every builder after the composers come out the same, which the key reading alone could not show.
- * 7. **What is not built refuses by name**: a held press, a sequence, a word no map binds, a device the recipe does not
+ * 7. **What is not built refuses by name**: a held press, a word no map binds, a device the recipe does not
  *    hold, a command the definition does not have; and a recipe stating keys for a family that builds none, the Harmony
  *    300 and 350 and the Harmony Touch's earlier setup file, both through the one build and through the family's own
  *    route, so that no route builds the file without the choice. The Harmony 600, 650 and 700 build key choices too,
@@ -47,7 +47,12 @@
  *    a word to its scan inside the family moved no byte. The bench's own document, synced to the spare Harmony One
  *    by scan, is rebuilt by word in `packages/bench/test/harmony-one/one-key-choices-runs.test.ts` and equals the
  *    remote's bytes, a second sample of the same claim.
- * 10. **The family's words are 37, one per keypad scan a map binds**, `ONE_KEYPAD_SCANS`, each scan once; a word not
+ * 10. **A sequence on an activity's key is built**, R31 and R37: Plasma kijken's Info key given a sequence of the
+ *    activity's own, the box's 1, two seconds and its 2, by the commands' names, is the only key of every map that
+ *    changes, and runs what the activity's Radio entry runs, which the reference writes as the same steps by the scans
+ *    of the box's own keys. Read back through the takeover's reader of what a key and an entry run, codes by the number
+ *    each spells and pauses by their length: two routes, names and scans, meet on one run.
+ * 11. **The family's words are 37, one per keypad scan a map binds**, `ONE_KEYPAD_SCANS`, each scan once; a word not
  *    in it has no scan. That they are the drawing's words for the same scans is held on the drawing's side,
  *    `packages/silhouettes/test/recipekeys.test.ts`, since the codec does not depend on the drawing's package.
  *
@@ -66,7 +71,7 @@ import { slow } from '@freeharmony-sdk/lab';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 import '../../../src/support/resources.node.ts';
 import {
-  activities, buildFromRecipe, builtDigest, type Container, deviceModeMaps, devices, keyCodes, parse, readRecipe,
+  activities, beginTakeover, buildFromRecipe, builtDigest, type Container, deviceModeMaps, devices, keyCodes, parse, readRecipe,
 } from '../../../src/node.ts';
 import { encodeOurRecord, handlerSets, modeRecords, taggedList, diffRanges } from '../../../src/internal.ts';
 import { TRAILER_CHECKSUM_OFFSET } from '../../../src/container/gspm.ts';
@@ -107,11 +112,10 @@ function withKeys(
 }
 
 /**
- * A sequence Sleep of Muziek's, written on its screen with its one step, Kodi's Info key: a document of version 2 names
- * only a sequence of the activity's on a key, so a key that runs Sleep needs Muziek to hold one. Never composed, since
- * the key that runs it is refused first.
+ * A sequence Zender of Plasma kijken's own, the box's 1, a pause of two seconds and its 2, by the commands' names: the
+ * steps the activity's Radio entry runs, which the reference writes by the scans of the box's own keys.
  */
-const MUZIEK_SLEEP = { Muziek: [{ sequence: 'Sleep', steps: [{ device: 'Kodi', scan: 10 }] }] };
+const ZENDER = [{ name: 'Zender', steps: [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }] }];
 
 /**
  * The configuration a document builds, our record left out: the record carries the document whole, so it differs
@@ -309,12 +313,10 @@ const refusedOnTheOne = (chosen: Parameters<typeof withKeys>[0], message: RegExp
     (error: unknown) => error instanceof kind && message.test(error.message));
 };
 
-test('a held press and a sequence answer not built, and a scan no map binds, an unknown device and an unknown command are each refused by name', () => {
-  // Not built rather than refused: a held press, R38, and a sequence on a key, R37, are in the contract.
+test('a held press answers not built, and a scan no map binds, an unknown device and an unknown command are each refused by name', () => {
+  // Not built rather than refused: a held press, R38, is in the contract.
   refusedOnTheOne({ activities: { 'TV kijken': [{ key: 'Info', press: 'held', action: { device: 'KPN', command: 'Info' } }] } },
     /^composeSetupParts for the activity TV kijken's Info key, held is in the contract and not built yet, requirement R38$/, NotBuiltError);
-  refusedOnTheOne({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, screens: MUZIEK_SLEEP },
-    /^composeSetupParts for the activity Muziek's Info key, running the sequence Sleep is in the contract and not built yet, requirement R37$/, NotBuiltError);
   // The Activities key is on the keypad and no map binds it; ScreenNext is the page strip beside the screen; and
   // Favorites is a word of the Harmony Touch's that the Harmony One has no key of.
   refusedOnTheOne({ devices: { KPN: [{ key: 'Activities', action: { nothing: true } }] } }, /^the device KPN's Activities key: Activities is no key the Harmony One's maps bind$/);
@@ -325,9 +327,31 @@ test('a held press and a sequence answer not built, and a scan no map binds, an 
   refusedOnTheOne({ devices: { 'LG TV': [{ key: 'VolumeUp', action: { device: 'Denon', command: 'VolumeUpLouder' } }] } },
     /^the device LG TV's VolumeUp key sends VolumeUpLouder, which Denon's definition does not have$/);
   // The one build answers the same, not built.
-  const sleepOnInfo = withKeys({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, screens: MUZIEK_SLEEP });
-  assert.throws(() => buildFromRecipe(sleepOnInfo, { builtAt: BUILT_AT }),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 37);
+  const heldInfo = withKeys({ activities: { 'TV kijken': [{ key: 'Info', press: 'held', action: { device: 'KPN', command: 'Info' } }] } });
+  assert.throws(() => buildFromRecipe(heldInfo, { builtAt: BUILT_AT }),
+    (error: unknown) => error instanceof NotBuiltError && error.requirement === 38);
+});
+
+test('a sequence of the activity\'s own on its Info key is the only key that changes, and runs what the Radio entry written by scan runs', slow(), () => {
+  const { base } = built();
+  const json = withKeys({ activities: { 'Plasma kijken': [{ key: 'Info', action: { sequence: 'Zender' } }] } });
+  json.activities.find((one: Json) => one.name === 'Plasma kijken').sequences = ZENDER;
+  const chosen = configuration(json);
+  // The Info key of Plasma kijken alone, and it sends the box's two codes.
+  const changed = differences(keyMaps(base), keyMaps(chosen));
+  assert.deepEqual(Object.keys(changed), ['activity Plasma kijken scan 10']);
+  const box = devices(chosen).find((one) => spoken(one.name) === 'KPN')!.group;
+  assert.deepEqual(changed['activity Plasma kijken scan 10']?.split('+').map((one) => Number(one.split('.')[0])), [box, box]);
+  // What the key runs is what the Radio entry runs, codes by number and the pause by its length, read off the
+  // configuration by the reader a takeover reads a key and an entry with.
+  const read = beginTakeover(chosen).activities.find((one) => one.name === 'Plasma kijken')!;
+  assert.ok(read.screen !== 'none' && read.screen !== 'not-read');
+  const radio = read.screen.find((one) => one.label === 'Radio')!;
+  const info = read.keys.find((one) => one.key === 'Info')!;
+  assert.deepEqual(info.steps, radio.steps);
+  assert.deepEqual(info.steps.map((one) => ('pause' in one ? one.pause : 'code')), ['code', 20, 'code']);
+  // The control: a code of the run is a number, so two runs of other codes would differ.
+  assert.ok(info.steps.every((one) => 'pause' in one || /^[0-9a-f]+$/.test(one.number ?? '')));
 });
 
 test('control: the refusal check fails where the refusal names another thing than expected', () => {

@@ -157,8 +157,7 @@ export function fourSlotScreenLabelRefusals(
   for (const one of items) {
     const activity = one.activity.name;
     if (!('device' in one.item)) {
-      // A sequence by its name alone is not built, and is listed as such; one with its steps is a row drawn by name.
-      if (one.item.steps === undefined) continue;
+      // A sequence is a row drawn by its name, whether written where it sits or one of the activity's own.
       const why = judge(one.item.sequence);
       if (why !== undefined) {
         refused.push({

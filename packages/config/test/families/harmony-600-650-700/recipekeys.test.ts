@@ -28,8 +28,16 @@
  * 6. **The family's words are 41, one per scan of its hard key table**, each scan once; a word not among them has no
  *    scan. That they are the drawing's words for the same scans is held on the drawing's side,
  *    `packages/silhouettes/test/recipekeys.test.ts`, since the codec does not depend on the drawing's package.
- * 7. **What is not built refuses by name**, before any device is composed: a held press, a sequence on a key, and a
- *    word the family's maps bind no key of, a screen key, an activity key and Help.
+ * 7. **What is not built refuses by name**, before any device is composed: a held press, and a word the family's maps
+ *    bind no key of, a screen key, an activity key and Help. A sequence on a key whose pause no instruction can carry,
+ *    longer than 25.5 seconds, is refused as the build's own refusal when it is composed.
+ * 8. **A sequence on an activity's key is built**, R31 and R37: Plasma kijken's Info key given a sequence of the
+ *    activity's own, the box's 1, two seconds and its 2, by the commands' names, is the only key of every map that
+ *    changes, and runs what the activity's Radio entry runs, which the reference writes as the same steps by the scans
+ *    of the box's own keys. Read back through the takeover's reader of what a key and an entry run, codes by the number
+ *    each spells and pauses by their length: two routes, names and scans, meet on one run. On this family a sequence
+ *    sends each command's one block copy, section 349, so the codes are not the box's own keys' codes, and the numbers
+ *    they spell are what is compared.
  *
  * **Controls.** The comparison finds no difference between a build and itself, and it rejects a wrong expectation: the
  * differences of the build with choices are not those of a key one scan off. The byte check rejects the build with
@@ -47,7 +55,7 @@ import { readFileSync } from 'node:fs';
 import { slow } from '@freeharmony-sdk/lab';
 import '../../../src/support/resources.node.ts';
 import {
-  activities, buildFromRecipe, builtDigest, type Container, deviceModeMaps, devices, keyCodes, parse, readRecipe,
+  activities, beginTakeover, buildFromRecipe, builtDigest, type Container, deviceModeMaps, devices, keyCodes, parse, readRecipe,
 } from '../../../src/node.ts';
 import { diffRanges, encodeOurRecord, handlerSets, modeRecords, taggedList } from '../../../src/internal.ts';
 import { AssemblyError, withOurRecord } from '../../../src/build.ts';
@@ -255,23 +263,57 @@ const familyRoute = (chosen: Parameters<typeof withKeys>[0]): (() => unknown) =>
   return () => build(recipe, four.skin, { builtAt: BUILT_AT, archive: carriedCatalogue(recipe) as never });
 };
 
-/** A sequence Sleep of Muziek's, written on its screen with one pause, so a key may name it; never composed. */
+/**
+ * A sequence Sleep of Muziek's, written on its screen with one pause of fifty seconds, so a key may name it: longer than
+ * the 25.5 seconds one pause instruction carries, so composing it is refused.
+ */
 const MUZIEK_SLEEP = { Muziek: [{ sequence: 'Sleep', steps: [{ pause: 500 }] }] };
 
-test('on the Harmony 650 a held press and a sequence on a key answer not built, and a key no map binds is refused by name', slow(), () => {
-  // Not built rather than refused: a held press, R38, and a sequence on a key, R37, are in the contract.
+/** The refusal of Sleep's pause, as composing it refuses, `composeSequence`. */
+const SLEEP_REFUSED = /a pause is 1 to 255 tenths of a second, not 500/;
+
+/**
+ * A sequence Zender of Plasma kijken's own, the box's 1, a pause of two seconds and its 2, by the commands' names: the
+ * steps the activity's Radio entry runs, which the reference writes by the scans of the box's own keys.
+ */
+const ZENDER = [{ name: 'Zender', steps: [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }] }];
+
+test('a sequence of the activity\'s own on its Info key is the only key that changes, and runs what the Radio entry written by scan runs', slow(), () => {
+  const { base } = built();
+  const json = withKeys({ activities: { 'Plasma kijken': [{ key: 'Info', action: { sequence: 'Zender' } }] } });
+  json.activities.find((one: Json) => one.name === 'Plasma kijken').sequences = ZENDER;
+  const chosen = configuration(json);
+  // The Info key of Plasma kijken alone, and it sends two codes of the box.
+  const changed = differences(keyMaps(base), keyMaps(chosen));
+  assert.deepEqual(Object.keys(changed), ['activity Plasma kijken scan 36']);
+  const box = devices(chosen).find((one) => spoken(one.name) === 'KPN')!.group;
+  assert.deepEqual(changed['activity Plasma kijken scan 36']?.split('+').map((one) => Number(one.split('.')[0])), [box, box]);
+  // What the key runs is what the Radio entry runs, codes by number and the pause by its length, read off the
+  // configuration by the reader a takeover reads a key and an entry with.
+  const read = beginTakeover(chosen).activities.find((one) => one.name === 'Plasma kijken')!;
+  assert.ok(read.screen !== 'none' && read.screen !== 'not-read');
+  const radio = read.screen.find((one) => one.label === 'Radio')!;
+  const info = read.keys.find((one) => one.key === 'Info')!;
+  assert.deepEqual(info.steps, radio.steps);
+  assert.deepEqual(info.steps.map((one) => ('pause' in one ? one.pause : 'code')), ['code', 20, 'code']);
+  // The control: a code of the run is a number, so two runs of other codes would differ.
+  assert.ok(info.steps.every((one) => 'pause' in one || /^[0-9a-f]+$/.test(one.number ?? '')));
+});
+
+test('on the Harmony 650 a held press answers not built, a sequence on a key whose pause no instruction carries is refused, and a key no map binds is refused by name', slow(), () => {
+  // Not built rather than refused: a held press, R38, is in the contract.
   assert.throws(familyRoute({ activities: { 'TV kijken': [{ key: 'Info', press: 'held', action: { device: 'KPN', command: 'Info' } }] } }),
     (error: unknown) => error instanceof NotBuiltError && error.requirement === 38
       && error.contract === 'composeSetupParts for the activity TV kijken\'s Info key, held');
   assert.throws(familyRoute({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, screens: MUZIEK_SLEEP }),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 37);
+    (error: unknown) => error instanceof AssemblyError && SLEEP_REFUSED.test(error.message));
   // A screen key, an activity key and Help: on the face, and bound by no map this family's build writes.
   for (const key of ['ScreenUpperLeft', 'WatchTV', 'Help']) {
     assert.throws(familyRoute({ devices: { KPN: [{ key, action: { nothing: true } }] } }),
       (error: unknown) => error instanceof AssemblyError
         && error.message === `the device KPN's ${key} key: ${key} is no key the Harmony 600, 650 and 700's maps bind`, key);
   }
-  // The one build answers the same, not built.
+  // The one build answers the same, a build's refusal.
   assert.throws(() => buildFromRecipe(withKeys({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, screens: MUZIEK_SLEEP }), { builtAt: BUILT_AT }),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 37);
+    (error: unknown) => error instanceof AssemblyError && SLEEP_REFUSED.test(error.message));
 });

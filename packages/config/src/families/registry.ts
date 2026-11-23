@@ -62,6 +62,19 @@ export function buildsFromRecipe(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe builds an activity's own sequences, on a screen entry and on a key: the
+ * Harmony Touch's documents hold them, and a compiled family builds them where it states so, `Family.buildsSequences`.
+ * The one place the question is answered, so the reader's table of who reads what, `VERSION_TWO`, and the toolkit's
+ * check of a sequence on a key cannot come apart.
+ *
+ * @privateRemarks
+ * R37.
+ */
+export function buildsSequences(family: AnyFamily): boolean {
+  return family.kind === 'document' || family.buildsSequences === true;
+}
+
+/**
  * What the registry refuses with: a model or a configuration no family serves. A `ComposeError`, since what asks
  * is a composer and every caller that already meets a composer's refusal meets this one the same way.
  */

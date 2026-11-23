@@ -7,14 +7,15 @@
  * activity keys and the delays.
  */
 import {
-  type BuildRefusal, type Recipe, type RecipeActivity, type RecipeDevice, type RecipeTarget, recipeTarget, recipeToBuild, type StatedKey, statedKeys,
+  type BuildRefusal, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeSequenceStep, type RecipeTarget,
+  recipeTarget, recipeToBuild, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
-import { familyOf, sendsOf } from '../families/registry.ts';
+import { buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
 import { saveEdits } from '../edit/edit.ts';
 import { coverage } from '../container/coverage.ts';
 import { trailerAgrees } from '../edit/growth.ts';
 import { roundTrip } from '../container/emit.ts';
-import { assertQueueFits } from '../container/queue.ts';
+import { assertQueueFits, QueueError } from '../container/queue.ts';
 import type { BlendedSet } from '../drawing/blending.ts';
 import { assertStateTableConsistent } from '../container/sections.ts';
 import type { CommonChoices, ComposedDeviceNote, Family } from '../families/family.ts';
@@ -42,7 +43,7 @@ import type { HardKey } from '../compose/devicemode.ts';
 import { ArchiveError } from '../catalogue/archive.ts';
 import { inputPlan, inputTarget, type ComposedInputs } from '../compose/inputs.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
-import { activityPauseGroups, composeSequence } from '../compose/sequence.ts';
+import { activityPauseGroups, composeSequence, type ComposedSequence, type SequenceStep } from '../compose/sequence.ts';
 
 /**
  * A donor device whose infrared records were composed from the catalogue, `SetupParts.donorInfraredFromCatalogue`:
@@ -289,28 +290,37 @@ export function composeSetupParts(
   if (keptOn.length > 0) note('kept on', keptOn.join(', '));
 
   /**
-   * The list a chosen key runs, or undefined for a key chosen to do nothing: the composed command's list, by the rule its
-   * own device mode binds it by, `composedCommandList`, checked against `at` to still send that device's codes and no
-   * other's, since it was numbered when its device was composed.
+   * The list that sends a command of a device composed here: the composed command's list, by the rule its own device
+   * mode binds it by, `composedCommandList`, checked against `at` to still send that device's codes and no other's,
+   * since it was numbered when its device was composed. **The one derivation of where a command is** for whatever names
+   * one by its device and its name: a key chosen to send it, and a step of a sequence. `where` says who names it.
+   */
+  const commandList = (device: string, command: string, at: Container, where: string): number => {
+    const composedDevice = composedDevices.get(device);
+    if (composedDevice === undefined) throw new AssemblyError(`${where} sends a command of ${device}, which is not composed here`);
+    const list = composedCommandList(composedDevice, command);
+    if (list === undefined) {
+      throw new AssemblyError(composedDevice.leftOut.includes(command)
+        ? `${where} sends ${command} of ${device}, whose code does not compose`
+        : `${where} sends ${command}, which ${device} was not composed with`);
+    }
+    const group = groupOfDevice(at, labelOf(device), device);
+    const sent = infraredCodesPerList(at).get(list) ?? [];
+    if (sent.length === 0 || sent.some((code) => code.group !== group)) {
+      throw new AssemblyError(`${where}: list ${list}, ${device}'s ${command}, no longer sends ${device}'s codes alone`);
+    }
+    return list;
+  };
+
+  /**
+   * The list a chosen key runs, or undefined for a key chosen to do nothing: the command's list, `commandList`. A key
+   * that runs a sequence is given its list by the activity's composer, which composes the sequence, and never asks this.
    */
   const listOfChoice = (one: StatedKey, at: Container): number | undefined => {
     const { action } = one.key;
     if ('nothing' in action) return undefined;
-    if (!('device' in action)) throw new AssemblyError(`${one.where} runs a sequence, which no key is built to yet`);
-    const composedDevice = composedDevices.get(action.device);
-    if (composedDevice === undefined) throw new AssemblyError(`${one.where} sends a command of ${action.device}, which is not composed here`);
-    const list = composedCommandList(composedDevice, action.command);
-    if (list === undefined) {
-      throw new AssemblyError(composedDevice.leftOut.includes(action.command)
-        ? `${one.where} sends ${action.command} of ${action.device}, whose code does not compose`
-        : `${one.where} sends ${action.command}, which ${action.device} was not composed with`);
-    }
-    const group = groupOfDevice(at, labelOf(action.device), action.device);
-    const sent = infraredCodesPerList(at).get(list) ?? [];
-    if (sent.length === 0 || sent.some((code) => code.group !== group)) {
-      throw new AssemblyError(`${one.where}: list ${list}, ${action.device}'s ${action.command}, no longer sends ${action.device}'s codes alone`);
-    }
-    return list;
+    if (!('device' in action)) throw new AssemblyError(`${one.where} runs a sequence, whose list its activity composes`);
+    return commandList(action.device, action.command, at, one.where);
   };
 
   // 4. The setup's activities the donor lacks, in the setup's order: the start and the keypad from the
@@ -338,6 +348,7 @@ export function composeSetupParts(
         composedDevices,
         donorInputs,
         listOfChoice,
+        commandList,
       );
       c = added.container;
       activityValues.push(added.activity);
@@ -501,8 +512,10 @@ export function screenFamilyRefusals(
 
 /**
  * The keys a recipe chooses otherwise, checked before anything is composed, step 1a of `composeSetupParts`: refused by
- * name where the family builds none, `Family.recipeKeys`, and where a choice is one no builder makes yet, a held press
- * or a sequence on a key; where the key is named by a word the family's maps bind no key of; where the command is of a device the recipe
+ * name where the family builds none, `Family.recipeKeys`, and where a choice is one no builder makes yet, a held or a
+ * double press, or a sequence on a key where the family builds no sequence, `buildsSequences`; where the key is named
+ * by a word the family's maps bind no key of; where a sequence is not one of the activity's, by its name in either
+ * form, or is put on a device's key, since a device has no sequences; where the command is of a device the recipe
  * does not hold, of a device the donor holds, whose commands nothing here names, or one the device's definition does
  * not have; and where the activity is the donor's, which is not composed here and so takes no choice.
  */
@@ -523,7 +536,15 @@ function checkStatedKeys(
     // `where` names the press already, `, held` or `, double`.
     if (key.press === 'held') notBuilt(`composeSetupParts for ${where}`, 38);
     if (key.press === 'double') notBuilt(`composeSetupParts for ${where}`, 40);
-    if ('sequence' in key.action) notBuilt(`composeSetupParts for ${where}, running the sequence ${key.action.sequence}`, 37);
+    if ('sequence' in key.action) {
+      const { sequence } = key.action;
+      if (!buildsSequences(family)) notBuilt(`composeSetupParts for ${where}, running the sequence ${sequence}`, 37);
+      if (one.owner === 'device') throw new AssemblyError(`${where} runs the sequence ${sequence}, and a device has no sequences`);
+      const activity = setup.activities.find((each) => each.name === one.name);
+      if (activity === undefined || sequenceNamed(activity, sequence) === undefined) {
+        throw new AssemblyError(`${where} runs the sequence ${sequence}, which is not one of the activity's`);
+      }
+    }
     if (!builder.keys.includes(key.key)) throw new AssemblyError(`${where}: ${key.key} is no key ${family.name}'s maps bind`);
     if (one.owner === 'activity' && donorActivities.includes(one.name)) {
       throw new AssemblyError(`${where}: ${one.name} is the donor's activity, which is not composed here`);
@@ -548,21 +569,46 @@ function groupOfDevice(c: Container, label: string | undefined, name: string): n
   return group;
 }
 
+/** The list that sends a device's command, by the device's name and the command's, `commandList` in `composeSetupParts`. */
+type CommandList = (device: string, command: string, at: Container, where: string) => number;
+
+/** A step of an activity's sequence in either form: a device's key by its scan, a device's command, or a pause. */
+type EitherStep = RecipeSequenceStep | RecipeCommandStep;
+
+/**
+ * The steps of the activity's sequence named `name`, in either form: one of its own, `RecipeActivity.sequences`, whose
+ * steps name commands, or one written where it sits on its screen, whose steps name a device's key by its scan; or
+ * undefined where it has none of that name. A name is one sequence within an activity, `readRecipe`, so the two are
+ * never both found.
+ */
+function sequenceNamed(activity: RecipeActivity, name: string): readonly EitherStep[] | undefined {
+
+  const own = activity.sequences?.find((one) => one.name === name);
+  if (own !== undefined) return own.steps;
+
+  const written = (activity.screen ?? []).find((item) => 'sequence' in item && item.sequence === name && item.steps !== undefined);
+
+  return written !== undefined && 'sequence' in written ? written.steps : undefined;
+
+}
+
 /**
  * One activity of the setup composed onto `c`, the route `compose-activity.ts` takes: the start's writes
  * and the keypad from the roles, `activityFromRoles`, with each input written by its place in the
  * catalogue's list of the device's inputs, which is how the composer numbers a composed device's and how
  * Logitech's compiler numbers its own, section 321; the devices the setup keeps on between activities get
  * no write of 0, section 340; the working screen from the recipe, a sequence composed first as
- * `composeSequence` composes one; then the menu row, the activity's own device list, and its activity key
- * by its type, section 314. Returns the configuration with the activity in it, and the activity's value, the number
- * the remote keeps for the running activity, which identifies it everywhere else in the configuration.
+ * `composeSequence` composes one; a sequence each of its keys runs composed after the screen's; then the menu row,
+ * the activity's own device list, and its activity key by its type, section 314. Returns the configuration with the
+ * activity in it, and the activity's value, the number the remote keeps for the running activity, which identifies it
+ * everywhere else in the configuration.
  */
 function composeSetupActivity(
   c: Container, setup: Recipe, activity: RecipeActivity, options: AssembleOptions, parts: SetupParts,
   labelOf: (name: string) => string | undefined, powerOf: (name: string) => number | undefined,
   composedDevices: ReadonlyMap<string, ComposedCatalogueDevice>, donorInputs: ReadonlyMap<string, ComposedInputs>,
   listOfChoice: (one: StatedKey, at: Container) => number | undefined,
+  commandList: CommandList,
 ): { container: Container; activity: number } {
   // A family whose remotes have activity keys knows which a type takes; the Harmony One has none.
   if (parts.choices.activityKeys !== undefined && !(activity.type in parts.choices.activityKeys)) {
@@ -616,6 +662,60 @@ function composeSetupActivity(
     return deviceVariables(c).some((each) => each.device === label && each.property === 'Power');
   };
   const pauseGroups = listed.filter((one) => powered(one.group)).map((one) => one.group);
+
+  /**
+   * A sequence of the activity's composed onto `c`, the list a binding runs returned: one key copy, without the click,
+   * since the activity screen's pad clicks itself on the Harmony One and the two copies are the same body on the 600
+   * family, section 404; one list per binding, as Logitech's compiles bind one. **Either form of a step resolves to the
+   * list its device's own map runs for it** and is sent as that list sends: a step by scan, written in place, through
+   * the device mode key of that scan, `deviceKeypadLists`; a step by command, of the activity's own sequences, through
+   * the list the command's key runs, `commandList`, the derivation a key chosen to send the command takes. Each sends
+   * the code that list sends at that list's quantity, the device's inter key delay, so a sequence stated either way
+   * that sends the same commands composes the same lists. Refused, as a build's refusal, where a step's list sends no
+   * code, and where the sequence does not fit the remote's action queue, `assertQueueFits` in `composeSequence`: a
+   * sequence too large hung a Harmony One, the `writing-a-config` skill.
+   */
+  const composeNamed = (name: string, steps: readonly EitherStep[], where: string): number => {
+
+    const lists = c.actionLists() ?? [];
+    const interKeyDelays: Record<number, number> = {};
+    const resolved = steps.map((step, at): SequenceStep => {
+      if ('pause' in step) return { pause: step.pause };
+      const group = groupOfDevice(c, labelOf(step.device), step.device);
+      const list = 'scan' in step
+        ? deviceKeypadLists(c, group).get(step.scan)
+        : commandList(step.device, step.command, c, `${where}, the sequence ${name}'s step ${at + 1},`);
+      const body = list === undefined ? undefined : lists[list];
+      const send = body?.find((one) => one.opcode === SEND_INFRARED);
+      const quantity = body?.find((one) => one.opcode === DEVICE_QUANTITY);
+      if (send === undefined || quantity === undefined) {
+        throw new AssemblyError('scan' in step
+          ? `${name}: ${step.device}'s key ${step.scan} sends no code to put in a sequence`
+          : `${name}: ${step.device}'s ${step.command} sends no code to put in a sequence`);
+      }
+      interKeyDelays[group] = quantity.operand & 0xff;
+      return { send: { group, code: send.operand & 0xff } };
+    });
+
+    let sequence: ComposedSequence;
+    try {
+      sequence = composeSequence(c, {
+        steps: resolved,
+        pauseGroups,
+        interKeyDelays,
+        copies: ['key'],
+      });
+    } catch (error) {
+      // The queue's rail refuses as a build refuses, so an application catching a build's refusal catches it.
+      if (error instanceof QueueError) throw new AssemblyError(`${where}, the sequence ${name}: ${error.message}`);
+      throw error;
+    }
+    c = parse(sequence.bytes);
+
+    return sequence.lists[0] as number;
+
+  };
+
   const rows: ComposeRow[] = [];
   let sequenced = false;
   for (const item of activity.screen ?? []) {
@@ -624,29 +724,22 @@ function composeSetupActivity(
       rows.push(...activityScreenRows(c, [{ group, label: item.command }]));
       continue;
     }
-    // A sequence named by the activity's own list, of the recipe's version 2, R37, is not built: every route refuses
-    // it first, `refuseUnbuiltFields`, and this stays as the last word should a caller build an activity on its own.
-    if (item.steps === undefined) throw new AssemblyError(`activity ${activity.name}'s screen names the sequence ${item.sequence}, and a sequence by name is not built yet`);
-    const lists = c.actionLists() ?? [];
-    const interKeyDelays: Record<number, number> = {};
-    const steps = item.steps.map((step) => {
-      if ('pause' in step) return { pause: step.pause };
-      const group = groupOfDevice(c, labelOf(step.device), step.device);
-      const list = deviceKeypadLists(c, group).get(step.scan);
-      const body = list === undefined ? undefined : lists[list];
-      const send = body?.find((one) => one.opcode === SEND_INFRARED);
-      const quantity = body?.find((one) => one.opcode === DEVICE_QUANTITY);
-      if (send === undefined || quantity === undefined) {
-        throw new AssemblyError(`${item.sequence}: ${step.device}'s key ${step.scan} sends no code to put in a sequence`);
-      }
-      interKeyDelays[group] = quantity.operand & 0xff;
-      return { send: { group, code: send.operand & 0xff } };
-    });
-    // The key copy, without the click: the activity screen's pad clicks itself on the Harmony One, and the two copies
-    // are the same body on the 600 family, section 404.
-    const sequence = composeSequence(c, { steps, pauseGroups, interKeyDelays, copies: ['key'] });
-    c = parse(sequence.bytes);
-    rows.push({ label: item.sequence, list: sequence.lists[0] as number });
+    // Written where it sits, by scan, or one of the activity's own by its name, R37: drawn by its name either way.
+    const steps = item.steps ?? sequenceNamed(activity, item.sequence);
+    if (steps === undefined) throw new AssemblyError(`activity ${activity.name}'s screen names the sequence ${item.sequence}, which is not one of the activity's`);
+    rows.push({ label: item.sequence, list: composeNamed(item.sequence, steps, `activity ${activity.name}'s screen`) });
+    sequenced = true;
+  }
+
+  // The sequences the activity's keys run, R31 and R37, each its own copy, after the screen's, so a screen's lists are
+  // numbered as they are without a key's. A key's list is found by its place in the recipe's keys.
+  const keySequences = new Map<string, number>();
+  for (const one of statedKeys(setup).filter((each) => each.owner === 'activity' && each.name === activity.name)) {
+    if (!('sequence' in one.key.action)) continue;
+    const { sequence } = one.key.action;
+    const steps = sequenceNamed(activity, sequence);
+    if (steps === undefined) throw new AssemblyError(`${one.where} runs the sequence ${sequence}, which is not one of the activity's`);
+    keySequences.set(one.where, composeNamed(sequence, steps, one.where));
     sequenced = true;
   }
 
@@ -670,7 +763,7 @@ function composeSetupActivity(
     if (screenKeys.some((other) => other.scan === scan)) {
       throw new AssemblyError(`${one.where}: the activity's screens bind that key themselves`);
     }
-    choices.set(scan, listOfChoice(one, onScreen));
+    choices.set(scan, keySequences.get(one.where) ?? listOfChoice(one, onScreen));
   }
   const allKeys = [
     ...derived.map((one) => (choices.has(one.scan) ? { scan: one.scan, list: choices.get(one.scan) } : one)),

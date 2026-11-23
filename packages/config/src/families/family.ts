@@ -363,6 +363,20 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly recipeKeys?: RecipeKeyBuilder;
   /**
+   * **Whether the family's build from a recipe builds an activity's own sequences**, version 2's
+   * `RecipeActivity.sequences`, each step a device's command by its name or a pause: on a screen entry that names one,
+   * and on an activity's key that runs one. True on the Harmony One's family and the Harmony 600, 650 and 700's, whose
+   * builds put a recipe's activities on through the shared composer, `composeSetupParts`, which resolves each step to the
+   * list the command's own key runs and composes the sequence as a sequence written in place is composed,
+   * `composeSequence`. Absent where the build does not, and then every route refuses a document stating one as not
+   * built, `VERSION_TWO`, rather than building the activity without it. The question is the registry's,
+   * `buildsSequences`, which the reader's table and the toolkit's check both ask.
+   *
+   * @privateRemarks
+   * R37.
+   */
+  readonly buildsSequences?: true;
+  /**
    * The family's maps, `maps.ts`: the model's places, the commands it carries for a device, and the
    * default maps of a device and of an activity, which `resolveMaps` puts the document's choices over for the build and
    * the questions alike. The same interface as a document family's, so a key is asked the same way of every model.

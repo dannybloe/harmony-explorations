@@ -46,6 +46,8 @@ export const ONE: Family<OneChoices> = {
   deviceModeKeys: ONE_HARD_KEYS,
   // A recipe's key choices, R31 and R32: an activity's through the shared composer, device mode's rebound in place.
   recipeKeys: ONE_RECIPE_KEYS,
+  // An activity's own sequences, R37, on a screen entry and on a key, through the shared composer.
+  buildsSequences: true,
   // The places, the commands carried and the default maps, decision 43, derived by the functions the build runs.
   maps: ONE_MAPS,
   stateTables: ONE_STATE_TABLES,

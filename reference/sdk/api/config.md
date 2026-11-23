@@ -87,10 +87,10 @@ over what it holds. **A build says no in three ways an application tells apart, 
   [`OUR_RECORD_MAX_BYTES`](#our_record_max_bytes);
 * [`NotBuiltError`](#notbuilterror), what the document asks for is not built yet, each naming what it waits on. Not built yet: a model
   whose family builds nothing from a recipe yet; a field of version 2 the family does not read; a key the document
-  chooses otherwise where the family builds no such choice, and a held press, a double press or a sequence on a key
-  where it builds only a command; on a Harmony Touch, a sequence as a step of an activity's start or end, and a
-  setting its build does not write yet, such as its vibration; on a Harmony One, its welcome tour or its Remote
-  Assistant at start switched on; on a Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
+  chooses otherwise where the family builds no such choice, a held press or a double press on a key where it builds
+  only a short one, and a sequence on a key where its family builds no sequence; on a Harmony Touch, a sequence as a
+  step of an activity's start or end, and a setting its build does not write yet, such as its vibration; on a
+  Harmony One, its welcome tour or its Remote Assistant at start switched on; on a Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
   a model none of whose firmware builds is read for it, unless [`BuildSources.record`](#buildsources) leaves it out, which no model
   a family builds meets yet: the one model unread, the Harmony 665, its family refuses first;
 * [`RecipeError`](#recipeerror), a source the caller must give is missing: an account for a Harmony Touch, and an archive for a

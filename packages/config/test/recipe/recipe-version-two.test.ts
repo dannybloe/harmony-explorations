@@ -384,10 +384,12 @@ test('the steps, screens and keys of version 2 name what the document holds: the
  * document of version 1 to refuse instead, for a form whose neighbour would be refused first.
  */
 const FILMS = [{ name: 'Films', steps: [{ device: 'Television', command: 'Netflix' }] }];
+/** A model whose family's build reads neither the remote's settings nor an activity's own sequences. */
+const H350 = { name: 'Harmony 350', skin: 104 } as const;
 const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document>[0]; readonly requirements: readonly (number | undefined)[]; readonly alone?: Parameters<typeof document>[0]; readonly everyBuild?: true }>> = {
   // On the Harmony 350, whose family states no settings, so its build reads none: who reads the settings is told by the
   // model's family, `unbuilt-fields.test.ts`, and on the Harmony One they are read by its compiled build.
-  'document.settings': { on: { top: { model: { name: 'Harmony 350', skin: 104 }, settings: { Brightness: 20 } } }, requirements: [47] },
+  'document.settings': { on: { top: { model: H350, settings: { Brightness: 20 } } }, requirements: [47] },
   'document.highestIds': { on: { top: { highestIds: { device: 2 } } }, requirements: [undefined] },
   // A language other than English, which is the one that waits: English stated waits on nothing.
   'document.language': { on: { top: { language: 'nl' } }, requirements: [94] },
@@ -417,11 +419,13 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   'activity.powerOrder': { on: { activity: { powerOrder: ['Television', 'Receiver'] } }, requirements: [90] },
   'activity.start': { on: { activity: { start: [{ pause: 5 }] } }, requirements: [30] },
   'activity.end': { on: { activity: { end: [{ pause: 5 }] } }, requirements: [30] },
-  'activity.sequences': { on: { activity: { sequences: FILMS } }, requirements: [37] },
+  // On the Harmony 350, whose family builds no sequence, as the settings are: who reads an activity's sequences is told
+  // by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One they are read by its compiled build.
+  'activity.sequences': { on: { top: { model: H350 }, activity: { sequences: FILMS } }, requirements: [37] },
   'activity.screen.label': { on: { activity: { screen: [{ device: 'Television', command: 'Netflix', label: 'Films' }] } }, requirements: [34] },
   'activity.screen.sequence': {
-    on: { activity: { sequences: FILMS, screen: [{ sequence: 'Films' }] } }, requirements: [37],
-    alone: { activity: { screen: [{ sequence: 'Films' }] } },
+    on: { top: { model: H350 }, activity: { sequences: FILMS, screen: [{ sequence: 'Films' }] } }, requirements: [37],
+    alone: { top: { model: H350 }, activity: { screen: [{ sequence: 'Films' }] } },
   },
   'activity.keys.double': { on: { activity: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, requirements: [40] },
   // Read by every build, decision 44: a switched off activity is left out, and a mark changes nothing built.
@@ -477,13 +481,15 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     ['enabled', 92], ['attention', 93],
   ]);
   // The highest ids and a definition's source change no byte a remote receives, so a build has nothing to refuse there,
-  // the switch and the mark are read by every build, and the settings by the Harmony One's, whose family states them.
-  const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings'];
+  // the switch and the mark are read by every build, the settings by the Harmony One's, whose family states them, and
+  // the activity's sequences and its screen entry naming one by the Harmony One's, whose family builds them.
+  const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings', 'sequences'];
   const refusedThere = unbuiltFields(all)
     .map((one) => one.field)
     .filter((one) => passedOver.includes(one));
   assert.deepEqual(refusedThere, []);
-  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 5);
+  assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 37), []);
+  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 7);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
   // A person's inputs and a command taken away are named where they are, as the guard of a build names them.
   const named = versionTwoFields(all)
