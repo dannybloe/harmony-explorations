@@ -252,47 +252,58 @@ test('composed on Logitech\'s compiles of the Harmony 650, 600 and 700, a name a
   }
 });
 
-/** Both cases built from one model's reference document, `muziek` the place of the activity named Muziek. */
-function bothBuilt(reference: string, muziek: number): void {
-  const cases = [
-    { names: { 1: 'Muziekzender' }, name: 'Muziekzender', title: ['Starting', 'Muziekzender'], row: 'Muziekzender' },
-    {
-      names: { 1: 'Klassiek Muziek', [muziek]: 'Muziek' },
-      name: 'Klassiek Muziek',
-      title: ['Starting Klassiek', 'Muziek'],
-      row: 'Muziek',
-    },
-  ];
-  for (const one of cases) {
-    const c = built(renamed(reference, one.names));
-    checkComposed(c);
-    const where = `${reference}, ${one.name}`;
+/** One renaming of a reference's activities, the activity it is about, its start up title's two lines and its row. */
+interface Case {
+  readonly names: Readonly<Record<number, string>>;
+  readonly name: string;
+  readonly title: readonly string[];
+  readonly row: string;
+}
 
-    // Read back: the name, its start up screen's two lines, and the row drawing the second line's letters.
-    const startup = startupOf(c, one.name);
-    assert.deepEqual(startup.title, one.title, where);
-    const row = menuRow(c, one.row);
-    const line = drawing(c, [startup.program], one.row);
-    assert.equal(line.length, 1, where);
+/** A name alone on its title's second line, the row the activity's own. */
+const MUZIEKZENDER: Case = { names: { 1: 'Muziekzender' }, name: 'Muziekzender', title: ['Starting', 'Muziekzender'], row: 'Muziekzender' };
 
-    // Written as Logitech writes it: the row the one inline copy, the start up screen's line pointing down at it, and
-    // no reference in the configuration pointing up.
-    assert.equal(row.opcode, SCREEN_TEXT_INLINE, where);
-    assert.equal(pointsAtHome(c, line[0]!), 'down', where);
-    const up = [...reachablePrograms(c).values()]
-      .flat()
-      .filter((each) => (referencedStringAddress(each) ?? 0) > c.flashBase + each.start);
-    assert.equal(up.length, 0, where);
-    startupScreensAtHome(c);
+/** A name whose last word drops to the second line, there the whole name of another activity, `muziek` its place. */
+function klassiekMuziek(muziek: number): Case {
+  return {
+    names: { 1: 'Klassiek Muziek', [muziek]: 'Muziek' },
+    name: 'Klassiek Muziek',
+    title: ['Starting Klassiek', 'Muziek'],
+    row: 'Muziek',
+  };
+}
 
-    // The control: the start up screen's line drawn inline again, above the row's copy.
-    assert.throws(() => startupScreensAtHome(drawnInline(c, line[0]!)),
-      (error: unknown) => error instanceof ComposeError && AWAY.test(error.message), where);
- 
-  }
+/** One case built from one model's reference document, and read back. */
+function caseBuilt(reference: string, one: Case): void {
+  const c = built(renamed(reference, one.names));
+  checkComposed(c);
+  const where = `${reference}, ${one.name}`;
 
-  // The activity holding Muziek's copy removed from the document: Muziek's row is then the one inline copy.
-  const beside = renamed(reference, { 1: 'Klassiek Muziek', [muziek]: 'Muziek' });
+  // Read back: the name, its start up screen's two lines, and the row drawing the second line's letters.
+  const startup = startupOf(c, one.name);
+  assert.deepEqual(startup.title, one.title, where);
+  const row = menuRow(c, one.row);
+  const line = drawing(c, [startup.program], one.row);
+  assert.equal(line.length, 1, where);
+
+  // Written as Logitech writes it: the row the one inline copy, the start up screen's line pointing down at it, and
+  // no reference in the configuration pointing up.
+  assert.equal(row.opcode, SCREEN_TEXT_INLINE, where);
+  assert.equal(pointsAtHome(c, line[0]!), 'down', where);
+  const up = [...reachablePrograms(c).values()]
+    .flat()
+    .filter((each) => (referencedStringAddress(each) ?? 0) > c.flashBase + each.start);
+  assert.equal(up.length, 0, where);
+  startupScreensAtHome(c);
+
+  // The control: the start up screen's line drawn inline again, above the row's copy.
+  assert.throws(() => startupScreensAtHome(drawnInline(c, line[0]!)),
+    (error: unknown) => error instanceof ComposeError && AWAY.test(error.message), where);
+}
+
+/** The activity holding Muziek's copy removed from the document: Muziek's row is then the one inline copy. */
+function removalBuilt(reference: string, muziek: number): void {
+  const beside = renamed(reference, klassiekMuziek(muziek).names);
   const without = built({
     ...beside,
     activities: beside.activities.filter((one) => one.name !== 'Klassiek Muziek'),
@@ -302,8 +313,22 @@ function bothBuilt(reference: string, muziek: number): void {
   startupScreensAtHome(without);
 }
 
-test('built from the Harmony 650\'s reference, an activity named Muziekzender, and Klassiek Muziek beside Muziek, read back with the row inline and the start up screen pointing down at it', () => {
-  bothBuilt('h650-test', 2);
+/** Both cases built from one model's reference document, and the removal, `muziek` the place of the activity named Muziek. */
+function bothBuilt(reference: string, muziek: number): void {
+  for (const one of [MUZIEKZENDER, klassiekMuziek(muziek)]) caseBuilt(reference, one);
+  removalBuilt(reference, muziek);
+}
+
+// On a step the Harmony 650 builds the one case, each build of its test setup costing seconds; the slow tier builds
+// the other and the removal on it, and all three on the Harmony 600 and 700.
+test('built from the Harmony 650\'s reference, an activity named Muziekzender read back with the row inline and the start up screen pointing down at it', () => {
+  caseBuilt('h650-test', MUZIEKZENDER);
+});
+
+test('built from the Harmony 650\'s reference, Klassiek Muziek beside Muziek read back with the row inline and the start up screen pointing down at it, and without Klassiek Muziek Muziek\'s row the one inline copy',
+     slow(), () => {
+  caseBuilt('h650-test', klassiekMuziek(2));
+  removalBuilt('h650-test', 2);
 });
 
 test('built from the Harmony 700\'s reference, an activity named Muziekzender, and Klassiek Muziek beside Muziek, read back with the row inline and the start up screen pointing down at it',

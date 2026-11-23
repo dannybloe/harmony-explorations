@@ -29,6 +29,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { slow } from '@freeharmony-sdk/lab';
 import '../../src/support/resources.node.ts';
 import { buildFromRecipe, chooseByModel, ComposeError, devices, parse, recipe, type Recipe } from '../../src/node.ts';
 import { activityScreenRows } from '../../src/compose/activityroles.ts';
@@ -228,28 +229,43 @@ test('Watch TV on a Harmony 350 with no device changing channels is listed and r
   });
 });
 
-test('a Harmony 650 activity whose start up title wraps onto an activity menu row\'s letters is passed and built alike, and one too wide for its row is listed and refused alike', () => {
+/** The Harmony 650's reference with its second activity named `name`. */
+function secondNamed(name: string): Recipe {
   const json = written('h650-test');
-  const named = (name: string): Recipe => ({
+
+  return {
     ...json,
     activities: json.activities.map((one, k) => (k === 1 ? { ...one, name } : one)),
-  });
+  };
 
-  // Taken: a name alone on the title's second line, which draws its own row's letters there, WWWWWWWW and
-  // Muziekzender; a last word that is another activity's whole name, Muziek; names whose second line holds other
-  // text, or that fit one line. The menu row points at the start up screen's copy of the letters, so the activities
-  // composed after it pass the check of every start up screen. Refused: a name wider than a row of the activity menu.
-  const taken = ['WWWWWWWW', 'Muziekzender', 'Klassiek Muziek', 'Abcdefghijkl', 'Radio luisteren'];
-  const refused = ['WWWWWWWWW'];
-  for (const name of [...taken, ...refused]) {
-    const found = verdicts(named(name));
+}
+
+// Each name the check passes is a whole build of the test setup, seconds each: a step builds one of them, the widest
+// name a row draws, alone on the title's second line, beside the name one letter wider; the slow tier the other four.
+test('a Harmony 650 activity whose start up title wraps onto an activity menu row\'s letters is passed and built alike, and one too wide for its row is listed and refused alike', () => {
+  // Taken: a name alone on the title's second line, which draws its own row's letters there, WWWWWWWW, as wide as a
+  // row draws. The menu row points at the start up screen's copy of the letters, so the activities composed after it
+  // pass the check of every start up screen. Refused: a name wider than a row of the activity menu, one W more.
+  for (const [name, refused] of [['WWWWWWWW', false], ['WWWWWWWWW', true]] as const) {
+    const found = verdicts(secondNamed(name));
     assert.ok(agree(found), `${name}: ${JSON.stringify(found)}`);
-    assert.equal(found.refusal !== undefined, refused.includes(name), name);
+    assert.equal(found.refusal !== undefined, refused, name);
   }
 
   withoutNameRefusal('Harmony 650', () => {
-    assert.equal(agree(verdicts(named('WWWWWWWWW'))), false);
+    assert.equal(agree(verdicts(secondNamed('WWWWWWWWW'))), false);
   });
+});
+
+test('a Harmony 650 activity named Muziekzender, alone on its title\'s second line, or with a last word that is another activity\'s whole name, or whose title\'s second line holds other text or that fits one line, is passed and built alike',
+     slow(), () => {
+  // Muziekzender alone on the title's second line; Klassiek Muziek, whose second line is Muziek, another activity's
+  // whole name; and names whose second line holds other text, or that fit one line.
+  for (const name of ['Muziekzender', 'Klassiek Muziek', 'Abcdefghijkl', 'Radio luisteren']) {
+    const found = verdicts(secondNamed(name));
+    assert.ok(agree(found), `${name}: ${JSON.stringify(found)}`);
+    assert.equal(found.refusal, undefined, name);
+  }
 });
 
 /** A reference with `command` of `device` added to the first activity's screen, the device used by it. */
@@ -271,23 +287,37 @@ function onScreen(name: string, device: string, command: string): Recipe {
 
 }
 
-test('an activity screen command its device\'s own screen does not show, or whose name it cannot draw uncut, is listed and refused alike, and one with no space that breaks at a word boundary is taken', () => {
-  // Pause is on a key of the Plasma on both models, so not on its own screen; Caption is on the LG TV's screen, and
-  // PowerToggle too, which a Harmony 650 page draws on two lines, Power and Toggle, and an activity's screen shows.
-  for (const [model, reference] of [['Harmony One', 'one-test'], ['Harmony 650', 'h650-test']] as const) {
-    const pause = verdicts(onScreen(reference, 'Plasma', 'Pause'));
-    assert.ok(agree(pause), `${reference} Pause: ${JSON.stringify(pause)}`);
-    assert.match(pause.refusal ?? '', /screen shows Plasma's Pause, which Plasma's own screen/);
-    for (const command of ['Caption', 'PowerToggle']) {
-      const found = verdicts(onScreen(reference, 'LG TV', command));
-      assert.ok(agree(found), `${reference} ${command}: ${JSON.stringify(found)}`);
-      assert.equal(found.refusal, undefined, `${reference} ${command}`);
-    }
+/**
+ * On `model`, built from `reference`: Pause, on a key of the Plasma and so not on its own screen, listed and refused
+ * alike, with its control; and each of `shown`, commands on the LG TV's own screen, taken.
+ */
+function ownScreenHeld(
+  model: string,
+  reference: string,
+  shown: readonly string[],
+): void {
 
-    withoutRule(model, /own screen on a .* does not show/, () => {
-      assert.equal(agree(verdicts(onScreen(reference, 'Plasma', 'Pause'))), false);
-    });
+  const pause = verdicts(onScreen(reference, 'Plasma', 'Pause'));
+  assert.ok(agree(pause), `${reference} Pause: ${JSON.stringify(pause)}`);
+  assert.match(pause.refusal ?? '', /screen shows Plasma's Pause, which Plasma's own screen/);
+  for (const command of shown) {
+    const found = verdicts(onScreen(reference, 'LG TV', command));
+    assert.ok(agree(found), `${reference} ${command}: ${JSON.stringify(found)}`);
+    assert.equal(found.refusal, undefined, `${reference} ${command}`);
   }
+
+  withoutRule(model, /own screen on a .* does not show/, () => {
+    assert.equal(agree(verdicts(onScreen(reference, 'Plasma', 'Pause'))), false);
+  });
+
+}
+
+// Each command taken is a whole build of a test setup, seconds each: a step holds the Harmony 650 with one command its
+// device's screen shows, and the slow tier the Harmony One and the 650's PowerToggle.
+test('an activity screen command its device\'s own screen does not show, or whose name it cannot draw uncut, is listed and refused alike, and one with no space that breaks at a word boundary is taken', () => {
+  // Pause is on a key of the Plasma, so not on its own screen; Caption is on the LG TV's screen, and an activity's
+  // screen shows it.
+  ownScreenHeld('Harmony 650', 'h650-test', ['Caption']);
 
   // On the Harmony 650 a command its device's screen shows, broken at a word boundary there, is broken there on an
   // activity's screen too and taken: TeletextSubtitle, Teletext over Subtitle.
@@ -308,6 +338,14 @@ test('an activity screen command its device\'s own screen does not show, or whos
   withoutRule('Harmony 650', /whose label it cannot draw/, () => {
     assert.equal(agree(verdicts(uncut)), false);
   });
+});
+
+test('on the Harmony One an activity screen command its device\'s own screen does not show is listed and refused alike and two it shows are taken, and on the Harmony 650 PowerToggle, which a page draws on two lines, is taken',
+     slow(), () => {
+  // Pause is on a key of the Plasma on both models; Caption and PowerToggle are on the LG TV's screen, PowerToggle on
+  // a Harmony 650 page drawn on two lines, Power and Toggle, and an activity's screen shows both.
+  ownScreenHeld('Harmony One', 'one-test', ['Caption', 'PowerToggle']);
+  ownScreenHeld('Harmony 650', 'h650-test', ['PowerToggle']);
 });
 
 /** A reference whose device `device` carries two more commands, `names`, each sending the code of its first command. */

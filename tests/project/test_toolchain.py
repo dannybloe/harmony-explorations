@@ -105,6 +105,29 @@ class TypeScriptProjects(unittest.TestCase):
         self.assertEqual(referenced, expected)
 
 
+class TheEverydayRunHasACeiling(unittest.TestCase):
+    """The everyday TypeScript run fails a test of its tier that took longer than a ceiling.
+
+    The suite's time grew one test at a time, most of them building whole configurations from a setup, and nothing
+    said so, since a slow test passes. The ceiling is `packages/lab/src/ceiling.ts`, a reporter of Node's test runner,
+    so it holds only while the run carries it: this fails when the root script loses it, or loses the spec reporter
+    beside it, which is the one a person reads. Which tests it measures, and its controls, are
+    `packages/lab/test/ceiling.test.ts`.
+    """
+
+    def test_the_root_test_script_runs_the_ceiling_beside_the_spec_reporter(self):
+        script = json.loads(read_repo_file('package.json'))['scripts']['test']
+        self.assertEqual(re.findall(r'--test-reporter=(\S+)', script), ['spec', './packages/lab/src/ceiling.ts'])
+        self.assertEqual(re.findall(r'--test-reporter-destination=(\S+)', script), ['stdout', 'stdout'])
+        self.assertTrue(os.path.isfile(os.path.join(ROOT, 'packages', 'lab', 'src', 'ceiling.ts')))
+
+    def test_both_tiers_run_the_root_script_and_only_the_slow_one_sets_the_switch(self):
+        """The ceiling reads the switch to know the slow tier, whose tests are slow by decision and not measured."""
+        makefile = read_repo_file('Makefile')
+        self.assertRegex(makefile, r'\nts-test:\n\t@\$\(PNPM\) test\n')
+        self.assertRegex(makefile, r'\nts-test-all:\n\t@HARMONY_SLOW_TESTS=1 \$\(PNPM\) test\n')
+
+
 #: TypeScript files whose name carries a todo step, each with why it stays. A name by step tells a reader
 #: nothing without the todo file, plan 013 decision 3, and the Harmony Touch's tests were renamed by
 #: subject for that reason; this one is older than the rule and was found by the check below.

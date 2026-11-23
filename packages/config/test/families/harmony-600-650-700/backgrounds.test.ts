@@ -15,6 +15,8 @@ import { H650_FAMILY, load, sampled, skipUnless, slow } from '@freeharmony-sdk/l
 import type { Container } from '../../../src/index.ts';
 import { parse } from '../../../src/index.ts';
 import {
+  BITMAP_HEADER,
+  BITMAP_RAW,
   bitmapAt,
   bitmaps,
   contentKey,
@@ -27,7 +29,15 @@ import {
 import { layOutContainer, takeApart } from '../../../src/build.ts';
 import { FOUR_SLOT_CHOICES } from '../../../src/families/harmony-600-650-700/choices.ts';
 import { screenRecordModes } from '../../../src/families/harmony-600-650-700/screenrecords.ts';
-import { BackgroundError, checkStateBackgrounds, screenStates, withStateBackgrounds } from '../../../src/families/harmony-600-650-700/backgrounds.ts';
+import {
+  BackgroundError,
+  checkStateBackgrounds,
+  screenStates,
+  stateBackgroundBytes,
+  stateBackgroundColour,
+  statePatchBytes,
+  withStateBackgrounds,
+} from '../../../src/families/harmony-600-650-700/backgrounds.ts';
 import { HARMONY_650_PICTURES } from '../../../src/families/harmony-600-650-700/pictures.ts';
 import { compareViews, setupView } from '../../../src/families/harmony-600-650-700/compare.ts';
 import '../../../src/support/resources.node.ts';
@@ -45,6 +55,38 @@ test('the colours decided are rgb(184 32 55), rgb(18 37 200) and rgb(1 136 53) i
   assert.throws(() => rgbTo565(256, 0, 0), RangeError);
   // What the panel shows of the device colour, through the renderer's own decoder: fewer levels than eight bits.
   assert.deepEqual(rgb565(FOUR_SLOT_CHOICES.stateColours.device), [181, 32, 57]);
+});
+
+test('a state background\'s colour is read off exactly the bytes stateBackgroundBytes makes of it: as it is or run on past its end, and none where one byte differs, it is cut short or it is another picture', () => {
+  // What the reader stands for, built and compared: the colour of the first pixel, where the background built in it
+  // is where the bytes start.
+  const built = (bytes: Uint8Array): number | undefined => {
+    if (bytes[0] !== BITMAP_RAW || bytes.length < BITMAP_HEADER + 2) return undefined;
+    const colour = ((bytes[BITMAP_HEADER] as number) << 8) | (bytes[BITMAP_HEADER + 1] as number);
+    const whole = stateBackgroundBytes(colour);
+    return bytes.length >= whole.length && whole.every((value, k) => value === bytes[k]) ? colour : undefined;
+  };
+
+  const colours = [0x0000, 0xffff, 0x1234, ...Object.values(FOUR_SLOT_CHOICES.stateColours)];
+  for (const colour of colours) {
+    const bytes = stateBackgroundBytes(colour);
+    const cases = [
+      bytes,
+      Uint8Array.from([...bytes, 0x12, 0x34, 0x56]),
+      bytes.subarray(0, bytes.length - 1),
+      // A byte changed in the head, in the first pixel, in a pixel in the middle and in the last pixel.
+      ...[0, 1, 3, BITMAP_HEADER, BITMAP_HEADER + 1, bytes.length >> 1, bytes.length - 2, bytes.length - 1].map((at) => {
+        const changed = bytes.slice();
+        changed[at] = (changed[at] as number) ^ 0x01;
+        return changed;
+      }),
+      statePatchBytes(colour),
+    ];
+    const read = cases.map((one) => stateBackgroundColour(one));
+    assert.deepEqual(read, [colour, colour, ...Array.from({ length: cases.length - 2 }, () => undefined)], colour.toString(16));
+    // The control: the reader answers as building the background and comparing it does, on every case.
+    assert.deepEqual(read, cases.map(built), colour.toString(16));
+  }
 });
 
 test('on the 13 Harmony 650 compiles the device and activity screens draw Logitech\'s grey and red looks, and the idle ones both',

@@ -29,8 +29,8 @@
 /** The variable that runs the slow tier, set by `make ts-test-all` and so by `make all`. */
 export const SLOW_TESTS = 'HARMONY_SLOW_TESTS';
 
-/** Whether this run is the slow tier, the one switch both `slow` and `sampled` read. */
-function slowTier(): boolean {
+/** Whether this run is the slow tier, the one switch `slow`, `sampled` and the everyday tier's ceiling read. */
+export function slowTier(): boolean {
   return process.env[SLOW_TESTS] === '1';
 }
 

@@ -15,7 +15,7 @@
     "node": ">=24.0.0"
   },
   "scripts": {
-    "test": "node --test 'packages/*/test/**/*.test.ts'",
+    "test": "node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./packages/lab/src/ceiling.ts --test-reporter-destination=stdout 'packages/*/test/**/*.test.ts'",
     "test:watch": "node --test --watch 'packages/*/test/**/*.test.ts'",
     "typecheck": "tsc --build"
   },

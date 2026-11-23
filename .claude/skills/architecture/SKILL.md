@@ -187,7 +187,7 @@ the libraries built on it; there `export *` is the point:
 | `corpus` | reading a configuration off a remote | `./read`, `./file`, `./write` (its own list) |
 | `base` | the model table, the trailer checksum, the key codes, `sameBytes`, the requirements and their statuses | `./models`, `./trailer`, `./keys`, `./bytes`, `./requirements`, `./proofs` (generated from the tests' proofs) |
 | `bench`, `probe`, `silhouettes` | their own lists | `./internal` |
-| `lab` | the locators and the image table | `./cli` |
+| `lab` | the locators and the image table | `./cli`, `./ceiling` (the everyday tier's ceiling, a reporter of the test runner) |
 | `testkit` | none | `./touch-recording`, `./fake-touch-remote`, `./surface`, `./proof` |
 
 * **Composers stay off a main entry.** An application starts a build from the recipe and the registry.

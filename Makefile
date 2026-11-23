@@ -227,6 +227,8 @@ ts: ts-typecheck ts-test-all
 ts-typecheck:
 	@$(PNPM) run typecheck && echo "typechecks clean"
 
+# The everyday tier. The root `test` script runs packages/lab/src/ceiling.ts beside the spec reporter, which fails
+# the run naming each test of this tier that took longer than its ceiling; in the slow tier it measures nothing.
 ts-test:
 	@$(PNPM) test
 

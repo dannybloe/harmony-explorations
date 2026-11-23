@@ -119,12 +119,31 @@ function checked(fit: ChoiceFit | 'not-checked'): ChoiceFit {
   return fit;
 }
 
+/**
+ * Each reference setup's configuration, built once in this file. Every test that takes a reference over begins from
+ * the same build, of the same document at the same moment, and a build of a test setup costs seconds where a takeover
+ * costs a fraction of one. Each caller is handed a copy, so no test sees what another did to the bytes.
+ */
+const BUILT_REFERENCES = new Map<string, Uint8Array>();
+
+function builtReference(name: string, document: Recipe): Uint8Array {
+
+  let bytes = BUILT_REFERENCES.get(name);
+  if (bytes === undefined) {
+    const built = buildFromRecipe(document, { builtAt: '2026-11-20T09:00:00' });
+    assert.equal(built.kind, 'configuration');
+    bytes = (built as { bytes: Uint8Array }).bytes;
+    BUILT_REFERENCES.set(name, bytes);
+  }
+
+  return bytes.slice();
+
+}
+
 /** A reference setup's document, and the takeover begun from the configuration it builds to. */
 function taken(name: string) {
   const document = recipe.open(JSON.parse(readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8')) as Recipe);
-  const built = buildFromRecipe(document, { builtAt: '2026-11-20T09:00:00' });
-  assert.equal(built.kind, 'configuration');
-  return { document, takeover: beginTakeover(parse((built as { bytes: Uint8Array }).bytes)) };
+  return { document, takeover: beginTakeover(parse(builtReference(name, document))) };
 }
 
 /** A document's device as a source would hand it to be chosen. */
@@ -430,7 +449,7 @@ for (const name of ['h650-test', 'one-test']) {
     // The configuration built from the document taken over carries a record whose names, catalogue devices and types
     // are those of the record it was taken over from.
     const again = buildFromRecipe(finished.document, { builtAt: '2026-11-20T09:00:00' }) as { bytes: Uint8Array };
-    const before = ourRecord(parse((buildFromRecipe(document, { builtAt: '2026-11-20T09:00:00' }) as { bytes: Uint8Array }).bytes));
+    const before = ourRecord(parse(builtReference(name, document)));
     const after = ourRecord(parse(again.bytes));
     assert.ok(before?.kind === 'record' && after?.kind === 'record');
     assert.deepEqual(after.activities, before.activities);

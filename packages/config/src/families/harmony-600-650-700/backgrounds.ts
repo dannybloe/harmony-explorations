@@ -130,12 +130,45 @@ export const statePatchBytes = (colour: number): Uint8Array => flat(PATCH_WIDTH,
  * The colour of a state's background, where `bytes` start with one: a whole screen of one colour, stored
  * raw, so every colour's background is the same length and `bytes` may run past its end. Undefined for any
  * other picture.
+ *
+ * **Read, not rebuilt.** A background is `stateBackgroundBytes` of its colour: the raw kind and the two sizes, which no
+ * colour changes, then every pixel in the colour, high byte first. So `bytes` are one exactly when they open with the
+ * head every background has and each pixel after it repeats the first. Building the 32773 bytes of the colour for each
+ * picture asked about and comparing them gives the same answer at a cost that counts: `ourStateColours` asks about
+ * every picture of a configuration at each step of a build, and that was a tenth of a Harmony 650 test setup's build.
  */
 export function stateBackgroundColour(bytes: Uint8Array): number | undefined {
+
   if (bytes[0] !== BITMAP_RAW || bytes.length < BITMAP_HEADER + 2) return undefined;
-  const colour = ((bytes[BITMAP_HEADER] as number) << 8) | (bytes[BITMAP_HEADER + 1] as number);
-  const built = stateBackgroundBytes(colour);
-  return bytes.length >= built.length && built.every((value, k) => value === bytes[k]) ? colour : undefined;
+
+  const shape = backgroundShape();
+  if (bytes.length < shape.length) return undefined;
+  for (let k = 0; k < BITMAP_HEADER; k += 1) {
+    if (bytes[k] !== shape.head[k]) return undefined;
+  }
+
+  const high = bytes[BITMAP_HEADER] as number;
+  const low = bytes[BITMAP_HEADER + 1] as number;
+  for (let k = BITMAP_HEADER; k < shape.length; k += 2) {
+    if (bytes[k] !== high || bytes[k + 1] !== low) return undefined;
+  }
+
+  return (high << 8) | low;
+
+}
+
+/** What every state background has whatever its colour, its head and its length, read once off one built. */
+let backgroundShapeKept: { readonly head: Uint8Array; readonly length: number } | undefined;
+
+function backgroundShape(): { readonly head: Uint8Array; readonly length: number } {
+
+  if (backgroundShapeKept === undefined) {
+    const built = stateBackgroundBytes(0);
+    backgroundShapeKept = { head: built.slice(0, BITMAP_HEADER), length: built.length };
+  }
+
+  return backgroundShapeKept;
+
 }
 
 /**
