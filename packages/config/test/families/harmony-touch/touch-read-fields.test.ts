@@ -106,6 +106,7 @@ const CASES: Case[] = [
   { row: 'document settings', label: 'the screen brightness', expect: 'read', where: 'the remote\'s settings', change: (d) => { d.settings.ScreenBrightness = 50; } },
   { row: 'document language', label: 'a language other than English', expect: 'not read', where: 'the remote\'s language', change: (d) => { d.language = 'nl'; } },
   { row: 'document highestIds', label: 'the highest ids given', expect: 'none', where: 'the remote\'s highest ids given', change: (d) => { d.highestIds = { device: 99, activity: 99, sequence: 99 }; } },
+  { row: 'document id', label: 'the document\'s own id', expect: 'none', where: 'the remote\'s id', change: (d) => { d.id = '6f1c2b2e3d4a4b5c8d6e7f8091a2b3c4'; } },
   // A device's timing and power, member by member, each stated alone on the Blu-ray, which states neither.
   ...Object.entries(TIMING).map(([name, value]): Case => {
     const expect = memberRead('timing', name, value);
@@ -210,7 +211,7 @@ test('every row of the table has a case and every case names a row, and the memb
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
   const counts = ['read', 'not read', 'none']
     .map((expect) => CASES.filter((one) => one.expect === expect).length);
-  assert.deepEqual(counts, [24, 16, 2]);
+  assert.deepEqual(counts, [24, 16, 3]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -224,7 +225,7 @@ test('each case states the part it says, and the table says of it what the case 
   }
 });
 
-test('a field the table says the Harmony Touch reads changes its six documents, but an attention mark, which changes nothing by design, one marked unread is refused as not built, and a part waiting on nothing, highestIds or a definition\'s source, changes nothing', () => {
+test('a field the table says the Harmony Touch reads changes its six documents, but an attention mark, which changes nothing by design, one marked unread is refused as not built, and a part waiting on nothing, highestIds, the document\'s id or a definition\'s source, changes nothing', () => {
   const plain = build(reference());
   const outcomes: Record<Expect, string[]> = { read: [], 'not read': [], none: [] };
   for (const one of CASES) {
@@ -239,5 +240,5 @@ test('a field the table says the Harmony Touch reads changes its six documents, 
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [24, 16, 2]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [24, 16, 3]);
 });

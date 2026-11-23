@@ -17,6 +17,7 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { BENCH_MODELS, REQUIREMENTS, requirementState, type BenchModel } from '@freeharmony-sdk/base/requirements';
 import { buildFromRecipe, NotBuiltError, recipe, type BuildSources, type Recipe } from '../../src/node.ts';
+import { ArchiveError } from '../../src/catalogue/archive.ts';
 import { capabilitiesOf, type ModelProperties } from '../../src/families/capabilities.ts';
 import { buildsFromRecipe, chooseByModel, NoFamilyError } from '../../src/families/registry.ts';
 import { FOUR_SLOT as FOUR_SLOT_FAMILY } from '../../src/families/harmony-600-650-700/index.ts';
@@ -162,10 +163,10 @@ const EMPTY_SOURCES: BuildSources = {
  * family with the build's requirement. Anything else is thrown on, a not built of another kind among it, so the test
  * cannot read some other refusal as the answer.
  */
-function getsPastTheGate(document: Recipe): boolean {
+function getsPastTheGate(document: Recipe, sources: BuildSources = EMPTY_SOURCES): boolean {
 
   try {
-    buildFromRecipe(document, EMPTY_SOURCES);
+    buildFromRecipe(document, sources);
     return true;
   } catch (error) {
 
@@ -248,8 +249,18 @@ test('the control: the answer follows what a family states, and the gate is told
     activities: [],
   });
 
+  // The document holds a device, so the build asks the catalogue for it when it judges the device's power, before it
+  // reaches the held press; a catalogue that does not hold the device leaves that judgement to the composer.
+  const withoutTheDevice: BuildSources = {
+    ...EMPTY_SOURCES,
+    archive: {
+      ...EMPTY_SOURCES.archive!,
+      device: () => { throw new ArchiveError('no such device'); },
+    },
+  };
+
   assert.throws(
-    () => getsPastTheGate(keyed),
+    () => getsPastTheGate(keyed, withoutTheDevice),
     (error: unknown) => error instanceof NotBuiltError && error.requirement === 38,
   );
 

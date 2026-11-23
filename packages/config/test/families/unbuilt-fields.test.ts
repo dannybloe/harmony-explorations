@@ -257,7 +257,7 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     .filter(waitingOnNothing)
     .map((one) => one.member);
   assert.deepEqual([...new Set(waiting.map((one) => one.member))].sort(), [...sampled].sort());
-  assert.deepEqual(onNothing, ['highestIds', 'definition']);
+  assert.deepEqual(onNothing, ['highestIds', 'id', 'definition']);
   for (const model of [ONE, TOUCH]) {
     const read = readRecipe(document(model, DEFINITION_WITH_A_SOURCE));
     const parts = versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]);
