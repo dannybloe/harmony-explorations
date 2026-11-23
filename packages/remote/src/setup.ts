@@ -145,6 +145,238 @@ export function customPayload(existing: Record<string, unknown>, record: number)
 }
 
 // ---------------------------------------------------------------------------------------------------
+// Steps added to an activity's start and end
+// ---------------------------------------------------------------------------------------------------
+//
+// **How MyHarmony saves the steps a person adds to an activity**, read in its decompiled client in the lab,
+// `work/myharmony/src/` (the activity setup assembly's view model for adding steps, the converter to the
+// account director's contract, and the steps grid of `Web.Library.Common.Controls`, of which only the grid's
+// two types are decompiled there).
+// On a remote that is not a hub, an activity's power and input steps are not actions at all: they are its
+// roles' `PowerOnOrder`, `PowerOffOrder` and `SelectedInput`, and the screen shows them in grids of their own.
+// What a person adds goes into two lists of actions, `EnterActions` for the start and `LeaveActions` for the
+// end, each action a command to a device, a channel, or a delay of whole seconds (the grid writes 1 for an
+// empty delay). The grids number their rows from a seed: the start steps after the power on steps, so with
+// three devices powered the first added step is 4; the end steps from 1; and the power off grid's seed is the
+// number of end steps, so adding one end step moves every device's power off order up by one, which the
+// client then writes back onto the roles. That is why a save of steps also changes the roles.
+
+/** The contract namespace of an activity's actions, as the client's proxy names it. */
+const ACTIVITY_ACTION_CONTRACT = 'Logitech.Harmony.Services.DataContract.Activity';
+
+/** One step a person adds to an activity: a command sent to a device, or a pause in whole seconds. */
+export type ActivityStep =
+  | { readonly kind: 'command'; readonly device: string; readonly command: string }
+  | { readonly kind: 'pause'; readonly seconds: number };
+
+/**
+ * Steps written as text, `pause:3,KPN:7`: a comma between steps, and each step either `pause:<seconds>` or
+ * `<device>:<command>`, the device by its name on the record. The first colon splits, since a device's name
+ * may hold a space but no colon. A pause must be a whole number of seconds from 1, which is all the client
+ * can enter.
+ */
+export function parseSteps(text: string): ActivityStep[] {
+
+  const parts = text
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part) => part !== '');
+
+  return parts.map((part) => {
+
+    const at = part.indexOf(':');
+    if (at <= 0 || at === part.length - 1) throw new Error(`a step is <device>:<command> or pause:<seconds>, not ${part}`);
+
+    const head = part.slice(0, at).trim();
+    const tail = part.slice(at + 1).trim();
+
+    if (head === 'pause') {
+      const seconds = Number(tail);
+      if (!Number.isInteger(seconds) || seconds < 1) throw new Error(`a pause is whole seconds from 1, not ${tail}`);
+      return {
+        kind: 'pause',
+        seconds,
+      };
+    }
+
+    return {
+      kind: 'command',
+      device: head,
+      command: tail,
+    };
+  });
+}
+
+/**
+ * One step as the account director's contract states an action: `__type` first, which the deserialiser
+ * needs to bind the subclass, then the members in the order the service returns them. `Id` is 0 for an
+ * action the service has not stored yet, as the grid sets it, and `TargetLevel` is a volume level only a
+ * speaker's volume step carries.
+ */
+export function activityAction(
+  step: ActivityStep,
+  order: number,
+  deviceIds: ReadonlyMap<string, number>,
+): Record<string, unknown> {
+
+  if (step.kind === 'pause') {
+    return {
+      __type: `DelayActivityAction:#${ACTIVITY_ACTION_CONTRACT}`,
+      ActionOrder: order,
+      Id: 0,
+      Duration: step.seconds,
+    };
+  }
+
+  const deviceId = deviceIds.get(step.device);
+  if (deviceId === undefined) throw new Error(`no device called ${step.device} on the record`);
+
+  return {
+    __type: `CommandActivityAction:#${ACTIVITY_ACTION_CONTRACT}`,
+    ActionOrder: order,
+    Id: 0,
+    CommandName: step.command,
+    DeviceId: id(deviceId),
+    TargetLevel: null,
+  };
+}
+
+/** A role as `ActivityList` returns it, the members the steps' numbering reads. */
+interface ListedRole {
+  readonly DeviceId?: { readonly Value?: number } | null;
+  readonly PowerOnOrder?: number | null;
+  readonly PowerOffOrder?: number | null;
+}
+
+/**
+ * The devices of an activity's roles that hold a number in `field`, each once, in the order of that
+ * number, the first role of a device deciding as it does in the client.
+ */
+function devicesByOrder(roles: readonly ListedRole[], field: 'PowerOnOrder' | 'PowerOffOrder'): number[] {
+
+  const first = new Map<number, number>();
+
+  for (const role of roles) {
+    const device = role.DeviceId?.Value;
+    const order = role[field];
+    if (typeof device !== 'number' || first.has(device)) continue;
+    if (typeof order === 'number') first.set(device, order);
+  }
+
+  return [...first]
+    .sort((a, b) => a[1] - b[1])
+    .map((entry) => entry[0]);
+}
+
+/**
+ * The `SaveActivities` argument that adds `start` and `end` to an activity already on the record, as
+ * `ActivityList` returned it, numbered the way the client's grids number them (the comment above). Every
+ * other member is carried through, the id included, so the save replaces the activity rather than adding a
+ * second. Refused for an activity that already holds steps, which this would replace and never does unseen,
+ * and for a command to a device the activity does not use, which the client does not offer.
+ *
+ * **Not modelled**: the client counts only the devices whose power feature it can switch when it seeds the
+ * start numbering; this counts every device with a power on order, which is the same on an activity whose
+ * devices all switch.
+ */
+export function stepsPayload(
+  existing: Record<string, unknown>,
+  record: number,
+  steps: { readonly start: readonly ActivityStep[]; readonly end: readonly ActivityStep[] },
+  deviceIds: ReadonlyMap<string, number>,
+): Record<string, unknown> {
+
+  const { start, end } = steps;
+
+  if (existing['Id'] === null || existing['Id'] === undefined) throw new Error('the activity has no id to replace');
+
+  const held = [existing['EnterActions'], existing['LeaveActions']].map((list) => (list ?? []) as unknown[]);
+  if (held.some((list) => list.length > 0)) {
+    throw new Error(`the activity already holds ${held[0]!.length} start and ${held[1]!.length} end steps; refused rather than replaced`);
+  }
+
+  if (start.length + end.length === 0) throw new Error('no step to add');
+
+  const roles = (existing['Roles'] ?? []) as ListedRole[];
+  const used = new Set(roles.map((role) => role.DeviceId?.Value));
+
+  for (const step of [...start, ...end]) {
+    if (step.kind === 'command' && !used.has(deviceIds.get(step.device))) {
+      throw new Error(`${step.device} is not a device of this activity`);
+    }
+  }
+
+  const poweredOn = devicesByOrder(roles, 'PowerOnOrder').length;
+  const poweredOff = devicesByOrder(roles, 'PowerOffOrder');
+
+  // The end steps come before the power off steps, so each device's power off order moves up by their count.
+  const offOrder = new Map(poweredOff.map((device, k) => [device, end.length + k + 1]));
+
+  const newRoles = roles.map((role) => {
+    const device = role.DeviceId?.Value;
+    const order = device === undefined ? undefined : offOrder.get(device);
+    return order === undefined ? role : { ...role, PowerOffOrder: order };
+  });
+
+  const activity = {
+    ...existing,
+    EnterActions: start.map((step, k) => activityAction(step, poweredOn + k + 1, deviceIds)),
+    LeaveActions: end.map((step, k) => activityAction(step, k + 1, deviceIds)),
+    Roles: newRoles,
+  };
+
+  return {
+    accountId: id(record),
+    activities: [activity],
+  };
+
+}
+
+/** An action as the read back states it, reduced to what a save is judged on. */
+function actionShape(action: Record<string, unknown>): string {
+
+  const kind = String(action['__type'] ?? '').split(':')[0];
+  const device = (action['DeviceId'] as { Value?: number } | null | undefined)?.Value;
+
+  return JSON.stringify([
+    kind,
+    action['ActionOrder'],
+    action['CommandName'] ?? null,
+    device ?? null,
+    action['Duration'] ?? null,
+  ]);
+}
+
+/**
+ * The read back's verdict on a save of steps: the activity holds exactly the actions sent, by kind, order,
+ * command, device and pause, with an id the service assigned, and its roles hold the power orders sent.
+ * Returns what is wrong, or an empty list.
+ */
+export function stepsSavedProblems(sent: Record<string, unknown>, after: Record<string, unknown>): string[] {
+
+  const problems: string[] = [];
+
+  for (const list of ['EnterActions', 'LeaveActions']) {
+    const want = ((sent[list] ?? []) as Record<string, unknown>[]).map(actionShape);
+    const stored = (after[list] ?? []) as Record<string, unknown>[];
+    const got = [...stored]
+      .sort((a, b) => Number(a['ActionOrder']) - Number(b['ActionOrder']))
+      .map(actionShape);
+    if (JSON.stringify(got) !== JSON.stringify(want)) problems.push(`${list} holds ${got.join(' ')}, not ${want.join(' ')}`);
+    if (stored.some((action) => typeof action['Id'] !== 'number' || action['Id'] === 0)) problems.push(`an action of ${list} has no stored id`);
+  }
+
+  // Each role's device and power orders, in a fixed order, since the read back need not list the roles as sent.
+  const orders = (activity: Record<string, unknown>) => JSON.stringify(((activity['Roles'] ?? []) as ListedRole[])
+    .map((role) => JSON.stringify([role.DeviceId?.Value, role.PowerOnOrder ?? null, role.PowerOffOrder ?? null]))
+    .sort());
+  if (orders(after) !== orders(sent)) problems.push(`the roles hold power orders ${orders(after)}, not ${orders(sent)}`);
+
+  return problems;
+
+}
+
+// ---------------------------------------------------------------------------------------------------
 // Favourite channels
 // ---------------------------------------------------------------------------------------------------
 //

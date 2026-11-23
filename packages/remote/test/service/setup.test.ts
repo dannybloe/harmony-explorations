@@ -10,7 +10,10 @@ import { join } from 'node:path';
 import { IR_ARCHIVE_SAMPLE } from '@freeharmony-sdk/lab';
 
 import { ServiceRefusal, assertCallAllowed } from '../../src/myharmony.ts';
-import { activityRoles, customPayload, keepOnPayload, saveActivityPayload, type Setup } from '../../src/setup.ts';
+import {
+  activityRoles, customPayload, keepOnPayload, parseSteps, saveActivityPayload, stepsPayload, stepsSavedProblems,
+  type Setup,
+} from '../../src/setup.ts';
 
 const START = JSON.parse(readFileSync(new URL('../../setups/h650-start.json', import.meta.url), 'utf8')) as Setup;
 const IDS = new Map(START.devices.map((one, i) => [one.name, 1000 + i]));
@@ -105,4 +108,133 @@ test('the options setup is the starting setup with the Denon kept on and Muziek 
   };
   assert.equal(strip(undo), strip(START));
   assert.deepEqual(OPTIONS.devices.filter((one) => one.poweredOnBetweenActivities === true).map((one) => one.name), ['Denon']);
+});
+
+/**
+ * An activity as `ActivityList` returns one on the Harmony 650's record: three devices, each powered on and
+ * off in its own place, the television holding two roles, and no step added yet.
+ */
+function listedActivity(): Record<string, unknown> {
+
+  const role = (kind: string, device: number, order: number) => ({
+    __type: `${kind}ActivityRole:#Logitech.Harmony.Services.DataContract.Activity`,
+    DeviceId: { IsPersisted: true, Value: device },
+    PowerOffOrder: order,
+    PowerOnOrder: order,
+  });
+
+  return {
+    AccountId: { IsPersisted: true, Value: 16326458 },
+    EnterActions: [],
+    Id: { IsPersisted: true, Value: 53989706 },
+    LeaveActions: [],
+    Name: 'TV kijken',
+    Roles: [
+      role('Display', 1000, 1),
+      role('Volume', 1000, 1),
+      role('ChannelChanging', 1003, 3),
+      role('Volume', 1002, 2),
+    ],
+  };
+}
+
+const STEP_IDS = new Map([['LG TV', 1000], ['Denon', 1002], ['KPN', 1003], ['Kodi', 1004]]);
+
+test('steps written as text: a pause in whole seconds, a command by device and name, a device name with a space', () => {
+  assert.deepEqual(parseSteps('pause:3, KPN:7,LG TV:Mute'), [
+    { kind: 'pause', seconds: 3 },
+    { kind: 'command', device: 'KPN', command: '7' },
+    { kind: 'command', device: 'LG TV', command: 'Mute' },
+  ]);
+  assert.deepEqual(parseSteps(''), []);
+  assert.throws(() => parseSteps('pause:0'), /whole seconds from 1/);
+  assert.throws(() => parseSteps('pause:1.5'), /whole seconds from 1/);
+  assert.throws(() => parseSteps('KPN'), /<device>:<command>/);
+  assert.throws(() => parseSteps('KPN:'), /<device>:<command>/);
+});
+
+test('start steps are numbered after the power on steps, end steps from 1, and the power off orders move up', () => {
+  const payload = stepsPayload(
+    listedActivity(),
+    16326458,
+    { start: parseSteps('pause:3,KPN:7'), end: parseSteps('KPN:3') },
+    STEP_IDS,
+  ) as { accountId: { Value: number }; activities: Record<string, unknown>[] };
+
+  assert.equal(payload.accountId.Value, 16326458);
+  assert.equal(payload.activities.length, 1);
+  const [one] = payload.activities;
+  const enter = one!['EnterActions'] as Record<string, unknown>[];
+  const leave = one!['LeaveActions'] as Record<string, unknown>[];
+
+  // Three devices are powered on, so the first added step is the fourth.
+  assert.deepEqual(enter, [
+    { __type: 'DelayActivityAction:#Logitech.Harmony.Services.DataContract.Activity', ActionOrder: 4, Id: 0, Duration: 3 },
+    {
+      __type: 'CommandActivityAction:#Logitech.Harmony.Services.DataContract.Activity',
+      ActionOrder: 5,
+      Id: 0,
+      CommandName: '7',
+      DeviceId: { IsPersisted: true, Value: 1003 },
+      TargetLevel: null,
+    },
+  ]);
+  assert.deepEqual(leave.map((action) => [action['ActionOrder'], action['CommandName']]), [[1, '3']]);
+  for (const action of [...enter, ...leave]) assert.equal(Object.keys(action)[0], '__type');
+
+  // One end step: each device's power off order moves up by one, both of the television's roles alike, and
+  // the power on orders stay.
+  const roles = one!['Roles'] as { DeviceId: { Value: number }; PowerOnOrder: number; PowerOffOrder: number }[];
+  assert.deepEqual(roles.map((role) => [role.DeviceId.Value, role.PowerOnOrder, role.PowerOffOrder]), [
+    [1000, 1, 2],
+    [1000, 1, 2],
+    [1003, 3, 4],
+    [1002, 2, 3],
+  ]);
+
+  // Everything else is carried through, the id included, so the save replaces the activity.
+  const changed = Object.keys(listedActivity()).filter((key) => JSON.stringify(one![key]) !== JSON.stringify(listedActivity()[key]));
+  assert.deepEqual(changed, ['EnterActions', 'LeaveActions', 'Roles']);
+});
+
+test('steps are refused on an activity that holds steps, for a device the activity does not use, and when there are none', () => {
+  const steps = { start: parseSteps('KPN:7'), end: [] };
+  const holding = { ...listedActivity(), LeaveActions: [{ ActionOrder: 1 }] };
+  assert.throws(() => stepsPayload(holding, 16326458, steps, STEP_IDS), /already holds 0 start and 1 end steps/);
+  assert.throws(() => stepsPayload(listedActivity(), 16326458, { start: parseSteps('Kodi:Play'), end: [] }, STEP_IDS),
+    /Kodi is not a device of this activity/);
+  assert.throws(() => stepsPayload(listedActivity(), 16326458, { start: [], end: [] }, STEP_IDS), /no step to add/);
+  assert.throws(() => stepsPayload({ ...listedActivity(), Id: null }, 16326458, steps, STEP_IDS), /no id/);
+});
+
+test('the read back of a save of steps passes when it holds what was sent, ids assigned, and names what differs', () => {
+  const payload = stepsPayload(
+    listedActivity(),
+    16326458,
+    { start: parseSteps('pause:3,KPN:7'), end: parseSteps('KPN:3') },
+    STEP_IDS,
+  ) as { activities: Record<string, unknown>[] };
+  const sent = payload.activities[0]!;
+
+  // The service assigns ids and may list the actions and the roles in another order.
+  const stored = (list: string, first: number): Record<string, unknown>[] => [...(sent[list] as Record<string, unknown>[])]
+    .map((action, k) => ({ ...action, Id: first + k }))
+    .reverse();
+  const after = {
+    ...sent,
+    EnterActions: stored('EnterActions', 500),
+    LeaveActions: stored('LeaveActions', 600),
+    Roles: [...(sent['Roles'] as unknown[])].reverse(),
+  };
+  assert.deepEqual(stepsSavedProblems(sent, after), []);
+
+  const unstored = { ...after, LeaveActions: sent['LeaveActions'] };
+  assert.deepEqual(stepsSavedProblems(sent, unstored), ['an action of LeaveActions has no stored id']);
+
+  const longer = { ...after, EnterActions: stored('EnterActions', 500).map((action) => ({ ...action, Duration: action['Duration'] === 3 ? 4 : undefined })) };
+  assert.equal(stepsSavedProblems(sent, longer).length, 1);
+  assert.match(stepsSavedProblems(sent, longer)[0]!, /^EnterActions holds/);
+
+  const reordered = { ...after, Roles: listedActivity()['Roles'] };
+  assert.match(stepsSavedProblems(sent, reordered).join(), /power orders/);
 });

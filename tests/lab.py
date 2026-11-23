@@ -1071,6 +1071,9 @@ IMAGES = {
     'h650_8_2_6_after': '20261012T0603Z-h650-8-2-6-after-region.bin',
     'h650_8_2_6_control': '20261012T0635Z-h650-8-2-6-control-region.bin',
     'h650_test_config_clean': '20261009T1203Z-h650-test-config-clean.bin',
+    # Logitech's compile of the same record once TV kijken held steps added as MyHarmony saves them: a pause of 3
+    # seconds and the KPN box's 7 at its start, the box's 3 at its end.
+    'h650_steps_config': '20261123T0754Z-h650-steps-config.bin',
     'h650_milestone_5_1_config': '20261009T1007Z-h650-milestone-5-1-config.bin',
     'h650_assistant_off_config': '20261009T0930Z-h650-assistant-off-config.bin',
     'h650_tilt_off_config': '20261009T0950Z-h650-tilt-off-config.bin',
@@ -1791,7 +1794,7 @@ PARSEABLE_EXCLUDED = ('vendor_region_user_config', 'vendor_region_embedded_confi
                       'h650_options_base', 'h650_options_config', 'h650_bench_4_2_base', 'h650_sequence_config',
                       'h650_favourites_config', 'h650_favourites_base', 'h650_assistant_off_config',
                       'h650_tilt_off_config', 'h650_milestone_5_1_base', 'h650_test_config',
-                      'h650_milestone_5_1_config', 'h650_test_config_clean', 'h650_5_2_5_base',
+                      'h650_milestone_5_1_config', 'h650_test_config_clean', 'h650_steps_config', 'h650_5_2_5_base',
                       'h650_6_2_13_base', 'h650_7_1_base', 'h650_7_1_stopped',
                       'h650_7_1_probe', 'h650_7_5_base', 'h650_10_5_base', 'h650_9_1_2_base', 'h650_stuck_9_1_2', 'h650_freeze_a_base', 'h650_9_1_2_fixed_base', 'h650_bright_base', 'h650_8_2_base', 'h650_8_2_6_base', 'h650_8_2_6_after', 'h650_8_2_6_control', 'h650_empty_base', 'h650_empty_blended_base', 'h650_11_2_3_base', 'h650_11_2_4_base', 'h650_11_2_4_look_base', 'h700_before_empty', 'h700_empty_on', 'h700_before_setup', 'h700_six_on', 'h700_seven_on', 'h700_bright_on', 'h600_before_empty', 'h600_empty_on', 'h600_markoff_on', 'h600_grey2_on', 'h600_blended_on', 'h600_setup5_on', 'h600_setup6_on',
                       # External flash of the bench Harmony 700 from 0x000000, kept for the staged

@@ -6,8 +6,12 @@
  *
  * ```
  * node packages/remote/bin/build-setup.ts --setup packages/remote/setups/h650-start.json \
- *     --record 16326458 --model 72 --label h650-start --stage devices|activities|options|favourites|compile \
+ *     --record 16326458 --model 72 --label h650-start --stage devices|activities|options|favourites|steps|compile \
  *     [--account 1] [--commit]
+ *
+ * node packages/remote/bin/build-setup.ts --setup packages/remote/setups/h650-test.json \
+ *     --record 16326458 --model 72 --label h650-steps --stage steps \
+ *     --activity 'TV kijken' --start 'pause:3,KPN:7' --end 'KPN:3' [--commit]
  * ```
  *
  * **One stage per run**, so each kind of write is looked at before the next is sent:
@@ -29,6 +33,13 @@
  *   one `SaveButtonMaps` (`MYHARMONY_ALLOW_BUTTONMAP_WRITE=1`); then reads the map back and refuses unless
  *   it holds exactly those channels. One device per run, as the client saves one device's map at a time.
  *   Without `--commit` it also files the save it would send in the lab, as `favourites-payload.json`.
+ * * `steps` adds steps to one activity already on the record, `--start` at its start and `--end` at its end,
+ *   each written as `parseSteps` in `src/setup.ts` reads them, as MyHarmony's screen for adding steps saves
+ *   them: `stepsPayload`, in one `SaveActivities` (`MYHARMONY_ALLOW_ACTIVITY_WRITE=1`). It refuses an
+ *   activity that already holds steps and a command the device's own command list does not name, read off
+ *   the record's `FunctionList`; then reads the activity back and refuses unless it holds exactly what was
+ *   sent. The dry run prints the request body with the record masked and files it in the lab as
+ *   `steps-payload.json`.
  * * `compile` compiles the record once (`MYHARMONY_ALLOW_COMPILE=1`) and files the result. With
  *   `--poll <download address>` it starts nothing and polls a compile an earlier run started and gave up
  *   waiting for, which is a read.
@@ -61,16 +72,17 @@ import {
 import { compileRecord, devicesOnRecord, expectOk, pollCompile, searchDevice } from '../src/record.ts';
 import {
   customPayload, favouriteIndexBase, favouritesOnMap, favouritesPayload, favouritesSavedProblems, getButtonMapsRequest,
-  keepOnPayload, saveActivityPayload, type Setup,
+  keepOnPayload, parseSteps, saveActivityPayload, stepsPayload, stepsSavedProblems, type Setup,
 } from '../src/setup.ts';
 import { commandLine } from '@freeharmony-sdk/lab/cli';
 
 const cli = commandLine({
   usage: [
     'usage: node packages/remote/bin/build-setup.ts --setup <setup.json> --record <record> --model <model> --label <label>',
-    '         --stage devices|activities|options|favourites|compile [--account 1] [--poll <download address>] [--commit]',
+    '         --stage devices|activities|options|favourites|steps|compile [--account 1] [--poll <download address>] [--commit]',
+    '         with --stage steps: --activity <name> [--start <steps>] [--end <steps>], steps as pause:3,KPN:7',
   ].join('\n'),
-  values: ['account', 'poll', 'setup', 'record', 'model', 'label', 'stage'],
+  values: ['account', 'poll', 'setup', 'record', 'model', 'label', 'stage', 'activity', 'start', 'end'],
   flags: ['commit'],
 });
 
@@ -90,7 +102,7 @@ const setup = JSON.parse(readFileSync(required('setup'), 'utf8')) as Setup;
 // The recipe's shape checked before anything is sent: a favourite channel written as a number, which would
 // lose a leading zero, or naming no device of the setup, is refused here rather than on the account.
 readRecipe(setup);
-if (!['devices', 'activities', 'options', 'favourites', 'compile'].includes(stage)) throw new HarvestRefusal(`--stage ${stage} is not a stage`);
+if (!['devices', 'activities', 'options', 'favourites', 'steps', 'compile'].includes(stage)) throw new HarvestRefusal(`--stage ${stage} is not a stage`);
 if (LAB === undefined) throw new HarvestRefusal('no lab: a setup files everything there');
 if (IR_ARCHIVE === undefined) throw new HarvestRefusal('no archive checkout: devices are named out of it');
 if (!/^[\w.-]+$/.test(label)) throw new HarvestRefusal(`--label ${label} is not a plain folder name`);
@@ -321,6 +333,73 @@ if (stage === 'favourites') {
   const problems = favouritesSavedProblems(before, after, deviceId, channels);
   if (problems.length > 0) throw new HarvestRefusal(`after saving: ${problems.join('; ')}`);
   console.log(`${name} holds favourites ${favouritesOnMap(after).map((one) => `${one.channel} at ${one.index}`).join(', ')}`);
+}
+
+if (stage === 'steps') {
+  const name = required('activity');
+  const start = parseSteps(cli.value('start') ?? '');
+  const end = parseSteps(cli.value('end') ?? '');
+  const listUrl = `${ACCOUNT_DIRECTOR}Account/${record}/ActivityList`;
+  const list = await session.callAt('ActivityList', listUrl, 'GET');
+  const existing = ((list.json as { Activities?: Record<string, unknown>[] } | undefined)?.Activities ?? []);
+  const named = existing.filter((one) => one['Name'] === name);
+  if (named.length !== 1) throw new HarvestRefusal(`record ${record} holds ${named.length} activities called ${name}`);
+
+  // The commands a device can send, by the record's own names for them, so a step naming a command the
+  // device does not have is refused here rather than saved and dropped by the compiler.
+  const functions = await session.callAt('FunctionList', `${ACCOUNT_DIRECTOR}Account/${record}/FunctionList`, 'GET');
+  const maps = ((functions.json as { FunctionMaps?: { FunctionGroups?: { Functions?: { CommandName?: string;
+    DeviceId?: { Value?: number } }[] }[] }[] } | undefined)?.FunctionMaps ?? []);
+  const commands = new Map<number, Set<string>>();
+  for (const one of maps.flatMap((map) => map.FunctionGroups ?? []).flatMap((group) => group.Functions ?? [])) {
+    const device = one.DeviceId?.Value;
+    if (device === undefined || one.CommandName === undefined) continue;
+    if (!commands.has(device)) commands.set(device, new Set());
+    commands.get(device)!.add(one.CommandName);
+  }
+
+  for (const step of [...start, ...end]) {
+    if (step.kind !== 'command') continue;
+    const device = held.get(step.device);
+    if (device === undefined) throw new HarvestRefusal(`no device called ${step.device} on the record`);
+    if (!commands.get(device)?.has(step.command)) {
+      throw new HarvestRefusal(`${step.device} has no command ${step.command}; it has ${[...(commands.get(device) ?? [])].join(', ')}`);
+    }
+  }
+
+  const before = named[0]!;
+  const payload = stepsPayload(
+    before,
+    record,
+    { start, end },
+    held,
+  );
+
+  // The record is the one identity the body carries; it is masked in what is printed and kept in the lab's copy.
+  const masked = JSON.stringify(payload, (key, value: unknown) => (
+    key === 'accountId' || key === 'AccountId' ? { ...(value as object), Value: '<record>' } : value), 1);
+  writeFileSync(join(dir, 'steps-payload.json'), `${JSON.stringify(payload, null, 1)}\n`);
+  console.log(`${name}: ${start.length} start and ${end.length} end steps; the request body:`);
+  console.log(masked);
+  if (!commit) {
+    console.log('dry run: one SaveActivities would be sent, filed as steps-payload.json; nothing was written');
+    process.exit(0);
+  }
+
+  expectOk('SaveActivities', await session.call('SaveActivities', ACCOUNT_DIRECTOR, payload));
+  const listed = await session.callAt('ActivityList', listUrl, 'GET');
+  const now = ((listed.json as { Activities?: Record<string, unknown>[] } | undefined)?.Activities ?? []);
+  if (now.length !== existing.length) {
+    throw new HarvestRefusal(`the record held ${existing.length} activities and holds ${now.length} after saving`);
+  }
+
+  const idOf = (activity: Record<string, unknown>) => (activity['Id'] as { Value?: number } | null)?.Value;
+  const after = now.find((one) => idOf(one) === idOf(before));
+  if (after === undefined) throw new HarvestRefusal(`${name} is not on the record after saving`);
+  const sent = (payload['activities'] as Record<string, unknown>[])[0]!;
+  const problems = stepsSavedProblems(sent, after);
+  if (problems.length > 0) throw new HarvestRefusal(`after saving: ${problems.join('; ')}`);
+  console.log(`${name} holds the steps as sent: ${JSON.stringify(after['EnterActions'])} ${JSON.stringify(after['LeaveActions'])}`);
 }
 
 if (stage === 'compile') {
