@@ -94,12 +94,18 @@ import '../../src/support/resources.node.ts';
 import {
   activities, archiveSourceAt, beginTakeover, buildFromRecipe, choiceFit, chooseByModel, codeKey, fetchDevice, finishTakeover,
   parse, payloadOf, recipe,
-  type CarriedDevice, type Container, type Recipe, type RecipeDevice, type Takeover, type TakeoverChoices,
+  type CarriedDevice, type ChoiceFit, type Container, type Recipe, type RecipeDevice, type Takeover, type TakeoverChoices,
 } from '../../src/node.ts';
 import {
   HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE, handlerSets, irBlockLength, irCarrier, irGroupCount, irGroups, irHeaderPointers,
   keycodeNumbers, taggedList,
 } from '../../src/internal.ts';
+
+/** A choice's fit where it was checked, failing the test where the device had nothing to check it by. */
+function checked(fit: ChoiceFit | 'not-checked'): ChoiceFit {
+  if (fit === 'not-checked') assert.fail('the choice was not checked');
+  return fit;
+}
 
 /** A reference setup's document, and the takeover begun from the configuration it builds to. */
 function taken(name: string) {
@@ -191,7 +197,7 @@ for (const name of ['h650-test', 'one-test']) {
 
   test(`${name}: a device held against its own definition and against every other's`, () => {
     const { document, takeover } = taken(name);
-    const fits = takeover.devices.map((device) => document.devices.map((choice) => choiceFit(device, asChoice(choice)).held));
+    const fits = takeover.devices.map((device) => document.devices.map((choice) => checked(choiceFit(device, asChoice(choice))).held));
     // Row by row the remote's device, column by column the document's: its own holds them, no other holds one.
     assert.deepEqual(fits, [
       [60, 0, 0, 0, 0, 0, 0],
@@ -202,7 +208,7 @@ for (const name of ['h650-test', 'one-test']) {
       [0, 0, 0, 0, 0, 7, 0],
       [0, 0, 0, 0, 0, 0, 54],
     ]);
-    const receiver = choiceFit(takeover.devices[2]!, asChoice(document.devices[2]!));
+    const receiver = checked(choiceFit(takeover.devices[2]!, asChoice(document.devices[2]!)));
     // The receiver's older commands are written as a pair of numbers, the code and its inverted copy, and the first of
     // the pair is the number the configuration sends: 24 of its 110 numbers are held that way.
     assert.deepEqual([receiver.held, receiver.of, receiver.missing.length], [110, 110, 0]);
@@ -386,7 +392,7 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
 
   // Each device's own definition holds every number the compile sends for it.
   assert.deepEqual(
-    takeover.devices.map((device, at) => [device.name, choiceFit(device, choices[at]!.chosen).held, device.numbers.length]),
+    takeover.devices.map((device, at) => [device.name, checked(choiceFit(device, choices[at]!.chosen)).held, device.numbers.length]),
     [['Plasma', 63, 63], ['KPN', 35, 35], ['Denon', 110, 110], ['Kodi', 59, 59], ['Sony HT', 54, 54], ['LG TV', 60, 60], ['Switch', 7, 7]],
   );
 
@@ -865,10 +871,15 @@ test('a screen the remote\'s family did not read is said not to be compared, and
 
 });
 
-test('a device that sends nothing fits every choice with 0 of 0', () => {
+test('a choice for a device that sends nothing, or whose codes spell no number, is not checked rather than none of none', () => {
   const { document } = taken('h650-test');
   const silent = { index: 0, name: 'Wii', codes: 0, numbers: [] };
-  assert.deepEqual(choiceFit(silent, asChoice(document.devices[0]!)), { held: 0, of: 0, missing: [] });
+  const unread = { index: 1, name: 'Projector', codes: 12, numbers: [] };
+  const read = { index: 2, name: 'Projector', codes: 12, numbers: ['1'] };
+  assert.deepEqual(
+    [silent, unread, read].map((device) => choiceFit(device, asChoice(document.devices[0]!))),
+    ['not-checked', 'not-checked', { held: 0, of: 1, missing: ['1'] }],
+  );
 });
 
 /** A device of a lab configuration's takeover, held against a device of the archive sample by its entry. */
@@ -888,7 +899,7 @@ async function fitOf(image: string, name: string, entry: string) {
   return {
     device,
     chosen,
-    fit: choiceFit(device, chosen),
+    fit: checked(choiceFit(device, chosen)),
   };
 
 }

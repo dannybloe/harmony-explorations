@@ -4036,19 +4036,22 @@ interface ChoiceFit {
 }
 ```
 
-How a device chosen fits the device on the remote, [`choiceFit`](#choicefit).
+How a device chosen fits the device on the remote, [`choiceFit`](#choicefit), where its codes spell numbers to check it by.
 
 ### `choiceFit`
 
 ```ts
-function choiceFit(device: TakeoverDevice, chosen: CarriedDevice): ChoiceFit
+function choiceFit(device: TakeoverDevice, chosen: CarriedDevice): ChoiceFit | 'not-checked'
 ```
 
 **A choice of device held against the remote**: of the numbers the remote's device sends, how many the chosen
 device's code set holds, and which it does not. A count and never a verdict: the archive holds ranges of near
 identical code sets, one per model of a series, so a right choice may miss a code a person taught the remote, and
-a neighbour of the right model may hold them all. An application shows the count and lets the person judge. A
-device that sends nothing fits every choice with 0 of 0.
+a neighbour of the right model may hold them all. An application shows the count and lets the person judge.
+
+**`not-checked` where there is nothing to hold the choice against**: a device whose codes spell no number, being of
+rhythms no reading reaches, and a device that sends nothing. Its own answer and never a count of none of none, which
+would read as a choice that fits; how many codes the device has is [`TakeoverDevice.codes`](#takeoverdevice).
 
 Uses [`TakeoverDevice`](#takeoverdevice), [`CarriedDevice`](#carrieddevice), [`ChoiceFit`](#choicefit-type).
 

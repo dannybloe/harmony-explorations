@@ -22,8 +22,9 @@
  * numbers**, `Magnavox 13 Bit` and `Philips 13 Bit`, is both readings, and a chosen device's keycode of either family
  * is written the same way, `keycodeKeys`, so the device holds the code under its own family's number. A code that
  * reads no way has no number and takes no part in the count. **A device may still have codes and next to no
- * number**, where its codes are of a rhythm no reading reaches. A choice for such a device is held against nothing,
- * `ChoiceFit.of` saying so, and an application says the choice could not be checked.
+ * number**, where its codes are of a rhythm no reading reaches. A choice for a device whose codes spell no number at
+ * all is held against nothing, and `choiceFit` answers `not-checked` for it rather than a count of none of none, so an
+ * application says the choice could not be checked.
  *
  * **An activity's devices are read from its start and from its keys together.** The start states the devices it
  * switches on, in the order it switches them, the input each is put on, and the devices it switches off,
@@ -533,7 +534,7 @@ function switchNumbers(c: Container, variable: number, value: number): string[] 
 
 }
 
-/** How a device chosen fits the device on the remote, `choiceFit`. */
+/** How a device chosen fits the device on the remote, `choiceFit`, where its codes spell numbers to check it by. */
 export interface ChoiceFit {
   /** How many of the numbers the remote's device sends the chosen device's code set holds. */
   readonly held: number;
@@ -568,10 +569,18 @@ function numbersOfChoice(chosen: CarriedDevice): Set<string> {
  * **A choice of device held against the remote**: of the numbers the remote's device sends, how many the chosen
  * device's code set holds, and which it does not. A count and never a verdict: the archive holds ranges of near
  * identical code sets, one per model of a series, so a right choice may miss a code a person taught the remote, and
- * a neighbour of the right model may hold them all. An application shows the count and lets the person judge. A
- * device that sends nothing fits every choice with 0 of 0.
+ * a neighbour of the right model may hold them all. An application shows the count and lets the person judge.
+ *
+ * **`not-checked` where there is nothing to hold the choice against**: a device whose codes spell no number, being of
+ * rhythms no reading reaches, and a device that sends nothing. Its own answer and never a count of none of none, which
+ * would read as a choice that fits; how many codes the device has is `TakeoverDevice.codes`.
+ *
+ * @privateRemarks
+ * Decision 51.
  */
-export function choiceFit(device: TakeoverDevice, chosen: CarriedDevice): ChoiceFit {
+export function choiceFit(device: TakeoverDevice, chosen: CarriedDevice): ChoiceFit | 'not-checked' {
+
+  if (device.numbers.length === 0) return 'not-checked';
 
   const offered = numbersOfChoice(chosen);
   const missing = device.numbers.filter((number) => !offered.has(number));
