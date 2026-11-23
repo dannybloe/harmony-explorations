@@ -1329,12 +1329,48 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    * **A device that is not found keeps its codes as they are.** The person gives it a name and, where wanted, its
      kind, and each of its commands is named after the key or the screen label it sits on. A takeover is so always
      completed, and no device is left out for not being in the archive.
-   * **A Harmony Touch's stored documents are read back after the first release, not before**, `todo.md` 14.2.3. The
+   * **A Harmony Touch's stored documents are read back before the first release**, `todo.md` 14.2.3. This said
+     after the first release<!--superseded--> until decision 51 widened the release to every model built so far
+     and held each to a backup before anything is done to it, which a Touch cannot give without that read. The
      one route that hands a stored document over changes its tag and reloads the remote's engine, was never run on a
-     unit and is refused by the request rail; opening it is a decision of its own. Until then a Touch set made with
-     Logitech's software is entered again, and a takeover covers the other models.
+     unit and is refused by the request rail; opening it is a decision of its own, decision 51.
    * **The archive over the network is read at the newest release the publisher lists**, which the FHSDK gives an
      application as a list, newest first. Where the newest gives trouble, the application offers the person an
      earlier one from that list. The measurements over the whole archive stay at the release they were made at,
      decision 42, and bind no application to it.
 
+51. <a id="d51"></a>**The first release covers every model built so far, each with the core loop on a person's own remote, and what was left open about a takeover is decided.** *Taken on 23 November 2026*, for the release held back in `todo.md` 3.2 and requirements R6, R42, R66 and R83.
+
+   * **The models are the Harmony One, 300, 350, 600, 650, 700 and Touch.** For each the core loop works on a
+     person's own remote before anything is released: what the remote holds is backed up, a setup is taken over or
+     started fresh, edited, built and written. Everything else a model lacks is listed for that model as not yet
+     there, and the release does not wait for it.
+   * **Nothing is done to a remote before what it holds is backed up, on every model.** A Harmony Touch gives its
+     stored documents back by one route alone: a resource put that names a document and carries none, after which
+     the remote hands that document up. So that request is opened on the Touch's request rail, behind the Touch's
+     two switches and a check of what the request carries, since the same request with a document is a write. It
+     is run first on the bench unit, one document at a time, each compared with what the bench holds for that unit.
+     Pictures come back by no route, so a backup of a Touch holds none.
+   * **A device of a takeover keeps what the chosen device does not know.** The person chooses a make and model;
+     every code the remote sends that the chosen device holds is taken from it, and every code it does not hold
+     stays as pulses in the document, a command named after the key or the screen label it sits on. A device that
+     is not found is the same rule with nothing matched. A code is held as pulses, the form a learned code has, and
+     never as one family's stored bytes, so a setup moves to another model with it.
+   * **A choice that could not be checked is said so.** Where the remote's codes for a device spell no number,
+     the check answers that it could not look, apart from a count, and the takeover says per device how many codes
+     came from the chosen device and how many stayed as the remote had them.
+   * **A takeover is scored by behaviour.** A configuration Logitech's software built is taken over, the document
+     built, and the two held together: per activity what its start switches and what each key and screen entry
+     sends. It runs over every such configuration held, on every model of the release.
+   * **Where Logitech's compiler puts a step of an activity's start and end is read from a compile made for it**,
+     on a test account, for a Harmony One and for one of the 600, 650 and 700, since no configuration held shows
+     one.
+   * **A sequence is written by its commands and in no other form.** The reference setups are written so and their
+     fingerprints recorded again, the built configurations shown equal byte for byte outside our record, and the
+     form by key scans leaves the document.
+   * **The contrast a Harmony Touch's background must give white text is a value of the document**, optional, at
+     least 1; left out it is the model's, which the capabilities state.
+   * **A write does not ask a Harmony 600, 650 or 700 for its sync screen.** The request is one more command on
+     the write path, for a picture, and what a remote does that never answers it is not read. An application shows
+     what a read and a write are doing instead, so every model reports a count where it has one: the 300 and 350
+     per piece of their file, the Touch per document.

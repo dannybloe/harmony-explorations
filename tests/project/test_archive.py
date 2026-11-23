@@ -110,10 +110,10 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # Repinned for decision 50, a new entry: a setup made with Logitech's software taken over with the person choosing
 # each device, a Touch's stored documents read back after the first release, and the archive over the network read at
 # its newest release. The digest before it was 5e8748c4.
-DECISIONS_DIGEST = "f80fa99e44688588c545448cdc4ece0e86cbb2c8e2c26bbe0c0c444ce9260586"
+DECISIONS_DIGEST = "e1c32501db42cac2f66e60535d5c44691414d06f194c6618a0e0b120135debc3"
 
 SECTIONS = 436
-DECISIONS = 50
+DECISIONS = 51
 
 
 def anchor_problems(findings, decisions):
