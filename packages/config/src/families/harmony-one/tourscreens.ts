@@ -72,6 +72,7 @@ import {
   describeTemplateScreens, font as fontPart, k, leftHalf, owns, picture, press, rightHalf, text, write,
 } from './screentemplate.ts';
 import { describeOneWiring } from './wiring.ts';
+import { ONE_WORDS } from './words.ts';
 
 /** The fonts the screens select, by what they draw; each is a number the configuration chose. */
 export type TourScreenFont = 'tour' | 'tourTitle' | 'tourButton' | 'tourLabel' | 'tourExit' | 'title' | 'body' | 'ok';
@@ -95,10 +96,20 @@ const TOUR_CHROME: readonly TourPart[] = [{ op: 'constant', opcode: 1, operands:
  * "Exit", the key below the screen's right, ending at x 163: 142 for its 21 pixels in English, and the blind
  * reviewer of section 412 found the Dutch compile's "Afsluiten", 53 wide, at 110, which tells the rule from a constant.
  */
-const EXIT: readonly TourPart[] = [font('tourExit'), text('Exit', { endAt: 163 }, 202)];
-/** The tour's lines, each at the margin, at the y given. */
-const lines = (...rows: readonly (readonly [string, number])[]): TourPart[] =>
-  [font('tour'), ...rows.map(([word, y]) => text(word, MARGIN, y))];
+const EXIT: readonly TourPart[] = [font('tourExit'), text(ONE_WORDS.exit, { endAt: 163 }, 202)];
+
+/**
+ * The tour's lines, each at the margin, at the heights given in order: the heights are the screen's, measured, and the
+ * words the language's, which a language's file gives in as many lines as the screen has heights, `OneWords`.
+ */
+function lines(words: readonly string[], heights: readonly number[]): TourPart[] {
+
+  if (words.length !== heights.length) throw new ScreenRecordError(`${words.length} tour lines for ${heights.length} places`);
+
+  return [font('tour'), ...words.map((word, k) => text(word, MARGIN, heights[k] as number))];
+
+}
+
 /** An arrow that turns the page: the click, the screen it enters, and the empty instruction. */
 const ARROW = owns(CLICK, ENTER, SWALLOW);
 /**
@@ -146,61 +157,54 @@ const GO_ON = owns(CLICK, ENTER);
 const TOUR: readonly TourScreen[] = [
   tour('Another Activity', ARROW, ARROW, [[ACTIVITIES, ENTER], [HELP, CLICK]],
     [[touch(50), LEAVE_TOUR], [touch(49), ENTER]],
-    [picture(3, 118), ...lines(['To select another Activity,', 39], ['simply press the Activities', 50], ['button.', 61],
-      ['Press the right arrow to', 83], ['continue.', 94]), ...EXIT]),
+    [picture(3, 118), ...lines(ONE_WORDS.tourAnotherActivity, [39, 50, 61, 83, 94]), ...EXIT]),
   tour('Help Button', SWALLOW, ARROW, [[HELP, ENTER]],
     [[touch(50), LEAVE_TOUR], [touch(49), ENTER]],
-    [picture(8, 115), ...lines(['Use the Help button if your', 45], ['Activity doesn\'t start', 56], ['properly.', 67],
-      ['Press Help now.', 89]), ...EXIT]),
+    [picture(8, 115), ...lines(ONE_WORDS.tourHelpButton, [45, 56, 67, 89]), ...EXIT]),
   tour('Selecting Watch TV', ARROW, ARROW, [[HELP, CLICK]],
     [[touch(50), LEAVE_TOUR], [touch(49), ENTER]],
-    [picture(30, 123), ...lines(['Selecting the Watch TV', 32], ['Activity turns on the', 43], ['devices you use to watch', 54],
-      ['TV.', 65], ['Press the right arrow to', 87], ['continue.', 98]), ...EXIT]),
+    [picture(30, 123), ...lines(ONE_WORDS.tourSelectingWatchTv, [32, 43, 54, 65, 87, 98]), ...EXIT]),
   tour('Display', ARROW, ARROW, [[HELP, CLICK]],
     [[touch(51), ENTER], [touch(52), LEAVE_TOUR]],
     // The two words centred on the picture's two 81 pixel buttons at x 6 and 89, "Display" of odd width.
-    [picture(7, 133), font('tourLabel'), text('Display', { in: [6, 81] }, 149), text('Aspect', { in: [89, 81] }, 149),
-      ...lines(['Look on the screen for', 43], ['functions you can\'t find', 54], ['elsewhere on the remote.', 65],
-        ['Press the right arrow to', 87], ['continue.', 98]), ...EXIT]),
+    [picture(7, 133), font('tourLabel'), text(ONE_WORDS.tourDisplayButtons[0], { in: [6, 81] }, 149),
+      text(ONE_WORDS.tourDisplayButtons[1], { in: [89, 81] }, 149), ...lines(ONE_WORDS.tourDisplay, [43, 54, 65, 87, 98]),
+      ...EXIT]),
   // The one screen that draws "Exit" first, and whose question is centred rather than at the margin.
   tour('Help Asks', ARROW, ARROW, [[HELP, CLICK]],
     [[touch(50), ENTER], [touch(48), LEAVE_TOUR]],
-    [...EXIT, picture(21, 100), ...lines(['Help asks you questions to', 32], ['get your Activity back on', 43],
-      ['track. Press the right', 54], ['arrow to continue.', 65]), centred('Is the TV on?', 135),
+    [...EXIT, picture(21, 100), ...lines(ONE_WORDS.tourHelpAsks, [32, 43, 54, 65]), centred(ONE_WORDS.tourHelpQuestion, 135),
     // "Yes" and "No" centred on the two halves of the 133 pixel picture at x 21, [21, 87) and [88, 154): "Yes" of
     // odd width, and the Dutch "Ja" and "Nee" at 47 and 110 by the same rule, the blind reviewer's.
-    font('tourLabel'), text('Yes', { in: [21, 66] }, 168), text('No', { in: [88, 66] }, 168)]),
+    font('tourLabel'), text(ONE_WORDS.yes, { in: [21, 66] }, 168), text(ONE_WORDS.no, { in: [88, 66] }, 168)]),
   tour('Activities', SWALLOW, ARROW, [[ACTIVITIES, ENTER], [HELP, CLICK]],
     [[touch(50), LEAVE_TOUR], [touch(49), ENTER]],
-    [picture(3, 118), ...lines(['The Harmony remote uses', 25], ['Activities to give you', 36], ['simple one-touch control', 47],
-      ['of your entertainment', 58], ['system.', 69], ['Press the Activities button', 91], ['now.', 102]), ...EXIT]),
+    [picture(3, 118), ...lines(ONE_WORDS.tourActivities, [25, 36, 47, 58, 69, 91, 102]), ...EXIT]),
   tour('Watch TV', SWALLOW, ARROW, [[HELP, CLICK]],
     [[touch(50), ENTER], [touch(51), LEAVE_TOUR], [touch(48), GO_ON], [touch(49), GO_ON]],
-    [picture(7, 135), font('tourButton'), text('Watch TV', 69, 151),
-      ...lines(['Activities are what you', 33], ['actually do with your', 44], ['entertainment system, like', 55],
-        ['watch TV or listen to', 66], ['music.', 77], ['Touch Watch TV now.', 99]), ...EXIT]),
+    [picture(7, 135), font('tourButton'), text(ONE_WORDS.tourWatchTvButton, 69, 151),
+      ...lines(ONE_WORDS.tourWatchTv, [33, 44, 55, 66, 77, 99]), ...EXIT]),
   // The tour's start: its enter and leave handlers are bound directly, the wiring's on list of channel 7 and
   // the off list built here.
   tour('Welcome', ARROW, SWALLOW, [[HELP, CLICK]],
     [[touch(50), GO_ON], [touch(51), ENTER], [touch(48), GO_ON], [touch(49), ENTER], [touch(52), LEAVE_TOUR]],
-    [picture(65, 137), font('tourTitle'), text('Welcome!', MARGIN, 13),
-      ...lines(['Welcome to your', 56], ['Harmony One touch-', 67], ['screen remote. Touch', 78], ['the screen to learn', 89],
-        ['more.', 100]), ...EXIT], [LIST, LIGHT_7_OFF]),
+    [picture(65, 137), font('tourTitle'), text(ONE_WORDS.tourWelcomeTitle, MARGIN, 13),
+      ...lines(ONE_WORDS.tourWelcome, [56, 67, 78, 89, 100]), ...EXIT], [LIST, LIGHT_7_OFF]),
   tour('Arrows', ARROW, ARROW, [[HELP, CLICK]],
     [[touch(50), LEAVE_TOUR], [touch(49), ENTER]],
-    [picture(7, 106), ...lines(['Use the arrow buttons on', 35], ['the sides of this screen to', 46], ['move between pages.', 57],
-      ['Press the right arrow now.', 79]), ...EXIT]),
+    [picture(7, 106), ...lines(ONE_WORDS.tourArrows, [35, 46, 57, 79]), ...EXIT]),
   tour('Off Button', SWALLOW, ARROW, [[HELP, CLICK], [OFF, ENTER]],
     [[touch(50), LEAVE_TOUR], [touch(49), ENTER]],
-    [picture(7, 15), ...lines(['To turn off your', 107], ['entertainment system,', 118], ['press the Off button.', 129],
-      ['Press the Off button to', 151], ['continue.', 162]), ...EXIT]),
+    [picture(7, 15), ...lines(ONE_WORDS.tourOffButton, [107, 118, 129, 151, 162]), ...EXIT]),
   tour('Easy', SWALLOW, ARROW, [[HELP, CLICK]],
     [[touch(50), LEAVE_TOUR]],
-    [picture(68, 148), ...lines(['It\'s that easy!', 34], ['You can now enjoy your', 56], ['entertainment system', 67],
-      ['with one-touch Activity', 78], ['control.', 89], ['Press Exit now.', 111]), ...EXIT]),
+    [picture(68, 148), ...lines(ONE_WORDS.tourEasy, [34, 56, 67, 78, 89, 111]), ...EXIT]),
 ];
 
-/** What each tour screen draws first in the tour's font, which is how `oneTourScreenModes` finds it. */
+/**
+ * What each tour screen draws first in the tour's font, which is how `oneTourScreenModes` finds it: English whatever
+ * the language, as the reader's own, since it finds Logitech's screens and ours by these.
+ */
 const TOUR_FIRST_LINES: readonly string[] = ['To select another Activity,', 'Use the Help button if your', 'Selecting the Watch TV',
   'Look on the screen for', 'Help asks you questions to', 'The Harmony remote uses', 'Activities are what you', 'Welcome to your',
   'Use the arrow buttons on', 'To turn off your', 'It\'s that easy!'];
@@ -208,7 +212,10 @@ const TOUR_FIRST_LINES: readonly string[] = ['To select another Activity,', 'Use
 // ---------------------------------------------------------------------------------------------------------
 // The Remote Assistant.
 
-/** The assistant's chrome's title, drawn twice as section 411's chromes draw theirs. */
+/**
+ * The assistant's chrome's title, drawn twice as section 411's chromes draw theirs, and its first line: English
+ * whatever the language, since `oneTourScreenModes` finds the assistant's screens by these two.
+ */
 const ASSISTANT_TITLE = 'PowerOff:';
 /** What every assistant screen draws first under its title. */
 const ASSISTANT_HEAD = 'Remote Assistant:';
@@ -244,7 +251,7 @@ function assistant(
   };
 }
 
-const OK: readonly TourPart[] = [rightHalf('OK', KEYS_Y)];
+const OK: readonly TourPart[] = [rightHalf(ONE_WORDS.ok, KEYS_Y)];
 
 /**
  * The lists below the assistant's buttons, section 418. Leaving the assistant: `1F FB01`, a comparison of the
@@ -263,7 +270,6 @@ const DEVICES_OFF_AGAIN = owns(k(BAND, 0xfb01), owns(k(0x71, 0x800d), LIST,
  * copies of the wiring's `boot.keys.2` and `boot.keys.0` of their own, and one the wiring's.
  */
 const HIDE = owns(owns(k(BAND, 0xfb02), k(0x0f, 0xffe1)), LIST, k(0x0f, 0xffe3), k(0x0f, 0xffe3), owns(k(BAND, 0xfb00), k(0x0f, 0xffe1)));
-const DEVICES_OFF = ['Ensure all your devices are', 'off.  If any devices are still on,', 'press "Help" now.'];
 
 /**
  * The five, in the order a description lists them. "Devices Off" is the one the start's ladder enters, whose OK
@@ -274,19 +280,19 @@ const DEVICES_OFF = ['Ensure all your devices are', 'off.  If any devices are st
 const assistantScreens = (onToTour: boolean): readonly TourScreen[] => [
   assistant('Hide Question', [LIGHT_5_OFF, LIGHT_7_OFF], [],
     [[touch(50), owns(CLICK, LEAVE_ASSISTANT)], [touch(49), owns(CLICK, write(3), HIDE, ENTER)]],
-    ['Do you want to hide the', 'Remote Assistant?'], [leftHalf('Yes', KEYS_Y), rightHalf('No', KEYS_Y)]),
+    ONE_WORDS.assistantHideQuestion, [leftHalf(ONE_WORDS.yes, KEYS_Y), rightHalf(ONE_WORDS.no, KEYS_Y)]),
   assistant('Hidden', [LIGHT_7_OFF], [],
     [[touch(49), owns(CLICK, LEAVE_ASSISTANT)]],
-    ['To hide the remote assistant,', 'use the software to update', 'the display settings for your', 'remote.'], OK),
+    ONE_WORDS.assistantHidden, OK),
   assistant('Welcome', [LIGHT_7_OFF], [[press(34), write(1)]],
     [[touch(49), owns(CLICK, write(1), ENTER)]],
-    ['Welcome to your remote.'], OK),
+    ONE_WORDS.assistantWelcome, OK),
   assistant('Devices Off', [LIGHT_7_OFF], [],
     [[touch(49), owns(CLICK, ENTER)]],
-    DEVICES_OFF, OK),
+    ONE_WORDS.assistantDevicesOff, OK),
   assistant('Devices Off Again', [LIGHT_7_OFF], [],
     [[touch(49), owns(CLICK, onToTour ? DEVICES_OFF_AGAIN : LEAVE_ASSISTANT)]],
-    DEVICES_OFF, OK),
+    ONE_WORDS.assistantDevicesOff, OK),
 ];
 
 /** The screens' names, in the order a description lists them: the tour's eleven, then the assistant's five. */
@@ -369,11 +375,12 @@ export function oneTourScreenModes(c: Container, layout: ContainerLayout = takeA
     }
     const titled = chromeProgram.find((one) => one.operands[0] === TITLE_AT[0] && one.operands[1] === TITLE_AT[1]);
     if (titled === undefined || words(call?.targets[0] as number)[0] !== ASSISTANT_TITLE || page[0] !== ASSISTANT_HEAD) return;
+    // Each told apart by its second line, in English: the words this reader finds Logitech's screens and ours by.
     const line = page[1];
     if (line === 'Do you want to hide the') add('Assistant Hide Question', mode);
     else if (line === 'To hide the remote assistant,') add('Assistant Hidden', mode);
     else if (line === 'Welcome to your remote.') add('Assistant Welcome', mode);
-    else if (line === DEVICES_OFF[0]) add(mode === wiring.modes['assistantDevicesOff'] ? 'Assistant Devices Off' : 'Assistant Devices Off Again', mode);
+    else if (line === 'Ensure all your devices are') add(mode === wiring.modes['assistantDevicesOff'] ? 'Assistant Devices Off' : 'Assistant Devices Off Again', mode);
   });
   if (!withAssistant) {
     const held = ONE_ASSISTANT_SCREENS.filter((name) => found.has(name));

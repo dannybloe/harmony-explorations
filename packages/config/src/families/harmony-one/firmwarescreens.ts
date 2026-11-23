@@ -67,6 +67,7 @@ import {
   CLICK, LIGHT_7_OFF, LIST, MAP, PAGE_KEYS_OFF, SET, SWALLOW, type Step as TemplateStep, TEST, k, named, owns, readStep, stepKinds, write,
   writeStep,
 } from './screentemplate.ts';
+import { ONE_WORDS } from './words.ts';
 
 const PRESS = 0x80;
 const ENTER = 0x06;
@@ -83,7 +84,7 @@ const TIMER_CANCEL = 0xea;
 const SCREEN_WIDTH = 176;
 /** Where the right hand key's "OK" is drawn. */
 const OK_AT = [124, 201] as const;
-const OK_WORD = 'OK';
+const OK_WORD = ONE_WORDS.ok;
 
 /**
  * The key codes the firmware screens bind, by scan: 52 of 1 to 55, every one but 41, 42 and 54, the 40 keypad
@@ -178,7 +179,7 @@ const SCREENS: readonly OneFirmwareScreen[] = [
     tags: [[ENTER, own(below(owns(SET, named(write(1), 'low battery variable'))), timerStart, call('light 7 on'))],
       [LEAVE, own(call('boot 3'), timerCancel, below(LIGHT_7_OFF))], 'keys', [HEADER, own(...HEADER_RUNS)]],
     // Its OK: the click and the wiring's `settle.1`, on the page list and on its copy.
-    queued: QUEUED_RUNS, second: [58, 103], lines: [['The battery level is low!', 143]], ok: true,
+    queued: QUEUED_RUNS, second: [58, 103], lines: [[ONE_WORDS.lowBatteryMessage, 143]], ok: true,
     scan49: owns(CLICK, named(LIST, 'settle 1')),
   },
   {
@@ -192,7 +193,7 @@ const SCREENS: readonly OneFirmwareScreen[] = [
       [PRESS | 2, { kind: 'below', step: usbKey(2, usbState(3), usbState(1)) }],
       [PRESS | 28, { kind: 'below', step: usbKey(3, k(0x07, 0xfffc), usbState(1)) }],
       [PRESS | 46, own(below(usbKey(1, usbState(2), usbState(1))), nop)]],
-    second: [56, 89], lines: [['USB Connected', 168]],
+    second: [56, 89], lines: [[ONE_WORDS.usbConnected, 168]],
   },
   {
     // Leaving runs the wiring's `events` and the page keys' off list.
@@ -207,10 +208,13 @@ const SCREENS: readonly OneFirmwareScreen[] = [
       [LEAVE, own(fixed(BAND, 0xfd03), call('events'), below(PAGE_KEYS_OFF))]],
     lines: [],
   },
-  ...([['updateSuccessful', 'Update Successful', 168], ['upgradeSuccess', 'Upgrade Success', 168],
-    ['updateInProgress', 'Update in progress', 168], ['learning', 'Learning...', 168],
-    ['firmwareUpgrade', 'Firmware upgrade in progress', 168]] as const).map(([id, line, y]): OneFirmwareScreen => ({
-    id, name: line, tags: [[PRESS | 47, swallow], [PRESS | 46, swallow], [ENTER, { kind: 'direct', step: timerStart }],
+  // Each named by its English line, which the language's words draw.
+  ...([['updateSuccessful', 'Update Successful', ONE_WORDS.updateSuccessful, 168],
+    ['upgradeSuccess', 'Upgrade Success', ONE_WORDS.upgradeSuccess, 168],
+    ['updateInProgress', 'Update in progress', ONE_WORDS.updateInProgress, 168],
+    ['learning', 'Learning...', ONE_WORDS.learning, 168],
+    ['firmwareUpgrade', 'Firmware upgrade in progress', ONE_WORDS.firmwareUpgrade, 168]] as const).map(([id, name, line, y]): OneFirmwareScreen => ({
+    id, name, tags: [[PRESS | 47, swallow], [PRESS | 46, swallow], [ENTER, { kind: 'direct', step: timerStart }],
       [LEAVE, { kind: 'direct', step: timerCancel }], [HEADER, own(...HEADER_RUNS)]],
     queued: QUEUED_RUNS, lines: [[line, y]],
   })),
@@ -221,8 +225,7 @@ const SCREENS: readonly OneFirmwareScreen[] = [
     tags: ['keys', [ENTER, own(timerStart, call('light 7 on'))], [LEAVE, own(timerCancel, below(LIGHT_7_OFF))], [HEADER, own(...HEADER_RUNS)],
       [TAG_0X30, own(call('lights'), nop, nop)]],
     queued: QUEUED_RUNS, second: [43, 34],
-    lines: [['Charging problem.', 125], ['Contact customer support:', 137], ['http://supportinfo.', 149],
-      ['harmonyremote.com', 161]],
+    lines: ONE_WORDS.chargingProblem.map((line, k) => [line, [125, 137, 149, 161][k] as number] as const),
     ok: true, scan49: owns(CLICK, named(MAP, 'working route map')),
   },
 ];

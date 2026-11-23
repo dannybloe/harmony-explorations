@@ -9,14 +9,9 @@
  * firmware is a fact and stays in the module that uses it, with its measurement, however arbitrary it
  * looks: a place on the screen, a font's index, an opcode, the order Logitech's compiler sorts in.
  *
- * **One kind of choice stays fixed for now, and why**, so that it is not mistaken for a fact:
- *
- * * **The words**, "Devices", "Back", the menus' titles and bottom words, "Starting", the start up
- *   screen's three lines, "Turning system off" and "Exit". They are a language, and a user's to choose.
- *   But while a configuration is a Logitech compile patched, the pages the donor brings carry Logitech's
- *   English, and several readers find a page by its words (the placeholder, a menu by its title), so a
- *   chosen language would split one remote's screens between two and blind those readers. They become a
- *   choice only where a configuration is built rather than patched, as `empty.ts` builds one.
+ * **The words are no choice either**: "Devices", "Back", the menus' titles and bottom words, "Starting", the
+ * start up screen's three lines, "Turning system off", "Exit" and the firmware screens' lines are a language,
+ * which a document states and the family holds a file of, `words.ts`, so they are not here.
  *
  * Which of our faces letters each of Logitech's sizes is not a choice: each face's rows are Logitech's,
  * measured off their sets, and the outline is fitted to them. Its weight is, `faceWeights`.

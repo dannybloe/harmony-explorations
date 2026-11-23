@@ -898,10 +898,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R94 The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters.
 
-* **Harmony One**, open, waiting on the FHSDK and its family: A document states a language and the One's list holds English alone: its build states its fixed words itself, in English, and no language file exists.
-* **Harmony 600**, open, waiting on the FHSDK and its family: A document states a language and the 600's list holds English alone: its build states its fixed words itself, in English, and no language file exists.
-* **Harmony 650**, open, waiting on the FHSDK and its family: A document states a language and the 650's list holds English alone: its build states its fixed words itself, in English, and no language file exists.
-* **Harmony 700**, open, waiting on the FHSDK and its family: A document states a language and the 700's list holds English alone: its build states its fixed words itself, in English, and no language file exists.
+* **Harmony One**, open, waiting on the FHSDK and its family: A document states a language and the One's list holds English alone: the build takes its fixed words from the family's English file, the one language file, and the words a reader finds screens by stay English beside it.
+* **Harmony 600**, open, waiting on the FHSDK and its family: A document states a language and the 600's list holds English alone: the build takes its fixed words from the family's English file, the one language file.
+* **Harmony 650**, open, waiting on the FHSDK and its family: A document states a language and the 650's list holds English alone: the build takes its fixed words from the family's English file, the one language file.
+* **Harmony 700**, open, waiting on the FHSDK and its family: A document states a language and the 700's list holds English alone: the build takes its fixed words from the family's English file, the one language file.
 * **Harmony 525**, open, waiting on the FHSDK and its family: No family serves the 525, so nothing writes its fixed words in any language.
 * **Harmony 515**, open, waiting on the FHSDK and its family: No family serves the 515, so nothing writes its fixed words in any language.
 * **Harmony 885**, open, waiting on the FHSDK and its family: A document states a language and the 885's list holds English alone; nothing writes an 885's fixed words from a language file.

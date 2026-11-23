@@ -51,52 +51,26 @@ import {
   TIMER_START, type TemplateScreen, type TemplateScreensDescribed, type TemplateScreensSpec, buildTemplateScreens,
   centred, chrome, describeTemplateScreens, font,
 } from './screentemplate.ts';
+import { ONE_WORDS } from './words.ts';
 
 /** The status code whose screen the firmware draws from a configuration, section 408; `fixedscreens.ts` builds it. */
 export const DISPLAY_TEST_CODE = 9;
 
 /**
- * Logitech's words for each status code, a line per entry, in code order: the thirty a Harmony One configuration
- * draws below "System Message: N", read off the sixteen English compiles of skin 54 and both European ones, where
- * they are the same on all eighteen. Code 16's one line holds a backslash, "Battery Trickle\Charge", drawn as one
- * text on every English compile read, which the Dutch compile's two lines for the same code suggest was meant as a line
- * break and was drawn as the character; it is reproduced as drawn.
+ * The words for each status code, a line per entry, in code order, in the language's words, `OneWords.statusLines`:
+ * the thirty a Harmony One configuration draws below "System Message: N", whose English is Logitech's, read off the
+ * sixteen English compiles of skin 54 and both European ones, where they are the same on all eighteen. Code 16's one
+ * line holds a backslash, "Battery Trickle\Charge", drawn as one text on every English compile read, which the Dutch
+ * compile's two lines for the same code suggest was meant as a line break and was drawn as the character; it is
+ * reproduced as drawn.
  */
-export const STATUS_LINES: readonly (readonly string[])[] = [
-  ['Go to Website', 'to update settings'],
-  ['USB', 'Initialization'],
-  ['Bootloader', 'Locked'],
-  ['Real Time Clock'],
-  ['IR LEDs', 'and', 'Photodiode'],
-  ['FLASH Memory', 'ID'],
-  ['FLASH Memory', 'Erase'],
-  ['FLASH Memory', 'Write'],
-  ['FLASH Memory', 'Clear'],
-  ['LCD Module', 'Failed'],
-  ['PLL Failure'],
-  ['BootRAM', 'Truncated'],
-  ['Safe Mode'],
-  ['Safe Mode', 'Requested'],
-  ['Battery Low'],
-  ['Battery Fast', 'Charge'],
-  ['Battery Trickle\\Charge'],
-  ['Battery Charge', 'Complete'],
-  ['IR Sending'],
-  ['Invalid', 'Configuration'],
-  ['Bootloader', 'Bad Image'],
-  ['Bootloader', 'Upgrade Failed'],
-  ['Battery ADC', 'Not Calibrated'],
-  ['LightSense ADC', 'Not Calibrated'],
-  ['Revision ADC', 'Not Calibrated'],
-  ['Application', 'Terminated'],
-  ['Configuration', 'Corrupted'],
-  ['Missing', 'License'],
-  ['USB Connected'],
-  ['Needs to be', 'setup.', 'Battery', 'Charging'],
-];
+export const STATUS_LINES: readonly (readonly string[])[] = ONE_WORDS.statusLines;
 
-/** The status codes a configuration holds a screen for, 0 to 29, every key of the event map on all nineteen compiles. */
-export const STATUS_CODES: readonly number[] = STATUS_LINES.map((_, code) => code);
+/**
+ * The status codes a configuration holds a screen for, 0 to 29, every key of the event map on all nineteen compiles:
+ * the remote's, so counted here rather than off a language's lines.
+ */
+export const STATUS_CODES: readonly number[] = Array.from({ length: 30 }, (_, code) => code);
 
 /** The y the lines of a status screen are centred on, and how far apart they are. */
 const BLOCK_CENTRE = 168;
@@ -117,7 +91,7 @@ export function statusScreen<F extends string>(code: number, fonts: { title: F; 
     name: `Status ${code}`,
     own: [...ARROWS, [TAG_ENTER, TIMER_START], [TAG_LEAVE, TIMER_CANCEL], [TAG_HEADER, HEADER]],
     // The chrome's count font is never selected on a screen of one page, so the title role stands in for it.
-    chrome: chrome<F>(`System Message: ${code}`, 1, { title: fonts.title, count: fonts.title }),
+    chrome: chrome<F>(ONE_WORDS.statusTitle(code), 1, { title: fonts.title, count: fonts.title }),
     pages: [{ list: [], parts }],
   };
 }

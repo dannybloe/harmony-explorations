@@ -1,0 +1,139 @@
+/**
+ * **The remote's own words on the Harmony One**, the ones a configuration of this family draws that no person gave:
+ * the menus' titles and the words of the keys below the screen, the start up screen's lines, Options and the clock
+ * pickers, the status and firmware screens, the power off help, the welcome tour and the Remote Assistant. A device's
+ * name, an activity's name and a command's label are the document's or the catalogue's and are not here.
+ *
+ * **The shape is `OneWords`, and a language is a file of that shape**: `english.ts` is the first and so far the only
+ * one, and a second is another file of the same keys, entered in `ONE_LANGUAGES`. The type holds a file to the keys,
+ * and the words a screen draws in lines at fixed places are tuples, so a translation has to say the same thing in as
+ * many lines as the screen has places for; a block a screen centres, a status screen's or an assistant screen's, takes
+ * any number of lines. Words are taken in Latin letters only, and never copied from Logitech's translations of these
+ * screens, which are theirs.
+ *
+ * **Not every fixed word is here.** A word a reader also finds a screen by, on Logitech's compiles and on ours, stays
+ * one constant beside that reader, since reading a configuration is not building one: the device lists' title
+ * "Devices" and the working screen's, "Starting" before an activity's name, the help's "PowerOff" and its two lines
+ * found by their words, the Remote Assistant's title and first line, the sensitivity levels a confirmation is named by
+ * and the clock's days.
+ *
+ * **The builders take their words from `ONE_WORDS`**, the words a build draws: English, since the build of a document
+ * stating another language is refused before anything is built. `oneWords` answers a language with its file.
+ * `test/families/harmony-one/onewords.test.ts` holds the file to the keys the builders ask, both ways.
+ *
+ * @privateRemarks
+ * R94; decision 49.
+ */
+import { ComposeError } from '../../support/refusal.ts';
+import { ONE_ENGLISH } from './english.ts';
+
+/** Lines a screen draws at fixed places, as many as it has places. */
+type Lines2 = readonly [string, string];
+type Lines4 = readonly [string, string, string, string];
+type Lines5 = readonly [string, string, string, string, string];
+type Lines6 = readonly [string, string, string, string, string, string];
+type Lines7 = readonly [string, string, string, string, string, string, string];
+
+/** The words of one language, by what each is on the remote's screens. */
+export interface OneWords {
+  /** The words of the keys below the screen, each by where it goes: to the activity menu, Options, the device list. */
+  readonly activitiesKey: string;
+  /** The left key's two lines while an activity runs, where it goes back to that activity. */
+  readonly currentActivityKey: Lines2;
+  readonly optionsKey: string;
+  readonly devicesKey: string;
+  /** A working screen's left key, where the activity has favourite channels. */
+  readonly favouritesKey: string;
+  /** The left key on the settings screens, which goes back. */
+  readonly back: string;
+  readonly ok: string;
+  readonly yes: string;
+  readonly no: string;
+  /** The welcome tour's key below the screen's right, which leaves the tour. */
+  readonly exit: string;
+  /** The activity menu's title. */
+  readonly activityMenuTitle: string;
+  /** The two lines every start up screen draws under its title. */
+  readonly startupLines: Lines2;
+  /** Options: its title and its rows. */
+  readonly optionsTitle: string;
+  readonly dateAndTime: string;
+  readonly screenSoundsOff: string;
+  readonly screenSoundsOn: string;
+  readonly screenSensitivity: string;
+  /** "Turn Remote Assistant" over "On" or "Off", one row. */
+  readonly remoteAssistant: string;
+  readonly on: string;
+  readonly off: string;
+  readonly tutorial: string;
+  /** The settings pickers' titles. */
+  readonly sensitivityTitle: string;
+  readonly yearTitle: string;
+  readonly monthTitle: string;
+  readonly dayTitle: string;
+  readonly hourTitle: string;
+  readonly minuteTitle: string;
+  readonly timeOfDayTitle: string;
+  /** A sensitivity confirmation's line above the level chosen. */
+  readonly sensitivitySet: string;
+  /** The Month picker's twelve, January first. */
+  readonly months: readonly [string, string, string, string, string, string, string, string, string, string, string, string];
+  readonly am: string;
+  readonly pm: string;
+  /** A status screen's title, by its code. */
+  readonly statusTitle: (code: number) => string;
+  /** Each status code's lines, in code order, thirty, centred as a block. */
+  readonly statusLines: readonly (readonly string[])[];
+  /** The firmware screens' lines, each at its own place. */
+  readonly lowBatteryMessage: string;
+  readonly usbConnected: string;
+  readonly updateSuccessful: string;
+  readonly upgradeSuccess: string;
+  readonly updateInProgress: string;
+  readonly learning: string;
+  readonly firmwareUpgrade: string;
+  readonly chargingProblem: Lines4;
+  /** The power off help's paragraphs, each wrapped at the questions' width, and its questions about a device. */
+  readonly helpAttempt: string;
+  readonly helpFixed: string;
+  readonly helpIfNot: string;
+  readonly helpIsOff: (device: string) => string;
+  readonly helpNowOff: (device: string) => string;
+  /** The welcome tour's screens: each one's lines at the margin, and the words drawn on its pictures. */
+  readonly tourAnotherActivity: Lines5;
+  readonly tourHelpButton: Lines4;
+  readonly tourSelectingWatchTv: Lines6;
+  readonly tourDisplay: Lines5;
+  readonly tourDisplayButtons: Lines2;
+  readonly tourHelpAsks: Lines4;
+  readonly tourHelpQuestion: string;
+  readonly tourActivities: Lines7;
+  readonly tourWatchTv: Lines6;
+  readonly tourWatchTvButton: string;
+  readonly tourWelcomeTitle: string;
+  readonly tourWelcome: Lines5;
+  readonly tourArrows: Lines4;
+  readonly tourOffButton: Lines5;
+  readonly tourEasy: Lines6;
+  /** The Remote Assistant's screens' lines under its first, each a block centred on the screen. */
+  readonly assistantHideQuestion: readonly string[];
+  readonly assistantHidden: readonly string[];
+  readonly assistantWelcome: readonly string[];
+  readonly assistantDevicesOff: readonly string[];
+}
+
+/** Every language this family's words are written in, by the code a document states it by. */
+export const ONE_LANGUAGES: Readonly<Record<string, OneWords>> = { en: ONE_ENGLISH };
+
+/** The words of `language`, refused where the family has no file for it. */
+export function oneWords(language: string): OneWords {
+
+  const words = ONE_LANGUAGES[language];
+  if (words === undefined) throw new ComposeError(`the Harmony One has no words in the language ${language}`);
+
+  return words;
+
+}
+
+/** The words the family's builders draw: English, the one language a build takes. */
+export const ONE_WORDS: OneWords = ONE_ENGLISH;

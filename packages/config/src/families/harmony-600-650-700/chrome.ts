@@ -41,6 +41,7 @@ import { ourStateColours, stateLookOf } from './statelook.ts';
 
 import { FOUR_SLOT_ITEMS, FOUR_SLOT_SCREEN_WIDTH } from './geometry.ts';
 import { OUR_LOOK_SKINS } from './backgrounds.ts';
+import { FOUR_SLOT_WORDS } from './words.ts';
 
 /*
  * ---- The screen half, arch 14 (Harmony 600, 650 and 700), section 285 ----
@@ -318,7 +319,7 @@ export const DEVICE_PAGE_BOTTOM_BAR_AT: readonly number[] = [0, 0, 0, 0, 128, 12
 export const DEVICE_PAGE_BACK_Y = 114;
 
 /** The bottom word: what the key under the display's centre does on a device page, go back. */
-export const DEVICE_PAGE_BACK_WORD = 'Back';
+export const DEVICE_PAGE_BACK_WORD = FOUR_SLOT_WORDS.devicePageBottom;
 
 /** The firmware's state variable 17, which the corner programs switch on: the sending flag, section 369, which section 317 read as the corner. */
 export const SENDING_FLAG_VARIABLE = 17;

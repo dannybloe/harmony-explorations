@@ -1,0 +1,78 @@
+/**
+ * **The remote's own words on the Harmony 600, 650 and 700**, the ones a configuration of this family draws that no
+ * person gave: the titles and bottom words of the menus and pages, the start up screen's and Off's lines, and the
+ * firmware's own screens. A device's name, an activity's name and a command's label are the document's or the
+ * catalogue's and are not here.
+ *
+ * **The shape is `FourSlotWords`, and a language is a file of that shape**: `english.ts` is the first and so far the
+ * only one, and a second is another file of the same keys, entered in `FOUR_SLOT_LANGUAGES`. The type holds a file to
+ * the keys, and the words a screen draws in lines at fixed places are tuples, so a translation has to say the same
+ * thing in as many lines as the screen has places for. Words are taken in Latin letters only, and never copied from
+ * Logitech's translations of these screens, which are theirs.
+ *
+ * **The builders take their words from `FOUR_SLOT_WORDS`**, the words a build draws: English, since the build of a
+ * document stating another language is refused before anything is built. `fourSlotWords` answers a language with its
+ * file. `test/families/harmony-600-650-700/words.test.ts` holds the file to the keys the builders ask, both ways.
+ *
+ * @privateRemarks
+ * R94; decision 49.
+ */
+import { ComposeError } from '../../support/refusal.ts';
+import { FOUR_SLOT_ENGLISH } from './english.ts';
+
+/** The words of one language, by what each is on the remote's screens. */
+export interface FourSlotWords {
+  /** An activity's start up screen's title, broken greedily onto at most two lines, `fixedLineScreenParts`. */
+  readonly startupTitle: (activity: string) => string;
+  /** The three lines every start up screen draws under its title, each centred, `STARTUP_FIXED_LINE_Y`. */
+  readonly startupLines: readonly [string, string, string];
+  /** All Off's title, drawn where a start up screen draws its own. */
+  readonly offTitle: string;
+  /** The word under the working screen's centre key, which goes to the device list. */
+  readonly workingScreenBottom: string;
+  /** The word under a device page's centre key, which goes back. */
+  readonly devicePageBottom: string;
+  /** The title of the device lists, the idle one, each activity's own and the two row one. */
+  readonly deviceListTitle: string;
+  /** The title of the activity menu. */
+  readonly activityMenuTitle: string;
+  /** The idle device list's bottom word, which goes to the activities. */
+  readonly idleDeviceListBottom: string;
+  /** An activity's own device list's bottom word and the two row list's, which go back to the activity. */
+  readonly activityDeviceListBottom: string;
+  /** The activity menu's bottom word, which goes to the device list. */
+  readonly activityMenuBottom: string;
+  /** The bottom word of the firmware screens that have one, the two placeholders and Low Battery. */
+  readonly firmwareExit: string;
+  /** The placeholder an activity key with no activity on it opens, four lines from the left edge. */
+  readonly addActivityHere: readonly [string, string, string, string];
+  /** The placeholder the menus open while there is no activity, three lines from the left edge. */
+  readonly addActivities: readonly [string, string, string];
+  /** The firmware screens' lines, each at its own place, `FIRMWARE_SCREEN_TEMPLATES`. */
+  readonly usbConnected: string;
+  readonly lowBattery: string;
+  readonly pleaseCharge: readonly [string, string];
+  readonly insertBatteries: string;
+  readonly unableToCharge: readonly [string, string];
+  readonly updateSuccessful: string;
+  readonly upgradeSuccessful: readonly [string, string];
+  readonly readyToLearn: readonly [string, string, string];
+  readonly commandReceived: readonly [string, string];
+  readonly terminateEntry: string;
+}
+
+/** Every language this family's words are written in, by the code a document states it by. */
+export const FOUR_SLOT_LANGUAGES: Readonly<Record<string, FourSlotWords>> = { en: FOUR_SLOT_ENGLISH };
+
+/** The words of `language`, refused where the family has no file for it. */
+export function fourSlotWords(language: string): FourSlotWords {
+
+  const words = FOUR_SLOT_LANGUAGES[language];
+  if (words === undefined) throw new ComposeError(`the Harmony 600, 650 and 700 have no words in the language ${language}`);
+
+  return words;
+
+}
+
+/** The words the family's builders draw: English, the one language a build takes. */
+export const FOUR_SLOT_WORDS: FourSlotWords = FOUR_SLOT_ENGLISH;

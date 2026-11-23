@@ -105,6 +105,7 @@ import {
   type TemplateScreensDescribed, type TemplateScreensSpec, buildTemplateScreens, chrome, describeTemplateScreens,
   font, leftHalf, named, owns, picture, press, rightHalf, templateNumberSlots, text,
 } from './screentemplate.ts';
+import { ONE_WORDS } from './words.ts';
 
 // ---------------------------------------------------------------------------------------------------------
 // The shape, section 420.
@@ -124,10 +125,10 @@ export const DEVICE_MODE_SCANS: readonly number[] = [
   ...Array.from({ length: 31 }, (_, k) => k + 1), 32, 33, 35, 36, 39, 40, 43, 44, 45, 48, 49, 50, 51, 52, 53,
 ];
 
-/** The words of the keys below the screen, Logitech's English on every English compile. */
-const IDLE_WORD = 'Activities';
-const RUNNING_WORDS = ['Current', 'Activity'] as const;
-const RIGHT_WORD = 'Devices';
+/** The words of the keys below the screen, in the language's words: Logitech's English on every English compile. */
+const IDLE_WORD = ONE_WORDS.activitiesKey;
+const RUNNING_WORDS = ONE_WORDS.currentActivityKey;
+const RIGHT_WORD = ONE_WORDS.devicesKey;
 /** The rows the key words sit on: one line at 202, two lines at 196 and 207. */
 const KEY_WORD_Y = 202;
 const RUNNING_WORD_Y = [196, 207] as const;

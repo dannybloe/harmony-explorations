@@ -363,7 +363,11 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 their defaults and the build's judgement of each value, in its
                                 settings.ts: harmony-one/settings.ts, harmony-600-650-700/settings.ts
                                 and harmony-touch/settings.ts, over the shared interface and the one
-                                judgement in src/families/settings.ts. src/recipe/ reads the recipe a build starts from,
+                                judgement in src/families/settings.ts. The remote's own words a
+                                build draws, those no person gave, are a language: the Harmony One's
+                                and the 600, 650 and 700's families each hold their shape in words.ts
+                                and their English in english.ts, the one language so far, decision 49.
+                                src/recipe/ reads the recipe a build starts from,
                                 docs/recipe.md, and holds the document toolkit's contract,
                                 toolkit.ts, the namespace `recipe` on the main entry: the changes,
                                 the questions and the check an application works a setup through,

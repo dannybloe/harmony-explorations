@@ -38,6 +38,7 @@ import { characterMap, referencedStringAddress } from '../../screens/text.ts';
 import { valueMaps } from '../../container/valuemap.ts';
 import { type MenuPart, menuPartsBytes } from '../../compose/screenparts.ts';
 import { FOUR_SLOT_ITEMS, FOUR_SLOT_STORED_ORDER, FOUR_SLOT_LEFT_X, FOUR_SLOT_RIGHT_END, FOUR_SLOT_LABEL_Y, TWO_ROW_LABEL_Y, FOUR_SLOT_SCREEN_WIDTH, FOUR_SLOT_ROWS, fourSlotCellAt } from './geometry.ts';
+import { FOUR_SLOT_WORDS } from './words.ts';
 
 /**
  * What a composer reads out of an arch 14 configuration before it moves anything. The chrome and the
@@ -641,10 +642,10 @@ export interface FourSlotMenu {
 
 /** A menu's title, on every page of every menu of its kind on the thirteen compiles. */
 const MENU_TITLE: Readonly<Record<FourSlotMenuKind, string>> = {
-  'idle device list': 'Devices',
-  'activity device list': 'Devices',
-  'two row device list': 'Devices',
-  'activity menu': 'Activities',
+  'idle device list': FOUR_SLOT_WORDS.deviceListTitle,
+  'activity device list': FOUR_SLOT_WORDS.deviceListTitle,
+  'two row device list': FOUR_SLOT_WORDS.deviceListTitle,
+  'activity menu': FOUR_SLOT_WORDS.activityMenuTitle,
 };
 
 /**
@@ -653,10 +654,10 @@ const MENU_TITLE: Readonly<Record<FourSlotMenuKind, string>> = {
  * menu to the device list. Every page of every menu of its kind on the thirteen compiles.
  */
 const MENU_BOTTOM_WORD: Readonly<Record<FourSlotMenuKind, string>> = {
-  'idle device list': 'Activities',
-  'activity device list': 'Activity',
-  'two row device list': 'Activity',
-  'activity menu': 'Devices',
+  'idle device list': FOUR_SLOT_WORDS.idleDeviceListBottom,
+  'activity device list': FOUR_SLOT_WORDS.activityDeviceListBottom,
+  'two row device list': FOUR_SLOT_WORDS.activityDeviceListBottom,
+  'activity menu': FOUR_SLOT_WORDS.activityMenuBottom,
 };
 
 /** Whether a menu kind lays a place out as a row of two buttons rather than as one corner. */

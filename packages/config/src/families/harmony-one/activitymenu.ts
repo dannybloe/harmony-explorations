@@ -88,6 +88,7 @@ import {
   type TemplateScreensDescribed, type TemplateScreensSpec, banded, buildTemplateScreens, chrome, describeTemplateScreens,
   font, leftHalf, named, owns, picture, press, rightHalf, templateNumberSlots, text, write,
 } from './screentemplate.ts';
+import { ONE_WORDS } from './words.ts';
 
 // ---------------------------------------------------------------------------------------------------------
 // The shape, section 419.
@@ -95,10 +96,10 @@ import {
 /** Rows to a page, the last page short: 3, 3 and 1 for seven activities, 3, 3 and 2 for eight. */
 export const ACTIVITY_MENU_ROWS = 3;
 
-/** The menu's title, the chrome's, and the words on its two keys, Logitech's English on all eighteen English compiles. */
-const TITLE = 'My Activities';
-const LEFT_WORD = 'Options';
-const RIGHT_WORD = 'Devices';
+/** The menu's title, the chrome's, and the words on its two keys, in the language's words: Logitech's English on all eighteen English compiles. */
+const TITLE = ONE_WORDS.activityMenuTitle;
+const LEFT_WORD = ONE_WORDS.optionsKey;
+const RIGHT_WORD = ONE_WORDS.devicesKey;
 /** The keys' words' row. */
 const KEY_WORD_Y = 202;
 

@@ -95,6 +95,7 @@ import {
   type TemplateScreensSpec, buildTemplateScreens, chrome, describeTemplateScreens, font as fontPart, k,
   joinLines, leftHalf, named, owns, picture, press, rightHalf, templateNumberSlots, wrapped,
 } from './screentemplate.ts';
+import { ONE_WORDS } from './words.ts';
 
 /** The fonts the screens select: the chrome's title, the questions and lines, and "Yes" and "No". */
 export type HelpScreenFont = 'title' | 'body' | 'ok';
@@ -104,7 +105,11 @@ type HelpPart = Part<HelpScreenFont>;
 type HelpScreen = TemplateScreen<HelpScreenFont>;
 const font = (which: HelpScreenFont): HelpPart => fontPart(which);
 
-/** The chrome's title on every one of these screens: the name of the state Help is pressed in. */
+/**
+ * The chrome's title on every one of these screens: the name of the state Help is pressed in. English whatever the
+ * language, as the attempt screen's first line and "Nothing to do" are, since `oneHelpScreenModes` finds the screens
+ * by these three; every other word here is the language's, `ONE_WORDS`.
+ */
 export const HELP_TITLE = 'PowerOff';
 /** The attempt screen's first line, as Logitech spells it, which is how `oneHelpScreenModes` finds it. */
 export const ATTEMPT_LINE = 'Attemping to fix the problem...';
@@ -116,9 +121,9 @@ export const ATTEMPT_LINE = 'Attemping to fix the problem...';
  * rebuild byte for byte, and in letters of other widths the paragraph flows again rather than leaving a word alone
  * on a line, as wrapping each of Logitech's lines on its own would in ours.
  */
-const ATTEMPT_TEXT = 'Keep the remote pointed to your system.';
-const FIXED = 'Did that fix the problem?';
-const IF_NOT_TEXT = 'If not, the remote will ask you questions to help correct the problem.';
+const ATTEMPT_TEXT = ONE_WORDS.helpAttempt;
+const FIXED = ONE_WORDS.helpFixed;
+const IF_NOT_TEXT = ONE_WORDS.helpIfNot;
 const IF_NOT = [FIXED, '', IF_NOT_TEXT];
 
 /** The widest a question's line is drawn, `wrapLines`' measurement. */
@@ -182,7 +187,7 @@ function question(name: string, own: readonly Entry[], no: Step, yes: Step, word
     chrome: chrome<HelpScreenFont>(HELP_TITLE, 1, { title: 'title', count: 'title' }),
     pages: [{
       list: [[NO, no], [YES, yes]],
-      parts: [{ op: 'chrome' }, font('body'), ...words, font('ok'), leftHalf('Yes', KEYS_Y), rightHalf('No', KEYS_Y),
+      parts: [{ op: 'chrome' }, font('body'), ...words, font('ok'), leftHalf(ONE_WORDS.yes, KEYS_Y), rightHalf(ONE_WORDS.no, KEYS_Y),
         picture(...QUESTION_PICTURE)],
     }],
   };
@@ -297,7 +302,7 @@ export function helpScreens(devices: readonly HelpDevice[]): HelpScreen[] {
       pages: [{
         list: [[YES, LEAVE_HELP]],
         parts: [{ op: 'chrome' }, font('body'), block([NOTHING_LINE]), font('ok'),
-          rightHalf('OK', KEYS_Y), picture(...QUESTION_PICTURE)],
+          rightHalf(ONE_WORDS.ok, KEYS_Y), picture(...QUESTION_PICTURE)],
       }],
     }];
   }
@@ -325,9 +330,9 @@ export function helpScreens(devices: readonly HelpDevice[]): HelpScreen[] {
       const sendAgain = (screen: string): Step => tap(...offLists(i, count), to(screen));
       const fixed = tap(to(own.fixed));
       return [
-        question(own.first, questionOwn(first, LEAVE_PLAIN), sendAgain(own.now), next, asked(`Is the ${name} off?`)),
-        question(own.now, questionOwn(ENTER_PLAIN, LEAVE_PLAIN), sendAgain(own.again), fixed, asked(`Now is the ${name} off?`)),
-        question(own.again, questionOwn(ENTER_PLAIN, LEAVE_PLAIN), sendAgain(own.now), fixed, asked(`Is the ${name} off?`)),
+        question(own.first, questionOwn(first, LEAVE_PLAIN), sendAgain(own.now), next, asked(ONE_WORDS.helpIsOff(name))),
+        question(own.now, questionOwn(ENTER_PLAIN, LEAVE_PLAIN), sendAgain(own.again), fixed, asked(ONE_WORDS.helpNowOff(name))),
+        question(own.again, questionOwn(ENTER_PLAIN, LEAVE_PLAIN), sendAgain(own.now), fixed, asked(ONE_WORDS.helpIsOff(name))),
         question(own.fixed, questionOwn(ENTER_PLAIN, LEAVE_PLAIN), next, LEAVE_HELP, [block([FIXED])]),
       ];
     }),

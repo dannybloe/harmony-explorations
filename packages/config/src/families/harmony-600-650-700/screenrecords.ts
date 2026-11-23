@@ -23,6 +23,7 @@ import { ACTION_LIST_INDEX_OPCODE, taggedListBytes } from '../../container/secti
 import { SCREEN_DRAW_IMAGE, SCREEN_DRAW_IMAGE_AT, type ScreenInstruction } from '../../screens/screen.ts';
 import { type PieceTarget } from '../../assembly/statetables.ts';
 import { ScreenRecordError, type RecordFrame, type RecordPlace, recordReading, type BuiltScreen, recordBuilding, withModeRecords, assertRebuilt } from '../../compose/screenrecords.ts';
+import { FOUR_SLOT_WORDS } from './words.ts';
 
 /** The three screens, in the words of section 356. */
 export type ScreenRecordKind = 'idle device list' | 'activity menu' | 'off';
@@ -32,7 +33,7 @@ export const SCREEN_RECORD_KINDS: readonly ScreenRecordKind[] = ['idle device li
  * All Off's working screen's title, drawn where a start up screen draws "Starting" and the activity, on
  * every arch 14 compile `test/families/harmony-600-650-700/screenrecords.test.ts` reads, 22 of 22. **Fitted**: every compile here is in English.
  */
-export const OFF_TITLE = 'Turning system off';
+export const OFF_TITLE = FOUR_SLOT_WORDS.offTitle;
 
 /** One row of a menu: what it enters or selects, and its label as the configuration spells it. */
 export interface ScreenMenuRow {

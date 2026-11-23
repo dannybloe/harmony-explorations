@@ -99,6 +99,7 @@ import {
 // Code 9's screen is one of the thirty status screens, whose one shape `statusscreens.ts` states (section 413), so
 // it is built through that rather than written here a second time; the code is section 408's.
 import { DISPLAY_TEST_CODE, statusScreen } from './statusscreens.ts';
+import { ONE_WORDS } from './words.ts';
 
 const FIRST_BLOCK = 48;
 const BLOCKS = 6;
@@ -120,7 +121,7 @@ const chrome = (title: string | undefined, pages: number): Part<FixedScreenFont>
 /** The word of the left key below the screen, centred on the left half, in the key font. */
 const leftKey = (...words: readonly (readonly [string, number])[]): FixedPart[] =>
   [font('key'), ...words.map(([word, y]) => text(word, { in: [0, HALF] }, y))];
-const BACK = leftKey(['Back', 202]);
+const BACK = leftKey([ONE_WORDS.back, 202]);
 
 /** The page number ending at x 18 and the "/" after it, in the count font. */
 const pageNumber = (page: number): FixedPart[] => [font('count'), text(String(page), { endAt: 18 }, 18), text('/', 18, 18)];
@@ -261,8 +262,7 @@ function clockOwn(enter: readonly Step[], field: number, single = false): Entry[
     SCAN_38, [TAG_HEADER, HEADER],
   ];
 }
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
-  'November', 'December'];
+const MONTHS: readonly string[] = ONE_WORDS.months;
 
 /**
  * A day picker of `days` days: each day writes the day and goes on to the Hour picker, and Back enters `back`, the
@@ -273,7 +273,7 @@ function dayPicker(days: number, back = 'Month'): FixedScreen {
   const items = Array.from({ length: days }, (_, d): Item => ({
     word: String(d + 1), step: owns(CLICK, setField(FIELD.day, d), k(0x07, 0xfff8), to('Hour')),
   }));
-  return picker(`Day ${days}`, 'Day', clockOwn([fieldEnter(FIELD.day), ...ENTER_LIGHTS], FIELD.day), items, GRID, 'item', back);
+  return picker(`Day ${days}`, ONE_WORDS.dayTitle, clockOwn([fieldEnter(FIELD.day), ...ENTER_LIGHTS], FIELD.day), items, GRID, 'item', back);
 }
 
 /**
@@ -289,7 +289,11 @@ export function leapYearOffered(year: number): number | undefined {
   return [year - 1, year, year + 1].find((one) => (one % 4 === 0 && one % 100 !== 0) || one % 400 === 0);
 }
 
-/** The five screen sensitivity levels in the order the picker shows them, and what each writes. */
+/**
+ * The five screen sensitivity levels in the order the picker shows them, and what each writes. The words stay English
+ * whatever the language, since each names its confirmation screen and `oneFixedScreenModes` finds a confirmation by
+ * the level it draws; every other word here is the language's, `ONE_WORDS`.
+ */
 const SENSITIVITY: readonly (readonly [string, number])[] = [
   ['Very Low', 0xf508], ['Low', 0xf50c], ['Medium', 0xf500], ['High', 0xf504], ['Very High', 0xf507]];
 
@@ -318,7 +322,10 @@ function blank(index: number, kind: 'three' | 'two', extra: boolean): FixedScree
  */
 const optionsKey = (page: number | undefined): FixedPart => ({
   op: 'switch', role: 'options key variable',
-  arms: [{ match: 0, parts: leftKey(['Activities', 202]) }, { match: 1, parts: leftKey(['Current', 196], ['Activity', 207]) }],
+  arms: [
+    { match: 0, parts: leftKey([ONE_WORDS.activitiesKey, 202]) },
+    { match: 1, parts: leftKey([ONE_WORDS.currentActivityKey[0], 196], [ONE_WORDS.currentActivityKey[1], 207]) },
+  ],
   then: page === undefined ? [] : pageNumber(page),
 });
 const row = (y: number, ...words: readonly (readonly [string, number])[]): FixedPart[] =>
@@ -354,7 +361,10 @@ const OPTIONS_ONE_PAGE_OWN: readonly Entry[] = [
 /** Screen sounds' row, which writes the button sound variable's other value through its value map. */
 const soundRow = (y: number): FixedPart => ({
   op: 'switch', role: 'options sound variable',
-  arms: [{ match: 0, parts: row(y, ['Turn Screen Sounds Off', 19]) }, { match: 1, parts: row(y, ['Turn Screen Sounds On', 19]) }],
+  arms: [
+    { match: 0, parts: row(y, [ONE_WORDS.screenSoundsOff, 19]) },
+    { match: 1, parts: row(y, [ONE_WORDS.screenSoundsOn, 19]) },
+  ],
   then: [],
 });
 
@@ -372,32 +382,35 @@ function optionsScreen(tour: boolean): FixedScreen {
     return {
       name: 'Options',
       own: [...ARROWS, ...OPTIONS_ONE_PAGE_OWN],
-      chrome: chrome('Options', 1),
+      chrome: chrome(ONE_WORDS.optionsTitle, 1),
       pages: [{
         list: [[press(48), OPTIONS_DATE], [press(49), OPTIONS_SOUND_MAP], [press(50), OPTIONS_SENSITIVITY], [press(51), OPTIONS_KEY_MAP]],
-        parts: [{ op: 'chrome' }, ...row(38, ['Date and Time', 19]),
-          { ...sounds, then: [...row(146, ['Screen Sensitivity', 19]), optionsKey(undefined)] } as FixedPart],
+        parts: [{ op: 'chrome' }, ...row(38, [ONE_WORDS.dateAndTime, 19]),
+          { ...sounds, then: [...row(146, [ONE_WORDS.screenSensitivity, 19]), optionsKey(undefined)] } as FixedPart],
       }],
     };
   }
   return {
     name: 'Options',
     own: OPTIONS_OWN,
-    chrome: chrome('Options', 2),
+    chrome: chrome(ONE_WORDS.optionsTitle, 2),
     pages: [
       {
         list: [[press(48), named(MAP, 'options assistant map')], [press(49), owns(CLICK, ASSISTANT_ON)], [press(50), OPTIONS_DATE],
           [press(51), OPTIONS_KEY_MAP]],
         parts: [{ op: 'chrome' }, {
           op: 'switch', role: 'options assistant variable',
-          arms: [{ match: 3, parts: row(38, ['Turn Remote Assistant', 13], ['On', 25]) },
-            { match: [0, 2], parts: row(38, ['Turn Remote Assistant', 13], ['Off', 25]) }],
-          then: [...row(92, ['Tutorial', 19]), picture(6, 146), text('Date and Time', { in: [6, 164] }, 165), optionsKey(1)],
+          arms: [{ match: 3, parts: row(38, [ONE_WORDS.remoteAssistant, 13], [ONE_WORDS.on, 25]) },
+            { match: [0, 2], parts: row(38, [ONE_WORDS.remoteAssistant, 13], [ONE_WORDS.off, 25]) }],
+          then: [
+            ...row(92, [ONE_WORDS.tutorial, 19]), picture(6, 146), text(ONE_WORDS.dateAndTime, { in: [6, 164] }, 165),
+            optionsKey(1),
+          ],
         }],
       },
       {
         list: [[press(48), OPTIONS_SOUND_MAP], [press(49), OPTIONS_SENSITIVITY], [press(50), OPTIONS_KEY_MAP]],
-        parts: [{ op: 'chrome' }, { ...soundRow(38), then: [...row(92, ['Screen Sensitivity', 19]), optionsKey(2)] } as FixedPart],
+        parts: [{ op: 'chrome' }, { ...soundRow(38), then: [...row(92, [ONE_WORDS.screenSensitivity, 19]), optionsKey(2)] } as FixedPart],
       },
     ],
   };
@@ -415,8 +428,8 @@ function fixedScreens(year: number, tour = true): FixedScreen[] {
     chrome: chrome(undefined, 1),
     pages: [{
       list: [[press(49), owns(CLICK, to('Options'))]],
-      parts: [{ op: 'chrome' }, font('body'), centred('Screen sensitivity is set to', 105), centred(level, 117),
-        font('ok'), text('OK', { in: [HALF, HALF] }, 201)],
+      parts: [{ op: 'chrome' }, font('body'), centred(ONE_WORDS.sensitivitySet, 105), centred(level, 117),
+        font('ok'), text(ONE_WORDS.ok, { in: [HALF, HALF] }, 201)],
     }],
   });
   const sensitivityButtons = [half(6, 38), half(89, 38), half(48, 92), half(6, 146), half(89, 146)];
@@ -430,7 +443,7 @@ function fixedScreens(year: number, tour = true): FixedScreen[] {
   // Each month's button enters the Day picker of its length; February's is 28, and 29 on the Month picker the leap
   // year's button enters, where the Year picker offers one.
   const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
-  const month = (name: string, february: number): FixedScreen => picker(name, 'Month', clockOwn([fieldEnter(FIELD.month), ...ENTER_LIGHTS], FIELD.month),
+  const month = (name: string, february: number): FixedScreen => picker(name, ONE_WORDS.monthTitle, clockOwn([fieldEnter(FIELD.month), ...ENTER_LIGHTS], FIELD.month),
     MONTHS.map((word, m) => ({ word, step: owns(CLICK, setField(FIELD.month, m), to(`Day ${m === 1 ? february : monthDays[m] as number}`)) })), GRID, 'item',
     'Year');
   // On Logitech's two European compiles, whose Year picker offers a leap year, the Day 29, 30 and 31 pickers' Back
@@ -440,12 +453,12 @@ function fixedScreens(year: number, tour = true): FixedScreen[] {
   return [
     { ...statusScreen<FixedScreenFont>(DISPLAY_TEST_CODE, { title: 'title', body: 'body' }), name: 'LCD Module Failed' },
     optionsScreen(tour),
-    picker('Screen Sensitivity', 'Screen Sensitivity',
+    picker('Screen Sensitivity', ONE_WORDS.sensitivityTitle,
       [...ARROWS, [TAG_ENTER, owns(TIMER_START, LIGHT_5_ON)], [TAG_LEAVE, owns(TIMER_CANCEL, ...LEAVE_LIGHTS)], SCAN_38, [TAG_HEADER, HEADER]],
       SENSITIVITY.map(([word, writes]) => ({ word, step: owns(CLICK, k(0x3f, writes), to(`Sensitivity ${word}`)) })), sensitivityButtons, 'item',
       'Options'),
     ...SENSITIVITY.map(([level]) => confirmation(level)),
-    picker('Year', 'Year',
+    picker('Year', ONE_WORDS.yearTitle,
       [...ARROWS,
         [TAG_ENTER, owns(TIMER_START, ...yearHead, owns(k(0x77, 3), k(BAND, 0xf776), k(0x07, 0xfff7)), LIGHT_5_ON)],
         [TAG_LEAVE, owns(TIMER_CANCEL, ...LEAVE_LIGHTS)],
@@ -455,16 +468,16 @@ function fixedScreens(year: number, tour = true): FixedScreen[] {
       [whole(38), whole(92), whole(146)], 'wide', 'Options'),
     month('Month', 28),
     dayPicker(28), dayPicker(30, longBack), dayPicker(31, longBack),
-    picker('Hour', 'Hour', clockOwn([twelve(3, 0xf4), fieldEnter(FIELD.hour), ...ENTER_LIGHTS], FIELD.hour),
+    picker('Hour', ONE_WORDS.hourTitle, clockOwn([twelve(3, 0xf4), fieldEnter(FIELD.hour), ...ENTER_LIGHTS], FIELD.hour),
       hours.map((word, h) => ({ word, step: owns(CLICK, setField(FIELD.hour, h), to('Minute')) })), GRID, 'item', 'Day 31'),
-    picker('Minute', 'Minute', clockOwn([fieldEnter(FIELD.minute), ...ENTER_LIGHTS], FIELD.minute),
+    picker('Minute', ONE_WORDS.minuteTitle, clockOwn([fieldEnter(FIELD.minute), ...ENTER_LIGHTS], FIELD.minute),
       Array.from({ length: 60 }, (_, m) => ({ word: String(m).padStart(2, '0'), step: owns(CLICK, setField(FIELD.minute, m), to('Time of Day')) })),
       GRID, 'item', 'Hour'),
     // AM and PM write 0 and 1 to a variable the configuration chose, PM moving the hour on by twelve first.
-    picker('Time of Day', 'Time of Day',
+    picker('Time of Day', ONE_WORDS.timeOfDayTitle,
       [...ARROWS, [TAG_ENTER, owns(TIMER_START, LIGHT_5_ON)], [TAG_LEAVE, owns(TIMER_CANCEL, ...LEAVE_LIGHTS)], [TAG_HEADER, HEADER]],
-      [{ word: 'AM', step: owns(CLICK, owns(SET, named(write(0), TIME_OF_DAY_VARIABLE)), k(0x07, 0xfff9), to('Options')) },
-        { word: 'PM', step: owns(CLICK, twelve(2, 0x0c), owns(SET, named(write(1), TIME_OF_DAY_VARIABLE)), k(0x07, 0xfff9), to('Options')) }],
+      [{ word: ONE_WORDS.am, step: owns(CLICK, owns(SET, named(write(0), TIME_OF_DAY_VARIABLE)), k(0x07, 0xfff9), to('Options')) },
+        { word: ONE_WORDS.pm, step: owns(CLICK, twelve(2, 0x0c), owns(SET, named(write(1), TIME_OF_DAY_VARIABLE)), k(0x07, 0xfff9), to('Options')) }],
       [half(6, 38), half(89, 38)], 'item', 'Minute'),
     blank(1, 'three', false), blank(2, 'three', false), blank(3, 'three', true),
     blank(4, 'two', false), blank(5, 'two', false), blank(6, 'two', false), blank(7, 'two', true),
@@ -578,6 +591,7 @@ export function oneFixedScreenModes(c: Container): number[] {
       if (days !== undefined) add(`Day ${days}`, mode);
       return;
     }
+    // A screen's English title, which is its name: the words this reader finds Logitech's screens and ours by.
     if (['Options', 'Screen Sensitivity', 'Year', 'Month', 'Hour', 'Minute', 'Time of Day'].includes(title)) add(title, mode);
   });
   const blanks = found.get('blank') ?? [];

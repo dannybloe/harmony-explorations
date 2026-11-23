@@ -27,7 +27,8 @@
  *   large one, at a measured height, centred except on the two placeholders, whose lines start at the
  *   left edge; and on the placeholders and Low Battery the bottom line, the bar and "Exit",
  *   `bottomLineParts`. Every word is spelled from the configuration's fonts, as section 356 spells
- *   "Turning system off", and is English, measured on 22 compiles;
+ *   "Turning system off", and is the language's, `FOUR_SLOT_WORDS`, whose English is Logitech's, measured on 22
+ *   compiles;
  * * **the lists "USB Connected" runs**, ten, one of them on the Harmony 700 only through the wiring's
  *   `usbLeave`. Every key event but three presses, and the screen's enter
  *   handler, run `key`, `[07 FFFF, usb := 1]`. The presses of scans 11, 12 and 51 each load their step,
@@ -52,8 +53,7 @@
  * opcodes, font selections, positions and words; the lists "USB Connected" runs, each written once from
  * the variable and indices above; which texts are drawn inline and which by reference to the first copy.
  *
- * Arch 14 only, the Harmony 600, 650 and 700, and English only. Read only towards hardware: the result is
- * pieces.
+ * Arch 14 only, the Harmony 600, 650 and 700. Read only towards hardware: the result is pieces.
  */
 import type { Container, Instruction } from '../../container/gspm.ts';
 import { actionListBytes } from '../../container/gspm.ts';
@@ -77,6 +77,7 @@ import type { PieceTarget } from '../../assembly/statetables.ts';
 import { FIRMWARE_SCREENS, type WiringModel, type WiringSpec, describeWiring, wiringFrontIndex } from './wiring.ts';
 import { SCREEN_DRAW_IMAGE, SCREEN_DRAW_IMAGE_AT, SCREEN_SELECT_FONT } from '../../screens/screen.ts';
 import { FOUR_SLOT_SCREEN_WIDTH } from './geometry.ts';
+import { FOUR_SLOT_WORDS } from './words.ts';
 
 /** Which of the five own key maps a firmware screen has. */
 export type FirmwareKeyMap = 'placeholder' | 'battery' | 'low battery' | 'usb' | 'none';
@@ -97,12 +98,29 @@ export interface FirmwareScreenTemplate {
 }
 
 /** The word on the bottom line of the placeholders and Low Battery, under the key at the display's centre. */
-export const FIRMWARE_EXIT_WORD = 'Exit';
+export const FIRMWARE_EXIT_WORD = FOUR_SLOT_WORDS.firmwareExit;
 
 const body = (y: number, text: string, x?: number): FirmwareLine => (x === undefined ? { text, font: 'body', y } : { text, font: 'body', y, x });
 const large = (y: number, text: string): FirmwareLine => ({ text, font: 'large', y });
 /** The placeholders draw their lines from the left edge, at x 0, on 22 of 22 compiles. */
 const LEFT = 0;
+
+/**
+ * A screen's lines in a language, each at its height in order: the heights are the screen's, measured, and the words
+ * the language's, which a language's file gives in as many lines as the screen has heights, `FourSlotWords`.
+ */
+function placed(
+  line: (y: number, text: string, x?: number) => FirmwareLine,
+  heights: readonly number[],
+  texts: readonly string[],
+  x?: number,
+): FirmwareLine[] {
+
+  if (texts.length !== heights.length) throw new ComposeError(`${texts.length} lines for ${heights.length} places`);
+
+  return texts.map((text, k) => line(heights[k] as number, text, x));
+
+}
 
 /**
  * Every firmware screen's template by its `FIRMWARE_SCREENS` name, measured on the 22 compiles of
@@ -115,26 +133,25 @@ export const FIRMWARE_SCREEN_TEMPLATES: Readonly<Record<string, FirmwareScreenTe
   frame3: { keys: 'battery', lines: [], exit: false },
   addActivityHere: {
     keys: 'placeholder', exit: true,
-    lines: [body(30, 'Use the Harmony', LEFT), body(45, 'setup software to', LEFT), body(60, 'add an Activity on', LEFT),
-      body(75, 'this button.', LEFT)],
+    lines: placed(body, [30, 45, 60, 75], FOUR_SLOT_WORDS.addActivityHere, LEFT),
   },
   addActivities: {
     keys: 'placeholder', exit: true,
-    lines: [body(30, 'Use the Harmony', LEFT), body(45, 'setup software to', LEFT), body(60, 'add Activities.', LEFT)],
+    lines: placed(body, [30, 45, 60], FOUR_SLOT_WORDS.addActivities, LEFT),
   },
-  usbConnected: { keys: 'usb', lines: [large(96, 'USB Connected')], exit: false },
-  lowBattery: { keys: 'low battery', lines: [large(5, 'Low Battery')], exit: true },
-  pleaseCharge: { keys: 'battery', lines: [large(5, 'Please charge your'), large(19, 'remote')], exit: false },
+  usbConnected: { keys: 'usb', lines: [large(96, FOUR_SLOT_WORDS.usbConnected)], exit: false },
+  lowBattery: { keys: 'low battery', lines: [large(5, FOUR_SLOT_WORDS.lowBattery)], exit: true },
+  pleaseCharge: { keys: 'battery', lines: placed(large, [5, 19], FOUR_SLOT_WORDS.pleaseCharge), exit: false },
   batteryBlank: { keys: 'battery', lines: [], exit: false },
-  insertBatteries: { keys: 'battery', lines: [body(61, 'Insert batteries')], exit: false },
-  unableToCharge: { keys: 'battery', lines: [body(61, 'Unable to charge'), body(76, 'batteries')], exit: false },
-  updateSuccessful: { keys: 'none', lines: [body(61, 'Update Successful')], exit: false },
-  upgradeSuccessful: { keys: 'none', lines: [body(61, 'Upgrade'), body(76, 'Successful')], exit: false },
+  insertBatteries: { keys: 'battery', lines: [body(61, FOUR_SLOT_WORDS.insertBatteries)], exit: false },
+  unableToCharge: { keys: 'battery', lines: placed(body, [61, 76], FOUR_SLOT_WORDS.unableToCharge), exit: false },
+  updateSuccessful: { keys: 'none', lines: [body(61, FOUR_SLOT_WORDS.updateSuccessful)], exit: false },
+  upgradeSuccessful: { keys: 'none', lines: placed(body, [61, 76], FOUR_SLOT_WORDS.upgradeSuccessful), exit: false },
   upgradeBlank: { keys: 'none', lines: [], exit: false },
-  readyToLearn: { keys: 'none', lines: [body(46, 'Ready to learn'), body(61, 'command from'), body(76, 'other remote.')], exit: false },
-  commandReceived: { keys: 'none', lines: [body(61, 'Command'), body(76, 'Received')], exit: false },
+  readyToLearn: { keys: 'none', lines: placed(body, [46, 61, 76], FOUR_SLOT_WORDS.readyToLearn), exit: false },
+  commandReceived: { keys: 'none', lines: placed(body, [61, 76], FOUR_SLOT_WORDS.commandReceived), exit: false },
   learnBlank: { keys: 'none', lines: [], exit: false },
-  terminateEntry: { keys: 'none', lines: [body(61, 'Terminate Entry')], exit: false },
+  terminateEntry: { keys: 'none', lines: [body(61, FOUR_SLOT_WORDS.terminateEntry)], exit: false },
 };
 
 /** The enter and leave handlers' tags, section 52. */

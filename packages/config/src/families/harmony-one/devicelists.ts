@@ -107,6 +107,7 @@ import {
   type BuiltTemplateScreens, type TemplateScreensDescribed, type TemplateScreensSpec, buildTemplateScreens, chrome, describeTemplateScreens,
   font, joinLines, leftHalf, named, owns, picture, press, templateNumberSlots, text, wrapLines, write,
 } from './screentemplate.ts';
+import { ONE_WORDS } from './words.ts';
 
 // ---------------------------------------------------------------------------------------------------------
 // The shape, section 424.
@@ -114,10 +115,14 @@ import {
 /** Rows to a page, the last page short. */
 export const DEVICE_LIST_ROWS = 3;
 
-/** The list's title, the chrome's, and the left key's words, Logitech's English on every English compile. */
+/**
+ * The list's title, the chrome's, and the left key's words, Logitech's English on every English compile. The title
+ * stays English here whatever the language, since `titledDeviceLists` finds the lists by it; the keys' words are the
+ * language's.
+ */
 const TITLE = 'Devices';
-const IDLE_WORD = 'Activities';
-const RUNNING_WORDS = ['Current', 'Activity'] as const;
+const IDLE_WORD = ONE_WORDS.activitiesKey;
+const RUNNING_WORDS = ONE_WORDS.currentActivityKey;
 /** The rows the left key's words sit on: one line at 202, two lines at 196 and 207. */
 const KEY_WORD_Y = 202;
 const RUNNING_WORD_Y = [196, 207] as const;

@@ -53,6 +53,7 @@ import { u24 } from '../../support/bytes.ts';
 import { FOUR_SLOT_ITEMS, FOUR_SLOT_LEFT_X, FOUR_SLOT_RIGHT_END, FOUR_SLOT_SCREEN_WIDTH, FOUR_SLOT_ROWS } from './geometry.ts';
 import type { MenuPart } from '../../compose/screenparts.ts';
 import { screenRecordModes } from './screenrecords.ts';
+import { FOUR_SLOT_WORDS } from './words.ts';
 
 /**
  * The picture a page of the arch 14 activity menu holding **one** activity draws, section 316: the
@@ -288,9 +289,7 @@ export function composeFourSlotActivityRow(
  * `h600_config` for its W.
  */
 
-/** "Starting", then the name, at y 5 and centred, 13 of 13. */
-const STARTUP_TITLE_PREFIX = 'Starting ';
-
+/** "Starting", then the name, at y 5 and centred, 13 of 13; the words are the language's, `FourSlotWords.startupTitle`. */
 export const STARTUP_TITLE_Y = 5;
 
 /**
@@ -335,12 +334,12 @@ export function startupTitleYs(c: Container): readonly [number, number] {
  * every compile here draws them in English, so what a remote set to another language draws is not known,
  * and the places are measured for a start up font 14 high only, which `startupParts` refuses otherwise.
  */
-const STARTUP_FIXED_LINES: readonly string[] = ['Please keep the', 'remote pointed at', 'your system'];
+const STARTUP_FIXED_LINES: readonly string[] = FOUR_SLOT_WORDS.startupLines;
 
 export const STARTUP_FIXED_LINE_Y: readonly number[] = [82, 96, 110];
 
 /** The word under the working screen's centre key, which goes to the device list, section 290. */
-const WORKING_SCREEN_WORD = 'Devices';
+const WORKING_SCREEN_WORD = FOUR_SLOT_WORDS.workingScreenBottom;
 
 /**
  * The base slot 14 records keyed by the activity, found by their keys and what their cases queue: every
@@ -663,7 +662,7 @@ function ourStartupLook(c: Container): { readonly picture: number; readonly font
  * fixed lines, each centred, and the end. A title that does not fit two lines is refused.
  */
 function startupParts(c: Container, chrome: ActivityScreenChrome, label: string): MenuPart[] {
-  return fixedLineScreenParts(c, chrome.startupPicture, chrome.startupFont, STARTUP_TITLE_PREFIX + label);
+  return fixedLineScreenParts(c, chrome.startupPicture, chrome.startupFont, FOUR_SLOT_WORDS.startupTitle(label));
 }
 
 /**
@@ -682,7 +681,7 @@ export function fourSlotStartupRefusal(c: Container, label: string): string | un
       c,
       'picture' in startup ? startup.picture : startup.startupPicture,
       'font' in startup ? startup.font : startup.startupFont,
-      STARTUP_TITLE_PREFIX + label,
+      FOUR_SLOT_WORDS.startupTitle(label),
     );
 
     return undefined;

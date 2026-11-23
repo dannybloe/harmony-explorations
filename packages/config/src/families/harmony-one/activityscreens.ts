@@ -89,6 +89,7 @@ import {
   type TemplateScreensDescribed, type TemplateScreensSpec, buildTemplateScreens, centred, chrome, describeTemplateScreens,
   font, leftHalf, n, named, owns, picture, press, rightHalf, RUN, text,
 } from './screentemplate.ts';
+import { ONE_WORDS } from './words.ts';
 
 // ---------------------------------------------------------------------------------------------------------
 // The shape, section 423.
@@ -109,16 +110,27 @@ export const STARTUP_TAGS: readonly number[] = [
 /** The 52 presses of a start up screen, each bound to a list of three empty instructions. */
 const STARTUP_KEYS: readonly number[] = STARTUP_TAGS.filter((tag) => tag >= 0x80);
 
-/** The start up screen's title, "Starting" and the name, centred on this row; its two fixed lines and theirs. */
+/**
+ * The start up screen's title, "Starting" and the name, centred on this row; its two fixed lines, in the language's
+ * words, and their rows. "Starting" stays English whatever the language, since `readStartup` reads an activity's name
+ * off the title after it.
+ */
 export const STARTUP_TITLE_WORD = 'Starting';
 export const STARTUP_TITLE_Y = 124;
-export const STARTUP_LINES: readonly (readonly [string, number])[] = [['Keep the remote pointed at', 179], ['your system.', 191]];
+export const STARTUP_LINES: readonly (readonly [string, number])[] = [
+  [ONE_WORDS.startupLines[0], 179],
+  [ONE_WORDS.startupLines[1], 191],
+];
 /** The picture of the remote's signal, drawn by the start up screen's chrome, and the type's icon, by its page. */
 export const SIGNAL_AT: readonly [number, number] = [57, 33];
 export const ICON_AT: readonly [number, number] = [57, 67];
 
-/** The words of the keys below a working screen, Logitech's English on every English compile, and their row. */
-export const FAVOURITES_WORD = 'Favorites';
+/**
+ * The words of the keys below a working screen, Logitech's English on every English compile, and their row. Favorites
+ * is the language's; Devices stays English whatever the language, since `activityscreen.ts`' `devicesFont` finds the font it
+ * is drawn in by the word.
+ */
+export const FAVOURITES_WORD = ONE_WORDS.favouritesKey;
 export const DEVICES_WORD = 'Devices';
 export const KEY_WORD_Y = 202;
 
