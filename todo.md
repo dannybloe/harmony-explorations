@@ -235,6 +235,9 @@ R62 to R67. What the remote tells the application about itself.
 - [ ] 11.2 Read the battery before writing to a remote, and refuse or warn when it is too low; a threshold per model is a guess until measured, and a remote that is about 3 V fresh and reads under 2 V is likely too low (R65)
   - [ ] 11.2.1 The read has been sent to the Harmony 650 only, 2860 mV against 2.92 V on a meter (section 340); whether the One, 600 and 700 answer the same way is unchecked, and the Harmony 525 refuses it
 - [ ] 11.3 MyHarmony's sync changes the Harmony 650's screen to a USB logo with arrows around it while it writes, and ours leave the plain USB logo: find in MyHarmony's sync code which command does that, and whether a write should send it too (R66)
+  - [x] 11.3.1 Which command: the start update request, `WRITE_MISC` selector `0x0A` with entry point 5, sent before the cache drop in Logitech's write template for the Harmony 700 and the 515; read in the Harmony 650's 0.2 and the 700's 2.8 firmware it queues entry 5 of the configuration's leading list, which enters the mode whose one picture is the USB logo with arrows, and acknowledges once that has run; the Harmony One's firmware does nothing with the selector. No template for the 650's or the 600's own skin is in the lab, and it was never sent from here
+  - [ ] 11.3.2 The reading landed in the reference: `reference/usb-protocol/commands.md`, the 600, 650 and 700's `usb.md`, and which leading list entry each of the five entry points starts; the modes our wiring names by their neighbours renamed after what starts them
+  - [ ] 11.3.3 Whether a write sends it: a decision, since it is a new command on the write path with a rail and an architecture list of its own; it gets no reply from a remote whose configuration is not running and then leaves the remote in USB mode until a restart, so only before the first erase, with a timeout, and nothing after a timeout but the restart
 
 ## 12. Firmware
 
