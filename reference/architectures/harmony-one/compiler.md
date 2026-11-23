@@ -579,7 +579,11 @@ compiles[^s337]; a configuration that omits it still sends, so it is a conventio
 demand[^s337b]. What the tone costs a send is [the action language](../../config-format/actions.md#0x75-sounds-a-tone).
 A screen binding's send is also more often a **one block copy**, whose once block opens with its
 device's delay between devices, 500 or 1000 ms on the One, where a two block record opens with 50 ms: 148 of one
-compile's 241 screen sends against 23 of its 377 key sends[^s337]. **A device page's row, a `0x7F` binding, runs
+compile's 241 screen sends against 23 of its 377 key sends[^s337]. **So a device holds more records than it
+has commands**: a set top box whose catalogue code set states 36 numbers holds 57 records in one compile, 39 two
+block key records, three of them stored twice, 17 one block copies, each word for word its key record's first
+block after a silence of 500 ms where the key record's is 50 ms, one of them stored twice, and the one code a
+person taught the remote[^r-one-records-per-command]. **A device page's row, a `0x7F` binding, runs
 a list that opens with the click**, on 3545 of 3545 rows over the nineteen: `{0x75 0x0FCA, 0x7F list}` on 3495,
 the click and a `0x72` on 50. The One family's device page wraps every row whose list does not already open
 with a click that way, and an activity screen's pad, which clicks itself, calls the command under the device
@@ -890,6 +894,7 @@ described there.
 [^s279]: Measured in configurations. [Section 279](../../../docs/findings.md#s279)
 [^s416]: Measured in configurations. [Section 416](../../../docs/findings.md#s416)
 [^s337]: Measured in configurations. [Section 337](../../../docs/findings.md#s337)
+[^r-one-records-per-command]: Measured in configurations. The 57 records of a `Kreatel IP 22 Bit` set top box in a Harmony One compile of Logitech's, each read as a number through the rhythm table and held against the device's catalogue code set of 38 commands, two pairs of which share a keycode: 40 records with a held block, the 39 of the box holding 36 numbers and the one the person taught, and 17 without, each of whose first block after its opening silence is word for word the first block of the key record of its number; four of the 57 are byte for byte another record of the group. A second compile of the same box holds 59, 31 with a held block and 28 without.
 [^s337b]: Measured on a unit. [Section 337](../../../docs/findings.md#s337)
 [^s404]: Measured in configurations. [Section 404](../../../docs/findings.md#s404)
 [^s358]: Measured in configurations. [Section 358](../../../docs/findings.md#s358)

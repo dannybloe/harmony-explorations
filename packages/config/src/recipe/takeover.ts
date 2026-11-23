@@ -13,12 +13,16 @@
  * but "does this one".
  *
  * **What a code's number is.** A configuration holds a code as the rhythm its lamp blinks, and the reader of that
- * rhythm gives the number it spells, `irFrame`. The archive writes the same number inside a command's keycode. Both
- * are compared as `codeKey` writes them, since the archive pads a number to whole nibbles and the reader does not. A
- * code whose rhythm the reader does not take as a frame has no number and takes no part in the count. **A device may
- * have codes and next to no number**: in the configurations Logitech's software built that were tried, one device of
- * four or five had 51 or 59 codes and one number or none. A choice for such a device is held against nothing,
- * `ChoiceFit.of` saying so, and an application says the choice could not be checked.
+ * rhythm gives the number it spells, `recordNumber`: the frame reader's for a code whose bit is the length of a flash
+ * or a pause, and the rhythm table's for a biphase code, whose bit is where the flash sits in its cell. The archive
+ * writes the same number inside a command's keycode, and a code a keycode states two numbers for reads as the
+ * first, the one its press starts with. Both are compared as `codeKey` writes them, since the archive pads a number
+ * to whole nibbles and the reader does not. A code that reads as neither has no number and takes no part in the
+ * count. **A device may still have codes and next to no number**, where its codes are of a kind neither reading
+ * reaches: a biphase frame holding a cell of double width, as an RC-6 frame does, a code of two parts with a separator
+ * inside it, or a code of a family whose rhythm another family shares at the other polarity, `biphaseNumber`. A
+ * choice for such a device is held against nothing, `ChoiceFit.of` saying so, and an application says the choice
+ * could not be checked.
  *
  * **An activity's devices are read from its start and from its keys together.** The start states the devices it
  * switches on, in the order it switches them, the input each is put on, and the devices it switches off,
@@ -54,7 +58,7 @@ import type { Container } from '../container/gspm.ts';
 import { deviceScreenItems, type DeviceScreenItem } from '../compose/activityroles.ts';
 import { familyOf } from '../families/registry.ts';
 import { irGroups } from '../infrared/ir.ts';
-import { irFrame } from '../infrared/irframe.ts';
+import { recordNumber } from '../infrared/stated.ts';
 import { SEND_INFRARED } from '../inventory/instructions.ts';
 import { activities, devices, type InfraredCode, infraredCodesPerList } from '../inventory/inventory.ts';
 import { actionListSteps, activityStartWrites } from '../inventory/activities.ts';
@@ -76,7 +80,7 @@ export interface TakeoverDevice {
   readonly codes: number;
   /**
    * The numbers its codes spell, each once, as `codeKey` writes one: what a choice of device is held against. Fewer
-   * than `codes` where two codes spell one number or a code's rhythm is not read as a frame; empty for a device that
+   * than `codes` where two codes spell one number or a code reads as no number, `recordNumber`; empty for a device that
    * sends nothing.
    */
   readonly numbers: readonly string[];
@@ -134,7 +138,7 @@ export interface TakeoverActivity {
 
 /**
  * One step of what a key or a screen entry runs, in order: a code, by the device it goes to, a `TakeoverDevice.index`,
- * and the number it spells, either absent where the device is not found or the code does not read as a frame; or a
+ * and the number it spells, either absent where the device is not found or the code reads as no number; or a
  * wait of its own, in tenths of a second, a sequence's pause.
  *
  * **A pause is one wait however many devices it names**: a sequence's pause writes the wait once per device of the
@@ -250,8 +254,8 @@ export function beginTakeover(c: Container): Takeover {
     if (one.group !== undefined) {
       indexOfGroup.set(one.group, index);
       for (const address of groups[one.group]?.addresses ?? []) {
-        const frame = irFrame(c, address);
-        if (frame !== undefined) numbers.add(codeKey(frame.value.toString(16)));
+        const number = numberOf(c, address);
+        if (number !== undefined) numbers.add(number);
       }
     }
 
@@ -270,10 +274,10 @@ export function beginTakeover(c: Container): Takeover {
   const codeStep = (code: InfraredCode): TakeoverStep => {
     const device = indexOfGroup.get(code.group);
     const address = groups[code.group]?.addresses[code.code];
-    const frame = address === undefined ? undefined : irFrame(c, address);
+    const number = numberOf(c, address);
     return {
       ...(device === undefined ? {} : { device }),
-      ...(frame === undefined ? {} : { number: codeKey(frame.value.toString(16)) }),
+      ...(number === undefined ? {} : { number }),
     };
   };
 
@@ -394,10 +398,10 @@ export function beginTakeover(c: Container): Takeover {
     for (const code of one.sends) {
       const at = indexOfGroup.get(code.group);
       const address = groups[code.group]?.addresses[code.code];
-      const frame = address === undefined ? undefined : irFrame(c, address);
-      if (at === undefined || frame === undefined) continue;
+      const number = numberOf(c, address);
+      if (at === undefined || number === undefined) continue;
       if (!sent.has(at)) sent.set(at, new Set());
-      sent.get(at)!.add(codeKey(frame.value.toString(16)));
+      sent.get(at)!.add(number);
     }
 
     const keys: TakeoverKey[] = one.keys.map((key) => {
@@ -503,8 +507,8 @@ function switchNumbers(c: Container, variable: number, value: number): string[] 
       for (const instruction of lists[operand] ?? []) run(instruction.opcode, instruction.operand, seen, depth + 1);
     } else if (opcode === SEND_INFRARED) {
       const address = groups[operand >>> 8]?.addresses[operand & 0xff];
-      const frame = address === undefined ? undefined : irFrame(c, address);
-      if (frame !== undefined) numbers.add(codeKey(frame.value.toString(16)));
+      const number = numberOf(c, address);
+      if (number !== undefined) numbers.add(number);
     }
 
   };
@@ -536,6 +540,18 @@ export interface ChoiceFit {
   readonly of: number;
   /** The numbers the chosen device's code set does not hold, as `TakeoverDevice.numbers` writes them. */
   readonly missing: readonly string[];
+}
+
+/**
+ * The number the code at `address` spells, as `codeKey` writes one, `recordNumber`; undefined where there is no code
+ * there or it reads as no number.
+ */
+function numberOf(c: Container, address: number | undefined): string | undefined {
+
+  const value = address === undefined ? undefined : recordNumber(c, address);
+
+  return value === undefined ? undefined : codeKey(value.toString(16));
+
 }
 
 /** Every number a carried device's commands spell, as `codeKey` writes one. */

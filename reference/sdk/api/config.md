@@ -4261,7 +4261,7 @@ interface TakeoverDevice {
   readonly codes: number;
   /**
    * The numbers its codes spell, each once, as `codeKey` writes one: what a choice of device is held against. Fewer
-   * than `codes` where two codes spell one number or a code's rhythm is not read as a frame; empty for a device that
+   * than `codes` where two codes spell one number or a code reads as no number, `recordNumber`; empty for a device that
    * sends nothing.
    */
   readonly numbers: readonly string[];
@@ -4439,7 +4439,7 @@ type TakeoverStep =
 ```
 
 One step of what a key or a screen entry runs, in order: a code, by the device it goes to, a [`TakeoverDevice.index`](#takeoverdevice),
-and the number it spells, either absent where the device is not found or the code does not read as a frame; or a
+and the number it spells, either absent where the device is not found or the code reads as no number; or a
 wait of its own, in tenths of a second, a sequence's pause.
 
 **A pause is one wait however many devices it names**: a sequence's pause writes the wait once per device of the

@@ -52,9 +52,11 @@
  *   a takeover of a Harmony 885's configuration gives `'not-read'`.
  * * **An activity's extra steps on Logitech's compile of a Harmony One**, a record of another setup on another account
  *   whose TV kijken was given the same three steps: the takeover reads them and no other activity's, each command as a
- *   code to the box with no number, since no code of that box but one in that compile reads as a number, so a finished
- *   document cannot name the command and leaves the start and the end out, each said. What the compile sends is not the
- *   same as ours either: a one block copy of the box's key's record opening with a silence, at a quantity of 2, where
+ *   code to the box with the number its keycode states first. The box is the archive's Motorola vip 1853, whose codes
+ *   are `Kreatel IP 22 Bit`, a biphase family, read through the rhythm table, `recordNumber`; chosen as that device,
+ *   it holds 36 of the box's 37 numbers, the 37th a code a person taught the remote, and the finished document names
+ *   both commands, the box's 7 at the start and its 3 at the end, and leaves neither out. What the compile sends is not
+ *   the same as ours: a one block copy of the box's key's record opening with a silence, at a quantity of 2, where
  *   ours calls the key's own list, as our Harmony One sequences do.
  * * **The same steps of our own Harmony One build**, with a pause after the end's command too, which Logitech's software
  *   does not offer: built, taken over and finished, the document states them and leaves nothing, and built and taken
@@ -75,11 +77,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { require_, skipUnless, slow } from '@freeharmony-sdk/lab';
+import {
+  IR_ARCHIVE_SAMPLE, needing, require_, skipUnless, skipWithoutIrArchiveSample, slow,
+} from '@freeharmony-sdk/lab';
 
 import '../../src/support/resources.node.ts';
 import {
-  activities, beginTakeover, buildFromRecipe, choiceFit, chooseByModel, codeKey, finishTakeover, parse, payloadOf, recipe,
+  activities, archiveSourceAt, beginTakeover, buildFromRecipe, choiceFit, chooseByModel, codeKey, fetchDevice, finishTakeover,
+  parse, payloadOf, recipe,
   type CarriedDevice, type Container, type Recipe, type RecipeDevice, type Takeover, type TakeoverChoices,
 } from '../../src/node.ts';
 import {
@@ -611,36 +616,58 @@ function finishedAs(document: Recipe, from: Takeover) {
 
 }
 
-test('Logitech\'s compile of a Harmony One whose activity pauses and sends a command at its start and sends one at its end: the takeover reads the steps, and the box\'s codes, read as no number, leave both out of the document', skipUnless('one_steps_config'), () => {
+test('Logitech\'s compile of a Harmony One whose activity pauses and sends a command at its start and sends one at its end: the takeover reads the steps with the box\'s numbers, and with the box chosen as its catalogue device the document names both commands', needing(skipUnless('one_steps_config'), skipWithoutIrArchiveSample()), async () => {
 
   const compiled = parse(payloadOf(require_('one_steps_config')));
   const takeover = beginTakeover(compiled);
   const box = takeover.devices.find((one) => one.name === 'KPN')!.index;
 
-  // Read off the compile: TV kijken's pause of three seconds and a code to the box at its start, a code to the box at
-  // its end, neither code read as a number; the six other activities hold none.
+  // Read off the compile: TV kijken's pause of three seconds and the box's 7 at its start, the box's 3 at its end, each
+  // by the number its keycode states first; the six other activities hold none.
   assert.deepEqual(takeover.activities.map((one) => [one.name, one.start, one.end]), [
     ['Kodi kijken', [], []],
     ['LG WebOS', [], []],
     ['Bluetooth', [], []],
-    ['TV kijken', [{ pause: 30 }, { device: box }], [{ device: box }]],
+    ['TV kijken', [{ pause: 30 }, { device: box, number: '12800e' }], [{ device: box, number: '128006' }]],
     ['PlayStation 3', [], []],
     ['HDMI Extra', [], []],
     ['Heos/Spotify', [], []],
   ]);
 
-  // Finished with TV kijken's three devices chosen as the test setup's of the same names: a step whose code reads as no
-  // number names no command of any device, so the start and the end are each left out whole and said to be.
+  // The box is the archive's Motorola vip 1853: its code set holds every number the box's codes read as but one, the
+  // code a person taught the remote, which is no command of the catalogue's.
+  const sources = [archiveSourceAt(IR_ARCHIVE_SAMPLE as string)];
+  const vip = await fetchDevice(sources, {
+    source: 'archive',
+    entry: 'Motorola/vip_1853',
+    manufacturer: 'Motorola',
+    model: 'vip 1853',
+    match: 1,
+  });
+  assert.deepEqual(choiceFit(takeover.devices[box]!, vip), {
+    held: 36,
+    of: 37,
+    missing: ['2a4c028e34b8'],
+  });
+
+  // Finished with TV kijken's other two devices chosen as the test setup's of the same names and the box as the vip
+  // 1853: the start and the end name the box's commands, and neither is left out.
   const { document } = taken('one-test');
-  const named = { ...document, devices: document.devices.map((one) => (one.name === 'LG TV' ? { ...one, name: 'TV' } : one)) };
+  const named = {
+    ...document,
+    devices: document.devices.map((one) => {
+      if (one.name === 'LG TV') return { ...one, name: 'TV' };
+      if (one.name === 'KPN') return { ...one, device: vip.entry, definition: vip.definition };
+      return one;
+    }),
+  };
   const finished = finishedAs(named, takeover);
-  const tv = takeover.activities.find((one) => one.name === 'TV kijken')!.index;
-  assert.deepEqual(finished.left.filter((one) => one.left === 'steps-left-out'), [
-    { left: 'steps-left-out', activity: tv, when: 'start' },
-    { left: 'steps-left-out', activity: tv, when: 'end' },
-  ]);
+  assert.deepEqual(finished.left.filter((one) => one.left === 'steps-left-out'), []);
   const stated = finished.document.activities.find((one) => one.name === 'TV kijken')!;
-  assert.deepEqual([stated.start, stated.end], [undefined, undefined]);
+  assert.deepEqual([stated.start, stated.end], [
+    [{ pause: 30 }, { device: 'KPN', command: '7' }],
+    [{ device: 'KPN', command: '3' }],
+  ]);
 
 });
 

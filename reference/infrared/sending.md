@@ -29,7 +29,10 @@ chosen devices, where their service states 3 for each.[^s258] The values measure
 Dividing is what makes it a device's count rather than a family's spelling: a family sending a frame and
 its complement stores six copies and two, and one sending a single frame stores three and one, and both
 are three sends.[^s258] **A family whose definition states an intro section of a different code word**
-holds one copy more than the count, the intro: `Kreatel IP 22 Bit`.[^s348]
+holds one copy more than the count, the intro: `Kreatel IP 22 Bit`.[^s348] There the intro is the
+number a command's keycode states first and every copy after it, the held block's too, the number it states
+second, as the family's definition has its start sequence send the one and its repeat sequence the
+other.[^r-kreatel-intro]
 
 **The count is stated twice outside the file, and both agree with the ratio**:[^s258] `pressMinimumRepeats`
 on 39 of the 684 protocol definitions in Logitech's catalogue, values 0, 1 and 3; and `PressMinRepeats`
@@ -291,6 +294,7 @@ spelled and placed, not what value an account gives it, which stays inferred.[^u
 [^s258]: Measured in configurations. [Section 258](../../docs/findings.md#s258)
 [^s127]: Measured in configurations. [Section 127](../../docs/findings.md#s127)
 [^s348]: Measured in configurations. [Section 348](../../docs/findings.md#s348)
+[^r-kreatel-intro]: Measured in configurations. Every record of a `Kreatel IP 22 Bit` set top box in two of Logitech's Harmony One compiles, 56 and 58 records, each of its blocks cut at its gaps and every frame read through the rhythm table, held against the box's catalogue code set: the first frame of the first block is the number one of its commands' keycodes states first, and every later frame of the first block and the held block's one frame the number the same keycode states second; the family's definition in Logitech's catalogue states its start sequence as the first value and its repeat sequence as the second.
 [^s258b]: Stated by Logitech, by their service. [Section 258](../../docs/findings.md#s258)
 [^s228]: Stated by Logitech, in their catalogue. [Section 228](../../docs/findings.md#s228)
 [^s350]: Measured in configurations. [Section 350](../../docs/findings.md#s350)

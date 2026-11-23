@@ -15,11 +15,29 @@
  * **Where it stops is where the evidence stops.** A record holds the frame several times over with gaps
  * between the copies, and none of that follows from the bits, 140 distinct shapes across the corpus. So
  * this returns the frame and a caller that wants a whole block still has to decide the rest.
+ *
+ * **And back.** A biphase code's number cannot be read off its durations without its family's lead in and polarity,
+ * which are this table's, so `recordNumber` and `biphaseNumber` read a stored code's number through the same rows and
+ * the same encoder a build of the code goes through: one derivation for the reading and the building.
  */
-import { pulsesOfBiphaseFrame, pulsesOfBlock, pulsesOfCellFrame, pulsesOfFrame, pulsesOfLongToggle,
+import type { Container } from '../container/gspm.ts';
+import { irBlockWords, irCarrier, irHeaderPointers } from './ir.ts';
+import { pulsesOfWords } from './irda.ts';
+import {
+  GAP_US,
+  biphaseFrames,
+  irFrame,
+  pulsesOfBiphaseFrame,
+  pulsesOfBlock,
+  pulsesOfCellFrame,
+  pulsesOfFrame,
+  pulsesOfLongToggle,
   pulsesOfQuad,
-  type BiphaseTimings, type CellTimings, type FrameTimings, type Pulse }
-  from './irframe.ts';
+  type BiphaseTimings,
+  type CellTimings,
+  type FrameTimings,
+  type Pulse,
+} from './irframe.ts';
 import { PROTOCOLS, type StatedProtocol } from './protocols.ts';
 import { SEGMENT_LENGTHS } from './segmentlengths.ts';
 
@@ -479,6 +497,114 @@ export function pulsesOfStatedRow(entry: StatedProtocol, bits: number, value: bi
   const timings: FrameTimings = closing === undefined ? base : { ...base, closing };
   if (timings.carries === 'mark' && timings.closing === undefined) return undefined;
   return pulsesOfFrame(timings, bits, value);
+}
+
+/**
+ * **The number a record's code states, as Logitech's catalogue writes it inside a keycode**, or `undefined` where
+ * nothing here reads one: what a code read off a configuration is held against a catalogue device by.
+ *
+ * Two readers, tried in turn. A code whose bit is the length of a flash or a pause is read by `irFrame`, as it always
+ * was. A code whose bit is where the flash sits in its cell, a biphase family's, is read by `biphaseNumber` through the
+ * rhythm table. No record reads both ways, `reference/infrared/frames.md`, so the order decides nothing.
+ */
+export function recordNumber(c: Container, record: number): bigint | undefined {
+
+  const frame = irFrame(c, record);
+
+  if (frame !== undefined) return frame.value;
+
+  const first = irHeaderPointers(c, record)[0];
+  const words = first === undefined ? undefined : irBlockWords(c, first);
+  const carrier = irCarrier(c, record);
+
+  if (words === undefined || carrier === undefined) return undefined;
+
+  return biphaseNumber(pulsesOfWords(words), carrier.periodNs);
+
+}
+
+/**
+ * **The number a biphase frame states, read back through the rhythm table's own encoder**: the value at which a
+ * biphase row of the record's carrier renders the frame word for word, or `undefined` where no row does or where two
+ * rows render it as two different numbers.
+ *
+ * **Why the reader alone is not enough.** `biphaseFrames` reads the cells from where the half cells start, so it
+ * cannot tell a family's lead in from its payload, nor which half of a cell is a set bit: on `Kreatel IP 22 Bit` it
+ * hands back 23 bits, the lead in pair read as a leading set bit, and on `Philips RC5 13 Bit Toggle` and
+ * `Microsoft 30 Bit` the complement of the number, since those families take a mark in the second half for a set
+ * bit. Both are things the family states, and the table holds them per row: the lead in as the intervals a record
+ * stores and the polarity as `setIsMark`. So the width is what the frame has room for once the row's lead in is
+ * taken off, the value is the reading turned the row's way up and cut to that width, and the row's own encoder,
+ * `pulsesOfBiphaseFrame`, has to give the frame back exactly, interval for interval, up to the gap that ends it.
+ * That last check is what makes it a reading and not a guess: a row whose lead in or half cell is not the record's
+ * renders something else, and a code cut short at a separator inside it, as a `Philips RC5Ex` code's two parts are,
+ * does not end where the rendering does.
+ *
+ * **Two rows of one rhythm that read the frame as two numbers give none.** `Magnavox 13 Bit` and `Philips 13 Bit`
+ * share their half cell, their lead in and their carrier and differ only in which half is a set bit, so a code of
+ * either renders under both, at complementary numbers. Which one a code is, is the catalogue's to say, as with
+ * `irFrame` refusing a record that reads under both of its conventions.
+ *
+ * `train` is a block's words as pulses, unmerged, since a biphase frame stores each half cell as a word of its own
+ * and the encoder writes them that way; a leading gap is skipped as the reader skips it.
+ */
+export function biphaseNumber(train: readonly Pulse[], periodNs: number): bigint | undefined {
+
+  const frame = biphaseFrameRegion(train);
+  const readings = biphaseFrames(train);
+  const found = new Set<bigint>();
+
+  for (const row of PROTOCOLS) {
+
+    const timings = row.periodNs === periodNs ? biphaseOf(row) : undefined;
+
+    if (timings === undefined) continue;
+
+    // The cells are what is left of the frame once the row's lead in is taken off, two intervals to a cell.
+    const cells = frame.length - timings.lead.length;
+
+    if (cells <= 0 || cells % 2 !== 0) continue;
+
+    const bits = cells / 2;
+    const mask = (1n << BigInt(bits)) - 1n;
+
+    for (const reading of readings) {
+
+      if (reading.bits < bits) continue;
+
+      const value = (timings.setIsMark ? reading.value : ~reading.value) & mask;
+      const rendered = pulsesOfBiphaseFrame(timings, bits, value);
+      const same = rendered.every((one, at) => one.mark === frame[at]!.mark && one.us === frame[at]!.us);
+
+      if (same) found.add(value);
+
+    }
+
+  }
+
+  return found.size === 1 ? [...found][0] : undefined;
+
+}
+
+/**
+ * The intervals of a block's first frame, as the biphase reader takes them: from the first interval after a leading
+ * gap up to the first gap, or the zero word that closes a block, or the end.
+ */
+function biphaseFrameRegion(train: readonly Pulse[]): Pulse[] {
+
+  const out: Pulse[] = [];
+
+  for (const one of train) {
+    if (one.us <= 1) break;
+    if (one.us > GAP_US) {
+      if (out.length === 0) continue;
+      break;
+    }
+    out.push(one);
+  }
+
+  return out;
+
 }
 
 /**

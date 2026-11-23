@@ -181,6 +181,23 @@ give exactly one, and no record reads both as a biphase frame and as a pulse dis
 for byte.[^s266] `Microsoft 30 Bit` reads the polarity the other way up, which is RC-6's own
 convention.[^s266]
 
+**A biphase record's number is read through the rhythm table**, because the two things the reader cannot
+tell, where the payload starts and which half is a set bit, are what the table states per family: the lead
+in as the intervals a record stores, and the polarity.[^t-recordnumber] The width is what the frame has
+room for once the family's lead in is taken off, the value is the reading turned the family's way up and
+cut to that width, and the family's own encoder has to give the frame back interval for interval, up to
+the gap that ends it. Over Logitech's compiles of a Harmony One holding a `Kreatel IP 22 Bit` set top box
+and a `Microsoft 30 Bit` media player, every biphase record reads as a number the device's catalogue code
+set states first: the box's are exactly the 36 numbers of its code set, and the player's exactly the 54 of
+its own.[^t-recordnumber] `recordNumber` in `stated.ts` reads a record either way, and it is what a takeover
+holds a chosen catalogue device against.
+
+**Three kinds of biphase code still read as no number.**[^t-recordnumber] Two families that share one
+rhythm and differ only in polarity, `Magnavox 13 Bit` and `Philips 13 Bit`, render a code alike as two
+complementary numbers, and which family it is, is the catalogue's to say. A frame holding a cell of double
+width, as RC-6's trailer bit is, is not cells of one width. And a code sent in two parts with a separator
+inside it, as `Philips RC5Ex` states its codes, ends somewhere the rendering of one part does not.
+
 **A biphase reading must reach the end of the frame region**, which is what stops the reader answering
 for a code that is not biphase.[^s163] A `Sony 12 Bit` frame's durations are 600, 1200 and 2400, all whole
 multiples of 600, so it passes the half cell test and can yield a run of eight or more valid pairs by
@@ -253,6 +270,7 @@ off a stored train instead of off a definition.[^s231]
 [^s170]: Measured in configurations. [Section 170](../../docs/findings.md#s170)
 [^s167]: Measured in configurations. [Section 167](../../docs/findings.md#s167)
 [^s162]: Measured in configurations. [Section 162](../../docs/findings.md#s162)
+[^t-recordnumber]: Measured in configurations. [The test](../../packages/config/test/infrared/recordnumber.test.ts)
 [^s166]: Measured in configurations. [Section 166](../../docs/findings.md#s166)
 [^s168]: Measured in configurations. [Section 168](../../docs/findings.md#s168)
 [^s169]: Measured in configurations. [Section 169](../../docs/findings.md#s169)
