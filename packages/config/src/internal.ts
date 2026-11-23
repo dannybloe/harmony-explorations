@@ -60,6 +60,8 @@ export * from './container/coverage.ts';
 export * from './screens/screencategories.ts';
 export * from './container/emit.ts';
 export * from './edit/edit.ts';
+// A device's power keys in device mode pointed at the long press version its configuration holds.
+export * from './edit/longpress.ts';
 // What the codec asks its loader for.
 export * from './support/resources.ts';
 // A Harmony Touch's setup file of the earlier form, decision 43, one namespace: read and built for the converter and

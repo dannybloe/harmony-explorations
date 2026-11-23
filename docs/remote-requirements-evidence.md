@@ -194,7 +194,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R14 Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held.
 
-* **Harmony One**, open, waiting on the FHSDK and its family: Catalogue power composes, but a power code that must be held is not composed or tested for the One.
+* **Harmony One**, open, waiting on the FHSDK and its family: Catalogue power composes, a power code that must be held included, and device mode's power keys send that held code too; it has not been heard on the One.
 * **Harmony 600**, open, waiting on the FHSDK: Keeping a device on ran on the 600; no power, always on, extra power steps and a held power code are not offered.
 * **Harmony 650**, open, waiting on the FHSDK: The held power code ran on the 650; keep on, always on and no power have no test note, and no power is not offered.
 * **Harmony 700**, open, waiting on the FHSDK: One key, two keys, kept on and a held power code ran on the 700; no power and always on were not shown.

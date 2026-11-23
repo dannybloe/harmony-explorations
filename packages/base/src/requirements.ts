@@ -507,7 +507,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     8: open(SHARED_FAMILY, 'Nothing reads back what was changed on the One itself, such as its Options settings, so no change is detected or kept.'),
     10: open(SHARED_FAMILY, 'Catalogue devices compose and were heard, but no code set version can be chosen and inputs chosen through a menu are refused.'),
     11: open(FAMILY, 'Nothing learns on a One, so a device the catalogue lacks cannot be built from taught commands.'),
-    14: open(SHARED_FAMILY, 'Catalogue power composes, but a power code that must be held is not composed or tested for the One.'),
+    14: open(SHARED_FAMILY, 'Catalogue power composes, a power code that must be held included, and device mode\'s power keys send that held code too; it has not been heard on the One.'),
     15: open(SHARED_FAMILY, 'Direct inputs come from the catalogue; how a device changes inputs cannot be set, and inputs through a menu are refused. The toolkit keeps a person\'s inputs in a recipe, which no build reads yet.'),
     16: open(SHARED, 'A power on delay was edited and written to the spare; other delays and a return to defaults are not offered.'),
     17: open(SHARED, 'Repeats follow the catalogue\'s count; nothing lets a repeat count be set.'),

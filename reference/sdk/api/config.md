@@ -290,6 +290,8 @@ choices, so it is not asked for there.
 
 The edits a configuration takes without changing its length, and the stamp a save gives it.
 
+A device's power keys in device mode pointed at the long press version its configuration holds, and the long press versions read off it.
+
 ### `applyEdits`
 
 ```ts
@@ -443,6 +445,137 @@ MyHarmony sync of the Harmony 650 stamped 14:32:27 and the remote was read at 14
 same day, so that stamp was within two minutes of UTC and could not have been the local time of
 the computer that synced it, two hours later. Other Logitech stamps sit an hour or more from UTC either way, so no
 single zone explains all of them. This stays local until the remote's own display says otherwise.
+
+### `LongPressDirection`
+
+```ts
+type LongPressDirection =
+  | 'on'
+  | 'off'
+  | 'toggle';
+```
+
+Which way a long press version switches its device: on, off, or both, a toggle.
+
+### `LongPressVersion`
+
+```ts
+interface LongPressVersion {
+  /** The device, as its power variable's name spells it. */
+  readonly device: string;
+  /** The device's infrared group. */
+  readonly group: number;
+  /** The long press version's record in the group. */
+  readonly record: number;
+  readonly direction: LongPressDirection;
+  /** How many frames it holds, `blockCopies`. */
+  readonly frames: number;
+  /** The ordinary presses of the same code: the group's records with a held block whose frames it cycles. */
+  readonly presses: readonly number[];
+  /** How many frames one ordinary press holds, the most of `presses`. */
+  readonly pressFrames: number;
+  /**
+   * The records the other direction of the switch sends that carry the same code as a press of their own, which
+   * makes the short press that direction's power key; empty for a toggle.
+   */
+  readonly otherDirection: readonly number[];
+}
+```
+
+A power step a configuration sends as a long press version, read off the configuration alone.
+
+Uses [`LongPressDirection`](#longpressdirection).
+
+### `longPressVersions`
+
+```ts
+function longPressVersions(c: Container): LongPressVersion[]
+```
+
+**Every power step the configuration sends as a long press version**, by its device: the records a device's
+power variable's transitions send, each with one block, no held or tail block, and the frames of an ordinary press
+of its own group cycled to more than that press holds. A record both directions send is a toggle's. A device whose
+power steps are its presses without their lead in has none, and neither has a long press version whose code no
+ordinary press of its group carries, since then no key of the device sends its short press.
+
+Generic over the configurations it reads: the transitions, the action lists and the infrared records read alike
+on every architecture `deviceVariables` and [`irGroups`](#irgroups) read, and it was measured on Logitech's compiles for the
+Harmony One, the Harmony 600, 650 and 700 and the Harmony 880 and 885, and on the Harmony 300 and 350's.
+
+Uses [`Container`](#container), [`LongPressVersion`](#longpressversion).
+
+### `pointPowerKeysAtLongPress`
+
+```ts
+function pointPowerKeysAtLongPress(c: Container): PowerKeysPointed
+```
+
+**Point each device's device mode power keys at the long press version the configuration already holds**, a
+configuration read off a remote or any other: for every long press version [`longPressVersions`](#longpressversions) finds, the
+device mode screen keys of its device whose own send list sends the ordinary press alone get that send's record
+changed to the long press version. The edits are returned for [`applyEdits`](#applyedits) or [`saveEdits`](#saveedits), with what changed
+and what was left and why; a configuration with no such key gives no edits, and so does one already pointed.
+
+Refused, as an [`EditError`](#editerror), on a configuration whose family states no [`Family.longPressPowerKeys`](config-types.md#family), naming the
+family or, where none serves it, its architecture. A key is left, and reported, where its code is a hard key's,
+where two ordinary presses carry it, where the other direction sends it as a press, where its list is not the
+family's send shape, and where anything but this device's screen keys runs its list.
+
+Uses [`Container`](#container), [`PowerKeysPointed`](#powerkeyspointed).
+
+### `PowerKeyLeft`
+
+```ts
+interface PowerKeyLeft {
+  readonly device: string;
+  readonly group: number;
+  readonly direction: LongPressDirection;
+  /** The key concerned, where the reason is about one key. */
+  readonly scan?: number;
+  readonly reason: string;
+}
+```
+
+A long press version whose keys are left as they are, with why.
+
+Uses [`LongPressDirection`](#longpressdirection).
+
+### `PowerKeyPointed`
+
+```ts
+interface PowerKeyPointed {
+  readonly device: string;
+  readonly group: number;
+  readonly direction: LongPressDirection;
+  /** The key: its page, an index into `modePages`, and its scan code. */
+  readonly page: number;
+  readonly scan: number;
+  /** The send list the key reaches, its own or the one its own calls, whose send changes. */
+  readonly list: number;
+  /** The record it sent, the ordinary press, and the one it sends now, the long press version. */
+  readonly from: number;
+  readonly to: number;
+}
+```
+
+A device mode screen key pointed at a long press version.
+
+Uses [`LongPressDirection`](#longpressdirection).
+
+### `PowerKeysPointed`
+
+```ts
+interface PowerKeysPointed {
+  /** The same length edits, for `applyEdits` or `saveEdits`; empty where nothing is to change. */
+  readonly edits: Edit[];
+  readonly pointed: readonly PowerKeyPointed[];
+  readonly left: readonly PowerKeyLeft[];
+}
+```
+
+What [`pointPowerKeysAtLongPress`](#pointpowerkeysatlongpress) would change and what it leaves.
+
+Uses [`Edit`](#edit), [`PowerKeyPointed`](#powerkeypointed), [`PowerKeyLeft`](#powerkeyleft).
 
 ### `saveEdits`
 

@@ -97,6 +97,16 @@ export {
   timestampEdit,
 } from './edit/edit.ts';
 export type { Edit, EditReport, IntroductionTour } from './edit/edit.ts';
+// A device's power keys in device mode pointed at the long press version its configuration holds, and the long press
+// versions read off it.
+export { longPressVersions, pointPowerKeysAtLongPress } from './edit/longpress.ts';
+export type {
+  LongPressDirection,
+  LongPressVersion,
+  PowerKeyLeft,
+  PowerKeyPointed,
+  PowerKeysPointed,
+} from './edit/longpress.ts';
 
 // Building: the recipe a build starts from, the document an application holds for one remote. A build chooses the
 // family that builds for the recipe's model, of either kind: a compiled family writes one configuration file, a

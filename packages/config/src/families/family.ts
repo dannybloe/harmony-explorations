@@ -476,6 +476,19 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * delay as a stored setting, `setPowerOnDelayVariable`.
    */
   powerOnDelayCopies?(c: Container, group: number): readonly { readonly list: number; readonly at: number }[];
+  /**
+   * **Whether a device mode's power keys can be pointed at the long press version the configuration holds**,
+   * `pointPowerKeysAtLongPress`: stated where the family's configurations were read for it, a device's power commands
+   * found on its device mode's screen, each screen key running a send list of the family's own shape,
+   * `SendShape.sendLists`, which the edit changes in place. True on the Harmony One's family and the Harmony 600, 650
+   * and 700's, whose compiles by Logitech were read for it. Absent elsewhere, and then the edit refuses: the Harmony
+   * 300 and 350 have no device mode screen, their power key running the device's power switch, and the Harmony 880
+   * and 885's one compile with a long press version holds no ordinary press of its code, so nothing there was read.
+   *
+   * @privateRemarks
+   * R14.
+   */
+  readonly longPressPowerKeys?: true;
   /** The commands a mode's pages show, page by page in this family's item order, with each one's drawn label. */
   screenItems(c: Container, mode: number): DeviceScreenItem[];
   /** Whether an item is drawn the way this family draws a command called `name`. */

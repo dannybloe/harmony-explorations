@@ -52,6 +52,9 @@ export const ONE: Family<OneChoices> = {
   // every record built from the command, its own, its power step and its input step; this family's sequences send the
   // record a command's key sends, `ONE_SENDS.sequenceRecords`, so a lead in reaches a sequence too.
   buildsSending: ONE_SENDING,
+  // A device's power keys pointed at the long press version a configuration read off a remote holds, R14: its power
+  // commands are on its device mode's screen, each key running a send and its quantity, as on this family's compiles.
+  longPressPowerKeys: true,
   // The places, the commands carried and the default maps, decision 43, derived by the functions the build runs.
   maps: ONE_MAPS,
   stateTables: ONE_STATE_TABLES,
