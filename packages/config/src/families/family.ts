@@ -478,6 +478,20 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsSending?: readonly RecipeSendingValue[];
   /**
+   * **Whether the family's build from a recipe builds a command's code held as pulses**, version 2's
+   * `RecipeLearnedCode`: a record of the code's carrier with its runs as its blocks, word for word, the toggled group
+   * as the record's second group, built by the shared composer of a catalogue device's records,
+   * `CatalogueDeviceRequest.learned`, over the catalogue's code of the same name or beside the catalogue's commands.
+   * True on the Harmony One's, the Harmony 600, 650 and 700's and the Harmony 300 and 350's, whose builds compose
+   * their devices through that composer. Absent where the build does not, and then every route refuses a document
+   * stating one as not built, `VERSION_TWO`. How such a command is sent, `RecipeSending`, is not built on it: the
+   * record is the code as stated. The question is the registry's, `buildsLearnedCodes`.
+   *
+   * @privateRemarks
+   * R19; decision 51.
+   */
+  readonly buildsLearnedCodes?: true;
+  /**
    * The family's maps, `maps.ts`: the model's places, the commands it carries for a device, and the
    * default maps of a device and of an activity, which `resolveMaps` puts the document's choices over for the build and
    * the questions alike. The same interface as a document family's, so a key is asked the same way of every model.

@@ -51,6 +51,7 @@
  * six for a Harmony 350 and one for a Harmony 300, given its own activity's devices again and compared with what
  * Logitech wrote.
  */
+import type { ComposeLearned } from '../../shared/infrared.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { catalogueDevicePlan, type CommandSending } from '../../compose/composecatalogue.ts';
 import { type Container, type Instruction, parse } from '../../container/gspm.ts';
@@ -102,6 +103,8 @@ export interface NoScreenActivityDevice {
    * made of a command carries the count its own record does. R89.
    */
   readonly sending?: Readonly<Record<string, CommandSending>>;
+  /** The device's codes held as pulses, by command name, `CatalogueDeviceRequest.learned`, handed to every plan of its records. */
+  readonly learned?: Readonly<Record<string, ComposeLearned>>;
 }
 
 export interface NoScreenActivityRequest {
@@ -153,6 +156,7 @@ function inputOf(c: Container, archive: CatalogueSource, device: NoScreenActivit
   const planned = catalogueDevicePlan(c, archive, {
     manufacturer: device.manufacturer, model: device.model, label: device.name, full: true, inputs: true,
     ...(device.sending === undefined ? {} : { sending: device.sending }),
+    ...(device.learned === undefined ? {} : { learned: device.learned }),
   });
   const input = planned.plan?.input;
   if (input === undefined) throw new ComposeError(`${device.manufacturer} ${device.model} has no input to choose`);
@@ -269,6 +273,7 @@ export function composeNoScreenActivity(c: Container, archive: CatalogueSource, 
     const planned = catalogueDevicePlan(current, archive, {
       manufacturer: one.device.manufacturer!, model: one.device.model!, label: one.device.name, full: true, inputs: true,
       ...(one.device.sending === undefined ? {} : { sending: one.device.sending }),
+      ...(one.device.learned === undefined ? {} : { learned: one.device.learned }),
     });
     const commands = one.plan.commands.map((name) => planned.device.commands[commandIndex(planned.commandNames, name)]!);
     const codes: number[] = [];

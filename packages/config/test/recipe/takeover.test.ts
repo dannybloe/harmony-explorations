@@ -20,7 +20,7 @@
  *   device's, none is. **That zero is the control**: the count tells a right choice from a wrong one.
  * * The seventh, the receiver, holds 86 of its 110: the count is a count and no verdict, which is why an application
  *   shows it and the person judges. Which 24 its definition lacks is not gone into here.
- * * A device that sends nothing fits every choice with 0 of 0.
+ * * A choice for a device that sends nothing, or whose codes spell no number, is not checked rather than 0 of 0.
  * * Finished, `finishTakeover`, with each device's own definition chosen and each activity's kind given, the document
  *   holds the devices and the activities of the document the configuration was built from: every activity's devices
  *   in order, each input by name and each role, and every activity's screen, its one entry that runs several codes as
@@ -28,8 +28,12 @@
  *   each said to be assumed, and the roles are still the document's.
  * * A screen a person chose otherwise, built and taken over, comes back whole and in order; a screen the remote's
  *   family did not read is said not to be compared, and one the remote has none of is left as the build gives it.
- * * A device with no choice is left out with every use of it, and an input the chosen device lists otherwise is said
- *   to be uncertain or not named; each is in what the takeover says it left.
+ * * A device with no device chosen is kept on the codes the remote stored, decision 51: its 120 codes 112 commands of
+ *   its own, a code stored twice being one, its power and its nineteen inputs named from what the activities' starts
+ *   send it, and a key sending one of its codes stating the command by the key's word. Where none of its codes could be
+ *   kept it is left out with every use of it, and a code the device chosen lacks that could not be kept is said to be,
+ *   with the screen entries that sent it. An input the chosen device lists otherwise is said to be uncertain or not
+ *   named; each is in what the takeover says it left. `takeoverkept.test.ts` builds what is kept and takes it over again.
  *
  * * **On a configuration Logitech's software built**, its compile of the same test setup for a Harmony 650, read from
  *   the lab: with the setup's devices chosen by name and each activity's kind given, the document's activities are
@@ -55,7 +59,7 @@
  *   code to the box with the number its keycode states first. The box is the archive's Motorola vip 1853, whose codes
  *   are `Kreatel IP 22 Bit`, a biphase family, read through the rhythm table, `recordKey`; chosen as that device,
  *   it holds 36 of the box's 37 numbers, the 37th a code a person taught the remote, and the finished document names
- *   both commands, the box's 7 at the start and its 3 at the end, and leaves neither out. What the compile sends is not
+ *   both commands, the box's 7 at the start and its 3 at the end, and leaves neither out; the code taught is kept. What the compile sends is not
  *   the same as ours: a one block copy of the box's key's record opening with a silence, at a quantity of 2, where
  *   ours calls the key's own list, as our Harmony One sequences do.
  * * **The same steps of our own Harmony One build**, with a pause after the end's command too, which Logitech's software
@@ -323,7 +327,7 @@ for (const name of ['h650-test', 'one-test']) {
   });
 }
 
-test('a device no choice is made for is left out, with every use of it, and said to be', () => {
+test('a device no device is chosen for is kept on the codes the remote stored, with every use of it, named from what the configuration shows', () => {
 
   const { document, takeover } = taken('h650-test');
 
@@ -334,13 +338,82 @@ test('a device no choice is made for is left out, with every use of it, and said
     activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
   });
 
+  // Nothing is left out: every code of the receiver is kept, and every other device's comes from its own definition.
+  assert.deepEqual(finished.left, []);
+  assert.deepEqual(finished.devices.map((one) => [one.fromChosen, one.kept, one.notKept]), [
+    [65, 0, 0], [65, 0, 0], ['none-chosen', 120, 0], [41, 0, 0], [60, 0, 0], [12, 0, 0], [57, 0, 0],
+  ]);
+  assert.deepEqual(finished.document.devices.map((one) => one.name), ['LG TV', 'Plasma', 'Denon', 'KPN', 'Kodi', 'Switch', 'Sony HT']);
+
+  // Its definition is the configuration's, with no command of a codeset: its 120 codes are 112 commands of its own,
+  // a code the build stored twice being one, each held as pulses from the configuration.
+  const receiver = finished.document.devices[2]!;
+  assert.equal(receiver.definition?.source, 'configuration');
+  assert.equal(receiver.definition?.commands.length, 0);
+  const own = Object.values(receiver.commands ?? {});
+  assert.equal(own.length, 112);
+  assert.ok(own.every((one) => one.code !== undefined && 'learned' in one.code && one.code.source === 'configuration'));
+
+  // Its power and inputs by what the activities' starts send it: an on and an off, and nineteen inputs each reached by
+  // one code; the two activities using it put it on the first and the eleventh.
+  const record = receiver.definition!.record as { power: unknown; inputs: { list: { name: string; commands: string[] }[] } };
+  assert.deepEqual(record.power, { type: 'discrete', on: ['PowerOn'], off: ['PowerOff'] });
+  assert.equal(record.inputs.list.length, 19);
+  assert.ok(record.inputs.list.every((one, at) => one.name === `Input ${at + 1}` && one.commands.join() === one.name));
+  assert.deepEqual(
+    statedActivities(finished.document).map((one) => one.devices.find((device) => device.device === 'Denon')?.input),
+    ['Input 1', 'Input 11', undefined, undefined, undefined],
+  );
+
+  // A key sending one of its codes names the command kept, by the key's word.
+  assert.deepEqual(finished.document.activities[0]!.keys, [{ key: 'VolumeMute', action: { device: 'Denon', command: 'VolumeMute' } }]);
+
+  assert.deepEqual(recipe.check(finished.document), []);
+
+});
+
+test('a code that could not be kept is said to be: the device left out where nothing was chosen for it, the code alone where the device chosen lacks it', () => {
+
+  const { document, takeover } = taken('h650-test');
+
+  // The receiver's and the box's codes as a configuration whose records come back no way would give them: numbers, no
+  // runs. The box is chosen with its Teletext taken out of its definition, so its code is one the box lacks.
+  const unkept = (index: number) => ({
+    ...takeover.devices[index]!,
+    stored: takeover.devices[index]!.stored.map(({ kept: _, ...rest }) => rest),
+  });
+  const altered: Takeover = {
+    ...takeover,
+    devices: takeover.devices.map((one) => (one.index === 2 || one.index === 3 ? unkept(one.index) : one)),
+  };
+  const box = asChoice(document.devices[3]!);
+  const lacking: CarriedDevice = {
+    ...box,
+    definition: { ...box.definition, commands: box.definition.commands.filter((one) => one.name !== 'Teletext') },
+  };
+  const teletext = takeover.devices[3]!.stored.findIndex((one) => one.label === 'Teletext');
+
+  const finished = finishTakeover(altered, {
+    model: document.model,
+    devices: document.devices.flatMap((device, index) => {
+      if (index === 2) return [];
+      return [{ device: index, chosen: index === 3 ? lacking : asChoice(device) }];
+    }),
+    activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
+  });
+
   assert.deepEqual(finished.left, [
     { left: 'device-left-out', device: 2 },
+    { left: 'code-not-kept', device: 3, code: teletext },
     { left: 'activity-device-left-out', activity: 0, device: 2 },
     { left: 'activity-device-left-out', activity: 1, device: 2 },
+    { left: 'screen-entry-left-out', activity: 0, entry: 0, label: 'Teletext' },
+    { left: 'screen-entry-left-out', activity: 4, entry: 0, label: 'Teletext' },
   ]);
   assert.deepEqual(finished.document.devices.map((one) => one.name), ['LG TV', 'Plasma', 'KPN', 'Kodi', 'Switch', 'Sony HT']);
-  assert.deepEqual(statedActivities(finished.document)[0]!.devices.map((one) => one.device), ['LG TV', 'KPN']);
+  assert.deepEqual(finished.devices.map((one) => [one.device, one.fromChosen, one.kept, one.notKept]), [
+    [0, 65, 0, 0], [1, 65, 0, 0], [3, 40, 0, 1], [4, 60, 0, 0], [5, 12, 0, 0], [6, 57, 0, 0],
+  ]);
 
 });
 
@@ -543,13 +616,13 @@ test('Logitech\'s compile of a Harmony 650 whose activity pauses and sends a com
   const box = takeover.devices.find((one) => one.name === 'KPN')!.index;
 
   // Read off the compile: TV kijken's pause of three seconds and the box's 7 at its start, the box's 3 at its end, each
-  // command by the number it spells; the four other activities hold none.
+  // command by the number it spells and its place among the box's codes; the four other activities hold none.
   assert.deepEqual(takeover.activities.map((one) => [one.name, one.start, one.end]), [
     ['Kodi kijken', [], []],
     ['Film kijken', [], []],
     ['Plasma kijken', [], []],
     ['Muziek', [], []],
-    ['TV kijken', [{ pause: 30 }, { device: box, number: '20ffe817' }], [{ device: box, number: '20ffc837' }]],
+    ['TV kijken', [{ pause: 30 }, { device: box, number: '20ffe817', code: 4 }], [{ device: box, number: '20ffc837', code: 38 }]],
   ]);
 
   const finish = (from: Takeover) => finishTakeover(from, {
@@ -638,12 +711,12 @@ test('Logitech\'s compile of a Harmony One whose activity pauses and sends a com
   const box = takeover.devices.find((one) => one.name === 'KPN')!.index;
 
   // Read off the compile: TV kijken's pause of three seconds and the box's 7 at its start, the box's 3 at its end, each
-  // by the number its keycode states first; the six other activities hold none.
+  // by the number its keycode states first and its place among the box's codes; the six other activities hold none.
   assert.deepEqual(takeover.activities.map((one) => [one.name, one.start, one.end]), [
     ['Kodi kijken', [], []],
     ['LG WebOS', [], []],
     ['Bluetooth', [], []],
-    ['TV kijken', [{ pause: 30 }, { device: box, number: '12800e' }], [{ device: box, number: '128006' }]],
+    ['TV kijken', [{ pause: 30 }, { device: box, number: '12800e', code: 24 }], [{ device: box, number: '128006', code: 37 }]],
     ['PlayStation 3', [], []],
     ['HDMI Extra', [], []],
     ['Heos/Spotify', [], []],
@@ -678,6 +751,9 @@ test('Logitech\'s compile of a Harmony One whose activity pauses and sends a com
   };
   const finished = finishedAs(named, takeover);
   assert.deepEqual(finished.left.filter((one) => one.left === 'steps-left-out'), []);
+  // The code the person taught is kept as the remote had it, a command of the box beside the vip 1853's: 56 of the
+  // box's 57 codes are the vip 1853's, and that one is kept.
+  assert.deepEqual(finished.devices.find((one) => one.device === box), { device: box, fromChosen: 56, kept: 1, notKept: 0 });
   const stated = finished.document.activities.find((one) => one.name === 'TV kijken')!;
   assert.deepEqual([stated.start, stated.end], [
     [{ pause: 30 }, { device: 'KPN', command: '7' }],
@@ -873,9 +949,10 @@ test('a screen the remote\'s family did not read is said not to be compared, and
 
 test('a choice for a device that sends nothing, or whose codes spell no number, is not checked rather than none of none', () => {
   const { document } = taken('h650-test');
-  const silent = { index: 0, name: 'Wii', codes: 0, numbers: [] };
-  const unread = { index: 1, name: 'Projector', codes: 12, numbers: [] };
-  const read = { index: 2, name: 'Projector', codes: 12, numbers: ['1'] };
+  const none = { stored: [], power: { on: [], off: [] }, inputs: [] };
+  const silent = { index: 0, name: 'Wii', codes: 0, numbers: [], ...none };
+  const unread = { index: 1, name: 'Projector', codes: 12, numbers: [], ...none };
+  const read = { index: 2, name: 'Projector', codes: 12, numbers: ['1'], ...none };
   assert.deepEqual(
     [silent, unread, read].map((device) => choiceFit(device, asChoice(document.devices[0]!))),
     ['not-checked', 'not-checked', { held: 0, of: 1, missing: ['1'] }],

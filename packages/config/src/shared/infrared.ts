@@ -158,6 +158,37 @@ export interface ComposeCommand {
    * device. `withToggleFlipped` in `archive.ts` carries the measurement. Absent for a code with no toggle bit.
    */
   readonly toggled?: ToggledCode;
+  /**
+   * **A code held as pulses**, the document's `RecipeLearnedCode`: where given, the record is this code as it is
+   * stated, its carrier and each group's runs written as its blocks word for word, `learnedBlock`, and `stated` only
+   * names it in a refusal. Nothing the catalogue says of a code is asked, and nothing of the composer's own per command
+   * parameters is put on it: a hold, a lead in, a held wait and a pace are refused, since the runs are the record.
+   *
+   * @privateRemarks
+   * R19; decision 51.
+   */
+  readonly learned?: ComposeLearned;
+}
+
+/**
+ * A code held as pulses as the composer takes it: the carrier as its period in nanoseconds, and one group of runs per
+ * pointer group of its record, the code as stated first and, for a toggling code, the code with its toggle bit
+ * flipped, `ComposeCommand.learned`.
+ */
+export interface ComposeLearned {
+  readonly periodNs: number;
+  readonly groups: readonly StatedBlocks[];
+}
+
+/**
+ * **One run of a code held as pulses as the block a record stores**: each pulse a word, a pulse longer than a word
+ * holds spelt over several, `blockWordsOf`, and the closing zero word. A run read off a record word by word comes back
+ * as the same bytes, every class 1 record of the configurations measured,
+ * `reference/config-format/infrared-records.md`, "For a writer". The one writing of a kept run, which a build and a
+ * takeover's check of what it keeps both go through.
+ */
+export function learnedBlock(run: readonly Pulse[]): Uint8Array {
+  return irBuildBlock(blockWordsOf(run));
 }
 
 /** A press's blocks as pulses, derived outside the rhythm table, `ComposeCommand.blocks`. */
@@ -204,6 +235,8 @@ export interface ComposePowerStep {
   readonly blocks?: StatedBlocks;
   /** The code with its toggle bit flipped, the record's second group, `ComposeCommand.toggled`. */
   readonly toggled?: ToggledCode;
+  /** The code held as pulses the step sends, `ComposeCommand.learned`: its record is that code as stated. */
+  readonly learned?: ComposeLearned;
   /**
    * The silence in front of this step's record where a person stated one for the command it sends,
    * `RecipeSending.leadInMs`: it stands over the family's, `SendShape.powerStep`, for this step alone, as a
@@ -485,6 +518,10 @@ function irGroupContent(commands: readonly ComposeCommand[]): IrGroupContent {
   };
   const built: { periodNs: number; groups: BuiltGroup[] }[] = [];
   for (const command of commands) {
+    if (command.learned !== undefined) {
+      built.push(learnedGroups(command, command.learned));
+      continue;
+    }
     // The caller's reading where it gives one, which is the definition's, section 359.
     const read = command.read ?? statedCode(command.stated);
     if (read === undefined) throw new ComposeError(`not a catalogue code: ${command.stated}`);
@@ -559,6 +596,35 @@ function irGroupContent(commands: readonly ComposeCommand[]): IrGroupContent {
       return pointers;
     },
   };
+}
+
+/**
+ * A code held as pulses as a record's groups, each run its block word for word, `learnedBlock`: the code as stated, with
+ * none of the composer's per command parameters, which are refused rather than left out.
+ */
+function learnedGroups(
+  command: ComposeCommand,
+  learned: ComposeLearned,
+): { periodNs: number; groups: { once: Uint8Array; held?: Uint8Array; release?: Uint8Array }[] } {
+
+  const tuned = command.holdMs !== undefined
+    || command.leadInUs !== undefined
+    || command.heldDelayUs !== undefined
+    || command.heldPaceUs !== undefined;
+  if (tuned) throw new ComposeError(`${command.stated} is a code held as pulses, and how it is sent is built as its runs state it`);
+  if (learned.groups.length === 0) throw new ComposeError(`${command.stated} is a code held as pulses with no run`);
+
+  const block = (run: readonly Pulse[], what: string): Uint8Array => readableBlock(learnedBlock(run), `the ${what} of ${command.stated}`);
+
+  return {
+    periodNs: learned.periodNs,
+    groups: learned.groups.map((group) => ({
+      once: block(group.once, 'first run'),
+      ...(group.held === undefined ? {} : { held: block(group.held, 'held run') }),
+      ...(group.release === undefined ? {} : { release: block(group.release, 'release run') }),
+    })),
+  };
+
 }
 
 /**

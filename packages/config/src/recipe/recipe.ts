@@ -52,7 +52,15 @@ import type { Pulse } from '../infrared/irframe.ts';
 import { notBuilt } from '../support/contract.ts';
 import type { DocumentFamily } from '../families/document.ts';
 import type { Family } from '../families/family.ts';
-import { buildsActivitySteps, buildsSending, buildsSequences, chooseByModel, NoFamilyError, type ModelChoice } from '../families/registry.ts';
+import {
+  buildsActivitySteps,
+  buildsLearnedCodes,
+  buildsSending,
+  buildsSequences,
+  chooseByModel,
+  NoFamilyError,
+  type ModelChoice,
+} from '../families/registry.ts';
 
 // Logitech's name for a model record, which the registry holds since it chooses by model, plan 013; exported here as
 // it was, for the callers that took it from the recipe.
@@ -197,12 +205,60 @@ export interface RecipeDevicePower extends Partial<DevicePower> {
 }
 
 /**
- * A code for one command: the catalogue's own notation, or pulses learned from the device's original remote. The toolkit's `CommandCode` is this.
+ * A code for one command: the catalogue's own notation, or a code held as pulses, `RecipeLearnedCode`. The toolkit's
+ * `CommandCode` is this.
  *
  * @privateRemarks
  * R19 and R11.
  */
-export type RecipeCommandCode = { readonly keycode: string } | { readonly learned: readonly Pulse[] };
+export type RecipeCommandCode = { readonly keycode: string } | RecipeLearnedCode;
+
+/**
+ * **A code held as pulses**: how fast the lamp flickers and how long it is lit and dark, in turn, and nothing of any
+ * family's stored bytes, so a setup moves to another model with it. The form a code learned from a device's original
+ * remote takes, the first run and a carrier, and the form a code a takeover keeps takes, every run the remote stored.
+ *
+ * * `learned`, the first run, what a press sends once, from its first duration: a silence in front of the first flash
+ *   included where the code has one.
+ * * `periodNs`, the carrier as its period in nanoseconds, `floor(1e9 / hertz)`, as every compiled remote stores it,
+ *   so a kept code's carrier comes back to the nanosecond, `reference/config-format/infrared-records.md`, "The carrier".
+ * * `held`, what is sent again and again while the key stays down, and `release`, what is sent when it comes up,
+ *   each absent where the code has none: the three blocks of a record, "Once, held and tail".
+ * * `toggled`, the same three runs with the code's toggle bit flipped, which a remote alternates with the first group
+ *   press by press, "Two pointer groups: a toggling code".
+ * * `source`, where the code came from; absent is not known. `configuration` is a code kept from a configuration
+ *   other software built, `CODE_FROM_A_CONFIGURATION`.
+ *
+ * **Every run is kept as the durations were given, never joined**: two durations of one kind side by side stay two,
+ * since a remote stores some codes so, and a code joined comes back in other words.
+ *
+ * @privateRemarks
+ * R11; R19; R83; decision 51.
+ */
+export interface RecipeLearnedCode {
+  readonly learned: readonly Pulse[];
+  readonly periodNs: number;
+  readonly held?: readonly Pulse[];
+  readonly release?: readonly Pulse[];
+  readonly toggled?: {
+    readonly learned: readonly Pulse[];
+    readonly held?: readonly Pulse[];
+    readonly release?: readonly Pulse[];
+  };
+  readonly source?: string;
+}
+
+/**
+ * **The source of a code kept from a configuration other software built**, `RecipeLearnedCode.source`: what a takeover
+ * writes on every code it keeps, so the code says where it came from for as long as a document holds it. Such a code
+ * is what that software compiled, from Logitech's database where Logitech's compiler built it, so it is held as an
+ * archive definition is: usable on the machine that took it over and on the person's own remote, and never shared
+ * with anyone else. It is no code learned from hardware, which alone may be shared.
+ *
+ * @privateRemarks
+ * Decision 11; decision 15; decision 51.
+ */
+export const CODE_FROM_A_CONFIGURATION = 'configuration';
 
 /**
  * How one command is sent, where a person tuned it over what its code and the catalogue state. **The four values a
@@ -518,6 +574,26 @@ function sendingReadBy(model: RecipeModel, value: RecipeSendingValue): readonly 
   }
 }
 
+/**
+ * **Who reads a command's code held as pulses**, `RecipeLearnedCode`: the build of a model whose family builds one,
+ * `buildsLearnedCodes`, the Harmony Touch's and the compiled families' that state so, and no other, so a document
+ * stating one is refused where its family does not. A code in the catalogue's notation is read by no build yet. Told
+ * by the family and not by its kind, as the settings are.
+ *
+ * @privateRemarks
+ * R19; decision 51.
+ */
+function learnedReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsLearnedCodes(family) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
 /** A field stated whole: one part, what it is called, what it waits on and who reads it. */
 const entire = (what: string, requirement: number | 'none', readBy?: readonly BuildKind[]) =>
   (): readonly VersionTwoPart[] => [{ what, requirement, ...(readBy === undefined ? {} : { readBy }) }];
@@ -684,7 +760,11 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     // names the value a family does not build.
     owner: 'device', member: 'commands', requirements: [19, 89],
     parts: (value, model) => Object.entries(value as Readonly<Record<string, RecipeCommand>>).flatMap(([name, command]) => [
-      ...(command.code === undefined ? [] : [{ what: `command ${name}'s code`, requirement: 19 }]),
+      ...(command.code === undefined ? [] : [
+        'learned' in command.code
+          ? { what: `command ${name}'s code held as pulses`, requirement: 19, readBy: learnedReadBy(model) }
+          : { what: `command ${name}'s code`, requirement: 19 },
+      ]),
       ...SENDING_VALUES
         .filter((one) => command.sending?.[one] !== undefined)
         .map((one) => ({ what: `command ${name}'s ${one}`, requirement: 89, readBy: sendingReadBy(model, one) })),
@@ -1502,17 +1582,38 @@ function channelTuningOf(value: unknown, what: string): DeviceChannelTuning {
   };
 }
 
-/** A code of one command, `RecipeCommandCode`: a keycode in the catalogue's notation, or learned pulses. */
+/** One run of a code held as pulses, `RecipeLearnedCode`: at least one pulse, each a kind and a whole number from 1. */
+function pulsesOf(value: unknown, what: string): Pulse[] {
+  return some(value, `${what}'s pulses`).map((one, k): Pulse => {
+    const at = `${what}'s pulse ${k + 1}`;
+    const p = fields(one, at, ['mark', 'us']);
+    return { mark: truth(p.mark, `${at}'s mark`), us: whole(p.us, `${at}'s us`, 1) };
+  });
+}
+
+/** The runs a group of a code held as pulses states: the first, and the held and the release where given. */
+function runsOf(c: Json, what: string): { learned: Pulse[]; held?: Pulse[]; release?: Pulse[] } {
+  return {
+    learned: pulsesOf(c.learned, what),
+    ...(c.held === undefined ? {} : { held: pulsesOf(c.held, `${what}'s held run`) }),
+    ...(c.release === undefined ? {} : { release: pulsesOf(c.release, `${what}'s release run`) }),
+  };
+}
+
+/** A code of one command, `RecipeCommandCode`: a keycode in the catalogue's notation, or a code held as pulses. */
 function commandCodeOf(value: unknown, what: string): RecipeCommandCode {
   const c = object(value, what);
   if ('learned' in c) {
-    fields(c, what, ['learned']);
-    const pulses = some(c.learned, `${what}'s pulses`).map((one, k): Pulse => {
-      const at = `${what}'s pulse ${k + 1}`;
-      const p = fields(one, at, ['mark', 'us']);
-      return { mark: truth(p.mark, `${at}'s mark`), us: whole(p.us, `${at}'s us`, 1) };
-    });
-    return { learned: pulses };
+    fields(c, what, ['learned', 'periodNs'], ['held', 'release', 'toggled', 'source']);
+    const toggled = c.toggled === undefined
+      ? undefined
+      : runsOf(fields(c.toggled, `${what}'s toggled group`, ['learned'], ['held', 'release']), `${what}'s toggled group`);
+    return {
+      ...runsOf(c, what),
+      periodNs: whole(c.periodNs, `${what}'s periodNs`, 1),
+      ...(toggled === undefined ? {} : { toggled }),
+      ...(c.source === undefined ? {} : { source: text(c.source, `${what}'s source`) }),
+    };
   }
   fields(c, what, ['keycode']);
   return { keycode: text(c.keycode, `${what}'s keycode`) };

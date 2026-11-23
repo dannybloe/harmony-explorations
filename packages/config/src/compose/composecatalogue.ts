@@ -44,7 +44,9 @@ import { irBlockWords, irGroups, irHeaderPointers } from '../infrared/ir.ts';
 import { devices, deviceVariables, stateVariables } from '../inventory/inventory.ts';
 import { nameOfLabel } from '../shared/core.ts';
 import { type ComposeDevice, deviceRecords } from '../shared/devices.ts';
-import { commandRecordRefusal } from '../shared/infrared.ts';
+import { commandRecordRefusal, type ComposeLearned } from '../shared/infrared.ts';
+import type { Pulse } from '../infrared/irframe.ts';
+import type { RecipeDevice } from '../recipe/recipe.ts';
 import {
   archiveProtocolsByName, catalogueCode, catalogueCommandBlocks, cataloguePressRepeats, catalogueToggledCode,
 } from './cataloguecodes.ts';
@@ -97,6 +99,17 @@ export interface CatalogueDeviceRequest {
    * R89.
    */
   readonly sending?: Readonly<Record<string, CommandSending>>;
+  /**
+   * **The device's codes held as pulses**, by command name, the document's `RecipeLearnedCode`: each the command's code
+   * over the catalogue's code of the same name, or a command of its own beside the catalogue's, after them in the order
+   * given. Its record is the code as stated, `ComposeCommand.learned`, wherever the command is sent: its own, a power
+   * step and an input step sending it. A person's tuning of how such a command is sent is refused, since the runs are
+   * its record.
+   *
+   * @privateRemarks
+   * R19; decision 51.
+   */
+  readonly learned?: Readonly<Record<string, ComposeLearned>>;
 }
 
 /**
@@ -126,6 +139,37 @@ export interface CommandSending {
   readonly leadInUs?: number;
   readonly heldDelayUs?: number;
   readonly heldPaceUs?: number;
+}
+
+/**
+ * **A device's codes held as pulses as the composer takes them**, `CatalogueDeviceRequest.learned`, by command name, from
+ * the document's `RecipeLearnedCode`: the carrier, and the code's runs as one group and its toggled runs as a second.
+ * Undefined where the device states none. A code in the catalogue's notation is not here: no build reads one, and every
+ * build's guard refuses it first, `VERSION_TWO`.
+ *
+ * @privateRemarks
+ * R19; decision 51.
+ */
+export function learnedCodesOf(device: RecipeDevice): Readonly<Record<string, ComposeLearned>> | undefined {
+
+  const out: Record<string, ComposeLearned> = {};
+
+  for (const [name, command] of Object.entries(device.commands ?? {})) {
+    const code = command.code;
+    if (code === undefined || !('learned' in code)) continue;
+    const runs = (group: { readonly learned: readonly Pulse[]; readonly held?: readonly Pulse[]; readonly release?: readonly Pulse[] }) => ({
+      once: group.learned,
+      ...(group.held === undefined ? {} : { held: group.held }),
+      ...(group.release === undefined ? {} : { release: group.release }),
+    });
+    out[name] = {
+      periodNs: code.periodNs,
+      groups: [runs(code), ...(code.toggled === undefined ? [] : [runs(code.toggled)])],
+    };
+  }
+
+  return Object.keys(out).length === 0 ? undefined : out;
+
 }
 
 /** One device as composed, and what the composition chose, for a caller to report. */
@@ -221,7 +265,19 @@ type TunableCommand = {
   readonly heldPaceUs?: number;
 };
 
-function catalogueCodes(archive: CatalogueSource, manufacturer: string, model: string): CatalogueCodes {
+/**
+ * The key a code held as pulses stands under among a device's keycodes, `CatalogueCodes.byName`: a character no keycode
+ * of the catalogue's notation holds, then the command's name, so the codes of one device keep apart from the codeset's
+ * and from each other, and every judgement below asks `learnedOf` before it reads a keycode.
+ */
+const LEARNED_KEY = '\u0000';
+
+function catalogueCodes(
+  archive: CatalogueSource,
+  manufacturer: string,
+  model: string,
+  learned?: Readonly<Record<string, ComposeLearned>>,
+): CatalogueCodes {
   const entry = archive.device(manufacturer, model);
   if (entry.codeset === undefined || entry.codeset === null) {
     throw new ComposeError(`${manufacturer} ${model} states no codeset`);
@@ -231,6 +287,14 @@ function catalogueCodes(archive: CatalogueSource, manufacturer: string, model: s
   // calibration here took.
   const byName = new Map<string, string>();
   for (const command of available) if (!byName.has(command.name)) byName.set(command.name, command.keycode);
+
+  // The device's codes held as pulses, each over the codeset's code of its name or after the codeset's names.
+  const own = new Map<string, ComposeLearned>();
+  for (const [name, code] of Object.entries(learned ?? {})) {
+    own.set(`${LEARNED_KEY}${name}`, code);
+    byName.set(name, `${LEARNED_KEY}${name}`);
+  }
+  const learnedOf = (keycode: string): ComposeLearned | undefined => own.get(keycode);
 
   // A code whose family states no repeat count is composed at the device's count, section 348, from the
   // family's definition in the archive; the device's count is judged once, over its whole codeset.
@@ -252,6 +316,7 @@ function catalogueCodes(archive: CatalogueSource, manufacturer: string, model: s
    * its toggle bit flipped composes as well, since a toggling code's record carries both.
    */
   const composable = (keycode: string): boolean => {
+    if (learnedOf(keycode) !== undefined) return true;
     const blocks = blocksOf(keycode);
     const toggled = flippedOf(keycode);
     return (blocks === undefined || !('refusal' in blocks)) && (toggled === undefined || !('refusal' in toggled));
@@ -262,6 +327,8 @@ function catalogueCodes(archive: CatalogueSource, manufacturer: string, model: s
    * 365, which becomes the record's second pointer group.
    */
   const withBlocks = <T extends { stated: string }>(one: T): T => {
+    const held = learnedOf(one.stated);
+    if (held !== undefined) return { ...one, learned: held };
     const blocks = blocksOf(one.stated);
     const read = catalogueCode(one.stated, protocols);
     const toggled = flippedOf(one.stated);
@@ -297,6 +364,9 @@ function catalogueCodes(archive: CatalogueSource, manufacturer: string, model: s
   const tuned = <T extends TunableCommand>(name: string, one: T, sending: CommandSending | undefined): T => {
 
     if (sending === undefined) return withBlocks(one);
+    if (learnedOf(one.stated) !== undefined) {
+      throw new ComposeError(`${name} is a code held as pulses, and how it is sent is built as its runs state it, not tuned`);
+    }
     const blocked = sending.copies === undefined ? withBlocks(one) : atCount(name, one, sending.copies);
 
     // The hold, the lead in, the held wait and the pace are the composer's own per command parameters, so they go on as
@@ -440,8 +510,13 @@ export interface CatalogueCommandCarried {
  * code is the same question on every compiled family that composes catalogue devices through this module, the Harmony
  * One, the 600, 650 and 700, and the 300 and 350.
  */
-export function catalogueCommandsCarried(archive: CatalogueSource, manufacturer: string, model: string): CatalogueCommandCarried[] {
-  const { byName, composable } = catalogueCodes(archive, manufacturer, model);
+export function catalogueCommandsCarried(
+  archive: CatalogueSource,
+  manufacturer: string,
+  model: string,
+  learned?: Readonly<Record<string, ComposeLearned>>,
+): CatalogueCommandCarried[] {
+  const { byName, composable } = catalogueCodes(archive, manufacturer, model, learned);
   return [...byName].map(([name, keycode]) => ({ name, carried: composable(keycode) }));
 }
 
@@ -454,11 +529,11 @@ export function catalogueCommandsCarried(archive: CatalogueSource, manufacturer:
  */
 export function catalogueScreenCommands(
   archive: CatalogueSource,
-  device: { readonly manufacturer: string; readonly model: string },
+  device: { readonly manufacturer: string; readonly model: string; readonly learned?: Readonly<Record<string, ComposeLearned>> },
   hardKeys: readonly HardKey[],
 ): string[] {
 
-  const { byName, composable } = catalogueCodes(archive, device.manufacturer, device.model);
+  const { byName, composable } = catalogueCodes(archive, device.manufacturer, device.model, device.learned);
   const wanted = [...byName]
     .filter((entry) => composable(entry[1]))
     .map((entry) => entry[0]);
@@ -487,7 +562,7 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
   if (full && (request.commands !== undefined || request.labels !== undefined)) {
     throw new ComposeError('a whole device takes every command the catalogue holds, so no commands or labels are given');
   }
-  const codes = catalogueCodes(archive, manufacturer, model);
+  const codes = catalogueCodes(archive, manufacturer, model, request.learned);
   const { entry, available, byName, driving, composable } = codes;
   // A person's tuning of a command, R89, on every record built from it, by the catalogue's name of the command; a
   // command named that the device does not have or cannot send is refused before anything is decided.

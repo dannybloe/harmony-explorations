@@ -31,7 +31,7 @@ import {
   type ActivityKeyRules,
   type KeyRuleDevice,
 } from '../compose/activityroles.ts';
-import { catalogueCommandsCarried } from '../compose/composecatalogue.ts';
+import { catalogueCommandsCarried, learnedCodesOf } from '../compose/composecatalogue.ts';
 import { carriedLayout, deviceModeLayout, type HardKey } from '../compose/devicemode.ts';
 import { RecipeError, type RecipeDevice } from '../recipe/recipe.ts';
 import type {
@@ -47,8 +47,9 @@ import type {
 /**
  * **A document's device's commands as a compiled family carries them**, `FamilyMaps.commands`: its catalogue entry as
  * the build reads it, `<manufacturer>/<model>`, every command once in the definition's order with whether its code
- * composes. A person's own codes for single commands, `RecipeDevice.commands`, are not counted: no compiled build reads
- * them yet, and every build refuses a document stating them, `refuseUnbuiltFields`.
+ * composes, and then the device's codes held as pulses the definition has no command for, each carried, since its
+ * record is built as stated, `learnedCodesOf`. A code in the catalogue's notation of a person's own is not counted: no
+ * compiled build reads one yet, and every build refuses a document stating one, `refuseUnbuiltFields`.
  */
 export function catalogueDeviceCommands(device: RecipeDevice, catalogue: CatalogueSource): MapCommand[] {
 
@@ -57,7 +58,7 @@ export function catalogueDeviceCommands(device: RecipeDevice, catalogue: Catalog
     throw new RecipeError(`${device.name}'s device is not <manufacturer>/<model>`);
   }
 
-  return catalogueCommandsCarried(catalogue, manufacturer, model);
+  return catalogueCommandsCarried(catalogue, manufacturer, model, learnedCodesOf(device));
 
 }
 

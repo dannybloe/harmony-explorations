@@ -97,6 +97,7 @@ export const NO_SCREEN_FAMILY: Family = {
   // How one command is sent, R89: the count, which reaches every record and every copy built from the command; the
   // hold and the lead in would not reach the one block copies these remotes send digits and inputs as, `sends.ts`.
   buildsSending: NO_SCREEN_SENDING,
+  buildsLearnedCodes: true,
   activityStart: refusing<ActivityStart>(`${NAME}'s activity has no start sequence of the screen families' shape; it is composeNoScreenActivity`),
   screenItems: refuses(NO_SCREEN),
   drawsName: refuses(NO_SCREEN),

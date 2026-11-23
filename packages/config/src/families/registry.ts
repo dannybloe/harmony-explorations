@@ -91,6 +91,19 @@ export function buildsActivitySteps(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe builds a command's code held as pulses, version 2's `RecipeLearnedCode`: every
+ * document family's, the Harmony Touch's writing the first run as a raw code, and a compiled family's where it states
+ * so, `Family.buildsLearnedCodes`. The one place the question is answered, so the reader's table of who reads what,
+ * `VERSION_TWO`, and every build's guard over it cannot come apart.
+ *
+ * @privateRemarks
+ * R19; decision 51.
+ */
+export function buildsLearnedCodes(family: AnyFamily): boolean {
+  return family.kind === 'document' || family.buildsLearnedCodes === true;
+}
+
+/**
  * Whether a family's build from a recipe builds `value` of a person's tuning of how one command is sent, version 2's
  * `RecipeSending`: a compiled family's where it states the value, `Family.buildsSending`, and no document family's,
  * since the Harmony Touch's composer writes nothing of how one command is sent. The one place the question is answered,

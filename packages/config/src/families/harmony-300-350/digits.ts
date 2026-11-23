@@ -16,6 +16,7 @@
  * The derivation takes any of the device's commands, `deviceCopyLists`, because Logitech stores one more one block copy beside the digits, the
  * channel tuning's finish, `channelFinish`; the digits stay its first caller, with their own entry.
  */
+import type { ComposeLearned } from '../../shared/infrared.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { catalogueDevicePlan, type CommandSending } from '../../compose/composecatalogue.ts';
 import type { DeviceDriving } from '../../catalogue/driving.ts';
@@ -40,6 +41,8 @@ export interface DigitDevice {
    * made of a command carries the count its own record does. R89.
    */
   readonly sending?: Readonly<Record<string, CommandSending>>;
+  /** The device's codes held as pulses, by command name, `CatalogueDeviceRequest.learned`, handed to every plan of its records. */
+  readonly learned?: Readonly<Record<string, ComposeLearned>>;
 }
 
 export interface DigitLists {
@@ -71,6 +74,7 @@ export function deviceCopyLists(c: Container, archive: CatalogueSource, request:
   const plan = catalogueDevicePlan(c, archive, {
     manufacturer: request.manufacturer, model: request.model, label: nameOfLabel(request.name), full: true,
     ...(request.sending === undefined ? {} : { sending: request.sending }),
+    ...(request.learned === undefined ? {} : { learned: request.learned }),
   });
   const missing = names.filter((d) => !plan.wanted.includes(d));
   if (missing.length > 0) throw new ComposeError(`${request.manufacturer} ${request.model} states no command for ${what} ${missing.join(', ')}`);

@@ -44,6 +44,7 @@
  * already there, which Logitech's service would give it, and the test setup's LG television's second stored but
  * unbound record, its Back, is not reproduced, since no rule read says why it is there.
  */
+import type { ComposeLearned } from '../../shared/infrared.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { stateVariableSite } from '../../container/actions.ts';
 import { u8, u16 } from '../../support/bytes.ts';
@@ -129,6 +130,8 @@ export interface NoScreenDeviceRequest {
    * made of a command carries the count its own record does. R89.
    */
   readonly sending?: Readonly<Record<string, CommandSending>>;
+  /** The device's codes held as pulses, by command name, `CatalogueDeviceRequest.learned`, handed to every plan of its records. */
+  readonly learned?: Readonly<Record<string, ComposeLearned>>;
 }
 
 export interface ComposedNoScreenDevice {
@@ -459,6 +462,7 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
   const planned = catalogueDevicePlan(c, archive, {
     manufacturer: request.manufacturer, model: request.model, label, full: true,
     ...(request.sending === undefined ? {} : { sending: request.sending }),
+    ...(request.learned === undefined ? {} : { learned: request.learned }),
   });
   // The device as the copies below plan it again, with the same tuning.
   const digitDevice = {
@@ -466,6 +470,7 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
     manufacturer: request.manufacturer,
     model: request.model,
     ...(request.sending === undefined ? {} : { sending: request.sending }),
+    ...(request.learned === undefined ? {} : { learned: request.learned }),
   };
   const bound = planned.layout?.keys;
   if (bound === undefined) throw new ComposeError('the family states no key table');

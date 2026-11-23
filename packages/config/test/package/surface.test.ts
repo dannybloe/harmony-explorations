@@ -22,7 +22,7 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 
 /** The main entry: the names that exist at run time. */
 const VALUES = [
-  'ACTIVITY_ROLE_NAMES', 'ARCHIVE_RELEASE', 'ArchiveError', 'ComposeError', 'Container', 'DEVICE_TYPE_NAMES', 'EditError',
+  'ACTIVITY_ROLE_NAMES', 'ARCHIVE_RELEASE', 'ArchiveError', 'CODE_FROM_A_CONFIGURATION', 'ComposeError', 'Container', 'DEVICE_TYPE_NAMES', 'EditError',
   'EzFileError', 'GspmError', 'INTENDED_VERSION_FIELDS', 'NoFamilyError', 'NotBuiltError', 'OUR_RECORD_MAX_BYTES', 'OurRecordError', 'PROTOCOLS', 'QueueError', 'RECIPE_VERSION', 'RecipeError',
   'ResourceError', 'SCREEN_SIZES', 'SDK_VERSION', 'StateTableError', 'WHITE_TEXT_CONTRAST', 'activities', 'activityBindings', 'activityCount',
   'activityNames', 'activityScreens', 'allChecksPass', 'applyEdits', 'archiveReleases', 'assertQueueFits',
@@ -51,10 +51,10 @@ const TYPES = [
   'ModelProperties', 'NetworkArchiveOptions', 'NetworkArchiveSource', 'OurRecord', 'PngHeader',
   'PowerKeyLeft', 'PowerKeyPointed', 'PowerKeysPointed', 'PowerOnDelay', 'ProntoCode', 'Proof', 'Pulse', 'Raster', 'Recipe', 'RecipeActivity', 'RecipeActivityDevice',
   'RecipeActivityStep', 'RecipeChannelStep', 'RecipeCommand', 'RecipeCommandCode', 'RecipeCommandStep', 'RecipeDevice', 'RecipeDeviceKey', 'RecipeDevicePower',
-  'RecipeFavourites', 'RecipeIds', 'RecipeKey', 'RecipeKeyAction', 'RecipeModel', 'RecipePress', 'RecipeScreenCommand', 'RecipeScreenItem',
+  'RecipeFavourites', 'RecipeIds', 'RecipeKey', 'RecipeKeyAction', 'RecipeLearnedCode', 'RecipeModel', 'RecipePress', 'RecipeScreenCommand', 'RecipeScreenItem',
   'RecipeSending', 'RecipeSequence', 'RecipeSequenceStep', 'RecipeSetting', 'RecipeTarget',
   'RenderedPage', 'Requirement', 'RequirementAnswer', 'RequirementState', 'RequirementStatus', 'RequirementWait', 'ScreenChoice', 'ScreenVariant', 'StatedCode', 'StatedProtocol',
-  'TakenOver', 'Takeover', 'TakeoverActivity', 'TakeoverActivityChoice', 'TakeoverChoices', 'TakeoverDevice', 'TakeoverDeviceChoice',
+  'TakenOver', 'TakenOverDevice', 'Takeover', 'TakeoverActivity', 'TakeoverActivityChoice', 'TakeoverChoices', 'TakeoverCode', 'TakeoverDevice', 'TakeoverDeviceChoice',
   'TakeoverInput', 'TakeoverKey', 'TakeoverLeft', 'TakeoverOpen', 'TakeoverScreenEntry', 'TakeoverSends', 'TakeoverStep', 'TouchAccount',
 ];
 

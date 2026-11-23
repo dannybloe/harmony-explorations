@@ -108,7 +108,7 @@ test('a device\'s screen is stated whole, an empty list for none, each entry a c
 test('a device\'s commands take a code of either kind and a sending part, by command name, and refuse an entry stating nothing', () => {
   const commands = {
     Netflix: { code: { keycode: 'NEC1:4:0:12' } },
-    PowerToggle: { code: { learned: [{ mark: true, us: 9000 }, { mark: false, us: 4500 }] } },
+    PowerToggle: { code: { learned: [{ mark: true, us: 9000 }, { mark: false, us: 4500 }], periodNs: 26315 } },
     VolumeUp: { sending: { copies: 2, holdMs: 500, heldDelayMs: 300, heldPaceMs: 108.5, leadInMs: 0 } },
   };
   assert.deepEqual(readBack(document({ device: { commands } })).devices[0]!.commands, commands);
@@ -116,9 +116,9 @@ test('a device\'s commands take a code of either kind and a sending part, by com
     [{ Netflix: {} }, /command Netflix states nothing/],
     [{ Netflix: { code: { keycode: '' } } }, /keycode is not a name/],
     [{ Netflix: { code: { keycode: 'NEC1:4:0:12', learned: [] } } }, /has a field keycode no recipe has/],
-    [{ Netflix: { code: { learned: [] } } }, /pulses is empty/],
-    [{ Netflix: { code: { learned: [{ mark: true, us: 0 }] } } }, /pulse 1's us is not a whole number from 1/],
-    [{ Netflix: { code: { learned: [{ mark: 1, us: 560 }] } } }, /pulse 1's mark is not true or false/],
+    [{ Netflix: { code: { learned: [], periodNs: 26315 } } }, /pulses is empty/],
+    [{ Netflix: { code: { learned: [{ mark: true, us: 0 }], periodNs: 26315 } } }, /pulse 1's us is not a whole number from 1/],
+    [{ Netflix: { code: { learned: [{ mark: 1, us: 560 }], periodNs: 26315 } } }, /pulse 1's mark is not true or false/],
     [{ VolumeUp: { sending: { copies: 0 } } }, /copies is not a whole number from 1/],
     [{ VolumeUp: { sending: { heldPaceMs: -1 } } }, /heldPaceMs is not a number of milliseconds from 0/],
     [{ VolumeUp: { sending: { holdMs: -1 } } }, /holdMs is not a number of milliseconds from 0/],

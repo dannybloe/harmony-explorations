@@ -37,7 +37,7 @@ import {
 } from '../compose/activityroles.ts';
 import {
   catalogueSendingRefusal, type CommandSending, composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs,
-  type ComposedCatalogueDevice, type ComposedDonorInfrared, composedCommandList, catalogueCommandsCarried, catalogueScreenCommands,
+  type ComposedCatalogueDevice, type ComposedDonorInfrared, composedCommandList, catalogueCommandsCarried, catalogueScreenCommands, learnedCodesOf,
 } from '../compose/composecatalogue.ts';
 import type { HardKey } from '../compose/devicemode.ts';
 import { ArchiveError } from '../catalogue/archive.ts';
@@ -216,6 +216,11 @@ export function composeSetupParts(
     if (tuned !== undefined && labelOf(wanted.name) !== undefined) {
       notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s command ${tuned[0]}, tuned`, 89);
     }
+    // A code held as pulses likewise, since a donor's device keeps the donor's records.
+    const held = Object.keys(learnedCodesOf(wanted) ?? {})[0];
+    if (held !== undefined && labelOf(wanted.name) !== undefined) {
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s command ${held}, a code held as pulses`, 19);
+    }
   }
 
   // 1c. The donor's devices given the catalogue's infrared records, where the caller asks: before anything below
@@ -256,7 +261,17 @@ export function composeSetupParts(
       if (manufacturer === undefined || model === undefined) throw new AssemblyError(`${one.name}'s device is not <manufacturer>/<model>`);
       // A person's tuning of its commands, R89, which the composer puts on every record built from each.
       const sending = commandSendingOf(one);
-      return { manufacturer, model, label: one.name, full: true, inputs: true, ...(sending === undefined ? {} : { sending }) };
+      // Its codes held as pulses, each the record of its command wherever it is sent.
+      const learned = learnedCodesOf(one);
+      return {
+        manufacturer,
+        model,
+        label: one.name,
+        full: true,
+        inputs: true,
+        ...(sending === undefined ? {} : { sending }),
+        ...(learned === undefined ? {} : { learned }),
+      };
     });
     let result;
     try {
@@ -516,11 +531,16 @@ export function deviceScreenOf(
   const at = device?.device.indexOf('/') ?? -1;
   if (device === undefined || at <= 0) return undefined;
 
-  const entry = { manufacturer: device.device.slice(0, at), model: device.device.slice(at + 1) };
+  const learned = learnedCodesOf(device);
+  const entry = {
+    manufacturer: device.device.slice(0, at),
+    model: device.device.slice(at + 1),
+    ...(learned === undefined ? {} : { learned }),
+  };
   let read: DeviceScreenRead | undefined;
   try {
     read = {
-      all: new Set(catalogueCommandsCarried(catalogue, entry.manufacturer, entry.model).map((one) => one.name)),
+      all: new Set(catalogueCommandsCarried(catalogue, entry.manufacturer, entry.model, learned).map((one) => one.name)),
       screen: new Set(catalogueScreenCommands(catalogue, entry, hardKeys)),
     };
   } catch (error) {
@@ -1022,7 +1042,11 @@ function checkStatedKeys(
     if (archive === undefined) throw new AssemblyError(`${where} sends a command of ${device}, and naming its commands needs the catalogue's archive`);
     const [slug, file] = wanted.device.split('/');
     const codeset = archive.device(slug ?? '', file ?? '').codeset;
-    const names = codeset === undefined || codeset === null ? [] : archive.commands(codeset).map((each) => each.name);
+    // The device's codes held as pulses are commands of it as the definition's are, and a key may send one.
+    const names = [
+      ...(codeset === undefined || codeset === null ? [] : archive.commands(codeset).map((each) => each.name)),
+      ...Object.keys(learnedCodesOf(wanted) ?? {}),
+    ];
     if (!names.includes(command)) throw new AssemblyError(`${where} sends ${command}, which ${device}'s definition does not have`);
   }
 }

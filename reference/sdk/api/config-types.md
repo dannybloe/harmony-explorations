@@ -707,12 +707,19 @@ interface ComposeCommand {
    * frames.
    */
   readonly toggled?: ToggledCode;
+  /**
+   * **A code held as pulses**, the document's `RecipeLearnedCode`: where given, the record is this code as it is
+   * stated, its carrier and each group's runs written as its blocks word for word, `learnedBlock`, and `stated` only
+   * names it in a refusal. Nothing the catalogue says of a code is asked, and nothing of the composer's own per command
+   * parameters is put on it: a hold, a lead in, a held wait and a pace are refused, since the runs are the record.
+   */
+  readonly learned?: ComposeLearned;
 }
 ```
 
 One command to put on the new device, as the catalogue spells it.
 
-Uses [`StatedCode`](config.md#statedcode-type), [`StatedBlocks`](#statedblocks), [`ToggledCode`](#toggledcode).
+Uses [`StatedCode`](config.md#statedcode-type), [`StatedBlocks`](#statedblocks), [`ToggledCode`](#toggledcode), [`ComposeLearned`](#composelearned).
 
 ### `ComposedActivityRow`
 
@@ -941,6 +948,21 @@ interface ComposedScreen {
 }
 ```
 
+### `ComposeLearned`
+
+```ts
+interface ComposeLearned {
+  readonly periodNs: number;
+  readonly groups: readonly StatedBlocks[];
+}
+```
+
+A code held as pulses as the composer takes it: the carrier as its period in nanoseconds, and one group of runs per
+pointer group of its record, the code as stated first and, for a toggling code, the code with its toggle bit
+flipped, [`ComposeCommand.learned`](#composecommand).
+
+Uses [`StatedBlocks`](#statedblocks).
+
 ### `ComposePowerStep`
 
 ```ts
@@ -953,6 +975,8 @@ interface ComposePowerStep {
   readonly blocks?: StatedBlocks;
   /** The code with its toggle bit flipped, the record's second group, `ComposeCommand.toggled`. */
   readonly toggled?: ToggledCode;
+  /** The code held as pulses the step sends, `ComposeCommand.learned`: its record is that code as stated. */
+  readonly learned?: ComposeLearned;
   /**
    * The silence in front of this step's record where a person stated one for the command it sends,
    * `RecipeSending.leadInMs`: it stands over the family's, `SendShape.powerStep`, for this step alone, as a
@@ -968,7 +992,7 @@ the frames that time sends; a step that is not still gets a record of its own, t
 ordinary press without its lead in silence, which is what every power step record Logitech compiled
 for the Harmony 650 holds, measured on three devices word for word.
 
-Uses [`StatedCode`](config.md#statedcode-type), [`StatedBlocks`](#statedblocks), [`ToggledCode`](#toggledcode).
+Uses [`StatedCode`](config.md#statedcode-type), [`StatedBlocks`](#statedblocks), [`ToggledCode`](#toggledcode), [`ComposeLearned`](#composelearned).
 
 ### `ComposeRow`
 
@@ -1327,6 +1351,17 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * ask.
    */
   readonly buildsSending?: readonly RecipeSendingValue[];
+  /**
+   * **Whether the family's build from a recipe builds a command's code held as pulses**, version 2's
+   * `RecipeLearnedCode`: a record of the code's carrier with its runs as its blocks, word for word, the toggled group
+   * as the record's second group, built by the shared composer of a catalogue device's records,
+   * `CatalogueDeviceRequest.learned`, over the catalogue's code of the same name or beside the catalogue's commands.
+   * True on the Harmony One's, the Harmony 600, 650 and 700's and the Harmony 300 and 350's, whose builds compose
+   * their devices through that composer. Absent where the build does not, and then every route refuses a document
+   * stating one as not built, `VERSION_TWO`. How such a command is sent, `RecipeSending`, is not built on it: the
+   * record is the code as stated. The question is the registry's, `buildsLearnedCodes`.
+   */
+  readonly buildsLearnedCodes?: true;
   /**
    * The family's maps, `maps.ts`: the model's places, the commands it carries for a device, and the
    * default maps of a device and of an activity, which `resolveMaps` puts the document's choices over for the build and

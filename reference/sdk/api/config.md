@@ -180,6 +180,18 @@ picture changed anywhere changes it.
 
 Uses [`Built`](#built).
 
+### `CODE_FROM_A_CONFIGURATION`
+
+```ts
+const CODE_FROM_A_CONFIGURATION = 'configuration'
+```
+
+**The source of a code kept from a configuration other software built**, [`RecipeLearnedCode.source`](#recipelearnedcode): what a takeover
+writes on every code it keeps, so the code says where it came from for as long as a document holds it. Such a code
+is what that software compiled, from Logitech's database where Logitech's compiler built it, so it is held as an
+archive definition is: usable on the machine that took it over and on the person's own remote, and never shared
+with anyone else. It is no code learned from hardware, which alone may be shared.
+
 ### `LeftOutActivity`
 
 ```ts
@@ -3076,12 +3088,13 @@ Uses [`RecipeCommandCode`](#recipecommandcode), [`RecipeSending`](#recipesending
 ### `RecipeCommandCode`
 
 ```ts
-type RecipeCommandCode = { readonly keycode: string } | { readonly learned: readonly Pulse[] };
+type RecipeCommandCode = { readonly keycode: string } | RecipeLearnedCode;
 ```
 
-A code for one command: the catalogue's own notation, or pulses learned from the device's original remote. The toolkit's `CommandCode` is this.
+A code for one command: the catalogue's own notation, or a code held as pulses, [`RecipeLearnedCode`](#recipelearnedcode). The toolkit's
+`CommandCode` is this.
 
-Uses [`Pulse`](#pulse).
+Uses [`RecipeLearnedCode`](#recipelearnedcode).
 
 ### `RecipeCommandStep`
 
@@ -3260,6 +3273,43 @@ type RecipeKeyAction =
 
 What a key does: a device's command, by the device's name and the command's, one of the activity's sequences,
 or nothing.
+
+### `RecipeLearnedCode`
+
+```ts
+interface RecipeLearnedCode {
+  readonly learned: readonly Pulse[];
+  readonly periodNs: number;
+  readonly held?: readonly Pulse[];
+  readonly release?: readonly Pulse[];
+  readonly toggled?: {
+    readonly learned: readonly Pulse[];
+    readonly held?: readonly Pulse[];
+    readonly release?: readonly Pulse[];
+  };
+  readonly source?: string;
+}
+```
+
+**A code held as pulses**: how fast the lamp flickers and how long it is lit and dark, in turn, and nothing of any
+family's stored bytes, so a setup moves to another model with it. The form a code learned from a device's original
+remote takes, the first run and a carrier, and the form a code a takeover keeps takes, every run the remote stored.
+
+* `learned`, the first run, what a press sends once, from its first duration: a silence in front of the first flash
+  included where the code has one.
+* `periodNs`, the carrier as its period in nanoseconds, `floor(1e9 / hertz)`, as every compiled remote stores it,
+  so a kept code's carrier comes back to the nanosecond, [`reference/config-format/infrared-records.md`](../../config-format/infrared-records.md), "The carrier".
+* `held`, what is sent again and again while the key stays down, and `release`, what is sent when it comes up,
+  each absent where the code has none: the three blocks of a record, "Once, held and tail".
+* `toggled`, the same three runs with the code's toggle bit flipped, which a remote alternates with the first group
+  press by press, "Two pointer groups: a toggling code".
+* `source`, where the code came from; absent is not known. `configuration` is a code kept from a configuration
+  other software built, [`CODE_FROM_A_CONFIGURATION`](#code_from_a_configuration).
+
+**Every run is kept as the durations were given, never joined**: two durations of one kind side by side stay two,
+since a remote stores some codes so, and a code joined comes back in other words.
+
+Uses [`Pulse`](#pulse).
 
 ### `RecipeModel`
 
@@ -4146,12 +4196,31 @@ Uses [`Recipe`](#recipe), [`RecipeModel`](#recipemodel), [`Adapted`](#adapted).
 interface TakenOver {
   readonly document: Recipe;
   readonly left: readonly TakeoverLeft[];
+  /** Where each device of the document has its codes from, in the remote's order. */
+  readonly devices: readonly TakenOverDevice[];
 }
 ```
 
 A takeover finished: the document made, and what it does not carry or carries on an assumption.
 
-Uses [`Recipe`](#recipe), [`TakeoverLeft`](#takeoverleft).
+Uses [`Recipe`](#recipe), [`TakeoverLeft`](#takeoverleft), [`TakenOverDevice`](#takenoverdevice).
+
+### `TakenOverDevice`
+
+```ts
+interface TakenOverDevice {
+  /** The remote's device, by its `TakeoverDevice.index`. */
+  readonly device: number;
+  /** How many of its codes the device chosen sends; `none-chosen` where it was kept on its own codes alone. */
+  readonly fromChosen: number | 'none-chosen';
+  readonly kept: number;
+  readonly notKept: number;
+}
+```
+
+**Where one device's codes come from in the document**, counted over the codes the remote stored for it,
+[`TakeoverDevice.stored`](#takeoverdevice): those the device chosen sends, those kept as the remote had them, and those neither, each of
+which is a `code-not-kept`. The three add up to the codes stored.
 
 ### `Takeover`
 
@@ -4242,7 +4311,7 @@ What a person says of one activity of the remote; every member may be left out.
 ```ts
 interface TakeoverChoices {
   readonly model: RecipeModel;
-  /** At most one per device of the takeover. A device with none is left out and reported. */
+  /** At most one per device of the takeover. A device with none is kept on the codes the remote stored. */
   readonly devices: readonly TakeoverDeviceChoice[];
   readonly activities?: readonly TakeoverActivityChoice[];
 }
@@ -4251,6 +4320,27 @@ interface TakeoverChoices {
 What a person chose for a takeover: the model the document is for, and a choice per device and activity.
 
 Uses [`RecipeModel`](#recipemodel), [`TakeoverDeviceChoice`](#takeoverdevicechoice), [`TakeoverActivityChoice`](#takeoveractivitychoice).
+
+### `TakeoverCode`
+
+```ts
+interface TakeoverCode {
+  /** The number it spells, as `TakeoverDevice.numbers` writes one; absent where it reads no way. */
+  readonly number?: string;
+  /**
+   * The code held as pulses, its runs read off the record word for word, its source the configuration's,
+   * `CODE_FROM_A_CONFIGURATION`; absent where the record does not come back whole written from them, a class 5 record
+   * of a Harmony 525, 515 or 555 among them, `reference/config-format/infrared-records.md`, "For a writer".
+   */
+  readonly kept?: RecipeLearnedCode;
+  /** The label the device's own screen draws for the item sending it alone; absent where none does. */
+  readonly label?: string;
+}
+```
+
+One code of a device, [`TakeoverDevice.stored`](#takeoverdevice).
+
+Uses [`RecipeLearnedCode`](#recipelearnedcode).
 
 ### `TakeoverDevice`
 
@@ -4269,10 +4359,30 @@ interface TakeoverDevice {
    * device that sends nothing.
    */
   readonly numbers: readonly string[];
+  /**
+   * **Each of its codes**, in the order its infrared group holds them, the place a step names one by,
+   * `TakeoverStep.code`: the number it spells, the code held as pulses where reading it and writing it again gives
+   * the code back, and the label the device's own screen draws for it. What a takeover keeps of a code no chosen device
+   * holds.
+   */
+  readonly stored: readonly TakeoverCode[];
+  /**
+   * The codes its power sends, by their places among `stored`: those sent where its power is switched on and those
+   * where it is switched off, each once in the order sent. Empty where the configuration switches it neither way.
+   */
+  readonly power: { readonly on: readonly number[]; readonly off: readonly number[] };
+  /**
+   * The codes that put it on each of its inputs, by their places among `stored`, one list per input value the
+   * configuration keeps for it, counted from 0; an input reached by no code has an empty list. Empty where the
+   * configuration keeps no input for it.
+   */
+  readonly inputs: readonly (readonly number[])[];
 }
 ```
 
 One device of a setup being taken over.
+
+Uses [`TakeoverCode`](#takeovercode).
 
 ### `TakeoverDeviceChoice`
 
@@ -4280,13 +4390,15 @@ One device of a setup being taken over.
 interface TakeoverDeviceChoice {
   /** The remote's device, by its `TakeoverDevice.index`. */
   readonly device: number;
-  readonly chosen: CarriedDevice;
+  /** The catalogue's device standing for it; absent keeps it on the codes the remote stored, `finishTakeover`. */
+  readonly chosen?: CarriedDevice;
   /** Its name in the document; absent is the name the remote showed. Needed where none could be read. */
   readonly name?: string;
 }
 ```
 
-The device a person chose for one device of the remote, and the name to give it where the remote's is not kept.
+The device a person chose for one device of the remote, and the name to give it where the remote's is not kept. A
+choice with no device chosen keeps the remote's device on its own codes, as a device with no choice at all is kept.
 
 Uses [`CarriedDevice`](#carrieddevice).
 
@@ -4343,6 +4455,7 @@ Uses [`TakeoverStep`](#takeoverstep).
 ```ts
 type TakeoverLeft =
   | { readonly left: 'device-left-out'; readonly device: number }
+  | { readonly left: 'code-not-kept'; readonly device: number; readonly code: number }
   | { readonly left: 'activity-device-left-out'; readonly activity: number; readonly device: number }
   | { readonly left: 'activity-left-out'; readonly activity: number }
   | { readonly left: 'activity-keys-left-out'; readonly activity: number; readonly device: number }
@@ -4359,7 +4472,10 @@ type TakeoverLeft =
 
 One thing a takeover did not carry into the document, or carried on an assumption, a closed list:
 
-* `device-left-out`: no choice was made for the device, so the document does not hold it;
+* `device-left-out`: no device was chosen for the device and none of its codes could be kept, or no name was read for
+  it and none given, so the document does not hold it;
+* `code-not-kept`: a code of the device, by its place among [`TakeoverDevice.stored`](#takeoverdevice), that the device chosen does not
+  send and that could not be kept as the remote had it, [`TakeoverCode.kept`](#takeovercode), so the document's device lacks it;
 * `activity-device-left-out`: the activity uses a device that was left out, and the document's activity does not;
 * `activity-left-out`: no name was read for the activity and none given, so the document does not hold it;
 * `activity-keys-left-out`: a key of the activity sends a command of a device the activity neither switches on
@@ -4438,13 +4554,13 @@ The codes an activity's keys send to one device, [`TakeoverActivity.sends`](#tak
 
 ```ts
 type TakeoverStep =
-  | { readonly device?: number; readonly number?: string }
+  | { readonly device?: number; readonly number?: string; readonly code?: number }
   | { readonly pause: number };
 ```
 
 One step of what a key or a screen entry runs, in order: a code, by the device it goes to, a [`TakeoverDevice.index`](#takeoverdevice),
-and the number it spells, either absent where the device is not found or the code reads no way; or a
-wait of its own, in tenths of a second, a sequence's pause.
+the number it spells and its place among the device's codes, [`TakeoverDevice.stored`](#takeoverdevice), each absent where the device
+is not found or the code reads no way; or a wait of its own, in tenths of a second, a sequence's pause.
 
 **A pause is one wait however many devices it names**: a sequence's pause writes the wait once per device of the
 activity, in a run, [`compose/sequence.ts`](../../../packages/config/src/compose/sequence.ts), and the run is read as one pause. A run ends where the wait changes or a

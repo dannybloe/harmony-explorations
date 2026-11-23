@@ -54,7 +54,10 @@
 import { ArchiveError } from '../../catalogue/archive.ts';
 import type { CatalogueDevice, CatalogueSource } from '../../catalogue/catalogue.ts';
 import type { DeviceDriving, DeviceState, DriveStep } from '../../catalogue/driving.ts';
+import { fromFirstMark } from '../../infrared/irframe.ts';
 import { statedCode, statedProtocol } from '../../infrared/stated.ts';
+import type { RecipeLearnedCode } from '../../recipe/recipe.ts';
+import { rawOfLearned } from './learned.ts';
 import { ComposeRefusal, isOwnId, OWN_IDS } from './compose.ts';
 import { definitionOfRow, isDefinitionRefusal, keyCodeText } from './definition.ts';
 import type { Command, DeviceFeature, DeviceWithFeatures, FeatureAction, IrProtocol } from './documents.ts';
@@ -77,6 +80,29 @@ export interface ArchiveDeviceRequest {
   readonly id: number;
   /** The protocol id of ours each family the device's codes name is written under; a family not here is refused. */
   readonly protocolIds: Readonly<Record<string, number>>;
+  /**
+   * The device's codes held as pulses, by command name, each written as a raw code, `learnedRawOf`: over the catalogue's
+   * command of its name, or after the catalogue's commands where it has none.
+   *
+   * @privateRemarks
+   * R19; decision 51.
+   */
+  readonly learned?: Readonly<Record<string, RecipeLearnedCode>>;
+}
+
+/**
+ * **A code held as pulses as the raw code a Harmony Touch plays**, `rawOfLearned`: its first run from its first flash, at
+ * its carrier. **The Touch takes one run**: a raw code is a repeat sequence alone, with no start and no finish,
+ * `reference/architectures/harmony-touch/devices-and-infrared.md`, "The packet", so the held run, the release run and
+ * the toggled group of a code kept from another remote are not carried, and a held key replays the first run whole.
+ * The silence before the first flash is left off, as a code the Touch's own learning records opens on a flash. Not
+ * measured on a unit.
+ *
+ * @privateRemarks
+ * R19; decision 51.
+ */
+export function learnedRawOf(code: RecipeLearnedCode): string {
+  return rawOfLearned(fromFirstMark(code.learned), 1e9 / code.periodNs);
 }
 
 /** A record written from the archive: the device list's entry, and each definition its commands name, once. */
@@ -249,7 +275,9 @@ export function deviceRecordOfArchive(archive: CatalogueSource, request: Archive
   };
 
   const folded = new Map<string, string>();
-  const commands: Command[] = archive.commands(found.codeset).map((c) => {
+  // A command of the catalogue's a code held as pulses stands over is written as that code alone, below.
+  const own = new Set(Object.keys(request.learned ?? {}).map((name) => name.toLowerCase()));
+  const commands: Command[] = archive.commands(found.codeset).filter((c) => !own.has(c.name.toLowerCase())).map((c) => {
     const where = `${entry} ${c.name}`;
     const before = folded.get(c.name.toLowerCase());
     if (before !== undefined) throw new ComposeRefusal(`${entry}: two commands are named "${before}" and "${c.name}", which the engine keeps as one`);
@@ -263,6 +291,14 @@ export function deviceRecordOfArchive(archive: CatalogueSource, request: Archive
     // missing `KeyCode` makes the command unsendable, "What a writer must carry".
     return { Name: c.name, KeyCode: keyCode, ProtocolId: definition['Id-'], TransportType: INFRARED, Raw: null };
   });
+
+  // The codes held as pulses, each a raw code with no key code, after the catalogue's commands.
+  for (const [name, code] of Object.entries(request.learned ?? {})) {
+    const before = folded.get(name.toLowerCase());
+    if (before !== undefined) throw new ComposeRefusal(`${entry}: two commands are named "${before}" and "${name}", which the engine keeps as one`);
+    folded.set(name.toLowerCase(), name);
+    commands.push({ Name: name, KeyCode: null, ProtocolId: null, TransportType: INFRARED, Raw: learnedRawOf(code) });
+  }
 
   const driving = archive.driving(slug, file);
   const t = driving.timing;

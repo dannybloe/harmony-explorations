@@ -111,7 +111,7 @@ export type {
 // Building: the recipe a build starts from, the document an application holds for one remote. A build chooses the
 // family that builds for the recipe's model, of either kind: a compiled family writes one configuration file, a
 // document family, the Harmony Touch's, the documents its sync delivers.
-export { readRecipe, recipeTarget, RecipeError, RECIPE_VERSION } from './recipe/recipe.ts';
+export { CODE_FROM_A_CONFIGURATION, readRecipe, recipeTarget, RecipeError, RECIPE_VERSION } from './recipe/recipe.ts';
 // **The one build an application makes**: a recipe in, the configuration or the documents a remote is sent out,
 // the family chosen by the recipe's model.
 export { buildFromRecipe, builtDigest, unstatedChoices } from './families/fromrecipe.ts';
@@ -136,6 +136,7 @@ export type {
   RecipeIds,
   RecipeKey,
   RecipeKeyAction,
+  RecipeLearnedCode,
   RecipeModel,
   RecipePress,
   RecipeScreenCommand,
@@ -159,6 +160,7 @@ export type {
   ChoiceFit,
   Takeover,
   TakeoverActivity,
+  TakeoverCode,
   TakeoverDevice,
   TakeoverInput,
   TakeoverKey,
@@ -184,6 +186,7 @@ export type {
 export { carriesWhiteText, contrastWithWhite, WHITE_TEXT_CONTRAST } from './support/colour.ts';
 export type {
   TakenOver,
+  TakenOverDevice,
   TakeoverActivityChoice,
   TakeoverChoices,
   TakeoverDeviceChoice,

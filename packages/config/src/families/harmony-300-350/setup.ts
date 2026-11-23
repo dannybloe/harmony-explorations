@@ -56,6 +56,7 @@ import { devices } from '../../inventory/inventory.ts';
 import { type BuildRefusal, type Recipe, recipeToBuild, statedKeys } from '../../recipe/recipe.ts';
 import { ComposeError, nameOfLabel } from '../../shared/core.ts';
 import { commandSendingOf } from '../../shared/setup.ts';
+import { learnedCodesOf } from '../../compose/composecatalogue.ts';
 import { notBuilt } from '../../support/contract.ts';
 import { type ComposedNoScreenActivity, composeNoScreenActivity, type NoScreenActivityDevice, WATCH_TV_SCAN } from './activity.ts';
 import { composeNoScreenDevice, keyMaps, PRESS } from './devices.ts';
@@ -183,7 +184,15 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
       notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, its commands tuned`, 89);
     }
 
-    return sending === undefined ? {} : { sending };
+    const learned = learnedCodesOf(device);
+    if (learned !== undefined && kept.includes(name)) {
+      notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, a code of it held as pulses`, 19);
+    }
+
+    return {
+      ...(sending === undefined ? {} : { sending }),
+      ...(learned === undefined ? {} : { learned }),
+    };
 
   };
   for (const name of kept) sendingOf(name);
@@ -355,7 +364,15 @@ function activityOf(recipe: Recipe): { devices: NoScreenActivityDevice[]; channe
       const { manufacturer, model } = entryOf(device.device);
       // The device's tuning, R89, so an input command's copy carries the count its own record does.
       const sending = commandSendingOf(device);
-      return { name: one.device, input: one.input, manufacturer, model, ...(sending === undefined ? {} : { sending }) };
+      const learned = learnedCodesOf(device);
+      return {
+        name: one.device,
+        input: one.input,
+        manufacturer,
+        model,
+        ...(sending === undefined ? {} : { sending }),
+        ...(learned === undefined ? {} : { learned }),
+      };
     }),
     channel: channel[0]!.device,
   };

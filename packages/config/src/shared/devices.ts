@@ -191,6 +191,8 @@ export function deviceRecords(device: ComposeDevice, stepLeadInUs = 0): DeviceRe
   const sends: ComposeCommand[] = [
     ...device.commands,
     ...steps.map((step): ComposeCommand => {
+      // A code held as pulses is its record as stated, with no lead in and no hold put on it.
+      if (step.learned !== undefined) return { stated: step.stated, learned: step.learned };
       // A person's lead in for the command the step sends stands over the family's, R89.
       const leadInUs = step.leadInUs ?? stepLeadInUs;
       return {

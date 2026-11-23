@@ -21,8 +21,16 @@
  * * **An activity's kind** is stated nowhere either. A person may give it; where none is given it is assumed from
  *   the roles found, and reported as assumed.
  *
- * **What is not taken over yet, and is reported**: a device no choice was made for, with every activity's use of it;
- * an activity with no name read and none given; a key or a screen entry that does something the document cannot state;
+ * **A code the device chosen does not send is kept**, decision 51: every code of the device whose number the device
+ * chosen spells by none of its commands, or that spells no number, is a command of the device's own, the runs its
+ * record holds, `TakeoverCode.kept`, named from what the configuration shows of it, `keptNames`. **A device with no
+ * device chosen is kept on its own codes**, a definition of the configuration's, `keptDevice`, its power and inputs
+ * named from what its activities' starts send it. How many of each device's codes came from either, and how many
+ * could be neither, is in the answer, `TakenOverDevice`.
+ *
+ * **What is not taken over yet, and is reported**: a device with nothing chosen and no code that could be kept, with
+ * every activity's use of it; a code that could not be kept, every code of a Harmony 525 among them; an activity with
+ * no name read and none given; a key or a screen entry that does something the document cannot state;
  * and an activity whose screen was not read. **A key and a screen a person chose otherwise are taken over**,
  * `withChosenKeys` and `withChosenScreen`: each key of the remote's map, and the activity's screen as a whole, is held
  * against what a build of the document gives it, and a difference is stated in the document. **A key or an entry that
@@ -41,7 +49,7 @@
  * **Which models**: any the takeover reads and a document is made for; nothing here builds.
  *
  * @privateRemarks
- * R83; decision 50.
+ * R83; decision 50; decision 51.
  */
 import { DEVICE_TYPE_NAMES } from '../catalogue/catalogue.ts';
 import { deviceDriving } from '../catalogue/driving.ts';
@@ -49,8 +57,8 @@ import type { CarriedDevice } from '../catalogue/search.ts';
 import type { ActivityRoleName } from '../compose/activityroles.ts';
 import { keycodeKeys } from '../infrared/stated.ts';
 import { NotBuiltError } from '../support/contract.ts';
-import type { Recipe, RecipeModel } from './recipe.ts';
-import type { Takeover, TakeoverActivity, TakeoverStep } from './takeover.ts';
+import { CODE_FROM_A_CONFIGURATION, type Recipe, type RecipeModel } from './recipe.ts';
+import type { Takeover, TakeoverActivity, TakeoverDevice, TakeoverStep } from './takeover.ts';
 import {
   ChangeRefused,
   addActivity,
@@ -62,6 +70,7 @@ import {
   sequences,
   setActivity,
   setKey,
+  setDeviceCommand,
   setScreen,
   type ActivityDeviceChoice,
   type ActivityId,
@@ -74,11 +83,15 @@ import {
   type SequenceStepAnswer,
 } from './toolkit.ts';
 
-/** The device a person chose for one device of the remote, and the name to give it where the remote's is not kept. */
+/**
+ * The device a person chose for one device of the remote, and the name to give it where the remote's is not kept. A
+ * choice with no device chosen keeps the remote's device on its own codes, as a device with no choice at all is kept.
+ */
 export interface TakeoverDeviceChoice {
   /** The remote's device, by its `TakeoverDevice.index`. */
   readonly device: number;
-  readonly chosen: CarriedDevice;
+  /** The catalogue's device standing for it; absent keeps it on the codes the remote stored, `finishTakeover`. */
+  readonly chosen?: CarriedDevice;
   /** Its name in the document; absent is the name the remote showed. Needed where none could be read. */
   readonly name?: string;
 }
@@ -96,7 +109,7 @@ export interface TakeoverActivityChoice {
 /** What a person chose for a takeover: the model the document is for, and a choice per device and activity. */
 export interface TakeoverChoices {
   readonly model: RecipeModel;
-  /** At most one per device of the takeover. A device with none is left out and reported. */
+  /** At most one per device of the takeover. A device with none is kept on the codes the remote stored. */
   readonly devices: readonly TakeoverDeviceChoice[];
   readonly activities?: readonly TakeoverActivityChoice[];
 }
@@ -104,7 +117,10 @@ export interface TakeoverChoices {
 /**
  * One thing a takeover did not carry into the document, or carried on an assumption, a closed list:
  *
- * * `device-left-out`: no choice was made for the device, so the document does not hold it;
+ * * `device-left-out`: no device was chosen for the device and none of its codes could be kept, or no name was read for
+ *   it and none given, so the document does not hold it;
+ * * `code-not-kept`: a code of the device, by its place among `TakeoverDevice.stored`, that the device chosen does not
+ *   send and that could not be kept as the remote had it, `TakeoverCode.kept`, so the document's device lacks it;
  * * `activity-device-left-out`: the activity uses a device that was left out, and the document's activity does not;
  * * `activity-left-out`: no name was read for the activity and none given, so the document does not hold it;
  * * `activity-keys-left-out`: a key of the activity sends a command of a device the activity neither switches on
@@ -134,6 +150,7 @@ export interface TakeoverChoices {
  */
 export type TakeoverLeft =
   | { readonly left: 'device-left-out'; readonly device: number }
+  | { readonly left: 'code-not-kept'; readonly device: number; readonly code: number }
   | { readonly left: 'activity-device-left-out'; readonly activity: number; readonly device: number }
   | { readonly left: 'activity-left-out'; readonly activity: number }
   | { readonly left: 'activity-keys-left-out'; readonly activity: number; readonly device: number }
@@ -151,6 +168,25 @@ export type TakeoverLeft =
 export interface TakenOver {
   readonly document: Recipe;
   readonly left: readonly TakeoverLeft[];
+  /** Where each device of the document has its codes from, in the remote's order. */
+  readonly devices: readonly TakenOverDevice[];
+}
+
+/**
+ * **Where one device's codes come from in the document**, counted over the codes the remote stored for it,
+ * `TakeoverDevice.stored`: those the device chosen sends, those kept as the remote had them, and those neither, each of
+ * which is a `code-not-kept`. The three add up to the codes stored.
+ *
+ * @privateRemarks
+ * R83; decision 51.
+ */
+export interface TakenOverDevice {
+  /** The remote's device, by its `TakeoverDevice.index`. */
+  readonly device: number;
+  /** How many of its codes the device chosen sends; `none-chosen` where it was kept on its own codes alone. */
+  readonly fromChosen: number | 'none-chosen';
+  readonly kept: number;
+  readonly notKept: number;
 }
 
 /** The commands a key that changes the volume sends, by the names the catalogue gives them. */
@@ -170,9 +206,12 @@ const DISPLAY_KIND = 'Television';
 /** One chosen device as the reading of an activity needs it: its id in the document, and its commands' numbers. */
 interface Chosen {
   readonly id: DeviceId;
+  /** The device chosen, or the one made of the remote's own codes where none was, `keptDevice`. */
   readonly chosen: CarriedDevice;
-  /** Every number a command of that name spells, by the command's name. */
+  /** Every number a command of that name spells, by the command's name, the kept ones' among them. */
   readonly numbersOf: ReadonlyMap<string, ReadonlySet<string>>;
+  /** The codes kept as the remote had them, by their place among `TakeoverDevice.stored`, under the command's name. */
+  readonly keptOf: ReadonlyMap<number, string>;
 }
 
 /** The numbers each command of a carried device spells, by its name, as `keycodeKeys` writes one. */
@@ -256,6 +295,8 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
   const choiceOf = new Map(choices.devices.map((one) => [one.device, one]));
   const saidOf = new Map((choices.activities ?? []).map((one) => [one.activity, one]));
   const chosenOf = new Map<number, Chosen>();
+  const counted: TakenOverDevice[] = [];
+  const words = wordsOfCodes(takeover.activities);
 
   const taken: { activity: TakeoverActivity; id: ActivityId }[] = [];
 
@@ -265,19 +306,56 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
 
     const choice = choiceOf.get(device.index);
     const name = choice?.name ?? device.name;
+    const chosen = choice?.chosen;
 
-    // A device with no choice, or with no name read and none given, is not in the document.
-    if (choice === undefined || name === undefined) {
+    // The codes the device chosen does not send, every code where none was chosen, and of those the ones kept.
+    const sent = new Set(chosen === undefined ? [] : [...numbersByName(chosen).values()].flatMap((one) => [...one]));
+    const missing = device.stored.flatMap((one, code) => (one.number !== undefined && sent.has(one.number) ? [] : [code]));
+    const keep = missing.filter((code) => device.stored[code]!.kept !== undefined);
+
+    // A device with no name read and none given, or with nothing chosen and nothing to keep, is not in the document.
+    if (name === undefined || (chosen === undefined && keep.length === 0)) {
       left.push({ left: 'device-left-out', device: device.index });
       continue;
     }
 
-    document = addDevice(document, { name, device: choice.chosen }).document;
+    const keptOf = keptNames(
+      device,
+      keep,
+      new Set(chosen?.definition.commands.map((one) => one.name) ?? []),
+      chosen === undefined ? roleNames(device) : new Map(),
+      words.get(device.index),
+    );
+    const carried = chosen ?? keptDevice(device, name, keptOf);
 
-    chosenOf.set(device.index, {
-      id: document.devices.at(-1)!.id!,
-      chosen: choice.chosen,
-      numbersOf: numbersByName(choice.chosen),
+    document = addDevice(document, { name, device: carried }).document;
+    const id = document.devices.at(-1)!.id!;
+
+    // One command per name, a code stored twice being one command, `keptNames`.
+    const added = new Set<string>();
+    for (const [code, command] of keptOf) {
+      if (added.has(command)) continue;
+      added.add(command);
+      document = setDeviceCommand(document, id, command, { code: device.stored[code]!.kept! }).document;
+    }
+
+    for (const code of missing) {
+      if (!keptOf.has(code)) left.push({ left: 'code-not-kept', device: device.index, code });
+    }
+
+    // The kept commands spell their numbers as a definition's do, so what an activity's keys send them reads the same.
+    const numbersOf = numbersByName(carried);
+    for (const [code, command] of keptOf) {
+      const number = device.stored[code]!.number;
+      if (number !== undefined) numbersOf.set(command, new Set([number]));
+    }
+
+    chosenOf.set(device.index, { id, chosen: carried, numbersOf, keptOf });
+    counted.push({
+      device: device.index,
+      fromChosen: chosen === undefined ? 'none-chosen' : device.stored.length - missing.length,
+      kept: keptOf.size,
+      notKept: missing.length - keptOf.size,
     });
 
   }
@@ -313,7 +391,203 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
     document = withSteps(document, one.activity, one.id, chosenOf, left);
   }
 
-  return { document, left };
+  return { document, left, devices: counted };
+
+}
+
+/** The words a device's codes sit under, by each code's place among the device's codes, `wordsOfCodes`. */
+interface CodeWords {
+  /** The word of a key sending the code alone. */
+  readonly keys: Map<number, string>;
+  /** The label of a screen entry sending the code alone. */
+  readonly entries: Map<number, string>;
+}
+
+/**
+ * **The words each code sits under**, by device and by its place among the device's codes: the word of a key that sends
+ * it alone, a digit key's by its digit as the catalogue names a digit's command, and the label of a screen entry that
+ * does, across the activities in the remote's order, the first found of each. Names for codes kept, `keptNames`.
+ */
+function wordsOfCodes(activities: readonly TakeoverActivity[]): Map<number, CodeWords> {
+
+  const out = new Map<number, CodeWords>();
+
+  const put = (steps: readonly TakeoverStep[], word: string | undefined, kind: keyof CodeWords): void => {
+    const only = steps.length === 1 ? steps[0]! : undefined;
+    if (only === undefined || 'pause' in only || only.device === undefined || only.code === undefined) return;
+    if (word === undefined || word === '') return;
+    const words = out.get(only.device) ?? { keys: new Map<number, string>(), entries: new Map<number, string>() };
+    if (!words[kind].has(only.code)) words[kind].set(only.code, word);
+    out.set(only.device, words);
+  };
+
+  for (const activity of activities) {
+    for (const key of activity.keys) put(key.steps, DIGIT_KEY.exec(key.key ?? '')?.[1] ?? key.key, 'keys');
+    if (typeof activity.screen === 'string') continue;
+    for (const entry of activity.screen) put(entry.steps, entry.label, 'entries');
+  }
+
+  return out;
+
+}
+
+/** A digit key's word, `Number7`, its digit the name the catalogue gives the command a device is sent for it. */
+const DIGIT_KEY = /^Number([0-9])$/;
+
+/** The word a command that switches its device to an input is named by, its input counted from 1 after it. */
+const INPUT_WORD = 'Input';
+
+/**
+ * **The names a device kept on its own codes gives its power and inputs**, by the codes' places, from what the
+ * configuration switches it with, `TakeoverDevice.power` and `inputs`: a code that alone puts it on one input is
+ * `Input` and that input's number, counted from 1, and one that alone puts it on several is `Input`; then a code sent
+ * both to switch it on and off is `PowerToggle`, one sent only to switch it on `PowerOn` and only off `PowerOff`, the
+ * catalogue's words for the three. The catalogue's names, so a build's defaults find them as they find a catalogue
+ * device's.
+ */
+function roleNames(device: TakeoverDevice): Map<number, string> {
+
+  const out = new Map<number, string>();
+
+  const alone = new Map<number, number[]>();
+  device.inputs.forEach((codes, value) => {
+    if (codes.length === 1) alone.set(codes[0]!, [...(alone.get(codes[0]!) ?? []), value]);
+  });
+  for (const [code, values] of alone) out.set(code, values.length === 1 ? `${INPUT_WORD} ${values[0]! + 1}` : INPUT_WORD);
+
+  for (const code of [...device.power.on, ...device.power.off]) {
+    if (out.has(code)) continue;
+    const on = device.power.on.includes(code);
+    const off = device.power.off.includes(code);
+    out.set(code, on && off ? 'PowerToggle' : on ? 'PowerOn' : 'PowerOff');
+  }
+
+  return out;
+
+}
+
+/**
+ * **The name each code kept takes**, by its place among the device's codes, from the first that names it of: its
+ * role, `roleNames`; the label the device's own screen draws for it, `TakeoverCode.label`, so a build draws it there
+ * again rather than lay it on a key by its name; the word of a key that sends it, `wordsOfCodes`, which is also taken
+ * over a label that may be that word drawn, `mayDraw`, since a screen breaks a name with a space where it has none; the
+ * label of a screen entry that sends it; and `Code` and its place counted from 1 where it sits on none. Each name once
+ * on the device, apart from `taken`, the device chosen's own names: a name met again takes a number after it.
+ *
+ * **A code stored twice is one command**, named from what names any of its copies: a build stores a command's code
+ * again for each power step that sends it, the role reads the copy the power sends and a key the command's own, so
+ * without this every build and takeover would add a command per power step and name the two apart.
+ */
+function keptNames(
+  device: TakeoverDevice,
+  keep: readonly number[],
+  taken: ReadonlySet<string>,
+  roles: ReadonlyMap<number, string>,
+  words: CodeWords | undefined,
+): Map<number, string> {
+
+  // The codes kept by their runs, each set of copies in the order of its first.
+  const copies = new Map<string, number[]>();
+  for (const code of keep) {
+    const same = JSON.stringify(device.stored[code]!.kept);
+    copies.set(same, [...(copies.get(same) ?? []), code]);
+  }
+
+  const out = new Map<number, string>();
+  const used = new Set(taken);
+
+  for (const codes of copies.values()) {
+    const first = <T>(of: (code: number) => T | undefined): T | undefined => codes.map(of).find((one) => one !== undefined);
+    const word = first((code) => words?.keys.get(code));
+    const label = first((code) => device.stored[code]!.label);
+    const drawn = label !== undefined && word !== undefined && mayDraw(label, word) ? word : label;
+    const name = first((code) => roles.get(code))
+      ?? drawn
+      ?? word
+      ?? first((code) => words?.entries.get(code))
+      ?? `Code ${codes[0]! + 1}`;
+    let free = name;
+    for (let count = 2; used.has(free); count += 1) free = `${name} ${count}`;
+    used.add(free);
+    for (const code of codes) out.set(code, free);
+  }
+
+  return out;
+
+}
+
+/** The catalogue entry a device kept on its own codes stands under, its own group of entries and the device's place. */
+const KEPT_ENTRY = CODE_FROM_A_CONFIGURATION;
+
+/**
+ * **A device kept on the codes the remote stored**, as a definition the document carries: no command of a codeset, the
+ * codes being the document's own commands, `keptNames`, and a record stating only what the configuration shows, its
+ * source `CODE_FROM_A_CONFIGURATION`, never an archive's and never shared, decision 11.
+ *
+ * * **Its power** is the codes its power sends, `TakeoverDevice.power`, by their names: a toggle where the same codes
+ *   switch it on and off, both lists otherwise, a code that also puts it on an input left out of them where any other
+ *   remains, and `none` where the configuration switches it neither way, which a build of a compiled remote refuses as
+ *   it refuses a catalogue device stating no power.
+ * * **Its inputs** are stated where the configuration reaches each by one code: one command each where every input has
+ *   its own, and a list stepped through by one command where every input is reached by the same. Any other way, or none
+ *   at all, states no inputs, and an activity putting it on one is `input-not-named`.
+ * * **Its delays are not read**: every one is zero, and the power on delay left to the build.
+ */
+function keptDevice(device: TakeoverDevice, name: string, names: ReadonlyMap<number, string>): CarriedDevice {
+
+  const named = (codes: readonly number[]): string[] => codes.flatMap((code) => {
+    const one = names.get(code);
+    return one === undefined ? [] : [one];
+  });
+  const inputCodes = new Set(device.inputs.flat());
+  const ownOf = (codes: readonly number[]): string[] => {
+    const own = codes.filter((code) => !inputCodes.has(code));
+    return named(own.length > 0 ? own : codes);
+  };
+
+  const on = ownOf(device.power.on);
+  const off = ownOf(device.power.off);
+  const power = on.length === 0 && off.length === 0 ? { type: 'none' }
+    : on.join('\n') === off.join('\n') ? { type: 'toggle', toggle: on }
+      : { type: 'discrete', ...(on.length === 0 ? {} : { on }), ...(off.length === 0 ? {} : { off }) };
+
+  const each = device.inputs.map((codes) => (codes.length === 1 ? names.get(codes[0]!) : undefined));
+  const reached = each.length > 0 && each.every((one) => one !== undefined);
+  const stepped = reached && device.inputs.length > 1 && new Set(each).size === 1;
+  const direct = reached && new Set(each).size === each.length;
+  const list = device.inputs.map((_, value) => `${INPUT_WORD} ${value + 1}`);
+  const inputs = stepped ? { type: 0, list: list.map((one) => ({ name: one })), next: [each[0]!] }
+    : direct ? { type: 0, list: list.map((one, value) => ({ name: one, commands: [each[value]!] })) }
+      : undefined;
+
+  const codeset = `${KEPT_ENTRY} ${device.index}`;
+
+  return {
+    source: CODE_FROM_A_CONFIGURATION,
+    entry: `${KEPT_ENTRY}/${device.index}`,
+    definition: {
+      record: {
+        manufacturer: KEPT_ENTRY,
+        model: name,
+        globalDeviceId: 0,
+        deviceType: 0,
+        codeset,
+        timing: {
+          interKeyDelay: 0,
+          interDeviceDelay: 0,
+          holdInterDeviceDelay: 0,
+          inputDelay: 0,
+          connectedAppPowerOnDelay: 0,
+          pressMinRepeats: 1,
+          isInterKeyDelayOptimized: false,
+        },
+        power,
+        ...(inputs === undefined ? {} : { inputs }),
+      },
+      commands: [],
+    },
+    protocols: [],
+  };
 
 }
 
@@ -458,12 +732,12 @@ function withChosenKeys(
     // A key of a device that was left out is said once already, with the device.
     if (sent.device !== undefined && device === undefined) continue;
 
-    if (key.key === undefined || answer === undefined || sent.number === undefined || device === undefined) {
+    if (key.key === undefined || answer === undefined || device === undefined) {
       leftOut();
       continue;
     }
 
-    const names = namesSpelling(device, sent.number);
+    const names = namesOfStep(device, sent);
     const built = answer.presses.find((one) => one.press === 'short')?.action;
     const same = built !== undefined
       && 'device' in built
@@ -571,7 +845,7 @@ function withChosenScreen(
 
     if (only.device !== undefined && device === undefined) continue;
 
-    const names = device === undefined || only.number === undefined ? [] : namesSpelling(device, only.number);
+    const names = device === undefined ? [] : namesOfStep(device, only);
 
     if (device === undefined || names.length === 0) {
       leftOut();
@@ -645,11 +919,20 @@ function mayDraw(label: string, name: string): boolean {
 
 }
 
-/** The names of the chosen device's commands that spell `number`, in the definition's order. */
-function namesSpelling(device: Chosen, number: string): string[] {
+/**
+ * The names of the device's commands a step's code may be: the command it was kept as where it was, `Chosen.keptOf`,
+ * and otherwise those of the chosen device that spell its number, in the definition's order; none where it reads no way.
+ */
+function namesOfStep(device: Chosen, step: { readonly number?: string; readonly code?: number }): string[] {
+
+  const kept = step.code === undefined ? undefined : device.keptOf.get(step.code);
+  if (kept !== undefined) return [kept];
+  if (step.number === undefined) return [];
+
   return [...device.numbersOf]
-    .filter(([, numbers]) => numbers.has(number))
+    .filter(([, numbers]) => numbers.has(step.number!))
     .map(([name]) => name);
+
 }
 
 /**
@@ -675,7 +958,7 @@ function statedSteps(
       continue;
     }
     const device = step.device === undefined ? undefined : chosenOf.get(step.device);
-    const names = device === undefined || step.number === undefined ? [] : namesSpelling(device, step.number);
+    const names = device === undefined ? [] : namesOfStep(device, step);
     if (device === undefined || names.length === 0) return undefined;
     out.push({ device: device.id, command: names[0]! });
   }

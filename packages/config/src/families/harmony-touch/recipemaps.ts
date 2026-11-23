@@ -283,7 +283,14 @@ export const TOUCH_MAPS: FamilyMaps = {
   places: () => touchPlaces(),
   commands: (device, catalogue) => {
     const carries = carrier();
-    return catalogueCommands(device, catalogue).map((one) => ({ name: one.name, carried: carries(one.keycode) }));
+    // A code held as pulses is carried as a raw code, `learnedRawOf`, over the catalogue's of its name or after them.
+    const held = Object
+      .entries(device.commands ?? {})
+      .filter((entry) => entry[1].code !== undefined && 'learned' in entry[1].code)
+      .map((entry) => entry[0]);
+    const listed = catalogueCommands(device, catalogue).map((one) => ({ name: one.name, carried: held.includes(one.name) || carries(one.keycode) }));
+    const names = new Set(listed.map((one) => one.name));
+    return [...listed, ...held.filter((name) => !names.has(name)).map((name) => ({ name, carried: true }))];
   },
   deviceMap: (commands) => touchDeviceMap(commands),
   activityMap: (activity, deviceOf) => touchActivityMap(activity, deviceOf),

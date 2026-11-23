@@ -169,6 +169,13 @@ one[^t-touch-devices]. In more detail[^t-touch-engine]:
 So any spelling of that grammar reads the same; how Logitech's own learning code spells one is a
 convention of theirs and not something the remote requires.
 
+**A raw code is one run and nothing else**, the repeat sequence alone[^t-touch-engine]. So a code of
+several runs, as another Harmony's record holds one with a run repeated while the key is held, a run sent
+when it is let go, or a second group a toggling code alternates with, has no place in a raw code but for one
+run, and what that run should be is a choice: a raw text cannot state the held run apart. What a Touch does
+when such a code is sent as its first run alone, whether the device answers as it did to the remote the code
+came from, is not checked[^unchecked].
+
 **The packet goes to the native program as `/ir/ir_send`**, with the device's `ControlPort` as the ports it
 goes out on and a key latency; a held key sends `/ir/ir_send` again with no packet, and a release sends it
 switched off[^t-touch-engine]. The native program names the period, the silence and the repeat count in its

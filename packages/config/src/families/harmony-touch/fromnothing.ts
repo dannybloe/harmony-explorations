@@ -64,7 +64,7 @@
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { encodePng } from '../../screens/png.ts';
 import { colourChannels } from '../../support/colour.ts';
-import { readRecipe, type Recipe, recipeToBuild } from '../../recipe/recipe.ts';
+import { readRecipe, type Recipe, type RecipeDevice, type RecipeLearnedCode, recipeToBuild } from '../../recipe/recipe.ts';
 import { resource } from '../../support/resources.ts';
 import { deviceRecordOfArchive } from './archivedevice.ts';
 import { ComposeRefusal, type ActivityRoleKind } from './compose.ts';
@@ -109,6 +109,8 @@ export function roleKindsOf(roles: readonly string[]): ActivityRoleKind[] {
 export interface CatalogueDevice {
   readonly entry: string;
   readonly id: number;
+  /** The device's codes held as pulses, by command name, `ArchiveDeviceRequest.learned`. */
+  readonly learned?: Readonly<Record<string, RecipeLearnedCode>>;
 }
 
 /**
@@ -121,11 +123,28 @@ export function catalogueOfDevices(devices: readonly CatalogueDevice[], protocol
   const records: DeviceWithFeatures[] = [];
   const protocols: IrProtocol[] = [];
   for (const one of devices) {
-    const written = deviceRecordOfArchive(archive, { entry: one.entry, id: one.id, protocolIds });
+    const written = deviceRecordOfArchive(archive, {
+      entry: one.entry,
+      id: one.id,
+      protocolIds,
+      ...(one.learned === undefined ? {} : { learned: one.learned }),
+    });
     records.push(written.record);
     for (const d of written.protocols) if (!protocols.some((x) => x['Id-'] === d['Id-'])) protocols.push(d);
   }
   return { devices: records, protocols };
+}
+
+/** A document device's codes held as pulses, by command name, as `CatalogueDevice.learned`; nothing where it has none. */
+function learnedOfDevice(device: RecipeDevice): { learned?: Readonly<Record<string, RecipeLearnedCode>> } {
+
+  const learned: Record<string, RecipeLearnedCode> = {};
+  for (const [name, command] of Object.entries(device.commands ?? {})) {
+    if (command.code !== undefined && 'learned' in command.code) learned[name] = command.code;
+  }
+
+  return Object.keys(learned).length === 0 ? {} : { learned };
+
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -352,7 +371,11 @@ export function buildTouchDocuments(document: Recipe, options: { readonly archiv
   // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
   document = recipeToBuild(document, 'buildTouchDocuments', 'document');
   const parts = touchSetupOfDocument(document, options.archive);
-  const written = catalogueOfDevices(document.devices.map((d, k) => ({ entry: d.device, id: parts.setup.devices[k]!.id })), parts.protocols, options.archive);
+  const written = catalogueOfDevices(
+    document.devices.map((d, k) => ({ entry: d.device, id: parts.setup.devices[k]!.id, ...learnedOfDevice(d) })),
+    parts.protocols,
+    options.archive,
+  );
   const catalogue = withTuningAddress(written, parts.setup, options.account);
   return sixOfSetup(
     parts.setup,

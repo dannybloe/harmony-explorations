@@ -26,6 +26,13 @@
  * all is held against nothing, and `choiceFit` answers `not-checked` for it rather than a count of none of none, so an
  * application says the choice could not be checked.
  *
+ * **Each code is also read as the runs its record holds**, `TakeoverCode.kept`, so a code no device chosen sends is
+ * kept as the remote had it, decision 51: word for word and never joined, since that is what every class 1 record of
+ * the lab's images gives back written again, `reference/config-format/infrared-records.md`, "For a writer". A class 5
+ * record, a Harmony 525's, 515's or 555's, is not. With each code comes the label its device's own screen draws for
+ * it, and with each device the codes its power and its inputs are switched by, which name a device kept on its own
+ * codes, `finishTakeover`.
+ *
  * **An activity's devices are read from its start and from its keys together.** The start states the devices it
  * switches on, in the order it switches them, the input each is put on, and the devices it switches off,
  * `activityStartWrites`; the keys say which devices it sends a command to. Neither is all of it alone: read from the
@@ -58,7 +65,23 @@ import type { CarriedDevice } from '../catalogue/search.ts';
 import type { Container } from '../container/gspm.ts';
 import { deviceScreenItems, type DeviceScreenItem } from '../compose/activityroles.ts';
 import { familyOf } from '../families/registry.ts';
-import { irGroups } from '../infrared/ir.ts';
+import {
+  IR_CLASS_STREAM,
+  IR_POINTERS_PER_GROUP,
+  IrEncodeError,
+  irBlockWords,
+  irBuildRecord,
+  irCarrier,
+  irClass,
+  irGroups,
+  irHeaderPointers,
+  irRecordStart,
+} from '../infrared/ir.ts';
+import { pulsesOfWords } from '../infrared/irda.ts';
+import type { Pulse } from '../infrared/irframe.ts';
+import { learnedBlock } from '../shared/infrared.ts';
+import { sameBytes } from '../support/bytes.ts';
+import { CODE_FROM_A_CONFIGURATION, type RecipeLearnedCode } from './recipe.ts';
 import { keycodeKeys, recordKey } from '../infrared/stated.ts';
 import { SEND_INFRARED } from '../inventory/instructions.ts';
 import { activities, devices, type InfraredCode, infraredCodesPerList } from '../inventory/inventory.ts';
@@ -86,6 +109,46 @@ export interface TakeoverDevice {
    * device that sends nothing.
    */
   readonly numbers: readonly string[];
+  /**
+   * **Each of its codes**, in the order its infrared group holds them, the place a step names one by,
+   * `TakeoverStep.code`: the number it spells, the code held as pulses where reading it and writing it again gives
+   * the code back, and the label the device's own screen draws for it. What a takeover keeps of a code no chosen device
+   * holds.
+   *
+   * @privateRemarks
+   * Decision 51.
+   */
+  readonly stored: readonly TakeoverCode[];
+  /**
+   * The codes its power sends, by their places among `stored`: those sent where its power is switched on and those
+   * where it is switched off, each once in the order sent. Empty where the configuration switches it neither way.
+   */
+  readonly power: { readonly on: readonly number[]; readonly off: readonly number[] };
+  /**
+   * The codes that put it on each of its inputs, by their places among `stored`, one list per input value the
+   * configuration keeps for it, counted from 0; an input reached by no code has an empty list. Empty where the
+   * configuration keeps no input for it.
+   */
+  readonly inputs: readonly (readonly number[])[];
+}
+
+/**
+ * One code of a device, `TakeoverDevice.stored`.
+ *
+ * @privateRemarks
+ * R83; decision 51.
+ */
+export interface TakeoverCode {
+  /** The number it spells, as `TakeoverDevice.numbers` writes one; absent where it reads no way. */
+  readonly number?: string;
+  /**
+   * The code held as pulses, its runs read off the record word for word, its source the configuration's,
+   * `CODE_FROM_A_CONFIGURATION`; absent where the record does not come back whole written from them, a class 5 record
+   * of a Harmony 525, 515 or 555 among them, `reference/config-format/infrared-records.md`, "For a writer".
+   */
+  readonly kept?: RecipeLearnedCode;
+  /** The label the device's own screen draws for the item sending it alone; absent where none does. */
+  readonly label?: string;
 }
 
 /** One activity of a setup being taken over. */
@@ -140,8 +203,8 @@ export interface TakeoverActivity {
 
 /**
  * One step of what a key or a screen entry runs, in order: a code, by the device it goes to, a `TakeoverDevice.index`,
- * and the number it spells, either absent where the device is not found or the code reads no way; or a
- * wait of its own, in tenths of a second, a sequence's pause.
+ * the number it spells and its place among the device's codes, `TakeoverDevice.stored`, each absent where the device
+ * is not found or the code reads no way; or a wait of its own, in tenths of a second, a sequence's pause.
  *
  * **A pause is one wait however many devices it names**: a sequence's pause writes the wait once per device of the
  * activity, in a run, `compose/sequence.ts`, and the run is read as one pause. A run ends where the wait changes or a
@@ -149,7 +212,7 @@ export interface TakeoverActivity {
  * a long pause as several of a hundred tenths reads as several, which waits as long.
  */
 export type TakeoverStep =
-  | { readonly device?: number; readonly number?: string }
+  | { readonly device?: number; readonly number?: string; readonly code?: number }
   | { readonly pause: number };
 
 /** One entry of an activity's screen, `TakeoverActivity.screen`. */
@@ -249,15 +312,48 @@ export function beginTakeover(c: Container): Takeover {
   // A device is its infrared group where it has one; the activities name their devices by group.
   const indexOfGroup = new Map<number, number>();
 
+  const codesOfList = infraredCodesPerList(c);
+
+  // A device's own variables, by what each tracks: its power and its input.
+  const propertyOf = new Map(deviceVariables(c).map((one) => [one.index, one.property]));
+  const records = stateRecords(c);
+
   const found: TakeoverDevice[] = read.map((one, index) => {
 
     const numbers = new Set<string>();
+    const stored: TakeoverCode[] = [];
 
     if (one.group !== undefined) {
       indexOfGroup.set(one.group, index);
-      for (const address of groups[one.group]?.addresses ?? []) {
+      const labels = ownLabels(c, one.group, codesOfList);
+      for (const [at, address] of (groups[one.group]?.addresses ?? []).entries()) {
         const number = numberOf(c, address);
+        const kept = keptCode(c, address);
+        const label = labels.get(at);
         if (number !== undefined) numbers.add(number);
+        stored.push({
+          ...(number === undefined ? {} : { number }),
+          ...(kept === undefined ? {} : { kept }),
+          ...(label === undefined ? {} : { label }),
+        });
+      }
+    }
+
+    // The codes its own variables' moves send, by their places in its group: its power to 1 and to 0, and its input
+    // to each value its record states.
+    const sent = (variable: number, value: number): number[] => [...new Set(switchSends(c, variable, value)
+      .filter((send) => send.group === one.group)
+      .map((send) => send.code))];
+    const power = { on: [] as number[], off: [] as number[] };
+    const inputs: number[][] = [];
+    for (const variable of one.variables) {
+      if (propertyOf.get(variable) === POWER_PROPERTY) {
+        power.on.push(...sent(variable, 1).filter((code) => !power.on.includes(code)));
+        power.off.push(...sent(variable, 0).filter((code) => !power.off.includes(code)));
+      }
+      if (propertyOf.get(variable) === INPUT_PROPERTY && inputs.length === 0) {
+        const values = (records?.[variable]?.second ?? 0) + 1;
+        for (let value = 0; value < values; value += 1) inputs.push(sent(variable, value));
       }
     }
 
@@ -268,6 +364,9 @@ export function beginTakeover(c: Container): Takeover {
       name: one.name?.replaceAll('_', ' '),
       codes: one.codes,
       numbers: [...numbers],
+      stored,
+      power,
+      inputs,
     };
 
   });
@@ -280,6 +379,7 @@ export function beginTakeover(c: Container): Takeover {
     return {
       ...(device === undefined ? {} : { device }),
       ...(number === undefined ? {} : { number }),
+      ...(device === undefined || address === undefined ? {} : { code: code.code }),
     };
   };
 
@@ -316,7 +416,6 @@ export function beginTakeover(c: Container): Takeover {
   };
 
   const screens = screenItems(c);
-  const codesOfList = infraredCodesPerList(c);
 
   // An activity's extra steps, where its family says its compiles keep them: what the list a handler of the activity's
   // map calls runs of its own, the start's tag 1 and the end's tag 2. A handler that calls no list runs no step.
@@ -361,11 +460,9 @@ export function beginTakeover(c: Container): Takeover {
     });
   };
 
-  // A device's own variables, by what each tracks: its power and its input.
+  // Which device a variable is its own of.
   const deviceOfVariable = new Map<number, number>();
   read.forEach((one, index) => one.variables.forEach((variable) => deviceOfVariable.set(variable, index)));
-  const propertyOf = new Map(deviceVariables(c).map((one) => [one.index, one.property]));
-  const records = stateRecords(c);
 
   const made: TakeoverActivity[] = activities(c).map((one, index) => {
 
@@ -481,18 +578,32 @@ function screenItems(c: Container): ReadonlyMap<number, readonly DeviceScreenIte
 /** How deep `switchNumbers` follows one write into the next before giving up, as the readers of a start do. */
 const SWITCH_DEPTH = 8;
 
-/**
- * The numbers of the codes a variable's move to `value` sends, each once: what its transitions to that value run,
- * whichever value it moves from, nested lists followed, and a write to another variable followed into that variable's
- * own transitions, since a device with an input per code keeps a second variable between the input and its codes.
- * Bounded in depth and by the writes already followed, since two variables may write each other.
- */
+/** The numbers of the codes a variable's move to `value` sends, each once, `switchSends`. */
 function switchNumbers(c: Container, variable: number, value: number): string[] {
+
+  const groups = irGroups(c) ?? [];
+  const numbers = new Set<string>();
+
+  for (const send of switchSends(c, variable, value)) {
+    const number = numberOf(c, groups[send.group]?.addresses[send.code]);
+    if (number !== undefined) numbers.add(number);
+  }
+
+  return [...numbers];
+
+}
+
+/**
+ * The codes a variable's move to `value` sends, in the order sent: what its transitions to that value run, whichever
+ * value it moves from, nested lists followed, and a write to another variable followed into that variable's own
+ * transitions, since a device with an input per code keeps a second variable between the input and its codes. Bounded
+ * in depth and by the writes already followed, since two variables may write each other.
+ */
+function switchSends(c: Container, variable: number, value: number): InfraredCode[] {
 
   const lists = c.actionLists();
   const records = stateRecords(c);
-  const groups = irGroups(c) ?? [];
-  const numbers = new Set<string>();
+  const sends: InfraredCode[] = [];
   const written = new Set<string>();
 
   if (lists === undefined || records === undefined) return [];
@@ -508,9 +619,7 @@ function switchNumbers(c: Container, variable: number, value: number): string[] 
       seen.add(operand);
       for (const instruction of lists[operand] ?? []) run(instruction.opcode, instruction.operand, seen, depth + 1);
     } else if (opcode === SEND_INFRARED) {
-      const address = groups[operand >>> 8]?.addresses[operand & 0xff];
-      const number = numberOf(c, address);
-      if (number !== undefined) numbers.add(number);
+      sends.push({ group: operand >>> 8, code: operand & 0xff });
     }
 
   };
@@ -530,7 +639,102 @@ function switchNumbers(c: Container, variable: number, value: number): string[] 
 
   write(variable, value, 0);
 
-  return [...numbers];
+  return sends;
+
+}
+
+/**
+ * The labels a device's own screen draws, by the place in its group of the one code an item sends; an item sending
+ * several codes, or none, names none. The first item to draw a code's label wins. None where its family reads no
+ * device screen.
+ */
+function ownLabels(c: Container, group: number, codesOfList: ReadonlyMap<number, readonly InfraredCode[]>): Map<number, string> {
+
+  const out = new Map<number, string>();
+  let items: readonly DeviceScreenItem[];
+  try {
+    items = deviceScreenItems(c, group);
+  } catch (error) {
+    if (!(error instanceof ComposeError)) throw error;
+    return out;
+  }
+
+  for (const item of items) {
+    const sent = codesOfList.get(item.list) ?? [];
+    const only = sent.length === 1 ? sent[0]! : undefined;
+    if (only === undefined || only.group !== group || item.label === '' || out.has(only.code)) continue;
+    out.set(only.code, item.label);
+  }
+
+  return out;
+
+}
+
+/**
+ * **The code at `address` held as pulses**, or undefined where it cannot be kept as the remote had it: a record of
+ * class 1, one or two pointer groups each with a first block, the byte at `+0x00` zero and the on time half the
+ * period, every block's words a duration from 1, and every block and the header coming back as the same bytes written
+ * again from the runs and the carrier, `learnedBlock` and `irBuildRecord`, the writing every build of the code goes
+ * through. A class 5 record is never kept, its blocks being bodies of indices,
+ * `reference/config-format/infrared-records.md`, "For a writer".
+ *
+ * @privateRemarks
+ * Decision 51; decision 11.
+ */
+function keptCode(c: Container, address: number): RecipeLearnedCode | undefined {
+
+  if (irClass(c, address) !== IR_CLASS_STREAM) return undefined;
+
+  const start = irRecordStart(c, address);
+  const at = start === undefined ? undefined : c.blobOffsetOf(start);
+  const carrier = irCarrier(c, address);
+  if (start === undefined || at === undefined || carrier === undefined) return undefined;
+  if (c.blob[at] !== 0 || carrier.onNs !== carrier.periodNs >> 1) return undefined;
+
+  const pointers = irHeaderPointers(c, address);
+  const groupCount = pointers.length / IR_POINTERS_PER_GROUP;
+  if (groupCount < 1 || groupCount > 2) return undefined;
+  let header: Uint8Array;
+  try {
+    header = irBuildRecord({ periodNs: carrier.periodNs, start, pointers }).bytes;
+  } catch (error) {
+    if (error instanceof IrEncodeError) return undefined;
+    throw error;
+  }
+  if (!sameBytes(c.blob.subarray(at, at + header.length), header)) return undefined;
+
+  // One block as a run, where its words come back as its bytes.
+  const run = (pointer: number): Pulse[] | undefined => {
+    const words = irBlockWords(c, pointer);
+    const from = c.blobOffsetOf(pointer);
+    if (words === undefined || from === undefined) return undefined;
+    const pulses = pulsesOfWords(words.slice(0, -1));
+    if (pulses.length === 0 || pulses.some((one) => one.us === 0)) return undefined;
+    return sameBytes(c.blob.subarray(from, from + 2 * words.length), learnedBlock(pulses)) ? pulses : undefined;
+  };
+
+  const groups: { learned: Pulse[]; held?: Pulse[]; release?: Pulse[] }[] = [];
+  for (let group = 0; group < groupCount; group += 1) {
+    const [once = 0, held = 0, release = 0] = pointers.slice(IR_POINTERS_PER_GROUP * group, IR_POINTERS_PER_GROUP * (group + 1));
+    const first = once === 0 ? undefined : run(once);
+    const repeat = held === 0 ? undefined : run(held);
+    const last = release === 0 ? undefined : run(release);
+    if (first === undefined || (held !== 0 && repeat === undefined) || (release !== 0 && last === undefined)) return undefined;
+    groups.push({
+      learned: first,
+      ...(repeat === undefined ? {} : { held: repeat }),
+      ...(last === undefined ? {} : { release: last }),
+    });
+  }
+
+  const [code, toggled] = groups;
+
+  return {
+    ...code!,
+    periodNs: carrier.periodNs,
+    ...(toggled === undefined ? {} : { toggled }),
+    source: CODE_FROM_A_CONFIGURATION,
+  };
 
 }
 

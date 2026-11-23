@@ -1019,7 +1019,7 @@ test('the document\'s own commands of a device, of version 2, mark a command cha
   json.devices[0]!['commands'] = {
     VolumeUp: { code: { keycode: 'G:NEC 32 Bit:()(0x9)():3' } },
     VolumeDown: { sending: { copies: 2 } },
-    Netflix: { code: { learned: [{ mark: true, us: 9000 }, { mark: false, us: 4500 }] } },
+    Netflix: { code: { learned: [{ mark: true, us: 9000 }, { mark: false, us: 4500 }], periodNs: 26315 } },
   };
   const document = recipe.open(json);
   assert.deepEqual(recipe.commands(document, 'd1'), [
