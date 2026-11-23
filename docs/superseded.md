@@ -33,6 +33,7 @@ and leave this table alone.
 
 | phrase | superseded by | what is true instead |
 |---|---|---|
+| `on the 650's build. It is read on the architecture` | the restart command's handler read on the Harmony 650's 0.2 build, `reference/architectures/harmony-600-650-700/usb.md` | `WRITE_MISC` selector `0x0A` is read on the 650's 0.2 build and the 700's 2.8: it starts the configuration's leading list entry its entry point numbers and answers only after the interpreter has run both instructions it queues; sending it on its own to a 650 is what is not checked |
 | `repeats a primitive` | section 425, correcting section 40 | screen opcode 1 fills a rectangle, `x`, `y`, width, height and a colour, read in full on the Harmony One and the Harmony 650 and to its row loop on the Harmony 600 and 700 |
 | `repeat a primitive` | section 425, correcting section 40 | screen opcode 1 fills a rectangle with a colour, clipped to the screen |
 | `clears the screen before a page, which is not` | section 425, answering section 422 | the Harmony One draws a page with no clear before it, so an undrawn pixel shows the screen before |

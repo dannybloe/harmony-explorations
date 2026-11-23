@@ -37,6 +37,9 @@ Read on each build named. Where a build is missing it is not read.
 | clock routines | 600 and 650 0.2 | [^s310] |
 | state variable seeder | 0.2, 0.4 | [^s283], [^s284] |
 | update status byte, `WRITE_MISC` selector 6 | 700 2.5 and 2.8; the 2.3 safe mode image | [^s295b], [^s297b], [^s298b] |
+| the restart command, `WRITE_MISC` selector `0x0A`: command state `0x0B`, then `3F` with the type and entry point and `07 FFF4` queued, [usb.md](usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration) | 650 0.2 at `0x0C3AC`, 700 2.8 at `0x0C448` | [^s97], [^r-restart-arm] |
+| `0x3F` band `0xB0`, a high byte from `0xB0` to `0xCF`: start leading list entry `operand & 0xff` | 650 0.2 at `0x0EE36`, 700 2.8 through `0x0F782` | [^r-band-b0], [^s286] |
+| `0x07` with low byte `0xF4`: command state `0x0B` to `0x0C`, after which `WRITE_MISC`'s executor answers | 650 0.2 at `0x0D268`, 700 2.8 at `0x0D404` | [^r-restart-ack] |
 | state variable storage sized from `narrow + 2 * wide`, everything above painted `0xFE` at boot | 700 2.8, 600 0.2; the bound check also on 650 0.2 | [^s276] |
 | state transition walker: every transition tested in record order and every match fired, `-2` on any write and `-3` on a change; a fired instruction runs next; the action queue holds 40 | 600 and 650 0.2, one routine; located on 650 0.4 and 700 2.8 | [^s332] |
 | configuration validator: `GSPM` at 0, `LWJL` at `0x5B`, `PTYY` at `end_addr`, and the trailer checksum only while setting `0x80`'s bit 0 is set | 600 and 650 0.2; 700 2.8, gated on `0x3A9` | [^s354] |
@@ -60,8 +63,10 @@ Read on each build named. Where a build is missing it is not read.
 At start the firmware writes each state variable's starting value, the `first` its record in the
 configuration states, [state](../../config-format/state.md#a-variables-record), unless a checksum says the
 variables already in memory are good, so a restart that keeps data memory keeps the running values. On the
-600's and 650's 0.2 builds the seeder is at `0x16024`, called from the boot path at `0x14F9C` and from
-`0x0F390`[^s283]:
+600's and 650's 0.2 builds the seeder is at `0x16024`, called from the boot path at `0x14F9C`[^s283]. A
+second call, at `0x0F390`[^s283], sits on a branch of the leading list's starter that, by one reading of the
+650's 0.2 build, nothing takes, so whether it ever runs is not settled,
+[usb.md](usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration)[^r-type-nibble]:
 
 * **It runs only when a container validated**, the user container or the one at external `0x020000`[^s283].
 * **The checksum** is an XOR seeded `0xA5` over the variable array from its nineteenth byte, so the clock
@@ -273,3 +278,8 @@ and `0x0C4C0` on the 600[^s19][^t-usb-firmware].
 [^s19]: Read in the firmware. [Section 19](../../../docs/findings.md#s19)
 [^t-usb-firmware]: Read in the firmware. [The test](../../../tests/usb_protocol/test_usb_firmware.py)
 [^s175]: Read in the firmware. [Section 175](../../../docs/findings.md#s175)
+[^s286]: Read in the firmware. [Section 286](../../../docs/findings.md#s286)
+[^r-restart-arm]: Read in the firmware. The Harmony 650's 0.2 build: selector `0x0A`'s arm at `0x0C3AC` sets the command state at `0x1C1` to `0x0B` and queues the two instructions through `0x0E650`; the Harmony 700's 2.8 does the same at `0x0C448`, its command state at `0xEC9`.
+[^r-band-b0]: Read in the firmware. The Harmony 650's 0.2 build: the `0x3F` ladder sends an operand high byte below `0xD0`, tested at `0x0EDC8`, to its lowest band at `0x0EE36`, which takes one from `0xB0`, stores the operand's low byte and calls `0x0F35C`, which starts that entry through the base slot 8 lookup at `0x0F32C`, bounded by the list's count.
+[^r-restart-ack]: Read in the firmware. The Harmony 650's 0.2 build: the `0x07` ladder's arm for low byte `0xF4` at `0x0F2E2` calls `0x0D268`, and the main loop's state chain from `0x0C684` sends state `0x0C` to state 9's executor at `0x0CAB0`, which answers `0xF0 0xA0`; on the Harmony 700's 2.8 the arm is at `0x0F738` and calls `0x0D404`, and the state chain from `0x0C720` sends states 9 and `0x0C` to `0x0CB6E`, which sends `0xF0` and `0xA0`.
+[^r-type-nibble]: Read in the firmware. The Harmony 650's 0.2 build: `0x0F35C` clears `0xD36` and, after an empty switch on the stored configuration type, tests it and branches to `0x0F3CA` when it is zero, which by this reading is always, so the instructions from `0x0F374`, the call at `0x0F390` among them, are skipped; no jump or call lands inside them.

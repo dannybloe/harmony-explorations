@@ -544,7 +544,9 @@ read, [its usb page](../architectures/harmony-5xx/usb.md)[^s90][^s90b].
 
 **Request: `0xA5`, that is `0xA0` with five bytes**: a selector, a 16 bit address and a 16 bit value.
 WRITE_MISC parses into bank 13 variables where READ_MISC uses bank 14, and its work is done at parse time,
-from the selector chain at `0x0C3AA`; the executor at `0x0CB6E` only acknowledges, `0xF0 0xA0`[^s19].
+from the selector chain at `0x0C3AA`; the executor at `0x0CB6E` only acknowledges, `0xF0 0xA0`[^s19]. Those
+two addresses are the Harmony 700's 2.8; on the Harmony 650's 0.2 build the chain is at `0x0C314` and the
+executor at `0x0CAB0`[^r-misc-650].
 
 **Nine selectors are serviced** on the Harmony 600, 650 and 700: `0x01`, `0x02`, `0x05`, `0x06`, `0x07`,
 `0x08`, `0x09`, `0x0A`, `0x0B`. **The Harmony One services eight**, the same without `0x09`, from its own
@@ -652,6 +654,9 @@ entry points, start and stop learn among them, and the five the firmware acts on
 start learn, stop learn, start upgrade and stop upgrade, which confirms the client's order; the client's
 names and its learn session are [the classic client](../logitech/classic-client.md)[^s97]. So the learn
 session the client sends a Harmony One through this selector is ignored by that remote[^s97].
+
+What the two instructions do on the Harmony 600, 650 and 700, and when the remote answers, is
+[their usb page](../architectures/harmony-600-650-700/usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration).
 
 ## `0xE0` is an escape with a sub-command byte
 
@@ -769,6 +774,48 @@ restarting the remote last, and setting the remote's clock among them[^x-concord
 own rail, and does not set the clock, since its writer stamps the configuration instead. A Harmony One
 written that way came back on its own and did not ask to be synced[^s247].
 
+### Logitech's write for the Harmony 700 and the Harmony 510
+
+**Their write opens with two restart commands before the cache drop**, where the Harmony One's file sends
+one and the status byte. MyHarmony's configuration write template for skin 66, the Harmony 700, writes a
+configuration in six steps, each waiting for its acknowledgement[^r-client-write-66-68]:
+
+1. `WRITE_MISC` selector `0x0A`, the restart command, with entry point 2, **before a configuration
+   update**, and configuration type 2: `A0 0A 02 02` as the file writes it.
+2. `WRITE_MISC` selector `0x0A` with entry point 5, **start update**, and configuration type 0:
+   `A0 0A 05 00`.
+3. `WRITE_MISC` selector `0x02`, the cache drop.
+4. `ERASE_FLASH` per block from `0x030000`, for as many blocks as the file covers.
+5. Per chunk: `WRITE_FLASH` with an address and a size, 400 data packets, then a done packet.
+6. The escape's `0x02`, the restart, and a wait for the remote to come back.
+
+**This configuration template writes no update status byte**, unlike the Harmony One's file above; the
+status byte belongs to skin 66's firmware update template, [selector 6](#selector-0x06-sets-the-update-status-byte).
+It reads nothing back either: its read of the written configuration is commented out[^r-client-write-66-68].
+Skin 68's template, the Harmony 510, sends the same two restart commands in the same place, between a read
+of the remote's state variables before them and a read of the written configuration and a write of the
+state variables back after the write, which this page does not describe further[^r-client-write-66-68].
+The Harmony 515's own template, skin 67, is not in the client, so that it is written the same way is not
+read[^unchecked]. With the nibble recomputed, the two requests go out as `A3 0A 02 02` and `A3 0A 05 00`.
+
+**What the remote does with them depends on the architecture.**
+
+* **The Harmony 600, 650 and 700**: entry point 2 is not one of the five the firmware acts on, so the
+  first request is acknowledged and changes nothing, read on the Harmony 650's 0.2 build and the Harmony
+  700's 2.8[^r-entry-two][^s97]. The second starts an entry of the configuration and is answered only after
+  the interpreter has run both instructions it queues, [their usb page](../architectures/harmony-600-650-700/usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration).
+  The 600's 0.2 build and the 650's 0.4 are not read for this[^unchecked].
+* **The Harmony 510, 515, 525 and 555, one platform**: the firmware's `WRITE_MISC` is not read, so what
+  either request does there is not known[^unchecked].
+* **The Harmony One** ignores the whole selector, above[^s97].
+
+**Which template a remote gets is Logitech's service's choice.** The service lists the templates for a
+remote's model; the client uses its own bundled copy of a listed template unless the service lists a
+higher version of it, and downloads every other one from the service[^r-client-templates]. It bundles
+configuration write templates for skins 54, 66 and 68 and for skins from 78 up, and none for skins 67, 69,
+71, 72, 73 or 74[^r-client-templates], so that the Harmony 600 and 650 are written with the Harmony 700's
+two requests is an inference from the 700's and the 510's templates and not read[^unchecked].
+
 ## Not checked
 
 * Whether the length nibble mapping differs in safe mode, which is a separate firmware[^unchecked].
@@ -777,6 +824,8 @@ written that way came back on its own and did not ask to be synced[^s247].
 * What three bytes the internal case `0x05` parses[^unchecked].
 * Whether the USB hardware can drop a streamed report[^unchecked].
 * The escape and WRITE_MISC on the Harmony 525, beyond what its dispatch shows[^unchecked].
+* Logitech's write templates for the Harmony 600 and 650, which their client takes from the service and
+  does not carry, [above](#logitechs-write-for-the-harmony-700-and-the-harmony-510)[^unchecked].
 
 [^s19]: Read in the firmware. [Section 19](../../docs/findings.md#s19)
 [^t-usb-firmware]: Read in the firmware. [The test](../../tests/usb_protocol/test_usb_firmware.py)
@@ -842,3 +891,7 @@ written that way came back on its own and did not ask to be synced[^s247].
 [^t-885-boot]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_bootloader.py)
 [^t-885-flash]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_erase_and_write.py)
 [^t-885-end]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_write_end.py)
+[^r-client-write-66-68]: Stated by Logitech, in their client. MyHarmony's driver resources, the user configuration templates of skin 66, whose remote description gives model 66 and architecture 14, and of skin 68, whose description gives model 68, architecture 9 and the name Harmony 510. Each step is a command builder with the bytes it sends and the acknowledgement it checks; the two restart commands are commented as the pre config update and the USB host's start update entry points; skin 66's constants make a chunk 400 packets; it holds no builder for selector 6, and its builder for reading the configuration back is inside a comment, noted as disabled for speed. Harmony Desktop's skin 66 template is the same file byte for byte.
+[^r-misc-650]: Read in the firmware. The Harmony 650's 0.2 build: `WRITE_MISC`'s parse at `0x0C2CE` sets command state 9 and switches on the selector from `0x0C314`, and the main loop's state chain from `0x0C684` sends state 9 to `0x0CAB0`, which sends `0xF0` and `0xA0`.
+[^r-entry-two]: Read in the firmware. The Harmony 650's 0.2 build, selector `0x0A`'s arm at `0x0C3AC`, and the Harmony 700's 2.8, at `0x0C448`: each compares the entry point with 7, 8, 5, 9 and 10 and nothing else, and any other entry point leaves the command in `WRITE_MISC`'s own state 9, set by its parse at `0x0C2CE` on the 0.2 build, which acknowledges.
+[^r-client-templates]: Stated by Logitech, in their client. MyHarmony's template manager: it takes the list of templates for a remote's model from the service, attaches a bundled resource to a listed template whose skin and name match, uses that resource unless the listed version is higher than the resource's own, and otherwise downloads the template. The bundled resources are the driver's templates by skin; the configuration write templates among them are for skins 54, 66, 68, 78, 82, 86, 96, 97, 99, 100, 102 to 106, 108, 111 to 113, 115, 116 and 400.

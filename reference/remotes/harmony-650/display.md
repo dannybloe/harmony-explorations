@@ -59,6 +59,12 @@ of every screen:
   own lists[^s355b][^s357]. What they are on all three models is in
   [the architecture's misc.md](../../architectures/harmony-600-650-700/misc.md). Mode 1 is "add
   Activities", which Logitech's one compile with no activity opens from More Activities[^s383].
+* **The sync screen**: while Logitech's software writes a configuration, the USB symbol between two curved
+  arrows, where a write of the drop, the erases, the flash writes and the restart alone leaves "USB
+  Connected" up[^r-650-sync-seen]. One of the firmware screens above draws it. Logitech's write template for
+  the Harmony 700 asks for that screen at the start of its write, and that the 650 is asked the same way is
+  an inference, since the 650's own template is not in the client,
+  [what asks and what draws it](../../architectures/harmony-600-650-700/usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration)[^unchecked].
 
 **A configuration carries 18 or 19 of nineteen pictures**, each byte identical on every compile for this
 skin that holds it, among them the single item and crossed four corner backgrounds and the bars[^s317].
@@ -152,3 +158,4 @@ way[^unchecked].
 [^s310]: Read in the firmware. [Section 310](../../../docs/findings.md#s310)
 [^s322]: Read in the firmware. [Section 322](../../../docs/findings.md#s322)
 [^unchecked]: Not checked.
+[^r-650-sync-seen]: Measured on a unit. Seen on the screen of a Harmony 650: during a write by Logitech's MyHarmony it shows the USB symbol between two curved arrows in place of "USB Connected", and during a write of the cache drop, the erases, the flash writes and the escape's restart, with no `WRITE_MISC` selector `0x0A`, it stays on "USB Connected".

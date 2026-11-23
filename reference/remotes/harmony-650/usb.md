@@ -62,10 +62,15 @@ checked handler by handler[^unchecked].
 * `bcdDevice` on a 650 as the bus reports it; the build's value is read, above[^unchecked].
 * The settings read and write on a 650[^unchecked].
 * Safe mode's USB identity on the 650[^unchecked].
-* `WRITE_MISC` selector `0x0A` on the 650's build. It is read on the architecture,
-  [the command reference](../../usb-protocol/commands.md#write_misc-selector-0x0a-is-the-restart-command);
-  concordance's path for this architecture sends it before and after an erase, and a write to a 650 works
-  without it[^s282].
+* `WRITE_MISC` selector `0x0A` sent to a 650 on its own. Its handler is read on the 650's 0.2 build,
+  where it starts an entry of the configuration and answers only after the interpreter has run both
+  instructions it queues,
+  [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration)[^r-restart-arm];
+  this bullet listed the selector as not checked on the 650's build and read on the architecture
+  only<!--superseded--> until that reading. concordance's path for this architecture sends it before and
+  after an erase, Logitech's template for the Harmony 700 sends it with start update before the cache drop,
+  [the write in order](../../usb-protocol/commands.md#logitechs-write-for-the-harmony-700-and-the-harmony-510),
+  and a write to a 650 works without it[^s282].
 
 [^s281]: Measured on a unit. [Section 281](../../../docs/findings.md#s281)
 [^s392]: Read in the firmware. [Section 392](../../../docs/findings.md#s392)
@@ -77,3 +82,4 @@ checked handler by handler[^unchecked].
 [^s304]: Read in the firmware. [Section 304](../../../docs/findings.md#s304)
 [^s305]: Read in the firmware. [Section 305](../../../docs/findings.md#s305)
 [^s304b]: Measured on a unit. [Section 304](../../../docs/findings.md#s304)
+[^r-restart-arm]: Read in the firmware. The Harmony 650's 0.2 build: selector `0x0A`'s arm at `0x0C3AC` sets the command state at `0x1C1` to `0x0B` and queues two instructions, the first starting a leading list entry through the `0x3F` band at `0x0EE36`, the second, `07 FFF4`, moving the state on to `0x0C`, through `0x0D268`, which the main loop sends to the executor at `0x0CAB0` that answers `0xF0 0xA0`.

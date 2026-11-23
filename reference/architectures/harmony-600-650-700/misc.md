@@ -17,7 +17,7 @@ Every configuration of these models carries a few screens the firmware itself ne
 Connected" and the low battery warning, at the front of base slot 6: **fourteen on the Harmony 600 and
 650**, "USB Connected", Low Battery, Insert batteries, Unable to charge, Update Successful and Upgrade
 Successful, Ready to learn, Command Received, Terminate Entry, the two "add an Activity" placeholders and
-three blanks, and **nineteen on the Harmony 700**, whose four charging frames and "Please charge your
+three blanks, screens without text, [two of them the sync screen](compiler.md#the-firmwares-own-wiring-on-arch-14), and **nineteen on the Harmony 700**, whose four charging frames and "Please charge your
 remote" come on top[^s347][^s357]. The firmware never enters one by number: the configuration's own lists
 do, so what a person sees of them is the configuration's wiring, read on the 600's and 650's 0.2
 builds[^s355].

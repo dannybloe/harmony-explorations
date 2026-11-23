@@ -92,6 +92,27 @@ quiet         [(700: call), call everyKey, call the Assistant's gate | 72 locati
 events, everyKey, elevenKeys   [1F FB01, call]
 ```
 
+**What starts an entry**, as far as read. The firmware starts entry 1, `start`, itself at start up, read on
+the Harmony 600's and 650's 0.2 builds[^s355]. The restart command, `WRITE_MISC` selector `0x0A`, starts the
+entry its entry point numbers, through the `0x3F` band `0xB0`, and acts for entry points 5, 7, 8, 9 and 10
+only, read on the Harmony 650's 0.2 build and the Harmony 700's 2.8,
+[their usb page](usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration)[^r-band-b0][^s97].
+Logitech's client numbers eleven entry points from terminate to stop upgrade, and its write template gives
+2 and 5 the names before a configuration update and start update, [the classic client](../../logitech/classic-client.md#learning-a-code-as-harmony-desktop-states-it-for-the-harmony-one)[^s97b][^r-client-write-66].
+That the firmware's numbers are the client's, so that the five are start update, start learn, stop learn,
+start upgrade and stop upgrade, is an inference; the client's own learn session using 7 and 8 fits
+it[^s97b]. What starts entries 0, 2, 3, 4 and 6 is not read[^unchecked].
+
+**Entry 5's mode draws the sync screen.** The mode it enters, 9 on the Harmony 600 and 650 and 14 on the
+Harmony 700, draws one picture and no text, the USB symbol between two curved arrows, and the mode entry 9
+enters, 12 or 17, draws the same picture[^r-sync-picture]; both have the empty key map, binding no
+key[^s357]. A Harmony 650 shows that screen while Logitech's software writes to it,
+[its display](../../remotes/harmony-650/display.md#what-the-screen-shows); that it gets there through entry 5
+is an inference from the Harmony 700's write template, which asks for entry 5 at the start of a write,
+[the write in order](../../usb-protocol/commands.md#logitechs-write-for-the-harmony-700-and-the-harmony-510)[^unchecked].
+**Blank** in the two lists above means a screen of one picture and no text: modes 4, 9 and 12 on the 600 and
+650 and modes 9, 14 and 17 on the 700 draw no text[^r-sync-picture].
+
 **Base slot 9's fixed entries** bind, entry 0 events `0x1A` to `0x1D` and entry 4 events `0x18` and
 `0x19` to `events`; entry 2 the press of scans 1 to 5, 7 to 9, 11, 34 and 35 to `elevenKeys`, every other
 scan to `everyKey` and, with the tilt sensor on only, event `0x17` to `[call everyKey, 3F F101]`; entry 3
@@ -1018,3 +1039,9 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^s35]: Measured in configurations. [Section 35](../../../docs/findings.md#s35)
 [^s60]: Measured in configurations. [Section 60](../../../docs/findings.md#s60)
 [^t-activity-label-break]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/activitylabelbreak.test.ts)
+[^s355]: Read in the firmware. [Section 355](../../../docs/findings.md#s355)
+[^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)
+[^r-band-b0]: Read in the firmware. The Harmony 650's 0.2 build: the `0x3F` ladder's lowest band at `0x0EE36` takes the operand's low byte as the index and calls `0x0F35C`, which starts that entry of base slot 8's leading list through the lookup at `0x0F32C`; selector `0x0A`'s arm at `0x0C3AC` queues that instruction with the entry point as its low byte.
+[^r-sync-picture]: Measured in configurations. One Logitech compile per model, each mode drawn from the configuration's own screen program: on the Harmony 650 modes 9 and 12, and on the Harmony 600 modes 9 and 12, the USB symbol between two curved arrows and no text, the arrows orange on the 650 and grey on the 600; on the Harmony 700 modes 14 and 17, the same picture with orange arrows and no text. Mode 4 of the 650 and of the 600 and mode 9 of the 700 each draw one picture and no text.
+[^s97b]: Stated by Logitech, in their client. [Section 97](../../../docs/findings.md#s97)
+[^r-client-write-66]: Stated by Logitech, in their client. MyHarmony's driver resources, the user configuration template of skin 66, the Harmony 700's, whose two restart commands carry entry points 2 and 5 and are commented as the pre config update and the USB host's start update.
