@@ -1,0 +1,212 @@
+/**
+ * **An activity's extra steps built on the Harmony 600, 650 and 700**, requirement R30: a pause or a command of one of
+ * the activity's devices at its start, and the same at its end, `RecipeActivity.start` and `end`, built where Logitech's
+ * compile of a Harmony 650 puts them, `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's extra
+ * steps", and made of the pieces a sequence is made of, `composeSequenceSends`.
+ *
+ * **The claims, and why each is believed.**
+ *
+ * 1. **Where they go.** The Harmony 650 test setup of the references, `h650-test`, is built from nothing as it is and with
+ *    TV kijken given a pause of three seconds and the KPN box's 7 at its start and the box's 3 at its end, the steps
+ *    Logitech's compile holds. The start's are a list of their own, the pause one wait of 30 tenths for each of the
+ *    activity's three devices in the order its start switches them on, then a call of a send list; the start calls it
+ *    straight after its input writes and before the writes switching the four unused devices off, and picking the
+ *    activity again calls it straight after the same input writes. The end's are the leave list's, the start variable
+ *    written 1, a call of a send list, the start variable written 0. Read off the configuration, instruction by
+ *    instruction, and held to the build without the steps, whose enter and resume lists are the same less the call, and
+ *    whose leave handler is the null instruction.
+ * 2. **A step sends what a sequence's step sends.** Each send list is the family's shape, a call of a delay step, the
+ *    send and the box's quantity of 1, and the record it sends is the one block copy of the record the box's own key
+ *    sends, `oneBlockCopy`, the copy a sequence sends, `FOUR_SLOT_SENDS.sequenceRecords`.
+ * 3. **They read back.** The takeover's reader of a start and a leave list gives the pause and the two commands, by the
+ *    numbers they spell, and the build without steps gives none: the reader and the composer meet on one run.
+ * 4. **The rails.** A pause longer than 255 tenths, and steps too many for the action queue, are refused before anything
+ *    is built in the words the toolkit's check lists them with, `activityStepRefusals`. The queue's model before the
+ *    build gives the start's steps the number the queue's model reads off the built start: ten pauses of the three
+ *    devices, 30 instructions, under the 8 the start still has to run, 38 of the 40; eleven, 41, are refused. Thirteen
+ *    pauses at the end, inside the leave list's two writes, are 41 and refused.
+ *
+ * **Scope.** Built for the Harmony 650, skin 72, whose reference this is; the Harmony 600 and 700 share the family, its
+ * start and its sends, and no compile of theirs holding a step has been read, so the same placement is assumed there.
+ * Read in configurations; no remote has been given a configuration with extra steps, so what the remote does with one is
+ * not checked here.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { slow } from '@freeharmony-sdk/lab';
+import '../../../src/support/resources.node.ts';
+import {
+  activities, beginTakeover, buildFromRecipe, type Container, devices, parse, recipe, type Recipe,
+} from '../../../src/node.ts';
+import { deviceVariables, handlerSets, taggedList, type Instruction } from '../../../src/internal.ts';
+import { oneBlockCopy } from '../../../src/compose/sequence.ts';
+import { deviceKeypadLists } from '../../../src/compose/activityroles.ts';
+import { irGroups } from '../../../src/infrared/ir.ts';
+import { queueRun } from '../../../src/container/queue.ts';
+import { ComposeError } from '../../../src/support/refusal.ts';
+import { HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE } from '../../../src/container/sections.ts';
+import { HANDLER_TAG_RESUME } from '../../../src/shared/core.ts';
+
+const REFERENCES = new URL('../../references/', import.meta.url);
+type Json = Record<string, any>;
+const REFERENCE = (JSON.parse(readFileSync(new URL('references.json', REFERENCES), 'utf8')) as Json[])
+  .find((one) => one.name === 'h650-test') as Json;
+const BUILT_AT = REFERENCE.builtAt as string;
+
+/** The steps Logitech's compile of the test setup's account holds for TV kijken, as the document states them. */
+const START = [{ pause: 30 }, { device: 'KPN', command: '7' }];
+const END = [{ device: 'KPN', command: '3' }];
+
+/** The test setup with TV kijken given `start` and `end`, either left out where undefined. */
+function withSteps(start: readonly Json[] | undefined, end: readonly Json[] | undefined): Json {
+
+  const json = structuredClone(JSON.parse(readFileSync(new URL('h650-test.json', REFERENCES), 'utf8')) as Json);
+  const tv = (json.activities as Json[]).find((one) => one.name === 'TV kijken')!;
+
+  if (start !== undefined) tv.start = start;
+  if (end !== undefined) tv.end = end;
+
+  return json;
+
+}
+
+/** The configuration a document builds, our record left out, since it carries the document whole. */
+function configuration(json: Json): Container {
+
+  const built = buildFromRecipe(json, { builtAt: BUILT_AT, record: false });
+  assert.equal(built.kind, 'configuration');
+
+  return parse((built as { bytes: Uint8Array }).bytes);
+
+}
+
+/** TV kijken's handler lists, by the tag that runs each: its start, its leave list and picking it again. */
+function handlers(c: Container): { start: number; leave: Instruction; resume: number } {
+
+  const tv = activities(c).find((one) => one.name === 'TV kijken')!;
+  const entries = taggedList(c, handlerSets(c)!.addresses[tv.set]!)!.entries;
+  const of = (tag: number) => entries.find((one) => one.tag === tag)!;
+
+  return {
+    start: of(HANDLER_TAG_ENTER).operand,
+    leave: { opcode: of(HANDLER_TAG_LEAVE).opcode, operand: of(HANDLER_TAG_LEAVE).operand },
+    resume: of(HANDLER_TAG_RESUME).operand,
+  };
+
+}
+
+/**
+ * A list as words a person can check: a write by its variable's device and property, or `S` for the start variable and
+ * `F` and `counter` by place; a wait and a send by the device's name; a call as `call` and the list it calls, or
+ * `call *` where `numbered` is false, so two builds whose lists are numbered apart compare.
+ */
+function rendered(c: Container, list: number, numbered = true): string[] {
+
+  const name = new Map(devices(c).map((one) => [one.group, (one.name ?? '?').replaceAll('_', ' ')]));
+  const variable = new Map(deviceVariables(c).map((one) => [one.index, `${(one.device ?? '?').replaceAll('_', ' ')}.${one.property}`]));
+
+  return (c.actionLists()![list] ?? []).map((one) => {
+    if (one.opcode >= 0x80) return `${variable.get(one.opcode - 0x80) ?? `v${one.opcode - 0x80}`}=${one.operand}`;
+    if (one.opcode === 0x7f) return numbered ? `call ${one.operand}` : 'call *';
+    if (one.opcode === 0x7c) return `wait ${name.get(one.operand >> 8)} ${one.operand & 0xff}`;
+    if (one.opcode === 0x7d) return `send ${name.get(one.operand >> 8)} ${one.operand & 0xff}`;
+    return `${one.opcode.toString(16)}:${one.operand.toString(16)}`;
+  });
+
+}
+
+/** The list a list calls at `at`. */
+const called = (c: Container, list: number, at: number): number => {
+  const one = c.actionLists()![list]![at]!;
+  assert.equal(one.opcode, 0x7f, `list ${list} calls a list at ${at}`);
+  return one.operand;
+};
+
+test('the start\'s steps are a list of their own the start calls after its inputs and before its switch offs, and picking the activity again after its inputs; the end\'s are the leave list\'s', slow(), () => {
+
+  const c = configuration(withSteps(START, END));
+  const plain = configuration(withSteps(undefined, undefined));
+  const ours = handlers(c);
+  const theirs = handlers(plain);
+
+  // The start: the plain build's, with one call after the two input writes and before the four switch offs.
+  const start = rendered(c, ours.start, false);
+  assert.deepEqual(start.slice(2, 12), [
+    'LG TV.Power=1', 'KPN.Power=1', 'Denon.Power=1', 'LG TV.Input=3', 'Denon.Input=0', 'call *',
+    'Plasma.Power=0', 'Kodi.Power=0', 'Switch.Power=0', 'Sony HT.Power=0',
+  ]);
+  assert.deepEqual(start.filter((_, at) => at !== 7), rendered(plain, theirs.start, false));
+
+  // Picking it again: the inputs and the same call, and otherwise the plain build's.
+  const steps = called(c, ours.start, 7);
+  const resume = rendered(c, ours.resume, false);
+  assert.equal(called(c, ours.resume, 3), steps);
+  assert.deepEqual(resume.slice(1, 4), ['LG TV.Input=3', 'Denon.Input=0', 'call *']);
+  assert.deepEqual(resume.filter((_, at) => at !== 3), rendered(plain, theirs.resume, false));
+
+  // The start's steps: the pause once per device of the activity, in the order its start switches them on, then the
+  // box's 7.
+  assert.deepEqual(rendered(c, steps, false), ['wait LG TV 30', 'wait KPN 30', 'wait Denon 30', 'call *']);
+
+  // The end: the leave list's bracket around the box's 3, where the build without steps runs the null instruction.
+  assert.deepEqual(theirs.leave, { opcode: 0, operand: 0 });
+  assert.equal(ours.leave.opcode, 0x7f);
+  assert.deepEqual(rendered(c, ours.leave.operand, false).map((one) => one.replace(/^v\d+/, 'S')), ['S=1', 'call *', 'S=0']);
+  // The start variable it writes is the one the start brackets itself with.
+  assert.equal(c.actionLists()![ours.leave.operand]![0]!.opcode, c.actionLists()![ours.start]![1]!.opcode);
+
+  // Each command a send list of the family's shape, sending the one block copy of the box's own key's record at the
+  // box's quantity, as a sequence's step does.
+  const box = devices(c).find((one) => one.name === 'KPN')!.group!;
+  const records = irGroups(c)![box]!.addresses;
+  const keypad = deviceKeypadLists(c, box);
+  const SCAN = { '7': 18, '3': 39 } as const;
+  for (const [command, send] of [['7', called(c, steps, 3)], ['3', called(c, ours.leave.operand, 1)]] as const) {
+    const body = c.actionLists()![send]!;
+    assert.deepEqual(body.map((one) => one.opcode), [0x7f, 0x7d, 0x7c], command);
+    assert.equal(body[2]!.operand, (box << 8) | 1, command);
+    const own = c.actionLists()![keypad.get(SCAN[command])!]!.find((one) => one.opcode === 0x7d)!.operand & 0xff;
+    assert.deepEqual(oneBlockCopy(c, records, own), { code: body[1]!.operand & 0xff }, command);
+    assert.notEqual(own, body[1]!.operand & 0xff, `${command} sends a copy and not the key's own record`);
+  }
+
+  // Read back by the takeover's reader: the pause and the two commands, by the numbers they spell; none on the plain build.
+  const read = (from: Container) => beginTakeover(from).activities.find((one) => one.name === 'TV kijken')!;
+  assert.deepEqual([read(c).start, read(c).end], [
+    [{ pause: 30 }, { device: 3, number: '20ffe817' }],
+    [{ device: 3, number: '20ffc837' }],
+  ]);
+  assert.deepEqual([read(plain).start, read(plain).end], [[], []]);
+
+});
+
+test('the action queue\'s model before the build gives the start\'s steps what the built start demands, and refuses one more pause, as it refuses a pause too long', slow(), () => {
+
+  const pauses = (count: number): Json[] => Array.from({ length: count }, () => ({ pause: 1 }));
+
+  // Ten pauses of the activity's three devices under the eight instructions the start still has to run: 38. The
+  // check lists nothing and the build's own rail passes; read off the built start, the queue's model gives the same.
+  const ten = withSteps(pauses(10), undefined);
+  assert.deepEqual(recipe.check(recipe.open(ten as Recipe)).filter((one) => one.code === 'over-limit'), []);
+  const c = configuration(ten);
+  assert.equal(queueRun(c, handlers(c).start)?.peak, 38);
+
+  // Eleven are 41, refused by the check and the build in one sentence, before anything is composed.
+  const refusals: readonly (readonly [Json, string])[] = [
+    [withSteps(pauses(11), undefined), 'activity TV kijken\'s steps at its start hold 41 instructions in a Harmony 650\'s action queue at once, which holds 40, so the remote would drop the rest: each pause takes one for every device of the activity'],
+    // Thirteen at the end, inside the leave list's two writes, are 41 too.
+    [withSteps(undefined, pauses(13)), 'activity TV kijken\'s steps at its end hold 41 instructions in a Harmony 650\'s action queue at once, which holds 40, so the remote would drop the rest: each pause takes one for every device of the activity'],
+    [withSteps([{ pause: 256 }], undefined), 'activity TV kijken pauses for 256 tenths of a second at step 1 at its start, and one pause on a Harmony 650 waits at most 255 tenths, so a longer wait is two pauses'],
+  ];
+  for (const [json, message] of refusals) {
+    const listed = recipe.check(recipe.open(json as Recipe)).filter((one) => one.code === 'over-limit');
+    assert.deepEqual(listed.map((one) => one.message), [message]);
+    assert.throws(() => buildFromRecipe(json, { builtAt: BUILT_AT, record: false }), (error: unknown) => error instanceof ComposeError && error.message === message);
+  }
+
+  // The control: twelve at the end are 38, and listed by nothing.
+  assert.deepEqual(recipe.check(recipe.open(withSteps(undefined, pauses(12)) as Recipe)).filter((one) => one.code === 'over-limit'), []);
+
+});

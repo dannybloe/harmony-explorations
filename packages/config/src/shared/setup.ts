@@ -10,7 +10,7 @@ import {
   type BuildRefusal, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeSending, type RecipeSequenceStep,
   type RecipeTarget, recipeTarget, recipeToBuild, SENDING_VALUES, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
-import { buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
+import { buildsActivitySteps, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
 import { saveEdits } from '../edit/edit.ts';
 import { coverage } from '../container/coverage.ts';
 import { trailerAgrees } from '../edit/growth.ts';
@@ -18,7 +18,7 @@ import { roundTrip } from '../container/emit.ts';
 import { ACTION_QUEUE_INSTRUCTIONS, assertQueueFits, QueueError } from '../container/queue.ts';
 import type { BlendedSet } from '../drawing/blending.ts';
 import { assertStateTableConsistent } from '../container/sections.ts';
-import type { CommonChoices, ComposedDeviceNote, Family, SendShape } from '../families/family.ts';
+import type { ActivityStart, CommonChoices, ComposedDeviceNote, Family, ListBody, SendShape } from '../families/family.ts';
 import { parse, type Container } from '../container/gspm.ts';
 import { layOutContainer, takeApart } from '../assembly/frame.ts';
 import { composedIntoBody, loosen, placePieces } from '../assembly/placer.ts';
@@ -44,7 +44,8 @@ import { ArchiveError } from '../catalogue/archive.ts';
 import { inputPlan, inputTarget, type ComposedInputs } from '../compose/inputs.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import {
-  activityPauseGroups, composeSequence, type ComposedSequence, PAUSE_TENTHS_MAX, sequenceQueuePeak, type SequenceStep,
+  activityPauseGroups, composeSequence, composeSequenceSends, type ComposedSequence, PAUSE_TENTHS_MAX, sequenceQueuePeak,
+  type SequenceStep,
 } from '../compose/sequence.ts';
 
 /**
@@ -171,6 +172,26 @@ export function composeSetupParts(
       labelOf,
       [...donorActivities.keys()],
     );
+  }
+
+  // 1a'. An activity's extra steps, R30, checked before anything is composed: built where the family's start places
+  //      them, `buildsActivitySteps`, each step a command or a pause, and only on an activity composed here, since the
+  //      donor's is not composed and so takes no step.
+  const stepping = setup.activities.filter((one) => (one.start ?? []).length > 0 || (one.end ?? []).length > 0);
+  let unbuiltStep: string | undefined;
+  for (const one of stepping) {
+    if (!buildsActivitySteps(parts.family)) unbuiltStep ??= `the activity ${one.name}'s steps on ${parts.family.name}`;
+    for (const when of ['start', 'end'] as const) {
+      // A step running a sequence or tuning a channel, which the guard of version 2 stops first on every route here.
+      const at = (one[when] ?? []).findIndex((step) => 'sequence' in step || 'channel' in step);
+      if (at >= 0) unbuiltStep ??= `the activity ${one.name}'s step ${at + 1} at its ${when}`;
+    }
+  }
+  if (unbuiltStep !== undefined) notBuilt(`composeSetupParts for ${unbuiltStep}`, 30);
+  const donorStepping = stepping.find((one) => donorActivities.has(one.name));
+  if (donorStepping !== undefined) {
+    throw new AssemblyError(`the activity ${donorStepping.name} states steps at its start or end, and it is the donor's `
+      + 'activity, which is not composed here');
   }
 
   // 1b. An activity's screen command its device's own screen does not show, refused before anything is composed in
@@ -617,6 +638,117 @@ export function sequenceRefusals(recipe: Recipe, sends: SendShape): BuildRefusal
 
 }
 
+/**
+ * An activity's start as its leave list's maker is handed it, for the queue's model before anything is built: the model
+ * follows calls alone, so the variables and screens a leave list writes stand in as 0.
+ */
+const STAND_IN_SCREEN = {
+  startupMode: 0,
+  workingMode: 0,
+  activity: 0,
+  startVariable: 0,
+  flagVariable: 0,
+  set: 0,
+} as const;
+
+/**
+ * **What a build from a document refuses about an activity's extra steps**, one refusal per start or end, in the words
+ * the build refuses it with before anything is composed and `check` lists it with, R30: a pause longer than one pause
+ * waits, `PAUSE_TENTHS_MAX`, the limit a sequence's pause has, since a step's pause is composed as one, at the step;
+ * and steps too many for the remote's action queue, `ACTION_QUEUE_INSTRUCTIONS`, by `sequenceQueuePeak` over the lists
+ * the composer makes, inside what the family's start puts around them, `ActivitySteps`: the start's steps with what the
+ * start still has to run once it calls them, the devices it switches off among it, and the end's inside the leave list.
+ * The composer's own rail, `assertQueueFits` over the activity it composed, judges the same lists after the build.
+ *
+ * **Which steps**: those a build composes, the commands and pauses of each activity's start and end; a start or an end
+ * holding a step that runs a sequence or tunes a channel is not judged, since the build stops on it as not built first,
+ * `VERSION_TWO`. **Which devices a pause names, and which the start switches off**, as a build from a document composes
+ * them: every device of the activity, and every other device of the document but one kept on between activities, each
+ * having a power variable, as `sequenceRefusals` says of a pause. `family` states its sends and its start, and a family
+ * whose start places no extra step is refused nothing here, since the guard of version 2 stops its build first.
+ *
+ * Only the person can settle either, by splitting the pause in two or taking steps out, so each is listed and no change
+ * makes it for them.
+ *
+ * @privateRemarks
+ * R30; R78; section 238.
+ */
+export function activityStepRefusals(
+  recipe: Recipe,
+  family: { readonly sends: SendShape; readonly activityStart: ActivityStart },
+): BuildRefusal[] {
+
+  const placing = family.activityStart.steps;
+  if (placing === undefined || family.sends.sequenceSendLists === undefined) return [];
+
+  const model = recipe.model.name;
+  const deviceOf = new Map(recipe.devices.map((one, index) => [one.name, index]));
+  const refused: BuildRefusal[] = [];
+
+  for (const activity of recipe.activities) {
+
+    const pauseGroups = activity.devices.map((one) => deviceOf.get(one.device) ?? -1);
+    const used = new Set(activity.devices.map((one) => one.device));
+    const switchingOff = recipe.devices.filter((one) => !used.has(one.name) && one.poweredOnBetweenActivities !== true).length;
+
+    for (const when of ['start', 'end'] as const) {
+
+      const steps = activity[when] ?? [];
+      if (steps.length === 0 || steps.some((step) => 'sequence' in step || 'channel' in step)) continue;
+      const commandSteps = steps as readonly RecipeCommandStep[];
+
+      const long = commandSteps.findIndex((step) => 'pause' in step && step.pause > PAUSE_TENTHS_MAX);
+      if (long >= 0) {
+        const tenths = (commandSteps[long] as { readonly pause: number }).pause;
+        refused.push({
+          owner: { activity: activity.name },
+          code: 'over-limit',
+          message: `activity ${activity.name} pauses for ${tenths} tenths of a second at step ${long + 1} at its ${when}, `
+            + `and one pause on a ${model} waits at most ${PAUSE_TENTHS_MAX} tenths, so a longer wait is two pauses`,
+        });
+        continue;
+      }
+
+      // Each command told apart by its device and its name, which is all the queue's model asks of it.
+      const commands = new Map<string, number>();
+      const counted = commandSteps.map((step): SequenceStep => {
+        if ('pause' in step) return { pause: step.pause };
+
+        const key = `${step.device}\u0000${step.command}`;
+        if (!commands.has(key)) commands.set(key, commands.size);
+
+        return { send: { group: deviceOf.get(step.device) ?? -1, code: commands.get(key)! } };
+      });
+      // What surrounds the steps: under the start's list, the start's instructions still to run, each standing in as
+      // one that calls nothing; around the end's, the leave list the family makes of them.
+      const after = placing.afterStartSteps(switchingOff);
+      const around = when === 'start'
+        ? (body: ListBody): ListBody => [...body, ...Array.from({ length: after }, () => [0, 0] as const)]
+        : (body: ListBody): ListBody => placing.end(STAND_IN_SCREEN, body);
+      const peak = sequenceQueuePeak(
+        counted,
+        pauseGroups,
+        family.sends,
+        { around },
+      );
+      if (peak === undefined || peak <= ACTION_QUEUE_INSTRUCTIONS) continue;
+
+      refused.push({
+        owner: { activity: activity.name },
+        code: 'over-limit',
+        message: `activity ${activity.name}'s steps at its ${when} hold ${peak} instructions in a ${model}'s action queue `
+          + `at once, which holds ${ACTION_QUEUE_INSTRUCTIONS}, so the remote would drop the rest: each pause takes one `
+          + 'for every device of the activity',
+      });
+
+    }
+
+  }
+
+  return refused;
+
+}
+
 /** A millisecond in the unit a block's durations are stored in, microseconds, `reference/config-format/infrared-records.md`. */
 const MICROSECONDS_PER_MILLISECOND = 1000;
 
@@ -991,7 +1123,7 @@ function composeSetupActivity(
    * code, and where the sequence does not fit the remote's action queue, `assertQueueFits` in `composeSequence`: a
    * sequence too large hung a Harmony One, the `writing-a-config` skill.
    */
-  const composeNamed = (name: string, steps: readonly EitherStep[], where: string): number => {
+  const resolveSteps = (steps: readonly EitherStep[], what: string, label: string) => {
 
     const lists = c.actionLists() ?? [];
     const interKeyDelays: Record<number, number> = {};
@@ -1000,18 +1132,30 @@ function composeSetupActivity(
       const group = groupOfDevice(c, labelOf(step.device), step.device);
       const list = 'scan' in step
         ? deviceKeypadLists(c, group).get(step.scan)
-        : commandList(step.device, step.command, c, `${where}, the sequence ${name}'s step ${at + 1},`);
+        : commandList(step.device, step.command, c, `${what}'s step ${at + 1},`);
       const body = list === undefined ? undefined : lists[list];
       const send = body?.find((one) => one.opcode === SEND_INFRARED);
       const quantity = body?.find((one) => one.opcode === DEVICE_QUANTITY);
       if (send === undefined || quantity === undefined) {
         throw new AssemblyError('scan' in step
-          ? `${name}: ${step.device}'s key ${step.scan} sends no code to put in a sequence`
-          : `${name}: ${step.device}'s ${step.command} sends no code to put in a sequence`);
+          ? `${label}: ${step.device}'s key ${step.scan} sends no code to put in a sequence`
+          : `${label}: ${step.device}'s ${step.command} sends no code to put in a sequence`);
       }
       interKeyDelays[group] = quantity.operand & 0xff;
       return { send: { group, code: send.operand & 0xff } };
     });
+
+    return { resolved, interKeyDelays };
+
+  };
+
+  const composeNamed = (name: string, steps: readonly EitherStep[], where: string): number =>
+    composeAsSequence(steps, `${where}, the sequence ${name}`, name);
+
+  /** `composeNamed`'s work, `what` and `label` naming the steps in a refusal: one list, a sequence's key copy. */
+  const composeAsSequence = (steps: readonly EitherStep[], what: string, label: string): number => {
+
+    const { resolved, interKeyDelays } = resolveSteps(steps, what, label);
 
     let sequence: ComposedSequence;
     try {
@@ -1023,7 +1167,7 @@ function composeSetupActivity(
       });
     } catch (error) {
       // The queue's rail refuses as a build refuses, so an application catching a build's refusal catches it.
-      if (error instanceof QueueError) throw new AssemblyError(`${where}, the sequence ${name}: ${error.message}`);
+      if (error instanceof QueueError) throw new AssemblyError(`${what}: ${error.message}`);
       throw error;
     }
     c = parse(sequence.bytes);
@@ -1059,6 +1203,29 @@ function composeSetupActivity(
     sequenced = true;
   }
 
+  // The extra steps at its start and its end, R30, made of the pieces a sequence is made of: each command resolved as a
+  // sequence's step is, its send the same one block copy at the same send list, `composeSequenceSends`, and each pause
+  // one wait per device of the activity. The start's go into a list of their own, composed as a sequence's key copy,
+  // since the start and picking the activity again both call it; the end's are written into the leave list. Where each
+  // goes is the family's, `ActivityStart.steps`, which `composeActivity` asks. Only commands and pauses get here,
+  // `composeSetupParts` having stopped any other step as not built.
+  const commandSteps = (when: 'start' | 'end'): readonly RecipeCommandStep[] => (activity[when] ?? []) as readonly RecipeCommandStep[];
+  const stepsOf: { start?: number; end?: ListBody } = {};
+  if (commandSteps('start').length > 0) {
+    const what = `activity ${activity.name}'s steps at its start`;
+    stepsOf.start = composeAsSequence(commandSteps('start'), what, what);
+  }
+  if (commandSteps('end').length > 0) {
+    const what = `activity ${activity.name}'s steps at its end`;
+    const { resolved, interKeyDelays } = resolveSteps(commandSteps('end'), what, what);
+    const sends = composeSequenceSends(c, { steps: resolved, pauseGroups, interKeyDelays });
+    c = parse(sends.bytes);
+    stepsOf.end = sends.body.map((one) => [one.operand, one.opcode] as const);
+  }
+  // A pause names the activity's devices as its start switches them on, which is read back below as a sequence's is.
+  const stepped = stepsOf.start !== undefined || stepsOf.end !== undefined;
+  if ([...commandSteps('start'), ...commandSteps('end')].some((step) => 'pause' in step)) sequenced = true;
+
   const screen = parts.family.composeActivityScreen(c, nextActivityValue(c), activity.name, rows,
     { choices: parts.choices, type: activity.type });
   const key = parts.choices.activityKeys?.[activity.type];
@@ -1092,9 +1259,20 @@ function composeSetupActivity(
       startVariable: screen.startVariable, flagVariable: screen.flagVariable, set: screen.set,
     },
     ...(key === undefined ? {} : { activityKey: key }),
+    ...(stepped ? { steps: stepsOf } : {}),
   });
   const rowed = parse(composeActivityMenuRow(parse(built.bytes), built.label, built.set, { type: activity.type }).bytes);
   const after = parse(parts.family.activityDeviceList(rowed, built.activity));
+  // The rail over the lists the steps went into, the start and the leave list, as a sequence's rail runs over its own:
+  // a start too large for the action queue would drop the rest of what it runs, the `writing-a-config` skill.
+  if (stepped) {
+    try {
+      assertQueueFits(after);
+    } catch (error) {
+      if (error instanceof QueueError) throw new AssemblyError(`activity ${activity.name}'s steps at its start or end: ${error.message}`);
+      throw error;
+    }
+  }
   // A sequence's pauses name the activity's devices as its start switches them on, which is read back.
   if (sequenced) {
     const started = activityPauseGroups(after, built.set);

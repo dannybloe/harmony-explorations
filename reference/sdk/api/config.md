@@ -4202,12 +4202,21 @@ interface TakeoverActivity {
    * remote, or the reading found no working screen for the activity or refused the configuration.
    */
   readonly screen: readonly TakeoverScreenEntry[] | 'none' | 'not-read';
+  /**
+   * **The extra steps its start runs**, beyond switching its devices and putting them on their inputs, in order,
+   * `TakeoverStep`: each code its start sends of its own and each wait of its own, through the lists it calls and never
+   * through a device's state, whose codes are the device's. `not-read` where the remote's family does not say its
+   * compiles keep them there, `Family.readsActivitySteps`, which only the Harmony 600, 650 and 700's says.
+   */
+  readonly start: readonly TakeoverStep[] | 'not-read';
+  /** The extra steps its end runs, read off its leave list as `start` is off its start. */
+  readonly end: readonly TakeoverStep[] | 'not-read';
 }
 ```
 
 One activity of a setup being taken over.
 
-Uses [`TakeoverInput`](#takeoverinput), [`TakeoverSends`](#takeoversends), [`TakeoverKey`](#takeoverkey), [`TakeoverScreenEntry`](#takeoverscreenentry).
+Uses [`TakeoverInput`](#takeoverinput), [`TakeoverSends`](#takeoversends), [`TakeoverKey`](#takeoverkey), [`TakeoverScreenEntry`](#takeoverscreenentry), [`TakeoverStep`](#takeoverstep).
 
 ### `TakeoverActivityChoice`
 
@@ -4337,6 +4346,7 @@ type TakeoverLeft =
   | { readonly left: 'screen-entry-left-out'; readonly activity: number; readonly entry: number; readonly label: string }
   | { readonly left: 'screen-left-out'; readonly activity: number }
   | { readonly left: 'screen-not-compared'; readonly activity: number }
+  | { readonly left: 'steps-left-out'; readonly activity: number; readonly when: 'start' | 'end' }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number };
@@ -4364,6 +4374,9 @@ One thing a takeover did not carry into the document, or carried on an assumptio
   one with no screen at all among them, so the document's activity keeps the build's;
 * `screen-not-compared`: the activity's screen was not read off the remote, [`TakeoverActivity.screen`](#takeoveractivity), or the model's
   screens cannot be asked for before a build, so the document's activity keeps the build's;
+* `steps-left-out`: the activity's extra steps at its start or its end, `when`, that the document does not state:
+  a code among them is not read, goes to a device not found, is no command of the device chosen or goes to a device
+  the activity does not use. Steps sending to a device that was left out are not said again;
 * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
 * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
   than the configuration keeps for the device;

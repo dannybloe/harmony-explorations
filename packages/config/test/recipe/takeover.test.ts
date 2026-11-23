@@ -39,6 +39,17 @@
  * * **The document a takeover makes of that compile builds as it is**: the sequences it states, the red key's and the
  *   radio entry's, are built by the Harmony 650's build, `recipe.check` lists nothing, and built and taken over again
  *   the document states the same keys, screens and sequences, and leaves nothing.
+ * * **An activity's extra steps on Logitech's compile of a Harmony 650**, the test setup's account with TV kijken given a
+ *   pause of three seconds and the KPN box's 7 at its start and the box's 3 at its end: the takeover reads the three
+ *   steps and no other activity's, the finished document states them by the box's commands and leaves nothing, and
+ *   built and taken over again it states the same. The two records those steps send are the compile's byte for byte.
+ *   The lists around them are not: Logitech's compile writes the pauses and the start's command at the end of the
+ *   activity's input list, which its start and its resume both call, and the pauses in the order the record lists the
+ *   devices; ours puts them in a list of their own, which the start calls after its input writes and the resume after
+ *   the same writes, the pauses in the order the start switches the devices on, and new send lists and new one block
+ *   copies where the compile reuses the ones it already had. The end's leave list is the same shape in both, the start
+ *   variable written 1, a call of the send, the start variable written 0. The families not read for steps say so:
+ *   the Harmony One's takeover gives `'not-read'`.
  * * **A sequence a person put on a key and on a screen entry of our own build**, on the Harmony 650 and the Harmony One:
  *   built and taken over, both come back as one sequence of the activity's with the same steps, each command by its
  *   name and each pause by its length, run by the key and by the entry, and nothing is left.
@@ -59,9 +70,13 @@ import { require_, skipUnless } from '@freeharmony-sdk/lab';
 
 import '../../src/support/resources.node.ts';
 import {
-  beginTakeover, buildFromRecipe, choiceFit, chooseByModel, codeKey, finishTakeover, parse, payloadOf, recipe,
-  type CarriedDevice, type Recipe, type RecipeDevice, type Takeover, type TakeoverChoices,
+  activities, beginTakeover, buildFromRecipe, choiceFit, chooseByModel, codeKey, finishTakeover, parse, payloadOf, recipe,
+  type CarriedDevice, type Container, type Recipe, type RecipeDevice, type Takeover, type TakeoverChoices,
 } from '../../src/node.ts';
+import {
+  HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE, handlerSets, irBlockLength, irCarrier, irGroupCount, irGroups, irHeaderPointers,
+  taggedList,
+} from '../../src/internal.ts';
 
 /** A reference setup's document, and the takeover begun from the configuration it builds to. */
 function taken(name: string) {
@@ -444,6 +459,117 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
   assert.deepEqual(sequencesOf(refinished.document), sequencesOf(given));
   // The control on those comparisons: the two sequences are there to compare, the red key's and the radio's.
   assert.deepEqual([...sequencesOf(given).values()].flat().map(([name]) => name).sort(), ['Radio', 'Red']);
+
+});
+
+/** The codes an action list sends, through every list it calls, in order; each list followed once. */
+function sendsOf(c: Container, list: number, seen = new Set<number>()): number[] {
+
+  if (seen.has(list)) return [];
+
+  seen.add(list);
+
+  return (c.actionLists()![list] ?? []).flatMap((one) => {
+    if (one.opcode === 0x7d) return [one.operand];
+    if (one.opcode === 0x7f) return sendsOf(c, one.operand, seen);
+    return [];
+  });
+
+}
+
+/** A record as the remote plays it: its carrier period, its count of groups and the bytes of each of its three blocks. */
+function recordOf(c: Container, operand: number) {
+
+  const address = irGroups(c)![operand >> 8]!.addresses[operand & 0xff]!;
+
+  return {
+    period: irCarrier(c, address)?.periodNs,
+    groups: irGroupCount(c, address),
+    blocks: irHeaderPointers(c, address).map((pointer) => {
+      if (pointer === 0) return undefined;
+      const at = c.blobOffsetOf(pointer)!;
+      return [...c.blob.subarray(at, at + irBlockLength(c, pointer)!)];
+    }),
+  };
+
+}
+
+/** The records TV kijken's start and its leave list send, through every list either calls. */
+function stepRecords(c: Container) {
+
+  const tv = activities(c).find((one) => one.name === 'TV kijken')!;
+  const entries = taggedList(c, handlerSets(c)!.addresses[tv.set]!)!.entries;
+  const of = (tag: number) => entries.find((one) => one.tag === tag)!;
+
+  return [HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE].map((tag) => (of(tag).opcode === 0x7f ? sendsOf(c, of(tag).operand) : [])
+    .map((operand) => recordOf(c, operand)));
+
+}
+
+test('Logitech\'s compile of a Harmony 650 whose activity pauses and sends a command at its start and sends one at its end: the takeover reads the steps, the document states them, and built and taken over again they come back the same, sending the same records', skipUnless('h650_steps_config'), () => {
+
+  const { document } = taken('h650-test');
+  const compiled = parse(payloadOf(require_('h650_steps_config')));
+  const takeover = beginTakeover(compiled);
+  const box = takeover.devices.find((one) => one.name === 'KPN')!.index;
+
+  // Read off the compile: TV kijken's pause of three seconds and the box's 7 at its start, the box's 3 at its end, each
+  // command by the number it spells; the four other activities hold none.
+  assert.deepEqual(takeover.activities.map((one) => [one.name, one.start, one.end]), [
+    ['Kodi kijken', [], []],
+    ['Film kijken', [], []],
+    ['Plasma kijken', [], []],
+    ['Muziek', [], []],
+    ['TV kijken', [{ pause: 30 }, { device: box, number: '20ffe817' }], [{ device: box, number: '20ffc837' }]],
+  ]);
+
+  const finish = (from: Takeover) => finishTakeover(from, {
+    model: document.model,
+    devices: from.devices.map((device) => ({
+      device: device.index,
+      chosen: asChoice(document.devices.find((one) => one.name === device.name)!),
+    })),
+    activities: from.activities.map((activity) => ({
+      activity: activity.index,
+      type: document.activities.find((one) => one.name === activity.name)!.type,
+    })),
+  });
+
+  // The document states them by the box's commands, leaves nothing, and the Harmony 650's build reads them, so the
+  // check lists nothing.
+  const finished = finish(takeover);
+  const stepsOf = (from: Recipe) => from.activities.map((one) => [one.name, one.start ?? [], one.end ?? []]);
+  const STATED = [
+    ['Kodi kijken', [], []],
+    ['Film kijken', [], []],
+    ['Plasma kijken', [], []],
+    ['Muziek', [], []],
+    ['TV kijken', [{ pause: 30 }, { device: 'KPN', command: '7' }], [{ device: 'KPN', command: '3' }]],
+  ];
+  assert.deepEqual(finished.left, []);
+  assert.deepEqual(stepsOf(finished.document), STATED);
+  assert.deepEqual(recipe.check(finished.document), []);
+
+  // Built and taken over again: the same steps, and nothing left.
+  const built = buildFromRecipe(finished.document, { builtAt: '2026-11-20T09:00:00' });
+  assert.equal(built.kind, 'configuration');
+  const ours = parse((built as { bytes: Uint8Array }).bytes);
+  const again = finish(beginTakeover(ours));
+  assert.deepEqual(again.left, []);
+  assert.deepEqual(stepsOf(again.document), STATED);
+
+  // The records the start and the end send are the compile's, byte for byte: the one block copies of the box's 7 and
+  // 3, one record each. Where they sit and the lists around them differ, which the header says.
+  const theirs = stepRecords(compiled);
+  assert.deepEqual(theirs.map((one) => one.length), [1, 1]);
+  assert.deepEqual(stepRecords(ours), theirs);
+
+});
+
+test('a takeover of a configuration whose family is not read for an activity\'s steps says so, and our own Harmony 650 build without them reads none', () => {
+
+  assert.ok(taken('one-test').takeover.activities.every((one) => one.start === 'not-read' && one.end === 'not-read'));
+  assert.deepEqual(taken('h650-test').takeover.activities.map((one) => [one.start, one.end]), Array.from({ length: 5 }, () => [[], []]));
 
 });
 

@@ -6,7 +6,7 @@
  * nothing the registry hands out runs it; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
-import { commandSendingRefusals, screenFamilyRefusals, sequenceRefusals } from '../../shared/setup.ts';
+import { activityStepRefusals, commandSendingRefusals, screenFamilyRefusals, sequenceRefusals } from '../../shared/setup.ts';
 import { FOUR_SLOT_ACTIVITY_KEYS } from './keypadrules.ts';
 import { fourSlotActivityScreenItems, fourSlotDrawsName, fourSlotScreenItems } from './screenitems.ts';
 import { HARD_KEYS } from './devicemode.ts';
@@ -68,6 +68,10 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   recipeKeys: FOUR_SLOT_RECIPE_KEYS,
   // An activity's own sequences, R37, on a screen entry and on a key, through the shared composer.
   buildsSequences: true,
+  // An activity's extra commands and pauses, R30: built where `FOUR_SLOT_START.steps` puts them, and read where Logitech's
+  // compile of a Harmony 650 keeps them.
+  buildsActivitySteps: true,
+  readsActivitySteps: true,
   // How one command is sent, R89: the values the shared composer of a device's records takes per command, which reach
   // every record built from the command, its own, its power step and its input step; a lead in on a command a sequence
   // sends is refused, since this family's sequences send a command's one block copy, `FOUR_SLOT_SENDS.sequenceRecords`.
@@ -94,6 +98,9 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
     // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
     // them, `fourSlotFromRecipe`.
     ...sequenceRefusals(recipe, FOUR_SLOT_SENDS),
+    // An activity's extra step pausing too long, and its steps too many for the action queue, as `fourSlotFromRecipe`
+    // refuses them.
+    ...activityStepRefusals(recipe, { sends: FOUR_SLOT_SENDS, activityStart: FOUR_SLOT_START }),
     // How a command is sent, a value the composer cannot build on the command's code or a lead in a sequence's copy
     // would not carry, as `fourSlotFromRecipe` refuses it.
     ...commandSendingRefusals(recipe, catalogue, { buildsSending: FOUR_SLOT_SENDING, sends: FOUR_SLOT_SENDS }),

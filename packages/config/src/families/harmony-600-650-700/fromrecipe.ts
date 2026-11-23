@@ -18,7 +18,8 @@ import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/reci
 import type { RecipeSources } from '../family.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { itemsDrawingName, type DeviceScreenItem } from '../../compose/activityroles.ts';
-import { commandSendingRefusals, deviceScreenOf, sequenceRefusals } from '../../shared/setup.ts';
+import { activityStepRefusals, commandSendingRefusals, deviceScreenOf, sequenceRefusals } from '../../shared/setup.ts';
+import { FOUR_SLOT_START } from './start.ts';
 import { ComposeError } from '../../shared/core.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
 import { ResourceError } from '../../support/resources.ts';
@@ -75,6 +76,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // queue, in the words `check` lists it with, `sequenceRefusals`, by the model the queue's rail runs.
   const sequence = sequenceRefusals(recipe, FOUR_SLOT_SENDS)[0];
   if (sequence !== undefined) throw new ComposeError(sequence.message);
+  // The same rails for an activity's extra steps, R30: a pause too long, and steps too many for the action queue once
+  // the start or the leave list runs them.
+  const steps = activityStepRefusals(recipe, { sends: FOUR_SLOT_SENDS, activityStart: FOUR_SLOT_START })[0];
+  if (steps !== undefined) throw new ComposeError(steps.message);
   // A tuning of how a command is sent the composer cannot build, or a lead in a sequence's copy would not carry, in
   // the words `check` lists it with, R89.
   const sending = commandSendingRefusals(recipe, sources.archive, { buildsSending: FOUR_SLOT_SENDING, sends: FOUR_SLOT_SENDS })[0];

@@ -611,6 +611,48 @@ Not known: the order of the devices an activity does not switch on; and a label'
 rule, the list's main label font unless a line would be wider than 59 pixels in it or it lacks a glyph,
 fits 143 of 143 labels and was fitted on them[^unchecked].
 
+### An activity's extra steps
+
+**An activity can be given extra steps at its start and at its end**: a pause, or a command of one of its
+devices. Of 243 activities in the 600, 650 and 700 configurations read, one holds any, on a Harmony 650
+compile made for it[^r-activity-steps]. There:
+
+* **the start's steps are appended to the activity's input list**, after the input writes, so the enter
+  list runs them before the unused devices are switched off, and the resume list, tag 5, which calls the
+  same input list, runs them too;
+* **a pause is one `0x7C` per device of the activity**, its operand `(group << 8) | tenths`, with nothing
+  sent before it, as a sequence's pause is; the three were in the order the activity lists its devices,
+  where its enter list switched them on in another;
+* **a command is a call of a send list of the key's shape**, the delay prelude, the `0x7D` and the
+  device's `0x7C` quantity, sending the one block copy of the command's record, the recording without its
+  leading gap. The compile reused a send list and a copy it already held;
+* **the end's steps go in the leave list's bracket**, `S := 1`, the call, `S := 0`, where an activity
+  without them has the null leave handler or the bare pair.
+
+```
+enter   [7E startup, S:=1, call power on, call inputs, call power off, c:=activity, F:=1, call deferred, S:=0]
+inputs  [input writes..., 7C (g << 8) | t for each device of the activity, 7F send list]
+leave   [S:=1, 7F send list, S:=0]
+resume  [S:=1, call inputs, F:=1, call working, S:=0]
+```
+
+**Built** by the family's `FOUR_SLOT_START.steps`, which keeps the enter list's writes inline as every
+build of ours does, so the steps go in a list of their own: the enter list calls it straight after the
+input writes and before the power off writes, the resume list straight after the same input writes, and
+the leave list is the bracket above. A pause is a wait per device in the order the enter list switches
+them on; a command is the send list a sequence's step gets, with a one block copy of its own. Built from
+the document a takeover makes of that compile and taken over again, the steps come back the same, and the
+two records they send are the compile's byte for byte; the lists differ in number and in where the steps
+sit, and the pauses' order with them[^t-activity-steps][^t-takeover-steps].
+
+**Two limits are refused before anything is built**: a pause over 255 tenths, the `0x7C` operand's byte,
+and steps that would hold more than 40 instructions in the action queue at once, each pause costing one
+per device; for an activity of three devices, ten pauses at the start reach 38 of the 40[^t-activity-steps].
+
+Not checked: what the remote does with a configuration holding steps, since none has been written to one;
+and the Harmony 600 and 700, where no compile holding a step has been read, so the same placement is
+assumed[^unchecked].
+
 ## The idle device list, the activity menu and Off, built whole
 
 **Their whole records**, by `screenrecords.ts`, on 22 compiles, 2 Harmony 600, 7 Harmony 700 and 13
@@ -760,7 +802,8 @@ start up screen, and to 0 as its last, 40 activities of 40, one `S` per configur
 lists, tag 1 (its start), tag 2 (left) and tag 5 (selected again); the Off key map's tags 1 and 5, which is
 All Off, whose `0x72` queueing the all off list sits between raising the variable and lowering it; and a
 mode's enter handler, tag 6, on 16 of the 69 screens drawing "Exit Help" on the 650 and on every
-"Attempting to fix" screen. A leave list, tag 2, is the bare pair and sends nothing. No device mode record,
+"Attempting to fix" screen. A leave list, tag 2, is the bare pair and sends nothing, unless the activity has
+an end step, [above](#an-activitys-extra-steps). No device mode record,
 page key, call, transition or queued instruction names one. So the delay between devices applies in an
 activity's start, in All Off and in Help, which a Help key pressed in device mode reaches through the Off
 key map[^s333], and not to a device's own command pressed in device mode:
@@ -1039,6 +1082,9 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^s35]: Measured in configurations. [Section 35](../../../docs/findings.md#s35)
 [^s60]: Measured in configurations. [Section 60](../../../docs/findings.md#s60)
 [^t-activity-label-break]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/activitylabelbreak.test.ts)
+[^r-activity-steps]: Measured in configurations. Every activity of 68 distinct 600, 650 and 700 configurations, Logitech's compiles and ours, read through the takeover's reader of a start and a leave list; and the one compile holding steps, a Harmony 650's whose activity pauses three seconds and sends a command at its start and sends one at its end, its enter, input, leave and resume lists read instruction by instruction beside a compile of the same setup made before the steps were added.
+[^t-activity-steps]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/activitysteps.test.ts)
+[^t-takeover-steps]: Measured in configurations. [The test](../../../packages/config/test/recipe/takeover.test.ts)
 [^s355]: Read in the firmware. [Section 355](../../../docs/findings.md#s355)
 [^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)
 [^r-band-b0]: Read in the firmware. The Harmony 650's 0.2 build: the `0x3F` ladder's lowest band at `0x0EE36` takes the operand's low byte as the index and calls `0x0F35C`, which starts that entry of base slot 8's leading list through the lookup at `0x0F32C`; selector `0x0A`'s arm at `0x0C3AC` queues that instruction with the entry point as its low byte.

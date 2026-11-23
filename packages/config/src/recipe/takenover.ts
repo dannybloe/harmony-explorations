@@ -27,8 +27,10 @@
  * `withChosenKeys` and `withChosenScreen`: each key of the remote's map, and the activity's screen as a whole, is held
  * against what a build of the document gives it, and a difference is stated in the document. **A key or an entry that
  * runs several codes is a sequence**, stated as one of the activity's own, `addSequence`, and run by the key or the
- * entry; one sequence serves every key and entry that run the same steps. Not looked at, and so the build's defaults in
- * the document: extra steps and delays of a start and an end, and favourites.
+ * entry; one sequence serves every key and entry that run the same steps. **An activity's extra steps at its start
+ * and its end are stated** where its remote's family reads them, `withSteps`, and left out whole with a report where a
+ * step cannot be stated. Not looked at, and so the build's defaults in the document: the extra steps of a remote whose
+ * family does not read them, a device's delays, and favourites.
  *
  * **What a build of the document then does with it is the build's to say.** A sequence, and a screen entry's label of
  * its own, are stated whatever the document's model, as the toolkit states every choice. The builds of the Harmony One
@@ -57,6 +59,7 @@ import {
   keys,
   screen,
   sequences,
+  setActivity,
   setKey,
   setScreen,
   type ActivityDeviceChoice,
@@ -120,6 +123,9 @@ export interface TakeoverChoices {
  *   one with no screen at all among them, so the document's activity keeps the build's;
  * * `screen-not-compared`: the activity's screen was not read off the remote, `TakeoverActivity.screen`, or the model's
  *   screens cannot be asked for before a build, so the document's activity keeps the build's;
+ * * `steps-left-out`: the activity's extra steps at its start or its end, `when`, that the document does not state:
+ *   a code among them is not read, goes to a device not found, is no command of the device chosen or goes to a device
+ *   the activity does not use. Steps sending to a device that was left out are not said again;
  * * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
  * * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
  *   than the configuration keeps for the device;
@@ -135,6 +141,7 @@ export type TakeoverLeft =
   | { readonly left: 'screen-entry-left-out'; readonly activity: number; readonly entry: number; readonly label: string }
   | { readonly left: 'screen-left-out'; readonly activity: number }
   | { readonly left: 'screen-not-compared'; readonly activity: number }
+  | { readonly left: 'steps-left-out'; readonly activity: number; readonly when: 'start' | 'end' }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number };
@@ -302,9 +309,63 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
   for (const one of taken) {
     document = withChosenScreen(document, one.activity, one.id, chosenOf, left);
     document = withChosenKeys(document, one.activity, one.id, chosenOf, left);
+    document = withSteps(document, one.activity, one.id, chosenOf, left);
   }
 
   return { document, left };
+
+}
+
+/**
+ * **The extra steps of an activity's start and end, stated in the document**, R30: each read off the remote,
+ * `TakeoverActivity.start` and `end`, made the document's as a sequence's steps are, `statedSteps`, each code the
+ * first command of its chosen device that spells it and each pause as it is, and stated whole, `setActivity`.
+ *
+ * **Steps that cannot be stated are left out whole**, `steps-left-out`, never in part: a start missing one of its codes
+ * or pauses would run the rest at other moments than the remote did. A code not read, of no command of the device
+ * chosen, or to a device the activity does not use is such a step; a code to a device that was left out is said once
+ * already, with the device. Steps not read, on a remote whose family does not say where its compiles keep them, are
+ * not looked at and the document states none.
+ */
+function withSteps(
+  document: Recipe,
+  activity: TakeoverActivity,
+  id: ActivityId,
+  chosenOf: ReadonlyMap<number, Chosen>,
+  left: TakeoverLeft[],
+): Recipe {
+
+  let out = document;
+
+  for (const when of ['start', 'end'] as const) {
+
+    const read = activity[when];
+    if (read === 'not-read' || read.length === 0) continue;
+
+    const leftOut = (): void => {
+      left.push({ left: 'steps-left-out', activity: activity.index, when });
+    };
+
+    const steps = statedSteps(read, chosenOf);
+
+    // Steps sending to a device that was left out are said once already, with the device.
+    if (steps === 'device-left-out') continue;
+
+    if (steps === undefined) {
+      leftOut();
+      continue;
+    }
+
+    try {
+      out = setActivity(out, id, { [when]: steps }).document;
+    } catch (error) {
+      if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+      leftOut();
+    }
+
+  }
+
+  return out;
 
 }
 

@@ -31,7 +31,10 @@
  * **What a key and a screen entry run is read as steps**, `TakeoverStep`: each code it sends and each wait of its own
  * between them, so a key or an entry that runs several codes, a sequence a person made, comes with its pauses. A wait
  * that belongs to the code before it, the quantity every send list of the Harmony One's and of the Harmony 600, 650
- * and 700's carries, is the device's own and no step, `QueuedStep.followsSend`.
+ * and 700's carries, is the device's own and no step, `QueuedStep.followsSend`. **An activity's extra steps** are read
+ * the same way, off the lists its start and its leave handler call, where its remote's family says its compiles keep
+ * them, `Family.readsActivitySteps`: the Harmony 600, 650 and 700's, read on one Harmony 650 compile holding them.
+ * Elsewhere they are `'not-read'`.
  *
  * **An activity's screen is read through its remote's family**, `Family.activityScreenItems`: the entries of the screen
  * the activity shows while it runs, each with the label drawn and what it runs. Read on the Harmony One and the
@@ -58,7 +61,9 @@ import { ComposeError } from '../support/refusal.ts';
 import { INPUT_PROPERTY, POWER_PROPERTY } from '../inventory/power.ts';
 import { deviceVariables } from '../inventory/statevariables.ts';
 import { STATE_WRITE_BASE } from '../container/actions.ts';
-import { ACTION_LIST_INDEX_OPCODE, stateRecords } from '../container/sections.ts';
+import {
+  ACTION_LIST_INDEX_OPCODE, HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE, handlerSets, stateRecords, taggedList,
+} from '../container/sections.ts';
 
 /** One device of a setup being taken over. */
 export interface TakeoverDevice {
@@ -111,6 +116,18 @@ export interface TakeoverActivity {
    * remote, or the reading found no working screen for the activity or refused the configuration.
    */
   readonly screen: readonly TakeoverScreenEntry[] | 'none' | 'not-read';
+  /**
+   * **The extra steps its start runs**, beyond switching its devices and putting them on their inputs, in order,
+   * `TakeoverStep`: each code its start sends of its own and each wait of its own, through the lists it calls and never
+   * through a device's state, whose codes are the device's. `not-read` where the remote's family does not say its
+   * compiles keep them there, `Family.readsActivitySteps`, which only the Harmony 600, 650 and 700's says.
+   *
+   * @privateRemarks
+   * R30.
+   */
+  readonly start: readonly TakeoverStep[] | 'not-read';
+  /** The extra steps its end runs, read off its leave list as `start` is off its start. */
+  readonly end: readonly TakeoverStep[] | 'not-read';
 }
 
 /**
@@ -293,6 +310,19 @@ export function beginTakeover(c: Container): Takeover {
   const screens = screenItems(c);
   const codesOfList = infraredCodesPerList(c);
 
+  // An activity's extra steps, where its family says its compiles keep them: what the list a handler of the activity's
+  // map calls runs of its own, the start's tag 1 and the end's tag 2. A handler that calls no list runs no step.
+  const readsSteps = familyOf(c)?.readsActivitySteps === true;
+  const sets = handlerSets(c);
+  const stepsOfHandler = (set: number, tag: number): readonly TakeoverStep[] | 'not-read' => {
+    if (!readsSteps) return 'not-read';
+    const address = sets?.addresses[set];
+    const entry = address === undefined
+      ? undefined
+      : taggedList(c, address)?.entries.find((one) => one.tag === tag && one.opcode === ACTION_LIST_INDEX_OPCODE);
+    return entry === undefined ? [] : stepsOf(entry.operand);
+  };
+
   // A device's own screen items, read once per device, by its group; none where its family does not read them.
   const ownItems = new Map<number, readonly DeviceScreenItem[]>();
   const ownItemsOf = (group: number): readonly DeviceScreenItem[] => {
@@ -399,6 +429,8 @@ export function beginTakeover(c: Container): Takeover {
       sends: [...sent].map(([device, numbers]) => ({ device, numbers: [...numbers] })),
       keys,
       screen,
+      start: stepsOfHandler(one.set, HANDLER_TAG_ENTER),
+      end: stepsOfHandler(one.set, HANDLER_TAG_LEAVE),
     };
 
   });

@@ -87,7 +87,7 @@ import {
   irGroupCount, irGroups, irHeaderPointers, irRecordStart,
 } from '../infrared/ir.ts';
 import { assertQueueFits, queueRun, runOver } from '../container/queue.ts';
-import type { SendShape } from '../families/family.ts';
+import type { ListBody, SendShape } from '../families/family.ts';
 import { ACTION_TABLE_SLOT, ComposeError, appendActionLists, restamped } from './compose.ts';
 import { relocate } from '../edit/relocate.ts';
 import { Writer } from '../container/emit.ts';
@@ -386,7 +386,10 @@ export function sequenceQueuePeak(
   steps: readonly SequenceStep[],
   pauseGroups: readonly number[],
   shape: SendShape,
+  options: SequenceQueueOptions = {},
 ): number | undefined {
+
+  const { around } = options;
 
   if (shape.sequenceSendLists === undefined) return undefined;
 
@@ -418,10 +421,24 @@ export function sequenceQueuePeak(
     (group, code) => sendLists.get(`${group}:${code}`) as number,
     pauseGroups,
   );
-  lists.push(body);
+  const run = around === undefined
+    ? body
+    : around(body.map((one) => [one.operand, one.opcode] as const)).map(([operand, opcode]) => ({ operand, opcode }));
+  lists.push(run);
 
   return runOver(lists, lists.length - 1)?.peak;
 
+}
+
+/** What `sequenceQueuePeak` is told besides the steps. */
+export interface SequenceQueueOptions {
+  /**
+   * The list the steps' body runs inside, made from the body: what an activity's extra steps are, the body written into
+   * a list of the family's with instructions before or after it, `ActivitySteps`. Absent runs the body as a list of its
+   * own, a sequence's. Every instruction it adds that calls no list is counted and never followed, so an operand the
+   * caller does not know may stand in.
+   */
+  readonly around?: (body: ListBody) => ListBody;
 }
 
 /**
@@ -491,6 +508,111 @@ export function activityPauseGroups(c: Container, set: number): number[] {
  * to the page composers. So the lists exist and nothing runs them until a binding names them.
  */
 export function composeSequence(given: Container, sequence: ComposeSequence): ComposedSequence {
+
+  const sends = sequenceSends(given, sequence);
+  const { container: c, sendLists } = sends;
+  const bodies = [...sends.bodies];
+  let next = sends.next;
+
+  const body = sequenceBody(sequence.steps, (group, code) => sendLists.get(`${group}:${code}`) as number,
+                            sequence.pauseGroups);
+  const copies = sequence.copies ?? ['key'];
+  if (copies.length === 0) throw new ComposeError('a sequence needs at least one copy to be bound');
+  const traits = traitsOf(given);
+  const lists: number[] = [];
+  for (const copy of copies) {
+    // The beeper on the Harmony One's screen copy only: no screen item on the 600, 650 or 700 opens
+    // with one, and Logitech's compile of the Harmony 650's test setup gives its Radio item the key
+    // copy's body with none, section 349.
+    const opened = copy === 'screen' && traits.screenItemsBeep ? [SCREEN_ITEM_BEEP, ...body] : body;
+    if (opened.length > 0xff) throw new ComposeError(`a list states its count in a byte and this is ${opened.length}`);
+    bodies.push(opened.map((one) => [one.operand, one.opcode] as const));
+    lists.push(next);
+    next += 1;
+  }
+
+  const appended = appendActionLists(c, bodies);
+  const result = parse(restamped(appended.bytes));
+  // The rail. Over the whole configuration rather than the new lists alone, so a composed sequence and
+  // whatever already calls into the lists it reuses are judged together.
+  assertQueueFits(result);
+  let peak = 0;
+  for (const list of lists) peak = Math.max(peak, queueRun(result, list)?.peak ?? 0);
+  return {
+    bytes: Uint8Array.from(result.blob), lists, sendLists, created: sends.created, sent: sends.sent,
+    recordsCreated: sends.recordsCreated, peak,
+  };
+}
+
+/**
+ * **A sequence's sends composed, and its body given back rather than put in a list of its own**: every record and send
+ * list `composeSequence` makes for `sequence`'s commands, by the same derivation, appended, and the body
+ * `composeSequence` would put in each copy, `sequenceBody`, for a caller that writes the steps into a list of its own
+ * making. What an activity's extra steps are composed by, `ActivitySteps`, so a step of an activity's start or end
+ * sends a command and pauses exactly as a step of a sequence does.
+ *
+ * The send lists it appends go through the queue's rail as `composeSequence`'s do; the body is in no list yet, so the
+ * caller judges the list it writes it into, once that is in the configuration.
+ */
+export function composeSequenceSends(
+  given: Container,
+  sequence: Omit<ComposeSequence, 'copies'>,
+): ComposedSequenceSends {
+
+  const sends = sequenceSends(given, sequence);
+  const body = sequenceBody(
+    sequence.steps,
+    (group, code) => sends.sendLists.get(`${group}:${code}`) as number,
+    sequence.pauseGroups,
+  );
+  const result = sends.bodies.length === 0
+    ? sends.container
+    : parse(restamped(appendActionLists(sends.container, sends.bodies).bytes));
+
+  assertQueueFits(result);
+
+  return {
+    bytes: Uint8Array.from(result.blob),
+    body,
+    sendLists: sends.sendLists,
+    created: sends.created,
+    sent: sends.sent,
+    recordsCreated: sends.recordsCreated,
+  };
+
+}
+
+/** What `composeSequenceSends` gives back: the configuration with the sends in it, and the body that runs them. */
+export interface ComposedSequenceSends {
+  readonly bytes: Uint8Array;
+  /** The steps as instructions, `sequenceBody`: each command a call of its send list, each pause one wait per device. */
+  readonly body: readonly Instruction[];
+  readonly sendLists: ReadonlyMap<string, number>;
+  readonly created: readonly number[];
+  readonly sent: ReadonlyMap<string, number>;
+  readonly recordsCreated: readonly string[];
+}
+
+/** The sends of a sequence before anything is appended to base slot 10, `sequenceSends`. */
+interface SequenceSends {
+  /** The configuration with every one block copy the sends need appended to its group. */
+  readonly container: Container;
+  /** The send lists still to append, numbered from the table's end. */
+  readonly bodies: readonly (readonly [number, number])[][];
+  /** The first list after them. */
+  readonly next: number;
+  readonly sendLists: Map<string, number>;
+  readonly created: number[];
+  readonly sent: Map<string, number>;
+  readonly recordsCreated: string[];
+}
+
+/**
+ * The part of a sequence every caller composes alike, `composeSequence` and `composeSequenceSends`: the steps checked,
+ * the record each command sends, and its send list, an existing one where the configuration has one and new bodies
+ * otherwise, not appended yet so the caller appends them with its own lists in one go.
+ */
+function sequenceSends(given: Container, sequence: Omit<ComposeSequence, 'copies'>): SequenceSends {
   // Composed for the families in the registry: the Harmony One, where a compiled sequence exists to
   // score against, and the Harmony 600, 650 and 700, where the form is carried over. A send list of any
   // other remote has a shape this module has not been taught, so it is refused.
@@ -528,7 +650,6 @@ export function composeSequence(given: Container, sequence: ComposeSequence): Co
   // appended to base slot 5 and the lists below are numbered in the container that results.
   // What a send is, and which record a command sends where the caller does not say, is the family's,
   // `Family.sends`.
-  const traits = traitsOf(given);
   const shape = sendsOf(given);
   const mode = sequence.records ?? shape.sequenceRecords;
   if (mode === 'copy' && shape.oneBlockCopyRefusal !== undefined) throw new ComposeError(shape.oneBlockCopyRefusal);
@@ -588,30 +709,7 @@ export function composeSequence(given: Container, sequence: ComposeSequence): Co
     next += made.length;
   }
 
-  const body = sequenceBody(sequence.steps, (group, code) => sendLists.get(`${group}:${code}`) as number,
-                            sequence.pauseGroups);
-  const copies = sequence.copies ?? ['key'];
-  if (copies.length === 0) throw new ComposeError('a sequence needs at least one copy to be bound');
-  const lists: number[] = [];
-  for (const copy of copies) {
-    // The beeper on the Harmony One's screen copy only: no screen item on the 600, 650 or 700 opens
-    // with one, and Logitech's compile of the Harmony 650's test setup gives its Radio item the key
-    // copy's body with none, section 349.
-    const opened = copy === 'screen' && traits.screenItemsBeep ? [SCREEN_ITEM_BEEP, ...body] : body;
-    if (opened.length > 0xff) throw new ComposeError(`a list states its count in a byte and this is ${opened.length}`);
-    bodies.push(opened.map((one) => [one.operand, one.opcode] as const));
-    lists.push(next);
-    next += 1;
-  }
-
-  const appended = appendActionLists(c, bodies);
-  const result = parse(restamped(appended.bytes));
-  // The rail. Over the whole configuration rather than the new lists alone, so a composed sequence and
-  // whatever already calls into the lists it reuses are judged together.
-  assertQueueFits(result);
-  let peak = 0;
-  for (const list of lists) peak = Math.max(peak, queueRun(result, list)?.peak ?? 0);
-  return { bytes: Uint8Array.from(result.blob), lists, sendLists, created, sent, recordsCreated, peak };
+  return { container: c, bodies, next, sendLists, created, sent, recordsCreated };
 }
 
 /**

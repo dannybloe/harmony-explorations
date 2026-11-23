@@ -86,6 +86,17 @@ export interface ComposeActivity {
    */
   readonly leaveList?: number;
   /**
+   * **The activity's extra steps**, version 2's `RecipeActivity.start` and `end`, made already: `start` a list of the
+   * configuration holding the start's steps, which the start and picking the activity again call, and `end` the end's
+   * steps as instructions, which the leave list runs. Where each goes is the family's, `ActivityStart.steps`, and needs
+   * `screen`, since the family's start shape is what places them; refused on a family whose start places none, and with
+   * `leaveList`, since the end's steps make the leave list. Absent, or either part absent, is none.
+   *
+   * @privateRemarks
+   * R30.
+   */
+  readonly steps?: { readonly start?: number; readonly end?: ListBody };
+  /**
    * The activity key to put the new activity on, by the name printed on it, Watch TV, Watch a Movie or
    * Listen to Music. Only where the family has activity keys, `Family.activityKeyEditor`: the
    * Harmony 600, 650 and 700, where it is one entry in base slot 9 entry 1 and a same length edit made after
@@ -324,6 +335,7 @@ export function composeActivityFor(
   const named: [string, number | undefined][] = [
     ['the leave handler', activity.leaveList],
     ['the resume handler', activity.resumeList],
+    ['the start\'s steps', activity.steps?.start],
     ...(activity.keys ?? []).map((key): [string, number | undefined] => [`the key on scan ${key.scan}`, key.list]),
   ];
   for (const [what, index] of named) {
@@ -374,10 +386,31 @@ export function composeActivityFor(
     }
     start.checkScreen(c, screen, { set, lists: existingLists, variables: states.count });
   }
-  const writes: ListBody = [
-    ...activity.targets.map((target) => [target.value, STATE_WRITE_BASE + target.variable] as const),
-    [value, STATE_WRITE_BASE + variable.index],
-  ];
+  // The extra steps, R30, where the family's start places them, `ActivityStart.steps`: the start's as a call of the list
+  // holding them, the end's written into the leave list. Checked before anything is built.
+  const startSteps: ListBody = activity.steps?.start === undefined ? [] : [[activity.steps.start, ACTION_LIST_INDEX_OPCODE]];
+  const endSteps = activity.steps?.end ?? [];
+  const placing = startSteps.length > 0 || endSteps.length > 0 ? start.steps : undefined;
+  if (startSteps.length > 0 || endSteps.length > 0) {
+    if (placing === undefined) {
+      const whose = family?.name ?? `a configuration of architecture ${c.architecture}`;
+      throw new ComposeError(`${whose} places no extra step of an activity's, which is not built yet there`);
+    }
+    if (screen === undefined) throw new ComposeError('an activity\'s extra steps are placed by its start\'s shape, and no screen was given');
+    if (endSteps.length > 0 && activity.leaveList !== undefined) {
+      throw new ComposeError('the end\'s steps make the leave list, and a leave list of the caller\'s was given too');
+    }
+  }
+  const asWrite = (target: ComposeActivityTarget) => [target.value, STATE_WRITE_BASE + target.variable] as const;
+  // The writes switching devices off are the start's last, `activityStartTargets`: a power variable written 0.
+  const powers = new Set(deviceVariables(c).filter((one) => one.property === POWER_PROPERTY).map((one) => one.index));
+  const offAt = activity.targets.findIndex((one) => one.value === 0 && powers.has(one.variable));
+  const switchingOn = activity.targets.slice(0, offAt < 0 ? activity.targets.length : offAt).map(asWrite);
+  const switchingOff = activity.targets.slice(switchingOn.length).map(asWrite);
+  const targetWrites: ListBody = placing === undefined || startSteps.length === 0
+    ? activity.targets.map(asWrite)
+    : placing.start({ switchingOn, switchingOff }, startSteps);
+  const writes: ListBody = [...targetWrites, [value, STATE_WRITE_BASE + variable.index]];
   const shaped = screen === undefined ? { enter: writes, after: [] } : start.lists(screen, firstList, writes);
   const selectBody: ListBody = [[SELECT_BINDING_SET_MASK | set, SELECT_BINDING_SET]];
   // Tag 5, picking the running activity again, section 313: a list of the family's own where it builds one,
@@ -394,13 +427,19 @@ export function composeActivityFor(
   const inputs = new Set(deviceVariables(c).filter((one) => one.property === INPUT_PROPERTY)
     .map((one) => one.index));
   const resumeTargets = activity.targets.filter((one) => inputs.has(one.variable));
+  const resumeInputs = resumeTargets.map(asWrite);
+  const rerun = placing === undefined || startSteps.length === 0 ? resumeInputs : placing.resume(resumeInputs, startSteps);
   const ownResume = screen !== undefined && activity.resumeList === undefined && start.resume !== undefined
-    ? start.resume(screen, resumeTargets.map((target) => [target.value, STATE_WRITE_BASE + target.variable] as const))
+    ? start.resume(screen, rerun)
     : undefined;
-  const bodies = [shaped.enter, selectBody, ...shaped.after, ...(ownResume === undefined ? [] : [ownResume])]
+  // The leave list the end's steps make, `ActivitySteps.end`, where there are any.
+  const ownLeave = placing === undefined || endSteps.length === 0 ? undefined : placing.end(screen!, endSteps);
+  const before = [shaped.enter, selectBody, ...shaped.after];
+  const bodies = [...before, ...(ownResume === undefined ? [] : [ownResume]), ...(ownLeave === undefined ? [] : [ownLeave])]
     .map(encodedList);
-  // It is the last list appended, so its index is the first list's plus everything before it.
-  const ownResumeList = firstList + bodies.length - 1;
+  // Appended after the start's own lists, the resume list first: each index the first list's plus everything before it.
+  const ownResumeList = firstList + before.length;
+  const ownLeaveList = firstList + before.length + (ownResume === undefined ? 0 : 1);
 
   const listsAt = actionTable.start;
   const listsHole = relocate(current, listsAt, bodies.reduce((sum, one) => sum + one.length, 0));
@@ -419,11 +458,12 @@ export function composeActivityFor(
   // handlers of event type 0 and one press per key.
   // A caller's own list wins, then the arch 14 list built above, then section 273's default.
   const resumeList = activity.resumeList ?? (ownResume !== undefined ? ownResumeList : enterList);
+  const leaveList = activity.leaveList ?? (ownLeave !== undefined ? ownLeaveList : undefined);
   const entries: { tag: number; operand: number; opcode: number }[] = [
     { tag: HANDLER_TAG_ENTER, operand: enterList, opcode: ACTION_LIST_INDEX_OPCODE },
-    activity.leaveList === undefined
+    leaveList === undefined
       ? { tag: HANDLER_TAG_LEAVE, operand: 0, opcode: 0 }
-      : { tag: HANDLER_TAG_LEAVE, operand: activity.leaveList, opcode: ACTION_LIST_INDEX_OPCODE },
+      : { tag: HANDLER_TAG_LEAVE, operand: leaveList, opcode: ACTION_LIST_INDEX_OPCODE },
     { tag: HANDLER_TAG_RESUME, operand: resumeList, opcode: ACTION_LIST_INDEX_OPCODE },
   ];
   const bound = new Set<number>();

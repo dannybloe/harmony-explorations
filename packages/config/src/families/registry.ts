@@ -76,6 +76,20 @@ export function buildsSequences(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe builds an activity's extra steps, version 2's `RecipeActivity.start` and `end`,
+ * where each is a command of one of the activity's devices or a pause: the Harmony Touch's documents hold them, and a
+ * compiled family builds them where it states so, `Family.buildsActivitySteps`. A step running a sequence or tuning a
+ * channel is another question, which `VERSION_TWO` answers per step. The one place the question is answered, so the
+ * reader's table of who reads what and the shared composer cannot come apart.
+ *
+ * @privateRemarks
+ * R30.
+ */
+export function buildsActivitySteps(family: AnyFamily): boolean {
+  return family.kind === 'document' || family.buildsActivitySteps === true;
+}
+
+/**
  * Whether a family's build from a recipe builds `value` of a person's tuning of how one command is sent, version 2's
  * `RecipeSending`: a compiled family's where it states the value, `Family.buildsSending`, and no document family's,
  * since the Harmony Touch's composer writes nothing of how one command is sent. The one place the question is answered,

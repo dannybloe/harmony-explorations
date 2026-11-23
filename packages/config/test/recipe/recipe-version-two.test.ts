@@ -518,8 +518,10 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     const read = readRecipe(JSON.parse(readFileSync(join(folder, file), 'utf8')));
     if (file === 'touch-test.json') {
       assert.equal(read.version, 2);
-      // Exactly the twelve the converter writes for the bench setup, each where it is stated: Watch TV's hold on the
-      // favourites among them, since no rule gives them to an activity, decision 46.
+      // Exactly the thirteen parts of what the converter writes for the bench setup, each where it is stated: Watch TV's
+      // hold on the favourites among them, since no rule gives them to an activity, decision 46, and the channel the
+      // Switch Box tunes at its start a part of its own beside its other steps there, since no compiled family builds a
+      // step tuning a channel while the Harmony 600, 650 and 700's builds its commands and pauses.
       assert.deepEqual(versionTwoFields(read).map((one) => [one.field, one.where]), [
         ['settings', 'the remote\'s settings'], ['channelTuning', 'the device LG TV\'s channel tuning'],
         ['timing', 'the device Denon AV Receiver\'s delays'], ['timing', 'the device KPN\'s delays'],
@@ -527,7 +529,9 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
         ['opensOn', 'the activity Watch a Blu-ray\'s opening screen'],
         ['sequences', 'the activity Watch a Blu-ray\'s sequences'], ['screen', 'the activity Watch a Blu-ray\'s screen item 1\'s label'],
         ['screen', 'the activity Watch a Blu-ray\'s screen item 9, the sequence Test Sequence'],
-        ['start', 'the activity Switch Box\'s steps at its start'], ['end', 'the activity Switch Box\'s steps at its end'],
+        ['start', 'the activity Switch Box\'s steps at its start'],
+        ['start', 'the activity Switch Box\'s step 3 at its start, tuning the channel 7 through KPN'],
+        ['end', 'the activity Switch Box\'s steps at its end'],
       ], file);
       assert.deepEqual(unbuiltFields(read), [], file);
       continue;

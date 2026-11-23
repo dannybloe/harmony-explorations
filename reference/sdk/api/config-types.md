@@ -198,6 +198,13 @@ interface ActivityStart {
    * input writes in its order. Absent where the family keeps the default, the enter list.
    */
   resume?(screen: ActivityStartScreen, inputs: ListBody): ListBody;
+  /**
+   * **Where an activity's extra steps go**, version 2's `RecipeActivity.start` and `end`, each a command of one of the
+   * activity's devices or a pause, composed by the shared composer into the instructions a sequence's steps are,
+   * `composeSequenceSends`. Stated by the Harmony 600, 650 and 700's start, `FOUR_SLOT_START`, whose family states it
+   * builds them, `Family.buildsActivitySteps`. Absent where the family builds no extra steps yet.
+   */
+  readonly steps?: ActivitySteps;
 }
 ```
 
@@ -208,7 +215,7 @@ the timers cancelled, the "an activity is
 running" list called, and a deferred list that calls the one showing the working screen. The composer asks this
 rather than testing a trait of its own and building both itself.
 
-Uses [`Container`](config.md#container), [`ActivityStartScreen`](#activitystartscreen), [`ListBody`](#listbody).
+Uses [`Container`](config.md#container), [`ActivityStartScreen`](#activitystartscreen), [`ListBody`](#listbody), [`ActivitySteps`](#activitysteps).
 
 ### `ActivityStartScreen`
 
@@ -219,6 +226,35 @@ type ActivityStartScreen = NonNullable<ComposeActivity['screen']>;
 The screens an activity's start enters, [`ComposeActivity.screen`](#composeactivity).
 
 Uses [`ComposeActivity`](#composeactivity).
+
+### `ActivitySteps`
+
+```ts
+interface ActivitySteps {
+  /**
+   * The start's writes with `steps` placed among them, the writes given in two parts: those switching the activity's
+   * devices on and putting them on their inputs, in the start's order, and those switching the devices it does not use
+   * off. What the enter list writes, `ActivityStart.lists`' `writes` before the counter's.
+   */
+  start(writes: { readonly switchingOn: ListBody; readonly switchingOff: ListBody }, steps: ListBody): ListBody;
+  /** What picking the running activity again runs of its start, `ActivityStart.resume`'s `inputs`: the input writes and `steps`. */
+  resume(inputs: ListBody, steps: ListBody): ListBody;
+  /** The leave list, tag 2, around the end's steps. */
+  end(screen: ActivityStartScreen, steps: ListBody): ListBody;
+  /**
+   * How many instructions of the start are still to run once its steps' list is called, `switchingOff` of them the
+   * writes switching devices off: what the action queue holds under the steps while they run, which the queue's model
+   * adds to the steps' own demand before anything is built, `activityStepRefusals`.
+   */
+  afterStartSteps(switchingOff: number): number;
+}
+```
+
+Where a family puts an activity's extra steps, [`ActivityStart.steps`](#activitystart): the start's in a list of their own, which the
+start and picking the running activity again both call, and the end's in the leave list, tag 2. What each member is
+given is instructions already made: a call of the start steps' list, and the end steps' own body.
+
+Uses [`ListBody`](#listbody), [`ActivityStartScreen`](#activitystartscreen).
 
 ### `ActivityTypeName`
 
@@ -475,6 +511,14 @@ interface ComposeActivity {
    */
   readonly leaveList?: number;
   /**
+   * **The activity's extra steps**, version 2's `RecipeActivity.start` and `end`, made already: `start` a list of the
+   * configuration holding the start's steps, which the start and picking the activity again call, and `end` the end's
+   * steps as instructions, which the leave list runs. Where each goes is the family's, `ActivityStart.steps`, and needs
+   * `screen`, since the family's start shape is what places them; refused on a family whose start places none, and with
+   * `leaveList`, since the end's steps make the leave list. Absent, or either part absent, is none.
+   */
+  readonly steps?: { readonly start?: number; readonly end?: ListBody };
+  /**
    * The activity key to put the new activity on, by the name printed on it, Watch TV, Watch a Movie or
    * Listen to Music. Only where the family has activity keys, `Family.activityKeyEditor`: the
    * Harmony 600, 650 and 700, where it is one entry in base slot 9 entry 1 and a same length edit made after
@@ -517,7 +561,7 @@ interface ComposeActivity {
 }
 ```
 
-Uses [`ComposeActivityTarget`](#composeactivitytarget).
+Uses [`ComposeActivityTarget`](#composeactivitytarget), [`ListBody`](#listbody).
 
 ### `ComposeActivityRowOptions`
 
@@ -1241,6 +1285,29 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * `buildsSequences`, which the reader's table and the toolkit's check both ask.
    */
   readonly buildsSequences?: true;
+  /**
+   * **Whether the family's build from a recipe builds an activity's extra steps**, version 2's `RecipeActivity.start` and
+   * `end`, each step a command of one of the activity's devices or a pause: at the start in a list of their own, which
+   * the start and picking the activity again call, and at the end in the leave list, where its start puts them,
+   * `ActivityStart.steps`, which a family stating this states too. True on the Harmony 600, 650 and 700's, whose builds
+   * put a recipe's activities on through the shared composer, `composeSetupParts`, which composes each step as a
+   * sequence's step is composed, `composeSequenceSends`. **Absent where the build does not yet**, the Harmony One's and
+   * every other compiled family's, and then every route refuses a document stating one as not built, `VERSION_TWO`,
+   * rather than building the activity without it. A step running a sequence or tuning a channel no compiled family
+   * builds yet. The question is the registry's, `buildsActivitySteps`, which the reader's table asks.
+   */
+  readonly buildsActivitySteps?: true;
+  /**
+   * **Whether the family's compiles keep an activity's extra steps where a takeover reads them**: the sends and the waits
+   * its start runs of its own, through the lists it calls and not through a device's state, and the same of its leave
+   * list, tag 2. True on the Harmony 600, 650 and 700's, read on a Harmony 650 compile by Logitech holding a pause and a
+   * command at an activity's start and a command at its end; of the 243 activities of the 68 distinct configurations of
+   * the family read, Logitech's and ours, that one is the only one whose start or leave list sends or waits of its own.
+   * The Harmony 600's and 700's compiles are taken to keep steps alike: none holding a step has been read. Absent where
+   * the reading is not built for the family, the Harmony One's among them, and then a takeover says the steps of the
+   * family's activities are not read. A reader's statement, apart from the build's, `ActivityStart.steps`.
+   */
+  readonly readsActivitySteps?: true;
   /**
    * **Which of a person's values of how one command is sent the family's build from a recipe builds**, version 2's
    * `RecipeSending`, each on the command it is stated on, wherever that command is sent. A family states the values

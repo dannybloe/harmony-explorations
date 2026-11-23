@@ -282,7 +282,10 @@ that transition itself makes. Over the whole corpus **424** sends are found the 
 first[^t-inventory].
 
 **P4.** A builder produces an activity by deciding the target state of each device it drives, and the
-codes follow from the transitions the device already has. It never emits a send instruction of its own.
+codes follow from the transitions the device already has. It never emits a send instruction of its own,
+except for an extra step a person gave the activity, a command at its start or its end, which on the Harmony 600,
+650 and 700 is a call of a send list from the start's input list and from the leave list,
+[their compiler](../architectures/harmony-600-650-700/compiler.md#an-activitys-extra-steps).
 
 **P5.** The 12 inline sends are on the Harmony 880 and 885 and the Harmony 525, on neither architecture
 the rules were scored on, and they are not explained. A builder that emits none is right about

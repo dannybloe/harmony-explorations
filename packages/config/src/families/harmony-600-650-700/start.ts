@@ -243,6 +243,28 @@ export const FOUR_SLOT_START: ActivityStart = {
       write(start, 0),
     ];
   },
+  steps: {
+    // After the devices are switched on and put on their inputs, before the unused ones are switched off: where
+    // Logitech's compile of a Harmony 650 appends them, to the list of the start's input writes.
+    start(writes, steps) {
+      return [...writes.switchingOn, ...steps, ...writes.switchingOff];
+    },
+    // That list is the one picking the activity again calls too, so the steps run again after its inputs.
+    resume(inputs, steps) {
+      return [...inputs, ...steps];
+    },
+    // Inside the start variable's bracket, which every leave list of the family's compiles opens and closes with, and
+    // which holds nothing else on an activity with no end step.
+    end(screen, steps) {
+      const start = screen.startVariable as number;
+      return [write(start, 1), ...steps, write(start, 0)];
+    },
+    // After the switch offs the enter list writes the counter and the flag, defers the working screen and writes the
+    // start variable back to 0, `lists` above.
+    afterStartSteps(switchingOff) {
+      return switchingOff + 4;
+    },
+  },
 };
 
 /**
