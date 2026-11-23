@@ -1002,7 +1002,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R60 Move a setup to another remote or model, or copy devices and activities from one setup into another, adapted to the target's limits.
 
-* **Every remote**, open, waiting on the FHSDK: Nothing adapts a setup to another model's limits, or copies devices and activities from one setup into another.
+* **Every remote**, proven by `packages/config/test/recipe/adapt.test.ts`, "the 650's setup moved to the One is the One's but for each model's own, and back again nothing more is left".
 
 ### R61 Clear a remote's setup so it starts fresh, by writing an empty configuration, never through the firmware's own reset.
 

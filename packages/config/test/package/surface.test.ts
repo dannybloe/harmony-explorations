@@ -27,11 +27,11 @@ const VALUES = [
   'ResourceError', 'SCREEN_SIZES', 'SDK_VERSION', 'StateTableError', 'WHITE_TEXT_CONTRAST', 'activities', 'activityBindings', 'activityCount',
   'activityNames', 'activityScreens', 'allChecksPass', 'applyEdits', 'archiveReleases', 'assertQueueFits',
   'assertStateTableConsistent', 'beginTakeover', 'buildFromRecipe', 'builtDigest', 'capabilitiesOf', 'carriesWhiteText', 'choiceFit', 'chooseByModel', 'clockStateEdits', 'codeKey', 'commandsOfCodeset',
-  'configLanguage', 'contrastWithWhite', 'decodePayload', 'describeChoices', 'deviceCount', 'deviceDelays', 'deviceDriving',
+  'configLanguage', 'contrastWithWhite', 'copyIntoDocument', 'decodePayload', 'describeChoices', 'deviceCount', 'deviceDelays', 'deviceDriving',
   'deviceListRows', 'deviceModeMaps', 'deviceOfRecord', 'devices', 'encodePng', 'familyKind', 'familyOfModel',
   'fetchDevice', 'findDevices', 'finishTakeover', 'framesOfPulses', 'fromFirstMark', 'harmonyTouch', 'identifyCodeset', 'introductionTour', 'inventory', 'irFrame',
   'irFrames', 'irGroups', 'irSendsPerPress', 'keyCodes', 'keyLabels', 'localTimestamp', 'manufacturersOfIndex',
-  'metadataArchive', 'modelName', 'modelsOfIndex', 'networkArchiveSource', 'ourRecord', 'pageScans', 'parse', 'parseEzhex', 'payloadOf',
+  'metadataArchive', 'modelName', 'modelsOfIndex', 'moveToModel', 'networkArchiveSource', 'ourRecord', 'pageScans', 'parse', 'parseEzhex', 'payloadOf',
   'powerOnDelays', 'pulsesOfFrame', 'pulsesOfStatedCode', 'rasterPng', 'readPng', 'readPronto', 'readRecipe',
   'recipe', 'recipeTarget', 'renderPage', 'renderPages', 'renderVariants', 'saveEdits', 'setPageListEntry', 'setParameter',
   'setPowerOnDelay', 'setTimerDuration', 'skipIntroductionTour', 'statedCode', 'statedProtocol', 'summary',
@@ -40,9 +40,10 @@ const VALUES = [
 
 /** The main entry: the types and interfaces, which only the source shows. */
 const TYPES = [
-  'Activity', 'ActivityBinding', 'ActivityName', 'ActivityRoleName', 'ActivityScreens', 'AnyFamily',
+  'Activity', 'ActivityBinding', 'ActivityName', 'ActivityRoleName', 'ActivityScreens', 'Adapted', 'AdaptedActivityPart',
+  'AdaptedDevicePart', 'AdaptedIds', 'AdaptedLeft', 'AdaptedWhy', 'AnyFamily',
   'ArchiveManifest', 'ArchiveProtocol', 'BenchModelKey', 'BuildSources', 'Built', 'CarriedDevice', 'CatalogueCommand', 'CatalogueDevice', 'CatalogueManufacturer',
-  'CatalogueModel', 'CatalogueSource', 'ChoiceFit', 'CodecResources', 'ConfigLanguage', 'Device', 'DeviceCache', 'DeviceChannelTuning',
+  'CatalogueModel', 'CatalogueSource', 'ChoiceFit', 'CodecResources', 'ConfigLanguage', 'CopyChoice', 'Device', 'DeviceCache', 'DeviceChannelTuning',
   'DeviceDelays', 'DeviceDriving', 'DeviceInput', 'DeviceInputs', 'DeviceListRow', 'DeviceModeMap', 'DevicePower',
   'DeviceQuery', 'DeviceSearch', 'DeviceSource', 'DeviceState', 'DeviceTiming', 'DocumentFamily', 'DocumentTypes', 'Edit', 'EditReport', 'EzHex',
   'FoundDevice', 'Identification', 'InfraredCode', 'IntendedVersionField', 'IntroductionTour', 'Inventory', 'IrFrame', 'IrGroup',

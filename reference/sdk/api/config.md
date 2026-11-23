@@ -3734,7 +3734,138 @@ Uses [`CodecResources`](#codecresources).
 
 What a configuration read says of its devices and activities, what it leaves for a person to say, and a chosen device held against the codes the remote sends for it.
 
+A setup moved to another model, or devices and activities copied from one document into another, each adapted to what the target holds, with what was left out or carried otherwise as data an application words itself.
+
 A colour of the person's choice, and whether white text reads on it.
+
+### `Adapted`
+
+```ts
+interface Adapted {
+  readonly document: Recipe;
+  readonly left: readonly AdaptedLeft[];
+  readonly ids: AdaptedIds;
+}
+```
+
+A move or a copy done: the document made, what was not carried or carried otherwise, and where each id went.
+
+Uses [`Recipe`](#recipe), [`AdaptedLeft`](#adaptedleft), [`AdaptedIds`](#adaptedids).
+
+### `AdaptedActivityPart`
+
+```ts
+type AdaptedActivityPart =
+  | 'powerOrder'
+  | 'start'
+  | 'end'
+  | 'opensOn'
+  | 'icon'
+  | 'favourites';
+```
+
+A member of an activity a change writes on its own, `ActivityChanges`, as [`AdaptedLeft`](#adaptedleft) names one left out.
+
+### `AdaptedDevicePart`
+
+```ts
+type AdaptedDevicePart =
+  | 'keptOnBetweenActivities'
+  | 'deviceKey'
+  | 'timing'
+  | 'power'
+  | 'inputs'
+  | 'channelTuning';
+```
+
+A member of a device a change writes on its own, `DeviceChanges`, as [`AdaptedLeft`](#adaptedleft) names one left out.
+
+### `AdaptedIds`
+
+```ts
+interface AdaptedIds {
+  readonly devices: Readonly<Record<DeviceId, DeviceId>>;
+  readonly activities: Readonly<Record<ActivityId, ActivityId>>;
+  readonly sequences: Readonly<Record<SequenceId, SequenceId>>;
+}
+```
+
+Every id of the source that was carried, and its id in the result: a device copied onto one the target already held
+maps to the target's.
+
+Uses [`recipe.DeviceId`](config-recipe.md#recipedeviceid), [`recipe.ActivityId`](config-recipe.md#recipeactivityid), [`recipe.SequenceId`](config-recipe.md#recipesequenceid).
+
+### `AdaptedLeft`
+
+```ts
+type AdaptedLeft =
+  | { readonly left: 'device'; readonly device: DeviceId } & AdaptedWhy
+  | { readonly left: 'device-part'; readonly device: DeviceId; readonly part: AdaptedDevicePart } & AdaptedWhy
+  | { readonly left: 'command'; readonly device: DeviceId; readonly command: string } & AdaptedWhy
+  | { readonly left: 'activity'; readonly activity: ActivityId } & AdaptedWhy
+  | { readonly left: 'activity-device'; readonly activity: ActivityId; readonly device: DeviceId }
+  | { readonly left: 'activity-part'; readonly activity: ActivityId; readonly part: AdaptedActivityPart } & AdaptedWhy
+  | { readonly left: 'sequence'; readonly sequence: SequenceId } & AdaptedWhy
+  | { readonly left: 'key'; readonly owner: Owner; readonly key: string; readonly press: RecipePress } & AdaptedWhy
+  | { readonly left: 'screen'; readonly owner: Owner } & AdaptedWhy
+  | { readonly left: 'screen-entry'; readonly owner: Owner; readonly entry: number } & AdaptedWhy
+  | { readonly left: 'setting'; readonly setting: string } & AdaptedWhy
+  | { readonly left: 'language' } & AdaptedWhy
+  | { readonly left: 'look' } & AdaptedWhy
+  | { readonly left: 'favourites'; readonly device: DeviceId } & AdaptedWhy
+  | { readonly left: 'device-renamed'; readonly device: DeviceId; readonly name: string }
+  | { readonly left: 'activity-renamed'; readonly activity: ActivityId; readonly name: string }
+  | { readonly left: 'device-already-held'; readonly device: DeviceId; readonly as: DeviceId };
+```
+
+One thing a move or a copy did not carry, or carried otherwise, a closed list. Every device, activity, sequence and
+owner is named by its id **in the source**, so an application shows the person what they had:
+
+* `device`: the device is not in the result, since the target holds no more devices;
+* `device-part`: a member of the device the target does not take, [`AdaptedDevicePart`](#adapteddevicepart), such as a device key on a
+  model without device keys;
+* `command`: a change to one command of the device the target does not take;
+* `activity`: the activity is not in the result, since the target holds no more activities that take part;
+* `activity-device`: the activity used a device that is not in the result, and the result's activity does not;
+* `activity-part`: a member of the activity the target does not take, [`AdaptedActivityPart`](#adaptedactivitypart), such as the screen it
+  opens on on a model without one; on a copy also its mark on the favourite channels, where the target already marks
+  another activity to show them, since one activity shows them and a copy changes nothing the target held;
+* `sequence`: one of the activity's own sequences the target does not take;
+* `key`: one press of a key of a device's own map or an activity's the target does not take, a key it has no place
+  for, a press its key lacks, a choice its family refuses, or a model whose keys nobody builds yet; on a copy also a
+  key sending a command of a device that is not copied, `unknown`;
+* `screen`: the owner's screen whole, where the target takes no screen at all;
+* `screen-entry`: one entry of the owner's screen, counted from 0 in the source's list, the rest of the screen
+  carried without it; on a copy also an entry sending a command of a device that is not copied, `unknown`;
+* `setting`: one of the remote's settings the target does not have, or a value it does not take;
+* `language`: the language of the remote's fixed words, which the target does not take;
+* `look`: the look of the screens, [`Recipe.choices`](#recipe), which the target's family does not take;
+* `favourites`: a device's favourite channels, which the target's build does not take;
+* `device-renamed`: on a copy, the target already holds a device of that name and is not the same device, so the
+  one copied is named `name`;
+* `activity-renamed`: on a copy, the target already holds an activity of that name, so the one copied is named
+  `name`;
+* `device-already-held`: on a copy, the target already holds the same device, the same catalogue entry, so what is
+  copied uses the target's, `as`, and nothing of the source's device is copied.
+
+Uses [`recipe.DeviceId`](config-recipe.md#recipedeviceid), [`AdaptedWhy`](#adaptedwhy), [`AdaptedDevicePart`](#adapteddevicepart), [`recipe.ActivityId`](config-recipe.md#recipeactivityid), [`AdaptedActivityPart`](#adaptedactivitypart), [`recipe.SequenceId`](config-recipe.md#recipesequenceid), [`recipe.Owner`](config-recipe.md#recipeowner), [`RecipePress`](#recipepress).
+
+### `AdaptedWhy`
+
+```ts
+interface AdaptedWhy {
+  readonly reason: RefusalReason | 'not-built';
+  readonly message: string;
+  /** For `not-built`: the requirement the function waits on, `docs/remote-requirements.md`. */
+  readonly requirement?: number;
+}
+```
+
+Why a change could not be carried, in the toolkit's terms: a reason a change is refused, `RefusalReason`, with the
+sentence it was refused in, or `not-built`, a function nobody has written yet, with the requirement it waits on. An
+application words the reason itself and has the sentence for a person where it does not.
+
+Uses [`recipe.RefusalReason`](config-recipe.md#reciperefusalreason).
 
 ### `beginTakeover`
 
@@ -3797,6 +3928,46 @@ function contrastWithWhite(colour: string): number | undefined
 **The contrast of a colour with white**, 1 for white itself to 21 for black; undefined for a text that is no
 `#rrggbb`.
 
+### `CopyChoice`
+
+```ts
+interface CopyChoice {
+  readonly devices?: readonly DeviceId[];
+  readonly activities?: readonly ActivityId[];
+}
+```
+
+What a copy takes from its source, by id: devices, and activities, each bringing the devices it uses. Either may be
+left out.
+
+Uses [`recipe.DeviceId`](config-recipe.md#recipedeviceid), [`recipe.ActivityId`](config-recipe.md#recipeactivityid).
+
+### `copyIntoDocument`
+
+```ts
+function copyIntoDocument(source: Recipe, target: Recipe, chosen: CopyChoice): Adapted
+```
+
+**Copy chosen devices and activities from one document into another**: `target` with the devices and activities of
+`source` that `chosen` names added after its own, each under an id of the target's, and what was left out or carried
+otherwise, [`AdaptedLeft`](#adaptedleft). **An activity brings the devices it uses**: every device of its list, unless the target
+already holds the same device, the same catalogue entry, which the activity then uses instead, and nothing of the
+source's device is copied; where the target holds several of that entry, the one of the same name, or the first. A
+device chosen is held to the same rule. A device copied brings its favourite channels, after the target's.
+**Only an activity's list of devices is brought**: a key or a screen entry sending a command of a device that is
+neither chosen nor in the list is left out as unknown, rather than a device added that the person did not ask for.
+
+The devices and activities come in the source's order, after the target's; **where the target holds no more, the
+first ones are kept**. A name the target already has is given a number, `Name 2`, and reported. Nothing of the
+target's own is changed: its remote settings, language, look and `about` stay its own, and so does its mark on the
+favourite channels, so a copied activity's mark is left out where the target marks another.
+
+Refused as a `ChangeRefused`, `unknown`, for an id the source does not hold; as a [`RecipeError`](#recipeerror) for a document that
+did not come through `recipe.open` or `recipe.create`; and as a change on the target's model is refused, a model no
+family serves.
+
+Uses [`Recipe`](#recipe), [`CopyChoice`](#copychoice), [`Adapted`](#adapted).
+
 ### `finishTakeover`
 
 ```ts
@@ -3812,6 +3983,26 @@ Refused as the toolkit refuses a change: a model no family builds for, two devic
 twice, and more devices or activities than the model holds.
 
 Uses [`Takeover`](#takeover), [`TakeoverChoices`](#takeoverchoices), [`TakenOver`](#takenover).
+
+### `moveToModel`
+
+```ts
+function moveToModel(document: Recipe, model: RecipeModel): Adapted
+```
+
+**Move a document to another model**: a new document for `model` holding everything of `document` the model can
+hold, and what was left out, [`AdaptedLeft`](#adaptedleft). Devices and activities keep the source's order, and **where the model
+holds fewer, the first ones are kept**: the devices past the model's count, and the activities past its count of
+activities taking part, each left out with every activity's use of a device left out. Everything else is carried
+through the toolkit's changes, which judge it by the model, and the document's remote settings, language, look,
+favourite channels and `about` with it.
+
+A move to the document's own model gives the document back, with the same ids where the source's run in order, and
+nothing left. Refused as `recipe.create` refuses: a model no family serves is not built, [`NotBuiltError`](#notbuilterror), and a model
+that names no remote is a [`RecipeError`](#recipeerror), and so is a document that did not come through `recipe.open` or
+`recipe.create`.
+
+Uses [`Recipe`](#recipe), [`RecipeModel`](#recipemodel), [`Adapted`](#adapted).
 
 ### `TakenOver`
 

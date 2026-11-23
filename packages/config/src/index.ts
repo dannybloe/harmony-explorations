@@ -158,6 +158,18 @@ export type {
   TakeoverStep,
 } from './recipe/takeover.ts';
 export { finishTakeover } from './recipe/takenover.ts';
+// A setup moved to another model, or devices and activities copied from one document into another, each adapted to
+// what the target holds, with what was left out or carried otherwise as data an application words itself.
+export { copyIntoDocument, moveToModel } from './recipe/adapt.ts';
+export type {
+  Adapted,
+  AdaptedActivityPart,
+  AdaptedDevicePart,
+  AdaptedIds,
+  AdaptedLeft,
+  AdaptedWhy,
+  CopyChoice,
+} from './recipe/adapt.ts';
 // A colour of the person's choice, and whether white text reads on it.
 export { carriesWhiteText, contrastWithWhite, WHITE_TEXT_CONTRAST } from './support/colour.ts';
 export type {

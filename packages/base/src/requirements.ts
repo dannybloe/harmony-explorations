@@ -1406,13 +1406,12 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
 
 /**
  * The written statuses of the requirements about the FHSDK as a whole, one each and shared by every model, for those
- * no proof makes met; R12, R20, R25, R73, R74 and R80 are proven, so they are not here. Each waits on the FHSDK itself, since no
+ * no proof makes met; R12, R20, R25, R60, R73, R74 and R80 are proven, so they are not here. Each waits on the FHSDK itself, since no
  * family and no model has a part in it.
  */
 const WHOLE_STATUSES: Readonly<Record<number, RequirementState>> = {
   9: open(SHARED, 'The catalogue lists manufacturers and each one\'s models; findDevices searches the sources it is handed and forgives a typing error, but the archive, read from a folder or over the network, is the only source there is, and it wants a manufacturer named.'),
   57: open(SHARED, 'Code numbers are ranked against the catalogue\'s codesets, but no test identifies a device from a few taught commands.'),
-  60: open(SHARED, 'Nothing adapts a setup to another model\'s limits, or copies devices and activities from one setup into another.'),
   68: open(SHARED, 'The probe builds a publishable report from a configuration and from a remote on the cable, but no run of it on a remote outside the thirteen bench models is recorded.'),
   75: open(SHARED, 'Every package is private and unpublished, and an application links the folder beside it.'),
   76: open(SHARED, 'Every change is a function that returns a new recipe sharing nothing with the one given, the same call for every model; a key is set on the Harmony One, the Harmony 600, 650 and 700 and the Harmony Touch, whose families state their maps, every other model answering not built, as every change needing the family does on the Harmony 525, 515, Elite and Hub, which no family serves. Still not built on any model: favourite channels, the look of the screens, and an activity\'s icon and its activity key. A removal can leave a document the build refuses, which only the person can settle and which the check lists: on the Harmony 300 and 350 a long press device on a key with no short one, or Watch TV with no device changing channels. Removing the device an activity shows the favourites of takes them and the activity\'s mark with it and opens the activity on its default screen, and switching off or removing that activity gives them to no other, decision 46.'),
