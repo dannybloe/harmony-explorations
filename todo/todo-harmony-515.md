@@ -15,7 +15,7 @@ Open: 53, of which 52 its own or its family's work, 1 the FHSDK's work alone and
 
 - [x] R1 Read the configuration off the remote, whole and checked.
 - [ ] R2 Understand a configuration: its devices, activities, keys, screens, delays and codes, and what each key will send. (waits on its family)
-- [ ] R3 Read a configuration back into a recipe, so a setup can be edited and rebuilt; from our own builds whole, favourites included, through a record of ours carried inside. (waits on the FHSDK and its family)
+- [ ] R3 Read a configuration back into a recipe, so a setup can be edited and rebuilt; from any configuration by a takeover, a build of ours naming in its record the document it was built from and the catalogue devices and activity types it chose. (waits on the FHSDK and its family)
 - [ ] R4 Build a whole configuration from a recipe. (waits on its family)
 - [ ] R5 Write a configuration to the remote, verified by reading it back, and the remote runs it. (waits on the remote itself)
 - [ ] R6 Write the user's own remote: take a remote never seen, record its identity and a full backup, and from then on write to that unit only. (waits on the FHSDK and the remote itself)
