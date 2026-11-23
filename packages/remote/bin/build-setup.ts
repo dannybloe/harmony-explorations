@@ -81,8 +81,9 @@ const cli = commandLine({
     'usage: node packages/remote/bin/build-setup.ts --setup <setup.json> --record <record> --model <model> --label <label>',
     '         --stage devices|activities|options|favourites|steps|compile [--account 1] [--poll <download address>] [--commit]',
     '         with --stage steps: --activity <name> [--start <steps>] [--end <steps>], steps as pause:3,KPN:7',
+    '         with --stage steps or compile on a protected record: --protected-record <the same record>',
   ].join('\n'),
-  values: ['account', 'poll', 'setup', 'record', 'model', 'label', 'stage', 'activity', 'start', 'end'],
+  values: ['account', 'poll', 'setup', 'record', 'model', 'label', 'stage', 'activity', 'start', 'end', 'protected-record'],
   flags: ['commit'],
 });
 
@@ -106,7 +107,19 @@ if (!['devices', 'activities', 'options', 'favourites', 'steps', 'compile'].incl
 if (LAB === undefined) throw new HarvestRefusal('no lab: a setup files everything there');
 if (IR_ARCHIVE === undefined) throw new HarvestRefusal('no archive checkout: devices are named out of it');
 if (!/^[\w.-]+$/.test(label)) throw new HarvestRefusal(`--label ${label} is not a plain folder name`);
-if (PROTECTED_RECORDS.has(record)) throw new HarvestRefusal(`record ${record} is protected`);
+// A protected record is refused, but for the two stages that take nothing off a record: the steps stage, which
+// changes the steps of one activity it already holds, and the compile. Even those run on one only where the record
+// is named a second time, so a protected record is never reached by a wrong number after `--record`. The stages that
+// add or replace devices, activities, options and favourites stay refused whatever is named.
+if (PROTECTED_RECORDS.has(record)) {
+  const named = cli.value('protected-record');
+  const sparing = stage === 'steps' || stage === 'compile';
+  if (!sparing || named === undefined || Number(named) !== record) {
+    throw new HarvestRefusal(`record ${record} is protected: only the steps and compile stages run on it, with --protected-record ${record}`);
+  }
+} else if (cli.value('protected-record') !== undefined) {
+  throw new HarvestRefusal(`--protected-record names a record that is not protected: ${record}`);
+}
 
 const dir = join(LAB, 'work', 'setups', label);
 const replies = join(dir, 'replies');
