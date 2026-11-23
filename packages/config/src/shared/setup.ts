@@ -221,6 +221,10 @@ export function composeSetupParts(
     if (held !== undefined && labelOf(wanted.name) !== undefined) {
       notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s command ${held}, a code held as pulses`, 19);
     }
+    // And a device's own screen, R35, which is laid out as the device is composed: a donor's keeps the donor's pages.
+    if (wanted.screen !== undefined && labelOf(wanted.name) !== undefined) {
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s screen`, 35);
+    }
   }
 
   // 1c. The donor's devices given the catalogue's infrared records, where the caller asks: before anything below
@@ -263,6 +267,9 @@ export function composeSetupParts(
       const sending = commandSendingOf(one);
       // Its codes held as pulses, each the record of its command wherever it is sent.
       const learned = learnedCodesOf(one);
+      // Its own screen as the person stated it, R35, each entry a command of its own: one of another device's is
+      // refused before anything is built, `VERSION_TWO`.
+      const screen = one.screen?.map((entry) => ({ command: entry.command, ...(entry.label === undefined ? {} : { label: entry.label }) }));
       return {
         manufacturer,
         model,
@@ -271,6 +278,7 @@ export function composeSetupParts(
         inputs: true,
         ...(sending === undefined ? {} : { sending }),
         ...(learned === undefined ? {} : { learned }),
+        ...(screen === undefined ? {} : { screen }),
       };
     });
     let result;
@@ -473,8 +481,9 @@ export function unwrittenFavourites(setup: Recipe): BuildRefusal[] {
  * the words the build refuses it with before anything is composed. An activity's screen entry runs the item of its
  * device's own screen drawn with the same name, `activityScreenRows`, so a command the device's screen does not show,
  * one a key of the device takes in device mode or one whose code the build cannot send, has nothing to run. The
- * device's own screen is its whole catalogue layout by the family's keys, `catalogueScreenCommands`, the screen
- * `composeCatalogueDevice` composes for every device a build from a recipe composes. Only the person can settle it,
+ * device's own screen is the screen the document states for it, R35, and otherwise its whole catalogue layout by the
+ * family's keys, `catalogueScreenCommands`, the screen `composeCatalogueDevice` composes for every device a build from
+ * a recipe composes. Only the person can settle it,
  * by choosing another command, since which one they meant is theirs.
  *
  * Says nothing of a device it cannot read: one `setup` does not hold, one the catalogue does not serve, and a command
@@ -541,7 +550,10 @@ export function deviceScreenOf(
   try {
     read = {
       all: new Set(catalogueCommandsCarried(catalogue, entry.manufacturer, entry.model, learned).map((one) => one.name)),
-      screen: new Set(catalogueScreenCommands(catalogue, entry, hardKeys)),
+      // A screen the person stated, R35, is what the device's pages show, in place of the catalogue's layout.
+      screen: new Set(device.screen === undefined
+        ? catalogueScreenCommands(catalogue, entry, hardKeys)
+        : device.screen.filter((one) => one.device === name).map((one) => one.command)),
     };
   } catch (error) {
     if (!(error instanceof ArchiveError || error instanceof ComposeError)) throw error;
@@ -1285,7 +1297,12 @@ function composeSetupActivity(
   for (const item of activity.screen ?? []) {
     if ('device' in item) {
       const group = groupOfDevice(c, labelOf(item.device), item.device);
-      rows.push(...activityScreenRows(c, [{ group, label: item.command }]));
+      // The item of the device's own screen drawn as the command is under the label its screen states for it, R35,
+      // and under the command's name where none is stated.
+      const own = setup.devices
+        .find((one) => one.name === item.device)?.screen
+        ?.find((one) => one.device === item.device && one.command === item.command)?.label;
+      rows.push(...activityScreenRows(c, [{ group, label: own ?? item.command }]));
       continue;
     }
     // Written where it sits, by scan, or one of the activity's own by its name, R37: drawn by its name either way.

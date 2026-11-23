@@ -170,6 +170,7 @@ export type {
   TakeoverScreenEntry,
   TakeoverSends,
   TakeoverStep,
+  TakeoverVariable,
 } from './recipe/takeover.ts';
 export { finishTakeover } from './recipe/takenover.ts';
 // A setup moved to another model, or devices and activities copied from one document into another, each adapted to

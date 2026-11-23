@@ -432,9 +432,10 @@ for (const name of ['h650-test', 'one-test']) {
     assert.deepEqual(statedScreens(finished.document), statedScreens(document));
 
     // What does not come back, since the configuration does not hold it in the form the document stated it: the look
-    // and the remote's settings, which the document's build gives as its defaults again; the device kept on between
-    // activities; and the about. The screen's sequence comes back named among the activity's sequences, where the
-    // document wrote it on the screen by its keys' scans. The document is a new one, with an id of its own.
+    // and the remote's settings, which the document's build gives as its defaults again; and the about. The device kept
+    // on between activities does come back, since the starts that do not use it leave it as it is. The screen's
+    // sequence comes back named among the activity's sequences, where the document wrote it on the screen by its keys'
+    // scans. The document is a new one, with an id of its own.
     const original = document as Recipe & Record<string, unknown>;
     const taken_ = finished.document as Recipe & Record<string, unknown>;
     assert.deepEqual(
@@ -442,7 +443,7 @@ for (const name of ['h650-test', 'one-test']) {
       [['about', true, false], ['choices', true, false], ['settings', true, false]],
     );
     assert.deepEqual(document.devices.filter((one) => one.poweredOnBetweenActivities === true).map((one) => one.name), ['KPN']);
-    assert.deepEqual(finished.document.devices.filter((one) => one.poweredOnBetweenActivities === true), []);
+    assert.deepEqual(finished.document.devices.filter((one) => one.poweredOnBetweenActivities === true).map((one) => one.name), ['KPN']);
     assert.notEqual(finished.document.id, undefined);
     assert.notEqual(finished.document.id, document.id);
 
@@ -471,7 +472,10 @@ test('h350-test: our own Harmony 350 build taken over with the choices its recor
     ['LG TV', 'LG/OLED65G26LA'], ['Plasma', 'Panasonic/TX-P42GT30E'], ['Denon', 'Denon/AVR-X4800H'], ['KPN', 'KPN/TV6000COK'],
     ['Knoll', 'Knoll/HDP-1100'], ['Kodi', 'Plex/Plex_Player'], ['Switch', 'Ligawo/3090063'], ['Sony HT', 'Sony/DAV-C540'],
   ]);
-  assert.deepEqual(finished.left, []);
+  // Device mode is not read off this family's configuration either, so each device's own keys are said not to have
+  // been compared; its remote shows no screen, so of that nothing is said.
+  assert.deepEqual(finished.left, finished.document.devices.map((_, device) => ({ left: 'device-keys-not-compared', device })));
+  assert.deepEqual(takeover.devices.map((one) => [one.keys, one.screen]), takeover.devices.map(() => ['not-read', 'none']));
 
   // The record names the one activity and its type; the takeover reads no activity off this family's configuration,
   // so there is none to give it to.
@@ -581,6 +585,8 @@ test('a code that could not be kept is said to be: the device left out where not
     { left: 'code-not-kept', device: 3, code: teletext },
     { left: 'activity-device-left-out', activity: 0, device: 2 },
     { left: 'activity-device-left-out', activity: 1, device: 2 },
+    // The box's own screen shows the code too, and that entry is left out of the screen stated for it.
+    { left: 'device-screen-entry-left-out', device: 3, entry: 1, label: 'Teletext' },
     { left: 'screen-entry-left-out', activity: 0, entry: 0, label: 'Teletext' },
     { left: 'screen-entry-left-out', activity: 4, entry: 0, label: 'Teletext' },
   ]);
@@ -1122,9 +1128,10 @@ test('Logitech\'s compile of a Harmony One with nine devices, every one kept on 
 
   // Nine devices, each kept on its own codes, so each carries every code as durations, each run a flat list of
   // microseconds: the document is over ten times the 65536 bytes a record holds, far past any record a configuration
-  // could hold if it carried the document.
+  // could hold if it carried the document. The size counts each device's own keys and screen, its inputs and the
+  // activities' keys left doing nothing too, each stated where a build would give another.
   assert.deepEqual(document.devices.map((one) => one.definition?.source), Array(9).fill('configuration'));
-  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 725501);
+  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 752818);
 
   // The record names the document and lists the devices and activities alone: a device kept on its own codes has no
   // catalogue entry to name, and the id and the checksum are of a fixed length, so the size is the same every run.
@@ -1328,7 +1335,7 @@ test('a screen the remote\'s family did not read is said not to be compared, and
 
 test('a choice for a device that sends nothing, or whose codes spell no number, is not checked rather than none of none', () => {
   const { document } = taken('h650-test');
-  const none = { stored: [], power: { on: [], off: [] }, inputs: [] };
+  const none = { stored: [], power: { on: [], off: [] }, inputs: [], variables: [], keys: 'not-read', screen: 'not-read' } as const;
   const silent = { index: 0, name: 'Wii', codes: 0, numbers: [], ...none };
   const unread = { index: 1, name: 'Projector', codes: 12, numbers: [], ...none };
   const read = { index: 2, name: 'Projector', codes: 12, numbers: ['1'], ...none };

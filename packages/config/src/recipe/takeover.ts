@@ -60,6 +60,13 @@
  * Harmony 600, 650 and 700; a family that does not read it yet, the Harmony 880 and 885's, leaves it not read, and the
  * Harmony 300 and 350 show an activity no screen.
  *
+ * **A device's own map and its own screen are read as the remote holds them**, `TakeoverDevice.keys` and
+ * `TakeoverDevice.screen`: the device mode record's own tagged list, a key's press alone, and its pages, never a map
+ * made up from what the activities agree on, `reference/how-a-harmony-works.md`. **How a device is moved between its
+ * inputs** is read move by move off its input variable, `TakeoverDevice.variables`, following every variable of its
+ * own a move writes, so an input reached by several codes, by a code another input shares or by none comes with what
+ * the remote does for it.
+ *
  * **Which models**: the configurations whose devices and codes the readers read, a Harmony One, 600, 650 and 700's
  * among them; what each reader covers is its own to say. Nothing here builds, and nothing reads the disk.
  *
@@ -67,13 +74,14 @@
  * R83; decision 50.
  */
 import { ARCHIVE_SOURCE_NAME, type CarriedDevice, type FoundDevice } from '../catalogue/search.ts';
-import type { Container } from '../container/gspm.ts';
+import { EVENT_MASK, EVENT_PRESS, type Container } from '../container/gspm.ts';
 import { ourRecord, OurRecordError } from '../container/ourrecord.ts';
 import { deviceScreenItems, type DeviceScreenItem } from '../compose/activityroles.ts';
 import { familyOf } from '../families/registry.ts';
 import {
   IR_CLASS_STREAM,
   IR_POINTERS_PER_GROUP,
+  IR_QUANTITY_OPCODE,
   IrEncodeError,
   irBlockWords,
   irBuildRecord,
@@ -89,15 +97,15 @@ import { learnedBlock } from '../shared/infrared.ts';
 import { sameBytes } from '../support/bytes.ts';
 import { CODE_FROM_A_CONFIGURATION, runOfPulses, type RecipeLearnedCode } from './recipe.ts';
 import { keycodeKeys, recordKey } from '../infrared/stated.ts';
-import { SEND_INFRARED } from '../inventory/instructions.ts';
-import { activities, devices, type InfraredCode, infraredCodesPerList } from '../inventory/inventory.ts';
+import { SCAN_CODE_MASK, SEND_INFRARED } from '../inventory/instructions.ts';
+import { activities, deviceModeMaps, devices, type InfraredCode, infraredCodesPerList } from '../inventory/inventory.ts';
 import { actionListSteps, activityStartWrites } from '../inventory/activities.ts';
 import { ComposeError } from '../support/refusal.ts';
 import { INPUT_PROPERTY, POWER_PROPERTY } from '../inventory/power.ts';
 import { deviceVariables } from '../inventory/statevariables.ts';
 import { STATE_WRITE_BASE } from '../container/actions.ts';
 import {
-  ACTION_LIST_INDEX_OPCODE, HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE, handlerSets, stateRecords, taggedList,
+  ACTION_LIST_INDEX_OPCODE, HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE, handlerSets, modeRecords, stateRecords, taggedList,
 } from '../container/sections.ts';
 
 /** One device of a setup being taken over. */
@@ -137,6 +145,38 @@ export interface TakeoverDevice {
    */
   readonly inputs: readonly (readonly number[])[];
   /**
+   * **How the configuration moves it between its inputs**, move by move: its input variable, and every variable of its
+   * own a move to an input writes, followed to the end, a state the device keeps such as which screen a television
+   * shows, each as `TakeoverVariable` states it. What `inputs` sums up per input, here with every step in its order,
+   * so a device kept on its own codes is moved as the remote moved it, `finishTakeover`. The input variable first;
+   * empty where the configuration keeps no input for it.
+   *
+   * @privateRemarks
+   * R15; R83.
+   */
+  readonly variables: readonly TakeoverVariable[];
+  /**
+   * **What each key of its own map sends in device mode**, by the key's scan code, in the map's order: the device's map
+   * as the configuration states it, never one made up from what the activities send it, `reference/how-a-harmony-works.md`.
+   * A key whose press sends nothing is not listed, so a key of the remote's that is not here does nothing in device
+   * mode. A key may send a command of another device. `not-read` where the configuration keeps no device mode for the
+   * device, one that sends nothing on any key or screen entry among them.
+   *
+   * @privateRemarks
+   * R32; R83.
+   */
+  readonly keys: readonly TakeoverKey[] | 'not-read';
+  /**
+   * **The entries of its own screen in device mode**, in the order its pages show them, each with the label drawn and
+   * what it runs, as `TakeoverActivity.screen` is read. `none` where the remote shows no screen, a Harmony 300's or
+   * 350's; `not-read` where the configuration keeps no device mode for it, or its remote's family reads no device's
+   * screen yet, an 880's or 885's.
+   *
+   * @privateRemarks
+   * R35; R83.
+   */
+  readonly screen: readonly TakeoverScreenEntry[] | 'none' | 'not-read';
+  /**
    * **The catalogue device our record names for it**, where the configuration is a build of ours: the device as a search
    * finds one, to fetch, `fetchDevice`, and choose as it is, `TakeoverDeviceChoice.chosen`, or to show a person as the
    * choice already made, which they may change. Absent where the configuration carries no record this build reads, and
@@ -146,6 +186,32 @@ export interface TakeoverDevice {
    * Decision 52; R3.
    */
   readonly catalogue?: FoundDevice;
+}
+
+/**
+ * **One of a device's own variables as the configuration moves it**, `TakeoverDevice.variables`: its input, `Input`, or a
+ * state the device keeps, by the name the configuration gives the variable, how many values it takes, counted from 0,
+ * and each move it makes. A move runs where the variable is set to `to`: `from` a value, for one run only where the
+ * variable held that value, `any` for one run whatever it held, the held value included, and `changed` for one run only
+ * where the value changes, `reference/config-format/state.md`. A move's steps in order: a code of the device by its place
+ * among `TakeoverDevice.stored`, a wait of its own in tenths of a second, a wait following a code being the code's own
+ * and no step, or another of the device's variables set to a value, which runs that variable's move in turn.
+ *
+ * @privateRemarks
+ * R15; R83.
+ */
+export interface TakeoverVariable {
+  readonly name: string;
+  readonly values: number;
+  readonly moves: readonly {
+    readonly from: number | 'any' | 'changed';
+    readonly to: number;
+    readonly steps: readonly (
+      | { readonly code: number }
+      | { readonly pause: number }
+      | { readonly variable: string; readonly value: number }
+    )[];
+  }[];
 }
 
 /**
@@ -345,7 +411,8 @@ export function beginTakeover(c: Container): Takeover {
   const propertyOf = new Map(deviceVariables(c).map((one) => [one.index, one.property]));
   const records = stateRecords(c);
 
-  const found: TakeoverDevice[] = read.map((one, index) => {
+  // Each device's codes, power and inputs; its own map and screen join it below, once a list can be read as steps.
+  const bare: Omit<TakeoverDevice, 'keys' | 'screen'>[] = read.map((one, index) => {
 
     const numbers = new Set<string>();
     const stored: TakeoverCode[] = [];
@@ -394,6 +461,7 @@ export function beginTakeover(c: Container): Takeover {
       stored,
       power,
       inputs,
+      variables: movedVariables(c, one.group, one.variables, propertyOf),
     };
 
   });
@@ -457,8 +525,10 @@ export function beginTakeover(c: Container): Takeover {
     return entry === undefined ? [] : stepsOf(entry.operand);
   };
 
-  // A device's own screen items, read once per device, by its group; none where its family does not read them.
+  // A device's own screen items, read once per device, by its group; none where its family does not read them, which
+  // `unreadScreens` remembers.
   const ownItems = new Map<number, readonly DeviceScreenItem[]>();
+  const unreadScreens = new Set<number>();
   const ownItemsOf = (group: number): readonly DeviceScreenItem[] => {
     let found = ownItems.get(group);
     if (found === undefined) {
@@ -467,6 +537,7 @@ export function beginTakeover(c: Container): Takeover {
       } catch (error) {
         if (!(error instanceof ComposeError)) throw error;
         found = [];
+        unreadScreens.add(group);
       }
       ownItems.set(group, found);
     }
@@ -486,6 +557,43 @@ export function beginTakeover(c: Container): Takeover {
         && theirs[0]!.code === code.code;
     });
   };
+
+  // Each device's own map and screen in device mode, by its group: the mode the inventory finds for it, `deviceModeMaps`,
+  // its record's own tagged list for the keys, a key's press alone as an activity's, and its pages for the screen.
+  const modeOfGroup = new Map(deviceModeMaps(c).map((one) => [one.group, one.mode]));
+  const modes = modeRecords(c);
+  const ownKeys = (group: number | undefined): TakeoverDevice['keys'] => {
+    const mode = group === undefined ? undefined : modeOfGroup.get(group);
+    const record = mode === undefined ? undefined : modes?.[mode];
+    if (record === undefined) return 'not-read';
+    return record.entries.flatMap((entry): TakeoverKey[] => {
+      if (entry.opcode !== ACTION_LIST_INDEX_OPCODE || (entry.tag & EVENT_MASK) !== EVENT_PRESS) return [];
+      const steps = stepsOf(entry.operand);
+      if (!steps.some((step) => !('pause' in step))) return [];
+      const scan = entry.tag & SCAN_CODE_MASK;
+      const word = wordOfScan.get(scan);
+      return [{ scan, ...(word === undefined ? {} : { key: word }), steps }];
+    });
+  };
+  // A family whose remotes show an activity no screen shows a device none either, the Harmony 300's and 350's.
+  const family = familyOf(c);
+  const showsNoScreen = family !== undefined && family.activityScreenItems === undefined;
+  const ownScreen = (group: number | undefined): TakeoverDevice['screen'] => {
+    if (showsNoScreen) return 'none';
+    if (group === undefined || !modeOfGroup.has(group)) return 'not-read';
+    const items = ownItemsOf(group);
+    if (unreadScreens.has(group)) return 'not-read';
+    return items.map((item) => ({
+      label: item.label,
+      deviceLabel: drawnAsItsDevice(item),
+      steps: stepsOf(item.list),
+    }));
+  };
+  const found: TakeoverDevice[] = bare.map((one, index) => ({
+    ...one,
+    keys: ownKeys(read[index]!.group),
+    screen: ownScreen(read[index]!.group),
+  }));
 
   // Which device a variable is its own of.
   const deviceOfVariable = new Map<number, number>();
@@ -729,6 +837,98 @@ function switchSends(c: Container, variable: number, value: number): InfraredCod
   write(variable, value, 0);
 
   return sends;
+
+}
+
+/** The value a move runs from, `TakeoverVariable`, by the sentinel a state record stores for it. */
+const FROM_SENTINELS: ReadonlyMap<number, 'any' | 'changed'> = new Map([[-2, 'any'], [-3, 'changed']]);
+
+/**
+ * **A device's input variable and the variables its moves write, each move read whole**, `TakeoverDevice.variables`:
+ * the input first, then each variable of the device's own a move writes, in the order first written, followed to the
+ * end. A move's steps are read through the lists it calls: a send of the device's own group a code, a quantity right
+ * after a send of the same group the send's own wait and no step, any other quantity a wait, and a write to another of
+ * the device's variables a step setting it; any other instruction, the delay prelude an arch 14 send list opens with
+ * among them, sends nothing and is passed over. **Empty where a move cannot be read whole**: a code of another device, a
+ * write to a variable of another device's or to the device's power, or a move whose value is out of the record's
+ * range, since a move stated without one of its steps would put the device somewhere else; and empty where the device
+ * keeps no input variable.
+ */
+function movedVariables(
+  c: Container,
+  group: number | undefined,
+  own: readonly number[],
+  propertyOf: ReadonlyMap<number, string>,
+): TakeoverVariable[] {
+
+  const lists = c.actionLists();
+  const records = stateRecords(c);
+  const input = own.find((variable) => propertyOf.get(variable) === INPUT_PROPERTY);
+
+  if (lists === undefined || records === undefined || input === undefined || group === undefined) return [];
+
+  type Step = TakeoverVariable['moves'][number]['steps'][number];
+  const order = [input];
+  const out: TakeoverVariable[] = [];
+
+  // A move's steps, or undefined where one cannot be read; each variable written joins `order`, to be read in turn.
+  const stepsOf = (opcode: number, operand: number): Step[] | undefined => {
+
+    const steps: Step[] = [];
+    let readable = true;
+
+    const run = (instructions: readonly { readonly opcode: number; readonly operand: number }[], seen: Set<number>, depth: number): void => {
+      let after: number | undefined;
+      for (const instruction of instructions) {
+        const sent = after;
+        after = undefined;
+        if (instruction.opcode >= STATE_WRITE_BASE) {
+          const variable = instruction.opcode - STATE_WRITE_BASE;
+          const name = propertyOf.get(variable);
+          if (!own.includes(variable) || name === undefined || name === POWER_PROPERTY) {
+            readable = false;
+            continue;
+          }
+          if (!order.includes(variable)) order.push(variable);
+          steps.push({ variable: name, value: instruction.operand });
+        } else if (instruction.opcode === SEND_INFRARED) {
+          if (instruction.operand >>> 8 !== group) readable = false;
+          after = instruction.operand >>> 8;
+          steps.push({ code: instruction.operand & 0xff });
+        } else if (instruction.opcode === IR_QUANTITY_OPCODE) {
+          if (sent !== instruction.operand >>> 8) steps.push({ pause: instruction.operand & 0xff });
+        } else if (instruction.opcode === ACTION_LIST_INDEX_OPCODE) {
+          if (seen.has(instruction.operand) || depth > SWITCH_DEPTH) {
+            readable = false;
+            continue;
+          }
+          run(lists[instruction.operand] ?? [], new Set([...seen, instruction.operand]), depth + 1);
+        }
+      }
+    };
+
+    run([{ opcode, operand }], new Set(), 0);
+
+    return readable ? steps : undefined;
+
+  };
+
+  for (let at = 0; at < order.length; at += 1) {
+    const variable = order[at]!;
+    const record = records[variable];
+    const name = propertyOf.get(variable);
+    if (record === undefined || name === undefined) return [];
+    const moves: TakeoverVariable['moves'][number][] = [];
+    for (const value of record.values) {
+      const from = value.from >= 0 ? value.from : FROM_SENTINELS.get(value.from);
+      const steps = stepsOf(value.opcode, value.operand);
+      if (from === undefined || steps === undefined || value.to < 0 || value.to > record.second) return [];
+      moves.push({ from, to: value.to, steps });
+    }
+    out.push({ name, values: record.second + 1, moves });
+  }
+
+  return out;
 
 }
 

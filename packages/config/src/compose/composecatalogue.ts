@@ -111,6 +111,16 @@ export interface CatalogueDeviceRequest {
    * R19; decision 51.
    */
   readonly learned?: Readonly<Record<string, ComposeLearned>>;
+  /**
+   * **The device's own screen as a person states it**, under `full`: every entry whole and in order, a command of the
+   * device by its name and the label drawn for it, the command's name where none is given, laid on the device's pages
+   * in place of the catalogue's layout. The keys keep the layout's. Each entry runs the list the command's own key
+   * would, `commandList`; a command the device is not composed with, or whose code does not compose, is refused.
+   *
+   * @privateRemarks
+   * R35.
+   */
+  readonly screen?: readonly { readonly command: string; readonly label?: string }[];
 }
 
 /**
@@ -600,6 +610,9 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
   if (full && (request.commands !== undefined || request.labels !== undefined)) {
     throw new ComposeError('a whole device takes every command the catalogue holds, so no commands or labels are given');
   }
+  if (!full && request.screen !== undefined) {
+    throw new ComposeError('a screen is stated for a whole device, whose commands are every one the catalogue holds');
+  }
   const codes = catalogueCodes(archive, manufacturer, model, request.learned);
   const { entry, available, byName, driving, composable } = codes;
   // A person's tuning of a command, R89, on every record built from it, by the catalogue's name of the command; a
@@ -724,9 +737,19 @@ export function composeCatalogueDevice(
   // default map by too. Its keys and its screen hold only the names `wanted` holds, each of which has a list, so the
   // casts hold.
   const whole = layout === undefined ? undefined : carriedLayout(layout, new Set(wanted));
-  const rows = whole === undefined
+  // A screen a person stated is laid out in their order, each entry by the command's own list, in place of the layout's.
+  const stated = request.screen?.map((entry) => {
+    const list = listOfName(entry.command);
+    if (list === undefined) {
+      throw new ComposeError(leftOut.includes(entry.command)
+        ? `the screen shows ${entry.command}, whose code does not compose`
+        : `the screen shows ${entry.command}, which ${label} is not composed with`);
+    }
+    return { label: entry.label ?? entry.command, list };
+  });
+  const rows = stated ?? (whole === undefined
     ? labels.map((name, k) => ({ label: name, list: padList(k) }))
-    : whole.screen.map((name) => ({ label: name, list: listOfName(name) as number }));
+    : whole.screen.map((name) => ({ label: name, list: listOfName(name) as number })));
   const keyLists = new Map<number, number>();
   for (const [scan, name] of whole?.keys ?? []) keyLists.set(scan, listOfName(name) as number);
   const screen = composeDeviceScreen(current, label, rows, {

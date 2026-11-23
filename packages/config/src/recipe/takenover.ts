@@ -35,7 +35,11 @@
  * `withChosenKeys` and `withChosenScreen`: each key of the remote's map, and the activity's screen as a whole, is held
  * against what a build of the document gives it, and a difference is stated in the document. **A key or an entry that
  * runs several codes is a sequence**, stated as one of the activity's own, `addSequence`, and run by the key or the
- * entry; one sequence serves every key and entry that run the same steps. **An activity's extra steps at its start
+ * entry; one sequence serves every key and entry that run the same steps. **A key the remote leaves doing nothing that a
+ * build would bind is stated as doing nothing**, `withNothingWhereUnbound`. **A device's own map and its own screen are
+ * taken over the same way**, `withDeviceKeys` and `withDeviceScreen`: held against what a build gives the device in
+ * device mode, and only a difference stated. **A device no start switches off, which a start leaves as it is, is kept on
+ * between activities**, `keptOnBetween`. **An activity's extra steps at its start
  * and its end are stated** where its remote's family reads them, `withSteps`, and left out whole with a report where a
  * step cannot be stated. Not looked at, and so the build's defaults in the document: the extra steps of a remote whose
  * family does not read them, a device's delays, and favourites.
@@ -58,7 +62,7 @@ import type { ActivityRoleName } from '../compose/activityroles.ts';
 import { keycodeKeys } from '../infrared/stated.ts';
 import { NotBuiltError } from '../support/contract.ts';
 import { CODE_FROM_A_CONFIGURATION, type Recipe, type RecipeModel } from './recipe.ts';
-import type { Takeover, TakeoverActivity, TakeoverDevice, TakeoverStep } from './takeover.ts';
+import type { Takeover, TakeoverActivity, TakeoverDevice, TakeoverStep, TakeoverVariable } from './takeover.ts';
 import {
   ChangeRefused,
   addActivity,
@@ -69,6 +73,7 @@ import {
   screen,
   sequences,
   setActivity,
+  setDevice,
   setKey,
   setDeviceCommand,
   setScreen,
@@ -76,6 +81,7 @@ import {
   type ActivityId,
   type DeviceId,
   type KeyAnswer,
+  type Owner,
   type ScreenEntryAnswer,
   type ScreenItem,
   type SequenceId,
@@ -143,6 +149,19 @@ export interface TakeoverChoices {
  * * `steps-left-out`: the activity's extra steps at its start or its end, `when`, that the document does not state:
  *   a code among them is not read, goes to a device not found, is no command of the device chosen or goes to a device
  *   the activity does not use. Steps sending to a device that was left out are not said again;
+ * * `device-key-left-out`: a key of the device's own map, device mode's, by its scan, that does something a build of
+ *   the document would not give it and the document does not state: the key has no word or none the model's device map
+ *   binds, it runs several codes, which a device's map cannot, or a code it sends is not read, goes to a device not
+ *   found or is no command of the device chosen. A key sending to a device that was left out is not said again;
+ * * `device-keys-not-compared`: the device's own map was not read off the remote, `TakeoverDevice.keys`, or the
+ *   model's keys cannot be asked for before a build, so the document's device keeps the build's;
+ * * `device-screen-entry-left-out`: an entry of the device's own screen, by its place counted from 0 and the label
+ *   drawn, that the document's screen for the device does not hold: it sends nothing or several codes, or a code it
+ *   sends is not read, goes to a device not found or is no command of the device chosen;
+ * * `device-screen-left-out`: the device's own screen differs from what a build gives it, and the model takes no such
+ *   screen, so the document's device keeps the build's;
+ * * `device-screen-not-compared`: the device's own screen was not read off the remote, `TakeoverDevice.screen`, or the
+ *   model's screens cannot be asked for before a build, so the document's device keeps the build's;
  * * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
  * * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
  *   than the configuration keeps for the device;
@@ -160,6 +179,11 @@ export type TakeoverLeft =
   | { readonly left: 'screen-left-out'; readonly activity: number }
   | { readonly left: 'screen-not-compared'; readonly activity: number }
   | { readonly left: 'steps-left-out'; readonly activity: number; readonly when: 'start' | 'end' }
+  | { readonly left: 'device-key-left-out'; readonly device: number; readonly scan: number; readonly key?: string }
+  | { readonly left: 'device-keys-not-compared'; readonly device: number }
+  | { readonly left: 'device-screen-entry-left-out'; readonly device: number; readonly entry: number; readonly label: string }
+  | { readonly left: 'device-screen-left-out'; readonly device: number }
+  | { readonly left: 'device-screen-not-compared'; readonly device: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number };
@@ -358,6 +382,10 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
     document = addDevice(document, { name, device: carried }).document;
     const id = document.devices.at(-1)!.id!;
 
+    if (keptOnBetween(takeover.activities, device.index)) {
+      document = setDevice(document, id, { keptOnBetweenActivities: true }).document;
+    }
+
     // One command per name, a code stored twice being one command, `keptNames`.
     const added = new Set<string>();
     for (const [code, command] of keptOf) {
@@ -407,6 +435,17 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
     document = addActivity(document, { name, type, devices }).document;
     taken.push({ activity, id: document.activities.at(-1)!.id! });
 
+  }
+
+  // Each device's own map and screen in device mode, which no activity's says anything of: read as the remote held them
+  // and held against what a build gives the device, as an activity's are. Before the activities' keys and screens, since
+  // an activity's screen entry runs the entry of its device's own screen under the same label, and an activity's key is
+  // held against the device's own keys as stated, `withChosenKeys`.
+  for (const device of takeover.devices) {
+    const id = chosenOf.get(device.index)?.id;
+    if (id === undefined) continue;
+    document = withDeviceScreen(document, device, id, chosenOf, left);
+    document = withDeviceKeys(document, device, id, chosenOf, left);
   }
 
   // The screens and the keys last, with every device and activity in place: what a build gives a key or a screen is
@@ -567,6 +606,26 @@ function keptNames(
 const KEPT_ENTRY = CODE_FROM_A_CONFIGURATION;
 
 /**
+ * **Whether a device is kept on between activities**: some start switches it on, no start switches it off, and a start
+ * that does not switch it on leaves it as it is. That is the one way a start leaves a device alone in Logitech's own
+ * compiles, and their software states it per device and not per start, `IsPoweredOnBetweenActivities`, the document's
+ * `poweredOnBetweenActivities`. Over the 46 compiles of Logitech's for the Harmony One, 600, 650 and 700 measured, no device is switched off by one start and
+ * left alone by another. A device no start switches at all is not one, since nothing says it has power to keep.
+ *
+ * @privateRemarks
+ * R14.
+ */
+function keptOnBetween(activities: readonly TakeoverActivity[], device: number): boolean {
+
+  const on = activities.some((one) => one.switchesOn.includes(device));
+  const off = activities.some((one) => one.switchesOff.includes(device));
+  const alone = activities.some((one) => !one.switchesOn.includes(device) && !one.switchesOff.includes(device));
+
+  return on && !off && alone;
+
+}
+
+/**
  * **A device kept on the codes the remote stored**, as a definition the document carries: no command of a codeset, the
  * codes being the document's own commands, `keptNames`, and a record stating only what the configuration shows, its
  * source `CODE_FROM_A_CONFIGURATION`, never an archive's and never shared, decision 11.
@@ -578,9 +637,9 @@ const KEPT_ENTRY = CODE_FROM_A_CONFIGURATION;
  *   build of a compiled remote composes every device with a power variable and refuses `none`, as it refuses a
  *   catalogue device stating no power, and `recipe.check` lists that first, `devicePowerRefusals`; the Harmony Touch
  *   builds it as a device whose power is by hand.
- * * **Its inputs** are stated where the configuration reaches each by one code: one command each where every input has
- *   its own, and a list stepped through by one command where every input is reached by the same. Any other way, or none
- *   at all, states no inputs, and an activity putting it on one is `input-not-named`.
+ * * **Its inputs** are stated as the configuration moves it between them, `keptInputs`: the inputs, and the states their
+ *   moves set. Where they cannot be stated so, it states no inputs, and an activity putting it on one is
+ *   `input-not-named`.
  * * **Its delays are not read**: every one is zero, and the power on delay left to the build.
  */
 function keptDevice(device: TakeoverDevice, name: string, names: ReadonlyMap<number, string>): CarriedDevice {
@@ -601,14 +660,7 @@ function keptDevice(device: TakeoverDevice, name: string, names: ReadonlyMap<num
     : on.join('\n') === off.join('\n') ? { type: 'toggle', toggle: on }
       : { type: 'discrete', ...(on.length === 0 ? {} : { on }), ...(off.length === 0 ? {} : { off }) };
 
-  const each = device.inputs.map((codes) => (codes.length === 1 ? names.get(codes[0]!) : undefined));
-  const reached = each.length > 0 && each.every((one) => one !== undefined);
-  const stepped = reached && device.inputs.length > 1 && new Set(each).size === 1;
-  const direct = reached && new Set(each).size === each.length;
-  const list = device.inputs.map((_, value) => `${INPUT_WORD} ${value + 1}`);
-  const inputs = stepped ? { type: 0, list: list.map((one) => ({ name: one })), next: [each[0]!] }
-    : direct ? { type: 0, list: list.map((one, value) => ({ name: one, commands: [each[value]!] })) }
-      : undefined;
+  const driven = keptInputs(device, names);
 
   const codeset = `${KEPT_ENTRY} ${device.index}`;
 
@@ -632,12 +684,127 @@ function keptDevice(device: TakeoverDevice, name: string, names: ReadonlyMap<num
           isInterKeyDelayOptimized: false,
         },
         power,
-        ...(inputs === undefined ? {} : { inputs }),
+        ...driven,
       },
       commands: [],
     },
     protocols: [],
   };
+
+}
+
+/** A value of a state a device kept on its own codes keeps, named by its number, the only name a configuration gives it. */
+const valueName = (value: number): string => `${value}`;
+
+/** A state's name as the catalogue's record can carry it, which a configuration's own name for a variable may not be. */
+const STATE_NAME = /^[A-Za-z0-9]+$/;
+
+/**
+ * **A device kept on its own codes driven between its inputs as the remote drove it**, `TakeoverDevice.variables`, in the
+ * catalogue's own record form, so a build composes it as it composes a catalogue device's, `inputPlan`: the inputs, and
+ * the states their moves set. Empty where it cannot be stated so, and then the device states no inputs, and an activity
+ * putting it on one is `input-not-named`.
+ *
+ * * **An input moved to whatever the value held**, `any`, is one of the inputs' list, `Input` and its number counted
+ *   from 1, with its steps: the codes by their commands' names, a wait in milliseconds, and a state set to a value,
+ *   `{ set, to }`. Several codes in a row, two inputs sharing a code and an input whose move sends nothing are each its
+ *   steps as they stand; an input with no move has no steps, and the composer gives it a move that runs nothing, as
+ *   Logitech's compiles hold such inputs. A device whose inputs no move reaches at all is not stated, since the
+ *   composer refuses one.
+ * * **Inputs moved from each value to every other** by one step list repeated as many times as it takes going forward,
+ *   and wrapping round, are stepped through, `next`, as the catalogue states a device that steps.
+ * * **A state** is the same two ways: a value moved to by one move whatever the value held or where it changes, a
+ *   `select` of `setType` 1 or 2, the two Logitech's compiles hold, or every value stepped through by `next`. Its values
+ *   are named by their numbers.
+ *
+ * Anything else is not stated: an input moved only where its value changes, which an input's list cannot say, a value
+ * moved to two ways, a state named in a way the record cannot carry, and a code that is no command kept.
+ */
+function keptInputs(device: TakeoverDevice, names: ReadonlyMap<number, string>): { inputs?: object; states?: object } {
+
+  const [input, ...states] = device.variables;
+  if (input === undefined) return {};
+
+  type Move = TakeoverVariable['moves'][number];
+
+  // A move's steps in the record's form, or undefined where a code is no command kept.
+  const raw = (steps: Move['steps']): unknown[] | undefined => {
+    const out: unknown[] = [];
+    for (const step of steps) {
+      if ('code' in step) {
+        const name = names.get(step.code);
+        if (name === undefined) return undefined;
+        out.push(name);
+      } else if ('pause' in step) {
+        out.push({ delayMs: 100 * step.pause });
+      } else {
+        out.push({ set: step.variable, to: valueName(step.value) });
+      }
+    }
+    return out;
+  };
+
+  // The one step list moving a variable forward by one, where every move is from a value and is that list repeated as
+  // many times as it takes going forward, wrapping round; undefined otherwise.
+  const stepping = (variable: TakeoverVariable): unknown[] | undefined => {
+    const { values, moves } = variable;
+    const one = moves.find((move) => typeof move.from === 'number' && move.to === (move.from + 1) % values);
+    const next = one === undefined ? undefined : raw(one.steps);
+    if (next === undefined || values < 2 || moves.length !== values * (values - 1)) return undefined;
+    const fits = moves.every((move) => {
+      if (typeof move.from !== 'number' || move.from === move.to) return false;
+      const times = (move.to - move.from + values) % values;
+      return JSON.stringify(raw(move.steps)) === JSON.stringify(Array.from({ length: times }, () => next).flat());
+    });
+    return fits ? next : undefined;
+  };
+
+  // The moves to each value whatever it held or where it changes, or undefined where a value is moved to two ways or a
+  // move runs from a value.
+  const selected = (variable: TakeoverVariable): (Move | undefined)[] | undefined => {
+    if (variable.moves.some((move) => typeof move.from === 'number')) return undefined;
+    const out = Array.from({ length: variable.values }, (_, value) => variable.moves.filter((move) => move.to === value));
+    if (out.some((moves) => moves.length > 1)) return undefined;
+    return out.map((moves) => moves[0]);
+  };
+
+  // The inputs.
+  const list = Array.from({ length: input.values }, (_, value) => `${INPUT_WORD} ${value + 1}`);
+  let inputs: object | undefined;
+  const next = input.moves.every((move) => typeof move.from === 'number') ? stepping(input) : undefined;
+  if (next !== undefined) {
+    inputs = { type: 0, list: list.map((name) => ({ name })), next };
+  } else {
+    const moves = selected(input);
+    if (moves === undefined || moves.every((move) => move === undefined) || moves.some((move) => move?.from === 'changed')) return {};
+    const commands = moves.map((move) => (move === undefined ? undefined : raw(move.steps)));
+    if (commands.some((one, value) => moves[value] !== undefined && one === undefined)) return {};
+    inputs = { type: 0, list: list.map((name, value) => ({ name, ...(commands[value] === undefined ? {} : { commands: commands[value] }) })) };
+  }
+
+  // The states their moves set.
+  const kept: Record<string, object> = {};
+  for (const state of states) {
+    if (!STATE_NAME.test(state.name) || state.name === INPUT_WORD) return {};
+    const values = Array.from({ length: state.values }, (_, value) => valueName(value));
+    const stepped = state.moves.length > 0 && state.moves.every((move) => typeof move.from === 'number') ? stepping(state) : undefined;
+    if (stepped !== undefined) {
+      kept[state.name] = { values: values.map((name) => ({ name })), next: stepped };
+      continue;
+    }
+    const moves = selected(state);
+    if (moves === undefined) return {};
+    const select = moves.map((move) => (move === undefined ? undefined : raw(move.steps)));
+    if (select.some((one, value) => moves[value] !== undefined && one === undefined)) return {};
+    kept[state.name] = {
+      values: values.map((name, value) => ({
+        name,
+        ...(moves[value] === undefined ? {} : { select: [{ setType: moves[value]!.from === 'any' ? 1 : 2, commands: select[value] }] }),
+      })),
+    };
+  }
+
+  return { inputs, ...(Object.keys(kept).length === 0 ? {} : { states: kept }) };
 
 }
 
@@ -788,11 +955,20 @@ function withChosenKeys(
     }
 
     const names = namesOfStep(device, sent);
-    const built = answer.presses.find((one) => one.press === 'short')?.action;
+    const short = answer.presses.find((one) => one.press === 'short');
+    const built = short?.action;
+    // A key the activity takes by default from a device whose own key of the same word the document states otherwise is
+    // stated whatever the answer says: on one Harmony One compile of Logitech's, with a catalogue device chosen, the
+    // build gave such a key the command the device's own key was stated to run, where the answer gave the device's
+    // default. Why is not established; stating the key holds it either way.
+    const ownStated = short?.isDefault === true && built !== undefined && 'device' in built
+      && out.devices.find((one) => one.id === built.device)?.keys
+        ?.some((one) => one.key === key.key && (one.press ?? 'short') === 'short') === true;
     const same = built !== undefined
       && 'device' in built
       && built.device === device.id
-      && names.includes(built.command);
+      && names.includes(built.command)
+      && !ownStated;
 
     if (same) continue;
 
@@ -810,7 +986,221 @@ function withChosenKeys(
 
   }
 
+  // The keys the remote's map leaves doing nothing.
+  const sending = new Set(activity.keys.flatMap((key) => (key.key === undefined ? [] : [key.key])));
+
+  return withNothingWhereUnbound(out, { activity: id }, answers.values(), sending);
+
+}
+
+/**
+ * **The keys a remote's map leaves doing nothing, stated as doing nothing where a build would bind them**, so a key
+ * does on the build what it did on the remote: `sending` is the words of the keys whose press sends a code there, read
+ * as `TakeoverActivity.keys` and `TakeoverDevice.keys` read them, so a key among `answers` that is not in it sends
+ * nothing on the remote. A key whose choice the model does not build, `KeyAnswer.why`, is left as it is.
+ */
+function withNothingWhereUnbound(
+  document: Recipe,
+  owner: Owner,
+  answers: Iterable<KeyAnswer>,
+  sending: ReadonlySet<string>,
+): Recipe {
+
+  let out = document;
+
+  for (const answer of answers) {
+    if (sending.has(answer.key) || answer.why !== undefined) continue;
+    const short = answer.presses.find((one) => one.press === 'short')?.action;
+    if (short === undefined || 'nothing' in short) continue;
+    // Every press the build binds, since a key the remote left doing nothing does nothing however it is pressed, and a
+    // model whose keys take a held press, a Harmony Touch's, carries no key held that does nothing on a press.
+    for (const one of answer.presses) {
+      if ('nothing' in one.action) continue;
+      out = setKey(out, { owner, key: answer.key, press: one.press }, { nothing: true }).document;
+    }
+  }
+
   return out;
+
+}
+
+/**
+ * **A device's own map in device mode, stated in the document**: each key of the remote's map held against what a build
+ * of the document gives the same key of the device, `keys` asked for the device, the way an activity's keys are,
+ * `withChosenKeys`. A key sending the command the build would bind states nothing; one sending another command, of this
+ * device or of another the document holds, states it, `setKey`; and a key the remote leaves doing nothing that the build
+ * would bind states that it does nothing. So a device whose map is the build's states nothing at all.
+ *
+ * **A key of a device's map runs one code**: a device has no sequence, so a key the remote has run several codes is left
+ * out and reported, `device-key-left-out`, as is a key the model's device map has no place for. What is not carried is
+ * reported and never guessed; a model whose keys cannot be asked for before a build, or a map not read, has none
+ * compared, `device-keys-not-compared`.
+ *
+ * @privateRemarks
+ * R32; R83.
+ */
+function withDeviceKeys(
+  document: Recipe,
+  device: TakeoverDevice,
+  id: DeviceId,
+  chosenOf: ReadonlyMap<number, Chosen>,
+  left: TakeoverLeft[],
+): Recipe {
+
+  const notCompared = (): Recipe => {
+    left.push({ left: 'device-keys-not-compared', device: device.index });
+    return document;
+  };
+
+  if (device.keys === 'not-read') return notCompared();
+
+  let answers: Map<string, KeyAnswer>;
+  try {
+    answers = new Map(keys(document, { device: id }).map((one) => [one.key, one]));
+  } catch (error) {
+    if (!(error instanceof NotBuiltError)) throw error;
+    return notCompared();
+  }
+
+  let out = document;
+
+  for (const key of device.keys) {
+
+    const leftOut = (): void => {
+      left.push({
+        left: 'device-key-left-out',
+        device: device.index,
+        scan: key.scan,
+        ...(key.key === undefined ? {} : { key: key.key }),
+      });
+    };
+
+    const only = key.steps.length === 1 ? key.steps[0]! : undefined;
+    const target = only === undefined || 'pause' in only || only.device === undefined ? undefined : chosenOf.get(only.device);
+
+    // A key of a device that was left out is said once already, with the device.
+    if (only !== undefined && !('pause' in only) && only.device !== undefined && target === undefined) continue;
+
+    const answer = key.key === undefined ? undefined : answers.get(key.key);
+    const names = target === undefined || only === undefined || 'pause' in only ? [] : namesOfStep(target, only);
+
+    if (answer === undefined || answer.why !== undefined || target === undefined || names.length === 0) {
+      leftOut();
+      continue;
+    }
+
+    const built = answer.presses.find((one) => one.press === 'short')?.action;
+    const same = built !== undefined
+      && 'device' in built
+      && built.device === target.id
+      && names.includes(built.command);
+
+    if (same) continue;
+
+    try {
+      out = setKey(out, { owner: { device: id }, key: answer.key }, { device: target.id, command: names[0]! }).document;
+    } catch (error) {
+      if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+      leftOut();
+    }
+
+  }
+
+  const sending = new Set(device.keys.flatMap((key) => (key.key === undefined ? [] : [key.key])));
+
+  return withNothingWhereUnbound(out, { device: id }, answers.values(), sending);
+
+}
+
+/**
+ * **A device's own screen in device mode, stated in the document**: the remote's entries, in order, each the command its
+ * one code is, `namesOfStep`, the one the label draws where several spell the code, with the label drawn where it is
+ * not the command's name but for the spaces a page breaks a name at. Held against what a build of the document gives the device's
+ * screen, `screen`, the list whole, as a person states a screen whole, `withChosenScreen`: the same list states nothing,
+ * and another is stated, `setScreen`.
+ *
+ * **An entry of a device's screen sends one code**: a device has no sequence, so an entry running several codes, or
+ * none, is left out and reported, `device-screen-entry-left-out`, and the rest of the screen is stated without it. The
+ * screen whole where the model refuses it, `device-screen-left-out`; not compared where it was not read or the model's
+ * screens cannot be asked for, `device-screen-not-compared`.
+ *
+ * @privateRemarks
+ * R35; R83.
+ */
+function withDeviceScreen(
+  document: Recipe,
+  device: TakeoverDevice,
+  id: DeviceId,
+  chosenOf: ReadonlyMap<number, Chosen>,
+  left: TakeoverLeft[],
+): Recipe {
+
+  const notCompared = (): Recipe => {
+    left.push({ left: 'device-screen-not-compared', device: device.index });
+    return document;
+  };
+
+  if (device.screen === 'none') return document;
+  if (device.screen === 'not-read') return notCompared();
+
+  const items: ScreenItem[] = [];
+
+  for (const [at, entry] of device.screen.entries()) {
+
+    // An entry that draws nothing and sends nothing is an empty place on the page, which no document states: a Harmony
+    // One device's screen often ends in one, in Logitech's compiles and in ours alike.
+    if (entry.label === '' && entry.steps.length === 0) continue;
+
+    const only = entry.steps.length === 1 ? entry.steps[0]! : undefined;
+    const target = only === undefined || 'pause' in only || only.device === undefined ? undefined : chosenOf.get(only.device);
+
+    // An entry of a device that was left out is said once already, with the device.
+    if (only !== undefined && !('pause' in only) && only.device !== undefined && target === undefined) continue;
+
+    const names = target === undefined || only === undefined || 'pause' in only ? [] : namesOfStep(target, only);
+
+    if (target === undefined || names.length === 0) {
+      left.push({
+        left: 'device-screen-entry-left-out',
+        device: device.index,
+        entry: at,
+        label: entry.label,
+      });
+      continue;
+    }
+
+    // The label is stated wherever it is not the command's name as it stands, since a build draws the name as it stands
+    // where none is stated: a name Logitech drew with a space the command's name does not have, `Input Am` for
+    // `InputAm`, and a name cut short with `..`, which `mayDraw` takes as the name, are drawn as the remote drew them,
+    // since two commands may be cut to one label and a build would draw each whole.
+    const command = names.find((name) => mayDraw(entry.label, name)) ?? names[0]!;
+    const own = entry.label !== '' && entry.label !== command;
+
+    items.push({
+      device: target.id,
+      command,
+      ...(own ? { label: entry.label } : {}),
+    });
+
+  }
+
+  let built: readonly ScreenEntryAnswer[];
+  try {
+    built = screen(document, { device: id }).items;
+  } catch (error) {
+    if (!(error instanceof NotBuiltError)) throw error;
+    return notCompared();
+  }
+
+  if (sameScreen(built, items)) return document;
+
+  try {
+    return setScreen(document, { device: id }, items).document;
+  } catch (error) {
+    if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+    left.push({ left: 'device-screen-left-out', device: device.index });
+    return document;
+  }
 
 }
 

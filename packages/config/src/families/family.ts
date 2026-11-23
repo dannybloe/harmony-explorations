@@ -449,6 +449,20 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsActivitySteps?: true;
   /**
+   * **Whether the family's build from a recipe builds a device's own screen as a person states it**, version 2's
+   * `RecipeDevice.screen`: the entries whole and in order, each a command of the device itself with the label drawn,
+   * its name where none is given, laid on the device's pages in place of the catalogue's layout, while its keys keep
+   * the layout's. True on the Harmony One's and the Harmony 600, 650 and 700's, whose builds compose a device through
+   * the shared composer of a catalogue device, `CatalogueDeviceRequest.screen`, and draw its pages through their own
+   * `composeDeviceScreen`. **An entry sending another device's command** is not built by either yet, so every route
+   * refuses a document stating one as not built, `VERSION_TWO`. Absent where the build does not, and then every route
+   * refuses a document stating a device's screen at all. The question is the registry's, `buildsDeviceScreens`.
+   *
+   * @privateRemarks
+   * R35.
+   */
+  readonly buildsDeviceScreens?: true;
+  /**
    * **Whether the family's compiles keep an activity's extra steps where a takeover reads them**: the sends and the waits
    * its start runs of its own, through the lists it calls and not through a device's state, and the same of its leave
    * list, tag 2. True on the Harmony 600, 650 and 700's, read on a Harmony 650 compile by Logitech holding a pause and a

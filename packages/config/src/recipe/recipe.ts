@@ -54,6 +54,7 @@ import type { DocumentFamily } from '../families/document.ts';
 import type { Family } from '../families/family.ts';
 import {
   buildsActivitySteps,
+  buildsDeviceScreens,
   buildsLearnedCodes,
   buildsSending,
   buildsSequences,
@@ -541,9 +542,10 @@ export interface VersionTwoField {
   /**
    * The parts a stated value holds; for a form, the occurrences in the member's value, none where it holds none. Given
    * the document's model too, for a field whose readers are told by the model's family rather than by its kind alone,
-   * the remote's settings and an activity's own sequences.
+   * the remote's settings and an activity's own sequences; and the device or activity that states it, for a field whose
+   * parts depend on whose it is, a device's screen naming another device's command.
    */
-  readonly parts: (value: unknown, model: RecipeModel) => readonly VersionTwoPart[];
+  readonly parts: (value: unknown, model: RecipeModel, owner?: object) => readonly VersionTwoPart[];
 }
 
 /** The repeat counts of `DeviceTiming`, R17; its other members are delays, R16. */
@@ -647,6 +649,32 @@ function learnedReadBy(model: RecipeModel): readonly BuildKind[] {
   }
 }
 
+/**
+ * **Who reads a device's own screen**, `RecipeDevice.screen`: every document family's build, the Harmony Touch's, and
+ * the build of a model whose compiled family builds it, the Harmony One's and the Harmony 600, 650 and 700's,
+ * `buildsDeviceScreens`, which lays the entries of the device's own commands on its pages; an entry sending another
+ * device's command a part of its own, which no compiled family builds yet. Told by the family and not by its kind, as an
+ * activity's own sequences are, `sequencesReadBy`.
+ *
+ * @privateRemarks
+ * R35.
+ */
+const deviceScreen = (value: unknown, model: RecipeModel, owner: object | undefined): VersionTwoPart[] => {
+  const items = value as readonly RecipeScreenCommand[];
+  const name = (owner as { readonly name?: unknown } | undefined)?.name;
+  let readBy: readonly BuildKind[] = DOCUMENTS;
+  try {
+    const { family } = chooseByModel(model);
+    if (family.kind === 'compiled' && buildsDeviceScreens(family)) readBy = EVERY_BUILD;
+  } catch (error) {
+    if (!(error instanceof NoFamilyError)) throw error;
+  }
+  const others = items.flatMap((item, at) => (item.device !== name
+    ? [{ what: `screen item ${at + 1}, ${item.device}'s ${item.command}`, requirement: 35, readBy: DOCUMENTS }]
+    : []));
+  return [{ what: 'screen', requirement: 35, readBy }, ...others];
+};
+
 /** A field stated whole: one part, what it is called, what it waits on and who reads it. */
 const entire = (what: string, requirement: number | 'none', readBy?: readonly BuildKind[]) =>
   (): readonly VersionTwoPart[] => [{ what, requirement, ...(readBy === undefined ? {} : { readBy }) }];
@@ -749,8 +777,9 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * sequences with a screen entry naming one, which the build of a model whose family builds them reads, the same two
  * families', `sequencesReadBy`; an activity's extra steps that send a command or pause, which the build of a model whose
  * family builds them reads, the same two families', `activityStepsReadBy`, and each of its steps running a sequence,
- * which those two families' builds read and no document family's, `sequenceStepsReadBy`; and each value of how a command
- * is sent, read by the build of a model whose family states it builds that value, `sendingReadBy`.
+ * which those two families' builds read and no document family's, `sequenceStepsReadBy`; a device's own screen of its
+ * own commands, which the same two families' builds read, `deviceScreen`; and each value of how a command is sent, read
+ * by the build of a model whose family states it builds that value, `sendingReadBy`.
  */
 /**
  * **The language a document is in where it states none**, English: the language every build writes the remote's fixed
@@ -808,7 +837,7 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   // their place.
   { owner: 'device', member: 'inputs', requirements: [15], parts: entire('inputs', 15) },
   { owner: 'device', member: 'channelTuning', requirements: [18], parts: entire('channel tuning', 18, DOCUMENTS) },
-  { owner: 'device', member: 'screen', requirements: [35], parts: entire('screen', 35, DOCUMENTS) },
+  { owner: 'device', member: 'screen', requirements: [35], parts: deviceScreen },
   {
     // A command taken away waits on R19 with a command's code: no build leaves a command of the definition out yet,
     // so every build refuses a document taking one away rather than send it. How a command is sent is one part per
@@ -897,7 +926,7 @@ export function versionTwoFields(recipe: Recipe): StatedField[] {
     for (const field of VERSION_TWO.filter((one) => one.owner === kind)) {
       const stated = (value as Record<string, unknown>)[field.member];
       if (stated === undefined) continue;
-      for (const part of field.parts(stated, recipe.model)) {
+      for (const part of field.parts(stated, recipe.model, value)) {
         out.push({
           field: field.member, owner, where: `${whose} ${part.what}`,
           requirement: part.requirement === 'none' ? undefined : part.requirement, readBy: part.readBy ?? [],

@@ -21,6 +21,17 @@
  * * **Every key sends the same code to the same device**, compared on every key of every activity whose codes go to a
  *   device of the document, and so do the extra steps of an activity's start and end; on the 650, every activity's
  *   screen shows the same labels sending the same codes.
+ * * **Device mode is taken over**, on a Harmony 600's compile: each device's own keys and its own screen are stated
+ *   where a build would give it another, and built and taken over again every key of every device's own map and every
+ *   entry of its own screen sends the same code, by the number the code spells; without them the build gives its own,
+ *   58 of 104 keys and 38 of 135 entries the same.
+ * * **A key the remote leaves doing nothing that a build binds is stated as doing nothing**, on the same compile: nine
+ *   keys of two activities, and every activity key sends the same, where without them the build binds those nine.
+ * * **A device kept on its own codes is moved between its inputs as the remote moved it**, on the same compile: its
+ *   inputs and the states their moves set, so every start puts its devices on the same inputs, where without them none
+ *   of the three does.
+ * * **A device no start switches off, which a start leaves as it is, is kept on between activities**, on the 650's:
+ *   every start switches the same devices, where without it the build switches that device off at three starts.
  * * **A Harmony Touch takes every code kept as the raw text it sends**, `learnedRawOf`: a document of the 650's compile
  *   built for a Touch carries each of its 482 commands kept, its 501 codes with a code stored twice one command, as a
  *   command's raw text.
@@ -53,7 +64,9 @@ import {
   type Recipe, type RecipeModel,
 } from '../../src/node.ts';
 import { learnedRawOf } from '../../src/families/harmony-touch/archivedevice.ts';
-import { behaviourOf, compared, type Renames } from '../../bin/takeoverbehaviour.ts';
+import {
+  asNumber, behaviourOf, compared, deviceModeOf, type Behaviour, type DeviceMode, type Renames,
+} from '../../bin/takeoverbehaviour.ts';
 
 const BUILT_AT = '2026-11-20T09:00:00';
 
@@ -67,6 +80,8 @@ interface Before extends Renames {
   readonly remove?: readonly string[];
   /** Whether the activities' screens are left to the build. */
   readonly screensToBuild?: boolean;
+  /** A change made last, for a control: the document as it would be without what a test holds. */
+  readonly without?: (document: Recipe) => Recipe;
 }
 
 /**
@@ -75,7 +90,8 @@ interface Before extends Renames {
  */
 function keptAndBuilt(image: string, model: RecipeModel, before: Before = {}) {
 
-  const takeover = beginTakeover(parse(payloadOf(require_(image))));
+  const original = parse(payloadOf(require_(image)));
+  const takeover = beginTakeover(original);
   const finished = finishTakeover(takeover, {
     model,
     devices: takeover.devices.flatMap((one) => {
@@ -99,11 +115,13 @@ function keptAndBuilt(image: string, model: RecipeModel, before: Before = {}) {
   for (const name of before.remove ?? []) {
     document = recipe.remove(document, { device: document.devices.find((one) => one.name === name)!.id! }).document;
   }
+  if (before.without !== undefined) document = before.without(document);
 
   assert.deepEqual(recipe.check(document), []);
   const built = buildFromRecipe(document, { builtAt: BUILT_AT });
   assert.equal(built.kind, 'configuration');
-  const again = beginTakeover(parse((built as { bytes: Uint8Array }).bytes));
+  const rebuilt = parse((built as { bytes: Uint8Array }).bytes);
+  const again = beginTakeover(rebuilt);
 
   const kept = new Set(document.devices.map((one) => one.name));
 
@@ -113,8 +131,63 @@ function keptAndBuilt(image: string, model: RecipeModel, before: Before = {}) {
     document,
     before: behaviourOf(takeover, before, kept),
     after: behaviourOf(again, {}, kept),
+    // Device mode by the number each code spells, since a power command on a device page of ours sends the power step's
+    // copy of its code, which Logitech's sends as a key press does, with other durations.
+    deviceMode: [deviceModeOf(original, takeover, before, kept, asNumber), deviceModeOf(rebuilt, again, {}, kept, asNumber)] as const,
   };
 
+}
+
+/**
+ * **Device mode held side by side**, every device of both takeovers: how many keys of the devices' own maps send the
+ * same and how many there are on either side, and the same of their own screens' entries, by label.
+ */
+function deviceModeSame(modes: readonly [Map<string, DeviceMode>, Map<string, DeviceMode>]) {
+
+  const [before, after] = modes;
+  const count = { keys: 0, keysSame: 0, entries: 0, entriesSame: 0 };
+
+  for (const [name, mode] of before) {
+    const again = after.get(name);
+    for (const tag of new Set([...mode.keys.keys(), ...(again?.keys.keys() ?? [])])) {
+      count.keys += 1;
+      if (mode.keys.get(tag) === again?.keys.get(tag)) count.keysSame += 1;
+    }
+    const sendsOf = (screen: DeviceMode['screen'] | undefined, label: string) => screen?.find((one) => one[0] === label)?.[1];
+    for (const label of new Set([...mode.screen, ...(again?.screen ?? [])].map((one) => one[0]))) {
+      count.entries += 1;
+      if (sendsOf(mode.screen, label) === sendsOf(again?.screen, label)) count.entriesSame += 1;
+    }
+  }
+
+  return count;
+
+}
+
+/**
+ * **Every activity's keys held side by side**, the keys of both takeovers: those either sends from, so a key the remote
+ * left doing nothing that the build binds is counted, where `compared` counts the remote's keys alone.
+ */
+function activityKeysSame(before: Behaviour, after: Behaviour) {
+
+  let keys = 0;
+  let same = 0;
+
+  for (const [activity, words] of before.keys) {
+    const again = after.keys.get(activity) ?? new Map<string, string>();
+    for (const word of new Set([...words.keys(), ...again.keys()])) {
+      keys += 1;
+      if (words.get(word) === again.get(word)) same += 1;
+    }
+  }
+
+  return { keys, same };
+
+}
+
+/** How many activities' starts switch the same devices on in the same order, off, and put them on the same inputs. */
+function startsSame(before: Behaviour, after: Behaviour): readonly [number, number] {
+  return [[...before.starts].filter(([name, start]) => after.starts.get(name) === start).length, before.starts.size];
 }
 
 test('Logitech\'s compile of a Harmony 650 kept on its own codes: every code kept, and built and taken over again the same codes, keys, steps and screens', skipUnless('h650_steps_config'), () => {
@@ -217,6 +290,93 @@ test('Logitech\'s compile of a Harmony 700 kept on its own codes, the device it 
   assert.deepEqual(devices, [['TV', true], ['Bluray', true], ['VCR', true], ['AV', true], ['Amp', true]]);
   assert.deepEqual([keys, differ], [107, []]);
   assert.deepEqual(after.steps, before.steps);
+
+});
+
+const H600 = { name: 'Harmony 600' } as const;
+
+test('Logitech\'s compile of a Harmony 600 taken over: each device\'s own keys and screen stated where a build gives another, and built and taken over again, every device mode key and screen entry sends the same', skipUnless('h600_before_empty'), () => {
+
+  const { finished, document, deviceMode } = keptAndBuilt('h600_before_empty', H600, { screensToBuild: true });
+
+  // Per device, the keys of its own map and the entries of its own screen the document states.
+  assert.deepEqual(document.devices.map((one) => [one.name, one.keys?.length, one.screen?.length]), [
+    ['TV', 33, 28], ['KPN', 7, 5], ['PS', 12, 23],
+  ]);
+  assert.deepEqual(finished.left.filter((one) => one.left.startsWith('device-key') || one.left.startsWith('device-screen')), []);
+  assert.deepEqual(deviceModeSame(deviceMode), { keys: 98, keysSame: 98, entries: 56, entriesSame: 56 });
+
+  // The control: without the devices' own keys and screens the build gives its own.
+  const control = keptAndBuilt('h600_before_empty', H600, {
+    screensToBuild: true,
+    without: (taken) => recipe.open({ ...taken, devices: taken.devices.map(({ keys: _k, screen: _s, ...rest }) => rest) }),
+  });
+  assert.deepEqual(deviceModeSame(control.deviceMode), { keys: 104, keysSame: 58, entries: 135, entriesSame: 38 });
+
+});
+
+test('Logitech\'s compile of a Harmony 600 taken over: a key it leaves doing nothing that a build binds is stated as doing nothing, and built and taken over again, every activity key sends the same', skipUnless('h600_before_empty'), () => {
+
+  const { document, before, after } = keptAndBuilt('h600_before_empty', H600, { screensToBuild: true });
+
+  const nothing = (keys: Recipe['activities'][number]['keys']) => (keys ?? []).filter((key) => 'nothing' in key.action);
+  assert.deepEqual(document.activities.map((one) => [one.name, nothing(one.keys).length]), [
+    ['PS3', 6], ['TV kijken', 0], ['Chromecast', 3],
+  ]);
+  assert.deepEqual(activityKeysSame(before, after), { keys: 74, same: 74 });
+
+  // The control: without those keys the build binds them, nine keys sending where the remote's sent nothing.
+  const control = keptAndBuilt('h600_before_empty', H600, {
+    screensToBuild: true,
+    without: (taken) => recipe.open({
+      ...taken,
+      activities: taken.activities.map((one) => ({ ...one, keys: (one.keys ?? []).filter((key) => !('nothing' in key.action)) })),
+    }),
+  });
+  assert.deepEqual(activityKeysSame(control.before, control.after), { keys: 83, same: 74 });
+
+});
+
+test('Logitech\'s compile of a Harmony 600 taken over: each device kept on its own codes moved between its inputs as the remote moved it, and built and taken over again, every start puts its devices on the same inputs', skipUnless('h600_before_empty'), () => {
+
+  const { finished, document, before, after } = keptAndBuilt('h600_before_empty', H600, { screensToBuild: true });
+
+  // Per device its inputs and the states their moves set, as the catalogue's record states a device's.
+  const record = (one: Recipe['devices'][number]) => one.definition!.record as { inputs?: { list?: unknown[] }; states?: object };
+  assert.deepEqual(document.devices.map((one) => [one.name, record(one).inputs?.list?.length, Object.keys(record(one).states ?? {}).length]), [
+    ['TV', 12, 1], ['KPN', 2, 0], ['PS', undefined, 0],
+  ]);
+  assert.deepEqual(finished.left.filter((one) => one.left === 'input-not-named'), []);
+  assert.deepEqual(startsSame(before, after), [3, 3]);
+
+  // The control: without the inputs, none of the starts puts its devices on the inputs the remote's did.
+  const control = keptAndBuilt('h600_before_empty', H600, {
+    screensToBuild: true,
+    without: (taken) => recipe.open({
+      ...taken,
+      devices: taken.devices.map((one) => {
+        const { inputs: _i, states: _s, ...rest } = one.definition!.record as Record<string, unknown>;
+        return { ...one, definition: { ...one.definition!, record: rest } };
+      }),
+      activities: taken.activities.map((one) => ({ ...one, devices: one.devices.map(({ input: _i, ...rest }) => rest) })),
+    }),
+  });
+  assert.deepEqual(startsSame(control.before, control.after), [0, 3]);
+
+});
+
+test('Logitech\'s compile of a Harmony 650 taken over: a device no start switches off, which three starts leave as it is, is kept on between activities, and built and taken over again, every start switches the same', skipUnless('h650_steps_config'), () => {
+
+  const { document, before, after } = keptAndBuilt('h650_steps_config', { name: 'Harmony 650' });
+
+  assert.deepEqual(document.devices.filter((one) => one.poweredOnBetweenActivities === true).map((one) => one.name), ['KPN']);
+  assert.deepEqual(startsSame(before, after), [5, 5]);
+
+  // The control: without it the build switches KPN off at the three starts that left it as it was.
+  const control = keptAndBuilt('h650_steps_config', { name: 'Harmony 650' }, {
+    without: (taken) => recipe.open({ ...taken, devices: taken.devices.map(({ poweredOnBetweenActivities: _p, ...rest }) => rest) }),
+  });
+  assert.deepEqual(startsSame(control.before, control.after), [2, 5]);
 
 });
 

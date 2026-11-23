@@ -104,6 +104,21 @@ export function buildsLearnedCodes(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe builds a device's own screen as a person states it, version 2's
+ * `RecipeDevice.screen`, each entry a command of the device itself: the Harmony Touch's documents hold it, and a
+ * compiled family builds it where it states so, `Family.buildsDeviceScreens`, the Harmony One's and the Harmony 600, 650
+ * and 700's. An entry sending another device's command is another question, which `VERSION_TWO` answers per entry. The
+ * one place the question is answered, so the reader's table of who reads what and the shared composer cannot come
+ * apart.
+ *
+ * @privateRemarks
+ * R35.
+ */
+export function buildsDeviceScreens(family: AnyFamily): boolean {
+  return family.kind === 'document' || family.buildsDeviceScreens === true;
+}
+
+/**
  * Whether a family's build from a recipe builds `value` of a person's tuning of how one command is sent, version 2's
  * `RecipeSending`: a compiled family's where it states the value, `Family.buildsSending`, and no document family's,
  * since the Harmony Touch's composer writes nothing of how one command is sent. The one place the question is answered,

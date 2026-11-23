@@ -17,6 +17,9 @@
  * build of a model whose compiled family builds them, the Harmony One's and the Harmony 650's, and by none of the 350's,
  * whose build they stop; a step tuning a channel by the Touch's alone, and one running a sequence by the One's and the
  * 650's alone, whose families build sequences too.
+ * **And so is a device's own screen**: by the Harmony Touch's build and by the build of a model whose compiled family
+ * builds it, the Harmony One's and the Harmony 650's, and by none of the 350's, whose build it stops; an entry of it
+ * sending another device's command by the Touch's alone.
  * **And so is how a command is sent, value by value**: all five by the Harmony One's and the 650's build, the count,
  * the hold, the lead in, how long a held key waits and how fast it repeats, the count alone by the 350's, and none of
  * them by the Touch's, each family stating what it builds, `Family.buildsSending`.
@@ -94,7 +97,8 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
   ['power', { device: { power: { alwaysOn: true } } }, 14, 'the device Television\'s power', true],
   ['power type', { device: { power: { type: 'toggle' } } }, 14, 'the device Television\'s power type', false],
   ['channel tuning', { device: { channelTuning: { fixedDigits: 2 } } }, 18, 'the device Television\'s channel tuning', true],
-  ['device screen', { device: { screen: [] } }, 35, 'the device Television\'s screen', true],
+  // A device's own screen has no row here: the Harmony One's build reads it, so it does not stop the One's build, and
+  // who reads it is told by the model's family, held apart below, `DEVICE_SCREEN`.
   ['command code', { device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' } } } } }, 19, 'the device Television\'s command Netflix\'s code', false],
   // How a command is sent has no row here: the Harmony One's build reads every value of it, so none stops the One's
   // build, and who reads each value is told by the model's family, held apart below, `SENDING`, where the Harmony 350's
@@ -176,6 +180,17 @@ const H650 = { name: 'Harmony 650', skin: 72 } as const;
 const H350 = { name: 'Harmony 350', skin: 104 } as const;
 
 /**
+ * A device's own screen, held apart from `KINDS` as the settings are, since who reads it is told by the model's family,
+ * `Family.buildsDeviceScreens`: the screen as a whole, and an entry sending another device's command, a part of its
+ * own, which only the Touch's build reads.
+ */
+const DEVICE_SCREEN: Parameters<typeof document>[1] = {
+  device: { screen: [{ device: 'Television', command: 'Netflix' }, { device: 'Receiver', command: 'Mute' }] },
+};
+const DEVICE_SCREEN_PART = 'the device Television\'s screen';
+const OTHER_DEVICE_PART = 'the device Television\'s screen item 2, Receiver\'s Mute';
+
+/**
  * A part that waits on nothing, where a device's definition came from: it changes no byte a remote receives, so no
  * build reads it and none refuses it, as with the highest ids given.
  */
@@ -248,6 +263,7 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     ['sequences', SEQUENCES] as const,
     ['sending', SENDING] as const,
     ['steps', STEPS] as const,
+    ['device screen', DEVICE_SCREEN] as const,
   ];
   const sampled = new Set(samples.flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
   const waitingOnNothing = (row: typeof VERSION_TWO[number]): boolean =>
@@ -370,6 +386,38 @@ test('an activity\'s extra step running one of its sequences is read by the buil
       .filter((one) => one.message === `the document states ${SEQUENCE_STEP_PART}, which the ${model.name}'s build does not read yet`);
     assert.deepEqual(listed.map((one) => one.severity), ['error'], model.name);
   }
+});
+
+test('a device\'s own screen is read by the Touch\'s build and by the build of a model whose family builds it, an entry of another device\'s command by the Touch\'s alone, and the screen stops the build of one whose family builds none', () => {
+  // The screen of the device's own commands alone: read by the One's and the 650's builds and by the Touch's.
+  const own = { device: { screen: [{ device: 'Television', command: 'Netflix' }] } };
+  for (const [model, readBy] of [[ONE, ['compiled', 'document']], [H650, ['compiled', 'document']], [TOUCH, ['document']]] as const) {
+    const read = readRecipe(document(model, own));
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[DEVICE_SCREEN_PART, 35, readBy]], model.name);
+    assert.deepEqual(unbuiltFields(read), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, own), { builtAt: BUILT_AT }), `a device screen on the ${model.name}`);
+  }
+  // An entry sending another device's command: the compiled builds lay out a device's own commands alone, so the entry is
+  // a part the Touch's build reads and theirs stop on, and their checks list.
+  for (const [model, readBy] of [[ONE, ['compiled', 'document']], [H650, ['compiled', 'document']]] as const) {
+    const read = readRecipe(document(model, DEVICE_SCREEN));
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [
+      [DEVICE_SCREEN_PART, 35, readBy],
+      [OTHER_DEVICE_PART, 35, ['document']],
+    ], model.name);
+    assert.deepEqual(unbuiltFields(read).map((one) => one.where), [OTHER_DEVICE_PART], model.name);
+    stopsAsNotBuilt(() => buildFromRecipe(document(model, DEVICE_SCREEN), { builtAt: BUILT_AT }), `buildFromRecipe for ${OTHER_DEVICE_PART}`, 35, `another device's entry on the ${model.name}`);
+  }
+  assert.deepEqual(unbuiltFields(readRecipe(document(TOUCH, DEVICE_SCREEN))), []);
+  // The control: the Harmony 350's family builds no device screen, so its build is stopped on the screen and its check
+  // lists it.
+  const read = readRecipe(document(H350, own));
+  assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[DEVICE_SCREEN_PART, 35, ['document']]]);
+  assert.deepEqual(unbuiltFields(read).map((one) => one.where), [DEVICE_SCREEN_PART]);
+  stopsAsNotBuilt(() => buildFromRecipe(document(H350, own), { builtAt: BUILT_AT }), `buildFromRecipe for ${DEVICE_SCREEN_PART}`, 35, 'a device screen on the 350');
+  const listed = recipe.check(recipe.open(document(H350, own)))
+    .filter((one) => one.message === `the document states ${DEVICE_SCREEN_PART}, which the Harmony 350's build does not read yet`);
+  assert.deepEqual(listed.map((one) => one.severity), ['error']);
 });
 
 test('how a command is sent is read value by value by the build of a model whose family builds the value, and stops every other build on the first it does not', () => {

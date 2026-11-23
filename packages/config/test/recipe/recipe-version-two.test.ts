@@ -411,7 +411,9 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   'device.power': { on: { device: { power: { alwaysOn: true } } }, requirements: [14] },
   'device.inputs': { on: { device: { inputs: { list: [{ name: 'HDMI 1' }] } } }, requirements: [15] },
   'device.channelTuning': { on: { device: { channelTuning: { fixedDigits: 2 } } }, requirements: [18] },
-  'device.screen': { on: { device: { screen: [] } }, requirements: [35] },
+  // On the Harmony 350, whose remotes show no screen: who reads a device's own screen is told by the model's family,
+  // `buildsDeviceScreens`, and on the Harmony One it is read by its compiled build.
+  'device.screen': { on: { top: { model: H350 }, device: { screen: [] } }, requirements: [35] },
   // On the Harmony 350, whose family builds the count alone, so its build reads no pace for a held key: who reads each
   // value of how a command is sent is told by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One every
   // value is read by its compiled build.
@@ -504,7 +506,8 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   // the switch and the mark are read by every build, the settings by the Harmony One's, whose family states them, the
   // activity's sequences and its screen entry naming one by the Harmony One's, whose family builds them, and the pace
   // of a held key on the command by the Harmony One's, whose family builds every value of how a command is sent, and
-  // the pauses at the activity's start and end by the Harmony One's, whose family builds an activity's extra steps.
+  // the pauses at the activity's start and end by the Harmony One's, whose family builds an activity's extra steps, and
+  // the device's own screen by the Harmony One's, whose family builds it as stated.
   const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings', 'sequences', 'start', 'end'];
   const refusedThere = unbuiltFields(all)
     .map((one) => one.field)
@@ -512,7 +515,8 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   assert.deepEqual(refusedThere, []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 37), []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 89), []);
-  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 10);
+  assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 35), []);
+  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 11);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
   // A person's inputs and a command taken away are named where they are, as the guard of a build names them.
   const named = versionTwoFields(all)

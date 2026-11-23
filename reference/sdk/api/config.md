@@ -4459,6 +4459,29 @@ interface TakeoverDevice {
    */
   readonly inputs: readonly (readonly number[])[];
   /**
+   * **How the configuration moves it between its inputs**, move by move: its input variable, and every variable of its
+   * own a move to an input writes, followed to the end, a state the device keeps such as which screen a television
+   * shows, each as `TakeoverVariable` states it. What `inputs` sums up per input, here with every step in its order,
+   * so a device kept on its own codes is moved as the remote moved it, `finishTakeover`. The input variable first;
+   * empty where the configuration keeps no input for it.
+   */
+  readonly variables: readonly TakeoverVariable[];
+  /**
+   * **What each key of its own map sends in device mode**, by the key's scan code, in the map's order: the device's map
+   * as the configuration states it, never one made up from what the activities send it, `reference/how-a-harmony-works.md`.
+   * A key whose press sends nothing is not listed, so a key of the remote's that is not here does nothing in device
+   * mode. A key may send a command of another device. `not-read` where the configuration keeps no device mode for the
+   * device, one that sends nothing on any key or screen entry among them.
+   */
+  readonly keys: readonly TakeoverKey[] | 'not-read';
+  /**
+   * **The entries of its own screen in device mode**, in the order its pages show them, each with the label drawn and
+   * what it runs, as `TakeoverActivity.screen` is read. `none` where the remote shows no screen, a Harmony 300's or
+   * 350's; `not-read` where the configuration keeps no device mode for it, or its remote's family reads no device's
+   * screen yet, an 880's or 885's.
+   */
+  readonly screen: readonly TakeoverScreenEntry[] | 'none' | 'not-read';
+  /**
    * **The catalogue device our record names for it**, where the configuration is a build of ours: the device as a search
    * finds one, to fetch, `fetchDevice`, and choose as it is, `TakeoverDeviceChoice.chosen`, or to show a person as the
    * choice already made, which they may change. Absent where the configuration carries no record this build reads, and
@@ -4470,7 +4493,7 @@ interface TakeoverDevice {
 
 One device of a setup being taken over.
 
-Uses [`TakeoverCode`](#takeovercode), [`FoundDevice`](#founddevice).
+Uses [`TakeoverCode`](#takeovercode), [`TakeoverVariable`](#takeovervariable), [`TakeoverKey`](#takeoverkey), [`TakeoverScreenEntry`](#takeoverscreenentry), [`FoundDevice`](#founddevice).
 
 ### `TakeoverDeviceChoice`
 
@@ -4553,6 +4576,11 @@ type TakeoverLeft =
   | { readonly left: 'screen-left-out'; readonly activity: number }
   | { readonly left: 'screen-not-compared'; readonly activity: number }
   | { readonly left: 'steps-left-out'; readonly activity: number; readonly when: 'start' | 'end' }
+  | { readonly left: 'device-key-left-out'; readonly device: number; readonly scan: number; readonly key?: string }
+  | { readonly left: 'device-keys-not-compared'; readonly device: number }
+  | { readonly left: 'device-screen-entry-left-out'; readonly device: number; readonly entry: number; readonly label: string }
+  | { readonly left: 'device-screen-left-out'; readonly device: number }
+  | { readonly left: 'device-screen-not-compared'; readonly device: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number };
@@ -4586,6 +4614,19 @@ One thing a takeover did not carry into the document, or carried on an assumptio
 * `steps-left-out`: the activity's extra steps at its start or its end, `when`, that the document does not state:
   a code among them is not read, goes to a device not found, is no command of the device chosen or goes to a device
   the activity does not use. Steps sending to a device that was left out are not said again;
+* `device-key-left-out`: a key of the device's own map, device mode's, by its scan, that does something a build of
+  the document would not give it and the document does not state: the key has no word or none the model's device map
+  binds, it runs several codes, which a device's map cannot, or a code it sends is not read, goes to a device not
+  found or is no command of the device chosen. A key sending to a device that was left out is not said again;
+* `device-keys-not-compared`: the device's own map was not read off the remote, [`TakeoverDevice.keys`](#takeoverdevice), or the
+  model's keys cannot be asked for before a build, so the document's device keeps the build's;
+* `device-screen-entry-left-out`: an entry of the device's own screen, by its place counted from 0 and the label
+  drawn, that the document's screen for the device does not hold: it sends nothing or several codes, or a code it
+  sends is not read, goes to a device not found or is no command of the device chosen;
+* `device-screen-left-out`: the device's own screen differs from what a build gives it, and the model takes no such
+  screen, so the document's device keeps the build's;
+* `device-screen-not-compared`: the device's own screen was not read off the remote, [`TakeoverDevice.screen`](#takeoverdevice), or the
+  model's screens cannot be asked for before a build, so the document's device keeps the build's;
 * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
 * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
   than the configuration keeps for the device;
@@ -4654,6 +4695,32 @@ is not found or the code reads no way; or a wait of its own, in tenths of a seco
 activity, in a run, [`compose/sequence.ts`](../../../packages/config/src/compose/sequence.ts), and the run is read as one pause. A run ends where the wait changes or a
 device comes round again, so two pauses of one length in a row stay two, as they were written; a remote that writes
 a long pause as several of a hundred tenths reads as several, which waits as long.
+
+### `TakeoverVariable`
+
+```ts
+interface TakeoverVariable {
+  readonly name: string;
+  readonly values: number;
+  readonly moves: readonly {
+    readonly from: number | 'any' | 'changed';
+    readonly to: number;
+    readonly steps: readonly (
+      | { readonly code: number }
+      | { readonly pause: number }
+      | { readonly variable: string; readonly value: number }
+    )[];
+  }[];
+}
+```
+
+**One of a device's own variables as the configuration moves it**, [`TakeoverDevice.variables`](#takeoverdevice): its input, `Input`, or a
+state the device keeps, by the name the configuration gives the variable, how many values it takes, counted from 0,
+and each move it makes. A move runs where the variable is set to `to`: `from` a value, for one run only where the
+variable held that value, `any` for one run whatever it held, the held value included, and `changed` for one run only
+where the value changes, [`reference/config-format/state.md`](../../config-format/state.md). A move's steps in order: a code of the device by its place
+among [`TakeoverDevice.stored`](#takeoverdevice), a wait of its own in tenths of a second, a wait following a code being the code's own
+and no step, or another of the device's variables set to a value, which runs that variable's move in turn.
 
 ### `WHITE_TEXT_CONTRAST`
 
