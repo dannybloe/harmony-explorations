@@ -220,6 +220,12 @@ export type RecipeCommandCode = { readonly keycode: string } | RecipeLearnedCode
  *
  * * `learned`, the first run, what a press sends once, from its first duration: a silence in front of the first flash
  *   included where the code has one.
+ * * **A run is one flat list of whole numbers, microseconds, alternating flash and pause**, starting with a flash:
+ *   `[9000, 4500, 560, 560]` is a flash of 9000, a pause of 4500, a flash and a pause of 560 each. A run that starts
+ *   with a pause starts with 0, a flash of no length, `[0, 50000, 9000, 4500]`. **Two durations of one kind side by
+ *   side, which a stored record can hold, have a 0 between them**, a duration of the other kind of no length:
+ *   `[560, 560, 0, 560]` is a flash and two pauses of 560 in a row. A 0 stands nowhere else, so a run has one
+ *   spelling, and the reader refuses any other with its place.
  * * `periodNs`, the carrier as its period in nanoseconds, `floor(1e9 / hertz)`, as every compiled remote stores it,
  *   so a kept code's carrier comes back to the nanosecond, `reference/config-format/infrared-records.md`, "The carrier".
  * * `held`, what is sent again and again while the key stays down, and `release`, what is sent when it comes up,
@@ -236,16 +242,63 @@ export type RecipeCommandCode = { readonly keycode: string } | RecipeLearnedCode
  * R11; R19; R83; decision 51.
  */
 export interface RecipeLearnedCode {
-  readonly learned: readonly Pulse[];
+  readonly learned: readonly number[];
   readonly periodNs: number;
-  readonly held?: readonly Pulse[];
-  readonly release?: readonly Pulse[];
+  readonly held?: readonly number[];
+  readonly release?: readonly number[];
   readonly toggled?: {
-    readonly learned: readonly Pulse[];
-    readonly held?: readonly Pulse[];
-    readonly release?: readonly Pulse[];
+    readonly learned: readonly number[];
+    readonly held?: readonly number[];
+    readonly release?: readonly number[];
   };
   readonly source?: string;
+}
+
+/**
+ * **A run of a code held as pulses, as the durations it alternates**, `RecipeLearnedCode`: each number a flash and a
+ * pause in turn from a flash, a 0 being a duration of no length that only marks the turn, so a run opening on a pause
+ * and two durations of one kind side by side come back as they were written. The run's reader, `runOf`, has refused
+ * anything else before a run gets here.
+ *
+ * @privateRemarks
+ * R19; decision 51.
+ */
+export function pulsesOfRun(run: readonly number[]): Pulse[] {
+
+  const out: Pulse[] = [];
+
+  run.forEach((us, at) => {
+    if (us !== 0) out.push({ mark: at % 2 === 0, us });
+  });
+
+  return out;
+
+}
+
+/**
+ * **Durations as a run of a code held as pulses**, the inverse of `pulsesOfRun`: a 0 first where the durations open on
+ * a pause, and a 0 between two durations of one kind, so none is joined to its neighbour and the run states the
+ * durations word for word as a record stores them. Each duration a whole number from 1.
+ *
+ * @privateRemarks
+ * R19; decision 51.
+ */
+export function runOfPulses(pulses: readonly Pulse[]): number[] {
+
+  const out: number[] = [];
+  let flash = true;
+
+  for (const one of pulses) {
+    if (one.mark !== flash) {
+      out.push(0);
+      flash = !flash;
+    }
+    out.push(one.us);
+    flash = !flash;
+  }
+
+  return out;
+
 }
 
 /**
@@ -1598,21 +1651,31 @@ function channelTuningOf(value: unknown, what: string): DeviceChannelTuning {
   };
 }
 
-/** One run of a code held as pulses, `RecipeLearnedCode`: at least one pulse, each a kind and a whole number from 1. */
-function pulsesOf(value: unknown, what: string): Pulse[] {
-  return some(value, `${what}'s pulses`).map((one, k): Pulse => {
-    const at = `${what}'s pulse ${k + 1}`;
-    const p = fields(one, at, ['mark', 'us']);
-    return { mark: truth(p.mark, `${at}'s mark`), us: whole(p.us, `${at}'s us`, 1) };
+/**
+ * One run of a code held as pulses, `RecipeLearnedCode`: a list of whole numbers from 0, microseconds, a flash and a
+ * pause in turn. A 0 stands only first, for a run opening on a pause, or between two durations, for two of one kind
+ * side by side, so a 0 last, two together and a run of no duration are refused, each with its place.
+ */
+function runOf(value: unknown, what: string): number[] {
+
+  const run = some(value, what).map((one, k) => whole(one, `${what}'s entry ${k + 1}`, 0));
+
+  run.forEach((us, k) => {
+    if (us !== 0) return;
+    if (k === run.length - 1) throw new RecipeError(`${what}'s entry ${k + 1} is a 0 last, which stands only between two durations or first`);
+    if (run[k + 1] === 0) throw new RecipeError(`${what}'s entries ${k + 1} and ${k + 2} are two 0s together, which stand for nothing`);
   });
+
+  return run;
+
 }
 
 /** The runs a group of a code held as pulses states: the first, and the held and the release where given. */
-function runsOf(c: Json, what: string): { learned: Pulse[]; held?: Pulse[]; release?: Pulse[] } {
+function runsOf(c: Json, what: string): { learned: number[]; held?: number[]; release?: number[] } {
   return {
-    learned: pulsesOf(c.learned, what),
-    ...(c.held === undefined ? {} : { held: pulsesOf(c.held, `${what}'s held run`) }),
-    ...(c.release === undefined ? {} : { release: pulsesOf(c.release, `${what}'s release run`) }),
+    learned: runOf(c.learned, `${what}'s run`),
+    ...(c.held === undefined ? {} : { held: runOf(c.held, `${what}'s held run`) }),
+    ...(c.release === undefined ? {} : { release: runOf(c.release, `${what}'s release run`) }),
   };
 }
 

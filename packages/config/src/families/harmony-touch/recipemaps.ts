@@ -62,6 +62,7 @@ import {
   LEFT_LABEL, LEFT_SLOT, LIST_GROUP, PAD_GROUP, PAD_KEYS, PAD_OPENER_GROUP, PAD_OPENER_LABEL, RIGHT_LABEL, RIGHT_SLOT,
   type DefaultActivityButton, type DefaultDeviceKeys, type DefaultEntry, type DeviceMapView,
 } from './defaultmaps.ts';
+import { touchCommandKey } from './archivedevice.ts';
 import { definitionOfRow, isDefinitionRefusal, keyCodeText } from './definition.ts';
 import type { IrProtocol } from './documents.ts';
 import { catalogueOfEarlierSetupFile, setupOfEarlierSetupFile, type EarlierTouchSetupFile } from './earlierform.ts';
@@ -283,14 +284,17 @@ export const TOUCH_MAPS: FamilyMaps = {
   places: () => touchPlaces(),
   commands: (device, catalogue) => {
     const carries = carrier();
-    // A code held as pulses is carried as a raw code, `learnedRawOf`, over the catalogue's of its name or after them.
+    // A code held as pulses is carried as a raw code, `learnedRawOf`, after the catalogue's commands, and stands over
+    // the catalogue's of its name without regard to case, as the device's record writes them, `touchCommandKey`.
     const held = Object
       .entries(device.commands ?? {})
       .filter((entry) => entry[1].code !== undefined && 'learned' in entry[1].code)
       .map((entry) => entry[0]);
-    const listed = catalogueCommands(device, catalogue).map((one) => ({ name: one.name, carried: held.includes(one.name) || carries(one.keycode) }));
-    const names = new Set(listed.map((one) => one.name));
-    return [...listed, ...held.filter((name) => !names.has(name)).map((name) => ({ name, carried: true }))];
+    const over = new Set(held.map(touchCommandKey));
+    const listed = catalogueCommands(device, catalogue)
+      .filter((one) => !over.has(touchCommandKey(one.name)))
+      .map((one) => ({ name: one.name, carried: carries(one.keycode) }));
+    return [...listed, ...held.map((name) => ({ name, carried: true }))];
   },
   deviceMap: (commands) => touchDeviceMap(commands),
   activityMap: (activity, deviceOf) => touchActivityMap(activity, deviceOf),

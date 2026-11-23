@@ -6,7 +6,13 @@
  * nothing the registry hands out runs it; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
-import { activityStepRefusals, commandSendingRefusals, screenFamilyRefusals, sequenceRefusals } from '../../shared/setup.ts';
+import {
+  activityStepRefusals,
+  commandSendingRefusals,
+  devicePowerRefusals,
+  screenFamilyRefusals,
+  sequenceRefusals,
+} from '../../shared/setup.ts';
 import { FOUR_SLOT_ACTIVITY_KEYS } from './keypadrules.ts';
 import { fourSlotActivityScreenItems, fourSlotDrawsName, fourSlotScreenItems } from './screenitems.ts';
 import { HARD_KEYS } from './devicemode.ts';
@@ -105,6 +111,8 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
     // How a command is sent, a value the composer cannot build on the command's code or a lead in a sequence's copy
     // would not carry, as `fourSlotFromRecipe` refuses it.
     ...commandSendingRefusals(recipe, catalogue, { buildsSending: FOUR_SLOT_SENDING, sends: FOUR_SLOT_SENDS }),
+    // A device's power the composer does not take, as `fourSlotFromRecipe` refuses it.
+    ...devicePowerRefusals(recipe, catalogue),
   ],
   // The document's choices judged by the reader the build reads them by, over the defaults of a build from a document,
   // so the check lists what the build refuses.

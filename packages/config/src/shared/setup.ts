@@ -36,7 +36,7 @@ import {
   activityFromRoles, activityKeysFromRoles, activityScreenRows, deviceKeypadLists, type ActivityDevice,
 } from '../compose/activityroles.ts';
 import {
-  catalogueSendingRefusal, type CommandSending, composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs,
+  cataloguePowerRefusal, catalogueSendingRefusal, type CommandSending, composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs,
   type ComposedCatalogueDevice, type ComposedDonorInfrared, composedCommandList, catalogueCommandsCarried, catalogueScreenCommands, learnedCodesOf,
 } from '../compose/composecatalogue.ts';
 import type { HardKey } from '../compose/devicemode.ts';
@@ -940,6 +940,47 @@ export function commandSendingRefusals(
   }
 
   return refused;
+
+}
+
+/**
+ * **What a build from a document refuses about how a device is switched on and off**, one refusal per device, in the
+ * words the composer refuses it with, `cataloguePowerRefusal`: a power no compile here shows composed, `none` among
+ * them, the power of a device the configuration switches neither on nor off and a takeover keeps on its own codes, and
+ * a catalogue device stating none or `unknown`. The Harmony One's, the 600, 650 and 700's and the 300 and 350's, whose
+ * builds compose every device with a power variable through `catalogueDevicePower`, so a document refused here is one
+ * their build refuses, and `check` lists it first.
+ *
+ * Says nothing of a device it cannot read, one `catalogue` does not hold or one with no catalogue at all, since the
+ * build refuses on the missing source first. A person settles it by stating the device's power, or by choosing another
+ * device.
+ *
+ * @privateRemarks
+ * R14; R78.
+ */
+export function devicePowerRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
+
+  if (catalogue === undefined) return [];
+
+  return recipe.devices.flatMap((device): BuildRefusal[] => {
+
+    const at = device.device.indexOf('/');
+    if (at <= 0) return [];
+
+    const learned = learnedCodesOf(device);
+    const why = cataloguePowerRefusal(
+      catalogue,
+      { manufacturer: device.device.slice(0, at), model: device.device.slice(at + 1) },
+      learned,
+    );
+
+    return why === undefined ? [] : [{
+      owner: { device: device.name },
+      code: 'not-on-this-model',
+      message: `the device ${device.name} cannot be switched as stated: ${why}`,
+    }];
+
+  });
 
 }
 

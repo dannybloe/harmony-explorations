@@ -163,7 +163,11 @@ const TIMING = {
   connectedAppPowerOnDelay: 0, pressMinRepeats: 3, isInterKeyDelayOptimized: false,
 };
 
-/** A made up device as a search would fetch it: a record with one input, three commands, and its protocol. */
+/**
+ * A made up device as a search would fetch it: a record with one input, a power switched on and off, three commands,
+ * and its protocol. The power is stated since a build composes every device with one, and the check lists a device
+ * whose power it does not take.
+ */
 const carried = (entry: string): {
   source: string; entry: string;
   definition: { record: Json; commands: { name: string; keycode: string }[] }; protocols: Json[];
@@ -171,7 +175,12 @@ const carried = (entry: string): {
   source: 'made up',
   entry,
   definition: {
-    record: { codeset: 'codesets/aa/bb.json', timing: TIMING, inputs: { type: 0, list: [{ name: 'HDMI 1', commands: ['InputHdmi1'] }] } },
+    record: {
+      codeset: 'codesets/aa/bb.json',
+      timing: TIMING,
+      power: { type: 'discrete', on: ['VolumeUp'], off: ['VolumeDown'] },
+      inputs: { type: 0, list: [{ name: 'HDMI 1', commands: ['InputHdmi1'] }] },
+    },
     commands: [
       { name: 'VolumeUp', keycode: 'G:NEC 32 Bit:()(0x1)():3' },
       { name: 'VolumeDown', keycode: 'G:NEC 32 Bit:()(0x2)():3' },
@@ -1026,7 +1035,7 @@ test('the document\'s own commands of a device, of version 2, mark a command cha
   json.devices[0]!['commands'] = {
     VolumeUp: { code: { keycode: 'G:NEC 32 Bit:()(0x9)():3' } },
     VolumeDown: { sending: { copies: 2 } },
-    Netflix: { code: { learned: [{ mark: true, us: 9000 }, { mark: false, us: 4500 }], periodNs: 26315 } },
+    Netflix: { code: { learned: [9000, 4500], periodNs: 26315 } },
   };
   const document = recipe.open(json);
   assert.deepEqual(recipe.commands(document, 'd1'), [

@@ -483,9 +483,12 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * as the record's second group, built by the shared composer of a catalogue device's records,
    * `CatalogueDeviceRequest.learned`, over the catalogue's code of the same name or beside the catalogue's commands.
    * True on the Harmony One's, the Harmony 600, 650 and 700's and the Harmony 300 and 350's, whose builds compose
-   * their devices through that composer. Absent where the build does not, and then every route refuses a document
-   * stating one as not built, `VERSION_TWO`. How such a command is sent, `RecipeSending`, is not built on it: the
-   * record is the code as stated. The question is the registry's, `buildsLearnedCodes`.
+   * their devices through that composer. **The Harmony 300 and 350's with a limit**: their build stores only the
+   * commands its keys bind, so a code held as pulses is built there for a command of a chosen catalogue device that a
+   * key binds, and a device kept on its own codes, with no catalogue device chosen, is not built there yet, having no
+   * device type for the digit copies their build makes. Absent where the build does not, and then every route refuses
+   * a document stating one as not built, `VERSION_TWO`. How such a command is sent, `RecipeSending`, is not built on
+   * it: the record is the code as stated. The question is the registry's, `buildsLearnedCodes`.
    *
    * @privateRemarks
    * R19; decision 51.

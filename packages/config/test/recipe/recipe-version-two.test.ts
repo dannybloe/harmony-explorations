@@ -108,7 +108,9 @@ test('a device\'s screen is stated whole, an empty list for none, each entry a c
 test('a device\'s commands take a code of either kind and a sending part, by command name, and refuse an entry stating nothing', () => {
   const commands = {
     Netflix: { code: { keycode: 'NEC1:4:0:12' } },
-    PowerToggle: { code: { learned: [{ mark: true, us: 9000 }, { mark: false, us: 4500 }], periodNs: 26315 } },
+    PowerToggle: { code: { learned: [9000, 4500], periodNs: 26315 } },
+    // A run opening on a pause, and two pauses side by side, each spelt with a 0.
+    Eject: { code: { learned: [0, 50000, 9000, 4500, 0, 560], held: [560, 560], periodNs: 26315 } },
     VolumeUp: { sending: { copies: 2, holdMs: 500, heldDelayMs: 300, heldPaceMs: 108.5, leadInMs: 0 } },
   };
   assert.deepEqual(readBack(document({ device: { commands } })).devices[0]!.commands, commands);
@@ -116,9 +118,19 @@ test('a device\'s commands take a code of either kind and a sending part, by com
     [{ Netflix: {} }, /command Netflix states nothing/],
     [{ Netflix: { code: { keycode: '' } } }, /keycode is not a name/],
     [{ Netflix: { code: { keycode: 'NEC1:4:0:12', learned: [] } } }, /has a field keycode no recipe has/],
-    [{ Netflix: { code: { learned: [], periodNs: 26315 } } }, /pulses is empty/],
-    [{ Netflix: { code: { learned: [{ mark: true, us: 0 }], periodNs: 26315 } } }, /pulse 1's us is not a whole number from 1/],
-    [{ Netflix: { code: { learned: [{ mark: 1, us: 560 }], periodNs: 26315 } } }, /pulse 1's mark is not true or false/],
+    [{ Netflix: { code: { learned: [], periodNs: 26315 } } }, /command Netflix's code's run is empty/],
+    // A run is whole numbers of microseconds from 0: a negative, a fraction and anything but a number are refused at
+    // their place, in the first run and the others alike.
+    [{ Netflix: { code: { learned: [9000, -4500], periodNs: 26315 } } }, /code's run's entry 2 is not a whole number from 0/],
+    [{ Netflix: { code: { learned: [9000, 4500.5], periodNs: 26315 } } }, /code's run's entry 2 is not a whole number from 0/],
+    [{ Netflix: { code: { learned: ['9000'], periodNs: 26315 } } }, /code's run's entry 1 is not a whole number from 0/],
+    [{ Netflix: { code: { learned: [{ mark: true, us: 560 }], periodNs: 26315 } } }, /code's run's entry 1 is not a whole number from 0/],
+    [{ Netflix: { code: { learned: [9000], held: [560, null], periodNs: 26315 } } }, /code's held run's entry 2 is not a whole number from 0/],
+    [{ Netflix: { code: { learned: [9000], toggled: { learned: [560, 1.5] }, periodNs: 26315 } } }, /toggled group's run's entry 2 is not a whole number from 0/],
+    // A 0 is a duration of no length that marks the turn: first, or between two durations, and nowhere else.
+    [{ Netflix: { code: { learned: [9000, 4500, 0], periodNs: 26315 } } }, /run's entry 3 is a 0 last/],
+    [{ Netflix: { code: { learned: [0], periodNs: 26315 } } }, /run's entry 1 is a 0 last/],
+    [{ Netflix: { code: { learned: [9000, 0, 0, 4500], periodNs: 26315 } } }, /run's entries 2 and 3 are two 0s together/],
     [{ VolumeUp: { sending: { copies: 0 } } }, /copies is not a whole number from 1/],
     [{ VolumeUp: { sending: { heldPaceMs: -1 } } }, /heldPaceMs is not a number of milliseconds from 0/],
     [{ VolumeUp: { sending: { holdMs: -1 } } }, /holdMs is not a number of milliseconds from 0/],

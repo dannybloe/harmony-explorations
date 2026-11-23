@@ -307,15 +307,17 @@ Each of these is a way to write a configuration that the remote accepts and that
   wrong for a family that sends two code words per repetition. [Sending](../infrared/sending.md) has the
   rule[^s258].
 * **A class 1 record comes back whole from its carrier, its pointers and its durations word by word**: written
-  again from those, every class 1 record of 146 configurations gives its bytes back, 60000 of 60000, the byte at
-  `+0x00` zero and the on time half the period on each[^t-record-roundtrip]. **Two durations of one kind side by
-  side stay two**: a biphase code's two half cells of one kind, a bit's space beside the gap after the frame, and a
-  lead in beside the silence before it are words of their own, and joined into one interval and spelt again as
-  Logitech's compiler spells a block, 5774 of those records come back in other words, sending the same
-  rhythm[^t-record-roundtrip]. A class 5 record does not come back as durations, its blocks being bodies of
-  indices[^t-record-roundtrip]. **A code is more than one run of durations**: a held block on 47200 of the 60000
-  records, other than the first block from its first mark on 42622, a second pointer group on 2432 and a third block
-  on 513[^t-record-roundtrip].
+  again from those, every record of nine configurations of the Harmony One, 600, 650, 700, 300, 350 and 880 and
+  885 gives its bytes back, the byte at `+0x00` zero and the on time half the period on each[^t-record-roundtrip],
+  and so did every class 1 record of the 166 configurations counted on 23 November 2026, 67226 of
+  67226[^r-infrared-census]. **Two durations of one kind side by side stay two**: a biphase code's two half cells of
+  one kind, a bit's space beside the gap after the frame, and a lead in beside the silence before it are words of
+  their own, and joined into one interval and spelt again as Logitech's compiler spells a block, some records of six
+  of those nine configurations come back in other words, sending the same rhythm[^t-record-roundtrip], 6635 of the
+  67226 counted[^r-infrared-census]. A class 5 record does not come back as durations, its blocks being bodies of
+  indices[^t-record-roundtrip]. **A code is more than one run of durations**: of the 67226 counted, a held block on
+  52208, other than the first block from its first mark on 47069, a second pointer group on 2836 and a third block
+  on 519[^r-infrared-census].
 * **A carrier is written truncated**: a writer that rounds writes 27778 for 36 kHz where Logitech writes 27777,
   one byte per record different[^s92].
 * **A toggling code needs both pointer groups**, the code as stated first; written with one, every second press
@@ -342,6 +344,7 @@ Each of these is a way to write a configuration that the remote accepts and that
 [^s32]: Measured in configurations. [Section 32](../../docs/findings.md#s32)
 [^t-recordnumber]: Measured in configurations. [The test](../../packages/config/test/infrared/recordnumber.test.ts)
 [^t-record-roundtrip]: Measured in configurations. [The test](../../packages/config/test/infrared/recordroundtrip.test.ts)
+[^r-infrared-census]: Measured in configurations. Counted on 23 November 2026 by the census script `packages/config/bin/infraredcensus.ts` over every configuration collected for this project that parses, each once by the SHA-256 of its payload, 166 of them holding an infrared table and 68844 records between them; the collection grows, so the figures are of that moment and the script gives today's.
 [^s61]: Measured in configurations. [Section 61](../../docs/findings.md#s61)
 [^s86]: Measured in configurations. [Section 86](../../docs/findings.md#s86)
 [^s126]: Measured in configurations. [Section 126](../../docs/findings.md#s126)

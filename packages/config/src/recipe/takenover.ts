@@ -175,7 +175,8 @@ export interface TakenOver {
 /**
  * **Where one device's codes come from in the document**, counted over the codes the remote stored for it,
  * `TakeoverDevice.stored`: those the device chosen sends, those kept as the remote had them, and those neither, each of
- * which is a `code-not-kept`. The three add up to the codes stored.
+ * which is a `code-not-kept`. Where a device was chosen the three add up to the codes stored; where none was,
+ * `fromChosen` is `none-chosen` and `kept` and `notKept` add up to them.
  *
  * @privateRemarks
  * R83; decision 51.
@@ -183,7 +184,10 @@ export interface TakenOver {
 export interface TakenOverDevice {
   /** The remote's device, by its `TakeoverDevice.index`. */
   readonly device: number;
-  /** How many of its codes the device chosen sends; `none-chosen` where it was kept on its own codes alone. */
+  /**
+   * How many of its codes the device chosen sends; `none-chosen` where it was kept on its own codes alone, which counts
+   * no code, so `kept` and `notKept` are then every code stored.
+   */
   readonly fromChosen: number | 'none-chosen';
   readonly kept: number;
   readonly notKept: number;
@@ -437,6 +441,11 @@ const DIGIT_KEY = /^Number([0-9])$/;
 /** The word a command that switches its device to an input is named by, its input counted from 1 after it. */
 const INPUT_WORD = 'Input';
 
+/** The catalogue's words for a command that switches a device on, off, and either way. */
+const POWER_ON = 'PowerOn';
+const POWER_OFF = 'PowerOff';
+const POWER_TOGGLE = 'PowerToggle';
+
 /**
  * **The names a device kept on its own codes gives its power and inputs**, by the codes' places, from what the
  * configuration switches it with, `TakeoverDevice.power` and `inputs`: a code that alone puts it on one input is
@@ -459,7 +468,7 @@ function roleNames(device: TakeoverDevice): Map<number, string> {
     if (out.has(code)) continue;
     const on = device.power.on.includes(code);
     const off = device.power.off.includes(code);
-    out.set(code, on && off ? 'PowerToggle' : on ? 'PowerOn' : 'PowerOff');
+    out.set(code, on && off ? POWER_TOGGLE : on ? POWER_ON : POWER_OFF);
   }
 
   return out;
@@ -471,12 +480,18 @@ function roleNames(device: TakeoverDevice): Map<number, string> {
  * role, `roleNames`; the label the device's own screen draws for it, `TakeoverCode.label`, so a build draws it there
  * again rather than lay it on a key by its name; the word of a key that sends it, `wordsOfCodes`, which is also taken
  * over a label that may be that word drawn, `mayDraw`, since a screen breaks a name with a space where it has none; the
- * label of a screen entry that sends it; and `Code` and its place counted from 1 where it sits on none. Each name once
- * on the device, apart from `taken`, the device chosen's own names: a name met again takes a number after it.
+ * label of a screen entry that sends it; and `Code` and its place counted from 1 where it sits on none.
+ *
+ * **Each name once on the device without regard to case**, apart from `taken`, the device chosen's own names, also
+ * without regard to case: a name met again, `MENU` beside `Menu`, takes a number after it, `MENU 2`. A model may find a
+ * command by its name without regard to case, and then two names that differ only in case are one command, so a kept
+ * code would stand over a command of the device chosen or two kept codes would be refused.
  *
  * **A code stored twice is one command**, named from what names any of its copies: a build stores a command's code
  * again for each power step that sends it, the role reads the copy the power sends and a key the command's own, so
- * without this every build and takeover would add a command per power step and name the two apart.
+ * without this every build and takeover would add a command per power step and name the two apart. **One copy sent
+ * to switch the device on and another to switch it off is the toggle**, `PowerToggle`, as one copy sent both ways is,
+ * `roleNames`: the same code serves both.
  */
 function keptNames(
   device: TakeoverDevice,
@@ -494,22 +509,31 @@ function keptNames(
   }
 
   const out = new Map<number, string>();
-  const used = new Set(taken);
+  const used = new Set([...taken].map((one) => one.toLowerCase()));
 
   for (const codes of copies.values()) {
+
     const first = <T>(of: (code: number) => T | undefined): T | undefined => codes.map(of).find((one) => one !== undefined);
     const word = first((code) => words?.keys.get(code));
     const label = first((code) => device.stored[code]!.label);
     const drawn = label !== undefined && word !== undefined && mayDraw(label, word) ? word : label;
-    const name = first((code) => roles.get(code))
+
+    // A copy sent only to switch the device on beside one sent only to switch it off: the same code serves both.
+    const roleOfCopies = new Set(codes.map((code) => roles.get(code)));
+    const role = first((code) => roles.get(code));
+    const toggle = (role === POWER_ON || role === POWER_OFF) && roleOfCopies.has(POWER_ON) && roleOfCopies.has(POWER_OFF);
+
+    const name = (toggle ? POWER_TOGGLE : role)
       ?? drawn
       ?? word
       ?? first((code) => words?.entries.get(code))
       ?? `Code ${codes[0]! + 1}`;
+
     let free = name;
-    for (let count = 2; used.has(free); count += 1) free = `${name} ${count}`;
-    used.add(free);
+    for (let count = 2; used.has(free.toLowerCase()); count += 1) free = `${name} ${count}`;
+    used.add(free.toLowerCase());
     for (const code of codes) out.set(code, free);
+
   }
 
   return out;
@@ -526,8 +550,11 @@ const KEPT_ENTRY = CODE_FROM_A_CONFIGURATION;
  *
  * * **Its power** is the codes its power sends, `TakeoverDevice.power`, by their names: a toggle where the same codes
  *   switch it on and off, both lists otherwise, a code that also puts it on an input left out of them where any other
- *   remains, and `none` where the configuration switches it neither way, which a build of a compiled remote refuses as
- *   it refuses a catalogue device stating no power.
+ *   remains, and `none` where the configuration switches it neither way, as Logitech's compiles state a device with no
+ *   power variable. That is not a person's `alwaysOn`, a device never switched off that a start still switches on. A
+ *   build of a compiled remote composes every device with a power variable and refuses `none`, as it refuses a
+ *   catalogue device stating no power, and `recipe.check` lists that first, `devicePowerRefusals`; the Harmony Touch
+ *   builds it as a device whose power is by hand.
  * * **Its inputs** are stated where the configuration reaches each by one code: one command each where every input has
  *   its own, and a list stepped through by one command where every input is reached by the same. Any other way, or none
  *   at all, states no inputs, and an activity putting it on one is `input-not-named`.

@@ -102,11 +102,16 @@ import {
   type Takeover, type TakeoverChoices,
 } from '../../src/node.ts';
 import type { SequenceStepAnswer } from '../../src/recipe/toolkit.ts';
+import { carriedCatalogue } from '../../src/catalogue/carried.ts';
+import { TOUCH_MAPS } from '../../src/families/harmony-touch/recipemaps.ts';
 import { recordContentOf } from '../../src/recipe/record.ts';
 import {
   encodeOurRecord, HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE, handlerSets, irBlockLength, irCarrier, irGroupCount, irGroups, irHeaderPointers,
   keycodeNumbers, taggedList,
 } from '../../src/internal.ts';
+
+/** The account a Harmony Touch's documents are built for, the test setups' own. */
+const TOUCH_ACCOUNT = JSON.parse(readFileSync(new URL('../references/john-doe-account.json', import.meta.url), 'utf8')) as never;
 
 /** A choice's fit where it was checked, failing the test where the device had nothing to check it by. */
 function checked(fit: ChoiceFit | 'not-checked'): ChoiceFit {
@@ -567,6 +572,130 @@ test('a code that could not be kept is said to be: the device left out where not
 
 });
 
+/**
+ * The test setup taken over for `model` with the box chosen without its Teletext and its Info named `TELETEXT`, and the
+ * receiver kept on its own codes with two of them drawn `Zoom Menu` and `ZOOM MENU`: names that differ only in case,
+ * once beside a command of the device chosen and once between two codes kept.
+ */
+function keptBesideCase(model: RecipeModel) {
+
+  const { document, takeover } = taken('h650-test');
+  const box = asChoice(document.devices[3]!);
+  const renamed: CarriedDevice = {
+    ...box,
+    definition: {
+      ...box.definition,
+      commands: box.definition.commands
+        .filter((one) => one.name !== 'Teletext')
+        .map((one) => (one.name === 'Info' ? { ...one, name: 'TELETEXT' } : one)),
+    },
+  };
+  // The receiver's Speaker A and Speaker B, two codes no role names, drawn otherwise.
+  const drawn = new Map([[110, 'Zoom Menu'], [112, 'ZOOM MENU']]);
+  const altered: Takeover = {
+    ...takeover,
+    devices: takeover.devices.map((one) => (one.index !== 2 ? one : {
+      ...one,
+      stored: one.stored.map((code, at) => (drawn.has(at) ? { ...code, label: drawn.get(at)! } : code)),
+    })),
+  };
+
+  return finishTakeover(altered, {
+    model,
+    devices: document.devices.flatMap((device, index) => {
+      if (index === 2) return [];
+      return [{ device: index, chosen: index === 3 ? renamed : asChoice(device) }];
+    }),
+    activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
+  });
+
+}
+
+test('a code kept is named once on its device without regard to case: beside a command of the device chosen and beside another code kept, the second takes a number', () => {
+
+  const finished = keptBesideCase({ name: 'Harmony 650' });
+  const commandsOf = (name: string) => Object.keys(finished.document.devices.find((one) => one.name === name)!.commands ?? {});
+
+  // The box's Teletext beside its TELETEXT, the receiver's two drawn names beside each other.
+  assert.deepEqual(commandsOf('KPN'), ['Teletext 2']);
+  assert.deepEqual(commandsOf('Denon').filter((one) => one.toLowerCase().startsWith('zoom')), ['Zoom Menu', 'ZOOM MENU 2']);
+  assert.deepEqual(finished.devices.map((one) => [one.fromChosen, one.kept, one.notKept]), [
+    [65, 0, 0], [65, 0, 0], ['none-chosen', 120, 0], [40, 1, 0], [60, 0, 0], [12, 0, 0], [57, 0, 0],
+  ]);
+  assert.deepEqual(recipe.check(finished.document), []);
+
+});
+
+test('a Harmony Touch builds the names a takeover keeps apart in case as commands of their own, and its maps list a code held as pulses where its record writes it', () => {
+
+  const finished = keptBesideCase({ name: 'Harmony Touch', skin: 99 });
+  // A note stops nothing: which activity shows the favourites, which a takeover does not read.
+  const errors = (document: Recipe) => recipe.check(document).filter((one) => one.severity !== 'note');
+  assert.deepEqual(errors(finished.document), []);
+  const built = buildFromRecipe(finished.document, { builtAt: '2026-11-20T09:00:00', account: TOUCH_ACCOUNT, record: false });
+  assert.equal(built.kind, 'documents');
+
+  // Each device's commands as the documents write them, by the name the list gives the device.
+  const written = JSON.stringify((built as { documents: unknown }).documents);
+  for (const name of ['TELETEXT', 'Teletext 2', 'Zoom Menu', 'ZOOM MENU 2']) assert.ok(written.includes(`"Name":"${name}"`), name);
+
+  // The maps' list of the box's commands agrees with its record: a code held as pulses over the catalogue's command of
+  // its name in another case, after the catalogue's commands. The control is a held code named MUTE beside Mute.
+  const box = finished.document.devices.find((one) => one.name === 'KPN')!;
+  const mute: RecipeDevice = { ...box, commands: { ...box.commands, MUTE: box.commands!['Teletext 2']! } };
+  const listed = TOUCH_MAPS.commands(mute, carriedCatalogue({ ...finished.document, devices: [mute] })!).map((one) => one.name);
+  assert.deepEqual([listed.includes('Mute'), listed.slice(-2)], [false, ['Teletext 2', 'MUTE']]);
+
+  // Two codes held as pulses whose names differ only in case are listed by the check, as the record refuses them.
+  const twice: Recipe = {
+    ...finished.document,
+    devices: finished.document.devices.map((one) => (one.name !== 'KPN' ? one : {
+      ...one,
+      commands: { ...one.commands, 'TELETEXT 2': one.commands!['Teletext 2']! },
+    })),
+  };
+  assert.deepEqual(
+    errors(twice).map((one) => one.message),
+    ['KPN: two commands are named "Teletext 2" and "TELETEXT 2", which the engine keeps as one'],
+  );
+
+});
+
+test('a code stored twice, one copy sent to switch the device on and the other to switch it off, is its PowerToggle, and the device a toggle', skipUnless('h650_steps_config'), () => {
+
+  const takeover = beginTakeover(parse(payloadOf(require_('h650_steps_config'))));
+  const box = takeover.devices.find((one) => one.name === 'KPN')!;
+
+  // The box's one power code, sent both ways, stored a second time and that copy sent to switch it off. No compile in
+  // the lab stores a power code so; a build stores one copy per code the power sends.
+  const [code] = box.power.on;
+  const altered: Takeover = {
+    ...takeover,
+    devices: takeover.devices.map((one) => (one !== box ? one : {
+      ...one,
+      stored: [...one.stored, one.stored[code!]!],
+      power: { on: [code!], off: [one.stored.length] },
+    })),
+  };
+
+  const powerOf = (from: Takeover) => {
+    const finished = finishTakeover(from, { model: { name: 'Harmony 650' }, devices: [] });
+    const device = finished.document.devices.find((one) => one.name === 'KPN')!;
+    const commands = Object.keys(device.commands ?? {});
+    return [
+      (device.definition!.record as { power: unknown }).power,
+      commands.filter((one) => one.startsWith('Power')),
+      commands.length,
+    ];
+  };
+
+  // As the box's one copy sent both ways is: one command, the same count of commands.
+  const toggle = { type: 'toggle', toggle: ['PowerToggle'] };
+  assert.deepEqual(powerOf(takeover), [toggle, ['PowerToggle', 'Power Toggle'], 46]);
+  assert.deepEqual(powerOf(altered), [toggle, ['PowerToggle', 'Power Toggle'], 46]);
+
+});
+
 test('an input is named by its place in the chosen device, and said to be uncertain or not named where the chosen device lists otherwise', () => {
 
   const { document, takeover } = taken('h650-test');
@@ -912,7 +1041,7 @@ test('Logitech\'s compile of a Harmony One whose activity pauses and sends a com
 
 });
 
-test('Logitech\'s compile of a Harmony One with nine devices, every one kept on the codes the remote stored, gives a document of megabytes whose record of ours is 688 bytes, about which the check says nothing', needing(skipUnless('one_steps_config')), () => {
+test('Logitech\'s compile of a Harmony One with nine devices, every one kept on the codes the remote stored, gives a document ten times what a record holds, whose record of ours is 688 bytes, about which the check says nothing', needing(skipUnless('one_steps_config')), () => {
 
   const compiled = parse(payloadOf(require_('one_steps_config')));
   const finished = finishTakeover(beginTakeover(compiled), {
@@ -921,10 +1050,11 @@ test('Logitech\'s compile of a Harmony One with nine devices, every one kept on 
   });
   const { document } = finished;
 
-  // Nine devices, each kept on its own codes, so each carries every code as durations: the document is megabytes, far
-  // past any record a configuration could hold if it carried the document.
+  // Nine devices, each kept on its own codes, so each carries every code as durations, each run a flat list of
+  // microseconds: the document is over ten times the 65536 bytes a record holds, far past any record a configuration
+  // could hold if it carried the document.
   assert.deepEqual(document.devices.map((one) => one.definition?.source), Array(9).fill('configuration'));
-  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 3535471);
+  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 725501);
 
   // The record names the document and lists the devices and activities alone: a device kept on its own codes has no
   // catalogue entry to name, and the id and the checksum are of a fixed length, so the size is the same every run.
@@ -1179,15 +1309,15 @@ test('Logitech\'s compiles hold a device whose codes are stated in fields, or re
   assert.deepEqual([barco.fit.held, barco.fit.of, both(barco.device.numbers).length, both(barco.fit.missing)], [24, 30, 24, []]);
   assert.deepEqual([samsung.fit.held, samsung.fit.of, both(samsung.device.numbers).length, both(samsung.fit.missing)], [77, 80, 76, []]);
 
-  // Held under the family the code set states: each key's `Magnavox 13 Bit` reading is a number the code set's
-  // keycodes spell, and its `Philips 13 Bit` reading, the complement, is none.
-  const spelled = new Set(barco.chosen.definition.commands.flatMap((one) => keycodeNumbers(one.keycode)));
-  const halves = both(barco.device.numbers).map((key) => key.split('|').map((half) => spelled.has(half.split(':')[1]!)));
+  // Held under the family the code set states, on both devices: each key's `Magnavox 13 Bit` reading is a number the
+  // code set's keycodes spell, and its `Philips 13 Bit` reading, the complement, is none.
+  const halvesOf = (one: typeof barco) => {
+    const spelled = new Set(one.chosen.definition.commands.flatMap((command) => keycodeNumbers(command.keycode)));
+    const halves = both(one.device.numbers).map((key) => key.split('|').map((half) => spelled.has(half.split(':')[1]!)));
+    return [halves.filter((pair) => pair[0]).length, halves.filter((pair) => pair[1]).length];
+  };
 
-  assert.deepEqual(
-    [halves.filter((one) => one[0]).length, halves.filter((one) => one[1]).length],
-    [24, 0],
-  );
+  assert.deepEqual([halvesOf(barco), halvesOf(samsung)], [[24, 0], [76, 0]]);
 
   // The control: chosen as a device of another family, the Yamaha player, neither holds a key read both ways.
   const crossed = [

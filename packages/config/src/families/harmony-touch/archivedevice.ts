@@ -56,7 +56,7 @@ import type { CatalogueDevice, CatalogueSource } from '../../catalogue/catalogue
 import type { DeviceDriving, DeviceState, DriveStep } from '../../catalogue/driving.ts';
 import { fromFirstMark } from '../../infrared/irframe.ts';
 import { statedCode, statedProtocol } from '../../infrared/stated.ts';
-import type { RecipeLearnedCode } from '../../recipe/recipe.ts';
+import { pulsesOfRun, type BuildRefusal, type Recipe, type RecipeLearnedCode } from '../../recipe/recipe.ts';
 import { rawOfLearned } from './learned.ts';
 import { ComposeRefusal, isOwnId, OWN_IDS } from './compose.ts';
 import { definitionOfRow, isDefinitionRefusal, keyCodeText } from './definition.ts';
@@ -102,7 +102,54 @@ export interface ArchiveDeviceRequest {
  * R19; decision 51.
  */
 export function learnedRawOf(code: RecipeLearnedCode): string {
-  return rawOfLearned(fromFirstMark(code.learned), 1e9 / code.periodNs);
+  return rawOfLearned(fromFirstMark(pulsesOfRun(code.learned)), 1e9 / code.periodNs);
+}
+
+/**
+ * **A command's name as the Harmony Touch finds it, without regard to case**: its engine keeps a device's commands by
+ * their names in lower case, `reference/architectures/harmony-touch/devices-and-infrared.md`, so two names that differ
+ * only in case are one command there. So a code held as pulses stands over the catalogue's command of its name in any
+ * case, `MUTE` over `Mute`, and two codes held as pulses whose names differ only in case are one command twice, which
+ * the device's record refuses. The one statement of the rule, for the record, `deviceRecordOfArchive`, the maps' list of
+ * a device's commands, `TOUCH_MAPS.commands`, and the check, `touchHeldNameRefusals`, so the three agree.
+ */
+export function touchCommandKey(name: string): string {
+  return name.toLowerCase();
+}
+
+/**
+ * **The names of a document device's codes held as pulses that the Harmony Touch would keep as one**, each pair as the
+ * device's record refuses it, `deviceRecordOfArchive`, so `recipe.check` lists before a build what the build refuses.
+ *
+ * @privateRemarks
+ * R19; R78.
+ */
+export function touchHeldNameRefusals(recipe: Recipe): BuildRefusal[] {
+
+  const refused: BuildRefusal[] = [];
+
+  for (const device of recipe.devices) {
+
+    const seen = new Map<string, string>();
+
+    for (const [name, command] of Object.entries(device.commands ?? {})) {
+      if (command.code === undefined || !('learned' in command.code)) continue;
+      const before = seen.get(touchCommandKey(name));
+      if (before !== undefined) {
+        refused.push({
+          owner: { device: device.name },
+          code: 'invalid',
+          message: `${device.name}: two commands are named "${before}" and "${name}", which the engine keeps as one`,
+        });
+        continue;
+      }
+      seen.set(touchCommandKey(name), name);
+    }
+
+  }
+
+  return refused;
+
 }
 
 /** A record written from the archive: the device list's entry, and each definition its commands name, once. */
@@ -276,12 +323,12 @@ export function deviceRecordOfArchive(archive: CatalogueSource, request: Archive
 
   const folded = new Map<string, string>();
   // A command of the catalogue's a code held as pulses stands over is written as that code alone, below.
-  const own = new Set(Object.keys(request.learned ?? {}).map((name) => name.toLowerCase()));
-  const commands: Command[] = archive.commands(found.codeset).filter((c) => !own.has(c.name.toLowerCase())).map((c) => {
+  const own = new Set(Object.keys(request.learned ?? {}).map(touchCommandKey));
+  const commands: Command[] = archive.commands(found.codeset).filter((c) => !own.has(touchCommandKey(c.name))).map((c) => {
     const where = `${entry} ${c.name}`;
-    const before = folded.get(c.name.toLowerCase());
+    const before = folded.get(touchCommandKey(c.name));
     if (before !== undefined) throw new ComposeRefusal(`${entry}: two commands are named "${before}" and "${c.name}", which the engine keeps as one`);
-    folded.set(c.name.toLowerCase(), c.name);
+    folded.set(touchCommandKey(c.name), c.name);
     const code = statedCode(c.keycode);
     if (code === undefined) throw new ComposeRefusal(`${where}: its keycode does not read as a family and numbers`);
     const definition = definitionOf(code.family, where);
@@ -294,15 +341,15 @@ export function deviceRecordOfArchive(archive: CatalogueSource, request: Archive
 
   // The codes held as pulses, each a raw code with no key code, after the catalogue's commands.
   for (const [name, code] of Object.entries(request.learned ?? {})) {
-    const before = folded.get(name.toLowerCase());
+    const before = folded.get(touchCommandKey(name));
     if (before !== undefined) throw new ComposeRefusal(`${entry}: two commands are named "${before}" and "${name}", which the engine keeps as one`);
-    folded.set(name.toLowerCase(), name);
+    folded.set(touchCommandKey(name), name);
     commands.push({ Name: name, KeyCode: null, ProtocolId: null, TransportType: INFRARED, Raw: learnedRawOf(code) });
   }
 
   const driving = archive.driving(slug, file);
   const t = driving.timing;
-  const spell: Spelling = (name) => folded.get(name.toLowerCase()) ?? name;
+  const spell: Spelling = (name) => folded.get(touchCommandKey(name)) ?? name;
   const record: DeviceWithFeatures = {
     Device: {
       'Id-': id,

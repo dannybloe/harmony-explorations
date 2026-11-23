@@ -3342,14 +3342,14 @@ or nothing.
 
 ```ts
 interface RecipeLearnedCode {
-  readonly learned: readonly Pulse[];
+  readonly learned: readonly number[];
   readonly periodNs: number;
-  readonly held?: readonly Pulse[];
-  readonly release?: readonly Pulse[];
+  readonly held?: readonly number[];
+  readonly release?: readonly number[];
   readonly toggled?: {
-    readonly learned: readonly Pulse[];
-    readonly held?: readonly Pulse[];
-    readonly release?: readonly Pulse[];
+    readonly learned: readonly number[];
+    readonly held?: readonly number[];
+    readonly release?: readonly number[];
   };
   readonly source?: string;
 }
@@ -3361,6 +3361,12 @@ remote takes, the first run and a carrier, and the form a code a takeover keeps 
 
 * `learned`, the first run, what a press sends once, from its first duration: a silence in front of the first flash
   included where the code has one.
+* **A run is one flat list of whole numbers, microseconds, alternating flash and pause**, starting with a flash:
+  `[9000, 4500, 560, 560]` is a flash of 9000, a pause of 4500, a flash and a pause of 560 each. A run that starts
+  with a pause starts with 0, a flash of no length, `[0, 50000, 9000, 4500]`. **Two durations of one kind side by
+  side, which a stored record can hold, have a 0 between them**, a duration of the other kind of no length:
+  `[560, 560, 0, 560]` is a flash and two pauses of 560 in a row. A 0 stands nowhere else, so a run has one
+  spelling, and the reader refuses any other with its place.
 * `periodNs`, the carrier as its period in nanoseconds, `floor(1e9 / hertz)`, as every compiled remote stores it,
   so a kept code's carrier comes back to the nanosecond, [`reference/config-format/infrared-records.md`](../../config-format/infrared-records.md), "The carrier".
 * `held`, what is sent again and again while the key stays down, and `release`, what is sent when it comes up,
@@ -3372,8 +3378,6 @@ remote takes, the first run and a carrier, and the form a code a takeover keeps 
 
 **Every run is kept as the durations were given, never joined**: two durations of one kind side by side stay two,
 since a remote stores some codes so, and a code joined comes back in other words.
-
-Uses [`Pulse`](#pulse).
 
 ### `RecipeModel`
 
@@ -4278,7 +4282,10 @@ Uses [`Recipe`](#recipe), [`TakeoverLeft`](#takeoverleft), [`TakenOverDevice`](#
 interface TakenOverDevice {
   /** The remote's device, by its `TakeoverDevice.index`. */
   readonly device: number;
-  /** How many of its codes the device chosen sends; `none-chosen` where it was kept on its own codes alone. */
+  /**
+   * How many of its codes the device chosen sends; `none-chosen` where it was kept on its own codes alone, which counts
+   * no code, so `kept` and `notKept` are then every code stored.
+   */
   readonly fromChosen: number | 'none-chosen';
   readonly kept: number;
   readonly notKept: number;
@@ -4287,7 +4294,8 @@ interface TakenOverDevice {
 
 **Where one device's codes come from in the document**, counted over the codes the remote stored for it,
 [`TakeoverDevice.stored`](#takeoverdevice): those the device chosen sends, those kept as the remote had them, and those neither, each of
-which is a `code-not-kept`. The three add up to the codes stored.
+which is a `code-not-kept`. Where a device was chosen the three add up to the codes stored; where none was,
+`fromChosen` is `none-chosen` and `kept` and `notKept` add up to them.
 
 ### `Takeover`
 

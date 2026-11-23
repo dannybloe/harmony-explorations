@@ -612,7 +612,7 @@ test('on both references one command\'s code and tuning are set, answered, and p
     assert.deepEqual(recipe.setDeviceCommand(own, 'd1', 'VolumeUp', { sending: { copies: 'default' } }).document.devices[0]!.commands, { VolumeUp: { code: { keycode: 'NEC1:4:0:12' }, sending: { leadInMs: 40 } } }, model);
     assert.deepEqual(recipe.setDeviceCommand(own, 'd1', 'VolumeUp', 'original').document, document, model);
     // A command the definition lacks is added by a code, used, and taken away, the key using it settled.
-    const added = recipe.setDeviceCommand(document, 'd1', 'Kids', { code: { learned: [{ mark: true, us: 9000 }, { mark: false, us: 4500 }], periodNs: 26315 } }).document;
+    const added = recipe.setDeviceCommand(document, 'd1', 'Kids', { code: { learned: [9000, 4500], periodNs: 26315 } }).document;
     const kids = {
       name: 'Kids',
       changed: true,
@@ -721,7 +721,7 @@ test('on the One a command of the definition taken away settles every place that
 function oneKidsEverywhere(): Recipe {
 
   const kids = { device: 'd4', command: 'Kids' } as const;
-  const learned = [{ mark: true, us: 9000 }, { mark: false, us: 4500 }];
+  const learned = [9000, 4500];
   const on = [{ kind: 'send', command: 'Kids' }, { kind: 'wait', ms: 500 }] as const;
   const mixed = {
     name: 'Mixed',

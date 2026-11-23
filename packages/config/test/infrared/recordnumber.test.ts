@@ -52,20 +52,15 @@
  * Yamaha DVD-S501's code set holds, 44 of 44, and a Barco 6300's and a Samsung TV's codes, which the two 13 bit
  * families read both ways, are held by the chosen device under its own family, `takeover.test.ts`.
  *
- * **Measured outside the suite**, since the lab moves: over the lab's registered image table, `IMAGES` in
- * `packages/lab`, every image present that parses as a container and holds an infrared table, each container once by
- * the SHA-256 of its bytes, 146 containers and 60961 records. 60598 read, 59514 as one number, 815 as fields and 269
- * as both readings of the two 13 bit families. Of those, 58197 read by the frame reader or by one biphase copy whose
- * half cells `biphaseFrames` takes; the other 2401 are every one of the 961 records of the Harmony 525, 515 and 555
- * configurations, 507 `Microsoft 36 Bit` and `Microsoft 29 Bit` records, 765 of the long toggle family, `Philips
- * RC5Ex` and `Philips 16 Bit LongToggle`, and 168 class 1 records of the two 13 bit families. With the archive
- * checkout's code index built with the same keys, of the 1896 new keys of the 37 device groups that gained one, each
- * counted once per group, 1852 are in the code set holding most of the group's keys; the rest are numbers other code
- * sets hold, but for seven keys of one harvested Philips television that no code set holds.
+ * **Measured outside the suite**, since the lab moves, by `bin/infraredcensus.ts`, `make infrared-census`, over the
+ * lab's registered image table, `IMAGES` in `packages/lab`, every image present whose payload parses as a container
+ * and holds an infrared table, each container once by the SHA-256 of its payload. On 23 November 2026 that was 166
+ * containers and 68844 records, of which 68365 read: 66920 as one number, 1075 as fields and 370 as both readings of
+ * the two 13 bit families. Every one of the 1618 records of the Harmony 525, 515 and 555 configurations reads.
  *
- * **What still reads no way**, measured the same way: 363 records of rhythms no row reads, among them a pulse width
- * code of 388 and 1165 microseconds on a Harmony 885 and a code of 4000 and 4500 microseconds on the Harmony 650;
- * none is of the families above.
+ * **What still reads no way**, measured the same way: 479 records, of rhythms no row reads, among them a pulse width
+ * code of 388 and 1165 microseconds on a Harmony 885 and a code of 4000 and 4500 microseconds on the Harmony 650.
+ * The figures are of that moment; the script gives today's, and this test asserts the configurations below.
  *
  * **Sources**: `reference/infrared/frames.md`, `sending.md` and `reference/config-format/infrared-records.md`, the
  * archive's protocol definitions of the families named above, and the archive sections on biphase reading, 162 and 266.
@@ -422,7 +417,7 @@ for (const [name, expected] of CENSUS) {
   });
 }
 
-test('h525_config: a class 5 body read as a duration block is three words and no code, and spelled out through its symbol table is a Panasonic code', skipUnless('h525_config'), () => {
+test('h525_config: a class 5 body read as a duration block is three words and no code, and spelled out through its symbol table is 323 words that read as one number', skipUnless('h525_config'), () => {
 
   const c = parse(payloadOf(require_('h525_config')));
   const first = irGroups(c)![1]!.addresses[0]!;

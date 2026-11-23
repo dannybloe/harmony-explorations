@@ -228,7 +228,10 @@ has fields.
 Nothing in a configuration says which of a device's ninety codes is volume up: the record carries
 durations and the action list carries an index. Logitech's device catalogue states a name beside every
 code, and a device group is identified in it by the **numbers its records decode to**, which works
-because 105006 distinct numbers cover 2087266 commands.[^s229] Over the configurations measured, 36 of
+because a number is specific: in the catalogue as section 229 measured it, 104938 distinct numbers
+covered 2067863 commands.[^s229] This quoted 105006 numbers over 2087266 commands, a count of a later
+edition of the catalogue, under the same footnote, until the index came to key a code stated in several
+fields by its fields together, which no longer counts single numbers. Over the configurations measured, 36 of
 38 device groups identify, 31 of them on every number they send, and 537 of 598 button bindings get a
 command name; on two configurations Logitech compiled for chosen devices every binding does, 70 of 70 and
 78 of 78.[^s229b]

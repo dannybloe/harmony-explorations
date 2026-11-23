@@ -181,8 +181,10 @@ Every number any keycode in the archive states, and which codesets state it.
 **This is a full pass over 54610 files and about eight seconds**, which is why it is one call a caller
 makes deliberately and holds on to. It exists for one job: a configuration numbers its codes and names
 none of them, so the way to find out what a device in a config **is** is to look up the numbers it
-sends. That works because a number is specific: 105006 distinct numbers over 2087266 commands. A code stated in
-several fields is indexed by its fields together, as `keycodeNumbers` writes them.
+sends. That works because a number is specific, the archive holding about one distinct number for every twenty
+commands on the release measured in [`reference/infrared/families.md`](../../infrared/families.md), "Naming the commands a configuration sends". A
+code stated in several fields is indexed by its fields together, as `keycodeNumbers` writes them, so the index
+holds more keys than a count of single numbers did.
 
 The keycodes are matched with a regular expression rather than parsed, deliberately. Parsing means
 materialising the rendered waveforms, which are 95% of the bytes and which nothing here wants, and the

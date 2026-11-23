@@ -35,6 +35,7 @@
  * name keeps its path: `donorinfrared.ts`, a donor device's infrared composed from the catalogue, and
  * `cataloguecodes.ts`, a catalogue command's code as the blocks a press sends.
  */
+import { ArchiveError } from '../catalogue/archive.ts';
 import type { CatalogueCommand, CatalogueDevice, CatalogueSource } from '../catalogue/catalogue.ts';
 import type { DeviceDriving } from '../catalogue/driving.ts';
 import { type Container, parse } from '../container/gspm.ts';
@@ -46,7 +47,7 @@ import { nameOfLabel } from '../shared/core.ts';
 import { type ComposeDevice, deviceRecords } from '../shared/devices.ts';
 import { commandRecordRefusal, type ComposeLearned } from '../shared/infrared.ts';
 import type { Pulse } from '../infrared/irframe.ts';
-import type { RecipeDevice } from '../recipe/recipe.ts';
+import { pulsesOfRun, type RecipeDevice } from '../recipe/recipe.ts';
 import {
   archiveProtocolsByName, catalogueCode, catalogueCommandBlocks, cataloguePressRepeats, catalogueToggledCode,
 } from './cataloguecodes.ts';
@@ -157,10 +158,11 @@ export function learnedCodesOf(device: RecipeDevice): Readonly<Record<string, Co
   for (const [name, command] of Object.entries(device.commands ?? {})) {
     const code = command.code;
     if (code === undefined || !('learned' in code)) continue;
-    const runs = (group: { readonly learned: readonly Pulse[]; readonly held?: readonly Pulse[]; readonly release?: readonly Pulse[] }) => ({
-      once: group.learned,
-      ...(group.held === undefined ? {} : { held: group.held }),
-      ...(group.release === undefined ? {} : { release: group.release }),
+    // Each run as the durations it alternates, `pulsesOfRun`, word for word as a block stores them.
+    const runs = (group: { readonly learned: readonly number[]; readonly held?: readonly number[]; readonly release?: readonly number[] }) => ({
+      once: pulsesOfRun(group.learned),
+      ...(group.held === undefined ? {} : { held: pulsesOfRun(group.held) }),
+      ...(group.release === undefined ? {} : { release: pulsesOfRun(group.release) }),
     });
     out[name] = {
       periodNs: code.periodNs,
@@ -426,6 +428,42 @@ function tunedPower(
     powerOn: steps(power.powerOn, power.onCommands),
     powerOff: steps(power.powerOff, power.offCommands),
   };
+
+}
+
+/**
+ * **Why the composer refuses a catalogue device's power**, in the words it refuses it with, or undefined where it takes
+ * it: the device's power and delays as the catalogue states them, its codes held as pulses among its commands,
+ * `catalogueDevicePower`, run and thrown away. A power no compile here shows composed, `none` among them, a device the
+ * configuration switches neither on nor off, is one. Undefined too where the device cannot be read, which the build
+ * refuses on first. Asked by the check of a document before a build, `devicePowerRefusals` in `shared/setup.ts`, so a
+ * document refused there is one the build refuses. Generic: every family that composes catalogue devices through this
+ * module makes each a power variable from these steps.
+ *
+ * @privateRemarks
+ * R14; R78.
+ */
+export function cataloguePowerRefusal(
+  archive: CatalogueSource,
+  device: { readonly manufacturer: string; readonly model: string },
+  learned?: Readonly<Record<string, ComposeLearned>>,
+): string | undefined {
+
+  let codes: CatalogueCodes;
+  try {
+    codes = catalogueCodes(archive, device.manufacturer, device.model, learned);
+  } catch (error) {
+    if (error instanceof ArchiveError || error instanceof ComposeError) return undefined;
+    throw error;
+  }
+
+  try {
+    catalogueDevicePower(codes.driving, (one) => codes.byName.get(one));
+    return undefined;
+  } catch (error) {
+    if (error instanceof ComposeError) return error.message;
+    throw error;
+  }
 
 }
 

@@ -19,25 +19,27 @@
  * one before it. The lamp does the same either way, so a reader of the rhythm joins them, `mergedIntervals`; but
  * joined and spelt again as the generator spells a block, `compiledBlockWords`, they come back as one word where the
  * record held two. So a code kept to be written again keeps its durations as the words state them, and the joined
- * form is this test's control: on the compiles where any record holds such a pair, it fails exactly there.
+ * form is this test's control: on the compiles where any record holds such a pair, it fails exactly there. **A
+ * document states a run as one flat list of microseconds, a flash and a pause in turn**, `RecipeLearnedCode`, and two
+ * of one kind side by side with a 0 between them, so the pair survives the document too: the last test holds that on
+ * every such record of one compile, each run read back through `pulsesOfRun` giving the block's bytes.
  *
  * **Class 5 is not a duration stream.** A Harmony 525, 515 or 555 record's pointers name bodies of indices into a
  * shared table of pulse blocks, so its blocks read as durations are not its code, and the writer writes class 1 only.
  * Its code spelt out, `irSentWords`, is a rhythm a class 1 record could send, never the same stored bytes; none of the
  * three is a model of the first release.
  *
- * **Measured outside the suite**, since the lab moves: over the lab's registered image table, `IMAGES` in
- * `packages/lab`, every image present that parses as a container and holds an infrared table, each container once by
- * the SHA-256 of its bytes, 146 containers and 60961 records. Every one of the 60000 class 1 records gives its bytes
- * back, header and blocks: 21921 of the Harmony One, 30719 of the 600, 650 and 700, 602 of the 300 and 350, 5858 of
- * the 880, 885 and 785, 900 of the 890 and 895. The other 961 are every record of the Harmony 525, 515 and 555, class
- * 5. Joined and spelt again, 54226 of the 60000 come back; the other 5774 each hold two durations of one kind side by
- * side as above: 2054 Harmony One records, 1726 of the 600, 650 and 700, 267 of the 300 and 350 and 1727 of the 880,
- * 885 and 785.
- *
- * **What the records hold beyond one train of pulses**, the same population: a held block on 47200 of the class 1
- * records, differing from the first block from its first flash on 42622 of them; a second pointer group, a toggling
- * code, on 2432; a third block on 513. So a code kept whole is its carrier and, per group, up to three trains.
+ * **Measured outside the suite**, since the lab moves, by `bin/infraredcensus.ts`, `make infrared-census`, over the
+ * lab's registered image table, `IMAGES` in `packages/lab`, every image present whose payload parses as a container
+ * and holds an infrared table, each container once by the SHA-256 of its payload. On 23 November 2026 that was 166
+ * containers and 68844 records: every one of the 67226 class 1 records comes back word by word, by the takeover's own
+ * judgement, `keptCode`; the other 1618 are every record of the Harmony 525, 515 and 555, class 5. Joined and spelt
+ * again, 6635 of the 67226 come back in other words, each holding two durations of one kind side by side as above,
+ * on the Harmony One, the 600, 650 and 700, the 300 and 350 and the 880, 885 and 785; none of the 890 and 895's. Of
+ * the 67226, a held block on 52208, differing from the first block from its first flash on 47069; a second pointer
+ * group, a toggling code, on 2836; a third block on 519. So a code kept whole is its carrier and, per group, up to
+ * three trains. The figures are of that moment; the script gives today's, and this test asserts the configurations
+ * below.
  *
  * **Sources**: `reference/config-format/infrared-records.md`, `reference/infrared/sending.md`, "How Logitech's
  * compiler spells a block", and the archive sections 61, 82, 92 and 174. Logitech's client compiles nothing on the
@@ -70,6 +72,8 @@ import {
 import { pulsesOfWords } from '../../src/infrared/irda.ts';
 import { mergedIntervals, type Pulse } from '../../src/infrared/irframe.ts';
 import { compiledBlockWords } from '../../src/shared/infrared.ts';
+import { pulsesOfRun } from '../../src/recipe/recipe.ts';
+import { keptCode } from '../../src/recipe/takeover.ts';
 
 /** The bytes of a container from `address` on, `length` of them. */
 function stored(c: Container, address: number, length: number): Uint8Array {
@@ -181,5 +185,37 @@ test('a record whose block is written otherwise does not come back', skipUnless(
     : one)));
 
   assert.deepEqual([comesBack(c, first, asStored), comesBack(c, first, shifted)], [true, false]);
+
+});
+
+test('one_config: a record holding two durations of one kind side by side is kept with a 0 between them in its run, and the run gives its bytes back', skipUnless('one_config'), () => {
+
+  const c = parse(payloadOf(require_('one_config')));
+
+  // The records that come back word by word and not joined: each holds two durations of one kind side by side.
+  const paired = records(c).filter((address) => comesBack(c, address, asStored) && !comesBack(c, address, asJoined));
+
+  // Each kept as a document states it, its runs in the order of its pointers, and every run a 0 inside it, a 0 after
+  // the first entry, where two durations of one kind stand side by side.
+  const runsOf = (address: number) => {
+    const code = keptCode(c, address)!;
+    const group = (one: { learned: readonly number[]; held?: readonly number[]; release?: readonly number[] }) => [
+      one.learned,
+      one.held,
+      one.release,
+    ];
+    return [...group(code), ...(code.toggled === undefined ? [] : group(code.toggled))];
+  };
+  const inside = paired.filter((address) => runsOf(address).some((run) => run !== undefined && run.indexOf(0, 1) > 0));
+
+  // Every block written again from the run read back gives the stored bytes, the two durations two words again.
+  const back = paired.filter((address) => irHeaderPointers(c, address).every((pointer, at) => {
+    if (pointer === 0) return true;
+    const run = runsOf(address)[at]!;
+    const words = irBlockWords(c, pointer)!;
+    return sameBytes(stored(c, pointer, 2 * words.length), asStored(pulsesOfRun(run)));
+  }));
+
+  assert.deepEqual([paired.length, inside.length, back.length], [60, 60, 60]);
 
 });

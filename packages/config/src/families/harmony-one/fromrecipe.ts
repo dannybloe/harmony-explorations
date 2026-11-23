@@ -16,7 +16,13 @@ import { withStatedSkin } from '../../assembly/frame.ts';
 import { parse, type Container } from '../../container/gspm.ts';
 import { recipeToBuild, type Recipe } from '../../recipe/recipe.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
-import { activityStepRefusals, commandSendingRefusals, composeSetup, sequenceRefusals } from '../../shared/setup.ts';
+import {
+  activityStepRefusals,
+  commandSendingRefusals,
+  composeSetup,
+  devicePowerRefusals,
+  sequenceRefusals,
+} from '../../shared/setup.ts';
 import { ComposeError } from '../../support/refusal.ts';
 import type { RecipeSources } from '../family.ts';
 import { oneStartTitleRefusal } from './activityscreen.ts';
@@ -61,6 +67,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // A tuning of how a command is sent the composer cannot build, in the words `check` lists it with, R89.
   const sending = commandSendingRefusals(recipe, sources.archive, { buildsSending: ONE_SENDING, sends: ONE_SENDS })[0];
   if (sending !== undefined) throw new ComposeError(sending.message);
+  // A device's power the composer does not take, a device switched neither on nor off among them, in the words `check`
+  // lists it with.
+  const power = devicePowerRefusals(recipe, sources.archive)[0];
+  if (power !== undefined) throw new ComposeError(power.message);
   const donor = buildEmptyOneConfiguration({ skin, builtAt: sources.builtAt, blend: false, choices });
   // Handed to the composer as the printing it is laid out as, which the composer holds to the skins it was run on.
   return composeSetup(asLaidOut(recipe, skin), {

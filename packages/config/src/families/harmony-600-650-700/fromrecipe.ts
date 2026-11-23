@@ -18,7 +18,13 @@ import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/reci
 import type { RecipeSources } from '../family.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { itemsDrawingName, type DeviceScreenItem } from '../../compose/activityroles.ts';
-import { activityStepRefusals, commandSendingRefusals, deviceScreenOf, sequenceRefusals } from '../../shared/setup.ts';
+import {
+  activityStepRefusals,
+  commandSendingRefusals,
+  devicePowerRefusals,
+  deviceScreenOf,
+  sequenceRefusals,
+} from '../../shared/setup.ts';
 import { FOUR_SLOT_START } from './start.ts';
 import { ComposeError } from '../../shared/core.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
@@ -84,6 +90,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // the words `check` lists it with, R89.
   const sending = commandSendingRefusals(recipe, sources.archive, { buildsSending: FOUR_SLOT_SENDING, sends: FOUR_SLOT_SENDS })[0];
   if (sending !== undefined) throw new ComposeError(sending.message);
+  // A device's power the composer does not take, a device switched neither on nor off among them, in the words `check`
+  // lists it with.
+  const power = devicePowerRefusals(recipe, sources.archive)[0];
+  if (power !== undefined) throw new ComposeError(power.message);
 
   const donor = buildEmptyFourSlotConfiguration({
     skin, builtAt: sources.builtAt, choices: { ...choices, blendLetters: false },

@@ -87,7 +87,7 @@ import { pulsesOfWords } from '../infrared/irda.ts';
 import type { Pulse } from '../infrared/irframe.ts';
 import { learnedBlock } from '../shared/infrared.ts';
 import { sameBytes } from '../support/bytes.ts';
-import { CODE_FROM_A_CONFIGURATION, type RecipeLearnedCode } from './recipe.ts';
+import { CODE_FROM_A_CONFIGURATION, runOfPulses, type RecipeLearnedCode } from './recipe.ts';
 import { keycodeKeys, recordKey } from '../infrared/stated.ts';
 import { SEND_INFRARED } from '../inventory/instructions.ts';
 import { activities, devices, type InfraredCode, infraredCodesPerList } from '../inventory/inventory.ts';
@@ -765,12 +765,13 @@ function ownLabels(c: Container, group: number, codesOfList: ReadonlyMap<number,
  * period, every block's words a duration from 1, and every block and the header coming back as the same bytes written
  * again from the runs and the carrier, `learnedBlock` and `irBuildRecord`, the writing every build of the code goes
  * through. A class 5 record is never kept, its blocks being bodies of indices,
- * `reference/config-format/infrared-records.md`, "For a writer".
+ * `reference/config-format/infrared-records.md`, "For a writer". Exported for the count of the lab's records that come
+ * back whole, `bin/infraredcensus.ts`, so the count is this judgement and not a copy of it; on no entry.
  *
  * @privateRemarks
  * Decision 51; decision 11.
  */
-function keptCode(c: Container, address: number): RecipeLearnedCode | undefined {
+export function keptCode(c: Container, address: number): RecipeLearnedCode | undefined {
 
   if (irClass(c, address) !== IR_CLASS_STREAM) return undefined;
 
@@ -802,17 +803,18 @@ function keptCode(c: Container, address: number): RecipeLearnedCode | undefined 
     return sameBytes(c.blob.subarray(from, from + 2 * words.length), learnedBlock(pulses)) ? pulses : undefined;
   };
 
-  const groups: { learned: Pulse[]; held?: Pulse[]; release?: Pulse[] }[] = [];
+  const groups: { learned: number[]; held?: number[]; release?: number[] }[] = [];
   for (let group = 0; group < groupCount; group += 1) {
     const [once = 0, held = 0, release = 0] = pointers.slice(IR_POINTERS_PER_GROUP * group, IR_POINTERS_PER_GROUP * (group + 1));
     const first = once === 0 ? undefined : run(once);
     const repeat = held === 0 ? undefined : run(held);
     const last = release === 0 ? undefined : run(release);
     if (first === undefined || (held !== 0 && repeat === undefined) || (release !== 0 && last === undefined)) return undefined;
+    // Each run in the document's form, the durations word for word, `runOfPulses`.
     groups.push({
-      learned: first,
-      ...(repeat === undefined ? {} : { held: repeat }),
-      ...(last === undefined ? {} : { release: last }),
+      learned: runOfPulses(first),
+      ...(repeat === undefined ? {} : { held: runOfPulses(repeat) }),
+      ...(last === undefined ? {} : { release: runOfPulses(last) }),
     });
   }
 

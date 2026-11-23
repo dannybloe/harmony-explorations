@@ -1247,6 +1247,12 @@ make composecensus which of the archive's commands the catalogue composer writes
                    name cannot read and how many of them write, section 359. It prints the two classes
                    of section 361 too, a family spelt otherwise than its definition and a code the
                    family's whole table block does not take, and how many of each write now
+make infrared-census  the infrared records of the lab's configurations counted, each container once by the
+                   SHA-256 of its payload: how each record reads, whether it comes back whole written again and
+                   joined, what a kept code holds beyond one run, and the takeover's devices with few numbers.
+                   The one source of the lab wide totals the documents quote, each quoted with its moment, since
+                   the lab gains images; no test asserts one. Needs the lab, no network, a minute or so. Not in
+                   `make all`. INFRARED_CENSUS_ARGS=--detail for each total per architecture
 make analyze       ask Logitech's own analyser what a code in the corpus is and compare it with ours,
                    which is the only second opinion available on `irframe.ts` for a code no calibration
                    account generated. Needs HARMONY_LOGITECH_EMAIL and HARMONY_LOGITECH_PASSWORD and

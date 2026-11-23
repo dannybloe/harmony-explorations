@@ -6,6 +6,7 @@ import type { Family } from '../family.ts';
 import {
   activityStepRefusals,
   commandSendingRefusals,
+  devicePowerRefusals,
   screenFamilyRefusals,
   sequenceRefusals,
 } from '../../shared/setup.ts';
@@ -107,6 +108,8 @@ export const ONE: Family<OneChoices> = {
     ...activityStepRefusals(recipe, { sends: ONE_SENDS, activityStart: ONE_START }),
     // How a command is sent, a value the composer cannot build on the command's code, as `oneFromRecipe` refuses it.
     ...commandSendingRefusals(recipe, catalogue, { buildsSending: ONE_SENDING, sends: ONE_SENDS }),
+    // A device's power the composer does not take, as `oneFromRecipe` refuses it.
+    ...devicePowerRefusals(recipe, catalogue),
   ],
   // The document's choices with the members its settings set. Composing keeps every value a setting takes, since a
   // donor of Logitech's carries the tour and the Assistant; the build from a document judges first, `oneFromRecipe`.

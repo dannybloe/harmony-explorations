@@ -36,7 +36,7 @@ JAVA_21 ?= /opt/homebrew/opt/openjdk@21
 
 export PYTHONPATH := $(SRC):$(TESTS)
 
-.PHONY: help site site-offline test test-project test-rails test-archive test-nolab test-partial test-verbose lint pyright prose facts facts-write corpus lab-check lab-progress ghidra ts ts-test ts-test-all ts-typecheck audit hooks golden golden-write bench probe remotes watch-keys watch-columns coverage emit reading growth text render page activities devices alphabets oxanium-alphabet silhouettes key-reader remote-reference remote-reference-write requirements requirements-write api-reference api-reference-write sdk-diagrams sdk-diagrams-write all full release-pack release-check clean protocols segmentlengths prontocheck composecensus catalogue catalogue-raw archive-sample archive-measure emitcheck myharmony-model model-pdf model-diagram model-activity model-cluster
+.PHONY: help site site-offline test test-project test-rails test-archive test-nolab test-partial test-verbose lint pyright prose facts facts-write corpus lab-check lab-progress ghidra ts ts-test ts-test-all ts-typecheck audit hooks golden golden-write bench probe remotes watch-keys watch-columns coverage emit reading growth text render page activities devices alphabets oxanium-alphabet silhouettes key-reader remote-reference remote-reference-write requirements requirements-write api-reference api-reference-write sdk-diagrams sdk-diagrams-write all full release-pack release-check clean protocols segmentlengths prontocheck composecensus infrared-census catalogue catalogue-raw archive-sample archive-measure emitcheck myharmony-model model-pdf model-diagram model-activity model-cluster
 
 BENCH_PORT ?= 8731
 
@@ -82,6 +82,7 @@ help:
 	@echo "archive-measure  run the measurements over the whole infrared archive, which the tests do not"
 	@echo "prontocheck  our waveforms against the archive's renderings of two million commands"
 	@echo "composecensus  which archive commands the catalogue composer writes, and why it refuses the rest"
+	@echo "infrared-census  the lab's infrared records counted: how each reads, comes back written again, and what it holds"
 	@echo "devices      which devices a config drives, and what each one is called"
 	@echo "alphabets    regenerate the glyph shape table; ALPHABETS_ARGS=--write"
 	@echo "oxanium-alphabet  check our letters' alphabet against the font; OXANIUM_ALPHABET_ARGS=--write"
@@ -348,6 +349,12 @@ prontocheck:
 # Needs the archive checkout, no lab and no network; about forty seconds, so not in `make all`.
 composecensus:
 	@node packages/config/bin/composecensus.ts
+
+# The infrared records of every configuration the lab's image table holds, counted: how each reads, whether it comes
+# back whole written again, and what it holds beyond one run. The one source of the lab wide totals the documents
+# quote, each with its moment, since the lab gains images. Needs the lab, no network, not in `make all`.
+infrared-census:
+	@node packages/config/bin/infraredcensus.ts $(INFRARED_CENSUS_ARGS)
 
 # What Logitech's device catalogue says about the devices our own configurations drive, section 229:
 # identify every corpus device group from the numbers it sends, then name every button send out of that

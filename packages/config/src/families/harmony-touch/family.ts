@@ -11,6 +11,7 @@
  */
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import type { DocumentFamily } from '../document.ts';
+import { touchHeldNameRefusals } from './archivedevice.ts';
 import { refusalsBeforeASync, type Finding } from './check.ts';
 import {
   ComposeRefusal, composeTouchActivity, composeTouchDeviceOfRow, withTouchActivity, withTouchDevice, type OwnActivity,
@@ -75,6 +76,8 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
     ...touchFavouritesRefusals(recipe),
     ...touchOpeningRefusals(recipe),
     ...touchFavouritesShownNote(recipe),
+    // Two codes held as pulses whose names differ only in case, which the device's record refuses, `touchCommandKey`.
+    ...touchHeldNameRefusals(recipe),
   ],
   // Our background and its small twin, which every set of ours names in its Settings whatever the setup: the picture
   // of ours, or the one colour the document states for it, the same reading the build of Settings takes.

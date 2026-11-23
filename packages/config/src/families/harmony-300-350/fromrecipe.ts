@@ -9,7 +9,7 @@
  */
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { ComposeError } from '../../shared/core.ts';
-import { commandSendingRefusals } from '../../shared/setup.ts';
+import { commandSendingRefusals, devicePowerRefusals } from '../../shared/setup.ts';
 import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
 import type { RecipeSources } from '../family.ts';
 import { buildEmptyNoScreenConfiguration } from './empty.ts';
@@ -38,7 +38,8 @@ export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: Recipe
  * `Family.buildRefusals`: a device with no device key, the places its key gives the devices, `devicePlaceRefusals`,
  * favourite channels the keypad of `skin` cannot hold, `favouriteKeysRefusal`, and Watch TV with no device or two to
  * end in, `watchTvRefusals`; and a person's count for a command that the composer cannot build on its code,
- * `commandSendingRefusals`, R89, judged on `catalogue`'s definitions where given. `recipe` is the one the build reads,
+ * `commandSendingRefusals`, R89, and a device's power the composer does not take, `devicePowerRefusals`, both judged on
+ * `catalogue`'s definitions where given. `recipe` is the one the build reads,
  * the activities that take no part taken out.
  *
  * @privateRemarks
@@ -69,6 +70,7 @@ export function noScreenBuildRefusals(recipe: Recipe, skin: number, catalogue?: 
     ...favourites,
     ...watchTvRefusals(recipe),
     ...commandSendingRefusals(recipe, catalogue, { buildsSending: NO_SCREEN_SENDING, sends: NO_SCREEN_SENDS }),
+    ...devicePowerRefusals(recipe, catalogue),
   ];
 
 }

@@ -25,8 +25,11 @@
  *   command's raw text.
  *
  * **What the compiles needed before they build, and why, each something other than a code kept**: the One's and the
- * 700's both hold a device the configuration switches neither on nor off, which a build of a compiled remote refuses as
- * it refuses a catalogue device stating no power, so that device is taken out of the document before the build; the
+ * 700's both hold a device the configuration switches neither on nor off, Kodi and the Roku, a device with no power
+ * variable in Logitech's compile. The takeover states its power as `none`, what the configuration shows, and a build of
+ * a compiled remote composes every device with a power variable and refuses it, as it refuses a catalogue device
+ * stating no power; the check lists that refusal first, in the build's words, and that device is taken out of the
+ * document before the build. A build of such a device is not built yet; the
  * screens of the One, the 600 and the 700 state entry labels of their own, which those builds do not read yet, so the
  * activities' screens are left to the build there; and two device names and an activity name of the 700's do not fit
  * its screen, so they are given shorter ones.
@@ -51,6 +54,9 @@ import {
 import { learnedRawOf } from '../../src/families/harmony-touch/archivedevice.ts';
 
 const BUILT_AT = '2026-11-20T09:00:00';
+
+/** Why a compiled build refuses a device the configuration switches neither on nor off, in the composer's words. */
+const NO_POWER = 'the catalogue states the power as none, and no compile here shows how a device without a power action is composed';
 const ACCOUNT = JSON.parse(readFileSync(new URL('../references/john-doe-account.json', import.meta.url), 'utf8')) as never;
 
 /** What is changed before a build, and why each is in the header. */
@@ -142,11 +148,15 @@ function keptAndBuilt(image: string, model: RecipeModel, before: Before = {}) {
   });
 
   let document: Recipe = finished.document;
-  for (const name of before.remove ?? []) {
-    document = recipe.remove(document, { device: document.devices.find((one) => one.name === name)!.id! }).document;
-  }
   if (before.screensToBuild === true) {
     document = recipe.open({ ...document, activities: document.activities.map(({ screen: _, ...rest }) => rest) });
+  }
+
+  // What the check lists before a device is taken out, which the build would refuse.
+  const listed = recipe.check(document).map((one) => one.message);
+
+  for (const name of before.remove ?? []) {
+    document = recipe.remove(document, { device: document.devices.find((one) => one.name === name)!.id! }).document;
   }
 
   assert.deepEqual(recipe.check(document), []);
@@ -158,6 +168,7 @@ function keptAndBuilt(image: string, model: RecipeModel, before: Before = {}) {
 
   return {
     finished,
+    listed,
     document,
     before: readOf(takeover, before, kept),
     after: readOf(again, {}, kept),
@@ -215,9 +226,12 @@ test('Logitech\'s compile of a Harmony 650 kept on its own codes: every code kep
 
 });
 
-test('Logitech\'s compile of a Harmony One kept on its own codes, the device it switches neither way taken out: built and taken over again the same codes and keys', needing(skipUnless('one_config'), slow()), () => {
+test('Logitech\'s compile of a Harmony One kept on its own codes, the device it switches neither way listed by the check and taken out: built and taken over again the same codes and keys', needing(skipUnless('one_config'), slow()), () => {
 
-  const { finished, before, after } = keptAndBuilt('one_config', { name: 'Harmony One' }, { remove: ['Kodi'], screensToBuild: true });
+  const { finished, listed, before, after } = keptAndBuilt('one_config', { name: 'Harmony One' }, { remove: ['Kodi'], screensToBuild: true });
+
+  // The device switched neither way, listed by the check before it is taken out, in the build's words.
+  assert.deepEqual(listed, [`the device Kodi cannot be switched as stated: ${NO_POWER}`]);
 
   assert.deepEqual(finished.devices.map((one) => [one.fromChosen, one.kept, one.notKept]), [
     ['none-chosen', 83, 0], ['none-chosen', 53, 0], ['none-chosen', 59, 0], ['none-chosen', 74, 0], ['none-chosen', 59, 0],
@@ -246,14 +260,17 @@ test('Logitech\'s compile of a Harmony 600 kept on its own codes: the device wit
 
 });
 
-test('Logitech\'s compile of a Harmony 700 kept on its own codes, the device it switches neither way taken out and three names shortened: built and taken over again the same codes and keys', needing(skipUnless('h700_config'), slow()), () => {
+test('Logitech\'s compile of a Harmony 700 kept on its own codes, the device it switches neither way listed by the check and taken out, and three names shortened: built and taken over again the same codes and keys', needing(skipUnless('h700_config'), slow()), () => {
 
-  const { finished, before, after } = keptAndBuilt('h700_config', { name: 'Harmony 700' }, {
+  const { finished, listed, before, after } = keptAndBuilt('h700_config', { name: 'Harmony 700' }, {
     names: { 'A/V Switch': 'AV', Receiver: 'Amp' },
     activityNames: { 'Play Audio Cassette': 'Cassette' },
     remove: ['Roku'],
     screensToBuild: true,
   });
+
+  // The device switched neither way, listed by the check before it is taken out, in the build's words.
+  assert.deepEqual(listed, [`the device Roku cannot be switched as stated: ${NO_POWER}`]);
 
   assert.deepEqual(finished.devices.map((one) => [one.fromChosen, one.kept, one.notKept]), [
     ['none-chosen', 30, 0], ['none-chosen', 111, 0], ['none-chosen', 65, 0], ['none-chosen', 52, 0],
