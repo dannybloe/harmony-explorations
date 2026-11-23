@@ -16,12 +16,14 @@ import { withStatedSkin } from '../../assembly/frame.ts';
 import { parse, type Container } from '../../container/gspm.ts';
 import { recipeToBuild, type Recipe } from '../../recipe/recipe.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
-import { composeSetup } from '../../shared/setup.ts';
+import { composeSetup, sequenceRefusals } from '../../shared/setup.ts';
+import { ComposeError } from '../../support/refusal.ts';
 import type { RecipeSources } from '../family.ts';
 import { oneStartTitleRefusal } from './activityscreen.ts';
 import { oneChoices } from './choices.ts';
 import { oneDeviceNameRefusal } from './devicelists.ts';
 import { buildEmptyOneConfiguration } from './empty.ts';
+import { ONE_SENDS } from './sends.ts';
 import { oneRecipeChoices } from './settings.ts';
 import { ONE_SKELETON_SKINS } from './skeleton.ts';
 
@@ -47,6 +49,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   if (recipe.devices.length === 0 && recipe.activities.length === 0) {
     return buildEmptyOneConfiguration({ skin, builtAt: sources.builtAt, choices }).bytes;
   }
+  // A sequence the composer would compose and its rails refuse, a pause too long or a sequence too large for the action
+  // queue, in the words `check` lists it with, `sequenceRefusals`, by the model the queue's rail runs.
+  const sequence = sequenceRefusals(recipe, ONE_SENDS)[0];
+  if (sequence !== undefined) throw new ComposeError(sequence.message);
   const donor = buildEmptyOneConfiguration({ skin, builtAt: sources.builtAt, blend: false, choices });
   // Handed to the composer as the printing it is laid out as, which the composer holds to the skins it was run on.
   return composeSetup(asLaidOut(recipe, skin), {

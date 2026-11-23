@@ -1003,8 +1003,10 @@ export function changesChannels(activity: RecipeActivity): boolean {
  * toolkit's `check` lists it and the build refuses it in the same words: a device's key that leaves another device's
  * long press alone, an activity's screen showing a command its device's own screen does not, favourite channels a
  * family writes none of. `owner` is what it concerns, by the document's name for it, and `code` how `check` codes it,
- * `invalid` for what makes no sense on the model as stated and `not-on-this-model` for what the model's build does not
- * do.
+ * `invalid` for what makes no sense on the model as stated, `not-on-this-model` for what the model's build does not
+ * do, and `over-limit` for what is more than the model takes, such as a sequence too large for its action queue.
+ * **A sequence** is named by its activity and its name within it, the activity's own or one written where it sits on
+ * its screen, and `step`, counted from 0, where the refusal is of one step of it.
  *
  * **A note stops nothing**, `severity: 'note'`, and is what the family says of the document beside its refusals: that
  * a rule could not be judged, `names-not-judged`, since judging draws and the codec was supplied nothing to draw with,
@@ -1018,8 +1020,14 @@ export interface BuildRefusal {
     | { readonly device: string }
     | { readonly activity: string }
     | { readonly favourites: string }
+    | { readonly activity: string; readonly sequence: string; readonly step?: number }
     | 'document';
-  readonly code: 'invalid' | 'not-on-this-model' | 'names-not-judged' | 'unfinished';
+  readonly code:
+    | 'invalid'
+    | 'not-on-this-model'
+    | 'over-limit'
+    | 'names-not-judged'
+    | 'unfinished';
   readonly severity?: 'note';
   readonly message: string;
 }

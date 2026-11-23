@@ -86,7 +86,8 @@ import {
   IR_HEADER_BASE, IR_HEADER_GROUP, IR_PULSE_MARK, IR_TABLE_SLOT, irBlockLength, irBuildRecord, irCarrier,
   irGroupCount, irGroups, irHeaderPointers, irRecordStart,
 } from '../infrared/ir.ts';
-import { assertQueueFits, queueRun } from '../container/queue.ts';
+import { assertQueueFits, queueRun, runOver } from '../container/queue.ts';
+import type { SendShape } from '../families/family.ts';
 import { ACTION_TABLE_SLOT, ComposeError, appendActionLists, restamped } from './compose.ts';
 import { relocate } from '../edit/relocate.ts';
 import { Writer } from '../container/emit.ts';
@@ -365,6 +366,62 @@ export function sequenceBody(
     for (const group of pauseGroups) body.push({ opcode: DEVICE_QUANTITY, operand: (group << 8) | tenths });
   }
   return body;
+}
+
+/**
+ * **The deepest the action queue gets running a sequence's list, worked out before anything is composed**: the list
+ * `composeSequence` makes for `steps`, written by the composer's own `sequenceBody`, and for each distinct command the
+ * lists a send of it runs through, the family's `SendShape.sequenceSendLists`, run by the queue's own model, `runOver`,
+ * which is what `assertQueueFits` runs over the composed configuration. So the toolkit's check and the build from a
+ * document judge a sequence by the derivation the composer's rail judges it by, and a document the check passes is one
+ * the rail passes. A `send`'s group and code are only told apart here, one command from another, and a pause's
+ * length moves nothing: each is one instruction per device in `pauseGroups`, whatever it waits.
+ *
+ * **What it answers for**: the sequence's own list, the key copy, as a build from a document binds both a key and a
+ * screen entry to, run from the top, which is how the remote runs it; the Harmony One's screen copy, which opens with
+ * the beeper, is not asked about, since no build from a document composes one. Undefined where the family composes no
+ * sequence, `sequenceSendLists` absent.
+ */
+export function sequenceQueuePeak(
+  steps: readonly SequenceStep[],
+  pauseGroups: readonly number[],
+  shape: SendShape,
+): number | undefined {
+
+  if (shape.sequenceSendLists === undefined) return undefined;
+
+  // Each distinct command's lists first, numbered from 0 as they are laid, then the sequence's own list last.
+  const lists: Instruction[][] = [];
+  const sendLists = new Map<string, number>();
+  for (const step of steps) {
+    if (!('send' in step)) continue;
+
+    const key = `${step.send.group}:${step.send.code}`;
+    if (sendLists.has(key)) continue;
+
+    sendLists.set(key, lists.length);
+    const made = shape.sequenceSendLists(
+      step.send.group,
+      step.send.code,
+      0,
+      lists.length,
+    );
+    lists.push(...made.map((body) => body.map(([operand, opcode]) => ({ operand, opcode }))));
+  }
+
+  // A pause's length is no part of the count, so one the composer refuses is counted as the longest it takes.
+  const counted = steps.map((step): SequenceStep => ('pause' in step
+    ? { pause: Math.min(Math.max(step.pause, 1), PAUSE_TENTHS_MAX) }
+    : step));
+  const body = sequenceBody(
+    counted,
+    (group, code) => sendLists.get(`${group}:${code}`) as number,
+    pauseGroups,
+  );
+  lists.push(body);
+
+  return runOver(lists, lists.length - 1)?.peak;
+
 }
 
 /**

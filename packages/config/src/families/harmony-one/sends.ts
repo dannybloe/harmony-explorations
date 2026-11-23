@@ -73,6 +73,8 @@ export const ONE_SENDS: SendShape = {
   sendWriter: () => (_list, group, record, amount) => [pair(group, record, amount)],
   sendLists: oneSendLists,
   newSendLists: (_existing, group, code, quantity) => [pair(group, code, quantity)],
+  // The pair alone, which calls nothing, so the queue meets a send of a sequence as its two instructions.
+  sequenceSendLists: (group, code, quantity) => [pair(group, code, quantity)],
   // Only the named record: the Harmony One's one block copies open with the device's delay between devices
   // rather than with nothing, section 337, which the sequence composer does not compose.
   sequenceRecords: 'named',

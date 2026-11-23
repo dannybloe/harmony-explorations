@@ -59,6 +59,7 @@ import {
 } from '../../../src/node.ts';
 import { diffRanges, encodeOurRecord, handlerSets, modeRecords, taggedList } from '../../../src/internal.ts';
 import { AssemblyError, withOurRecord } from '../../../src/build.ts';
+import { ComposeError } from '../../../src/support/refusal.ts';
 import { TRAILER_CHECKSUM_OFFSET } from '../../../src/container/gspm.ts';
 import { carriedCatalogue } from '../../../src/catalogue/carried.ts';
 import { chooseByModel } from '../../../src/families/registry.ts';
@@ -269,8 +270,8 @@ const familyRoute = (chosen: Parameters<typeof withKeys>[0]): (() => unknown) =>
  */
 const MUZIEK_SLEEP = { Muziek: [{ sequence: 'Sleep', steps: [{ pause: 500 }] }] };
 
-/** The refusal of Sleep's pause, as composing it refuses, `composeSequence`. */
-const SLEEP_REFUSED = /a pause is 1 to 255 tenths of a second, not 500/;
+/** The refusal of Sleep's pause, in the words the check lists it with, before anything is composed. */
+const SLEEP_REFUSED = /sequence Sleep pauses for 500 tenths of a second at step 1, and one pause on a Harmony 650 waits at most 255 tenths/;
 
 /**
  * A sequence Zender of Plasma kijken's own, the box's 1, a pause of two seconds and its 2, by the commands' names: the
@@ -306,7 +307,7 @@ test('on the Harmony 650 a held press answers not built, a sequence on a key who
     (error: unknown) => error instanceof NotBuiltError && error.requirement === 38
       && error.contract === 'composeSetupParts for the activity TV kijken\'s Info key, held');
   assert.throws(familyRoute({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, screens: MUZIEK_SLEEP }),
-    (error: unknown) => error instanceof AssemblyError && SLEEP_REFUSED.test(error.message));
+    (error: unknown) => error instanceof ComposeError && SLEEP_REFUSED.test(error.message));
   // A screen key, an activity key and Help: on the face, and bound by no map this family's build writes.
   for (const key of ['ScreenUpperLeft', 'WatchTV', 'Help']) {
     assert.throws(familyRoute({ devices: { KPN: [{ key, action: { nothing: true } }] } }),
@@ -315,5 +316,5 @@ test('on the Harmony 650 a held press answers not built, a sequence on a key who
   }
   // The one build answers the same, a build's refusal.
   assert.throws(() => buildFromRecipe(withKeys({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, screens: MUZIEK_SLEEP }), { builtAt: BUILT_AT }),
-    (error: unknown) => error instanceof AssemblyError && SLEEP_REFUSED.test(error.message));
+    (error: unknown) => error instanceof ComposeError && SLEEP_REFUSED.test(error.message));
 });

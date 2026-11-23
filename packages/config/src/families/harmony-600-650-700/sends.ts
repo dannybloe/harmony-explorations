@@ -219,6 +219,16 @@ function composeDelays(c: Container, group: number, interDevice: number, powerOn
  */
 
 /**
+ * A device's delay list, the one every command's private condition calls: one `0x72` mapping the device's
+ * `InterDeviceDelay_<identifier>` variable, `variable`, through its base slot 14 table, `table`, whose case for each
+ * value queues that many tenths for the device's group, section 287. What `fourSlotDevice` lays for every device, and
+ * what a send of a sequence runs through last, `fourSlotSequenceSendLists`.
+ */
+function fourSlotDelayList(table: number, variable: number): ListBody {
+  return [[(table << 8) | variable, MAP_VALUE_OPCODE]];
+}
+
+/**
  * A device's two delays composed into the configuration, then its lists laid out after its sends: each send
  * opens with a call, so it is three instructions, and the device gains one delay list plus two lists per
  * send, laid out after the sends: delay, then load and condition for send 0, then for send 1; then the power
@@ -242,7 +252,8 @@ function fourSlotDevice(c: Container, group: number, device: ComposeDevice, dela
       const powerDelayList = delayList + 1 + 2 * n;
       const onList = powerDelayList + 1;
       const spacing = delay.interDevice;
-      bodies.push(new Writer(4).u8(1).u16((spacing.table << 8) | spacing.variable).u8(MAP_VALUE_OPCODE));
+      const [[spacingOperand, spacingOpcode]] = fourSlotDelayList(spacing.table, spacing.variable) as [[number, number]];
+      bodies.push(new Writer(4).u8(1).u16(spacingOperand).u8(spacingOpcode));
       sends.forEach((_, k) => {
         bodies.push(new Writer(7).u8(2)
           .u16(delay.loadOperand).u8(STATE_BAND)
@@ -372,6 +383,37 @@ function fourSlotNewSendLists(
   ];
 }
 
+/**
+ * The lists one send of a sequence runs through, `SendShape.sequenceSendLists`: the three a new send takes,
+ * `fourSlotNewSendLists`, and the device's delay list their condition calls, `fourSlotDelayList`, laid right after
+ * them. The prelude's load is the one `composeDelays` builds; its condition compares the configuration's start
+ * variable, which no configuration states here, so the first variable stands in, and the delay list's table and
+ * variable likewise: none of them is a call, so none moves what the queue holds.
+ */
+function fourSlotSequenceSendLists(group: number, code: number, quantity: number, list: number): ListBody[] {
+
+  const delay = list + 3;
+  const existing: SendList[] = [{
+    list,
+    group,
+    code,
+    quantity,
+    prelude: { delay, load: SEND_PRELUDE_LOAD, condition: sendPreludeCondition(0) },
+  }];
+
+  return [
+    ...fourSlotNewSendLists(
+      existing,
+      group,
+      code,
+      quantity,
+      list,
+    ),
+    fourSlotDelayList(0, 0),
+  ];
+
+}
+
 /** The four slot family's send, `Family.sends`. */
 export const FOUR_SLOT_SENDS: SendShape = {
   listsPerSend: 3,
@@ -381,6 +423,7 @@ export const FOUR_SLOT_SENDS: SendShape = {
   sendWriter: fourSlotSendWriter,
   sendLists: fourSlotSendLists,
   newSendLists: fourSlotNewSendLists,
+  sequenceSendLists: fourSlotSequenceSendLists,
   // Logitech's way on these remotes, section 349: the named record's one block copy.
   sequenceRecords: 'copy',
   oneBlockCopyRefusal: undefined,

@@ -6,7 +6,7 @@
  * nothing the registry hands out runs it; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
-import { screenFamilyRefusals } from '../../shared/setup.ts';
+import { screenFamilyRefusals, sequenceRefusals } from '../../shared/setup.ts';
 import { FOUR_SLOT_ACTIVITY_KEYS } from './keypadrules.ts';
 import { fourSlotActivityScreenItems, fourSlotDrawsName, fourSlotScreenItems } from './screenitems.ts';
 import { HARD_KEYS } from './devicemode.ts';
@@ -84,6 +84,9 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   buildRefusals: (recipe, skin, catalogue) => [
     ...screenFamilyRefusals(recipe, catalogue, HARD_KEYS),
     ...fourSlotScreenLabelJudgement(recipe, skin, catalogue),
+    // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
+    // them, `fourSlotFromRecipe`.
+    ...sequenceRefusals(recipe, FOUR_SLOT_SENDS),
   ],
   // The document's choices judged by the reader the build reads them by, over the defaults of a build from a document,
   // so the check lists what the build refuses.

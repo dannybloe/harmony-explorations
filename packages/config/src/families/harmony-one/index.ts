@@ -3,7 +3,7 @@
  * modules are `menus.ts` and `screens.ts`, its choices `choices.ts`; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
-import { screenFamilyRefusals } from '../../shared/setup.ts';
+import { screenFamilyRefusals, sequenceRefusals } from '../../shared/setup.ts';
 import { ONE_ACTIVITY_KEYS } from './keypadrules.ts';
 import { oneActivityScreenItems, oneDrawsName, oneScreenItems } from './screenitems.ts';
 import { composeOneActivityRow, composeOneActivityScreen, composeOneDeviceScreen } from './screens.ts';
@@ -82,6 +82,9 @@ export const ONE: Family<OneChoices> = {
   buildRefusals: (recipe, _skin, catalogue) => [
     ...screenFamilyRefusals(recipe, catalogue, ONE_HARD_KEYS),
     ...oneHelpRefusals(recipe, catalogue),
+    // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
+    // them, `oneFromRecipe`.
+    ...sequenceRefusals(recipe, ONE_SENDS),
   ],
   // The document's choices with the members its settings set. Composing keeps every value a setting takes, since a
   // donor of Logitech's carries the tour and the Assistant; the build from a document judges first, `oneFromRecipe`.

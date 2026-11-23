@@ -15,10 +15,10 @@ import { saveEdits } from '../edit/edit.ts';
 import { coverage } from '../container/coverage.ts';
 import { trailerAgrees } from '../edit/growth.ts';
 import { roundTrip } from '../container/emit.ts';
-import { assertQueueFits, QueueError } from '../container/queue.ts';
+import { ACTION_QUEUE_INSTRUCTIONS, assertQueueFits, QueueError } from '../container/queue.ts';
 import type { BlendedSet } from '../drawing/blending.ts';
 import { assertStateTableConsistent } from '../container/sections.ts';
-import type { CommonChoices, ComposedDeviceNote, Family } from '../families/family.ts';
+import type { CommonChoices, ComposedDeviceNote, Family, SendShape } from '../families/family.ts';
 import { parse, type Container } from '../container/gspm.ts';
 import { layOutContainer, takeApart } from '../assembly/frame.ts';
 import { composedIntoBody, loosen, placePieces } from '../assembly/placer.ts';
@@ -43,7 +43,9 @@ import type { HardKey } from '../compose/devicemode.ts';
 import { ArchiveError } from '../catalogue/archive.ts';
 import { inputPlan, inputTarget, type ComposedInputs } from '../compose/inputs.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
-import { activityPauseGroups, composeSequence, type ComposedSequence, type SequenceStep } from '../compose/sequence.ts';
+import {
+  activityPauseGroups, composeSequence, type ComposedSequence, PAUSE_TENTHS_MAX, sequenceQueuePeak, type SequenceStep,
+} from '../compose/sequence.ts';
 
 /**
  * A donor device whose infrared records were composed from the catalogue, `SetupParts.donorInfraredFromCatalogue`:
@@ -508,6 +510,99 @@ export function screenFamilyRefusals(
   hardKeys: readonly HardKey[],
 ): BuildRefusal[] {
   return [...unwrittenFavourites(recipe), ...screenCommandRefusals(recipe, catalogue, hardKeys)];
+}
+
+/**
+ * **What a build from a document refuses about a sequence it composes**, one refusal per sequence, in the words the
+ * build refuses it with before anything is composed and `check` lists it with: a pause longer than one pause waits,
+ * `PAUSE_TENTHS_MAX`, the limit the composer's `sequenceBody` refuses by, at the step; and a sequence too large for
+ * the remote's action queue, `ACTION_QUEUE_INSTRUCTIONS`, by `sequenceQueuePeak`, the queue's model run over the lists
+ * the composer makes, as the composer's rail `assertQueueFits` runs it. A sequence with a pause too long is not judged
+ * against the queue as well, since the build stops at the pause. The Harmony One's and the 600, 650 and 700's, whose
+ * builds compose a sequence through `composeSequence`; `sends` is the family's, `Family.sends`, and a family whose sends
+ * compose no sequence is refused nothing here.
+ *
+ * **Which sequences**: those a build composes, each one a screen entry or an activity's key runs, in either form, once
+ * however many run it; one of the activity's own that nothing runs is not composed and so not refused. Each activity
+ * of `recipe` is judged, so a caller hands it the activities that take part, as every build and `check` do.
+ *
+ * **Why every device of the activity is paused**: a pause names the devices the activity's start switches on, each
+ * with a power variable, and every device a build from a document composes has one, `composeDeviceFor`, so a pause is
+ * one instruction per device of the activity. That is a build from a document's: composed onto one of Logitech's
+ * compiles, a donor's device may have none, which is why this is asked by a family's `fromRecipe` and not by
+ * `composeSetupParts`, where the composer's rail still judges.
+ *
+ * A step that names what the recipe does not hold is the reader's and the check's to say, and is counted as a command
+ * like any other. Only the person can settle either refusal, by splitting the pause in two, or taking steps out or
+ * putting the sequence on an activity with fewer devices, so each is listed and no change makes it for them.
+ *
+ * @privateRemarks
+ * R37; R78; section 238.
+ */
+export function sequenceRefusals(recipe: Recipe, sends: SendShape): BuildRefusal[] {
+
+  if (sends.sequenceSendLists === undefined) return [];
+
+  const model = recipe.model.name;
+  const deviceOf = new Map(recipe.devices.map((one, index) => [one.name, index]));
+  const refused: BuildRefusal[] = [];
+
+  for (const activity of recipe.activities) {
+
+    // The names of the sequences the build composes, in the order it composes them: the screen's, then the keys'.
+    const named = [
+      ...(activity.screen ?? []).flatMap((item) => ('sequence' in item ? [item.sequence] : [])),
+      ...statedKeys(recipe)
+        .filter((one) => one.owner === 'activity' && one.name === activity.name)
+        .flatMap((one) => ('sequence' in one.key.action ? [one.key.action.sequence] : [])),
+    ];
+    const pauseGroups = activity.devices.map((one) => deviceOf.get(one.device) ?? -1);
+
+    for (const name of new Set(named)) {
+
+      const steps = sequenceNamed(activity, name);
+      if (steps === undefined) continue;
+
+      const owner = { activity: activity.name, sequence: name };
+      const long = steps.findIndex((step) => 'pause' in step && step.pause > PAUSE_TENTHS_MAX);
+      if (long >= 0) {
+        const tenths = (steps[long] as { readonly pause: number }).pause;
+        refused.push({
+          owner: { ...owner, step: long },
+          code: 'over-limit',
+          message: `activity ${activity.name}'s sequence ${name} pauses for ${tenths} tenths of a second at step ${long + 1}, `
+            + `and one pause on a ${model} waits at most ${PAUSE_TENTHS_MAX} tenths, so a longer wait is two pauses`,
+        });
+        continue;
+      }
+
+      // Each command told apart by its device and its command or key, which is all the queue's model asks of it.
+      const commands = new Map<string, number>();
+      const counted = steps.map((step): SequenceStep => {
+        if ('pause' in step) return { pause: step.pause };
+
+        const key = `${step.device}\u0000${'scan' in step ? step.scan : step.command}`;
+        if (!commands.has(key)) commands.set(key, commands.size);
+
+        return { send: { group: deviceOf.get(step.device) ?? -1, code: commands.get(key)! } };
+      });
+      const peak = sequenceQueuePeak(counted, pauseGroups, sends);
+      if (peak === undefined || peak <= ACTION_QUEUE_INSTRUCTIONS) continue;
+
+      refused.push({
+        owner,
+        code: 'over-limit',
+        message: `activity ${activity.name}'s sequence ${name} holds ${peak} instructions in a ${model}'s action queue at `
+          + `once, which holds ${ACTION_QUEUE_INSTRUCTIONS}, so the remote would drop the rest: each pause takes one for `
+          + `every device of the activity`,
+      });
+
+    }
+
+  }
+
+  return refused;
+
 }
 
 /**

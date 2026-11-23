@@ -8,7 +8,8 @@
  *
  * **One derivation per rule.** The check asks the family, `Family.buildRefusals` and `Family.nameRefusal`, and the
  * build refuses by the same functions before anything is composed: `unwrittenFavourites` and `screenCommandRefusals`
- * on the Harmony One, 600, 650 and 700, `fourSlotScreenLabelRefusals` for an activity screen's labels on the 600, 650
+ * on the Harmony One, 600, 650 and 700, `sequenceRefusals` for a sequence's pause and its size against the remote's
+ * action queue on the same four, `fourSlotScreenLabelRefusals` for an activity screen's labels on the 600, 650
  * and 700, `touchFavouritesRefusals` and `touchOpeningRefusals` on the Harmony Touch, `noScreenBuildRefusals` on the
  * Harmony 300 and 350, and `fourSlotNameRefusal` for an activity's name on the 600, 650 and 700. Taking one rule's
  * refusals out of the family's answer leaves the build refusing and the check silent, which is what the controls show.
@@ -31,6 +32,7 @@ import { fileURLToPath } from 'node:url';
 import '../../src/support/resources.node.ts';
 import { buildFromRecipe, chooseByModel, ComposeError, devices, parse, recipe, type Recipe } from '../../src/node.ts';
 import { activityScreenRows } from '../../src/compose/activityroles.ts';
+import { ACTION_QUEUE_INSTRUCTIONS, worstQueueRun } from '../../src/container/queue.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
 const ACCOUNT = JSON.parse(readFileSync(join(FOLDER, 'john-doe-account.json'), 'utf8')) as never;
@@ -490,4 +492,148 @@ test('the Harmony 350\'s test setup for a Harmony 300 with four devices removed 
   const four: Recipe = { ...fourGone, favourites: FOUR_FAVOURITES };
   assert.deepEqual(verdicts(four), { errors: [], refusal: undefined });
   assert.deepEqual(groupsBuilt(four), { Denon: 2, KPN: 3, Switch: 6, Sony_HT: 7 });
+});
+
+/**
+ * A reference setup with a sequence of its first activity's on that activity's Info key: `sends` of the set top box's
+ * commands and then `pauses` pauses of `tenths` each. The activity switches three devices on, so each pause is three
+ * instructions in the remote's action queue, one per device.
+ */
+function withSequence(
+  name: string,
+  shape: { readonly sends: number; readonly pauses: number; readonly tenths: number },
+): { readonly document: Recipe; readonly sequence: string } {
+
+  let document = recipe.open(written(name));
+  const activity = document.activities[0]!;
+  const kpn = document.devices.find((one) => one.name === 'KPN')!.id!;
+  assert.equal(activity.devices.length, 3);
+
+  const steps = [
+    ...['1', '2', '3', '4', '5'].slice(0, shape.sends).map((command) => ({ device: kpn, command })),
+    ...Array.from({ length: shape.pauses }, () => ({ pause: shape.tenths })),
+  ];
+  document = recipe.addSequence(document, activity.id!, { name: 'Long', steps }).document;
+  const sequence = recipe.sequences(document).find((one) => one.name === 'Long')!.id;
+  document = recipe.setKey(
+    document,
+    { owner: { activity: activity.id! }, key: 'Info' },
+    { sequence },
+  ).document;
+
+  return { document, sequence };
+
+}
+
+/**
+ * `run` with the model of a sequence's lists taken off the family's sends for `model`, `SendShape.sequenceSendLists`,
+ * put back afterwards: the check and the build from a document then judge no sequence, and only the composer's own
+ * rails, `sequenceBody` and `assertQueueFits`, are left to refuse one.
+ */
+function withoutSequenceModel<T>(model: string, run: () => T): T {
+  const family = chooseByModel({ name: model }).family;
+  assert.ok(family.kind === 'compiled', `${model}'s family is compiled`);
+  const sends = family.sends;
+  const kept: unknown = Reflect.get(sends, 'sequenceSendLists');
+  assert.ok(kept !== undefined, `${model}'s family states sequenceSendLists`);
+  assert.ok(Reflect.set(sends, 'sequenceSendLists', undefined), `${model}'s sends let sequenceSendLists be taken off`);
+  try {
+    return run();
+  } finally {
+    Reflect.set(sends, 'sequenceSendLists', kept);
+  }
+}
+
+/**
+ * At the action queue's size, by family: a send of the Harmony One calls one list of two instructions, and one of the
+ * Harmony 600, 650 and 700 a chain of four lists whose deepest holds four at once with the two it returns to, so with
+ * twelve pauses on three devices the One takes three sends and the 650 one before the queue is full.
+ */
+const AT_THE_LIMIT = [
+  { name: 'one-test', model: 'Harmony One', sends: 3 },
+  { name: 'h650-test', model: 'Harmony 650', sends: 1 },
+] as const;
+
+for (const at of AT_THE_LIMIT) {
+  test(`${at.name}: a sequence at the action queue's size, with pauses of the longest a pause waits, is one the check passes and the build takes, and its list fills the queue exactly`, () => {
+    const { document } = withSequence(at.name, { sends: at.sends, pauses: 12, tenths: 255 });
+    assert.deepEqual(recipe.check(document), []);
+
+    // Read off the configuration the build gave, by the queue's own model over its lists: the deepest of them is the
+    // sequence's, at the queue's size and not above it.
+    const built = buildFromRecipe(document, { builtAt: BUILT_AT, account: ACCOUNT });
+    assert.equal(built.kind, 'configuration');
+    const worst = worstQueueRun(parse((built as { bytes: Uint8Array }).bytes));
+    assert.equal(worst?.peak, ACTION_QUEUE_INSTRUCTIONS);
+  });
+
+  test(`${at.name}: a sequence one send over the action queue's size, and one pausing a tenth longer than a pause waits, are each listed at their place and refused by the build in the same words`, () => {
+
+    const over = withSequence(at.name, { sends: at.sends + 1, pauses: 12, tenths: 10 });
+    const listed = recipe.check(over.document);
+    assert.deepEqual(listed.map((one) => [one.severity, one.code, one.place]), [
+      ['error', 'over-limit', { kind: 'sequence', sequence: over.sequence }],
+    ]);
+    assert.equal(
+      listed[0]!.message,
+      `activity TV kijken's sequence Long holds 41 instructions in a ${at.model}'s action queue at once, which holds 40, `
+        + 'so the remote would drop the rest: each pause takes one for every device of the activity',
+    );
+    const refusedOver = verdicts(over.document);
+    assert.ok(agree(refusedOver), JSON.stringify(refusedOver));
+
+    // The first pause, the step after the sends, counted from 0.
+    const long = withSequence(at.name, { sends: 1, pauses: 1, tenths: 256 });
+    const said = recipe.check(long.document);
+    assert.deepEqual(said.map((one) => [one.severity, one.code, one.place]), [
+      ['error', 'over-limit', { kind: 'sequence-step', sequence: long.sequence, step: 1 }],
+    ]);
+    assert.equal(
+      said[0]!.message,
+      `activity TV kijken's sequence Long pauses for 256 tenths of a second at step 2, and one pause on a ${at.model} `
+        + 'waits at most 255 tenths, so a longer wait is two pauses',
+    );
+    const refusedLong = verdicts(long.document);
+    assert.ok(agree(refusedLong), JSON.stringify(refusedLong));
+
+  });
+}
+
+test('a sequence written where it sits on a screen, the form of version 1, pausing longer than a pause waits, is listed at its screen entry and refused by the build', () => {
+
+  // The Radio entry of the last activity's screen, KPN's two keys with a pause of two seconds between them.
+  const json = written('one-test');
+  const activities = json.activities.map((activity) => ({
+    ...activity,
+    screen: activity.screen?.map((item) => ('sequence' in item && item.steps !== undefined
+      ? { ...item, steps: item.steps.map((step) => ('pause' in step ? { pause: 300 } : step)) }
+      : item)),
+  }));
+  const document = recipe.open({ ...json, activities });
+  const radio = document.activities[4]!;
+
+  const listed = recipe.check(document);
+  assert.deepEqual(listed.map((one) => [one.code, one.place]), [
+    ['over-limit', { kind: 'screen-item', owner: { activity: radio.id! }, item: 3 }],
+  ]);
+  const refused = verdicts(document);
+  assert.ok(agree(refused), JSON.stringify(refused));
+
+});
+
+test('the control: with the model of a sequence\'s lists taken off the Harmony 650\'s family, the check passes both sequences and the composer\'s own rails still refuse them', () => {
+  const over = withSequence('h650-test', { sends: 2, pauses: 12, tenths: 10 }).document;
+  const long = withSequence('h650-test', { sends: 1, pauses: 1, tenths: 256 }).document;
+
+  withoutSequenceModel('Harmony 650', () => {
+    const queue = verdicts(over);
+    assert.deepEqual(queue.errors, []);
+    assert.match(queue.refusal ?? '', /the sequence Long: 1 action list\(s\) do not fit the 40 instruction queue: list \d+ peaks at 41$/);
+    assert.equal(agree(queue), false);
+
+    const pause = verdicts(long);
+    assert.deepEqual(pause.errors, []);
+    assert.match(pause.refusal ?? '', /a pause is 1 to 255 tenths of a second, not 256$/);
+    assert.equal(agree(pause), false);
+  });
 });

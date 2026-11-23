@@ -3986,12 +3986,14 @@ export function unfilled(document: Recipe): Place[] {
 // ---------------------------------------------------------------------------------------------------
 
 /**
- * Where a family's refusal is, `BuildRefusal.owner` read against the document by name: a device, an activity, or the
- * favourite channels of a device; the document where it names none, or a name the document does not hold.
+ * Where a family's refusal is, `BuildRefusal.owner` read against the document by name: a device, an activity, the
+ * favourite channels of a device, or a sequence of an activity, the step of it where one is named; the document where
+ * it names none, or a name the document does not hold.
  */
 function placeOfRefusal(document: Recipe, refusal: BuildRefusal): Place {
   const owner = refusal.owner;
   if (owner === 'document') return { kind: 'document' };
+  if ('sequence' in owner) return placeOfSequence(document, owner);
   if ('activity' in owner) {
     const activity = document.activities.find((one) => one.name === owner.activity);
     return activity === undefined ? { kind: 'document' } : { kind: 'activity', activity: activity.id! };
@@ -4003,6 +4005,34 @@ function placeOfRefusal(document: Recipe, refusal: BuildRefusal): Place {
   return 'device' in owner
     ? { kind: 'device', device: device.id! }
     : { kind: 'favourite', device: device.id!, favourite: 0 };
+
+}
+
+/**
+ * Where a refusal of an activity's sequence is: the sequence, or its step, where it is one of the activity's own, which
+ * have ids; the screen entry it is written in where it is written where it sits, the form of version 1, which has no
+ * id and whose steps no place names; the activity where neither is found, and the document where the activity is not.
+ */
+function placeOfSequence(
+  document: Recipe,
+  owner: { readonly activity: string; readonly sequence: string; readonly step?: number },
+): Place {
+
+  const activity = document.activities.find((one) => one.name === owner.activity);
+  if (activity === undefined) return { kind: 'document' };
+
+  const own = activity.sequences?.find((one) => one.name === owner.sequence);
+  if (own?.id !== undefined) {
+    return owner.step === undefined
+      ? { kind: 'sequence', sequence: own.id }
+      : { kind: 'sequence-step', sequence: own.id, step: owner.step };
+  }
+
+  const item = (activity.screen ?? []).findIndex((one) => 'sequence' in one && one.sequence === owner.sequence && one.steps !== undefined);
+
+  return item < 0
+    ? { kind: 'activity', activity: activity.id! }
+    : { kind: 'screen-item', owner: { activity: activity.id! }, item };
 
 }
 
@@ -4067,7 +4097,9 @@ function recordProblem(
  * `Family.buildRefusals`, in the build's words: favourite channels a family writes none of, a screen entry of a command
  * its device's own screen does not show, a screen entry's label its activity's screen cannot draw or its device's own
  * screen draws for another command too, a device key that leaves a long press alone, favourite channels more than the
- * keypad has keys for and Watch TV with no device to end in, each where the family's build refuses it. Beside them the
+ * keypad has keys for and Watch TV with no device to end in, each where the family's build refuses it; and, over the
+ * limit, a sequence a key or a screen entry runs that pauses longer than one pause waits or is too large for the
+ * remote's action queue, `sequenceRefusals`, at the sequence or its step. Beside them the
  * family's notes, which stop nothing: a label not judged
  * for want of the fonts to draw it in, and a Harmony Touch showing no favourite channels though an activity changes
  * channels.

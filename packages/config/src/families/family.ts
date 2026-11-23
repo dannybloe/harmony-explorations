@@ -155,6 +155,19 @@ export interface SendShape {
   /** The lists a new send takes from `list` on, given the configuration's own, `composeSequence`. */
   newSendLists(existing: readonly SendList[], group: number, code: number, quantity: number, list: number): ListBody[];
   /**
+   * **The lists one send of a sequence runs through, with no configuration**, from `list` on: the lists `newSendLists`
+   * gives on a configuration the family's own composers built, and every list of the device's that those call, laid
+   * as the family's device composer lays it. What lets the action queue's model run a sequence before anything is
+   * composed, `sequenceQueuePeak`, so the toolkit's check and the build from a document refuse a sequence too large by
+   * the same model the composer's rail runs, `assertQueueFits`. A send the sequence composer finds already made runs
+   * through the same lists, since `sendLists` reads only the family's ordinary send shape, which these are.
+   *
+   * Every operand that calls no list stands in for the configuration's, a device's group, a record, a quantity, a
+   * state variable: the queue's model follows calls alone, `enqueuedBy`, so what these state is how many lists a send
+   * calls and how long each is. Absent where the family composes no sequence.
+   */
+  sequenceSendLists?(group: number, code: number, quantity: number, list: number): ListBody[];
+  /**
    * Which record a sequence's command sends where the caller does not say, `ComposeSequence.records`.
    *
    * @privateRemarks

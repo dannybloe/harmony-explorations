@@ -18,13 +18,14 @@ import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/reci
 import type { RecipeSources } from '../family.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { itemsDrawingName, type DeviceScreenItem } from '../../compose/activityroles.ts';
-import { deviceScreenOf } from '../../shared/setup.ts';
+import { deviceScreenOf, sequenceRefusals } from '../../shared/setup.ts';
 import { ComposeError } from '../../shared/core.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
 import { ResourceError } from '../../support/resources.ts';
 import { activityRowLabel, fourSlotActivityLabelRefusal, fourSlotStartupRefusal } from './activityscreen.ts';
 import { assembleSetup } from './assemble.ts';
 import { FOUR_SLOT_CHOICES, fourSlotChoices, OUR_FOUR_SLOT_CHOICES, type FourSlotChoicesGiven } from './choices.ts';
+import { FOUR_SLOT_SENDS } from './sends.ts';
 import { fourSlotRecipeChoices } from './settings.ts';
 import { inOurLook } from './chrome.ts';
 import { cornerLabelRefusal } from './devicescreen.ts';
@@ -70,6 +71,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // A screen entry's label an activity's screen cannot draw, in the words `check` lists it with.
   const label = fourSlotScreenLabelRefusals(recipe, skin, sources.archive)[0];
   if (label !== undefined) throw new ComposeError(label.message);
+  // A sequence the assembly would compose and its rails refuse, a pause too long or a sequence too large for the action
+  // queue, in the words `check` lists it with, `sequenceRefusals`, by the model the queue's rail runs.
+  const sequence = sequenceRefusals(recipe, FOUR_SLOT_SENDS)[0];
+  if (sequence !== undefined) throw new ComposeError(sequence.message);
 
   const donor = buildEmptyFourSlotConfiguration({
     skin, builtAt: sources.builtAt, choices: { ...choices, blendLetters: false },

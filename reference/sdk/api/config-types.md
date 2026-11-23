@@ -323,8 +323,14 @@ interface BuildRefusal {
     | { readonly device: string }
     | { readonly activity: string }
     | { readonly favourites: string }
+    | { readonly activity: string; readonly sequence: string; readonly step?: number }
     | 'document';
-  readonly code: 'invalid' | 'not-on-this-model' | 'names-not-judged' | 'unfinished';
+  readonly code:
+    | 'invalid'
+    | 'not-on-this-model'
+    | 'over-limit'
+    | 'names-not-judged'
+    | 'unfinished';
   readonly severity?: 'note';
   readonly message: string;
 }
@@ -334,8 +340,10 @@ interface BuildRefusal {
 toolkit's `check` lists it and the build refuses it in the same words: a device's key that leaves another device's
 long press alone, an activity's screen showing a command its device's own screen does not, favourite channels a
 family writes none of. `owner` is what it concerns, by the document's name for it, and `code` how `check` codes it,
-`invalid` for what makes no sense on the model as stated and `not-on-this-model` for what the model's build does not
-do.
+`invalid` for what makes no sense on the model as stated, `not-on-this-model` for what the model's build does not
+do, and `over-limit` for what is more than the model takes, such as a sequence too large for its action queue.
+**A sequence** is named by its activity and its name within it, the activity's own or one written where it sits on
+its screen, and `step`, counted from 0, where the refusal is of one step of it.
 
 **A note stops nothing**, `severity: 'note'`, and is what the family says of the document beside its refusals: that
 a rule could not be judged, `names-not-judged`, since judging draws and the codec was supplied nothing to draw with,
@@ -2708,6 +2716,19 @@ interface SendShape {
   sendLists(c: Container): SendList[];
   /** The lists a new send takes from `list` on, given the configuration's own, `composeSequence`. */
   newSendLists(existing: readonly SendList[], group: number, code: number, quantity: number, list: number): ListBody[];
+  /**
+   * **The lists one send of a sequence runs through, with no configuration**, from `list` on: the lists `newSendLists`
+   * gives on a configuration the family's own composers built, and every list of the device's that those call, laid
+   * as the family's device composer lays it. What lets the action queue's model run a sequence before anything is
+   * composed, `sequenceQueuePeak`, so the toolkit's check and the build from a document refuse a sequence too large by
+   * the same model the composer's rail runs, `assertQueueFits`. A send the sequence composer finds already made runs
+   * through the same lists, since `sendLists` reads only the family's ordinary send shape, which these are.
+   *
+   * Every operand that calls no list stands in for the configuration's, a device's group, a record, a quantity, a
+   * state variable: the queue's model follows calls alone, `enqueuedBy`, so what these state is how many lists a send
+   * calls and how long each is. Absent where the family composes no sequence.
+   */
+  sequenceSendLists?(group: number, code: number, quantity: number, list: number): ListBody[];
   /** Which record a sequence's command sends where the caller does not say, `ComposeSequence.records`. */
   readonly sequenceRecords: 'copy' | 'named';
   /** Why a sequence's one block copy is refused on this family, or undefined where it is composed. */
