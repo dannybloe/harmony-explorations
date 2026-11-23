@@ -575,8 +575,8 @@ const SIX_FIFTY_SCREEN_PICTURES: Readonly<Record<string, OurPictureName>> = {
   usbConnected: 'USB Connected',
   lowBattery: 'Low Battery',
   batteryBlank: 'battery blank screen',
-  upgradeBlank: 'upgrade and learn blank screens',
-  learnBlank: 'upgrade and learn blank screens',
+  startUpdate: 'upgrade and learn blank screens',
+  startUpgrade: 'upgrade and learn blank screens',
 };
 
 const FIRMWARE_SCREEN_PICTURES: Readonly<Record<EmptyModel, Readonly<Record<string, OurPictureName>>>> = {
@@ -592,8 +592,8 @@ const FIRMWARE_SCREEN_PICTURES: Readonly<Record<EmptyModel, Readonly<Record<stri
     lowBattery: 'Low Battery',
     pleaseCharge: 'battery blank screen',
     batteryBlank: 'charged',
-    upgradeBlank: 'upgrade and learn blank screens',
-    learnBlank: 'upgrade and learn blank screens',
+    startUpdate: 'upgrade and learn blank screens',
+    startUpgrade: 'upgrade and learn blank screens',
   },
 };
 

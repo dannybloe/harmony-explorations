@@ -147,10 +147,10 @@ export const FIRMWARE_SCREEN_TEMPLATES: Readonly<Record<string, FirmwareScreenTe
   unableToCharge: { keys: 'battery', lines: placed(body, [61, 76], FOUR_SLOT_WORDS.unableToCharge), exit: false },
   updateSuccessful: { keys: 'none', lines: [body(61, FOUR_SLOT_WORDS.updateSuccessful)], exit: false },
   upgradeSuccessful: { keys: 'none', lines: placed(body, [61, 76], FOUR_SLOT_WORDS.upgradeSuccessful), exit: false },
-  upgradeBlank: { keys: 'none', lines: [], exit: false },
+  startUpdate: { keys: 'none', lines: [], exit: false },
   readyToLearn: { keys: 'none', lines: placed(body, [46, 61, 76], FOUR_SLOT_WORDS.readyToLearn), exit: false },
   commandReceived: { keys: 'none', lines: placed(body, [61, 76], FOUR_SLOT_WORDS.commandReceived), exit: false },
-  learnBlank: { keys: 'none', lines: [], exit: false },
+  startUpgrade: { keys: 'none', lines: [], exit: false },
   terminateEntry: { keys: 'none', lines: [body(61, FOUR_SLOT_WORDS.terminateEntry)], exit: false },
 };
 

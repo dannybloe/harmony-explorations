@@ -87,27 +87,29 @@ export const WIRING_SKINS: ReadonlyMap<number, WiringModel> = new Map([
 /**
  * The screens the firmware owns at the front of base slot 6, in mode order, named after what they
  * draw. The blank ones draw nothing the text reader decodes; the Harmony 700's first four are the
- * frames its four cycling timers enter in turn, and `batteryBlank`, `upgradeBlank` and `learnBlank` are
- * named by their neighbours. **Their count is the event map's base**, 13 of 13.
+ * frames its four cycling timers enter in turn, and `batteryBlank` is named by its neighbours. `startUpdate`
+ * and `startUpgrade` are the two sync screens, each named after the request that shows it: the mode entry 5
+ * of the leading list enters and the mode entry 9 enters, `reference/architectures/harmony-600-650-700/compiler.md`,
+ * "What starts an entry", and `usb.md`, `WRITE_MISC` selector `0x0A`. **Their count is the event map's base**, 13 of 13.
  */
 /** The screen every status code enters where a configuration carries no status screens: draws nothing, binds no key. */
-export const NO_STATUS_SCREEN = 'upgradeBlank';
+export const NO_STATUS_SCREEN = 'startUpdate';
 
 export const FIRMWARE_SCREENS: Readonly<Record<WiringModel, readonly string[]>> = {
   'harmony-600': [
     'addActivityHere', 'addActivities', 'usbConnected', 'lowBattery', 'batteryBlank', 'insertBatteries',
-    'unableToCharge', 'updateSuccessful', 'upgradeSuccessful', 'upgradeBlank', 'readyToLearn',
-    'commandReceived', 'learnBlank', 'terminateEntry',
+    'unableToCharge', 'updateSuccessful', 'upgradeSuccessful', 'startUpdate', 'readyToLearn',
+    'commandReceived', 'startUpgrade', 'terminateEntry',
   ],
   'harmony-650': [
     'addActivityHere', 'addActivities', 'usbConnected', 'lowBattery', 'batteryBlank', 'insertBatteries',
-    'unableToCharge', 'updateSuccessful', 'upgradeSuccessful', 'upgradeBlank', 'readyToLearn',
-    'commandReceived', 'learnBlank', 'terminateEntry',
+    'unableToCharge', 'updateSuccessful', 'upgradeSuccessful', 'startUpdate', 'readyToLearn',
+    'commandReceived', 'startUpgrade', 'terminateEntry',
   ],
   'harmony-700': [
     'frame0', 'frame1', 'frame2', 'frame3', 'addActivityHere', 'addActivities', 'usbConnected', 'lowBattery',
     'pleaseCharge', 'batteryBlank', 'insertBatteries', 'unableToCharge', 'updateSuccessful',
-    'upgradeSuccessful', 'upgradeBlank', 'readyToLearn', 'commandReceived', 'learnBlank', 'terminateEntry',
+    'upgradeSuccessful', 'startUpdate', 'readyToLearn', 'commandReceived', 'startUpgrade', 'terminateEntry',
   ],
 };
 
@@ -214,7 +216,7 @@ export interface WiringSpec {
    * Whether the configuration carries the thirty status screens the event map leads to, which every
    * Logitech compile does and which the firmware never draws from a configuration, section 355. Absent
    * means they are carried. Without them, as a configuration built from nothing is, the event map's default and every
-   * code name the update and learning screens' blank, `NO_STATUS_SCREEN`, which draws nothing and binds
+   * code name the sync screen entry 5 enters, `NO_STATUS_SCREEN`, which draws nothing and binds
    * no key, so that no code names a mode the configuration does not hold.
    */
   statusScreens?: boolean;
@@ -609,8 +611,8 @@ function catalogue(
 
   const lead: WiringInstruction[] = [
     { enter: 'terminateEntry' }, { call: 'start' }, { call: 'startUsb' }, { call: 'startTour' },
-    { call: 'startUpgraded' }, { enter: 'upgradeBlank' }, { call: 'quiet' }, { enter: 'readyToLearn' },
-    { call: 'learned' }, { enter: 'learnBlank' }, { call: 'quiet' },
+    { call: 'startUpgraded' }, { enter: 'startUpdate' }, { call: 'quiet' }, { enter: 'readyToLearn' },
+    { call: 'learned' }, { enter: 'startUpgrade' }, { call: 'quiet' },
   ];
 
   const timers: TimerTemplate[] = [
