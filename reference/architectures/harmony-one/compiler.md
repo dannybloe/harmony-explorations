@@ -586,6 +586,64 @@ with a click that way, and an activity screen's pad, which clicks itself, calls 
 page's click, so no binding reaches two clicks, as none in Logitech's compiles does. The Harmony 600, 650 and 700
 compiles' device page rows open with a call instead[^s404].
 
+## An activity's extra steps
+
+**An activity can be given extra steps at its start and at its end**: a pause, or a command of one of its
+devices. Of 262 activities in the Harmony One configurations read, Logitech's and ours, one holds any, on a
+compile made for it[^r-one-activity-steps]. There, as on the Harmony 650's
+[compile holding them](../harmony-600-650-700/compiler.md#an-activitys-extra-steps):
+
+* **the start's steps are appended to the activity's input list**, after the input writes, so the enter list
+  runs them before the unused devices are switched off, and the list picking the running activity again runs,
+  tag 5, which calls the same input list, runs them too;
+* **a pause is one `0x7C` per device of the activity**, its operand `(group << 8) | tenths`, with nothing sent
+  before it, as a sequence's pause is; the three were in an order other than the one the enter list switched
+  them on in;
+* **a command is a call of a list holding the send and its quantity**, the Harmony One's own shape of a send.
+  The record sent is a one block copy of the command's key record, its first block with the 50 ms gap it opens
+  with replaced by 500 ms of silence, as the copies [above](#the-click-before-a-screen-send) open with the
+  device's delay between devices, and the quantity is 2 where the key's own list carries 1;
+* **the end's steps go in the leave list**, tag 2, between the cancel of every timer that opens every leave list
+  of the configurations read that is not the null handler and the call into the Remote Assistant's branch that
+  closes it. There is no
+  bracket of a start variable around them, which the Harmony 600, 650 and 700's leave lists have.
+
+```
+enter   [7E startup, 07 FFFB, call power on, call inputs, call power off, c:=activity, call active, call screen, call assistant]
+inputs  [input writes..., 7C (g << 8) | t for each device of the activity, 7F send list]
+leave   [07 FFFB, 7F send list, call assistant]
+resume  [07 FFFB, call inputs, call active, call screen, call assistant]
+```
+
+**Built** by the family's `ONE_START.steps`, which keeps the enter list's writes inline as every build of ours
+does, so the start's steps go in a list of their own, which the enter list calls straight after the input
+writes and before the power off writes. Our builds of this family keep no tag 5 list of their own, so picking the
+running activity again runs the enter list whole, the steps with it. The leave list is the cancel of every timer
+and the end's steps; the call into the Remote Assistant's branch is left out, as our enter list leaves out its
+own, and an activity with no end step keeps the null leave handler. A pause is a wait per device in the order the
+enter list switches them on. A command calls the list its key runs in device mode, sending the key's own record
+at the key's quantity, as a sequence's step does on this family, and not the compile's one block copy with its
+500 ms of silence[^t-one-activity-steps]. Taken over, the steps of our build come back the same, and built and taken over
+again too[^t-one-takeover-steps]. A takeover of the compile reads the three steps, but no code of that compile's
+box but one reads as a number, so the document cannot name the two commands and leaves the start and the end
+out, each said[^t-one-takeover-steps].
+
+**Two limits are refused before anything is built**: a pause over 255 tenths, the `0x7C` operand's byte, and steps
+that would hold more than 40 instructions in the action queue at once, each pause costing one per device; for an
+activity of three devices that switches four off, eleven pauses at the start reach 40 of the 40, the start's seven
+remaining instructions under them, and thirteen at the end reach 40 after the leave list's
+cancel[^t-one-activity-steps].
+
+**Beyond what Logitech's software offers, built and not measured on a unit**: their screen gives the end commands
+only, and no step running a sequence. A pause after the end's command is a wait per device in the leave list
+after the call. A step running one of the activity's own sequences is a call of a copy of the sequence's list,
+made as a key's copy is; the queue's model before the build follows the call into the copy, and the start then
+holds the copy's instructions under its own remaining ones. A takeover reads such a step as the commands and
+pauses the sequence runs[^t-one-activity-steps].
+
+Not checked: what the remote does with a configuration holding steps, since none has been written to one; what
+the compile's quantity of 2 on its copy is[^unchecked].
+
 ## Texts and letters
 
 ### Every text, spelled from its word
@@ -845,4 +903,7 @@ described there.
 [^s393]: Measured in configurations. [Section 393](../../../docs/findings.md#s393)
 [^s435]: Measured in configurations. [Section 435](../../../docs/findings.md#s435)
 [^unchecked]: Not checked.
+[^r-one-activity-steps]: Measured in configurations. Every activity of 53 distinct Harmony One configurations, Logitech's compiles and ours, read through the takeover's reader of a start and a leave list; their leave lists, 176 of the 262 a list opening with the cancel of every timer and closing with a call, and the other 86 the null handler our builds give; and the one compile holding steps, a Harmony One compile whose activity pauses three seconds and sends a command at its start and sends one at its end, its enter, input, leave and resume lists read instruction by instruction, and the two records its steps send held against the box's key records for 7 and 3, each the key record's first block word for word but its first two words, a gap of 50000 microseconds, which are sixteen words of 500000 there.
+[^t-one-activity-steps]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/oneactivitysteps.test.ts)
+[^t-one-takeover-steps]: Measured in configurations. [The test](../../../packages/config/test/recipe/takeover.test.ts)
 [^s431]: Measured in configurations. [Section 431](../../../docs/findings.md#s431)

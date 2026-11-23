@@ -420,8 +420,11 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   'activity.icon': { on: { activity: { icon: 'television-play' } }, requirements: [27] },
   'activity.favourites': { on: { activity: { favourites: true } }, requirements: [45] },
   'activity.powerOrder': { on: { activity: { powerOrder: ['Television', 'Receiver'] } }, requirements: [90] },
-  'activity.start': { on: { activity: { start: [{ pause: 5 }] } }, requirements: [30] },
-  'activity.end': { on: { activity: { end: [{ pause: 5 }] } }, requirements: [30] },
+  // On the Harmony 350, whose family builds no extra step, as the sequences are: who reads an activity's steps is told
+  // by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One its commands and pauses are read by its
+  // compiled build.
+  'activity.start': { on: { top: { model: H350 }, activity: { start: [{ pause: 5 }] } }, requirements: [30] },
+  'activity.end': { on: { top: { model: H350 }, activity: { end: [{ pause: 5 }] } }, requirements: [30] },
   // On the Harmony 350, whose family builds no sequence, as the settings are: who reads an activity's sequences is told
   // by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One they are read by its compiled build.
   'activity.sequences': { on: { top: { model: H350 }, activity: { sequences: FILMS } }, requirements: [37] },
@@ -486,15 +489,16 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   // The highest ids and a definition's source change no byte a remote receives, so a build has nothing to refuse there,
   // the switch and the mark are read by every build, the settings by the Harmony One's, whose family states them, the
   // activity's sequences and its screen entry naming one by the Harmony One's, whose family builds them, and the pace
-  // of a held key on the command by the Harmony One's, whose family builds every value of how a command is sent.
-  const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings', 'sequences'];
+  // of a held key on the command by the Harmony One's, whose family builds every value of how a command is sent, and
+  // the pauses at the activity's start and end by the Harmony One's, whose family builds an activity's extra steps.
+  const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings', 'sequences', 'start', 'end'];
   const refusedThere = unbuiltFields(all)
     .map((one) => one.field)
     .filter((one) => passedOver.includes(one));
   assert.deepEqual(refusedThere, []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 37), []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 89), []);
-  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 8);
+  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 10);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
   // A person's inputs and a command taken away are named where they are, as the guard of a build names them.
   const named = versionTwoFields(all)
@@ -521,7 +525,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
       // Exactly the thirteen parts of what the converter writes for the bench setup, each where it is stated: Watch TV's
       // hold on the favourites among them, since no rule gives them to an activity, decision 46, and the channel the
       // Switch Box tunes at its start a part of its own beside its other steps there, since no compiled family builds a
-      // step tuning a channel while the Harmony 600, 650 and 700's builds its commands and pauses.
+      // step tuning a channel while the Harmony One's and the 600, 650 and 700's build its commands and pauses.
       assert.deepEqual(versionTwoFields(read).map((one) => [one.field, one.where]), [
         ['settings', 'the remote\'s settings'], ['channelTuning', 'the device LG TV\'s channel tuning'],
         ['timing', 'the device Denon AV Receiver\'s delays'], ['timing', 'the device KPN\'s delays'],

@@ -220,7 +220,7 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
     names: ['buildFromRecipe'],
     why: 'how a command is sent, on a device the setup keeps from the configuration it is composed onto, whose records '
       + 'are carried over rather than built; and an activity\'s extra steps on a family whose start places none, or a '
-      + 'step running a sequence or tuning a channel',
+      + 'step tuning a channel, or running a sequence on a family that builds none',
   },
   [keyOf('packages/config/src/families/harmony-300-350/setup.ts', 'sendingOf')]: {
     names: ['buildFromRecipe'],
@@ -387,7 +387,7 @@ test('the sites, the names they reach and the table are exactly these, so a chan
 
   // 31: the build's three sites among them, the third our record on a model none of whose firmware builds is read
   // for one, the two that refuse how a command is sent on a device kept rather than composed, and the composer's of an
-  // activity's extra steps on a family that places none or a step that is no command and no pause.
+  // activity's extra steps on a family that places none, or a step tuning a channel or running a sequence it cannot.
   assert.equal(sites.length, 31);
   assert.deepEqual(direct, [
     'recipe.favourites', 'recipe.setActivity', 'recipe.setFavourites', 'recipe.setKey',

@@ -4206,7 +4206,8 @@ interface TakeoverActivity {
    * **The extra steps its start runs**, beyond switching its devices and putting them on their inputs, in order,
    * `TakeoverStep`: each code its start sends of its own and each wait of its own, through the lists it calls and never
    * through a device's state, whose codes are the device's. `not-read` where the remote's family does not say its
-   * compiles keep them there, `Family.readsActivitySteps`, which only the Harmony 600, 650 and 700's says.
+   * compiles keep them there, `Family.readsActivitySteps`, which the Harmony One's and the Harmony 600, 650 and
+   * 700's say.
    */
   readonly start: readonly TakeoverStep[] | 'not-read';
   /** The extra steps its end runs, read off its leave list as `start` is off its start. */

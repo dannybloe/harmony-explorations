@@ -3,7 +3,12 @@
  * modules are `menus.ts` and `screens.ts`, its choices `choices.ts`; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
-import { commandSendingRefusals, screenFamilyRefusals, sequenceRefusals } from '../../shared/setup.ts';
+import {
+  activityStepRefusals,
+  commandSendingRefusals,
+  screenFamilyRefusals,
+  sequenceRefusals,
+} from '../../shared/setup.ts';
 import { ONE_ACTIVITY_KEYS } from './keypadrules.ts';
 import { oneActivityScreenItems, oneDrawsName, oneScreenItems } from './screenitems.ts';
 import { composeOneActivityRow, composeOneActivityScreen, composeOneDeviceScreen } from './screens.ts';
@@ -48,6 +53,10 @@ export const ONE: Family<OneChoices> = {
   recipeKeys: ONE_RECIPE_KEYS,
   // An activity's own sequences, R37, on a screen entry and on a key, through the shared composer.
   buildsSequences: true,
+  // An activity's extra commands and pauses, R30: built where `ONE_START.steps` puts them, and read where Logitech's
+  // compile of a Harmony One keeps them.
+  buildsActivitySteps: true,
+  readsActivitySteps: true,
   // How one command is sent, R89: the values the shared composer of a device's records takes per command, which reach
   // every record built from the command, its own, its power step and its input step; this family's sequences send the
   // record a command's key sends, `ONE_SENDS.sequenceRecords`, so a lead in reaches a sequence too.
@@ -92,6 +101,9 @@ export const ONE: Family<OneChoices> = {
     // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
     // them, `oneFromRecipe`.
     ...sequenceRefusals(recipe, ONE_SENDS),
+    // An activity's extra step pausing too long, and its steps too many for the action queue, as `oneFromRecipe`
+    // refuses them.
+    ...activityStepRefusals(recipe, { sends: ONE_SENDS, activityStart: ONE_START }),
     // How a command is sent, a value the composer cannot build on the command's code, as `oneFromRecipe` refuses it.
     ...commandSendingRefusals(recipe, catalogue, { buildsSending: ONE_SENDING, sends: ONE_SENDS }),
   ],

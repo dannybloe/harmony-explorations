@@ -326,6 +326,10 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
  * chosen, or to a device the activity does not use is such a step; a code to a device that was left out is said once
  * already, with the device. Steps not read, on a remote whose family does not say where its compiles keep them, are
  * not looked at and the document states none.
+ *
+ * **A step running one of the activity's sequences is stated as the commands and pauses it runs**: the reader follows
+ * the call into the sequence's list as into any list, and nothing in the configuration names which steps came from a
+ * sequence. A build of what is stated sends the same codes and waits as long.
  */
 function withSteps(
   document: Recipe,

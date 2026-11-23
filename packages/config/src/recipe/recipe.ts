@@ -457,6 +457,8 @@ const DOCUMENTS: readonly BuildKind[] = ['document'];
  * it would without it. Neither is ever refused as not built.
  */
 const EVERY_BUILD: readonly BuildKind[] = ['compiled', 'document'];
+/** A compiled family's build alone: a part no document family has anything to read it into. */
+const COMPILED: readonly BuildKind[] = ['compiled'];
 
 /**
  * **Who reads the remote's settings**: the build of a model whose family states its settings, `FamilySettings` in
@@ -528,9 +530,9 @@ const doubles = (readBy?: readonly BuildKind[]) => (value: unknown): VersionTwoP
 /**
  * **Who reads an activity's extra steps that send a command or pause**, at its start or its end: every document family's
  * build, the Harmony Touch's, whatever the document's model, and the build of a model whose compiled family builds
- * them, the Harmony 600, 650 and 700's, `buildsActivitySteps`. No build of a model whose compiled family does not, the
- * Harmony One's among them, so theirs refuse a document stating one. Told by the family and not by its kind, as an
- * activity's own sequences are, `sequencesReadBy`.
+ * them, the Harmony One's and the Harmony 600, 650 and 700's, `buildsActivitySteps`. No build of a model whose compiled
+ * family does not, the Harmony 300 and 350's among them, so theirs refuse a document stating one. Told by the family
+ * and not by its kind, as an activity's own sequences are, `sequencesReadBy`.
  *
  * @privateRemarks
  * R30.
@@ -547,15 +549,43 @@ function activityStepsReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **Who reads an activity's extra step running one of its sequences**: the build of a model whose compiled family builds
+ * both an activity's extra steps and its sequences, `buildsActivitySteps` and `buildsSequences`, the Harmony One's and
+ * the Harmony 600, 650 and 700's, which call a copy of the sequence's list. No document family's, since a Touch's
+ * activity holds no step of any kind but a command, a pause or a channel,
+ * `reference/architectures/harmony-touch/activities-and-buttons.md`; none where no family serves the model.
+ *
+ * @privateRemarks
+ * R30; R37.
+ */
+function sequenceStepsReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return family.kind === 'compiled' && buildsActivitySteps(family) && buildsSequences(family) ? COMPILED : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
  * An activity's extra steps at its start or end, `which` naming them: its commands and pauses as one part, read by a
  * Touch's build and by the build of a model whose compiled family builds them, `activityStepsReadBy`; each step tuning
  * a channel a part of its own, read by a Touch's build alone, since no compiled family builds one; and each step running
- * a sequence a part of its own that no build reads, R30, since a Touch's activity holds no step of any kind but a
- * command, a pause or a channel, `reference/architectures/harmony-touch/activities-and-buttons.md`.
+ * a sequence a part of its own, read by the build of a model whose compiled family builds it, `sequenceStepsReadBy`,
+ * and by no Touch's.
  */
 const extraSteps = (which: string) => (value: unknown, model: RecipeModel): VersionTwoPart[] => {
   const steps = value as readonly RecipeActivityStep[];
-  const running = steps.flatMap((step, at) => ('sequence' in step ? [{ what: `step ${at + 1} ${which}, running the sequence ${step.sequence}`, requirement: 30 }] : []));
+  const runner = sequenceStepsReadBy(model);
+  const running = steps.flatMap((step, at) => ('sequence' in step
+    ? [{
+      what: `step ${at + 1} ${which}, running the sequence ${step.sequence}`,
+      requirement: 30,
+      ...(runner.length === 0 ? {} : { readBy: runner }),
+    }]
+    : []));
   const tuning = steps.flatMap((step, at) => ('channel' in step
     ? [{ what: `step ${at + 1} ${which}, tuning the channel ${step.channel} through ${step.device}`, requirement: 30, readBy: DOCUMENTS }]
     : []));
@@ -589,8 +619,9 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * the Harmony One's and the Harmony 600, 650 and 700's among the compiled, `settingsReadBy`; an activity's own
  * sequences with a screen entry naming one, which the build of a model whose family builds them reads, the same two
  * families', `sequencesReadBy`; an activity's extra steps that send a command or pause, which the build of a model whose
- * family builds them reads, the Harmony 600, 650 and 700's, `activityStepsReadBy`; and each value of how a command is
- * sent, read by the build of a model whose family states it builds that value, `sendingReadBy`.
+ * family builds them reads, the same two families', `activityStepsReadBy`, and each of its steps running a sequence,
+ * which those two families' builds read and no document family's, `sequenceStepsReadBy`; and each value of how a command
+ * is sent, read by the build of a model whose family states it builds that value, `sendingReadBy`.
  */
 /**
  * **The language a document is in where it states none**, English: the language every build writes the remote's fixed

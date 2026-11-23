@@ -16,7 +16,7 @@ import { withStatedSkin } from '../../assembly/frame.ts';
 import { parse, type Container } from '../../container/gspm.ts';
 import { recipeToBuild, type Recipe } from '../../recipe/recipe.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
-import { commandSendingRefusals, composeSetup, sequenceRefusals } from '../../shared/setup.ts';
+import { activityStepRefusals, commandSendingRefusals, composeSetup, sequenceRefusals } from '../../shared/setup.ts';
 import { ComposeError } from '../../support/refusal.ts';
 import type { RecipeSources } from '../family.ts';
 import { oneStartTitleRefusal } from './activityscreen.ts';
@@ -26,6 +26,7 @@ import { buildEmptyOneConfiguration } from './empty.ts';
 import { ONE_SENDING, ONE_SENDS } from './sends.ts';
 import { oneRecipeChoices } from './settings.ts';
 import { ONE_SKELETON_SKINS } from './skeleton.ts';
+import { ONE_START } from './start.ts';
 
 /**
  * The configuration `recipe` describes, stating `skin`. The European Harmony One, skin 59, is laid out as skin 54, the
@@ -53,6 +54,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // queue, in the words `check` lists it with, `sequenceRefusals`, by the model the queue's rail runs.
   const sequence = sequenceRefusals(recipe, ONE_SENDS)[0];
   if (sequence !== undefined) throw new ComposeError(sequence.message);
+  // The same rails for an activity's extra steps, R30: a pause too long, and steps too many for the action queue once
+  // the start or the leave list runs them.
+  const steps = activityStepRefusals(recipe, { sends: ONE_SENDS, activityStart: ONE_START })[0];
+  if (steps !== undefined) throw new ComposeError(steps.message);
   // A tuning of how a command is sent the composer cannot build, in the words `check` lists it with, R89.
   const sending = commandSendingRefusals(recipe, sources.archive, { buildsSending: ONE_SENDING, sends: ONE_SENDS })[0];
   if (sending !== undefined) throw new ComposeError(sending.message);

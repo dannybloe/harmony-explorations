@@ -201,8 +201,9 @@ interface ActivityStart {
   /**
    * **Where an activity's extra steps go**, version 2's `RecipeActivity.start` and `end`, each a command of one of the
    * activity's devices or a pause, composed by the shared composer into the instructions a sequence's steps are,
-   * `composeSequenceSends`. Stated by the Harmony 600, 650 and 700's start, `FOUR_SLOT_START`, whose family states it
-   * builds them, `Family.buildsActivitySteps`. Absent where the family builds no extra steps yet.
+   * `composeSequenceSends`. Stated by the Harmony 600, 650 and 700's start, `FOUR_SLOT_START`, and the Harmony One's,
+   * `ONE_START`, whose families state they build them, `Family.buildsActivitySteps`. Absent where the family builds no
+   * extra steps yet.
    */
   readonly steps?: ActivitySteps;
 }
@@ -237,8 +238,12 @@ interface ActivitySteps {
    * off. What the enter list writes, `ActivityStart.lists`' `writes` before the counter's.
    */
   start(writes: { readonly switchingOn: ListBody; readonly switchingOff: ListBody }, steps: ListBody): ListBody;
-  /** What picking the running activity again runs of its start, `ActivityStart.resume`'s `inputs`: the input writes and `steps`. */
-  resume(inputs: ListBody, steps: ListBody): ListBody;
+  /**
+   * What picking the running activity again runs of its start, `ActivityStart.resume`'s `inputs`: the input writes and
+   * `steps`. Absent where the family's start builds no tag 5 list of its own, `ActivityStart.resume` absent, so picking
+   * the activity again runs the enter list whole, and the steps with it.
+   */
+  resume?(inputs: ListBody, steps: ListBody): ListBody;
   /** The leave list, tag 2, around the end's steps. */
   end(screen: ActivityStartScreen, steps: ListBody): ListBody;
   /**
@@ -1289,12 +1294,14 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * **Whether the family's build from a recipe builds an activity's extra steps**, version 2's `RecipeActivity.start` and
    * `end`, each step a command of one of the activity's devices or a pause: at the start in a list of their own, which
    * the start and picking the activity again call, and at the end in the leave list, where its start puts them,
-   * `ActivityStart.steps`, which a family stating this states too. True on the Harmony 600, 650 and 700's, whose builds
-   * put a recipe's activities on through the shared composer, `composeSetupParts`, which composes each step as a
-   * sequence's step is composed, `composeSequenceSends`. **Absent where the build does not yet**, the Harmony One's and
+   * `ActivityStart.steps`, which a family stating this states too. True on the Harmony One's and the Harmony 600, 650
+   * and 700's, whose builds put a recipe's activities on through the shared composer, `composeSetupParts`, which
+   * composes each step as a sequence's step is composed, `composeSequenceSends`. **Absent where the build does not yet**,
    * every other compiled family's, and then every route refuses a document stating one as not built, `VERSION_TWO`,
-   * rather than building the activity without it. A step running a sequence or tuning a channel no compiled family
-   * builds yet. The question is the registry's, `buildsActivitySteps`, which the reader's table asks.
+   * rather than building the activity without it. **A step running one of the activity's sequences** is built where the
+   * family builds sequences too, `buildsSequences`, as a call of a copy of the sequence's list: Logitech's software
+   * offers no such step, so no compile shows one and the call is ours, not measured on a unit. A step tuning a channel
+   * no compiled family builds yet. The question is the registry's, `buildsActivitySteps`, which the reader's table asks.
    */
   readonly buildsActivitySteps?: true;
   /**
@@ -1303,9 +1310,11 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * list, tag 2. True on the Harmony 600, 650 and 700's, read on a Harmony 650 compile by Logitech holding a pause and a
    * command at an activity's start and a command at its end; of the 243 activities of the 68 distinct configurations of
    * the family read, Logitech's and ours, that one is the only one whose start or leave list sends or waits of its own.
-   * The Harmony 600's and 700's compiles are taken to keep steps alike: none holding a step has been read. Absent where
-   * the reading is not built for the family, the Harmony One's among them, and then a takeover says the steps of the
-   * family's activities are not read. A reader's statement, apart from the build's, `ActivityStart.steps`.
+   * The Harmony 600's and 700's compiles are taken to keep steps alike: none holding a step has been read. True on the
+   * Harmony One's, read on a Harmony One compile by Logitech holding the same three steps; of the 262 activities of the
+   * 53 distinct configurations of the family read, Logitech's and ours, that one again is the only one. Absent where the reading is not
+   * built for the family, and then a takeover says the steps of the family's activities are not read. A reader's
+   * statement, apart from the build's, `ActivityStart.steps`.
    */
   readonly readsActivitySteps?: true;
   /**

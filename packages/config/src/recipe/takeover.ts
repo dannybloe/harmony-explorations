@@ -33,8 +33,9 @@
  * that belongs to the code before it, the quantity every send list of the Harmony One's and of the Harmony 600, 650
  * and 700's carries, is the device's own and no step, `QueuedStep.followsSend`. **An activity's extra steps** are read
  * the same way, off the lists its start and its leave handler call, where its remote's family says its compiles keep
- * them, `Family.readsActivitySteps`: the Harmony 600, 650 and 700's, read on one Harmony 650 compile holding them.
- * Elsewhere they are `'not-read'`.
+ * them, `Family.readsActivitySteps`: the Harmony One's and the Harmony 600, 650 and 700's, read on one Harmony One
+ * compile and one Harmony 650 compile holding them. Elsewhere they are `'not-read'`. A step running a sequence, which
+ * our builds call as a list of its own, is read as the commands and pauses it runs.
  *
  * **An activity's screen is read through its remote's family**, `Family.activityScreenItems`: the entries of the screen
  * the activity shows while it runs, each with the label drawn and what it runs. Read on the Harmony One and the
@@ -120,7 +121,8 @@ export interface TakeoverActivity {
    * **The extra steps its start runs**, beyond switching its devices and putting them on their inputs, in order,
    * `TakeoverStep`: each code its start sends of its own and each wait of its own, through the lists it calls and never
    * through a device's state, whose codes are the device's. `not-read` where the remote's family does not say its
-   * compiles keep them there, `Family.readsActivitySteps`, which only the Harmony 600, 650 and 700's says.
+   * compiles keep them there, `Family.readsActivitySteps`, which the Harmony One's and the Harmony 600, 650 and
+   * 700's say.
    *
    * @privateRemarks
    * R30.

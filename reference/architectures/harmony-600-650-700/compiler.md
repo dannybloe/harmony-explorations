@@ -649,6 +649,14 @@ sit, and the pauses' order with them[^t-activity-steps][^t-takeover-steps].
 and steps that would hold more than 40 instructions in the action queue at once, each pause costing one
 per device; for an activity of three devices, ten pauses at the start reach 38 of the 40[^t-activity-steps].
 
+**Beyond what Logitech's software offers, built and not measured on a unit**: their screen gives the end commands
+only, and no step running a sequence. A pause after the end's command is a wait per device inside the leave list's
+bracket after the call. A step running one of the activity's own sequences is a call of a copy of the sequence's
+list, made as a key's copy is; the queue's model before the build follows the call into the copy, and the start
+then holds the copy's instructions under its own remaining ones. A takeover reads such a step as the commands and
+pauses the sequence runs[^t-activity-steps]. The Harmony One places the same steps its own way,
+[its compiler](../harmony-one/compiler.md#an-activitys-extra-steps).
+
 Not checked: what the remote does with a configuration holding steps, since none has been written to one;
 and the Harmony 600 and 700, where no compile holding a step has been read, so the same placement is
 assumed[^unchecked].

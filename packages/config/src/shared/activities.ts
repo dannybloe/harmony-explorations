@@ -428,7 +428,11 @@ export function composeActivityFor(
     .map((one) => one.index));
   const resumeTargets = activity.targets.filter((one) => inputs.has(one.variable));
   const resumeInputs = resumeTargets.map(asWrite);
-  const rerun = placing === undefined || startSteps.length === 0 ? resumeInputs : placing.resume(resumeInputs, startSteps);
+  // A family whose start keeps no tag 5 list of its own places no step there: picking the activity again runs the enter
+  // list whole, and the steps with it.
+  const rerun = placing?.resume === undefined || startSteps.length === 0
+    ? resumeInputs
+    : placing.resume(resumeInputs, startSteps);
   const ownResume = screen !== undefined && activity.resumeList === undefined && start.resume !== undefined
     ? start.resume(screen, rerun)
     : undefined;

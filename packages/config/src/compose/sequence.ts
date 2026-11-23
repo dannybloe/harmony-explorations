@@ -125,7 +125,14 @@ export type SequenceStep =
   /** Send one command: the device's infrared group and the record number within it. */
   | { readonly send: { readonly group: number; readonly code: number } }
   /** Wait, in tenths of a second, 1 to `PAUSE_TENTHS_MAX`. Logitech's editor states whole seconds. */
-  | { readonly pause: number };
+  | { readonly pause: number }
+  /**
+   * Run a list the configuration holds already, by its number in base slot 10: one call. What an activity's extra
+   * step running one of the activity's own sequences is, a call of a copy of that sequence's list, which no compile of
+   * Logitech's has been read holding, so it is ours and not measured on a unit. In `sequenceQueuePeak`, before any list
+   * exists, the number names one of `SequenceQueueOptions.called` instead.
+   */
+  | { readonly call: number };
 
 /** Which kind of binding a copy of the list is for, since the two differ by the screen's beeper. */
 export type SequenceCopy = 'key' | 'screen';
@@ -354,6 +361,10 @@ export function sequenceBody(
       body.push({ opcode: ACTION_LIST_INDEX_OPCODE, operand: sendList(step.send.group, step.send.code) });
       continue;
     }
+    if ('call' in step) {
+      body.push({ opcode: ACTION_LIST_INDEX_OPCODE, operand: step.call });
+      continue;
+    }
     const tenths = step.pause;
     if (!Number.isInteger(tenths) || tenths < 1 || tenths > PAUSE_TENTHS_MAX) {
       throw new ComposeError(`a pause is 1 to ${PAUSE_TENTHS_MAX} tenths of a second, not ${tenths}`);
@@ -389,14 +400,15 @@ export function sequenceQueuePeak(
   options: SequenceQueueOptions = {},
 ): number | undefined {
 
-  const { around } = options;
+  const { around, called = [] } = options;
 
   if (shape.sequenceSendLists === undefined) return undefined;
 
-  // Each distinct command's lists first, numbered from 0 as they are laid, then the sequence's own list last.
+  // Each distinct command's lists first, numbered from 0 as they are laid, the commands of the lists called among them,
+  // then each called list, then the sequence's own list last.
   const lists: Instruction[][] = [];
   const sendLists = new Map<string, number>();
-  for (const step of steps) {
+  for (const step of [...steps, ...called.flat()]) {
     if (!('send' in step)) continue;
 
     const key = `${step.send.group}:${step.send.code}`;
@@ -413,12 +425,28 @@ export function sequenceQueuePeak(
   }
 
   // A pause's length is no part of the count, so one the composer refuses is counted as the longest it takes.
-  const counted = steps.map((step): SequenceStep => ('pause' in step
+  const counted = (of: readonly SequenceStep[]): SequenceStep[] => of.map((step): SequenceStep => ('pause' in step
     ? { pause: Math.min(Math.max(step.pause, 1), PAUSE_TENTHS_MAX) }
     : step));
+  const sendListOf = (group: number, code: number): number => sendLists.get(`${group}:${code}`) as number;
+
+  // Each list a step calls, laid as the composer lays a sequence's own; a call names it by its place in `called`, which
+  // is turned into its number here. A call inside a called list is not followed, since none is composed.
+  const calledAt = called.map((one) => {
+    if (one.some((step) => 'call' in step)) throw new ComposeError('a list a step calls calls no list of its own here');
+    lists.push(sequenceBody(counted(one), sendListOf, pauseGroups));
+    return lists.length - 1;
+  });
   const body = sequenceBody(
-    counted,
-    (group, code) => sendLists.get(`${group}:${code}`) as number,
+    counted(steps).map((step): SequenceStep => {
+      if (!('call' in step)) return step;
+
+      const at = calledAt[step.call];
+      if (at === undefined) throw new ComposeError(`a step calls list ${step.call} of the ${called.length} given`);
+
+      return { call: at };
+    }),
+    sendListOf,
     pauseGroups,
   );
   const run = around === undefined
@@ -439,6 +467,12 @@ export interface SequenceQueueOptions {
    * caller does not know may stand in.
    */
   readonly around?: (body: ListBody) => ListBody;
+  /**
+   * The steps of each list a `call` step names, by the step's number: what an activity's extra step running one of its
+   * sequences calls, a copy of that sequence's list, laid as the composer lays a sequence's own with the send lists of
+   * its commands, so the call is followed into it. Each holds commands and pauses alone. Absent is none.
+   */
+  readonly called?: readonly (readonly SequenceStep[])[];
 }
 
 /**

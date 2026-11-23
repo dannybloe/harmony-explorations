@@ -91,6 +91,7 @@ family's folder read off the directory, which is what two greps here used to che
 |---|---|
 | a send is three lists with a delay prelude, or the send and its quantity alone: a device's lists and delays, a composed device's new send, a sequence's sends, the donor input matcher | `Family.sends`, the family's `sends.ts`; a trait the four composers each tested until `todo/done/todo-compile-one.md` 3.3.3.4, now one member they ask; the four slot delay maximum is the family's `statetables.ts` |
 | the shape of an activity's start, its tag 5 list, and the readers of the four slot start variable and flag | `Family.activityStart`, the family's `start.ts`, with `startSequenceOf` and `arch14Starts` in the four slot one |
+| where an activity's extra steps go: the Harmony 600, 650 and 700's leave list a start variable bracket and a tag 5 list of its own, the Harmony One's leave list opening with the cancel of every timer and no tag 5 list | `ActivityStart.steps`, each family's `start.ts`; the shared composer makes the steps and asks where, `composeActivityFor` and `activityStepRefusals` |
 | what composing an activity changes in a family's own wiring | `Family.activityRewiring`, absent where nothing changes; not a test of the architecture in the shared activity composer |
 | a screen item's list opens with the beeper | `FamilyTraits.screenItemsBeep` |
 | the activity key a type of activity takes; the delays a device starts with | the family's choices, `CommonChoices` |

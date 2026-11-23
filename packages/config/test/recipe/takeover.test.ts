@@ -49,13 +49,22 @@
  *   the same writes, the pauses in the order the start switches the devices on, and new send lists and new one block
  *   copies where the compile reuses the ones it already had. The end's leave list is the same shape in both, the start
  *   variable written 1, a call of the send, the start variable written 0. The families not read for steps say so:
- *   the Harmony One's takeover gives `'not-read'`.
+ *   a takeover of a Harmony 885's configuration gives `'not-read'`.
+ * * **An activity's extra steps on Logitech's compile of a Harmony One**, a record of another setup on another account
+ *   whose TV kijken was given the same three steps: the takeover reads them and no other activity's, each command as a
+ *   code to the box with no number, since no code of that box but one in that compile reads as a number, so a finished
+ *   document cannot name the command and leaves the start and the end out, each said. What the compile sends is not the
+ *   same as ours either: a one block copy of the box's key's record opening with a silence, at a quantity of 2, where
+ *   ours calls the key's own list, as our Harmony One sequences do.
+ * * **The same steps of our own Harmony One build**, with a pause after the end's command too, which Logitech's software
+ *   does not offer: built, taken over and finished, the document states them and leaves nothing, and built and taken
+ *   over again it states the same.
  * * **A sequence a person put on a key and on a screen entry of our own build**, on the Harmony 650 and the Harmony One:
  *   built and taken over, both come back as one sequence of the activity's with the same steps, each command by its
  *   name and each pause by its length, run by the key and by the entry, and nothing is left.
  *
  * **What is not claimed.** Anything about another configuration Logitech's software built, a Harmony One's, 600's or
- * 700's: none is held beside a document of its setup. Nor an input's name: a configuration states none, and an input
+ * 700's, beyond the One's steps above: none is held beside a document of its setup. Nor an input's name: a configuration states none, and an input
  * is named by its place among the chosen device's inputs. Nor a screen entry's label of its own, which neither build
  * reads: no label of an entry's own is read at all. Nor what a remote does with a sequence of our build: none has been
  * sent to one.
@@ -66,7 +75,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { require_, skipUnless } from '@freeharmony-sdk/lab';
+import { require_, skipUnless, slow } from '@freeharmony-sdk/lab';
 
 import '../../src/support/resources.node.ts';
 import {
@@ -566,10 +575,97 @@ test('Logitech\'s compile of a Harmony 650 whose activity pauses and sends a com
 
 });
 
-test('a takeover of a configuration whose family is not read for an activity\'s steps says so, and our own Harmony 650 build without them reads none', () => {
+test('our own Harmony One and Harmony 650 builds without an activity\'s steps read none', () => {
 
-  assert.ok(taken('one-test').takeover.activities.every((one) => one.start === 'not-read' && one.end === 'not-read'));
-  assert.deepEqual(taken('h650-test').takeover.activities.map((one) => [one.start, one.end]), Array.from({ length: 5 }, () => [[], []]));
+  for (const name of ['one-test', 'h650-test']) {
+    assert.deepEqual(taken(name).takeover.activities.map((one) => [one.start, one.end]), Array.from({ length: 5 }, () => [[], []]), name);
+  }
+
+});
+
+test('a takeover of a configuration whose family is not read for an activity\'s steps says so: a Harmony 885\'s', skipUnless('h885_a_config'), () => {
+
+  const read = beginTakeover(parse(require_('h885_a_config'))).activities.map((one) => [one.start, one.end]);
+
+  assert.deepEqual(read, Array.from({ length: 3 }, () => ['not-read', 'not-read']));
+
+});
+
+/** The finished takeover of `from`, each device chosen as `document`'s device of its name, each activity's kind given. */
+function finishedAs(document: Recipe, from: Takeover) {
+
+  const devices = from.devices.flatMap((device) => {
+    const chosen = document.devices.find((one) => one.name === device.name);
+    return chosen === undefined ? [] : [{ device: device.index, chosen: asChoice(chosen) }];
+  });
+  const kinds = from.activities.flatMap((activity) => {
+    const type = document.activities.find((one) => one.name === activity.name)?.type;
+    return type === undefined ? [] : [{ activity: activity.index, type }];
+  });
+
+  return finishTakeover(from, {
+    model: document.model,
+    devices,
+    activities: kinds,
+  });
+
+}
+
+test('Logitech\'s compile of a Harmony One whose activity pauses and sends a command at its start and sends one at its end: the takeover reads the steps, and the box\'s codes, read as no number, leave both out of the document', skipUnless('one_steps_config'), () => {
+
+  const compiled = parse(payloadOf(require_('one_steps_config')));
+  const takeover = beginTakeover(compiled);
+  const box = takeover.devices.find((one) => one.name === 'KPN')!.index;
+
+  // Read off the compile: TV kijken's pause of three seconds and a code to the box at its start, a code to the box at
+  // its end, neither code read as a number; the six other activities hold none.
+  assert.deepEqual(takeover.activities.map((one) => [one.name, one.start, one.end]), [
+    ['Kodi kijken', [], []],
+    ['LG WebOS', [], []],
+    ['Bluetooth', [], []],
+    ['TV kijken', [{ pause: 30 }, { device: box }], [{ device: box }]],
+    ['PlayStation 3', [], []],
+    ['HDMI Extra', [], []],
+    ['Heos/Spotify', [], []],
+  ]);
+
+  // Finished with TV kijken's three devices chosen as the test setup's of the same names: a step whose code reads as no
+  // number names no command of any device, so the start and the end are each left out whole and said to be.
+  const { document } = taken('one-test');
+  const named = { ...document, devices: document.devices.map((one) => (one.name === 'LG TV' ? { ...one, name: 'TV' } : one)) };
+  const finished = finishedAs(named, takeover);
+  const tv = takeover.activities.find((one) => one.name === 'TV kijken')!.index;
+  assert.deepEqual(finished.left.filter((one) => one.left === 'steps-left-out'), [
+    { left: 'steps-left-out', activity: tv, when: 'start' },
+    { left: 'steps-left-out', activity: tv, when: 'end' },
+  ]);
+  const stated = finished.document.activities.find((one) => one.name === 'TV kijken')!;
+  assert.deepEqual([stated.start, stated.end], [undefined, undefined]);
+
+});
+
+test('an activity\'s steps of our own Harmony One build, a pause after the end\'s command among them: taken over, the document states them, and built and taken over again they come back the same', slow(), () => {
+
+  const START = [{ pause: 30 }, { device: 'KPN', command: '7' }];
+  const END = [{ device: 'KPN', command: '3' }, { pause: 20 }];
+  const { document: plain } = taken('one-test');
+  const document = recipe.open({
+    ...plain,
+    activities: plain.activities.map((one) => (one.name === 'TV kijken' ? { ...one, start: START, end: END } : one)),
+  } as Recipe);
+  const stepsOf = (from: Recipe) => from.activities.map((one) => [one.name, one.start ?? [], one.end ?? []]);
+  const STATED = stepsOf(document);
+
+  const once = parse((buildFromRecipe(document, { builtAt: '2026-11-20T09:00:00' }) as { bytes: Uint8Array }).bytes);
+  const first = finishedAs(document, beginTakeover(once));
+  assert.deepEqual(first.left, []);
+  assert.deepEqual(stepsOf(first.document), STATED);
+  assert.deepEqual(recipe.check(first.document), []);
+
+  const twice = parse((buildFromRecipe(first.document, { builtAt: '2026-11-20T09:00:00' }) as { bytes: Uint8Array }).bytes);
+  const again = finishedAs(document, beginTakeover(twice));
+  assert.deepEqual(again.left, []);
+  assert.deepEqual(stepsOf(again.document), STATED);
 
 });
 

@@ -11,6 +11,10 @@
  * ends with a further call into that branch, which ours leaves out. So the composed activity skips the Remote
  * Assistant's question.
  *
+ * **An activity's extra steps** are placed by `ONE_START.steps`, where Logitech's compile of a Harmony One holding
+ * them puts them, `reference/architectures/harmony-one/compiler.md`, "An activity's extra steps". Nothing with steps
+ * has been written to a unit, so what the remote does with them is not checked.
+ *
  * It was also the start a configuration no family serves got, `activityStartOf` in the registry, from before
  * plan 007 until plan 013 decision 2, which refuses such a configuration.
  */
@@ -59,4 +63,24 @@ export const ONE_START: ActivityStart = {
   // No tag 5 list of its own: the Harmony One keeps section 273's default, the enter list. A first look, which
   // is not a test, finds its own tag 5 lists follow the four slot rule once the lists they call are compared by
   // content rather than by number; until that is a test this family states none.
+  steps: {
+    // After the devices are switched on and put on their inputs, before the unused ones are switched off: where
+    // Logitech's compile of a Harmony One appends them, to the list of the start's input writes, as its compile of a
+    // Harmony 650 does. Picking the activity again runs the enter list whole here, so the steps run again with it,
+    // where Logitech's own tag 5 list calls the input list and runs them there.
+    start(writes, steps) {
+      return [...writes.switchingOn, ...steps, ...writes.switchingOff];
+    },
+    // The cancel of every timer every leave list of Logitech's Harmony One compiles opens with, then the steps. Theirs
+    // closes with a call into the Remote Assistant's branch, which ours leaves out as the enter list above leaves out its
+    // own; an activity of ours with no end step keeps the null leave handler.
+    end(_screen, steps) {
+      return [[CANCEL_TIMERS.operand, CANCEL_TIMERS.opcode], ...steps];
+    },
+    // After the switch offs the enter list writes the counter, calls the active list and the deferred call, `lists`
+    // above.
+    afterStartSteps(switchingOff) {
+      return switchingOff + 3;
+    },
+  },
 };

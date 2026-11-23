@@ -14,14 +14,15 @@
  * sequences and a screen entry naming one**: by the Harmony Touch's build and by the build of a model whose compiled
  * family builds them, the Harmony One's and the Harmony 650's, and by none of the Harmony 350's, whose build they stop.
  * **And so are an activity's extra commands and pauses at its start and end**: by the Harmony Touch's build and by the
- * build of a model whose compiled family builds them, the Harmony 650's, and by none of the Harmony One's or the 350's,
- * whose builds they stop; a step tuning a channel by the Touch's alone, and one running a sequence by none.
+ * build of a model whose compiled family builds them, the Harmony One's and the Harmony 650's, and by none of the 350's,
+ * whose build they stop; a step tuning a channel by the Touch's alone, and one running a sequence by the One's and the
+ * 650's alone, whose families build sequences too.
  * **And so is how a command is sent, value by value**: all five by the Harmony One's and the 650's build, the count,
  * the hold, the lead in, how long a held key waits and how fast it repeats, the count alone by the 350's, and none of
  * them by the Touch's, each family stating what it builds, `Family.buildsSending`.
  * A field the Touch's build does not read, a timing member its composer writes nothing
  * of, a power member beside always on, a command's own code, a command of the definition taken away, a
- * person's inputs, a device key pressed twice and an extra step running a sequence, stops both.
+ * person's inputs and a device key pressed twice, stops both.
  *
  * **Two fields every build reads**, an activity switched off and its attention mark, decision 44: the one build and every
  * route leave a switched off activity out before any family builds, and a mark changes no build, so neither stops a
@@ -112,13 +113,9 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
   ['language', { top: { language: 'nl' } }, 94, 'the remote\'s language', false],
   ['favourites', { activity: { favourites: true } }, 45, 'the activity Watch TV\'s hold on the favourites', true],
   ['power order', { activity: { powerOrder: ['Receiver', 'Television'] } }, 90, 'the activity Watch TV\'s power order', true],
-  // An activity's commands and pauses at its start and end are read by the Harmony 650's build too, held apart below,
-  // `STEPS`; the One's build reads none of them, so these rows still stop it.
-  ['start steps', { activity: { start: [{ pause: 5 }] } }, 30, 'the activity Watch TV\'s steps at its start', true],
-  ['end steps', { activity: { end: [{ pause: 5 }] } }, 30, 'the activity Watch TV\'s steps at its end', true],
-  ['a start step running a sequence', {
-    activity: { sequences: [{ name: 'Films', steps: [{ device: 'Television', command: 'Netflix' }] }], start: [{ sequence: 'Films' }] },
-  }, 30, 'the activity Watch TV\'s step 1 at its start, running the sequence Films', false],
+  // An activity's commands, pauses and sequences run at its start and end have no row here: the Harmony One's build
+  // reads them, so none stops the One's build, and who reads each is told by the model's family, held apart below,
+  // `STEPS` and `SEQUENCE_STEP`. A step tuning a channel the One's build does not read, so its row stays.
   [
     'a start step tuning a channel',
     { activity: { start: [{ device: 'Television', channel: '07' }] } },
@@ -156,6 +153,15 @@ const STEPS: Parameters<typeof document>[1] = {
   activity: { start: [{ device: 'Television', command: 'Netflix' }, { pause: 30 }], end: [{ device: 'Receiver', command: 'Mute' }] },
 };
 const STEP_PARTS = ['the activity Watch TV\'s steps at its start', 'the activity Watch TV\'s steps at its end'];
+
+/**
+ * A step running one of the activity's sequences, at its start, held apart as `STEPS` is: a part of its own, which the
+ * build of a model whose compiled family builds both steps and sequences reads, and no Touch's.
+ */
+const SEQUENCE_STEP: Parameters<typeof document>[1] = {
+  activity: { sequences: [{ name: 'Films', steps: [{ device: 'Television', command: 'Netflix' }] }], start: [{ sequence: 'Films' }] },
+};
+const SEQUENCE_STEP_PART = 'the activity Watch TV\'s step 1 at its start, running the sequence Films';
 
 /**
  * Every value of how one command is sent, `RecipeSending`, on one command, held apart from `KINDS` as the settings are,
@@ -235,8 +241,15 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
   }
   // Every field of the table reaches one sample here, so a field added to the table without a sample fails. The rows
   // waiting on nothing, the highest ids given and a definition's source, are held by the control below instead.
-  const sampled = new Set([...KINDS, ...EVERY_BUILD_READS, ['settings', SETTINGS] as const, ['sequences', SEQUENCES] as const, ['sending', SENDING] as const]
-    .flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
+  const samples = [
+    ...KINDS,
+    ...EVERY_BUILD_READS,
+    ['settings', SETTINGS] as const,
+    ['sequences', SEQUENCES] as const,
+    ['sending', SENDING] as const,
+    ['steps', STEPS] as const,
+  ];
+  const sampled = new Set(samples.flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
   const waitingOnNothing = (row: typeof VERSION_TWO[number]): boolean =>
     row.requirements.every((one) => one === 'none');
   const waiting = VERSION_TWO.filter((one) => !waitingOnNothing(one));
@@ -302,7 +315,7 @@ test('an activity\'s own sequences and a screen entry naming one are read by the
 });
 
 test('an activity\'s extra commands and pauses at its start and end are read by the Touch\'s build and by the build of a model whose family builds them, and stop the build of one whose family builds none', () => {
-  for (const [model, readBy] of [[H650, ['compiled', 'document']], [TOUCH, ['document']]] as const) {
+  for (const [model, readBy] of [[ONE, ['compiled', 'document']], [H650, ['compiled', 'document']], [TOUCH, ['document']]] as const) {
     const read = readRecipe(document(model, STEPS));
     assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), STEP_PARTS.map((where) => [where, 30, readBy]), model.name);
     assert.deepEqual(unbuiltFields(read), [], model.name);
@@ -311,9 +324,8 @@ test('an activity\'s extra commands and pauses at its start and end are read by 
     const listed = recipe.check(recipe.open(document(model, STEPS))).filter((one) => STEP_PARTS.some((where) => one.message.includes(where)));
     assert.deepEqual(listed, [], model.name);
   }
-  // The control: the Harmony One's family and the Harmony 350's build none, so their builds are stopped on the first and
-  // their checks list both.
-  for (const model of [ONE, H350]) {
+  // The control: the Harmony 350's family builds none, so its build is stopped on the first and its check lists both.
+  for (const model of [H350]) {
     const read = readRecipe(document(model, STEPS));
     assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), STEP_PARTS.map((where) => [where, 30, ['document']]), model.name);
     assert.deepEqual(unbuiltFields(read).map((one) => one.where), STEP_PARTS, model.name);
@@ -328,6 +340,36 @@ test('an activity\'s extra commands and pauses at its start and end are read by 
   assert.deepEqual(unbuiltFields(readRecipe(document(H650, tuning))).map((one) => one.where), [where]);
   assert.deepEqual(unbuiltFields(readRecipe(document(TOUCH, tuning))), []);
   stopsAsNotBuilt(() => buildFromRecipe(document(H650, tuning), { builtAt: BUILT_AT }), `buildFromRecipe for ${where}`, 30, 'a channel step on the 650');
+});
+
+test('an activity\'s extra step running one of its sequences is read by the build of a model whose compiled family builds steps and sequences, and stops the Touch\'s build and the 350\'s', () => {
+  const SEQUENCE_PART = 'the activity Watch TV\'s sequences';
+  for (const model of [ONE, H650]) {
+    const read = readRecipe(document(model, SEQUENCE_STEP));
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [
+      [SEQUENCE_STEP_PART, 30, ['compiled']],
+      [SEQUENCE_PART, 37, ['compiled', 'document']],
+    ], model.name);
+    assert.deepEqual(unbuiltFields(read), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, SEQUENCE_STEP), { builtAt: BUILT_AT }), `a sequence step on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, SEQUENCE_STEP))).filter((one) => one.message.includes(SEQUENCE_STEP_PART));
+    assert.deepEqual(listed, [], model.name);
+  }
+  // The control: the Touch's activity holds no such step, and the 350's family builds no step at all, so each build stops
+  // on it and each check lists it.
+  for (const [model, sequencesReadBy] of [[TOUCH, ['document']], [H350, ['document']]] as const) {
+    const read = readRecipe(document(model, SEQUENCE_STEP));
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [
+      [SEQUENCE_STEP_PART, 30, []],
+      [SEQUENCE_PART, 37, sequencesReadBy],
+    ], model.name);
+    const unread = model === TOUCH ? [SEQUENCE_STEP_PART] : [SEQUENCE_STEP_PART, SEQUENCE_PART];
+    assert.deepEqual(unbuiltFields(read).map((one) => one.where), unread, model.name);
+    stopsAsNotBuilt(() => buildFromRecipe(document(model, SEQUENCE_STEP), { builtAt: BUILT_AT }), `buildFromRecipe for ${SEQUENCE_STEP_PART}`, 30, `a sequence step on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, SEQUENCE_STEP)))
+      .filter((one) => one.message === `the document states ${SEQUENCE_STEP_PART}, which the ${model.name}'s build does not read yet`);
+    assert.deepEqual(listed.map((one) => one.severity), ['error'], model.name);
+  }
 });
 
 test('how a command is sent is read value by value by the build of a model whose family builds the value, and stops every other build on the first it does not', () => {

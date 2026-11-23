@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 51, of which 26 its own or its family's work, 12 the FHSDK's work alone and 13 a run on a unit alone.
+Open: 51, of which 25 its own or its family's work, 12 the FHSDK's work alone and 14 a run on a unit alone.
 
 ## The whole configuration
 
@@ -44,7 +44,7 @@ Open: 51, of which 26 its own or its family's work, 12 the FHSDK's work alone an
 - [ ] R26 Remove an activity. (waits on a run on a unit)
 - [ ] R28 Order the activity menu and an activity's device list. (waits on its family)
 - [ ] R29 Choose which activities the activity keys start. (waits on the FHSDK)
-- [ ] R30 Add steps to an activity's start and end: commands, pauses, a sequence. (waits on its family)
+- [ ] R30 Add steps to an activity's start and end: commands, pauses, a sequence. (waits on a run on a unit)
 - [ ] R90 Choose the order in which an activity switches its devices on and off. (waits on the FHSDK and its family)
 - [ ] R91 Choose the screen an activity opens on, where the remote has more than one. (find out first)
 - [ ] R92 Switch an activity off, so the remote is given everything but it and is told which was left out, and on again as it was. (waits on a run on a unit)
