@@ -29,6 +29,7 @@ import {
   glyphRunAt,
   isBlank,
   keepingGlyphFacts,
+  letterResolutionsKept,
   reachablePrograms,
   referencedStringAddress,
   screenStrings,
@@ -603,4 +604,111 @@ test('work that keeps the glyph facts leaves none behind when it ends, and work 
     // Work that throws empties them all the same.
     assert.throws(() => keepingGlyphFacts(() => { read(); throw new Error('stopped'); }), /stopped/);
     assert.equal(glyphFactsKept(), 0, 'work that threw left glyph facts behind');
+    assert.equal(letterResolutionsKept(), 0, 'work that threw left letter resolutions behind');
+  });
+
+/**
+ * One configuration's letters changed in a way that changes what they read as, each a copy of the bytes with one
+ * change: two codes' glyphs swapped in every font set, so the same glyphs are drawn by other codes, and a font set's
+ * first code moved up by one, so every code of that set moves. `blob` is a container's own bytes, which a sample read
+ * off a remote is not until it is parsed, so the offsets `blobOffsetOf` gives are offsets into it.
+ */
+function lettersChanged(blob: Uint8Array): { name: string; bytes: Uint8Array }[] {
+
+  const c = parse(blob);
+  const sets = fontSets(c) ?? [];
+  const map = characterMap(c);
+  assert.ok(map !== undefined && sets.length > 0, 'the configuration has no letters to change');
+
+  // The first two drawn codes that read as different characters and have a glyph in the same sets, each code's
+  // pointer in every such set swapped with the other's, so no set is left voting for what either code read as
+  // before; a pointer is three bytes after the set's three byte header, `fontSets`.
+  const live = (code: number): string => sets
+    .map((set) => (set.glyphs[code - set.first] === undefined ? '-' : '+'))
+    .join('');
+  const codes = [...map.codes.keys()].sort((a, b) => a - b);
+  let pair: [number, number] | undefined;
+  for (const one of codes) {
+    const two = codes.find((other) =>
+      other > one && map.codes.get(other) !== map.codes.get(one) && live(other) === live(one));
+    if (two !== undefined && live(one).includes('+')) {
+      pair = [one, two];
+      break;
+    }
+  }
+  assert.ok(pair !== undefined, 'no two codes reading as different characters have glyphs in the same sets');
+  const [one, two] = pair;
+  const swapped = new Uint8Array(blob);
+  let swappedIn = 0;
+  // A set the table names twice is swapped once, since swapping it again would put it back.
+  for (const set of sets.filter((one, i) => sets.findIndex((other) => other.address === one.address) === i)) {
+    const [a, b] = [one - set.first, two - set.first];
+    if (set.glyphs[a] === undefined || set.glyphs[b] === undefined) continue;
+    const at = c.blobOffsetOf(set.address)! + 3;
+    swapped.set(blob.subarray(at + 3 * b, at + 3 * b + 3), at + 3 * a);
+    swapped.set(blob.subarray(at + 3 * a, at + 3 * a + 3), at + 3 * b);
+    swappedIn += 1;
+  }
+  assert.ok(swappedIn > 0, 'no font set draws both codes');
+  const changed: { name: string; bytes: Uint8Array }[] = [{ name: 'which glyph a code draws', bytes: swapped }];
+
+  // A drawn glyph's stored bytes overwritten by those of another of its set with the same length and another
+  // character, so its code and its size stay and only its pixels change. The glyph is of a code no other set draws,
+  // since every set a code is drawn in has a say in what it reads as.
+  const once = (code: number): boolean => live(code).split('').filter((mark) => mark === '+').length === 1;
+  let pixels: Uint8Array | undefined;
+  for (const set of sets) {
+    const drawn = decodedSet(c, set).filter((glyph) => glyph.glyph !== undefined && map.codes.has(set.first + glyph.index));
+    for (const to of drawn.filter((glyph) => once(set.first + glyph.index))) {
+      const from = drawn.find((glyph) =>
+        glyph.glyph!.length === to.glyph!.length
+        && map.codes.get(set.first + glyph.index) !== map.codes.get(set.first + to.index));
+      if (from === undefined) continue;
+      const source = c.blobOffsetOf(from.address)!;
+      pixels = new Uint8Array(blob);
+      pixels.set(blob.subarray(source, source + from.glyph!.length), c.blobOffsetOf(to.address)!);
+      break;
+    }
+    if (pixels !== undefined) break;
+  }
+  assert.ok(pixels !== undefined, 'no two glyphs of one set share a length and differ in character');
+  changed.push({ name: 'a glyph\'s pixels', bytes: pixels });
+
+  // The first code is stated at the header's second byte only where its third holds the count, `fontSetHeader`;
+  // the other shape states none, so there is no first code to move.
+  const set = sets.find((one) => one.countAt === 2);
+  if (set !== undefined) {
+    const moved = new Uint8Array(blob);
+    const header = c.blobOffsetOf(set.address)!;
+    moved[header + 1] = (moved[header + 1]! + 1) & 0xff;
+    changed.push({ name: 'a set\'s first code', bytes: moved });
+  }
+
+  return changed;
+
+}
+
+test('letters read inside a build and changed between two reads read as they do when read fresh',
+  skipUnless('one_config', 'h600_config'), () => {
+    // Inside a build a configuration's letters are resolved once and handed to every later configuration whose letters
+    // are the same bytes, `resolvedLetters`. So the case to hold is a configuration read after another whose letters
+    // differ in one way only, in the same build: it has to read as it does with nothing kept. The controls, each
+    // reversed after it ran and each failing here on its own change: with a glyph's bytes left out of the key the
+    // changed pixels read as the first configuration's letters, with a glyph's index left out the swapped glyphs do,
+    // and with the first code left out the moved codes do.
+    const met: string[] = [];
+    for (const sample of ['one_config', 'h600_config']) {
+      const original = new Uint8Array(parse(require_(sample)).blob);
+      for (const { name, bytes } of lettersChanged(original)) {
+        const [before, after] = keepingGlyphFacts(() => [characterMap(parse(original)), characterMap(parse(bytes))]);
+        assert.equal(letterResolutionsKept(), 0, 'the build ended and letter resolutions are still kept');
+        const fresh = characterMap(parse(bytes));
+        assert.notDeepEqual(fresh, before, `${sample}, ${name}: the change does not change what the letters read as`);
+        assert.deepEqual(after, fresh, `${sample}, ${name}: the changed letters read as what was kept`);
+        met.push(`${sample}: ${name}`);
+      }
+    }
+    // Every change was made on at least one of the two, so no part of the key goes unheld.
+    assert.deepEqual(met.map((one) => one.split(': ')[1]).filter((one, i, all) => all.indexOf(one) === i).sort(),
+      ['a glyph\'s pixels', 'a set\'s first code', 'which glyph a code draws']);
   });

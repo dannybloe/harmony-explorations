@@ -40,6 +40,7 @@ import {
   touchPages,
   valueMaps,
 } from '../../src/internal.ts';
+import type { Claim } from '../../src/internal.ts';
 
 /** `[sample, accounted, total]`, every container in the corpus. */
 const ACCOUNTED: readonly [string, number, number][] = [
@@ -854,4 +855,33 @@ test('the accounting refuses nothing, and says so rather than refusing in silenc
     const refusals: string[] = [];
     claims(parse(require_(ACCOUNTED[0]?.[0] as string)), true, refusals);
     assert.deepEqual(refusals, []);
+  });
+
+test('claims asked again after the bytes changed in place are those of the changed bytes, with the pictures and without',
+  skipUnless('one_config'), () => {
+    // The claims are kept per container and its bytes, `memo.ts`, and the reading with the pictures is made from the
+    // one without them, `readClaimsWithPictures`. A composer writes into a container's bytes in place between two
+    // questions, so the case to hold is that: a slot 10 list one instruction shorter, written into the same
+    // container after both readings were kept, has to be claimed as a fresh parse of those bytes claims it. The
+    // control, reversed after it ran: with the memo handing back what it kept without comparing the bytes, this
+    // fails.
+    const c = parse(new Uint8Array(parse(require_('one_config')).blob));
+    const read = (one: Container): Claim[][] => [claims(one, false), claims(one, true)];
+    const before = read(c);
+    const list = before[0]!.find((claim) => claim.owner === 'slot-10-list' && claim.length > 1);
+    assert.ok(list !== undefined, 'no slot 10 list holds an instruction');
+    // A list is its count and then three bytes an instruction, so one less in the count is one instruction less.
+    c.blob[list.start] = c.blob[list.start]! - 1;
+    const after = read(c);
+    const fresh = read(parse(c.blob.slice()));
+    assert.notDeepEqual(fresh, before, 'the change does not change the claims');
+    assert.deepEqual(after, fresh, 'the claims asked again are those of the bytes before the change');
+
+    // With the pictures is without them, in their order, followed by the pictures' own claims and nothing else.
+    const [without, withPictures] = after as [Claim[], Claim[]];
+    assert.deepEqual(withPictures.slice(0, without.length), without);
+    const pictures = withPictures.slice(without.length).map((claim) => claim.owner);
+    assert.ok(pictures.length > 0, 'the Harmony One has no pictures claimed');
+    // A bitmap the bank holds is claimed as the bank's, and on this configuration the bank holds every one.
+    assert.deepEqual([...new Set(pictures)], ['picture-bank']);
   });

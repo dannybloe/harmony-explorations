@@ -34,7 +34,8 @@
 import { Container } from '../container/gspm.ts';
 import { decodedSet, fontSets } from './font.ts';
 import { type BytesMemo, memoOverBytes } from '../container/memo.ts';
-import type { Glyph } from './font.ts';
+import { sameBytes } from '../support/bytes.ts';
+import type { DecodedGlyph, FontSet, Glyph } from './font.ts';
 import {
   reachablePrograms,
   SCREEN_TEXT_AT,
@@ -213,7 +214,7 @@ export function glyphsReferencedBy(c: Container, instruction: ScreenInstruction)
  * is the answer. An empty intersection means the two disagree, which is a contradiction rather
  * than an ambiguity, so it is reported as such by leaving the code out of `codes`.
  */
-function resolveWith(alphabet: LetteredAlphabet, context: ResolveContext): CharacterMap {
+function resolveWith(alphabet: LetteredAlphabet, context: ResolveContext): ResolvedLetters {
   const candidates = new Map<number, Set<string>>();
   const blankOnly = new Map<number, boolean>();
   // Our letters are named by their form, whatever colours they are in, and the inks the one bit ones were
@@ -293,10 +294,14 @@ function resolveWith(alphabet: LetteredAlphabet, context: ResolveContext): Chara
   // about it and nothing else needs to be.
   for (const [code, blank] of blankOnly) if (blank && !codes.has(code)) codes.set(code, ' ');
 
-  const drawn = context.drawn;
-  let resolved = 0;
-  for (const code of drawn) if (codes.has(code)) resolved += 1;
-  return { alphabet: alphabet.name, codes, ambiguous, drawn: { resolved, total: drawn.size } };
+  return { alphabet: alphabet.name, codes, ambiguous };
+}
+
+/** One alphabet's resolution of a configuration's codes, which its letters decide and its strings do not. */
+interface ResolvedLetters {
+  readonly alphabet: string;
+  readonly codes: ReadonlyMap<number, string>;
+  readonly ambiguous: ReadonlyMap<number, readonly string[]>;
 }
 
 /**
@@ -325,7 +330,6 @@ interface ResolveContext {
     facts: ShapeFacts; structure?: string;
   }[];
   ascii: boolean;
-  drawn: Set<number>;
 }
 
 /**
@@ -366,13 +370,24 @@ export function keepingGlyphFacts<T>(work: () => T): T {
     return work();
   } finally {
     keepingFor -= 1;
-    if (keepingFor === 0) SHAPE_FACTS.clear();
+    if (keepingFor === 0) {
+      SHAPE_FACTS.clear();
+      RESOLVED_LETTERS.clear();
+      resolvedLettersBytes = 0;
+    }
   }
 }
 
 /** How many glyphs' facts are kept at this moment, for a test of what a build leaves behind. */
 export function glyphFactsKept(): number {
   return SHAPE_FACTS.size;
+}
+
+/** How many configurations' letters have their resolutions kept at this moment, `resolvedLetters`, for the same test. */
+export function letterResolutionsKept(): number {
+  let kept = 0;
+  for (const entries of RESOLVED_LETTERS.values()) kept += entries.length;
+  return kept;
 }
 
 function shapeFacts(c: Container, height: number, glyph: Glyph): ShapeFacts {
@@ -390,10 +405,10 @@ function shapeFacts(c: Container, height: number, glyph: Glyph): ShapeFacts {
   return facts;
 }
 
-function resolveContext(c: Container): ResolveContext {
+function resolveContext(c: Container, letters: DecodedLetters): ResolveContext {
   const shapes: ResolveContext['shapes'] = [];
-  for (const set of fontSets(c) ?? []) {
-    for (const { index, glyph } of decodedSet(c, set)) {
+  for (const { set, glyphs } of letters) {
+    for (const { index, glyph } of glyphs) {
       // A glyph that does not decode, or whose height contradicts its set's header. It used to be
       // decoded here with `glyphAt(c, address)` and **no bound**, so the one route that turns pixels
       // into a character was the one route nothing constrained. Section 139.
@@ -404,7 +419,7 @@ function resolveContext(c: Container): ResolveContext {
       shapes.push({ code: set.first + index, blank: facts.blank, key: facts.key, height: set.height, glyph, facts });
     }
   }
-  return { shapes, ascii: usesAscii(c), drawn: drawnCodes(c) };
+  return { shapes, ascii: usesAscii(c) };
 }
 
 /** Whether the container's font sets state ASCII codes, per `ASCII_FIRST_CODE`. */
@@ -431,14 +446,119 @@ export function characterMap(c: Container): CharacterMap | undefined {
 const CHARACTER_MAPS: BytesMemo<CharacterMap | undefined> = new WeakMap();
 
 function readCharacterMap(c: Container): CharacterMap | undefined {
-  let best: CharacterMap | undefined;
-  const context = resolveContext(c);
-  for (const alphabet of [...ALPHABETS, oxaniumAlphabet()]) {
-    const found = resolveWith(alphabet, context);
-    if (found.drawn.resolved === 0) continue;
-    if (best === undefined || found.drawn.resolved > best.drawn.resolved) best = found;
+  const drawn = drawnCodes(c);
+  let best: { found: ResolvedLetters; resolved: number } | undefined;
+  for (const found of resolvedLetters(c)) {
+    let resolved = 0;
+    for (const code of drawn) if (found.codes.has(code)) resolved += 1;
+    if (resolved === 0) continue;
+    if (best === undefined || resolved > best.resolved) best = { found, resolved };
   }
-  return best;
+  if (best === undefined) return undefined;
+  // The maps are the configuration's own, so a caller holding this one changes nothing another configuration with
+  // the same letters is handed.
+  const { found, resolved } = best;
+  return {
+    alphabet: found.alphabet,
+    codes: new Map(found.codes),
+    ambiguous: new Map([...found.ambiguous].map(([code, candidates]) => [code, [...candidates]])),
+    drawn: { resolved, total: drawn.size },
+  };
+}
+
+/**
+ * Every alphabet's resolution of a configuration's letters, in the order the alphabets are tried, kept by the bytes
+ * the letters are read from, `lettersKey`.
+ *
+ * **Why across configurations.** A composer makes hundreds of configurations on its way to a build and asks the
+ * character map of most of them, and each holds the same letters as the last: a composition adds a device or a page
+ * and moves the fonts without changing them. What an alphabet resolves depends on the letters alone, their pixels,
+ * their heights and their codes; which alphabet a configuration is read in also depends on the codes its strings
+ * draw, so that is chosen for each configuration, `readCharacterMap`, and only the resolutions are kept. A key is
+ * every byte of the letters, compared whole on every hit, so two configurations share an entry exactly when their
+ * letters are the same bytes. **Kept for one build**, as the glyphs' facts are, `keepingGlyphFacts`, and
+ * emptied past `RESOLVED_LETTERS_LIMIT` bytes of keys whatever filled it.
+ */
+function resolvedLetters(c: Container): readonly ResolvedLetters[] {
+  const letters = decodedLetters(c);
+  const key = lettersKey(c, letters);
+  const hash = hashOf(key);
+  const kept = RESOLVED_LETTERS.get(hash)?.find((one) => sameBytes(one.key, key));
+  if (kept !== undefined) return kept.resolved;
+  const context = resolveContext(c, letters);
+  const resolved = [...ALPHABETS, oxaniumAlphabet()].map((alphabet) => resolveWith(alphabet, context));
+  if (resolvedLettersBytes + key.length > RESOLVED_LETTERS_LIMIT) {
+    RESOLVED_LETTERS.clear();
+    resolvedLettersBytes = 0;
+  }
+  RESOLVED_LETTERS.set(hash, [...(RESOLVED_LETTERS.get(hash) ?? []), { key, resolved }]);
+  resolvedLettersBytes += key.length;
+  return resolved;
+}
+
+/** The resolutions kept, by the hash of their key, each with its key to compare whole. */
+const RESOLVED_LETTERS = new Map<number, { key: Uint8Array; resolved: readonly ResolvedLetters[] }[]>();
+/** How many bytes of keys are kept before every resolution is dropped and found again: a build's fonts change a few times. */
+const RESOLVED_LETTERS_LIMIT = 16 * 1024 * 1024;
+let resolvedLettersBytes = 0;
+
+/** A configuration's font sets in order, each with its live glyphs decoded, `decodedSet`. */
+type DecodedLetters = { set: FontSet; glyphs: DecodedGlyph[] }[];
+
+function decodedLetters(c: Container): DecodedLetters {
+  return (fontSets(c) ?? []).map((set) => ({ set, glyphs: decodedSet(c, set) }));
+}
+
+/**
+ * Every byte of a configuration's letters that `resolveContext` reads, so two configurations with the same key have
+ * the same letters.
+ *
+ * The decoding architecture, then per font set in order its height, its first code and how many live glyphs it has,
+ * and per live glyph in the order `decodedSet` decodes them its index in the set and either its stored bytes, from its
+ * width to its end byte, or a mark for one that does not decode. A glyph that decodes is those bytes read in that
+ * architecture's encoding and held to that height, its facts are worked out from the same bytes, `shapeFacts`, and its
+ * code is the set's first code plus that index; so where two keys agree, so does every shape `resolveWith` is given.
+ * The addresses are left out, since nothing read from the letters depends on where they sit.
+ */
+function lettersKey(c: Container, letters: DecodedLetters): Uint8Array {
+  const parts: Uint8Array[] = [Uint8Array.of(c.architecture ?? 0xff)];
+  let length = 1;
+  const push = (part: Uint8Array): void => {
+    parts.push(part);
+    length += part.length;
+  };
+  for (const { set, glyphs } of letters) {
+    const { height, first } = set;
+    push(Uint8Array.of(height & 0xff, first & 0xff, first >> 8, glyphs.length & 0xff, glyphs.length >> 8));
+    for (const { index, glyph } of glyphs) {
+      const at = glyph === undefined ? undefined : c.blobOffsetOf(glyph.address);
+      const size = glyph === undefined || at === undefined ? 0xffffffff : glyph.length;
+      push(Uint8Array.of(index & 0xff, index >> 8, size & 0xff, (size >>> 8) & 0xff, (size >>> 16) & 0xff, size >>> 24));
+      if (at !== undefined) push(c.blob.subarray(at, at + size));
+    }
+  }
+  const key = new Uint8Array(length);
+  let at = 0;
+  for (const part of parts) {
+    key.set(part, at);
+    at += part.length;
+  }
+  return key;
+}
+
+/**
+ * A 32 bit FNV-1a hash of `bytes`, to find a kept key by; the key itself is compared whole. Taken four bytes at a
+ * time, the words as this machine stores them, and the bytes past the last whole word one at a time: a key is only
+ * ever compared with keys hashed on the same machine.
+ */
+function hashOf(bytes: Uint8Array): number {
+  let hash = 0x811c9dc5;
+  const aligned = bytes.byteOffset % 4 === 0 ? bytes : bytes.slice();
+  const words = aligned.length >>> 2;
+  const view = new Uint32Array(aligned.buffer, aligned.byteOffset, words);
+  for (let i = 0; i < words; i += 1) hash = Math.imul(hash ^ (view[i] as number), FNV_PRIME);
+  for (let i = words << 2; i < aligned.length; i += 1) hash = Math.imul(hash ^ (aligned[i] as number), FNV_PRIME);
+  return hash >>> 0;
 }
 
 /**

@@ -26,6 +26,7 @@ import {
   claims,
   growthReport,
   impliedPositions,
+  infraredClaims,
   insertionCost,
   pointers,
   rebuilds,
@@ -100,6 +101,35 @@ for (const [name, count, shared, packed, chain, bank] of SURVEYED) {
     assert.equal(report.atBank?.rewrite ?? -1, bank);
   });
 }
+
+test('the census\'s reading of base slot 5 is the accounting\'s, claim for claim and in its order', skipWithoutLab(), () => {
+  // The census names the class 5 bodies and symbol tables from `infraredClaims`, which reads base slot 5 alone,
+  // where it used to take every claim of the configuration and keep these. So the two have to agree on every
+  // container, and the counts say the agreement is over something: the class 5 bodies are the Harmony 525's two.
+  const owners = new Set([
+    'slot-5-group',
+    'slot-5-header',
+    'slot-5-block',
+    'slot-5-class5-body',
+    'slot-5-symbol-table',
+    'slot-5-symbol-block',
+  ]);
+  const counted = new Map<string, number>();
+  for (const name of SAMPLES) {
+    const c = parse(require_(name));
+    const infrared = infraredClaims(c);
+    assert.deepEqual(infrared, claims(c, false).filter((claim) => owners.has(claim.owner)), name);
+    for (const claim of infrared) counted.set(claim.owner, (counted.get(claim.owner) ?? 0) + 1);
+  }
+  assert.deepEqual(Object.fromEntries(counted), {
+    'slot-5-group': 52,
+    'slot-5-header': 3387,
+    'slot-5-block': 3715,
+    'slot-5-class5-body': 646,
+    'slot-5-symbol-table': 6,
+    'slot-5-symbol-block': 50,
+  });
+});
 
 test('the only addresses naming flash outside the container are the log area\'s two', skipWithoutLab(), () => {
   // Base slot 2 reserves a region **above** the config, section 47, so its two addresses are the

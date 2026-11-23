@@ -43,7 +43,7 @@ import {
   archSlot,
   trailerChecksum,
 } from '../container/gspm.ts';
-import { claims, tableOwner } from '../container/coverage.ts';
+import { claims, infraredClaims, tableOwner } from '../container/coverage.ts';
 import {
   MODE_ENTRY_HEADER,
   handlerSets,
@@ -333,9 +333,11 @@ export function pointers(c: Container, refusals: string[] = []): Pointer[] {
         });
       }
     }
-    // The class 5 chain, walked from the bodies the accounting already found rather than from the
-    // records again, so the two cannot disagree about which records are class 5.
-    for (const claim of claims(c, false)) {
+    // The class 5 chain, walked from the bodies the accounting finds rather than from the records
+    // again, so the two cannot disagree about which records are class 5: `infraredClaims` is the
+    // reading of base slot 5 that `claims` runs, and only that reading, since the census needs
+    // nothing else the accounting claims.
+    for (const claim of infraredClaims(c)) {
       if (claim.owner === 'slot-5-class5-body') {
         const body = irClass5Body(c, c.flashBase + claim.start);
         if (body === undefined) continue;

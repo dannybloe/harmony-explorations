@@ -122,10 +122,12 @@ export function claims(c: Container, withPictures = true, refusals: string[] = [
   // layout and its checks each ask this of one configuration in turn, and each answer reads every structure of it.
   // The list handed back is a copy, so a caller that sorts or extends it changes nothing the next is given, and the
   // refusals the reading collected are handed to every caller, as a reading of its own would.
-  const kept = memoOverBytes(withPictures ? CLAIMS_WITH_PICTURES : CLAIMS_WITHOUT_PICTURES, c, (one) => {
-    const refused: string[] = [];
-    return { claims: readClaims(one, withPictures, refused), refused };
-  });
+  const kept = withPictures
+    ? memoOverBytes(CLAIMS_WITH_PICTURES, c, readClaimsWithPictures)
+    : memoOverBytes(CLAIMS_WITHOUT_PICTURES, c, (one) => {
+      const refused: string[] = [];
+      return { claims: readClaims(one, refused), refused };
+    });
   refusals.push(...kept.refused);
   return [...kept.claims];
 }
@@ -135,17 +137,39 @@ interface ClaimsRead { readonly claims: readonly Claim[]; readonly refused: read
 const CLAIMS_WITH_PICTURES: BytesMemo<ClaimsRead> = new WeakMap();
 const CLAIMS_WITHOUT_PICTURES: BytesMemo<ClaimsRead> = new WeakMap();
 
-function readClaims(c: Container, withPictures: boolean, refusals: string[]): Claim[] {
-  const out: Claim[] = [];
-  let bankClaims: () => void = () => {};
-  // The pointer array claims, deferred so they can compare against a section reader's own claim
-  // rather than duplicating it. See the comment beside their loop below.
-  let tableClaims: () => void = () => {};
-  // `refusals` collects claims a reader offered and this rejected, as `owner: why`. A refusal used
-  // to be a silent `return`, so a claim the accounting threw away and a reader that returned
-  // nothing were the same thing from the outside: the bytes showed up as a gap and the cause showed
-  // up nowhere. Passed in rather than returned so there is still one implementation; every sample
-  // here refuses zero, so it is a diagnostic rather than a number that moves.
+/**
+ * The claims with the pictures: every claim without them, in their order, and then the bank's and the bitmaps'.
+ *
+ * **The pictures are claimed last and from what the rest left**, since the bank starts where every other claim
+ * stops, `namedContentEnd`, which is the reading without the pictures. So the reading with them is that reading
+ * followed by the pictures' claims, and it is made that way, from the one reading the memo keeps, rather than by
+ * reading every structure a second time; its refusals are that reading's followed by the pictures'.
+ */
+function readClaimsWithPictures(c: Container): ClaimsRead {
+  const refused: string[] = [];
+  const out = claims(c, false, refused);
+  const { at } = claimCollector(c, out, refused);
+  const bank = pictureBank(c, namedContentEnd(c)) ?? [];
+  const inside = new Set(bank.map((picture) => picture.address));
+  for (const picture of bank) at(picture.address, picture.length, 'picture-bank');
+  for (const bitmap of bitmaps(c)) {
+    if (!inside.has(bitmap.address)) at(bitmap.address, bitmap.length, 'slot-11-bitmap');
+  }
+  return { claims: out, refused };
+}
+
+/**
+ * The two ways a reader offers a claim, into `out`: `add` by blob offset and `at` by flash address.
+ *
+ * `refusals` collects claims a reader offered and this rejected, as `owner: why`. A refusal used to be a silent
+ * `return`, so a claim the accounting threw away and a reader that returned nothing were the same thing from the
+ * outside: the bytes showed up as a gap and the cause showed up nowhere. Passed in rather than returned so there is
+ * still one implementation; every sample here refuses zero, so it is a diagnostic rather than a number that moves.
+ */
+function claimCollector(c: Container, out: Claim[], refusals: string[]): {
+  add: (start: number | undefined, length: number | undefined, owner: string) => void;
+  at: (address: number, length: number | undefined, owner: string) => void;
+} {
   const add = (start: number | undefined, length: number | undefined, owner: string): void => {
     if (start === undefined) return;
     if (length === undefined || length <= 0) {
@@ -160,6 +184,30 @@ function readClaims(c: Container, withPictures: boolean, refusals: string[]): Cl
   };
   const at = (address: number, length: number | undefined, owner: string): void =>
     add(c.blobOffsetOf(address), length, owner);
+  return { add, at };
+}
+
+/**
+ * The claims of base slot 5's records, exactly as `claims` makes them and in its order: its groups, its record
+ * headers, the class 1 blocks, the class 5 bodies, their symbol tables and the symbol blocks.
+ *
+ * **For the pointer census**, which names the class 5 bodies and symbol tables from the bodies the accounting
+ * found, `growth.ts`: asking this rather than every claim of the configuration reads base slot 5 alone, and it is
+ * the reading `claims` itself runs, so the two cannot disagree about which records are class 5.
+ */
+export function infraredClaims(c: Container): Claim[] {
+  const out: Claim[] = [];
+  const { add, at } = claimCollector(c, out, []);
+  readInfraredClaims(c, add, at);
+  return out;
+}
+
+function readClaims(c: Container, refusals: string[]): Claim[] {
+  const out: Claim[] = [];
+  // The pointer array claims, deferred so they can compare against a section reader's own claim
+  // rather than duplicating it. See the comment beside their loop below.
+  let tableClaims: () => void = () => {};
+  const { add, at } = claimCollector(c, out, refusals);
 
   // The fixed furniture. The header runs to the section table, the table to the marker, and the
   // last six bytes are the trailer checksum and the end marker.
@@ -349,24 +397,16 @@ function readClaims(c: Container, withPictures: boolean, refusals: string[]): Cl
     if (dead !== undefined) add(dead, 1, 'slot-11-program');
   }
 
-  // The pictures, in two claims that between them name every byte once.
+  // The pictures, in two claims that between them name every byte once, `readClaimsWithPictures`.
   //
   // The bank is the whole region above the named content, one contiguous array of pictures of
   // which screen opcode 2 now names all of on arch 12 and all but two elsewhere, section 66; the
   // walk it performs is its own proof, because
   // landing exactly on the trailer after dozens of variable length records is not something a
-  // wrong start does. It is deferred because its start is where every other claim stops, and the
-  // trailer is excluded from that because it sits at the very end.
+  // wrong start does. It comes after everything here because its start is where every other claim
+  // stops, and the trailer is excluded from that because it sits at the very end.
   //
   // `slot-11-bitmap` then covers only the pictures **outside** the bank, so the two never collide.
-  bankClaims = () => {
-    const bank = pictureBank(c, namedContentEnd(c)) ?? [];
-    const inside = new Set(bank.map((picture) => picture.address));
-    for (const picture of bank) at(picture.address, picture.length, 'picture-bank');
-    for (const bitmap of bitmaps(c)) {
-      if (!inside.has(bitmap.address)) at(bitmap.address, bitmap.length, 'slot-11-bitmap');
-    }
-  };
 
   // The four tabular sections, each claiming the length its own reader computed. None of them is
   // large; what makes them worth claiming is that the length is read rather than taken as the gap
@@ -448,49 +488,7 @@ function readClaims(c: Container, withPictures: boolean, refusals: string[]): Cl
   // This comment said "21 bytes and two data blocks" and "277 blocks" until section 139. The claim
   // code was right, because it asks the reader for the extent rather than computing one, which is
   // exactly why nothing failed while the sentence beside it was a week out of date.
-  for (const group of irGroups(c) ?? []) {
-    add(group.start, group.length, 'slot-5-group');
-  }
-  const irBlocks = new Set<number>();
-  const irBodies = new Set<number>();
-  for (const group of irGroups(c) ?? []) {
-    for (const address of group.addresses) {
-      const encoding = irClass(c, address);
-      if (encoding === undefined || !IR_HEADER_CLASSES.has(encoding)) continue;
-      const start = irRecordStart(c, address);
-      if (start !== undefined) at(start, irHeaderLength(c, address), 'slot-5-header');
-      // The two classes put different things behind the same pointers: class 1 a duration stream
-      // ending at a zero word, class 5 a body that names a shared symbol table. Section 82.
-      for (const block of irRecordBlocks(c, address)) {
-        (encoding === IR_CLASS_STREAM ? irBlocks : irBodies).add(block);
-      }
-    }
-  }
-  for (const block of irBlocks) {
-    const length = irBlockLength(c, block);
-    if (length !== undefined) at(block, length, 'slot-5-block');
-  }
-  // Class 5, and every set here is deduplicated because sharing is the whole point of the shape:
-  // two records name one body, hundreds of bodies name one symbol table, and a symbol block is
-  // reused by many codes. An editor that changes one in place has to know who else names it.
-  const irTables = new Set<number>();
-  for (const address of irBodies) {
-    const body = irClass5Body(c, address);
-    if (body === undefined) continue;
-    add(body.start, body.length, 'slot-5-class5-body');
-    irTables.add(body.table);
-  }
-  const irSymbols = new Set<number>();
-  for (const address of irTables) {
-    const table = irSymbolTable(c, address);
-    if (table === undefined) continue;
-    add(table.start, table.length, 'slot-5-symbol-table');
-    for (const symbol of table.symbols) irSymbols.add(symbol);
-  }
-  for (const address of irSymbols) {
-    const block = irSymbolBlock(c, address);
-    if (block !== undefined) add(block.start, block.length, 'slot-5-symbol-block');
-  }
+  readInfraredClaims(c, add, at);
 
   // Three more count prefixed arrays whose records state their own size.
   //
@@ -609,9 +607,58 @@ function readClaims(c: Container, withPictures: boolean, refusals: string[]): Cl
   // The tables come before the bank, since the bank starts where every other claim stops and a
   // table is one of those claims.
   tableClaims();
-  // Deferred until every other claim exists, because the bank starts where they stop.
-  if (withPictures) bankClaims();
   return out;
+}
+
+/** Base slot 5's claims, by `add` and `at`: `readClaims` and `infraredClaims` both run this. */
+function readInfraredClaims(
+  c: Container,
+  add: (start: number | undefined, length: number | undefined, owner: string) => void,
+  at: (address: number, length: number | undefined, owner: string) => void,
+): void {
+  for (const group of irGroups(c) ?? []) {
+    add(group.start, group.length, 'slot-5-group');
+  }
+  const irBlocks = new Set<number>();
+  const irBodies = new Set<number>();
+  for (const group of irGroups(c) ?? []) {
+    for (const address of group.addresses) {
+      const encoding = irClass(c, address);
+      if (encoding === undefined || !IR_HEADER_CLASSES.has(encoding)) continue;
+      const start = irRecordStart(c, address);
+      if (start !== undefined) at(start, irHeaderLength(c, address), 'slot-5-header');
+      // The two classes put different things behind the same pointers: class 1 a duration stream
+      // ending at a zero word, class 5 a body that names a shared symbol table. Section 82.
+      for (const block of irRecordBlocks(c, address)) {
+        (encoding === IR_CLASS_STREAM ? irBlocks : irBodies).add(block);
+      }
+    }
+  }
+  for (const block of irBlocks) {
+    const length = irBlockLength(c, block);
+    if (length !== undefined) at(block, length, 'slot-5-block');
+  }
+  // Class 5, and every set here is deduplicated because sharing is the whole point of the shape:
+  // two records name one body, hundreds of bodies name one symbol table, and a symbol block is
+  // reused by many codes. An editor that changes one in place has to know who else names it.
+  const irTables = new Set<number>();
+  for (const address of irBodies) {
+    const body = irClass5Body(c, address);
+    if (body === undefined) continue;
+    add(body.start, body.length, 'slot-5-class5-body');
+    irTables.add(body.table);
+  }
+  const irSymbols = new Set<number>();
+  for (const address of irTables) {
+    const table = irSymbolTable(c, address);
+    if (table === undefined) continue;
+    add(table.start, table.length, 'slot-5-symbol-table');
+    for (const symbol of table.symbols) irSymbols.add(symbol);
+  }
+  for (const address of irSymbols) {
+    const block = irSymbolBlock(c, address);
+    if (block !== undefined) add(block.start, block.length, 'slot-5-symbol-block');
+  }
 }
 
 /**
