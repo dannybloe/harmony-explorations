@@ -620,7 +620,7 @@ interface HeldConfiguration {
   /** The container whole, its end marker included. */
   readonly bytes: Uint8Array;
   /** Our record where the configuration carries one, as `ConfigRead.record`. */
-  readonly record: OurRecord | undefined;
+  readonly record: OurRecord | OurRecordOfAnotherVersion | undefined;
   /** Why a record marked as ours could not be read, as `ConfigRead.recordUnreadable`. */
   readonly recordUnreadable: string | undefined;
 }
@@ -628,7 +628,7 @@ interface HeldConfiguration {
 
 A whole configuration a remote holds, as [`readHeld`](#readheld) gives it.
 
-Uses [`OurRecord`](config.md#ourrecord-type).
+Uses [`OurRecord`](config.md#ourrecord-type), [`OurRecordOfAnotherVersion`](config.md#ourrecordofanotherversion).
 
 ### `PretendFailure`
 

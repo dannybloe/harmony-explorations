@@ -207,15 +207,16 @@ export interface CopyChoice {
  * holds fewer, the first ones are kept**: the devices past the model's count, and the activities past its count of
  * activities taking part, each left out with every activity's use of a device left out. Everything else is carried
  * through the toolkit's changes, which judge it by the model, and the document's remote settings, language, look,
- * favourite channels and `about` with it.
+ * favourite channels and `about` with it. **The document made is a new one, with an id of its own**, so a
+ * configuration built from it is never taken for one built from the source.
  *
- * A move to the document's own model gives the document back, with the same ids where the source's run in order, and
- * nothing left. Refused as `recipe.create` refuses: a model no family serves is not built, `NotBuiltError`, and a model
- * that names no remote is a `RecipeError`, and so is a document that did not come through `recipe.open` or
- * `recipe.create`.
+ * A move to the document's own model gives the document back, with the same ids of devices, activities and sequences
+ * where the source's run in order, a new id of the document's own, and nothing left. Refused as `recipe.create`
+ * refuses: a model no family serves is not built, `NotBuiltError`, and a model that names no remote is a
+ * `RecipeError`, and so is a document that did not come through `recipe.open` or `recipe.create`.
  *
  * @privateRemarks
- * R60.
+ * R60; decision 52.
  */
 export function moveToModel(document: Recipe, model: RecipeModel): Adapted {
 

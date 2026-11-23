@@ -6,6 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 
 import { bytes } from '../../src/internal.ts';
 
@@ -55,4 +56,23 @@ test('indexOf finds a cookie at an offset, and reports absence as -1', () => {
   assert.equal(bytes.indexOf(data, bytes.bytesOf('PTYY')), 8);
   assert.equal(bytes.indexOf(data, bytes.bytesOf('PTYY'), 9), -1);
   assert.equal(bytes.indexOf(data, bytes.bytesOf('AHCM')), -1);
+});
+
+test('SHA-256 answers what Node\'s digest answers, over every length across two block boundaries and a large run', () => {
+
+  // FIPS 180-4's two short examples, and the empty message.
+  assert.equal(bytes.sha256Hex(bytes.bytesOf('abc')), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+  assert.equal(bytes.sha256Hex(new Uint8Array(0)), 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855');
+
+  // Every length from 0 to 200, which crosses the lengths where the padding takes a block of its own, 56 and 120, and
+  // a run of a megabyte; the bytes made from the length so each differs.
+  const lengths = [...Array.from({ length: 201 }, (_, k) => k), 1 << 20];
+  for (const length of lengths) {
+    const data = Uint8Array.from({ length }, (_, k) => (k * 31 + length) & 0xff);
+    assert.equal(bytes.sha256Hex(data), createHash('sha256').update(data).digest('hex'), `${length} bytes`);
+  }
+
+  // The control: a byte changed changes the digest.
+  assert.notEqual(bytes.sha256Hex(bytes.bytesOf('abd')), bytes.sha256Hex(bytes.bytesOf('abc')));
+
 });

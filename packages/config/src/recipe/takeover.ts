@@ -12,6 +12,11 @@
  * picked, it does. The check is the same comparison turned round: not "which of 54610 code sets holds these numbers"
  * but "does this one".
  *
+ * **A build of ours names its own choices.** Its configuration carries our record, decision 52, which names per device
+ * the catalogue device the document stated and per activity its type, so a takeover of it offers those as the choices
+ * made, and a document lost on the application's side is taken over again with nothing looked up; the person may still
+ * choose otherwise, and everything else is read off the configuration as for any other.
+ *
  * **What a code's number is.** A configuration holds a code as the rhythm its lamp blinks, and the reader of that
  * rhythm gives the number it spells, `recordKey`: the frame reader's for a code whose bit is the length of a flash or
  * a pause, and the rhythm table's for a biphase code, whose bit is where the flash sits in its cell. The archive
@@ -61,8 +66,9 @@
  * @privateRemarks
  * R83; decision 50.
  */
-import type { CarriedDevice } from '../catalogue/search.ts';
+import { ARCHIVE_SOURCE_NAME, type CarriedDevice, type FoundDevice } from '../catalogue/search.ts';
 import type { Container } from '../container/gspm.ts';
+import { ourRecord, OurRecordError } from '../container/ourrecord.ts';
 import { deviceScreenItems, type DeviceScreenItem } from '../compose/activityroles.ts';
 import { familyOf } from '../families/registry.ts';
 import {
@@ -130,6 +136,16 @@ export interface TakeoverDevice {
    * configuration keeps no input for it.
    */
   readonly inputs: readonly (readonly number[])[];
+  /**
+   * **The catalogue device our record names for it**, where the configuration is a build of ours: the device as a search
+   * finds one, to fetch, `fetchDevice`, and choose as it is, `TakeoverDeviceChoice.chosen`, or to show a person as the
+   * choice already made, which they may change. Absent where the configuration carries no record this build reads, and
+   * for a device the record names none for, one the document kept on the codes a remote stored.
+   *
+   * @privateRemarks
+   * Decision 52; R3.
+   */
+  readonly catalogue?: FoundDevice;
 }
 
 /**
@@ -199,6 +215,15 @@ export interface TakeoverActivity {
   readonly start: readonly TakeoverStep[] | 'not-read';
   /** The extra steps its end runs, read off its leave list as `start` is off its start. */
   readonly end: readonly TakeoverStep[] | 'not-read';
+  /**
+   * **Its type as our record states it**, Logitech's word, `WatchTV`, where the configuration is a build of ours: the
+   * type to give it, `TakeoverActivityChoice.type`, unless a person chooses another. Absent where the configuration
+   * carries no record this build reads, or the record names no activity of this name.
+   *
+   * @privateRemarks
+   * Decision 52; R3.
+   */
+  readonly type?: string;
 }
 
 /**
@@ -294,7 +319,9 @@ export interface Takeover {
 /**
  * **Begin the takeover of a configuration**: its devices with the numbers their codes spell, its activities with the
  * devices each uses, and what is still open. Every device is to be chosen; a device or an activity whose name could
- * not be read is to be named besides.
+ * not be read is to be named besides. **On a build of ours the choices come offered**, from our record: each device's
+ * catalogue device, `TakeoverDevice.catalogue`, and each activity's type, `TakeoverActivity.type`, so that a document
+ * lost is taken over again without a person looking every device up; still open, since the person may choose otherwise.
  */
 export function beginTakeover(c: Container): Takeover {
 
@@ -550,7 +577,69 @@ export function beginTakeover(c: Container): Takeover {
       .map((one) => ({ need: 'name-activity', activity: one.index }) as const),
   ];
 
-  return { devices: found, activities: made, open };
+  return withRecordOffer(c, { devices: found, activities: made, open });
+
+}
+
+/**
+ * **The takeover with what our record names offered as its choices**, decision 52: each device the record names a
+ * catalogue device for, `TakeoverDevice.catalogue`, and each activity's type, `TakeoverActivity.type`, found by the name
+ * the remote shows, the first of the record's entries under that name not taken yet. Nothing is offered where the
+ * configuration carries no record of ours, carries one of a version this build does not read, or carries a damaged one:
+ * the takeover then is one of a configuration of somebody else's, which it reads in full all the same.
+ */
+function withRecordOffer(c: Container, takeover: Takeover): Takeover {
+
+  let record: ReturnType<typeof ourRecord>;
+  try {
+    record = ourRecord(c);
+  } catch (error) {
+    if (error instanceof OurRecordError) return takeover;
+    throw error;
+  }
+
+  if (record?.kind !== 'record') return takeover;
+
+  // Each entry is taken once, so two devices of one name take the record's two entries in order.
+  const pick = <T extends { readonly name: string }>(entries: readonly T[]) => {
+    const left = [...entries];
+    return (name: string | undefined): T | undefined => {
+      const at = left.findIndex((one) => one.name === name);
+      return at < 0 ? undefined : left.splice(at, 1)[0];
+    };
+  };
+
+  const deviceOf = pick(record.devices);
+  const activityOf = pick(record.activities);
+
+  const devices = takeover.devices.map((device): TakeoverDevice => {
+
+    const catalogue = deviceOf(device.name)?.catalogue;
+
+    if (catalogue === undefined) return device;
+
+    // The device as a search would have found it, to fetch from the source it came from, `fetchDevice`. A definition
+    // that states no source came from the archive, which is where a document's catalogue entry is named, and a
+    // manufacturer or a model it does not state is the entry's own part, `<manufacturer>/<file>`.
+    const [maker, file] = catalogue.entry.split('/');
+    const found: FoundDevice = {
+      source: catalogue.source ?? ARCHIVE_SOURCE_NAME,
+      entry: catalogue.entry,
+      manufacturer: catalogue.manufacturer ?? maker ?? catalogue.entry,
+      model: catalogue.model ?? file ?? catalogue.entry,
+      match: 1,
+    };
+
+    return { ...device, catalogue: found };
+
+  });
+
+  const activities = takeover.activities.map((activity): TakeoverActivity => {
+    const type = activityOf(activity.name)?.type;
+    return type === undefined ? activity : { ...activity, type };
+  });
+
+  return { ...takeover, devices, activities };
 
 }
 

@@ -1,19 +1,22 @@
-<!-- drawn by graphviz 15.1.1 from shape.dot, sha256 9cd5f41583e73ee06abd62848e9b6a9e04cacfa87e6566b5ee22ccb48f1eeb32. Generated: do not edit. -->
+<!-- drawn by graphviz 15.1.1 from shape.dot, sha256 5e15f55611f5ef149bcf2750532b1d04055efd7b5bb9bff9457f6434a3142801. Generated: do not edit. -->
 <!-- Title: shape Pages: 1 -->
 <svg
- viewBox="0.00 0.00 1123.00 1050.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 1028.6)">
+ viewBox="0.00 0.00 1123.00 1074.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 1052.85)">
 <title>shape</title>
-<polygon fill="#ffffff" stroke="none" points="-21.6,21.6 -21.6,-1028.6 1101.35,-1028.6 1101.35,21.6 -21.6,21.6"/>
+<polygon fill="#ffffff" stroke="none" points="-21.6,21.6 -21.6,-1052.85 1101.35,-1052.85 1101.35,21.6 -21.6,21.6"/>
 <!-- Recipe -->
 <g id="node1" class="node">
 <title>Recipe</title>
-<polygon fill="#d6e4f5" stroke="none" points="405.38,-980.25 405.38,-1003 761.88,-1003 761.88,-980.25 405.38,-980.25"/>
-<polygon fill="none" stroke="#57606a" points="405.38,-980.25 405.38,-1003 761.88,-1003 761.88,-980.25 405.38,-980.25"/>
-<text xml:space="preserve" text-anchor="start" x="563.75" y="-987.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">Recipe</text>
+<polygon fill="#d6e4f5" stroke="none" points="405.38,-1004.5 405.38,-1027.25 761.88,-1027.25 761.88,-1004.5 405.38,-1004.5"/>
+<polygon fill="none" stroke="#57606a" points="405.38,-1004.5 405.38,-1027.25 761.88,-1027.25 761.88,-1004.5 405.38,-1004.5"/>
+<text xml:space="preserve" text-anchor="start" x="563.75" y="-1011.85" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">Recipe</text>
+<polygon fill="none" stroke="#57606a" points="405.38,-980.25 405.38,-1004.5 761.88,-1004.5 761.88,-980.25 405.38,-980.25"/>
+<text xml:space="preserve" text-anchor="start" x="410.38" y="-989.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">version? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="462.12" y="-989.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">number</text>
 <polygon fill="none" stroke="#57606a" points="405.38,-956 405.38,-980.25 761.88,-980.25 761.88,-956 405.38,-956"/>
-<text xml:space="preserve" text-anchor="start" x="410.38" y="-964.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">version? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="462.12" y="-964.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">number</text>
+<text xml:space="preserve" text-anchor="start" x="410.38" y="-964.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">id? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="432.88" y="-964.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
 <polygon fill="none" stroke="#57606a" points="405.38,-931.75 405.38,-956 761.88,-956 761.88,-931.75 405.38,-931.75"/>
 <text xml:space="preserve" text-anchor="start" x="410.38" y="-940.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">about? &#160;</text>
 <text xml:space="preserve" text-anchor="start" x="453.12" y="-940.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
@@ -64,7 +67,7 @@
 </g>
 <!-- Recipe&#45;&gt;RecipeModel -->
 <g id="edge1" class="edge">
-<title>Recipe:r2&#45;&gt;RecipeModel</title>
+<title>Recipe:r3&#45;&gt;RecipeModel</title>
 <path fill="none" stroke="#57606a" d="M404.38,-919.62C233.85,-919.62 215.94,-637.65 215.65,-523.95"/>
 <polygon fill="#57606a" stroke="#57606a" points="218.1,-524.25 215.66,-517.25 213.2,-524.24 218.1,-524.25"/>
 </g>
@@ -118,7 +121,7 @@
 </g>
 <!-- Recipe&#45;&gt;RecipeDevice -->
 <g id="edge2" class="edge">
-<title>Recipe:r3&#45;&gt;RecipeDevice</title>
+<title>Recipe:r4&#45;&gt;RecipeDevice</title>
 <path fill="none" stroke="#57606a" d="M762.88,-895.38C864.45,-895.38 852.25,-770.52 820.29,-657.26"/>
 <polygon fill="#57606a" stroke="#57606a" points="822.66,-656.63 818.37,-650.58 817.95,-657.99 822.66,-656.63"/>
 </g>
@@ -179,7 +182,7 @@
 </g>
 <!-- Recipe&#45;&gt;RecipeActivity -->
 <g id="edge3" class="edge">
-<title>Recipe:r4&#45;&gt;RecipeActivity</title>
+<title>Recipe:r5&#45;&gt;RecipeActivity</title>
 <path fill="none" stroke="#57606a" d="M404.38,-871.12C318.96,-871.12 319.31,-777.42 342.08,-681.42"/>
 <polygon fill="#57606a" stroke="#57606a" points="344.41,-682.17 343.69,-674.79 339.65,-681.01 344.41,-682.17"/>
 </g>
@@ -198,7 +201,7 @@
 </g>
 <!-- Recipe&#45;&gt;RecipeSetting -->
 <g id="edge4" class="edge">
-<title>Recipe:r8&#45;&gt;RecipeSetting</title>
+<title>Recipe:r9&#45;&gt;RecipeSetting</title>
 <path fill="none" stroke="#57606a" d="M762.88,-774.12C861.49,-774.12 896.18,-748.14 960.62,-673.5 994.1,-634.73 1010.76,-578.31 1018.95,-535.91"/>
 <polygon fill="#57606a" stroke="#57606a" points="1021.34,-536.44 1020.2,-529.11 1016.52,-535.55 1021.34,-536.44"/>
 </g>

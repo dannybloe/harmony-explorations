@@ -10,7 +10,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildFromRecipe, decodePayload, parse, SDK_VERSION } from '@freeharmony-sdk/config/node';
+import {
+  buildFromRecipe,
+  decodePayload,
+  matchRecord,
+  parse,
+  readRecipe,
+  SDK_VERSION,
+  type OurRecord,
+} from '@freeharmony-sdk/config/node';
 import { ourRecordExtent, TRAILER_CHECKSUM_OFFSET, trailerChecksum } from '@freeharmony-sdk/config/internal';
 import { load, skipUnless } from '@freeharmony-sdk/lab';
 
@@ -401,13 +409,14 @@ test('a window that never answers fails the read rather than being retried forev
   });
 
 /**
- * **Our record, read off the remote with the configuration**, decision 48: a build of ours read back gives the
- * document it was built from, a configuration without one gives none, and a record marked as ours that does not read
- * is said beside a read that is otherwise good, never read as none. The fake serves each model's build as the one
- * build gives it, at the address the remote maps it at, so the read finds the record by the same route it would on
- * the cable: the Harmony One by its own product id, the 600, 650 and 700 by the one they share.
+ * **Our record, read off the remote with the configuration**, decision 52: a build of ours read back gives the record
+ * of the document it was built from, which that document matches, a configuration without one gives none, a record of
+ * a version this build does not read is answered as one, and a record marked as ours that does not read is said beside
+ * a read that is otherwise good, never read as none. The fake serves each model's build as the one build gives it, at
+ * the address the remote maps it at, so the read finds the record by the same route it would on the cable: the Harmony
+ * One by its own product id, the 600, 650 and 700 by the one they share.
  */
-test('a configuration of ours read off a remote gives back the document it was built from', async () => {
+test('a configuration of ours read off a remote gives the record of the document it was built from', async () => {
   proves(3, ['harmony-one', 'harmony-600', 'harmony-650', 'harmony-700']);
   // The read here is the one an adoption makes of a 700 on the cable, whole and checked, twice.
   proves(1, ['harmony-700'], ['docs/test-notes/harmony-700.md#adopted-and-written-through-its-record']);
@@ -424,7 +433,8 @@ test('a configuration of ours read off a remote gives back the document it was b
     assert.equal(built.kind, 'configuration');
     const bytes = (built as { bytes: Uint8Array }).bytes;
     const read = await readConfig(fakeRemote(bytes, profile).reader, profile);
-    assert.deepEqual(read.record?.document, json, name);
+    assert.equal(read.record?.kind, 'record', name);
+    assert.equal(matchRecord(read.record as OurRecord, readRecipe(json)), 'same-document', name);
     assert.equal(read.recordUnreadable, undefined, name);
   }
 
@@ -436,17 +446,28 @@ test('a configuration of ours read off a remote gives back the document it was b
   assert.equal(none.record, undefined);
   assert.equal(none.recordUnreadable, undefined);
 
-  // A record whose CRC-32 no longer matches its text, the trailer summed again so the read itself is good: the read
-  // goes through and says why the record does not read.
+  // The trailer summed again over a changed configuration, so the read itself is good.
+  const summed = (bytes: Uint8Array): Uint8Array => {
+    const sum = trailerChecksum(bytes);
+    bytes[bytes.length - TRAILER_CHECKSUM_OFFSET] = sum & 0xff;
+    bytes[bytes.length - TRAILER_CHECKSUM_OFFSET + 1] = sum >> 8;
+    return bytes;
+  };
+
+  // A record whose text no longer matches its CRC-32: the read goes through and says why the record does not read.
   const damaged = (buildFromRecipe(json, { builtAt: '2026-11-18T12:00:00' }) as { bytes: Uint8Array }).bytes.slice();
   const c = parse(damaged);
   const at = c.blobOffset + ourRecordExtent(c)!.start;
-  // The CRC follows the mark, the version, the length, the FHSDK's version and the text's length.
-  damaged[at + 8 + 1 + 3 + 1 + SDK_VERSION.length + 4]! ^= 0x01;
-  const sum = trailerChecksum(damaged);
-  damaged[damaged.length - TRAILER_CHECKSUM_OFFSET] = sum & 0xff;
-  damaged[damaged.length - TRAILER_CHECKSUM_OFFSET + 1] = sum >> 8;
-  const unreadable = await readConfig(fakeRemote(damaged, profile).reader, profile);
+  // A letter of the text, which follows the mark, the version, the length, the FHSDK's version and the text's length.
+  damaged[at + 8 + 1 + 3 + 1 + SDK_VERSION.length + 2 + 4]! ^= 0x01;
+  const unreadable = await readConfig(fakeRemote(summed(damaged), profile).reader, profile);
   assert.equal(unreadable.record, undefined);
   assert.match(unreadable.recordUnreadable ?? '', /does not match its CRC-32/);
+
+  // A record of another version, its version byte made 1 as an earlier build's: the read answers it as one, not damaged.
+  const earlier = (buildFromRecipe(json, { builtAt: '2026-11-18T12:00:00' }) as { bytes: Uint8Array }).bytes.slice();
+  earlier[at + 8] = 1;
+  const other = await readConfig(fakeRemote(summed(earlier), profile).reader, profile);
+  assert.deepEqual(other.record, { kind: 'another-version', version: 1, size: ourRecordExtent(c)!.length });
+  assert.equal(other.recordUnreadable, undefined);
 });

@@ -20,6 +20,16 @@ interface Recipe {
    * so that a document saved by an older application is brought up on opening rather than misread.
    */
   readonly version?: number;
+  /**
+   * **The document's own id**, made when a document is created, `recipe.create`, and by a takeover, which creates one,
+   * and kept through every change: what our record names the document by, so an application finds the document a
+   * configuration on a remote was built from among those it keeps, and tells it from one changed since, `matchRecord`.
+   * A document moved to another model is a new document and takes a new id; a copy into a document keeps the target's.
+   * Absent in a document written by hand, which `recipe.open` leaves without one, since an id given on opening would be
+   * another each time the same file is opened, and two builds of one document would then differ. No build reads it but
+   * into our record. Version 2.
+   */
+  readonly id?: string;
   readonly about?: string;
   readonly model: RecipeModel;
   readonly devices: readonly RecipeDevice[];
@@ -360,11 +370,13 @@ interface BuildSources {
   /** The Harmony Touch's account: the identifiers its documents carry, read off the remote and never in a recipe. */
   readonly account?: TouchAccount;
   /**
-   * **Whether the configuration carries our record**, true where not given: the document, whole, with the FHSDK's
-   * version, in base slot 0, so that the configuration read back off a remote is this document again, `ourRecord`.
-   * False leaves it out, for a build compared with a file that was written before the record existed, or for a model
-   * none of whose firmware builds is read for it, which a build otherwise refuses as not built. A Harmony Touch's
-   * documents carry no record of ours either way: its form has no place the libraries may write one to.
+   * **Whether the configuration carries our record**, true where not given: the FHSDK's version, the document's id and
+   * checksum, and its devices' and activities' names with the catalogue devices and types it states, in base slot 0, so
+   * that an application reading the configuration back off a remote finds the document it keeps, `matchRecord`, or
+   * starts a takeover from what the record names, `beginTakeover`; never the document itself. False leaves it out, for
+   * a build compared with a file that was written before the record existed, or for a model none of whose firmware
+   * builds is read for it, which a build otherwise refuses as not built. A Harmony Touch's documents carry no record of
+   * ours either way: its form has no place the libraries may write one to.
    */
   readonly record?: boolean;
   /**
@@ -387,8 +399,8 @@ type Built =
     readonly kind: 'configuration'; readonly model: string; readonly skin: number; readonly bytes: Uint8Array;
     readonly leftOut: readonly LeftOutActivity[];
     /**
-     * Our record as the configuration carries it, read back off the bytes built: the document, the FHSDK's version
-     * and the record's size. Absent where `BuildSources.record` left it out.
+     * Our record as the configuration carries it, read back off the bytes built: what it names the document by, its
+     * devices and activities, the FHSDK's version and the record's size. Absent where `BuildSources.record` left it out.
      */
     readonly record?: OurRecord;
   }
@@ -647,20 +659,22 @@ interface ConfigRead {
    */
   readonly retries: number;
   /**
-   * **Our record, as the configuration read carries it**: the document a configuration of ours was built
-   * from, whole, with the FHSDK's version that built it, so an application that reads its own build back has that
-   * document again rather than a reconstruction. Undefined where the configuration carries none, as Logitech's and
-   * every build of ours from before the record do, and where the codec cannot read the container at all.
+   * **Our record, as the configuration read carries it**: the document a configuration of ours was built from, by its
+   * id and its checksum, its devices' and activities' names with the catalogue devices and types it states, and the
+   * FHSDK's version that built it, so an application that reads its own build back finds the document it keeps,
+   * `matchRecord`, or takes the remote over with the record's choices offered, `beginTakeover`. A record of a version
+   * this build does not read is said to be one, `OurRecordOfAnotherVersion`. Undefined where the configuration carries
+   * none, as Logitech's do, and where the codec cannot read the container at all.
    *
    * It says who built the configuration and from what, and never which remote holds it: the same file can sit on two
    * remotes.
    */
-  readonly record: OurRecord | undefined;
+  readonly record: OurRecord | OurRecordOfAnotherVersion | undefined;
   /**
-   * Why a record marked as ours could not be read, damaged or of a version newer than this FHSDK reads; undefined
-   * where it read or where there is none. Said beside the read rather than thrown, since the configuration itself
-   * passed both closures and is still a good read, and never folded into `record` being undefined, since an
-   * application that rebuilt from "no record" would lose the document the record was meant to keep.
+   * Why a record marked as ours could not be read, damaged; undefined where it read, where it is of another version
+   * and where there is none. Said beside the read rather than thrown, since the configuration itself passed both
+   * closures and is still a good read, and never folded into `record` being undefined, since an application that took
+   * "no record" for a configuration of somebody else's would not look for the document it keeps.
    */
   readonly recordUnreadable: string | undefined;
 }

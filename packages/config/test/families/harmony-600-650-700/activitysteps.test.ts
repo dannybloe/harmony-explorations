@@ -169,6 +169,7 @@ test('the start\'s steps are a list of their own the start calls after its input
   const records = irGroups(c)![box]!.addresses;
   const keypad = deviceKeypadLists(c, box);
   const SCAN = { '7': 18, '3': 39 } as const;
+  const copies: Record<string, number> = {};
   for (const [command, send] of [['7', called(c, steps, 3)], ['3', called(c, ours.leave.operand, 1)]] as const) {
     const body = c.actionLists()![send]!;
     assert.deepEqual(body.map((one) => one.opcode), [0x7f, 0x7d, 0x7c], command);
@@ -176,13 +177,16 @@ test('the start\'s steps are a list of their own the start calls after its input
     const own = c.actionLists()![keypad.get(SCAN[command])!]!.find((one) => one.opcode === 0x7d)!.operand & 0xff;
     assert.deepEqual(oneBlockCopy(c, records, own), { code: body[1]!.operand & 0xff }, command);
     assert.notEqual(own, body[1]!.operand & 0xff, `${command} sends a copy and not the key's own record`);
+    copies[command] = body[1]!.operand & 0xff;
   }
 
-  // Read back by the takeover's reader: the pause and the two commands, by the numbers they spell; none on the plain build.
+  // Read back by the takeover's reader: the pause and the two commands, by the numbers they spell and by the place in
+  // the box's group of the copy each send names, which the loop above read off the send itself; none on the plain build.
   const read = (from: Container) => beginTakeover(from).activities.find((one) => one.name === 'TV kijken')!;
+  assert.deepEqual([copies['7'], copies['3']], [39, 40]);
   assert.deepEqual([read(c).start, read(c).end], [
-    [{ pause: 30 }, { device: 3, number: '20ffe817' }],
-    [{ device: 3, number: '20ffc837' }],
+    [{ pause: 30 }, { code: 39, device: 3, number: '20ffe817' }],
+    [{ code: 40, device: 3, number: '20ffc837' }],
   ]);
   assert.deepEqual([read(plain).start, read(plain).end], [[], []]);
 
@@ -228,13 +232,16 @@ test('beyond what Logitech\'s software offers: a pause after the end\'s command,
     return [tv.start, tv.end];
   };
   const bracketed = (c: Container, list: number): string[] => rendered(c, list, false).map((one) => one.replace(/^v\d+/, 'S'));
+  // The place in its group of the record a send list sends, which a step read back names as its code.
+  const sentCode = (c: Container, list: number): number => c.actionLists()![list]!.find((one) => one.opcode === 0x7d)!.operand & 0xff;
 
   // A pause after the end's command: a wait per device in the leave list's bracket after the call, read back as a pause.
   const paused = configuration(withSteps(undefined, [...END, { pause: 20 }]));
   assert.deepEqual(bracketed(paused, handlers(paused).leave.operand), [
     'S=1', 'call *', 'wait LG TV 20', 'wait KPN 20', 'wait Denon 20', 'S=0',
   ]);
-  assert.deepEqual(readBack(paused), [[], [{ device: 3, number: '20ffc837' }, { pause: 20 }]]);
+  assert.equal(sentCode(paused, called(paused, handlers(paused).leave.operand, 1)), 39);
+  assert.deepEqual(readBack(paused), [[], [{ code: 39, device: 3, number: '20ffc837' }, { pause: 20 }]]);
 
   // A sequence run at the start and at the end: each a call of a copy of the sequence's list of its own, which sends and
   // pauses as the sequence's key copy does, and is read back as the commands and the pause it runs.
@@ -253,7 +260,11 @@ test('beyond what Logitech\'s software offers: a pause after the end\'s command,
     assert.deepEqual(rendered(c, copy, false), ['call *', 'wait LG TV 5', 'wait KPN 5', 'wait Denon 5', 'call *']);
   }
   assert.equal(new Set([steps, atStart, atEnd]).size, 3);
-  const zapped = [{ device: 3, number: '20ffe817' }, { pause: 5 }, { device: 3, number: '20ffc837' }];
+  // Both copies send the same two records, those the sequence's own copy sends.
+  const [ZAP_7, ZAP_3] = [39, 40];
+  const sent = [atStart, atEnd].map((copy) => [sentCode(c, called(c, copy, 0)), sentCode(c, called(c, copy, 4))]);
+  assert.deepEqual(sent, [[ZAP_7, ZAP_3], [ZAP_7, ZAP_3]]);
+  const zapped = [{ code: ZAP_7, device: 3, number: '20ffe817' }, { pause: 5 }, { code: ZAP_3, device: 3, number: '20ffc837' }];
   assert.deepEqual(readBack(c), [[...zapped, { pause: 10 }], zapped]);
 
   // The queue's model follows the call into the copy: ten pauses and then a command, run from the start, are 39, the

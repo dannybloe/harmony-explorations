@@ -79,6 +79,7 @@ import { composeSetup, AssemblyError, withOurRecord } from '../../../src/build.t
 import { buildEmptyOneConfiguration } from '../../../src/families/harmony-one/empty.ts';
 import { ONE_KEYPAD_SCANS, ONE_RECIPE_KEYS } from '../../../src/families/harmony-one/recipekeys.ts';
 import { carriedCatalogue } from '../../../src/catalogue/carried.ts';
+import { recordContentOf } from '../../../src/recipe/record.ts';
 import { chooseByModel } from '../../../src/families/registry.ts';
 import { readEarlierTouchSetupFile } from '../../../src/families/harmony-touch/earlierform.ts';
 import { NotBuiltError } from '../../../src/support/contract.ts';
@@ -215,7 +216,8 @@ const built = () => {
 test('without key choices the test setup builds to the fingerprint its reference recorded', slow(), () => {
   const { base } = built();
   // Built here without our record; the reference's fingerprint is of the build with it, which is this one and the record.
-  const bytes = withOurRecord(base.blob, encodeOurRecord(recipeJson('one-test')));
+  const json = recipeJson('one-test');
+  const bytes = withOurRecord(base.blob, encodeOurRecord(recordContentOf(readRecipe(json), json)));
   assert.equal(builtDigest({ kind: 'configuration', model: 'Harmony One', skin: 54, bytes, leftOut: [] }), ONE_TEST_SHA256);
 });
 

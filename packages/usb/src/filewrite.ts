@@ -476,7 +476,7 @@ async function awaitReply(transport: Transport, command: number, timeoutMs: numb
  * as the remote's identity file states it in `fw_ver`: the Harmony 350's skin and the Harmony 300's two.
  *
  * @privateRemarks
- * Decision 48. A build of ours puts a record of the document it was built from into base slot 0, and the codec's
+ * Decisions 48 and 52. A build of ours puts a record naming the document it was built from into base slot 0, and the codec's
  * family lists the builds whose firmware was read and found never to look there, `NO_SCREEN_RECORD_READ_ON`. Only
  * the write knows which build the remote on the cable runs, so the write is where an unread build is refused.
  *

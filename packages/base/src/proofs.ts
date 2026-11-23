@@ -47,7 +47,7 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 1, models: ["harmony-700"],
     test: "packages/remote/test/read/read.test.ts",
-    title: "a configuration of ours read off a remote gives back the document it was built from",
+    title: "a configuration of ours read off a remote gives the record of the document it was built from",
     bench: ["docs/test-notes/harmony-700.md#adopted-and-written-through-its-record"],
   },
   {
@@ -173,7 +173,7 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 3, models: ["harmony-one", "harmony-600", "harmony-650", "harmony-700"],
     test: "packages/remote/test/read/read.test.ts",
-    title: "a configuration of ours read off a remote gives back the document it was built from",
+    title: "a configuration of ours read off a remote gives the record of the document it was built from",
     bench: [],
   },
   {

@@ -65,7 +65,7 @@ import { proves } from '@freeharmony-sdk/testkit/proof';
 import {
   SYNC_ENDINGS, pretendRemote, syncDocument, type PretendOptions, type SyncEvent, type SyncOutcome,
 } from '../../src/write.ts';
-import { BUILT_AT, HELD_AT, SYNC_MODELS, runSync, runSyncCommittedAll, type SyncScenario } from './sync-attached-run.ts';
+import { BUILT_AT, HELD_AT, SYNC_MODELS, emptySetup, runSync, runSyncCommittedAll, type SyncScenario } from './sync-attached-run.ts';
 import { ACCOUNT, runTouchSync, runTouchSyncCommittedAll, switchedOffTouchDocument, type TouchScenario } from './sync-attached-touch-run.ts';
 import { runFileSync, runFileSyncCommittedAll, type FileRun, type FileScenario } from './sync-attached-file-run.ts';
 
@@ -73,7 +73,7 @@ const ONE: RecipeModel = { name: 'Harmony One', skin: 54 };
 const TOUCH: RecipeModel = { name: 'Harmony Touch', skin: 99 };
 const REFERENCES = new URL('../../../config/test/references/', import.meta.url);
 /** The documents both sides sync: the empty Harmony One setup, and the Harmony Touch's reference recipe. */
-const oneDocument = (): Recipe => recipe.create(ONE);
+const oneDocument = (): Recipe => emptySetup(ONE);
 const touchDocument = (): Recipe => recipe.open(JSON.parse(readFileSync(new URL('touch-test.json', REFERENCES), 'utf8')));
 
 /** The words a stand in fails with where both sides can be told the same: the remote not answering when opened. */
@@ -237,7 +237,7 @@ const ONE_CASES: readonly Case<SyncScenario>[] = [
     const on = SYNC_MODELS[model].model;
     return {
       name: `written, a ${model}`, attached: { model, commit: true }, committed: true,
-      pretend: { document: recipe.create(on), sources: ONE_SOURCES, remote: { model: on, holds: recipe.create(on), heldSources: { builtAt: HELD_AT } }, commit: true },
+      pretend: { document: emptySetup(on), sources: ONE_SOURCES, remote: { model: on, holds: emptySetup(on), heldSources: { builtAt: HELD_AT } }, commit: true },
     };
   }),
 ];
@@ -353,9 +353,9 @@ test('a sync to a pretend Harmony Touch reports what a sync to an attached one r
 
 const H350: RecipeModel = { name: 'Harmony 350' };
 /** The pretend Harmony 350 holding what the attached stand in holds: the same document built at the other moment. */
-const H350_HOLDING = { model: H350, holds: recipe.create(H350), heldSources: { builtAt: HELD_AT } } as const;
+const H350_HOLDING = { model: H350, holds: emptySetup(H350), heldSources: { builtAt: HELD_AT } } as const;
 const filePretend = (remote: PretendOptions, more: Partial<PretendRun> = {}): PretendRun =>
-  ({ document: recipe.create(H350), sources: ONE_SOURCES, remote, commit: true, ...more });
+  ({ document: emptySetup(H350), sources: ONE_SOURCES, remote, commit: true, ...more });
 
 /** A run of the attached file sync as the comparison takes it: its second sync, where there is one, as the same again. */
 const reportedFile = (run: FileRun): Reported => ({
@@ -374,7 +374,7 @@ const FILE_CASES: readonly Case<FileScenario>[] = [
   { name: 'a screen that throws', attached: { commit: true, observerThrows: true }, committed: true, pretend: filePretend(H350_HOLDING, { observerThrows: true }) },
   // A Harmony 300's document to a remote that enumerates as a 350, on both sides.
   { name: 'a remote of another model', attached: { commit: true, documentModel: 'Harmony 300' }, committed: true,
-    pretend: { document: recipe.create({ name: 'Harmony 300' }), sources: ONE_SOURCES, remote: { model: H350 }, commit: true } },
+    pretend: { document: emptySetup({ name: 'Harmony 300' }), sources: ONE_SOURCES, remote: { model: H350 }, commit: true } },
   { name: 'no answer when opened', attached: { commit: true, silent: true }, committed: true,
     pretend: filePretend({ ...H350_HOLDING, failIn: 'identify' }), words: { theirs: /no reply to command 0x0 within \d+ ms/, ours: NO_ANSWER } },
   { name: 'a write that fails part way, and the same sync again', attached: { commit: true, answersChunks: 0, then: 'same' }, committed: true,
@@ -388,8 +388,8 @@ const FILE_CASES: readonly Case<FileScenario>[] = [
   // The Harmony 300, on the same stand in, written: its enumeration names the family's base skin, its identity file its own.
   { name: 'written, a Harmony 300', attached: { commit: true, model: 'Harmony 300' }, committed: true,
     pretend: {
-      document: recipe.create({ name: 'Harmony 300' }), sources: ONE_SOURCES, commit: true,
-      remote: { model: { name: 'Harmony 300' }, holds: recipe.create({ name: 'Harmony 300' }), heldSources: { builtAt: HELD_AT } },
+      document: emptySetup({ name: 'Harmony 300' }), sources: ONE_SOURCES, commit: true,
+      remote: { model: { name: 'Harmony 300' }, holds: emptySetup({ name: 'Harmony 300' }), heldSources: { builtAt: HELD_AT } },
     } },
 ];
 

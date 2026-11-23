@@ -83,8 +83,8 @@ The remote a recipe describes, built from nothing. Takes the recipe as parsed JS
 over what it holds. **A build says no in three ways an application tells apart, on every model**:
 
 * [`ComposeError`](#composeerror), the build refuses the document: the families refuse what they will not build with it or a
-  subclass of it, [`support/refusal.ts`](../../../packages/config/src/support/refusal.ts), and so does the build for a document too large for our record to carry,
-  [`OUR_RECORD_MAX_BYTES`](#our_record_max_bytes);
+  subclass of it, [`support/refusal.ts`](../../../packages/config/src/support/refusal.ts), and so does the build for a document whose devices and activities make our
+  record too large to carry, [`OUR_RECORD_MAX_BYTES`](#our_record_max_bytes);
 * [`NotBuiltError`](#notbuilterror), what the document asks for is not built yet, each naming what it waits on. Not built yet: a model
   whose family builds nothing from a recipe yet; a field of version 2 the family does not read; a key the document
   chooses otherwise where the family builds no such choice, a held press or a double press on a key where it builds
@@ -117,11 +117,13 @@ interface BuildSources {
   /** The Harmony Touch's account: the identifiers its documents carry, read off the remote and never in a recipe. */
   readonly account?: TouchAccount;
   /**
-   * **Whether the configuration carries our record**, true where not given: the document, whole, with the FHSDK's
-   * version, in base slot 0, so that the configuration read back off a remote is this document again, `ourRecord`.
-   * False leaves it out, for a build compared with a file that was written before the record existed, or for a model
-   * none of whose firmware builds is read for it, which a build otherwise refuses as not built. A Harmony Touch's
-   * documents carry no record of ours either way: its form has no place the libraries may write one to.
+   * **Whether the configuration carries our record**, true where not given: the FHSDK's version, the document's id and
+   * checksum, and its devices' and activities' names with the catalogue devices and types it states, in base slot 0, so
+   * that an application reading the configuration back off a remote finds the document it keeps, `matchRecord`, or
+   * starts a takeover from what the record names, `beginTakeover`; never the document itself. False leaves it out, for
+   * a build compared with a file that was written before the record existed, or for a model none of whose firmware
+   * builds is read for it, which a build otherwise refuses as not built. A Harmony Touch's documents carry no record of
+   * ours either way: its form has no place the libraries may write one to.
    */
   readonly record?: boolean;
   /**
@@ -146,8 +148,8 @@ type Built =
     readonly kind: 'configuration'; readonly model: string; readonly skin: number; readonly bytes: Uint8Array;
     readonly leftOut: readonly LeftOutActivity[];
     /**
-     * Our record as the configuration carries it, read back off the bytes built: the document, the FHSDK's version
-     * and the record's size. Absent where `BuildSources.record` left it out.
+     * Our record as the configuration carries it, read back off the bytes built: what it names the document by, its
+     * devices and activities, the FHSDK's version and the record's size. Absent where `BuildSources.record` left it out.
      */
     readonly record?: OurRecord;
   }
@@ -2851,12 +2853,29 @@ Uses [`RenderedPage`](#renderedpage), [`ScreenChoice`](#screenchoice).
 
 ## Our record
 
-What a configuration we built says about itself, the document it was built from among it, read back off a configuration as `ourRecord(parse(bytes))`; undefined on one that carries none.
+What a configuration we built says about itself, the document it was built from by its id and its checksum among it, read back off a configuration as `ourRecord(parse(bytes))`; undefined on one that carries none. [`matchRecord`](#matchrecord) holds a document an application keeps against it.
+
+### `matchRecord`
+
+```ts
+function matchRecord(
+  record: OurRecord,
+  document: Recipe,
+): 'same-document' | 'changed-since' | 'another-document'
+```
+
+**Whether `document` is the one `record` was built from**: `same-document` where its checksum is the record's, so the
+configuration on the remote is a build of exactly this document; `changed-since` where its id is the record's and its
+checksum is not, so it is that document edited after the build; `another-document` otherwise, a document without an
+id among them unless its checksum is the record's. An application holding several documents asks of each and opens the
+one that is the same, or the one changed since, before it offers to take the remote over.
+
+Uses [`OurRecord`](#ourrecord-type), [`Recipe`](#recipe).
 
 ### `OUR_RECORD_MAX_BYTES`
 
 ```ts
-const OUR_RECORD_MAX_BYTES = 0x10000
+const OUR_RECORD_MAX_BYTES = 0x2000
 ```
 
 The most bytes a record may take, the mark to the padding's end.
@@ -2865,30 +2884,51 @@ The most bytes a record may take, the mark to the padding's end.
 
 ```ts
 interface OurRecord {
+  readonly kind: 'record';
   readonly version: number;
   readonly sdkVersion: string;
-  readonly document: unknown;
+  readonly documentId?: string;
+  readonly checksum: string;
+  readonly devices: readonly {
+    readonly name: string;
+    readonly catalogue?: {
+      readonly entry: string;
+      readonly source?: string;
+      readonly manufacturer?: string;
+      readonly model?: string;
+    };
+  }[];
+  readonly activities: readonly { readonly name: string; readonly type: string }[];
   readonly size: number;
 }
 ```
 
-What a configuration of ours carries, read back: the record's own version, the FHSDK's version that
-built it, and the document it was built from, as the application handed it to the build, parsed
-again. `size` is the record's bytes in the configuration.
+**What a configuration of ours carries, read back**: the record's own version, the FHSDK's version that built it, the
+document it was built from by its id and its checksum, and the document's devices and activities by name. `size` is
+the record's bytes in the configuration.
+
+* `documentId`: the document's own id, [`Recipe.id`](#recipe); absent where the document had none.
+* `checksum`: the SHA-256 of the document as it was built, over its canonical text, as 64 hex digits: what
+  [`matchRecord`](#matchrecord) holds a document an application keeps against.
+* [`devices`](#devices): in the document's order, each its name and the catalogue device the document names for it, `entry` its
+  [`RecipeDevice.device`](#recipedevice), `source`, `manufacturer` and `model` where its carried definition states them; no
+  `catalogue` for a device kept on the codes a remote stored, which names none.
+* [`activities`](#activities): in the document's order, each its name and its type, Logitech's word, `WatchTV`.
 
 ### `ourRecord`
 
 ```ts
-function ourRecord(c: Container): OurRecord | undefined
+function ourRecord(c: Container): OurRecord | OurRecordOfAnotherVersion | undefined
 ```
 
-**The record `c` carries**, read back, or undefined where it carries none: a configuration with
-nothing between its name tree and base slot 1, Logitech's among them, one whose bytes there are not
-marked as ours, and one whose record an edit retired. A record that is marked as ours and does not
-read, damaged or of a newer version, is refused with [`OurRecordError`](#ourrecorderror) rather than read as none,
-since a document an application rebuilds from has to be the one that was built.
+**The record `c` carries**, read back, or undefined where it carries none: a configuration with nothing between its
+name tree and base slot 1, Logitech's among them, one whose bytes there are not marked as ours, and one whose record
+an edit retired. **A record of a version this build does not read is answered as that**, [`OurRecordOfAnotherVersion`](#ourrecordofanotherversion),
+never thrown: an earlier build's record on a remote is an ordinary thing to meet. A record of this version that is
+marked as ours and does not read, damaged, is refused with [`OurRecordError`](#ourrecorderror) rather than read as none, since what an
+application finds its document by has to be what was built.
 
-Uses [`Container`](#container), [`OurRecord`](#ourrecord-type).
+Uses [`Container`](#container), [`OurRecord`](#ourrecord-type), [`OurRecordOfAnotherVersion`](#ourrecordofanotherversion).
 
 ### `OurRecordError`
 
@@ -2896,8 +2936,22 @@ Uses [`Container`](#container), [`OurRecord`](#ourrecord-type).
 class OurRecordError extends Error {}
 ```
 
-A record that is marked as ours and cannot be read, damaged or of a version newer than this FHSDK
-reads, and a document that cannot be carried.
+A record that is marked as ours and cannot be read, damaged, and content that cannot be carried: too large, or not
+the content a record holds.
+
+### `OurRecordOfAnotherVersion`
+
+```ts
+interface OurRecordOfAnotherVersion {
+  readonly kind: 'another-version';
+  readonly version: number;
+  readonly size: number;
+}
+```
+
+**A record of ours of a version this build does not read**: one an earlier build wrote, or a later one. Marked as ours
+and found where a record sits, so its bytes are accounted for and an edit retires it, but nothing of what it says is
+read: an application treats the configuration as one of ours whose document it cannot find, as for a document lost.
 
 ### `Recipe`
 
@@ -2908,6 +2962,16 @@ interface Recipe {
    * so that a document saved by an older application is brought up on opening rather than misread.
    */
   readonly version?: number;
+  /**
+   * **The document's own id**, made when a document is created, `recipe.create`, and by a takeover, which creates one,
+   * and kept through every change: what our record names the document by, so an application finds the document a
+   * configuration on a remote was built from among those it keeps, and tells it from one changed since, `matchRecord`.
+   * A document moved to another model is a new document and takes a new id; a copy into a document keeps the target's.
+   * Absent in a document written by hand, which `recipe.open` leaves without one, since an id given on opening would be
+   * another each time the same file is opened, and two builds of one document would then differ. No build reads it but
+   * into our record. Version 2.
+   */
+  readonly id?: string;
   readonly about?: string;
   readonly model: RecipeModel;
   readonly devices: readonly RecipeDevice[];
@@ -4058,7 +4122,9 @@ function beginTakeover(c: Container): Takeover
 
 **Begin the takeover of a configuration**: its devices with the numbers their codes spell, its activities with the
 devices each uses, and what is still open. Every device is to be chosen; a device or an activity whose name could
-not be read is to be named besides.
+not be read is to be named besides. **On a build of ours the choices come offered**, from our record: each device's
+catalogue device, [`TakeoverDevice.catalogue`](#takeoverdevice), and each activity's type, [`TakeoverActivity.type`](#takeoveractivity), so that a document
+lost is taken over again without a person looking every device up; still open, since the person may choose otherwise.
 
 Uses [`Container`](#container), [`Takeover`](#takeover).
 
@@ -4181,12 +4247,13 @@ hold, and what was left out, [`AdaptedLeft`](#adaptedleft). Devices and activiti
 holds fewer, the first ones are kept**: the devices past the model's count, and the activities past its count of
 activities taking part, each left out with every activity's use of a device left out. Everything else is carried
 through the toolkit's changes, which judge it by the model, and the document's remote settings, language, look,
-favourite channels and `about` with it.
+favourite channels and `about` with it. **The document made is a new one, with an id of its own**, so a
+configuration built from it is never taken for one built from the source.
 
-A move to the document's own model gives the document back, with the same ids where the source's run in order, and
-nothing left. Refused as `recipe.create` refuses: a model no family serves is not built, [`NotBuiltError`](#notbuilterror), and a model
-that names no remote is a [`RecipeError`](#recipeerror), and so is a document that did not come through `recipe.open` or
-`recipe.create`.
+A move to the document's own model gives the document back, with the same ids of devices, activities and sequences
+where the source's run in order, a new id of the document's own, and nothing left. Refused as `recipe.create`
+refuses: a model no family serves is not built, [`NotBuiltError`](#notbuilterror), and a model that names no remote is a
+[`RecipeError`](#recipeerror), and so is a document that did not come through `recipe.open` or `recipe.create`.
 
 Uses [`Recipe`](#recipe), [`RecipeModel`](#recipemodel), [`Adapted`](#adapted).
 
@@ -4284,6 +4351,12 @@ interface TakeoverActivity {
   readonly start: readonly TakeoverStep[] | 'not-read';
   /** The extra steps its end runs, read off its leave list as `start` is off its start. */
   readonly end: readonly TakeoverStep[] | 'not-read';
+  /**
+   * **Its type as our record states it**, Logitech's word, `WatchTV`, where the configuration is a build of ours: the
+   * type to give it, `TakeoverActivityChoice.type`, unless a person chooses another. Absent where the configuration
+   * carries no record this build reads, or the record names no activity of this name.
+   */
+  readonly type?: string;
 }
 ```
 
@@ -4377,12 +4450,19 @@ interface TakeoverDevice {
    * configuration keeps no input for it.
    */
   readonly inputs: readonly (readonly number[])[];
+  /**
+   * **The catalogue device our record names for it**, where the configuration is a build of ours: the device as a search
+   * finds one, to fetch, `fetchDevice`, and choose as it is, `TakeoverDeviceChoice.chosen`, or to show a person as the
+   * choice already made, which they may change. Absent where the configuration carries no record this build reads, and
+   * for a device the record names none for, one the document kept on the codes a remote stored.
+   */
+  readonly catalogue?: FoundDevice;
 }
 ```
 
 One device of a setup being taken over.
 
-Uses [`TakeoverCode`](#takeovercode).
+Uses [`TakeoverCode`](#takeovercode), [`FoundDevice`](#founddevice).
 
 ### `TakeoverDeviceChoice`
 

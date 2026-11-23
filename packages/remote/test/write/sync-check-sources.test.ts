@@ -1,6 +1,6 @@
 /**
  * The sync's check judges a document by the build it stands for: a build told to leave our record out,
- * `BuildSources.record` false, is checked with the record left out, `CheckSources.record`, decision 48.
+ * `BuildSources.record` false, is checked with the record left out, `CheckSources.record`, decisions 48 and 52.
  *
  * **What is claimed.** A document whose record is too large to carry is refused at the check when the build would
  * write the record, and synced when the build leaves it out; the pretend remote holds the build in the second case
@@ -10,21 +10,38 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
-import { recipe } from '@freeharmony-sdk/config/node';
+import { recipe, type Recipe } from '@freeharmony-sdk/config/node';
 
 import { pretendRemote, syncDocument } from '../../src/write.ts';
 
 const ONE = { name: 'Harmony One' };
 
-/** The empty Harmony One document with an `about` of letters that deflate poorly, so its record passes 64 KiB. */
+/**
+ * The Harmony One test setup with its first device's catalogue manufacturer 9000 letters long, so its record passes
+ * 8 KiB: the record names each device's manufacturer, and the build reads it nowhere else.
+ */
 function tooLargeToCarry() {
-  let seed = 11;
-  const about = Array.from({ length: 120000 }, () => {
-    seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff;
-    return String.fromCharCode(0x21 + ((seed >>> 16) % 90));
-  }).join('');
-  return recipe.open({ ...recipe.create(ONE), about });
+
+  const file = new URL('../../../config/test/references/one-test.json', import.meta.url);
+  const one = JSON.parse(readFileSync(file, 'utf8')) as Recipe;
+  const [first, ...rest] = one.devices;
+  const definition = first!.definition!;
+
+  const longer = {
+    ...first!,
+    definition: {
+      ...definition,
+      record: {
+        ...definition.record,
+        manufacturer: 'L'.repeat(9000),
+      },
+    },
+  };
+
+  return recipe.open({ ...one, devices: [longer, ...rest] });
+
 }
 
 test('a sync whose build leaves our record out checks the document without it, and one that writes it is refused at the check', async () => {
@@ -43,7 +60,7 @@ test('a sync whose build leaves our record out checks the document without it, a
   });
   assert.equal(refused.result, 'refused', refused.message);
   assert.equal(refused.remote, 'as-before');
-  assert.match(refused.message ?? '', /too large to carry/);
+  assert.match(refused.message ?? '', /too long to carry/);
   assert.equal(carried.holds(), undefined);
 
   // Left out, the record is not judged, and the same document is synced.

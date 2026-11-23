@@ -142,7 +142,7 @@ const GROUPS: readonly {
     requirements: [
       [1, SHOWN, 'Read the configuration off the remote, whole and checked.'],
       [2, TESTED, 'Understand a configuration: its devices, activities, keys, screens, delays and codes, and what each key will send.'],
-      [3, TESTED, 'Read a configuration back into a recipe, so a setup can be edited and rebuilt; from our own builds whole, favourites included, through a record of ours carried inside.'],
+      [3, TESTED, 'Read a configuration back into a recipe, so a setup can be edited and rebuilt; from any configuration by a takeover, a build of ours naming in its record the document it was built from and the catalogue devices and activity types it chose.'],
       [4, SHOWN, 'Build a whole configuration from a recipe.'],
       [5, SHOWN, 'Write a configuration to the remote, verified by reading it back, and the remote runs it.'],
       [6, SHOWN, 'Write the user\'s own remote: take a remote never seen, record its identity and a full backup, and from then on write to that unit only.'],

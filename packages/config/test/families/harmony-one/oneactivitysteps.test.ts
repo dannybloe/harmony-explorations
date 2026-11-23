@@ -128,6 +128,9 @@ const called = (c: Container, list: number, at: number): number => {
   return one.operand;
 };
 
+/** The place in its group of the record a send list sends, which a step read back names as its code. */
+const sentCode = (c: Container, list: number): number => c.actionLists()![list]!.find((one) => one.opcode === 0x7d)!.operand & 0xff;
+
 /** TV kijken's start and end as the takeover reads them. */
 const readBack = (c: Container) => {
   const tv = beginTakeover(c).activities.find((one) => one.name === 'TV kijken')!;
@@ -178,10 +181,12 @@ test('the start\'s steps are a list of their own the start calls after its input
     assert.deepEqual(rendered(c, send), ['send KPN', 'wait KPN 1'], command);
   }
 
-  // Read back by the takeover's reader: the pause and the two commands, by the numbers they spell; none on the plain build.
+  // Read back by the takeover's reader: the pause and the two commands, by the numbers they spell and by the place in
+  // the box's group of the record each key's own list sends; none on the plain build.
+  assert.deepEqual([sentCode(c, keypad.get(SCAN['7'])!), sentCode(c, keypad.get(SCAN['3'])!)], [7, 3]);
   assert.deepEqual(readBack(c), [
-    [{ pause: 30 }, { device: 3, number: '20ffe817' }],
-    [{ device: 3, number: '20ffc837' }],
+    [{ pause: 30 }, { code: 7, device: 3, number: '20ffe817' }],
+    [{ code: 3, device: 3, number: '20ffc837' }],
   ]);
   assert.deepEqual(readBack(plain), [[], []]);
 
@@ -221,7 +226,8 @@ test('beyond what Logitech\'s software offers: a pause after the end\'s command,
   const paused = configuration(withSteps(undefined, [...END, { pause: 20 }]));
   const leave = handlers(paused).leave.operand;
   assert.deepEqual(rendered(paused, leave), ['7:fffb', 'call *', 'wait LG TV 20', 'wait KPN 20', 'wait Denon 20']);
-  assert.deepEqual(readBack(paused), [[], [{ device: 3, number: '20ffc837' }, { pause: 20 }]]);
+  assert.equal(sentCode(paused, called(paused, leave, 1)), 3);
+  assert.deepEqual(readBack(paused), [[], [{ code: 3, device: 3, number: '20ffc837' }, { pause: 20 }]]);
 
   // A sequence run at the start and at the end: each a call of a copy of the sequence's list of its own, which sends and
   // pauses as the sequence's key copy does, and is read back as the commands and the pause it runs.
@@ -239,7 +245,10 @@ test('beyond what Logitech\'s software offers: a pause after the end\'s command,
     assert.deepEqual(rendered(c, copy), ['call *', 'wait LG TV 5', 'wait KPN 5', 'wait Denon 5', 'call *']);
   }
   assert.equal(new Set([steps, atStart, atEnd]).size, 3);
-  const zapped = [{ device: 3, number: '20ffe817' }, { pause: 5 }, { device: 3, number: '20ffc837' }];
+  // Both copies send the box's own records of the two keys, as its device mode does.
+  const sent = [atStart, atEnd].map((copy) => [sentCode(c, called(c, copy, 0)), sentCode(c, called(c, copy, 4))]);
+  assert.deepEqual(sent, [[7, 3], [7, 3]]);
+  const zapped = [{ code: 7, device: 3, number: '20ffe817' }, { pause: 5 }, { code: 3, device: 3, number: '20ffc837' }];
   assert.deepEqual(readBack(c), [[...zapped, { pause: 10 }], zapped]);
 
   // The queue's model follows the call into the copy: eleven pauses and then a command, run from the start, are 41 in

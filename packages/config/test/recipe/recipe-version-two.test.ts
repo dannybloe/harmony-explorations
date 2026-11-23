@@ -391,6 +391,8 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // model's family, `unbuilt-fields.test.ts`, and on the Harmony One they are read by its compiled build.
   'document.settings': { on: { top: { model: H350, settings: { Brightness: 20 } } }, requirements: [47] },
   'document.highestIds': { on: { top: { highestIds: { device: 2 } } }, requirements: [undefined] },
+  // The document's own id, decision 52, which no build reads but into our record, so nothing waits on it.
+  'document.id': { on: { top: { id: '6f1c2b2e3d4a4b5c8d6e7f8091a2b3c4' } }, requirements: [undefined] },
   // A language other than English, which is the one that waits: English stated waits on nothing.
   'document.language': { on: { top: { language: 'nl' } }, requirements: [94] },
   'device.timing': { on: { device: { timing: { interKeyDelay: 300, pressMinRepeats: 2 } } }, requirements: [16, 17] },

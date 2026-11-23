@@ -11,7 +11,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/remote/test/read/read.test.ts`, "an undamaged read passes both closures". Shown on a unit in `docs/test-notes/harmony-one.md#every-bench-remote-checked-against-its-own-backups`.
 * **Harmony 600**, proven by `packages/remote/test/read/read.test.ts`, "a config whose end marker is missing is not filed"; `tests/harmony_600_650_700/test_arch14_write_target.py`, "TheHarmony600sFirstBlockWentBackUnchanged.test_the_block_written_was_configuration_and_its_container_is_h600_config". Shown on a unit in `docs/test-notes/harmony-600.md#the-bench-600s-memory-as-read`.
 * **Harmony 650**, proven by `packages/remote/test/read/read.test.ts`, "a config whose trailer checksum does not recompute is not filed". Shown on a unit in `docs/test-notes/harmony-650.md#memory-as-read`.
-* **Harmony 700**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives back the document it was built from". Shown on a unit in `docs/test-notes/harmony-700.md#adopted-and-written-through-its-record`.
+* **Harmony 700**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives the record of the document it was built from". Shown on a unit in `docs/test-notes/harmony-700.md#adopted-and-written-through-its-record`.
 * **Harmony 525**, proven by `packages/remote/test/read/read.test.ts`, "the 525 reads at 0x820000 and its container counts from 0x020000". Shown on a unit in `docs/test-notes/harmony-525.md#the-first-session-8-august-2026`.
 * **Harmony 515**, proven by `tests/harmony_5xx/test_harmony_515.py`, "TheConfigurationRegion.test_it_holds_the_configuration_read_earlier_whole_and_nothing_after_it". Shown on a unit in `docs/test-notes/harmony-515.md#the-first-session-3-november-2026`, `docs/test-notes/harmony-515.md#the-second-session-13-november-2026`.
 * **Harmony 885**, proven by `packages/remote/test/read/read.test.ts`, "every arch 8 configuration in the lab gets its exact length from the 880 and 885 profile"; `tests/harmony_880_885/test_harmony_885_bench_reads.py`, "TheConfigurationReads.test_each_units_two_reads_are_identical_and_568020_and_637127_bytes_long". Shown on a unit in `docs/test-notes/harmony-885.md#5-november-2026-each-units-configuration-and-region-and-unit-as-clock`.
@@ -38,12 +38,12 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony Elite**, open, waiting on the remote itself: No setup of an Elite has been read; the reader of the Touch's documents is the same kind and is untried on one.
 * **Harmony Hub**, open, waiting on the remote itself: A hub's setup is the same kind of documents the Harmony Touch is given, by its image; none has been read off a hub.
 
-### R3 Read a configuration back into a recipe, so a setup can be edited and rebuilt; from our own builds whole, favourites included, through a record of ours carried inside.
+### R3 Read a configuration back into a recipe, so a setup can be edited and rebuilt; from any configuration by a takeover, a build of ours naming in its record the document it was built from and the catalogue devices and activity types it chose.
 
-* **Harmony One**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives back the document it was built from".
-* **Harmony 600**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives back the document it was built from".
-* **Harmony 650**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives back the document it was built from".
-* **Harmony 700**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives back the document it was built from".
+* **Harmony One**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives the record of the document it was built from".
+* **Harmony 600**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives the record of the document it was built from".
+* **Harmony 650**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives the record of the document it was built from".
+* **Harmony 700**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives the record of the document it was built from".
 * **Harmony 525**, open, waiting on the FHSDK and its family: Nothing turns a compiled configuration back into a recipe, and nothing builds for the 525 that could carry a record of ours.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing turns a compiled configuration back into a recipe, and nothing builds for the 515.
 * **Harmony 885**, open, waiting on the FHSDK and its family: Nothing turns a compiled 885 configuration back into a recipe.

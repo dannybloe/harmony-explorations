@@ -207,8 +207,15 @@ function refused(call: () => unknown): [string, unknown] | undefined {
 
 test('a fresh document is empty, states its model and the version, and reads as a recipe; a model nothing builds for is not built, and a name no model has is refused', () => {
   const fresh = recipe.create(ONE);
-  assert.deepEqual(fresh, { version: RECIPE_VERSION, model: { name: 'Harmony One', skin: 54 }, devices: [], activities: [] });
+  // A document is made with an id of its own, decision 52, another for each document made: the control is a second.
+  assert.match(fresh.id ?? '', /^[0-9a-f]{32}$/);
+  assert.notEqual(recipe.create(ONE).id, fresh.id);
+  assert.deepEqual(fresh, { version: RECIPE_VERSION, id: fresh.id, model: { name: 'Harmony One', skin: 54 }, devices: [], activities: [] });
   assert.deepEqual(readRecipe(JSON.parse(JSON.stringify(fresh))), fresh);
+  // Opening a document keeps its id, and gives none to a document without one.
+  assert.equal(recipe.open(JSON.parse(JSON.stringify(fresh))).id, fresh.id);
+  const { id: _id, ...unnamed } = fresh;
+  assert.equal(recipe.open(JSON.parse(JSON.stringify(unnamed))).id, undefined);
   assert.deepEqual(recipe.check(fresh), []);
   // A model named without its skin keeps none, as a recipe written by hand may.
   assert.deepEqual(recipe.create({ name: 'Harmony 350' }).model, { name: 'Harmony 350' });

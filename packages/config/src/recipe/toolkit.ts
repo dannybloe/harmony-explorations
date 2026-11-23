@@ -76,6 +76,7 @@ import {
 } from '../families/registry.ts';
 import { settingValue, settingVerdict, type FamilySettings, type SettingKind } from '../families/settings.ts';
 import { encodeOurRecord, OurRecordError } from '../container/ourrecord.ts';
+import { recordContentOf } from './record.ts';
 import { notBuilt } from '../support/contract.ts';
 import { ResourceError } from '../support/resources.ts';
 import {
@@ -650,7 +651,7 @@ export interface QuestionSources {
  * firmware builds is read for one, are said only where the build would write a record.
  *
  * @privateRemarks
- * Decision 48; R3.
+ * Decisions 48 and 52; R3.
  */
 export interface CheckSources extends QuestionSources {
   readonly record?: boolean;
@@ -2221,21 +2222,36 @@ function protocolsWith(document: Recipe, carried: CarriedDevice): readonly Reado
 // ---------------------------------------------------------------------------------------------------
 
 /**
- * A fresh document for a model: no device, no activity, and valid as it stands. Refused as a `RecipeError` for a
- * model that names no remote, so a document is never started that nothing could build. Not built yet: a model no family
- * builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
+ * A fresh document for a model: no device, no activity, an id of its own, `Recipe.id`, and valid as it stands. Refused
+ * as a `RecipeError` for a model that names no remote, so a document is never started that nothing could build. Not
+ * built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * @privateRemarks
- * Both answers are `servedBy`'s.
+ * Both answers are `servedBy`'s. The id is decision 52's.
  */
 export function create(model: RecipeModel): Recipe {
+
   servedBy(model, ['recipe.create', 76]);
+
   return {
     version: RECIPE_VERSION,
+    id: newDocumentId(),
     model: { name: model.name, ...(model.skin === undefined ? {} : { skin: model.skin }) },
     devices: [],
     activities: [],
   };
+
+}
+
+/**
+ * **A new document's id**, `Recipe.id`: 32 hexadecimal digits, the 122 random bits of a UUID from the host's own source of
+ * randomness, which a browser and Node both give as `crypto.randomUUID`, written without its hyphens. Without them so
+ * that a document's id never has the shape of the identifiers a remote and an account of Logitech's carry, which this
+ * repository's commit check refuses wherever one appears. Random rather than counted, since two documents made on two computers, or one made
+ * again after the first was lost, must never share one: a record naming an id is how a document is told apart.
+ */
+function newDocumentId(): string {
+  return globalThis.crypto.randomUUID().replaceAll('-', '');
 }
 
 /**
@@ -4037,11 +4053,11 @@ function placeOfSequence(
 }
 
 /**
- * What the build would refuse about our record for `document`, decision 48, or undefined: nothing where the record is
- * left out or the family is a document family, which carries none; on a compiled family, a model none of whose firmware
- * builds is read for a record, `Family.recordReadOn`, and a document whose record would pass `OUR_RECORD_MAX_BYTES`.
- * The size is the encoder's own answer, the document encoded as the build encodes it, since a document an application
- * holds is the object it hands the build; it costs a few milliseconds on a document of seven devices.
+ * What the build would refuse about our record for `document`, decisions 48 and 52, or undefined: nothing where the
+ * record is left out or the family is a document family, which carries none; on a compiled family, a model none of whose
+ * firmware builds is read for a record, `Family.recordReadOn`, and a document whose devices and activities would make a
+ * record past `OUR_RECORD_MAX_BYTES`. The size is the encoder's own answer, the record made of the document as the build
+ * makes it, since a document an application holds is the object it hands the build.
  */
 function recordProblem(
   document: Recipe,
@@ -4062,7 +4078,7 @@ function recordProblem(
   }
 
   try {
-    encodeOurRecord(document);
+    encodeOurRecord(recordContentOf(document, document));
   } catch (error) {
     if (error instanceof OurRecordError) return { code: 'over-limit', message: error.message };
     throw error;
@@ -4111,7 +4127,7 @@ function recordProblem(
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * @privateRemarks
- * decision 43; decision 48; R78.
+ * decision 43; decisions 48 and 52; R78.
  */
 export function check(document: Recipe, sources?: CheckSources): Problem[] {
   opened(document);

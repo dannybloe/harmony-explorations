@@ -8,7 +8,7 @@
  * **What is claimed.**
  *
  * * A pretend Harmony One, a pretend Harmony 350 and a pretend Harmony 300 each read as the configuration their
- *   document builds to, byte for byte, with our record giving the document back. **The control** is the build itself:
+ *   document builds to, byte for byte, with our record naming that document, which it matches. **The control** is the build itself:
  *   the bytes compared are built here, apart from the pretend remote, at the moment it builds at.
  * * A pretend Harmony 350 is adopted through its files, as one on the cable is, which nothing offered before a
  *   pretend remote gave its files.
@@ -21,7 +21,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { buildFromRecipe, recipe } from '@freeharmony-sdk/config/node';
+import { buildFromRecipe, matchRecord, recipe, type OurRecord, type Recipe } from '@freeharmony-sdk/config/node';
 import { FakeFileRemote } from '@freeharmony-sdk/testkit/fake-file-remote';
 import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
 import { CONFIG_REGION_BASE } from '@freeharmony-sdk/usb/rails';
@@ -39,9 +39,13 @@ const TOUCH = { name: 'Harmony Touch' };
 /** The moment a pretend remote builds what it is made holding, where it is given none. */
 const HELD_AT = '2026-01-01T00:00:00';
 
-/** What a document builds to, apart from any pretend remote. */
-function built(model: { readonly name: string; readonly skin?: number }): Uint8Array {
-  const result = buildFromRecipe(recipe.create(model), { builtAt: HELD_AT });
+/**
+ * What a document builds to, apart from any pretend remote: the document given, or a new one for the model. A document
+ * of its own, since every new document has an id of its own, which our record carries.
+ */
+function built(of: { readonly name: string; readonly skin?: number } | Recipe): Uint8Array {
+  const document = 'devices' in of ? of : recipe.create(of);
+  const result = buildFromRecipe(document, { builtAt: HELD_AT });
   assert.equal(result.kind, 'configuration');
   return (result as { bytes: Uint8Array }).bytes;
 }
@@ -51,13 +55,14 @@ const found = (productId: number) => ({
   vendorId: 0x046d, productId, path: undefined, product: undefined, manufacturer: undefined, release: undefined,
 });
 
-test('a pretend Harmony One reads as the configuration its document builds to, with the document in our record', async () => {
+test('a pretend Harmony One reads as the configuration its document builds to, with our record naming the document', async () => {
   const document = recipe.create(ONE);
   const progress: number[] = [];
   const held = await readHeld(pretendRemote({ model: ONE, holds: document }), { onProgress: (p) => progress.push(p.done) });
   assert.deepEqual([held.kind, held.model, held.skin, held.architecture, held.kept], ['configuration', 'Harmony One', 54, 12, 'flash']);
-  assert.deepEqual(held.bytes, built(ONE));
-  assert.deepEqual(held.record?.document, JSON.parse(JSON.stringify(document)));
+  assert.deepEqual(held.bytes, built(document));
+  assert.equal(held.record?.kind, 'record');
+  assert.equal(matchRecord(held.record as OurRecord, document), 'same-document');
   assert.equal(progress.at(-1), held.bytes.length);
 });
 
@@ -67,26 +72,29 @@ for (const [model, skin] of [[H350, 0x68], [H300, 79]] as const) {
     const progress: number[] = [];
     const held = await readHeld(pretendRemote({ model, holds: document }), { onProgress: (p) => progress.push(p.done) });
     assert.deepEqual([held.kind, held.model, held.skin, held.architecture, held.kept], ['configuration', model.name, skin, 16, 'file']);
-    assert.deepEqual(held.bytes, built(model));
-    assert.deepEqual(held.record?.document, JSON.parse(JSON.stringify(document)));
+    assert.deepEqual(held.bytes, built(document));
+    assert.equal(held.record?.kind, 'record');
+    assert.equal(matchRecord(held.record as OurRecord, document), 'same-document');
     assert.deepEqual(progress, [held.bytes.length]);
   });
 }
 
 test('a pretend Harmony 350 is adopted through its files, and two of them are two units', async () => {
-  const first = await adoptFiles(pretendFileReader(pretendRemote({ model: H350, holds: recipe.create(H350) })));
+  const document = recipe.create(H350);
+  const first = await adoptFiles(pretendFileReader(pretendRemote({ model: H350, holds: document })));
   const second = await adoptFiles(pretendFileReader(pretendRemote({ model: H350, holds: recipe.create(H350) })));
   assert.deepEqual([first.model, first.architecture, first.backup.kind], ['Harmony 350', 16, 'file']);
-  assert.deepEqual(bytesOfContent(first.backup), built(H350));
+  assert.deepEqual(bytesOfContent(first.backup), built(document));
   assert.notEqual(first.unit, second.unit);
 });
 
 test('a pretend remote that holds nothing, and a read that stops, are a ReadError; the read after the stop is whole', async () => {
   for (const model of [ONE, H350]) {
     await assert.rejects(readHeld(pretendRemote({ model })), (error) => error instanceof ReadError && !(error instanceof DocumentsNotReadError));
-    const stops = pretendRemote({ model, holds: recipe.create(model), failIn: 'read' });
+    const document = recipe.create(model);
+    const stops = pretendRemote({ model, holds: document, failIn: 'read' });
     await assert.rejects(readHeld(stops));
-    assert.deepEqual((await readHeld(stops)).bytes, built(model));
+    assert.deepEqual((await readHeld(stops)).bytes, built(document));
   }
 });
 

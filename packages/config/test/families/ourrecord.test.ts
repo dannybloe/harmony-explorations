@@ -1,7 +1,9 @@
 /**
- * **Our record in what the one build gives**, decision 48: every configuration `buildFromRecipe` builds carries the
- * document it was built from, whole, after the name tree in base slot 0, and reading the configuration back gives that
- * document again. The encoding on its own terms is `test/container/ourrecord.test.ts`.
+ * **Our record in what the one build gives**, decisions 48 and 52: every configuration `buildFromRecipe` builds carries a
+ * record of the document it was built from after the name tree in base slot 0, its id, its checksum and its devices' and
+ * activities' names with the catalogue devices and types it states, and reading the configuration back gives that record
+ * again, which the document it was built from matches. The encoding on its own terms is
+ * `test/container/ourrecord.test.ts`, what a document's record says `test/recipe/record.test.ts`.
  *
  * **The build with the record is the build without it and the record, and nothing else.** That is what lets the
  * references a remote ran, built with the record left out, stand for the build with it: `withOurRecord` takes the
@@ -37,7 +39,9 @@ import {
   type Built,
 } from '../../src/node.ts';
 import { layOutContainer, takeApart, withOurRecord } from '../../src/build.ts';
-import { claims, coverage, encodeOurRecord, ourRecordExtent, roundTrip, trailerAgrees } from '../../src/internal.ts';
+import { claims, coverage, encodeOurRecord, ourRecordExtent, roundTrip, trailerAgrees, type OurRecord } from '../../src/internal.ts';
+import { readRecipe } from '../../src/recipe/recipe.ts';
+import { documentChecksum, matchRecord, recordContentOf } from '../../src/recipe/record.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 
 const BUILT_AT = '2026-11-18T12:00:00';
@@ -45,6 +49,16 @@ const REFERENCES = new URL('../references/', import.meta.url);
 
 const empty = (name: string, skin: number): Record<string, unknown> => ({ model: { name, skin }, devices: [], activities: [] });
 const reference = (name: string): Record<string, unknown> => JSON.parse(readFileSync(new URL(`${name}.json`, REFERENCES), 'utf8')) as Record<string, unknown>;
+
+/** The record a document's build carries, encoded as the build encodes it. */
+const recordOf = (json: unknown): Uint8Array => encodeOurRecord(recordContentOf(readRecipe(json), json));
+
+/** The record a configuration carries, failing the test where it carries none of this build's version. */
+function readBack(bytes: Uint8Array): OurRecord {
+  const record = ourRecord(parse(bytes));
+  assert.equal(record?.kind, 'record');
+  return record as OurRecord;
+}
 
 /** The configuration a build gave. */
 function bytesOf(built: Built): Uint8Array {
@@ -67,7 +81,7 @@ test('the build with our record is the build without it and the record, byte for
     const json = empty(name, skin);
     const without = bytesOf(buildFromRecipe(json, { builtAt: BUILT_AT, record: false }));
     const built = buildFromRecipe(json, { builtAt: BUILT_AT });
-    assert.deepEqual(bytesOf(built), withOurRecord(without, encodeOurRecord(json)), name);
+    assert.deepEqual(bytesOf(built), withOurRecord(without, recordOf(json)), name);
     // What the build says it wrote is what reading the bytes gives.
     assert.deepEqual((built as { record?: unknown }).record, ourRecord(parse(bytesOf(built))), name);
   }
@@ -79,9 +93,9 @@ test('on every compiled family a recorded configuration lays out again, emits, s
   proves(3, ['harmony-300', 'harmony-350']);
   for (const [name, skin] of MODELS) {
     const json = empty(name, skin);
-    const bytes = withOurRecord(bytesOf(buildFromRecipe(json, { builtAt: BUILT_AT, record: false })), encodeOurRecord(json));
+    const bytes = withOurRecord(bytesOf(buildFromRecipe(json, { builtAt: BUILT_AT, record: false })), recordOf(json));
     const c = parse(bytes);
-    assert.deepEqual(ourRecord(c)!.document, json, `${name}: the document read back`);
+    assert.equal(matchRecord(readBack(bytes), readRecipe(json)), 'same-document', `${name}: the document matched`);
     assert.ok(trailerAgrees(c), `${name}: the trailer`);
     assert.deepEqual(layOutContainer(takeApart(c)).bytes, bytes, `${name}: taken apart and laid out again`);
     assert.ok(roundTrip(c).equal, `${name}: the emitter`);
@@ -91,13 +105,37 @@ test('on every compiled family a recorded configuration lays out again, emits, s
   }
 });
 
-test('a whole document built reads back off the configuration as that document', () => {
-  // The Harmony 350's test setup: seven devices with every definition carried, about 50 KB of JSON.
+test('a whole document built reads back off the configuration as its record, which the document matches and no other', () => {
+
+  // The Harmony 350's test setup: eight devices with every definition carried, about 50 KB of JSON, and one activity.
   const json = reference('h350-test');
-  const built = buildFromRecipe(json, { builtAt: BUILT_AT });
-  const record = ourRecord(parse(bytesOf(built)))!;
-  assert.deepEqual(record.document, json);
-  assert.ok(record.size < 10000, `${record.size} bytes, deflated`);
+  const record = readBack(bytesOf(buildFromRecipe(json, { builtAt: BUILT_AT })));
+
+  // The names, and the catalogue entries with the manufacturer and the model each carried definition states.
+  assert.deepEqual(record.devices.map((one) => [one.name, one.catalogue?.entry, one.catalogue?.manufacturer, one.catalogue?.model]), [
+    ['LG TV', 'LG/OLED65G26LA', 'LG', 'OLED65G26LA'],
+    ['Plasma', 'Panasonic/TX-P42GT30E', 'Panasonic', 'TX-P42GT30E'],
+    ['Denon', 'Denon/AVR-X4800H', 'Denon', 'AVR-X4800H'],
+    ['KPN', 'KPN/TV6000COK', 'KPN', 'TV6000COK'],
+    ['Kodi', 'Plex/Plex_Player', 'Plex', 'Plex Player'],
+    ['Switch', 'Ligawo/3090063', 'Ligawo', '3090063'],
+    ['Sony HT', 'Sony/DAV-C540', 'Sony', 'DAV-C540'],
+    ['Knoll', 'Knoll/HDP-1100', 'Knoll', 'HDP-1100'],
+  ]);
+  assert.deepEqual(record.activities, [{ name: 'TV kijken', type: 'WatchTV' }]);
+
+  // A reference written by hand has no id, so its record names none; its checksum is the document's.
+  assert.equal(record.documentId, undefined);
+  assert.equal(record.checksum, documentChecksum(json));
+
+  // Its size: under a kilobyte, where the document is fifty.
+  assert.equal(record.size, 976);
+
+  // The document matches it; the same document with its about changed does not, and has no id to be the same one by.
+  assert.equal(matchRecord(record, readRecipe(json)), 'same-document');
+  const renamed = { ...json, about: 'another about' };
+  assert.equal(matchRecord(record, readRecipe(renamed)), 'another-document');
+
 });
 
 test('a configuration built without the record reads as carrying none', () => {
@@ -132,24 +170,28 @@ test('the Harmony Touch\'s documents carry no record of ours', () => {
   assert.doesNotMatch(JSON.stringify(built), /FHSDKREC/);
 });
 
-test('a document too large to carry is refused by the build and said by the check, and builds with the record left out', () => {
-  // An `about` of letters that deflate poorly, so the record passes 64 KiB while the configuration itself is the empty one.
-  let seed = 11;
-  const about = Array.from({ length: 120000 }, () => {
-    seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff;
-    return String.fromCharCode(0x21 + ((seed >>> 16) % 90));
-  }).join('');
-  const json = { ...empty('Harmony 350', 104), about };
+test('a document whose record would be too large is refused by the build and said by the check, and builds with the record left out', () => {
+  // The Harmony 350's test setup with its first device's manufacturer as its definition states it made longer than a
+  // record holds; nothing else of the document changes, and the record is the only thing that passes a limit.
+  const setup = reference('h350-test') as { devices: { definition: { record: Record<string, unknown> } }[] };
+  const [first, ...rest] = setup.devices;
+  const json = {
+    ...setup,
+    devices: [
+      { ...first!, definition: { ...first!.definition, record: { ...first!.definition.record, manufacturer: 'L'.repeat(9000) } } },
+      ...rest,
+    ],
+  };
   assert.throws(() => buildFromRecipe(json, { builtAt: BUILT_AT }),
-    (error: unknown) => error instanceof ComposeError && /too large to carry/.test(error.message));
+    (error: unknown) => error instanceof ComposeError && /too long to carry/.test(error.message));
   const problems = recipe.check(recipe.open(json));
   assert.deepEqual(problems.map((one) => [one.severity, one.code, one.place]), [['error', 'over-limit', { kind: 'document' }]]);
-  assert.match(problems[0]!.message, /too large to carry in a configuration/);
+  assert.match(problems[0]!.message, /too long to carry in a configuration/);
   // Left out, the record is not judged, and the build takes the document.
   assert.deepEqual(recipe.check(recipe.open(json), { record: false }), []);
   assert.equal(ourRecord(parse(bytesOf(buildFromRecipe(json, { builtAt: BUILT_AT, record: false })))), undefined);
-  // The control: the empty document, checked with its record, has no problem.
-  assert.deepEqual(recipe.check(recipe.open(empty('Harmony 350', 104))), []);
+  // The control: the document as it is, checked with its record, has no problem.
+  assert.deepEqual(recipe.check(recipe.open(setup)), []);
 });
 
 test('every skin a compiled family builds from a recipe has firmware builds read for our record, but the Harmony 665\'s', () => {
@@ -209,14 +251,21 @@ test('an edit in place retires the record, which still accounts for its bytes, a
   assert.equal(coverage(after).accounted, before.accounted);
   assert.deepEqual(coverage(after).gaps, before.gaps);
   // A retired record is not given a second.
-  assert.throws(() => withOurRecord(edited.bytes, encodeOurRecord(json)), /already/);
+  assert.throws(() => withOurRecord(edited.bytes, recordOf(json)), /already/);
 
   // The control: a save with no edit of its own moves only the stamps, and the record still reads.
-  const saved = parse(saveEdits(c, [], '2026-11-19T08:30:00').bytes);
-  assert.deepEqual(ourRecord(saved)?.document, json);
+  const saved = saveEdits(c, [], '2026-11-19T08:30:00').bytes;
+  assert.equal(matchRecord(readBack(saved), readRecipe(json)), 'same-document');
 });
 
-test('the same document gives the same record, byte for byte', () => {
+test('the same document gives the same record, byte for byte, whatever the order of its members', () => {
   const json = reference('h350-test');
-  assert.deepEqual(encodeOurRecord(json), encodeOurRecord(JSON.parse(JSON.stringify(json))));
+  // The same members written in the reverse order, all the way down.
+  const reversed = (value: unknown): unknown => {
+    if (Array.isArray(value)) return value.map(reversed);
+    if (value === null || typeof value !== 'object') return value;
+    return Object.fromEntries(Object.entries(value).reverse().map(([key, one]) => [key, reversed(one)]));
+  };
+  assert.notEqual(JSON.stringify(reversed(json)), JSON.stringify(json));
+  assert.deepEqual(recordOf(reversed(json)), recordOf(json));
 });

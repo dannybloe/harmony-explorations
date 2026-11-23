@@ -88,13 +88,16 @@ Uses [`RemoteProfile`](remote.md#remoteprofile), [`ConfigHeader`](#configheader)
 ### `recordOf`
 
 ```ts
-function recordOf(bytes: Uint8Array): { readonly record: OurRecord | undefined; readonly recordUnreadable: string | undefined }
+function recordOf(bytes: Uint8Array): {
+  readonly record: OurRecord | OurRecordOfAnotherVersion | undefined;
+  readonly recordUnreadable: string | undefined;
+}
 ```
 
 Our record out of a configuration read whole, [`ConfigRead.record`](remote.md#configread), or why it does not read. A container the codec
 does not parse carries no record this can find, so it reads as none: the read's own closures have judged the bytes
 already, and whether the codec reads every architecture is not this function's question.
 
-Uses [`OurRecord`](config.md#ourrecord-type).
+Uses [`OurRecord`](config.md#ourrecord-type), [`OurRecordOfAnotherVersion`](config.md#ourrecordofanotherversion).
 
 * `RemoteProfile`: documented on [`@freeharmony-sdk/remote`](remote.md#remoteprofile).

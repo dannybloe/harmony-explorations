@@ -388,7 +388,11 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 the archive on disk as a source, src/catalogue/search.node.ts,
                                 and the archive over the network a device at a time, through a
                                 fetch and a cache the application gives, src/catalogue/network.ts,
-                                are built. Our letters are drawn from the typeface in fonts/
+                                are built. src/recipe/record.ts makes our record's content of a
+                                document, its id, its checksum and each device's catalogue device
+                                and activity's type, and matches a record read against a document
+                                kept, decision 52; src/container/ourrecord.ts encodes and reads it.
+                                Our letters are drawn from the typeface in fonts/
                                 (Oxanium, with its OFL.txt) by src/drawing/typeface.ts on src/drawing/raster.ts, the
                                 one rasteriser for outlines, with opentype.js reading the font;
                                 src/drawing/icons.ts draws icons of Material Design Icons (@mdi/font) on

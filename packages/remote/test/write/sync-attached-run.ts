@@ -17,7 +17,7 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { buildFromRecipe, recipe, type Recipe } from '@freeharmony-sdk/config/node';
+import { buildFromRecipe, recipe, type Recipe, type RecipeModel } from '@freeharmony-sdk/config/node';
 import { unitIdentityText, type FoundRemote, type HarmonyRemote } from '@freeharmony-sdk/usb';
 import { CONFIG_REGION_BASE, ERASE_BLOCK_SIZE } from '@freeharmony-sdk/usb/rails';
 import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
@@ -41,6 +41,16 @@ export const SYNC_MODELS = {
   'Harmony 650': { model: { name: 'Harmony 650', skin: 72 }, architecture: 14, product: 0xc122, firmware: 0x02, release: 0x1072, label: 'h650' },
   'Harmony 700': { model: { name: 'Harmony 700', skin: 66 }, architecture: 14, product: 0xc122, firmware: 0x28, release: 0x1066, label: 'h700' },
 } as const;
+/**
+ * **A model's empty setup, always the same document.** `recipe.create` gives every document an id of its own, which
+ * our record names, so two documents created alike build to configurations that differ in their records. The setup a
+ * remote holds and the one synced are one document here, and the pretend remote is compared with this stand in run in
+ * another process, so the setup takes one fixed id rather than one made per run.
+ */
+export function emptySetup(model: RecipeModel): Recipe {
+  return recipe.open({ ...recipe.create(model), id: 'the-empty-setup' });
+}
+
 /** When the document is built, and when what the remote holds was. */
 export const BUILT_AT = '2026-11-14T10:00:00';
 export const HELD_AT = '2026-11-01T08:00:00';
@@ -134,7 +144,7 @@ export async function runSync(scenario: SyncScenario): Promise<SyncRun> {
   const blockSize = ERASE_BLOCK_SIZE[ARCHITECTURE] as number;
   // What the remote holds is always built from the empty setup; the document synced is that setup, or one its check
   // refuses, which nothing builds.
-  const plain = recipe.create(on.model);
+  const plain = emptySetup(on.model);
   const document = scenario.heldKeys === true ? heldKeysDocument() : plain;
   const configuration = (builtAt: string): Uint8Array => {
     // The same setup built at the same moment is the same bytes, so the runs of one process build each moment once.

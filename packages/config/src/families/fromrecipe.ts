@@ -34,6 +34,7 @@ import { carriedCatalogue } from '../catalogue/carried.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import { parse } from '../container/gspm.ts';
 import { encodeOurRecord, ourRecord, OurRecordError, type OurRecord } from '../container/ourrecord.ts';
+import { recordContentOf } from '../recipe/record.ts';
 import { ComposeError } from '../shared/core.ts';
 import { readRecipe, RecipeError, refuseUnbuiltFields, statedKeys, takingPart, type LeftOutActivity, type LeftOutReason } from '../recipe/recipe.ts';
 import { keepingGlyphFacts } from '../screens/text.ts';
@@ -69,14 +70,16 @@ export interface BuildSources {
   /** The Harmony Touch's account: the identifiers its documents carry, read off the remote and never in a recipe. */
   readonly account?: TouchAccount;
   /**
-   * **Whether the configuration carries our record**, true where not given: the document, whole, with the FHSDK's
-   * version, in base slot 0, so that the configuration read back off a remote is this document again, `ourRecord`.
-   * False leaves it out, for a build compared with a file that was written before the record existed, or for a model
-   * none of whose firmware builds is read for it, which a build otherwise refuses as not built. A Harmony Touch's
-   * documents carry no record of ours either way: its form has no place the libraries may write one to.
+   * **Whether the configuration carries our record**, true where not given: the FHSDK's version, the document's id and
+   * checksum, and its devices' and activities' names with the catalogue devices and types it states, in base slot 0, so
+   * that an application reading the configuration back off a remote finds the document it keeps, `matchRecord`, or
+   * starts a takeover from what the record names, `beginTakeover`; never the document itself. False leaves it out, for
+   * a build compared with a file that was written before the record existed, or for a model none of whose firmware
+   * builds is read for it, which a build otherwise refuses as not built. A Harmony Touch's documents carry no record of
+   * ours either way: its form has no place the libraries may write one to.
    *
    * @privateRemarks
-   * Decision 48; R3.
+   * Decisions 48 and 52; R3.
    */
   readonly record?: boolean;
   /**
@@ -107,11 +110,11 @@ export type Built =
     readonly kind: 'configuration'; readonly model: string; readonly skin: number; readonly bytes: Uint8Array;
     readonly leftOut: readonly LeftOutActivity[];
     /**
-     * Our record as the configuration carries it, read back off the bytes built: the document, the FHSDK's version
-     * and the record's size. Absent where `BuildSources.record` left it out.
+     * Our record as the configuration carries it, read back off the bytes built: what it names the document by, its
+     * devices and activities, the FHSDK's version and the record's size. Absent where `BuildSources.record` left it out.
      *
      * @privateRemarks
-     * Decision 48.
+     * Decisions 48 and 52.
      */
     readonly record?: OurRecord;
   }
@@ -126,8 +129,8 @@ export type Built =
  * over what it holds. **A build says no in three ways an application tells apart, on every model**:
  *
  * * `ComposeError`, the build refuses the document: the families refuse what they will not build with it or a
- *   subclass of it, `support/refusal.ts`, and so does the build for a document too large for our record to carry,
- *   `OUR_RECORD_MAX_BYTES`;
+ *   subclass of it, `support/refusal.ts`, and so does the build for a document whose devices and activities make our
+ *   record too large to carry, `OUR_RECORD_MAX_BYTES`;
  * * `NotBuiltError`, what the document asks for is not built yet, each naming what it waits on. Not built yet: a model
  *   whose family builds nothing from a recipe yet; a field of version 2 the family does not read; a key the document
  *   chooses otherwise where the family builds no such choice, a held press or a double press on a key where it builds
@@ -205,12 +208,13 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
       leftOut,
     };
   }
-  // Our record, decision 48, encoded before anything is built, so a document too large to carry is refused before the
-  // seconds a build takes.
+  // Our record, decisions 48 and 52, encoded before anything is built, so a record too large to carry is refused before
+  // the seconds a build takes. Made of the document read, all its activities, and of the checksum of the document as the
+  // caller holds it, since that is what an application holds against the record later, `matchRecord`.
   let record: Uint8Array | undefined;
   if (sources.record !== false) {
     try {
-      record = encodeOurRecord(json);
+      record = encodeOurRecord(recordContentOf(read, json));
     } catch (error) {
       if (error instanceof OurRecordError) throw new ComposeError(error.message);
       throw error;
@@ -231,7 +235,8 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
     kind: 'configuration', model: model.name, skin,
     bytes: carried,
     leftOut,
-    record: ourRecord(parse(carried))!,
+    // A record of this build's own version, just written, so it reads as one and never as another version's.
+    record: ourRecord(parse(carried)) as OurRecord,
   };
 
 }

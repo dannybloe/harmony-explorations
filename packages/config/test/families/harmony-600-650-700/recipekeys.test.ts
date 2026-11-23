@@ -62,6 +62,7 @@ import { AssemblyError, withOurRecord } from '../../../src/build.ts';
 import { ComposeError } from '../../../src/support/refusal.ts';
 import { TRAILER_CHECKSUM_OFFSET } from '../../../src/container/gspm.ts';
 import { carriedCatalogue } from '../../../src/catalogue/carried.ts';
+import { recordContentOf } from '../../../src/recipe/record.ts';
 import { chooseByModel } from '../../../src/families/registry.ts';
 import { FOUR_SLOT_KEYPAD_SCANS, FOUR_SLOT_RECIPE_KEYS } from '../../../src/families/harmony-600-650-700/recipekeys.ts';
 import { NotBuiltError } from '../../../src/support/contract.ts';
@@ -194,7 +195,8 @@ const built = () => {
 test('without key choices the Harmony 650 test setup builds to the fingerprint its reference recorded', slow(), () => {
   const { base } = built();
   // Built here without our record; the reference's fingerprint is of the build with it, which is this one and the record.
-  const bytes = withOurRecord(base.blob, encodeOurRecord(recipeJson('h650-test')));
+  const json = recipeJson('h650-test');
+  const bytes = withOurRecord(base.blob, encodeOurRecord(recordContentOf(readRecipe(json), json)));
   assert.equal(builtDigest({ kind: 'configuration', model: 'Harmony 650', skin: 72, bytes, leftOut: [] }), REFERENCE.sha256);
 });
 

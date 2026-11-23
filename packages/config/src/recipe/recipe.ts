@@ -679,7 +679,7 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * Two of the requirements are for one field each: R90, the order an activity switches its devices on and off, and
  * R91, the screen it opens on. A double press is R40, a gesture's, since no key but a gesture has one. A command's
  * code is R19 and how it is sent R89. The highest ids given wait on nothing, since they change no byte a remote
- * receives.
+ * receives, and neither does the document's own id, which changes only our record's.
  *
  * **What a Harmony Touch's build reads**, `touchSetupOfDocument` in `families/harmony-touch/recipemaps.ts`, decision 43:
  * the settings; a device's timing in the members its composer writes, `TIMING_READ_BY_DOCUMENTS`, its being
@@ -716,6 +716,9 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     parts: (_value, model) => [{ what: 'settings', requirement: 47, readBy: settingsReadBy(model) }],
   },
   { owner: 'document', member: 'highestIds', requirements: ['none'], parts: entire('highest ids given', 'none') },
+  // The document's own id changes no byte a remote receives but our record's, which every build that carries one
+  // writes, so no build waits on anything to read it.
+  { owner: 'document', member: 'id', requirements: ['none'], parts: entire('id', 'none') },
   // The language of the remote's fixed words: every build writes them in English, so English stated waits on nothing
   // and any other language waits on R94, which no build reads yet.
   {
@@ -1286,6 +1289,19 @@ export interface Recipe {
    * so that a document saved by an older application is brought up on opening rather than misread.
    */
   readonly version?: number;
+  /**
+   * **The document's own id**, made when a document is created, `recipe.create`, and by a takeover, which creates one,
+   * and kept through every change: what our record names the document by, so an application finds the document a
+   * configuration on a remote was built from among those it keeps, and tells it from one changed since, `matchRecord`.
+   * A document moved to another model is a new document and takes a new id; a copy into a document keeps the target's.
+   * Absent in a document written by hand, which `recipe.open` leaves without one, since an id given on opening would be
+   * another each time the same file is opened, and two builds of one document would then differ. No build reads it but
+   * into our record. Version 2.
+   *
+   * @privateRemarks
+   * Decision 52; R3.
+   */
+  readonly id?: string;
   readonly about?: string;
   readonly model: RecipeModel;
   readonly devices: readonly RecipeDevice[];
@@ -2155,6 +2171,7 @@ export function readRecipe(json: unknown): Recipe {
   }
   return {
     ...(top.version === undefined ? {} : { version: top.version as number }),
+    ...(top.id === undefined ? {} : { id: text(top.id, 'the recipe\'s id') }),
     ...(top.about === undefined ? {} : { about: text(top.about, 'the recipe\'s about') }),
     model, devices, activities,
     ...(top.choices === undefined ? {} : { choices: object(top.choices, 'the choices') }),

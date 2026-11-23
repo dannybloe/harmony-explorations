@@ -1266,8 +1266,11 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    base slot 0 kept apart from Logitech's name tree on the compiled families, and on a family whose configuration has
    no such place, where that family's own form allows one; a family with no place carries none and says so. **It
    holds**: that the configuration is ours, the record's own version, the version of the FHSDK that built it, and the
-   document it was built from, whole, so that our own build read back off a remote is that document again rather than
-   a reconstruction from its bytes (R3). A configuration without one reads as having none.
+   document it was built from, whole,<!--superseded--> so that our own build read back off a remote is that document
+   again rather than a reconstruction from its bytes (R3).<!--superseded--> *Corrected on 23 November 2026* by [decision 52](#d52): the
+   document stays with the application and is not carried; the record names it by its id and a checksum, and states
+   per device its name and catalogue device and per activity its name and type, for a takeover to start from. A
+   configuration without one reads as having none.
 
    **It is written only where it is shown safe**: on a firmware build whose section seeker was read and found never to
    reach base slot 0, or the family's equivalent. A build not yet read gets no record rather than an unchecked one.
@@ -1374,3 +1377,28 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      the write path, for a picture, and what a remote does that never answers it is not read. An application shows
      what a read and a write are doing instead, so every model reports a count where it has one: the 300 and 350
      per piece of their file, the Touch per document.
+
+52. <a id="d52"></a>**Our record names the document it was built from and does not carry it, and a document has an id of its own.** *Taken on 23 November 2026*, changing [decision 48](#d48), for requirement R3.
+
+   * **The document stays on the person's computer.** The record names it by its id and by a checksum, the SHA-256 of
+     the document as it was built over its JSON written in one canonical form, its members sorted by name, so the same
+     document gives the same checksum whatever order it was written in. An application that reads a remote holds each
+     document it keeps against the record and is told whether it is the same document, the same document changed since,
+     or another. Where the document is gone, that is the person's to settle: the remote is taken over again.
+   * **Beside the id and the checksum, what a takeover needs to start from, and nothing else**: per device, in the
+     document's order, its name and the catalogue device the document states, its entry with the manufacturer and the
+     model where the document states them, and none for a device kept on the codes a remote stored; per activity its
+     name and its type. No command, code, key, sequence or setting. A takeover of a configuration carrying a record
+     offers these as its choices, so a person does not look every device up again, and may still choose otherwise.
+   * **The record keeps its place and its rules**: base slot 0 after the name tree, written only on a firmware build
+     where that place is shown safe, retired by an edit in place, padded to 16 bytes and held by a CRC-32. It never
+     identifies a unit and is never a rail, decision 47. Its own version is 2, and a record of another version is
+     answered as such and read no further; no code reads the earlier shape, since nothing was released with it. Its
+     size limit is 8 KiB, which fifteen devices and two dozen activities with long names fit, and a document whose
+     record would pass it is refused by the build and said by the check, as before. The Harmony Touch's documents carry
+     none, as decision 48 said for a family with no place.
+   * **A document's id is made when a document is made**, by `recipe.create` and so by a takeover, and kept through every
+     change. A document moved to another model is a new document with an id of its own; a copy into a document keeps
+     the target's. Opening a document written by hand gives it none, since an id made on opening would be another each
+     time and two builds of one file would then differ. The id is a field of the document's version 2 that no build
+     reads but into the record.

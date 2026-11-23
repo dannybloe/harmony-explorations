@@ -97,11 +97,14 @@ import {
 import '../../src/support/resources.node.ts';
 import {
   activities, archiveSourceAt, beginTakeover, buildFromRecipe, choiceFit, chooseByModel, codeKey, fetchDevice, finishTakeover,
-  parse, payloadOf, recipe,
-  type CarriedDevice, type ChoiceFit, type Container, type Recipe, type RecipeDevice, type Takeover, type TakeoverChoices,
+  ourRecord, parse, payloadOf, recipe,
+  type CarriedDevice, type ChoiceFit, type Container, type DeviceSource, type Recipe, type RecipeDevice, type RecipeModel,
+  type Takeover, type TakeoverChoices,
 } from '../../src/node.ts';
+import type { SequenceStepAnswer } from '../../src/recipe/toolkit.ts';
+import { recordContentOf } from '../../src/recipe/record.ts';
 import {
-  HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE, handlerSets, irBlockLength, irCarrier, irGroupCount, irGroups, irHeaderPointers,
+  encodeOurRecord, HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE, handlerSets, irBlockLength, irCarrier, irGroupCount, irGroups, irHeaderPointers,
   keycodeNumbers, taggedList,
 } from '../../src/internal.ts';
 
@@ -326,6 +329,153 @@ for (const name of ['h650-test', 'one-test']) {
 
   });
 }
+
+/**
+ * A source of devices standing for the archive, made of a document's own carried definitions: what an application's
+ * archive would hand back for the catalogue entries the document names, with no archive on disk.
+ */
+function sourceOf(document: Recipe): DeviceSource {
+  return {
+    name: 'archive',
+    find: async () => [],
+    fetch: async (found) => {
+      const device = document.devices.find((one) => one.device === found.entry);
+      assert.ok(device?.definition !== undefined, `${found.entry} is a device of the document`);
+      return { source: 'archive', entry: device.device, definition: device.definition, protocols: document.protocols ?? [] };
+    },
+  };
+}
+
+/**
+ * **The choices our record offers, taken as they are**: each device's catalogue device fetched from `sources`, and each
+ * activity's type, the takeover's own and nothing a person said.
+ */
+async function recordChoices(takeover: Takeover, model: RecipeModel, sources: readonly DeviceSource[]): Promise<TakeoverChoices> {
+
+  const devices = [];
+  for (const device of takeover.devices) {
+    if (device.catalogue !== undefined) devices.push({ device: device.index, chosen: await fetchDevice(sources, device.catalogue) });
+  }
+
+  const activities = takeover.activities.flatMap((activity) => (activity.type === undefined ? [] : [{ activity: activity.index, type: activity.type }]));
+
+  return { model, devices, activities };
+
+}
+
+/** What every key of a document does, per owner by its name, each press's action by device and command names. */
+const statedKeys = (document: Recipe) => {
+
+  const nameOf = new Map(document.devices.map((device) => [device.id!, device.name]));
+  const owners = [
+    ...document.devices.map((device) => [device.name, { device: device.id! }] as const),
+    ...document.activities.map((activity) => [activity.name, { activity: activity.id! }] as const),
+  ];
+
+  const step = (one: SequenceStepAnswer): string => ('pause' in one ? `pause ${one.pause}`
+    : 'command' in one ? `${nameOf.get(one.device)} ${one.command}` : `${nameOf.get(one.device)} scan ${one.scan}`);
+
+  return owners.map(([name, owner]) => [name, recipe.keys(document, owner).map((key) => [key.key, key.presses.map((press) => [
+    press.press,
+    'device' in press.action ? `${nameOf.get(press.action.device)} ${press.action.command}`
+      : 'sequence' in press ? `sequence ${press.sequence.steps.map(step).join(', ')}` : 'nothing',
+  ])])]);
+
+};
+
+for (const name of ['h650-test', 'one-test']) {
+  test(`${name}: our own build taken over with only the choices its record offers gives the devices, catalogue devices, activity types, keys and screens it was built from`, async () => {
+
+    const { document, takeover } = taken(name);
+
+    // Offered: every device's catalogue entry with the manufacturer and model its definition states, every type.
+    assert.deepEqual(
+      takeover.devices.map((one) => [one.catalogue?.entry, one.catalogue?.manufacturer, one.catalogue?.model, one.catalogue?.source]),
+      document.devices.map((one) => [one.device, one.definition!.record['manufacturer'], one.definition!.record['model'], 'archive']),
+    );
+    assert.deepEqual(takeover.activities.map((one) => one.type), document.activities.map((one) => one.type));
+
+    const finished = finishTakeover(takeover, await recordChoices(takeover, document.model, [sourceOf(document)]));
+
+    // Nothing left and nothing assumed: the types were the record's.
+    assert.deepEqual(finished.left, []);
+    assert.deepEqual(
+      finished.document.devices.map((one) => [one.name, one.device, one.definition!.record['manufacturer'], one.definition!.record['model']]),
+      document.devices.map((one) => [one.name, one.device, one.definition!.record['manufacturer'], one.definition!.record['model']]),
+    );
+    assert.deepEqual(statedActivities(finished.document), statedActivities(document));
+    assert.deepEqual(statedKeys(finished.document), statedKeys(document));
+    assert.deepEqual(statedScreens(finished.document), statedScreens(document));
+
+    // What does not come back, since the configuration does not hold it in the form the document stated it: the look
+    // and the remote's settings, which the document's build gives as its defaults again; the device kept on between
+    // activities; and the about. The screen's sequence comes back named among the activity's sequences, where the
+    // document wrote it on the screen by its keys' scans. The document is a new one, with an id of its own.
+    const original = document as Recipe & Record<string, unknown>;
+    const taken_ = finished.document as Recipe & Record<string, unknown>;
+    assert.deepEqual(
+      ['about', 'choices', 'settings'].map((key) => [key, original[key] !== undefined, taken_[key] !== undefined]),
+      [['about', true, false], ['choices', true, false], ['settings', true, false]],
+    );
+    assert.deepEqual(document.devices.filter((one) => one.poweredOnBetweenActivities === true).map((one) => one.name), ['KPN']);
+    assert.deepEqual(finished.document.devices.filter((one) => one.poweredOnBetweenActivities === true), []);
+    assert.notEqual(finished.document.id, undefined);
+    assert.notEqual(finished.document.id, document.id);
+
+    // The configuration built from the document taken over carries a record whose names, catalogue devices and types
+    // are those of the record it was taken over from.
+    const again = buildFromRecipe(finished.document, { builtAt: '2026-11-20T09:00:00' }) as { bytes: Uint8Array };
+    const before = ourRecord(parse((buildFromRecipe(document, { builtAt: '2026-11-20T09:00:00' }) as { bytes: Uint8Array }).bytes));
+    const after = ourRecord(parse(again.bytes));
+    assert.ok(before?.kind === 'record' && after?.kind === 'record');
+    assert.deepEqual(after.activities, before.activities);
+    assert.deepEqual(after.devices.map((one) => [one.name, one.catalogue?.entry]), before.devices.map((one) => [one.name, one.catalogue?.entry]));
+
+  });
+}
+
+test('h350-test: our own Harmony 350 build taken over with the choices its record offers gives its eight devices in the remote\'s order, and no activity, which the takeover reads none of there', async () => {
+
+  const { document, takeover } = taken('h350-test');
+
+  const choices = await recordChoices(takeover, document.model, [sourceOf(document)]);
+  const finished = finishTakeover(takeover, choices);
+
+  // The remote lists its devices by their keys, the short presses first and the long ones after, and the takeover in
+  // the remote's order; every catalogue device comes back with its device.
+  assert.deepEqual(finished.document.devices.map((one) => [one.name, one.device]), [
+    ['LG TV', 'LG/OLED65G26LA'], ['Plasma', 'Panasonic/TX-P42GT30E'], ['Denon', 'Denon/AVR-X4800H'], ['KPN', 'KPN/TV6000COK'],
+    ['Knoll', 'Knoll/HDP-1100'], ['Kodi', 'Plex/Plex_Player'], ['Switch', 'Ligawo/3090063'], ['Sony HT', 'Sony/DAV-C540'],
+  ]);
+  assert.deepEqual(finished.left, []);
+
+  // The record names the one activity and its type; the takeover reads no activity off this family's configuration,
+  // so there is none to give it to.
+  assert.deepEqual(takeover.activities, []);
+  assert.deepEqual(document.activities.map((one) => [one.name, one.type]), [['TV kijken', 'WatchTV']]);
+  assert.deepEqual(finished.document.activities, []);
+
+});
+
+test('a configuration of somebody else\'s, or one whose record does not read, offers no choice: the takeover is the same without it', () => {
+
+  const { document } = taken('h650-test');
+  const plain = buildFromRecipe(document, { builtAt: '2026-11-20T09:00:00', record: false }) as { bytes: Uint8Array };
+  const without = beginTakeover(parse(plain.bytes));
+
+  assert.ok(without.devices.every((one) => one.catalogue === undefined));
+  assert.ok(without.activities.every((one) => one.type === undefined));
+
+  // The control: with the record, the same takeover and the offer beside it.
+  const { takeover } = taken('h650-test');
+  const stripped = {
+    ...takeover,
+    devices: takeover.devices.map(({ catalogue: _, ...rest }) => rest),
+    activities: takeover.activities.map(({ type: _, ...rest }) => rest),
+  };
+  assert.deepEqual(stripped, without);
+
+});
 
 test('a device no device is chosen for is kept on the codes the remote stored, with every use of it, named from what the configuration shows', () => {
 
@@ -759,6 +909,35 @@ test('Logitech\'s compile of a Harmony One whose activity pauses and sends a com
     [{ pause: 30 }, { device: 'KPN', command: '7' }],
     [{ device: 'KPN', command: '3' }],
   ]);
+
+});
+
+test('Logitech\'s compile of a Harmony One with nine devices, every one kept on the codes the remote stored, gives a document of megabytes whose record of ours is 688 bytes, about which the check says nothing', needing(skipUnless('one_steps_config')), () => {
+
+  const compiled = parse(payloadOf(require_('one_steps_config')));
+  const finished = finishTakeover(beginTakeover(compiled), {
+    model: { name: 'Harmony One' },
+    devices: [],
+  });
+  const { document } = finished;
+
+  // Nine devices, each kept on its own codes, so each carries every code as durations: the document is megabytes, far
+  // past any record a configuration could hold if it carried the document.
+  assert.deepEqual(document.devices.map((one) => one.definition?.source), Array(9).fill('configuration'));
+  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 3535471);
+
+  // The record names the document and lists the devices and activities alone: a device kept on its own codes has no
+  // catalogue entry to name, and the id and the checksum are of a fixed length, so the size is the same every run.
+  const content = recordContentOf(document, document);
+  assert.deepEqual(content.devices, document.devices.map((one) => ({ name: one.name })));
+  assert.deepEqual(content.activities, document.activities.map((one) => ({ name: one.name, type: one.type })));
+  assert.equal(encodeOurRecord(content).length, 688);
+
+  // And the check, which says what a build would refuse about the record, says nothing of it.
+  const aboutRecord = recipe
+    .check(document)
+    .filter((one) => one.code === 'over-limit' || /record/.test(one.message));
+  assert.deepEqual(aboutRecord, []);
 
 });
 

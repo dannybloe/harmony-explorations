@@ -262,12 +262,12 @@ R72. The import from a user's own account is optional and never a dependency (de
 
 ## 14. A remote's configuration into a recipe
 
-R2 to R4, R83. A configuration read off a remote or built by us comes back as a recipe, so a setup can be edited and rebuilt. Two different things: one of our own builds read back whole, through a record of ours carried inside, and one Logitech's software built taken over, which is last and not for the first version.
+R2 to R4, R83. A configuration read off a remote or built by us comes back as a recipe, so a setup can be edited and rebuilt. Both go through a takeover, and the document stays on the person's computer: a build of ours names in its record the document it was built from and the catalogue devices and activity types it chose (decision 52), which a takeover offers as its choices.
 
-- [x] 14.1 A record of our own in every configuration we write, its contents decision 48 (ours, its version, the FHSDK's version, the document whole): carried in base slot 0, which the firmware never reads (section 81) (R3)
+- [x] 14.1 A record of our own in every configuration we write, its contents decision 52 (ours, its version, the FHSDK's version, the document's id and checksum, each device's name and catalogue device, each activity's name and type), where decision 48 had the document whole: carried in base slot 0, which the firmware never reads (section 81) (R3)
   - [x] 14.1.1 Confirm no firmware seeks base slot 0, per architecture: the 600 and 650 0.2 builds, the 650 0.4, the One 3.4, the 700 2.5 and 2.8 and the 525 are scanned (sections 81, 274, 392; `reference/config-format/header-records.md`); reads that bypass the seeker are not
   - [x] 14.1.2 The codec writes and reads the record, kept apart from Logitech's name tree, and a configuration without one reads as having none
-  - [x] 14.1.3 Written to a bench remote and read back, the remote running unchanged: the spare Harmony One, through its adoption record, the record reading back as the document synced (`docs/test-notes/harmony-one.md`)
+  - [x] 14.1.3 Written to a bench remote and read back, the remote running unchanged: the spare Harmony One, through its adoption record, the record reading back as the document synced, the record then of decision 48 (`docs/test-notes/harmony-one.md`)
   - [x] 14.1.4 The same on a Harmony 650 and a Harmony 700, through their adoption records (`docs/test-notes/harmony-650.md`, `docs/test-notes/harmony-700.md`)
   - [x] 14.1.5 The same on a Harmony 600, through its adoption record (`docs/test-notes/harmony-600.md`)
   - [x] 14.1.6 The same on a Harmony 350, through its adoption record (`docs/test-notes/harmony-350.md`)
@@ -288,7 +288,7 @@ R2 to R4, R83. A configuration read off a remote or built by us comes back as a 
       - [ ] 14.2.2.3.3 A code held as pulses built, on every model of the release: built on the Harmony One, 600, 650 and 700, on the Harmony Touch as its first run's raw text, and on the 300 and 350 only for a chosen device's command a key binds
         - [ ] 14.2.2.3.3.1 A device the configuration switches neither on nor off, a media player on Logitech's One and 700 compiles, built: the build refuses a power of none while `recipe.check` lists nothing, so such a device kept on its own codes stops the whole build
         - [ ] 14.2.2.3.3.2 The Harmony 300 and 350: a device kept on its own codes has no device type, which their build needs for its digit copies, and the takeover reads no number on four of the eight devices of our own 350 build, so a chosen device's codes are all kept beside its own
-        - [ ] 14.2.2.3.3.3 A setup of many devices kept on its own codes outgrows our record: Logitech's compile of a Harmony One with nine devices gives a document of 73312 bytes, where a record holds 65536
+        - [x] 14.2.2.3.3.3 A setup of many devices kept on its own codes outgrows our record: Logitech's compile of a Harmony One with nine devices gives a document of 73312 bytes, where a record holds 65536; solved by decision 52, the record naming the document rather than carrying it, 688 bytes for those nine devices
       - [x] 14.2.2.3.4 Decided: the learned code gains its carrier and, each optional, a held run, an end run and a second group of the three, every run as stored, and a source; a code kept from a configuration says `configuration` and is never shared
     - [ ] 14.2.2.4 The activities taken over
       - [x] 14.2.2.4.1 Every device an activity uses, read from its start and its keys together: those it switches on, in order, those it switches off, and the input each is put on as the value written and the numbers of the codes that switch to it; on our test setup's builds for the Harmony 650 and One the devices and their order are the document's on five activities of five, and each input's code is the command of the device's own definition for the input the document names

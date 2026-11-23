@@ -78,11 +78,14 @@ const written = (name: string): Record<string, unknown> => JSON.parse(readFileSy
 /** A reference document, opened, so every device and activity has its id. */
 const reference = (name: string): Recipe => recipe.open(written(name));
 
-/** A document without what a fresh document records of its own counting, and without the members named. */
+/**
+ * A document without what a fresh document makes of its own, its counting and its id, decision 52, and without the
+ * members named.
+ */
 function without(document: Recipe, ...members: string[]): Record<string, unknown> {
 
   const out: Record<string, unknown> = { ...document };
-  for (const member of ['highestIds', ...members]) delete out[member];
+  for (const member of ['highestIds', 'id', ...members]) delete out[member];
 
   return out;
 
@@ -147,6 +150,10 @@ test('a move to its own model gives each reference back under the same ids, with
     assert.equal(JSON.stringify(source), given, `${name}: the source is left as it was`);
     assert.deepEqual(moved.left, [], name);
     assert.deepEqual(without(moved.document), without(source), name);
+
+    // The document moved is a new one, with an id of its own, where the reference opened has none.
+    assert.equal(source.id, undefined, name);
+    assert.match(moved.document.id ?? '', /^[0-9a-f]{32}$/, name);
 
     // Every id maps to itself, since every reference's ids run in order.
     const ids = (list: readonly { readonly id?: string }[]): Record<string, string> =>
@@ -438,9 +445,13 @@ test('the controls: each cause taken away, the thing is carried', () => {
 test('an activity copied into an empty document of another model brings its devices, and a second uses the one it holds', () => {
 
   const one = reference('one-test');
-  const first = copyIntoDocument(one, recipe.create(H650), { activities: ['a1'] });
+  const target = recipe.create(H650);
+  const first = copyIntoDocument(one, target, { activities: ['a1'] });
 
   assert.deepEqual(first.left, []);
+  // A copy adds to the target, which stays the same document under its own id.
+  assert.notEqual(target.id, undefined);
+  assert.equal(first.document.id, target.id);
   assert.deepEqual(first.document.devices.map((one) => `${one.id} ${one.name}`), ['d1 LG TV', 'd2 Denon', 'd3 KPN']);
   assert.deepEqual(first.ids, { devices: { d1: 'd1', d3: 'd2', d4: 'd3' }, activities: { a1: 'a1' }, sequences: {} });
   assert.deepEqual(first.document.activities, [one.activities[0]]);

@@ -32,6 +32,7 @@ misspelling is an error rather than a default.
 |---|---|
 | `version` | optional, the format's version, a whole number from 1; absent is 1, and one this does not read is refused. **Version 2**, decision 43, is one shape for every model: it adds the fields marked version 2 below and changes the meaning of none, so a document of version 1 reads and builds as before, and a field of version 2 in a document of version 1 is refused, as the reader of version 1 refused it. `recipe.create` and `recipe.open` write version 2 |
 | `about` | optional prose, for a person |
+| `id` | version 2, optional, the document's own id, decision 52: made by `recipe.create`, and so by a takeover, kept through every change, a new one for a document moved to another model and the target's for a copy into a document; `open` gives none to a document without one. No build reads it but into our record |
 | `model.name` | Logitech's name, `Harmony 650`: "Harmony" and the model table's name |
 | `model.skin` | optional, the skin; it has to agree with the name, and a name two skins share would need it (none does today) |
 | `devices[]` | in the order the configuration numbers them |
@@ -430,21 +431,39 @@ empty configuration is stored, committed and started"; whether a set with activi
 does the same is not checked on a remote, and a put back after either should carry the favourites documents. The other activities keep their ids, and so does the one switched off, so switching it on again builds it
 under the id it had. `packages/remote/test/write/touch-toolkit-path.test.ts` takes one through a pretend Touch.
 
-**Every configuration a build gives carries the document it was built from**, R3, decision 48. On a compiled family
-`buildFromRecipe` writes our record into base slot 0 after Logitech's name tree, where no firmware build read reaches,
-[the header records](../reference/config-format/header-records.md#our-record-after-the-tree): the document as handed
-to the build, whole, deflated, with the FHSDK's version, and answers it back as `Built.record`, read off the bytes it
-built. `ourRecord(parse(bytes))` on the main entry reads it out of any configuration, undefined where it carries none,
-Logitech's and every build from before the record among them; and `readConfig` in `@freeharmony-sdk/remote` answers
-it on every read as `ConfigRead.record`, with `recordUnreadable` beside it when a record marked as ours does not read,
-damaged or of a newer version, rather than reading that as none. `BuildSources.record: false` leaves it out, and the
-check takes the same switch, `CheckSources.record`. Two refusals come with it, in the build and in `recipe.check`
-alike: a document whose record would pass 64 KiB, `OUR_RECORD_MAX_BYTES`, is over the limit, and a record on a model
-none of whose firmware builds is read for one is not built yet, R3, which today is only the Harmony 665, whose family
-does not build it either. The record is padded to a multiple of 16 bytes, so one document built at two moments still
-differs in the one erase block its stamps are in. A Harmony Touch's documents carry none: its form has no place the
-libraries may write one to, and its documents already carry tags of ours. The record never says which remote holds a
-configuration, decision 47.
+**Every configuration a build gives carries a record of ours naming the document it was built from**, R3, decision
+52, which changed decision 48: the document itself stays on the person's computer. On a compiled family
+`buildFromRecipe` writes the record into base slot 0 after Logitech's name tree, where no firmware build read reaches,
+[the header records](../reference/config-format/header-records.md#our-record-after-the-tree). It holds the FHSDK's
+version, the document's `id` and a checksum, the SHA-256 of the document's JSON in one canonical form, its members sorted
+by name, so the same document gives the same checksum whatever order its members were written in; and per device in the
+document's order its name and the catalogue device it states, the entry with the manufacturer and the model where the
+definition states them, none for a device kept on the codes a remote stored; and per activity its name and its type.
+No command, code, key, sequence or setting. The build answers it back as `Built.record`, read off the bytes it built.
+`ourRecord(parse(bytes))` on the main entry reads it out of any configuration, undefined where it carries none,
+Logitech's and every build from before the record among them, and a record of another version as
+`{ kind: 'another-version' }`, read no further; and `readConfig` in `@freeharmony-sdk/remote` answers it on every read
+as `ConfigRead.record`, with `recordUnreadable` beside it when a record marked as ours is damaged, rather than reading
+that as none. **`matchRecord(record, document)`** says what a document an application keeps is to the record:
+`same-document`, `changed-since` where the id is the same and the checksum is not, or `another-document`.
+`BuildSources.record: false` leaves it out, and the check takes the same switch, `CheckSources.record`. Two refusals
+come with it, in the build and in `recipe.check` alike: a document whose record would pass 8 KiB,
+`OUR_RECORD_MAX_BYTES`, which only very many devices and activities with very long names reach, is over the limit, and
+a record on a model none of whose firmware builds is read for one is not built yet, R3, which today is only the Harmony
+665, whose family does not build it either. The record is padded to a multiple of 16 bytes, so one document built at
+two moments still differs in the one erase block its stamps are in. A Harmony Touch's documents carry none: its form
+has no place the libraries may write one to, and its documents already carry tags of ours. The record never says which
+remote holds a configuration, decision 47.
+
+**A takeover of a configuration carrying a record offers its choices.** `beginTakeover` gives each device the record
+names with a catalogue device `TakeoverDevice.catalogue`, a `FoundDevice` that `fetchDevice` fetches from the
+application's sources, and each activity the record names its `TakeoverActivity.type`, matched by name; the person may
+still choose otherwise. What the record does not name comes back as from any configuration a takeover reads: on the
+Harmony 650 and One test setups the keys, screens and activities as the build wrote them, and not the document's
+`about`, its choices or its settings, a build of the document taken over giving the family's defaults for those, nor a
+device kept on between activities. The document taken over is a new one, with an id of its own. A configuration whose record is damaged, of another version or absent
+offers nothing. `packages/config/test/recipe/takeover.test.ts` takes the Harmony 650 and One test setups over with only
+the record's choices.
 
 ## Against FreeHarmony's data model
 

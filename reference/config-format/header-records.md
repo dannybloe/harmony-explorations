@@ -119,29 +119,42 @@ this; the Harmony 880, 885, 890 and 895 are not read for it at all.[^unchecked]
 ### Our record, after the tree
 
 **A configuration this project builds carries a record of its own in base slot 0, after the tree's `0xBEEF` and
-before base slot 1**, and only for a model whose firmware builds are listed above: what built it, and the
-document it was built from, whole, so that reading it back off a remote gives that document again.[^d48] The tree
-is left as Logitech's software writes it, so a reader that walks the frame by its own length never meets it, and
-base slot 1's pointer lands after the record rather than on the tree's terminator. A configuration without one,
-Logitech's among them, holds nothing between the two.[^s15]
+before base slot 1**, and only for a model whose firmware builds are listed above.[^d48] The record says what built
+the configuration and names the document it was built from, without carrying it: the document's id, a checksum of
+the document, and per device its name and the catalogue device it was chosen as, per activity its name and its type,
+so a configuration read back off a remote can be held against the document a person keeps, and taken over with those
+choices made where the document is gone.[^d52] This said the record carried the document whole, so that reading it
+back gave the document again,<!--superseded--> until decision 52 changed what it holds.[^d52] The tree is left as
+Logitech's software writes it, so a reader that walks the frame by its own length never meets it, and base slot 1's
+pointer lands after the record rather than on the tree's terminator. A configuration without one, Logitech's among
+them, holds nothing between the two.[^s15]
 
 ```
 +0x00  char[8]  "FHSDKREC"      the mark
-+0x08  u8       1               the record's own version
++0x08  u8       2               the record's own version
 +0x09  u24      length          bytes from +0x0C to the record's end
 +0x0C  u8       n               the length of the FHSDK's version
 +0x0D  char[n]  version         printable ASCII
-       u32      text length     the document's JSON, in UTF-8 bytes
-       u32      CRC-32          of those bytes
-       u16      k               how many pieces the text is deflated in
-       k times  u16 size, then a raw deflate stream of up to 32768 bytes of the text
+       u16      text length     the content's JSON, in UTF-8 bytes
+       char[]   text            the content, below
+       u32      CRC-32          of the bytes from +0x0C to here
        0 to 15  zero bytes, so the whole record is a multiple of 16 bytes
 ```
 
-Little endian, as the rest of the container. The whole record is at most 64 KiB, a bound of this project's
-rather than the format's, since nothing on the remote bounds base slot 0; a document of seven devices takes about
-8 KB.[^d48] **It never identifies a unit**: the same file can sit on two remotes, so the record says
-who built a configuration and from what, and nothing about which remote holds it.[^d47]
+Little endian, as the rest of the container. **The first twelve bytes are the same in every version**, so a record of
+a version a reader does not know is still found, measured and stepped over by its length; such a record is answered as
+of another version and not read further.[^d52] The content is one JSON object with its members sorted by name and no
+spaces: `documentId`, where the document has one; `checksum`, the SHA-256 of the document's JSON written the same way,
+as 64 hexadecimal digits, so the same document gives the same checksum whatever order its members were written in;
+`devices`, in the document's order, each `name` and, unless the device is kept on the codes a remote stored,
+`catalogue` with its `entry` in the catalogue and, where the definition states them, `source`, `manufacturer` and
+`model`; and `activities`, each `name` and `type`. No command, code, key, sequence or setting is in it.[^d52]
+
+The whole record is at most 8 KiB, a bound of this project's rather than the format's, since nothing on the remote
+bounds base slot 0.[^d52] A setup of nine devices kept on their own codes and seven activities takes 688 bytes, where
+the document itself is three and a half megabytes.[^t-record-nine-devices] **It never identifies a unit**: the same
+file can sit on two remotes, so the record says who built a configuration and from what, and nothing about which
+remote holds it.[^d47]
 
 ## Base slot 1: the architecture record
 
@@ -374,3 +387,5 @@ one Harmony One before and after a sync with Logitech's service, is ordered corr
 [^t-slot-0-unread]: Read in the firmware. [The test](../../tests/firmware/test_base_slot_0_unread.py)
 [^d47]: Chosen by this project. [Decision 47](../../docs/decisions.md#d47)
 [^d48]: Chosen by this project. [Decision 48](../../docs/decisions.md#d48)
+[^d52]: Chosen by this project. [Decision 52](../../docs/decisions.md#d52)
+[^t-record-nine-devices]: Measured in configurations. [The test](../../packages/config/test/recipe/takeover.test.ts)

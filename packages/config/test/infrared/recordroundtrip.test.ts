@@ -49,6 +49,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { sameBytes } from '@freeharmony-sdk/base/bytes';
 import { require_, skipUnless } from '@freeharmony-sdk/lab';
 
 import { payloadOf } from '../../src/container/ezhex.ts';
@@ -79,11 +80,6 @@ function stored(c: Container, address: number, length: number): Uint8Array {
 
 }
 
-/** Whether two runs of bytes are the same. */
-function same(a: Uint8Array, b: Uint8Array): boolean {
-  return a.length === b.length && a.every((byte, at) => byte === b[at]);
-}
-
 /**
  * Whether the record at `address` comes back whole: its header written again from its carrier and its pointers, and
  * each block it names from its durations, `write` turning a block's durations and its place in the group into bytes.
@@ -105,7 +101,7 @@ function comesBack(
     pointers,
   });
 
-  if (!same(stored(c, start, header.bytes.length), header.bytes)) return false;
+  if (!sameBytes(stored(c, start, header.bytes.length), header.bytes)) return false;
 
   return pointers.every((pointer, at) => {
 
@@ -115,7 +111,7 @@ function comesBack(
     // The block's durations, its closing zero word left off, since the writer closes a block itself.
     const train = pulsesOfWords(words.slice(0, -1));
 
-    return same(stored(c, pointer, 2 * words.length), write(train, at % IR_POINTERS_PER_GROUP));
+    return sameBytes(stored(c, pointer, 2 * words.length), write(train, at % IR_POINTERS_PER_GROUP));
 
   });
 

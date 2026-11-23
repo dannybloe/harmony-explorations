@@ -17,9 +17,9 @@ change returns a new document with a list of its effects, and refuses with `reci
 function create(model: RecipeModel): Recipe
 ```
 
-A fresh document for a model: no device, no activity, and valid as it stands. Refused as a [`RecipeError`](config.md#recipeerror) for a
-model that names no remote, so a document is never started that nothing could build. Not built yet: a model no family
-builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
+A fresh document for a model: no device, no activity, an id of its own, [`Recipe.id`](config.md#recipe), and valid as it stands. Refused
+as a [`RecipeError`](config.md#recipeerror) for a model that names no remote, so a document is never started that nothing could build. Not
+built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
 Uses [`RecipeModel`](config.md#recipemodel), [`Recipe`](config.md#recipe).
 

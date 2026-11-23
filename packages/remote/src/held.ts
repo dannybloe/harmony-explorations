@@ -25,7 +25,7 @@
  * @privateRemarks
  * R2, R83.
  */
-import type { OurRecord } from '@freeharmony-sdk/config/internal';
+import type { OurRecord, OurRecordOfAnotherVersion } from '@freeharmony-sdk/config/internal';
 import {
   HarmonyRemote,
   isFileBasedRemote,
@@ -85,7 +85,7 @@ export interface HeldConfiguration {
   /** The container whole, its end marker included. */
   readonly bytes: Uint8Array;
   /** Our record where the configuration carries one, as `ConfigRead.record`. */
-  readonly record: OurRecord | undefined;
+  readonly record: OurRecord | OurRecordOfAnotherVersion | undefined;
   /** Why a record marked as ours could not be read, as `ConfigRead.recordUnreadable`. */
   readonly recordUnreadable: string | undefined;
 }

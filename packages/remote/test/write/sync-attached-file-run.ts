@@ -20,7 +20,7 @@
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-import { buildFromRecipe, recipe, type Recipe } from '@freeharmony-sdk/config/node';
+import { buildFromRecipe, type Recipe } from '@freeharmony-sdk/config/node';
 import type { FoundRemote } from '@freeharmony-sdk/usb';
 import { guardFileProtocol } from '@freeharmony-sdk/usb/internal';
 import { FakeFileRemote, type FakeFileRemoteOptions } from '@freeharmony-sdk/testkit/fake-file-remote';
@@ -30,7 +30,7 @@ import { bytesOfContent, heldBy } from '../../src/adoption.ts';
 import { syncDocument, type RemoteKeeper, type SyncEvent, type SyncOutcome } from '../../src/write.ts';
 import { identityFor } from './fake-classic-remote.ts';
 import { FILE_FLAGS, failIfTheCableWasAsked, refuseTheCable, standInEnvironment } from './no-hardware.ts';
-import { BUILT_AT, HELD_AT } from './sync-attached-run.ts';
+import { BUILT_AT, HELD_AT, emptySetup } from './sync-attached-run.ts';
 
 /** A moment after `BUILT_AT`, for a second sync that writes again. */
 export const LATER_AT = '2026-11-15T09:00:00';
@@ -138,8 +138,8 @@ export async function runFileSync(scenario: FileScenario): Promise<FileRun> {
 
   const modelName = scenario.model ?? 'Harmony 350';
   const model = FILE_MODELS[modelName];
-  const plain = recipe.create({ name: modelName });
-  const document = recipe.create({ name: scenario.documentModel ?? modelName });
+  const plain = emptySetup({ name: modelName });
+  const document = emptySetup({ name: scenario.documentModel ?? modelName });
   const held = buildOf(plain, HELD_AT);
   const built = (scenario.documentModel ?? modelName) === modelName ? buildOf(document, BUILT_AT) : held;
   const other = buildOf(plain, LATER_AT);

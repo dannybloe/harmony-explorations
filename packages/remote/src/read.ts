@@ -22,6 +22,7 @@ import {
   type Container,
   type Family,
   type OurRecord,
+  type OurRecordOfAnotherVersion,
 } from '@freeharmony-sdk/config/internal';
 // The subpath rather than the barrel, deliberately: `readwindow.ts` imports nothing, and this module is
 // consumed on its own as `@freeharmony-sdk/remote/read` precisely so that the read comes without the transport.
@@ -218,23 +219,25 @@ export interface ConfigRead {
    */
   readonly retries: number;
   /**
-   * **Our record, as the configuration read carries it**: the document a configuration of ours was built
-   * from, whole, with the FHSDK's version that built it, so an application that reads its own build back has that
-   * document again rather than a reconstruction. Undefined where the configuration carries none, as Logitech's and
-   * every build of ours from before the record do, and where the codec cannot read the container at all.
+   * **Our record, as the configuration read carries it**: the document a configuration of ours was built from, by its
+   * id and its checksum, its devices' and activities' names with the catalogue devices and types it states, and the
+   * FHSDK's version that built it, so an application that reads its own build back finds the document it keeps,
+   * `matchRecord`, or takes the remote over with the record's choices offered, `beginTakeover`. A record of a version
+   * this build does not read is said to be one, `OurRecordOfAnotherVersion`. Undefined where the configuration carries
+   * none, as Logitech's do, and where the codec cannot read the container at all.
    *
    * It says who built the configuration and from what, and never which remote holds it: the same file can sit on two
    * remotes.
    *
    * @privateRemarks
-   * Decisions 47 and 48; R3.
+   * Decisions 47, 48 and 52; R3.
    */
-  readonly record: OurRecord | undefined;
+  readonly record: OurRecord | OurRecordOfAnotherVersion | undefined;
   /**
-   * Why a record marked as ours could not be read, damaged or of a version newer than this FHSDK reads; undefined
-   * where it read or where there is none. Said beside the read rather than thrown, since the configuration itself
-   * passed both closures and is still a good read, and never folded into `record` being undefined, since an
-   * application that rebuilt from "no record" would lose the document the record was meant to keep.
+   * Why a record marked as ours could not be read, damaged; undefined where it read, where it is of another version
+   * and where there is none. Said beside the read rather than thrown, since the configuration itself passed both
+   * closures and is still a good read, and never folded into `record` being undefined, since an application that took
+   * "no record" for a configuration of somebody else's would not look for the document it keeps.
    */
   readonly recordUnreadable: string | undefined;
 }
@@ -380,7 +383,10 @@ export async function readConfig(
  * does not parse carries no record this can find, so it reads as none: the read's own closures have judged the bytes
  * already, and whether the codec reads every architecture is not this function's question.
  */
-export function recordOf(bytes: Uint8Array): { readonly record: OurRecord | undefined; readonly recordUnreadable: string | undefined } {
+export function recordOf(bytes: Uint8Array): {
+  readonly record: OurRecord | OurRecordOfAnotherVersion | undefined;
+  readonly recordUnreadable: string | undefined;
+} {
 
   let c: Container;
   try {
