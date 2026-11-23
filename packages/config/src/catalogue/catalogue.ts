@@ -201,10 +201,44 @@ export function codeKey(hex: string): string {
  *   Sharp form a Denon receiver's older commands take. **The first of the pair is the number**: a configuration
  *   built from such a command sends a code that reads as the first, and none that reads as the second, measured on
  *   the 26 paired commands of the test setup's receiver, whose 24 distinct first numbers are exactly the numbers its
- *   single form commands do not hold.
+ *   single form commands do not hold;
+ * * the fields of one code, each value prefixed by its field's digit in order from 0, `(0x7_1x0_2xFFFF)` or
+ *   `(0x10_1x5C4)`: a family that sends one code in several fields, `Philips Hurd 16 Bit LongToggle`'s head, toggle and
+ *   data or `Philips RC5Ex`'s two parts. **The fields together are the number**, written as `fieldsKey` writes them,
+ *   since no one field names the command and the width of each is the family's definition's, not the keycode's. A
+ *   code read off a configuration states the same fields in the same order, `codeReadings` in `infrared/stated.ts`.
  */
 export function keycodeNumbers(keycode: string): string[] {
-  return [...keycode.matchAll(/\(0x([0-9A-Fa-f]+)(?:_0x[0-9A-Fa-f]+)?\)/g)].map((value) => codeKey(value[1]!));
+
+  const out: string[] = [];
+
+  for (const slot of keycode.matchAll(/\(([^()]*)\)/g)) {
+
+    const single = /^0x([0-9A-Fa-f]+)(?:_0x[0-9A-Fa-f]+)?$/.exec(slot[1]!);
+
+    if (single !== null) {
+      out.push(codeKey(single[1]!));
+      continue;
+    }
+
+    const fields = slot[1]!.split('_').map((part) => /^(\d)x([0-9A-Fa-f]+)$/.exec(part));
+    const inOrder = fields.length > 1 && fields.every((field, at) => field !== null && Number(field[1]) === at);
+
+    if (inOrder) out.push(fieldsKey(fields.map((field) => field![2]!)));
+
+  }
+
+  return out;
+
+}
+
+/**
+ * **The key of a code stated in several fields**: each field as `codeKey` writes it, in the order they are stated,
+ * joined by an underscore. The one spelling both sides of a comparison use, the keycode's in `keycodeNumbers` and a
+ * read record's in `codeReadings`, so the two cannot drift apart.
+ */
+export function fieldsKey(hexes: readonly string[]): string {
+  return hexes.map((hex) => codeKey(hex)).join('_');
 }
 
 /** What an identification found: the codeset, how many of the asked for numbers it holds, and the margin. */

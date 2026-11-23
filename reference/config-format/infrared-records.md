@@ -286,6 +286,11 @@ symbol tables[^s82].
 **All three levels are shared, harder than anywhere else in the format**: two records name one body, up to 206
 bodies name one symbol table, and a symbol block is reused by every code with that pulse pair in it[^s82].
 
+**Spelled out, a body is a code the readers of class 1 read**: each index's symbol pulses after the previous
+one's, `irSentWords` in `packages/config/src/infrared/ir.ts`. Read that way, every record of a Harmony 525, 515
+and 555 configuration read for it reads, as a frame of the frame reader or through the rhythm table; read
+as a class 1 block, a body is a few words and no code[^t-recordnumber].
+
 ## For a writer
 
 Each of these is a way to write a configuration that the remote accepts and that sends the wrong thing.
@@ -325,6 +330,7 @@ Each of these is a way to write a configuration that the remote accepts and that
 * Whether a wait or a pace other than the protocol's is what a remote plays: none has been heard[^unchecked].
 
 [^s32]: Measured in configurations. [Section 32](../../docs/findings.md#s32)
+[^t-recordnumber]: Measured in configurations. [The test](../../packages/config/test/infrared/recordnumber.test.ts)
 [^s61]: Measured in configurations. [Section 61](../../docs/findings.md#s61)
 [^s86]: Measured in configurations. [Section 86](../../docs/findings.md#s86)
 [^s126]: Measured in configurations. [Section 126](../../docs/findings.md#s126)

@@ -345,6 +345,50 @@ export function irSymbolBlock(c: Container, address: number): IrSymbolBlock | un
 }
 
 /**
+ * **The duration words a record's block sends, read through the record's class**: a class 1 block is its own words,
+ * `irBlockWords`, and a class 5 body spells its words out of its symbol table, each index naming a symbol whose pulses
+ * follow the previous symbol's, in the order the indices stand. Undefined for a class that is neither, or where any
+ * level does not read.
+ *
+ * The class 5 expansion is what the Harmony 525's player does with a body,
+ * `reference/config-format/infrared-records.md`: its class 5 arm pushes each symbol's count and pulse words in turn,
+ * so the expanded words are what the lamp sends, in the same word format as a class 1 block, so a Harmony 525, 515 or
+ * 555 code is read by the same readers as any other remote's, `codeReadings` in `stated.ts`.
+ *
+ * @privateRemarks
+ * The symbol block's trailing zero word is not part of the pulses `irSymbolBlock` returns, so the expansion carries no
+ * zero between symbols; a reader that stops at a zero or a one word stops at the end of the code, as on class 1.
+ */
+export function irSentWords(
+  c: Container,
+  record: number,
+  pointer: number,
+): number[] | undefined {
+
+  const encoding = irClass(c, record);
+
+  if (encoding === IR_CLASS_STREAM) return irBlockWords(c, pointer);
+  if (encoding !== IR_CLASS_ARCH9) return undefined;
+
+  const body = irClass5Body(c, pointer);
+  const table = body === undefined ? undefined : irSymbolTable(c, body.table);
+
+  if (body === undefined || table === undefined) return undefined;
+
+  const words: number[] = [];
+
+  for (const index of body.indices) {
+    const symbol = table.symbols[index];
+    const block = symbol === undefined ? undefined : irSymbolBlock(c, symbol);
+    if (block === undefined) return undefined;
+    words.push(...block.pulses);
+  }
+
+  return words;
+
+}
+
+/**
  * The seven bytes below the class byte: `u8 zero; u24 period; u24 on time`, the carrier.
  *
  * Section 42 read the widths out of the class 1 arm of the record loader, `0x17F32` on the 700, and

@@ -43,10 +43,11 @@
  * @privateRemarks
  * R83; decision 50.
  */
-import { DEVICE_TYPE_NAMES, keycodeNumbers } from '../catalogue/catalogue.ts';
+import { DEVICE_TYPE_NAMES } from '../catalogue/catalogue.ts';
 import { deviceDriving } from '../catalogue/driving.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
 import type { ActivityRoleName } from '../compose/activityroles.ts';
+import { keycodeKeys } from '../infrared/stated.ts';
 import { NotBuiltError } from '../support/contract.ts';
 import type { Recipe, RecipeModel } from './recipe.ts';
 import type { Takeover, TakeoverActivity, TakeoverStep } from './takeover.ts';
@@ -174,14 +175,14 @@ interface Chosen {
   readonly numbersOf: ReadonlyMap<string, ReadonlySet<string>>;
 }
 
-/** The numbers each command of a carried device spells, by its name, as `codeKey` writes one. */
+/** The numbers each command of a carried device spells, by its name, as `keycodeKeys` writes one. */
 function numbersByName(chosen: CarriedDevice): Map<string, Set<string>> {
 
   const out = new Map<string, Set<string>>();
 
   for (const command of chosen.definition.commands) {
     const numbers = new Set<string>();
-    for (const number of keycodeNumbers(command.keycode)) numbers.add(number);
+    for (const number of keycodeKeys(command.keycode)) numbers.add(number);
     out.set(command.name, numbers);
   }
 

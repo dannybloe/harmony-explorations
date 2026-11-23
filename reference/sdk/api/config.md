@@ -4260,9 +4260,10 @@ interface TakeoverDevice {
   /** How many codes the configuration holds for it. */
   readonly codes: number;
   /**
-   * The numbers its codes spell, each once, as `codeKey` writes one: what a choice of device is held against. Fewer
-   * than `codes` where two codes spell one number or a code reads as no number, `recordNumber`; empty for a device that
-   * sends nothing.
+   * The numbers its codes spell, each once, as `recordKey` writes one: what a choice of device is held against. A
+   * number as `codeKey` writes it, the fields of a code stated in several, or both readings of a code two families
+   * read as two numbers. Fewer than `codes` where two codes spell one number or a code reads no way; empty for a
+   * device that sends nothing.
    */
   readonly numbers: readonly string[];
 }
@@ -4439,7 +4440,7 @@ type TakeoverStep =
 ```
 
 One step of what a key or a screen entry runs, in order: a code, by the device it goes to, a [`TakeoverDevice.index`](#takeoverdevice),
-and the number it spells, either absent where the device is not found or the code reads as no number; or a
+and the number it spells, either absent where the device is not found or the code reads no way; or a
 wait of its own, in tenths of a second, a sequence's pause.
 
 **A pause is one wait however many devices it names**: a sequence's pause writes the wait once per device of the

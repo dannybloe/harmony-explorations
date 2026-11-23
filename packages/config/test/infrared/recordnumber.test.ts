@@ -1,52 +1,79 @@
 /**
- * **The number a record's code states, read back through the rhythm table where the code is biphase**, `recordNumber`
- * and `biphaseNumber` in `src/infrared/stated.ts`: what a takeover holds a chosen catalogue device against, requirement
- * R83.
+ * **The number a record's code states, read back through the rhythm table's own encoders**, `recordNumber`,
+ * `recordKey`, `codeReadings`, `biphaseNumber` and `keycodeKeys` in `src/infrared/stated.ts`: what a takeover holds a
+ * chosen catalogue device against, requirement R83.
  *
- * **What was wrong.** A takeover read a code's number with `irFrame` alone, which reads a code whose bit is the length
- * of a flash or a pause. A biphase family's bit is where the flash sits in its cell, so its codes read as no number at
- * all, and a device of such a family could be held against no choice and its commands named by none. On Logitech's
- * compiles of a Harmony One holding a Motorola vip 1853 set top box, whose catalogue codes are all
- * `Kreatel IP 22 Bit`, 1 of the box's 57 codes read, and 1 of 59 in another compile: the one code a person had taught
- * the remote, a pulse distance code.
+ * **Why a reader of lengths is not enough.** `irFrame` reads a code whose bit is the length of a flash or a pause. A
+ * biphase family's bit is where the flash sits in its cell, so a reader of lengths reads its codes as no number, and a
+ * device of such a family could be held against no choice and its commands named by none. On Logitech's compiles of a
+ * Harmony One holding a Motorola vip 1853 set top box, whose catalogue codes are all `Kreatel IP 22 Bit`, the frame
+ * reader reads 1 of the box's 57 codes, and 1 of 59 in another compile: the one code a person had taught the remote, a
+ * pulse distance code.
  *
  * **What the stored codes are.** The archive's definition of `Kreatel IP 22 Bit` states one segment, a mark and a
  * space of 320 as its header and 22 biphase bits, sent at 56.3 kHz, with a start sequence of the keycode's first number
  * and a repeat sequence of its second: `(0x12800E)(0x12810E)()` is the vip 1853's 7. The box's records hold that: the
  * first frame of every record's first block is the first number. `biphaseFrames` reads it as 23 bits, the header pair
- * taken for a leading set bit, which is the width `reference/infrared/frames.md` already recorded, and on
- * `Microsoft 30 Bit` and `Philips RC5 13 Bit Toggle` as the complement of the number, since those take a mark in the
- * second half of a cell for a set bit.
+ * taken for a leading set bit, and on `Microsoft 30 Bit` and `Philips RC5 13 Bit Toggle` as the complement of the
+ * number, since those take a mark in the second half of a cell for a set bit.
  *
  * **The reading.** The rhythm table states each biphase family's lead in as the intervals a record stores and its
- * polarity as `setIsMark`, so the width is what is left of the frame once the row's lead in is taken off and the value
- * is the reading turned the row's way up and cut to that width; the row's own encoder then has to give the frame back
- * interval for interval up to the gap that ends it. The encoder is the one every build of a biphase code goes through,
- * `pulsesOfBiphaseFrame`, so the reading and the building are one derivation.
+ * polarity as `setIsMark`. So a row reads a frame by matching its lead in word for word and taking each later pair of
+ * words as a cell of its two half cells, and the row's own encoder then has to give the frame back interval for
+ * interval up to the gap that ends it. The encoder is the one every build of the code goes through, so the reading and
+ * the building are one derivation. Matching the lead in rather than reading the half cells first is what reaches
+ * `Microsoft 36 Bit` and `Microsoft 29 Bit`, whose lead in mark is nine half cells long, past what `biphaseFrames`
+ * takes for a half cell train.
+ *
+ * **A code sent in several fields reads as its fields.** The archive states `Philips Hurd 16 Bit LongToggle` as a
+ * leader of 2662 and 870, four cells of 468 and 433, one toggle cell of 867 and sixteen cells of 440 and 457 at 36
+ * kHz, an RC-6 shaped frame whose toggle cell is twice the width of the rest, and its keycodes as three fields,
+ * `(0x7_1x0_2xFFFF)`; `Philips RC5Ex` as `(900u,Code0A:1,T:1,Code0B:5,-3515u,Code1:12,^95700u)`, two parts with a
+ * silence of 3515 microseconds inside the code, and its keycodes as two, `(0x10_1x5C4)`. Neither field alone names a
+ * command. The table holds the first as the long toggle row and the second as a biphase row with a second rhythm, so
+ * a record reads through the row's block up to its first gap, each copy a field, and the fields together are the key,
+ * written as `fieldsKey` writes them on both sides.
+ *
+ * **Two families that read one code as two numbers key it as both.** `Magnavox 13 Bit` and `Philips 13 Bit` share
+ * their half cell, lead in, carrier and the gap after the frame and differ only in polarity, so a code of either reads
+ * under both at complementary numbers and nothing in the record says which. The key holds both readings, and
+ * `keycodeKeys` renders a keycode of either family and reads it back the same way, so a chosen device holds the code
+ * exactly where its own family states it.
+ *
+ * **A Harmony 525's record reads once its body is expanded.** Its records are class 5, a body of indices into a table
+ * of short pulse blocks, `reference/config-format/infrared-records.md`, and a reader of class 1 words read nothing
+ * there; `irSentWords` spells the words out the way the remote's player sends them, so the same readers read them.
  *
  * **Why the numbers can be believed: the catalogue is the other end.** The box's 56 biphase codes read as 36 numbers,
  * and those are exactly the 36 numbers the vip 1853's code set states first, read from the archive's files and not
  * from the remote; none reads as a number a keycode states second. The Microsoft Media Player of the same compile, a
  * `Microsoft 30 Bit` device of the other polarity, reads 65 of 65 as 54 numbers, exactly the 54 of the Microsoft
- * MS-1039's code set. Over every distinct configuration in the lab, measured outside the suite since the lab moves,
- * 4051 records came to read as a number, 2972 of `Kreatel IP 22 Bit`, 794 of `Microsoft 30 Bit` and 285 of
- * `Philips RC5 13 Bit Toggle`, on 82 device groups of 73 configurations, and the archive's code index found every new
- * number of each group in the code set that holds most of the group's numbers, 36 of 36, 54 of 54, 46 of 46 and
- * alike, the runner up often holding as many, a neighbouring model of the same range.
+ * MS-1039's code set. Logitech's compile of a Yamaha DVD player of the long toggle family reads 46 of 46 as fields the
+ * Yamaha DVD-S501's code set holds, 44 of 44, and a Barco 6300's and a Samsung TV's codes, which the two 13 bit
+ * families read both ways, are held by the chosen device under its own family, `takeover.test.ts`.
  *
- * **What still reads as no number**, measured the same way: 168 records that `Magnavox 13 Bit` and `Philips 13 Bit`
- * render alike at complementary numbers, refused as `irFrame` refuses a record that reads both ways; and 758 records
- * of the carrier `Philips RC6` and `Philips RC5Ex` share, which the reading does not reach: an RC-6 frame's double
- * width trailer bit is not a cell of one width, and an RC5Ex code is two parts with a separator inside it. Neither is
- * what this file claims.
+ * **Measured outside the suite**, since the lab moves: over the lab's registered image table, `IMAGES` in
+ * `packages/lab`, every image present that parses as a container and holds an infrared table, each container once by
+ * the SHA-256 of its bytes, 146 containers and 60961 records. 60598 read, 59514 as one number, 815 as fields and 269
+ * as both readings of the two 13 bit families. Of those, 58197 read by the frame reader or by one biphase copy whose
+ * half cells `biphaseFrames` takes; the other 2401 are every one of the 961 records of the Harmony 525, 515 and 555
+ * configurations, 507 `Microsoft 36 Bit` and `Microsoft 29 Bit` records, 765 of the long toggle family, `Philips
+ * RC5Ex` and `Philips 16 Bit LongToggle`, and 168 class 1 records of the two 13 bit families. With the archive
+ * checkout's code index built with the same keys, of the 1896 new keys of the 37 device groups that gained one, each
+ * counted once per group, 1852 are in the code set holding most of the group's keys; the rest are numbers other code
+ * sets hold, but for seven keys of one harvested Philips television that no code set holds.
  *
- * **Sources checked before the work**: `reference/infrared/frames.md` and `sending.md`, the archive's protocol
- * definition of `Kreatel IP 22 Bit`, and the archive sections on biphase reading, 162 and 266. Logitech's client holds
- * the definition's shape, its protocol, segment and payload classes, and no reader of a stored code at all, since their
- * service compiles; so nothing of theirs answers this.
+ * **What still reads no way**, measured the same way: 363 records of rhythms no row reads, among them a pulse width
+ * code of 388 and 1165 microseconds on a Harmony 885 and a code of 4000 and 4500 microseconds on the Harmony 650;
+ * none is of the families above.
  *
- * **Which models**: the Harmony One compiles above; the reading is the codec's own and takes no model, and the lab
- * measurement found the same families read on Harmony 600, 650, 700, 300, 350, 885 and 785 configurations.
+ * **Sources**: `reference/infrared/frames.md`, `sending.md` and `reference/config-format/infrared-records.md`, the
+ * archive's protocol definitions of the families named above, and the archive sections on biphase reading, 162 and 266.
+ * Logitech's client holds the definition's shape, its protocol, segment and payload classes, and no reader of a stored
+ * code, since their service compiles; so nothing of theirs answers this.
+ *
+ * **Which models**: the readings take no model. The configurations named below are of the Harmony One, 525, 515, 555,
+ * 700, 350 and 885; the lab measurement found the same families on Harmony 600, 650, 300 and 785 configurations.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -57,9 +84,20 @@ import { keycodeNumbers } from '../../src/catalogue/catalogue.ts';
 import { catalogueCommands, catalogueDevice } from '../../src/catalogue/catalogue.node.ts';
 import { payloadOf } from '../../src/container/ezhex.ts';
 import { parse, type Container } from '../../src/container/gspm.ts';
-import { irGroups } from '../../src/infrared/ir.ts';
+import { irBlockWords, irCarrier, irGroups, irHeaderPointers, irSentWords } from '../../src/infrared/ir.ts';
+import { pulsesOfWords } from '../../src/infrared/irda.ts';
 import { irFrame, type Pulse } from '../../src/infrared/irframe.ts';
-import { biphaseNumber, pulsesOfStatedCode, recordNumber } from '../../src/infrared/stated.ts';
+import {
+  biphaseNumber,
+  blockOfStatedCode,
+  codeReadings,
+  keycodeKeys,
+  pulsesOfStatedCode,
+  readingKey,
+  recordKey,
+  recordNumber,
+  statedCode,
+} from '../../src/infrared/stated.ts';
 import { devices } from '../../src/inventory/inventory.ts';
 
 /** How the records of one device of a configuration read: by `irFrame`, by the biphase reading, or as nothing. */
@@ -194,5 +232,208 @@ test('the catalogue sample holds the two code sets read above', needing(skipWith
   // The two devices by their files, so a change of the sample shows here and not as a silent skip above.
   assert.equal(catalogueDevice(IR_ARCHIVE_SAMPLE!, 'Motorola', 'vip_1853').codeset, 'codesets/8c/8c9621eb2ce7d014.json');
   assert.equal(catalogueDevice(IR_ARCHIVE_SAMPLE!, 'Microsoft', 'MS-1039').codeset, 'codesets/94/94394ce9538f4c6a.json');
+
+});
+
+test('a biphase frame whose lead in mark is nine half cells long reads back as the number it was built from, and at another carrier as none', () => {
+
+  // `Microsoft 36 Bit` opens on a mark of 2795 against a half cell of 303, which no reading of half cells takes.
+  const code = stored('Microsoft 36 Bit', 36, 0x80f0f00ffn, 27777);
+
+  assert.equal(biphaseNumber(code, 27777), 0x80f0f00ffn);
+  assert.equal(readingKey(codeReadings(code, 27777)), '80f0f00ff');
+  assert.equal(biphaseNumber(code, 26315), undefined);
+
+});
+
+/** A stated code's first block as a record stores it, behind a leading gap, through the rhythm table's own encoder. */
+function storedBlock(
+  keycode: string,
+  widths: readonly number[] | undefined,
+  which: 'once' | 'held',
+): Pulse[] {
+
+  const read = statedCode(keycode, widths === undefined ? {} : { widths })!;
+  const block = blockOfStatedCode(
+    read,
+    27777,
+    which,
+  )!;
+
+  return [{ mark: false, us: 32767 }, ...block];
+
+}
+
+test('a code stated in fields reads back as its fields, keyed as its keycode is: the long toggle row, RC5Ex in two parts and Philips 16 Bit LongToggle in three rhythms', () => {
+
+  const cases = [
+    ['G:Philips Hurd 16 Bit LongToggle:()(0x7_1x0_2xFFFE)()', undefined, 'once', '7_0_fffe'],
+    ['G:Philips RC5Ex:()(0x10_1x5C4)()', [7, 12], 'held', '10_5c4'],
+    ['G:Philips 16 Bit LongToggle:()(0x7_1x0_2xFB7A)()', [4, 1, 16], 'held', '7_0_fb7a'],
+  ] as const;
+
+  for (const [keycode, widths, which, key] of cases) {
+    const code = storedBlock(keycode, widths, which);
+    assert.equal(readingKey(codeReadings(code, 27777)), key, keycode);
+    assert.deepEqual(keycodeNumbers(keycode), [key], keycode);
+    assert.equal(biphaseNumber(code, 27777), undefined, `${keycode} is no one number`);
+  }
+
+});
+
+test('a code stated in fields reads as nothing where its separator or its toggle cell is not the family\'s', () => {
+
+  // The same RC5Ex code with the silence between its parts at 3600 microseconds, `Philips RC6`'s, and no row's.
+  const rc5ex = storedBlock('G:Philips RC5Ex:()(0x10_1x5C4)()', [7, 12], 'held');
+  const separator = rc5ex.findIndex((one) => !one.mark && one.us === 3515);
+  const moved = rc5ex.map((one, at) => (at === separator ? { mark: false, us: 3600 } : one));
+
+  assert.equal(readingKey(codeReadings(rc5ex, 27777)), '10_5c4');
+  assert.deepEqual(codeReadings(moved, 27777), []);
+
+  // The long toggle code with one half of its toggle cell a microsecond long.
+  const hurd = storedBlock('G:Philips Hurd 16 Bit LongToggle:()(0x7_1x0_2xFFFE)()', undefined, 'once');
+  const toggle = hurd.findIndex((one) => one.us === 867);
+  const stretched = hurd.map((one, at) => (at === toggle ? { mark: one.mark, us: 868 } : one));
+
+  assert.deepEqual(codeReadings(stretched, 27777), []);
+
+});
+
+test('a code two families read as complementary numbers keys as both readings, and a keycode of either family keys it the same', () => {
+
+  const code = stored('Magnavox 13 Bit', 13, 0x1234n, 26315);
+  const both = 'Magnavox 13 Bit:1234|Philips 13 Bit:dcb';
+
+  assert.deepEqual(codeReadings(code, 26315), [
+    { family: 'Magnavox 13 Bit', values: [0x1234n] },
+    { family: 'Philips 13 Bit', values: [0xdcbn] },
+  ]);
+  assert.equal(readingKey(codeReadings(code, 26315)), both);
+
+  // Each family's keycode for this code keys it as both readings, beside its own number.
+  assert.deepEqual(keycodeKeys('G:Magnavox 13 Bit:()(0x1234)()'), ['1234', both]);
+  assert.deepEqual(keycodeKeys('G:Philips 13 Bit:()(0x0DCB)()'), ['dcb', both]);
+
+  // The neighbouring code, and a family no other reads, key nothing of the kind.
+  assert.equal(keycodeKeys('G:Magnavox 13 Bit:()(0x1235)()').includes(both), false);
+  assert.deepEqual(keycodeKeys('G:Kreatel IP 22 Bit:()(0x12800E)(0x12810E)()'), ['12800e', '12810e']);
+
+});
+
+/** How the records of each named device read: by the frame reader, by one row, in fields, both ways, or not at all. */
+function census(c: Container, names: readonly string[]) {
+
+  const out: Record<string, Record<string, number>> = {};
+
+  for (const one of devices(c)) {
+
+    // A device the configuration gives no name is named by its group.
+    const name = one.name ?? `group ${one.group}`;
+
+    if (!names.includes(name) || one.group === undefined) continue;
+
+    const counts = {
+      frame: 0,
+      row: 0,
+      fields: 0,
+      both: 0,
+      none: 0,
+    };
+
+    for (const address of irGroups(c)![one.group]!.addresses) {
+
+      const words = irSentWords(c, address, irHeaderPointers(c, address)[0]!);
+      const readings = codeReadings(pulsesOfWords(words ?? []), irCarrier(c, address)?.periodNs);
+      const key = readingKey(readings);
+
+      if (key === undefined) counts.none += 1;
+      else if (key.includes('|')) counts.both += 1;
+      else if (readings[0]!.values.length > 1) counts.fields += 1;
+      else if (readings[0]!.family === undefined) counts.frame += 1;
+      else counts.row += 1;
+
+      // The takeover's key is this one.
+      assert.equal(recordKey(c, address), key);
+
+    }
+
+    out[name] = counts;
+
+  }
+
+  return out;
+
+}
+
+const CENSUS = [
+  ['h525_config', {
+    Amplifier_Genius: { frame: 8, row: 0, fields: 0, both: 0, none: 0 },
+    TV_Panasonic: { frame: 67, row: 0, fields: 0, both: 0, none: 0 },
+    XBOX_360: { frame: 0, row: 61, fields: 0, both: 0, none: 0 },
+    'X96 Box': { frame: 64, row: 0, fields: 0, both: 0, none: 0 },
+  }],
+  ['h525_config_2', {
+    Tv: { frame: 6, row: 0, fields: 0, both: 101, none: 0 },
+  }],
+  ['h525_friend_asfound_config', {
+    Tv: { frame: 1, row: 11, fields: 50, both: 0, none: 0 },
+    'Settop-box': { frame: 42, row: 0, fields: 0, both: 0, none: 0 },
+  }],
+  ['h515_onyiaic_asfound_config', {
+    'AV-ontvanger': { frame: 78, row: 0, fields: 0, both: 0, none: 0 },
+    Tv: { frame: 83, row: 0, fields: 0, both: 0, none: 0 },
+    Dvd: { frame: 68, row: 0, fields: 0, both: 0, none: 0 },
+    'group 4': { frame: 0, row: 65, fields: 0, both: 0, none: 0 },
+  }],
+  ['h555_asfound_config', {
+    'Dvd-recorder': { frame: 80, row: 0, fields: 0, both: 0, none: 0 },
+    Tv: { frame: 65, row: 0, fields: 0, both: 0, none: 0 },
+    'AV-ontvanger': { frame: 55, row: 0, fields: 0, both: 0, none: 0 },
+  }],
+  ['arch8_config_a', {
+    Media_Center_PC: { frame: 0, row: 163, fields: 0, both: 0, none: 0 },
+  }],
+  ['compiled_protocols', {
+    Samsung_TV: { frame: 6, row: 0, fields: 0, both: 100, none: 0 },
+  }],
+  ['compiled_protocols_2', {
+    Yamaha_DVD: { frame: 0, row: 0, fields: 46, both: 0, none: 0 },
+  }],
+  ['h350_config', {
+    TV: { frame: 0, row: 0, fields: 52, both: 0, none: 0 },
+    Radio: { frame: 0, row: 0, fields: 30, both: 0, none: 0 },
+  }],
+  ['h885_a_config', {
+    'AV-ontvanger-Woonkamer': { frame: 1, row: 18, fields: 73, both: 0, none: 0 },
+  }],
+  ['h885_b_config', {
+    Tv: { frame: 74, row: 0, fields: 1, both: 0, none: 0 },
+  }],
+] as const;
+
+for (const [name, expected] of CENSUS) {
+  test(`${name}: every record of the devices named reads, by the frame reader, by a row of the rhythm table, in fields or both ways, exactly as counted`, skipUnless(name), () => {
+
+    const c = parse(payloadOf(require_(name)));
+
+    assert.deepEqual(census(c, Object.keys(expected)), expected);
+
+  });
+}
+
+test('h525_config: a class 5 body read as a duration block is three words and no code, and spelled out through its symbol table is a Panasonic code', skipUnless('h525_config'), () => {
+
+  const c = parse(payloadOf(require_('h525_config')));
+  const first = irGroups(c)![1]!.addresses[0]!;
+  const pointer = irHeaderPointers(c, first)[0]!;
+
+  // The control: the class 1 reader handed the body walks to a zero word three words in and reads no code.
+  assert.equal(irBlockWords(c, pointer)!.length, 3);
+  assert.equal(irFrame(c, first), undefined);
+
+  assert.equal(irSentWords(c, first, pointer)!.length, 323);
+  assert.equal(recordKey(c, first), '400401004041');
+  assert.equal(recordNumber(c, first), 0x400401004041n);
 
 });

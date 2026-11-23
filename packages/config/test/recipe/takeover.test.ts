@@ -53,7 +53,7 @@
  * * **An activity's extra steps on Logitech's compile of a Harmony One**, a record of another setup on another account
  *   whose TV kijken was given the same three steps: the takeover reads them and no other activity's, each command as a
  *   code to the box with the number its keycode states first. The box is the archive's Motorola vip 1853, whose codes
- *   are `Kreatel IP 22 Bit`, a biphase family, read through the rhythm table, `recordNumber`; chosen as that device,
+ *   are `Kreatel IP 22 Bit`, a biphase family, read through the rhythm table, `recordKey`; chosen as that device,
  *   it holds 36 of the box's 37 numbers, the 37th a code a person taught the remote, and the finished document names
  *   both commands, the box's 7 at the start and its 3 at the end, and leaves neither out. What the compile sends is not
  *   the same as ours: a one block copy of the box's key's record opening with a silence, at a quantity of 2, where
@@ -61,12 +61,21 @@
  * * **The same steps of our own Harmony One build**, with a pause after the end's command too, which Logitech's software
  *   does not offer: built, taken over and finished, the document states them and leaves nothing, and built and taken
  *   over again it states the same.
+ * * **A device of Logitech's compiles whose codes are stated in fields or read both ways**, held against the catalogue
+ *   device of its model: a Yamaha DVD player of `Philips Hurd 16 Bit LongToggle`, an RC-6 shaped family of three fields,
+ *   holds 44 of its 44 keys in the Yamaha DVD-S501's code set; a Marantz radio of `Philips RC5Ex`, two parts with a
+ *   silence inside the code, on a Harmony 350, 29 of 29 in the M-CR612's. A Barco 6300 projector and a Samsung TV of
+ *   `Magnavox 13 Bit`, whose codes `Philips 13 Bit` reads too at complementary numbers, hold every key read both ways in
+ *   the code set of their model, 24 and 76, which states the family; the six and three keys they miss are numbers the
+ *   frame reader reads, and each key is held under its `Magnavox 13 Bit` reading, never its complement. **The control**:
+ *   chosen as the Yamaha player, a device of another family, neither holds a key read both ways.
  * * **A sequence a person put on a key and on a screen entry of our own build**, on the Harmony 650 and the Harmony One:
  *   built and taken over, both come back as one sequence of the activity's with the same steps, each command by its
  *   name and each pause by its length, run by the key and by the entry, and nothing is left.
  *
  * **What is not claimed.** Anything about another configuration Logitech's software built, a Harmony One's, 600's or
- * 700's, beyond the One's steps above: none is held beside a document of its setup. Nor an input's name: a configuration states none, and an input
+ * 700's, beyond the One's steps and the devices held against the catalogue above: none is held beside a document of its
+ * setup. Nor an input's name: a configuration states none, and an input
  * is named by its place among the chosen device's inputs. Nor a screen entry's label of its own, which neither build
  * reads: no label of an entry's own is read at all. Nor what a remote does with a sequence of our build: none has been
  * sent to one.
@@ -89,7 +98,7 @@ import {
 } from '../../src/node.ts';
 import {
   HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE, handlerSets, irBlockLength, irCarrier, irGroupCount, irGroups, irHeaderPointers,
-  taggedList,
+  keycodeNumbers, taggedList,
 } from '../../src/internal.ts';
 
 /** A reference setup's document, and the takeover begun from the configuration it builds to. */
@@ -860,4 +869,65 @@ test('a device that sends nothing fits every choice with 0 of 0', () => {
   const { document } = taken('h650-test');
   const silent = { index: 0, name: 'Wii', codes: 0, numbers: [] };
   assert.deepEqual(choiceFit(silent, asChoice(document.devices[0]!)), { held: 0, of: 0, missing: [] });
+});
+
+/** A device of a lab configuration's takeover, held against a device of the archive sample by its entry. */
+async function fitOf(image: string, name: string, entry: string) {
+
+  const takeover = beginTakeover(parse(payloadOf(require_(image))));
+  const device = takeover.devices.find((one) => one.name === name)!;
+  const [manufacturer, model] = entry.split('/');
+  const chosen = await fetchDevice([archiveSourceAt(IR_ARCHIVE_SAMPLE as string)], {
+    source: 'archive',
+    entry,
+    manufacturer: manufacturer!,
+    model: model!,
+    match: 1,
+  });
+
+  return {
+    device,
+    chosen,
+    fit: choiceFit(device, chosen),
+  };
+
+}
+
+test('Logitech\'s compiles hold a device whose codes are stated in fields, or read both ways by two families, against the catalogue device of its model', needing(skipUnless('compiled_protocols', 'compiled_protocols_2', 'h700_power_hold_compile', 'h350_config'), skipWithoutIrArchiveSample()), async () => {
+
+  const both = (keys: readonly string[]) => keys.filter((key) => key.includes('|'));
+
+  // Codes in fields: every key of the long toggle player and of the RC5Ex radio is a command of its model.
+  const yamaha = await fitOf('compiled_protocols_2', 'Yamaha DVD', 'Yamaha/DVD-S501');
+  const radio = await fitOf('h350_config', 'Radio', 'Marantz/M-CR612');
+
+  assert.deepEqual([yamaha.fit.held, yamaha.fit.of, yamaha.fit.missing], [44, 44, []]);
+  assert.deepEqual([radio.fit.held, radio.fit.of, radio.fit.missing], [29, 29, []]);
+  assert.deepEqual(yamaha.device.numbers.filter((key) => !key.includes('_')), []);
+
+  // Codes read both ways: every such key is held, under the family the chosen code set states.
+  const barco = await fitOf('h700_power_hold_compile', 'Barco 6300', 'Barco/6300');
+  const samsung = await fitOf('compiled_protocols', 'Samsung TV', 'Samsung/CB-5322A');
+
+  assert.deepEqual([barco.fit.held, barco.fit.of, both(barco.device.numbers).length, both(barco.fit.missing)], [24, 30, 24, []]);
+  assert.deepEqual([samsung.fit.held, samsung.fit.of, both(samsung.device.numbers).length, both(samsung.fit.missing)], [77, 80, 76, []]);
+
+  // Held under the family the code set states: each key's `Magnavox 13 Bit` reading is a number the code set's
+  // keycodes spell, and its `Philips 13 Bit` reading, the complement, is none.
+  const spelled = new Set(barco.chosen.definition.commands.flatMap((one) => keycodeNumbers(one.keycode)));
+  const halves = both(barco.device.numbers).map((key) => key.split('|').map((half) => spelled.has(half.split(':')[1]!)));
+
+  assert.deepEqual(
+    [halves.filter((one) => one[0]).length, halves.filter((one) => one[1]).length],
+    [24, 0],
+  );
+
+  // The control: chosen as a device of another family, the Yamaha player, neither holds a key read both ways.
+  const crossed = [
+    await fitOf('h700_power_hold_compile', 'Barco 6300', 'Yamaha/DVD-S501'),
+    await fitOf('compiled_protocols', 'Samsung TV', 'Yamaha/DVD-S501'),
+  ];
+
+  assert.deepEqual(crossed.map((one) => both(one.device.numbers).length - both(one.fit.missing).length), [0, 0]);
+
 });

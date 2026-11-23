@@ -17,16 +17,17 @@
  * this returns the frame and a caller that wants a whole block still has to decide the rest.
  *
  * **And back.** A biphase code's number cannot be read off its durations without its family's lead in and polarity,
- * which are this table's, so `recordNumber` and `biphaseNumber` read a stored code's number through the same rows and
- * the same encoder a build of the code goes through: one derivation for the reading and the building.
+ * which are this table's, so `codeReadings`, and `recordKey`, `recordNumber` and `biphaseNumber` over it, read a stored
+ * code's number through the same rows and the same encoders a build of the code goes through: one derivation for the
+ * reading and the building. `keycodeKeys` writes a catalogue keycode in the same keys.
  */
+import { fieldsKey, keycodeNumbers } from '../catalogue/catalogue.ts';
 import type { Container } from '../container/gspm.ts';
-import { irBlockWords, irCarrier, irHeaderPointers } from './ir.ts';
+import { irCarrier, irHeaderPointers, irSentWords } from './ir.ts';
 import { pulsesOfWords } from './irda.ts';
 import {
   GAP_US,
-  biphaseFrames,
-  irFrame,
+  framesOfPulses,
   pulsesOfBiphaseFrame,
   pulsesOfBlock,
   pulsesOfCellFrame,
@@ -36,6 +37,7 @@ import {
   type BiphaseTimings,
   type CellTimings,
   type FrameTimings,
+  type LongToggleTimings,
   type Pulse,
 } from './irframe.ts';
 import { PROTOCOLS, type StatedProtocol } from './protocols.ts';
@@ -500,97 +502,396 @@ export function pulsesOfStatedRow(entry: StatedProtocol, bits: number, value: bi
 }
 
 /**
- * **The number a record's code states, as Logitech's catalogue writes it inside a keycode**, or `undefined` where
- * nothing here reads one: what a code read off a configuration is held against a catalogue device by.
+ * **One way a record's first frame reads**: the family whose row renders it, and the values it states, in the order a
+ * keycode of that family states them. `family` is absent on the frame reader's reading, which reads a bit's length and
+ * names no family.
+ */
+export interface CodeReading {
+  readonly family?: string;
+  readonly values: readonly bigint[];
+}
+
+/**
+ * **The number a record's code states, as Logitech's catalogue writes it inside a keycode**, or `undefined` where the
+ * code reads as no single number: what a code read off a configuration is held against a catalogue device by.
  *
- * Two readers, tried in turn. A code whose bit is the length of a flash or a pause is read by `irFrame`, as it always
- * was. A code whose bit is where the flash sits in its cell, a biphase family's, is read by `biphaseNumber` through the
- * rhythm table. No record reads both ways, `reference/infrared/frames.md`, so the order decides nothing.
+ * The record's first block is read through its class, `irSentWords`, and then by `codeReadings`. This answers only
+ * where every reading agrees on one value; a code stated in several fields, or one two families read as two numbers,
+ * has a key and no number, `recordKey`.
  */
 export function recordNumber(c: Container, record: number): bigint | undefined {
 
-  const frame = irFrame(c, record);
+  const readings = recordReadings(c, record);
+  const value = readings[0]?.values.length === 1 ? readings[0].values[0] : undefined;
+  const agree = readings.every((one) => one.values.length === 1 && one.values[0] === value);
 
-  if (frame !== undefined) return frame.value;
-
-  const first = irHeaderPointers(c, record)[0];
-  const words = first === undefined ? undefined : irBlockWords(c, first);
-  const carrier = irCarrier(c, record);
-
-  if (words === undefined || carrier === undefined) return undefined;
-
-  return biphaseNumber(pulsesOfWords(words), carrier.periodNs);
+  return agree ? value : undefined;
 
 }
 
 /**
- * **The number a biphase frame states, read back through the rhythm table's own encoder**: the value at which a
- * biphase row of the record's carrier renders the frame word for word, or `undefined` where no row does or where two
- * rows render it as two different numbers.
+ * **What a record's code is held against a catalogue command by**, as `readingKey` writes it, or `undefined` where the
+ * code reads no way at all: a number as `codeKey` writes one, the fields of a code stated in several as `fieldsKey`
+ * writes them, or, where two families read the code as two numbers, both readings. `keycodeKeys` writes a keycode the
+ * same way, so a code and a command are the same command exactly where their keys are equal.
+ */
+export function recordKey(c: Container, record: number): string | undefined {
+  return readingKey(recordReadings(c, record));
+}
+
+/** A record's first block read every way `codeReadings` reads it, or none where the block does not read. */
+function recordReadings(c: Container, record: number): CodeReading[] {
+
+  const first = irHeaderPointers(c, record)[0];
+  const words = first === undefined || first === 0 ? undefined : irSentWords(c, record, first);
+  const carrier = irCarrier(c, record);
+
+  if (words === undefined) return [];
+
+  return codeReadings(pulsesOfWords(words), carrier?.periodNs);
+
+}
+
+/**
+ * **Every way a block's first frame reads**: as a frame whose bit is the length of a flash or a pause,
+ * `framesOfPulses`, where it reads exactly one way, and otherwise as every row of the rhythm table at `periodNs`
+ * whose own encoder gives the frame back word for word, `rowReading`. No record reads both ways,
+ * `reference/infrared/frames.md`, so the order decides nothing.
  *
- * **Why the reader alone is not enough.** `biphaseFrames` reads the cells from where the half cells start, so it
- * cannot tell a family's lead in from its payload, nor which half of a cell is a set bit: on `Kreatel IP 22 Bit` it
- * hands back 23 bits, the lead in pair read as a leading set bit, and on `Philips RC5 13 Bit Toggle` and
- * `Microsoft 30 Bit` the complement of the number, since those families take a mark in the second half for a set
- * bit. Both are things the family states, and the table holds them per row: the lead in as the intervals a record
- * stores and the polarity as `setIsMark`. So the width is what the frame has room for once the row's lead in is
- * taken off, the value is the reading turned the row's way up and cut to that width, and the row's own encoder,
- * `pulsesOfBiphaseFrame`, has to give the frame back exactly, interval for interval, up to the gap that ends it.
- * That last check is what makes it a reading and not a guess: a row whose lead in or half cell is not the record's
- * renders something else, and a code cut short at a separator inside it, as a `Philips RC5Ex` code's two parts are,
- * does not end where the rendering does.
+ * `train` is a block's words as pulses, unmerged, since a biphase frame stores each half cell as a word of its own and
+ * the encoders write them that way; a leading gap is skipped.
+ */
+export function codeReadings(train: readonly Pulse[], periodNs: number | undefined): CodeReading[] {
+
+  const frames = framesOfPulses(train);
+
+  if (frames.length === 1) return [{ values: [frames[0]!.value] }];
+  if (periodNs === undefined) return [];
+
+  const frame = firstFrameRegion(train);
+  const out: CodeReading[] = [];
+
+  for (const row of PROTOCOLS) {
+    const values = row.periodNs === periodNs ? rowReading(row, frame) : undefined;
+    if (values !== undefined) out.push({ family: row.family, values });
+  }
+
+  return out;
+
+}
+
+/**
+ * **The key the readings of one code are held against a catalogue command by**, or `undefined` where there are none.
  *
- * **Two rows of one rhythm that read the frame as two numbers give none.** `Magnavox 13 Bit` and `Philips 13 Bit`
- * share their half cell, their lead in and their carrier and differ only in which half is a set bit, so a code of
- * either renders under both, at complementary numbers. Which one a code is, is the catalogue's to say, as with
- * `irFrame` refusing a record that reads under both of its conventions.
- *
- * `train` is a block's words as pulses, unmerged, since a biphase frame stores each half cell as a word of its own
- * and the encoder writes them that way; a leading gap is skipped as the reader skips it.
+ * Where every reading agrees, the key is the values: one as `codeKey` writes it, several as `fieldsKey` writes them,
+ * which is how `keycodeNumbers` writes a keycode. **Where two families read the code as two numbers, the key is both
+ * readings**, each as `family:number`, in the order of the families' names and joined by `|`. That is
+ * `Magnavox 13 Bit` and `Philips 13 Bit`, which share their half cell, their lead in and their carrier and differ only
+ * in which half of a cell is a set bit, so a code of either reads under both at complementary numbers, and nothing in
+ * the record says which: the two families' rows hold the same gap after the frame too. Which one it is, is said by a
+ * catalogue command's family, and `keycodeKeys` writes a keycode of either family with the same key, so a device of
+ * either family chosen for the code holds it under its own number.
+ */
+export function readingKey(readings: readonly CodeReading[]): string | undefined {
+
+  const keyOf = (one: CodeReading): string => fieldsKey(one.values.map((value) => value.toString(16)));
+  const keys = new Set(readings.map(keyOf));
+
+  if (keys.size === 0) return undefined;
+  if (keys.size === 1) return [...keys][0];
+
+  const both = new Set(readings.map((one) => `${one.family ?? ''}:${keyOf(one)}`));
+
+  return [...both].sort().join('|');
+
+}
+
+/**
+ * **The number a biphase frame states, read back through the rhythm table's own encoders**: the one value at which the
+ * rows of the record's carrier render the frame word for word, or `undefined` where none does, where a row reads it in
+ * several fields, or where two rows read it as two different numbers. The rhythm table's half of `codeReadings`, for a
+ * caller holding a train and no record.
  */
 export function biphaseNumber(train: readonly Pulse[], periodNs: number): bigint | undefined {
 
-  const frame = biphaseFrameRegion(train);
-  const readings = biphaseFrames(train);
-  const found = new Set<bigint>();
+  const frame = firstFrameRegion(train);
+  const values = new Set<bigint>();
 
   for (const row of PROTOCOLS) {
 
-    const timings = row.periodNs === periodNs ? biphaseOf(row) : undefined;
+    const read = row.periodNs === periodNs ? rowReading(row, frame) : undefined;
 
-    if (timings === undefined) continue;
+    if (read === undefined) continue;
+    if (read.length !== 1) return undefined;
 
-    // The cells are what is left of the frame once the row's lead in is taken off, two intervals to a cell.
-    const cells = frame.length - timings.lead.length;
+    values.add(read[0]!);
 
-    if (cells <= 0 || cells % 2 !== 0) continue;
+  }
 
-    const bits = cells / 2;
-    const mask = (1n << BigInt(bits)) - 1n;
+  return values.size === 1 ? [...values][0] : undefined;
 
-    for (const reading of readings) {
+}
 
-      if (reading.bits < bits) continue;
+/**
+ * **A keycode as the keys a code read off a configuration is held against it by**: its numbers as `keycodeNumbers`
+ * writes them, and, for a code of a family whose rhythm another family shares at the other polarity, the key
+ * `readingKey` gives the code as a record stores it. That second key is found by the same route a record's is: the
+ * code is rendered by each of its family's rows and the rendering read back by `codeReadings`, so it is the record's
+ * key exactly where the record is this code.
+ */
+export function keycodeKeys(keycode: string): string[] {
 
-      const value = (timings.setIsMark ? reading.value : ~reading.value) & mask;
-      const rendered = pulsesOfBiphaseFrame(timings, bits, value);
-      const same = rendered.every((one, at) => one.mark === frame[at]!.mark && one.us === frame[at]!.us);
+  const out = new Set(keycodeNumbers(keycode));
+  const read = statedCode(keycode);
 
-      if (same) found.add(value);
+  if (read === undefined) return [...out];
 
+  for (const row of PROTOCOLS) {
+
+    const frame = row.family === read.family ? firstFrameOfRow(row, read.frames) : undefined;
+    const key = frame === undefined ? undefined : readingKey(codeReadings(frame, row.periodNs));
+
+    if (key !== undefined && key.includes('|')) out.add(key);
+
+  }
+
+  return [...out];
+
+}
+
+/**
+ * **The values at which one row's own encoder renders `frame` word for word**, in the order its keycodes state them,
+ * or `undefined` where it does not. Three kinds of row read this way, each through its own encoder:
+ *
+ * * **A biphase row**, the bit being which half of a cell the carrier is on. The row's lead in has to be the frame's,
+ *   word for word; each later pair of words is a cell of the row's two half cells, the polarity the row's
+ *   `setIsMark`, so the width is what the frame has room for and no reading of the half cells is needed first.
+ *   `Microsoft 36 Bit`'s lead in mark is nine half cells long, which `biphaseFrames` does not take as a half cell
+ *   train at all.
+ * * **A biphase row whose code is several copies**, as its block states them up to the first gap: `Philips RC5Ex`
+ *   sends a lead in and seven cells, a silence of 3515 microseconds and twelve cells of another rhythm, and
+ *   `Philips 16 Bit LongToggle` three regions in three rhythms. Each copy is read as above from where the last item
+ *   ended, a literal word has to be the frame's, and the copies' values are the code's fields in the order the block
+ *   names them.
+ * * **The long toggle row**, `Philips Hurd 16 Bit LongToggle`: a leader, head cells, one double width toggle cell and
+ *   data cells, at the widths the row states, a set bit the cell whose first half is silence. This is the RC-6 shaped
+ *   frame whose trailer cell is twice the width of the rest.
+ *
+ * **Rendering back is what makes it a reading and not a guess**: the values found are handed to the row's encoder,
+ * `pulsesOfBiphaseFrame`, `pulsesOfBlock` or `pulsesOfLongToggle`, the ones a build of the code goes through, and the
+ * rendering cut at its first gap has to be the frame interval for interval. A row whose lead in, half cell or
+ * separator is not the record's renders something else.
+ */
+function rowReading(row: StatedProtocol, frame: readonly Pulse[]): bigint[] | undefined {
+
+  if (row.longToggle !== undefined) return longToggleReading(row.longToggle, frame);
+
+  const outer = biphaseOf(row);
+
+  if (outer === undefined || frame.length === 0) return undefined;
+
+  const items = firstFrameItems(row);
+
+  if (items === undefined) {
+    const read = cellsAt(frame, 0, outer);
+    if (read === undefined || read.end !== frame.length) return undefined;
+    return sameIntervals(pulsesOfBiphaseFrame(outer, read.bits, read.value), frame) ? [read.value] : undefined;
+  }
+
+  const shapes = [outer, ...(row.also ?? []).map((one) => one.biphase)];
+  const found = new Map<number, { bits: number; value: bigint }>();
+  let at = 0;
+
+  for (const item of items) {
+
+    if ('copy' in item) {
+
+      const shape = shapes[item.shape ?? 0];
+      const read = shape === undefined || item.copy !== 'full' ? undefined : cellsAt(frame, at, shape);
+      const before = found.get(item.at ?? 0);
+
+      if (read === undefined) return undefined;
+      if (before !== undefined && (before.bits !== read.bits || before.value !== read.value)) return undefined;
+
+      found.set(item.at ?? 0, { bits: read.bits, value: read.value });
+      at = read.end;
+      continue;
+
+    }
+
+    for (const word of item.words) {
+      const got = frame[at];
+      if (got === undefined || got.mark !== word > 0 || got.us !== Math.abs(word)) return undefined;
+      at += 1;
     }
 
   }
 
-  return found.size === 1 ? [...found][0] : undefined;
+  const fields = [...found.keys()]
+    .sort((a, b) => a - b)
+    .map((index) => found.get(index)!);
+
+  // The copies carry the code's fields 0, 1 and on, each at least once.
+  if (at !== frame.length || [...found.keys()].some((index) => index >= found.size)) return undefined;
+
+  const shape = {
+    biphase: outer,
+    ...(row.also === undefined ? {} : { also: row.also }),
+  };
+
+  let rendered: Pulse[];
+
+  try {
+    rendered = pulsesOfBlock(shape, fields, { items });
+  } catch {
+    return undefined;
+  }
+
+  return sameIntervals(rendered, frame) ? fields.map((one) => one.value) : undefined;
 
 }
 
 /**
- * The intervals of a block's first frame, as the biphase reader takes them: from the first interval after a leading
+ * The items of a biphase row's block that make its first frame, up to the words that hold its first gap, or `undefined`
+ * where the frame is one copy of the row's own rhythm and nothing else, or where the block holds anything but copies of
+ * a biphase rhythm and literal words before that gap. The press a compile stores comes first, `tail`, then the first
+ * transmission a stated row writes, `opening`, then the held block.
+ */
+function firstFrameItems(row: StatedProtocol): readonly FrameItem[] | undefined {
+
+  const block = row.tail ?? row.opening ?? row.held;
+
+  if (block === undefined) return undefined;
+
+  const items: FrameItem[] = [];
+
+  for (const item of block.items) {
+    if ('pad' in item) return undefined;
+    if ('words' in item && item.words.some((word) => Math.abs(word) > GAP_US)) break;
+    if ('copy' in item && item.shape !== undefined && row.also?.[item.shape - 1]?.biphase === undefined) {
+      return undefined;
+    }
+    items.push('copy' in item ? item : { words: item.words });
+  }
+
+  const single = items.length === 1 && 'copy' in items[0]! && (items[0].at ?? 0) === 0 && (items[0].shape ?? 0) === 0;
+
+  return items.length === 0 || single ? undefined : items;
+
+}
+
+/** One item of a first frame: a copy of one of the row's rhythms carrying one of the code's fields, or literal words. */
+type FrameItem =
+  | { readonly copy: 'full' | 'bare'; readonly at?: number; readonly shape?: number }
+  | { readonly words: readonly number[] };
+
+/**
+ * One biphase copy read from `at`: the lead in word for word, then each pair of words a cell of the shape's two half
+ * cells for as long as they are, the bit turned the shape's way up. Undefined where the lead in is not there or no
+ * cell follows it.
+ */
+function cellsAt(
+  frame: readonly Pulse[],
+  at: number,
+  shape: BiphaseTimings,
+): { bits: number; value: bigint; end: number } | undefined {
+
+  for (const [offset, one] of shape.lead.entries()) {
+    const got = frame[at + offset];
+    if (got === undefined || got.mark !== one.mark || got.us !== one.us) return undefined;
+  }
+
+  const half = (one: Pulse, first: boolean): boolean => one.mark
+    ? one.us === shape.mark || (first && one.us === shape.firstMark)
+    : one.us === shape.space;
+
+  let end = at + shape.lead.length;
+  let bits = 0;
+  let value = 0n;
+
+  while (end + 1 < frame.length) {
+    const a = frame[end]!;
+    const b = frame[end + 1]!;
+    // A shape's own opening mark is its copy's first interval, as the encoder writes it.
+    if (a.mark === b.mark || !half(a, end === at) || !half(b, false)) break;
+    value = (value << 1n) | (a.mark === shape.setIsMark ? 1n : 0n);
+    bits += 1;
+    end += 2;
+  }
+
+  return bits === 0 ? undefined : { bits, value, end };
+
+}
+
+/**
+ * The long toggle row's three fields read off `frame`, head, toggle and data at the widths the row states, held to
+ * `pulsesOfLongToggle` giving the frame back up to its first gap.
+ */
+function longToggleReading(t: LongToggleTimings, frame: readonly Pulse[]): bigint[] | undefined {
+
+  if (frame.length !== 2 + 2 * t.head.bits + 2 + 2 * t.data.bits) return undefined;
+
+  // A set bit is the cell whose first half is silence, in all three regions.
+  const field = (from: number, bits: number): bigint => {
+    let value = 0n;
+    for (let i = 0; i < bits; i += 1) value = (value << 1n) | (frame[from + 2 * i]!.mark ? 0n : 1n);
+    return value;
+  };
+  const values = [
+    field(2, t.head.bits),
+    field(2 + 2 * t.head.bits, 1),
+    field(4 + 2 * t.head.bits, t.data.bits),
+  ];
+
+  return sameIntervals(firstFrameRegion(pulsesOfLongToggle(t, values)), frame) ? values : undefined;
+
+}
+
+/**
+ * A code's first frame as a row renders it, its fields given as a keycode states them, or `undefined` where the row is
+ * not a biphase or long toggle row or does not render the fields. What `keycodeKeys` reads back.
+ */
+function firstFrameOfRow(row: StatedProtocol, fields: readonly StatedFrame[]): Pulse[] | undefined {
+
+  try {
+
+    if (row.longToggle !== undefined) {
+      return firstFrameRegion(pulsesOfLongToggle(row.longToggle, fields.map((one) => one.value)));
+    }
+
+    const outer = biphaseOf(row);
+
+    if (outer === undefined || fields.length === 0) return undefined;
+
+    const items = firstFrameItems(row);
+
+    if (items === undefined) {
+      return fields.length === 1 ? pulsesOfBiphaseFrame(outer, fields[0]!.bits, fields[0]!.value) : undefined;
+    }
+
+    const shape = {
+      biphase: outer,
+      ...(row.also === undefined ? {} : { also: row.also }),
+    };
+
+    return pulsesOfBlock(shape, fields, { items });
+
+  } catch {
+    return undefined;
+  }
+
+}
+
+/** Whether two trains are the same intervals, each of the same kind and length. */
+function sameIntervals(a: readonly Pulse[], b: readonly Pulse[]): boolean {
+  return a.length === b.length && a.every((one, at) => one.mark === b[at]!.mark && one.us === b[at]!.us);
+}
+
+/**
+ * The intervals of a block's first frame, as every reading here takes them: from the first interval after a leading
  * gap up to the first gap, or the zero word that closes a block, or the end.
  */
-function biphaseFrameRegion(train: readonly Pulse[]): Pulse[] {
+function firstFrameRegion(train: readonly Pulse[]): Pulse[] {
 
   const out: Pulse[] = [];
 

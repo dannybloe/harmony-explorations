@@ -183,20 +183,33 @@ convention.[^s266]
 
 **A biphase record's number is read through the rhythm table**, because the two things the reader cannot
 tell, where the payload starts and which half is a set bit, are what the table states per family: the lead
-in as the intervals a record stores, and the polarity.[^t-recordnumber] The width is what the frame has
-room for once the family's lead in is taken off, the value is the reading turned the family's way up and
-cut to that width, and the family's own encoder has to give the frame back interval for interval, up to
-the gap that ends it. Over Logitech's compiles of a Harmony One holding a `Kreatel IP 22 Bit` set top box
-and a `Microsoft 30 Bit` media player, every biphase record reads as a number the device's catalogue code
-set states first: the box's are exactly the 36 numbers of its code set, and the player's exactly the 54 of
-its own.[^t-recordnumber] `recordNumber` in `stated.ts` reads a record either way, and it is what a takeover
-holds a chosen catalogue device against.
+in as the intervals a record stores, and the polarity.[^t-recordnumber] A family's row reads a frame by
+matching its lead in word for word and taking each later pair of words as a cell of its two half cells,
+and the family's own encoder has to give the frame back interval for interval, up to the gap that ends
+it. Matching the lead in rather than reading the half cells first is what reaches `Microsoft 36 Bit` and
+`Microsoft 29 Bit`, whose lead in mark is nine half cells long.[^t-recordnumber] On two of Logitech's
+Harmony One compiles holding a `Kreatel IP 22 Bit` set top box, and on one of them holding a
+`Microsoft 30 Bit` media player, every biphase record reads as a number the device's catalogue code set
+states first: the box's are exactly the 36 numbers of its code set, and the player's exactly the 54 of its
+own.[^t-recordnumber] `recordKey` in `stated.ts` reads a record every way, and it is what a takeover holds
+a chosen catalogue device against.
 
-**Three kinds of biphase code still read as no number.**[^t-recordnumber] Two families that share one
-rhythm and differ only in polarity, `Magnavox 13 Bit` and `Philips 13 Bit`, render a code alike as two
-complementary numbers, and which family it is, is the catalogue's to say. A frame holding a cell of double
-width, as RC-6's trailer bit is, is not cells of one width. And a code sent in two parts with a separator
-inside it, as `Philips RC5Ex` states its codes, ends somewhere the rendering of one part does not.
+**A code stated in several fields reads as its fields**, each copy of the family's block up to its first
+gap a field, and the fields together are the key a keycode states them as.[^t-recordnumber]
+`Philips Hurd 16 Bit LongToggle` is an RC-6 shaped frame of a head, one toggle cell twice the width of the
+rest and sixteen data cells, stated as three fields, `(0x7_1x0_2xFFFF)`; `Philips RC5Ex` is two parts with
+a silence of 3515 microseconds inside the code, stated as two, `(0x10_1x5C4)`; `Philips 16 Bit LongToggle`
+is three regions in three rhythms. A Yamaha DVD player of the first family in a Harmony One compile of
+Logitech's reads 46 of 46 records, and every key is a command of the Yamaha DVD-S501's code
+set.[^t-takeover]
+
+**Two families that read one code as two numbers key it as both.**[^t-recordnumber] `Magnavox 13 Bit` and
+`Philips 13 Bit` share their half cell, lead in, carrier and the gap after the frame and differ only in
+polarity, so a code of either reads under both at complementary numbers and nothing in the record says
+which. The catalogue does: a keycode names its family, so a device chosen for the code holds it under the
+number its own family states. On a Harmony 700 compile of Logitech's holding a Barco 6300 and a Harmony
+One compile holding a Samsung TV, every code read both ways is held by its model's code set, under its
+`Magnavox 13 Bit` reading.[^t-takeover]
 
 **A biphase reading must reach the end of the frame region**, which is what stops the reader answering
 for a code that is not biphase.[^s163] A `Sony 12 Bit` frame's durations are 600, 1200 and 2400, all whole
@@ -271,6 +284,7 @@ off a stored train instead of off a definition.[^s231]
 [^s167]: Measured in configurations. [Section 167](../../docs/findings.md#s167)
 [^s162]: Measured in configurations. [Section 162](../../docs/findings.md#s162)
 [^t-recordnumber]: Measured in configurations. [The test](../../packages/config/test/infrared/recordnumber.test.ts)
+[^t-takeover]: Measured in configurations. [The test](../../packages/config/test/recipe/takeover.test.ts)
 [^s166]: Measured in configurations. [Section 166](../../docs/findings.md#s166)
 [^s168]: Measured in configurations. [Section 168](../../docs/findings.md#s168)
 [^s169]: Measured in configurations. [Section 169](../../docs/findings.md#s169)

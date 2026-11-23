@@ -13,16 +13,17 @@
  * but "does this one".
  *
  * **What a code's number is.** A configuration holds a code as the rhythm its lamp blinks, and the reader of that
- * rhythm gives the number it spells, `recordNumber`: the frame reader's for a code whose bit is the length of a flash
- * or a pause, and the rhythm table's for a biphase code, whose bit is where the flash sits in its cell. The archive
- * writes the same number inside a command's keycode, and a code a keycode states two numbers for reads as the
- * first, the one its press starts with. Both are compared as `codeKey` writes them, since the archive pads a number
- * to whole nibbles and the reader does not. A code that reads as neither has no number and takes no part in the
- * count. **A device may still have codes and next to no number**, where its codes are of a kind neither reading
- * reaches: a biphase frame holding a cell of double width, as an RC-6 frame does, a code of two parts with a separator
- * inside it, or a code of a family whose rhythm another family shares at the other polarity, `biphaseNumber`. A
- * choice for such a device is held against nothing, `ChoiceFit.of` saying so, and an application says the choice
- * could not be checked.
+ * rhythm gives the number it spells, `recordKey`: the frame reader's for a code whose bit is the length of a flash or
+ * a pause, and the rhythm table's for a biphase code, whose bit is where the flash sits in its cell. The archive
+ * writes the same number inside a command's keycode, and a code a keycode states two numbers for reads as the first,
+ * the one its press starts with. Both are compared as `codeKey` writes them, since the archive pads a number to whole
+ * nibbles and the reader does not. **A code sent in several fields**, as an RC-6 shaped long toggle code or an RC5Ex
+ * code of two parts is, is its fields together, as `fieldsKey` writes them. **A code two families read as two
+ * numbers**, `Magnavox 13 Bit` and `Philips 13 Bit`, is both readings, and a chosen device's keycode of either family
+ * is written the same way, `keycodeKeys`, so the device holds the code under its own family's number. A code that
+ * reads no way has no number and takes no part in the count. **A device may still have codes and next to no
+ * number**, where its codes are of a rhythm no reading reaches. A choice for such a device is held against nothing,
+ * `ChoiceFit.of` saying so, and an application says the choice could not be checked.
  *
  * **An activity's devices are read from its start and from its keys together.** The start states the devices it
  * switches on, in the order it switches them, the input each is put on, and the devices it switches off,
@@ -52,13 +53,12 @@
  * @privateRemarks
  * R83; decision 50.
  */
-import { codeKey, keycodeNumbers } from '../catalogue/catalogue.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
 import type { Container } from '../container/gspm.ts';
 import { deviceScreenItems, type DeviceScreenItem } from '../compose/activityroles.ts';
 import { familyOf } from '../families/registry.ts';
 import { irGroups } from '../infrared/ir.ts';
-import { recordNumber } from '../infrared/stated.ts';
+import { keycodeKeys, recordKey } from '../infrared/stated.ts';
 import { SEND_INFRARED } from '../inventory/instructions.ts';
 import { activities, devices, type InfraredCode, infraredCodesPerList } from '../inventory/inventory.ts';
 import { actionListSteps, activityStartWrites } from '../inventory/activities.ts';
@@ -79,9 +79,10 @@ export interface TakeoverDevice {
   /** How many codes the configuration holds for it. */
   readonly codes: number;
   /**
-   * The numbers its codes spell, each once, as `codeKey` writes one: what a choice of device is held against. Fewer
-   * than `codes` where two codes spell one number or a code reads as no number, `recordNumber`; empty for a device that
-   * sends nothing.
+   * The numbers its codes spell, each once, as `recordKey` writes one: what a choice of device is held against. A
+   * number as `codeKey` writes it, the fields of a code stated in several, or both readings of a code two families
+   * read as two numbers. Fewer than `codes` where two codes spell one number or a code reads no way; empty for a
+   * device that sends nothing.
    */
   readonly numbers: readonly string[];
 }
@@ -138,7 +139,7 @@ export interface TakeoverActivity {
 
 /**
  * One step of what a key or a screen entry runs, in order: a code, by the device it goes to, a `TakeoverDevice.index`,
- * and the number it spells, either absent where the device is not found or the code reads as no number; or a
+ * and the number it spells, either absent where the device is not found or the code reads no way; or a
  * wait of its own, in tenths of a second, a sequence's pause.
  *
  * **A pause is one wait however many devices it names**: a sequence's pause writes the wait once per device of the
@@ -543,24 +544,20 @@ export interface ChoiceFit {
 }
 
 /**
- * The number the code at `address` spells, as `codeKey` writes one, `recordNumber`; undefined where there is no code
- * there or it reads as no number.
+ * The number the code at `address` spells, as `recordKey` writes one; undefined where there is no code there or it
+ * reads no way.
  */
 function numberOf(c: Container, address: number | undefined): string | undefined {
-
-  const value = address === undefined ? undefined : recordNumber(c, address);
-
-  return value === undefined ? undefined : codeKey(value.toString(16));
-
+  return address === undefined ? undefined : recordKey(c, address);
 }
 
-/** Every number a carried device's commands spell, as `codeKey` writes one. */
+/** Every number a carried device's commands spell, as `keycodeKeys` writes one. */
 function numbersOfChoice(chosen: CarriedDevice): Set<string> {
 
   const out = new Set<string>();
 
   for (const command of chosen.definition.commands) {
-    for (const number of keycodeNumbers(command.keycode)) out.add(number);
+    for (const number of keycodeKeys(command.keycode)) out.add(number);
   }
 
   return out;
