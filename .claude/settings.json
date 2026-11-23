@@ -44,6 +44,17 @@
             "statusMessage": "Checking whether the finding gate applies"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/bin/full-run-hook.py\" --hook",
+            "timeout": 15,
+            "statusMessage": "Checking whether a whole test suite was asked for"
+          }
+        ]
       }
     ]
   }

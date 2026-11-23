@@ -266,6 +266,11 @@ bin/test-output-hook.py        refuses a test run whose output is piped or redir
                                 output file and shows no progress otherwise. Added 8 November 2026
                                 after a written rule against the pipe was worked around with a
                                 redirect three runs in a row. Fails open by design
+bin/full-run-hook.py           refuses a whole test suite, `make all` and its like, unless the command
+                                states `HARMONY_FULL_RUN=1`, which a session does only when the whole
+                                suite or a push was asked for. Added 23 November 2026 after the rule
+                                that a change is checked by its touched tests was written down six
+                                times and lost each time. Fails open by design
 pyrightconfig.json              what pyright checks and, at length, what it deliberately does not
 mkdocs.yml                      the reference website, todo/done/todo-reference.md 7.1: built from reference/
                                 alone, the navigation of plan 009 section 1, every link check at
@@ -514,6 +519,11 @@ packages/lab/                   TS: finds the private lab directory, mirrors tes
                                 test walks `sampled(family)`, the pair on a step and the whole
                                 list under HARMONY_SLOW_TESTS=1. tests/project/test_toolchain.py's
                                 TheCorpusWidePopulationsAgree holds the lists and refuses a copy.
+                                And src/ceiling.ts, `@freeharmony-sdk/lab/ceiling`, a reporter the
+                                root test script runs beside the spec reporter: the everyday tier
+                                fails, naming each test, when one test took longer than its
+                                ceiling; test_toolchain.py's TheEverydayRunHasACeiling keeps it in
+                                the script.
                                 Its tests are a project of their own, test/tsconfig.json, since one
                                 says which requirement it proves through packages/testkit, which is
                                 built on this package
