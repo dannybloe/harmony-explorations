@@ -6,7 +6,7 @@
  * nothing the registry hands out runs it; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
-import { screenFamilyRefusals, sequenceRefusals } from '../../shared/setup.ts';
+import { commandSendingRefusals, screenFamilyRefusals, sequenceRefusals } from '../../shared/setup.ts';
 import { FOUR_SLOT_ACTIVITY_KEYS } from './keypadrules.ts';
 import { fourSlotActivityScreenItems, fourSlotDrawsName, fourSlotScreenItems } from './screenitems.ts';
 import { HARD_KEYS } from './devicemode.ts';
@@ -18,7 +18,7 @@ import { FOUR_SLOT_CHOICES, OUR_FOUR_SLOT_CHOICES, type FourSlotChoices } from '
 import { FOUR_SLOT_ACTIVITY_KEY_EDITOR } from './activitykeys.ts';
 import { FOUR_SLOT_STATE_TABLES } from './statetables.ts';
 import { FOUR_SLOT_FONTS } from './fonts.ts';
-import { FOUR_SLOT_SENDS } from './sends.ts';
+import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS } from './sends.ts';
 import { FOUR_SLOT_START, fourSlotActivityRewiring } from './start.ts';
 import { checkWiring } from './wiring.ts';
 import { fourSlotFromRecipe, fourSlotNameRefusal, fourSlotScreenLabelJudgement } from './fromrecipe.ts';
@@ -68,6 +68,10 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   recipeKeys: FOUR_SLOT_RECIPE_KEYS,
   // An activity's own sequences, R37, on a screen entry and on a key, through the shared composer.
   buildsSequences: true,
+  // How one command is sent, R89: the values the shared composer of a device's records takes per command, which reach
+  // every record built from the command, its own, its power step and its input step; a lead in on a command a sequence
+  // sends is refused, since this family's sequences send a command's one block copy, `FOUR_SLOT_SENDS.sequenceRecords`.
+  buildsSending: FOUR_SLOT_SENDING,
   // The places, the commands carried and the default maps, decision 43, derived by the functions the build runs.
   maps: FOUR_SLOT_MAPS,
   composeDeviceScreen: composeFourSlotDeviceScreen,
@@ -87,6 +91,9 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
     // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
     // them, `fourSlotFromRecipe`.
     ...sequenceRefusals(recipe, FOUR_SLOT_SENDS),
+    // How a command is sent, a value the composer cannot build on the command's code or a lead in a sequence's copy
+    // would not carry, as `fourSlotFromRecipe` refuses it.
+    ...commandSendingRefusals(recipe, catalogue, { buildsSending: FOUR_SLOT_SENDING, sends: FOUR_SLOT_SENDS }),
   ],
   // The document's choices judged by the reader the build reads them by, over the defaults of a build from a document,
   // so the check lists what the build refuses.

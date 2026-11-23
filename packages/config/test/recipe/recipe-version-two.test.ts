@@ -398,7 +398,9 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   'device.inputs': { on: { device: { inputs: { list: [{ name: 'HDMI 1' }] } } }, requirements: [15] },
   'device.channelTuning': { on: { device: { channelTuning: { fixedDigits: 2 } } }, requirements: [18] },
   'device.screen': { on: { device: { screen: [] } }, requirements: [35] },
-  'device.commands': { on: { device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { copies: 2 } } } } }, requirements: [19, 89] },
+  // How fast a held key repeats, a value of how a command is sent no build reads; the count, the hold and the lead in
+  // are read by the Harmony One's build, `unbuilt-fields.test.ts`.
+  'device.commands': { on: { device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { heldPaceMs: 110 } } } } }, requirements: [19, 89] },
   'device.keys.double': { on: { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, requirements: [40] },
   // Where a definition came from changes no byte a remote receives, so no build has anything to refuse in it.
   'device.definition.source': {
@@ -461,7 +463,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     device: {
       timing: { interKeyDelay: 300, pressMinRepeats: 2 }, power: { alwaysOn: true }, inputs: { list: [] },
       channelTuning: { fixedDigits: 2 }, screen: [],
-      commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { copies: 2 } }, Guide: { removed: true } },
+      commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { heldPaceMs: 110 } }, Guide: { removed: true } },
       keys: [{ key: 'Play', press: 'double', action: { nothing: true } }],
       definition: { record: { codeset: 'codesets/aa/bb.json' }, commands: [], source: 'archive' },
     },

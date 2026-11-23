@@ -177,7 +177,11 @@ export function deviceRecords(device: ComposeDevice, stepLeadInUs = 0): DeviceRe
   // The power steps, each a record after the commands, one per distinct step so that a toggle's two
   // transitions send one record, as Logitech's compile of a toggle does, and so that a step an action
   // states three times is one record called three times, as their compile of the Knoll's off does.
-  const stepKey = (step: ComposePowerStep) => `${step.stated}|${step.holdMs ?? ''}`;
+  // A person's lead in and count make a step of one code another record, `ComposePowerStep.leadInUs` and its blocks,
+  // so they are part of what tells two steps apart; untuned steps key as they always did, their blocks being their
+  // code's.
+  const stepKey = (step: ComposePowerStep) => `${step.stated}|${step.holdMs ?? ''}|${step.leadInUs ?? ''}`
+    + `|${step.blocks?.once.map((one) => one.us).join(',') ?? ''}`;
   const steps: ComposePowerStep[] = [];
   for (const step of [...(onSteps ?? []), ...(offSteps ?? [])]) {
     if (!steps.some((one) => stepKey(one) === stepKey(step))) steps.push(step);
@@ -186,16 +190,21 @@ export function deviceRecords(device: ComposeDevice, stepLeadInUs = 0): DeviceRe
     device.commands.length + steps.findIndex((one) => stepKey(one) === stepKey(step));
   const sends: ComposeCommand[] = [
     ...device.commands,
-    ...steps.map((step): ComposeCommand => ({
-      // A step is never held by the remote: its record is one block, the press or the long press version. The
-      // lead goes on a held step only where the family gives one, so the default's bytes stay what they were.
-      ...(step.holdMs === undefined
-        ? { stated: step.stated, held: false, leadInUs: stepLeadInUs }
-        : { stated: step.stated, holdMs: step.holdMs, ...(stepLeadInUs === 0 ? {} : { leadInUs: stepLeadInUs }) }),
-      ...(step.blocks === undefined ? {} : { blocks: step.blocks }),
-      ...(step.read === undefined ? {} : { read: step.read }),
-      ...(step.toggled === undefined ? {} : { toggled: step.toggled }),
-    })),
+    ...steps.map((step): ComposeCommand => {
+      // A person's lead in for the command the step sends stands over the family's, R89.
+      const leadInUs = step.leadInUs ?? stepLeadInUs;
+      return {
+        // A step is never held by the remote: its record is one block, the press or the long press version. The
+        // lead goes on a held step only where the family or a person gives one, so the default's bytes stay what
+        // they were.
+        ...(step.holdMs === undefined
+          ? { stated: step.stated, held: false, leadInUs }
+          : { stated: step.stated, holdMs: step.holdMs, ...(leadInUs === 0 ? {} : { leadInUs }) }),
+        ...(step.blocks === undefined ? {} : { blocks: step.blocks }),
+        ...(step.read === undefined ? {} : { read: step.read }),
+        ...(step.toggled === undefined ? {} : { toggled: step.toggled }),
+      };
+    }),
   ];
   return {
     ...(onSteps === undefined ? {} : { onSteps }),

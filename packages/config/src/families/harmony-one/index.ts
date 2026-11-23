@@ -3,7 +3,7 @@
  * modules are `menus.ts` and `screens.ts`, its choices `choices.ts`; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
-import { screenFamilyRefusals, sequenceRefusals } from '../../shared/setup.ts';
+import { commandSendingRefusals, screenFamilyRefusals, sequenceRefusals } from '../../shared/setup.ts';
 import { ONE_ACTIVITY_KEYS } from './keypadrules.ts';
 import { oneActivityScreenItems, oneDrawsName, oneScreenItems } from './screenitems.ts';
 import { composeOneActivityRow, composeOneActivityScreen, composeOneDeviceScreen } from './screens.ts';
@@ -15,7 +15,7 @@ import { letterOneDonor, oneDonorFaces, withOneLook } from './look.ts';
 import { ONE_STATE_TABLES } from './statetables.ts';
 import { ONE_FONTS } from './fonts.ts';
 import { checkOneWiring } from './wiring.ts';
-import { ONE_SENDS } from './sends.ts';
+import { ONE_SENDING, ONE_SENDS } from './sends.ts';
 import { ONE_START } from './start.ts';
 import { withOneComposedBuilders } from './builders.ts';
 import { oneHelpRefusals } from './helpscreens.ts';
@@ -48,6 +48,10 @@ export const ONE: Family<OneChoices> = {
   recipeKeys: ONE_RECIPE_KEYS,
   // An activity's own sequences, R37, on a screen entry and on a key, through the shared composer.
   buildsSequences: true,
+  // How one command is sent, R89: the values the shared composer of a device's records takes per command, which reach
+  // every record built from the command, its own, its power step and its input step; this family's sequences send the
+  // record a command's key sends, `ONE_SENDS.sequenceRecords`, so a lead in reaches a sequence too.
+  buildsSending: ONE_SENDING,
   // The places, the commands carried and the default maps, decision 43, derived by the functions the build runs.
   maps: ONE_MAPS,
   stateTables: ONE_STATE_TABLES,
@@ -85,6 +89,8 @@ export const ONE: Family<OneChoices> = {
     // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
     // them, `oneFromRecipe`.
     ...sequenceRefusals(recipe, ONE_SENDS),
+    // How a command is sent, a value the composer cannot build on the command's code, as `oneFromRecipe` refuses it.
+    ...commandSendingRefusals(recipe, catalogue, { buildsSending: ONE_SENDING, sends: ONE_SENDS }),
   ],
   // The document's choices with the members its settings set. Composing keeps every value a setting takes, since a
   // donor of Logitech's carries the tour and the Assistant; the build from a document judges first, `oneFromRecipe`.

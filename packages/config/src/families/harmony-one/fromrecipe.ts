@@ -16,14 +16,14 @@ import { withStatedSkin } from '../../assembly/frame.ts';
 import { parse, type Container } from '../../container/gspm.ts';
 import { recipeToBuild, type Recipe } from '../../recipe/recipe.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
-import { composeSetup, sequenceRefusals } from '../../shared/setup.ts';
+import { commandSendingRefusals, composeSetup, sequenceRefusals } from '../../shared/setup.ts';
 import { ComposeError } from '../../support/refusal.ts';
 import type { RecipeSources } from '../family.ts';
 import { oneStartTitleRefusal } from './activityscreen.ts';
 import { oneChoices } from './choices.ts';
 import { oneDeviceNameRefusal } from './devicelists.ts';
 import { buildEmptyOneConfiguration } from './empty.ts';
-import { ONE_SENDS } from './sends.ts';
+import { ONE_SENDING, ONE_SENDS } from './sends.ts';
 import { oneRecipeChoices } from './settings.ts';
 import { ONE_SKELETON_SKINS } from './skeleton.ts';
 
@@ -53,6 +53,9 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // queue, in the words `check` lists it with, `sequenceRefusals`, by the model the queue's rail runs.
   const sequence = sequenceRefusals(recipe, ONE_SENDS)[0];
   if (sequence !== undefined) throw new ComposeError(sequence.message);
+  // A tuning of how a command is sent the composer cannot build, in the words `check` lists it with, R89.
+  const sending = commandSendingRefusals(recipe, sources.archive, { buildsSending: ONE_SENDING, sends: ONE_SENDS })[0];
+  if (sending !== undefined) throw new ComposeError(sending.message);
   const donor = buildEmptyOneConfiguration({ skin, builtAt: sources.builtAt, blend: false, choices });
   // Handed to the composer as the printing it is laid out as, which the composer holds to the skins it was run on.
   return composeSetup(asLaidOut(recipe, skin), {

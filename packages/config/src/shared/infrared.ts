@@ -87,16 +87,16 @@ export interface ComposeCommand {
    */
   readonly leadInUs?: number;
   /**
-   * A power step the catalogue holds for this many milliseconds: the record is
-   * `longPressBlockOfStatedCode`'s, its frames counted for the hold, with no held block, the way
-   * Logitech's compiler writes one. `held` does not apply and is refused. **The lead in defaults to none
+   * A power step the catalogue holds for this many milliseconds, or a command a person holds for that long,
+   * `RecipeSending.holdMs`: the record is `longPressBlockOfStatedCode`'s, its frames counted for the hold, with no
+   * held block, the way Logitech's compiler writes one. `held` does not apply and is refused. **The lead in defaults to none
    * here**, as every long press version of the Harmony 650 and 700 compiles has none; a
    * `leadInUs` given goes in front of the frames, which is how the Harmony 880 and 885 compiles open one,
    * with the device's delay between devices, `reference/infrared/sending.md`, "The delay between devices on the
    * Harmony 880 and 885".
    *
    * @privateRemarks
-   * sections 306 to 309; section 309.
+   * sections 306 to 309; section 309. A person's hold is requirement R89.
    */
   readonly holdMs?: number;
   /**
@@ -178,6 +178,15 @@ export interface ComposePowerStep {
   readonly blocks?: StatedBlocks;
   /** The code with its toggle bit flipped, the record's second group, `ComposeCommand.toggled`. */
   readonly toggled?: ToggledCode;
+  /**
+   * The silence in front of this step's record where a person stated one for the command it sends,
+   * `RecipeSending.leadInMs`: it stands over the family's, `SendShape.powerStep`, for this step alone, as a
+   * person's lead in stands over the 50 ms an ordinary command gets, `ComposeCommand.leadInUs`. Absent, the family's.
+   *
+   * @privateRemarks
+   * Requirement R89.
+   */
+  readonly leadInUs?: number;
 }
 
 /** The lead-in the generator gives a command nothing says more about, measured in phase 7. */
@@ -445,6 +454,25 @@ function irGroupContent(commands: readonly ComposeCommand[]): IrGroupContent {
       return pointers;
     },
   };
+}
+
+/**
+ * **Why one command's record cannot be built**, in the composer's own words, or undefined where it can: the record
+ * built as `composeIrGroup` builds every record, by the one derivation, and thrown away. Asked before anything is
+ * composed by a check of a person's tuning of a command, `RecipeSending`, R89, so the words a document is refused with
+ * beforehand are the ones the composer would refuse it with: a hold shorter than one press, a hold on a family with no
+ * stated segment lengths, a held block demanded of a family that has none.
+ */
+export function commandRecordRefusal(command: ComposeCommand): string | undefined {
+  try {
+    irGroupContent([command]);
+  } catch (error) {
+    if (error instanceof ComposeError) return error.message;
+    throw error;
+  }
+
+  return undefined;
+
 }
 
 /**

@@ -13,8 +13,11 @@
  * and by none of a model whose family states none, the Harmony 350's, whose build they stop. **So are an activity's own
  * sequences and a screen entry naming one**: by the Harmony Touch's build and by the build of a model whose compiled
  * family builds them, the Harmony One's and the Harmony 650's, and by none of the Harmony 350's, whose build they stop.
+ * **And so is how a command is sent, value by value**: the count, the hold and the lead in by the Harmony One's and the
+ * 650's build, the count alone by the 350's, and how long a held key waits and how fast it repeats by none, nor any of
+ * them by the Touch's, each family stating what it builds, `Family.buildsSending`.
  * A field the Touch's build does not read, a timing member its composer writes nothing
- * of, a power member beside always on, a command's own code or sending, a command of the definition taken away, a
+ * of, a power member beside always on, a command's own code or a value of its sending no build reads, a command of the definition taken away, a
  * person's inputs, a device key pressed twice and an extra step running a sequence, stops both.
  *
  * **Two fields every build reads**, an activity switched off and its attention mark, decision 44: the one build and every
@@ -89,7 +92,9 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
   ['channel tuning', { device: { channelTuning: { fixedDigits: 2 } } }, 18, 'the device Television\'s channel tuning', true],
   ['device screen', { device: { screen: [] } }, 35, 'the device Television\'s screen', true],
   ['command code', { device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' } } } } }, 19, 'the device Television\'s command Netflix\'s code', false],
-  ['command sending', { device: { commands: { VolumeUp: { sending: { copies: 2 } } } } }, 89, 'the device Television\'s command VolumeUp\'s sending', false],
+  // How fast a held key repeats, a value of how a command is sent that no build reads; the values a compiled family
+  // builds are held apart, `SENDING`, since who reads them is told by the model's family.
+  ['command sending', { device: { commands: { VolumeUp: { sending: { heldPaceMs: 110 } } } } }, 89, 'the device Television\'s command VolumeUp\'s heldPaceMs', false],
   [
     'command taken away',
     { device: { commands: { Netflix: { removed: true } } } },
@@ -130,6 +135,16 @@ const SEQUENCES: Parameters<typeof document>[1] = {
   },
 };
 const SEQUENCE_PARTS = ['the activity Watch TV\'s sequences', 'the activity Watch TV\'s screen item 1, the sequence Films'];
+
+/**
+ * Every value of how one command is sent, `RecipeSending`, on one command, held apart from `KINDS` as the settings are,
+ * since who reads each value is told by the model's family, `Family.buildsSending`: one part per value, each named.
+ */
+const SENDING: Parameters<typeof document>[1] = {
+  device: { commands: { VolumeUp: { sending: { copies: 2, holdMs: 400, heldDelayMs: 300, heldPaceMs: 110, leadInMs: 40 } } } },
+};
+const SENDING_PARTS = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs']
+  .map((value) => `the device Television's command VolumeUp's ${value}`);
 const H650 = { name: 'Harmony 650', skin: 72 } as const;
 const H350 = { name: 'Harmony 350', skin: 104 } as const;
 
@@ -199,7 +214,7 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
   }
   // Every field of the table reaches one sample here, so a field added to the table without a sample fails. The rows
   // waiting on nothing, the highest ids given and a definition's source, are held by the control below instead.
-  const sampled = new Set([...KINDS, ...EVERY_BUILD_READS, ['settings', SETTINGS] as const, ['sequences', SEQUENCES] as const]
+  const sampled = new Set([...KINDS, ...EVERY_BUILD_READS, ['settings', SETTINGS] as const, ['sequences', SEQUENCES] as const, ['sending', SENDING] as const]
     .flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
   const waitingOnNothing = (row: typeof VERSION_TWO[number]): boolean =>
     row.requirements.every((one) => one === 'none');
@@ -218,7 +233,8 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     assert.deepEqual(unbuiltFields(read), [], model.name);
   }
   // No other part of the table names a compiled family as its reader: none of their builds reads any other field of
-  // version 2 yet. Each sample's own part, since the sample of a start step running a sequence states the sequence too.
+  // version 2 yet, the settings, the sequences and the sending values a family builds being held below. Each sample's
+  // own part, since the sample of a start step running a sequence states the sequence too.
   const all = KINDS.flatMap(([, on, , where]) => versionTwoFields(readRecipe(document(ONE, on))).filter((one) => one.where === where));
   assert.equal(all.length, KINDS.length);
   assert.deepEqual(all.filter((one) => one.readBy.includes('compiled')), []);
@@ -262,6 +278,36 @@ test('an activity\'s own sequences and a screen entry naming one are read by the
   const listed = recipe.check(recipe.open(document(H350, SEQUENCES)))
     .filter((one) => SEQUENCE_PARTS.some((where) => one.message === `the document states ${where}, which the Harmony 350's build does not read yet`));
   assert.deepEqual(listed.map((one) => one.severity), ['error', 'error']);
+});
+
+test('how a command is sent is read value by value by the build of a model whose family builds the value, and stops every other build on the first it does not', () => {
+  // Per model, the values its family states it builds: the count, the hold and the lead in on the Harmony One and the
+  // 650, the count alone on the 350, none on the Touch, whose composer writes nothing of how one command is sent.
+  const built: readonly (readonly [typeof ONE | typeof H650 | typeof H350 | typeof TOUCH, 'compiled' | 'document', readonly string[]])[] = [
+    [ONE, 'compiled', ['copies', 'holdMs', 'leadInMs']],
+    [H650, 'compiled', ['copies', 'holdMs', 'leadInMs']],
+    [H350, 'compiled', ['copies']],
+    [TOUCH, 'document', []],
+  ];
+  for (const [model, kind, values] of built) {
+    const read = readRecipe(document(model, SENDING));
+    const parts = versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]);
+    const expected = SENDING_PARTS.map((where) => [where, 89, values.includes(where.split(' ').at(-1)!) ? [kind] : []]);
+    assert.deepEqual(parts, expected, model.name);
+    // What no build reads is listed, value by value, as the first the build stops on.
+    const unread = SENDING_PARTS.filter((where) => !values.includes(where.split(' ').at(-1)!));
+    assert.deepEqual(unbuiltFields(read).map((one) => one.where), unread, model.name);
+    stopsAsNotBuilt(() => buildFromRecipe(document(model, SENDING), { builtAt: BUILT_AT }), `buildFromRecipe for ${unread[0]}`, 89, `sending on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, SENDING)))
+      .filter((one) => SENDING_PARTS.some((where) => one.message === `the document states ${where}, which the ${model.name}'s build does not read yet`));
+    assert.deepEqual(listed.length, unread.length, model.name);
+  }
+  // The control: the values a family builds, stated alone, go past the guard on its model and are not listed.
+  for (const [model, , values] of built.filter((one) => one[2].length > 0)) {
+    const alone = { device: { commands: { VolumeUp: { sending: Object.fromEntries(values.map((value) => [value, value === 'copies' ? 2 : 40])) } } } };
+    assert.deepEqual(unbuiltFields(readRecipe(document(model, alone))), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, alone), { builtAt: BUILT_AT }), `the built values on the ${model.name}`);
+  }
 });
 
 test('a field of version 2 stops the one build as not built, with its requirement, on the Harmony One always and on the Harmony Touch where its build does not read it', () => {

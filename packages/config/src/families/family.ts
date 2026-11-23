@@ -12,7 +12,7 @@
  */
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { HardKey } from '../compose/devicemode.ts';
-import type { BuildRefusal, Recipe } from '../recipe/recipe.ts';
+import type { BuildRefusal, Recipe, RecipeSendingValue } from '../recipe/recipe.ts';
 import type { FamilyMaps } from './maps.ts';
 import type { FamilySettings } from './settings.ts';
 import type { ActivityKeyRules, DeviceScreenItem } from '../compose/activityroles.ts';
@@ -389,6 +389,20 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * R37.
    */
   readonly buildsSequences?: true;
+  /**
+   * **Which of a person's values of how one command is sent the family's build from a recipe builds**, version 2's
+   * `RecipeSending`, each on the command it is stated on, wherever that command is sent. A family states the values
+   * its build hands to the composer of a catalogue device's records, `CatalogueDeviceRequest.sending`, which takes a
+   * press's count, a hold and a lead in per command, `CommandSending`; a value it does not state, and every value on a
+   * family that states none, is refused as not built, `VERSION_TWO`, rather than built at the catalogue's value. How
+   * long a held key waits before it repeats and how fast it then repeats are the length of a record's first block and
+   * of its held block, which no composer takes a value for, so no family states them yet. The question is the
+   * registry's, `buildsSending`, which the reader's table and the toolkit's check both ask.
+   *
+   * @privateRemarks
+   * R89.
+   */
+  readonly buildsSending?: readonly RecipeSendingValue[];
   /**
    * The family's maps, `maps.ts`: the model's places, the commands it carries for a device, and the
    * default maps of a device and of an activity, which `resolveMaps` puts the document's choices over for the build and

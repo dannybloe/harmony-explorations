@@ -125,8 +125,9 @@ interface RecipeDevice {
   readonly screen?: readonly RecipeScreenCommand[];
   /**
    * A person's changes to single commands of the device, by command name: a code replacing the definition's,
-   * the sending part, which is room only: nothing builds it yet, and a command of the definition taken away. Kept apart
-   * from `definition` for the same reason as `timing`, so the definition stays as it came. Version 2.
+   * how it is sent, `RecipeSending`, built value by value where the model's family builds it, and a command of the
+   * definition taken away. Kept apart from `definition` for the same reason as `timing`, so the definition stays as
+   * it came. Version 2.
    */
   readonly commands?: Readonly<Record<string, RecipeCommand>>;
 }

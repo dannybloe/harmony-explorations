@@ -17,7 +17,7 @@
  * channel tuning's finish, `channelFinish`; the digits stay its first caller, with their own entry.
  */
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
-import { catalogueDevicePlan } from '../../compose/composecatalogue.ts';
+import { catalogueDevicePlan, type CommandSending } from '../../compose/composecatalogue.ts';
 import type { DeviceDriving } from '../../catalogue/driving.ts';
 import { type Container, parse } from '../../container/gspm.ts';
 import { irGroups } from '../../infrared/ir.ts';
@@ -34,6 +34,12 @@ export interface DigitDevice {
   readonly name: string;
   readonly manufacturer: string;
   readonly model: string;
+  /**
+   * How the device's commands are sent where a person tuned them, by command name, `CatalogueDeviceRequest.sending`:
+   * this family builds the count alone, `NO_SCREEN_SENDING`, handed to every plan of the device's records so a copy
+   * made of a command carries the count its own record does. R89.
+   */
+  readonly sending?: Readonly<Record<string, CommandSending>>;
 }
 
 export interface DigitLists {
@@ -64,6 +70,7 @@ export function deviceCopyLists(c: Container, archive: CatalogueSource, request:
   what = 'the command'): DigitLists {
   const plan = catalogueDevicePlan(c, archive, {
     manufacturer: request.manufacturer, model: request.model, label: nameOfLabel(request.name), full: true,
+    ...(request.sending === undefined ? {} : { sending: request.sending }),
   });
   const missing = names.filter((d) => !plan.wanted.includes(d));
   if (missing.length > 0) throw new ComposeError(`${request.manufacturer} ${request.model} states no command for ${what} ${missing.join(', ')}`);

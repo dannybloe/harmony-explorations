@@ -107,10 +107,10 @@ Each remote's open requirements by whose work is missing, every one counted once
 | Harmony 700 | 46 | 26 | 11 | 9 |
 | Harmony 525 | 51 | 49 | 2 | 0 |
 | Harmony 515 | 53 | 52 | 1 | 0 |
-| Harmony 885 | 53 | 47 | 5 | 1 |
+| Harmony 885 | 53 | 48 | 4 | 1 |
 | Harmony 785 | 60 | 58 | 1 | 1 |
-| Harmony 300 | 32 | 19 | 9 | 4 |
-| Harmony 350 | 33 | 20 | 10 | 3 |
+| Harmony 300 | 32 | 20 | 8 | 4 |
+| Harmony 350 | 33 | 21 | 9 | 3 |
 | Harmony Touch | 37 | 19 | 9 | 9 |
 | Harmony Elite | 61 | 59 | 1 | 1 |
 | Harmony Hub | 54 | 51 | 2 | 1 |

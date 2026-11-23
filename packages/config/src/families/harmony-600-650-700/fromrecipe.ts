@@ -18,14 +18,14 @@ import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/reci
 import type { RecipeSources } from '../family.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { itemsDrawingName, type DeviceScreenItem } from '../../compose/activityroles.ts';
-import { deviceScreenOf, sequenceRefusals } from '../../shared/setup.ts';
+import { commandSendingRefusals, deviceScreenOf, sequenceRefusals } from '../../shared/setup.ts';
 import { ComposeError } from '../../shared/core.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
 import { ResourceError } from '../../support/resources.ts';
 import { activityRowLabel, fourSlotActivityLabelRefusal, fourSlotStartupRefusal } from './activityscreen.ts';
 import { assembleSetup } from './assemble.ts';
 import { FOUR_SLOT_CHOICES, fourSlotChoices, OUR_FOUR_SLOT_CHOICES, type FourSlotChoicesGiven } from './choices.ts';
-import { FOUR_SLOT_SENDS } from './sends.ts';
+import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS } from './sends.ts';
 import { fourSlotRecipeChoices } from './settings.ts';
 import { inOurLook } from './chrome.ts';
 import { cornerLabelRefusal } from './devicescreen.ts';
@@ -75,6 +75,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // queue, in the words `check` lists it with, `sequenceRefusals`, by the model the queue's rail runs.
   const sequence = sequenceRefusals(recipe, FOUR_SLOT_SENDS)[0];
   if (sequence !== undefined) throw new ComposeError(sequence.message);
+  // A tuning of how a command is sent the composer cannot build, or a lead in a sequence's copy would not carry, in
+  // the words `check` lists it with, R89.
+  const sending = commandSendingRefusals(recipe, sources.archive, { buildsSending: FOUR_SLOT_SENDING, sends: FOUR_SLOT_SENDS })[0];
+  if (sending !== undefined) throw new ComposeError(sending.message);
 
   const donor = buildEmptyFourSlotConfiguration({
     skin, builtAt: sources.builtAt, choices: { ...choices, blendLetters: false },

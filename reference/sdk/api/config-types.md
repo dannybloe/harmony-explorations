@@ -607,9 +607,9 @@ interface ComposeCommand {
    */
   readonly leadInUs?: number;
   /**
-   * A power step the catalogue holds for this many milliseconds: the record is
-   * `longPressBlockOfStatedCode`'s, its frames counted for the hold, with no held block, the way
-   * Logitech's compiler writes one. `held` does not apply and is refused. **The lead in defaults to none
+   * A power step the catalogue holds for this many milliseconds, or a command a person holds for that long,
+   * `RecipeSending.holdMs`: the record is `longPressBlockOfStatedCode`'s, its frames counted for the hold, with no
+   * held block, the way Logitech's compiler writes one. `held` does not apply and is refused. **The lead in defaults to none
    * here**, as every long press version of the Harmony 650 and 700 compiles has none; a
    * `leadInUs` given goes in front of the frames, which is how the Harmony 880 and 885 compiles open one,
    * with the device's delay between devices, `reference/infrared/sending.md`, "The delay between devices on the
@@ -884,6 +884,12 @@ interface ComposePowerStep {
   readonly blocks?: StatedBlocks;
   /** The code with its toggle bit flipped, the record's second group, `ComposeCommand.toggled`. */
   readonly toggled?: ToggledCode;
+  /**
+   * The silence in front of this step's record where a person stated one for the command it sends,
+   * `RecipeSending.leadInMs`: it stands over the family's, `SendShape.powerStep`, for this step alone, as a
+   * person's lead in stands over the 50 ms an ordinary command gets, `ComposeCommand.leadInUs`. Absent, the family's.
+   */
+  readonly leadInUs?: number;
 }
 ```
 
@@ -1216,6 +1222,17 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsSequences?: true;
   /**
+   * **Which of a person's values of how one command is sent the family's build from a recipe builds**, version 2's
+   * `RecipeSending`, each on the command it is stated on, wherever that command is sent. A family states the values
+   * its build hands to the composer of a catalogue device's records, `CatalogueDeviceRequest.sending`, which takes a
+   * press's count, a hold and a lead in per command, `CommandSending`; a value it does not state, and every value on a
+   * family that states none, is refused as not built, `VERSION_TWO`, rather than built at the catalogue's value. How
+   * long a held key waits before it repeats and how fast it then repeats are the length of a record's first block and
+   * of its held block, which no composer takes a value for, so no family states them yet. The question is the
+   * registry's, `buildsSending`, which the reader's table and the toolkit's check both ask.
+   */
+  readonly buildsSending?: readonly RecipeSendingValue[];
+  /**
    * The family's maps, `maps.ts`: the model's places, the commands it carries for a device, and the
    * default maps of a device and of an activity, which `resolveMaps` puts the document's choices over for the build and
    * the questions alike. The same interface as a document family's, so a key is asked the same way of every model.
@@ -1421,7 +1438,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
 }
 ```
 
-Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`ComposeRow`](#composerow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
+Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](#recipesendingvalue), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`ComposeRow`](#composerow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
 
 ### `FamilyFonts`
 
@@ -2525,6 +2542,16 @@ are what the family offers, and the scan is answered only to the shared composer
 map by scan as every map of a compiled configuration is bound; the toolkit and an application see words alone.
 
 Uses [`Container`](config.md#container).
+
+### `RecipeSendingValue`
+
+```ts
+type RecipeSendingValue = keyof RecipeSending;
+```
+
+One of the values of [`RecipeSending`](config.md#recipesending), by its member's name: what a family states it builds, [`Family.buildsSending`](#family).
+
+Uses [`RecipeSending`](config.md#recipesending).
 
 ### `RecipeSources`
 

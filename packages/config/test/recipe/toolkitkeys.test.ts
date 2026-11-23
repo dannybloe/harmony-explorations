@@ -33,7 +33,8 @@
  *   place does not have, from the same places, each with the code `setKey`'s refusal of that place carries: a key only
  *   the other kind of owner binds is not on this model, a key the remote binds itself unknown.
  * * **What an answer says, and what it leaves alone**: the questions answer the document, so on a Harmony One a stated
- *   timing and a command's tuning answer as the person's while `check` lists each as not built for the model; a choice
+ *   timing and a command's tuning answer as the person's while `check` lists each the model's build does not read, the
+ *   delays and the pace of a held key, and not the count, which the One's build reads; a choice
  *   equal to the default is the person's; a key choice naming a device the document does not hold stops that owner's
  *   keys and that key, and nothing else; a device's key changed in device mode changes no activity's answer; the wait
  *   after power on is left out where neither the catalogue nor the document states one; and every answer is an object
@@ -523,25 +524,26 @@ test('a device with no definition stops every answer with the error commands giv
 // What an answer says, and what it leaves alone
 // ---------------------------------------------------------------------------------------------------
 
-test('on the Harmony One a stated timing and a command\'s tuning answer as the person\'s, and check lists each as not built for the model', () => {
+test('on the Harmony One a stated timing and a command\'s tuning answer as the person\'s, and check lists each the model\'s build does not read', () => {
   const json = copy(oneTest()) as Json;
   json.devices[0].timing = { interKeyDelay: 250 };
-  json.devices[0].commands = { VolumeUp: { sending: { copies: 2 } } };
+  json.devices[0].commands = { VolumeUp: { sending: { copies: 2, heldPaceMs: 110 } } };
   const press = recipe.key(recipe.open(json), { owner: { device: 'd1' }, key: 'VolumeUp' }).presses[0]!;
   assert.ok('sending' in press);
   assert.deepEqual(press.sending.settings.interKeyDelay, { value: 250, isDefault: false });
-  assert.deepEqual(press.sending.command, { copies: { value: 2, isDefault: false } });
-  // The questions answer the document; whether the One's build reads either field is what the check says, at the
+  assert.deepEqual(press.sending.command, { copies: { value: 2, isDefault: false }, heldPaceMs: { value: 110, isDefault: false } });
+  // The questions answer the document; whether the One's build reads each field is what the check says, at the
   // device, one problem per field, so an application shows the person's value and that it is not built side by side.
+  // The count is built on the One, so only the pace of the held key is listed of the tuning.
   const listed = added(oneTest(), (planted) => {
     planted.devices[0].timing = { interKeyDelay: 250 };
-    planted.devices[0].commands = { VolumeUp: { sending: { copies: 2 } } };
+    planted.devices[0].commands = { VolumeUp: { sending: { copies: 2, heldPaceMs: 110 } } };
   });
   assert.deepEqual(listed.map((one) => [one[0], one[1], one[2]]), [
     ['error', 'not-on-this-model', { kind: 'device', device: 'd1' }], ['error', 'not-on-this-model', { kind: 'device', device: 'd1' }],
   ]);
   assert.match(listed[0]![3], /LG TV's delays, which the Harmony One's build does not read yet/);
-  assert.match(listed[1]![3], /LG TV's command VolumeUp's sending, which the Harmony One's build does not read yet/);
+  assert.match(listed[1]![3], /LG TV's command VolumeUp's heldPaceMs, which the Harmony One's build does not read yet/);
   // The control: without the two fields the same key answers the catalogue's delay and no tuning, and nothing is listed.
   const plain = recipe.key(oneTest(), { owner: { device: 'd1' }, key: 'VolumeUp' }).presses[0]!;
   assert.ok('sending' in plain);

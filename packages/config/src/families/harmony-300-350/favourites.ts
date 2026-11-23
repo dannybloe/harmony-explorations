@@ -38,6 +38,7 @@
  * holds a channel there and has a Home command, and one sample is not a rule.
  */
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
+import type { CommandSending } from '../../compose/composecatalogue.ts';
 import { Writer } from '../../container/emit.ts';
 import { archSlot, type Container, parse } from '../../container/gspm.ts';
 import { devices } from '../../inventory/inventory.ts';
@@ -74,6 +75,12 @@ export interface NoScreenFavouritesRequest {
   readonly model: string;
   /** The channels in the order they are entered, each its decimal digits as typed. */
   readonly channels: readonly string[];
+  /**
+   * How the device's commands are sent where a person tuned them, by command name, `CatalogueDeviceRequest.sending`:
+   * this family builds the count alone, `NO_SCREEN_SENDING`, handed to every plan of the device's records so a copy
+   * made of a command carries the count its own record does. R89.
+   */
+  readonly sending?: Readonly<Record<string, CommandSending>>;
 }
 
 export interface ComposedNoScreenFavourites {

@@ -43,7 +43,8 @@ import { choicesOf, familyOf, sendsOf } from '../families/registry.ts';
 import { irBlockWords, irGroups, irHeaderPointers } from '../infrared/ir.ts';
 import { devices, deviceVariables, stateVariables } from '../inventory/inventory.ts';
 import { nameOfLabel } from '../shared/core.ts';
-import type { ComposeDevice } from '../shared/devices.ts';
+import { type ComposeDevice, deviceRecords } from '../shared/devices.ts';
+import { commandRecordRefusal } from '../shared/infrared.ts';
 import {
   archiveProtocolsByName, catalogueCode, catalogueCommandBlocks, cataloguePressRepeats, catalogueToggledCode,
 } from './cataloguecodes.ts';
@@ -86,6 +87,39 @@ export interface CatalogueDeviceRequest {
    */
   readonly powerOnDelay?: number;
   readonly interDeviceDelay?: number;
+  /**
+   * How commands of the device are sent where a person tuned them, by the catalogue's command name, `CommandSending`:
+   * each value stands over the catalogue's on every record built from that command, its own, a power step sending it
+   * and an input step sending it, so it applies wherever the command is sent. A name the codeset does not hold, or
+   * whose code does not compose, is refused rather than passed over.
+   *
+   * @privateRemarks
+   * R89.
+   */
+  readonly sending?: Readonly<Record<string, CommandSending>>;
+}
+
+/**
+ * **How one command is sent where a person tuned it**, in what the composer takes: the document's `RecipeSending` with
+ * its times in the units a record stores. Only the values a composer takes per command are here; the two it does not,
+ * how long a held key waits before it repeats and how fast it repeats, are no field of it, so a family cannot be handed
+ * one it would drop.
+ *
+ * * `copies`, how many times one press sends the code: the count `catalogueCommandBlocks` builds a press at, standing
+ *   over the device's and the family's, `reference/infrared/sending.md`, "How many times a press sends a code".
+ * * `holdMs`, a press that sends for that long: the record becomes the long press version, its frames counted for the
+ *   hold and no held block, `ComposeCommand.holdMs`, "Holding the power key for a stated time" on the same page. So a
+ *   command held for a time no longer repeats while its key is down, which is what holding for a time means.
+ * * `leadInUs`, the silence in front of the first block, in microseconds, the unit a block's words store:
+ *   `ComposeCommand.leadInUs`, "How Logitech's compiler spells a block" on the same page.
+ *
+ * @privateRemarks
+ * R89; decision 49.
+ */
+export interface CommandSending {
+  readonly copies?: number;
+  readonly holdMs?: number;
+  readonly leadInUs?: number;
 }
 
 /** One device as composed, and what the composition chose, for a caller to report. */
@@ -163,7 +197,17 @@ interface CatalogueCodes {
   readonly driving: DeviceDriving;
   readonly composable: (keycode: string) => boolean;
   readonly withBlocks: <T extends { stated: string }>(one: T) => T;
+  /**
+   * The command `name` as the composer takes it with a person's tuning, `CommandSending`, R89: `withBlocks`, its blocks
+   * built at the person's count where one is stated, and the hold and the lead in put on it. Exactly `withBlocks` where
+   * nothing is stated, so an untuned device is composed as before. Refuses, naming the command, where the count cannot
+   * be built, rather than composing the command at the catalogue's count.
+   */
+  readonly tuned: <T extends TunableCommand>(name: string, one: T, sending: CommandSending | undefined) => T;
 }
+
+/** What a person's tuning is put on: a command, `ComposeCommand`, or a power step sending one, `ComposePowerStep`. */
+type TunableCommand = { readonly stated: string; readonly holdMs?: number; readonly leadInUs?: number };
 
 function catalogueCodes(archive: CatalogueSource, manufacturer: string, model: string): CatalogueCodes {
   const entry = archive.device(manufacturer, model);
@@ -213,7 +257,146 @@ function catalogueCodes(archive: CatalogueSource, manufacturer: string, model: s
     const withToggled = toggled === undefined || 'refusal' in toggled ? withRead : { ...withRead, toggled };
     return blocks === undefined || 'refusal' in blocks ? withToggled : { ...withToggled, blocks };
   };
-  return { entry, available, byName, driving, composable, withBlocks };
+  /**
+   * `withBlocks` at a person's count, `copies`: both groups of the record built at it by the one derivation a device's
+   * count takes, `catalogueCommandBlocks`, and a refusal of either thrown rather than the command composed at the
+   * catalogue's count, which is what leaving out the blocks would do. Not cached: a person tunes a few commands.
+   */
+  const atCount = <T extends { stated: string }>(name: string, one: T, copies: number): T => {
+
+    const refused = (why: string): never => {
+      throw new ComposeError(`${name} cannot be sent ${copies} ${copies === 1 ? 'time' : 'times'} a press: ${why}`);
+    };
+
+    const blocks = catalogueCommandBlocks(one.stated, press, protocols, { copies });
+    if (blocks !== undefined && 'refusal' in blocks) refused(blocks.refusal);
+    const toggled = catalogueToggledCode(one.stated, press, protocols, { copies });
+    if (toggled !== undefined && 'refusal' in toggled) refused(toggled.refusal);
+    const read = catalogueCode(one.stated, protocols);
+
+    return {
+      ...one,
+      ...(read === undefined ? {} : { read }),
+      ...(toggled === undefined || 'refusal' in toggled ? {} : { toggled }),
+      ...(blocks === undefined || 'refusal' in blocks ? {} : { blocks }),
+    };
+
+  };
+  const tuned = <T extends TunableCommand>(name: string, one: T, sending: CommandSending | undefined): T => {
+
+    if (sending === undefined) return withBlocks(one);
+    const blocked = sending.copies === undefined ? withBlocks(one) : atCount(name, one, sending.copies);
+
+    // The hold and the lead in are the composer's own per command parameters, so they go on as they are: a person's
+    // stands over a power step's hold from the catalogue and over the lead in the family gives a power step.
+    return {
+      ...blocked,
+      ...(sending.holdMs === undefined ? {} : { holdMs: sending.holdMs }),
+      ...(sending.leadInUs === undefined ? {} : { leadInUs: sending.leadInUs }),
+    };
+
+  };
+  return { entry, available, byName, driving, composable, withBlocks, tuned };
+}
+
+/**
+ * The commands a person tuned that the codeset does not hold, or whose code does not compose, refused in the words a
+ * composition refuses them with: a tuning of a command the device is not given would be a value no record carries.
+ */
+function refuseUntunable(codes: CatalogueCodes, sending: Readonly<Record<string, CommandSending>> | undefined, where: string): void {
+  for (const name of Object.keys(sending ?? {})) {
+    const keycode = codes.byName.get(name);
+    if (keycode === undefined) throw new ComposeError(`${where} has no command called ${name}, so how it is sent cannot be built`);
+    if (!codes.composable(keycode)) {
+      throw new ComposeError(`${where}'s ${name} has a code that does not compose, so it is not sent and how it is sent cannot be built`);
+    }
+  }
+}
+
+/**
+ * A catalogue device's power steps with a person's tuning of the commands they send, `CatalogueCodes.tuned`, the
+ * catalogue's names beside the steps step for step, `CataloguePower.onCommands`: the one derivation of a tuned power
+ * step, for a composition and for the check of a tuning before one.
+ */
+function tunedPower(
+  codes: CatalogueCodes,
+  power: CataloguePower,
+  sending: Readonly<Record<string, CommandSending>> | undefined,
+): CataloguePower {
+
+  const steps = (all: readonly ComposePowerStep[], names: readonly string[]): ComposePowerStep[] => all
+    .map((one, k) => codes.tuned(names[k]!, one, sending?.[names[k]!]));
+
+  return {
+    ...power,
+    powerOn: steps(power.powerOn, power.onCommands),
+    powerOff: steps(power.powerOff, power.offCommands),
+  };
+
+}
+
+/**
+ * **Why a person's tuning of one command of a catalogue device cannot be built**, in the words a composition of the
+ * device refuses it with, or undefined where it can: the command named and composable, its record built with the
+ * tuning, and each power step of the catalogue's that sends it built with it too, each by the derivation the composer
+ * runs, `CatalogueCodes.tuned` and `commandRecordRefusal`, and thrown away. Asked by the check of a document before a
+ * build, `commandSendingRefusals` in `shared/sending.ts`, so a document refused there is one the build refuses.
+ * Generic: the records are base slot 5's on every family that composes catalogue devices through this module.
+ *
+ * @privateRemarks
+ * R89; R78.
+ */
+export function catalogueSendingRefusal(
+  archive: CatalogueSource,
+  device: { readonly manufacturer: string; readonly model: string },
+  name: string,
+  sending: CommandSending,
+): string | undefined {
+
+  const where = `${device.manufacturer} ${device.model}`;
+  try {
+    const codes = catalogueCodes(archive, device.manufacturer, device.model);
+    refuseUntunable(codes, { [name]: sending }, where);
+
+    const own = codes.tuned(name, { stated: codes.byName.get(name)! }, sending);
+    const records: ComposeCommand[] = [own];
+    // The power steps sending the command, where the catalogue states a power the composer takes; a device whose
+    // power it does not take is refused by the composition for that, whatever is tuned.
+    let power: CataloguePower | undefined;
+    try {
+      power = catalogueDevicePower(codes.driving, (one) => codes.byName.get(one));
+    } catch (error) {
+      if (!(error instanceof ComposeError)) throw error;
+    }
+    if (power !== undefined) {
+      const tunedSteps = tunedPower(codes, power, { [name]: sending });
+      const sent = [
+        ...tunedSteps.powerOn.filter((_, k) => power!.onCommands[k] === name),
+        ...tunedSteps.powerOff.filter((_, k) => power!.offCommands[k] === name),
+      ];
+      // Each step as the record `deviceRecords` makes of it, the records after the command's own.
+      if (sent.length > 0) {
+        const device = {
+          label: 'Tuned',
+          commands: [own],
+          powerOn: sent,
+          powerOff: sent,
+        };
+        records.push(...deviceRecords(device).sends.slice(1));
+      }
+    }
+
+    for (const record of records) {
+      const why = commandRecordRefusal(record);
+      if (why !== undefined) return `${name}: ${why}`;
+    }
+  } catch (error) {
+    if (error instanceof ComposeError) return error.message;
+    throw error;
+  }
+
+  return undefined;
+
 }
 
 /** One command of a catalogue device by its name, and whether a composed configuration carries it. */
@@ -280,7 +463,13 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
   if (full && (request.commands !== undefined || request.labels !== undefined)) {
     throw new ComposeError('a whole device takes every command the catalogue holds, so no commands or labels are given');
   }
-  const { entry, available, byName, driving, composable, withBlocks } = catalogueCodes(archive, manufacturer, model);
+  const codes = catalogueCodes(archive, manufacturer, model);
+  const { entry, available, byName, driving, composable } = codes;
+  // A person's tuning of a command, R89, on every record built from it, by the catalogue's name of the command; a
+  // command named that the device does not have or cannot send is refused before anything is decided.
+  const { sending } = request;
+  refuseUntunable(codes, sending, `${manufacturer} ${model}`);
+  const tuned = <T extends TunableCommand>(name: string, one: T): T => codes.tuned(name, one, sending?.[name]);
 
   // Under `full`, every name whose code composes, in catalogue order; the layout is computed over all
   // of them, as the compiler's is, and a command left out leaves its place to the next.
@@ -310,9 +499,9 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
     // gives all 20 power commands of its seven devices the held block of their family, as it does every
     // other command. This once withheld it from every command named Power,
     // on the reasoning that a held toggle must not repeat, which no compile shows.
-    if (full) return withBlocks({ stated: keycode });
+    if (full) return tuned(name, { stated: keycode });
     // Without `full` the first command is the one sent both ways, and it does not repeat.
-    return withBlocks({ stated: keycode, held: name !== wanted[0] });
+    return tuned(name, { stated: keycode, held: name !== wanted[0] });
   });
   // The command sent both ways where the catalogue's power steps are not used.
   const powerIndex = full ? Math.max(0, wanted.indexOf('PowerToggle')) : 0;
@@ -320,12 +509,9 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
   // The catalogue's power and delays, section 320. A statement no compile shows composed is refused.
   const statedPower = request.powerSteps === false ? undefined
     : catalogueDevicePower(driving, (name) => byName.get(name));
-  const stepsWithBlocks = (steps: readonly ComposePowerStep[]) => steps.map((one) => withBlocks(one));
-  const power = statedPower === undefined ? undefined : {
-    ...statedPower,
-    powerOn: stepsWithBlocks(statedPower.powerOn),
-    powerOff: stepsWithBlocks(statedPower.powerOff),
-  };
+  // Each step with its blocks, and with the tuning of the command it sends: a power step is where an activity's start
+  // sends that command, so a tuning reaches it as it reaches the command's own record.
+  const power = statedPower === undefined ? undefined : tunedPower(codes, statedPower, sending);
 
   // The inputs' own commands, appended after the screen's and named the way the rules name them, so
   // `composeDeviceInputs` finds each by name; one already asked for is not composed twice.
@@ -343,10 +529,12 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
       } catch (error) {
         if (!(error instanceof ComposeError)) throw error;
       }
-      const keycode = byName.get(catalogueNames[commandIndex(catalogueNames, name)] as string) as string;
+      const spelt = catalogueNames[commandIndex(catalogueNames, name)] as string;
+      const keycode = byName.get(spelt) as string;
       if (!composable(keycode)) throw new ComposeError(`the inputs send ${name}, whose code does not compose`);
       commandNames.push(name);
-      inputCommands.push(withBlocks({ stated: keycode }));
+      // Tuned by the catalogue's spelling of the name, which is what a person's tuning is keyed by.
+      inputCommands.push(tuned(spelt, { stated: keycode }));
     }
   }
 

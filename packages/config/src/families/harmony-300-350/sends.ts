@@ -17,6 +17,7 @@
  * refused, since no compile of this family holds a sequence.
  */
 import type { DeviceSends, SendShape } from '../family.ts';
+import type { RecipeSendingValue } from '../../recipe/recipe.ts';
 import type { Container } from '../../container/gspm.ts';
 import { ComposeError } from '../../shared/core.ts';
 import type { ComposeDevice } from '../../shared/devices.ts';
@@ -56,6 +57,20 @@ const notThis = (what: string) => (): never => {
   throw new ComposeError(`${what} is not how the Harmony 300 and 350 are composed: the activity composes their inputs, `
     + 'composeNoScreenActivity');
 };
+
+/**
+ * **Which values of how one command is sent this family's build builds**, `Family.buildsSending`: the count alone, of
+ * the three the shared composer of a catalogue device's records takes per command, `CommandSending`. These remotes send
+ * a device's digits, through the number sender, and Watch TV's input commands as one block copies, the record's first
+ * block less its opening silence and with no held block, `activity.ts` and `digits.ts`, made from a plan of the device
+ * that carries the person's count. A copy holds no lead in, so a lead in would not reach those sends, and a command held
+ * for a time has no held block to copy from, which the copy's composer refuses, so the hold and the lead in are not
+ * built here and every build refuses a document stating either, `VERSION_TWO`.
+ *
+ * @privateRemarks
+ * R89.
+ */
+export const NO_SCREEN_SENDING: readonly RecipeSendingValue[] = ['copies'];
 
 /** The no screen family's send, `Family.sends`. */
 export const NO_SCREEN_SENDS: SendShape = {

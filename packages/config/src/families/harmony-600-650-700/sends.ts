@@ -12,6 +12,7 @@
  */
 import { STATE_BAND } from '../../container/actions.ts';
 import type { DelayDefaults, DeviceSends, ListBody, SendList, SendShape } from '../family.ts';
+import type { RecipeSendingValue } from '../../recipe/recipe.ts';
 import { Writer } from '../../container/emit.ts';
 import { Container, type Instruction, parse } from '../../container/gspm.ts';
 import {
@@ -415,6 +416,18 @@ function fourSlotSequenceSendLists(group: number, code: number, quantity: number
 }
 
 /** The four slot family's send, `Family.sends`. */
+/**
+ * **Which values of how one command is sent this family's build builds**, `Family.buildsSending`: the three the shared
+ * composer of a catalogue device's records takes per command, `CommandSending`, the count, the hold and the lead in,
+ * each a property of the stored code and so of every record built from the command. A sequence here sends a command's
+ * one block copy, the record's first block less its opening silence, `sequenceRecords` below, which carries the count
+ * and the hold and no lead in, so a lead in on a command a sequence sends is refused, `commandSendingRefusals`.
+ *
+ * @privateRemarks
+ * R89.
+ */
+export const FOUR_SLOT_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'leadInMs'];
+
 export const FOUR_SLOT_SENDS: SendShape = {
   listsPerSend: 3,
   device: fourSlotDevice,

@@ -55,6 +55,7 @@ import { type Container, parse } from '../../container/gspm.ts';
 import { devices } from '../../inventory/inventory.ts';
 import { type BuildRefusal, type Recipe, recipeToBuild, statedKeys } from '../../recipe/recipe.ts';
 import { ComposeError, nameOfLabel } from '../../shared/core.ts';
+import { commandSendingOf } from '../../shared/setup.ts';
 import { notBuilt } from '../../support/contract.ts';
 import { type ComposedNoScreenActivity, composeNoScreenActivity, type NoScreenActivityDevice, WATCH_TV_SCAN } from './activity.ts';
 import { composeNoScreenDevice, keyMaps, PRESS } from './devices.ts';
@@ -173,6 +174,20 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
   });
   const volumeFrom = new Map(account.map((one) => [one.name, volumeSource(one, account)]));
 
+  // How a device's commands are sent, R89, by command name, as every plan of its records takes it. A device the
+  // configuration holds already keeps its records, so a tuning of one of its commands is not built rather than left out.
+  const sendingOf = (name: string) => {
+    const device = recipe.devices.find((one) => one.name === name)!;
+    const sending = commandSendingOf(device);
+    if (sending !== undefined && kept.includes(name)) {
+      notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, its commands tuned`, 89);
+    }
+
+    return sending === undefined ? {} : { sending };
+
+  };
+  for (const name of kept) sendingOf(name);
+
   let current = c;
   const composed: { name: string; group: number; map: number }[] = [];
   for (const name of compositionOrder(missing, kept, keys, volumeFrom)) {
@@ -182,6 +197,7 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
       manufacturer, model, name, place: where.place, press: where.press, volumeFrom: volumeFrom.get(name)!,
       // Whether the setup holds no other device, which decides a television's stored Back, `TELEVISION_STORED_UNBOUND`.
       alone: recipe.devices.length === 1,
+      ...sendingOf(name),
     });
     composed.push({ name, group: out.group, map: out.map });
     current = parse(out.bytes);
@@ -197,7 +213,12 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
   for (const one of recipe.favourites ?? []) {
     const device = recipe.devices.find((d) => d.name === one.device);
     if (device === undefined) throw new ComposeError(`favourite channels on ${one.device}, which is no device of the setup`);
-    const out = composeNoScreenFavourites(current, archive, { name: one.device, ...entryOf(device.device), channels: one.channels });
+    const out = composeNoScreenFavourites(current, archive, {
+      name: one.device,
+      ...entryOf(device.device),
+      channels: one.channels,
+      ...sendingOf(one.device),
+    });
     favourites.push(out);
     current = parse(out.bytes);
   }
@@ -330,8 +351,11 @@ function activityOf(recipe: Recipe): { devices: NoScreenActivityDevice[]; channe
   return {
     devices: activity.devices.map((one) => {
       if (one.input === undefined) return { name: one.device };
-      const { manufacturer, model } = entryOf(recipe.devices.find((device) => device.name === one.device)!.device);
-      return { name: one.device, input: one.input, manufacturer, model };
+      const device = recipe.devices.find((each) => each.name === one.device)!;
+      const { manufacturer, model } = entryOf(device.device);
+      // The device's tuning, R89, so an input command's copy carries the count its own record does.
+      const sending = commandSendingOf(device);
+      return { name: one.device, input: one.input, manufacturer, model, ...(sending === undefined ? {} : { sending }) };
     }),
     channel: channel[0]!.device,
   };

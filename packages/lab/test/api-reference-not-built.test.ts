@@ -216,6 +216,16 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
     names: ['buildFromRecipe'],
     why: 'a key\'s choice on the Harmony 300 and 350, whose composer builds none',
   },
+  [keyOf('packages/config/src/shared/setup.ts', 'composeSetupParts')]: {
+    names: ['buildFromRecipe'],
+    why: 'how a command is sent, on a device the setup keeps from the configuration it is composed onto, whose records '
+      + 'are carried over rather than built',
+  },
+  [keyOf('packages/config/src/families/harmony-300-350/setup.ts', 'sendingOf')]: {
+    names: ['buildFromRecipe'],
+    why: 'how a command is sent, on a Harmony 300 or 350 device the setup keeps rather than composes, whose records '
+      + 'are carried over rather than built',
+  },
   [keyOf('packages/config/src/families/harmony-touch/recipemaps.ts', 'stepOf')]: {
     names: ['buildFromRecipe'],
     why: 'a sequence as a step of a Harmony Touch activity\'s start or end',
@@ -374,15 +384,15 @@ test('the sites, the names they reach and the table are exactly these, so a chan
     .map((one) => one.shown)
     .sort();
 
-  // 28: the build's three sites among them, the third our record on a model none of whose firmware builds is read
-  // for one.
-  assert.equal(sites.length, 28);
+  // 30: the build's three sites among them, the third our record on a model none of whose firmware builds is read
+  // for one, and the two that refuse how a command is sent on a device kept rather than composed.
+  assert.equal(sites.length, 30);
   assert.deepEqual(direct, [
     'recipe.favourites', 'recipe.setActivity', 'recipe.setFavourites', 'recipe.setKey',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
   ]);
   assert.deepEqual([...internal].sort(), Object.keys(BENEATH).sort());
-  assert.equal(Object.keys(BENEATH).length, 10);
+  assert.equal(Object.keys(BENEATH).length, 12);
   // Every name a stranger reads "Not built yet" under: the nine with a site of their own and the eleven more only a
   // row reaches, the build and ten of the toolkit's.
   assert.deepEqual(claiming, [

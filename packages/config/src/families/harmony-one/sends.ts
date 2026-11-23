@@ -16,6 +16,7 @@
  * shared module tests a trait, `sendPrelude`, to build or match this shape itself.
  */
 import type { DeviceSends, ListBody, SendList, SendShape } from '../family.ts';
+import type { RecipeSendingValue } from '../../recipe/recipe.ts';
 import type { Container, Instruction } from '../../container/gspm.ts';
 import { DEVICE_QUANTITY, SEND_INFRARED, stateVariables } from '../../inventory/inventory.ts';
 import { ACTION_LIST_INDEX_OPCODE } from '../../container/sections.ts';
@@ -66,6 +67,18 @@ const pair = (group: number, record: number, amount: number): ListBody =>
   [[(group << 8) | record, SEND_INFRARED], [(group << 8) | amount, DEVICE_QUANTITY]];
 
 /** The One family's send, `Family.sends`. */
+/**
+ * **Which values of how one command is sent this family's build builds**, `Family.buildsSending`: the three the shared
+ * composer of a catalogue device's records takes per command, `CommandSending`, the count, the hold and the lead in,
+ * each a property of the stored code and so of every record built from the command. Every place this family sends a
+ * command from sends one of those records, a sequence included, since its sequences send the record a command's key
+ * sends, `sequenceRecords` below.
+ *
+ * @privateRemarks
+ * R89.
+ */
+export const ONE_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'leadInMs'];
+
 export const ONE_SENDS: SendShape = {
   listsPerSend: 1,
   device: oneDevice,

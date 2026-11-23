@@ -52,7 +52,7 @@
  * Logitech wrote.
  */
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
-import { catalogueDevicePlan } from '../../compose/composecatalogue.ts';
+import { catalogueDevicePlan, type CommandSending } from '../../compose/composecatalogue.ts';
 import { type Container, type Instruction, parse } from '../../container/gspm.ts';
 import { commandIndex, encodeStateRecord, FROM_ANY } from '../../compose/inputs.ts';
 import {
@@ -96,6 +96,12 @@ export interface NoScreenActivityDevice {
   /** The catalogue entry, needed where an input is given, since the inputs are the catalogue's. */
   readonly manufacturer?: string;
   readonly model?: string;
+  /**
+   * How the device's commands are sent where a person tuned them, by command name, `CatalogueDeviceRequest.sending`:
+   * this family builds the count alone, `NO_SCREEN_SENDING`, handed to every plan of the device's records so a copy
+   * made of a command carries the count its own record does. R89.
+   */
+  readonly sending?: Readonly<Record<string, CommandSending>>;
 }
 
 export interface NoScreenActivityRequest {
@@ -146,6 +152,7 @@ function inputOf(c: Container, archive: CatalogueSource, device: NoScreenActivit
   }
   const planned = catalogueDevicePlan(c, archive, {
     manufacturer: device.manufacturer, model: device.model, label: device.name, full: true, inputs: true,
+    ...(device.sending === undefined ? {} : { sending: device.sending }),
   });
   const input = planned.plan?.input;
   if (input === undefined) throw new ComposeError(`${device.manufacturer} ${device.model} has no input to choose`);
@@ -261,6 +268,7 @@ export function composeNoScreenActivity(c: Container, archive: CatalogueSource, 
     if (one.plan.kind !== 'sends') continue;
     const planned = catalogueDevicePlan(current, archive, {
       manufacturer: one.device.manufacturer!, model: one.device.model!, label: one.device.name, full: true, inputs: true,
+      ...(one.device.sending === undefined ? {} : { sending: one.device.sending }),
     });
     const commands = one.plan.commands.map((name) => planned.device.commands[commandIndex(planned.commandNames, name)]!);
     const codes: number[] = [];

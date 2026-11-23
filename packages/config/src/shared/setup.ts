@@ -7,8 +7,8 @@
  * activity keys and the delays.
  */
 import {
-  type BuildRefusal, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeSequenceStep, type RecipeTarget,
-  recipeTarget, recipeToBuild, type StatedKey, statedKeys,
+  type BuildRefusal, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeSending, type RecipeSequenceStep,
+  type RecipeTarget, recipeTarget, recipeToBuild, SENDING_VALUES, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
 import { buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
 import { saveEdits } from '../edit/edit.ts';
@@ -36,8 +36,8 @@ import {
   activityFromRoles, activityKeysFromRoles, activityScreenRows, deviceKeypadLists, type ActivityDevice,
 } from '../compose/activityroles.ts';
 import {
-  composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs, type ComposedCatalogueDevice,
-  type ComposedDonorInfrared, composedCommandList, catalogueCommandsCarried, catalogueScreenCommands,
+  catalogueSendingRefusal, type CommandSending, composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs,
+  type ComposedCatalogueDevice, type ComposedDonorInfrared, composedCommandList, catalogueCommandsCarried, catalogueScreenCommands,
 } from '../compose/composecatalogue.ts';
 import type { HardKey } from '../compose/devicemode.ts';
 import { ArchiveError } from '../catalogue/archive.ts';
@@ -184,6 +184,16 @@ export function composeSetupParts(
   )[0];
   if (offScreen !== undefined) throw new AssemblyError(offScreen.message);
 
+  // 1b'. How a command is sent, R89, is built on a device composed here, where every record of its commands is built
+  //      with it; a donor's device keeps the donor's records, or is given the catalogue's matched to the donor's
+  //      by their codes, so a tuning of one of its commands is not built rather than left out.
+  for (const wanted of setup.devices) {
+    const tuned = Object.entries(wanted.commands ?? {}).find((entry) => entry[1].sending !== undefined);
+    if (tuned !== undefined && labelOf(wanted.name) !== undefined) {
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s command ${tuned[0]}, tuned`, 89);
+    }
+  }
+
   // 1c. The donor's devices given the catalogue's infrared records, where the caller asks: before anything below
   //     reads a record, so the donor inputs' matching at 2b finds the composed ones.
   const donorInfrared: DonorInfrared[] = [];
@@ -220,7 +230,9 @@ export function composeSetupParts(
     const requests = missingDevices.map((one) => {
       const [manufacturer, model] = one.device.split('/');
       if (manufacturer === undefined || model === undefined) throw new AssemblyError(`${one.name}'s device is not <manufacturer>/<model>`);
-      return { manufacturer, model, label: one.name, full: true, inputs: true };
+      // A person's tuning of its commands, R89, which the composer puts on every record built from each.
+      const sending = commandSendingOf(one);
+      return { manufacturer, model, label: one.name, full: true, inputs: true, ...(sending === undefined ? {} : { sending }) };
     });
     let result;
     try {
@@ -602,6 +614,196 @@ export function sequenceRefusals(recipe: Recipe, sends: SendShape): BuildRefusal
   }
 
   return refused;
+
+}
+
+/** A millisecond in the unit a block's durations are stored in, microseconds, `reference/config-format/infrared-records.md`. */
+const MICROSECONDS_PER_MILLISECOND = 1000;
+
+/**
+ * Why a lead in of `ms` milliseconds cannot be stored, or undefined where it can: a block's durations are whole
+ * microseconds, so a lead in has to be one, and anything finer, a lead in shorter than one microsecond among it, is a
+ * time no word holds. Any whole number of microseconds is spelt, over as many words as it needs, `compiledBlockWords`.
+ */
+function leadInRefusal(ms: number): string | undefined {
+  return leadInMicroseconds(ms) === undefined
+    ? `a lead in of ${ms} ms is not a whole number of microseconds, the unit a block's durations are stored in`
+    : undefined;
+}
+
+/**
+ * A lead in of `ms` milliseconds in whole microseconds, or undefined where it is none. A millisecond written with
+ * decimals is a binary fraction, 12.345 times 1000 being a hair over 12345, so a product within a millionth of a whole
+ * number is that number.
+ */
+function leadInMicroseconds(ms: number): number | undefined {
+  const us = ms * MICROSECONDS_PER_MILLISECOND;
+  const whole = Math.round(us);
+
+  return Math.abs(us - whole) < 1e-6 ? whole : undefined;
+
+}
+
+/**
+ * **A device's tuning of how its commands are sent as the composer takes it**, `CommandSending` by the catalogue's
+ * name of the command, from the document's `RecipeSending`: the count and the hold as they are, the lead in in the
+ * microseconds a block stores. Undefined where the device tunes nothing. The two values no composer takes, how long a
+ * held key waits and how fast it repeats, are not carried, since every build's guard refuses a document stating them
+ * first, `VERSION_TWO`; a lead in no word can hold is refused here in the words the check lists it with,
+ * `commandSendingRefusals`, which a build asks before this.
+ *
+ * @privateRemarks
+ * R89.
+ */
+export function commandSendingOf(device: RecipeDevice): Readonly<Record<string, CommandSending>> | undefined {
+
+  const tuned = Object
+    .entries(device.commands ?? {})
+    .filter((entry) => entry[1].sending !== undefined);
+  if (tuned.length === 0) return undefined;
+
+  const out: Record<string, CommandSending> = {};
+  for (const [name, command] of tuned) {
+    const sending = command.sending!;
+    const why = sending.leadInMs === undefined ? undefined : leadInRefusal(sending.leadInMs);
+    if (why !== undefined) throw new ComposeError(`the device ${device.name}'s command ${name} cannot be sent as stated: ${why}`);
+    out[name] = {
+      ...(sending.copies === undefined ? {} : { copies: sending.copies }),
+      ...(sending.holdMs === undefined ? {} : { holdMs: sending.holdMs }),
+      ...(sending.leadInMs === undefined ? {} : { leadInUs: leadInMicroseconds(sending.leadInMs)! }),
+    };
+  }
+
+  return out;
+
+}
+
+/**
+ * **What a build from a document refuses about how a command is sent**, one refusal per command, in the words the build
+ * refuses it with before anything is composed and `check` lists it with, R89, for the values `family` builds,
+ * `Family.buildsSending`; a value it does not build is the guard's to refuse, `VERSION_TWO`:
+ *
+ * - a lead in no word can hold, a part of a microsecond, `leadInRefusal`;
+ * - a value the composer cannot build on that command's code, by the composer's own derivation,
+ *   `catalogueSendingRefusal`: a count the code's definition and the row's block disagree about, a hold shorter than one
+ *   press or on a family with no stated segment lengths, and a command the device does not have or cannot send;
+ * - a lead in on a command a sequence sends, where the family's sequences send a command as its one block copy,
+ *   `SendShape.sequenceRecords`, the Harmony 600, 650 and 700's: a copy is the record's first block less its opening
+ *   silence, section 349, so the lead in would not reach the sequence. A step written by a device's key rather than a
+ *   command names no command, so a lead in on any command of that device is refused there, which may refuse one the key
+ *   does not send rather than send one without its lead in.
+ *
+ * Says nothing of a device it cannot read, one `catalogue` does not hold or one with no catalogue at all, since the
+ * build refuses on the missing source first. Only the person can settle any of them, by another value or none.
+ * `family` is what the family states, the values it builds and its sends, handed over by its own `fromRecipe` and its
+ * `buildRefusals` alike, so the two ask one statement.
+ *
+ * @privateRemarks
+ * R89; R78.
+ */
+export function commandSendingRefusals(
+  recipe: Recipe,
+  catalogue: CatalogueSource | undefined,
+  family: Pick<Family, 'buildsSending' | 'sends'>,
+): BuildRefusal[] {
+
+  const refused: BuildRefusal[] = [];
+
+  for (const device of recipe.devices) {
+    for (const [name, command] of Object.entries(device.commands ?? {})) {
+
+      const sending = command.sending;
+      if (sending === undefined) continue;
+      // Only what the family builds; a value it does not is listed by the guard, as not built.
+      const built: RecipeSending = Object.fromEntries(SENDING_VALUES
+        .filter((one) => sending[one] !== undefined && (family.buildsSending ?? []).includes(one))
+        .map((one) => [one, sending[one]]));
+      if (Object.keys(built).length === 0) continue;
+
+      const say = (why: string, code: BuildRefusal['code']): void => {
+        refused.push({
+          owner: { device: device.name },
+          code,
+          message: `the device ${device.name}'s command ${name} cannot be sent as stated: ${why}`,
+        });
+      };
+
+      const lead = built.leadInMs === undefined ? undefined : leadInRefusal(built.leadInMs);
+      if (lead !== undefined) {
+        say(lead, 'invalid');
+        continue;
+      }
+
+      const why = sendingOnTheCode(device, name, built, catalogue);
+      if (why !== undefined) {
+        say(why, 'invalid');
+        continue;
+      }
+
+      if (built.leadInMs !== undefined && family.sends.sequenceRecords === 'copy') {
+        const sequence = sequenceSending(recipe, device.name, name);
+        if (sequence !== undefined) {
+          say(`${sequence} on a ${recipe.model.name}, which sends a command in a sequence as its copy with no silence in front, so its `
+            + `lead in of ${built.leadInMs} ms would not reach the sequence`, 'not-on-this-model');
+        }
+      }
+
+    }
+  }
+
+  return refused;
+
+}
+
+/**
+ * The composer's judgement of a tuning on the device's code, `catalogueSendingRefusal`, or undefined where it builds or
+ * where the device cannot be read, which the build refuses on first.
+ */
+function sendingOnTheCode(
+  device: RecipeDevice,
+  name: string,
+  built: RecipeSending,
+  catalogue: CatalogueSource | undefined,
+): string | undefined {
+
+  const at = device.device.indexOf('/');
+  if (catalogue === undefined || at <= 0) return undefined;
+
+  const composed = commandSendingOf({ ...device, commands: { [name]: { sending: built } } })?.[name];
+  if (composed === undefined) return undefined;
+  try {
+    return catalogueSendingRefusal(catalogue, { manufacturer: device.device.slice(0, at), model: device.device.slice(at + 1) }, name, composed);
+  } catch (error) {
+    if (error instanceof ArchiveError) return undefined;
+    throw error;
+  }
+
+}
+
+/**
+ * The first sequence a build composes that sends the device's command, as "activity A's sequence S", or undefined: the
+ * sequences each screen entry and each activity's key runs, `sequenceNamed`, whose steps name the command, or name a key
+ * of the device, which names no command.
+ */
+function sequenceSending(recipe: Recipe, device: string, command: string): string | undefined {
+
+  for (const activity of recipe.activities) {
+
+    const named = [
+      ...(activity.screen ?? []).flatMap((item) => ('sequence' in item ? [item.sequence] : [])),
+      ...statedKeys(recipe)
+        .filter((one) => one.owner === 'activity' && one.name === activity.name)
+        .flatMap((one) => ('sequence' in one.key.action ? [one.key.action.sequence] : [])),
+    ];
+    for (const name of new Set(named)) {
+      const steps = sequenceNamed(activity, name) ?? [];
+      const sends = steps.some((step) => 'device' in step && step.device === device && (!('command' in step) || step.command === command));
+      if (sends) return `activity ${activity.name}'s sequence ${name} sends it`;
+    }
+
+  }
+
+  return undefined;
 
 }
 

@@ -239,27 +239,36 @@ export function sameTrain(a: readonly Pulse[], b: readonly Pulse[]): boolean {
  */
 function tableBlocksAtDeviceCount(
   keycode: string, read: StatedCode, press: PressRepeats, protocols: ReadonlyMap<string, ArchiveProtocol>,
-  toggleFlipped: boolean,
+  toggleFlipped: boolean, copies: number | undefined,
 ): StatedBlocks | { readonly refusal: string } | undefined {
+
   const family = read.family;
   const protocol = protocols.get(family);
-  if (protocol === undefined || protocol.pressMinimumRepeats !== null) return undefined;
-  if ('refusal' in press) return undefined;
-  const tabled = TABLE_PRESS_REPEATS.get(family);
+  // A person's count stands over the device's and the family's alike, `catalogueCommandBlocks`, so a family stating
+  // its own count is built at the person's where the two differ; without one, such a family keeps its row's block.
+  if (protocol === undefined) {
+    return copies === undefined ? undefined : { refusal: `the archive holds no definition of ${family}, so a press of ${copies} cannot be built` };
+  }
+  if (copies === undefined && protocol.pressMinimumRepeats !== null) return undefined;
+  const count = copies ?? ('refusal' in press ? undefined : press.repeats);
+  if (count === undefined) return undefined;
+  const tabled = protocol.pressMinimumRepeats ?? TABLE_PRESS_REPEATS.get(family);
   if (tabled === undefined) {
     return { refusal: `the rhythm table's count for ${family} has not been read, so its block's count is not known` };
   }
-  if (tabled === press.repeats) return undefined;
+  if (tabled === count) return undefined;
   const table = blockOfStatedCode(read, undefined, 'once');
   const atTable = waveformOfArchiveCommand(protocol, keycode, { repeats: tabled, asStored: true });
   if (table !== undefined && !('refusal' in atTable)
     && trimmedTrain(table).length !== trimmedTrain(atTable.once).length) {
     return {
       refusal: `the rhythm table's block for this code and the definition at the table's ${tabled} send `
-        + 'different numbers of frames, so how many a press sends at the device\'s count is not known',
+        + `different numbers of frames, so how many a press sends at ${copies === undefined ? 'the device\'s count' : `a count of ${copies}`} is not known`,
     };
   }
-  return blocksAtDeviceCount(protocol, keycode, press.repeats, toggleFlipped);
+
+  return blocksAtDeviceCount(protocol, keycode, count, toggleFlipped);
+
 }
 
 /** A command's blocks from its family's definition at the device's count, or why there are none. */
@@ -313,12 +322,22 @@ function definitionKeepsTheRow(protocol: ArchiveProtocol, keycode: string, read:
  *
  * `toggleFlipped` gives the same command's blocks with its toggle bit flipped, by the same route: what a
  * record's second pointer group holds, `catalogueToggledCode`.
+ *
+ * **`copies` is a person's count for this one command**, `RecipeSending.copies`, R89: how many times one press sends
+ * the code, which is the count this function already takes, the device's, and the family's where its definition
+ * states one. Given, it stands over both, on every route below: a code the row's block is at that count keeps the
+ * row's block, and any other is built from the definition at the person's count, both blocks, as a device's count is,
+ * section 348. So the person's count enters exactly where the catalogue's does, and where the catalogue's count would
+ * not have been the device's, a family stating its own, the person's still is. `reference/infrared/sending.md`, "How
+ * many times a press sends a code". Where it cannot be built the answer is a refusal, which a caller holding a
+ * person's count refuses with rather than leaving the command out.
  */
 export function catalogueCommandBlocks(
   keycode: string, press: PressRepeats, protocols: ReadonlyMap<string, ArchiveProtocol>,
-  options: { readonly toggleFlipped?: boolean } = {},
+  options: { readonly toggleFlipped?: boolean; readonly copies?: number } = {},
 ): StatedBlocks | { readonly refusal: string } | undefined {
   const toggleFlipped = options.toggleFlipped === true;
+  const { copies } = options;
   const read = catalogueCode(keycode, protocols);
   if (read === undefined) return { refusal: 'our keycode reader declines the code' };
   // **The table's whole block is for a code its family's name reads as well**, section 359. Every row was
@@ -349,7 +368,7 @@ export function catalogueCommandBlocks(
   const own = catalogueProtocol(keycode, protocols);
   const rerouted = byTable && (namesReleaseGroup(keycode) || wholeRecord) && own !== undefined
     && definitionKeepsTheRow(own, keycode, read);
-  if (byTable && !rerouted) return tableBlocksAtDeviceCount(keycode, read, press, protocols, toggleFlipped);
+  if (byTable && !rerouted) return tableBlocksAtDeviceCount(keycode, read, press, protocols, toggleFlipped, copies);
   if (entry === undefined) return { refusal: `no rhythm for ${read.family}` };
   // **A rerouted code keeps the count the row's block carried** where the device's would not be used for
   // it, as `tableBlocksAtDeviceCount` does: a family stating its own count is built at that count whatever
@@ -358,7 +377,7 @@ export function catalogueCommandBlocks(
   // be refused on such a device. A code the table did not compose takes the device's count as before, so what
   // that route refuses stays refused.
   if (rerouted) {
-    const count = own!.pressMinimumRepeats ?? ('refusal' in press ? TABLE_PRESS_REPEATS.get(read.family) : press.repeats);
+    const count = copies ?? own!.pressMinimumRepeats ?? ('refusal' in press ? TABLE_PRESS_REPEATS.get(read.family) : press.repeats);
     if (count !== undefined) return blocksAtDeviceCount(own!, keycode, count, toggleFlipped);
   }
   // **A code the name reads and the family's whole block does not take goes to the definition too**,
@@ -371,10 +390,18 @@ export function catalogueCommandBlocks(
   // the four rows do take, the definition at the row's count sends the row's own train on 4797 of 4834; and
   // Logitech's compiles of the two catalogue devices here holding such a code, a Pioneer receiver and a
   // Philips television on a Harmony One, hold the definition's block word for word.
-  if ('refusal' in press) return press;
+  // A person's count needs no device's, so the device's refusal does not stop it.
+  let count = copies;
+  if (count === undefined) {
+    if ('refusal' in press) return press;
+    count = press.repeats;
+  }
+
   const protocol = catalogueProtocol(keycode, protocols);
   if (protocol === undefined) return { refusal: `the archive holds no definition of ${read.family}` };
-  return blocksAtDeviceCount(protocol, keycode, press.repeats, toggleFlipped);
+
+  return blocksAtDeviceCount(protocol, keycode, count, toggleFlipped);
+
 }
 
 /**
@@ -387,16 +414,23 @@ export function catalogueCommandBlocks(
  * record holds two groups and the second is the first with the toggle bit flipped, in its first and held
  * blocks; none in the lab has a tail. The first is the code as the catalogue states it, which a code stating its toggle bit set shows,
  * `withToggleFlipped` in `archive.ts`. The firmware alternates the two per device, section 365.
+ *
+ * `copies` is a person's count for the command, as `catalogueCommandBlocks` takes it, so both groups of a record are
+ * built at the one count.
  */
 export function catalogueToggledCode(
   keycode: string, press: PressRepeats, protocols: ReadonlyMap<string, ArchiveProtocol>,
+  options: { readonly copies?: number } = {},
 ): ToggledCode | { readonly refusal: string } | undefined {
   const protocol = catalogueProtocol(keycode, protocols);
   const read = catalogueCode(keycode, protocols);
   if (protocol === undefined || read === undefined) return undefined;
   const frames = withToggleFlipped(protocol, read.frames);
   if (frames === undefined) return undefined;
-  const blocks = catalogueCommandBlocks(keycode, press, protocols, { toggleFlipped: true });
+  const blocks = catalogueCommandBlocks(keycode, press, protocols, {
+    toggleFlipped: true,
+    ...(options.copies === undefined ? {} : { copies: options.copies }),
+  });
   if (blocks !== undefined && 'refusal' in blocks) return blocks;
   return { read: { ...read, frames }, ...(blocks === undefined ? {} : { blocks }) };
 }

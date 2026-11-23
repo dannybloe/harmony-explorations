@@ -30,8 +30,9 @@
  *
  * **Which build reads which field is one table**, `VERSION_TWO`: each part of a field says which kinds of family read
  * it, so the reader, the guard of every build and the toolkit's check all answer from it. The Harmony Touch's build
- * reads most of them, its documents being made from them; the compiled families' builds read none yet but the remote's
- * settings, which the Harmony One's and the Harmony 600, 650 and 700's read, and the two every build reads.
+ * reads most of them, its documents being made from them; the compiled families' builds read few yet: the remote's
+ * settings and an activity's own sequences, which the Harmony One's and the Harmony 600, 650 and 700's read, the values
+ * of how a command is sent each family states it builds, and the two every build reads.
  *
  * **A document with a Harmony Touch's own block, `touch`, the earlier form, is refused**, naming the converter that
  * writes it in this shape, `harmonyTouch.describeTouchDocument` on the codec's `./build`. That form is read only by the
@@ -51,7 +52,7 @@ import type { Pulse } from '../infrared/irframe.ts';
 import { notBuilt } from '../support/contract.ts';
 import type { DocumentFamily } from '../families/document.ts';
 import type { Family } from '../families/family.ts';
-import { buildsSequences, chooseByModel, NoFamilyError, type ModelChoice } from '../families/registry.ts';
+import { buildsSending, buildsSequences, chooseByModel, NoFamilyError, type ModelChoice } from '../families/registry.ts';
 
 // Logitech's name for a model record, which the registry holds since it chooses by model, plan 013; exported here as
 // it was, for the callers that took it from the recipe.
@@ -180,8 +181,9 @@ export interface RecipeDevice {
   readonly screen?: readonly RecipeScreenCommand[];
   /**
    * A person's changes to single commands of the device, by command name: a code replacing the definition's,
-   * the sending part, which is room only: nothing builds it yet, and a command of the definition taken away. Kept apart
-   * from `definition` for the same reason as `timing`, so the definition stays as it came. Version 2.
+   * how it is sent, `RecipeSending`, built value by value where the model's family builds it, and a command of the
+   * definition taken away. Kept apart from `definition` for the same reason as `timing`, so the definition stays as
+   * it came. Version 2.
    *
    * @privateRemarks
    * R19.
@@ -208,8 +210,14 @@ export type RecipeCommandCode = { readonly keycode: string } | { readonly learne
  * start: how many times one press sends the code, `copies`; how long one press holds it, `holdMs`; how long a held key
  * waits before it repeats, `heldDelayMs`; and how fast it then repeats, `heldPaceMs`. Beside them the silence before the
  * first block, `leadInMs`, the lead in the compiled families' composers already take per command. Every time is in
- * milliseconds. A member left out is what the code and the catalogue state. **Room only**: the place is in the
- * document so its shape does not move again, and no build reads it.
+ * milliseconds. A member left out is what the code and the catalogue state.
+ *
+ * **Which builds read which value is told per value by the model's family**, `buildsSending`: a compiled family
+ * hands the values its composer takes per command, the count, the hold and the lead in, to the composer of the
+ * device's records, so each lands on every record built from the command, its own, a power step and an input step
+ * sending it. How long a held key waits before it repeats and how fast it then repeats are the length of the record's
+ * first block and of its held block, `reference/config-format/infrared-records.md`, "Once, held and tail", for which
+ * no composer takes a value, so no build reads them yet and every build refuses a document stating one.
  *
  * @privateRemarks
  * R89; decision 49.
@@ -226,6 +234,12 @@ export interface RecipeSending {
   /** The silence before the first block, in milliseconds. */
   readonly leadInMs?: number;
 }
+
+/** One of the values of `RecipeSending`, by its member's name: what a family states it builds, `Family.buildsSending`. */
+export type RecipeSendingValue = keyof RecipeSending;
+
+/** The values of `RecipeSending`, in the order the reader reads them and a refusal lists them. */
+export const SENDING_VALUES: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs'];
 
 /**
  * One command a person changed, `RecipeDevice.commands`: a code of its own, how it is sent, or both; or, for a command
@@ -477,6 +491,25 @@ function sequencesReadBy(model: RecipeModel): readonly BuildKind[] {
   }
 }
 
+/**
+ * **Who reads one value of a command's sending**, `RecipeSending`: the build of a model whose compiled family builds
+ * that value, `buildsSending`, and no other, so a value is refused per value where its family does not build it, and
+ * by every build of a model no family serves. Told by the family and not by its kind, as the settings are.
+ *
+ * @privateRemarks
+ * R89.
+ */
+function sendingReadBy(model: RecipeModel, value: RecipeSendingValue): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsSending(family, value) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
 /** A field stated whole: one part, what it is called, what it waits on and who reads it. */
 const entire = (what: string, requirement: number | 'none', readBy?: readonly BuildKind[]) =>
   (): readonly VersionTwoPart[] => [{ what, requirement, ...(readBy === undefined ? {} : { readBy }) }];
@@ -518,9 +551,10 @@ const extraSteps = (which: string) => (value: unknown): VersionTwoPart[] => {
  * The compiled families' builds read none of it yet, but for the two every build reads, decision 44: an activity
  * switched off, R92, which `takingPart` reads before any family builds, and an activity's mark of needing attention,
  * R93, which changes no build; the remote's settings, which the build of a model whose family states them reads,
- * the Harmony One's and the Harmony 600, 650 and 700's among the compiled, `settingsReadBy`; and an activity's own
+ * the Harmony One's and the Harmony 600, 650 and 700's among the compiled, `settingsReadBy`; an activity's own
  * sequences with a screen entry naming one, which the build of a model whose family builds them reads, the same two
- * families', `sequencesReadBy`.
+ * families', `sequencesReadBy`; and each value of how a command is sent, read by the build of a model whose family
+ * states it builds that value, `sendingReadBy`.
  */
 /**
  * **The language a document is in where it states none**, English: the language every build writes the remote's fixed
@@ -578,11 +612,15 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   { owner: 'device', member: 'screen', requirements: [35], parts: entire('screen', 35, DOCUMENTS) },
   {
     // A command taken away waits on R19 with a command's code: no build leaves a command of the definition out yet,
-    // so every build refuses a document taking one away rather than send it.
+    // so every build refuses a document taking one away rather than send it. How a command is sent is one part per
+    // value stated, each read by the build of a model whose family builds that value, `sendingReadBy`, so a refusal
+    // names the value a family does not build.
     owner: 'device', member: 'commands', requirements: [19, 89],
-    parts: (value) => Object.entries(value as Readonly<Record<string, RecipeCommand>>).flatMap(([name, command]) => [
+    parts: (value, model) => Object.entries(value as Readonly<Record<string, RecipeCommand>>).flatMap(([name, command]) => [
       ...(command.code === undefined ? [] : [{ what: `command ${name}'s code`, requirement: 19 }]),
-      ...(command.sending === undefined ? [] : [{ what: `command ${name}'s sending`, requirement: 89 }]),
+      ...SENDING_VALUES
+        .filter((one) => command.sending?.[one] !== undefined)
+        .map((one) => ({ what: `command ${name}'s ${one}`, requirement: 89, readBy: sendingReadBy(model, one) })),
       ...(command.removed === true ? [{ what: `command ${name}, taken away`, requirement: 19 }] : []),
     ]),
   },

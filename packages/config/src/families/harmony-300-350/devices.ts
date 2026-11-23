@@ -47,7 +47,7 @@
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { stateVariableSite } from '../../container/actions.ts';
 import { u8, u16 } from '../../support/bytes.ts';
-import { catalogueDevicePlan } from '../../compose/composecatalogue.ts';
+import { catalogueDevicePlan, type CommandSending } from '../../compose/composecatalogue.ts';
 import { Writer } from '../../container/emit.ts';
 import { type Container, type Instruction, parse } from '../../container/gspm.ts';
 import { irGroups } from '../../infrared/ir.ts';
@@ -123,6 +123,12 @@ export interface NoScreenDeviceRequest {
    * not given, the case of every setup but that one.
    */
   readonly alone?: boolean;
+  /**
+   * How the device's commands are sent where a person tuned them, by command name, `CatalogueDeviceRequest.sending`:
+   * this family builds the count alone, `NO_SCREEN_SENDING`, handed to every plan of the device's records so a copy
+   * made of a command carries the count its own record does. R89.
+   */
+  readonly sending?: Readonly<Record<string, CommandSending>>;
 }
 
 export interface ComposedNoScreenDevice {
@@ -452,7 +458,15 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
   // Logitech's compile stores them, `keys.ts`.
   const planned = catalogueDevicePlan(c, archive, {
     manufacturer: request.manufacturer, model: request.model, label, full: true,
+    ...(request.sending === undefined ? {} : { sending: request.sending }),
   });
+  // The device as the copies below plan it again, with the same tuning.
+  const digitDevice = {
+    name: label,
+    manufacturer: request.manufacturer,
+    model: request.model,
+    ...(request.sending === undefined ? {} : { sending: request.sending }),
+  };
   const bound = planned.layout?.keys;
   if (bound === undefined) throw new ComposeError('the family states no key table');
   const type = planned.entry.deviceType;
@@ -629,7 +643,7 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
   let digitCopies = 0;
   const digitNames = Array.from({ length: 10 }, (_, d) => String(d));
   if (copies && digitNames.every((name) => planned.wanted.includes(name))) {
-    const made = deviceDigitLists(current, archive, { name: label, manufacturer: request.manufacturer, model: request.model }, group);
+    const made = deviceDigitLists(current, archive, digitDevice, group);
     current = made.container;
     digitCopies = made.copiesAdded;
   }
@@ -640,7 +654,7 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
     if (!digitNames.every((name) => planned.wanted.includes(name))) {
       throw new ComposeError(`${request.manufacturer} ${request.model} finishes a channel with ${finish} and has no ten digits, which no compile read shows`);
     }
-    current = deviceCopyLists(current, archive, { name: label, manufacturer: request.manufacturer, model: request.model }, group, [finish],
+    current = deviceCopyLists(current, archive, digitDevice, group, [finish],
       'the channel tuning\'s finish').container;
   }
 

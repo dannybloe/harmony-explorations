@@ -3020,8 +3020,9 @@ interface RecipeDevice {
   readonly screen?: readonly RecipeScreenCommand[];
   /**
    * A person's changes to single commands of the device, by command name: a code replacing the definition's,
-   * the sending part, which is room only: nothing builds it yet, and a command of the definition taken away. Kept apart
-   * from `definition` for the same reason as `timing`, so the definition stays as it came. Version 2.
+   * how it is sent, `RecipeSending`, built value by value where the model's family builds it, and a command of the
+   * definition taken away. Kept apart from `definition` for the same reason as `timing`, so the definition stays as
+   * it came. Version 2.
    */
   readonly commands?: Readonly<Record<string, RecipeCommand>>;
 }
@@ -3202,8 +3203,14 @@ person tunes**, each on the command and used wherever the command is sent, a key
 start: how many times one press sends the code, `copies`; how long one press holds it, `holdMs`; how long a held key
 waits before it repeats, `heldDelayMs`; and how fast it then repeats, `heldPaceMs`. Beside them the silence before the
 first block, `leadInMs`, the lead in the compiled families' composers already take per command. Every time is in
-milliseconds. A member left out is what the code and the catalogue state. **Room only**: the place is in the
-document so its shape does not move again, and no build reads it.
+milliseconds. A member left out is what the code and the catalogue state.
+
+**Which builds read which value is told per value by the model's family**, `buildsSending`: a compiled family
+hands the values its composer takes per command, the count, the hold and the lead in, to the composer of the
+device's records, so each lands on every record built from the command, its own, a power step and an input step
+sending it. How long a held key waits before it repeats and how fast it then repeats are the length of the record's
+first block and of its held block, [`reference/config-format/infrared-records.md`](../../config-format/infrared-records.md), "Once, held and tail", for which
+no composer takes a value, so no build reads them yet and every build refuses a document stating one.
 
 ### `RecipeSequence`
 

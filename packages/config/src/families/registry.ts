@@ -25,6 +25,7 @@
  */
 import { MODELS_BY_SKIN, modelForSkin, type Model } from '@freeharmony-sdk/base/models';
 import type { Container } from '../container/gspm.ts';
+import type { RecipeSendingValue } from '../recipe/recipe.ts';
 import { ComposeError } from '../shared/core.ts';
 import { HARMONY_TOUCH_FAMILY } from './harmony-touch/family.ts';
 import type { DocumentFamily } from './document.ts';
@@ -72,6 +73,19 @@ export function buildsFromRecipe(family: AnyFamily): boolean {
  */
 export function buildsSequences(family: AnyFamily): boolean {
   return family.kind === 'document' || family.buildsSequences === true;
+}
+
+/**
+ * Whether a family's build from a recipe builds `value` of a person's tuning of how one command is sent, version 2's
+ * `RecipeSending`: a compiled family's where it states the value, `Family.buildsSending`, and no document family's,
+ * since the Harmony Touch's composer writes nothing of how one command is sent. The one place the question is answered,
+ * so the reader's table of who reads what, `VERSION_TWO`, and every build's guard over it cannot come apart.
+ *
+ * @privateRemarks
+ * R89.
+ */
+export function buildsSending(family: AnyFamily, value: RecipeSendingValue): boolean {
+  return family.kind === 'compiled' && (family.buildsSending ?? []).includes(value);
 }
 
 /**

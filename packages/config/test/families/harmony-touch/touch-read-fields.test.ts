@@ -130,7 +130,7 @@ const CASES: Case[] = [
     where: 'the device KPN\'s channel tuning', change: (d) => { device(d, 'KPN').channelTuning = { [name]: value }; },
   })),
   { row: 'device screen', label: 'a device screen of one entry', expect: 'read', where: 'the device Blu-ray\'s screen', change: (d) => { device(d, 'Blu-ray').screen = [{ device: 'Blu-ray', command: 'Stop' }]; } },
-  { row: 'device commands', label: 'a command\'s own sending', expect: 'not read', where: 'the device Blu-ray\'s command Stop\'s sending', change: (d) => { device(d, 'Blu-ray').commands = { Stop: { sending: { copies: 5 } } }; } },
+  { row: 'device commands', label: 'a command\'s own sending', expect: 'not read', where: 'the device Blu-ray\'s command Stop\'s copies', change: (d) => { device(d, 'Blu-ray').commands = { Stop: { sending: { copies: 5 } } }; } },
   {
     // A command of the definition taken away: no build reads the mark yet, so a build that took no notice of it would
     // still send the command the person took away.
