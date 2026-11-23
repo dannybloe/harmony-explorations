@@ -427,11 +427,14 @@ export function devices(c: Container): Device[] {
  * `on arch 9 and arch 14 the device names its own mode` in `packages/config/test/inventory/inventory.test.ts`; of those 31,
  * one has a device mode of one page, and that mode is titled.
  *
- * Arch 12 (Harmony One) draws no title, 0 of 7 by section 126's count, and is deliberately not entered: no device
- * of the corpus reaches route three on it, so nothing has shown what entering it would change, and the change is
- * its own decision. Arch 9 (Harmony 525) and arch 14 (Harmony 600, 650 and 700) draw the title, 17 of 17.
+ * **Arch 12 (Harmony One) does not either**: it draws no title, 0 of 7 by section 126's count. No device of
+ * Logitech's compiles reaches route three on it, but a build of ours does: a device composed with no power to switch
+ * and no input has no variable to name it, as Logitech's compiles give such a device none, and route three named it
+ * by the first label of its own screen, where the device list names it as Logitech's compiles' are named.
+ * `packages/config/test/recipe/takeoverkept.test.ts` holds that case. Arch 9 (Harmony 525) and arch 14 (Harmony 600,
+ * 650 and 700) draw the title, 17 of 17.
  */
-const DEVICE_MODE_TITLE_ROUTE: PerArchitecture<boolean> = { 8: false };
+const DEVICE_MODE_TITLE_ROUTE: PerArchitecture<boolean> = { 8: false, 12: false };
 
 /**
  * The top row a mode draws, for every mode whose own keys address exactly one device.

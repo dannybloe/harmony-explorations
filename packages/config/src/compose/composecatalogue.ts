@@ -53,7 +53,7 @@ import {
 } from './cataloguecodes.ts';
 import {
   type ComposeCommand, type ComposedDevice, composeDevice, composeDeviceScreen, type ComposedScreen, ComposeError,
-  type ComposePowerStep, type JoinedPowerOff, joinPowerOff,
+  type ComposePowerStep, type ComposeRow, type JoinedPowerOff, joinPowerOff,
 } from './compose.ts';
 import { carriedLayout, deviceModeLayout, type DeviceModeLayout, type HardKey } from './devicemode.ts';
 import { catalogueDevicePower, type CataloguePower } from './devicepower.ts';
@@ -201,13 +201,24 @@ export interface ComposedCatalogueDevice {
   readonly inputs?: ComposedInputs;
   readonly joined?: JoinedPowerOff;
   readonly screen: ComposedScreen;
+  /**
+   * **The screen the device's layout gives it**, each row the label drawn and the list it runs, where a person stated
+   * another, `CatalogueDeviceRequest.screen`, and so the pages hold theirs. What an activity's keypad rule reads of the
+   * device, since an activity is derived from its devices' default maps and never from what a person chose for a device,
+   * `families/maps.ts`. Absent where the pages hold the layout's own.
+   *
+   * @privateRemarks
+   * R35; R77.
+   */
+  readonly layoutScreen?: readonly ComposeRow[];
 }
 
 /** One device's state variables as numbered in the final configuration, read back by name. */
 export interface FinalDeviceVariables {
   readonly label: string;
   readonly identifier?: number;
-  readonly power: number;
+  /** Absent for a device composed with no power to switch, `ComposeDevice.noPower`. */
+  readonly power?: number;
   readonly powerOnDelay?: number;
   readonly interDeviceDelay?: number;
   /** Every variable whose name carries the device's label or identifier, by name. */
@@ -694,7 +705,8 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
     entry, available, driving, wanted, labels, commandNames, leftOut, layout, power, plan,
     device: {
       label, commands: [...commands, ...inputCommands], power: powerIndex,
-      ...(power === undefined ? {} : {
+      // A device with no power has no power variable, `ComposeDevice.noPower`, and so no steps.
+      ...(power === undefined ? {} : power.type === 'none' ? { noPower: true } : {
         powerOn: power.powerOn, powerOff: power.powerOff, interKeyDelay: power.interKeyDelay,
       }),
       ...(powerOnDelay === undefined ? {} : { powerOnDelay }),
@@ -721,7 +733,8 @@ export function composeCatalogueDevice(
   const inputs = plan === undefined ? undefined
     : composeDeviceInputs(current, { device, label, commandNames, driving });
   if (inputs !== undefined) current = parse(inputs.bytes);
-  const joined = request.powerOff === false ? undefined : joinPowerOff(current, device.variable);
+  // A device with no power to switch has no variable to join to the off lists.
+  const joined = request.powerOff === false || device.variable === undefined ? undefined : joinPowerOff(current, device.variable);
   if (joined !== undefined) current = parse(joined.bytes);
 
   // A pad for a power command performs the power action where there is one, rather than the ordinary
@@ -747,9 +760,10 @@ export function composeCatalogueDevice(
     }
     return { label: entry.label ?? entry.command, list };
   });
-  const rows = stated ?? (whole === undefined
+  const layoutRows = whole === undefined
     ? labels.map((name, k) => ({ label: name, list: padList(k) }))
-    : whole.screen.map((name) => ({ label: name, list: listOfName(name) as number })));
+    : whole.screen.map((name) => ({ label: name, list: listOfName(name) as number }));
+  const rows = stated ?? layoutRows;
   const keyLists = new Map<number, number>();
   for (const [scan, name] of whole?.keys ?? []) keyLists.set(scan, listOfName(name) as number);
   const screen = composeDeviceScreen(current, label, rows, {
@@ -770,6 +784,7 @@ export function composeCatalogueDevice(
     ...(inputs === undefined ? {} : { inputs }),
     ...(joined === undefined ? {} : { joined }),
     screen,
+    ...(stated === undefined ? {} : { layoutScreen: layoutRows }),
   };
 }
 
@@ -978,7 +993,7 @@ function finalVariables(c: Container, composed: readonly ComposedCatalogueDevice
     return {
       label,
       ...(identifier === undefined ? {} : { identifier }),
-      power,
+      ...(power === undefined ? {} : { power }),
       ...(powerOnDelay === undefined ? {} : { powerOnDelay }),
       ...(interDeviceDelay === undefined ? {} : { interDeviceDelay }),
       byName,

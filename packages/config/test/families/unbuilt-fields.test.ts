@@ -20,6 +20,8 @@
  * **And so is a device's own screen**: by the Harmony Touch's build and by the build of a model whose compiled family
  * builds it, the Harmony One's and the Harmony 650's, and by none of the 350's, whose build it stops; an entry of it
  * sending another device's command by the Touch's alone.
+ * **And so is an activity screen entry's label of its own**: by the Harmony Touch's build and by the build of a model
+ * whose compiled family draws it, the Harmony One's and the Harmony 650's, and by none of the 350's, whose build it stops.
  * **And so is how a command is sent, value by value**: all five by the Harmony One's and the 650's build, the count,
  * the hold, the lead in, how long a held key waits and how fast it repeats, the count alone by the 350's, and none of
  * them by the Touch's, each family stating what it builds, `Family.buildsSending`.
@@ -127,9 +129,17 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
     'the activity Watch TV\'s step 1 at its start, tuning the channel 07 through Television',
     true,
   ],
-  ['screen label', { activity: { screen: [{ device: 'Television', command: 'Netflix', label: 'Films' }] } }, 34, 'the activity Watch TV\'s screen item 1\'s label', true],
+  // An activity screen entry's label of its own has no row here: the Harmony One's build draws it, so it does not stop
+  // the One's build, and who reads it is told by the model's family, held apart below, `SCREEN_LABEL`.
   ['activity double press', { activity: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 40, 'the activity Watch TV\'s Play key, pressed twice', true],
 ];
+
+/**
+ * An activity screen entry's label of its own, held apart from `KINDS` as the settings are, since who reads it is told
+ * by the model's family, `Family.buildsActivityScreenLabels`.
+ */
+const SCREEN_LABEL: Parameters<typeof document>[1] = { activity: { screen: [{ device: 'Television', command: 'Netflix', label: 'Films' }] } };
+const SCREEN_LABEL_PART = 'the activity Watch TV\'s screen item 1\'s label';
 
 /**
  * The remote's settings, held apart from `KINDS` since who reads them is told by the model's family: a name each
@@ -264,6 +274,7 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     ['sending', SENDING] as const,
     ['steps', STEPS] as const,
     ['device screen', DEVICE_SCREEN] as const,
+    ['screen label', SCREEN_LABEL] as const,
   ];
   const sampled = new Set(samples.flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
   const waitingOnNothing = (row: typeof VERSION_TWO[number]): boolean =>
@@ -288,6 +299,25 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
   const all = KINDS.flatMap(([, on, , where]) => versionTwoFields(readRecipe(document(ONE, on))).filter((one) => one.where === where));
   assert.equal(all.length, KINDS.length);
   assert.deepEqual(all.filter((one) => one.readBy.includes('compiled')), []);
+});
+
+test('an activity screen entry\'s label of its own is read by the Touch\'s build and by the build of a model whose family draws it, and stops the build of one whose family builds none', () => {
+  for (const [model, readBy] of [[ONE, ['compiled', 'document']], [H650, ['compiled', 'document']], [TOUCH, ['document']]] as const) {
+    const read = readRecipe(document(model, SCREEN_LABEL));
+    const part = versionTwoFields(read).filter((one) => one.where === SCREEN_LABEL_PART);
+    assert.deepEqual(part.map((one) => [one.requirement, one.readBy]), [[34, readBy]], model.name);
+    assert.deepEqual(unbuiltFields(read), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, SCREEN_LABEL), { builtAt: BUILT_AT }), `a screen label on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, SCREEN_LABEL))).filter((one) => one.message.includes(SCREEN_LABEL_PART));
+    assert.deepEqual(listed, [], model.name);
+  }
+  // The control: the Harmony 350's family draws no screen, so its build is stopped on the label and its check lists it.
+  const read = readRecipe(document(H350, SCREEN_LABEL));
+  assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[SCREEN_LABEL_PART, 34, ['document']]]);
+  stopsAsNotBuilt(() => buildFromRecipe(document(H350, SCREEN_LABEL), { builtAt: BUILT_AT }), `buildFromRecipe for ${SCREEN_LABEL_PART}`, 34, 'a screen label on the 350');
+  const listed = recipe.check(recipe.open(document(H350, SCREEN_LABEL)))
+    .filter((one) => one.message === `the document states ${SCREEN_LABEL_PART}, which the Harmony 350's build does not read yet`);
+  assert.deepEqual(listed.map((one) => one.severity), ['error']);
 });
 
 test('the remote\'s settings are read by the build of a model whose family states them, and stop the build of one whose family states none', () => {

@@ -248,7 +248,8 @@ export const NO_DEVICE_SENT_UNASKED = 'no device of the setup has separate on an
  * **A setup none of whose devices has separate on and off codes**, the one refusal of the power off help a person's
  * choice of devices alone brings on, in the words `helpScreens` refuses with, for `Family.buildRefusals`: a device is
  * sent unasked exactly where the catalogue states its power as discrete, `composedHelpDevice`, and a chain with no
- * such device has a shape only a Dutch compile shows. Says nothing of a setup with no device, whose chain is the two
+ * such device has a shape only a Dutch compile shows. A device with no power, `none` or none stated, has no power
+ * variable and no help asks about it, so it is passed over. Says nothing of a setup with no device, whose chain is the two
  * screens the empty configuration holds, nor of one a device of which the catalogue cannot be read for, which the
  * build refuses on first.
  */
@@ -266,6 +267,8 @@ export function oneHelpRefusals(recipe: Recipe, catalogue: CatalogueSource | und
       if (!(error instanceof ArchiveError)) throw error;
       return [];
     }
+    // A device with no power is asked about by no help, so it neither makes the refusal nor lifts it.
+    if (type === undefined || type === 'none') continue;
     if (type !== 'toggle') return [];
   }
 

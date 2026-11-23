@@ -7,7 +7,7 @@
  * activity keys and the delays.
  */
 import {
-  type BuildRefusal, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeSending, type RecipeSequenceStep,
+  activityEntryLabel, type BuildRefusal, deviceEntryLabel, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeSending, type RecipeSequenceStep,
   type RecipeTarget, recipeTarget, recipeToBuild, SENDING_VALUES, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
 import { buildsActivitySteps, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
@@ -31,6 +31,7 @@ import {
 } from '../compose/compose.ts';
 // From the module that imports nothing, since `AssemblyError` below extends it as this module loads.
 import { ComposeError } from '../support/refusal.ts';
+import { nameOfLabel } from './core.ts';
 import { notBuilt } from '../support/contract.ts';
 import {
   activityFromRoles, activityKeysFromRoles, activityScreenRows, deviceKeypadLists, type ActivityDevice,
@@ -155,9 +156,16 @@ export function composeSetupParts(
       throw new AssemblyError(`the donor holds an activity called ${name} that the setup does not, and no composer removes one`);
     }
   }
-  /** The donor's or a composed device's label for a setup device, once it is in the container. */
+  // The devices composed here, step 2, by their setup names.
+  const composedDevices = new Map<string, ComposedCatalogueDevice>();
+  /**
+   * The donor's or a composed device's label for a setup device, once it is in the container. **A device composed with
+   * no power to switch and no input has no variable to read its label off**, and on the Harmony One no device list row
+   * names it until the family's builders have run, so a composed device is known by the label it was composed with.
+   */
   const labelOf = (name: string): string | undefined =>
-    devices(c).find((one) => setupDeviceOf(one.name)?.name === name)?.name;
+    devices(c).find((one) => setupDeviceOf(one.name)?.name === name)?.name
+      ?? (composedDevices.has(name) ? nameOfLabel(name) : undefined);
 
   // 1a. The keys the recipe chooses otherwise, R31 and R32, checked before anything is composed: a family that builds
   //     none refuses them, as does every choice no builder makes yet, rather than building a file whose key does
@@ -196,17 +204,6 @@ export function composeSetupParts(
     throw new AssemblyError(`the activity ${donorStepping.name} states steps at its start or end, and it is the donor's `
       + 'activity, which is not composed here');
   }
-
-  // 1b. An activity's screen command its device's own screen does not show, refused before anything is composed in
-  //     the words the toolkit's check lists it with, `screenCommandRefusals`: of the devices composed here only, since
-  //     a donor device's own screen is read off the donor where its rows are, `activityScreenRows`.
-  const composedHere = setup.devices.filter((one) => labelOf(one.name) === undefined);
-  const offScreen = screenCommandRefusals(
-    { ...setup, devices: composedHere },
-    options.archive,
-    parts.family.deviceModeKeys,
-  )[0];
-  if (offScreen !== undefined) throw new AssemblyError(offScreen.message);
 
   // 1b'. How a command is sent, R89, is built on a device composed here, where every record of its commands is built
   //      with it; a donor's device keeps the donor's records, or is given the catalogue's matched to the donor's
@@ -255,7 +252,6 @@ export function composeSetupParts(
   // 2. The setup's devices the donor lacks, from the catalogue, in the setup's order, section 331.
   const composed = { devices: [] as string[], activities: [] as string[] };
   const missingDevices = setup.devices.filter((one) => labelOf(one.name) === undefined);
-  const composedDevices = new Map<string, ComposedCatalogueDevice>();
   if (missingDevices.length > 0) {
     if (options.archive === undefined) {
       throw new AssemblyError(`the donor lacks ${missingDevices.map((one) => one.name).join(', ')}, and composing a device needs the catalogue's archive`);
@@ -365,7 +361,7 @@ export function composeSetupParts(
         ? `${where} sends ${command} of ${device}, whose code does not compose`
         : `${where} sends ${command}, which ${device} was not composed with`);
     }
-    const group = groupOfDevice(at, labelOf(device), device);
+    const group = groupOfDevice(at, labelOf(device), device, composedDevices);
     const sent = infraredCodesPerList(at).get(list) ?? [];
     if (sent.length === 0 || sent.some((code) => code.group !== group)) {
       throw new AssemblyError(`${where}: list ${list}, ${device}'s ${command}, no longer sends ${device}'s codes alone`);
@@ -431,7 +427,7 @@ export function composeSetupParts(
   for (const one of deviceKeys) {
     const builder = parts.family.recipeKeys as NonNullable<Family['recipeKeys']>;
     try {
-      const group = groupOfDevice(c, labelOf(one.name), one.name);
+      const group = groupOfDevice(c, labelOf(one.name), one.name, composedDevices);
       c = parse(builder.bindDeviceModeKey(c, group, one.key.key, listOfChoice(one, c)));
     } catch (error) {
       if (error instanceof ComposeError) throw new AssemblyError(`${one.where}: ${error.message}`);
@@ -444,7 +440,9 @@ export function composeSetupParts(
   const devicesComposed = composed.devices.map((name): ComposedDeviceNote => {
     const label = labelOf(name);
     if (label === undefined) throw new AssemblyError(`the composed device ${name} is not in the container`);
-    const power = composedDevices.get(name)?.power?.type;
+    // A device with no power has no power variable, so no help asks about it, and no power type is passed on.
+    const type = composedDevices.get(name)?.power?.type;
+    const power = type === 'none' ? undefined : type;
     return { name, label, ...(power === undefined ? {} : { power }) };
   });
   return {
@@ -477,57 +475,8 @@ export function unwrittenFavourites(setup: Recipe): BuildRefusal[] {
 }
 
 /**
- * **An activity's screen showing a command its device's own screen does not show**, one refusal per such entry, in
- * the words the build refuses it with before anything is composed. An activity's screen entry runs the item of its
- * device's own screen drawn with the same name, `activityScreenRows`, so a command the device's screen does not show,
- * one a key of the device takes in device mode or one whose code the build cannot send, has nothing to run. The
- * device's own screen is the screen the document states for it, R35, and otherwise its whole catalogue layout by the
- * family's keys, `catalogueScreenCommands`, the screen `composeCatalogueDevice` composes for every device a build from
- * a recipe composes. Only the person can settle it,
- * by choosing another command, since which one they meant is theirs.
- *
- * Says nothing of a device it cannot read: one `setup` does not hold, one the catalogue does not serve, and a command
- * the device does not have at all, each of which the check says otherwise and the build refuses on first.
- *
- * @privateRemarks
- * R34; R78.
- */
-export function screenCommandRefusals(
-  setup: Recipe,
-  catalogue: CatalogueSource | undefined,
-  hardKeys: readonly HardKey[],
-): BuildRefusal[] {
-
-  if (catalogue === undefined) return [];
-  const screens = new Map<string, { readonly all: ReadonlySet<string>; readonly screen: ReadonlySet<string> } | undefined>();
-  const screenOf = (name: string) => {
-    if (!screens.has(name)) screens.set(name, deviceScreenOf(setup, catalogue, hardKeys, name));
-    return screens.get(name);
-  };
-
-  const refused: BuildRefusal[] = [];
-  for (const activity of setup.activities) {
-    for (const item of activity.screen ?? []) {
-      if (!('device' in item)) continue;
-      const read = screenOf(item.device);
-      if (read === undefined || !read.all.has(item.command) || read.screen.has(item.command)) continue;
-      refused.push({
-        owner: { activity: activity.name },
-        code: 'not-on-this-model',
-        message: `activity ${activity.name}'s screen shows ${item.device}'s ${item.command}, which ${item.device}'s own `
-          + `screen on a ${setup.model.name} does not show, and an activity's screen shows only what its devices' own `
-          + 'screens show',
-      });
-    }
-  }
-
-  return refused;
-
-}
-
-/**
  * A device's commands and those of them its own screen shows, by the family's keys, or undefined where it cannot be
- * read: for `screenCommandRefusals`, and for a family judging the labels its activity's screen draws of them.
+ * read: for a family judging the labels its activity's screen draws of them.
  */
 export function deviceScreenOf(
   setup: Recipe,
@@ -566,18 +515,20 @@ export function deviceScreenOf(
 /** A device's commands and those its own screen shows, as `deviceScreenOf` reads them. */
 type DeviceScreenRead = { readonly all: ReadonlySet<string>; readonly screen: ReadonlySet<string> };
 
+/** Whether two lists of `c` send the same codes in the same order, `infraredCodesPerList`. */
+function sameSends(c: Container, one: number, other: number): boolean {
+  const codes = infraredCodesPerList(c);
+  return JSON.stringify(codes.get(one) ?? []) === JSON.stringify(codes.get(other) ?? []);
+}
+
 /**
  * What a screen family's build from a recipe refuses that only the person can settle, `Family.buildRefusals`: the
- * favourite channels it writes none of, `unwrittenFavourites`, and an activity's screen command its device's own
- * screen does not show, `screenCommandRefusals`, by the family's keys. The Harmony One's and the 600, 650 and 700's,
- * whose builds both run `composeSetupParts`.
+ * favourite channels it writes none of, `unwrittenFavourites`. The Harmony One's and the 600, 650 and 700's, whose
+ * builds both run `composeSetupParts`. **An activity's screen command its device's own screen does not show is no
+ * refusal**: the build runs the command's own list for it, as Logitech's compiles hold such entries.
  */
-export function screenFamilyRefusals(
-  recipe: Recipe,
-  catalogue: CatalogueSource | undefined,
-  hardKeys: readonly HardKey[],
-): BuildRefusal[] {
-  return [...unwrittenFavourites(recipe), ...screenCommandRefusals(recipe, catalogue, hardKeys)];
+export function screenFamilyRefusals(recipe: Recipe): BuildRefusal[] {
+  return [...unwrittenFavourites(recipe)];
 }
 
 /**
@@ -1104,9 +1055,18 @@ function checkStatedKeys(
   }
 }
 
-/** The group of the device a setup names, through its label in the container. */
-function groupOfDevice(c: Container, label: string | undefined, name: string): number {
-  const group = label === undefined ? undefined : devices(c).find((one) => one.name === label)?.group;
+/**
+ * The group of the device a setup names, through its label in the container, or for a device composed here that the
+ * configuration does not name, one with no power to switch and no input, the group it was composed into.
+ */
+function groupOfDevice(
+  c: Container,
+  label: string | undefined,
+  name: string,
+  composed?: ReadonlyMap<string, ComposedCatalogueDevice>,
+): number {
+  const group = (label === undefined ? undefined : devices(c).find((one) => one.name === label)?.group)
+    ?? composed?.get(name)?.device.group;
   if (group === undefined) throw new AssemblyError(`the setup's device ${name} is not in the container`);
   return group;
 }
@@ -1161,7 +1121,7 @@ function composeSetupActivity(
   }
   const listed: ActivityDevice[] = activity.devices.map((one) => {
     const label = labelOf(one.device);
-    const group = groupOfDevice(c, label, one.device);
+    const group = groupOfDevice(c, label, one.device, composedDevices);
     if (one.input === undefined) return { group, roles: one.roles };
     const setupDevice = setup.devices.find((each) => each.name === one.device);
     const own = composedDevices.get(one.device)?.inputs ?? donorInputs.get(one.device);
@@ -1198,7 +1158,14 @@ function composeSetupActivity(
     if (power !== undefined) keep.add(power);
   }
   const targets = from.targets.filter((one) => !(one.value === 0 && keep.has(one.variable)));
-  const keys = activityKeysFromRoles(c, from.roles);
+  // A device whose pages hold the screen a person stated is read by its layout's screen: an activity's keys come
+  // from its devices' default maps, never from a choice made for a device, as `recipe.keys` answers them.
+  const layoutScreens = new Map<number, readonly ComposeRow[]>();
+  for (const one of activity.devices) {
+    const layout = composedDevices.get(one.device)?.layoutScreen;
+    if (layout !== undefined) layoutScreens.set(groupOfDevice(c, labelOf(one.device), one.device, composedDevices), layout);
+  }
+  const keys = activityKeysFromRoles(c, from.roles, layoutScreens);
 
   // The working screen, in the order given; a sequence's lists are appended, so the rows read before
   // it keep their numbers.
@@ -1237,7 +1204,7 @@ function composeSetupActivity(
         if (list === undefined) throw new AssemblyError(`${label}: step ${at + 1} runs the sequence ${step.sequence}, which was not composed`);
         return { call: list };
       }
-      const group = groupOfDevice(c, labelOf(step.device), step.device);
+      const group = groupOfDevice(c, labelOf(step.device), step.device, composedDevices);
       const list = 'scan' in step
         ? deviceKeypadLists(c, group).get(step.scan)
         : commandList(step.device, step.command, c, `${what}'s step ${at + 1},`);
@@ -1296,13 +1263,25 @@ function composeSetupActivity(
   let sequenced = false;
   for (const item of activity.screen ?? []) {
     if ('device' in item) {
-      const group = groupOfDevice(c, labelOf(item.device), item.device);
+      const group = groupOfDevice(c, labelOf(item.device), item.device, composedDevices);
       // The item of the device's own screen drawn as the command is under the label its screen states for it, R35,
-      // and under the command's name where none is stated.
-      const own = setup.devices
-        .find((one) => one.name === item.device)?.screen
-        ?.find((one) => one.device === item.device && one.command === item.command)?.label;
-      rows.push(...activityScreenRows(c, [{ group, label: own ?? item.command }]));
+      // and under the command's name where none is stated: its list, under the device page's click.
+      const drawn = deviceEntryLabel(setup, item.device, item.command);
+      const where = `activity ${activity.name}'s screen`;
+      // A device composed here runs the command's own list wherever its own screen does not show the command, or two of
+      // its items draw it, or the item drawing it sends another command: the document names the command, so there
+      // is nothing to guess, and Logitech's compiles hold activity entries of commands their device's screen does not
+      // show. Where the item drawing it sends what the command's list sends, the item's list, as before.
+      const own = composedDevices.has(item.device) ? commandList(item.device, item.command, c, where) : undefined;
+      let list = own;
+      try {
+        const [row] = activityScreenRows(c, [{ group, label: drawn }]);
+        if (own === undefined || sameSends(c, row!.list, own)) list = row!.list;
+      } catch (error) {
+        if (!(error instanceof ComposeError) || own === undefined) throw error;
+      }
+      // Drawn under the label the activity states for the entry, and otherwise as its device's screen draws it.
+      rows.push({ label: activityEntryLabel(setup, item), list: list! });
       continue;
     }
     // Written where it sits, by scan, or one of the activity's own by its name, R37: drawn by its name either way.

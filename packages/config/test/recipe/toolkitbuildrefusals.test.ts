@@ -7,21 +7,23 @@
  * so the comparison is shown to fail when the two part and the test is shown to depend on that rule and no other.
  *
  * **One derivation per rule.** The check asks the family, `Family.buildRefusals` and `Family.nameRefusal`, and the
- * build refuses by the same functions before anything is composed: `unwrittenFavourites` and `screenCommandRefusals`
- * on the Harmony One, 600, 650 and 700, `sequenceRefusals` for a sequence's pause and its size against the remote's
+ * build refuses by the same functions before anything is composed: `unwrittenFavourites` on the Harmony One, 600, 650
+ * and 700, `sequenceRefusals` for a sequence's pause and its size against the remote's
  * action queue on the same four, `fourSlotScreenLabelRefusals` for an activity screen's labels on the 600, 650
  * and 700, `touchFavouritesRefusals` and `touchOpeningRefusals` on the Harmony Touch, `noScreenBuildRefusals` on the
  * Harmony 300 and 350, and `fourSlotNameRefusal` for an activity's name on the 600, 650 and 700. Taking one rule's
  * refusals out of the family's answer leaves the build refusing and the check silent, which is what the controls show.
  *
  * **Why each is listed rather than settled by a change**, decision 44: which device goes on a key's short press, which
- * device's channels Watch TV changes, which command an activity's screen was meant to show, which of two commands
- * drawn under one label it meant, a name too wide to draw and favourite channels on a model whose build writes none
+ * device's channels Watch TV changes, a name too wide to draw and favourite channels on a model whose build writes none
  * are each the person's to choose, so the check lists them and the build refuses them until they do. **The one a change
  * settles itself** is an activity opening on the favourites of a device removed: the removal gives it its default
  * opening screen, as it gives a key that sent the device's commands its default, decision 46, so every removal on the
  * Harmony Touch's document builds; the check lists only such a screen stated otherwise, and notes a document in which
- * no activity is marked to show the favourites though one changes channels.
+ * no activity is marked to show the favourites though one changes channels. **What an activity's screen shows is not
+ * among them**: a command its device's own screen does not show, or one whose label that screen draws for another
+ * command too, is built as the document names it, its entry sending that command's own code, so the check lists
+ * nothing and the build refuses nothing for it.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -33,6 +35,7 @@ import { slow } from '@freeharmony-sdk/lab';
 import '../../src/support/resources.node.ts';
 import { buildFromRecipe, chooseByModel, ComposeError, devices, parse, recipe, type Recipe } from '../../src/node.ts';
 import { activityScreenRows } from '../../src/compose/activityroles.ts';
+import { beginTakeover, type Takeover, type TakeoverScreenEntry } from '../../src/recipe/takeover.ts';
 import { ACTION_QUEUE_INSTRUCTIONS, worstQueueRun } from '../../src/container/queue.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
@@ -287,37 +290,48 @@ function onScreen(name: string, device: string, command: string): Recipe {
 
 }
 
+/** The last entry of the first activity's screen in a build of `json`, read back, and the build read back. */
+function lastEntryBuilt(json: Recipe): { readonly entry: TakeoverScreenEntry; readonly takeover: Takeover } {
+  const built = buildFromRecipe(recipe.open(json), { builtAt: BUILT_AT, account: ACCOUNT });
+  assert.equal(built.kind, 'configuration');
+  const takeover = beginTakeover(parse((built as { bytes: Uint8Array }).bytes));
+  const screen = takeover.activities[0]!.screen;
+  assert.ok(typeof screen !== 'string' && screen.length > 0, 'the first activity has a screen');
+  return { entry: screen.at(-1)!, takeover };
+}
+
 /**
- * On `model`, built from `reference`: Pause, on a key of the Plasma and so not on its own screen, listed and refused
- * alike, with its control; and each of `shown`, commands on the LG TV's own screen, taken.
+ * On `model`, built from `reference`: Pause, on a key of the Plasma and so not on its own screen, passed and built
+ * alike, and drawn on the activity's screen as Pause sending the code the Plasma's Pause key sends in device mode; and
+ * each of `shown`, commands on the LG TV's own screen, taken.
  */
-function ownScreenHeld(
-  model: string,
+function offOwnScreenTaken(
   reference: string,
   shown: readonly string[],
 ): void {
 
-  const pause = verdicts(onScreen(reference, 'Plasma', 'Pause'));
-  assert.ok(agree(pause), `${reference} Pause: ${JSON.stringify(pause)}`);
-  assert.match(pause.refusal ?? '', /screen shows Plasma's Pause, which Plasma's own screen/);
+  const pause = onScreen(reference, 'Plasma', 'Pause');
+  assert.deepEqual(verdicts(pause), { errors: [], refusal: undefined }, `${reference} Pause`);
+  const { entry, takeover } = lastEntryBuilt(pause);
+  const plasma = takeover.devices.find((one) => one.name === 'Plasma')!;
+  assert.ok(plasma.keys !== 'not-read', 'the Plasma\'s own map is read');
+  const key = plasma.keys.find((one) => one.key === 'Pause');
+  assert.equal(entry.label, 'Pause');
+  assert.deepEqual(entry.steps, key?.steps, `${reference}: the entry sends what the Plasma's Pause key sends`);
+
   for (const command of shown) {
     const found = verdicts(onScreen(reference, 'LG TV', command));
-    assert.ok(agree(found), `${reference} ${command}: ${JSON.stringify(found)}`);
-    assert.equal(found.refusal, undefined, `${reference} ${command}`);
+    assert.deepEqual(found, { errors: [], refusal: undefined }, `${reference} ${command}`);
   }
-
-  withoutRule(model, /own screen on a .* does not show/, () => {
-    assert.equal(agree(verdicts(onScreen(reference, 'Plasma', 'Pause'))), false);
-  });
 
 }
 
 // Each command taken is a whole build of a test setup, seconds each: a step holds the Harmony 650 with one command its
 // device's screen shows, and the slow tier the Harmony One and the 650's PowerToggle.
-test('an activity screen command its device\'s own screen does not show, or whose name it cannot draw uncut, is listed and refused alike, and one with no space that breaks at a word boundary is taken', () => {
-  // Pause is on a key of the Plasma, so not on its own screen; Caption is on the LG TV's screen, and an activity's
-  // screen shows it.
-  ownScreenHeld('Harmony 650', 'h650-test', ['Caption']);
+test('an activity screen command its device\'s own screen does not show is passed and built, sending its own code, one whose name it cannot draw uncut is listed and refused alike, and one with no space that breaks at a word boundary is taken', () => {
+  // Pause is on a key of the Plasma, so not on its own screen, and an activity's screen shows it all the same: the
+  // build lays its own entry; Caption is on the LG TV's screen.
+  offOwnScreenTaken('h650-test', ['Caption']);
 
   // On the Harmony 650 a command its device's screen shows, broken at a word boundary there, is broken there on an
   // activity's screen too and taken: TeletextSubtitle, Teletext over Subtitle.
@@ -340,12 +354,12 @@ test('an activity screen command its device\'s own screen does not show, or whos
   });
 });
 
-test('on the Harmony One an activity screen command its device\'s own screen does not show is listed and refused alike and two it shows are taken, and on the Harmony 650 PowerToggle, which a page draws on two lines, is taken',
+test('on the Harmony One an activity screen command its device\'s own screen does not show is passed and built, sending its own code, and two it shows are taken, and on the Harmony 650 PowerToggle, which a page draws on two lines, is taken',
      slow(), () => {
   // Pause is on a key of the Plasma on both models; Caption and PowerToggle are on the LG TV's screen, PowerToggle on
   // a Harmony 650 page drawn on two lines, Power and Toggle, and an activity's screen shows both.
-  ownScreenHeld('Harmony One', 'one-test', ['Caption', 'PowerToggle']);
-  ownScreenHeld('Harmony 650', 'h650-test', ['PowerToggle']);
+  offOwnScreenTaken('one-test', ['Caption', 'PowerToggle']);
+  offOwnScreenTaken('h650-test', ['PowerToggle']);
 });
 
 /** A reference whose device `device` carries two more commands, `names`, each sending the code of its first command. */
@@ -361,26 +375,34 @@ function withCommands(json: Recipe, device: string, names: readonly string[]): R
   };
 }
 
-test('a Harmony 650 activity screen command whose label its device\'s own screen draws for another command too is listed and refused alike', () => {
-  // SoundMode and Sound Mode, made up and carried by the LG TV: a device page breaks SoundMode at its word boundary,
-  // so both read back as Sound Mode, and an activity's screen showing either could run the other.
-  const pair = withCommands(written('h650-test'), 'LG TV', ['SoundMode', 'Sound Mode']);
+test('a Harmony 650 activity screen command whose label its device\'s own screen draws for another command too is passed and built, each entry sending its own command\'s code', () => {
+  // The LG TV's own SoundMode, and Sound Mode made up beside it with the code of its digit 0: a device page breaks
+  // SoundMode at its word boundary, so both read back off the page as Sound Mode, and the build lays the entry of
+  // the command the document names, not the first the label finds.
+  const json = written('h650-test');
+  const lg = json.devices.find((one) => one.name === 'LG TV')!.definition!;
+  const codeOf = (name: string): string => /\(0x([0-9A-F]+)\)/.exec(lg.commands.find((one) => one.name === name)!.keycode)![1]!.toLowerCase();
+  const pair: Recipe = {
+    ...json,
+    devices: json.devices.map((one) => (one.name !== 'LG TV' ? one : {
+      ...one,
+      definition: { ...lg, commands: [...lg.commands, { name: 'Sound Mode', keycode: lg.commands.find((command) => command.name === '0')!.keycode }] },
+    })),
+  };
   const both = (command: string): Recipe => ({
     ...pair,
     activities: pair.activities.map((one, k) => (k === 0 ? { ...one, screen: [...(one.screen ?? []), { device: 'LG TV', command }] } : one)),
   });
-  for (const [command, other] of [['SoundMode', 'Sound Mode'], ['Sound Mode', 'SoundMode']] as const) {
-    const found = verdicts(both(command));
-    assert.ok(agree(found), `${command}: ${JSON.stringify(found)}`);
-    assert.match(found.refusal ?? '', new RegExp(`shows LG TV's ${command}, which LG TV's own screen draws under the label 'Sound Mode' as it draws ${other}, so an activity's screen showing it cannot say which it runs: choose another$`));
+  // Different codes, so the entry read back says which command it runs.
+  assert.notEqual(codeOf('SoundMode'), codeOf('0'));
+  for (const [command, code] of [['SoundMode', codeOf('SoundMode')], ['Sound Mode', codeOf('0')]] as const) {
+    assert.deepEqual(verdicts(both(command)), { errors: [], refusal: undefined }, command);
+    const { entry, takeover } = lastEntryBuilt(both(command));
+    const step = entry.steps[0]!;
+    assert.ok(!('pause' in step) && step.device !== undefined && step.code !== undefined, command);
+    assert.equal(entry.label, 'Sound Mode', command);
+    assert.equal(takeover.devices[step.device]!.stored[step.code]!.number, code, command);
   }
-  // The control on the document: one of the two alone is drawn under its own label, and taken.
-  const alone = withCommands(written('h650-test'), 'LG TV', ['SoundMode']);
-  const one = verdicts({
-    ...alone,
-    activities: alone.activities.map((each, k) => (k === 0 ? { ...each, screen: [...(each.screen ?? []), { device: 'LG TV', command: 'SoundMode' }] } : each)),
-  });
-  assert.deepEqual(one, { errors: [], refusal: undefined });
   // Two commands a page cuts alike never reach the comparison: an activity's screen cannot draw a cut name at all.
   const cut = withCommands(written('h650-test'), 'LG TV', ['Mode Supercalifragilistic', 'Mode Supercalifragile']);
   const long = verdicts({
@@ -390,13 +412,8 @@ test('a Harmony 650 activity screen command whose label its device\'s own screen
   assert.ok(agree(long), JSON.stringify(long));
   assert.match(long.refusal ?? '', /whose label it cannot draw/);
 
-  // The control on the rule: without it the check passes what the build refuses.
-  withoutRule('Harmony 650', /cannot say which it runs/, () => {
-    assert.equal(agree(verdicts(both('SoundMode'))), false);
-  });
-
-  // The build's own last word, where it resolves an entry on a built configuration, is the same rule: the LG TV's page
-  // built with both commands, an entry of either is refused, and one of a label drawn once is taken.
+  // Resolving an entry by its label alone, on a built configuration, still cannot say which of the two it runs; the
+  // build passes the command's own list where the label is drawn twice.
   const built = buildFromRecipe(recipe.open(pair), { builtAt: BUILT_AT, account: ACCOUNT });
   assert.equal(built.kind, 'configuration');
   if (built.kind !== 'configuration') return;

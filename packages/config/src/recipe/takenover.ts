@@ -46,9 +46,8 @@
  *
  * **What a build of the document then does with it is the build's to say.** A sequence, and a screen entry's label of
  * its own, are stated whatever the document's model, as the toolkit states every choice. The builds of the Harmony One
- * and the Harmony 600, 650 and 700 build a sequence on a key and on a screen entry, `Family.buildsSequences`, and read
- * no label of an entry's own yet, so `recipe.check` lists such a label there, and the document keeps it until the build
- * catches up.
+ * and the Harmony 600, 650 and 700 build a sequence on a key and on a screen entry, `Family.buildsSequences`, and draw an
+ * entry's label of its own, `Family.buildsActivityScreenLabels`.
  *
  * **Which models**: any the takeover reads and a document is made for; nothing here builds.
  *
@@ -61,7 +60,7 @@ import type { CarriedDevice } from '../catalogue/search.ts';
 import type { ActivityRoleName } from '../compose/activityroles.ts';
 import { keycodeKeys } from '../infrared/stated.ts';
 import { NotBuiltError } from '../support/contract.ts';
-import { CODE_FROM_A_CONFIGURATION, type Recipe, type RecipeModel } from './recipe.ts';
+import { CODE_FROM_A_CONFIGURATION, deviceEntryLabel, type Recipe, type RecipeModel } from './recipe.ts';
 import type { Takeover, TakeoverActivity, TakeoverDevice, TakeoverStep, TakeoverVariable } from './takeover.ts';
 import {
   ChangeRefused,
@@ -386,6 +385,16 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
       document = setDevice(document, id, { keptOnBetweenActivities: true }).document;
     }
 
+    // The device key it is on, on a remote with a key per device: what a build for such a remote needs of every
+    // device, stated where the document's model takes one, and left out where it has no device keys.
+    if (device.key !== undefined) {
+      try {
+        document = setDevice(document, id, { deviceKey: device.key }).document;
+      } catch (error) {
+        if (!(error instanceof ChangeRefused) || error.reason !== 'not-on-this-model') throw error;
+      }
+    }
+
     // One command per name, a code stored twice being one command, `keptNames`.
     const added = new Set<string>();
     for (const [code, command] of keptOf) {
@@ -497,6 +506,28 @@ function wordsOfCodes(activities: readonly TakeoverActivity[]): Map<number, Code
 
 }
 
+/**
+ * The word of a key of the device's own map, device mode's, that sends the code at `code` of the device alone, a digit
+ * key's by its digit, `DIGIT_KEY`; the first such key in the map's order, and undefined where none does. A key with no
+ * word gives the command a build lays on it, `TakeoverKey.command`, so the code goes back on the same key: the one way
+ * a Harmony 300's or 350's device map comes back, since its family names no keys.
+ */
+function ownWord(device: TakeoverDevice, code: number): string | undefined {
+
+  if (device.keys === 'not-read') return undefined;
+
+  for (const key of device.keys) {
+    const only = key.steps.length === 1 ? key.steps[0]! : undefined;
+    if (only === undefined || 'pause' in only || only.device !== device.index || only.code !== code) continue;
+    const word = key.key ?? key.command;
+    if (word === undefined) continue;
+    return DIGIT_KEY.exec(word)?.[1] ?? word;
+  }
+
+  return undefined;
+
+}
+
 /** A digit key's word, `Number7`, its digit the name the catalogue gives the command a device is sent for it. */
 const DIGIT_KEY = /^Number([0-9])$/;
 
@@ -540,7 +571,8 @@ function roleNames(device: TakeoverDevice): Map<number, string> {
 /**
  * **The name each code kept takes**, by its place among the device's codes, from the first that names it of: its
  * role, `roleNames`; the label the device's own screen draws for it, `TakeoverCode.label`, so a build draws it there
- * again rather than lay it on a key by its name; the word of a key that sends it, `wordsOfCodes`, which is also taken
+ * again rather than lay it on a key by its name; the word of a key that sends it, `wordsOfCodes`, an activity's key
+ * first and the device's own map's where none does, `ownWord`, which is also taken
  * over a label that may be that word drawn, `mayDraw`, since a screen breaks a name with a space where it has none; the
  * label of a screen entry that sends it; and `Code` and its place counted from 1 where it sits on none.
  *
@@ -576,7 +608,9 @@ function keptNames(
   for (const codes of copies.values()) {
 
     const first = <T>(of: (code: number) => T | undefined): T | undefined => codes.map(of).find((one) => one !== undefined);
-    const word = first((code) => words?.keys.get(code));
+    // A key's word: one of an activity's map first, and where none sends the code, one of the device's own map, the
+    // one map a Harmony 300's or 350's device has.
+    const word = first((code) => words?.keys.get(code)) ?? first((code) => ownWord(device, code));
     const label = first((code) => device.stored[code]!.label);
     const drawn = label !== undefined && word !== undefined && mayDraw(label, word) ? word : label;
 
@@ -775,8 +809,11 @@ function keptInputs(device: TakeoverDevice, names: ReadonlyMap<number, string>):
   if (next !== undefined) {
     inputs = { type: 0, list: list.map((name) => ({ name })), next };
   } else {
+    // An input variable of one value that nothing moves is stated as one input with no command: what a device with no
+    // power and one input that sends nothing holds, which a build gives a variable of one value again, `inputPlan`.
     const moves = selected(input);
-    if (moves === undefined || moves.every((move) => move === undefined) || moves.some((move) => move?.from === 'changed')) return {};
+    const alone = input.values === 1 && input.moves.length === 0;
+    if (moves === undefined || (moves.every((move) => move === undefined) && !alone) || moves.some((move) => move?.from === 'changed')) return {};
     const commands = moves.map((move) => (move === undefined ? undefined : raw(move.steps)));
     if (commands.some((one, value) => moves[value] !== undefined && one === undefined)) return {};
     inputs = { type: 0, list: list.map((name, value) => ({ name, ...(commands[value] === undefined ? {} : { commands: commands[value] }) })) };
@@ -957,18 +994,10 @@ function withChosenKeys(
     const names = namesOfStep(device, sent);
     const short = answer.presses.find((one) => one.press === 'short');
     const built = short?.action;
-    // A key the activity takes by default from a device whose own key of the same word the document states otherwise is
-    // stated whatever the answer says: on one Harmony One compile of Logitech's, with a catalogue device chosen, the
-    // build gave such a key the command the device's own key was stated to run, where the answer gave the device's
-    // default. Why is not established; stating the key holds it either way.
-    const ownStated = short?.isDefault === true && built !== undefined && 'device' in built
-      && out.devices.find((one) => one.id === built.device)?.keys
-        ?.some((one) => one.key === key.key && (one.press ?? 'short') === 'short') === true;
     const same = built !== undefined
       && 'device' in built
       && built.device === device.id
-      && names.includes(built.command)
-      && !ownStated;
+      && names.includes(built.command);
 
     if (same) continue;
 
@@ -1212,8 +1241,11 @@ function withDeviceScreen(
  * since a person states a screen whole: the same list states nothing, and another is stated, `setScreen`.
  *
  * **Which command, where several spell the code**: the one the label draws, `mayDraw`, and the first otherwise. **A
- * label of its own** is stated only where the remote's label is neither the device's own for the command,
- * `TakeoverScreenEntry.deviceLabel`, nor one the command's name may be drawn as: a build draws a command under its name.
+ * label of its own** is stated wherever the remote's label is not one the label a build draws the command under may be
+ * drawn as: the label the device's own screen, as the document states it, draws the command under, and the command's
+ * name where it states none, `deviceEntryLabel`. So a second label a device's screen draws one code under is stated,
+ * and a command its device's screen does not show keeps the remote's label; the builds of the Harmony One and the
+ * Harmony 600, 650 and 700 draw both and run the command's own list.
  *
  * What cannot be carried is reported and never guessed: an entry, `screen-entry-left-out`, and the rest of the screen
  * stated without it; the screen whole where the model refuses it, `screen-left-out`; and the screen not compared where
@@ -1292,8 +1324,17 @@ function withChosenScreen(
       continue;
     }
 
-    const command = names.find((name) => mayDraw(entry.label, name)) ?? names[0]!;
-    const own = entry.label !== '' && !entry.deviceLabel && !mayDraw(entry.label, command);
+    // The label a build draws the entry under where it states none, the one the device's own screen as the document
+    // states it draws the command under, `deviceEntryLabel`: a label of the entry's own is stated wherever the remote's
+    // is another, a second label the device's screen draws one code under among them.
+    const drawnAs = (name: string): string => {
+      const owner = out.devices.find((one) => one.id === device.id)?.name;
+      return owner === undefined ? name : deviceEntryLabel(out, owner, name);
+    };
+    const command = names.find((name) => mayDraw(entry.label, drawnAs(name)))
+      ?? names.find((name) => mayDraw(entry.label, name))
+      ?? names[0]!;
+    const own = entry.label !== '' && !mayDraw(entry.label, drawnAs(command));
 
     items.push({
       device: device.id,

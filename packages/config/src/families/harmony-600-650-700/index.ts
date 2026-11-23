@@ -81,6 +81,9 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // A device's own screen as a document states it, R35: its entries laid on its pages by the shared composer of a
   // catalogue device, and its pages drawn from them as any device's are.
   buildsDeviceScreens: true,
+  // An activity's screen entry under a label of the person's own: the shared activity composer draws each row from
+  // the label it is given.
+  buildsActivityScreenLabels: true,
   // How one command is sent, R89: the values the shared composer of a device's records takes per command, which reach
   // every record built from the command, its own, its power step and its input step; a lead in on a command a sequence
   // sends is refused, since this family's sequences send a command's one block copy, `FOUR_SLOT_SENDS.sequenceRecords`.
@@ -103,8 +106,8 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   recordReadOn: FOUR_SLOT_RECORD_READ_ON,
   nameRefusal: fourSlotNameRefusal,
   buildRefusals: (recipe, skin, catalogue) => [
-    ...screenFamilyRefusals(recipe, catalogue, HARD_KEYS),
-    ...fourSlotScreenLabelJudgement(recipe, skin, catalogue),
+    ...screenFamilyRefusals(recipe),
+    ...fourSlotScreenLabelJudgement(recipe, skin),
     // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
     // them, `fourSlotFromRecipe`.
     ...sequenceRefusals(recipe, FOUR_SLOT_SENDS),

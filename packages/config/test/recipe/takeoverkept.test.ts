@@ -24,9 +24,13 @@
  * * **Device mode is taken over**, on a Harmony 600's compile: each device's own keys and its own screen are stated
  *   where a build would give it another, and built and taken over again every key of every device's own map and every
  *   entry of its own screen sends the same code, by the number the code spells; without them the build gives its own,
- *   58 of 104 keys and 38 of 135 entries the same.
- * * **A key the remote leaves doing nothing that a build binds is stated as doing nothing**, on the same compile: nine
- *   keys of two activities, and every activity key sends the same, where without them the build binds those nine.
+ *   87 of 104 keys and 38 of 106 entries the same.
+ * * **A key the remote leaves doing nothing that a build binds is stated as doing nothing**, on the same compile: 38
+ *   keys of two activities, and every activity key sends the same, where without them the build binds those 38.
+ * * **A Harmony 350's devices are kept on their keys and their own maps come back**, on Logitech's compile of one: each
+ *   device on the key it was on, and each code its own map sends named by the command the family's map lays on that
+ *   key, so a build lays it there again; 102 of 110 keys send the same, the other eight of three kinds a document
+ *   cannot state on that family, and without the names the build has no command for the power key and refuses.
  * * **A device kept on its own codes is moved between its inputs as the remote moved it**, on the same compile: its
  *   inputs and the states their moves set, so every start puts its devices on the same inputs, where without them none
  *   of the three does.
@@ -38,17 +42,15 @@
  *
  * **What the compiles needed before they build, and why, each something other than a code kept**: the One's and the
  * 700's both hold a device the configuration switches neither on nor off, Kodi and the Roku, a device with no power
- * variable in Logitech's compile. The takeover states its power as `none`, what the configuration shows, and a build of
- * a compiled remote composes every device with a power variable and refuses it, as it refuses a catalogue device
- * stating no power; the check lists that refusal first, in the build's words, and that device is taken out of the
- * document before the build. A build of such a device is not built yet; the
- * screens of the One, the 600 and the 700 state entry labels of their own, which those builds do not read yet, so the
- * activities' screens are left to the build there; and two device names and an activity name of the 700's do not fit
- * its screen, so they are given shorter ones.
+ * variable in Logitech's compile; the takeover states its power as `none`, what the configuration shows, and the build
+ * composes it with no power variable, so nothing is taken out. The activities' screens of the One, the 600 and the 700
+ * are left to the build, since some entries read back under other labels than the remote's, compared by the takeover
+ * census and not held here; and two device names and an activity name of the 700's do not fit its screen, so they are
+ * given shorter ones.
  *
  * **What is not claimed.** What a remote does with a code built from runs kept: none has been sent to one. Nor the
- * Harmony 300 and 350: the takeover reads no number of half our own 350 build's devices, and a device kept on its own
- * codes is not built there, its type unknown.
+ * Harmony 300 and 350's codes no key binds: that family stores a code only where a key binds it, so a build holds those
+ * its maps send and no other.
  *
  * **Which models**: the Harmony One, 600, 650 and 700 built and read; the Harmony Touch built.
  */
@@ -60,18 +62,17 @@ import { needing, require_, skipUnless, slow } from '@freeharmony-sdk/lab';
 
 import '../../src/support/resources.node.ts';
 import {
-  beginTakeover, buildFromRecipe, finishTakeover, parse, payloadOf, recipe,
+  beginTakeover, buildFromRecipe, chooseByModel, devices, finishTakeover, parse, payloadOf, recipe,
   type Recipe, type RecipeModel,
 } from '../../src/node.ts';
 import { learnedRawOf } from '../../src/families/harmony-touch/archivedevice.ts';
+import { irGroups } from '../../src/infrared/ir.ts';
 import {
   asNumber, behaviourOf, compared, deviceModeOf, type Behaviour, type DeviceMode, type Renames,
 } from '../../bin/takeoverbehaviour.ts';
 
 const BUILT_AT = '2026-11-20T09:00:00';
 
-/** Why a compiled build refuses a device the configuration switches neither on nor off, in the composer's words. */
-const NO_POWER = 'the catalogue states the power as none, and no compile here shows how a device without a power action is composed';
 const ACCOUNT = JSON.parse(readFileSync(new URL('../references/john-doe-account.json', import.meta.url), 'utf8')) as never;
 
 /** What is changed before a build, and why each is in the header: names, as `Renames`, and these. */
@@ -82,6 +83,8 @@ interface Before extends Renames {
   readonly screensToBuild?: boolean;
   /** A change made last, for a control: the document as it would be without what a test holds. */
   readonly without?: (document: Recipe) => Recipe;
+  /** For a control on the takeover itself: the first takeover run inside this, which puts back what it changed. */
+  readonly takenOverIn?: <T>(run: () => T) => T;
 }
 
 /**
@@ -91,7 +94,7 @@ interface Before extends Renames {
 function keptAndBuilt(image: string, model: RecipeModel, before: Before = {}) {
 
   const original = parse(payloadOf(require_(image)));
-  const takeover = beginTakeover(original);
+  const takeover = (before.takenOverIn ?? ((run) => run()))(() => beginTakeover(original));
   const finished = finishTakeover(takeover, {
     model,
     devices: takeover.devices.flatMap((one) => {
@@ -215,21 +218,37 @@ test('Logitech\'s compile of a Harmony 650 kept on its own codes: every code kep
 
 });
 
-test('Logitech\'s compile of a Harmony One kept on its own codes, the device it switches neither way listed by the check and taken out: built and taken over again the same codes and keys', needing(skipUnless('one_config'), slow()), () => {
+test('Logitech\'s compile of a Harmony One kept on its own codes, the device it switches neither way built with no power: built and taken over again the same codes and keys', needing(skipUnless('one_config'), slow()), () => {
 
-  const { finished, listed, before, after } = keptAndBuilt('one_config', { name: 'Harmony One' }, { remove: ['Kodi'], screensToBuild: true });
+  const { finished, listed, before, after } = keptAndBuilt('one_config', { name: 'Harmony One' }, { screensToBuild: true });
 
-  // The device switched neither way, listed by the check before it is taken out, in the build's words.
-  assert.deepEqual(listed, [`the device Kodi cannot be switched as stated: ${NO_POWER}`]);
+  // The device switched neither way, Kodi, is built with no power to switch, so the check lists nothing.
+  assert.deepEqual(listed, []);
 
   assert.deepEqual(finished.devices.map((one) => [one.fromChosen, one.kept, one.notKept]), [
     ['none-chosen', 83, 0], ['none-chosen', 53, 0], ['none-chosen', 59, 0], ['none-chosen', 74, 0], ['none-chosen', 59, 0],
   ]);
 
   const { devices, keys, differ } = compared(before, after);
-  assert.deepEqual(devices, [['Denon', true], ['PS3', true], ['TV', true], ['KPN', true]]);
-  assert.deepEqual([keys, differ], [158, []]);
+  assert.deepEqual(devices, [['Denon', true], ['PS3', true], ['TV', true], ['Kodi', true], ['KPN', true]]);
+  assert.deepEqual([keys, differ], [220, []]);
   assert.deepEqual(after.steps, before.steps);
+
+});
+
+test('Logitech\'s compile of a Harmony One with two devices switched by no activity and holding no input, kept on their own codes: built with no variable, as the compile has none, and taken over again by the names its device list draws, with the same codes', needing(skipUnless('one_spare_20260830'), slow()), () => {
+
+  // The KPN box and Kodi are on no activity's start and have no input, so Logitech's compile gives them no variable
+  // and the device list alone names them; a build of ours gives them none either, `ComposeDevice.noPower`.
+  const original = parse(payloadOf(require_('one_spare_20260830')));
+  const unnamed = devices(original).filter((one) => one.variables.length === 0 && one.name !== undefined);
+  assert.deepEqual(unnamed.map((one) => [one.name, one.source]), [['KPN', 'list'], ['Kodi', 'list']]);
+
+  const { finished, listed, before, after } = keptAndBuilt('one_spare_20260830', { name: 'Harmony One' }, { screensToBuild: true });
+  assert.deepEqual(listed, []);
+  assert.equal(finished.devices.length, 6);
+  const { devices: same } = compared(before, after);
+  assert.deepEqual(same.filter(([name]) => name === 'KPN' || name === 'Kodi'), [['KPN', true], ['Kodi', true]]);
 
 });
 
@@ -269,17 +288,16 @@ test('Logitech\'s compile of a Harmony 600 kept on its own codes: the device wit
 
 });
 
-test('Logitech\'s compile of a Harmony 700 kept on its own codes, the device it switches neither way listed by the check and taken out, and three names shortened: built and taken over again the same codes and keys', needing(skipUnless('h700_config'), slow()), () => {
+test('Logitech\'s compile of a Harmony 700 kept on its own codes, the device it switches neither way built with no power, and three names shortened: built and taken over again the same codes and keys', needing(skipUnless('h700_config'), slow()), () => {
 
   const { finished, listed, before, after } = keptAndBuilt('h700_config', { name: 'Harmony 700' }, {
     names: { 'A/V Switch': 'AV', Receiver: 'Amp' },
     activityNames: { 'Play Audio Cassette': 'Cassette' },
-    remove: ['Roku'],
     screensToBuild: true,
   });
 
-  // The device switched neither way, listed by the check before it is taken out, in the build's words.
-  assert.deepEqual(listed, [`the device Roku cannot be switched as stated: ${NO_POWER}`]);
+  // The device switched neither way, the Roku, is built with no power to switch, so the check lists nothing.
+  assert.deepEqual(listed, []);
 
   assert.deepEqual(finished.devices.map((one) => [one.fromChosen, one.kept, one.notKept]), [
     ['none-chosen', 30, 0], ['none-chosen', 111, 0], ['none-chosen', 65, 0], ['none-chosen', 52, 0],
@@ -287,8 +305,8 @@ test('Logitech\'s compile of a Harmony 700 kept on its own codes, the device it 
   ]);
 
   const { devices, keys, differ } = compared(before, after);
-  assert.deepEqual(devices, [['TV', true], ['Bluray', true], ['VCR', true], ['AV', true], ['Amp', true]]);
-  assert.deepEqual([keys, differ], [107, []]);
+  assert.deepEqual(devices, [['Roku', true], ['TV', true], ['Bluray', true], ['VCR', true], ['AV', true], ['Amp', true]]);
+  assert.deepEqual([keys, differ], [126, []]);
   assert.deepEqual(after.steps, before.steps);
 
 });
@@ -301,7 +319,7 @@ test('Logitech\'s compile of a Harmony 600 taken over: each device\'s own keys a
 
   // Per device, the keys of its own map and the entries of its own screen the document states.
   assert.deepEqual(document.devices.map((one) => [one.name, one.keys?.length, one.screen?.length]), [
-    ['TV', 33, 28], ['KPN', 7, 5], ['PS', 12, 23],
+    ['TV', 3, 28], ['KPN', 6, 5], ['PS', 12, 23],
   ]);
   assert.deepEqual(finished.left.filter((one) => one.left.startsWith('device-key') || one.left.startsWith('device-screen')), []);
   assert.deepEqual(deviceModeSame(deviceMode), { keys: 98, keysSame: 98, entries: 56, entriesSame: 56 });
@@ -311,7 +329,7 @@ test('Logitech\'s compile of a Harmony 600 taken over: each device\'s own keys a
     screensToBuild: true,
     without: (taken) => recipe.open({ ...taken, devices: taken.devices.map(({ keys: _k, screen: _s, ...rest }) => rest) }),
   });
-  assert.deepEqual(deviceModeSame(control.deviceMode), { keys: 104, keysSame: 58, entries: 135, entriesSame: 38 });
+  assert.deepEqual(deviceModeSame(control.deviceMode), { keys: 104, keysSame: 87, entries: 106, entriesSame: 38 });
 
 });
 
@@ -321,11 +339,11 @@ test('Logitech\'s compile of a Harmony 600 taken over: a key it leaves doing not
 
   const nothing = (keys: Recipe['activities'][number]['keys']) => (keys ?? []).filter((key) => 'nothing' in key.action);
   assert.deepEqual(document.activities.map((one) => [one.name, nothing(one.keys).length]), [
-    ['PS3', 6], ['TV kijken', 0], ['Chromecast', 3],
+    ['PS3', 6], ['TV kijken', 0], ['Chromecast', 32],
   ]);
   assert.deepEqual(activityKeysSame(before, after), { keys: 74, same: 74 });
 
-  // The control: without those keys the build binds them, nine keys sending where the remote's sent nothing.
+  // The control: without those keys the build binds them, 38 keys sending where the remote's sent nothing.
   const control = keptAndBuilt('h600_before_empty', H600, {
     screensToBuild: true,
     without: (taken) => recipe.open({
@@ -333,7 +351,55 @@ test('Logitech\'s compile of a Harmony 600 taken over: a key it leaves doing not
       activities: taken.activities.map((one) => ({ ...one, keys: (one.keys ?? []).filter((key) => !('nothing' in key.action)) })),
     }),
   });
-  assert.deepEqual(activityKeysSame(control.before, control.after), { keys: 83, same: 74 });
+  assert.deepEqual(activityKeysSame(control.before, control.after), { keys: 112, same: 74 });
+
+});
+
+const H350 = { name: 'Harmony 350', skin: 104 } as const;
+
+test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on its key, its own map read, every code named by the key it sits on, and built and taken over again the keys of every device\'s map send the same but for three kinds the document cannot state', skipUnless('h350_programmed_config'), () => {
+
+  const { finished, document, before, after, deviceMode } = keptAndBuilt('h350_programmed_config', H350);
+
+  // Every code kept, as many as each device's infrared group holds, and each device on the key it was on: the
+  // television on the top left key's short press.
+  assert.deepEqual(finished.devices.map((one) => [one.fromChosen, one.kept, one.notKept]), [
+    ['none-chosen', 51, 0], ['none-chosen', 46, 0], ['none-chosen', 45, 0],
+  ]);
+  const groups = irGroups(parse(payloadOf(require_('h350_programmed_config')))) ?? [];
+  assert.deepEqual(finished.devices.map((one) => one.kept), [0, 1, 2].map((group) => groups[group]?.addresses.length));
+  assert.deepEqual(document.devices.map((one) => one.key), [
+    { place: 0, press: 'short' }, { place: 1, press: 'short' }, { place: 2, press: 'short' },
+  ]);
+  // The family stores a code only where a key binds it, so of each device's distinct codes the build holds those its map
+  // sends and no other.
+  assert.deepEqual([...before.codes].map(([name, codes]) => {
+    const again = after.codes.get(name) ?? new Set<string>();
+    return [codes.size, again.size, [...again].every((one) => codes.has(one))];
+  }), [[51, 39, true], [45, 32, true], [45, 35, true]]);
+
+  // A device's map is its device mode on this remote. What differs is the document's to state and it states none of
+  // it, since a build's keys cannot be asked for on this family: the television's volume and mute on the box's and the
+  // games console's maps, which a build gives a device of no type from its own commands; a key of the box's that sends
+  // the code another key sends too, which a kept code names once; and the fifth favourite key of the television, which
+  // the family's map lays no command on.
+  assert.deepEqual(deviceModeSame(deviceMode), { keys: 110, keysSame: 102, entries: 0, entriesSame: 0 });
+
+  // The control: taken over without the command each key takes in device mode, a code is named by its role or its
+  // place alone, the build lays none of them on a key, and since the family stores only what a key binds, it is left
+  // with no command for the power key to send and refuses.
+  const family = chooseByModel(H350).family;
+  assert.throws(() => keptAndBuilt('h350_programmed_config', H350, {
+    takenOverIn: (run) => {
+      const kept = Reflect.get(family, 'deviceModeKeys');
+      assert.ok(Reflect.set(family, 'deviceModeKeys', []), 'the family lets its device map\'s keys be replaced');
+      try {
+        return run();
+      } finally {
+        Reflect.set(family, 'deviceModeKeys', kept);
+      }
+    },
+  }), /command 0 cannot toggle the power: there is no such command/);
 
 });
 

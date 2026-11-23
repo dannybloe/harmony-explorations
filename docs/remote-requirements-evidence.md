@@ -195,9 +195,9 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 ### R14 Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held.
 
 * **Harmony One**, open, waiting on the FHSDK and its family: Catalogue power composes, a power code that must be held included, and device mode's power keys send that held code too; it has not been heard on the One.
-* **Harmony 600**, open, waiting on the FHSDK: Keeping a device on ran on the 600; no power, always on, extra power steps and a held power code are not offered.
-* **Harmony 650**, open, waiting on the FHSDK: The held power code ran on the 650; keep on, always on and no power have no test note, and no power is not offered.
-* **Harmony 700**, open, waiting on the FHSDK: One key, two keys, kept on and a held power code ran on the 700; no power and always on were not shown.
+* **Harmony 600**, open, waiting on the FHSDK: Keeping a device on ran on the 600, and a device with no power is built with no power variable, read back off the file and not run; always on, extra power steps and a held power code are not offered.
+* **Harmony 650**, open, waiting on the FHSDK: The held power code ran on the 650, and a device with no power is built with no power variable, read back off the file; keep on, always on and no power have no test note.
+* **Harmony 700**, open, waiting on the FHSDK: One key, two keys, kept on and a held power code ran on the 700, and a device with no power is built with no power variable, read back off the file; no power and always on were not shown.
 * **Harmony 525**, open, waiting on the FHSDK and its family: No part of device power is composed for the 525, since no family serves it.
 * **Harmony 515**, open, waiting on the FHSDK and its family: No part of device power is composed for the 515, since no family serves it.
 * **Harmony 885**, open, waiting on the FHSDK and its family: The catalogue's power, long press version included, is composed and heard; none, always on, kept on and extra commands are not.
@@ -574,10 +574,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R34 Put commands on an activity's screen, labelled and ordered, across pages.
 
-* **Harmony One**, open, waiting on its family: Screen commands are placed in order and were heard, but the One's build does not read a label of the person's own, which the toolkit writes, and no run showed several pages.
-* **Harmony 600**, open, waiting on its family: Screen commands ran on the 600, but the build reads no label of the person's own, a command its device's own screen does not show passes the check and fails the build, and no activity there held more than one page.
-* **Harmony 650**, open, waiting on its family: An activity's screen items come from the recipe, but the build reads no label of the person's own, a command its device's own screen does not show passes the check and fails the build, and no test note shows a composed activity screen on the 650.
-* **Harmony 700**, open, waiting on its family: Labelled, ordered activity screen items ran on the 700, but the build reads no label of the person's own, a command its device's own screen does not show passes the check and fails the build, and never more than one page of them ran.
+* **Harmony One**, open, waiting on its family: Screen commands are placed in order and were heard, and the One's build draws a label of the person's own and a command its device's own screen does not show, read back off the file; neither has been seen on the spare, and no run showed several pages.
+* **Harmony 600**, open, waiting on its family: Screen commands ran on the 600, and the build draws a label of the person's own and a command its device's own screen does not show, read back off the file; neither ran on the 600, and no activity there held more than one page.
+* **Harmony 650**, open, waiting on its family: An activity's screen items come from the recipe, a label of the person's own and a command its device's own screen does not show among them, read back off the file, but no test note shows a composed activity screen on the 650.
+* **Harmony 700**, open, waiting on its family: Labelled, ordered activity screen items ran on the 700, and the build draws a label of the person's own and a command its device's own screen does not show, read back off the file; neither ran on the 700, and never more than one page of them ran.
 * **Harmony 525**, open, waiting on its family: Nothing composes an activity's screen pages for the 525.
 * **Harmony 515**, open, waiting on its family: Nothing composes an activity's screen pages for the 515.
 * **Harmony 885**, open, waiting on its family: Activity screens are not composed for the 885.
@@ -1216,7 +1216,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R78 Check a recipe without building it, and get every problem as a list, each naming the place it concerns.
 
-* **Every remote**, open, waiting on the FHSDK: The check lists a recipe's problems without building it, each naming its place and code: a name taken, a limit passed, a choice the model cannot bind or its family refuses, a command a device lacks, a field no build reads, a name a model cannot draw, an activity's screen command its device's own screen does not show or whose name its screen cannot draw, an activity opening on favourites it does not show, favourite channels a model's build writes none of or more than its keypad has keys for, a device key or a Watch TV a Harmony 300 or 350 build cannot compose, and a Harmony One setup none of whose devices has separate on and off codes, each from the rule the build refuses by and in its words. Every case measured where the check passed and a build refused is listed; on the Harmony 525, 515, Elite and Hub, which no family serves, the check is not built.
+* **Every remote**, open, waiting on the FHSDK: The check lists a recipe's problems without building it, each naming its place and code: a name taken, a limit passed, a choice the model cannot bind or its family refuses, a command a device lacks, a field no build reads, a name a model cannot draw, an activity's screen command whose name its screen cannot draw, an activity opening on favourites it does not show, favourite channels a model's build writes none of or more than its keypad has keys for, a device key or a Watch TV a Harmony 300 or 350 build cannot compose, and a Harmony One setup none of whose devices has separate on and off codes, each from the rule the build refuses by and in its words. Every case measured where the check passed and a build refused is listed; on the Harmony 525, 515, Elite and Hub, which no family serves, the check is not built.
 
 ### R79 Write a recipe to a remote through one function for every model, which reports its phases, its progress, what the user must do or leave and its outcome as events, and stops only where it is safe.
 
@@ -1246,8 +1246,8 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 515**, open, waiting on the FHSDK: Nothing turns a configuration Logitech's software built into a recipe; a setup is entered again.
 * **Harmony 885**, open, waiting on the FHSDK: Nothing turns a configuration Logitech's software built into a recipe; a setup is entered again.
 * **Harmony 785**, open, waiting on the FHSDK: Nothing turns a configuration Logitech's software built into a recipe; a setup is entered again.
-* **Harmony 300**, open, waiting on the FHSDK: Nothing turns a configuration Logitech's software built into a recipe; a setup is entered again.
-* **Harmony 350**, open, waiting on the FHSDK: Nothing turns a configuration Logitech's software built into a recipe; a setup is entered again.
+* **Harmony 300**, open, waiting on the FHSDK: A configuration Logitech's software built becomes a document and builds, each device kept on the codes the remote stored and on the key it was on, its own map read and each code named by the key it sits on, measured on Logitech's two 300 compiles; what a build gives a key cannot be asked for on this family, so a key borrowing another device's volume or input, one whose code another key sends too, and a favourite key come back otherwise, and no taken over setup was synced.
+* **Harmony 350**, open, waiting on the FHSDK: A configuration Logitech's software built becomes a document and builds, each device kept on the codes the remote stored and on the key it was on, its own map read and each code named by the key it sits on, tested on Logitech's 350 compiles; what a build gives a key cannot be asked for on this family, so a key borrowing another device's volume or input, one whose code another key sends too, and a favourite key come back otherwise, and no taken over setup was synced.
 * **Harmony Touch**, open, waiting on the FHSDK: Nothing turns the documents of a setup made with Logitech's software into a recipe; a setup is entered again.
 * **Harmony Elite**, open, waiting on the FHSDK: Nothing turns the documents of a setup made with Logitech's software into a recipe; a setup is entered again.
 * **Harmony Hub**, open, waiting on the FHSDK: Nothing turns the documents of a setup made with Logitech's software into a recipe; a setup is entered again.

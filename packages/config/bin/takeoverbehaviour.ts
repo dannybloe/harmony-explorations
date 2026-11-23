@@ -27,7 +27,7 @@
 import { pulsesOfRun } from '../src/recipe/recipe.ts';
 import type { RecipeLearnedCode } from '../src/recipe/recipe.ts';
 import type { Takeover, TakeoverCode, TakeoverStep } from '../src/recipe/takeover.ts';
-import type { Container } from '../src/container/gspm.ts';
+import { type Container, EVENT_PRESS } from '../src/container/gspm.ts';
 import { mergedIntervals } from '../src/infrared/irframe.ts';
 import { devices, infraredCodesPerList } from '../src/inventory/inventory.ts';
 import { deviceModeMaps } from '../src/inventory/keys.ts';
@@ -313,6 +313,38 @@ export function deviceModeOf(
     });
 
     out.set(name, { keys, screen });
+
+  }
+
+  // A family whose device mode is a map of the device's own with no mode record, the Harmony 300's and 350's, is read
+  // by the takeover itself, `TakeoverDevice.keys` through `Family.deviceOwnKeys`; each key by its press's tag, as the
+  // maps above give it. These remotes show no screen.
+  for (const one of takeover.devices) {
+
+    const name = one.name === undefined ? undefined : renames.names?.[one.name] ?? one.name;
+    if (name === undefined || !kept.has(name) || out.has(name) || one.keys === 'not-read') continue;
+
+    const keys = new Map<number, string>();
+    for (const key of one.keys) {
+      const steps = [];
+      for (const step of key.steps) {
+        if ('pause' in step) {
+          steps.push({ pause: step.pause });
+          continue;
+        }
+        const to = step.device === undefined ? undefined : takeover.devices[step.device];
+        const toName = to?.name === undefined ? undefined : renames.names?.[to.name] ?? to.name;
+        const stored = step.code === undefined ? undefined : to?.stored[step.code];
+        if (toName === undefined || !kept.has(toName) || stored === undefined) {
+          steps.length = 0;
+          break;
+        }
+        steps.push({ device: toName, code: codeOf(stored) });
+      }
+      if (steps.length > 0) keys.set(EVENT_PRESS | key.scan, JSON.stringify(steps));
+    }
+
+    out.set(name, { keys, screen: [] });
 
   }
 

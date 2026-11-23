@@ -4482,6 +4482,12 @@ interface TakeoverDevice {
    */
   readonly screen: readonly TakeoverScreenEntry[] | 'none' | 'not-read';
   /**
+   * **The device key it is on**, on a remote with a key per device and no screen, a Harmony 300's or 350's: the key's
+   * place and press as a document states them, read off its infrared group by its remote's family,
+   * `Family.deviceKeyOf`. Absent on a remote that reaches a device through a screen, and for a device with no group.
+   */
+  readonly key?: { readonly place: number; readonly press: 'short' | 'long' };
+  /**
    * **The catalogue device our record names for it**, where the configuration is a build of ours: the device as a search
    * finds one, to fetch, `fetchDevice`, and choose as it is, `TakeoverDeviceChoice.chosen`, or to show a person as the
    * choice already made, which they may change. Absent where the configuration carries no record this build reads, and
@@ -4549,6 +4555,14 @@ interface TakeoverKey {
    * scan. A word holds on every model, where a scan is one family's.
    */
   readonly key?: string;
+  /**
+   * **The command a build lays on the key in device mode**, the first its remote's family's device map takes there,
+   * `Family.deviceModeKeys`: what a code kept off this key is named where the key has no word, so that a build lays it
+   * on the same key again. On a Harmony 300 or 350, whose family names no keys, it is how a kept device's map comes
+   * back. A key of a device's own map only, `TakeoverDevice.keys`; undefined on an activity's key, where no family
+   * serves the remote, or where its device map takes no command at this scan.
+   */
+  readonly command?: string;
   /**
    * What its press runs, in order, `TakeoverStep`: one code for a command, and for a sequence a person put on the key
    * its codes and the pauses between them.

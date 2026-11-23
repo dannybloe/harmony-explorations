@@ -48,8 +48,8 @@
  * **Which variables exist at all**, measured: a device with one input gets an input variable only when
  * that input steps, and then it has one value and no transitions (the Quasar SP2717T; the KPN box and
  * the Plex player get none). A state that no input writes, directly or through another state, is not
- * compiled: the Quasar's six. The Chromecast of `h600_config` has a one value input variable too, and
- * no infrared catalogue entry identifies it, so it is counted and not explained.
+ * compiled: the Quasar's six. A device with no power and one input that sends nothing has a one value input
+ * variable too, the Chromecast of `h600_config` and the Kodi of `one_config`, which no transition moves.
  *
  * **A command is named the way the rules name it, matched without case** where the codeset spells it
  * otherwise, `commandIndex`.
@@ -197,6 +197,16 @@ export function inputPlan(driving: DeviceDriving): InputPlan {
   // player on the Harmony 650's own configuration, one of them with a command for its one input and
   // one without. One that steps gets a variable of one value and no transitions, since there is
   // nowhere to step to: the Quasar SP2717T of h700_power_hold_compile_3, below.
+  //
+  // **A device with no power and one input that sends nothing gets a variable of one value**, which no transition
+  // moves: Logitech's compiles give one to the Chromecast of `h600_config` and `h600_before_empty` and to the Kodi of
+  // `one_config`, each a device no activity switches, where a device with power and one input gets none. A start
+  // putting the device on its input writes it and sends nothing.
+  const noPower = driving.power === undefined || driving.power.type === 'none';
+  if (list.length === 1 && inputs.next === undefined && noPower && list[0]!.commands === undefined) {
+    if (states.size > 0) throw new ComposeError('one input that does not step, and some states, which no compile shows');
+    return { input: { property: INPUT_PROPERTY, values: [list[0]!.name], transitions: [] }, states: [] };
+  }
   if (list.length === 0 || (list.length === 1 && inputs.next === undefined)) {
     if (states.size > 0) throw new ComposeError('one input that does not step, and some states, which no compile shows');
     return { states: [] };

@@ -261,17 +261,39 @@ export function activityKeysOfDevices<K, C>(
  * One is the send a screen command calls rather than the command with its click, section 398, `keyListOfItem`; an
  * item is drawn as a name the way its family draws it, `drawsName`.
  *
+ * **A device whose pages hold a screen a person stated is read by its layout's screen**, `layoutScreens`, by the
+ * device's group: an activity is derived from its devices' default maps and never from a person's choice for a device,
+ * `families/maps.ts`, which is what `recipe.keys` answers. Read off the pages instead, a stated screen without the
+ * device's `PageDown` gave the lower arrow the fallback `DirectionDown` where the answer gave `PageDown`, on a Harmony
+ * One compile of Logitech's taken over with a catalogue device chosen. A layout row runs the command's own list, which
+ * is what a key runs for it, and is drawn under the command's name, so it draws `name` where its label is `name`: the
+ * question the families' maps ask of a default screen, `oneScreenEntryDraws` and `fourSlotScreenEntryDraws`, which agree
+ * with the pages for every name the rule looks for.
+ *
  * The **order** of the set's entries is not this function's: `composeActivity` writes the set, and a
  * set's entries are in Java's hash bucket order, `keyListBucket`, on 40 of 40 activity sets, with the
  * order inside a bucket depending on the order they were added, which is not established.
+ *
+ * @privateRemarks
+ * R35; R77.
  */
-export function activityKeysFromRoles(c: Container, roles: ActivityRoles): { scan: number; list: number }[] {
+export function activityKeysFromRoles(
+  c: Container,
+  roles: ActivityRoles,
+  layoutScreens: ReadonlyMap<number, readonly { readonly label: string; readonly list: number }[]> = new Map(),
+): { scan: number; list: number }[] {
   const rules = screenFamily(c).activityKeyRules;
   const view = (group: number): KeyRuleDevice<number, number> => ({
     keys: deviceKeypadLists(c, group),
-    screen: () => deviceScreenItems(c, group).map((item) => ({
-      command: keyListOfItem(c, item.list), draws: (name: string) => drawsName(c, item, name),
-    })),
+    screen: () => {
+      const layout = layoutScreens.get(group);
+      if (layout !== undefined) {
+        return layout.map((row) => ({ command: row.list, draws: (name: string) => row.label === name }));
+      }
+      return deviceScreenItems(c, group).map((item) => ({
+        command: keyListOfItem(c, item.list), draws: (name: string) => drawsName(c, item, name),
+      }));
+    },
   });
   // The control device's own map read before the volume device's, as before the rule was a function of its own; its
   // screen is now read after the volume device's map rather than before, which changes only which refusal a

@@ -822,8 +822,8 @@ interface ComposedDevice {
    * only the transition adds: no device mode key Logitech compiled runs one.
    */
   powerSteps?: { on?: number; off?: number };
-  /** The device's power variable, in base slot 13's numbering. */
-  variable: number;
+  /** The device's power variable, in base slot 13's numbering; absent for a device composed with none, `noPower`. */
+  variable?: number;
   /**
    * Harmony 600, 650 and 700 only: what every command opens with. `variable` is the device's
    * `InterDeviceDelay_<identifier>`, `table` the base slot 14 record mapping it, `list` the one list
@@ -908,6 +908,14 @@ interface ComposeDevice {
    * and none where it is not given.
    */
   readonly powerOnDelay?: number;
+  /**
+   * **The device has no power to switch**: no power variable is composed, so no activity's start switches it on or
+   * off and no Off reaches it, while its codes, its device mode and its inputs are composed as any device's. What
+   * Logitech's compiles hold for a device whose catalogue entry states its power as none, a media player among them, on
+   * the Harmony One and the Harmony 600, 650 and 700: a device with no `<label>_Power_2` variable, which on the 600, 650
+   * and 700 keeps its delay variables. `powerOn` and `powerOff` are refused beside it.
+   */
+  readonly noPower?: true;
 }
 ```
 
@@ -1340,6 +1348,15 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsDeviceScreens?: true;
   /**
+   * **Whether the family's build from a recipe draws an activity's screen entry under a label of the person's own**,
+   * version 2's `RecipeScreenCommand.label` on an activity's screen, in place of the label its device's own screen draws
+   * the command under. True on the Harmony One's and the Harmony 600, 650 and 700's, whose builds lay an activity's
+   * entries out through the shared activity composer and draw each row from the label it is given. Absent where the
+   * build does not, and then every route refuses a document stating one as not built, `VERSION_TWO`. The question is the
+   * registry's, `buildsActivityScreenLabels`.
+   */
+  readonly buildsActivityScreenLabels?: true;
+  /**
    * **Whether the family's compiles keep an activity's extra steps where a takeover reads them**: the sends and the waits
    * its start runs of its own, through the lists it calls and not through a device's state, and the same of its leave
    * list, tag 2. True on the Harmony 600, 650 and 700's, read on a Harmony 650 compile by Logitech holding a pause and a
@@ -1456,6 +1473,23 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * activity no screen**, the Harmony 300 and 350's; the Harmony 880 and 885's refuses, not read yet.
    */
   activityScreenItems?(c: Container): ReadonlyMap<number, readonly DeviceScreenItem[]>;
+  /**
+   * **The device key a device of the configuration is on**, by the device's infrared group, on a family whose remotes
+   * have a key per device and no screen, the Harmony 300 and 350's: the key's place and press as a document states
+   * them, `RecipeDevice.key`, read off the group, which is the key's place for a short press and four on for a long
+   * one, `devicePlaces`. **Absent on a family whose remotes reach a device through a screen**, where no document states
+   * a device key.
+   */
+  deviceKeyOf?(group: number): { readonly place: number; readonly press: 'short' | 'long' };
+  /**
+   * **What each key of a device's own map runs when pressed**, by the device's infrared group, on a family whose device
+   * mode is a key map of its own with no mode record, the Harmony 300 and 350's: each key's scan code and the action
+   * list its press calls, in the map's order. A device key selects that map, so it is device mode, and the only map
+   * such a device has, `reference/how-a-harmony-works.md`. Undefined where the group is on no device key or its key
+   * selects no map. **Absent on a family whose device mode is a mode record**, which the inventory's readers find,
+   * `deviceModeMaps`.
+   */
+  deviceOwnKeys?(c: Container, group: number): readonly { readonly scan: number; readonly list: number }[] | undefined;
   /** A device's own screen: its page or pages, `composeDeviceScreen`. */
   composeDeviceScreen(c: Container, label: string, rows: readonly ComposeRow[], options: WithChoices<ComposeScreenOptions, Choices>): ComposedScreen;
   /**
@@ -1954,9 +1988,11 @@ interface LaidDeviceSends {
   readonly switchOn: number | undefined;
   /**
    * The family's own fields of `ComposedDevice`, read off the configuration once the power variable went in and
-   * renumbered whatever sits above it: the four slot family's two delays, nothing on the One family.
+   * renumbered whatever sits above it: the four slot family's two delays, nothing on the One family. `moved` is how
+   * far the variables above it went, 1 where a power variable went in and 0 for a device with none,
+   * `ComposeDevice.noPower`.
    */
-  described(named: Container): Pick<ComposedDevice, 'delay' | 'powerOnDelay'>;
+  described(named: Container, moved: number): Pick<ComposedDevice, 'delay' | 'powerOnDelay'>;
 }
 ```
 

@@ -273,15 +273,16 @@ function fourSlotDevice(c: Container, group: number, device: ComposeDevice, dela
       return {
         bodies, next: onList + 1, switchOn: onList,
         // The delay variables were appended at the end, so the power variable's renumbering moved them up by
-        // one, and the delay lists' `0x72`s with them. Read back rather than assumed.
-        described(named) {
+        // one, and the delay lists' `0x72`s with them, and a device with no power variable moved them by none.
+        // Read back rather than assumed.
+        described(named, moved) {
           const renumbered = (list: number, one: { variable: number; table: number }): number => {
             const mapped = named.actionLists()?.[list]?.[0];
             if (mapped?.opcode !== MAP_VALUE_OPCODE || mapped.operand >>> 8 !== one.table
-                || (mapped.operand & 0xff) !== one.variable + 1) {
+                || (mapped.operand & 0xff) !== one.variable + moved) {
               throw new ComposeError(`delay list ${list} does not name its renumbered variable`);
             }
-            return one.variable + 1;
+            return one.variable + moved;
           };
           return {
             delay: {

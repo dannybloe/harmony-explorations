@@ -65,9 +65,11 @@ export interface LaidDeviceSends {
   readonly switchOn: number | undefined;
   /**
    * The family's own fields of `ComposedDevice`, read off the configuration once the power variable went in and
-   * renumbered whatever sits above it: the four slot family's two delays, nothing on the One family.
+   * renumbered whatever sits above it: the four slot family's two delays, nothing on the One family. `moved` is how
+   * far the variables above it went, 1 where a power variable went in and 0 for a device with none,
+   * `ComposeDevice.noPower`.
    */
-  described(named: Container): Pick<ComposedDevice, 'delay' | 'powerOnDelay'>;
+  described(named: Container, moved: number): Pick<ComposedDevice, 'delay' | 'powerOnDelay'>;
 }
 
 /**
@@ -463,6 +465,18 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsDeviceScreens?: true;
   /**
+   * **Whether the family's build from a recipe draws an activity's screen entry under a label of the person's own**,
+   * version 2's `RecipeScreenCommand.label` on an activity's screen, in place of the label its device's own screen draws
+   * the command under. True on the Harmony One's and the Harmony 600, 650 and 700's, whose builds lay an activity's
+   * entries out through the shared activity composer and draw each row from the label it is given. Absent where the
+   * build does not, and then every route refuses a document stating one as not built, `VERSION_TWO`. The question is the
+   * registry's, `buildsActivityScreenLabels`.
+   *
+   * @privateRemarks
+   * R34.
+   */
+  readonly buildsActivityScreenLabels?: true;
+  /**
    * **Whether the family's compiles keep an activity's extra steps where a takeover reads them**: the sends and the waits
    * its start runs of its own, through the lists it calls and not through a device's state, and the same of its leave
    * list, tag 2. True on the Harmony 600, 650 and 700's, read on a Harmony 650 compile by Logitech holding a pause and a
@@ -606,6 +620,29 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * activity no screen**, the Harmony 300 and 350's; the Harmony 880 and 885's refuses, not read yet.
    */
   activityScreenItems?(c: Container): ReadonlyMap<number, readonly DeviceScreenItem[]>;
+  /**
+   * **The device key a device of the configuration is on**, by the device's infrared group, on a family whose remotes
+   * have a key per device and no screen, the Harmony 300 and 350's: the key's place and press as a document states
+   * them, `RecipeDevice.key`, read off the group, which is the key's place for a short press and four on for a long
+   * one, `devicePlaces`. **Absent on a family whose remotes reach a device through a screen**, where no document states
+   * a device key.
+   *
+   * @privateRemarks
+   * R39; R83.
+   */
+  deviceKeyOf?(group: number): { readonly place: number; readonly press: 'short' | 'long' };
+  /**
+   * **What each key of a device's own map runs when pressed**, by the device's infrared group, on a family whose device
+   * mode is a key map of its own with no mode record, the Harmony 300 and 350's: each key's scan code and the action
+   * list its press calls, in the map's order. A device key selects that map, so it is device mode, and the only map
+   * such a device has, `reference/how-a-harmony-works.md`. Undefined where the group is on no device key or its key
+   * selects no map. **Absent on a family whose device mode is a mode record**, which the inventory's readers find,
+   * `deviceModeMaps`.
+   *
+   * @privateRemarks
+   * R32; R83.
+   */
+  deviceOwnKeys?(c: Container, group: number): readonly { readonly scan: number; readonly list: number }[] | undefined;
   /** A device's own screen: its page or pages, `composeDeviceScreen`. */
   composeDeviceScreen(c: Container, label: string, rows: readonly ComposeRow[], options: WithChoices<ComposeScreenOptions, Choices>): ComposedScreen;
   /**

@@ -34,6 +34,8 @@ import { NO_SCREEN_HARD_KEYS } from './keys.ts';
 import { NO_SCREEN_SENDING, NO_SCREEN_SENDS } from './sends.ts';
 import { NO_SCREEN_STATE_TABLES } from './statetables.ts';
 import { noScreenBuildRefusals, noScreenFromRecipe } from './fromrecipe.ts';
+import { placeOfGroup } from './setup.ts';
+import { deviceOwnKeys } from './devices.ts';
 
 /** The models this family serves, as a person names them, for a refusal. */
 const NAME = 'the Harmony 300 and 350';
@@ -103,6 +105,10 @@ export const NO_SCREEN_FAMILY: Family = {
   drawsName: refuses(NO_SCREEN),
   // No `activityScreenItems`: these remotes show an activity no screen, so there is none to read back and none to
   // refuse, which is what leaving the member out says, `Family.activityScreenItems`.
+  // A device's key, read off its infrared group.
+  deviceKeyOf: placeOfGroup,
+  // A device's own map, the one its key selects, which is its device mode.
+  deviceOwnKeys,
   composeDeviceScreen: refuses(NO_SCREEN),
   activityMenu: refuses(NO_SCREEN),
   menuMarkerWriter: refuses(NO_SCREEN),

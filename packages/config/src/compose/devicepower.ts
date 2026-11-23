@@ -28,12 +28,15 @@
  *   inter key delay and a second list for some input commands at the input delay, on rules not read;
  *   `composeDevice` gives its ordinary commands 1 and composes neither copy.
  *
+ * **A device with no power**, a power type of `none` or none stated, is `type: 'none'` with no steps, and
+ * `composeDevice` composes it with no power variable, `ComposeDevice.noPower`: what Logitech's compiles hold for
+ * such a device on the Harmony One and the Harmony 600, 650 and 700, a media player switched neither on nor off by
+ * any activity, with no `<label>_Power_2` variable, its delay variables kept on the 600, 650 and 700. Its delays are
+ * read as any device's.
+ *
  * **What it refuses, rather than guessing**, each by throwing `ComposeError` with the reason:
  *
- * - a power type of `none`, `unknown` or absent, 35716 devices, since `composeDevice` always makes a
- *   power variable and no compile here shows what Logitech's compiler gives such a device. The one
- *   device on the test records with no power variable at all, Kodi, is not a test device and its
- *   catalogue entry is not pinned, so it says nothing about this;
+ * - a power type of `unknown`, since nothing says whether such a device has power to switch;
  * - a discrete device missing either action, and a toggle device that also states an `on` or `off`
  *   action, whose meaning beside the toggle no compile here shows;
  * - a step that is a wait, a press held for an unstated time, or a state, since no compile here holds
@@ -53,8 +56,11 @@ import type { DeviceDriving, DriveStep } from '../catalogue/driving.ts';
 
 /** What `composeDevice` needs to switch a catalogue device the way Logitech's compiler does. */
 export interface CataloguePower {
-  /** The catalogue's power type: a toggle device's two actions are the same steps. */
-  readonly type: 'discrete' | 'toggle';
+  /**
+   * The catalogue's power type: a toggle device's two actions are the same steps, and a device with no power, `none`
+   * or none stated, has no steps and no power variable, `ComposeDevice.noPower`.
+   */
+  readonly type: 'discrete' | 'toggle' | 'none';
   readonly powerOn: readonly ComposePowerStep[];
   readonly powerOff: readonly ComposePowerStep[];
   /** The command names behind `powerOn` and `powerOff`, step for step, for a report. */
@@ -130,13 +136,17 @@ export function catalogueDevicePower(
   driving: DeviceDriving, keycodeOf: (name: string) => string | undefined,
 ): CataloguePower {
   const power = driving.power;
-  if (power === undefined || (power.type !== 'discrete' && power.type !== 'toggle')) {
-    throw new ComposeError(`the catalogue states the power as ${power?.type ?? 'absent'}, `
-      + 'and no compile here shows how a device without a power action is composed');
+  const type = power?.type ?? 'none';
+  if (type === 'unknown') {
+    throw new ComposeError(`the catalogue states the power as ${type}, and nothing says whether such a device `
+      + 'has power to switch');
   }
   let on: { steps: ComposePowerStep[]; commands: string[] };
   let off: { steps: ComposePowerStep[]; commands: string[] };
-  if (power.type === 'discrete') {
+  if (power === undefined || power.type === 'none') {
+    on = { steps: [], commands: [] };
+    off = on;
+  } else if (power.type === 'discrete') {
     if (power.on === undefined || power.off === undefined) {
       throw new ComposeError(`a discrete device with no power ${power.on === undefined ? 'on' : 'off'} action`);
     }
@@ -153,7 +163,7 @@ export function catalogueDevicePower(
   }
   const timing = driving.timing;
   return {
-    type: power.type,
+    type,
     powerOn: on.steps,
     powerOff: off.steps,
     onCommands: on.commands,
@@ -161,6 +171,6 @@ export function catalogueDevicePower(
     ...(timing.powerOnDelay === undefined ? {} : { powerOnDelay: tenths(timing.powerOnDelay, 'power on delay') }),
     interDeviceDelay: tenths(timing.interDeviceDelay, 'inter device delay'),
     interKeyDelay: tenths(timing.interKeyDelay, 'inter key delay'),
-    onResetStates: resetStates(power.onReset ?? []),
+    onResetStates: resetStates(power?.onReset ?? []),
   };
 }

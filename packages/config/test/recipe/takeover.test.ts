@@ -472,10 +472,20 @@ test('h350-test: our own Harmony 350 build taken over with the choices its recor
     ['LG TV', 'LG/OLED65G26LA'], ['Plasma', 'Panasonic/TX-P42GT30E'], ['Denon', 'Denon/AVR-X4800H'], ['KPN', 'KPN/TV6000COK'],
     ['Knoll', 'Knoll/HDP-1100'], ['Kodi', 'Plex/Plex_Player'], ['Switch', 'Ligawo/3090063'], ['Sony HT', 'Sony/DAV-C540'],
   ]);
-  // Device mode is not read off this family's configuration either, so each device's own keys are said not to have
-  // been compared; its remote shows no screen, so of that nothing is said.
+  // Each device's own map is read off its key, the device key it is on with it, and its remote shows no screen. The keys
+  // sending another device's code are the build's routing, `keys.ts`: the LG TV's Input on every other map, and the
+  // volume and mute of the Denon on the five maps of a device that is neither a television nor a receiver.
+  assert.deepEqual(takeover.devices.map((one) => one.screen), takeover.devices.map(() => 'none'));
+  assert.deepEqual(takeover.devices.map((one) => one.key), [0, 1, 2, 3].flatMap((place) => [{ place, press: 'short' }])
+    .concat([0, 1, 2, 3].map((place) => ({ place, press: 'long' }))));
+  const borrowing = (one: (typeof takeover.devices)[number]) => {
+    assert.ok(one.keys !== 'not-read', one.name);
+    return [one.keys.length, one.keys.filter((key) => key.steps.some((step) => !('pause' in step) && step.device !== one.index)).length];
+  };
+  assert.deepEqual(takeover.devices.map(borrowing), [[37, 0], [39, 1], [28, 1], [39, 4], [10, 4], [41, 4], [7, 4], [30, 4]]);
+  // A map is read, but what a build of the document would give each key cannot be asked for on this family, so each
+  // device's own keys are said not to have been compared.
   assert.deepEqual(finished.left, finished.document.devices.map((_, device) => ({ left: 'device-keys-not-compared', device })));
-  assert.deepEqual(takeover.devices.map((one) => [one.keys, one.screen]), takeover.devices.map(() => ['not-read', 'none']));
 
   // The record names the one activity and its type; the takeover reads no activity off this family's configuration,
   // so there is none to give it to.
@@ -1131,7 +1141,7 @@ test('Logitech\'s compile of a Harmony One with nine devices, every one kept on 
   // could hold if it carried the document. The size counts each device's own keys and screen, its inputs and the
   // activities' keys left doing nothing too, each stated where a build would give another.
   assert.deepEqual(document.devices.map((one) => one.definition?.source), Array(9).fill('configuration'));
-  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 752818);
+  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 746432);
 
   // The record names the document and lists the devices and activities alone: a device kept on its own codes has no
   // catalogue entry to name, and the id and the checksum are of a fixed length, so the size is the same every run.

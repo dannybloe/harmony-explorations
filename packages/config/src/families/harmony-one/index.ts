@@ -61,6 +61,9 @@ export const ONE: Family<OneChoices> = {
   // A device's own screen as a document states it, R35: its entries laid on its pages by the shared composer of a
   // catalogue device, and its pages drawn and rebuilt from them as any device's are.
   buildsDeviceScreens: true,
+  // An activity's screen entry under a label of the person's own: the shared activity composer draws each row from
+  // the label it is given.
+  buildsActivityScreenLabels: true,
   // How one command is sent, R89: the values the shared composer of a device's records takes per command, which reach
   // every record built from the command, its own, its power step and its input step; this family's sequences send the
   // record a command's key sends, `ONE_SENDS.sequenceRecords`, so a lead in reaches a sequence too.
@@ -101,7 +104,7 @@ export const ONE: Family<OneChoices> = {
   recordReadOn: ONE_RECORD_READ_ON,
   nameRefusal: oneNameRefusal,
   buildRefusals: (recipe, _skin, catalogue) => [
-    ...screenFamilyRefusals(recipe, catalogue, ONE_HARD_KEYS),
+    ...screenFamilyRefusals(recipe),
     ...oneHelpRefusals(recipe, catalogue),
     // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
     // them, `oneFromRecipe`.

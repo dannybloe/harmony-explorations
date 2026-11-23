@@ -979,7 +979,10 @@ The catalogue's fields named here are Logitech's[^s321b].
 * A write Logitech's catalogue marks as recording rather than setting (`DevActionType` 1)[^s321b] is a call
   to a two instruction list, `[0x07 0xFFFF, 0x80 | variable]`[^s321].
 * One input that steps gives a variable of one value and no transitions; one input that does not step
-  gives none. A state no input writes, directly or through another state, is not compiled[^s321].
+  gives none. A state no input writes, directly or through another state, is not compiled[^s321]. **A device
+  with no power whose one input sends nothing** gives a variable of one value and no transitions too: the
+  Chromecast of two Harmony 600 compiles, and a media player of a Harmony One compile; a device with no power and
+  no input gives none[^t-input-no-power].
 * **The catalogue's `power.onReset`** becomes one list per state, `[0x07 0xFFFF, 0x80 | variable value]`,
   called from the power variable's `0 to 1` list after the power on delay, in the catalogue's order
   (on [the Harmony One](../harmony-one/compiler.md#state-tables-and-a-devices-inputs) the same shape): 13 of 13 lists on
@@ -993,8 +996,7 @@ The catalogue's fields named here are Logitech's[^s321b].
   then power off, then the counter: 40 of 40 activities, 72 input writes[^s321].
 * **Unexplained**: four `-3` transitions whose only step is a `Select` press are absent from one
   television's compile, a Panasonic TH-42PA30; a Panasonic TX-P42GT30E of one Harmony 700 compile holds
-  `InputType` and no `Input`; and the Chromecast of one Harmony 600 compile holds a one value input variable
-  and is not identified[^s321].
+  `InputType` and no `Input`[^s321].
 
 `inputPlan`, `composeDeviceInputs`, `activityStartTargets` and `deviceStateMachines` in
 `packages/config/src/compose/inputs.ts`; `packages/config/test/compose/inputs.test.ts`.
@@ -1095,6 +1097,7 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^r-activity-steps]: Measured in configurations. Activities of 600, 650 and 700 configurations, Logitech's compiles and ours, read through the takeover's reader of a start and a leave list, which finds steps in one Harmony 600 configuration (two activities), one Harmony 700 configuration (one activity) and one Harmony 650 compile; and that compile, a Harmony 650's whose activity pauses three seconds and sends a command at its start and sends one at its end, its enter, input, leave and resume lists read instruction by instruction beside a compile of the same setup made before the steps were added.
 [^t-activity-steps]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/activitysteps.test.ts)
 [^t-takeover-steps]: Measured in configurations. [The test](../../../packages/config/test/recipe/takeover.test.ts)
+[^t-input-no-power]: Measured in configurations. [The test](../../../packages/config/test/compose/inputs.test.ts)
 [^s355]: Read in the firmware. [Section 355](../../../docs/findings.md#s355)
 [^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)
 [^r-band-b0]: Read in the firmware. The Harmony 650's 0.2 build: the `0x3F` ladder's lowest band at `0x0EE36` takes the operand's low byte as the index and calls `0x0F35C`, which starts that entry of base slot 8's leading list through the lookup at `0x0F32C`; selector `0x0A`'s arm at `0x0C3AC` queues that instruction with the entry point as its low byte.

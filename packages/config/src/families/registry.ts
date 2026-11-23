@@ -119,6 +119,19 @@ export function buildsDeviceScreens(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe draws an activity's screen entry under a label of the person's own, version 2's
+ * `RecipeScreenCommand.label`: the Harmony Touch's documents hold it, and a compiled family draws it where it states so,
+ * `Family.buildsActivityScreenLabels`, the Harmony One's and the Harmony 600, 650 and 700's. The one place the question is
+ * answered, so the reader's table of who reads what and the shared composer cannot come apart.
+ *
+ * @privateRemarks
+ * R34.
+ */
+export function buildsActivityScreenLabels(family: AnyFamily): boolean {
+  return family.kind === 'document' || family.buildsActivityScreenLabels === true;
+}
+
+/**
  * Whether a family's build from a recipe builds `value` of a person's tuning of how one command is sent, version 2's
  * `RecipeSending`: a compiled family's where it states the value, `Family.buildsSending`, and no document family's,
  * since the Harmony Touch's composer writes nothing of how one command is sent. The one place the question is answered,

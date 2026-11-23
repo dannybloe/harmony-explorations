@@ -222,7 +222,7 @@ for (const host of HOSTS) {
     assert.equal(device?.codes, TELEVISION.length);
     const variable = stateVariables(after).find((one) => one.index === composed.variable);
     assert.equal(variable?.name, 'LG_Power_2');
-    assert.ok(composed.variable > firmwareStateVariableMax(after.architecture),
+    assert.ok(composed.variable! > firmwareStateVariableMax(after.architecture),
               'the new variable sits above the firmware\'s own block');
 
     // **The new variable is a one byte one, which means it goes in at `narrow`**, section 277: no
@@ -276,7 +276,7 @@ for (const host of HOSTS) {
     const wasNamed = new Map(stateVariables(before).map((v) => [v.index, v.label]));
     const nowNamed = new Map(stateVariables(after).map((v) => [v.index, v.label]));
     for (const [index, label] of wasNamed) {
-      const to = index >= composed.variable ? index + 1 : index;
+      const to: number = index >= (composed.variable as number) ? index + 1 : index;
       assert.equal(nowNamed.get(to), label, `the name of variable ${index} moved to ${to}`);
     }
     assert.equal(nowNamed.size, wasNamed.size + (delayed ? 3 : 1), 'plus the ones this composer named');
@@ -1173,7 +1173,7 @@ test('a device composed on the Harmony 650 with held power steps switches with t
   // The power variable: off sends the off step's list, on runs the list that sends the on step's and
   // then the power on delay. Both step lists send their own record and nothing else.
   const sendOf = (list: number) => after.actionLists()![list]!.filter((one) => one.opcode === 0x7d).map((one) => one.operand);
-  const transitions = stateRecords(after)![device.variable]!.values;
+  const transitions = stateRecords(after)![device.variable!]!.values;
   const on = transitions.find((one) => one.from === 0 && one.to === 1)!;
   const off = transitions.find((one) => one.from === 1 && one.to === 0)!;
   assert.equal(off.operand, device.powerSteps!.off);
@@ -4622,11 +4622,11 @@ for (const host of HOSTS) {
     const composed = composeDevice(before, { label: 'LG', commands: TELEVISION, power: 0 });
     const withDevice = parse(composed.bytes);
     // Before joining, the new device is exactly what section 280 found on the remote: in no list.
-    assert.equal(allOffList(withDevice)?.variables.includes(composed.variable), false);
+    assert.equal(allOffList(withDevice)?.variables.includes(composed.variable!), false);
     const was = allOffList(withDevice);
     assert.ok(was !== undefined);
 
-    const joined = joinPowerOff(withDevice, composed.variable);
+    const joined = joinPowerOff(withDevice, composed.variable!);
     const after = parse(joined.bytes);
     const now = allOffList(after);
     assert.ok(now !== undefined, `${host}: the all off list stopped reading`);
@@ -4642,7 +4642,7 @@ for (const host of HOSTS) {
     for (const list of enters) {
       const body = lists[list] ?? [];
       const at = body.findIndex((one) => one.opcode === 0x80 + counter.index);
-      assert.deepEqual(body[at - 1], { opcode: 0x80 + composed.variable, operand: 0 }, `${host}: list ${list}`);
+      assert.deepEqual(body[at - 1], { opcode: 0x80 + composed.variable!, operand: 0 }, `${host}: list ${list}`);
       assert.equal(body.length, ((withDevice.actionLists() ?? [])[list] ?? []).length + 1);
     }
     // One instruction per list and nothing else: three bytes per enter list plus the all off list.
@@ -4655,7 +4655,7 @@ for (const host of HOSTS) {
     assert.equal(roundTrip(after).equal, true);
 
     // A new activity then sets the device on and every other one off.
-    const targets = activityPowerTargets(after, [composed.variable]);
+    const targets = activityPowerTargets(after, [composed.variable!]);
     assert.deepEqual(targets[0], { variable: composed.variable, value: 1 });
     assert.deepEqual(targets.slice(1).map((one) => one.variable), was.variables);
     assert.ok(targets.slice(1).every((one) => one.value === 0));
@@ -4674,7 +4674,7 @@ for (const host of ONE_DEVICE) {
     assert.equal(allOffList(before), undefined);
     if (refusedWithoutAFamily(before, () => composeDevice(before, { label: 'LG', commands: TELEVISION, power: 0 }))) return;
     const composed = composeDevice(before, { label: 'LG', commands: TELEVISION, power: 0 });
-    const joined = joinPowerOff(parse(composed.bytes), composed.variable);
+    const joined = joinPowerOff(parse(composed.bytes), composed.variable!);
     const after = parse(joined.bytes);
     const now = allOffList(after);
     assert.ok(now !== undefined, `${host}: no all off list after the second device`);
@@ -4683,7 +4683,7 @@ for (const host of ONE_DEVICE) {
     // Every activity's start writes the new device 0 too, as with a list already there.
     const lists = after.actionLists() ?? [];
     for (const list of joined.enterLists) {
-      assert.ok((lists[list] ?? []).some((one) => one.opcode === 0x80 + composed.variable && one.operand === 0), `${host}: list ${list}`);
+      assert.ok((lists[list] ?? []).some((one) => one.opcode === 0x80 + composed.variable! && one.operand === 0), `${host}: list ${list}`);
     }
     const report = coverage(after);
     assert.equal(report.accounted, report.total, 'every byte is claimed');

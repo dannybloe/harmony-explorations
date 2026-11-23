@@ -456,6 +456,30 @@ test('made up: each device\'s and each activity\'s map as the maps answer it is 
   assert.deepEqual(counts(activitiesCompared), { Film: [37, 37, 32, 0], Radio: [37, 37, 5, 0] });
 });
 
+/**
+ * **A device's own screen a person stated changes no activity**, `families/maps.ts`: the made up document, of version 2,
+ * with the player's screen stated as six of its commands, so its pages draw neither Exit nor PageDown. The maps
+ * still answer Film's Exit key with the player's Exit and its lower arrow with PageDown, read off the player's default
+ * screen, and the build binds the same, its activity rule reading the player's layout and not its stated pages,
+ * `activityKeysFromRoles`. Read off the pages, the build gave the Exit key the player's Cancel and the lower arrow its
+ * DirectionDown, the fallback, which is how two readers of one fact parted on a Harmony One compile of Logitech's taken
+ * over with a catalogue device chosen. The player's own screen holds the six entries stated, the check that the
+ * statement was built at all.
+ */
+test('made up: a device\'s stated screen changes no activity\'s keys, in the maps\' answer and in the build alike', slow(), () => {
+  const json: Json = { ...madeUpDocument(), version: 2 };
+  json.devices[0].screen = ['Teletext', 'SubtitleLanguage', 'Menu', 'Info', 'Guide', 'Play'].map((command) => ({ device: 'Player', command }));
+  const { answer, built, c } = bothOf(json);
+  const film = answer.activities.find((one) => one.name === 'Film')!;
+  const at = (key: string) => film.keys.find((one) => one.key === key)?.action;
+  assert.deepEqual([at('Exit'), at('DownArrow')], [{ device: 'Player', command: 'Exit' }, { device: 'Player', command: 'PageDown' }]);
+  const activitiesCompared = compare(answer.activities, built.activities);
+  assert.deepEqual(listed(activitiesCompared), {});
+  assert.deepEqual(counts(activitiesCompared), { Film: [37, 37, 32, 0], Radio: [37, 37, 5, 0] });
+  const player = devices(c).find((one) => spoken(one.name) === 'Player')!;
+  assert.deepEqual(deviceScreenItems(c, player.group!).map((one) => one.label), ['Teletext', 'Subtitle Language', 'Menu', 'Info', 'Guide', 'Play']);
+});
+
 /** Nothing either map binds escapes the comparison on the made up document either. */
 test('made up: the build binds no scan outside the 37 places in a device mode, and code 55 alone in an activity', slow(), () => {
   assert.deepEqual(boundOutside(madeUp().c), { 'device Player': [], 'device Amp': [], 'activity Film': [55], 'activity Radio': [55] });

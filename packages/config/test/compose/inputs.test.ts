@@ -314,7 +314,7 @@ test('stepping goes forward from every value to every other, as many steps as it
   assert.deepEqual(lines(state).Mode, ['0>1: Green/1', '1>0: Green/1']);
 });
 
-test('one input gets a variable only when it steps, and a state no input reaches is left out', () => {
+test('one input gets a variable only when it steps or its device has no power, and a state no input reaches is left out', () => {
   // The Quasar SP2717T's shape: one input stepping with InputNext, and states nothing writes. Logitech
   // compiled a variable of one value with no transitions, and none of the states.
   const quasar = inputPlan(made({
@@ -323,8 +323,17 @@ test('one input gets a variable only when it steps, and a state no input reaches
   }));
   assert.deepEqual(quasar.input?.values, ['Tuner']);
   assert.deepEqual(lines(quasar), { Input: [] });
-  // The Plex player's: one input that does not step. No variable at all.
-  assert.deepEqual(inputPlan(made({ inputs: { type: 6, list: [{ name: 'Media' }] } })), { states: [] });
+  // The Plex player's: one input that does not step, on a device with power. No variable at all.
+  const toggle = { type: 'toggle', toggle: ['PowerToggle'] };
+  assert.deepEqual(inputPlan(made({ power: toggle, inputs: { type: 6, list: [{ name: 'Media' }] } })), { states: [] });
+  assert.deepEqual(inputPlan(made({ power: toggle })), { states: [] });
+  // The Chromecast's of the Harmony 600 compiles and the Kodi's of a Harmony One compile: one input that sends nothing,
+  // on a device with no power. A variable of one value with no transitions; and with power stated as none the same.
+  for (const power of [{}, { power: { type: 'none' } }]) {
+    const media = inputPlan(made({ ...power, inputs: { type: 6, list: [{ name: 'Media' }] } }));
+    assert.deepEqual(media.input?.values, ['Media']);
+    assert.deepEqual(lines(media), { Input: [] });
+  }
   assert.deepEqual(inputPlan(made({})), { states: [] });
 });
 
@@ -569,12 +578,12 @@ test('a composed activity puts a composed device on its input, between the power
   const host = open('h650_config_region');
   const composed = composeDevice(host, { label: 'LG', commands: stated, power: 0 });
   const inputs = composeDeviceInputs(parse(composed.bytes), { device: composed, label: 'LG', commandNames: names, driving });
-  const joined = parse(joinPowerOff(parse(inputs.bytes), composed.variable).bytes);
+  const joined = parse(joinPowerOff(parse(inputs.bytes), composed.variable!).bytes);
   const hdmi1 = inputTarget(inputs, 'HDMI 1');
   assert.deepEqual(hdmi1, { variable: inputs.input!.variable, value: 3 });
   assert.throws(() => inputTarget(inputs, 'HDMI 9'), ComposeError);
 
-  const targets = activityStartTargets(joined, [composed.variable], [hdmi1]);
+  const targets = activityStartTargets(joined, [composed.variable!], [hdmi1]);
   const activity = composeActivity(joined, { label: 'Watch', targets });
   const after = parse(activity.bytes);
   const counter = stateVariables(after).find((one) => one.label.startsWith(ACTIVITY_STATE_NAME))!;

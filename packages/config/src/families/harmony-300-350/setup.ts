@@ -102,10 +102,19 @@ export function devicePlaces(c: Container): Record<string, DevicePlace> {
   const out: Record<string, DevicePlace> = {};
   for (const one of devices(c)) {
     if (one.name === undefined || one.group === undefined) continue;
-    const long = one.group >= LONG_PRESS_GROUP_BASE;
-    out[one.name] = { place: one.group - (long ? LONG_PRESS_GROUP_BASE : 0), press: long ? 'long' : 'short' };
+    out[one.name] = placeOfGroup(one.group);
   }
   return out;
+}
+
+/**
+ * The device key and press an infrared group stands for, `groupOfPlace` turned round: the key's place for a short
+ * press, and four on for a long one. `Family.deviceKeyOf`, so a takeover states each device's key as the remote holds
+ * it.
+ */
+export function placeOfGroup(group: number): DevicePlace {
+  const long = group >= LONG_PRESS_GROUP_BASE;
+  return { place: group - (long ? LONG_PRESS_GROUP_BASE : 0), press: long ? 'long' : 'short' };
 }
 
 /** A setup device's catalogue entry, `<manufacturer>/<file>`, split. */

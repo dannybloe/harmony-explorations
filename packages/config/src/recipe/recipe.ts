@@ -53,6 +53,7 @@ import { notBuilt } from '../support/contract.ts';
 import type { DocumentFamily } from '../families/document.ts';
 import type { Family } from '../families/family.ts';
 import {
+  buildsActivityScreenLabels,
   buildsActivitySteps,
   buildsDeviceScreens,
   buildsLearnedCodes,
@@ -393,6 +394,33 @@ export function removedCommands(device: RecipeDevice): ReadonlySet<string> {
 }
 
 /**
+ * **The label a device's own screen draws `command` under**: the one its stated screen gives the first entry of the
+ * command, and the command's name where the screen states none or the document states no screen for the device.
+ * What an activity's screen entry of the command draws where the entry states no label of its own,
+ * `activityEntryLabel`.
+ *
+ * @privateRemarks
+ * R34; R35.
+ */
+export function deviceEntryLabel(setup: Recipe, device: string, command: string): string {
+  return setup.devices
+    .find((one) => one.name === device)?.screen
+    ?.find((one) => one.device === device && one.command === command)?.label ?? command;
+}
+
+/**
+ * **The label an activity's screen entry of a device's command draws**: the label of its own the entry states,
+ * and otherwise the one its device's own screen draws the command under, `deviceEntryLabel`. The one derivation the
+ * build draws a row by and a family's check judges the row's width by.
+ *
+ * @privateRemarks
+ * R34.
+ */
+export function activityEntryLabel(setup: Recipe, item: { readonly device: string; readonly command: string; readonly label?: string }): string {
+  return item.label ?? deviceEntryLabel(setup, item.device, item.command);
+}
+
+/**
  * **A device's inputs as a build would drive them**: the definition's, `catalogue`, with each member a person states
  * in `RecipeDevice.inputs` standing over it, member by member. Undefined where neither states any. The one reading of
  * the two together, which the toolkit's questions and its check ask, so the inputs an activity is held to are the ones
@@ -706,6 +734,26 @@ function activityStepsReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **Who reads an activity's screen entry's label of its own**: every document family's build, the Harmony Touch's,
+ * and the build of a model whose compiled family draws it, the Harmony One's and the Harmony 600, 650 and 700's,
+ * `buildsActivityScreenLabels`; only the document families where no family serves the model. Told by the family and not
+ * by its kind, as an activity's own sequences are, `sequencesReadBy`.
+ *
+ * @privateRemarks
+ * R34.
+ */
+function screenLabelsReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return family.kind === 'compiled' && buildsActivityScreenLabels(family) ? EVERY_BUILD : DOCUMENTS;
+  } catch (error) {
+    if (error instanceof NoFamilyError) return DOCUMENTS;
+    throw error;
+  }
+}
+
+/**
  * **Who reads an activity's extra step running one of its sequences**: the build of a model whose compiled family builds
  * both an activity's extra steps and its sequences, `buildsActivitySteps` and `buildsSequences`, the Harmony One's and
  * the Harmony 600, 650 and 700's, which call a copy of the sequence's list. No document family's, since a Touch's
@@ -778,7 +826,8 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * families', `sequencesReadBy`; an activity's extra steps that send a command or pause, which the build of a model whose
  * family builds them reads, the same two families', `activityStepsReadBy`, and each of its steps running a sequence,
  * which those two families' builds read and no document family's, `sequenceStepsReadBy`; a device's own screen of its
- * own commands, which the same two families' builds read, `deviceScreen`; and each value of how a command is sent, read
+ * own commands, which the same two families' builds read, `deviceScreen`; an activity's screen entry's label of its
+ * own, which the same two families' builds read, `screenLabelsReadBy`; and each value of how a command is sent, read
  * by the build of a model whose family states it builds that value, `sendingReadBy`.
  */
 /**
@@ -883,8 +932,8 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   },
   {
     owner: 'activity', member: 'screen', form: 'label', requirements: [34],
-    parts: (value) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
-      ('device' in item && item.label !== undefined ? [{ what: `screen item ${at + 1}'s label`, requirement: 34, readBy: DOCUMENTS }] : [])),
+    parts: (value, model) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
+      ('device' in item && item.label !== undefined ? [{ what: `screen item ${at + 1}'s label`, requirement: 34, readBy: screenLabelsReadBy(model) }] : [])),
   },
   {
     owner: 'activity', member: 'screen', form: 'sequence', requirements: [37],

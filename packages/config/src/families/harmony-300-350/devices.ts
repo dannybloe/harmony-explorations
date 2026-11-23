@@ -73,6 +73,7 @@ import {
   bodyOf, flipList, gateList, keyTimerRecords, pressList, resetList, selectList, TIMER_RECORD_LENGTH,
 } from './lists.ts';
 import { NO_SCREEN_SENDS } from './sends.ts';
+import { CODE_FROM_A_CONFIGURATION } from '../../recipe/recipe.ts';
 
 /**
  * A key event's type, in the top two bits of a key map's tag, `reference/config-format/modes-and-keys.md`: the
@@ -339,6 +340,27 @@ export function mapOfGroup(c: Container, group: number): number {
 }
 
 /**
+ * **What each key of a device's own map runs when pressed**, the family's `deviceOwnKeys`: the map the device's key
+ * selects, `mapOfGroup`, each press bound to an action list, by its scan, in the map's order. The power key is among
+ * them, and so are the keys the map borrows from another device's, the Input key and the volume, since a device's map
+ * is what its key puts on the whole keypad. Undefined where the group is on no device key or its key selects no map.
+ */
+export function deviceOwnKeys(c: Container, group: number): { scan: number; list: number }[] | undefined {
+  let map: number;
+  try {
+    map = mapOfGroup(c, group);
+  } catch (error) {
+    if (!(error instanceof ComposeError)) throw error;
+    return undefined;
+  }
+  const entries = keyMaps(c)[map]?.entries;
+  if (entries === undefined) return undefined;
+  return entries
+    .filter((one) => (one.tag & (PRESS | RELEASE)) === PRESS && one.opcode === ACTION_LIST_INDEX_OPCODE)
+    .map((one) => ({ scan: one.tag & SCAN_MASK, list: one.operand }));
+}
+
+/**
  * The press list of a key with one device: the timers cancelled, the key's pin switched on and two timers started,
  * `07 FFFB`, `1F E9p2` and two `1F EBnn`, as Logitech's compiles and the short press composer below write it.
  * A long press appends the same block again, so a press list of any other shape is refused rather than extended.
@@ -475,7 +497,10 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
   const bound = planned.layout?.keys;
   if (bound === undefined) throw new ComposeError('the family states no key table');
   const type = planned.entry.deviceType;
-  const copies = DIGIT_COPIES_BY_TYPE.get(type);
+  // A device kept on the codes another configuration held states no type, since no configuration says one, and is
+  // given no digit copies: a favourite that needs them makes them where the group lacks them, `composeNoScreenFavourites`.
+  const kept = request.manufacturer === CODE_FROM_A_CONFIGURATION;
+  const copies = kept ? false : DIGIT_COPIES_BY_TYPE.get(type);
   if (copies === undefined) {
     throw new ComposeError(`whether Logitech stores digit copies for a device of type ${type} is in no compile read, `
       + `so ${request.manufacturer} ${request.model} is not composed; the measured types are ${[...DIGIT_COPIES_BY_TYPE.keys()].join(', ')}`);
@@ -545,6 +570,10 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
   });
   let current = parse(composed.bytes);
   const sendList = (name: string): number => composed.lists[names.indexOf(name)]!;
+  // Every device composed here has its power steps, refused above otherwise, so the shared composer gave it a power
+  // variable.
+  const powerVariable = composed.variable;
+  if (powerVariable === undefined) throw new ComposeError(`${request.manufacturer} ${request.model} was composed with no power variable`);
 
   // The power key. A toggle, one step that switches the device both ways, sends that step's own list, the KPN's
   // and the Sony HT's in Logitech's compile; a device switched on and off by different steps switches its power
@@ -558,7 +587,7 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
   } else {
     // The two lists go in at the end of the action table, so the first takes its length as its index and the second
     // the next; the gate is written calling that second index, and the append is held to having put them there.
-    const variable = composed.variable;
+    const variable = powerVariable;
     const first = current.pointerArray(7)?.length;
     if (first === undefined) throw new ComposeError('raw slot 7 does not read as the action list table');
     const lists = appendActionLists(current, [bodyOf(gateList(0, first + 1)), bodyOf(flipList(variable))], highestEnd(listExtents(current)));
@@ -569,7 +598,7 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
   // The power variable's two silent writes, which nothing calls, as Logitech stores them for every device,
   // `POWER_RESETS`.
   current = parse(appendActionLists(current,
-    POWER_RESETS.map((value) => bodyOf(resetList(composed.variable, value))),
+    POWER_RESETS.map((value) => bodyOf(resetList(powerVariable, value))),
     highestEnd(listExtents(current))).bytes);
 
   // The device's own map: every key the family's table gives it, then the power key, in the compiler's order,

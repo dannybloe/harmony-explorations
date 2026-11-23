@@ -342,14 +342,14 @@ test('section 376: the first device onto the empty configuration is switched off
   ];
   const first = composeDevice(empty, { label: 'TV', commands: television, power: 0 });
   assert.equal(deviceIds(parse(first.bytes))[0], FIRST_DEVICE_IDENTIFIER);
-  const one = parse(joinPowerOff(parse(first.bytes), first.variable).bytes);
+  const one = parse(joinPowerOff(parse(first.bytes), first.variable!).bytes);
   assert.equal(allOffList(one), undefined);
   // The idle map's one case writes the device's power 0, as Logitech's configurations with one device do.
   const idle = describeWiring(takeApart(one)).maps['idleMap'] as number;
   const [entry] = valueMaps(one)![idle]!.entries;
-  assert.deepEqual(queued(one, entry![1]), { opcode: 0x80 + first.variable, operand: 0 });
+  assert.deepEqual(queued(one, entry![1]), { opcode: 0x80 + first.variable!, operand: 0 });
   const second = composeDevice(one, { label: 'Amp', commands: television, power: 0 });
-  const two = parse(joinPowerOff(parse(second.bytes), second.variable).bytes);
+  const two = parse(joinPowerOff(parse(second.bytes), second.variable!).bytes);
   const list = allOffList(two);
   assert.deepEqual(list?.variables, [first.variable, second.variable]);
   assert.deepEqual(queued(two, valueMaps(two)![idle]!.entries[0]![1]), { opcode: 0x7f, operand: list?.list });

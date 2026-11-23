@@ -80,6 +80,17 @@ export interface ComposeDevice {
    * and none where it is not given.
    */
   readonly powerOnDelay?: number;
+  /**
+   * **The device has no power to switch**: no power variable is composed, so no activity's start switches it on or
+   * off and no Off reaches it, while its codes, its device mode and its inputs are composed as any device's. What
+   * Logitech's compiles hold for a device whose catalogue entry states its power as none, a media player among them, on
+   * the Harmony One and the Harmony 600, 650 and 700: a device with no `<label>_Power_2` variable, which on the 600, 650
+   * and 700 keeps its delay variables. `powerOn` and `powerOff` are refused beside it.
+   *
+   * @privateRemarks
+   * R14; decision 51.
+   */
+  readonly noPower?: true;
 }
 
 export interface ComposedDevice {
@@ -99,8 +110,8 @@ export interface ComposedDevice {
    * section 320.
    */
   powerSteps?: { on?: number; off?: number };
-  /** The device's power variable, in base slot 13's numbering. */
-  variable: number;
+  /** The device's power variable, in base slot 13's numbering; absent for a device composed with none, `noPower`. */
+  variable?: number;
   /**
    * Harmony 600, 650 and 700 only: what every command opens with. `variable` is the device's
    * `InterDeviceDelay_<identifier>`, `table` the base slot 14 record mapping it, `list` the one list
@@ -244,6 +255,9 @@ export function composeDeviceFor(
     throw new ComposeError(`command ${power} cannot toggle the power: there is no such command`);
   }
   if (c.architecture === undefined) throw new ComposeError('the container states no architecture');
+  if (device.noPower === true && (device.powerOn !== undefined || device.powerOff !== undefined)) {
+    throw new ComposeError('a device with no power to switch is given no power on or off steps');
+  }
 
   // The amount a power step's `0x7C` carries, the catalogue's inter key delay where the caller states
   // it, section 320; an ordinary command's stays 1. One byte of the operand, the group the other.
@@ -368,13 +382,17 @@ export function composeDeviceFor(
   // variables needed the same insertion: one copy of the derivation rather than two, and the record
   // built here is handed over whole. The name tree node is `<label>_Power_2`, indexed by the new
   // variable.
-  const appended = appendNarrowStateVariable(current, record.bytes, `${nameOfLabel(device.label)}_Power_2`);
-  const variable = appended.variable;
-  const named = parse(appended.bytes);
+  // A device with no power to switch has no power variable, `ComposeDevice.noPower`: the lists above stay, a command
+  // list per code, and nothing runs the on and off lists.
+  const appended = device.noPower === true
+    ? undefined
+    : appendNarrowStateVariable(current, record.bytes, `${nameOfLabel(device.label)}_Power_2`);
+  const variable = appended?.variable;
+  const named = appended === undefined ? current : parse(appended.bytes);
 
   // What the family's sends added that the caller is told of, read back after the renumbering: the four
   // slot family's delay variables were appended at the end, so they moved up by one.
-  const delays = laid.described(named);
+  const delays = laid.described(named, appended === undefined ? 0 : 1);
 
   return {
     bytes: restamped(named.blob),
@@ -384,7 +402,7 @@ export function composeDeviceFor(
       ...(device.powerOn === undefined ? {} : { on: onSend }),
       ...(device.powerOff === undefined ? {} : { off: offSend }),
     } }),
-    variable,
+    ...(variable === undefined ? {} : { variable }),
     ...delays,
   };
 }

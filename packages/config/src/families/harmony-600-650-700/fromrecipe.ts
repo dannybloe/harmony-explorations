@@ -14,15 +14,12 @@
  */
 import { withStatedSkin } from '../../assembly/frame.ts';
 import { parse, type Container } from '../../container/gspm.ts';
-import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
+import { activityEntryLabel, recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
 import type { RecipeSources } from '../family.ts';
-import type { CatalogueSource } from '../../catalogue/catalogue.ts';
-import { itemsDrawingName, type DeviceScreenItem } from '../../compose/activityroles.ts';
 import {
   activityStepRefusals,
   commandSendingRefusals,
   devicePowerRefusals,
-  deviceScreenOf,
   sequenceRefusals,
 } from '../../shared/setup.ts';
 import { FOUR_SLOT_START } from './start.ts';
@@ -36,10 +33,8 @@ import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS } from './sends.ts';
 import { fourSlotRecipeChoices } from './settings.ts';
 import { inOurLook } from './chrome.ts';
 import { cornerLabelRefusal } from './devicescreen.ts';
-import { HARD_KEYS } from './devicemode.ts';
 import { buildEmptyFourSlotConfiguration } from './empty.ts';
 import { fourSlotTemplate } from './menus.ts';
-import { fourSlotLabelText } from './screenitems.ts';
 import { FOUR_SLOT_LAID_OUT_SKINS } from './skins.ts';
 import { ourStateColours, withStateLook } from './statelook.ts';
 
@@ -76,7 +71,7 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
     if (why !== undefined) throw new ComposeError(`the build cannot draw the activity ${activity.name}'s name: ${why}`);
   }
   // A screen entry's label an activity's screen cannot draw, in the words `check` lists it with.
-  const label = fourSlotScreenLabelRefusals(recipe, skin, sources.archive)[0];
+  const label = fourSlotScreenLabelRefusals(recipe, skin)[0];
   if (label !== undefined) throw new ComposeError(label.message);
   // A sequence the assembly would compose and its rails refuse, a pause too long or a sequence too large for the action
   // queue, in the words `check` lists it with, `sequenceRefusals`, by the model the queue's rail runs.
@@ -146,25 +141,19 @@ export function fourSlotNameRefusal(recipe: Recipe, skin: number, owner: 'device
 /**
  * **The labels an activity's screen cannot draw**, one refusal per screen entry, in the words `fourSlotFromRecipe`
  * refuses with before anything is assembled, on the configuration a build assembles onto, in the device state's look its
- * corner labels are judged in, since the label fonts and their inks are the same in either state's look:
- *
- * - each entry's command, and each sequence's name, drawn as a row's label by the builder's own drawing,
- *   `fourSlotActivityLabelRefusal`. A command whose name a device page cuts, and an activity's screen draws whole or
- *   on two lines and never cut, is one only the person can settle, by choosing another;
- * - each entry's command against the other commands of its device's own screen, `catalogue`'s, by the rule the build
- *   resolves an entry by, `itemsDrawingName`: a page that lays out or cuts two of them to one label leaves an activity's
- *   screen unable to say which it runs. Where `catalogue` cannot say what a device's screen shows, this is not judged.
+ * corner labels are judged in, since the label fonts and their inks are the same in either state's look: each entry's label, and each sequence's name, drawn as a row's label by the builder's own drawing,
+ * `fourSlotActivityLabelRefusal`. An entry's label is the one the build draws, `activityEntryLabel`: a label of its own
+ * where the entry states one, and otherwise the one its device's own screen draws the command under. A label a
+ * device page cuts, and an activity's screen draws whole or on two lines and never cut, is one only the person can
+ * settle, by a shorter label or another command. **Two commands a device's page lays out or cuts to one label are no
+ * refusal**: the build runs the entry's own command, the document naming it, `composeSetupParts`.
  *
  * Part of `Family.buildRefusals`.
  *
  * @privateRemarks
  * R34; R37; R78.
  */
-export function fourSlotScreenLabelRefusals(
-  recipe: Recipe,
-  skin: number,
-  catalogue: CatalogueSource | undefined,
-): BuildRefusal[] {
+export function fourSlotScreenLabelRefusals(recipe: Recipe, skin: number): BuildRefusal[] {
 
   const refused: BuildRefusal[] = [];
   const items = recipe.activities.flatMap((activity) => (activity.screen ?? []).map((item) => ({ activity, item })));
@@ -173,19 +162,6 @@ export function fourSlotScreenLabelRefusals(
   const on = judgedOn(recipe, skin);
   const choices = fourSlotChoices((recipe.choices ?? {}) as FourSlotChoicesGiven, OUR_FOUR_SLOT_CHOICES);
   const judge = fourSlotActivityLabelRefusal(on.device, choices);
-  // Each device's own screen as a page draws it, read once: its commands, each under the label a page lays it out as.
-  const screens = new Map<string, readonly { readonly name: string; readonly item: DeviceScreenItem }[] | undefined>();
-  const screenOf = (device: string) => {
-    if (catalogue === undefined) return undefined;
-    if (!screens.has(device)) {
-      const shown = deviceScreenOf(recipe, catalogue, HARD_KEYS, device)?.screen;
-      screens.set(device, shown === undefined ? undefined : [...shown].map((name, list) => ({
-        name,
-        item: { label: fourSlotLabelText(on.device, name) ?? name, list },
-      })));
-    }
-    return screens.get(device);
-  };
 
   for (const one of items) {
     const activity = one.activity.name;
@@ -203,30 +179,17 @@ export function fourSlotScreenLabelRefusals(
     }
 
     const { device, command } = one.item;
-    const why = judge(command);
+    const label = activityEntryLabel(recipe, one.item);
+    const why = judge(label);
     if (why !== undefined) {
       refused.push({
         owner: { activity },
         code: 'not-on-this-model',
-        message: `activity ${activity}'s screen shows ${device}'s ${command}, whose label it cannot draw: ${why}`,
+        message: label === command
+          ? `activity ${activity}'s screen shows ${device}'s ${command}, whose label it cannot draw: ${why}`
+          : `activity ${activity}'s screen shows ${device}'s ${command} as '${label}', which it cannot draw: ${why}`,
       });
-      continue;
     }
-
-    const screen = screenOf(device);
-    if (screen === undefined || !screen.some((each) => each.name === command)) continue;
-    const drawing = itemsDrawingName(on.device, screen.map((each) => each.item), command);
-    if (drawing.length < 2) continue;
-    const others = screen
-      .filter((each) => drawing.includes(each.item) && each.name !== command)
-      .map((each) => each.name);
-    refused.push({
-      owner: { activity },
-      code: 'not-on-this-model',
-      message: `activity ${activity}'s screen shows ${device}'s ${command}, which ${device}'s own screen draws under `
-        + `the label '${fourSlotLabelText(on.device, command) ?? command}' as it draws ${others.join(' and ')}, so an `
-        + 'activity\'s screen showing it cannot say which it runs: choose another',
-    });
   }
 
   return refused;
@@ -239,14 +202,10 @@ export function fourSlotScreenLabelRefusals(
  * with no icon list and no font, `resources.ts`. The note stops nothing, as the names' note does not, and a build
  * asks `fourSlotScreenLabelRefusals` itself, which has every resource or refuses for want of one.
  */
-export function fourSlotScreenLabelJudgement(
-  recipe: Recipe,
-  skin: number,
-  catalogue: CatalogueSource | undefined,
-): BuildRefusal[] {
+export function fourSlotScreenLabelJudgement(recipe: Recipe, skin: number): BuildRefusal[] {
 
   try {
-    return fourSlotScreenLabelRefusals(recipe, skin, catalogue);
+    return fourSlotScreenLabelRefusals(recipe, skin);
   } catch (error) {
     if (!(error instanceof ResourceError)) throw error;
 

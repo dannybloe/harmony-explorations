@@ -193,7 +193,7 @@ test('a device composed from the catalogue switches with the records and the wir
         refused.push(`${one.name}: ${error.message}`);
         continue;
       }
-      const mine = powerOf(parse(composed.bytes), composed.variable);
+      const mine = powerOf(parse(composed.bytes), composed.variable!);
       const compile = compiles.get(one.fixture)!;
       const variable = deviceVariables(compile).find((each) => each.device === one.name && each.property === 'Power')!;
       const logitech = powerOf(compile, variable.index);
@@ -391,8 +391,8 @@ const read = (power: unknown, timing: object = TIMING) =>
 
 /**
  * The mapping on records made up here, which need no checkout: a toggle is one action used both ways, a
- * held step keeps its hold, several steps stay in order, the three delays come out in tenths, and every
- * statement no compile shows composed is refused rather than guessed at.
+ * held step keeps its hold, several steps stay in order, the three delays come out in tenths, no power stated or
+ * none stated is no steps, and every statement no compile shows composed is refused rather than guessed at.
  */
 test('the catalogue\'s power and delays read as the composer\'s options, and what no compile shows is refused', () => {
   const toggle = read({ type: 'toggle', toggle: [{ command: 'PowerToggle', durationMs: 1500 }] });
@@ -410,8 +410,15 @@ test('the catalogue\'s power and delays read as the composer\'s options, and wha
   const { powerOnDelay: _unused, ...noDelay } = TIMING;
   assert.equal('powerOnDelay' in read({ type: 'toggle', toggle: ['PowerToggle'] }, noDelay), false);
 
+  // No power, stated as none or not stated: no steps, which the composer builds with no power variable.
+  for (const none of [undefined, { type: 'none' }]) {
+    const stated = read(none);
+    assert.deepEqual([stated.type, stated.powerOn, stated.powerOff, stated.onResetStates], ['none', [], [], 0], JSON.stringify(none));
+    assert.deepEqual([stated.powerOnDelay, stated.interDeviceDelay, stated.interKeyDelay], [25, 1, 5], JSON.stringify(none));
+  }
+
   const refusals: [unknown, RegExp, object?][] = [
-    [undefined, /as absent/], [{ type: 'none' }, /as none/], [{ type: 'unknown' }, /as unknown/],
+    [{ type: 'unknown' }, /as unknown/],
     [{ type: 'discrete', on: ['PowerOn'] }, /no power off action/],
     [{ type: 'toggle', toggle: ['PowerToggle'], off: ['PowerOff'] }, /also states/],
     [{ type: 'toggle', toggle: ['PowerToggle', { delayMs: 500 }, 'PowerToggle'] }, /holds a wait/],
@@ -462,7 +469,7 @@ test('a power action of several steps is a list calling each step in order, on t
       assert.equal(new Set(offAction).size, 1, `${host}: and one send list`);
       assert.deepEqual([...onAction, ...offAction].map(amountOf), [4, 4, 4, 4, 4], `${host}: the steps carry the inter key delay`);
       assert.equal(amountOf(device.lists[0]!), 1, `${host}: an ordinary press carries 1`);
-      const values = stateRecords(after)![device.variable]!.values;
+      const values = stateRecords(after)![device.variable!]!.values;
       const on = values.find((one) => one.from === 0 && one.to === 1)!.operand;
       const off = values.find((one) => one.from === 1 && one.to === 0)!.operand;
       assert.equal(off, device.powerSteps!.off, `${host}: the off transition runs the off action`);

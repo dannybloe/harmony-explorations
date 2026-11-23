@@ -67,6 +67,9 @@
  * own a move writes, so an input reached by several codes, by a code another input shares or by none comes with what
  * the remote does for it.
  *
+ * **A device's key**, on a remote with a key per device and no screen, a Harmony 300's or 350's, is read off its group
+ * by its remote's family, `TakeoverDevice.key`, since a document for those remotes states it for every device.
+ *
  * **Which models**: the configurations whose devices and codes the readers read, a Harmony One, 600, 650 and 700's
  * among them; what each reader covers is its own to say. Nothing here builds, and nothing reads the disk.
  *
@@ -176,6 +179,15 @@ export interface TakeoverDevice {
    * R35; R83.
    */
   readonly screen: readonly TakeoverScreenEntry[] | 'none' | 'not-read';
+  /**
+   * **The device key it is on**, on a remote with a key per device and no screen, a Harmony 300's or 350's: the key's
+   * place and press as a document states them, read off its infrared group by its remote's family,
+   * `Family.deviceKeyOf`. Absent on a remote that reaches a device through a screen, and for a device with no group.
+   *
+   * @privateRemarks
+   * R39; R83.
+   */
+  readonly key?: { readonly place: number; readonly press: 'short' | 'long' };
   /**
    * **The catalogue device our record names for it**, where the configuration is a build of ours: the device as a search
    * finds one, to fetch, `fetchDevice`, and choose as it is, `TakeoverDeviceChoice.chosen`, or to show a person as the
@@ -330,6 +342,17 @@ export interface TakeoverKey {
    * scan. A word holds on every model, where a scan is one family's.
    */
   readonly key?: string;
+  /**
+   * **The command a build lays on the key in device mode**, the first its remote's family's device map takes there,
+   * `Family.deviceModeKeys`: what a code kept off this key is named where the key has no word, so that a build lays it
+   * on the same key again. On a Harmony 300 or 350, whose family names no keys, it is how a kept device's map comes
+   * back. A key of a device's own map only, `TakeoverDevice.keys`; undefined on an activity's key, where no family
+   * serves the remote, or where its device map takes no command at this scan.
+   *
+   * @privateRemarks
+   * R32; R83.
+   */
+  readonly command?: string;
   /**
    * What its press runs, in order, `TakeoverStep`: one code for a command, and for a sequence a person put on the key
    * its codes and the pauses between them.
@@ -562,21 +585,38 @@ export function beginTakeover(c: Container): Takeover {
   // its record's own tagged list for the keys, a key's press alone as an activity's, and its pages for the screen.
   const modeOfGroup = new Map(deviceModeMaps(c).map((one) => [one.group, one.mode]));
   const modes = modeRecords(c);
+  const family = familyOf(c);
+  // The command the family's device map lays on each key, its first choice there; none where the family has not read
+  // which command a key takes, a Harmony 880's or 885's, which refuses the question.
+  const commandOfScan = new Map<number, string | undefined>();
+  try {
+    for (const one of family?.deviceModeKeys ?? []) commandOfScan.set(one.scan, one.prefer[0]);
+  } catch (error) {
+    if (!(error instanceof ComposeError)) throw error;
+  }
+  const keyOfList = (scan: number, list: number): TakeoverKey[] => {
+    const steps = stepsOf(list);
+    if (!steps.some((step) => !('pause' in step))) return [];
+    const word = wordOfScan.get(scan);
+    const command = commandOfScan.get(scan);
+    return [{ scan, ...(word === undefined ? {} : { key: word }), ...(command === undefined ? {} : { command }), steps }];
+  };
   const ownKeys = (group: number | undefined): TakeoverDevice['keys'] => {
-    const mode = group === undefined ? undefined : modeOfGroup.get(group);
+    if (group === undefined) return 'not-read';
+    const mode = modeOfGroup.get(group);
     const record = mode === undefined ? undefined : modes?.[mode];
-    if (record === undefined) return 'not-read';
+    if (record === undefined) {
+      // A family whose device mode is a map of the device's own with no mode record, the Harmony 300's and 350's,
+      // reads it itself, `Family.deviceOwnKeys`.
+      const own = family?.deviceOwnKeys?.(c, group);
+      return own === undefined ? 'not-read' : own.flatMap((one) => keyOfList(one.scan, one.list));
+    }
     return record.entries.flatMap((entry): TakeoverKey[] => {
       if (entry.opcode !== ACTION_LIST_INDEX_OPCODE || (entry.tag & EVENT_MASK) !== EVENT_PRESS) return [];
-      const steps = stepsOf(entry.operand);
-      if (!steps.some((step) => !('pause' in step))) return [];
-      const scan = entry.tag & SCAN_CODE_MASK;
-      const word = wordOfScan.get(scan);
-      return [{ scan, ...(word === undefined ? {} : { key: word }), steps }];
+      return keyOfList(entry.tag & SCAN_CODE_MASK, entry.operand);
     });
   };
   // A family whose remotes show an activity no screen shows a device none either, the Harmony 300's and 350's.
-  const family = familyOf(c);
   const showsNoScreen = family !== undefined && family.activityScreenItems === undefined;
   const ownScreen = (group: number | undefined): TakeoverDevice['screen'] => {
     if (showsNoScreen) return 'none';
@@ -589,11 +629,17 @@ export function beginTakeover(c: Container): Takeover {
       steps: stepsOf(item.list),
     }));
   };
-  const found: TakeoverDevice[] = bare.map((one, index) => ({
-    ...one,
-    keys: ownKeys(read[index]!.group),
-    screen: ownScreen(read[index]!.group),
-  }));
+  // The device key each device is on, where its family reads one, `Family.deviceKeyOf`.
+  const keyOf = (group: number | undefined) => (group === undefined ? undefined : family?.deviceKeyOf?.(group));
+  const found: TakeoverDevice[] = bare.map((one, index) => {
+    const key = keyOf(read[index]!.group);
+    return {
+      ...one,
+      keys: ownKeys(read[index]!.group),
+      screen: ownScreen(read[index]!.group),
+      ...(key === undefined ? {} : { key }),
+    };
+  });
 
   // Which device a variable is its own of.
   const deviceOfVariable = new Map<number, number>();
