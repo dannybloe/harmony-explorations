@@ -114,16 +114,32 @@ const SEEDS: Seed[] = [
         // carrying `Z` on two codes at once. The other is its `Zoom`, below.
         codes: "Hy/( 0sec).123456789aUthrmonupfwdAivbExSBCLIlgRTGWzkDPFMq\\NOV?Y,-+!KXj'",
       },
-      // The 700 pair, for five characters the 600's config never draws. Each was read from its
+      // The 700 pair, for six characters the 600's config never draws. Each was read from its
       // glyph and then confirmed by the word it sits in: `HDMI`, `Zoom`, an underscore inside a
-      // label, the quotes around `"Help"`, and a button label beginning with the letter.
-      { container: 'h700_config', codes: { 47: 'I', 70: 'Z', 71: '_', 72: '"', 75: 'Q' } },
+      // label, the quotes around `"Help"`, and a button label beginning with the letter. Code 73 is
+      // the asterisk, drawn raised in one device page label font after the word `Options`, the
+      // label of a media player's star key: a point, a bar five pixels wide, a centre and two legs,
+      // the design the Harmony One's own asterisk has three pixels wide.
+      { container: 'h700_config', codes: { 47: 'I', 70: 'Z', 71: '_', 72: '"', 73: '*', 75: 'Q' } },
       // The Harmony 650's, for three characters in eight shapes neither draws in the fonts the 650 uses, found when
       // our letters replaced every glyph and needed every one named. Each was read from
       // its glyph and confirmed by its word: the colon in the Denon's sound mode `DTS NEO:X`, the `J` of
       // `JazzClub`, both on 12 of the 13 compiles, and another owner's `I` of `Insert batteries`.
       { container: 'h650_test_config_clean', codes: { 74: ':', 76: 'J' } },
       { container: 'h650_issue36_config', codes: { 44: 'I' } },
+      // A contributor's French compile, whose text Logitech generated in French. Two kinds of shape here no earlier
+      // source draws. **Letters the seeds hold, in sets they never drew them in**: a shape is keyed on its pixels and
+      // its set's height, so a `j` read at 14 pixels and in the bold 15 says nothing about the regular 15 with its
+      // black shadow, and a `Q` read in white says nothing about the dark one a highlighted row draws it in; the `j`
+      // of `Ajoutez`, the `Q` of `Quitter` and `Quatrième`, the `#` of a device page's key, which the Harmony 600's
+      // calibration compile draws in the same set, and the colon after `Harmony 650` in a help page's own set.
+      // **And the accented letters French needs**, each read from its glyph, the letter's body under its mark, and
+      // confirmed by the word: `é` of `résolution`, `à` alone before `présent`, `è` of `problème`, `ê` of
+      // `peut-être`, `ç` of `reçue`, `ô` of `contrôle`, `â` of `Grâce`, and `É` heading an activity's name.
+      { container: 'h650_issue8_config', codes: {
+        23: 'j', 31: 'é', 34: 'à', 41: 'Q', 52: 'ê', 53: 'ç', 56: 'è', 70: 'É',
+        74: '#', 82: 'ô', 83: ':', 84: 'â',
+      } },
     ],
     proof: 'Display',
   },

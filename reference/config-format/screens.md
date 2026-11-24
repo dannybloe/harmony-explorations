@@ -447,12 +447,24 @@ safe mode container's codes are ASCII outright**, its sets starting at code 32, 
 `+0x01` was read and how the 525's user configuration was decoded without reading its glyphs: the two share a
 typeface.[^s78][^s112]
 
-170920<!--fact:text_read--> of 170922<!--fact:text_glyphs--> drawn glyphs come back as characters. The two
-that do not are one code drawn once in each Harmony 700 configuration. The closure is that a decoded string
-turns up verbatim inside a base slot 0 name, which is ASCII and which this decoder never reads: fifteen of
-the sixteen containers with a name tree do it, between three and eleven distinct strings each. The exception
-is the arch 9 safe mode container, which names one variable and draws none of it because it holds no
-devices.[^s112]
+170922<!--fact:text_read--> of 170922<!--fact:text_glyphs--> drawn glyphs come back as characters. The last
+two to do so are one code drawn once in each Harmony 700 configuration, after the word `Options` on a device
+page: the asterisk, drawn raised as a point, a bar five pixels wide, a centre and two legs, the design the Harmony
+One's own asterisk has three pixels wide.[^t-text-asterisk] This said the two that do not are one code<!--superseded-->
+drawn in each and left the mark unnamed, until the glyph was looked at whole. The closure is that a decoded
+string turns up verbatim inside a base slot 0 name, which this decoder never reads: fifteen of the sixteen
+containers with a name tree do it, between three and eleven distinct strings each. The exception is the arch 9
+safe mode container, which names one variable and draws none of it because it holds no devices.[^s112]
+
+**A letter is read only at the sizes and in the inks some configuration that seeds the alphabet draws it in**,
+since a shape is keyed on its pixels and its set's height. A configuration Logitech generated in French draws `j`
+in the regular face with its black shadow and `Q` in the dark ink of a highlighted row, where the seeds held them
+in other sets, so both went unread there while they read everywhere else; no threshold was involved. Seeded from
+that configuration as well, the Harmony 600, 650 and 700's alphabet reads them, a `#`, a colon in a help page's
+own set, and the accented letters French needs, `é`, `à`, `è`, `ê`, `ç`, `ô`, `â` and `É`. Base slot 0 closes the
+`é`: it spells the device names with the same letter, in one byte each.[^t-text-asterisk] Our own letters draw
+printable ASCII alone, so a build for the Harmony One, 600, 650 or 700 refuses a name holding an accented letter,
+naming the letter.[^t-name-letters]
 
 **A glyph code is one character and a character is one code**, which is the generator's own rule: the code
 is that character's position in the string list it walks. As a check it found three hand read labels that
@@ -558,4 +570,6 @@ in its pool copy, and binds no list that opens with a beep[^t-side-keys]. The de
 [^t-885-screens-corpus]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_screens.py)
 [^t-side-keys]: Measured in configurations. [The test](../../packages/config/test/families/harmony-880-885/sidekeysdevice.test.ts)
 [^t-glyph-borrow]: Measured in configurations. [The test](../../packages/config/test/drawing/glyphborrow.test.ts)
+[^t-text-asterisk]: Measured in configurations. [The test](../../packages/config/test/screens/text.test.ts)
+[^t-name-letters]: Measured in configurations. [The test](../../packages/config/test/recipe/toolkit.test.ts)
 [^s173]: Measured in configurations. [Section 173](../../docs/findings.md#s173)

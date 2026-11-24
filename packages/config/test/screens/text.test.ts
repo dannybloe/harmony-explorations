@@ -14,6 +14,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { load, skipUnless, skipWithoutLab, require_ } from '@freeharmony-sdk/lab';
 import { parse } from '../../src/index.ts';
+import type { Container } from '../../src/index.ts';
 import {
   ALPHABETS,
   ASCII_FIRST_CODE,
@@ -68,16 +69,6 @@ const EXPECTED: Readonly<Record<string, string>> = {
 
 const SAMPLES = Object.keys(EXPECTED);
 
-/**
- * The two glyphs in the corpus whose character is not identified: one code, drawn once in each of
- * the two Harmony 700 configs, in a string that reads `Options` followed by it. Named here so that
- * "everything else decodes" is an assertion and not a rounding.
- */
-const UNIDENTIFIED: Readonly<Record<string, number[]>> = {
-  h700_config: [73],
-  h700_config_2: [73],
-};
-
 test('every container in the corpus is read by the alphabet its typeface belongs to',
   skipUnless(...SAMPLES), () => {
     for (const [name, alphabet] of Object.entries(EXPECTED)) {
@@ -86,8 +77,10 @@ test('every container in the corpus is read by the alphabet its typeface belongs
     }
   });
 
-test('every glyph the corpus draws has a character behind it, bar two that are named',
+test('every glyph the corpus draws has a character behind it',
   skipUnless(...SAMPLES), () => {
+    // The last two were one code drawn once in each Harmony 700 configuration after the word
+    // `Options`, read as the asterisk since: the next test holds it.
     let glyphs = 0;
     let read = 0;
     for (const name of SAMPLES) {
@@ -96,12 +89,86 @@ test('every glyph the corpus draws has a character behind it, bar two that are n
       const coverage = textCoverage(c);
       glyphs += coverage.glyphs;
       read += coverage.read;
-      const unread = [...drawnCodes(c)].filter((code) => !map.codes.has(code)).sort((a, b) => a - b);
-      assert.deepEqual(unread, UNIDENTIFIED[name] ?? [], `${name} has unread codes`);
+      const unread = [...drawnCodes(c)].filter((code) => !map.codes.has(code));
+      assert.deepEqual(unread, [], `${name} has unread codes`);
     }
     // Not a share: the count of unread glyphs, which is what a rounded percentage would hide.
-    assert.equal(glyphs - read, 2);
+    assert.equal(glyphs - read, 0);
     assert.equal(glyphs, 170922, 'every drawn glyph in the corpus, the `text_glyphs` figure');
+  });
+
+/**
+ * **What the Harmony 600, 650 and 700's alphabet gained from Logitech's compiles it had left unread**, each code
+ * read off its glyph, `bin/alphabets.ts`.
+ *
+ * * **The asterisk.** Both Harmony 700 compiles draw one code after the word `Options`, the label of a media
+ *   player's star key, in one device page label font and nowhere else: a point, a bar five pixels wide, a centre
+ *   and two legs, drawn raised, the design of the Harmony One's own asterisk at three pixels. No arrow and no
+ *   triangle; our letters draw an asterisk, so the label is one a build can draw again.
+ * * **Letters the alphabet held, in sets no seed drew them in.** A shape is keyed by its pixels and its set's
+ *   height, so a letter is read only at the sizes and in the inks some seed compile draws it in. A French compile
+ *   draws `j` in the regular 15 with its black shadow, where the seeds have it at 14 and in the bold 15; `Q` in the
+ *   dark plain ink of a highlighted row, where the seeds have it in white; `#` on a device page, which the Harmony
+ *   600's calibration compile draws in the same set; and a colon in a help page's own set. So the seeds' `j` and
+ *   `Q` were never refused by a threshold: there was no shape of them to match.
+ * * **The accented letters French needs**: `é`, `à`, `è`, `ê`, `ç`, `ô`, `â` and `É`. Reading is not drawing:
+ *   our letters draw printable ASCII alone, so a name holding one of these is refused by name before a build.
+ *
+ * **The closure for `é` is base slot 0**, which this decoder never reads: the compile's device names are spelt
+ * there in a Latin 1 byte for the letter, and every drawn string holding a letter outside ASCII that a name there
+ * spells holds `é`. The other letters are held by the words Logitech generated around them, its own French and no
+ * owner's text, each of which reads only with its letter in its place.
+ */
+test('the Harmony 600, 650 and 700 alphabet reads the asterisk, the letters French needs, and letters in sets no seed drew them in',
+  skipUnless('h700_config', 'h700_config_2', 'calibration_h600', 'h650_issue8_config'), () => {
+
+    const texts = (name: string): { c: Container; drawn: Set<string>; unread: number[] } => {
+      const c = parse(require_(name));
+      const map = characterMap(c) as CharacterMap;
+      return {
+        c,
+        drawn: new Set(screenStrings(c).map((one) => one.text)),
+        unread: [...drawnCodes(c)].filter((code) => !map.codes.has(code)),
+      };
+    };
+
+    for (const name of ['h700_config', 'h700_config_2']) {
+      const { drawn, unread } = texts(name);
+      assert.deepEqual(unread, [], name);
+      assert.ok(drawn.has('Options*'), name);
+    }
+
+    const calibration = texts('calibration_h600');
+    assert.deepEqual(calibration.unread, []);
+    assert.ok(calibration.drawn.has('#'));
+
+    const french = texts('h650_issue8_config');
+    assert.deepEqual(french.unread, []);
+    assert.equal(characterMap(french.c)?.alphabet, 'h600');
+
+    // Logitech's own French, one or more of the letters in each.
+    const words = [
+      'Ajoutez des',
+      'Quitter',
+      'résolution',
+      'il/elle à présent',
+      'du problème...',
+      'Vous êtes en mode',
+      'Commande reçue',
+      'offrent un contrôle',
+      'Grâce au bouton',
+      'Harmony 650:',
+      '#',
+    ];
+    for (const word of words) assert.ok(french.drawn.has(word), word);
+
+    // The closure: the drawn strings outside ASCII that a base slot 0 name spells, counted and not quoted.
+    const labels = stateVariables(french.c).map((v) => v.label.replace(/_/g, ' '));
+    const spelt = [...french.drawn].filter((text) =>
+      text.length >= 4 && /[^\x20-\x7e]/.test(text) && labels.some((label) => label.includes(text)));
+    assert.equal(spelt.length, 5);
+    for (const text of spelt) assert.ok(/^[\x20-\x7eé]+$/.test(text), 'a name holds a letter other than é');
+
   });
 
 test('a string drawn on screen turns up verbatim inside a base slot 0 name, which this decoder never reads',

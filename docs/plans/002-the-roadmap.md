@@ -684,7 +684,7 @@ list a config's devices and its activities, both by name, on every architecture 
 
 **Activity names are readable now**, section 112: a mode page's screen program draws them, and a
 glyph code turns back into a character by matching the glyph's pixels against a hand read alphabet
-per typeface. `packages/codec/src/text.ts`, `make text`, and 170920<!--fact:text_read--> of
+per typeface. `packages/codec/src/text.ts`, `make text`, and 170922<!--fact:text_read--> of
 170922<!--fact:text_glyphs--> drawn glyphs across the corpus. **And which activity a name belongs to is
 read now, on every architecture**, sections 120, 121, 124 and 125: a key press reaches an activity in
 four hops, all of an activity's keys are on one page, and the modes that activity enters draw its own

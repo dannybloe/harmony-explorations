@@ -1110,6 +1110,12 @@ test('check lists a name the build cannot draw, by the family\'s own judgement, 
     [{ kind: 'device', device: 'd1' }, 'the build cannot draw the device Télé\'s name: font 3 has no glyph for \'é\', so it cannot be drawn'],
     [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Télé\'s name: font 3 has no glyph for \'é\', so it cannot be drawn'],
   ]);
+  // The Harmony One lists the speller's refusal the same way, a device's name on its device list row and an
+  // activity's in its start up title, rather than throwing it out of the check.
+  assert.deepEqual(named('one-test', 'Télé', 'Télé'), [
+    [{ kind: 'device', device: 'd1' }, 'the build cannot draw the device Télé\'s name: font 11 has no glyph for \'é\', so it cannot be drawn'],
+    [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Télé\'s name: font 16 has no glyph for \'é\', so it cannot be drawn'],
+  ]);
   // An activity switched off is left out of the build, so its name is not judged.
   let off = recipe.setActivity(recipe.open(reference('one-test')), 'a1', { name: long }).document;
   off = recipe.setActivity(off, 'a1', { enabled: false }).document;

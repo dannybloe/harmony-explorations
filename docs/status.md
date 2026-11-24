@@ -27,7 +27,7 @@ an architecture in [the architectures](../reference/architectures/README.md).
 **The two languages and the text.** Every one of 67303<!--fact:inline_string_codes--> inline string codes
 in the corpus resolves to a glyph of the font its own program selected, 22846<!--fact:screen_programs-->
 screen programs across 19<!--fact:containers--> containers decode with nothing left over, and
-170920<!--fact:text_read--> of 170922<!--fact:text_glyphs--> drawn glyphs read back as characters,
+170922<!--fact:text_read--> of 170922<!--fact:text_glyphs--> drawn glyphs read back as characters,
 [screens](../reference/config-format/screens.md).
 
 **What a configuration is for.** Every activity in the corpus has its name, 50<!--fact:activities_named-->

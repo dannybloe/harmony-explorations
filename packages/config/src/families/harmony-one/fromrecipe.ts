@@ -102,5 +102,16 @@ export function oneNameRefusal(recipe: Recipe, stated: number, owner: 'device' |
     c = parse(buildEmptyOneConfiguration({ skin, builtAt: JUDGED_AT, blend: false, choices }).bytes);
     JUDGED_ON.set(key, c);
   }
-  return owner === 'device' ? oneDeviceNameRefusal(c, name) : oneStartTitleRefusal(c, name, choices);
+
+  // A letter no font of the configuration holds is refused by the speller, which throws where a width is judged: that
+  // is the build's own refusal of the name, so it is the answer, and `check` lists it rather than throwing it, as the
+  // Harmony 600, 650 and 700's judgement does. A name a Logitech compile draws with a letter outside ASCII, such as
+  // an accented one, meets this, since our letters draw printable ASCII alone.
+  try {
+    return owner === 'device' ? oneDeviceNameRefusal(c, name) : oneStartTitleRefusal(c, name, choices);
+  } catch (error) {
+    if (error instanceof ComposeError) return error.message;
+    throw error;
+  }
+
 }
