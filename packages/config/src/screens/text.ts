@@ -328,6 +328,8 @@ interface ResolveContext {
   shapes: {
     code: number; blank: boolean; key: string; height: number; glyph: Glyph;
     facts: ShapeFacts; structure?: string;
+    /** Which font set the glyph is in, by its place in the table, since a set is lettered in one ink, `lettersInks`. */
+    set: number;
   }[];
   ascii: boolean;
 }
@@ -407,7 +409,7 @@ function shapeFacts(c: Container, height: number, glyph: Glyph): ShapeFacts {
 
 function resolveContext(c: Container, letters: DecodedLetters): ResolveContext {
   const shapes: ResolveContext['shapes'] = [];
-  for (const { set, glyphs } of letters) {
+  for (const [place, { set, glyphs }] of letters.entries()) {
     for (const { index, glyph } of glyphs) {
       // A glyph that does not decode, or whose height contradicts its set's header. It used to be
       // decoded here with `glyphAt(c, address)` and **no bound**, so the one route that turns pixels
@@ -416,7 +418,7 @@ function resolveContext(c: Container, letters: DecodedLetters): ResolveContext {
       // The key's height prefix is the set's declared height, which `decodedSet` has just refused to
       // return a glyph disagreeing with, so it is now the decoded height as well.
       const facts = shapeFacts(c, set.height, glyph);
-      shapes.push({ code: set.first + index, blank: facts.blank, key: facts.key, height: set.height, glyph, facts });
+      shapes.push({ code: set.first + index, blank: facts.blank, key: facts.key, height: set.height, glyph, facts, set: place });
     }
   }
   return { shapes, ascii: usesAscii(c) };
@@ -608,25 +610,60 @@ interface LettersInks {
 }
 
 /**
- * The inks a configuration's one bit letters of ours were drawn in: every ink among the glyphs whose form is one
- * of ours, per colouring, the most common first. Undefined where there are none, and then no blended letter is
- * read either, since a blended set is always a copy of a one bit one, `blending.ts`. A colouring with no one bit
- * letter has no ink to find, and none of its letters is blended either; it reads with no ink, so its structure
- * symbol matches nothing.
+ * The inks a configuration's one bit letters of ours were drawn in, per colouring, the most common first: the ink
+ * of each set of one bit letters, counted by its letters. Undefined where there are none, and then no blended
+ * letter is read either, since a blended set is always a copy of a one bit one, `blending.ts`. A colouring with no
+ * one bit letter has no ink to find, and none of its letters is blended either; it reads with no ink, so its
+ * structure symbol matches nothing.
+ *
+ * **An ink is a set's and not a glyph's.** A set of one bit letters is drawn whole in one colouring and one ink, so
+ * nearly every drawn glyph in it reads as one of our forms in that ink. A blended copy of a set reads as one only by
+ * coincidence: a small letter whose every pixel the letter covers by the same fraction comes out in two colours
+ * that stand as an ink and its shadow, and `letterForm` accepts it with that blended colour as its ink. A Harmony 650
+ * compile lettered in one white ink has four such glyphs, each in an ink no letter is drawn in, and with one of them
+ * the 10 pixel `l`, which covers no pixel whole, reads as no character of ours. So a set gives an ink only where
+ * most of its drawn glyphs are one bit letters of ours, and the ink is the colouring and ink most of them are in; a
+ * glyph of such a set that reads in another colouring, a shadowed letter whose shadow its own ink covers, gives none.
  */
 function lettersInks(forms: Readonly<Record<string, string>>, context: ResolveContext): LettersInks | undefined {
-  const counts = { shadowed: new Map<number, number>(), plain: new Map<number, number>() };
+
+  // Per set: how many glyphs it draws, and how many of them read as one of our forms in each colouring and ink.
+  const perSet = new Map<number, { drawn: number; read: Map<string, number> }>();
   for (const shape of context.shapes) {
     if (shape.blank) continue;
+
+    const set = perSet.get(shape.set) ?? { drawn: 0, read: new Map<string, number>() };
+    perSet.set(shape.set, set);
+    set.drawn += 1;
+
     const form = formOf(shape);
     if (form === undefined || forms[form.form] === undefined) continue;
-    counts[form.lettering].set(form.ink, (counts[form.lettering].get(form.ink) ?? 0) + 1);
+
+    const key = `${form.lettering} ${form.ink}`;
+    set.read.set(key, (set.read.get(key) ?? 0) + 1);
   }
+
+  const counts = {
+    shadowed: new Map<number, number>(),
+    plain: new Map<number, number>(),
+  };
+  for (const set of perSet.values()) {
+    const [most] = [...set.read].sort((a, b) => b[1] - a[1]);
+    if (most === undefined || most[1] * 2 <= set.drawn) continue;
+
+    const [key, letters] = most;
+    const [lettering, ink] = key.split(' ') as [keyof typeof counts, string];
+    const inks = counts[lettering];
+    inks.set(Number(ink), (inks.get(Number(ink)) ?? 0) + letters);
+  }
+
   const ordered = (m: Map<number, number>): number[] => [...m].sort((a, b) => b[1] - a[1]).map(([ink]) => ink);
   const shadowed = ordered(counts.shadowed);
   const plain = ordered(counts.plain);
   if (shadowed.length === 0 && plain.length === 0) return undefined;
+
   return { shadowed, plain };
+
 }
 
 /** Our own letters' alphabet, with the faces and weights that draw each form, `oxaniumAlphabet`. */

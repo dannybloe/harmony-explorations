@@ -219,7 +219,8 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
   [keyOf('packages/config/src/shared/setup.ts', 'composeSetupParts')]: {
     names: ['buildFromRecipe'],
     why: 'how a command is sent, or a code held as pulses, on a device the setup keeps from the configuration it is '
-      + 'composed onto, whose records are carried over rather than built; and an activity\'s extra steps on a family '
+      + 'composed onto, whose records are carried over rather than built; that device\'s own screen, whose pages are '
+      + 'carried over rather than laid out; and an activity\'s extra steps on a family '
       + 'whose start places none, or a step tuning a channel, or running a sequence on a family that builds none',
   },
   [keyOf('packages/config/src/families/harmony-300-350/setup.ts', 'sendingOf')]: {
@@ -385,11 +386,12 @@ test('the sites, the names they reach and the table are exactly these, so a chan
     .map((one) => one.shown)
     .sort();
 
-  // 33: the build's three sites among them, the third our record on a model none of whose firmware builds is read
+  // 34: the build's three sites among them, the third our record on a model none of whose firmware builds is read
   // for one, the four that refuse how a command is sent or a code held as pulses on a device kept rather than
-  // composed, two per way a setup keeps one, and the composer's of an activity's extra steps on a family that places
-  // none, or a step tuning a channel or running a sequence it cannot.
-  assert.equal(sites.length, 33);
+  // composed, two per way a setup keeps one, the one that refuses a device's own screen stated on a device the setup
+  // keeps from the configuration it is composed onto, and the composer's of an activity's extra steps on a family
+  // that places none, or a step tuning a channel or running a sequence it cannot.
+  assert.equal(sites.length, 34);
   assert.deepEqual(direct, [
     'recipe.favourites', 'recipe.setActivity', 'recipe.setFavourites', 'recipe.setKey',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
