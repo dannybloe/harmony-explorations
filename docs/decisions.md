@@ -1402,3 +1402,21 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      the target's. Opening a document written by hand gives it none, since an id made on opening would be another each
      time and two builds of one file would then differ. The id is a field of the document's version 2 that no build
      reads but into the record.
+
+53. <a id="d53"></a>**A screen entry states what it shows and what stands behind it, as two separate things.** *Taken on
+    24 November 2026*, for requirement R35.
+
+   * **What it shows is a text, an icon or nothing**, one of the three and never a text with an icon, since an entry
+     on a Harmony One's screen has no room for both. An icon is named as [decision 49](#d49) names one, so any icon of
+     the set the FHSDK draws from may stand on an entry.
+   * **What stands behind it is a colour circle or nothing.** The two are independent: an entry may have either, both
+     or neither. Where a circle stands behind a text or an icon, the build chooses the ink that reads on that colour,
+     and a person does not state it.
+   * **The defaults**: a colour key is its circle with its word on it, since a colour alone does not tell everyone
+     which key it is; a symbol key, the triangle, circle, cross and square, is its symbol with no word and no circle,
+     the symbol being what stands in place of a text.
+   * **A takeover states what Logitech's screen shows**: a colour area and a symbol of theirs it recognises become
+     these two members, and a picture it does not recognise becomes a text.
+   * **The Harmony 600, 650 and 700 show a text only.** An icon or a circle stated for an entry on one of them is not
+     built there and the check says so. The Harmony One builds both; the Harmony Touch's own screens are its
+     documents' matter and are not changed by this.

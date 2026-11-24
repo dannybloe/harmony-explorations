@@ -113,10 +113,12 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # Repinned for decision 52, a new entry, and its correction in place under decision 48: our record names the document
 # it was built from by an id and a checksum with each device's catalogue entry and each activity's type, and the
 # document stays on the person's computer. The digest before it was e1c32501.
-DECISIONS_DIGEST = "3659aeb5c0c5edd2ac630a937049d2402bba46a456c9b8829756027ab94b5c4e"
+# Repinned for decision 53, a new entry: a screen entry states what it shows, a text, an icon or nothing, and what
+# stands behind it, a colour circle or nothing, as two separate things. The digest before it was 3659aeb5.
+DECISIONS_DIGEST = "39b6bfc56ce114605c64ec95c9cf9768bc75cbe2e1c949a7e797cac7ede88ad9"
 
 SECTIONS = 436
-DECISIONS = 52
+DECISIONS = 53
 
 
 def anchor_problems(findings, decisions):
