@@ -379,11 +379,15 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on
     { place: 0, press: 'short' }, { place: 1, press: 'short' }, { place: 2, press: 'short' },
   ]);
   // The family stores a code only where a key binds it, so of each device's distinct codes the build holds those its map
-  // sends and no other: the television's fifth favourite key among them, which the document states.
+  // sends and no other: the television's fifth favourite key among them, which the document states, and the box's
+  // favourite channels, which the document states too and which send the one block copies of its digits.
   assert.deepEqual([...before.codes].map(([name, codes]) => {
     const again = after.codes.get(name) ?? new Set<string>();
     return [codes.size, again.size, [...again].every((one) => codes.has(one))];
-  }), [[51, 40, true], [45, 32, true], [45, 35, true]]);
+  }), [[51, 40, true], [45, 42, true], [45, 35, true]]);
+  // The box's five favourite channels are stated, and none is said to be left out.
+  assert.deepEqual(document.favourites?.map((one) => [one.device, one.channels.length]), [['KPN', 5]]);
+  assert.deepEqual(finished.left.filter((one) => one.left === 'favourites-left-out'), []);
 
   // The box's Play and Pause keys send one code, which is named once, by the command the build lays on the Pause key,
   // and the Play key is stated sending it, so no code is held under two commands of the document. Each other key the

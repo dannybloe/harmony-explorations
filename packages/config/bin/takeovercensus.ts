@@ -39,7 +39,8 @@
  * **What is held side by side**, `behaviourOf` and `deviceModeOf` in `takeoverbehaviour.ts`, the reading
  * `takeoverkept.test.ts` holds its four compiles by: per activity what its start switches on, off and to which input,
  * what each key sends, what its extra start and end steps send, and what each screen entry sends; per device in device
- * mode what each key and each screen entry sends. A code is compared as the runs its record holds word for word; where
+ * mode what each key and each screen entry sends, and on a Harmony 300 or 350 what each favourite key holding a channel
+ * sends, its digit codes in order, counted apart from the keys. A code is compared as the runs its record holds word for word; where
  * two differ, they are asked again as the durations they send and as the number they spell, so a difference says how
  * far apart the two are. **Two codes that send the same durations send the same thing**, so they count as equal, and
  * how many were stored in other words is counted beside the equal ones. **Two codes a receiver reads as one count as
@@ -417,6 +418,9 @@ interface Totals {
   deviceKeysEqual: number;
   deviceEntries: number;
   deviceEntriesEqual: number;
+  /** The favourite keys holding a channel, on a remote whose family reads them off a device's map, and those equal. */
+  favourites: number;
+  favouritesEqual: number;
   chosen: number;
   choosable: number;
   /** Configurations for which the archive named no device at all, so (b) did not run. */
@@ -458,6 +462,8 @@ const zero = (): Totals => ({
   deviceKeysEqual: 0,
   deviceEntries: 0,
   deviceEntriesEqual: 0,
+  favourites: 0,
+  favouritesEqual: 0,
   chosen: 0,
   choosable: 0,
   unchosen: 0,
@@ -691,6 +697,19 @@ function compare(sides: Sides, totals: Totals, where: string): void {
       const example = `${where}, ${device} scan ${tag & 0x3f}`;
       if (sameBehaviour(outcome, 'device mode key', example, totals)) totals.deviceKeysEqual += 1;
       else totals.differences.add(`device mode key: ${outcome}`, example);
+    }
+
+    // The favourite keys holding a channel, each by what a press sends, the channel's digit codes in order.
+    const favouriteTags = new Set([...mode.favourites.keys(), ...(again?.favourites.keys() ?? [])]);
+    for (const tag of favouriteTags) {
+      totals.favourites += 1;
+      const outcome = howFar(LEVEL_CODES.map((_, at) => [
+        sides.modesBefore[at]!.get(device)?.favourites.get(tag),
+        sides.modesAfter[at]!.get(device)?.favourites.get(tag),
+      ] as const));
+      const example = `${where}, ${device} favourite scan ${tag & 0x3f}`;
+      if (sameBehaviour(outcome, 'favourite key', example, totals)) totals.favouritesEqual += 1;
+      else totals.differences.add(`favourite key: ${outcome}`, example);
     }
 
     // Each entry by the characters its label draws, `sameWords`, so a label whose lines break elsewhere is one entry.
@@ -1005,7 +1024,7 @@ function report(totals: Totals, indent: string): void {
     + `${of(totals.startsEqual, totals.starts)}; keys equal ${of(totals.keysEqual, totals.keys)}; screen entries equal `
     + `${of(totals.entriesEqual, totals.entries)}; start and end steps equal ${of(totals.stepsEqual, totals.steps)}`);
   line(`  device mode: keys equal ${of(totals.deviceKeysEqual, totals.deviceKeys)}; screen entries equal `
-    + `${of(totals.deviceEntriesEqual, totals.deviceEntries)}`);
+    + `${of(totals.deviceEntriesEqual, totals.deviceEntries)}; favourite keys equal ${of(totals.favouritesEqual, totals.favourites)}`);
   // The strict counts beside them: equal less what is equal only as codes received alike, by the kind counted.
   if (totals.received.counts.size > 0) {
     const alike = (kind: string) => [...totals.received.counts].reduce((sum, [key, one]) => sum + (key.startsWith(`${kind}: `) ? one.count : 0), 0);
@@ -1013,7 +1032,8 @@ function report(totals: Totals, indent: string): void {
       + `${of(totals.keysEqual - alike('key'), totals.keys)}; screen entries ${of(totals.entriesEqual - alike('screen entry'), totals.entries)}; `
       + `start and end steps ${of(totals.stepsEqual - alike('start and end steps'), totals.steps)}; device mode keys `
       + `${of(totals.deviceKeysEqual - alike('device mode key'), totals.deviceKeys)}; device mode screen entries `
-      + `${of(totals.deviceEntriesEqual - alike('device screen entry'), totals.deviceEntries)}`);
+      + `${of(totals.deviceEntriesEqual - alike('device screen entry'), totals.deviceEntries)}; favourite keys `
+      + `${of(totals.favouritesEqual - alike('favourite key'), totals.favourites)}`);
   }
 
   const section = (title: string, tally: Tally) => {
@@ -1068,7 +1088,8 @@ for (const group of groups) {
       measure(member, takeover, choices, one);
       merge(own[run], one);
       line.push(`(${run}) ${one.built === 1 ? `keys ${one.keysEqual}/${one.keys}, entries ${one.entriesEqual}/${one.entries}, `
-        + `starts ${one.startsEqual}/${one.starts}, device keys ${one.deviceKeysEqual}/${one.deviceKeys}` : 'not built'}`);
+        + `starts ${one.startsEqual}/${one.starts}, device keys ${one.deviceKeysEqual}/${one.deviceKeys}, favourite keys `
+        + `${one.favouritesEqual}/${one.favourites}` : 'not built'}`);
     }
 
     if (cli.flag('detail')) say(`  ${member.name}: ${line.join('; ')}; ${((Date.now() - at) / 1000).toFixed(1)} s`);

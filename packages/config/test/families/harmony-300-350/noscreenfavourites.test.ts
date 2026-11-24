@@ -51,6 +51,7 @@ import { bytes, compilerHash, numberSenders, stateRecords, taggedList } from '..
 import { composeNoScreenDevice, composeNoScreenFavourites, inCompilerOrder } from '../../../src/build.ts';
 import { onceWithoutLeadIn, recordKey, spelled, spelledMap } from './noscreenparts.ts';
 import { archiveAt } from '../../../src/catalogue/catalogue.node.ts';
+import { deviceFavourites } from '../../../src/families/harmony-300-350/favourites.ts';
 
 const FIRST = 'work/setups/h350-test/first-compile/compile-Result.EzHex';
 const SECOND = 'work/setups/h350-test/compile-Result.EzHex';
@@ -291,4 +292,35 @@ test('in four compiles of the family with favourites every digit list the number
     }
     for (const [name, shape] of Object.entries(shapes)) assert.deepEqual(shape, new Array(30).fill('3 7d 0 one'), name);
     assert.equal(Object.keys(shapes).length, 4);
+  });
+
+// What a takeover reads back, `Family.deviceFavourites`: the channels a device's own map holds on the favourite keys, in
+// the keys' order, each through the route Logitech's compile sends it by. Read on the same two compiles the composer
+// is held to, so a reader that misread a route would disagree with the channels typed into MyHarmony.
+test('the favourite channels read back off Logitech\'s compile are the five typed in, 07 among them, in the keys\' order, and none off the compile without them',
+  needsCompiles, () => {
+    const { first, second } = composed();
+    const read = deviceFavourites(second, KPN_GROUP)!;
+    assert.deepEqual(read.map((one) => [one.place, one.scan, one.channel, one.lists.length]),
+      [[0, 8, '1', 1], [1, 9, '2', 1], [2, 11, '3', 1], [3, 34, '666', 3], [4, 2, '07', 2]]);
+    // The lists read are what the channel sends, digit by digit, by either route: for 666 through the number sender,
+    // its table's list for 6 three times, and for 07 the two lists the key calls, the table's for 0 and for 7.
+    const table = numberSenders(second)!.records[0]!.tables[0]!.instructions.map((one) => one.operand);
+    assert.deepEqual(read[3]!.lists, [table[6], table[6], table[6]]);
+    assert.deepEqual(read[4]!.lists, [table[0], table[7]]);
+    // The control: the compile before the favourites were typed in holds none on the same device.
+    assert.deepEqual(deviceFavourites(first, KPN_GROUP), []);
+    // And every other device of the compile with them holds none.
+    for (let group = 0; group < 8; group += 1) {
+      if (group !== KPN_GROUP) assert.deepEqual(deviceFavourites(second, group) ?? [], [], `group ${group}`);
+    }
+  });
+
+test('the Harmony 300\'s favourites read back in the order of its favourite keys, which is not the order Logitech stored them in',
+  needing(skipWithoutLab(), skipUnless('h300_programmed_config')), () => {
+    const c = parse(require_('h300_programmed_config'));
+    const read = [0, 1, 2, 3, 4, 5, 6, 7].map((group) => deviceFavourites(c, group) ?? []).filter((one) => one.length > 0);
+    // One device holds them; its keys printed 1 to 4 raise scans 8, 9, 2 and 34, which send 1, 3, 2 and 666.
+    assert.equal(read.length, 1);
+    assert.deepEqual(read[0]!.map((one) => [one.place, one.scan, one.channel]), [[0, 8, '1'], [1, 9, '3'], [2, 2, '2'], [3, 34, '666']]);
   });

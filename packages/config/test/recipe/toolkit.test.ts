@@ -35,20 +35,22 @@ import { archiveSourceAt } from '../../src/node.ts';
 
 /** Every function of the toolkit that is not built, with the requirement its refusal names. */
 const NOT_BUILT: Record<string, number> = {
-  setFavourites: 45, setLook: 42, favourites: 77,
+  setLook: 42,
 };
 
 /**
  * The functions of the toolkit that are built, each held by a test of its own below, but the questions about keys and
  * screens, `key`, `keys` and `screen`, which `toolkitkeys.test.ts` beside this file holds on the two reference documents,
  * the changes of a document's version 2 fields on both, `toolkitchanges.test.ts`, and the remote's own settings,
- * `settings` and `setSetting` judged by the model's family, `toolkitsettings.test.ts`, and an activity's switch and its
- * attention mark, `markAttention` and `clearAttention` among them, `toolkitattention.test.ts`.
+ * `settings` and `setSetting` judged by the model's family, `toolkitsettings.test.ts`, an activity's switch and its
+ * attention mark, `markAttention` and `clearAttention` among them, `toolkitattention.test.ts`, and a device's favourite
+ * channels, `favourites` and `setFavourites`, `toolkitfavourites.test.ts`.
  */
 const BUILT = [
-  'activities', 'addActivity', 'addDevice', 'addSequence', 'check', 'clearAttention', 'commands', 'create', 'devices', 'inputs', 'key',
+  'activities', 'addActivity', 'addDevice', 'addSequence', 'check', 'clearAttention', 'commands', 'create', 'devices', 'favourites',
+  'inputs', 'key',
   'keyNames', 'keys', 'markAttention', 'move', 'open', 'refreshDevice', 'remove', 'screen', 'sequences', 'setActivity', 'setDevice',
-  'setDeviceCommand', 'setKey', 'setLanguage', 'setScreen', 'setSequence', 'setSetting', 'settings', 'unfilled', 'uses',
+  'setDeviceCommand', 'setFavourites', 'setKey', 'setLanguage', 'setScreen', 'setSequence', 'setSetting', 'settings', 'unfilled', 'uses',
 ];
 
 /** What a call threw, or undefined where it returned. A promise that rejects counts as a throw. */
@@ -632,7 +634,7 @@ test('every setup file of ours opens and checks: no error but the Harmony 300 an
 /**
  * A document in which the television is named everywhere a recipe can name a device: in two activities, in keys
  * of an activity and of another device's own map, as an item and as a sequence's steps on a screen, and in the
- * favourites. Opened from plain data, since the toolkit sets no screen and no favourites yet.
+ * favourites. Opened from plain data, since the toolkit sets no screen, and no favourites on a Harmony One.
  */
 function everywhere(): ReturnType<typeof recipe.open> {
   return recipe.open({

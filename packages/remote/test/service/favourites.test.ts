@@ -110,7 +110,8 @@ test('the read asks for the one device by a typed identifier, with the record as
 // sends for the 600, 650 and 700, so the same five channels are built for a 650 here.
 test('a SaveButtonMaps favourites save: the map as read with its surface set, and five channel buttons appended, exactly', () => {
   const map = defaultMap(KPN);
-  const { channels } = H350.favourites![0]!;
+  // Each channel as its text: a setup may write one with its name beside it, which the service's map does not carry.
+  const channels = H350.favourites![0]!.channels.map((one) => (typeof one === 'string' ? one : one.channel));
   const payload = favouritesPayload(map, KPN, channels, SURFACE, favouriteIndexBase('Harmony 650'));
   assert.deepEqual(Object.keys(payload), ['buttonMaps']);
   const maps = payload['buttonMaps'] as Record<string, unknown>[];

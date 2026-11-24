@@ -62,7 +62,9 @@ that slot: the extra entry is the key table[^t-harmony-350-slots-c].
 **Favourite channels.** "Personalize buttons: Jump to your favorite channels", Logitech's setup
 guide[^unchecked]. **A configuration given four favourites, 1, 2, 3 and 666, holds four**, sent through the number
 sender as integers[^s265d]; how the number sender works is
-[the configuration format's](../../config-format/state.md#base-slot-16-the-number-sender).
+[the configuration format's](../../config-format/state.md#base-slot-16-the-number-sender). **They read back as
+channels on the keys that hold them**: the keys printed 1 to 4 send 1, 3, 2 and 666 in that configuration, so the
+order they were typed in is not what the keys hold[^t-noscreen-favourites].
 
 ## Not checked
 
@@ -80,3 +82,4 @@ sender as integers[^s265d]; how the number sender works is
 [^s265c]: Measured on a unit. [Section 265](../../../docs/findings.md#s265)
 [^s265d]: Measured in configurations. [Section 265](../../../docs/findings.md#s265)
 [^t-harmony-350-slots-c]: Measured in configurations. [The test](../../../tests/harmony_300_350/test_harmony_350_slots.py)
+[^t-noscreen-favourites]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenfavourites.test.ts)

@@ -38,6 +38,7 @@ import { NO_SCREEN_STATE_TABLES } from './statetables.ts';
 import { noScreenBuildRefusals, noScreenFromRecipe } from './fromrecipe.ts';
 import { placeOfGroup } from './setup.ts';
 import { deviceModeScans, deviceOwnKeys } from './devices.ts';
+import { deviceFavourites } from './favourites.ts';
 import { NO_SCREEN_RECIPE_KEYS } from './recipekeys.ts';
 
 /** The models this family serves, as a person names them, for a refusal. */
@@ -113,6 +114,9 @@ export const NO_SCREEN_FAMILY: Family = {
   // A device's own map, the one its key selects, which is its device mode, and the keys a build binds in it by itself.
   deviceOwnKeys,
   deviceModeScans,
+  // The favourite channels a device's own map holds, and the build that lays a document's there.
+  deviceFavourites,
+  buildsFavourites: true,
   // The keys a document chooses otherwise in a device's own map; an activity has none here.
   recipeKeys: NO_SCREEN_RECIPE_KEYS,
   composeDeviceScreen: refuses(NO_SCREEN),

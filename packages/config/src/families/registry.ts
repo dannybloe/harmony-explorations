@@ -91,6 +91,19 @@ export function buildsActivitySteps(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe builds a device's favourite channels, `Recipe.favourites`: a compiled family's
+ * where it states so, `Family.buildsFavourites`, the Harmony 300 and 350's. Never a document family's: the Harmony
+ * Touch's favourites are documents the remote keeps, and its build refuses a document stating any,
+ * `touchFavouritesRefusals`. The one place the question is answered, which the toolkit's change of them asks.
+ *
+ * @privateRemarks
+ * R45.
+ */
+export function buildsFavourites(family: AnyFamily): boolean {
+  return family.kind === 'compiled' && family.buildsFavourites === true;
+}
+
+/**
  * Whether a family's build from a recipe builds a command's code held as pulses, version 2's `RecipeLearnedCode`: every
  * document family's, the Harmony Touch's writing the first run as a raw code, and a compiled family's where it states
  * so, `Family.buildsLearnedCodes`. The one place the question is answered, so the reader's table of who reads what,

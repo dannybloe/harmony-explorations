@@ -13,7 +13,7 @@ import { commandSendingRefusals, devicePowerRefusals } from '../../shared/setup.
 import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
 import type { RecipeSources } from '../family.ts';
 import { buildEmptyNoScreenConfiguration } from './empty.ts';
-import { favouriteKeysRefusal } from './favourites.ts';
+import { noScreenFavouritesRefusals } from './favourites.ts';
 import { NO_SCREEN_SENDING, NO_SCREEN_SENDS } from './sends.ts';
 import { buildNoScreenSetup, chosenKeyRefusals, devicePlaceRefusals, type DevicePlace, watchTvRefusals } from './setup.ts';
 
@@ -36,7 +36,8 @@ export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: Recipe
 /**
  * **What the Harmony 300 and 350's build from `recipe` refuses that only the person can settle**,
  * `Family.buildRefusals`: a device with no device key, the places its key gives the devices, `devicePlaceRefusals`,
- * favourite channels the keypad of `skin` cannot hold, `favouriteKeysRefusal`, Watch TV with no device or two to
+ * favourite channels the keypad of `skin` cannot hold, the remote cannot send or the device has no digits for, or on a
+ * second device, `noScreenFavouritesRefusals`, Watch TV with no device or two to
  * end in, `watchTvRefusals`, and a key chosen in a device's own map that the printing lacks or a favourite channel
  * takes, `chosenKeyRefusals`; and a person's count for a command that the composer cannot build on its code,
  * `commandSendingRefusals`, R89, and a device's power the composer does not take, `devicePowerRefusals`, both judged on
@@ -56,19 +57,10 @@ export function noScreenBuildRefusals(recipe: Recipe, skin: number, catalogue?: 
       message: `device ${device.name} states no device key, which the Harmony 300 and 350 need for every device`,
     }));
 
-  const favourites = (recipe.favourites ?? []).flatMap((one): BuildRefusal[] => {
-    const why = favouriteKeysRefusal(skin, one.channels.length);
-    return why === undefined ? [] : [{
-      owner: { favourites: one.device },
-      code: 'not-on-this-model',
-      message: `${one.device}'s favourite channels: ${why}`,
-    }];
-  });
-
   return [
     ...unplaced,
     ...devicePlaceRefusals(recipe.devices.map((device) => device.name), devicePlacesOf(recipe)),
-    ...favourites,
+    ...noScreenFavouritesRefusals(recipe, skin, catalogue),
     ...watchTvRefusals(recipe),
     ...chosenKeyRefusals(recipe, skin),
     ...commandSendingRefusals(recipe, catalogue, { buildsSending: NO_SCREEN_SENDING, sends: NO_SCREEN_SENDS }),

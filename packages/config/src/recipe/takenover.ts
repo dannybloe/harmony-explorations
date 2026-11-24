@@ -41,8 +41,10 @@
  * device mode, and only a difference stated. **A device no start switches off, which a start leaves as it is, is kept on
  * between activities**, `keptOnBetween`. **An activity's extra steps at its start
  * and its end are stated** where its remote's family reads them, `withSteps`, and left out whole with a report where a
- * step cannot be stated. Not looked at, and so the build's defaults in the document: the extra steps of a remote whose
- * family does not read them, a device's delays, and favourites.
+ * step cannot be stated. **A device's favourite channels are stated** where its remote's family reads them off the
+ * device's map, a Harmony 300's or 350's, `withFavourites`, a channel spelled digit by digit with its leading zero among
+ * them. Not looked at, and so the build's defaults in the document: the extra steps of a remote whose family does not
+ * read them, a device's delays, and the favourites of a remote whose family reads none.
  *
  * **What a build of the document then does with it is the build's to say.** A sequence, and a screen entry's label of
  * its own, are stated whatever the document's model, as the toolkit states every choice. The builds of the Harmony One
@@ -94,6 +96,7 @@ import {
   sequences,
   setActivity,
   setDevice,
+  setFavourites,
   setKey,
   setDeviceCommand,
   setScreen,
@@ -175,6 +178,9 @@ export interface TakeoverChoices {
  *   found or is no command of the device chosen. A key sending to a device that was left out is not said again;
  * * `device-keys-not-compared`: the device's own map was not read off the remote, `TakeoverDevice.keys`, or the
  *   model's keys cannot be asked for before a build, so the document's device keeps the build's;
+ * * `favourites-left-out`: the favourite channels the device's own map holds, `TakeoverDevice.favourites`, which the
+ *   document does not state: a favourite key before the last one holding a channel holds none, so stated in order they
+ *   would go on other keys, or the model's toolkit refuses them, `setFavourites`;
  * * `device-screen-entry-left-out`: an entry of the device's own screen, by its place counted from 0 and the label
  *   drawn, that the document's screen for the device does not hold: it sends nothing or several codes, or a code it
  *   sends is not read, goes to a device not found or is no command of the device chosen;
@@ -211,6 +217,7 @@ export type TakeoverLeft =
   | { readonly left: 'steps-left-out'; readonly activity: number; readonly when: 'start' | 'end' }
   | { readonly left: 'device-key-left-out'; readonly device: number; readonly scan: number; readonly key?: string }
   | { readonly left: 'device-keys-not-compared'; readonly device: number }
+  | { readonly left: 'favourites-left-out'; readonly device: number }
   | { readonly left: 'device-screen-entry-left-out'; readonly device: number; readonly entry: number; readonly label: string }
   | { readonly left: 'device-screen-left-out'; readonly device: number }
   | { readonly left: 'device-screen-not-compared'; readonly device: number }
@@ -524,6 +531,7 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
     document = carriedKeys === 'stated'
       ? withDeviceKeysStated(document, device, id, chosenOf, left)
       : withDeviceKeys(document, device, id, chosenOf, left);
+    document = withFavourites(document, device, id, left);
   }
 
   // The screens and the keys last, with every device and activity in place: what a build gives a key or a screen is
@@ -1589,9 +1597,9 @@ function withDeviceKeys(
  * name though the remote never bound them. A device kept on its own codes has no command the remote's map did not send,
  * so nothing is stated for it.
  *
- * A key of a device's map runs one code: a key the remote has run several codes, a favourite channel's digits among
- * them, is left out and reported, `device-key-left-out`, as is one with no word on the configuration's printing and one
- * the model's builder refuses.
+ * A key of a device's map runs one code: a key the remote has run several codes is left out and reported,
+ * `device-key-left-out`, as is one with no word on the configuration's printing and one the model's builder refuses. A
+ * favourite key holding a channel is no key of these but the channel, `withFavourites`.
  *
  * @privateRemarks
  * R32; R83.
@@ -1667,7 +1675,8 @@ function withDeviceKeysStated(
   // on the printing.
   if (own.chosen.source === CODE_FROM_A_CONFIGURATION || family.kind !== 'compiled') return out;
 
-  const bound = new Set(device.keys.map((key) => key.scan));
+  // A favourite key holding a channel is bound, to the channel, which the document states apart, `withFavourites`.
+  const bound = new Set([...device.keys, ...(device.favourites ?? [])].map((key) => key.scan));
   const named = family.recipeKeys;
   const unbound = (family.deviceModeScans?.(skin, commands) ?? []).filter((scan) => !bound.has(scan));
 
@@ -1682,6 +1691,40 @@ function withDeviceKeysStated(
   }
 
   return out;
+
+}
+
+/**
+ * **A device's favourite channels, stated in the document**, `setFavourites`: those the remote's family reads off the
+ * device's own map, `TakeoverDevice.favourites`, each channel as the text it was read as, `07` with its zero, in the
+ * order of the favourite keys, which is the order a build lays them on again. Whatever its device was chosen as: a
+ * favourite sends the device's digits, and a build composes them from the device the document holds, so whether that
+ * device has every digit is the check's to list, as for a document written by hand.
+ *
+ * Left out whole and reported, `favourites-left-out`, where they cannot be stated where they are: a favourite key
+ * before the last one holding a channel holds none, since a document states the channels in order and a build lays the
+ * first on the first key; or the toolkit refuses them, more than the model holds or a model whose build writes none.
+ *
+ * @privateRemarks
+ * R45; R83.
+ */
+function withFavourites(document: Recipe, device: TakeoverDevice, id: DeviceId, left: TakeoverLeft[]): Recipe {
+
+  const held = device.favourites ?? [];
+  if (held.length === 0) return document;
+
+  if (held.some((one, k) => one.place !== k)) {
+    left.push({ left: 'favourites-left-out', device: device.index });
+    return document;
+  }
+
+  try {
+    return setFavourites(document, id, held.map((one) => ({ channel: one.channel }))).document;
+  } catch (error) {
+    if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+    left.push({ left: 'favourites-left-out', device: device.index });
+    return document;
+  }
 
 }
 

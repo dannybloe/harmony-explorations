@@ -72,6 +72,9 @@ with a leading zero with its zero[^t-harmony-350-setup-u]. Which code each favou
 [keys.md](keys.md#how-each-code-is-known). The digits a favourite sends are not the records the device's digit
 keys send but a copy of each with one block and no silence in front of it,
 [the number sender](../../config-format/state.md#base-slot-16-the-number-sender)[^t-noscreen-favourites].
+**A favourite reads back off a configuration as its channel on its key**, since each is a binding of a
+favourite key in the device's own map: Logitech's compile of five channels typed in reads back as those
+five, 07 with its zero, in the order of the keys[^t-noscreen-favourites].
 
 ## Delays
 

@@ -58,7 +58,7 @@
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { type Container, parse } from '../../container/gspm.ts';
 import { devices } from '../../inventory/inventory.ts';
-import { type BuildRefusal, type Recipe, recipeToBuild, statedKeys } from '../../recipe/recipe.ts';
+import { type BuildRefusal, favouriteChannel, type Recipe, recipeToBuild, statedKeys } from '../../recipe/recipe.ts';
 import { ComposeError, nameOfLabel } from '../../shared/core.ts';
 import { commandSendingOf } from '../../shared/setup.ts';
 import { learnedCodesOf } from '../../compose/composecatalogue.ts';
@@ -260,10 +260,11 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
   for (const one of recipe.favourites ?? []) {
     const device = recipe.devices.find((d) => d.name === one.device);
     if (device === undefined) throw new ComposeError(`favourite channels on ${one.device}, which is no device of the setup`);
+    // The channels' text alone: a name is the person's and these remotes have no screen to show one on.
     const out = composeNoScreenFavourites(current, archive, {
       name: one.device,
       ...entryOf(device.device),
-      channels: one.channels,
+      channels: one.channels.map(favouriteChannel),
       ...sendingOf(one.device),
     });
     favourites.push(out);

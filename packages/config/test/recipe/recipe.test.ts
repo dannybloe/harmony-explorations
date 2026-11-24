@@ -138,6 +138,16 @@ test('favourite channels are read as text per device, and a number, an unknown d
   // A dot or a dash between digits is a channel number too, as MyHarmony's screen reads one.
   assert.deepEqual(readRecipe({ ...h350, favourites: [{ device: 'KPN', channels: ['5.1', '12-3'] }] }).favourites,
     [{ device: 'KPN', channels: ['5.1', '12-3'] }]);
+  // A channel with a name is written as the two, from version 2; its text is held to the same rule, and the name is text.
+  const named = { ...h350, version: 2, favourites: [{ device: 'KPN', channels: ['1', { channel: '07', name: 'Sport' }] }] };
+  assert.deepEqual(readRecipe(named).favourites, [{ device: 'KPN', channels: ['1', { channel: '07', name: 'Sport' }] }]);
+  assert.throws(() => readRecipe({ ...named, version: 1 }), /channel 2's name is of version 2, and the recipe is of version 1/);
+  const refusesNamed = (entry: unknown, pattern: RegExp) => assert.throws(() => readRecipe({ ...named, favourites: [{ device: 'KPN', channels: [entry] }] }),
+    (error: unknown) => error instanceof RecipeError && pattern.test(error.message));
+  refusesNamed({ channel: 7, name: 'Sport' }, /channel 1 is not a channel number written as text/);
+  refusesNamed({ channel: '7', name: '' }, /channel 1's name/);
+  refusesNamed({ channel: '7', icon: 'tv' }, /has a field icon no recipe has/);
+  refusesNamed({ name: 'Sport' }, /channel/);
 });
 
 test('a choice the family does not make is refused, so a misspelt one is not silently its default', () => {

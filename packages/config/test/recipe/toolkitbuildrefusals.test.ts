@@ -715,6 +715,49 @@ test('favourite channels are listed and refused alike where the build writes non
 });
 
 /**
+ * The Harmony 350's reference with its favourite channels stated otherwise, `favourites`, as a person or a takeover
+ * would state them: what the build cannot send is listed by the check and refused by the build in the same words, each
+ * at the favourites of the device it concerns.
+ */
+function withFavourites(favourites: NonNullable<Recipe['favourites']>): Recipe {
+  // Of version 2, which a named channel is, as `recipe.open` makes every document it opens.
+  return { ...written('h350-test'), version: 2, favourites };
+}
+
+test('on the Harmony 350, favourite channels the build cannot send are listed and refused alike: a channel of 0, with a dot or past 65535, a device without every digit, a television whose own map lays its Home on the fifth favourite key, and a second device', () => {
+  const cases: readonly (readonly [NonNullable<Recipe['favourites']>, RegExp, string])[] = [
+    [[{ device: 'KPN', channels: ['1', '0'] }], /^KPN's favourite channels: favourite 2, channel 0: a favourite channel of 0 is in no compile read/, 'of 0'],
+    [[{ device: 'KPN', channels: ['1.5'] }], /^KPN's favourite channels: favourite 1, channel 1\.5: a favourite channel is decimal digits/, 'decimal digits'],
+    [[{ device: 'KPN', channels: ['70000'] }], /^KPN's favourite channels: favourite 1, channel 70000: a favourite channel past 65535 does not fit the load/, 'does not fit'],
+    [[{ device: 'Switch', channels: ['1'] }], /^Switch's favourite channels: Ligawo 3090063 states no command for the digits 0, 4, 5, 6, 7, 8, 9$/, 'states no command'],
+    [[{ device: 'LG TV', channels: ['1', '2', '3', '4', '5'] }], /^LG TV's favourite channels: the device's map binds 1 favourite key\(s\) already/, 'binds'],
+    [[{ device: 'KPN', channels: ['1'] }, { device: 'Denon', channels: ['2'] }], /^Denon's favourite channels: KPN holds favourite channels already/, 'holds favourite channels already'],
+  ];
+
+  for (const [favourites, words, rule] of cases) {
+    const stated = withFavourites(favourites);
+    const found = verdicts(stated);
+    assert.ok(agree(found), JSON.stringify(found));
+    assert.match(found.refusal ?? '', words);
+    // The control: the one rule taken out of what the family tells the check, the check passes what the build refuses.
+    withoutRule('Harmony 350', new RegExp(rule), () => {
+      assert.equal(agree(verdicts(stated)), false, `without ${rule}`);
+    });
+  }
+
+  // A channel's refusal is at that channel of the device's favourites.
+  const document = recipe.open(withFavourites([{ device: 'KPN', channels: ['1', '0'] }]));
+  const kpn = document.devices.find((one) => one.name === 'KPN')!.id!;
+  const places = recipe.check(document).filter((one) => one.severity === 'error').map((one) => one.place);
+  assert.deepEqual(places, [{ kind: 'favourite', device: kpn, favourite: 1 }]);
+
+  // And what the build sends is built: four channels on the Denon, a receiver with every digit, and a channel spelled
+  // digit by digit on the KPN, each alone.
+  assert.deepEqual(verdicts(withFavourites([{ device: 'Denon', channels: ['1', '2', '3', '4'] }])), { errors: [], refusal: undefined });
+  assert.deepEqual(verdicts(withFavourites([{ device: 'KPN', channels: ['007', { channel: '12', name: 'News' }] }])), { errors: [], refusal: undefined });
+});
+
+/**
  * The Harmony 350's reference as a document for the Harmony 300, the European printing, skin 79, the name the
  * registry gives that skin: the same devices on the same keys and the same favourite channels.
  */

@@ -85,7 +85,7 @@ misspelling is an error rather than a default.
 | `activities[].sequences[]` | version 2, optional, the activity's named sequences: `id`, given by the toolkit, `s` and a number, `name`, once within the activity, and `steps`, each `{ device, command }`, the device one of the activity's, or `{ pause }` in whole tenths from 1, at least one sending a command; **a step names its command and never a scan code**, so a document moved to another model means the same commands. In version 2 a key's `{ sequence }` names one of the activity's sequences, either form, and a device's key runs none, a device having no sequences |
 | `choices` | optional, the family's choices over its defaults, the look among them (letters, inks, colours, icons): `FourSlotChoices` for the Harmony 600, 650 and 700, `OneChoices` for the Harmony One, none for the Harmony 300, 350 and Touch; the family refuses one it does not make. **Never the remote's own settings**, which are `settings` on every model: the Harmony One's screen light, Assistant at start and tour (`screenLightSeconds`, `startupAssistant`, `welcomeTour`) and the Harmony 600, 650 and 700's glow time, tilt sensor and Remote Assistant (`settings.glowTime`, `settings.tiltSensor`, `settings.remoteAssistant`) stated here are refused as choices the family does not make, by the build and by `check` in the same words, both asking the reader the build reads the choices by, `Family.choicesRefusal`. A reference recipe states every choice and every setting, `unstatedChoices` answering empty, so a default changed later cannot change it; plan 014 |
 | `favourites[]` | optional, favourite channels per device: `device` by name, a device of the recipe, at most once, and `channels`, in the order of the remote's favourite keys |
-| `...favourites[].channels[]` | each a channel number **as text**, digits with at most one dot or dash between them, so a leading zero survives: `"07"` is a channel of its own. Logitech's service holds a channel as text, `reference/logitech/service.md`, "Button maps" |
+| `...favourites[].channels[]` | each a channel number **as text**, digits with at most one dot or dash between them, so a leading zero survives: `"07"` is a channel of its own. Logitech's service holds a channel as text, `reference/logitech/service.md`, "Button maps". **A channel with a name** is written `{ channel, name }`, version 2, the name a person gave it, which a remote with no screen keeps in the document alone; a channel without one stays its text. One shape for every model, R45: a device, the channel it tunes, a name and an order |
 | `settings` | version 2, optional, the remote's own settings by the names its family gives them, never an empty name nor `__proto__`, each a text, a number or true or false: a Harmony Touch's seven, below; a Harmony One's `GlowTime`, the seconds its screen stays lit, 1 to 65535, and `startupAssistant` and `welcomeTour`, true or false; a Harmony 600, 650 or 700's `GlowTime`, 0 to 65535, `TiltSensor` and `RemoteAssistant`, true or false. A Harmony 300, 350, 880 or 885 has none its build reads |
 | `highestIds` | version 2, optional, the highest number the toolkit has given an id of each kind, `device`, `activity` and `sequence`, so an id is never given twice, each a whole number from 0; it counts only ids of the toolkit's form, `d`, `a` or `s` and a number, so an id of that form numbered past it is refused and an id written otherwise is not judged. No build reads it, since it changes no byte a remote receives |
 
@@ -154,10 +154,16 @@ application builds on. `packages/config/test/references/touch-test.json` is the 
 six documents it builds differ from the earlier form's in the control port of five devices, four buttons and the order
 of each map's buttons, `packages/remote/test/touch/touch-version-two-set.test.ts`.
 
-**Favourite channels are built for the Harmony 300 and 350 alone.** Their build composes each device's
-channels onto its map, one channel to a favourite key, `composeNoScreenFavourites`: the 350's five keys, and the
-European Harmony 300's four, the keys printed 1 to 4, `FAVOURITE_SCANS`. More channels than the printing has keys for
-are refused in words that say so. The build of the Harmony One, 600, 650 and 700 and
+**Favourite channels are built for the Harmony 300 and 350 alone**, `Family.buildsFavourites`. Their build composes
+each device's channels onto its map, one channel to a favourite key, `composeNoScreenFavourites`: the 350's five keys,
+and the European Harmony 300's four, the keys printed 1 to 4, `FAVOURITE_SCANS`; a name is kept in the document and
+drawn nowhere, since neither has a screen. What the build refuses, `check` lists in the same words before anything is
+composed, `noScreenFavouritesRefusals`: more channels than the printing has keys for, a channel with a dot or a dash, of
+0 or past 65535, a device the document does not hold, a device whose catalogue entry lacks a digit, a television whose
+own map lays its Home or Internet on the 350's fifth favourite key while a fifth channel goes there, and favourites on a
+second device, since every compile read holds one number sender record. **A takeover reads them back** off a
+configuration of either, `Family.deviceFavourites`, a channel spelled digit by digit such as `07` among them, and
+states them through `setFavourites`. The build of the Harmony One, 600, 650 and 700 and
 the Harmony Touch's refuse a recipe that states any, since none of them writes a favourite channel and a
 configuration built without them would be missing what its recipe asked for; `check` lists them for those
 models as the build refuses them, from the same rule, `Family.buildRefusals`.
@@ -268,7 +274,13 @@ while the build catches up; `check` lists what the model's build does not read, 
 | `remove(document, { device \| activity \| sequence })` | settles everything that named it, each an effect, the same places `uses` lists, in order: a device leaves its activities and power orders, each role it had in an activity that no other device of the activity has is an effect at that role (`{ kind: 'role', activity, role }`, the role by the document's word, `Volume`), keys sending its commands go back to their defaults, entries and extra steps sending to it go, a sequence loses its steps and goes with its last command step, and with it every key, entry and step that ran it; an activity goes with its sequences, and where it showed the favourite channels an effect at the document says no activity shows them now; a device the activity showing the favourites changes channels with takes its favourites and that activity's mark with it, and the activity opens on its default screen where it opened on them, each an effect at the activity, decision 46; a sequence goes with every key, entry and step that ran it. **Last, every activity that used a removed device is marked as needing attention**, `device-removed`, an effect at `{ kind: 'attention', activity }` |
 | `move(document, what, to)` | a device, an activity, or a device within an activity |
 
-`setFavourites`, `setLook` and `favourites` answer not built.
+`setFavourites(document, device, favourites)` states a device's favourite channels whole and in order, each
+`{ channel, name? }`, an empty list taking them away: built for the Harmony 300 and 350, `Family.buildsFavourites`, and
+not built on every other model, R45; more channels than the model holds is `over-limit` where `capabilitiesOf` states
+how many, which it does not for the Harmony 300 and 350, and an icon is not on this model on a remote with no screen and
+not built elsewhere, R46. What the build cannot send is the check's to list, more channels than the printing has keys
+for among it. A channel's name changes no byte a remote receives, so no build waits on it, `VERSION_TWO`. `favourites(document, device)` answers what the document states, on every model.
+`setLook` answers not built.
 
 **The device questions show what these changes wrote.** `devices(document)` answers each device's definition
 `source` where the document states one and nothing where it does not; `commands(document, device)` answers
@@ -363,8 +375,10 @@ cannot draw on two lines, which it never cuts short, and on the Harmony One one 
 our faces lack among them (`not-on-this-model`); on the Harmony Touch an activity opening on favourites it does not
 show (`invalid`), which a removal of the device it changed channels with settles itself; and on the Harmony 300 and 350 a device with no device key, a place that is none, two devices
 on one press of one key, a device on a long press with no device on the short press of its key, and Watch TV with no
-device or two changing channels (`invalid`), and favourite channels more than the printing's keypad has keys for
-(`not-on-this-model`). A removal that leaves the last two is not settled by the removal: which
+device or two changing channels (`invalid`), and favourite channels more than the printing's keypad has keys for, a
+channel the remote cannot send, a device without every digit, a television's fifth favourite key taken, or favourites on
+a second device (`not-on-this-model`), and favourite channels on a device the document does not hold (`invalid`), each
+at the device's favourites and a channel's refusal at that channel. A removal that leaves the last two is not settled by the removal: which
 device goes where is the person's, so the check lists it and the build refuses it until they choose.
 
 **A build says no in three ways an application tells apart, on every model**, from `buildFromRecipe`: `ComposeError`,

@@ -967,6 +967,18 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   // The document's own id changes no byte a remote receives but our record's, which every build that carries one
   // writes, so no build waits on anything to read it.
   { owner: 'document', member: 'id', requirements: ['none'], parts: entire('id', 'none') },
+  // A favourite channel's name: no build writes one, since the one family whose build writes favourite channels, the
+  // Harmony 300 and 350's, has no screen to show it, and every other build refuses favourite channels whole; so it
+  // changes no byte a remote receives, and the document keeps it for the person.
+  {
+    owner: 'document',
+    member: 'favourites',
+    form: 'name',
+    requirements: ['none'],
+    parts: (value) => (value as readonly RecipeFavourites[]).flatMap((one) => one.channels
+      .filter((entry) => typeof entry !== 'string' && entry.name !== undefined)
+      .map((entry) => ({ what: `favourite channel ${favouriteChannel(entry)} of ${one.device}'s name`, requirement: 'none' as const }))),
+  },
   // The language of the remote's fixed words: every build writes them in English, so English stated waits on nothing
   // and any other language waits on R94, which no build reads yet.
   {
@@ -1573,7 +1585,8 @@ export function changesChannels(activity: RecipeActivity): boolean {
  * `invalid` for what makes no sense on the model as stated, `not-on-this-model` for what the model's build does not
  * do, and `over-limit` for what is more than the model takes, such as a sequence too large for its action queue.
  * **A sequence** is named by its activity and its name within it, the activity's own or one written where it sits on
- * its screen, and `step`, counted from 0, where the refusal is of one step of it.
+ * its screen, and `step`, counted from 0, where the refusal is of one step of it. **A device's favourite channels** are
+ * named by the device, and `favourite`, counted from 0, where the refusal is of one channel of them.
  *
  * **A note stops nothing**, `severity: 'note'`, and is what the family says of the document beside its refusals: that
  * a rule could not be judged, `names-not-judged`, since judging draws and the codec was supplied nothing to draw with,
@@ -1586,7 +1599,7 @@ export interface BuildRefusal {
   readonly owner:
     | { readonly device: string }
     | { readonly activity: string }
-    | { readonly favourites: string }
+    | { readonly favourites: string; readonly favourite?: number }
     | { readonly activity: string; readonly sequence: string; readonly step?: number }
     | 'document';
   readonly code:
@@ -1651,14 +1664,27 @@ export function recipeToBuild(recipe: Recipe, route: string, kind: BuildKind): R
  * zero is a channel of its own ("07" is not "7"), `reference/logitech/service.md`, "Button maps". A digit,
  * a dot or a dash only, the characters MyHarmony's favourites screen reads a channel number for.
  *
- * **Built for the Harmony 300 and 350 alone**, whose build composes them onto the device's map. Every other family's
- * build refuses a recipe that states any, since none of them writes a favourite channel, rather than build a
- * configuration without what the recipe asked for, and `check` lists them for those models from the same rule,
- * `Family.buildRefusals`.
+ * **A channel is its text, or the text with a name**, `{ channel, name }`: the name a person gave it, which a remote
+ * with a screen may show beside it and one without keeps in the document alone. The one shape for every model, since
+ * a favourite is the same thing on each, `reference/how-a-harmony-works.md`, "A favourite channel is a screen button,
+ * and the channel is text": a device, the channel it tunes, a name and an order. `favouriteChannel` reads either form.
+ *
+ * **Built for the Harmony 300 and 350 alone**, whose build composes them onto the device's map and has no screen to
+ * show a name on. Every other family's build refuses a recipe that states any, since none of them writes a favourite
+ * channel, rather than build a configuration without what the recipe asked for, and `check` lists them for those
+ * models from the same rule, `Family.buildRefusals`.
+ *
+ * @privateRemarks
+ * R45.
  */
 export interface RecipeFavourites {
   readonly device: string;
-  readonly channels: readonly string[];
+  readonly channels: readonly (string | { readonly channel: string; readonly name?: string })[];
+}
+
+/** **A favourite channel's text**, whichever form `RecipeFavourites.channels` holds it in. */
+export function favouriteChannel(entry: RecipeFavourites['channels'][number]): string {
+  return typeof entry === 'string' ? entry : entry.channel;
 }
 
 /** A recipe. The activities are in the order the activity menu lists them. */
@@ -2524,12 +2550,22 @@ export function readRecipe(json: unknown): Recipe {
       const f = fields(value, what, ['device', 'channels']);
       const device = text(f.device, `${what}'s device`);
       if (!devices.some((one) => one.name === device)) throw new RecipeError(`${what} names ${device}, which is no device of the recipe`);
-      const channels = list(f.channels, `${what}'s channels`).map((channel, j) => {
+      const channels = list(f.channels, `${what}'s channels`).map((entry, j): RecipeFavourites['channels'][number] => {
+        const at = `${what}'s channel ${j + 1}`;
+        // A named channel is an object of the text and the name; one without a name is its text alone.
+        const named = typeof entry === 'object' && entry !== null ? fields(entry, at, ['channel'], ['name']) : undefined;
+        const channel = named === undefined ? entry : named.channel;
         // Text and never a number: a number would drop a leading zero, which is a channel of its own.
         if (typeof channel !== 'string' || !/^[0-9]+([.-][0-9]+)?$/.test(channel)) {
-          throw new RecipeError(`${what}'s channel ${j + 1} is not a channel number written as text`);
+          throw new RecipeError(`${at} is not a channel number written as text`);
         }
-        return channel;
+        if (named === undefined) return channel;
+        formOfVersionTwo(version, 'document', 'favourites', 'name', `${at}'s name`);
+
+        return {
+          channel,
+          ...(named.name === undefined ? {} : { name: text(named.name, `${at}'s name`) }),
+        };
       });
       if (channels.length === 0) throw new RecipeError(`${what} has no channel`);
       return { device, channels };

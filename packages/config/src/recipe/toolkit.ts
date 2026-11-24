@@ -45,8 +45,9 @@
  * commands and inputs, the sequences, what uses something, and the check; and the questions about keys and screens,
  * `keyNames`, `key`, `keys` and `screen`, for every model whose family states its maps, decision 43, the Harmony One,
  * the Harmony 600, 650 and 700 and the Harmony Touch, read off the maps the build binds by. A key's choice on a model whose family has no maps yet
- * refuses by name, `NotBuiltError`, as does every function and member with no field in the document yet, favourites,
- * the look, an activity's icon and activity key;
+ * refuses by name, `NotBuiltError`, as does every function and member with no field in the document yet, the look, an
+ * activity's icon and activity key and a favourite's icon; a device's favourite channels are set where the model's build
+ * writes them, the Harmony 300 and 350, and not built on every other model;
  * `test/recipe/toolkit.test.ts` holds the list of those still refusing, which is the measure of what is left.
  *
  * **Ids are never given twice.** The document records the highest number given of each kind, `Recipe.highestIds`, and
@@ -72,7 +73,7 @@ import {
   binds, resolveMaps, type MapBinder, type MapPlace, type MapScreenEntry, type MapSurface, type ResolvedKey, type ResolvedMaps, type ResolvedOwner,
 } from '../families/maps.ts';
 import {
-  buildsSequences, chooseByModel, mapsOfModel, NoFamilyError, settingsOfModel, type ModelChoice, type ModelMaps,
+  buildsFavourites, buildsSequences, chooseByModel, mapsOfModel, NoFamilyError, settingsOfModel, type ModelChoice, type ModelMaps,
 } from '../families/registry.ts';
 import { settingValue, settingVerdict, type FamilySettings, type SettingKind } from '../families/settings.ts';
 import { encodeOurRecord, OurRecordError } from '../container/ourrecord.ts';
@@ -85,7 +86,7 @@ import {
   changesChannels, favouritesShownBy, inputsOver, isLanguageCode, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, unbuiltFields, type BuildRefusal,
   type LeftOutReason, SCREEN_COLOUR_KEYS, screenEntryLookRefusal,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
-  type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDevicePower, type RecipeKey, type RecipeKeyAction, type RecipeModel,
+  type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
   type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending, type RecipeSequence,
   type RecipeSequenceStep, type RecipeSetting, type RecipeAttention, type RecipeAttentionKey,
 } from './recipe.ts';
@@ -522,7 +523,8 @@ export type ScreenItem =
   | { readonly label: string; readonly page: readonly ScreenItem[] };
 
 /**
- * A favourite channel: the number as text, since a leading zero is a channel of its own.
+ * A favourite channel: the number as text, since a leading zero is a channel of its own, and the name a person gave it,
+ * which a remote with no screen keeps in the document alone.
  *
  * @privateRemarks
  * R45 and R46.
@@ -530,7 +532,10 @@ export type ScreenItem =
 export interface Favourite {
   readonly channel: string;
   readonly name?: string;
-  /** By the name of an icon the document carries. */
+  /**
+   * By the name of an icon the document carries. Not built yet, R46, since the document has no field for it; not on
+   * this model on a remote with no screen.
+   */
   readonly icon?: string;
 }
 
@@ -3462,15 +3467,70 @@ function entryLookOf(item: Extract<ScreenItem, { readonly command: string }>, he
 }
 
 /**
- * **Not built yet**: a device's favourite channels, whole and in order, an empty list being none, refused over the
- * model's count. It throws `NotBuiltError` when called.
+ * **A device's favourite channels, whole and in order**, `Recipe.favourites`: the order is the remote's favourite keys',
+ * an empty list takes the device's favourites away, and a device that had none gains its place after the devices that
+ * have some. Each channel is its number **as text**, so `07` keeps its zero, digits with at most one dot or dash between
+ * them; a name is kept with it, written `{ channel, name }`, and a channel without one as its text alone.
+ *
+ * Refused where it is asked: a channel that is no channel number written as text, or an empty name, `invalid`; more
+ * channels than the model holds where the capability API states how many, `capabilitiesOf`'s `favourites`, which it
+ * does not for the Harmony 300 and 350, `over-limit`; and an icon on a model with no screen
+ * to show one, `not-on-this-model`. **What the model's build cannot send is the check's to list**, as the build refuses
+ * it, `Family.buildRefusals`: on the Harmony 300 and 350 a dot, a channel of 0 or past 65535, a device with no command
+ * for a digit, more channels than the printing has keys for, and favourites on a second device.
+ *
+ * Not built yet, `NotBuiltError`: every model whose build writes no favourite channel, every model but the Harmony
+ * 300 and 350, `buildsFavourites`, R45; a model no family builds for; and an icon on a model with a screen, R46, which
+ * the document has no field for yet.
  *
  * @privateRemarks
- * R45.
+ * R45; an icon, R46.
  */
 export function setFavourites(document: Recipe, device: DeviceId, favourites: readonly Favourite[]): Change {
-  void document; void device; void favourites;
-  return notBuilt('recipe.setFavourites', 45);
+
+  changeable(document);
+  const { name } = deviceOf(document, device);
+  const asked: Asked = ['recipe.setFavourites', 45];
+  const { family } = servedBy(document.model, asked);
+
+  if (!buildsFavourites(family)) return notBuilt(`recipe.setFavourites for the ${document.model.name}`, 45);
+  if (!Array.isArray(favourites)) throw new ChangeRefused('invalid', { kind: 'device', device }, 'the favourite channels are not a list');
+
+  const channels = favourites.map((one, k): RecipeFavourites['channels'][number] => {
+
+    const place: Place = { kind: 'favourite', device, favourite: k };
+
+    if (typeof one?.channel !== 'string' || !/^[0-9]+([.-][0-9]+)?$/.test(one.channel)) {
+      throw new ChangeRefused('invalid', place, `favourite ${k + 1} is not a channel number written as text`);
+    }
+    if (one.name !== undefined && (typeof one.name !== 'string' || one.name === '')) {
+      throw new ChangeRefused('invalid', place, `favourite ${k + 1}'s name is not a name`);
+    }
+    if (one.icon !== undefined) {
+      if (impossibleOn(document.model, 46, asked)) throw new ChangeRefused('not-on-this-model', place, `a ${document.model.name} has no screen to show a favourite's icon`);
+      return notBuilt('recipe.setFavourites for a favourite\'s icon', 46);
+    }
+
+    return one.name === undefined ? one.channel : { channel: one.channel, name: one.name };
+
+  });
+
+  const most = capabilitiesOf(servedBy(document.model, asked).skin)?.properties.favourites;
+  if (most !== undefined && channels.length > most) {
+    throw new ChangeRefused('over-limit', { kind: 'favourite', device, favourite: most }, `a ${document.model.name} holds ${most} favourite channels, and ${channels.length} are given`);
+  }
+
+  // The device's favourites where they were, or after the others for a device that had none.
+  const held = document.favourites ?? [];
+  const at = held.findIndex((one) => one.device === name);
+  const kept = held.filter((one) => one.device !== name);
+  const placed = channels.length === 0 ? kept : at < 0
+    ? [...kept, { device: name, channels }]
+    : [...kept.slice(0, at), { device: name, channels }, ...kept.slice(at)];
+  const next: Recipe = { ...without(document, 'favourites'), ...stated('favourites', placed.length === 0 ? undefined : placed) };
+
+  return { document: finished(next, { kind: 'favourite', device, favourite: 0 }), effects: [] };
+
 }
 
 /**
@@ -4029,14 +4089,20 @@ export function settings(document: Recipe): RemoteSettingAnswer[] {
 }
 
 /**
- * **Not built yet**: a device's favourite channels, in order. It throws `NotBuiltError` when called.
+ * **A device's favourite channels, in order**, as the document states them, `Recipe.favourites`: each channel's number
+ * as text and its name where it has one. Empty where the document states none for the device. What the document holds,
+ * on every model, whether or not its build writes them, which `check` lists.
  *
  * @privateRemarks
- * R77.
+ * R77; R45.
  */
 export function favourites(document: Recipe, device: DeviceId): Favourite[] {
-  void document; void device;
-  return notBuilt('recipe.favourites', 77);
+  opened(document);
+  const { name } = deviceOf(document, device);
+  const held = (document.favourites ?? []).find((one) => one.device === name)?.channels ?? [];
+  return held.map((entry): Favourite => (typeof entry === 'string'
+    ? { channel: entry }
+    : { channel: entry.channel, ...(entry.name === undefined ? {} : { name: entry.name }) }));
 }
 
 /**
@@ -4101,7 +4167,7 @@ function placeOfRefusal(document: Recipe, refusal: BuildRefusal): Place {
 
   return 'device' in owner
     ? { kind: 'device', device: device.id! }
-    : { kind: 'favourite', device: device.id!, favourite: 0 };
+    : { kind: 'favourite', device: device.id!, favourite: owner.favourite ?? 0 };
 
 }
 

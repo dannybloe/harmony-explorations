@@ -358,6 +358,11 @@ export interface DeviceMode {
   readonly keys: Map<number, string>;
   /** Each entry's label and what it sends, in the order its pages show them. */
   readonly screen: readonly (readonly [string, string])[];
+  /**
+   * What each favourite key holding a channel sends, by its tag, where the remote's family reads favourites off a
+   * device's map, `TakeoverDevice.favourites`: the digit codes in order, as a key's codes are written.
+   */
+  readonly favourites: Map<number, string>;
 }
 
 /**
@@ -428,7 +433,7 @@ export function deviceModeOf(
       return sends === undefined ? [] : [[item.label, sends] as const];
     });
 
-    out.set(name, { keys, screen });
+    out.set(name, { keys, screen, favourites: new Map() });
 
   }
 
@@ -440,27 +445,37 @@ export function deviceModeOf(
     const name = one.name === undefined ? undefined : renames.names?.[one.name] ?? one.name;
     if (name === undefined || !kept.has(name) || out.has(name) || one.keys === 'not-read') continue;
 
-    const keys = new Map<number, string>();
-    for (const key of one.keys) {
-      const steps = [];
-      for (const step of key.steps) {
+    // What a press runs, as its steps written out, or undefined where a step goes to a device the document does not keep.
+    const sends = (steps: readonly TakeoverStep[]): string | undefined => {
+      const written = [];
+      for (const step of steps) {
         if ('pause' in step) {
-          steps.push({ pause: step.pause });
+          written.push({ pause: step.pause });
           continue;
         }
         const to = step.device === undefined ? undefined : takeover.devices[step.device];
         const toName = to?.name === undefined ? undefined : renames.names?.[to.name] ?? to.name;
         const stored = step.code === undefined ? undefined : to?.stored[step.code];
-        if (toName === undefined || !kept.has(toName) || stored === undefined) {
-          steps.length = 0;
-          break;
-        }
-        steps.push({ device: toName, code: codeOf(stored) });
+        if (toName === undefined || !kept.has(toName) || stored === undefined) return undefined;
+        written.push({ device: toName, code: codeOf(stored) });
       }
-      if (steps.length > 0) keys.set(EVENT_PRESS | key.scan, JSON.stringify(steps));
+      return written.length === 0 ? undefined : JSON.stringify(written);
+    };
+
+    const keys = new Map<number, string>();
+    for (const key of one.keys) {
+      const sent = sends(key.steps);
+      if (sent !== undefined) keys.set(EVENT_PRESS | key.scan, sent);
     }
 
-    out.set(name, { keys, screen: [] });
+    // The favourite keys holding a channel, apart from the keys, so a channel kept or lost is counted as one.
+    const favourites = new Map<number, string>();
+    for (const held of one.favourites ?? []) {
+      const sent = sends(held.steps);
+      if (sent !== undefined) favourites.set(EVENT_PRESS | held.scan, sent);
+    }
+
+    out.set(name, { keys, screen: [], favourites });
 
   }
 

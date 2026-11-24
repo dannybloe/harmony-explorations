@@ -752,19 +752,19 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R45 Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed.
 
-* **Harmony One**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and nothing of ours writes one for the One: its builder refuses a recipe that states any.
-* **Harmony 600**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and every composer of this family refuses a recipe that states any; the 600 shows them on Watch TV's screen by its manual.
-* **Harmony 650**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and every composer of this family refuses a recipe that states any; only Logitech's service compiles them for a 650.
-* **Harmony 700**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and favourites reach a 700 only through Logitech's service; every composer here refuses a recipe that states any.
+* **Harmony One**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built for the One, and nothing of ours writes one for it: its builder refuses a recipe that states any.
+* **Harmony 600**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built for the 600, and every composer of this family refuses a recipe that states any; the 600 shows them on Watch TV's screen by its manual.
+* **Harmony 650**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built for the 650, and every composer of this family refuses a recipe that states any; only Logitech's service compiles them for a 650.
+* **Harmony 700**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built for the 700, and favourites reach a 700 only through Logitech's service; every composer here refuses a recipe that states any.
 * **Harmony 525**, unknown: Whether the 525 has favourite channels at all is not checked; its manual describes none. `reference/remotes/harmony-525/features.md#favourite-channels`.
 * **Harmony 515**, unknown: Whether the 515 has favourite channels at all is not checked.
-* **Harmony 885**, open, waiting on the FHSDK and its family: Unit B's own configuration holds favourites, but the toolkit's change of favourite channels is not built and nothing composes a favourite for the 885.
-* **Harmony 785**, open, waiting on the FHSDK and its family: The bench units' configurations hold favourites, but the toolkit's change of favourite channels is not built and nothing composes a favourite for the 785.
-* **Harmony 300**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built; a recipe naming the 300 puts up to four channels on the European keys printed 1 to 4, heard on the 300 from such a build, and a 350 build sent one channel from the European Teletext key.
-* **Harmony 350**, open, waiting on the FHSDK and its family: Five channels kept as text were heard in order, but the toolkit's change of favourite channels is not built, so none is removed or reordered through it, and names cannot show.
-* **Harmony Touch**, open, waiting on the FHSDK and its family: Adding and reordering were shown in the remote's own favourites documents, but a Touch document states no favourite channel and the toolkit's change of them is not built.
-* **Harmony Elite**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and nothing composes favourite channels for an Elite.
-* **Harmony Hub**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built, and nothing composes favourite channels for a hub.
+* **Harmony 885**, open, waiting on the FHSDK and its family: Unit B's own configuration holds favourites, but the toolkit's change of favourite channels is not built for the 885 and nothing composes a favourite for it.
+* **Harmony 785**, open, waiting on the FHSDK and its family: The bench units' configurations hold favourites, but the toolkit's change of favourite channels is not built for the 785 and nothing composes a favourite for it.
+* **Harmony 300**, open, waiting on a run on a unit: Up to four channels kept as text go on the European keys printed 1 to 4, set, reordered and removed through the toolkit, and a takeover reads them back; such a build was heard on the 300, none changed through the toolkit has been sent to one, and no keys are read for the US printing. A name stays in the document, since the 300 has no screen.
+* **Harmony 350**, open, waiting on a run on a unit: Channels kept as text are set, reordered and removed through the toolkit and go on the five favourite keys, and a takeover reads them back, 07 spelled digit by digit included; five were heard in order from a build, and none changed through the toolkit has been sent to a 350. A name stays in the document, since the 350 has no screen.
+* **Harmony Touch**, open, waiting on the FHSDK and its family: Adding and reordering were shown in the remote's own favourites documents, but a Touch document states no favourite channel and the toolkit's change of them is not built for the Touch.
+* **Harmony Elite**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built for an Elite, and nothing composes favourite channels for one.
+* **Harmony Hub**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built for a hub, and nothing composes favourite channels for one.
 
 ### R46 A favourite with an icon.
 

@@ -960,8 +960,9 @@ class Adapter {
 
   /**
    * **Each carried device's favourite channels**, as the source states them, after those the document holds, then held
-   * to `recipe.check`: those its build refuses, at the favourites' place, are left out in its words. `setFavourites`
-   * writes none yet, so they are written as the source states them. A device left out takes its favourites with it
+   * to `recipe.check`: those its build refuses, at the favourites' place, are left out in its words. They are written as
+   * the source states them, names included, and not through `setFavourites`, which answers not built on a model whose
+   * build writes none, so `check` alone judges them. A device left out takes its favourites with it
    * unsaid, and so, on a copy, does one the target already held, whose favourites stay the target's.
    */
   carryFavourites(): void {

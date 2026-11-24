@@ -172,6 +172,21 @@ export interface TakeoverDevice {
    */
   readonly keys: readonly TakeoverKey[] | 'not-read';
   /**
+   * **Its favourite channels**, where its remote's family reads them off the device's own map, `Family.deviceFavourites`,
+   * a Harmony 300's or 350's: each favourite key holding one, in the order of the family's favourite keys, by its place
+   * in that order, counted from 0, and the key's scan code, with the channel as text, a leading zero kept, and what a press runs, one code per digit,
+   * `TakeoverStep`. A key holding a channel is here and not among `keys`. Absent where the family reads none.
+   *
+   * @privateRemarks
+   * R45; R83.
+   */
+  readonly favourites?: readonly {
+    readonly place: number;
+    readonly scan: number;
+    readonly channel: string;
+    readonly steps: readonly TakeoverStep[];
+  }[];
+  /**
    * **The entries of its own screen in device mode**, in the order its pages show them, each with the label drawn and
    * what it runs, as `TakeoverActivity.screen` is read. `none` where the remote shows no screen, a Harmony 300's or
    * 350's; `not-read` where the configuration keeps no device mode for it, or its remote's family reads no device's
@@ -652,12 +667,28 @@ export function beginTakeover(c: Container): Takeover {
   };
   // The device key each device is on, where its family reads one, `Family.deviceKeyOf`.
   const keyOf = (group: number | undefined) => (group === undefined ? undefined : family?.deviceKeyOf?.(group));
+  // Its favourite channels, where its family reads them off its own map, each digit's list read as the codes it sends.
+  const favouritesOf = (group: number | undefined): TakeoverDevice['favourites'] => {
+    const held = group === undefined ? undefined : family?.deviceFavourites?.(c, group);
+    return held?.map((one) => ({
+      place: one.place,
+      scan: one.scan,
+      channel: one.channel,
+      steps: one.lists.flatMap((list) => stepsOf(list)),
+    }));
+  };
   const found: TakeoverDevice[] = bare.map((one, index) => {
-    const key = keyOf(read[index]!.group);
+    const group = read[index]!.group;
+    const key = keyOf(group);
+    const favourites = favouritesOf(group);
+    // A key holding a favourite channel is the channel's, and not a key of the map as well.
+    const channelScans = new Set((favourites ?? []).map((held) => held.scan));
+    const keys = ownKeys(group);
     return {
       ...one,
-      keys: ownKeys(read[index]!.group),
-      screen: ownScreen(read[index]!.group),
+      keys: keys === 'not-read' ? keys : keys.filter((held) => !channelScans.has(held.scan)),
+      ...(favourites === undefined ? {} : { favourites }),
+      screen: ownScreen(group),
       ...(key === undefined ? {} : { key }),
     };
   });

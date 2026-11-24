@@ -476,6 +476,16 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsActivitySteps?: true;
   /**
+   * **Whether the family's build from a recipe builds a device's favourite channels**, `Recipe.favourites`: true on the
+   * Harmony 300 and 350's, whose build composes them onto each device's map, `composeNoScreenFavourites`. **Absent where
+   * the build writes none**, and then it refuses a document stating any, `unwrittenFavourites`, and the toolkit's change
+   * of them answers not built. The question is the registry's, `buildsFavourites`.
+   *
+   * @privateRemarks
+   * R45.
+   */
+  readonly buildsFavourites?: true;
+  /**
    * **Whether the family's build from a recipe builds a device's own screen as a person states it**, version 2's
    * `RecipeDevice.screen`: the entries whole and in order, each a command of the device itself with the label drawn,
    * its name where none is given, laid on the device's pages in place of the catalogue's layout, while its keys keep
@@ -724,6 +734,23 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
     readonly list: number;
     readonly command?: string;
     readonly routed?: true;
+  }[] | undefined;
+  /**
+   * **The favourite channels a device's own map holds**, by the device's infrared group, on a family whose favourites
+   * are bindings of keys in a device's map, the Harmony 300 and 350's: each favourite key bound to a channel, in the
+   * order of the family's favourite keys, with its place in that order, counted from 0, the channel as text and the
+   * action lists it runs, one per digit, so a reader turns them into the codes it sends. A key of these that runs anything else is a key, `deviceOwnKeys`. Undefined
+   * where the group's key selects no map or the family has not read which key each favourite goes on for the
+   * configuration's printing. **Absent on a family that reads none**.
+   *
+   * @privateRemarks
+   * R45; R83.
+   */
+  deviceFavourites?(c: Container, group: number): readonly {
+    readonly place: number;
+    readonly scan: number;
+    readonly channel: string;
+    readonly lists: readonly number[];
   }[] | undefined;
   /**
    * **The keys the family's build may bind by itself in the own map of a device with `commands`**, by scan, on the

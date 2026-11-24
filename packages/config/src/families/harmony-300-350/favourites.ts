@@ -37,24 +37,28 @@
  * favourite key, `keys.ts`, is read on one compile only, another owner's, whose LG television
  * holds a channel there and has a Home command, and one sample is not a rule.
  */
+import { ArchiveError } from '../../catalogue/archive.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
-import type { CommandSending } from '../../compose/composecatalogue.ts';
+import { catalogueCommandsCarried, type CommandSending, learnedCodesOf } from '../../compose/composecatalogue.ts';
+import { STATE_BAND } from '../../container/actions.ts';
 import { Writer } from '../../container/emit.ts';
-import { archSlot, type Container, parse } from '../../container/gspm.ts';
+import { archSlot, type Container, type Instruction, parse } from '../../container/gspm.ts';
+import { ACCUMULATOR_LOAD_OPCODE } from '../../infrared/ir.ts';
 import { devices } from '../../inventory/inventory.ts';
 import { relocate } from '../../edit/relocate.ts';
 import { ACTION_LIST_INDEX_OPCODE, stateRecords } from '../../container/sections.ts';
+import { type BuildRefusal, favouriteChannel, type Recipe, type RecipeDevice } from '../../recipe/recipe.ts';
 import { appendActionLists, ComposeError, nameOfLabel, restamped } from '../../shared/core.ts';
 import { appendTableEntries } from '../../shared/infrared.ts';
 import {
-  NUMBER_SENDER_RECORD_LENGTH, NUMBER_SENDER_SLOT, NUMBER_SENDER_TABLE_LENGTH, numberSenders,
+  NUMBER_SENDER_DIGITS, NUMBER_SENDER_RECORD_LENGTH, NUMBER_SENDER_SLOT, NUMBER_SENDER_TABLE_LENGTH, numberSenders,
 } from '../../container/tables.ts';
 import {
-  highestEnd, type KeyEntry, keyMaps, listExtents, mapOfGroup, PRESS, SCAN_MASK, withMapEntries,
+  highestEnd, instructionsAt, type KeyEntry, keyMaps, listExtents, mapOfGroup, PRESS, SCAN_MASK, withMapEntries,
 } from './devices.ts';
 import { deviceDigitLists } from './digits.ts';
-import { FAVOURITE_SCANS } from './keys.ts';
-import { bodyOf, channelDigitsList, channelNumberList, numberSenderBlock } from './lists.ts';
+import { FAVOURITE_FIVE, FAVOURITE_SCANS, TELEVISION_TYPE } from './keys.ts';
+import { bodyOf, channelDigitsList, channelNumberList, NUMBER_SENDER_BAND, numberSenderBlock } from './lists.ts';
 
 // The band that hands the accumulator to a number sender, `NUMBER_SENDER_BAND`, lives in `lists.ts` with the channel
 // list's writer, and is still named from here.
@@ -96,16 +100,28 @@ export interface ComposedNoScreenFavourites {
   readonly listsAdded: number;
 }
 
+/**
+ * **Why one favourite channel cannot be sent**, or undefined where it can: a channel is the device's digit codes, so a
+ * dot or a dash, which a document may hold for a remote that sends one, is a character these remotes have no code for;
+ * zero survives as an integer, and with a minimum of no digits the firmware's conversion may queue nothing for it, so,
+ * in no compile read, it is refused rather than either route chosen; and a number past the one load's sixteen bits is
+ * in no compile either. The composer refuses each, and the build from a recipe refuses before anything is composed in
+ * the same words, `noScreenFavouritesRefusals`.
+ */
+export function favouriteChannelRefusal(channel: string): string | undefined {
+  if (!/^[0-9]+$/.test(channel)) return `a favourite channel is decimal digits, not "${channel}", since the remote sends the device's digit codes alone`;
+  if (channel.length > 1 && channel.startsWith('0')) return undefined;
+  const value = Number(channel);
+  if (value === 0) return 'a favourite channel of 0 is in no compile read, so how it is sent is not known';
+  if (value > ACCUMULATOR_MAX) return `a favourite channel past ${ACCUMULATOR_MAX} does not fit the load, and no compile holds one`;
+  return undefined;
+}
+
 /** How a channel goes out: a number through the number sender, or its digits one by one. */
 function routeOf(channel: string): 'number' | 'digits' {
-  if (!/^[0-9]+$/.test(channel)) throw new ComposeError(`a favourite channel is decimal digits, not "${channel}"`);
-  if (channel.length > 1 && channel.startsWith('0')) return 'digits';
-  const value = Number(channel);
-  // Zero survives as an integer, and with a minimum of no digits the firmware's conversion may queue nothing for
-  // it; no compile holds one, so it is refused rather than either route chosen.
-  if (value === 0) throw new ComposeError('a favourite channel of 0 is in no compile read, so how it is sent is not known');
-  if (value > ACCUMULATOR_MAX) throw new ComposeError(`a favourite channel past ${ACCUMULATOR_MAX} does not fit the load, and no compile holds one`);
-  return 'number';
+  const refused = favouriteChannelRefusal(channel);
+  if (refused !== undefined) throw new ComposeError(refused);
+  return channel.length > 1 && channel.startsWith('0') ? 'digits' : 'number';
 }
 
 /**
@@ -123,6 +139,220 @@ export function favouriteKeysRefusal(skin: number, count: number): string | unde
 
   return undefined;
 }
+
+/**
+ * **The favourite channels a device's own map holds**, the family's `deviceFavourites`: each favourite key of the
+ * printing, in the order of `FAVOURITE_SCANS` and with its place there, whose press runs a channel as the composer
+ * writes one, with the channel as text and the lists it runs, one per digit, each the send list of that digit's one block copy. Read in the two
+ * shapes the composer writes, `channelNumberList` and `channelDigitsList`, against a number sender record of the shape
+ * it writes, every field zero and three identical digit tables of calls, which is the record of every compile of the
+ * family that holds one: a number loaded and handed to a record goes out as its decimal digits through the record's
+ * table, and a list of calls of the table's lists is spelled digit by digit. A favourite key bound to anything else,
+ * a television's Home on the 350's fifth, is a key and not read here.
+ *
+ * Undefined where the group's key selects no map, or no compile read says which key each favourite goes on for the
+ * configuration's skin; an empty list where the map holds none. Measured against Logitech's compiles with favourites,
+ * the Harmony 350's test setup with five on the KPN and the Harmony 300's with four, `noscreenfavourites.test.ts`.
+ */
+export function deviceFavourites(c: Container, group: number): { place: number; scan: number; channel: string; lists: number[] }[] | undefined {
+
+  const scans = FAVOURITE_SCANS[(c.versionWord ?? -1) & 0xff];
+  if (scans === undefined) return undefined;
+
+  let map: number;
+  try {
+    map = mapOfGroup(c, group);
+  } catch (error) {
+    if (!(error instanceof ComposeError)) throw error;
+    return undefined;
+  }
+
+  const entries = keyMaps(c)[map]?.entries;
+  if (entries === undefined) return undefined;
+
+  const tables = plainDigitTables(c);
+  const lists = c.pointerArray(7) ?? [];
+  const out: { place: number; scan: number; channel: string; lists: number[] }[] = [];
+
+  for (const [place, scan] of scans.entries()) {
+    const entry = entries.find((one) => one.tag === (PRESS | scan) && one.opcode === ACTION_LIST_INDEX_OPCODE);
+    const at = entry === undefined ? undefined : c.blobOffsetOf(lists[entry.operand] ?? -1);
+    if (at === undefined) continue;
+    const read = channelOfList(instructionsAt(c.blob, at), tables);
+    if (read !== undefined) out.push({ place, scan, ...read });
+  }
+
+  return out;
+
+}
+
+/**
+ * Each number sender record's digit lists, by its index, where the record is of the shape the composer writes, every
+ * field zero and its three tables one table of calls; undefined for a record of any other shape, whose conversion this
+ * does not read.
+ */
+function plainDigitTables(c: Container): (readonly number[] | undefined)[] {
+
+  return (numberSenders(c)?.records ?? []).map((record) => {
+
+    const plain = record.flags === 0
+      && record.base === 0
+      && record.digits === 0
+      && [record.prologue, record.epilogue, record.prefix].every((one) => one.opcode === 0 && one.operand === 0);
+    const first = record.tables[0]?.instructions ?? [];
+    const same = record.tables.every((table) => table.instructions.every((one, d) => one.opcode === first[d]?.opcode && one.operand === first[d]?.operand));
+    if (!plain || !same || !first.every((one) => one.opcode === ACTION_LIST_INDEX_OPCODE)) return undefined;
+
+    return first.map((one) => one.operand);
+
+  });
+
+}
+
+/**
+ * The channel a favourite's list sends and the digit lists it runs, or undefined where the list is neither of the
+ * composer's two shapes over a number sender record read: a number loaded and handed to record `r`, `7A n` and
+ * `1F F3rr`, sent as its decimal digits; or one call or more, each of a digit list of one record's table.
+ */
+function channelOfList(
+  list: readonly Instruction[],
+  tables: readonly (readonly number[] | undefined)[],
+): { channel: string; lists: number[] } | undefined {
+
+  const [load, hand] = list;
+  const handed = list.length === 2
+    && load!.opcode === ACCUMULATOR_LOAD_OPCODE
+    && hand!.opcode === STATE_BAND
+    && hand!.operand >> 8 === NUMBER_SENDER_BAND;
+
+  if (handed) {
+    const table = tables[hand!.operand & 0xff];
+    if (table === undefined || load!.operand === 0) return undefined;
+    const channel = String(load!.operand);
+    return { channel, lists: [...channel].map((digit) => table[Number(digit)]!) };
+  }
+
+  if (list.length === 0 || !list.every((one) => one.opcode === ACTION_LIST_INDEX_OPCODE)) return undefined;
+
+  const table = tables.find((one) => one !== undefined && list.every((call) => one.includes(call.operand)));
+  if (table === undefined) return undefined;
+
+  return { channel: list.map((call) => String(table.indexOf(call.operand))).join(''), lists: list.map((call) => call.operand) };
+
+}
+
+/**
+ * **What the Harmony 300 and 350's build refuses in a document's favourite channels**, in the words the build refuses
+ * with before anything is composed, `noScreenFromRecipe`, and `check` lists, `noScreenBuildRefusals`. Each concerns
+ * one device's favourites, and only the person can settle it, by another channel, another device or fewer channels:
+ *
+ * * **a device the document does not hold**, which no change of the toolkit's leaves but which a document written by
+ *   hand may;
+ * * **more channels than the printing has favourite keys**, or none, `favouriteKeysRefusal`;
+ * * **a channel the remote cannot send**, `favouriteChannelRefusal`, each at its place among the device's channels;
+ * * **a digit the device has no command for**, where `catalogue` says which commands it has: a channel sent as a number
+ *   goes through the number sender's table of all ten digits, so the device needs every one, `deviceDigitLists`;
+ * * **favourites on a second device**: the number sender holds one record in every compile read, and how a second
+ *   device's would be sent is not read, so the second device's and every later one's are refused.
+ *
+ * @privateRemarks
+ * R45; R78.
+ */
+export function noScreenFavouritesRefusals(recipe: Recipe, skin: number, catalogue?: CatalogueSource): BuildRefusal[] {
+
+  const refused: BuildRefusal[] = [];
+
+  for (const [k, one] of (recipe.favourites ?? []).entries()) {
+
+    const say = (message: string, code: BuildRefusal['code'], favourite?: number): void => {
+      refused.push({
+        owner: {
+          favourites: one.device,
+          ...(favourite === undefined ? {} : { favourite }),
+        },
+        code,
+        message: `${one.device}'s favourite channels: ${message}`,
+      });
+    };
+
+    const device = recipe.devices.find((held) => held.name === one.device);
+    if (device === undefined) {
+      say('no device of the document is called so', 'invalid');
+      continue;
+    }
+
+    const keys = favouriteKeysRefusal(skin, one.channels.length);
+    if (keys !== undefined) say(keys, 'not-on-this-model');
+
+    for (const [at, entry] of one.channels.entries()) {
+      const channel = favouriteChannel(entry);
+      const why = favouriteChannelRefusal(channel);
+      if (why !== undefined) say(`favourite ${at + 1}, channel ${channel}: ${why}`, 'not-on-this-model', at);
+    }
+
+    for (const why of catalogueRefusals(device, one.channels.length, skin, catalogue)) say(why, 'not-on-this-model');
+
+    if (k > 0) {
+      say(`${recipe.favourites![0]!.device} holds favourite channels already, and the number sender holds one record in every compile read, so how a second device's are sent is not read`, 'not-on-this-model');
+    }
+
+  }
+
+  return refused;
+
+}
+
+/**
+ * What the composer refuses of `count` favourite channels on `device` from what its catalogue entry holds, in its
+ * words, or nothing where `catalogue` gives none or holds no such device:
+ *
+ * * **the digits it has no command for**, `deviceDigitLists`, since the number sender's table calls all ten;
+ * * **a favourite key its own map binds already**, a television's Home or Internet on the Harmony 350's fifth, which
+ *   the device composer lays there, `FAVOURITE_FIVE`, where a fifth channel would go too: what such a key holds beside
+ *   a favourite is read on one compile only.
+ */
+function catalogueRefusals(
+  device: RecipeDevice,
+  count: number,
+  skin: number,
+  catalogue: CatalogueSource | undefined,
+): string[] {
+
+  const at = device.device.indexOf('/');
+  if (catalogue === undefined || at <= 0) return [];
+
+  const manufacturer = device.device.slice(0, at);
+  const model = device.device.slice(at + 1);
+  let names: ReadonlySet<string>;
+  let type: number;
+  try {
+    // The commands whose code the composer carries, the ones it plans a whole device from and finds a digit among.
+    const carried = catalogueCommandsCarried(catalogue, manufacturer, model, learnedCodesOf(device));
+    names = new Set(carried.filter((one) => one.carried).map((one) => one.name));
+    type = catalogue.device(manufacturer, model).deviceType;
+  } catch (error) {
+    if (error instanceof ArchiveError || error instanceof ComposeError) return [];
+    throw error;
+  }
+
+  const refused: string[] = [];
+  const missing = Array.from({ length: NUMBER_SENDER_DIGITS }, (_, d) => String(d)).filter((digit) => !names.has(digit));
+  if (missing.length > 0) refused.push(`${manufacturer} ${model} states no command for the digits ${missing.join(', ')}`);
+
+  // The fifth favourite key, where the printing has one and a channel goes on it.
+  const five = FAVOURITE_FIVE[skin];
+  const keys = (FAVOURITE_SCANS[skin] ?? []).slice(0, count);
+  const laid = type === TELEVISION_TYPE && five?.scan !== undefined && keys.includes(five.scan)
+    && five.prefer.some((name) => names.has(name));
+  if (laid) refused.push(bindsAlready(1));
+
+  return refused;
+
+}
+
+/** The composer's refusal of a map that binds `count` of the keys its favourite channels go on. */
+const bindsAlready = (count: number): string =>
+  `the device's map binds ${count} favourite key(s) already, and what such a key holds beside a favourite is not answered`;
 
 /**
  * Compose favourite channels onto a Harmony 350 configuration, on one device. Restamped at the end.
@@ -154,7 +384,7 @@ export function composeNoScreenFavourites(
   const before = keyMaps(c)[map]!;
   const taken = before.entries.filter((one) => scans.slice(0, count).includes(one.tag & SCAN_MASK));
   if (taken.length > 0) {
-    throw new ComposeError(`the device's map binds ${taken.length} favourite key(s) already, and what such a key holds beside a favourite is not answered`);
+    throw new ComposeError(bindsAlready(taken.length));
   }
   // 0. The digits a favourite sends, made where the device's group lacks them.
   const digits = deviceDigitLists(c, archive, request, device.group);

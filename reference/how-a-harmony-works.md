@@ -207,8 +207,12 @@ survives being written as an integer goes through one mechanism, and one with a 
 out one digit at a time[^s156], [the number sender](config-format/state.md#base-slot-16-the-number-sender).
 So anything that treats a channel as a number loses a channel somebody can tune to.
 
-**In a configuration a favourite is four structures and none of them is a keypad map**, and nothing in any
-of them says a channel was typed, so a favourite can be written and cannot be read back as one[^s154].
+**In a Harmony One configuration a favourite is four structures and none of them is a keypad map**, and
+nothing in any of them says a channel was typed, so a favourite there can be written and cannot be read back
+as one[^s154]. **On the Harmony 300 and 350 a favourite is a key of the device's own map**, one of its
+favourite keys, whose press sends the channel's digits, so it reads back as that channel on that key, a
+leading zero included; the order the channels were typed in is not stored, only which key holds
+each[^t-noscreen-favourites-read].
 
 ## Holding a key is two mechanisms, and a repeat and a long press exclude each other
 
@@ -314,6 +318,7 @@ devices and then asked "Did that fix the problem?", as that predicts[^s335]. Hel
 [^s344]: Measured on a unit. [Section 344](../docs/findings.md#s344)
 [^s156]: Measured in configurations. [Section 156](../docs/findings.md#s156)
 [^s154]: Measured in configurations. [Section 154](../docs/findings.md#s154)
+[^t-noscreen-favourites-read]: Measured in configurations. [The test](../packages/config/test/families/harmony-300-350/noscreenfavourites.test.ts)
 [^s127]: Measured in configurations. [Section 127](../docs/findings.md#s127)
 [^s337]: Read in the firmware. [Section 337](../docs/findings.md#s337)
 [^t-capabilities]: Stated by Logitech, by their service. [The test](../tests/logitech/test_product_capabilities.py)

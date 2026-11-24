@@ -363,7 +363,7 @@ interface BuildRefusal {
   readonly owner:
     | { readonly device: string }
     | { readonly activity: string }
-    | { readonly favourites: string }
+    | { readonly favourites: string; readonly favourite?: number }
     | { readonly activity: string; readonly sequence: string; readonly step?: number }
     | 'document';
   readonly code:
@@ -384,7 +384,8 @@ family writes none of. `owner` is what it concerns, by the document's name for i
 `invalid` for what makes no sense on the model as stated, `not-on-this-model` for what the model's build does not
 do, and `over-limit` for what is more than the model takes, such as a sequence too large for its action queue.
 **A sequence** is named by its activity and its name within it, the activity's own or one written where it sits on
-its screen, and `step`, counted from 0, where the refusal is of one step of it.
+its screen, and `step`, counted from 0, where the refusal is of one step of it. **A device's favourite channels** are
+named by the device, and `favourite`, counted from 0, where the refusal is of one channel of them.
 
 **A note stops nothing**, `severity: 'note'`, and is what the family says of the document beside its refusals: that
 a rule could not be judged, `names-not-judged`, since judging draws and the codec was supplied nothing to draw with,
@@ -1346,6 +1347,13 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsActivitySteps?: true;
   /**
+   * **Whether the family's build from a recipe builds a device's favourite channels**, `Recipe.favourites`: true on the
+   * Harmony 300 and 350's, whose build composes them onto each device's map, `composeNoScreenFavourites`. **Absent where
+   * the build writes none**, and then it refuses a document stating any, `unwrittenFavourites`, and the toolkit's change
+   * of them answers not built. The question is the registry's, `buildsFavourites`.
+   */
+  readonly buildsFavourites?: true;
+  /**
    * **Whether the family's build from a recipe builds a device's own screen as a person states it**, version 2's
    * `RecipeDevice.screen`: the entries whole and in order, each a command of the device itself with the label drawn,
    * its name where none is given, laid on the device's pages in place of the catalogue's layout, while its keys keep
@@ -1543,6 +1551,20 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
     readonly list: number;
     readonly command?: string;
     readonly routed?: true;
+  }[] | undefined;
+  /**
+   * **The favourite channels a device's own map holds**, by the device's infrared group, on a family whose favourites
+   * are bindings of keys in a device's map, the Harmony 300 and 350's: each favourite key bound to a channel, in the
+   * order of the family's favourite keys, with its place in that order, counted from 0, the channel as text and the
+   * action lists it runs, one per digit, so a reader turns them into the codes it sends. A key of these that runs anything else is a key, `deviceOwnKeys`. Undefined
+   * where the group's key selects no map or the family has not read which key each favourite goes on for the
+   * configuration's printing. **Absent on a family that reads none**.
+   */
+  deviceFavourites?(c: Container, group: number): readonly {
+    readonly place: number;
+    readonly scan: number;
+    readonly channel: string;
+    readonly lists: readonly number[];
   }[] | undefined;
   /**
    * **The keys the family's build may bind by itself in the own map of a device with `commands`**, by scan, on the

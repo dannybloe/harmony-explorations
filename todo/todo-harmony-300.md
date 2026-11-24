@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 32, of which 19 its own or its family's work, 8 the FHSDK's work alone and 5 a run on a unit alone.
+Open: 32, of which 18 its own or its family's work, 8 the FHSDK's work alone and 6 a run on a unit alone.
 
 ## The whole configuration
 
@@ -59,7 +59,7 @@ Open: 32, of which 19 its own or its family's work, 8 the FHSDK's work alone and
 
 ## Favourites
 
-- [ ] R45 Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed. (waits on the FHSDK and its family)
+- [ ] R45 Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed. (waits on a run on a unit)
 
 ## Settings
 

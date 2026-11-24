@@ -405,6 +405,12 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   'document.highestIds': { on: { top: { highestIds: { device: 2 } } }, requirements: [undefined] },
   // The document's own id, decision 52, which no build reads but into our record, so nothing waits on it.
   'document.id': { on: { top: { id: '6f1c2b2e3d4a4b5c8d6e7f8091a2b3c4' } }, requirements: [undefined] },
+  // A favourite channel's name, on the Harmony 350, whose build writes the channel and has no screen for its name; no
+  // build writes a name, so nothing waits on it.
+  'document.favourites.name': {
+    on: { top: { model: H350, favourites: [{ device: 'Television', channels: ['1', { channel: '07', name: 'Sport' }] }] } },
+    requirements: [undefined],
+  },
   // A language other than English, which is the one that waits: English stated waits on nothing.
   'document.language': { on: { top: { language: 'nl' } }, requirements: [94] },
   'device.timing': { on: { device: { timing: { interKeyDelay: 300, pressMinRepeats: 2 } } }, requirements: [16, 17] },

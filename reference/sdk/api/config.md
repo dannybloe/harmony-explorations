@@ -3337,7 +3337,7 @@ Uses [`DevicePower`](#devicepower).
 ```ts
 interface RecipeFavourites {
   readonly device: string;
-  readonly channels: readonly string[];
+  readonly channels: readonly (string | { readonly channel: string; readonly name?: string })[];
 }
 ```
 
@@ -3346,10 +3346,15 @@ name, and each channel as **text**, because Logitech's service holds a channel a
 zero is a channel of its own ("07" is not "7"), [`reference/logitech/service.md`](../../logitech/service.md), "Button maps". A digit,
 a dot or a dash only, the characters MyHarmony's favourites screen reads a channel number for.
 
-**Built for the Harmony 300 and 350 alone**, whose build composes them onto the device's map. Every other family's
-build refuses a recipe that states any, since none of them writes a favourite channel, rather than build a
-configuration without what the recipe asked for, and `check` lists them for those models from the same rule,
-[`Family.buildRefusals`](config-types.md#family).
+**A channel is its text, or the text with a name**, `{ channel, name }`: the name a person gave it, which a remote
+with a screen may show beside it and one without keeps in the document alone. The one shape for every model, since
+a favourite is the same thing on each, [`reference/how-a-harmony-works.md`](../../how-a-harmony-works.md), "A favourite channel is a screen button,
+and the channel is text": a device, the channel it tunes, a name and an order. `favouriteChannel` reads either form.
+
+**Built for the Harmony 300 and 350 alone**, whose build composes them onto the device's map and has no screen to
+show a name on. Every other family's build refuses a recipe that states any, since none of them writes a favourite
+channel, rather than build a configuration without what the recipe asked for, and `check` lists them for those
+models from the same rule, [`Family.buildRefusals`](config-types.md#family).
 
 ### `RecipeIds`
 
@@ -4557,6 +4562,18 @@ interface TakeoverDevice {
    */
   readonly keys: readonly TakeoverKey[] | 'not-read';
   /**
+   * **Its favourite channels**, where its remote's family reads them off the device's own map, `Family.deviceFavourites`,
+   * a Harmony 300's or 350's: each favourite key holding one, in the order of the family's favourite keys, by its place
+   * in that order, counted from 0, and the key's scan code, with the channel as text, a leading zero kept, and what a press runs, one code per digit,
+   * `TakeoverStep`. A key holding a channel is here and not among `keys`. Absent where the family reads none.
+   */
+  readonly favourites?: readonly {
+    readonly place: number;
+    readonly scan: number;
+    readonly channel: string;
+    readonly steps: readonly TakeoverStep[];
+  }[];
+  /**
    * **The entries of its own screen in device mode**, in the order its pages show them, each with the label drawn and
    * what it runs, as `TakeoverActivity.screen` is read. `none` where the remote shows no screen, a Harmony 300's or
    * 350's; `not-read` where the configuration keeps no device mode for it, or its remote's family reads no device's
@@ -4581,7 +4598,7 @@ interface TakeoverDevice {
 
 One device of a setup being taken over.
 
-Uses [`TakeoverCode`](#takeovercode), [`TakeoverVariable`](#takeovervariable), [`TakeoverKey`](#takeoverkey), [`TakeoverScreenEntry`](#takeoverscreenentry), [`FoundDevice`](#founddevice).
+Uses [`TakeoverCode`](#takeovercode), [`TakeoverVariable`](#takeovervariable), [`TakeoverKey`](#takeoverkey), [`TakeoverStep`](#takeoverstep), [`TakeoverScreenEntry`](#takeoverscreenentry), [`FoundDevice`](#founddevice).
 
 ### `TakeoverDeviceChoice`
 
@@ -4676,6 +4693,7 @@ type TakeoverLeft =
   | { readonly left: 'steps-left-out'; readonly activity: number; readonly when: 'start' | 'end' }
   | { readonly left: 'device-key-left-out'; readonly device: number; readonly scan: number; readonly key?: string }
   | { readonly left: 'device-keys-not-compared'; readonly device: number }
+  | { readonly left: 'favourites-left-out'; readonly device: number }
   | { readonly left: 'device-screen-entry-left-out'; readonly device: number; readonly entry: number; readonly label: string }
   | { readonly left: 'device-screen-left-out'; readonly device: number }
   | { readonly left: 'device-screen-not-compared'; readonly device: number }
@@ -4720,6 +4738,9 @@ One thing a takeover did not carry into the document, or carried on an assumptio
   found or is no command of the device chosen. A key sending to a device that was left out is not said again;
 * `device-keys-not-compared`: the device's own map was not read off the remote, [`TakeoverDevice.keys`](#takeoverdevice), or the
   model's keys cannot be asked for before a build, so the document's device keeps the build's;
+* `favourites-left-out`: the favourite channels the device's own map holds, [`TakeoverDevice.favourites`](#takeoverdevice), which the
+  document does not state: a favourite key before the last one holding a channel holds none, so stated in order they
+  would go on other keys, or the model's toolkit refuses them, `setFavourites`;
 * `device-screen-entry-left-out`: an entry of the device's own screen, by its place counted from 0 and the label
   drawn, that the document's screen for the device does not hold: it sends nothing or several codes, or a code it
   sends is not read, goes to a device not found or is no command of the device chosen;

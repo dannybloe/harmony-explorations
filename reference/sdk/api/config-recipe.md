@@ -483,8 +483,21 @@ Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recip
 function setFavourites(document: Recipe, device: DeviceId, favourites: readonly Favourite[]): Change
 ```
 
-**Not built yet**: a device's favourite channels, whole and in order, an empty list being none, refused over the
-model's count. It throws [`NotBuiltError`](config.md#notbuilterror) when called.
+**A device's favourite channels, whole and in order**, [`Recipe.favourites`](config.md#recipe): the order is the remote's favourite keys',
+an empty list takes the device's favourites away, and a device that had none gains its place after the devices that
+have some. Each channel is its number **as text**, so `07` keeps its zero, digits with at most one dot or dash between
+them; a name is kept with it, written `{ channel, name }`, and a channel without one as its text alone.
+
+Refused where it is asked: a channel that is no channel number written as text, or an empty name, `invalid`; more
+channels than the model holds where the capability API states how many, [`capabilitiesOf`](config.md#capabilitiesof)'s [`favourites`](#recipefavourites), which it
+does not for the Harmony 300 and 350, `over-limit`; and an icon on a model with no screen
+to show one, `not-on-this-model`. **What the model's build cannot send is the check's to list**, as the build refuses
+it, [`Family.buildRefusals`](config-types.md#family): on the Harmony 300 and 350 a dot, a channel of 0 or past 65535, a device with no command
+for a digit, more channels than the printing has keys for, and favourites on a second device.
+
+Not built yet, [`NotBuiltError`](config.md#notbuilterror): every model whose build writes no favourite channel, every model but the Harmony
+300 and 350, `buildsFavourites`, R45; a model no family builds for; and an icon on a model with a screen, R46, which
+the document has no field for yet.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recipe.Favourite`](#recipefavourite), [`recipe.Change`](#recipechange).
 
@@ -696,7 +709,9 @@ Uses [`Recipe`](config.md#recipe), [`recipe.DeviceSummary`](#recipedevicesummary
 function favourites(document: Recipe, device: DeviceId): Favourite[]
 ```
 
-**Not built yet**: a device's favourite channels, in order. It throws [`NotBuiltError`](config.md#notbuilterror) when called.
+**A device's favourite channels, in order**, as the document states them, [`Recipe.favourites`](config.md#recipe): each channel's number
+as text and its name where it has one. Empty where the document states none for the device. What the document holds,
+on every model, whether or not its build writes them, which [`check`](#recipecheck) lists.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recipe.Favourite`](#recipefavourite).
 
@@ -991,12 +1006,16 @@ Uses [`recipe.MemberChanges`](#recipememberchanges), [`RecipeDevicePower`](confi
 interface Favourite {
   readonly channel: string;
   readonly name?: string;
-  /** By the name of an icon the document carries. */
+  /**
+   * By the name of an icon the document carries. Not built yet, R46, since the document has no field for it; not on
+   * this model on a remote with no screen.
+   */
   readonly icon?: string;
 }
 ```
 
-A favourite channel: the number as text, since a leading zero is a channel of its own.
+A favourite channel: the number as text, since a leading zero is a channel of its own, and the name a person gave it,
+which a remote with no screen keeps in the document alone.
 
 ### `recipe.KeyAction`
 

@@ -392,19 +392,19 @@ test('the sites, the names they reach and the table are exactly these, so a chan
   // keeps from the configuration it is composed onto, the one that refuses a person's power or inputs on such a
   // device, the one that refuses a key chosen in such a device's map or sending to it on the Harmony 300 and 350, and
   // the composer's of an activity's extra steps on a family that places none, or a step tuning a channel or running a
-  // sequence it cannot.
+  // sequence it cannot, and the two of a device's favourite channels, on a model whose build writes none and for an icon.
   assert.equal(sites.length, 36);
   assert.deepEqual(direct, [
-    'recipe.favourites', 'recipe.setActivity', 'recipe.setFavourites', 'recipe.setKey',
+    'recipe.setActivity', 'recipe.setFavourites', 'recipe.setKey',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
   ]);
   assert.deepEqual([...internal].sort(), Object.keys(BENEATH).sort());
   assert.equal(Object.keys(BENEATH).length, 12);
-  // Every name a stranger reads "Not built yet" under: the nine with a site of their own and the eleven more only a
+  // Every name a stranger reads "Not built yet" under: the eight with a site of their own and the eleven more only a
   // row reaches, the build and ten of the toolkit's.
   assert.deepEqual(claiming, [
     'buildFromRecipe', 'recipe.addActivity', 'recipe.addDevice', 'recipe.check',
-    'recipe.create', 'recipe.favourites', 'recipe.key', 'recipe.keyNames', 'recipe.keys', 'recipe.screen',
+    'recipe.create', 'recipe.key', 'recipe.keyNames', 'recipe.keys', 'recipe.screen',
     'recipe.setActivity', 'recipe.setDevice', 'recipe.setFavourites', 'recipe.setKey', 'recipe.setLanguage',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
   ]);
