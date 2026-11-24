@@ -199,7 +199,7 @@ export function relocate(
  * point at another text's glyphs, and cutting the instruction takes its pointer with it and leaves nothing
  * naming anything that moved. A field the cut only overlaps is still refused, and so is a pointer landing
  * inside the cut, either way. Added on 16 October 2026 for the Harmony One's colour buttons, whose words
- * Logitech's compiles draw by reference, 360 of 424, findings section 399.
+ * Logitech's compiles draw by reference, 360 of 424, findings section 399; a screen entry showing an icon or nothing has its words cut the same way, `entrylooks.ts`.
  */
 export function excise(c: Container, at: number, count: number, options: { wholeFields?: boolean } = {}): Relocated {
   if (!Number.isInteger(at) || !Number.isInteger(count) || count <= 0) {

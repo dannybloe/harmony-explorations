@@ -85,24 +85,31 @@ export interface OneChoices extends CommonChoices {
    */
   readonly startTitleWeight: OxaniumWeight;
   /**
-   * The colour buttons, `colourbuttons.ts`: per colour, the labels that name it, compared without case, and the
-   * colour its circle is drawn in. English and Dutch names by default, since the test setup is Dutch; the colours
-   * chosen with the colour playground on 16 October 2026.
+   * The colour keys, `entrylooks.ts`, by the names `SCREEN_COLOUR_KEYS` gives them: per colour, the labels that name it
+   * on a pad no document states, compared without case, and the colour its circle is drawn in, which a circle a
+   * document names by the colour's name takes too. English and Dutch names by default, since the test setup is Dutch;
+   * the colours chosen with the colour playground on 16 October 2026.
    */
   readonly colourButtons: Readonly<Record<string, { readonly names: readonly string[]; readonly colour: string }>>;
   /**
-   * Whether a colour button keeps its word over the circle. Off by default: the circle alone was asked for first
-   * on 16 October 2026, the word put back the same day since the first colours were hard to tell apart, and taken
-   * off again once the colours chosen with the colour playground told them apart without it.
-   */
-  readonly colourButtonLabels: boolean;
-  /**
-   * The circle's diameter in pixels, alone and with the word, which it must then hold whole, and the outline
-   * drawn around it, its colour and its width in pixels.
+   * A circle's diameter in pixels: behind nothing, behind an icon, and the least behind a text, which grows to hold
+   * the text it stands behind, every such circle of a configuration as large as the largest, up to the pad's height
+   * less a pixel above and below; and the outline drawn around it, its colour and its width in pixels.
    */
   readonly colourCircle: {
-    readonly alone: number; readonly withLabel: number; readonly outline: { readonly colour: string; readonly width: number };
+    readonly alone: number;
+    readonly withIcon: number;
+    readonly withLabel: number;
+    readonly outline: { readonly colour: string; readonly width: number };
   };
+  /**
+   * The dark ink a text or an icon on a circle may take, `#rrggbb`, and the shadow its letters are drawn with. The light
+   * ink is the pad's own, the white its labels are drawn in; of the two, the one whose contrast with the circle's colour
+   * is higher is taken, `inkOn`, so a person states no ink, decision 53.
+   */
+  readonly darkInk: { readonly ink: string; readonly shadow: string };
+  /** The grid square, in pixels, an icon a screen entry shows is drawn in: on the pad's box, and on a circle. */
+  readonly entryIconGrid: { readonly onBox: number; readonly onCircle: number };
   /** The grid square, in pixels, an activity's icon is drawn in on its menu row and on its start up screen. */
   readonly activityIconGrid: { readonly row: number; readonly startup: number };
   /**
@@ -167,8 +174,9 @@ export const ONE_CHOICES: OneChoices = {
     yellow: { names: ['Yellow', 'Geel'], colour: '#e6c419' },
     blue: { names: ['Blue', 'Blauw'], colour: '#1164e8' },
   },
-  colourButtonLabels: false,
-  colourCircle: { alone: 32, withLabel: 38, outline: { colour: '#ffffff', width: 1.5 } },
+  colourCircle: { alone: 32, withIcon: 38, withLabel: 38, outline: { colour: '#ffffff', width: 1.5 } },
+  darkInk: { ink: '#000000', shadow: '#5a5a5a' },
+  entryIconGrid: { onBox: 32, onCircle: 26 },
   activityIconGrid: { row: 32, startup: 40 },
   activityIcons: {
     WatchTV: 'television-classic', WatchDvd: 'movie-open', ListenToMusic: 'music', PlayGame: 'gamepad-variant',

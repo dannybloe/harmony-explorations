@@ -1447,7 +1447,7 @@ test('through the main entry with nothing supplied, the check says once that it 
 
   assert.deepEqual(judged(document), []);
   assert.deepEqual(judged(withIcons).map((one) => [one.severity, one.place]), [['note', { kind: 'document' }]]);
-  assert.match(judged(withIcons)[0]!.message, /^no activity's icon was held to the icon set, since the codec was supplied no \w+/);
+  assert.match(judged(withIcons)[0]!.message, /^no icon was held to the icon set, since the codec was supplied no \w+/);
   assert.deepEqual(recipe.check(withIcons).filter((one) => one.code === 'unknown-icon'), []);
 
 });

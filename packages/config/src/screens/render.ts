@@ -466,6 +466,7 @@ function draw(
   choices: ScreenChoice[],
   forks: number[][],
   observe?: (text: TextDrawn) => void,
+  pictured?: (backdrop: Raster) => void,
 ): RenderedPage | undefined {
   const raster = blankScreen(c);
   // The pictures alone, which is what a text's `under` is read from, and per pixel the number of the last
@@ -583,6 +584,7 @@ function draw(
     }
   };
   walk(address, 0);
+  pictured?.(backdrop);
   if (observe !== undefined) {
     for (const { text, after } of pending) {
       let covered = text.width > 0 && text.height > 0;
@@ -622,6 +624,23 @@ function stamped(rows: readonly (readonly (number | undefined)[])[], draw: numbe
 
 /** How deep calls are followed: one level is all the corpus uses, and two leaves room without risking a loop. */
 const CALL_DEPTH = 2;
+
+/**
+ * **What a program draws behind its words**: its pictures and fills alone, every text left out, along the path
+ * `renderProgram` takes. A reader that judges what a picture shows, a colour area or a symbol behind a screen entry,
+ * reads it here, where no letter drawn over the picture is mistaken for part of it.
+ */
+export function renderBackdrop(c: Container, address: number): Raster | undefined {
+
+  let backdrop: Raster | undefined;
+
+  draw(c, address, [], [], [], undefined, (one) => {
+    backdrop = one;
+  });
+
+  return backdrop;
+
+}
 
 /**
  * Render a mode page, which is the unit a person sees: one screen of one mode.

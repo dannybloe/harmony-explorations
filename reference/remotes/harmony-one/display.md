@@ -209,6 +209,9 @@ What Logitech's compiler puts on every configuration whatever the setup, 78 scre
   activity's a blue one averaging `#2b98ba`[^s399c].
 * **The colour keys**: two configurations draw a glossy circle over the pad labelled Red, Green, Yellow or
   Blue on one activity page; everywhere else the word sits on the ordinary pad[^s399c].
+* **The symbol keys**: one configuration draws a games console's triangle, circle, cross and square on an
+  activity page each as a light grey glossy disc with the symbol on it in a colour of its own and no word;
+  no device page draws a disc or a symbol[^t-pad-looks].
 * **An activity's working screen draws its title in the activity menu's title font**, not a device
   page's[^s399c].
 * **A start up screen's title is one line**, "Starting" and the activity's name, joined by a blank of the
@@ -223,6 +226,7 @@ What Logitech's compiler puts on every configuration whatever the setup, 78 scre
 * What the slideshow and the infrared indicator look like on a remote[^unchecked].
 * Whether the One runs a configuration that leaves out the screens nothing enters[^unchecked].
 
+[^t-pad-looks]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/padlooks.test.ts)
 [^x-one-manual]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
 [^s54]: Measured in configurations. [Section 54](../../../docs/findings.md#s54)
 [^s45]: Read in the firmware. [Section 45](../../../docs/findings.md#s45)

@@ -1,7 +1,7 @@
 /**
  * The Harmony One's look in our own pictures, findings section 399: what
  * Logitech's nineteen Harmony One compiles draw on their pads, and the family's steps that draw ours instead,
- * the device look, the colour buttons and the labels centred by their letters.
+ * the device look, each screen entry's look, decision 53, and the labels centred by their letters.
  *
  * The measurements come first, each over the whole population and asserted as a census rather than a bound,
  * then the steps, each run on one of Logitech's compiles and checked against what it was asked to do.
@@ -17,14 +17,16 @@ import { bitmapPixels, renderVariants } from '../../../src/screens/render.ts';
 import { rgb565, rgbTo565 } from '../../../src/screens/png.ts';
 import {
   bitmapAt, reachablePrograms, SCREEN_CALL, SCREEN_DRAW_IMAGE, SCREEN_END, SCREEN_JUMP, SCREEN_SWITCH_NARROW, SCREEN_TEXT_AT,
-  SCREEN_TEXT_INLINE, screenProgram,
+  SCREEN_SELECT_FONT, SCREEN_TEXT_INLINE, screenProgram,
 } from '../../../src/screens/screen.ts';
 import { characterMap, decode } from '../../../src/screens/text.ts';
 import { textGlyphs } from '../../../src/shared/spelling.ts';
 import { activityTitleFont } from '../../../src/families/harmony-one/activityscreen.ts';
 import { padLabelShifts, withCentredPadLabels } from '../../../src/families/harmony-one/centring.ts';
 import { ONE_CHOICES } from '../../../src/families/harmony-one/choices.ts';
-import { withColourButtons } from '../../../src/families/harmony-one/colourbuttons.ts';
+import { withScreenEntryLooks } from '../../../src/families/harmony-one/entrylooks.ts';
+import { oneActivityScreenItems, oneScreenItems } from '../../../src/families/harmony-one/screenitems.ts';
+import { letterOneDonor } from '../../../src/families/harmony-one/look.ts';
 import { withOneDeviceLook } from '../../../src/families/harmony-one/devicelook.ts';
 import { ONE_PAD_HEIGHT, ONE_PAD_WIDTH } from '../../../src/families/harmony-one/labels.ts';
 import { DEVICE_PAGE_SLOTS, MODE_TITLE_X, MODE_TITLE_Y, withPageKeyLights } from '../../../src/families/harmony-one/menus.ts';
@@ -243,41 +245,80 @@ test('section 399: the device look points every device page pad at a box in the 
   assert.notEqual(pixelOf(c, pad!.picture, 40, 25), fill);
 });
 
-test('section 399: the colour buttons turn every pad draw named Red, Green, Yellow or Blue into a circle in the family\'s colour, cut its word, and leave every other draw',
+test('decision 53: by default a pad named Red, Green, Yellow or Blue on a device page or a working screen keeps its word and gains a circle in the family\'s colour where the word fits in one, and every other draw stays; on Logitech\'s pages, which select a font once a page, no word changes ink',
      skipUnless('one_config'), () => {
-  const c = containerOf('one_config');
-  const colours = Object.values(ONE_CHOICES.colourButtons).map((one) => to565(one.colour));
-  // Per configuration: the pad draws under a colour word, those drawing one of our circles, and every other
-  // picture draw of every page, neither a colour word's pad nor a circle.
+  // Lettered in ours first, as the composed path letters its donor, so every font has a face.
+  const lettered = letterOneDonor(containerOf('one_config'), ONE_CHOICES);
+  const c = parse(lettered.bytes);
+  const deviceModes = new Set(deviceModeMaps(c).map((one) => one.mode));
+  const working = new Set(activityScreens(c)?.screens.values() ?? []);
+  const isColour = (label: string): boolean => /^(Red|Green|Yellow|Blue)$/.test(label);
+  // Per configuration: the pad draws under a colour word on the pages the look draws, each with the font its word is
+  // selected in, and every other picture draw of every page.
   const census = (x: Container) => {
     const map = characterMap(x)!;
-    let named = 0;
-    let circles = 0;
+    const named: [string, number | undefined][] = [];
     let others = 0;
-    for (const record of modeRecords(x)!) {
+    modeRecords(x)!.forEach((record, mode) => {
       for (const page of record.pages) {
+        const instructions = pageInstructions(x, page.program);
         const all = pads(x, page.program);
         const padAt = new Set(all.map((pad) => pad.draw.start));
-        others += pageInstructions(x, page.program).filter((one) => one.opcode === SCREEN_DRAW_IMAGE && !padAt.has(one.start)).length;
+        others += instructions.filter((one) => one.opcode === SCREEN_DRAW_IMAGE && !padAt.has(one.start)).length;
         for (const pad of all) {
           const label = pad.texts.map((one) => { const glyphs = textGlyphs(x, one); return glyphs === undefined ? '' : decode(glyphs, map); }).join(' ').trim();
-          const circle = colours.includes(pixelOf(x, pad.picture, 40, 25)!);
-          if (/^(Red|Green|Yellow|Blue)$/.test(label)) named += 1;
-          if (circle) circles += 1;
-          if (!circle && !/^(Red|Green|Yellow|Blue)$/.test(label)) others += 1;
+          const looked = deviceModes.has(mode) || working.has(mode);
+          const select = instructions.find((one) => one.start === pad.draw.start + pad.draw.length);
+          if (looked && isColour(label)) named.push([label, select?.opcode === SCREEN_SELECT_FONT ? select.operands[0] : undefined]);
+          else others += 1;
         }
       }
-    }
-    return { named, circles, others };
+    });
+    return { named, others };
   };
+  // What each colour pad shows, as the family's screen reader reads it back, `padLook`.
+  const shown = (x: Container): Record<string, number> => {
+    const tally: Record<string, number> = {};
+    const count = (where: string, item: { readonly label: string; readonly circle?: string | false }) => {
+      if (!isColour(item.label)) return;
+      const key = `${where} ${item.label} ${item.circle === false ? 'no circle' : item.circle}`;
+      tally[key] = (tally[key] ?? 0) + 1;
+    };
+    for (const { mode } of new Map(deviceModeMaps(x).map((one) => [one.mode, one])).values()) {
+      for (const item of oneScreenItems(x, mode)) count('device', item);
+    }
+    for (const items of oneActivityScreenItems(x).values()) for (const item of items) count('activity', item);
+    return tally;
+  };
+
   const before = census(c);
-  const circled = withColourButtons(c, ONE_CHOICES);
-  assert.ok(circled.allChecksPass);
-  const after = census(circled);
-  assert.equal(ONE_CHOICES.colourButtonLabels, false);
-  assert.deepEqual(before, { named: 20, circles: 0, others: before.others });
-  // Every colour pad draw now a circle, every word gone, and no other draw lost or gained.
-  assert.deepEqual(after, { named: 0, circles: 20, others: before.others });
+  const drawn = withScreenEntryLooks(c, lettered.faces, ONE_CHOICES);
+  assert.ok(drawn.container.allChecksPass);
+  const after = census(drawn.container);
+
+  // Every colour word still drawn, and no other draw lost or gained.
+  assert.equal(before.named.length, 20);
+  assert.deepEqual(after.named.map(([label]) => label).sort(), before.named.map(([label]) => label).sort());
+  assert.equal(after.others, before.others);
+
+  // Before, Logitech's pictures: a disc on the working screen's four and plain pads on the device pages. After, ours: a
+  // circle under every word that fits in one, which on a device page "Yellow" in the pad font does not, so it keeps the
+  // plain box, as a default circle is left out where its word does not fit.
+  assert.deepEqual(shown(c), {
+    'device Red no circle': 3, 'device Green no circle': 3, 'device Yellow no circle': 3, 'device Blue no circle': 3,
+    'activity Red red': 1, 'activity Green green': 1, 'activity Yellow yellow': 1, 'activity Blue blue': 1,
+  });
+  assert.deepEqual(shown(drawn.container), {
+    'device Red red': 3, 'device Green green': 3, 'device Yellow no circle': 3, 'device Blue blue': 3,
+    'activity Red red': 1, 'activity Green green': 1, 'activity Yellow yellow': 1, 'activity Blue blue': 1,
+  });
+
+  // The ink: a word takes the dark one through a select of its own, which our pages draw before every pad and
+  // Logitech's draw once a page, so here no copy in the dark ink is made and every word keeps its font. Our pages'
+  // words on green and yellow in the dark ink are the composed setup's, `composesetup.test.ts`.
+  assert.deepEqual(drawn.darkCopies, []);
+  assert.deepEqual(after.named.map(([, font]) => font), before.named.map(([, font]) => font));
+
 });
 
 test('section 400: the step that lights a screen\'s page keys leaves the 28 multi page screens of the everyday One\'s configuration as they are, and puts back a call cut from one',

@@ -1141,8 +1141,10 @@ test('Logitech\'s compile of a Harmony One with nine devices, every one kept on 
   // could hold if it carried the document. The size counts each device's own keys and screen, its inputs and the
   // activities' keys left doing nothing too, each stated where a build would give another, and the device with no
   // power that one activity's keys, screen, start and end send to, listed among that activity's devices with all four.
+  // 749522 since decision 53, 779 bytes more: each colour key drawn as a plain word stated with no circle, and each
+  // symbol key drawn as a word stated with its word, where a build would draw the key's circle or symbol by default.
   assert.deepEqual(document.devices.map((one) => one.definition?.source), Array(9).fill('configuration'));
-  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 748743);
+  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 749522);
 
   // The record names the document and lists the devices and activities alone: a device kept on its own codes has no
   // catalogue entry to name, and the id and the checksum are of a fixed length, so the size is the same every run.
@@ -1414,5 +1416,60 @@ test('Logitech\'s compiles hold a device whose codes are stated in fields, or re
   ];
 
   assert.deepEqual(crossed.map((one) => both(one.device.numbers).length - both(one.fit.missing).length), [0, 0]);
+
+});
+
+test('decision 53: a Harmony One compile\'s colour discs and symbols are read, stated where a build draws otherwise, and come back the same from a build of the document', needing(skipUnless('one_config'), slow()), () => {
+
+  const compiled = parse(payloadOf(require_('one_config')));
+  const takeover = beginTakeover(compiled);
+  // What the pictures show, per entry of an activity's screen and of a device's, the entries showing nothing left out.
+  const looks = (from: Takeover) => [...from.activities, ...from.devices]
+    .flatMap((one) => (typeof one.screen === 'string' ? [] : one.screen))
+    .filter((entry) => entry.circle !== false || entry.icon !== undefined)
+    .map((entry) => `${entry.label === '' ? '(no word)' : entry.label} ${entry.circle} ${entry.icon ?? '-'}`)
+    .sort();
+
+  const read = looks(takeover);
+  assert.deepEqual(read, [
+    '(no word) false circle-outline',
+    '(no word) false circle-outline',
+    '(no word) false close',
+    '(no word) false close',
+    '(no word) false square-outline',
+    '(no word) false triangle-outline',
+    'Blue blue -',
+    'Green green -',
+    'Red red -',
+    'Yellow yellow -',
+  ]);
+
+  // The document states a look only where a build would draw another: no circle behind a device page's colour key,
+  // which Logitech draws as a plain word; the cross, whose command is named X and so has no symbol by default; and a
+  // colour disc under a word whose command is no colour key. The triangle, the circle and the square, and a colour
+  // disc under its own colour key's command, are the build's own and stated by nothing.
+  const { document } = finishTakeover(takeover, { model: { name: 'Harmony One' }, devices: [] });
+  const stated = [...document.devices, ...document.activities]
+    .flatMap((one) => one.screen ?? [])
+    .flatMap((entry) => ('command' in entry && (entry.icon !== undefined || entry.circle !== undefined || entry.blank !== undefined)
+      ? [`${entry.command} ${entry.label ?? '-'} ${entry.icon ?? '-'} ${entry.circle}`]
+      : []));
+  const tally = new Map<string, number>();
+  for (const one of stated) tally.set(one, (tally.get(one) ?? 0) + 1);
+  assert.deepEqual(Object.fromEntries(tally), {
+    'Red - - false': 2,
+    'Green - - false': 3,
+    'Blue - - false': 3,
+    'Yellow - - false': 3,
+    'X - close undefined': 2,
+    'Info Yellow - yellow': 1,
+    'NumberPlus Green - green': 1,
+    'Enter Blue - blue': 1,
+  });
+
+  // Built and taken over again, the same pictures read back.
+  const built = buildFromRecipe(document, { builtAt: '2026-11-01T12:00:00' });
+  assert.equal(built.kind, 'configuration');
+  assert.deepEqual(looks(beginTakeover(parse((built as { bytes: Uint8Array }).bytes))), read);
 
 });

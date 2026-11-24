@@ -2801,14 +2801,22 @@
     "colour": "#1164e8"
    }
   },
-  "colourButtonLabels": false,
   "colourCircle": {
    "alone": 32,
+   "withIcon": 38,
    "withLabel": 38,
    "outline": {
     "colour": "#ffffff",
     "width": 1.5
    }
+  },
+  "darkInk": {
+   "ink": "#000000",
+   "shadow": "#5a5a5a"
+  },
+  "entryIconGrid": {
+   "onBox": 32,
+   "onCircle": 26
   },
   "activityIconGrid": {
    "row": 32,

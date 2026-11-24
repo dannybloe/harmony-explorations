@@ -64,6 +64,10 @@ export const ONE: Family<OneChoices> = {
   // An activity's screen entry under a label of the person's own: the shared activity composer draws each row from
   // the label it is given.
   buildsActivityScreenLabels: true,
+  // What a screen entry shows and what stands behind it, decision 53: an icon or nothing in place of its text, and a
+  // colour circle, drawn on the entry's pad by the look, `withScreenEntryLooks`, on device pages and working screens.
+  buildsScreenIcons: true,
+  buildsScreenCircles: true,
   // How one command is sent, R89: the values the shared composer of a device's records takes per command, which reach
   // every record built from the command, its own, its power step and its input step; this family's sequences send the
   // record a command's key sends, `ONE_SENDS.sequenceRecords`, so a lead in reaches a sequence too.

@@ -199,7 +199,10 @@ test('the One test setup composed onto Logitech\'s compile of two devices comes 
   // fewer, 231 bytes of header and 33 of array, and 2110 bytes of blocks fewer, its thirteen one block copies out and
   // two power steps in; the Denon's 87851 where it was 87915, its two power copies' 500 ms of opening silence, sixteen
   // words each, gone from our power steps, 64.
-  assert.equal(c.blob.length, 980473);
+  // 1034665 since decision 53, 54192 bytes more: a colour key keeps its word on its circle, so the look's font table
+  // holds five sets more, 54086 bytes, the pad font in the dark ink for the words on green and yellow and four copies
+  // blended against the four circles, and the sixteen words the circles used to cut are drawn again, 106.
+  assert.equal(c.blob.length, 1034665);
 });
 
 // ---------------------------------------------------------------------------------------------------------
@@ -237,8 +240,10 @@ test('the firmware screens, the fixed screens, the status screens, the clock hea
   // The look blended our letters for fifteen backgrounds, and a screen's description reads the result only with
   // those selects pointed back: as the look left it, the firmware screens' body text is in two fonts. Thirteen until
   // our own pictures came in, section 422: the settings screens' buttons are one orange of ours, which the labels
-  // of the clock pickers' pads and the rows of Options are blended against, two sets more.
-  assert.equal(out.blended.length, 15);
+  // of the clock pickers' pads and the rows of Options are blended against, two sets more. Twenty since decision 53:
+  // the pad font blended against each of the four colour keys' circles a word now stands on, and its copy in the dark
+  // ink, listed as a copy of the pad font made for that ink, `withOneLook`.
+  assert.equal(out.blended.length, 20);
   assert.throws(() => oneBuiltBytes(out.container, []), /firmware screens: the firmware screens select two fonts for one role/);
   // Measured on the finished file, no memory of the path: each part described, rebuilt and held to the file byte
   // for byte, through the look's blending and centring; then its bytes, and of those the description's.
@@ -311,9 +316,10 @@ test('the firmware screens, the fixed screens, the status screens, the clock hea
   // The help screens' 6275 came to 6442 with section 429: the two hit pages the chain is
   // touched through, the donor's 4 and 24, 167 bytes, are built with the screens, and the composed devices' questions
   // name the same page.
+  // The device pages' 16252 since decision 53, 106 more: the sixteen colour keys' words, which the circles cut until then.
   assert.deepEqual(a.generated, {
     'firmware screens': 3247, 'fixed screens': 14103, 'tour and Remote Assistant': 0, 'status screens': 3901,
-    'clock header': 3558, 'help screens': 6442, 'activity menu': 787, 'device pages': 16146, 'device lists': 4978, 'activity screens': 2898,
+    'clock header': 3558, 'help screens': 6442, 'activity menu': 787, 'device pages': 16252, 'device lists': 4978, 'activity screens': 2898,
     'case programs': 572, 'hit pages': 772, wiring: 4560, 'state tables': 2347,
     'raw slot 18': 2, 'number senders': 1, pictures: 216435,
   });
@@ -331,9 +337,11 @@ test('the firmware screens, the fixed screens, the status screens, the clock hea
   // Since section 425 each of the 109 fills is a byte more read as a value than the draw it replaced: its
   // size and colour, four bytes, where the draw named its picture in three. 439, 4152, 699, 1994, 204, 6273 and 1068
   // before it.
+  // The device pages' 6298 since decision 53, 18 more read as a value with the sixteen colour keys' words drawn again;
+  // not split by part.
   assert.deepEqual(a.described, {
     'firmware screens': 449, 'fixed screens': 4174, 'tour and Remote Assistant': 0, 'status screens': 728,
-    'clock header': 337, 'help screens': 2024, 'activity menu': 205, 'device pages': 6280, 'device lists': 1538, 'activity screens': 1078,
+    'clock header': 337, 'help screens': 2024, 'activity menu': 205, 'device pages': 6298, 'device lists': 1538, 'activity screens': 1078,
     'case programs': 33, 'hit pages': 0, wiring: 1250, 'state tables': 0,
     'raw slot 18': 0, 'number senders': 0, pictures: 0,
   });
@@ -367,9 +375,10 @@ test('the composed setup holds no tour and no Remote Assistant, every list call,
   checkOneWiring(c);
   // 471 texts drawn inline and 1020 by reference, each inline copy the first draw of its codes in address order; 878
   // by reference until the device lists were built and gave the five activities one each: 142 texts more, every one
-  // drawn by reference to a copy before it.
+  // drawn by reference to a copy before it. 475 and 1032 since decision 53, sixteen more: the words of the sixteen
+  // colour key pads the device pages hold, which the circles cut until then.
   const texts = checkOneScreenTexts(c);
-  assert.deepEqual([texts.inline, texts.references], [471, 1020]);
+  assert.deepEqual([texts.inline, texts.references], [475, 1032]);
 });
 
 test('with the tour kept the composed setup does not keep the texts\' form rule, "pages" at 35, 18 drawn inline where the rule draws it by reference',
@@ -477,7 +486,7 @@ test('each of the composed setup\'s five activities opens a device list of its o
   });
 });
 
-test('the One\'s composed test setup carries 1431 of its 980473 bytes out of Logitech\'s donor, per kind as pinned here, a list that may only shrink',
+test('the One\'s composed test setup carries 1431 of its 1034665 bytes out of Logitech\'s donor, per kind as pinned here, a list that may only shrink',
      NEEDS, () => {
   const out = composed().container;
   const got = carried(out, parse(require_('harvest_one_two_devices')), writtenBytes());
@@ -564,7 +573,7 @@ test('the One\'s composed test setup carries 1431 of its 980473 bytes out of Log
     // 11's `table` 89
   });
   assert.equal(Object.values(got).reduce((sum, one) => sum + one, 0), 1431);
-  assert.equal(out.blob.length, 980473);
+  assert.equal(out.blob.length, 1034665);
   // 983644 until the fixed pictures were drawn by their rule alone, section 428, which moved no row above: every
   // picture it changed was already ours. 1099596 until the background was a fill, section 425, which moved no row
   // above: what drew it is built, or is mode 70's and mode 50's chromes, which matched no donor unit before the
@@ -732,14 +741,14 @@ test('the composed setup carries 34 lists of its donor, 262 bytes, that nothing 
   assert.ok(parse(without.bytes).allChecksPass);
 });
 
-test('the composed setup\'s font table is 33 sets of 95 codes and 354176 bytes, the stated table\'s 18 glyph for glyph and the look\'s 15 blended copies',
+test('the composed setup\'s font table is 38 sets of 95 codes and 408262 bytes, the stated table\'s 18 glyph for glyph, the look\'s copy in the dark ink and its 19 blended copies',
      NEEDS, () => {
   const out = composed();
   const c = out.container;
   const sets = fontSets(c)!;
-  assert.deepEqual([sets.length, ...new Set(sets.map((set) => set.count))], [33, 95]);
+  assert.deepEqual([sets.length, ...new Set(sets.map((set) => set.count))], [38, 95]);
   const section = takeApart(c).sections[IMAGE_TABLE_SLOT]!;
-  assert.equal([...section.before, ...section.head].reduce((sum, one) => sum + one.bytes.length, 0), 354176);
+  assert.equal([...section.before, ...section.head].reduce((sum, one) => sum + one.bytes.length, 0), 408262);
   // The first 18 are the statement, built in the donor's code order: every glyph the bytes `buildOneFontTable`
   // draws. The donor's order is read off Logitech's compile, since its codes past the first 60 follow its names.
   const donor = parse(require_('harvest_one_two_devices'));
@@ -752,11 +761,14 @@ test('the composed setup\'s font table is 33 sets of 95 codes and 354176 bytes, 
     glyphs += 1;
   }));
   assert.equal(glyphs, 18 * 95);
-  // The other 15 are the copies the look blended against a colour they are drawn on, in table order: nine on black,
-  // and the rows' and the wide buttons' sets on each of the three box colours, in the labels' lighter weight.
-  assert.deepEqual(out.blended.map((one) => one.set), Array.from({ length: 15 }, (_, k) => 18 + k));
+  // Then the pad font's copy in the dark ink, decision 53, which the look makes before it blends and lists under its
+  // ink, black; and the 19 copies the look blended against a colour they are drawn on, in table order: nine on black,
+  // the rows' and the wide buttons' sets on each of the three box colours, in the labels' lighter weight, and the pad
+  // font on each of the four colour keys' circles, the dark words on green and yellow among them.
+  assert.deepEqual(out.blended.map((one) => one.set), [...Array.from({ length: 19 }, (_, k) => 19 + k), 18]);
   const on = (background: number): number[] => out.blended.filter((one) => one.background === background).map((one) => one.source).sort((a, b) => a - b);
-  assert.deepEqual(on(0x0000), [0, 1, 2, 3, 4, 5, 6, 8, 13]);
+  assert.deepEqual(on(0x0000), [0, 1, 2, 3, 4, 5, 6, 7, 8, 13]);
+  for (const circle of Object.values(ONE_CHOICES.colourButtons)) assert.deepEqual(on(colour565(circle.colour)), [7], circle.colour);
   for (const box of [ONE_CHOICES.activityBox, ONE_CHOICES.deviceBox, ONE_CHOICES.settingsBox]) {
     const colour = colour565(box.fill);
     assert.deepEqual(on(colour), [7, 11], box.fill);

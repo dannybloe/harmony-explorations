@@ -330,6 +330,22 @@ export interface TakeoverScreenEntry {
   readonly deviceLabel: boolean;
   /** What a press of it runs, in order: one code for a command, several codes and their pauses for a sequence. */
   readonly steps: readonly TakeoverStep[];
+  /**
+   * The colour its picture shows behind it, where the remote's family reads pictures, decision 53: a colour key by its
+   * name, `SCREEN_COLOUR_KEYS`, another as `#rrggbb`, and `false` for none; absent where the family reads none.
+   *
+   * @privateRemarks
+   * R34; R35; decision 53.
+   */
+  readonly circle?: string | false;
+  /**
+   * The symbol its picture shows in place of a word, by the icon that stands for it, `SCREEN_SYMBOL_KEYS`, where the
+   * family's reader recognises one, decision 53.
+   *
+   * @privateRemarks
+   * R34; R35; decision 53.
+   */
+  readonly icon?: string;
 }
 
 /** One key of an activity's map, `TakeoverActivity.keys`. */
@@ -625,11 +641,7 @@ export function beginTakeover(c: Container): Takeover {
     if (group === undefined || !modeOfGroup.has(group)) return 'not-read';
     const items = ownItemsOf(group);
     if (unreadScreens.has(group)) return 'not-read';
-    return items.map((item) => ({
-      label: item.label,
-      deviceLabel: drawnAsItsDevice(item),
-      steps: stepsOf(item.list),
-    }));
+    return items.map((item) => screenEntryOf(item, drawnAsItsDevice(item), stepsOf(item.list)));
   };
   // The device key each device is on, where its family reads one, `Family.deviceKeyOf`.
   const keyOf = (group: number | undefined) => (group === undefined ? undefined : family?.deviceKeyOf?.(group));
@@ -701,11 +713,7 @@ export function beginTakeover(c: Container): Takeover {
       ? 'not-read'
       : typeof entries === 'string'
         ? entries
-        : entries.map((item) => ({
-          label: item.label,
-          deviceLabel: drawnAsItsDevice(item),
-          steps: stepsOf(item.list),
-        }));
+        : entries.map((item) => screenEntryOf(item, drawnAsItsDevice(item), stepsOf(item.list)));
 
     return {
       index,
@@ -797,6 +805,17 @@ function withRecordOffer(c: Container, takeover: Takeover): Takeover {
 
   return { ...takeover, devices, activities };
 
+}
+
+/** A screen item as a takeover reports it, with what its picture shows where the family reads it. */
+function screenEntryOf(item: DeviceScreenItem, deviceLabel: boolean, steps: readonly TakeoverStep[]): TakeoverScreenEntry {
+  return {
+    label: item.label,
+    deviceLabel,
+    steps,
+    ...(item.circle === undefined ? {} : { circle: item.circle }),
+    ...(item.icon === undefined ? {} : { icon: item.icon }),
+  };
 }
 
 /**

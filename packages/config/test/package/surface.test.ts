@@ -24,7 +24,7 @@ const MANIFEST = new URL('../../package.json', import.meta.url);
 const VALUES = [
   'ACTIVITY_ROLE_NAMES', 'ARCHIVE_RELEASE', 'ArchiveError', 'CODE_FROM_A_CONFIGURATION', 'ComposeError', 'Container', 'DEVICE_TYPE_NAMES', 'EditError',
   'EzFileError', 'GspmError', 'INTENDED_VERSION_FIELDS', 'NoFamilyError', 'NotBuiltError', 'OUR_RECORD_MAX_BYTES', 'OurRecordError', 'PROTOCOLS', 'QueueError', 'RECIPE_VERSION', 'RecipeError',
-  'ResourceError', 'SCREEN_SIZES', 'SDK_VERSION', 'StateTableError', 'WHITE_TEXT_CONTRAST', 'activities', 'activityBindings', 'activityCount',
+  'ResourceError', 'SCREEN_COLOUR_KEYS', 'SCREEN_SIZES', 'SCREEN_SYMBOL_KEYS', 'SDK_VERSION', 'StateTableError', 'WHITE_TEXT_CONTRAST', 'activities', 'activityBindings', 'activityCount',
   'activityNames', 'activityScreens', 'allChecksPass', 'applyEdits', 'archiveReleases', 'assertQueueFits',
   'assertStateTableConsistent', 'beginTakeover', 'buildFromRecipe', 'builtDigest', 'capabilitiesOf', 'carriesWhiteText', 'choiceFit', 'chooseByModel', 'clockStateEdits', 'codeKey', 'commandsOfCodeset',
   'configLanguage', 'contrastWithWhite', 'copyIntoDocument', 'decodePayload', 'describeChoices', 'deviceCount', 'deviceDelays', 'deviceDriving',
@@ -33,7 +33,7 @@ const VALUES = [
   'irFrames', 'irGroups', 'irSendsPerPress', 'keyCodes', 'keyLabels', 'localTimestamp', 'longPressVersions', 'manufacturersOfIndex', 'matchRecord',
   'metadataArchive', 'modelName', 'modelsOfIndex', 'moveToModel', 'networkArchiveSource', 'ourRecord', 'pageScans', 'parse', 'parseEzhex', 'payloadOf',
   'pointPowerKeysAtLongPress', 'powerOnDelays', 'pulsesOfFrame', 'pulsesOfStatedCode', 'rasterPng', 'readPng', 'readPronto', 'readRecipe',
-  'recipe', 'recipeTarget', 'renderPage', 'renderPages', 'renderVariants', 'saveEdits', 'setPageListEntry', 'setParameter',
+  'recipe', 'recipeTarget', 'renderPage', 'renderPages', 'renderVariants', 'saveEdits', 'screenEntryLook', 'setPageListEntry', 'setParameter',
   'setPowerOnDelay', 'setTimerDuration', 'skipIntroductionTour', 'statedCode', 'statedProtocol', 'summary',
   'supplyResources', 'timestampEdit', 'timestampOf', 'unstatedChoices', 'waveformOfArchiveCommand', 'writePronto',
 ];
@@ -53,7 +53,7 @@ const TYPES = [
   'RecipeActivityStep', 'RecipeChannelStep', 'RecipeCommand', 'RecipeCommandCode', 'RecipeCommandStep', 'RecipeDevice', 'RecipeDeviceKey', 'RecipeDevicePower',
   'RecipeFavourites', 'RecipeIds', 'RecipeKey', 'RecipeKeyAction', 'RecipeLearnedCode', 'RecipeModel', 'RecipePress', 'RecipeScreenCommand', 'RecipeScreenItem',
   'RecipeSending', 'RecipeSequence', 'RecipeSequenceStep', 'RecipeSetting', 'RecipeTarget',
-  'RenderedPage', 'Requirement', 'RequirementAnswer', 'RequirementState', 'RequirementStatus', 'RequirementWait', 'ScreenChoice', 'ScreenVariant', 'StatedCode', 'StatedProtocol',
+  'RenderedPage', 'Requirement', 'RequirementAnswer', 'RequirementState', 'RequirementStatus', 'RequirementWait', 'ScreenChoice', 'ScreenColourKey', 'ScreenEntryLook', 'ScreenVariant', 'StatedCode', 'StatedProtocol',
   'TakenOver', 'TakenOverDevice', 'Takeover', 'TakeoverActivity', 'TakeoverActivityChoice', 'TakeoverChoices', 'TakeoverCode', 'TakeoverDevice', 'TakeoverDeviceChoice',
   'TakeoverInput', 'TakeoverKey', 'TakeoverLeft', 'TakeoverOpen', 'TakeoverScreenEntry', 'TakeoverSends', 'TakeoverStep', 'TakeoverVariable', 'TouchAccount',
 ];

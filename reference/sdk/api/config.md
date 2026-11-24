@@ -268,6 +268,72 @@ document family, the Harmony Touch's, which builds its documents from the recipe
 
 Uses [`Recipe`](#recipe), [`RecipeTarget`](#recipetarget-type).
 
+### `SCREEN_COLOUR_KEYS`
+
+```ts
+const SCREEN_COLOUR_KEYS = ['red', 'green', 'yellow', 'blue'] as const
+```
+
+**The colour keys a screen entry may be, by the word a catalogue names each command**, decision 53: what a colour
+circle behind an entry may be named by, and the commands whose entry is its circle with its word on it unless the
+document says otherwise. A family shades each as its own screens draw that key, `OneChoices.colourButtons` on the
+Harmony One.
+
+### `SCREEN_SYMBOL_KEYS`
+
+```ts
+const SCREEN_SYMBOL_KEYS: Readonly<Record<string, string>>
+```
+
+**The symbol keys a screen entry may be, and the icon each shows**, decision 53: the four symbols of a games
+console's pad, by the word a catalogue names each command, each with the icon of Material Design Icons that is its
+symbol. An entry of one shows its symbol, with no word and no circle, unless the document says otherwise.
+
+### `ScreenColourKey`
+
+```ts
+type ScreenColourKey = typeof SCREEN_COLOUR_KEYS[number];
+```
+
+One of the four colour keys by its name, [`SCREEN_COLOUR_KEYS`](#screen_colour_keys).
+
+Uses [`SCREEN_COLOUR_KEYS`](#screen_colour_keys).
+
+### `ScreenEntryLook` (type)
+
+```ts
+interface ScreenEntryLook {
+  readonly shows: { readonly text: string } | { readonly icon: string } | 'nothing';
+  readonly circle?: string;
+}
+```
+
+**What a screen entry shows and what stands behind it, its defaults filled in**, decision 53: `shows` the text, the
+icon by its name, or nothing; `circle` a colour key by name or a `#rrggbb`, absent for none. `label` is the text a
+build draws where the entry shows one, the label its own or its device's screen gives, `activityEntryLabel`.
+
+### `screenEntryLook`
+
+```ts
+function screenEntryLook(
+  entry: Pick<RecipeScreenCommand, 'command' | 'label' | 'icon' | 'blank' | 'circle'>,
+  label: string,
+): ScreenEntryLook
+```
+
+**An entry's look with its defaults filled in**, the one reading of the four members, decision 53: what it states,
+and where it states nothing, the default of the command it sends. **A colour key**, a command named as one of
+[`SCREEN_COLOUR_KEYS`](#screen_colour_keys) is, compared without case, is its circle with its word on it; **a symbol key**, one of
+[`SCREEN_SYMBOL_KEYS`](#screen_symbol_keys), its symbol with no word and no circle; every other entry its text with nothing behind it. What
+shows and what stands behind are defaulted apart, so a colour key showing an icon keeps its circle and one stating no
+circle keeps its word.
+
+A family draws what it can of it: one that draws text alone draws the text and refuses a stated icon or circle as not
+built, [`Family.buildsScreenIcons`](config-types.md#family) and [`Family.buildsScreenCircles`](config-types.md#family); a default it cannot draw is not stated, so it draws
+the text.
+
+Uses [`RecipeScreenCommand`](#recipescreencommand), [`ScreenEntryLook`](#screenentrylook-type).
+
 ### `TouchAccount`
 
 ```ts
@@ -3408,11 +3474,24 @@ interface RecipeScreenCommand {
   readonly device: string;
   readonly command: string;
   readonly label?: string;
+  readonly icon?: string;
+  readonly blank?: true;
+  readonly circle?: string | false;
 }
 ```
 
-A command entry of a screen list: a device's command, by the device's name and the command's, and in version 2 the
-label the screen shows for it, absent for the command's own name. The steps of a version 1 screen use no label.
+A command entry of a screen list: a device's command, by the device's name and the command's, and in version 2 what
+the entry shows and what stands behind it, two separate things, decision 53.
+
+* **What it shows**: a text, `label`, absent for the label its device's own screen gives the command or the command's
+  own name; an icon, `icon`, by its name in Material Design Icons as an activity's icon is named, decision 49; or
+  nothing, `blank`. One of the three: a text and an icon together, or either beside `blank`, is what the check lists
+  and a build refuses, since an entry on a Harmony One's screen has no room for both.
+* **What stands behind it**: a colour circle, `circle`, one of the four colour keys' colours by its name, which each
+  family shades as its screens draw that key, or a colour written `#rrggbb`; `false` for none.
+
+Left out, each is its default, [`screenEntryLook`](#screenentrylook): a colour key is its circle with its word on it, a symbol key its
+symbol with no word and no circle, every other entry its text. The steps of a version 1 screen use none of these.
 
 ### `RecipeScreenItem`
 
@@ -4675,6 +4754,16 @@ interface TakeoverScreenEntry {
   readonly deviceLabel: boolean;
   /** What a press of it runs, in order: one code for a command, several codes and their pauses for a sequence. */
   readonly steps: readonly TakeoverStep[];
+  /**
+   * The colour its picture shows behind it, where the remote's family reads pictures, decision 53: a colour key by its
+   * name, `SCREEN_COLOUR_KEYS`, another as `#rrggbb`, and `false` for none; absent where the family reads none.
+   */
+  readonly circle?: string | false;
+  /**
+   * The symbol its picture shows in place of a word, by the icon that stands for it, `SCREEN_SYMBOL_KEYS`, where the
+   * family's reader recognises one, decision 53.
+   */
+  readonly icon?: string;
 }
 ```
 

@@ -79,9 +79,10 @@ import { encodeOurRecord, OurRecordError } from '../container/ourrecord.ts';
 import { recordContentOf } from './record.ts';
 import { notBuilt } from '../support/contract.ts';
 import { ResourceError } from '../support/resources.ts';
+import { colourChannels } from '../support/colour.ts';
 import {
   changesChannels, favouritesShownBy, inputsOver, isLanguageCode, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, unbuiltFields, type BuildRefusal,
-  type LeftOutReason,
+  type LeftOutReason, SCREEN_COLOUR_KEYS, screenEntryLookRefusal,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
   type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDevicePower, type RecipeKey, type RecipeKeyAction, type RecipeModel,
   type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending, type RecipeSequence,
@@ -196,8 +197,8 @@ export const PROBLEM_CODES = [
   // Two things a remote lists side by side under one name, or a name its screen cannot draw; and the note that names
   // could not be judged, since judging draws them and the codec was given nothing to draw with.
   'name-taken', 'name-not-drawable', 'names-not-judged',
-  // An activity's icon that is no icon of the set the builds draw from; and the note that no icon was held to the set,
-  // since the set is a file and the codec was not supplied it.
+  // An activity's icon or a screen entry's that is no icon of the set the builds draw from; and the note that no icon
+  // was held to the set, since the set is a file and the codec was not supplied it.
   'unknown-icon', 'icons-not-judged',
   // More than the model takes, in a document that did not come through the toolkit's own changes.
   'over-limit',
@@ -499,11 +500,23 @@ export type KeyAction =
  * One item of an owner's screen, in the order a person put them; the toolkit pages them by the model's screen. A label left out is the command's or the sequence's own. An item with `page` opens a page of the items
  * given, with a way back.
  *
+ * **A command's item shows a text, an icon or nothing, and a circle may stand behind it**, decision 53, as
+ * `RecipeScreenCommand` states them: `label` the text, `icon` an icon by its name in Material Design Icons, `blank`
+ * nothing, one of the three; `circle` a colour key's colour by its name or a `#rrggbb`, and `false` for none. Each left
+ * out is its default, `screenEntryLook`.
+ *
  * @privateRemarks
- * R34 and R35; R36.
+ * R34 and R35; R36; decision 53.
  */
 export type ScreenItem =
-  | { readonly label?: string; readonly device: DeviceId; readonly command: string }
+  | {
+    readonly label?: string;
+    readonly icon?: string;
+    readonly blank?: true;
+    readonly circle?: string | false;
+    readonly device: DeviceId;
+    readonly command: string;
+  }
   | { readonly label?: string; readonly sequence: SequenceId }
   | { readonly label: string; readonly page: readonly ScreenItem[] };
 
@@ -822,8 +835,19 @@ export interface KeyAnswer {
 
 /** An entry of an owner's screen, in order, as the remote will have it. */
 export type ScreenEntryAnswer =
-  /** A device's command, labelled with its own name where no label is given. */
-  | { readonly device: DeviceId; readonly command: string; readonly label?: string; readonly isDefault: boolean }
+  /**
+   * A device's command, labelled with its own name where no label is given, with what it shows and what stands behind
+   * it where the document states them, decision 53.
+   */
+  | {
+    readonly device: DeviceId;
+    readonly command: string;
+    readonly label?: string;
+    readonly icon?: string;
+    readonly blank?: true;
+    readonly circle?: string | false;
+    readonly isDefault: boolean;
+  }
   /** One of the activity's sequences, by its name, with its id where it has one. */
   | { readonly sequence: string; readonly id?: SequenceId; readonly label?: string; readonly isDefault: boolean }
   /** An entry the remote acts on itself and that sends nothing, such as one opening the number pad, by the family's name for it. */
@@ -1212,7 +1236,15 @@ class Answerer {
       const id = activity?.sequences?.find((one) => one.name === entry.sequence)?.id;
       return { sequence: entry.sequence, ...(id === undefined ? {} : { id }), ...(entry.label === undefined ? {} : { label: entry.label }), isDefault };
     }
-    return { device: this.idOf(entry.device, where), command: entry.command, ...(entry.label === undefined ? {} : { label: entry.label }), isDefault };
+    return {
+      device: this.idOf(entry.device, where),
+      command: entry.command,
+      ...(entry.label === undefined ? {} : { label: entry.label }),
+      ...(entry.icon === undefined ? {} : { icon: entry.icon }),
+      ...(entry.blank === undefined ? {} : { blank: entry.blank }),
+      ...(entry.circle === undefined ? {} : { circle: entry.circle }),
+      isDefault,
+    };
   }
 }
 
@@ -3336,7 +3368,8 @@ export function setKey(document: Recipe, key: KeyPlace, action: KeyAction | 'def
 /**
  * Say what an owner's screen shows, the list whole and in order; `'default'` gives it back to what the
  * family derives. An entry is a device's command, any device of the document as device mode sends to any, with a
- * label of its own or the command's; or, on an activity's screen, one of its own sequences by its id. An empty list is
+ * label of its own or the command's, or an icon or nothing in its place, and a colour circle behind it or none, decision
+ * 53; or, on an activity's screen, one of its own sequences by its id. An empty list is
  * a screen a person emptied, which is not the default.
  *
  * Refused: a screen on a model that has none, `not-on-this-model`; a sequence on a device's screen, since a device has
@@ -3371,13 +3404,45 @@ export function setScreen(document: Recipe, owner: Owner, items: readonly Screen
         return { sequence: ownSequence(document, target as RecipeActivity, item.sequence).name };
       }
       const device = deviceOf(document, item.device);
-      return { device: device.name, command: commandKnown(device, item.device, item.command), ...stated('label', label) };
+      return {
+        device: device.name,
+        command: commandKnown(device, item.device, item.command),
+        ...stated('label', label),
+        ...entryLookOf(item, here),
+      };
     });
   }
   const next = isDevice
     ? withDevice(document, { ...without(target as RecipeDevice, 'screen'), ...stated('screen', entries as RecipeScreenCommand[] | undefined) })
     : withActivity(document, { ...without(target as RecipeActivity, 'screen'), ...stated('screen', entries) });
   return { document: finished(next, place), effects: [] };
+}
+
+/**
+ * What a command's screen item shows other than its text and what stands behind it, as the document states them,
+ * decision 53: an icon by its name, nothing, and a circle. Refused as invalid: an item showing two of a text, an icon
+ * and nothing, `screenEntryLookRefusal`; `blank` other than true; and a circle that is no colour key's name, no
+ * `#rrggbb` and not false. Whether an icon is one of the set is the check's to say, as for an activity's icon.
+ */
+function entryLookOf(item: Extract<ScreenItem, { readonly command: string }>, here: Place): Partial<RecipeScreenCommand> {
+
+  const refused = screenEntryLookRefusal(item);
+
+  if (refused !== undefined) throw new ChangeRefused('invalid', here, `the screen entry ${refused}`);
+  if (item.blank !== undefined && item.blank !== true) throw new ChangeRefused('invalid', here, 'a screen entry shows nothing only as true');
+
+  const circle = item.circle;
+
+  if (circle !== undefined && circle !== false && !(SCREEN_COLOUR_KEYS as readonly string[]).includes(circle) && colourChannels(circle) === undefined) {
+    throw new ChangeRefused('invalid', here, `${String(circle)} is no circle: one of ${SCREEN_COLOUR_KEYS.join(', ')}, a colour written #rrggbb, or false`);
+  }
+
+  return {
+    ...(item.icon === undefined ? {} : { icon: named(item.icon, 'a screen entry\'s icon', here) }),
+    ...(item.blank === undefined ? {} : { blank: true as const }),
+    ...(circle === undefined ? {} : { circle }),
+  };
+
 }
 
 /**
@@ -4188,10 +4253,26 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
     }
   }
 
-  // An activity's own icon is held to the set the builds draw from, by name. The set is a file, and the main entry
-  // loads with none, `resources.ts`: a check there says once that it held no icon to the set.
+  // A screen entry shows one of a text, an icon or nothing, decision 53: one stating two is invalid, in the words the
+  // change refuses it with, `screenEntryLookRefusal`.
+  const entries = [
+    ...document.devices.flatMap((device) => (device.screen ?? []).map((item, at) => ({
+      item, place: { kind: 'screen-item', owner: { device: device.id! }, item: at } as Place, whose: `device ${device.name}'s`,
+    }))),
+    ...document.activities.flatMap((activity) => (activity.screen ?? []).flatMap((item, at) => ('device' in item ? [{
+      item, place: { kind: 'screen-item', owner: { activity: activity.id! }, item: at } as Place, whose: `activity ${activity.name}'s`,
+    }] : []))),
+  ];
+  for (const one of entries) {
+    const refused = screenEntryLookRefusal(one.item);
+    if (refused !== undefined) say('error', 'invalid', one.place, `${one.whose} screen entry of ${one.item.command} ${refused}`);
+  }
+
+  // An activity's own icon and a screen entry's are held to the set the builds draw from, by name. The set is a file,
+  // and the main entry loads with none, `resources.ts`: a check there says once that it held no icon to the set.
   const withIcon = document.activities.filter((one) => one.icon !== undefined);
-  if (withIcon.length > 0) {
+  const entryIcons = entries.filter((one) => one.item.icon !== undefined);
+  if (withIcon.length > 0 || entryIcons.length > 0) {
     try {
       const known = iconNames();
       for (const activity of withIcon) {
@@ -4199,9 +4280,14 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
           say('error', 'unknown-icon', { kind: 'activity', activity: activity.id! }, `activity ${activity.name}'s icon ${activity.icon} is no icon of Material Design Icons`);
         }
       }
+      for (const one of entryIcons) {
+        if (!known.has(one.item.icon!)) {
+          say('error', 'unknown-icon', one.place, `${one.whose} screen entry of ${one.item.command} shows the icon ${one.item.icon}, which is no icon of Material Design Icons`);
+        }
+      }
     } catch (error) {
       if (!(error instanceof ResourceError)) throw error;
-      say('note', 'icons-not-judged', whole, `no activity's icon was held to the icon set, since ${error.message}`);
+      say('note', 'icons-not-judged', whole, `no icon was held to the icon set, since ${error.message}`);
     }
   }
 

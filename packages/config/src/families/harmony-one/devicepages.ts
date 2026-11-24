@@ -50,9 +50,9 @@
  *
  * **Our look is a choice of the same template**, decision 24: the pad and
  * background pictures and the fonts are the description's, and one structural difference is the One family's,
- * `selectEach`: our pages select the pad font before every pad rather than once a page, so that a colour button's
- * word, which sits on its circle and not on the box, can be smoothed against its own background,
- * `colourbuttons.ts`. It is read off a page as it stands, so a description reads both.
+ * `selectEach`: our pages select the pad font before every pad rather than once a page, so that a word on a circle,
+ * which sits on its circle and not on the box, can be smoothed against its own background and drawn in its own ink,
+ * `entrylooks.ts`. It is read off a page as it stands, so a description reads both.
  *
  * **On the composed path**, `withOneDevicePage`: a composed device's pages are built by this template, numbered
  * from the configuration's own device modes by role, so nothing of the frame is copied off the donor's page, and

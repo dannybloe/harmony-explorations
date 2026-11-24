@@ -1146,6 +1146,13 @@ interface DeviceScreenItem {
   readonly list: number;
   /** The label's lines as drawn, where a family breaks a name over lines by a rule `drawsName` reapplies. */
   readonly lines?: readonly string[];
+  /**
+   * The colour behind it that a family's reader recognises, decision 53: a colour key by its name, another as
+   * `#rrggbb`, and `false` for none; absent on a family whose reader looks at no picture.
+   */
+  readonly circle?: string | false;
+  /** The symbol it shows in place of a word, by the icon that stands for it, `SCREEN_SYMBOL_KEYS`, where a reader recognises one. */
+  readonly icon?: string;
 }
 ```
 
@@ -1357,6 +1364,22 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsActivityScreenLabels?: true;
   /**
+   * **Whether the family's build from a recipe draws a screen entry showing an icon, or nothing, in place of its text**,
+   * version 2's `RecipeScreenCommand.icon` and `blank`, on a device's screen and an activity's, decision 53. True on the
+   * Harmony One's, whose look draws the icon on the entry's pad and takes its text off, `withScreenEntryLooks`. Absent
+   * where the build draws a text alone, the Harmony 600, 650 and 700's, and then every route refuses a document stating
+   * one as not built, `VERSION_TWO`; a default the family cannot draw, a symbol key's symbol, is no statement, and its
+   * build draws the text. The question is the registry's, `buildsScreenIcons`.
+   */
+  readonly buildsScreenIcons?: true;
+  /**
+   * **Whether the family's build from a recipe draws a colour circle behind a screen entry**, version 2's
+   * `RecipeScreenCommand.circle`, decision 53, with the ink of its text or icon chosen to read on the circle's colour.
+   * True on the Harmony One's. Absent where the build draws none, the Harmony 600, 650 and 700's, and then every route
+   * refuses a document stating one as not built, `VERSION_TWO`. The question is the registry's, `buildsScreenCircles`.
+   */
+  readonly buildsScreenCircles?: true;
+  /**
    * **Whether the family's compiles keep an activity's extra steps where a takeover reads them**: the sends and the waits
    * its start runs of its own, through the lists it calls and not through a device's state, and the same of its leave
    * list, tag 2. True on the Harmony 600, 650 and 700's, read on a Harmony 650 compile by Logitech holding a pause and a
@@ -1538,8 +1561,13 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
      * that a reader of the result can point a blended select back at the set it was blended from,
      * `unblendedSelects`; empty where the look blends nothing.
      */
-    look(c: Container, faces: readonly SetFace[], choices: Choices, deviceType: (name: string | undefined) => number | undefined):
-      { readonly container: Container; readonly blended: readonly BlendedSet[] };
+    look(
+      c: Container,
+      faces: readonly SetFace[],
+      choices: Choices,
+      deviceType: (name: string | undefined) => number | undefined,
+      entries?: ScreenEntriesStated,
+    ): { readonly container: Container; readonly blended: readonly BlendedSet[] };
   };
   /**
    * The parts the family's builders make from a description over a setup composed onto a Logitech compile,
@@ -1628,7 +1656,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
 }
 ```
 
-Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](#recipesendingvalue), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`ComposeRow`](#composerow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
+Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](#recipesendingvalue), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`ComposeRow`](#composerow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
 
 ### `FamilyFonts`
 
@@ -2821,6 +2849,22 @@ interface ScreenCase {
 ```
 
 One arm of a screen switch: the value or the range that takes it, and where it goes.
+
+### `ScreenEntriesStated`
+
+```ts
+interface ScreenEntriesStated {
+  readonly devices: ReadonlyMap<string, readonly RecipeScreenCommand[]>;
+  readonly activities: ReadonlyMap<string, readonly (RecipeScreenCommand | undefined)[]>;
+}
+```
+
+**The screen entries a setup states, for a family's look to draw**, decision 53: what each entry shows and what
+stands behind it, which the composers do not carry since they lay out a text. Per device by its name, its own screen
+as stated, in order, absent where the setup states none; per activity by its name, each entry of its working screen in
+order, a command entry or undefined for a sequence. `composeSetup` gathers it, `screenEntriesOf`.
+
+Uses [`RecipeScreenCommand`](config.md#recipescreencommand).
 
 ### `Section`
 

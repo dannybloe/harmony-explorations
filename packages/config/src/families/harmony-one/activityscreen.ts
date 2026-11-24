@@ -740,7 +740,7 @@ export function buildOneActivityScreens(
             const [x, y] = DEVICE_PAGE_SLOTS[k] as readonly [number, number];
             out.u8(SCREEN_DRAW_IMAGE).u8(x).u8(y).u24(box);
             // A select per label, not one after the first box as Logitech's, so each label is smoothed
-            // against what is behind it alone, `colourbuttons.ts`.
+            // against what is behind it alone, a word on a circle among them, `entrylooks.ts`.
             out.u8(SCREEN_SELECT_FONT).u8(fonts.pad as number);
             for (const line of lines[k] as OneLabelLine[]) inline(out, line.x, line.y, line.codes);
           });

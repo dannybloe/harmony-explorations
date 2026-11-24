@@ -18,6 +18,8 @@ import { padFontOf, ONE_PAD_HEIGHT, ONE_PAD_WIDTH, oneLabelLines } from './label
 import { activityScreens } from '../../inventory/inventory.ts';
 import { touchPageOf } from '../../inventory/touch.ts';
 import { PAD_HITS } from './activityscreen.ts';
+import { renderBackdrop } from '../../screens/render.ts';
+import { padLook } from './padlooks.ts';
 
 /**
  * **The items of a device's pages**, each pad found by its area on the page's hit page, as an activity's working
@@ -63,6 +65,7 @@ export function oneActivityScreenItems(c: Container): Map<number, DeviceScreenIt
 /**
  * The items of every page of a mode, pad by pad in the order the pads fill `DEVICE_PAGE_SLOTS`, each the entry its
  * page binds on the pad's code, `scansOf` giving the codes of one page in that order, undefined for a pad it has not.
+ * Each with what its picture shows behind or instead of its word, `padLook`, decision 53.
  */
 function padItems(
   c: Container,
@@ -75,6 +78,7 @@ function padItems(
   const out: DeviceScreenItem[] = [];
   for (const page of record.pages) {
     const entries = taggedList(c, page.list)?.entries ?? [];
+    const backdrop = renderBackdrop(c, page.program);
     scansOf(page).forEach((scan, k) => {
       if (scan === undefined) return;
       const entry = entries.find((one) => (one.tag & 0x3f) === scan && one.opcode === ACTION_LIST_INDEX_OPCODE);
@@ -83,7 +87,14 @@ function padItems(
       const lines = drawn.filter((one) => one.program === page.program
         && one.x >= x && one.x < x + ONE_PAD_WIDTH && one.y >= y && one.y < y + ONE_PAD_HEIGHT)
         .sort((a, b) => a.y - b.y).map((one) => one.text);
-      out.push({ label: lines.join(' '), list: entry.operand, lines });
+      const look = backdrop === undefined ? undefined : padLook(backdrop, x, y);
+      out.push({
+        label: lines.join(' '),
+        list: entry.operand,
+        lines,
+        ...(look === undefined ? {} : { circle: look.circle }),
+        ...(look?.icon === undefined ? {} : { icon: look.icon }),
+      });
     });
   }
   return out;

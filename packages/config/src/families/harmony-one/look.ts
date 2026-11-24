@@ -18,8 +18,9 @@ import { oneLabelWeight } from './activitypictures.ts';
 import { oneActivityFonts } from './activityscreen.ts';
 import { withCentredPadLabels } from './centring.ts';
 import type { OneChoices } from './choices.ts';
-import { withColourButtons } from './colourbuttons.ts';
+import { withScreenEntryLooks } from './entrylooks.ts';
 import { withOneDeviceLook } from './devicelook.ts';
+import type { ScreenEntriesStated } from '../family.ts';
 import { withScreenLight } from './screenlight.ts';
 import { withoutStartupAssistant } from './startupassistant.ts';
 
@@ -73,8 +74,8 @@ export function oneDonorFaces(c: Container, choices: OneChoices): readonly SetFa
 }
 
 /**
- * The look over the composed configuration: device mode in flat boxes and our icons, the colour buttons as
- * circles, every pad's label centred by its letters, every text smoothed against the colour under it, and the
+ * The look over the composed configuration: device mode in flat boxes and our icons, each screen entry as its look,
+ * a colour key's circle and a symbol key's icon by default, decision 53, every pad's label centred by its letters, every text smoothed against the colour under it, and the
  * screen light's time, and the Remote Assistant and welcome screen at start left out unless chosen. `deviceType` names a device's catalogue type by the name the configuration states, which
  * picks its icon from `choices.deviceIcons`.
  *
@@ -84,16 +85,34 @@ export function oneDonorFaces(c: Container, choices: OneChoices): readonly SetFa
  * `builders.ts`, does.
  */
 export function withOneLook(
-  c: Container, faces: readonly SetFace[], choices: OneChoices, deviceType: (name: string | undefined) => number | undefined,
+  c: Container,
+  faces: readonly SetFace[],
+  choices: OneChoices,
+  deviceType: (name: string | undefined) => number | undefined,
+  entries?: ScreenEntriesStated,
 ): { container: Container; blended: readonly BlendedSet[] } {
+
   const looked = withOneDeviceLook(c, choices, (name) => {
     const type = deviceType(name);
     return type === undefined ? undefined : choices.deviceIcons[type];
   });
-  const centred = withCentredPadLabels(withColourButtons(looked, choices));
-  const blending = withBlendedLetters(takeApart(centred), faces, oneLabelWeight(choices));
+  // Each pad as its entry's look, decision 53, after the labels are centred, so a circle is sized to hold a text where
+  // it is drawn, and before the blending, which smooths a text on a circle against the circle's colour.
+  const drawn = withScreenEntryLooks(withCentredPadLabels(looked), faces, choices, entries);
+  const blending = withBlendedLetters(takeApart(drawn.container), drawn.faces, oneLabelWeight(choices, drawn.circleColours));
   const blended = layOutContainer(blending.layout).container;
-  checkBlendedLetters(blended, faces, blending.blended);
+  checkBlendedLetters(blended, drawn.faces, blending.blended);
   const lit = withScreenLight(blended, choices.screenLightSeconds);
-  return { container: choices.startupAssistant ? lit : withoutStartupAssistant(lit), blended: blending.blended };
+
+  // A copy in the dark ink counts as a copy of the set it was copied from, as a blended one of either does, so a reader
+  // that knows a role by one font points each select back at the set the page drew in, `unblendedSelects`. It is
+  // smoothed against nothing, so it is listed under its ink, the one colour it was made for.
+  const sourceOf = new Map(drawn.darkCopies.map((one) => [one.set, one.source]));
+  const copies: BlendedSet[] = [
+    ...blending.blended.map((one) => ({ ...one, source: sourceOf.get(one.source) ?? one.source })),
+    ...drawn.darkCopies.map((one) => ({ source: one.source, background: one.ink, set: one.set })),
+  ];
+
+  return { container: choices.startupAssistant ? lit : withoutStartupAssistant(lit), blended: copies };
+
 }

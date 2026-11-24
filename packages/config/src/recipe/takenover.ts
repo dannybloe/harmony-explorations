@@ -60,8 +60,15 @@ import type { CarriedDevice } from '../catalogue/search.ts';
 import type { ActivityRoleName } from '../compose/activityroles.ts';
 import { keycodeKeys } from '../infrared/stated.ts';
 import { NotBuiltError } from '../support/contract.ts';
-import { CODE_FROM_A_CONFIGURATION, deviceEntryLabel, type Recipe, type RecipeModel } from './recipe.ts';
-import type { Takeover, TakeoverActivity, TakeoverDevice, TakeoverStep, TakeoverVariable } from './takeover.ts';
+import { CODE_FROM_A_CONFIGURATION, deviceEntryLabel, type Recipe, type RecipeModel, screenEntryLook } from './recipe.ts';
+import type {
+  Takeover,
+  TakeoverActivity,
+  TakeoverDevice,
+  TakeoverScreenEntry,
+  TakeoverStep,
+  TakeoverVariable,
+} from './takeover.ts';
 import {
   ChangeRefused,
   addActivity,
@@ -1257,7 +1264,7 @@ function withDeviceScreen(
     items.push({
       device: target.id,
       command,
-      ...(own ? { label: entry.label } : {}),
+      ...lookStated(entry, command, own),
     });
 
   }
@@ -1388,7 +1395,7 @@ function withChosenScreen(
     items.push({
       device: device.id,
       command,
-      ...(own ? { label: entry.label } : {}),
+      ...lookStated(entry, command, own),
     });
 
   }
@@ -1415,7 +1422,52 @@ function withChosenScreen(
 
 }
 
-/** Whether a build's screen answer is the list of entries given: each the same command and label, or the same sequence. */
+/**
+ * **What an entry shows and what stands behind it, stated where a build would draw it otherwise**, decision 53: the
+ * label of its own where `own` says it has one, and what the remote's picture shows beside it, where its family reads
+ * pictures, `TakeoverScreenEntry.circle` and `icon`, held against the look a build gives the command by default,
+ * `screenEntryLook`. A symbol recognised is stated as its icon where the default is another; a colour circle where the
+ * default has another or none, and `false` where the remote draws none behind a colour key; and **a picture not
+ * recognised is a text**: a symbol key the remote draws no symbol on that the reader knows is stated with its label, the
+ * remote's or the command's name, so a build draws a word and not the default symbol.
+ *
+ * @privateRemarks
+ * R34; R35; decision 53.
+ */
+function lookStated(
+  entry: TakeoverScreenEntry,
+  command: string,
+  own: boolean,
+): { label?: string; icon?: string; circle?: string | false } {
+
+  const label = own ? { label: entry.label } : {};
+
+  if (entry.circle === undefined) return label;
+
+  const fallback = screenEntryLook({ command, ...label }, entry.label);
+  const defaultIcon = typeof fallback.shows === 'object' && 'icon' in fallback.shows ? fallback.shows.icon : undefined;
+
+  // What it shows: the symbol read where none of its own label is drawn, and otherwise a word.
+  let shows: { label?: string; icon?: string } = label;
+
+  if (entry.icon !== undefined && !own) {
+    shows = entry.icon === defaultIcon ? {} : { icon: entry.icon };
+  } else if (defaultIcon !== undefined) {
+    shows = { label: entry.label === '' ? command : entry.label };
+  }
+
+  // What stands behind it, apart.
+  const read = entry.circle === false ? undefined : entry.circle;
+  const behind: { circle?: string | false } = read === fallback.circle ? {} : { circle: read ?? false };
+
+  return { ...shows, ...behind };
+
+}
+
+/**
+ * Whether a build's screen answer is the list of entries given: each the same command, label and look, or the same
+ * sequence.
+ */
 function sameScreen(built: readonly ScreenEntryAnswer[], items: readonly ScreenItem[]): boolean {
 
   if (built.length !== items.length) return false;
@@ -1423,7 +1475,12 @@ function sameScreen(built: readonly ScreenEntryAnswer[], items: readonly ScreenI
   return built.every((one, at) => {
     const item = items[at]!;
     if ('device' in one && 'device' in item) {
-      return one.device === item.device && one.command === item.command && one.label === item.label;
+      return one.device === item.device
+        && one.command === item.command
+        && one.label === item.label
+        && one.icon === item.icon
+        && one.blank === item.blank
+        && one.circle === item.circle;
     }
     if ('sequence' in one && 'sequence' in item) return one.id === item.sequence;
     return false;

@@ -50,6 +50,7 @@ import type {
 import { ACTIVITY_ROLE_NAMES, type ActivityRoleName } from '../compose/activityroles.ts';
 import type { Pulse } from '../infrared/irframe.ts';
 import { notBuilt } from '../support/contract.ts';
+import { colourChannels } from '../support/colour.ts';
 import type { DocumentFamily } from '../families/document.ts';
 import type { Family } from '../families/family.ts';
 import {
@@ -57,6 +58,8 @@ import {
   buildsActivitySteps,
   buildsDeviceScreens,
   buildsLearnedCodes,
+  buildsScreenCircles,
+  buildsScreenIcons,
   buildsSending,
   buildsSequences,
   chooseByModel,
@@ -700,8 +703,47 @@ const deviceScreen = (value: unknown, model: RecipeModel, owner: object | undefi
   const others = items.flatMap((item, at) => (item.device !== name
     ? [{ what: `screen item ${at + 1}, ${item.device}'s ${item.command}`, requirement: 35, readBy: DOCUMENTS }]
     : []));
-  return [{ what: 'screen', requirement: 35, readBy }, ...others];
+  return [{ what: 'screen', requirement: 35, readBy }, ...others, ...entryLooks(items, model, 35)];
 };
+
+/**
+ * **Who reads what a screen entry shows other than a text, and a circle behind it**, decision 53: the build of a model
+ * whose compiled family draws it, `buildsScreenIcons` for an icon or nothing in place of the text and
+ * `buildsScreenCircles` for a circle, the Harmony One's; no other, the Harmony 600, 650 and 700's drawing a text alone,
+ * and no document family's, the Harmony Touch's screens being its documents' matter. Told by the family and not by its
+ * kind, as a code held as pulses is, `learnedReadBy`.
+ *
+ * @privateRemarks
+ * decision 53.
+ */
+function entryLookReadBy(model: RecipeModel, what: 'shows' | 'circle'): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+    const builds = what === 'shows' ? buildsScreenIcons(family) : buildsScreenCircles(family);
+
+    return builds ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
+ * The parts of a screen's entries' looks, decision 53: per entry, an icon or nothing in place of its text and a circle
+ * behind it, each a part of its own waiting on `requirement`, R35 on a device's screen and R34 on an activity's, read by
+ * `entryLookReadBy`. A circle stated `false` asks for nothing to be drawn, so every build reads it.
+ */
+function entryLooks(items: readonly RecipeScreenItem[], model: RecipeModel, requirement: number): VersionTwoPart[] {
+  return items.flatMap((item, at): VersionTwoPart[] => {
+    if (!('device' in item)) return [];
+    const shown = item.icon !== undefined ? `screen item ${at + 1}'s icon` : item.blank === true ? `screen item ${at + 1} showing nothing` : undefined;
+    return [
+      ...(shown === undefined ? [] : [{ what: shown, requirement, readBy: entryLookReadBy(model, 'shows') }]),
+      ...(item.circle === undefined || item.circle === false ? []
+        : [{ what: `screen item ${at + 1}'s circle`, requirement, readBy: entryLookReadBy(model, 'circle') }]),
+    ];
+  });
+}
 
 /** A field stated whole: one part, what it is called, what it waits on and who reads it. */
 const entire = (what: string, requirement: number | 'none', readBy?: readonly BuildKind[]) =>
@@ -827,8 +869,10 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * family builds them reads, the same two families', `activityStepsReadBy`, and each of its steps running a sequence,
  * which those two families' builds read and no document family's, `sequenceStepsReadBy`; a device's own screen of its
  * own commands, which the same two families' builds read, `deviceScreen`; an activity's screen entry's label of its
- * own, which the same two families' builds read, `screenLabelsReadBy`; and each value of how a command is sent, read
- * by the build of a model whose family states it builds that value, `sendingReadBy`.
+ * own, which the same two families' builds read, `screenLabelsReadBy`; each value of how a command is sent, read
+ * by the build of a model whose family states it builds that value, `sendingReadBy`; and what a screen entry shows in
+ * place of a text and the circle behind it, read by the build of a model whose family draws them, the Harmony One's
+ * alone, `entryLookReadBy`, decision 53, a circle stated `false` read by every build.
  */
 /**
  * **The language a document is in where it states none**, English: the language every build writes the remote's fixed
@@ -935,6 +979,19 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     parts: (value, model) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
       ('device' in item && item.label !== undefined ? [{ what: `screen item ${at + 1}'s label`, requirement: 34, readBy: screenLabelsReadBy(model) }] : [])),
   },
+  // What an activity's screen entry shows in place of a text, and a circle behind it, decision 53: read by the build of
+  // a model whose family draws them, `entryLookReadBy`. A circle stated false asks nothing to be drawn, so every build
+  // reads it.
+  {
+    owner: 'activity', member: 'screen', form: 'shows', requirements: [34],
+    parts: (value, model) => entryLooks((value ?? []) as readonly RecipeScreenItem[], model, 34)
+      .filter((one) => !one.what.endsWith('circle')),
+  },
+  {
+    owner: 'activity', member: 'screen', form: 'circle', requirements: [34],
+    parts: (value, model) => entryLooks((value ?? []) as readonly RecipeScreenItem[], model, 34)
+      .filter((one) => one.what.endsWith('circle')),
+  },
   {
     owner: 'activity', member: 'screen', form: 'sequence', requirements: [37],
     parts: (value, model) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
@@ -1040,16 +1097,131 @@ export interface RecipeActivityDevice {
 }
 
 /**
- * A command entry of a screen list: a device's command, by the device's name and the command's, and in version 2 the
- * label the screen shows for it, absent for the command's own name. The steps of a version 1 screen use no label.
+ * A command entry of a screen list: a device's command, by the device's name and the command's, and in version 2 what
+ * the entry shows and what stands behind it, two separate things, decision 53.
+ *
+ * * **What it shows**: a text, `label`, absent for the label its device's own screen gives the command or the command's
+ *   own name; an icon, `icon`, by its name in Material Design Icons as an activity's icon is named, decision 49; or
+ *   nothing, `blank`. One of the three: a text and an icon together, or either beside `blank`, is what the check lists
+ *   and a build refuses, since an entry on a Harmony One's screen has no room for both.
+ * * **What stands behind it**: a colour circle, `circle`, one of the four colour keys' colours by its name, which each
+ *   family shades as its screens draw that key, or a colour written `#rrggbb`; `false` for none.
+ *
+ * Left out, each is its default, `screenEntryLook`: a colour key is its circle with its word on it, a symbol key its
+ * symbol with no word and no circle, every other entry its text. The steps of a version 1 screen use none of these.
  *
  * @privateRemarks
- * R34.
+ * R34; R35; decision 53.
  */
 export interface RecipeScreenCommand {
   readonly device: string;
   readonly command: string;
   readonly label?: string;
+  readonly icon?: string;
+  readonly blank?: true;
+  readonly circle?: string | false;
+}
+
+/**
+ * **The colour keys a screen entry may be, by the word a catalogue names each command**, decision 53: what a colour
+ * circle behind an entry may be named by, and the commands whose entry is its circle with its word on it unless the
+ * document says otherwise. A family shades each as its own screens draw that key, `OneChoices.colourButtons` on the
+ * Harmony One.
+ *
+ * @privateRemarks
+ * decision 53.
+ */
+export const SCREEN_COLOUR_KEYS = ['red', 'green', 'yellow', 'blue'] as const;
+
+/** One of the four colour keys by its name, `SCREEN_COLOUR_KEYS`. */
+export type ScreenColourKey = typeof SCREEN_COLOUR_KEYS[number];
+
+/**
+ * **The symbol keys a screen entry may be, and the icon each shows**, decision 53: the four symbols of a games
+ * console's pad, by the word a catalogue names each command, each with the icon of Material Design Icons that is its
+ * symbol. An entry of one shows its symbol, with no word and no circle, unless the document says otherwise.
+ *
+ * @privateRemarks
+ * decision 53.
+ */
+export const SCREEN_SYMBOL_KEYS: Readonly<Record<string, string>> = {
+  triangle: 'triangle-outline',
+  circle: 'circle-outline',
+  cross: 'close',
+  square: 'square-outline',
+};
+
+/**
+ * **What a screen entry shows and what stands behind it, its defaults filled in**, decision 53: `shows` the text, the
+ * icon by its name, or nothing; `circle` a colour key by name or a `#rrggbb`, absent for none. `label` is the text a
+ * build draws where the entry shows one, the label its own or its device's screen gives, `activityEntryLabel`.
+ *
+ * @privateRemarks
+ * decision 53.
+ */
+export interface ScreenEntryLook {
+  readonly shows: { readonly text: string } | { readonly icon: string } | 'nothing';
+  readonly circle?: string;
+}
+
+/**
+ * **An entry's look with its defaults filled in**, the one reading of the four members, decision 53: what it states,
+ * and where it states nothing, the default of the command it sends. **A colour key**, a command named as one of
+ * `SCREEN_COLOUR_KEYS` is, compared without case, is its circle with its word on it; **a symbol key**, one of
+ * `SCREEN_SYMBOL_KEYS`, its symbol with no word and no circle; every other entry its text with nothing behind it. What
+ * shows and what stands behind are defaulted apart, so a colour key showing an icon keeps its circle and one stating no
+ * circle keeps its word.
+ *
+ * A family draws what it can of it: one that draws text alone draws the text and refuses a stated icon or circle as not
+ * built, `Family.buildsScreenIcons` and `Family.buildsScreenCircles`; a default it cannot draw is not stated, so it draws
+ * the text.
+ *
+ * @privateRemarks
+ * decision 53.
+ */
+export function screenEntryLook(
+  entry: Pick<RecipeScreenCommand, 'command' | 'label' | 'icon' | 'blank' | 'circle'>,
+  label: string,
+): ScreenEntryLook {
+
+  const key = entry.command.trim().toLowerCase();
+  const colour = SCREEN_COLOUR_KEYS.find((one) => one === key);
+  const symbol = Object.hasOwn(SCREEN_SYMBOL_KEYS, key) ? SCREEN_SYMBOL_KEYS[key] : undefined;
+
+  // What it shows: the icon or nothing stated, a text stated, and only where it states none of them its default.
+  let shows: ScreenEntryLook['shows'] = { text: label };
+
+  if (entry.icon !== undefined) shows = { icon: entry.icon };
+  else if (entry.blank === true) shows = 'nothing';
+  else if (entry.label === undefined && symbol !== undefined) shows = { icon: symbol };
+
+  // What stands behind it, apart: the circle stated, none where `false` says so, and otherwise a colour key's own.
+  const circle = entry.circle === undefined ? colour : entry.circle === false ? undefined : entry.circle;
+
+  return circle === undefined ? { shows } : { shows, circle };
+
+}
+
+/**
+ * **Why a screen entry's look cannot be built as stated, or undefined**: a text and an icon together, or either beside
+ * `blank`, since an entry shows one of the three, decision 53. The one judgement the check and a build both ask, in the
+ * same words.
+ *
+ * @privateRemarks
+ * decision 53.
+ */
+export function screenEntryLookRefusal(entry: Pick<RecipeScreenCommand, 'label' | 'icon' | 'blank'>): string | undefined {
+
+  const shown = [
+    ...(entry.label === undefined ? [] : ['a text']),
+    ...(entry.icon === undefined ? [] : ['an icon']),
+    ...(entry.blank === true ? ['nothing'] : []),
+  ];
+
+  if (shown.length < 2) return undefined;
+
+  return `states ${shown.join(' and ')} to show, and an entry shows one of a text, an icon or nothing`;
+
 }
 
 /**
@@ -1823,11 +1995,28 @@ function commandsOf(value: unknown, what: string): Record<string, RecipeCommand>
  * the caller gates; a device's screen is of version 2 whole.
  */
 function screenCommand(one: Json, what: string): RecipeScreenCommand {
-  fields(one, what, ['device', 'command'], ['label']);
+  fields(one, what, ['device', 'command'], ['label', 'icon', 'blank', 'circle']);
+  if (one.blank !== undefined && one.blank !== true) {
+    throw new RecipeError(`${what} shows nothing only as true, and a text or an icon is said by leaving blank out`);
+  }
   return {
     device: text(one.device, `${what}'s device`), command: text(one.command, `${what}'s command`),
     ...(one.label === undefined ? {} : { label: text(one.label, `${what}'s label`) }),
+    // The icon's name is held to the set by the check, as an activity's is, since this reader loads with no icon list.
+    ...(one.icon === undefined ? {} : { icon: text(one.icon, `${what}'s icon`) }),
+    ...(one.blank === undefined ? {} : { blank: true as const }),
+    ...(one.circle === undefined ? {} : { circle: screenCircle(one.circle, `${what}'s circle`) }),
   };
+}
+
+/**
+ * A screen entry's circle, `RecipeScreenCommand.circle`: `false` for none, one of the colour keys by its name,
+ * `SCREEN_COLOUR_KEYS`, or a colour written `#rrggbb`.
+ */
+function screenCircle(value: unknown, what: string): string | false {
+  if (value === false) return false;
+  if (typeof value === 'string' && ((SCREEN_COLOUR_KEYS as readonly string[]).includes(value) || colourChannels(value) !== undefined)) return value;
+  throw new RecipeError(`${what} is no circle: false, one of ${SCREEN_COLOUR_KEYS.join(', ')}, or a colour written #rrggbb`);
 }
 
 /**
@@ -1861,6 +2050,8 @@ function screenItem(value: unknown, what: string, version: number, sequences: Re
     return { sequence: text(one.sequence, `${what}'s name`), steps };
   }
   if (one.label !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'label', `${what}'s label`);
+  if (one.icon !== undefined || one.blank !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'shows', `${what}'s icon or blank`);
+  if (one.circle !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'circle', `${what}'s circle`);
   return screenCommand(one, what);
 }
 

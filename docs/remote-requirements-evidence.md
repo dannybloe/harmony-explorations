@@ -574,10 +574,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R34 Put commands on an activity's screen, labelled and ordered, across pages.
 
-* **Harmony One**, open, waiting on its family: Screen commands are placed in order and were heard, and the One's build draws a label of the person's own and a command its device's own screen does not show, read back off the file; neither has been seen on the spare, and no run showed several pages.
-* **Harmony 600**, open, waiting on its family: Screen commands ran on the 600, and the build draws a label of the person's own and a command its device's own screen does not show, read back off the file; neither ran on the 600, and no activity there held more than one page.
-* **Harmony 650**, open, waiting on its family: An activity's screen items come from the recipe, a label of the person's own and a command its device's own screen does not show among them, read back off the file, but no test note shows a composed activity screen on the 650.
-* **Harmony 700**, open, waiting on its family: Labelled, ordered activity screen items ran on the 700, and the build draws a label of the person's own and a command its device's own screen does not show, read back off the file; neither ran on the 700, and never more than one page of them ran.
+* **Harmony One**, open, waiting on its family: Screen commands are placed in order and were heard, and the One's build draws a label of the person's own, an icon or nothing in its place, a colour circle behind it and a command its device's own screen does not show, read back off the file; none has been seen on the spare, and no run showed several pages.
+* **Harmony 600**, open, waiting on its family: Screen commands ran on the 600, and the build draws a label of the person's own and a command its device's own screen does not show, read back off the file; neither ran on the 600, and no activity there held more than one page. An icon or a colour circle an entry states is not built, since the family draws text only.
+* **Harmony 650**, open, waiting on its family: An activity's screen items come from the recipe, a label of the person's own and a command its device's own screen does not show among them, read back off the file, but no test note shows a composed activity screen on the 650. An icon or a colour circle an entry states is not built, since the family draws text only.
+* **Harmony 700**, open, waiting on its family: Labelled, ordered activity screen items ran on the 700, and the build draws a label of the person's own and a command its device's own screen does not show, read back off the file; neither ran on the 700, and never more than one page of them ran. An icon or a colour circle an entry states is not built, since the family draws text only.
 * **Harmony 525**, open, waiting on its family: Nothing composes an activity's screen pages for the 525.
 * **Harmony 515**, open, waiting on its family: Nothing composes an activity's screen pages for the 515.
 * **Harmony 885**, open, waiting on its family: Activity screens are not composed for the 885.
@@ -590,10 +590,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R35 Put commands on a device's screen pages in device mode.
 
-* **Harmony One**, open, waiting on a run on a unit: A device's screen pages are laid out from the catalogue, or as the document states them, which the One's build reads for the device's own commands; no page of a stated screen has been seen on the spare.
-* **Harmony 600**, open, waiting on a run on a unit: Device pages come from the catalogue, or as the document states them, which this family's build reads for the device's own commands; no page of a stated screen has been seen on the 600.
+* **Harmony One**, open, waiting on a run on a unit: A device's screen pages are laid out from the catalogue, or as the document states them, an entry's icon and colour circle included, which the One's build reads for the device's own commands; no page of a stated screen has been seen on the spare.
+* **Harmony 600**, open, waiting on a run on a unit: Device pages come from the catalogue, or as the document states them, which this family's build reads for the device's own commands, an entry's icon and colour circle not built; no page of a stated screen has been seen on the 600.
 * **Harmony 650**, proven by `packages/config/test/compose/composecatalogue.test.ts`, "a whole composed device draws no corner label in a font its pages use for the title, the counter or the bottom bar". Shown on a unit in `docs/test-notes/harmony-650.md#bench-runs`.
-* **Harmony 700**, open, waiting on a run on a unit: Device mode pages follow the catalogue, or the document where it states them, which this family's build reads for the device's own commands; no page of a stated screen has been sent to a 700.
+* **Harmony 700**, open, waiting on a run on a unit: Device mode pages follow the catalogue, or the document where it states them, which this family's build reads for the device's own commands, an entry's icon and colour circle not built; no page of a stated screen has been sent to a 700.
 * **Harmony 525**, open, waiting on its family: No family serves the 525, so nothing composes a device's screen pages for it.
 * **Harmony 515**, open, waiting on its family: No family serves the 515, so nothing composes a device's screen pages for it.
 * **Harmony 885**, open, waiting on its family: One device page of up to eight commands is composed and was seen; a second page is refused.
@@ -702,7 +702,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R42 Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen.
 
-* **Harmony One**, open, waiting on its family: Letters, inks, box colours and icons are choices; a background picture of the user's own and a theme are not.
+* **Harmony One**, open, waiting on its family: Letters, inks, box colours, the colour keys' shades and icons are choices; a background picture of the user's own and a theme are not.
 * **Harmony 600**, open, waiting on its family: Letters, blending and the one grey were seen on the 600; state colours are refused and other looks were never written to it.
 * **Harmony 650**, open, waiting on its family: Our letters ran on the 650, but colours, icons and backgrounds have no test note, and nothing is chosen per screen.
 * **Harmony 700**, open, waiting on its family: Our letters, icons and chosen state colours ran on the 700; designed backgrounds and Logitech's letters are refused on it.

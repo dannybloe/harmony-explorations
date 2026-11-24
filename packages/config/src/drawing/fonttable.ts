@@ -43,7 +43,7 @@
  */
 import type { Container } from '../container/gspm.ts';
 import type { ContainerLayout, ContainerPiece, PieceRef } from '../assembly/frame.ts';
-import { layOutContainer } from '../assembly/frame.ts';
+import { layOutContainer, takeApart } from '../assembly/frame.ts';
 import { FONT_TABLE_COUNT_WIDTH, IMAGE_TABLE_SLOT, encodeGlyph, fontSets, glyphOf, type FontSet, type Glyph } from '../screens/font.ts';
 import { Writer } from '../container/emit.ts';
 import { characterMap, type CharacterMap } from '../screens/text.ts';
@@ -403,6 +403,83 @@ export function withOxaniumFonts(
 
   section.before = [...glyphPieces.values(), ...setPieces, ...extraPieces];
   return { layout, faces: [...faces, ...extraFaces], added, glyphs: glyphPieces.size };
+}
+
+/**
+ * **A copy of a lettered set in other inks**, added after the configuration's sets: set `like`'s face, height, lettering
+ * and weight, every code it spells spelled again, its letters one bit in `inks`. What a family asks for where a text
+ * sits on a colour its set's own ink does not read on, decision 53: the copy is one bit, as every set the blending
+ * starts from is, so the blending smooths it against the colour under it as it smooths any set, and its ink is a set's
+ * ink the character map reads a blended letter with. `faces` is one per set in table order, as the blending takes them;
+ * the copy's face is appended. Refuses a set the configuration does not carry or `faces` does not letter.
+ */
+export function withLetteredCopy(
+  c: Container,
+  faces: readonly SetFace[],
+  like: number,
+  inks: LetterInks,
+): { container: Container; faces: SetFace[]; set: number } {
+
+  const map = characterMap(c);
+  const sets = fontSets(c) ?? [];
+  const set = sets[like];
+  const own = faces[like];
+
+  if (map === undefined || set === undefined || own === undefined) throw new FontTableError(`no lettered set ${like} to copy`);
+  if (sets.length !== faces.length) throw new FontTableError(`${sets.length} sets where ${faces.length} faces were given`);
+
+  const layout = takeApart(c);
+  const section = layout.sections[IMAGE_TABLE_SLOT];
+  const table = section?.head[0];
+
+  if (section === undefined || table === undefined) throw new FontTableError('base slot 7 is not taken apart');
+
+  const setPieces = [...table.refs].sort((a, b) => a.at - b.at).map((ref) => {
+    if (!('to' in ref) || ref.offset !== 0) throw new FontTableError('a font table entry does not name a set piece');
+    return ref.to;
+  });
+  const from = setPieces[like];
+
+  if (from === undefined) throw new FontTableError(`the font table names no piece for set ${like}`);
+
+  const face: SetFace = { ...own, inks };
+  const glyphs = new Map<string, ContainerPiece>();
+  const refs: PieceRef[] = from.refs.map((ref) => {
+    const code = set.first + (ref.at - 3) / 3;
+    const ch = map.codes.get(code);
+
+    if (ch === undefined) throw new FontTableError(`code ${code} of font set ${like} draws no character the map settles`);
+
+    // A code that spells a character an earlier code already does keeps a glyph of its own, as `withOxaniumFonts`
+    // gives it, since a set's glyphs are bounded by the next one's address.
+    const key = glyphs.has(ch) ? `${ch} again ${code}` : ch;
+    let piece = glyphs.get(key);
+
+    if (piece === undefined) {
+      const rows = letterRows(letterFaceOf(face), ch, face.lettering, inks, face.background);
+      piece = { bytes: encodeGlyph(rows[0]!.length, rows), refs: [], owner: 'slot-7-glyph' };
+      glyphs.set(key, piece);
+    }
+
+    return { at: ref.at, to: piece, offset: 0 };
+  });
+  const copy: ContainerPiece = { bytes: Uint8Array.from(from.bytes), refs, owner: from.owner ?? 'slot-7-set' };
+
+  // The table grows by one pointer, its count a little endian u16 as `fontSets` reads it.
+  const count = setPieces.length + 1;
+  const bytes = new Uint8Array(FONT_TABLE_COUNT_WIDTH + 3 * count);
+
+  bytes.set(new Writer(2).u16(count).bytes, 0);
+  table.bytes = bytes;
+  table.refs = [...setPieces, copy].map((to, k) => ({ at: FONT_TABLE_COUNT_WIDTH + 3 * k, to, offset: 0 }));
+  section.before = [...section.before, ...glyphs.values(), copy];
+
+  return {
+    container: layOutContainer(layout).container,
+    faces: [...faces, face],
+    set: sets.length,
+  };
+
 }
 
 /**

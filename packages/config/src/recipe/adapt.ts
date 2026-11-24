@@ -852,6 +852,11 @@ class Adapter {
           device: fate.id,
           command: item.command,
           ...(item.label === undefined ? {} : { label: item.label }),
+          // What it shows and what stands behind it go with it, decision 53; a model whose build draws neither has
+          // the check say so, as for any field its build does not read.
+          ...(item.icon === undefined ? {} : { icon: item.icon }),
+          ...(item.blank === undefined ? {} : { blank: item.blank }),
+          ...(item.circle === undefined ? {} : { circle: item.circle }),
         },
       });
 

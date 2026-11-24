@@ -54,6 +54,48 @@ export function contrastWithWhite(colour: string): number | undefined {
 }
 
 /**
+ * **The contrast of two colours**, the lighter's relative luminance plus 0.05 over the darker's plus 0.05: 1 to 1 for
+ * one colour against itself, 21 to 1 for white against black. Undefined where either is no `#rrggbb`.
+ */
+export function contrastOf(one: string, other: string): number | undefined {
+
+  const a = colourChannels(one);
+  const b = colourChannels(other);
+
+  if (a === undefined || b === undefined) return undefined;
+
+  const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+
+  return (lighter + 0.05) / (darker + 0.05);
+
+}
+
+/**
+ * **The ink that reads on a background**: of the inks offered, the one whose contrast with `background` is highest, the
+ * first of them where two are as high. What a build asks where it draws a word or an icon over a colour a person
+ * chose, so no colour needs an ink stated beside it: on a yellow a dark ink wins, on a deep blue a light one. Undefined
+ * where no ink is offered or a colour is no `#rrggbb`.
+ *
+ * @privateRemarks
+ * decision 53.
+ */
+export function inkOn(background: string, inks: readonly string[]): string | undefined {
+
+  let best: { ink: string; contrast: number } | undefined;
+
+  for (const ink of inks) {
+    const contrast = contrastOf(ink, background);
+
+    if (contrast === undefined) return undefined;
+
+    if (best === undefined || contrast > best.contrast) best = { ink, contrast };
+  }
+
+  return best?.ink;
+
+}
+
+/**
  * **Whether white text reads on a background of this colour**: its contrast with white is at least `least`, which is
  * `WHITE_TEXT_CONTRAST` where none is given. False for a text that is no `#rrggbb`. What an application asks while a
  * person picks a colour, with the least contrast the model's capabilities state, so the picker says no before the

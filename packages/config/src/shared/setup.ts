@@ -7,7 +7,7 @@
  * activity keys and the delays.
  */
 import {
-  activityEntryLabel, type BuildRefusal, deviceEntryLabel, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeSending, type RecipeSequenceStep,
+  activityEntryLabel, type BuildRefusal, deviceEntryLabel, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeScreenCommand, type RecipeSending, type RecipeSequenceStep,
   type RecipeTarget, recipeTarget, recipeToBuild, SENDING_VALUES, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
 import { buildsActivitySteps, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
@@ -18,7 +18,7 @@ import { roundTrip } from '../container/emit.ts';
 import { ACTION_QUEUE_INSTRUCTIONS, assertQueueFits, QueueError } from '../container/queue.ts';
 import type { BlendedSet } from '../drawing/blending.ts';
 import { assertStateTableConsistent } from '../container/sections.ts';
-import type { ActivityStart, CommonChoices, ComposedDeviceNote, Family, ListBody, SendShape } from '../families/family.ts';
+import type { ActivityStart, CommonChoices, ComposedDeviceNote, Family, ListBody, ScreenEntriesStated, SendShape } from '../families/family.ts';
 import { parse, type Container } from '../container/gspm.ts';
 import { layOutContainer, takeApart } from '../assembly/frame.ts';
 import { composedIntoBody, loosen, placePieces } from '../assembly/placer.ts';
@@ -1443,6 +1443,25 @@ function catalogueTypes(setup: Recipe, archive: CatalogueSource | undefined): (n
   return (name) => (name === undefined ? undefined : types.get(name));
 }
 
+/**
+ * **The screen entries a setup states, for the family's look**, `ScreenEntriesStated`, decision 53: each device's own
+ * screen where the setup states one, and each activity's working screen, a sequence's entry left undefined, by name and
+ * in order, as the composers lay their pads. Read by the look and by nothing that composes, so it is generic.
+ */
+function screenEntriesOf(setup: Recipe): ScreenEntriesStated {
+
+  const devices = new Map(setup.devices.flatMap((device): [string, readonly RecipeScreenCommand[]][] => (device.screen === undefined
+    ? []
+    : [[device.name, device.screen]])));
+  const activities = new Map(setup.activities.map((activity): [string, readonly (RecipeScreenCommand | undefined)[]] => [
+    activity.name,
+    (activity.screen ?? []).map((item) => ('device' in item ? item : undefined)),
+  ]));
+
+  return { devices, activities };
+
+}
+
 export interface ComposedSetup {
   bytes: Uint8Array;
   container: Container;
@@ -1529,7 +1548,7 @@ export function composeSetup(setup: Recipe, options: AssembleOptions): ComposedS
   }
   let blended: readonly BlendedSet[] = [];
   if (look !== undefined && faces !== undefined) {
-    const looked = look.look(c, faces, choices, catalogueTypes(setup, options.archive));
+    const looked = look.look(c, faces, choices, catalogueTypes(setup, options.archive), screenEntriesOf(setup));
     c = looked.container;
     blended = looked.blended;
     note('look');

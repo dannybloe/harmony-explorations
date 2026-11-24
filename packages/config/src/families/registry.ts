@@ -132,6 +132,32 @@ export function buildsActivityScreenLabels(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe draws a screen entry showing an icon, or nothing, in place of its text, version
+ * 2's `RecipeScreenCommand.icon` and `blank`: a compiled family's where it states so, `Family.buildsScreenIcons`, the
+ * Harmony One's, and no document family's, since a Harmony Touch's screens are its documents' matter, decision 53. The
+ * one place the question is answered, so the reader's table of who reads what and every build's guard over it cannot
+ * come apart.
+ *
+ * @privateRemarks
+ * decision 53.
+ */
+export function buildsScreenIcons(family: AnyFamily): boolean {
+  return family.kind === 'compiled' && family.buildsScreenIcons === true;
+}
+
+/**
+ * Whether a family's build from a recipe draws a colour circle behind a screen entry, version 2's
+ * `RecipeScreenCommand.circle`: a compiled family's where it states so, `Family.buildsScreenCircles`, the Harmony One's,
+ * and no document family's, as `buildsScreenIcons`.
+ *
+ * @privateRemarks
+ * decision 53.
+ */
+export function buildsScreenCircles(family: AnyFamily): boolean {
+  return family.kind === 'compiled' && family.buildsScreenCircles === true;
+}
+
+/**
  * Whether a family's build from a recipe builds `value` of a person's tuning of how one command is sent, version 2's
  * `RecipeSending`: a compiled family's where it states the value, `Family.buildsSending`, and no document family's,
  * since the Harmony Touch's composer writes nothing of how one command is sent. The one place the question is answered,

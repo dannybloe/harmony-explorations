@@ -552,7 +552,8 @@ function setScreen(document: Recipe, owner: Owner, items: readonly ScreenItem[] 
 
 Say what an owner's screen shows, the list whole and in order; `'default'` gives it back to what the
 family derives. An entry is a device's command, any device of the document as device mode sends to any, with a
-label of its own or the command's; or, on an activity's screen, one of its own sequences by its id. An empty list is
+label of its own or the command's, or an icon or nothing in its place, and a colour circle behind it or none, decision
+53; or, on an activity's screen, one of its own sequences by its id. An empty list is
 a screen a person emptied, which is not the default.
 
 Refused: a screen on a model that has none, `not-on-this-model`; a sequence on a device's screen, since a device has
@@ -1088,13 +1089,25 @@ Uses [`recipe.DeviceId`](#recipedeviceid), [`recipe.ActivityId`](#recipeactivity
 
 ```ts
 type ScreenItem =
-  | { readonly label?: string; readonly device: DeviceId; readonly command: string }
+  | {
+    readonly label?: string;
+    readonly icon?: string;
+    readonly blank?: true;
+    readonly circle?: string | false;
+    readonly device: DeviceId;
+    readonly command: string;
+  }
   | { readonly label?: string; readonly sequence: SequenceId }
   | { readonly label: string; readonly page: readonly ScreenItem[] };
 ```
 
 One item of an owner's screen, in the order a person put them; the toolkit pages them by the model's screen. A label left out is the command's or the sequence's own. An item with `page` opens a page of the items
 given, with a way back.
+
+**A command's item shows a text, an icon or nothing, and a circle may stand behind it**, decision 53, as
+[`RecipeScreenCommand`](config.md#recipescreencommand) states them: `label` the text, `icon` an icon by its name in Material Design Icons, `blank`
+nothing, one of the three; `circle` a colour key's colour by its name or a `#rrggbb`, and `false` for none. Each left
+out is its default, [`screenEntryLook`](config.md#screenentrylook).
 
 Uses [`recipe.DeviceId`](#recipedeviceid), [`recipe.SequenceId`](#recipesequenceid).
 
@@ -1407,8 +1420,19 @@ Uses [`recipe.Owner`](#recipeowner), [`recipe.ScreenEntryAnswer`](#recipescreene
 
 ```ts
 type ScreenEntryAnswer =
-  /** A device's command, labelled with its own name where no label is given. */
-  | { readonly device: DeviceId; readonly command: string; readonly label?: string; readonly isDefault: boolean }
+  /**
+   * A device's command, labelled with its own name where no label is given, with what it shows and what stands behind
+   * it where the document states them, decision 53.
+   */
+  | {
+    readonly device: DeviceId;
+    readonly command: string;
+    readonly label?: string;
+    readonly icon?: string;
+    readonly blank?: true;
+    readonly circle?: string | false;
+    readonly isDefault: boolean;
+  }
   /** One of the activity's sequences, by its name, with its id where it has one. */
   | { readonly sequence: string; readonly id?: SequenceId; readonly label?: string; readonly isDefault: boolean }
   /** An entry the remote acts on itself and that sends nothing, such as one opening the number pad, by the family's name for it. */

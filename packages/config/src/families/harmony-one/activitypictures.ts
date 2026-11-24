@@ -163,10 +163,16 @@ export const ACTIVITY_ROW_FACE = 'One15';
  * The weight a text on one of our boxes is lettered in when the blending step smooths it, `WeightFor`: the
  * labels on the activity, the device and, since `pictures.ts` draws the settings screens' buttons,
  * the settings boxes in `labelWeight`, lighter than their face's own, and every other text in its set's weight.
- * Read off the colour under the text, which on a box of ours is its fill.
+ * Read off the colour under the text, which on a box of ours is its fill, and on a circle behind a screen entry's text,
+ * `circles`, RGB565, the circle's colour, decision 53, so a word on a circle is lettered as a word on a box.
  */
-export function oneLabelWeight(choices: OneChoices): WeightFor {
-  const fills = new Set([colour565(choices.activityBox.fill), colour565(choices.deviceBox.fill), colour565(choices.settingsBox.fill)]);
+export function oneLabelWeight(choices: OneChoices, circles: readonly number[] = []): WeightFor {
+  const fills = new Set([
+    colour565(choices.activityBox.fill),
+    colour565(choices.deviceBox.fill),
+    colour565(choices.settingsBox.fill),
+    ...circles,
+  ]);
   return (_face, background) => (fills.has(background) ? choices.labelWeight : undefined);
 }
 
