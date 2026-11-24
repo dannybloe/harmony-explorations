@@ -274,7 +274,7 @@ Uses [`Recipe`](#recipe), [`RecipeTarget`](#recipetarget-type).
 const SCREEN_COLOUR_KEYS = ['red', 'green', 'yellow', 'blue'] as const
 ```
 
-**The colour keys a screen entry may be, by the word a catalogue names each command**, decision 53: what a colour
+**The colour keys a screen entry may be, by the word a catalogue names each command**: what a colour
 circle behind an entry may be named by, and the commands whose entry is its circle with its word on it unless the
 document says otherwise. A family shades each as its own screens draw that key, `OneChoices.colourButtons` on the
 Harmony One.
@@ -285,7 +285,7 @@ Harmony One.
 const SCREEN_SYMBOL_KEYS: Readonly<Record<string, string>>
 ```
 
-**The symbol keys a screen entry may be, and the icon each shows**, decision 53: the four symbols of a games
+**The symbol keys a screen entry may be, and the icon each shows**: the four symbols of a games
 console's pad, by the word a catalogue names each command, each with the icon of Material Design Icons that is its
 symbol. An entry of one shows its symbol, with no word and no circle, unless the document says otherwise.
 
@@ -308,7 +308,7 @@ interface ScreenEntryLook {
 }
 ```
 
-**What a screen entry shows and what stands behind it, its defaults filled in**, decision 53: `shows` the text, the
+**What a screen entry shows and what stands behind it, its defaults filled in**: `shows` the text, the
 icon by its name, or nothing; `circle` a colour key by name or a `#rrggbb`, absent for none. `label` is the text a
 build draws where the entry shows one, the label its own or its device's screen gives, `activityEntryLabel`.
 
@@ -321,7 +321,7 @@ function screenEntryLook(
 ): ScreenEntryLook
 ```
 
-**An entry's look with its defaults filled in**, the one reading of the four members, decision 53: what it states,
+**An entry's look with its defaults filled in**, the one reading of the four members: what it states,
 and where it states nothing, the default of the command it sends. **A colour key**, a command named as one of
 [`SCREEN_COLOUR_KEYS`](#screen_colour_keys) is, compared without case, is its circle with its word on it; **a symbol key**, one of
 [`SCREEN_SYMBOL_KEYS`](#screen_symbol_keys), its symbol with no word and no circle; every other entry its text with nothing behind it. What
@@ -3481,10 +3481,10 @@ interface RecipeScreenCommand {
 ```
 
 A command entry of a screen list: a device's command, by the device's name and the command's, and in version 2 what
-the entry shows and what stands behind it, two separate things, decision 53.
+the entry shows and what stands behind it, two separate things.
 
 * **What it shows**: a text, `label`, absent for the label its device's own screen gives the command or the command's
-  own name; an icon, `icon`, by its name in Material Design Icons as an activity's icon is named, decision 49; or
+  own name; an icon, `icon`, by its name in Material Design Icons as an activity's icon is named; or
   nothing, `blank`. One of the three: a text and an icon together, or either beside `blank`, is what the check lists
   and a build refuses, since an entry on a Harmony One's screen has no room for both.
 * **What stands behind it**: a colour circle, `circle`, one of the four colour keys' colours by its name, which each
@@ -4770,13 +4770,13 @@ interface TakeoverScreenEntry {
   /** What a press of it runs, in order: one code for a command, several codes and their pauses for a sequence. */
   readonly steps: readonly TakeoverStep[];
   /**
-   * The colour its picture shows behind it, where the remote's family reads pictures, decision 53: a colour key by its
-   * name, `SCREEN_COLOUR_KEYS`, another as `#rrggbb`, and `false` for none; absent where the family reads none.
+   * The colour its picture shows behind it, where the remote's family reads pictures: a colour key by its name,
+   * `SCREEN_COLOUR_KEYS`, another as `#rrggbb`, and `false` for none; absent where the family reads none.
    */
   readonly circle?: string | false;
   /**
    * The symbol its picture shows in place of a word, by the icon that stands for it, `SCREEN_SYMBOL_KEYS`, where the
-   * family's reader recognises one, decision 53.
+   * family's reader recognises one.
    */
   readonly icon?: string;
 }

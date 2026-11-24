@@ -22,6 +22,9 @@
  * left out; and an activity's attention mark is a read part whose documents are the reference's, since a mark is a
  * note to a person and changes nothing built, `sameDocuments`.
  *
+ * What an activity's screen entry shows in place of its text, an icon or nothing, and a colour circle behind it, decision
+ * 53, are parts no build of a Harmony Touch reads, its screens being its documents' matter: each is refused as not built.
+ *
  * **Walked from the table.** Every row of `VERSION_TWO` has a case, and every case names a row, so a row added to the
  * table fails here until it has one. A device's timing and power are read member by member, so the members the table
  * marks read are found by asking the table of each member alone and must be exactly the members with a read case; a
@@ -181,6 +184,11 @@ const CASES: Case[] = [
     change: (d) => { activity(d, 'Listen to Music').sequences = [{ id: 's9', name: 'Q', steps: [{ device: 'Plex', command: 'Info' }] }]; },
   },
   { row: 'activity screen label', label: 'a label on a screen entry', expect: 'read', where: 'the activity Watch TV\'s screen item 1\'s label', change: (d) => { activity(d, 'Watch TV').screen[0].label = 'Zzz'; } },
+  // What an entry shows in place of its text and the circle behind it: a Harmony Touch's screens are its documents'
+  // matter, so its build draws neither and refuses each as not built.
+  { row: 'activity screen shows', label: 'an icon in place of a screen entry\'s text', expect: 'not read', where: 'the activity Watch TV\'s screen item 1\'s icon', change: (d) => { activity(d, 'Watch TV').screen[0].icon = 'home'; } },
+  { row: 'activity screen shows', label: 'a screen entry showing nothing', expect: 'not read', where: 'the activity Watch TV\'s screen item 1 showing nothing', change: (d) => { activity(d, 'Watch TV').screen[0].blank = true; } },
+  { row: 'activity screen circle', label: 'a colour circle behind a screen entry', expect: 'not read', where: 'the activity Watch TV\'s screen item 1\'s circle', change: (d) => { activity(d, 'Watch TV').screen[0].circle = 'red'; } },
   {
     row: 'activity screen sequence', label: 'a screen entry running a sequence', expect: 'read', where: 'the activity Listen to Music\'s screen item 1, the sequence Q',
     change: (d) => { const a = activity(d, 'Listen to Music'); a.sequences = [{ id: 's9', name: 'Q', steps: [{ device: 'Plex', command: 'Info' }] }]; a.screen = [{ sequence: 'Q' }]; },
@@ -211,7 +219,7 @@ test('every row of the table has a case and every case names a row, and the memb
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
   const counts = ['read', 'not read', 'none']
     .map((expect) => CASES.filter((one) => one.expect === expect).length);
-  assert.deepEqual(counts, [24, 16, 3]);
+  assert.deepEqual(counts, [24, 19, 3]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -240,5 +248,5 @@ test('a field the table says the Harmony Touch reads changes its six documents, 
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [24, 16, 3]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [24, 19, 3]);
 });

@@ -151,8 +151,11 @@ export interface DeviceScreenItem {
   /** The label's lines as drawn, where a family breaks a name over lines by a rule `drawsName` reapplies. */
   readonly lines?: readonly string[];
   /**
-   * The colour behind it that a family's reader recognises, decision 53: a colour key by its name, another as
-   * `#rrggbb`, and `false` for none; absent on a family whose reader looks at no picture.
+   * The colour behind it that a family's reader recognises: a colour key by its name, another as `#rrggbb`, and
+   * `false` for none; absent on a family whose reader looks at no picture.
+   *
+   * @privateRemarks
+   * decision 53.
    */
   readonly circle?: string | false;
   /** The symbol it shows in place of a word, by the icon that stands for it, `SCREEN_SYMBOL_KEYS`, where a reader recognises one. */

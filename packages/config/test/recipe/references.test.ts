@@ -13,7 +13,10 @@
  * it, when the lab is there: the build stamped as its write stamped it is that file byte for byte. Every one ran before
  * a build carried our record, decision 48, so that test builds with the record left out, and the fingerprints of the
  * compiled families' references are of the build with it, which no remote has run. The Harmony Touch's documents carry
- * none, so its fingerprint did not move. Measured on
+ * none, so its fingerprint did not move. The Harmony One's test setup ran before decision 53 too, when a colour key's
+ * entry was drawn as its circle alone, where the build now puts the key's word on it by default; so that test states
+ * the setup's sixteen colour key entries as showing nothing, `COLOUR_KEYS_AS_RUN`, the look the remote ran, and the
+ * build is the bench file again. Measured on
  * 9 November 2026: the Harmony One's empty and test setup, the Harmony 600's empty and five devices, the Harmony 700's
  * test setup in the bench test colours, and the Harmony 350's test setup, which the Harmony 300 ran too. The Harmony
  * 650's two, the Harmony 700's empty and the Harmony 350's empty differ from what their remotes ran only by fixes made
@@ -35,7 +38,9 @@ import { fileURLToPath } from 'node:url';
 
 import { LAB, skipWithoutLab, slow } from '@freeharmony-sdk/lab';
 import '../../src/support/resources.node.ts';
-import { buildFromRecipe, builtDigest, parse, saveEdits, unstatedChoices, type Built } from '../../src/node.ts';
+import {
+  buildFromRecipe, builtDigest, parse, recipe, SCREEN_COLOUR_KEYS, saveEdits, unstatedChoices, type Built, type Recipe,
+} from '../../src/node.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
@@ -97,6 +102,40 @@ test('the control: a reference built with another stamp has another fingerprint,
   assert.equal(builtDigest(build(recipeOf(r.name), r.builtAt)), r.sha256);
 });
 
+/**
+ * The references a remote ran before decision 53 whose screens hold a colour key, each drawn then as its circle alone:
+ * the recipe with every screen that holds one stated whole, as the toolkit answers it, those entries showing nothing,
+ * `blank`, their circle left to its default, and every other entry as the toolkit gives it. Sixteen on the test setup.
+ */
+const COLOUR_KEYS_AS_RUN: Readonly<Record<string, number>> = { 'one-test': 16 };
+
+/** `json` read through the toolkit with its colour keys' entries stated as showing nothing, and how many were. */
+function colourKeysBlank(json: unknown): { document: Recipe; blank: number } {
+  let document = recipe.open(json);
+  const colourKeys = new Set<string>(SCREEN_COLOUR_KEYS);
+  const isColourKey = (item: recipe.ScreenEntryAnswer): boolean => 'device' in item && colourKeys.has(item.command.toLowerCase());
+  const owners: recipe.Owner[] = [
+    ...recipe.devices(document).map((one) => ({ device: one.id })),
+    ...recipe.activities(document).map((one) => ({ activity: one.id })),
+  ];
+  let blank = 0;
+  for (const owner of owners) {
+    const answer = recipe.screen(document, owner);
+    if (!answer.items.some(isColourKey)) continue;
+    const items = answer.items.map((item): recipe.ScreenItem => {
+      assert.ok('device' in item, 'a screen holding a colour key holds commands alone');
+      const { isDefault: _default, label, ...entry } = item;
+      if (isColourKey(item)) {
+        blank += 1;
+        return { ...entry, blank: true };
+      }
+      return label === undefined ? entry : { ...entry, label };
+    });
+    document = recipe.setScreen(document, owner, items).document;
+  }
+  return { document, blank };
+}
+
 test('the references a remote ran are its bench files byte for byte, stamped as their writes stamped them', slow(skipWithoutLab()), () => {
   proves(4, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it']);
   proves(4, ['harmony-600'], ['docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit']);
@@ -115,13 +154,27 @@ test('the references a remote ran are its bench files byte for byte, stamped as 
     // Our record left out, decision 48: every one of these ran before a build carried one. That the build with the
     // record is this build and the record and nothing else is `withOurRecord`'s claim, held in `ourrecord.test.ts`
     // beside the build's own tests, and the fingerprint above is of the build with it.
-    const built = buildFromRecipe(recipeOf(r.name), { builtAt: r.builtAt, account: ACCOUNT as never, record: false });
+    let document: unknown = recipeOf(r.name);
+    const asRun = COLOUR_KEYS_AS_RUN[r.name];
+    if (asRun !== undefined) {
+      const stated = colourKeysBlank(document);
+      assert.equal(stated.blank, asRun, `${r.name}'s colour key entries`);
+      document = stated.document;
+    }
+    const built = buildFromRecipe(document, { builtAt: r.builtAt, account: ACCOUNT as never, record: false });
     assert.equal(built.kind, 'configuration');
     const bytes = (built as { bytes: Uint8Array }).bytes;
     // The configuration writer stamps the moment of the write; the file family's writes nothing over the build.
     const written = r.stampedAt === undefined ? bytes : saveEdits(parse(bytes), [], r.stampedAt).bytes;
     const bench = join(LAB!, r.benchFile!);
     assert.ok(existsSync(bench), `${r.name}: ${r.benchFile} is in the lab`);
-    assert.deepEqual(written, new Uint8Array(readFileSync(bench)), `${r.name} against ${r.benchFile}`);
+    // Compared as a length and a count of differing bytes: a deep comparison of two files near a megabyte that differ
+    // builds its message from a diff of both, which runs the test process out of memory, past seven gigabytes, and
+    // has it killed with nothing reported.
+    const onFile = new Uint8Array(readFileSync(bench));
+    assert.equal(written.length, onFile.length, `${r.name} against ${r.benchFile}: its length`);
+    let differing = 0;
+    for (let i = 0; i < written.length; i += 1) if (written[i] !== onFile[i]) differing += 1;
+    assert.equal(differing, 0, `${r.name} against ${r.benchFile}: bytes differing`);
   }
 });

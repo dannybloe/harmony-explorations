@@ -222,19 +222,23 @@ test('without key choices the test setup builds to the fingerprint its reference
 });
 
 /**
- * The fingerprints of the two builds with choices, as the code before the recipe named keys by word built them from
- * the same choices named by scan (3, 10 and 9), at `BUILT_AT`: measured once, before the change, and recorded here.
+ * The fingerprints of the two builds with choices, at `BUILT_AT`. Until decision 53 they were the fingerprints the code
+ * before the recipe named keys by word built from the same choices named by scan (3, 10 and 9), measured once before
+ * that change, `f582e992...` and `0918cc90...`. Decision 53 put a colour key's word on its circle by default, where the
+ * test setup drew the circle alone, and moved both: measured once when they were repinned, the same two documents with
+ * their sixteen colour key entries stated as showing nothing build to those two by scan fingerprints again, 905173
+ * bytes each, so the word for a key still builds what its scan built and decision 53's default is the whole difference.
  */
-const BY_SCAN_SHA256 = {
-  chosen: 'f582e99220d2c33b5cd33553d76688fb6377a498e2872f035db564d0bb8dc77b',
-  nothing: '0918cc90915e75e706f6fead7f66eb8eff43999bc8e08bd71429d8c6efd6ca34',
+const BY_WORD_SHA256 = {
+  chosen: 'b42a06b9e33e1e86b031dd7696a460644222c1649443c3e0a05bfb6c401695bb',
+  nothing: '089f42c8058de935d614883ee40b611a2ac87a482db15f8d95a6fe5213d777db',
 };
 const digestOf = (c: Container): string => builtDigest({ kind: 'configuration', model: 'Harmony One', skin: 54, bytes: c.blob, leftOut: [] });
 
-test('the choices named by word build to the fingerprints the same choices named by scan built to', slow(), () => {
+test('the choices named by word build to the fingerprints recorded for them, which with the colour keys drawn as before are the ones the same choices named by scan built to', slow(), () => {
   const { base, chosen, nothing } = built();
-  assert.equal(digestOf(chosen), BY_SCAN_SHA256.chosen);
-  assert.equal(digestOf(nothing), BY_SCAN_SHA256.nothing);
+  assert.equal(digestOf(chosen), BY_WORD_SHA256.chosen);
+  assert.equal(digestOf(nothing), BY_WORD_SHA256.nothing);
   // The control: the three builds are three files, so a fingerprint here tells a choice from no choice.
   assert.equal(new Set([digestOf(base), digestOf(chosen), digestOf(nothing)]).size, 3);
 });

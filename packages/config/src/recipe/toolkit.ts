@@ -500,7 +500,7 @@ export type KeyAction =
  * One item of an owner's screen, in the order a person put them; the toolkit pages them by the model's screen. A label left out is the command's or the sequence's own. An item with `page` opens a page of the items
  * given, with a way back.
  *
- * **A command's item shows a text, an icon or nothing, and a circle may stand behind it**, decision 53, as
+ * **A command's item shows a text, an icon or nothing, and a circle may stand behind it**, as
  * `RecipeScreenCommand` states them: `label` the text, `icon` an icon by its name in Material Design Icons, `blank`
  * nothing, one of the three; `circle` a colour key's colour by its name or a `#rrggbb`, and `false` for none. Each left
  * out is its default, `screenEntryLook`.
@@ -837,7 +837,10 @@ export interface KeyAnswer {
 export type ScreenEntryAnswer =
   /**
    * A device's command, labelled with its own name where no label is given, with what it shows and what stands behind
-   * it where the document states them, decision 53.
+   * it where the document states them.
+   *
+   * @privateRemarks
+   * decision 53.
    */
   | {
     readonly device: DeviceId;

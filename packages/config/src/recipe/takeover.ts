@@ -333,8 +333,8 @@ export interface TakeoverScreenEntry {
   /** What a press of it runs, in order: one code for a command, several codes and their pauses for a sequence. */
   readonly steps: readonly TakeoverStep[];
   /**
-   * The colour its picture shows behind it, where the remote's family reads pictures, decision 53: a colour key by its
-   * name, `SCREEN_COLOUR_KEYS`, another as `#rrggbb`, and `false` for none; absent where the family reads none.
+   * The colour its picture shows behind it, where the remote's family reads pictures: a colour key by its name,
+   * `SCREEN_COLOUR_KEYS`, another as `#rrggbb`, and `false` for none; absent where the family reads none.
    *
    * @privateRemarks
    * R34; R35; decision 53.
@@ -342,7 +342,7 @@ export interface TakeoverScreenEntry {
   readonly circle?: string | false;
   /**
    * The symbol its picture shows in place of a word, by the icon that stands for it, `SCREEN_SYMBOL_KEYS`, where the
-   * family's reader recognises one, decision 53.
+   * family's reader recognises one.
    *
    * @privateRemarks
    * R34; R35; decision 53.

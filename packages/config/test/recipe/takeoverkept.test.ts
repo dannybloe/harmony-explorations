@@ -571,6 +571,13 @@ test('Logitech\'s compile of a Harmony 700 taken over with its Blu-ray player ch
  * `composecatalogue.ts`: Logitech's compiles send the plain command on a device mode's power key, and compiles of two
  * Harmony 700s whose devices are switched on by their power command and one more send it alone on the command's pad
  * and on an activity's entry naming it, where running the power action there would send both.
+ *
+ * **What the compiles showed.** Three Harmony 700 compiles of Logitech's, two of them of one remote, each taken over
+ * and read by the takeover's reader of a device's power lists, its own screen and an activity's screen: on two devices,
+ * a video recorder switched on by its power toggle and then its TV/VCR command, and a television by its power on and
+ * then its TV command, the device's power on list calls two send lists, and the screen entry of each of the two
+ * commands, and an activity's entry naming the first, calls that command's own send list alone. This test holds the
+ * build to the same: a document stating such steps switches the device on by both and its pad sends the one.
  */
 test('a device whose power on a document states as two commands is switched on by both, while its power command\'s pad sends that command alone', () => {
 

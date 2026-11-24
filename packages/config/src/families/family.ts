@@ -377,10 +377,13 @@ export interface FamilyFonts {
 export type WithChoices<Options, Choices> = Options & { readonly choices?: Choices };
 
 /**
- * **The screen entries a setup states, for a family's look to draw**, decision 53: what each entry shows and what
- * stands behind it, which the composers do not carry since they lay out a text. Per device by its name, its own screen
- * as stated, in order, absent where the setup states none; per activity by its name, each entry of its working screen in
- * order, a command entry or undefined for a sequence. `composeSetup` gathers it, `screenEntriesOf`.
+ * **The screen entries a setup states, for a family's look to draw**: what each entry shows and what stands behind
+ * it, which the composers do not carry since they lay out a text. Per device by its name, its own screen as stated, in
+ * order, absent where the setup states none; per activity by its name, each entry of its working screen in order, a
+ * command entry or undefined for a sequence. `composeSetup` gathers it, `screenEntriesOf`.
+ *
+ * @privateRemarks
+ * decision 53.
  */
 export interface ScreenEntriesStated {
   readonly devices: ReadonlyMap<string, readonly RecipeScreenCommand[]>;
@@ -489,8 +492,8 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
   readonly buildsActivityScreenLabels?: true;
   /**
    * **Whether the family's build from a recipe draws a screen entry showing an icon, or nothing, in place of its text**,
-   * version 2's `RecipeScreenCommand.icon` and `blank`, on a device's screen and an activity's, decision 53. True on the
-   * Harmony One's, whose look draws the icon on the entry's pad and takes its text off, `withScreenEntryLooks`. Absent
+   * version 2's `RecipeScreenCommand.icon` and `blank`, on a device's screen and an activity's. True on the Harmony
+   * One's, whose look draws the icon on the entry's pad and takes its text off, `withScreenEntryLooks`. Absent
    * where the build draws a text alone, the Harmony 600, 650 and 700's, and then every route refuses a document stating
    * one as not built, `VERSION_TWO`; a default the family cannot draw, a symbol key's symbol, is no statement, and its
    * build draws the text. The question is the registry's, `buildsScreenIcons`.
@@ -501,7 +504,7 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
   readonly buildsScreenIcons?: true;
   /**
    * **Whether the family's build from a recipe draws a colour circle behind a screen entry**, version 2's
-   * `RecipeScreenCommand.circle`, decision 53, with the ink of its text or icon chosen to read on the circle's colour.
+   * `RecipeScreenCommand.circle`, with the ink of its text or icon chosen to read on the circle's colour.
    * True on the Harmony One's. Absent where the build draws none, the Harmony 600, 650 and 700's, and then every route
    * refuses a document stating one as not built, `VERSION_TWO`. The question is the registry's, `buildsScreenCircles`.
    *

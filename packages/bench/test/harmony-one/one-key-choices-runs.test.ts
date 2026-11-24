@@ -88,6 +88,13 @@
  * rebuild equalling the remote's bytes is then also the evidence that a key named by word builds what the same key
  * named by scan built.
  *
+ * **It also states its colour keys' look as one choice, which no family makes since decision 53.** The file says
+ * `colourButtonLabels` false, every colour key's screen entry drawn as its circle alone with no word; a document says
+ * that per entry today, a colour key's entry showing nothing with its circle left to its default, where the default
+ * puts the word on the circle. So the rebuild states each screen that holds a colour key whole, its sixteen colour key
+ * entries showing nothing, and the rebuild equalling the remote's bytes is also the evidence that the per entry look
+ * draws what the one choice drew.
+ *
  * The reads are a remote's configuration: this file asserts equalities, counts and shapes and prints none of it.
  */
 import { test } from 'node:test';
@@ -96,7 +103,8 @@ import assert from 'node:assert/strict';
 // The Node entry, for what the core asks its loader for.
 import '@freeharmony-sdk/config/node';
 import {
-  activities, buildFromRecipe, chooseByModel, deviceModeMaps, devices, keyCodes, parse, readRecipe, type Container, type Recipe,
+  activities, buildFromRecipe, chooseByModel, deviceModeMaps, devices, keyCodes, parse, readRecipe, recipe, SCREEN_COLOUR_KEYS,
+  type Container, type Recipe,
 } from '@freeharmony-sdk/config';
 import { activityStartSteps } from '@freeharmony-sdk/config/internal';
 import * as lab from '@freeharmony-sdk/lab';
@@ -144,8 +152,11 @@ const documentByWord = (): Recipe => {
   }
 
   // The record predates the settings field, so its screen light, Assistant at start and tour stand among the choices;
-  // stated where a document states them today, in `settings` of version 2, with the values on file.
-  const { screenLightSeconds, startupAssistant, welcomeTour, ...look } = json.choices as Json;
+  // stated where a document states them today, in `settings` of version 2, with the values on file. It also predates
+  // the screen entry's look, decision 53, so it states the look of every colour key at once, `colourButtonLabels`,
+  // which no family makes now; `documentAsSynced` states the same per entry.
+  const { screenLightSeconds, startupAssistant, welcomeTour, colourButtonLabels, ...look } = json.choices as Json;
+  assert.equal(colourButtonLabels, false, 'the colour keys drawn as their circles alone, with no word');
   json.version = 2;
   json.choices = look;
   json.settings = {
@@ -155,6 +166,43 @@ const documentByWord = (): Recipe => {
   };
 
   return readRecipe(json);
+};
+
+/**
+ * The document by word with its colour keys stated as the record states them: `colourButtonLabels` false on file drew
+ * every colour key's entry as its circle alone, with no word, which a document says today per entry, each colour key's
+ * entry showing nothing, `blank`, with its circle left to its default. So each screen holding a colour key is stated
+ * whole, as the toolkit answers it, with those entries blank, and every other entry as the toolkit gives it. Sixteen
+ * entries, on every device and activity screen that holds one.
+ */
+const documentAsSynced = (): { document: Recipe; blank: number } => {
+  let document = documentByWord();
+  const colourKeys = new Set<string>(SCREEN_COLOUR_KEYS);
+  const isColourKey = (item: recipe.ScreenEntryAnswer): boolean => 'device' in item && colourKeys.has(item.command.toLowerCase());
+  const owners: recipe.Owner[] = [
+    ...recipe.devices(document).map((one) => ({ device: one.id })),
+    ...recipe.activities(document).map((one) => ({ activity: one.id })),
+  ];
+  let blank = 0;
+  for (const owner of owners) {
+    const answer = recipe.screen(document, owner);
+    if (!answer.items.some(isColourKey)) continue;
+    const items = answer.items.map((item): recipe.ScreenItem => {
+      if ('device' in item) {
+        const { isDefault: _default, label, ...entry } = item;
+        if (isColourKey(item)) {
+          blank += 1;
+          return { ...entry, blank: true };
+        }
+        return label === undefined ? entry : { ...entry, label };
+      }
+      assert.ok('sequence' in item, 'a screen of this document holds commands and sequences alone');
+      const { isDefault: _default, id, label, ...rest } = item;
+      return { sequence: id ?? rest.sequence, ...(label === undefined ? {} : { label }) };
+    });
+    document = recipe.setScreen(document, owner, items).document;
+  }
+  return { document, blank };
 };
 
 /** A code as `group.code`, the infrared group being the device's place in the configuration. */
@@ -250,8 +298,9 @@ const BUILT_AT = '2026-11-14T16:09:25';
 
 test('the document built at the moment the sync\'s journal states is what the remote held after it, byte for byte, and built a second later it is not',
   lab.needing(lab.skipUnless(DOCUMENT, WRITTEN), lab.slow()), () => {
-    // The document by word: its keys' scans on file turned into the family's words, as the test above holds.
-    const document = documentByWord();
+    // The document by word, as the test above holds, its colour keys stated per entry as the record states them.
+    const { document, blank } = documentAsSynced();
+    assert.equal(blank, 16);
     const after = lab.require_(WRITTEN);
     const differing = (builtAt: string): number => {
       // Our record left out: the sync ran before a build carried one, so the bytes the remote held have none.

@@ -124,7 +124,7 @@ const NEEDS_DONOR = { skip: skipUnless('harvest_one_two_devices').skip || skipWi
 // ---------------------------------------------------------------------------------------------------------
 // The composition.
 
-test('the One test setup composed onto the empty One is not lettered and draws no Logitech picture over, its letters the stated table\'s, and passes every check at 905173 bytes',
+test('the One test setup composed onto the empty One is not lettered and draws no Logitech picture over, its letters the stated table\'s, and passes every check at 959365 bytes',
      slow(NEEDS), () => {
   const out = composed();
   const c = out.container;
@@ -157,8 +157,11 @@ test('the One test setup composed onto the empty One is not lettered and draws n
   const cases = (role: 'devices' | 'devices unread'): number[] => valueMaps(c)![roles.records.get(role)!]!.entries.map(([key]) => key);
   assert.equal(cases('devices unread').length, 6);
   assert.deepEqual(cases('devices unread'), cases('devices'));
-  // 75300 bytes fewer than the same setup composed onto Logitech's compile of two devices, 980473, section 435.
-  assert.equal(c.blob.length, 905173);
+  // 75300 bytes fewer than the same setup composed onto Logitech's compile of two devices, 1034665, section 435.
+  // 959365 since decision 53, where it was 905173: 54192 bytes more, the same as onto Logitech's compile, since a
+  // colour key keeps its word on its circle, so the look's font table holds five sets more, the pad font in the dark
+  // ink and four copies blended against the four circles, and the sixteen words the circles used to cut are drawn.
+  assert.equal(c.blob.length, 959365);
 });
 
 test('a donor is ours where its font table is the stated one, the empty One unblended, and not a Logitech compile or the empty One blended',
