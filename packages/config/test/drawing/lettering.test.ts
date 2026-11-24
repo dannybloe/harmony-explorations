@@ -28,6 +28,7 @@ import {
   OXANIUM_WEIGHTS,
   drawnAs,
   drawsCharacter,
+  undrawnCharactersRefusal,
   inkOutsideCell,
   lettersOf,
   oxanium,
@@ -75,6 +76,21 @@ test('a text\'s letters beyond ASCII are those it holds that our faces draw, onc
   assert.deepEqual(lettersOf(['\u0110akovo', '\u00d0a\u00f0', '\u0111']), ['\u00d0', '\u00f0', '\u0111']);
   assert.equal(drawnAs('\u0110'), '\u00d0');
   assert.equal(drawnAs('\u00e9'), '\u00e9');
+});
+
+test('a text holding characters our faces do not draw is refused naming each once, in the order it holds them, and one they draw is not', () => {
+  assert.equal(undrawnCharactersRefusal('\u0174ow'), 'the letters its screens draw hold no \'\u0174\'');
+  // Two letters Oxanium lacks, Esperanto's c with a circumflex twice and Maltese's h with a stroke once, each named once.
+  assert.equal(
+    undrawnCharactersRefusal('\u0109e\u0127\u0109'),
+    'the letters its screens draw hold no \'\u0109\' and no \'\u0127\'',
+  );
+  // The control: printable ASCII, accented letters our faces draw, and the capital D with a stroke, drawn as the eth.
+  assert.equal(undrawnCharactersRefusal('Living Room TV'), undefined);
+  assert.equal(undrawnCharactersRefusal('T\u00e9l\u00e9 \u0141\u00f3d\u017a'), undefined);
+  assert.equal(undrawnCharactersRefusal('\u0110akovo'), undefined);
+  // And on every character the list says is lacking: each is refused, so none reaches a font.
+  for (const ch of OXANIUM_LACKS) assert.notEqual(undrawnCharactersRefusal(ch), undefined, ch);
 });
 
 test('every character we draw has ink in every face and weight, only the ASCII grave accent leaves its cell, and only the two capital Ds with a bar are drawn alike everywhere', () => {

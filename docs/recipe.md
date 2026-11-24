@@ -361,7 +361,9 @@ holding a control character, `deviceNameRefusal` and `activityNameRefusal`. **A 
 family by its builders' own judgement, `Family.nameRefusal`: on the Harmony One a device's name on a device list's row
 and an activity's on its start up title, on the Harmony 600, 650 and 700 a device's as its device mode label and an
 activity's as its activity menu row's label and on its start up screen, where only a title too wide for two lines is
-refused. Judging a name draws it, so through the main
+refused; on all four a name holding a character our faces do not draw is refused first, naming it,
+`undrawnCharactersRefusal`. The build of either family judges every name the same way before anything is composed,
+`drawnNameRefusal`, so it refuses in the words the check lists. Judging a name draws it, so through the main
 entry with no fonts supplied the check judges none and says so once, a note, `names-not-judged`. Every other place a family draws a name is not judged yet, and a family stating no
 judgement, the Harmony 300 and 350's and the Harmony Touch's, whose builds were not seen to refuse a name, says
 nothing. **What the build refuses that only the person can settle** is listed as an error at its place, in the
@@ -369,10 +371,15 @@ build's words, asked of the model's family by the rules its build refuses by, `F
 the build reads: favourite channels on the Harmony One, 600, 650, 700 and Touch, whose builds write none
 (`not-on-this-model`); on the Harmony One, 600, 650 and 700 a document whose drawn texts, `drawnTexts`, hold more
 than 32 letters beyond ASCII, which no configuration has codes for, named on the document, while no name or label is
-judged
-(`not-on-this-model`); on the Harmony 600, 650 and 700 an activity's screen entry whose label an activity's corner
-cannot draw on two lines, which it never cuts short, and on the Harmony One one whose label a pad cannot draw, a letter
-our faces lack among them (`not-on-this-model`); on the Harmony Touch an activity opening on favourites it does not
+judged against a configuration
+(`not-on-this-model`); on the same four a label of a device's own page holding a character our faces do not draw, and
+on the Harmony One one a pad cannot draw, of more lines than a pad holds or with a leading, trailing or double space,
+at the entry of its stated screen or, where it states none, at the command whose name the page draws,
+`devicePageLabelRefusals` (`not-on-this-model`), while a word too wide for its place is cut short with `..` on all four
+and not refused; on the Harmony 600, 650 and 700 an activity's screen entry whose label an activity's corner
+cannot draw on two lines, which it never cuts short, on the Harmony One one whose label a pad cannot draw, and on all
+four one whose label or sequence name holds a character our faces do not draw, judged whatever else the document holds
+(`not-on-this-model`); on the Harmony Touch an activity opening on favourites it does not
 show (`invalid`), which a removal of the device it changed channels with settles itself; and on the Harmony 300 and 350 a device with no device key, a place that is none, two devices
 on one press of one key, a device on a long press with no device on the short press of its key, and Watch TV with no
 device or two changing channels (`invalid`), and favourite channels more than the printing's keypad has keys for, a

@@ -152,6 +152,27 @@ export function drawsCharacter(ch: string): boolean {
 }
 
 /**
+ * **Why a screen cannot draw `text` whatever its width**: the characters of it our faces do not draw, `drawsCharacter`,
+ * each named once in the order the text holds them, or undefined where every one is drawn. A table spells only
+ * characters our faces draw, so a text holding another would otherwise meet the speller's refusal in terms of a font
+ * number, or on the Harmony 600, 650 and 700's device pages lose the character without a word, `compiledDeviceModePages`;
+ * this says it in the person's terms, before any font is asked. The same on every family that draws our letters, the
+ * Harmony One and the Harmony 600, 650 and 700, since their faces are one catalogue, `OXANIUM_FACE_SPECS`.
+ *
+ * @privateRemarks
+ * decision 49.
+ */
+export function undrawnCharactersRefusal(text: string): string | undefined {
+
+  const undrawn = [...new Set([...text].filter((ch) => !drawsCharacter(drawnAs(ch))))];
+
+  if (undrawn.length === 0) return undefined;
+
+  return `the letters its screens draw hold ${undrawn.map((ch) => `no '${ch}'`).join(' and ')}`;
+
+}
+
+/**
  * **The letters beyond ASCII a table has to spell for `texts`**: every character of them our faces draw and printable
  * ASCII does not hold, as the one it is drawn as, `drawnAs`, once each, in code point order, so the same texts give the same table whatever order they come
  * in. A character no face draws is not among them, and the speller refuses the text that holds it, naming it.

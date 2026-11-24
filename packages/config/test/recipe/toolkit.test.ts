@@ -1110,18 +1110,15 @@ test('check lists a name the build cannot draw, by the family\'s own judgement, 
   // on both screen families, `drawnLetters`.
   assert.deepEqual(named('h650-test', 'Télé', 'Ça va'), []);
   assert.deepEqual(named('one-test', 'Łódź', 'ÉCRAN'), []);
-  // A letter the face does not hold, W with a circumflex, is the speller's refusal, listed as the build's reason rather
-  // than thrown out of the check, so a setup taken over with such a name is listed like any other it cannot draw.
-  assert.deepEqual(named('h650-test', 'Ŵow', 'Ŵow'), [
-    [{ kind: 'device', device: 'd1' }, 'the build cannot draw the device Ŵow\'s name: font 3 has no glyph for \'Ŵ\', so it cannot be drawn'],
-    [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Ŵow\'s name: font 3 has no glyph for \'Ŵ\', so it cannot be drawn'],
-  ]);
-  // The Harmony One lists the speller's refusal the same way, a device's name on its device list row and an
-  // activity's in its start up title, rather than throwing it out of the check.
-  assert.deepEqual(named('one-test', 'Ŵow', 'Ŵow'), [
-    [{ kind: 'device', device: 'd1' }, 'the build cannot draw the device Ŵow\'s name: font 11 has no glyph for \'Ŵ\', so it cannot be drawn'],
-    [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Ŵow\'s name: font 16 has no glyph for \'Ŵ\', so it cannot be drawn'],
-  ]);
+  // A letter our faces do not hold, W with a circumflex, is listed naming the letter rather than thrown out of the
+  // check, and in the same words on both screen families, since their faces are one catalogue: no font number, which
+  // means nothing to the person who typed the name. A setup taken over with such a name is listed like any other.
+  const lacking = [
+    [{ kind: 'device', device: 'd1' }, 'the build cannot draw the device Ŵow\'s name: the letters its screens draw hold no \'Ŵ\''],
+    [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Ŵow\'s name: the letters its screens draw hold no \'Ŵ\''],
+  ];
+  assert.deepEqual(named('h650-test', 'Ŵow', 'Ŵow'), lacking);
+  assert.deepEqual(named('one-test', 'Ŵow', 'Ŵow'), lacking);
   // An activity switched off is left out of the build, so its name is not judged.
   let off = recipe.setActivity(recipe.open(reference('one-test')), 'a1', { name: long }).document;
   off = recipe.setActivity(off, 'a1', { enabled: false }).document;
@@ -1166,14 +1163,13 @@ test('the Harmony One\'s check lists an activity screen entry\'s label its build
     const changed = recipe.setScreen(document, { activity: activity.id! }, items).document;
     return recipe.check(changed).filter((one) => one.severity === 'error').map((one) => one.message);
   };
-  // W with a circumflex is a letter our face does not hold: both screen families list the speller's refusal, each in
-  // its label font, which is what its build refuses with.
-  assert.deepEqual(labelled('one-test', 'Ŵow'), [
-    'activity TV kijken\'s screen shows KPN\'s Teletext as \'Ŵow\', which it cannot draw: font 7 has no glyph for \'Ŵ\', so it cannot be drawn',
-  ]);
-  assert.deepEqual(labelled('h650-test', 'Ŵow'), [
-    'activity TV kijken\'s screen shows KPN\'s Teletext as \'Ŵow\', which it cannot draw: font 3 has no glyph for \'Ŵ\', so it cannot be drawn',
-  ]);
+  // W with a circumflex is a letter our faces do not hold: both screen families list it naming the letter, which is
+  // what their builds refuse with.
+  const lacking = [
+    'activity TV kijken\'s screen shows KPN\'s Teletext as \'Ŵow\', which it cannot draw: the letters its screens draw hold no \'Ŵ\'',
+  ];
+  assert.deepEqual(labelled('one-test', 'Ŵow'), lacking);
+  assert.deepEqual(labelled('h650-test', 'Ŵow'), lacking);
   // The control: an accented label our face draws is listed by neither.
   assert.deepEqual(labelled('one-test', 'Žluť'), []);
   assert.deepEqual(labelled('h650-test', 'Žluť'), []);

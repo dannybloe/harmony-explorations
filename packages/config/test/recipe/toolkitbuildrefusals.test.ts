@@ -11,7 +11,9 @@
  * and 700, `sequenceRefusals` for a sequence's pause and its size against the remote's
  * action queue on the same four, `fourSlotScreenLabelRefusals` for an activity screen's labels on the 600, 650
  * and 700 and `oneScreenLabelRefusals` on the One, `touchFavouritesRefusals` and `touchOpeningRefusals` on the Harmony Touch, `noScreenBuildRefusals` on the
- * Harmony 300 and 350, and `fourSlotNameRefusal` for an activity's name on the 600, 650 and 700. The name grammar's
+ * Harmony 300 and 350, `devicePageLabelRefusals` for a label of a device's own page, through the same two families'
+ * judgements of an activity screen's labels, and `drawnNameRefusal` over the family's `nameRefusal` for a device's and an
+ * activity's name on the same four. The name grammar's
  * rule, `deviceNameRefusal`, is the one the check asks itself rather than a family, since every compiled build keeps it. Taking one rule's
  * refusals out of the family's answer leaves the build refusing and the check silent, which is what the controls show.
  *
@@ -482,7 +484,7 @@ test('an activity screen entry\'s label with a letter our face does not hold is 
     // W with a circumflex is one of the letters Oxanium lacks, so no font of ours spells it.
     const found = verdicts(accented(name, '\u0174ow'));
     assert.ok(agree(found), `${name} ${JSON.stringify(found)}`);
-    assert.match(found.refusal ?? '', /as '\u0174ow', which it cannot draw: font \d+ has no glyph for '\u0174'/, name);
+    assert.equal(found.refusal, 'activity TV kijken\'s screen shows KPN\'s Teletext as \'\u0174ow\', which it cannot draw: the letters its screens draw hold no \'\u0174\'', name);
     // The control on the document: a label of Czech letters and a device named with French ones are drawn and taken.
     assert.deepEqual(verdicts(accented(name, '\u017dlu\u0165')), { errors: [], refusal: undefined }, name);
     // The name the build writes reads back as written, in the name tree, `nameBytes`.
@@ -494,6 +496,128 @@ test('an activity screen entry\'s label with a letter our face does not hold is 
     withoutRule(model, /which it cannot draw/, () => {
       assert.equal(agree(verdicts(accented(name, '\u0174ow'))), false, name);
     });
+  }
+});
+
+/**
+ * A reference whose Switch's own page draws `text` as `form` says: the label of the one entry of a screen stated for
+ * it, `label`; the name of the command that entry runs, `command`, a command carried beside its others with the code of
+ * its first; or, with no screen stated, the name of such a command the catalogue's layout puts on its page, `defaulted`.
+ */
+function onDevicePage(name: string, form: 'label' | 'command' | 'defaulted', text: string): Recipe {
+
+  const json = written(name);
+  const devicesWritten = json.devices.map((one) => {
+    if (one.name !== 'Switch') return one;
+    if (form === 'label') return { ...one, screen: [{ device: 'Switch', command: 'Input1', label: text }] };
+
+    const definition = one.definition!;
+    const carried = {
+      ...one,
+      definition: { ...definition, commands: [...definition.commands, { name: text, keycode: definition.commands[0]!.keycode }] },
+    };
+
+    return form === 'command' ? { ...carried, screen: [{ device: 'Switch', command: text }] } : carried;
+  });
+
+  return recipe.open({ ...json, devices: devicesWritten });
+
+}
+
+/** The places `check` lists errors at, of one document. */
+function errorPlaces(document: Recipe): unknown[] {
+  return recipe
+    .check(document)
+    .filter((problem) => problem.severity === 'error')
+    .map((problem) => problem.place);
+}
+
+test('a label of a device\'s own page holding a letter our faces do not draw, stated, by its command\'s name or laid out from the catalogue, is listed at its place and refused alike on the Harmony One and the Harmony 650, naming the letter', () => {
+  // W with a circumflex is one of the letters Oxanium lacks. Before this was judged, the Harmony One's build refused it
+  // in the middle of composing in terms of a font number and the Harmony 650's drew the label without the letter, and
+  // neither was listed by the check.
+  const lacking = 'the letters its screens draw hold no \'\u0174\'';
+  const cases = [
+    ['label', { kind: 'screen-item', owner: { device: 'd6' }, item: 0 }, `device Switch's screen shows Input1 as '\u0174ow', which it cannot draw: ${lacking}`],
+    ['command', { kind: 'screen-item', owner: { device: 'd6' }, item: 0 }, `device Switch's screen shows \u0174ow, whose label it cannot draw: ${lacking}`],
+    ['defaulted', { kind: 'command', device: 'd6', command: '\u0174ow' }, `device Switch's screen shows its command \u0174ow, whose name it cannot draw: ${lacking}`],
+  ] as const;
+  for (const [name, model] of [['one-test', 'Harmony One'], ['h650-test', 'Harmony 650']] as const) {
+    for (const [form, place, message] of cases) {
+      const document = onDevicePage(name, form, '\u0174ow');
+      const found = verdicts(document);
+      assert.deepEqual(found, { errors: [message], refusal: message }, `${name} ${form}`);
+      assert.deepEqual(errorPlaces(document), [place], `${name} ${form}`);
+      // The control on the rule: taken out of what the family tells the check, the check is silent and the build
+      // refuses alone.
+      withoutRule(model, /screen shows .*cannot draw: the letters its screens draw/, () => {
+        assert.equal(agree(verdicts(document)), false, `${name} ${form}`);
+      });
+    }
+    // The control on the document: a label of Czech letters our faces draw is listed by none of the three forms. That
+    // such a label is built and drawn is the spread of letters over every kind of text below.
+    for (const [form] of cases) {
+      assert.deepEqual(errorPlaces(onDevicePage(name, form, '\u017dlu\u0165')), [], `${name} ${form}`);
+    }
+  }
+});
+
+test('a label of a Harmony One device\'s own page its pads cannot draw, of more lines than a pad holds or with a double space, is listed at its place and refused alike in all three forms, and the Harmony 650, whose pages cut a label short, lists neither', () => {
+  // The One lays a device page's label out on a pad as it lays out an activity screen's, `oneLabelLines`, which refuses
+  // both; before this was judged the build refused them in the middle of composing and the check listed nothing.
+  const places = {
+    label: { kind: 'screen-item', owner: { device: 'd6' }, item: 0 },
+    command: { kind: 'screen-item', owner: { device: 'd6' }, item: 0 },
+    defaulted: { kind: 'command', device: 'd6', command: '' },
+  } as const;
+  for (const text of ['Aaaa Bbbb Cccc Dddd Eeee Ffff Gggg Hhhh Iiii Jjjj', 'Aaaa  Bbbb']) {
+    for (const form of ['label', 'command', 'defaulted'] as const) {
+      const document = onDevicePage('one-test', form, text);
+      const found = verdicts(document);
+      assert.ok(agree(found), `${form} ${text} ${JSON.stringify(found)}`);
+      assert.match(found.refusal ?? '', /^device Switch's screen shows .*cannot draw: '.*'(: a label with a leading| takes \d+ lines)/, `${form} ${text}`);
+      const place = form === 'defaulted' ? { ...places.defaulted, command: text } : places[form];
+      assert.deepEqual(errorPlaces(document), [place], `${form} ${text}`);
+      // The control on the rule: taken out of what the family tells the check, the check is silent and the build
+      // refuses alone.
+      withoutRule('Harmony One', /^device Switch's screen shows/, () => {
+        assert.equal(agree(verdicts(document)), false, `${form} ${text}`);
+      });
+      // The Harmony 650's page cuts a label too wide for its corner short with `..`, the build's way with it, and
+      // lists nothing.
+      assert.deepEqual(errorPlaces(onDevicePage('h650-test', form, text)), [], `${form} ${text}`);
+    }
+  }
+});
+
+test('a device\'s name and an activity\'s name the build cannot draw, for a letter our faces do not draw or a width, are listed and refused alike in the same words on the Harmony One and the Harmony 650', () => {
+  // Before the build judged every name first, it met a device's name, and on the Harmony One an activity's, in
+  // whichever builder drew it first, in that builder's words: on the One a device's name lacking a letter in another
+  // font than the one the check named.
+  const long = 'Supercalifragilisticexpialidocious';
+  const named = (name: string, owner: 'device' | 'activity', text: string): Recipe => {
+    const document = recipe.open(written(name));
+    return owner === 'device'
+      ? recipe.setDevice(document, document.devices[0]!.id!, { name: text }).document
+      : recipe.setActivity(document, document.activities[0]!.id!, { name: text }).document;
+  };
+  for (const [name, model] of [['one-test', 'Harmony One'], ['h650-test', 'Harmony 650']] as const) {
+    for (const owner of ['device', 'activity'] as const) {
+      const lacking = verdicts(named(name, owner, '\u0174ow'));
+      assert.deepEqual(lacking, {
+        errors: [`the build cannot draw the ${owner} \u0174ow's name: the letters its screens draw hold no '\u0174'`],
+        refusal: `the build cannot draw the ${owner} \u0174ow's name: the letters its screens draw hold no '\u0174'`,
+      }, `${name} ${owner}`);
+      const wide = verdicts(named(name, owner, long));
+      assert.equal(wide.errors.length, 1, `${name} ${owner} ${JSON.stringify(wide)}`);
+      assert.equal(wide.refusal, wide.errors[0], `${name} ${owner}`);
+      assert.match(wide.refusal ?? '', new RegExp(`^the build cannot draw the ${owner} ${long}'s name: `), `${name} ${owner}`);
+      // The control on the rule: with the family's judgement of names taken off, the check is silent and the build
+      // still refuses, by the same judgement it asks itself.
+      withoutNameRefusal(model, () => {
+        assert.equal(agree(verdicts(named(name, owner, '\u0174ow'))), false, `${name} ${owner}`);
+      });
+    }
   }
 });
 

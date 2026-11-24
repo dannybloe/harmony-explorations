@@ -23,11 +23,12 @@ import {
   sequenceRefusals,
 } from '../../shared/setup.ts';
 import { FOUR_SLOT_START } from './start.ts';
-import { ComposeError } from '../../shared/core.ts';
+import { ComposeError, drawnNameRefusal } from '../../shared/core.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
 import { ResourceError } from '../../support/resources.ts';
 import { unreadLettersRefusal } from '../../shared/spelling.ts';
-import { type DrawnTextSources, drawnLetters, lettersRefusal } from '../../shared/drawntexts.ts';
+import { type DrawnTextSources, devicePageLabelRefusals, drawnLetters, lettersRefusal } from '../../shared/drawntexts.ts';
+import { undrawnCharactersRefusal } from '../../drawing/lettering.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { activityRowLabel, fourSlotActivityLabelRefusal, fourSlotStartupRefusal } from './activityscreen.ts';
 import { assembleSetup } from './assemble.ts';
@@ -73,19 +74,17 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   const letters = lettersRefusal(recipe, fourSlotDrawing(sources.archive))[0]
     ?? fourSlotLetterRefusals(recipe, skin, sources.archive)[0];
   if (letters !== undefined) throw new ComposeError(letters.message);
-  // An activity's name the build would refuse by drawing it, judged as `check` judges it, `fourSlotNameRefusal`, before
-  // anything is assembled and in the words `check` lists it with.
-  for (const activity of recipe.activities) {
-    const why = fourSlotNameRefusal(
-      recipe,
-      skin,
-      'activity',
-      activity.name,
-      sources.archive,
-    );
-    if (why !== undefined) throw new ComposeError(`the build cannot draw the activity ${activity.name}'s name: ${why}`);
-  }
-  // A screen entry's label an activity's screen cannot draw, in the words `check` lists it with.
+  // A device's or an activity's name the build would refuse by drawing it, judged as `check` judges it,
+  // `fourSlotNameRefusal`, before anything is assembled and in the words `check` lists it with.
+  const name = drawnNameRefusal(recipe, (owner, named) => fourSlotNameRefusal(
+    recipe,
+    skin,
+    owner,
+    named,
+    sources.archive,
+  ));
+  if (name !== undefined) throw new ComposeError(name);
+  // A label a device's own page or an activity's screen cannot draw, in the words `check` lists it with.
   const label = fourSlotScreenLabelRefusals(recipe, skin, sources.archive)[0];
   if (label !== undefined) throw new ComposeError(label.message);
   // A sequence the assembly would compose and its rails refuse, a pause too long or a sequence too large for the action
@@ -140,8 +139,10 @@ const JUDGED_AT = '2026-01-01T00:00:00';
  * **Why a build of `recipe` refuses a name**, `Family.nameRefusal`: asked of the configuration the build assembles onto,
  * `fourSlotFromRecipe`'s, by the builders' own judgements, a device's name as its device mode label,
  * `cornerLabelRefusal`, and an activity's as its activity menu row's label, `activityRowLabel`, and on its start up
- * screen, `fourSlotStartupRefusal`. `catalogue` is what the build composes from, which says the letters the
- * configuration is judged on spells, `fourSlotDrawing`.
+ * screen, `fourSlotStartupRefusal`, after a character our faces do not draw, `undrawnCharactersRefusal`, which needs no
+ * configuration. `catalogue` is what the build composes from, which says the letters the configuration is judged on
+ * spells, `fourSlotDrawing`. `fourSlotFromRecipe` asks it of every name before anything is assembled,
+ * `drawnNameRefusal`.
  */
 export function fourSlotNameRefusal(
   recipe: Recipe,
@@ -151,6 +152,9 @@ export function fourSlotNameRefusal(
   catalogue?: CatalogueSource,
 ): string | undefined {
 
+  // A character our faces do not draw is refused whatever the configuration, so before any is asked for.
+  const undrawn = undrawnCharactersRefusal(name);
+  if (undrawn !== undefined) return undrawn;
   // A document refused for its letters, `lettersStand`, has no configuration to judge a name on.
   if (lettersStand(recipe, skin, catalogue)) return undefined;
   const on = judgedOn(recipe, skin, catalogue);
@@ -177,10 +181,13 @@ export function fourSlotNameRefusal(
 }
 
 /**
- * **The labels an activity's screen cannot draw**, one refusal per screen entry, in the words `fourSlotFromRecipe`
+ * **The labels a device's own page or an activity's screen cannot draw**: a device page's, for a character our faces
+ * do not draw, `devicePageLabelRefusals`, since a page cuts a label too wide for its corner short rather than refusing
+ * it; and an activity's, one refusal per screen entry, in the words `fourSlotFromRecipe`
  * refuses with before anything is assembled, on the configuration a build assembles onto, in the device state's look its
  * corner labels are judged in, since the label fonts and their inks are the same in either state's look: each entry's label, and each sequence's name, drawn as a row's label by the builder's own drawing,
- * `fourSlotActivityLabelRefusal`. An entry's label is the one the build draws, `activityEntryLabel`: a label of its own
+ * `fourSlotActivityLabelRefusal`, after a character our faces do not draw, `undrawnCharactersRefusal`, which is judged
+ * also where the document is refused for its letters. An entry's label is the one the build draws, `activityEntryLabel`: a label of its own
  * where the entry states one, and otherwise the one its device's own screen draws the command under. A label a
  * device page cuts, and an activity's screen draws whole or on two lines and never cut, is one only the person can
  * settle, by a shorter label or another command. **Two commands a device's page lays out or cuts to one label are no
@@ -197,14 +204,18 @@ export function fourSlotScreenLabelRefusals(
   catalogue: CatalogueSource | undefined,
 ): BuildRefusal[] {
 
-  const refused: BuildRefusal[] = [];
+  // A device's own page cuts a label too wide for its corner short with `..`, so only its letters are judged there.
+  const refused = devicePageLabelRefusals(recipe, fourSlotDrawing(catalogue));
   const items = recipe.activities.flatMap((activity) => (activity.screen ?? []).map((item) => ({ activity, item })));
-  // None judged where the document is refused for its letters, `lettersStand`, as `fourSlotNameRefusal` judges none.
-  if (items.length === 0 || lettersStand(recipe, skin, catalogue)) return refused;
+  if (items.length === 0) return refused;
 
-  const on = judgedOn(recipe, skin, catalogue);
+  // A character our faces do not draw is refused whatever the configuration; the row is judged only where the document
+  // is not refused for its letters, `lettersStand`, as `fourSlotNameRefusal` judges no name there.
   const choices = fourSlotChoices((recipe.choices ?? {}) as FourSlotChoicesGiven, OUR_FOUR_SLOT_CHOICES);
-  const judge = fourSlotActivityLabelRefusal(on.device, choices);
+  const row = lettersStand(recipe, skin, catalogue)
+    ? undefined
+    : fourSlotActivityLabelRefusal(judgedOn(recipe, skin, catalogue).device, choices);
+  const judge = (label: string): string | undefined => undrawnCharactersRefusal(label) ?? row?.(label);
 
   for (const one of items) {
     const activity = one.activity.name;

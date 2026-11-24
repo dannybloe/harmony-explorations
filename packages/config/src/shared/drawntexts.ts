@@ -39,7 +39,7 @@ import { ArchiveError } from '../catalogue/archive.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import { catalogueScreenNames, learnedCodesOf } from '../compose/composecatalogue.ts';
 import type { HardKey } from '../compose/devicemode.ts';
-import { LETTER_CODES_BEYOND_ASCII, lettersOf } from '../drawing/lettering.ts';
+import { LETTER_CODES_BEYOND_ASCII, lettersOf, undrawnCharactersRefusal } from '../drawing/lettering.ts';
 import { activityEntryLabel, takingPart, type BuildRefusal, type Recipe, type RecipeDevice } from '../recipe/recipe.ts';
 import { ComposeError } from '../support/refusal.ts';
 
@@ -68,7 +68,7 @@ export function drawnTexts(recipe: Recipe, sources: DrawnTextSources): string[] 
   const texts: string[] = [];
 
   for (const device of built.devices) {
-    texts.push(device.name, ...devicePageLabels(device, sources));
+    texts.push(device.name, ...devicePageLabels(device, sources).map((one) => one.text));
   }
 
   for (const activity of built.activities) {
@@ -85,15 +85,31 @@ export function drawnTexts(recipe: Recipe, sources: DrawnTextSources): string[] 
 }
 
 /**
+ * A label a device's own pages draw, with where the document states it: the entry of its stated screen, by its place in
+ * that screen and the command it runs, and its own label where it gives one; or, where the device states no screen, the
+ * command of its definition whose name the page draws.
+ */
+type DevicePageLabel =
+  | { readonly text: string; readonly item: number; readonly command: string; readonly label?: string }
+  | { readonly text: string; readonly command: string };
+
+/**
  * The labels a device's own pages draw: its stated screen's, each entry's label or its command's name, as the
  * composer lays them out; and where it states none, the names of the commands the catalogue's layout puts on its pages,
  * `catalogueScreenNames`, laid out from the names as the composer lays them out, the device's codes held as pulses
  * among them, with no code judged. None where the catalogue does not hold the device or no catalogue is given, which
  * the build refuses before drawing.
  */
-function devicePageLabels(device: RecipeDevice, sources: DrawnTextSources): string[] {
+function devicePageLabels(device: RecipeDevice, sources: DrawnTextSources): DevicePageLabel[] {
 
-  if (device.screen !== undefined) return device.screen.map((entry) => entry.label ?? entry.command);
+  if (device.screen !== undefined) {
+    return device.screen.map((entry, item) => ({
+      text: entry.label ?? entry.command,
+      item,
+      command: entry.command,
+      ...(entry.label === undefined ? {} : { label: entry.label }),
+    }));
+  }
 
   const at = device.device.indexOf('/');
 
@@ -107,7 +123,7 @@ function devicePageLabels(device: RecipeDevice, sources: DrawnTextSources): stri
   };
 
   try {
-    return catalogueScreenNames(sources.catalogue, entry, sources.hardKeys);
+    return catalogueScreenNames(sources.catalogue, entry, sources.hardKeys).map((command) => ({ text: command, command }));
   } catch (error) {
     // A device the catalogue cannot lay out is refused by the build for that, in its own words, before any page.
     if (error instanceof ArchiveError || error instanceof ComposeError) return [];
@@ -147,5 +163,72 @@ export function lettersRefusal(recipe: Recipe, sources: DrawnTextSources): Build
     code: 'not-on-this-model',
     message,
   }];
+
+}
+
+/**
+ * **The labels of a device's own pages a screen family's build cannot draw**, one refusal per label, at the entry of
+ * the device's stated screen or at the command whose name a page draws where the device states none, in the words the
+ * build refuses with before anything is composed. Every label is judged for a character our faces do not draw,
+ * `undrawnCharactersRefusal`: past it the Harmony One's composer meets the speller's refusal in the middle of
+ * composing, in terms of a font number, and the Harmony 600, 650 and 700's page builder leaves the character out of the
+ * label without a word, `compiledDeviceModePages`, since it also lays out Logitech's compiles, whose character maps
+ * lack letters a catalogue name holds. That rule is the same on both screen families, since their faces are one
+ * catalogue; which labels a page draws is the family's, `sources.hardKeys`.
+ *
+ * **How a label is laid out is the family's**, `laidOut`: its judgement of a label where its page refuses one rather
+ * than cutting it short. The Harmony One's pad refuses a label of more lines than a pad was drawn with, or with a
+ * leading, trailing or double space, `oneLabelLines`; the Harmony 600, 650 and 700's page cuts a label too wide for its
+ * corner short with `..`, and its family passes none. A command the catalogue's layout puts on a page whose code does
+ * not compose is judged too, as `drawnTexts` counts it, so check and build refuse the same label even where the build
+ * would have left the command out: a refusal of a name no page draws, which renaming the command settles.
+ *
+ * Asked by each screen family's judgement of its screens' labels, which `Family.buildRefusals` and `fromRecipe` both
+ * ask.
+ *
+ * @privateRemarks
+ * decision 49.
+ */
+export function devicePageLabelRefusals(
+  recipe: Recipe,
+  sources: DrawnTextSources,
+  laidOut?: (label: string) => string | undefined,
+): BuildRefusal[] {
+
+  const refused: BuildRefusal[] = [];
+
+  for (const device of recipe.devices) {
+    for (const one of devicePageLabels(device, sources)) {
+      const why = undrawnCharactersRefusal(one.text) ?? laidOut?.(one.text);
+      if (why === undefined) continue;
+
+      refused.push(devicePageLabelRefusal(device.name, one, why));
+    }
+  }
+
+  return refused;
+
+}
+
+/** The refusal of one label of `device`'s pages, `why`, at its place: the stated entry, or the command it names. */
+function devicePageLabelRefusal(device: string, one: DevicePageLabel, why: string): BuildRefusal {
+
+  if (!('item' in one)) {
+    return {
+      owner: { device, command: one.command },
+      code: 'not-on-this-model',
+      message: `device ${device}'s screen shows its command ${one.command}, whose name it cannot draw: ${why}`,
+    };
+  }
+
+  const message = one.label === undefined
+    ? `device ${device}'s screen shows ${one.command}, whose label it cannot draw: ${why}`
+    : `device ${device}'s screen shows ${one.command} as '${one.label}', which it cannot draw: ${why}`;
+
+  return {
+    owner: { device, item: one.item },
+    code: 'not-on-this-model',
+    message,
+  };
 
 }

@@ -175,6 +175,54 @@ export function activityNameRefusal(name: string): string | undefined {
   return undefined;
 }
 
+/**
+ * **The words a name the build would refuse to draw is listed and refused in**, `why` being the family's judgement,
+ * `Family.nameRefusal`: the toolkit's `check` lists it in these and a screen family's build refuses in them before
+ * anything is composed, `drawnNameRefusal`, so the two say it alike.
+ */
+export function nameNotDrawnMessage(
+  owner: 'device' | 'activity',
+  name: string,
+  why: string,
+): string {
+  return `the build cannot draw the ${owner} ${name}'s name: ${why}`;
+}
+
+/** What `drawnNameRefusal` reads of a document: its devices' names and its activities'. */
+interface NamesOfDocument {
+  readonly devices: readonly { readonly name: string }[];
+  readonly activities: readonly { readonly name: string }[];
+}
+
+/**
+ * **The first name of `recipe` its family's judgement refuses to draw**, `judge`, in the words `check` lists it with,
+ * `nameNotDrawnMessage`: each device's, then each activity's, of the activities the document holds, so a caller hands
+ * it the document the build reads. A name the rules every compiled build keeps refuse, `deviceNameRefusal` and
+ * `activityNameRefusal`, is not judged for drawing, as `check` judges it not; the composer refuses it in those rules'
+ * words. Asked by the Harmony One's and the 600, 650 and 700's `fromRecipe` before anything is composed, so a name is
+ * refused in these words and not in those of whichever builder would draw it first.
+ */
+export function drawnNameRefusal(
+  recipe: NamesOfDocument,
+  judge: (owner: 'device' | 'activity', name: string) => string | undefined,
+): string | undefined {
+
+  for (const device of recipe.devices) {
+    if (deviceNameRefusal(device.name) !== undefined) continue;
+    const why = judge('device', device.name);
+    if (why !== undefined) return nameNotDrawnMessage('device', device.name, why);
+  }
+
+  for (const activity of recipe.activities) {
+    if (activityNameRefusal(activity.name) !== undefined) continue;
+    const why = judge('activity', activity.name);
+    if (why !== undefined) return nameNotDrawnMessage('activity', activity.name, why);
+  }
+
+  return undefined;
+
+}
+
 /** Whether `text` holds a control character, C0 or C1. */
 function holdsControl(text: string): boolean {
   return [...text].some((ch) => {

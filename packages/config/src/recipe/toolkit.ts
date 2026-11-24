@@ -80,7 +80,7 @@ import { encodeOurRecord, OurRecordError } from '../container/ourrecord.ts';
 import { recordContentOf } from './record.ts';
 import { notBuilt } from '../support/contract.ts';
 import { ResourceError } from '../support/resources.ts';
-import { activityNameRefusal, deviceNameRefusal } from '../shared/core.ts';
+import { activityNameRefusal, deviceNameRefusal, nameNotDrawnMessage } from '../shared/core.ts';
 import { colourChannels } from '../support/colour.ts';
 import {
   changesChannels, favouritesShownBy, inputsOver, isLanguageCode, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, unbuiltFields, type BuildRefusal,
@@ -4149,9 +4149,9 @@ export function unfilled(document: Recipe): Place[] {
 // ---------------------------------------------------------------------------------------------------
 
 /**
- * Where a family's refusal is, `BuildRefusal.owner` read against the document by name: a device, an activity, the
- * favourite channels of a device, or a sequence of an activity, the step of it where one is named; the document where
- * it names none, or a name the document does not hold.
+ * Where a family's refusal is, `BuildRefusal.owner` read against the document by name: a device, an entry of its
+ * screen or a command of it, an activity, the favourite channels of a device, or a sequence of an activity, the step
+ * of it where one is named; the document where it names none, or a name the document does not hold.
  */
 function placeOfRefusal(document: Recipe, refusal: BuildRefusal): Place {
   const owner = refusal.owner;
@@ -4164,6 +4164,10 @@ function placeOfRefusal(document: Recipe, refusal: BuildRefusal): Place {
 
   const device = document.devices.find((one) => one.name === ('device' in owner ? owner.device : owner.favourites));
   if (device === undefined) return { kind: 'document' };
+
+  // A label of the device's own page: the entry of its stated screen, or the command whose name the page draws.
+  if ('item' in owner) return { kind: 'screen-item', owner: { device: device.id! }, item: owner.item };
+  if ('command' in owner) return { kind: 'command', device: device.id!, command: owner.command };
 
   return 'device' in owner
     ? { kind: 'device', device: device.id! }
@@ -4339,12 +4343,12 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
       for (const device of document.devices) {
         if (ruled.has(device.id!)) continue;
         const why = drawable(document, skin, 'device', device.name, catalogue);
-        if (why !== undefined) say('error', 'name-not-drawable', { kind: 'device', device: device.id! }, `the build cannot draw the device ${device.name}'s name: ${why}`);
+        if (why !== undefined) say('error', 'name-not-drawable', { kind: 'device', device: device.id! }, nameNotDrawnMessage('device', device.name, why));
       }
       for (const activity of activitiesTakingPart(document)) {
         if (ruled.has(activity.id!)) continue;
         const why = drawable(document, skin, 'activity', activity.name, catalogue);
-        if (why !== undefined) say('error', 'name-not-drawable', { kind: 'activity', activity: activity.id! }, `the build cannot draw the activity ${activity.name}'s name: ${why}`);
+        if (why !== undefined) say('error', 'name-not-drawable', { kind: 'activity', activity: activity.id! }, nameNotDrawnMessage('activity', activity.name, why));
       }
     } catch (error) {
       if (!(error instanceof ResourceError)) throw error;

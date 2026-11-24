@@ -362,6 +362,8 @@ Why a block could not be derived from a definition. Counted rather than thrown, 
 interface BuildRefusal {
   readonly owner:
     | { readonly device: string }
+    | { readonly device: string; readonly item: number }
+    | { readonly device: string; readonly command: string }
     | { readonly activity: string }
     | { readonly favourites: string; readonly favourite?: number }
     | { readonly activity: string; readonly sequence: string; readonly step?: number }
@@ -385,7 +387,9 @@ family writes none of. `owner` is what it concerns, by the document's name for i
 do, and `over-limit` for what is more than the model takes, such as a sequence too large for its action queue.
 **A sequence** is named by its activity and its name within it, the activity's own or one written where it sits on
 its screen, and `step`, counted from 0, where the refusal is of one step of it. **A device's favourite channels** are
-named by the device, and `favourite`, counted from 0, where the refusal is of one channel of them.
+named by the device, and `favourite`, counted from 0, where the refusal is of one channel of them. **A label of a
+device's own page** is named by the device and `item`, the entry of its stated screen counted from 0, or `command`,
+the command whose name the page draws where the device states no screen.
 
 **A note stops nothing**, `severity: 'note'`, and is what the family says of the document beside its refusals: that
 a rule could not be judged, `names-not-judged`, since judging draws and the codec was supplied nothing to draw with,

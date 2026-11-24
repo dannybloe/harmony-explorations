@@ -37,7 +37,9 @@ import { buildEmptyOneConfiguration } from './empty.ts';
 import { ONE_SENDING, ONE_SENDS } from './sends.ts';
 import { oneRecipeChoices } from './settings.ts';
 import { unreadLettersRefusal } from '../../shared/spelling.ts';
-import { type DrawnTextSources, drawnLetters, lettersRefusal } from '../../shared/drawntexts.ts';
+import { type DrawnTextSources, devicePageLabelRefusals, drawnLetters, lettersRefusal } from '../../shared/drawntexts.ts';
+import { drawnNameRefusal } from '../../shared/core.ts';
+import { undrawnCharactersRefusal } from '../../drawing/lettering.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { ONE_HARD_KEYS } from './devicekeys.ts';
 import { ONE_SKELETON_SKINS } from './skeleton.ts';
@@ -70,6 +72,16 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   const letters = lettersRefusal(recipe, oneDrawing(sources.archive))[0]
     ?? oneLetterRefusals(recipe, skin, sources.archive)[0];
   if (letters !== undefined) throw new ComposeError(letters.message);
+  // A device's or an activity's name the build would refuse by drawing it, judged as `check` judges it,
+  // `oneNameRefusal`, before the composer meets it on whichever screen draws it first.
+  const name = drawnNameRefusal(recipe, (owner, named) => oneNameRefusal(
+    recipe,
+    skin,
+    owner,
+    named,
+    sources.archive,
+  ));
+  if (name !== undefined) throw new ComposeError(name);
   // A sequence the composer would compose and its rails refuse, a pause too long or a sequence too large for the action
   // queue, in the words `check` lists it with, `sequenceRefusals`, by the model the queue's rail runs.
   const sequence = sequenceRefusals(recipe, ONE_SENDS)[0];
@@ -85,7 +97,7 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // lists it with.
   const power = devicePowerRefusals(recipe, sources.archive)[0];
   if (power !== undefined) throw new ComposeError(power.message);
-  // A screen entry's label the activity's screen cannot draw, in the words `check` lists it with.
+  // A label a device's own page or an activity's screen cannot draw, in the words `check` lists it with.
   const label = oneScreenLabelRefusals(recipe, skin, sources.archive)[0];
   if (label !== undefined) throw new ComposeError(label.message);
   // The donor's font table spells the letters beyond ASCII of the texts the screens draw, so every composer finds them.
@@ -123,8 +135,10 @@ const JUDGED_AT = '2026-01-01T00:00:00';
 /**
  * **Why a build of `recipe` refuses a name**, `Family.nameRefusal`: asked of the configuration the build composes onto,
  * `oneFromRecipe`'s, by the builders' own judgements, a device's name on a device list's row, `oneDeviceNameRefusal`,
- * and an activity's on its start up title, `oneStartTitleRefusal`. `catalogue` is what the build composes from, which
- * says the letters the configuration is judged on spells, `oneDrawing`.
+ * and an activity's on its start up title, `oneStartTitleRefusal`, after a character our faces do not draw,
+ * `undrawnCharactersRefusal`, which needs no configuration. `catalogue` is what the build composes from, which says the
+ * letters the configuration is judged on spells, `oneDrawing`. `oneFromRecipe` asks it of every name before anything is
+ * composed, `drawnNameRefusal`.
  */
 export function oneNameRefusal(
   recipe: Recipe,
@@ -134,6 +148,9 @@ export function oneNameRefusal(
   catalogue?: CatalogueSource,
 ): string | undefined {
 
+  // A character our faces do not draw is refused whatever the configuration, so before any is asked for.
+  const undrawn = undrawnCharactersRefusal(name);
+  if (undrawn !== undefined) return undrawn;
   // A document refused for its letters, `lettersStand`, has no configuration to judge a name on.
   if (lettersStand(recipe, stated, catalogue)) return undefined;
   const c = oneJudgedOn(recipe, stated, catalogue);
@@ -141,8 +158,7 @@ export function oneNameRefusal(
 
   // A letter no font of the configuration holds is refused by the speller, which throws where a width is judged: that
   // is the build's own refusal of the name, so it is the answer, and `check` lists it rather than throwing it, as the
-  // Harmony 600, 650 and 700's judgement does. A name holding a character our faces do not draw, `drawsCharacter`,
-  // meets this.
+  // Harmony 600, 650 and 700's judgement does. A character our faces do not draw is refused above, in its own words.
   try {
     return owner === 'device' ? oneDeviceNameRefusal(c, name) : oneStartTitleRefusal(c, name, choices);
   } catch (error) {
@@ -180,11 +196,13 @@ function oneJudgedOn(recipe: Recipe, stated: number, catalogue: CatalogueSource 
 }
 
 /**
- * **Why an activity's screen cannot draw an entry's label**, one refusal per entry, in the words the build refuses it
- * with: the label laid out on a pad as the working screen lays it out, `oneLabelLines`, in the font the device pages
+ * **Why a device's own page or an activity's screen cannot draw a label**, one refusal per label, in the words the build
+ * refuses it with. A device's page's labels are judged by `devicePageLabelRefusals`, for their letters and on a pad as
+ * below, since the device pages draw their labels on the same pads. An activity's screen's entries: the label laid out on a pad as the working screen lays it out, `oneLabelLines`, in the font the device pages
  * draw their pads in, which on the configuration a build composes onto is the font its fixed screens draw their items
  * in, `firstDevicePageFonts`. An entry's label is the one the build draws, `activityEntryLabel`, and a sequence's row is
- * drawn by the sequence's name. A letter no font holds and a label longer than a pad's lines are what it refuses.
+ * drawn by the sequence's name. A character our faces do not draw, `undrawnCharactersRefusal`, judged first and also
+ * where the document is refused for its letters, and a label longer than a pad's lines are what it refuses.
  *
  * Part of `Family.buildRefusals`, and asked by `oneFromRecipe` before anything is composed.
  *
@@ -197,26 +215,16 @@ export function oneScreenLabelRefusals(
   catalogue: CatalogueSource | undefined,
 ): BuildRefusal[] {
 
-  const refused: BuildRefusal[] = [];
   const items = recipe.activities.flatMap((activity) => (activity.screen ?? []).map((item) => ({ activity, item })));
-  // None judged where the document is refused for its letters, `lettersStand`, as `oneNameRefusal` judges none.
-  if (items.length === 0 || lettersStand(recipe, skin, catalogue)) return refused;
 
-  const c = oneJudgedOn(recipe, skin, catalogue);
-  const map = characterMap(c);
-  const font = padFontOf(c) ?? firstDevicePageFonts(c).row;
-  const set = (fontSets(c) ?? [])[font];
-  if (map === undefined || set === undefined) throw new ComposeError('the configuration a label is judged on draws no pad font');
-
-  const judge = (label: string): string | undefined => {
-    try {
-      oneLabelLines(c, map, set, font, label, { x: 0, y: 0 });
-      return undefined;
-    } catch (error) {
-      if (error instanceof ComposeError) return error.message;
-      throw error;
-    }
-  };
+  // A character our faces do not draw is refused whatever the configuration; the pad is judged where a label is drawn
+  // on one and the document is not refused for its letters, `lettersStand`, as `oneNameRefusal` judges no name there.
+  const pad = (items.length === 0 && recipe.devices.length === 0) || lettersStand(recipe, skin, catalogue)
+    ? undefined
+    : padJudge(oneJudgedOn(recipe, skin, catalogue));
+  const judge = (label: string): string | undefined => undrawnCharactersRefusal(label) ?? pad?.(label);
+  // A device's own page draws its labels on the same pads as an activity's screen, `composeOneDeviceScreen`.
+  const refused = devicePageLabelRefusals(recipe, oneDrawing(catalogue), pad);
 
   for (const one of items) {
     const activity = one.activity.name;
@@ -247,6 +255,29 @@ export function oneScreenLabelRefusals(
   }
 
   return refused;
+
+}
+
+/**
+ * Why a pad of `c`, the configuration labels are judged on, cannot draw a label: laid out as the working screen lays it
+ * out, `oneLabelLines`, in the font the device pages draw their pads in, `firstDevicePageFonts`; undefined where it can.
+ */
+function padJudge(c: Container): (label: string) => string | undefined {
+
+  const map = characterMap(c);
+  const font = padFontOf(c) ?? firstDevicePageFonts(c).row;
+  const set = (fontSets(c) ?? [])[font];
+  if (map === undefined || set === undefined) throw new ComposeError('the configuration a label is judged on draws no pad font');
+
+  return (label) => {
+    try {
+      oneLabelLines(c, map, set, font, label, { x: 0, y: 0 });
+      return undefined;
+    } catch (error) {
+      if (error instanceof ComposeError) return error.message;
+      throw error;
+    }
+  };
 
 }
 
