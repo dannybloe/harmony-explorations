@@ -97,7 +97,9 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
   ['hold delay', { device: { timing: { holdInterDeviceDelay: 300 } } }, 16, 'the device Television\'s holdInterDeviceDelay', false],
   ['second repeat count', { device: { timing: { minRepeats: 2 } } }, 17, 'the device Television\'s minRepeats', false],
   ['power', { device: { power: { alwaysOn: true } } }, 14, 'the device Television\'s power', true],
-  ['power type', { device: { power: { type: 'toggle' } } }, 14, 'the device Television\'s power type', false],
+  // A device's power type and steps and its inputs have no row here: the Harmony One's build composes them over the
+  // catalogue's, so neither stops the One's build, and who reads them is told by the model's family, held apart below,
+  // `STATED_DRIVING`.
   ['channel tuning', { device: { channelTuning: { fixedDigits: 2 } } }, 18, 'the device Television\'s channel tuning', true],
   // A device's own screen has no row here: the Harmony One's build reads it, so it does not stop the One's build, and
   // who reads it is told by the model's family, held apart below, `DEVICE_SCREEN`.
@@ -112,7 +114,6 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
     'the device Television\'s command Netflix, taken away',
     false,
   ],
-  ['inputs', { device: { inputs: { list: [] } } }, 15, 'the device Television\'s inputs', false],
   ['device double press', { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 40, 'the device Television\'s Play key, pressed twice', false],
   ['opening screen', { activity: { opensOn: 'Favorites' } }, 91, 'the activity Watch TV\'s opening screen', true],
   ['icon', { activity: { icon: 'television-play' } }, 27, 'the activity Watch TV\'s icon', false],
@@ -146,6 +147,13 @@ const SCREEN_LABEL_PART = 'the activity Watch TV\'s screen item 1\'s label';
  * family's own judgement says it does not have, which is what reaches the family once the guard is passed.
  */
 const SETTINGS: Parameters<typeof document>[1] = { top: { settings: { Brightness: 20 } } };
+
+/** A device's power type and its inputs, R14 and R15, each part read by the build of a model whose family composes it. */
+const STATED_DRIVING: Parameters<typeof document>[1] = { device: { power: { type: 'toggle' }, inputs: { list: [] } } };
+const STATED_DRIVING_PARTS = [
+  ['the device Television\'s power type', 14],
+  ['the device Television\'s inputs', 15],
+] as const;
 
 /**
  * An activity's own sequence and a screen entry naming it, held apart from `KINDS` as the settings are, since who reads
@@ -275,6 +283,7 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     ['steps', STEPS] as const,
     ['device screen', DEVICE_SCREEN] as const,
     ['screen label', SCREEN_LABEL] as const,
+    ['power type and inputs', STATED_DRIVING] as const,
   ];
   const sampled = new Set(samples.flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
   const waitingOnNothing = (row: typeof VERSION_TWO[number]): boolean =>
@@ -318,6 +327,26 @@ test('an activity screen entry\'s label of its own is read by the Touch\'s build
   const listed = recipe.check(recipe.open(document(H350, SCREEN_LABEL)))
     .filter((one) => one.message === `the document states ${SCREEN_LABEL_PART}, which the Harmony 350's build does not read yet`);
   assert.deepEqual(listed.map((one) => one.severity), ['error']);
+});
+
+test('a device\'s power type and its inputs are read by the build of a model whose family composes them over the catalogue\'s, and stop the Touch\'s build and the build of one whose family composes none', () => {
+  const parts = (model: { readonly name: string; readonly skin?: number }) => versionTwoFields(readRecipe(document(model, STATED_DRIVING)))
+    .map((one) => [one.where, one.requirement, one.readBy]);
+  for (const model of [ONE, H650]) {
+    assert.deepEqual(parts(model), STATED_DRIVING_PARTS.map(([where, requirement]) => [where, requirement, ['compiled']]), model.name);
+    assert.deepEqual(unbuiltFields(readRecipe(document(model, STATED_DRIVING))), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, STATED_DRIVING), { builtAt: BUILT_AT }), `power and inputs on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, STATED_DRIVING))).filter((one) => one.code === 'not-on-this-model');
+    assert.deepEqual(listed, [], model.name);
+  }
+  // The control: the Harmony 350's family composes neither and the Touch's documents carry neither, so each build is
+  // stopped on the first, the power type, and each check lists both.
+  for (const model of [H350, TOUCH]) {
+    assert.deepEqual(parts(model), STATED_DRIVING_PARTS.map(([where, requirement]) => [where, requirement, []]), model.name);
+    stopsAsNotBuilt(() => buildFromRecipe(document(model, STATED_DRIVING), { builtAt: BUILT_AT }), `buildFromRecipe for ${STATED_DRIVING_PARTS[0][0]}`, 14, `power and inputs on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, STATED_DRIVING))).filter((one) => one.code === 'not-on-this-model');
+    assert.deepEqual(listed.map((one) => one.message), STATED_DRIVING_PARTS.map(([where]) => `the document states ${where}, which the ${model.name}'s build does not read yet`), model.name);
+  }
 });
 
 test('the remote\'s settings are read by the build of a model whose family states them, and stop the build of one whose family states none', () => {

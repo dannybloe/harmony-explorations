@@ -4244,7 +4244,10 @@ function choiceFit(device: TakeoverDevice, chosen: CarriedDevice): ChoiceFit | '
 ```
 
 **A choice of device held against the remote**: of the numbers the remote's device sends, how many the chosen
-device's code set holds, and which it does not. A count and never a verdict: the archive holds ranges of near
+device's code set holds, and which it does not. **Held is a command sending the device's code**, `keycodeSends`: its
+number, its kind and its carrier, so a code set that spells a number in another kind of code, a biphase code where
+the remote stored one whose bit is a pause's length, or at a carrier the remote's receiver does not read, does not
+hold it, and the count says the choice does not fit where the numbers alone would say it does. A count and never a verdict: the archive holds ranges of near
 identical code sets, one per model of a series, so a right choice may miss a code a person taught the remote, and
 a neighbour of the right model may hold them all. An application shows the count and lets the person judge.
 
@@ -4674,6 +4677,8 @@ type TakeoverLeft =
   | { readonly left: 'device-screen-entry-left-out'; readonly device: number; readonly entry: number; readonly label: string }
   | { readonly left: 'device-screen-left-out'; readonly device: number }
   | { readonly left: 'device-screen-not-compared'; readonly device: number }
+  | { readonly left: 'power-not-stated'; readonly device: number }
+  | { readonly left: 'inputs-not-stated'; readonly device: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number };
@@ -4720,6 +4725,16 @@ One thing a takeover did not carry into the document, or carried on an assumptio
   screen, so the document's device keeps the build's;
 * `device-screen-not-compared`: the device's own screen was not read off the remote, [`TakeoverDevice.screen`](#takeoverdevice), or the
   model's screens cannot be asked for before a build, so the document's device keeps the build's;
+* `power-not-stated`: the configuration switches the device otherwise than the device chosen states, another type or
+  other codes, or not at all, and the document does not state the configuration's way: a code it sends is no command
+  of the device, or the model's build does not take a person's power, so the document's device is switched as the
+  catalogue states;
+* `inputs-not-stated`: the configuration moves the device between its inputs otherwise than the device chosen states,
+  and the document does not state the configuration's way: a move cannot be read or stated, a code it sends is no
+  command of the device, it sets a state the device chosen does not declare with as many values, what the device
+  chosen states beside the inputs would still move it otherwise, so the document's device is moved as the catalogue
+  states; held only on a model whose build takes a person's inputs, `buildsStatedInputs`, since what is compared is
+  how that build moves a device;
 * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
 * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
   than the configuration keeps for the device;

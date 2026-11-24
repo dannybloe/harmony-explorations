@@ -81,7 +81,7 @@
  *   though the code is in its group and the same entry's other `-3` values compile. A composed device
  *   sends `Select` there.
  * - Refused, because no compile in the lab shows what Logitech does with them: an input list's or a
- *   state's `start`, `finish` or `previous`; `canSkip`; a press held for a time inside an input; a
+ *   state's `start`, `finish` or `previous`, and `canSkip`, on a device with inputs to move between; a press held for a time inside an input; a
  *   value reached two ways; a state that both selects and steps; a `setType` other than 1 or 2; a
  *   device whose inputs nothing reaches; a delay that is not whole tenths; and the twelve devices whose
  *   input delay is above zero and below their key delay, where the two rules that fit every measured
@@ -188,11 +188,13 @@ export function inputPlan(driving: DeviceDriving): InputPlan {
     if (states.size > 0) throw new ComposeError('the device states states and no inputs, which no compile shows');
     return { states: [] };
   }
-  for (const key of ['start', 'finish', 'previous'] as const) {
-    if (inputs[key] !== undefined) throw new ComposeError(`the inputs state a ${key} list, which no compile shows`);
-  }
-  if (inputs.canSkip !== undefined) throw new ComposeError('the inputs state canSkip, which no compile shows');
   const list = inputs.list ?? [];
+
+  // The states an input's own commands or the inputs' next write, the start of what `reached` below follows.
+  const writes = (steps: readonly DriveStep[] | undefined): string[] =>
+    (steps ?? []).flatMap((one) => (one.kind === 'state' ? [one.state] : []));
+  const written = [...writes(inputs.next), ...list.flatMap((one) => writes(one.commands))];
+
   // A device with one input that does not step gets no input variable: the KPN box and the Plex
   // player on the Harmony 650's own configuration, one of them with a command for its one input and
   // one without. One that steps gets a variable of one value and no transitions, since there is
@@ -202,15 +204,27 @@ export function inputPlan(driving: DeviceDriving): InputPlan {
   // moves: Logitech's compiles give one to the Chromecast of `h600_config` and `h600_before_empty` and to the Kodi of
   // `one_config`, each a device no activity switches, where a device with power and one input gets none. A start
   // putting the device on its input writes it and sends nothing.
+  //
+  // **A device with nothing to move between has nothing the ways of moving say anything about**: its `start`, `finish`,
+  // `previous` and `canSkip` are not read, and a state nothing writes is left out, the rule the Quasar SP2717T's six
+  // states are measured by below. So a document stating an empty list over a catalogue entry that moves by a shape no
+  // compile shows builds the device with no input variable, as Logitech's compiles hold a device whose inputs no
+  // activity chooses: a Bluesky BS-2906T and a PEAQ PTV551203-B in one Harmony One compile, a Panasonic TH-42PY800 in a
+  // Harmony 700 compile, each with no variable of inputs or states, `statedInputs` in `takenover.ts`.
   const noPower = driving.power === undefined || driving.power.type === 'none';
-  if (list.length === 1 && inputs.next === undefined && noPower && list[0]!.commands === undefined) {
-    if (states.size > 0) throw new ComposeError('one input that does not step, and some states, which no compile shows');
+  const nothingToMove = list.length === 0 || (list.length === 1 && inputs.next === undefined);
+  if (nothingToMove && written.length > 0) {
+    throw new ComposeError('one input that does not step, and some states, which no compile shows');
+  }
+  if (nothingToMove && list.length === 1 && noPower && list[0]!.commands === undefined) {
     return { input: { property: INPUT_PROPERTY, values: [list[0]!.name], transitions: [] }, states: [] };
   }
-  if (list.length === 0 || (list.length === 1 && inputs.next === undefined)) {
-    if (states.size > 0) throw new ComposeError('one input that does not step, and some states, which no compile shows');
-    return { states: [] };
+  if (nothingToMove) return { states: [] };
+
+  for (const key of ['start', 'finish', 'previous'] as const) {
+    if (inputs[key] !== undefined) throw new ComposeError(`the inputs state a ${key} list, which no compile shows`);
   }
+  if (inputs.canSkip !== undefined) throw new ComposeError('the inputs state canSkip, which no compile shows');
 
   const stateNames = [...states.keys()];
   for (const name of stateNames) {
@@ -260,10 +274,8 @@ export function inputPlan(driving: DeviceDriving): InputPlan {
   // states six states and one input that steps with `InputNext`, so nothing ever writes a state, and
   // Logitech's compile holds its power and input variables and none of the six. Reached means
   // written by an input's commands or by a reached state's own commands, followed to the end.
-  const writes = (list: readonly DriveStep[] | undefined): string[] =>
-    (list ?? []).flatMap((one) => (one.kind === 'state' ? [one.state] : []));
   const reached = new Set<string>();
-  const pending = [...writes(inputs.next), ...list.flatMap((one) => writes(one.commands))];
+  const pending = [...written];
   while (pending.length > 0) {
     const name = pending.pop()!;
     if (reached.has(name)) continue;

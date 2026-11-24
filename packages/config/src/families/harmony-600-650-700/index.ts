@@ -89,6 +89,10 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // sends is refused, since this family's sequences send a command's one block copy, `FOUR_SLOT_SENDS.sequenceRecords`.
   buildsSending: FOUR_SLOT_SENDING,
   buildsLearnedCodes: true,
+  // A device's power and inputs as a document states them, R14 and R15: each member over the catalogue's, handed to
+  // the shared composer of a catalogue device, which composes the power and input variables from them.
+  buildsStatedPower: true,
+  buildsStatedInputs: true,
   // A device's power keys pointed at the long press version a configuration read off a remote holds, R14: its power
   // commands are on its device mode's screen, each key running a send of three lists, as on this family's compiles.
   longPressPowerKeys: true,

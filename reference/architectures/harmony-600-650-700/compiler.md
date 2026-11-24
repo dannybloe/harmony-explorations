@@ -327,7 +327,10 @@ catalogue devices to a Harmony 650 or 700 configuration, fourteen devices in all
 * The added devices' identifiers are consecutive, each one past the one before, and in the order of their
   rows on the device lists, 5 compiles of 5[^s331].
 * A device mode's power key sends the plain command, never the records the device's power transition sends,
-  0 of 13 devices[^s331].
+  0 of 13 devices[^s331]. **So does a device whose power on sends a second command after it**: the command's own
+  screen entry and an activity's entry naming it send the command alone, on two devices of three Harmony 700
+  compiles, two of them one remote's: a video recorder switched on by its power toggle and then its TV/VCR
+  command, and a television by its power on and then its TV command[^r-pad-power].
 * Of the eleven devices whose catalogue entry gives an input plan, five got an input variable and six did
   not. Whether one was given matches whether the catalogue's power on resets input states on ten of the
   eleven; the eleventh got an `InputType` state of nine values, which its power on resets, and no input
@@ -1098,6 +1101,7 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^t-activity-steps]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/activitysteps.test.ts)
 [^t-takeover-steps]: Measured in configurations. [The test](../../../packages/config/test/recipe/takeover.test.ts)
 [^t-input-no-power]: Measured in configurations. [The test](../../../packages/config/test/compose/inputs.test.ts)
+[^r-pad-power]: Measured in configurations. Three Harmony 700 compiles of Logitech's, two of them of one remote, each taken over and read by the takeover's reader of a device's power lists, its own screen and an activity's screen: the device's power on list calls two send lists, and the screen entry of each of the two commands, and an activity's entry naming the first, calls that command's own send list alone. The build of a document stating such steps sends them the same way, [the test](../../../packages/config/test/recipe/takeoverkept.test.ts).
 [^s355]: Read in the firmware. [Section 355](../../../docs/findings.md#s355)
 [^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)
 [^r-band-b0]: Read in the firmware. The Harmony 650's 0.2 build: the `0x3F` ladder's lowest band at `0x0EE36` takes the operand's low byte as the index and calls `0x0F35C`, which starts that entry of base slot 8's leading list through the lookup at `0x0F32C`; selector `0x0A`'s arm at `0x0C3AC` queues that instruction with the entry point as its low byte.

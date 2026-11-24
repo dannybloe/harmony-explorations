@@ -98,7 +98,7 @@ test('a device\'s screen is stated whole, an empty list for none, each entry a c
   assert.deepEqual(readBack(document({ device: { screen } })).devices[0]!.screen, screen);
   refuses('device', 'screen', [
     [[{ device: 'Television' }], /screen item 1 has no command/],
-    [[{ device: 'Television', command: 'Netflix', icon: 'film' }], /has a field icon no recipe has/],
+    [[{ device: 'Television', command: 'Netflix', colour: 'red' }], /has a field colour no recipe has/],
     [[{ device: 'Television', command: 'Netflix', label: '' }], /label is not a name/],
     [[{ sequence: 'Films' }], /screen item 1 has a field sequence no recipe has/],
     [{ device: 'Television', command: 'Netflix' }, /screen is not a list/],
@@ -409,7 +409,9 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   'document.language': { on: { top: { language: 'nl' } }, requirements: [94] },
   'device.timing': { on: { device: { timing: { interKeyDelay: 300, pressMinRepeats: 2 } } }, requirements: [16, 17] },
   'device.power': { on: { device: { power: { alwaysOn: true } } }, requirements: [14] },
-  'device.inputs': { on: { device: { inputs: { list: [{ name: 'HDMI 1' }] } } }, requirements: [15] },
+  // On the Harmony 350, whose family composes no person's inputs: who reads them is told by the model's family,
+  // `buildsStatedInputs`, and on the Harmony One they are read by its compiled build.
+  'device.inputs': { on: { top: { model: H350 }, device: { inputs: { list: [{ name: 'HDMI 1' }] } } }, requirements: [15] },
   'device.channelTuning': { on: { device: { channelTuning: { fixedDigits: 2 } } }, requirements: [18] },
   // On the Harmony 350, whose remotes show no screen: who reads a device's own screen is told by the model's family,
   // `buildsDeviceScreens`, and on the Harmony One it is read by its compiled build.
@@ -447,6 +449,10 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // On the Harmony 350, whose family draws no screen, as the sequences are: who reads an entry's label of its own is told
   // by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One it is drawn by its compiled build.
   'activity.screen.label': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', label: 'Films' }] } }, requirements: [34] },
+  // What an entry shows and the circle behind it, decision 53, on the Harmony 350, whose family draws no screen: who
+  // reads them is told by the model's family, `buildsScreenIcons` and `buildsScreenCircles`.
+  'activity.screen.shows': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', icon: 'filmstrip' }] } }, requirements: [34] },
+  'activity.screen.circle': { on: { top: { model: H350 }, activity: { screen: [{ device: 'Television', command: 'Netflix', circle: 'red' }] } }, requirements: [34] },
   'activity.screen.sequence': {
     on: { top: { model: H350 }, activity: { sequences: FILMS, screen: [{ sequence: 'Films' }] } }, requirements: [37],
     alone: { top: { model: H350 }, activity: { screen: [{ sequence: 'Films' }] } },
@@ -509,8 +515,9 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   // activity's sequences and its screen entry naming one by the Harmony One's, whose family builds them, and the pace
   // of a held key on the command by the Harmony One's, whose family builds every value of how a command is sent, and
   // the pauses at the activity's start and end by the Harmony One's, whose family builds an activity's extra steps, and
-  // the device's own screen by the Harmony One's, whose family builds it as stated, and the activity screen entry's
-  // label by the Harmony One's, whose family draws it.
+  // the device's own screen by the Harmony One's, whose family builds it as stated, the activity screen entry's
+  // label by the Harmony One's, whose family draws it, and the device's inputs by the Harmony One's, whose family
+  // composes a person's inputs over the catalogue's.
   const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings', 'sequences', 'start', 'end'];
   const refusedThere = unbuiltFields(all)
     .map((one) => one.field)
@@ -520,7 +527,8 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 89), []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 35), []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 34), []);
-  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 12);
+  assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 15), []);
+  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 13);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
   // A person's inputs and a command taken away are named where they are, as the guard of a build names them.
   const named = versionTwoFields(all)

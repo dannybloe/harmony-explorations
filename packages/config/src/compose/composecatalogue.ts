@@ -37,7 +37,7 @@
  */
 import { ArchiveError } from '../catalogue/archive.ts';
 import type { CatalogueCommand, CatalogueDevice, CatalogueSource } from '../catalogue/catalogue.ts';
-import type { DeviceDriving } from '../catalogue/driving.ts';
+import type { DeviceDriving, DeviceInputs } from '../catalogue/driving.ts';
 import { type Container, parse } from '../container/gspm.ts';
 import type { DelayDefaults } from '../families/family.ts';
 import { choicesOf, familyOf, sendsOf } from '../families/registry.ts';
@@ -47,7 +47,9 @@ import { nameOfLabel } from '../shared/core.ts';
 import { type ComposeDevice, deviceRecords } from '../shared/devices.ts';
 import { commandRecordRefusal, type ComposeLearned } from '../shared/infrared.ts';
 import type { Pulse } from '../infrared/irframe.ts';
-import { pulsesOfRun, type RecipeDevice } from '../recipe/recipe.ts';
+import {
+  CODE_FROM_A_CONFIGURATION, inputsOver, powerOver, pulsesOfRun, type RecipeDevice, type RecipeDevicePower,
+} from '../recipe/recipe.ts';
 import {
   archiveProtocolsByName, catalogueCode, catalogueCommandBlocks, cataloguePressRepeats, catalogueToggledCode,
 } from './cataloguecodes.ts';
@@ -121,6 +123,49 @@ export interface CatalogueDeviceRequest {
    * R35.
    */
   readonly screen?: readonly { readonly command: string; readonly label?: string }[];
+  /**
+   * **How a person states the device is switched and moved between its inputs**, each member over the catalogue's,
+   * `StatedDriving`: the power variable and the input variable are composed from the two together as from the
+   * catalogue's alone, a device with no power among them.
+   *
+   * @privateRemarks
+   * R14; R15.
+   */
+  readonly stated?: StatedDriving;
+}
+
+/**
+ * **A person's power and inputs for a catalogue device**, the document's `RecipeDevice.power` and `RecipeDevice.inputs`,
+ * which stand over the catalogue's member by member, `powerOver` and `inputsOver`, wherever the composer reads the
+ * device's driving: its power steps, its input plan and the judgement of its power before a build. Generic: every
+ * family that composes catalogue devices through this module reads the device's driving here.
+ *
+ * @privateRemarks
+ * R14; R15.
+ */
+export interface StatedDriving {
+  readonly power?: RecipeDevicePower;
+  readonly inputs?: Partial<DeviceInputs>;
+}
+
+/**
+ * The catalogue's driving of a device with a person's power and inputs over it, `StatedDriving`: the one reading of the
+ * two together, which a takeover asks too when it judges what to state.
+ */
+export function drivingStated(driving: DeviceDriving, stated: StatedDriving | undefined): DeviceDriving {
+
+  if (stated === undefined || (stated.power === undefined && stated.inputs === undefined)) return driving;
+
+  const power = stated.power === undefined ? driving.power : powerOver(driving.power, stated.power);
+  const inputs = stated.inputs === undefined ? driving.inputs : inputsOver(driving.inputs, stated.inputs) as DeviceInputs | undefined;
+  const { power: _power, inputs: _inputs, ...rest } = driving;
+
+  return {
+    ...rest,
+    ...(power === undefined ? {} : { power }),
+    ...(inputs === undefined ? {} : { inputs }),
+  };
+
 }
 
 /**
@@ -300,6 +345,7 @@ function catalogueCodes(
   manufacturer: string,
   model: string,
   learned?: Readonly<Record<string, ComposeLearned>>,
+  stated?: StatedDriving,
 ): CatalogueCodes {
   const entry = archive.device(manufacturer, model);
   if (entry.codeset === undefined || entry.codeset === null) {
@@ -321,7 +367,7 @@ function catalogueCodes(
 
   // A code whose family states no repeat count is composed at the device's count, section 348, from the
   // family's definition in the archive; the device's count is judged once, over its whole codeset.
-  const driving = archive.driving(manufacturer, model);
+  const driving = drivingStated(archive.driving(manufacturer, model), stated);
   const protocols = archiveProtocolsByName(archive);
   const press = cataloguePressRepeats(driving, available.map((one) => one.keycode), protocols);
   const derived = new Map<string, ReturnType<typeof catalogueCommandBlocks>>();
@@ -454,8 +500,8 @@ function tunedPower(
 
 /**
  * **Why the composer refuses a catalogue device's power**, in the words it refuses it with, or undefined where it takes
- * it: the device's power and delays as the catalogue states them, its codes held as pulses among its commands,
- * `catalogueDevicePower`, run and thrown away. A power no compile here shows composed, `none` among them, a device the
+ * it: the device's power and delays as the catalogue states them, with a person's power over them, `StatedDriving`,
+ * its codes held as pulses among its commands, `catalogueDevicePower`, run and thrown away. A power no compile here shows composed, `none` among them, a device the
  * configuration switches neither on nor off, is one. Undefined too where the device cannot be read, which the build
  * refuses on first. Asked by the check of a document before a build, `devicePowerRefusals` in `shared/setup.ts`, so a
  * document refused there is one the build refuses. Generic: every family that composes catalogue devices through this
@@ -468,11 +514,12 @@ export function cataloguePowerRefusal(
   archive: CatalogueSource,
   device: { readonly manufacturer: string; readonly model: string },
   learned?: Readonly<Record<string, ComposeLearned>>,
+  stated?: StatedDriving,
 ): string | undefined {
 
   let codes: CatalogueCodes;
   try {
-    codes = catalogueCodes(archive, device.manufacturer, device.model, learned);
+    codes = catalogueCodes(archive, device.manufacturer, device.model, learned, stated);
   } catch (error) {
     if (error instanceof ArchiveError || error instanceof ComposeError) return undefined;
     throw error;
@@ -624,7 +671,7 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
   if (!full && request.screen !== undefined) {
     throw new ComposeError('a screen is stated for a whole device, whose commands are every one the catalogue holds');
   }
-  const codes = catalogueCodes(archive, manufacturer, model, request.learned);
+  const codes = catalogueCodes(archive, manufacturer, model, request.learned, request.stated);
   const { entry, available, byName, driving, composable } = codes;
   // A person's tuning of a command, R89, on every record built from it, by the catalogue's name of the command; a
   // command named that the device does not have or cannot send is refused before anything is decided.
@@ -740,8 +787,9 @@ export function composeCatalogueDevice(
   // A pad for a power command performs the power action where there is one, rather than the ordinary
   // press: the reason a long press version exists is that the press is not enough for this device.
   // **Logitech's device mode does not**: it sends the plain press and none of the power transition's
-  // records, on all thirteen devices section 331 compared. Kept as a choice of ours and named there.
-  const padList = (k: number): number => commandList(wanted[k] as string, k, power, device);
+  // records, on all thirteen devices section 331 compared. Kept as a choice of ours and named there, for the
+  // catalogue's power alone, `padPower`.
+  const padList = (k: number): number => commandList(wanted[k] as string, k, padPower(power, request), device);
   const listOfName = (name: string): number | undefined => {
     const k = wanted.indexOf(name);
     return k < 0 ? undefined : padList(k);
@@ -807,7 +855,26 @@ function commandList(name: string, k: number, power: CataloguePower | undefined,
  */
 export function composedCommandList(composed: ComposedCatalogueDevice, name: string): number | undefined {
   const k = composed.commandNames.indexOf(name);
-  return k < 0 ? undefined : commandList(name, k, composed.power, composed.device);
+  return k < 0 ? undefined : commandList(name, k, padPower(composed.power, composed.request), composed.device);
+}
+
+/**
+ * **The power whose action a pad of a power command runs**: the catalogue's, and none where a document states the
+ * device's power steps, `StatedDriving.power`, or the device is kept on the codes a configuration stored, whose steps
+ * are that configuration's, `CODE_FROM_A_CONFIGURATION`. A step a person adds to switching a device, a second command
+ * after the power on, is how an activity switches it and not what the command's own pad sends: Logitech's compiles of
+ * two Harmony 700s whose devices are switched on by their power command and one more each send that command alone on
+ * its pad and on an activity's entry naming it, and running the action there would send both. So where the steps are
+ * stated, every pad sends its own command, as Logitech's device mode does everywhere, section 331.
+ *
+ * @privateRemarks
+ * R14.
+ */
+function padPower(power: CataloguePower | undefined, request: CatalogueDeviceRequest): CataloguePower | undefined {
+  const steps = request.stated?.power;
+  const statesSteps = steps !== undefined && (steps.on !== undefined || steps.off !== undefined || steps.toggle !== undefined);
+
+  return statesSteps || request.manufacturer === CODE_FROM_A_CONFIGURATION ? undefined : power;
 }
 
 /** Options for several devices at once. */

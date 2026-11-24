@@ -1417,6 +1417,26 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsLearnedCodes?: true;
   /**
+   * **Whether the family's build from a recipe switches a device as a person states its power**, version 2's
+   * `RecipeDevice.power` but for `alwaysOn`: its type and its step lists, each over the catalogue's, `powerOver`, handed
+   * to the shared composer of a catalogue device, `CatalogueDeviceRequest.stated`, which composes the power variable from
+   * them as from the catalogue's, a device with no power among them. True on the Harmony One's and the Harmony 600, 650
+   * and 700's, whose builds compose a recipe's devices through that composer, `composeSetupParts`; a device the donor
+   * configuration already holds keeps the donor's power and is refused as not built. Absent where the build does not,
+   * and then every route refuses a document stating one as not built, `VERSION_TWO`. The question is the registry's,
+   * `buildsStatedPower`.
+   */
+  readonly buildsStatedPower?: true;
+  /**
+   * **Whether the family's build from a recipe moves a device between its inputs as a person states them**, version 2's
+   * `RecipeDevice.inputs`, each member over the catalogue's, `inputsOver`, handed to the shared composer of a catalogue
+   * device, `CatalogueDeviceRequest.stated`, whose input plan composes the input variable and the states it writes from
+   * them as from the catalogue's, `inputPlan`. True on the Harmony One's and the Harmony 600, 650 and 700's, as
+   * `buildsStatedPower`; a device the donor already holds is refused as not built. Absent where the build does not, and
+   * then every route refuses a document stating them as not built. The question is the registry's, `buildsStatedInputs`.
+   */
+  readonly buildsStatedInputs?: true;
+  /**
    * The family's maps, `maps.ts`: the model's places, the commands it carries for a device, and the
    * default maps of a device and of an activity, which `resolveMaps` puts the document's choices over for the build and
    * the questions alike. The same interface as a document family's, so a key is asked the same way of every model.

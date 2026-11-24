@@ -62,6 +62,8 @@ import {
   buildsScreenIcons,
   buildsSending,
   buildsSequences,
+  buildsStatedInputs,
+  buildsStatedPower,
   chooseByModel,
   NoFamilyError,
   type ModelChoice,
@@ -443,6 +445,40 @@ export function inputsOver(
 
 }
 
+/**
+ * **A device's power as a build would switch it**: the definition's, `catalogue`, with each member a person states in
+ * `RecipeDevice.power` standing over it, member by member, as `inputsOver` puts inputs together; `alwaysOn` is no
+ * member of the catalogue's and is left out. **A type stated drops the catalogue's step lists of the other type**: a
+ * toggle device's one list and a discrete device's two are two ways of saying one thing, so a person who states the
+ * device a toggle over a catalogue that states it discrete has not kept its on and off lists beside the toggle, which no
+ * build takes, and one who states it discrete or with no power has not kept its toggle. A step list the person states
+ * stands whatever its type, and the catalogue's `onReset` stays. Undefined where neither states any.
+ *
+ * @privateRemarks
+ * R14.
+ */
+export function powerOver(
+  catalogue: DevicePower | undefined,
+  stated: RecipeDevicePower | undefined,
+): DevicePower | undefined {
+
+  const { alwaysOn: _alwaysOn, ...members } = stated ?? {};
+
+  if (catalogue === undefined && Object.keys(members).length === 0) return undefined;
+
+  // The catalogue's lists of the type the person states, or all of them where no type is stated.
+  const kept: Partial<DevicePower> = { ...catalogue };
+  if (members.type !== undefined && members.type !== catalogue?.type) {
+    for (const list of ['on', 'off', 'toggle'] as const) {
+      const ofType = members.type === 'toggle' ? list === 'toggle' : members.type === 'discrete' ? list !== 'toggle' : false;
+      if (!ofType) delete kept[list];
+    }
+  }
+
+  return { type: 'none', ...kept, ...members } as DevicePower;
+
+}
+
 /** A device's definition carried in a recipe, `RecipeDevice.definition`. */
 export interface RecipeDefinition {
   /** The catalogue's record of the device, as the archive's device file holds it: its codeset, power, inputs, timing. */
@@ -654,6 +690,43 @@ function sendingReadBy(model: RecipeModel, value: RecipeSendingValue): readonly 
     const { family } = chooseByModel(model);
 
     return buildsSending(family, value) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
+ * **Who reads a person's power members but always on**, `RecipeDevice.power`: the build of a model whose compiled family
+ * composes them over the catalogue's, `buildsStatedPower`, the Harmony One's and the Harmony 600, 650 and 700's, and no
+ * other. Told by the family and not by its kind, as the settings are.
+ *
+ * @privateRemarks
+ * R14.
+ */
+function statedPowerReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsStatedPower(family) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
+ * **Who reads a person's inputs**, `RecipeDevice.inputs`: the build of a model whose compiled family composes them over
+ * the catalogue's, `buildsStatedInputs`, and no other, as `statedPowerReadBy`.
+ *
+ * @privateRemarks
+ * R15.
+ */
+function statedInputsReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsStatedInputs(family) ? [family.kind] : [];
   } catch (error) {
     if (error instanceof NoFamilyError) return [];
     throw error;
@@ -916,19 +989,22 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     },
   },
   {
+    // Always on is read by the Harmony Touch's build; the catalogue's members by a compiled family's that composes them,
+    // `buildsStatedPower`, and by no other.
     owner: 'device', member: 'power', requirements: [14],
-    parts: (value) => {
+    parts: (value, model) => {
       const members = Object.keys(value as object);
+      const readBy = statedPowerReadBy(model);
       return [
         ...(members.includes('alwaysOn') ? [{ what: 'power', requirement: 14, readBy: DOCUMENTS }] : []),
-        ...members.filter((one) => one !== 'alwaysOn').map((one) => ({ what: `power ${one}`, requirement: 14 })),
+        ...members.filter((one) => one !== 'alwaysOn').map((one) => ({ what: `power ${one}`, requirement: 14, readBy })),
       ];
     },
   },
-  // A person's inputs: no build reads them yet, each family's composer and the Harmony Touch's reading the definition's
-  // inputs from the catalogue, so every build refuses a document stating them rather than build the definition's in
-  // their place.
-  { owner: 'device', member: 'inputs', requirements: [15], parts: entire('inputs', 15) },
+  // A person's inputs: read by a compiled family's build that composes them over the catalogue's, `buildsStatedInputs`;
+  // every other build, the Harmony Touch's among them, reads the definition's inputs from the catalogue, so it refuses a
+  // document stating them rather than build the definition's in their place.
+  { owner: 'device', member: 'inputs', requirements: [15], parts: (_value, model) => [{ what: 'inputs', requirement: 15, readBy: statedInputsReadBy(model) }] },
   { owner: 'device', member: 'channelTuning', requirements: [18], parts: entire('channel tuning', 18, DOCUMENTS) },
   { owner: 'device', member: 'screen', requirements: [35], parts: deviceScreen },
   {

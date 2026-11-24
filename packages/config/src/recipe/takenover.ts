@@ -54,20 +54,33 @@
  * @privateRemarks
  * R83; decision 50; decision 51.
  */
+import { ArchiveError } from '../catalogue/archive.ts';
 import { DEVICE_TYPE_NAMES } from '../catalogue/catalogue.ts';
-import { deviceDriving } from '../catalogue/driving.ts';
+import { deviceDriving, type DeviceDriving, type DeviceInputs, type DevicePower, type DriveStep } from '../catalogue/driving.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
 import type { ActivityRoleName } from '../compose/activityroles.ts';
+import { drivingStated, type StatedDriving } from '../compose/composecatalogue.ts';
+import { ComposeError } from '../support/refusal.ts';
+import { FROM_ANY, FROM_CHANGED, inputPlan, type PlannedVariable } from '../compose/inputs.ts';
+import { buildsStatedInputs, buildsStatedPower, chooseByModel, NoFamilyError } from '../families/registry.ts';
 import { keycodeKeys } from '../infrared/stated.ts';
 import { NotBuiltError } from '../support/contract.ts';
-import { CODE_FROM_A_CONFIGURATION, deviceEntryLabel, type Recipe, type RecipeModel, screenEntryLook } from './recipe.ts';
-import type {
-  Takeover,
-  TakeoverActivity,
-  TakeoverDevice,
-  TakeoverScreenEntry,
-  TakeoverStep,
-  TakeoverVariable,
+import {
+  CODE_FROM_A_CONFIGURATION,
+  deviceEntryLabel,
+  type Recipe,
+  type RecipeDevicePower,
+  type RecipeModel,
+  screenEntryLook,
+} from './recipe.ts';
+import {
+  keycodeSends,
+  type Takeover,
+  type TakeoverActivity,
+  type TakeoverDevice,
+  type TakeoverScreenEntry,
+  type TakeoverStep,
+  type TakeoverVariable,
 } from './takeover.ts';
 import {
   ChangeRefused,
@@ -168,6 +181,16 @@ export interface TakeoverChoices {
  *   screen, so the document's device keeps the build's;
  * * `device-screen-not-compared`: the device's own screen was not read off the remote, `TakeoverDevice.screen`, or the
  *   model's screens cannot be asked for before a build, so the document's device keeps the build's;
+ * * `power-not-stated`: the configuration switches the device otherwise than the device chosen states, another type or
+ *   other codes, or not at all, and the document does not state the configuration's way: a code it sends is no command
+ *   of the device, or the model's build does not take a person's power, so the document's device is switched as the
+ *   catalogue states;
+ * * `inputs-not-stated`: the configuration moves the device between its inputs otherwise than the device chosen states,
+ *   and the document does not state the configuration's way: a move cannot be read or stated, a code it sends is no
+ *   command of the device, it sets a state the device chosen does not declare with as many values, what the device
+ *   chosen states beside the inputs would still move it otherwise, so the document's device is moved as the catalogue
+ *   states; held only on a model whose build takes a person's inputs, `buildsStatedInputs`, since what is compared is
+ *   how that build moves a device;
  * * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
  * * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
  *   than the configuration keeps for the device;
@@ -190,6 +213,8 @@ export type TakeoverLeft =
   | { readonly left: 'device-screen-entry-left-out'; readonly device: number; readonly entry: number; readonly label: string }
   | { readonly left: 'device-screen-left-out'; readonly device: number }
   | { readonly left: 'device-screen-not-compared'; readonly device: number }
+  | { readonly left: 'power-not-stated'; readonly device: number }
+  | { readonly left: 'inputs-not-stated'; readonly device: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number };
@@ -246,6 +271,11 @@ interface Chosen {
   readonly numbersOf: ReadonlyMap<string, ReadonlySet<string>>;
   /** The codes kept as the remote had them, by their place among `TakeoverDevice.stored`, under the command's name. */
   readonly keptOf: ReadonlyMap<number, string>;
+  /**
+   * How the document's device is driven: the definition's, with the power and inputs the document states over it,
+   * `statedDriving`, which is what a build switches it and moves it between its inputs by.
+   */
+  readonly driving: DeviceDriving;
 }
 
 /** The numbers each command of a carried device spells, by its name, as `keycodeKeys` writes one. */
@@ -365,9 +395,11 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
     const name = choice?.name ?? device.name;
     const chosen = choice?.chosen;
 
-    // The codes the device chosen does not send, every code where none was chosen, and of those the ones kept.
-    const sent = new Set(chosen === undefined ? [] : [...numbersByName(chosen).values()].flatMap((one) => [...one]));
-    const missing = device.stored.flatMap((one, code) => (one.number !== undefined && sent.has(one.number) ? [] : [code]));
+    // The codes the device chosen does not send, every code where none was chosen, and of those the ones kept: a code
+    // is the chosen device's where one of its commands sends it, its number and its kind, `keycodeSends`, so a code the
+    // catalogue spells the number of in another kind of code is kept as the remote had it.
+    const offered = chosen?.definition.commands ?? [];
+    const missing = device.stored.flatMap((one, code) => (offered.some((command) => keycodeSends(command.keycode, one)) ? [] : [code]));
     const keep = missing.filter((code) => device.stored[code]!.kept !== undefined);
 
     // A device with no name read and none given, or with nothing chosen and nothing to keep, is not in the document.
@@ -427,7 +459,26 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
       if (number !== undefined) numbersOf.set(command, new Set([number]));
     }
 
-    chosenOf.set(device.index, { id, chosen: carried, numbersOf, keptOf });
+    // How the configuration switches it and moves it between its inputs, stated where the device chosen states otherwise.
+    let driving: DeviceDriving;
+    try {
+      driving = deviceDriving(carried.definition.record);
+    } catch (error) {
+      if (!(error instanceof ArchiveError)) throw error;
+      driving = { timing: KEPT_TIMING };
+    }
+    if (chosen !== undefined) {
+      const stated = statedDriving(device, chosen, driving, keptOf, choices.model, left);
+      if (stated.power !== undefined || stated.inputs !== undefined) {
+        document = setDevice(document, id, {
+          ...(stated.power === undefined ? {} : { power: stated.power }),
+          ...(stated.inputs === undefined ? {} : { inputs: stated.inputs }),
+        }).document;
+        driving = drivingStated(driving, stated);
+      }
+    }
+
+    chosenOf.set(device.index, { id, chosen: carried, numbersOf, keptOf, driving });
     counted.push({
       device: device.index,
       fromChosen: chosen === undefined ? 'none-chosen' : device.stored.length - missing.length,
@@ -764,15 +815,7 @@ function keptDevice(device: TakeoverDevice, name: string, names: ReadonlyMap<num
         globalDeviceId: 0,
         deviceType: 0,
         codeset,
-        timing: {
-          interKeyDelay: 0,
-          interDeviceDelay: 0,
-          holdInterDeviceDelay: 0,
-          inputDelay: 0,
-          connectedAppPowerOnDelay: 0,
-          pressMinRepeats: 1,
-          isInterKeyDelayOptimized: false,
-        },
+        timing: KEPT_TIMING,
         power,
         ...driven,
       },
@@ -782,6 +825,17 @@ function keptDevice(device: TakeoverDevice, name: string, names: ReadonlyMap<num
   };
 
 }
+
+/** The delays of a device kept on its own codes, which a takeover does not read: every one zero, `keptDevice`. */
+const KEPT_TIMING = {
+  interKeyDelay: 0,
+  interDeviceDelay: 0,
+  holdInterDeviceDelay: 0,
+  inputDelay: 0,
+  connectedAppPowerOnDelay: 0,
+  pressMinRepeats: 1,
+  isInterKeyDelayOptimized: false,
+} as const;
 
 /** A value of a state a device kept on its own codes keeps, named by its number, the only name a configuration gives it. */
 const valueName = (value: number): string => `${value}`;
@@ -898,6 +952,301 @@ function keptInputs(device: TakeoverDevice, names: ReadonlyMap<number, string>):
   }
 
   return { inputs, ...(Object.keys(kept).length === 0 ? {} : { states: kept }) };
+
+}
+
+/**
+ * **How the configuration switches a chosen device and moves it between its inputs, stated where the device chosen
+ * states otherwise**, R14 and R15: what a configuration says about how a person's devices are switched is the person's
+ * setup, and it stands over the catalogue's defaults wherever the document can say it.
+ *
+ * * **Its power**, `TakeoverDevice.power`: none where the configuration switches it neither way, a toggle where the same
+ *   codes switch it on and off, and discrete lists otherwise, a code that also puts it on an input left out where
+ *   another remains, as a device kept on its own codes is stated, `keptDevice`. Held against the catalogue's type and the
+ *   codes its steps send, `keycodeSends`, and stated only where they differ; each code by the command of the device that
+ *   sends it, the catalogue's power command first, its own step taken where it names that command so a hold it states
+ *   stays.
+ * * **Its inputs**, `TakeoverDevice.variables`: stated as a device kept on its own codes states them, `keptInputs`, a
+ *   state the moves set named by the value the device chosen declares at the same place, since a compile numbers a
+ *   state's values in the catalogue's order. Held against the configuration as the input plan a build composes,
+ *   `inputPlan`: stated only where the catalogue's alone moves it otherwise, and only where the plan with the statement
+ *   moves it as the configuration does, every variable, value and move, since what the catalogue states beside the
+ *   inputs, its states and its lists around a change, is not the document's to state. Each input takes the catalogue's
+ *   name of the input reached by the same steps, an input reached by stepping alone the catalogue's at its place where
+ *   it lists as many, and is `Input` and its place counted from 1 otherwise.
+ *   A configuration keeping no variable for the device states an empty list, so the build composes none either, the
+ *   catalogue's ways of moving between inputs unread, `inputPlan`.
+ *
+ * What differs and cannot be stated is reported, `power-not-stated` and `inputs-not-stated`, and the document's device
+ * is driven as the catalogue states; a model whose build does not take a person's power, `buildsStatedPower`, is one.
+ * The inputs are held on a model whose build takes a person's, `buildsStatedInputs`, alone.
+ *
+ * @privateRemarks
+ * R14; R15; R83.
+ */
+function statedDriving(
+  device: TakeoverDevice,
+  chosen: CarriedDevice,
+  catalogue: DeviceDriving,
+  keptOf: ReadonlyMap<number, string>,
+  model: RecipeModel,
+  left: TakeoverLeft[],
+): StatedDriving {
+
+  let builds = { power: false, inputs: false };
+  try {
+    const { family } = chooseByModel(model);
+    builds = { power: buildsStatedPower(family), inputs: buildsStatedInputs(family) };
+  } catch (error) {
+    if (!(error instanceof NoFamilyError)) throw error;
+  }
+
+  const commands = chosen.definition.commands;
+
+  // The command a code is: the one it was kept as, or one of the device chosen that sends it, one of `prefer` first.
+  const nameOf = (code: number, prefer: ReadonlySet<string>): string | undefined => {
+    const kept = keptOf.get(code);
+    if (kept !== undefined) return kept;
+    const stored = device.stored[code];
+    if (stored === undefined) return undefined;
+    const names = commands.filter((one) => keycodeSends(one.keycode, stored)).map((one) => one.name);
+    return names.find((one) => prefer.has(one)) ?? names[0];
+  };
+  // Whether the command a step names sends the code: kept as it, or a command of that name sends it.
+  const sends = (command: string, code: number): boolean => {
+    if (keptOf.get(code) === command) return true;
+    const stored = device.stored[code];
+    const folded = command.toLowerCase();
+    return stored !== undefined && commands.some((one) => one.name.toLowerCase() === folded && keycodeSends(one.keycode, stored));
+  };
+
+  // The power.
+  const inputCodes = new Set(device.inputs.flat());
+  const ownOf = (codes: readonly number[]): number[] => {
+    const own = codes.filter((code) => !inputCodes.has(code));
+    return own.length > 0 ? own : [...codes];
+  };
+  const on = ownOf(device.power.on);
+  const off = ownOf(device.power.off);
+  const type: DevicePower['type'] = on.length === 0 && off.length === 0 ? 'none'
+    : JSON.stringify([...on].sort()) === JSON.stringify([...off].sort()) ? 'toggle' : 'discrete';
+  const catalogueType = catalogue.power?.type ?? 'none';
+  // A list of steps sends exactly the codes: each code by one of its commands, each command one of the codes.
+  const sendsExactly = (steps: readonly DriveStep[] | undefined, codes: readonly number[]): boolean => {
+    const named = (steps ?? []).flatMap((step) => (step.kind === 'send' || step.kind === 'hold' ? [step.command] : []));
+    return codes.every((code) => named.some((command) => sends(command, code)))
+      && named.every((command) => codes.some((code) => sends(command, code)));
+  };
+  const samePower = type === catalogueType && (type === 'none'
+    || (type === 'toggle' ? sendsExactly(catalogue.power?.toggle, on)
+      : sendsExactly(catalogue.power?.on, on) && sendsExactly(catalogue.power?.off, off)));
+
+  let power: RecipeDevicePower | undefined;
+  if (!samePower) {
+    const preferred = new Set([
+      ...(catalogue.power?.on ?? []),
+      ...(catalogue.power?.off ?? []),
+      ...(catalogue.power?.toggle ?? []),
+    ].flatMap((step) => (step.kind === 'send' || step.kind === 'hold' ? [step.command] : [])));
+    // Each code as a step, the catalogue's own step where it names the same command, so a hold it states stays.
+    const stepsOf = (codes: readonly number[], theirs: readonly DriveStep[] | undefined): DriveStep[] | undefined => {
+      const out: DriveStep[] = [];
+      for (const code of codes) {
+        const name = nameOf(code, preferred);
+        if (name === undefined) return undefined;
+        out.push(theirs?.find((step) => (step.kind === 'send' || step.kind === 'hold') && step.command === name)
+          ?? { kind: 'send', command: name });
+      }
+      return out;
+    };
+    const toggle = type === 'toggle' ? stepsOf(on, catalogue.power?.toggle ?? catalogue.power?.on) : undefined;
+    const onSteps = type === 'discrete' ? stepsOf(on, catalogue.power?.on ?? catalogue.power?.toggle) : undefined;
+    const offSteps = type === 'discrete' ? stepsOf(off, catalogue.power?.off ?? catalogue.power?.toggle) : undefined;
+    const statable = type === 'none' || (type === 'toggle' ? toggle !== undefined : onSteps !== undefined && offSteps !== undefined);
+    if (builds.power && statable) {
+      power = type === 'none' ? { type }
+        : type === 'toggle' ? { type, toggle: toggle! }
+          : { type, on: onSteps!, off: offSteps! };
+    } else {
+      left.push({ left: 'power-not-stated', device: device.index });
+    }
+  }
+
+  // The inputs, as the configuration's variables move them, or none where it keeps none, on a model whose build takes a
+  // person's: the plan they are held against is how that build moves a device, `inputPlan`, and another model's build
+  // moves one its own way, the Harmony 300 and 350's an input that exists for an activity's devices alone.
+  if (!builds.inputs) return power === undefined ? {} : { power };
+  const powered: DeviceDriving = power === undefined ? catalogue : drivingStated(catalogue, { power });
+  const inputs = statedInputs(device, chosen, powered, nameOf, sends);
+  if (inputs === 'same') return power === undefined ? {} : { power };
+  if (inputs === undefined) {
+    left.push({ left: 'inputs-not-stated', device: device.index });
+    return power === undefined ? {} : { power };
+  }
+
+  return { ...(power === undefined ? {} : { power }), inputs };
+
+}
+
+/**
+ * The inputs `statedDriving` states for a chosen device: `same` where the catalogue's input plan moves it as the
+ * configuration does, the statement where the plan with it does, and undefined where neither does or it cannot be stated.
+ */
+function statedInputs(
+  device: TakeoverDevice,
+  chosen: CarriedDevice,
+  driving: DeviceDriving,
+  nameOf: (code: number, prefer: ReadonlySet<string>) => string | undefined,
+  sends: (command: string, code: number) => boolean,
+): Partial<DeviceInputs> | 'same' | undefined {
+
+  const planOf = (one: DeviceDriving): PlannedVariable[] | undefined => {
+    try {
+      const plan = inputPlan(one);
+      return [...(plan.input === undefined ? [] : [plan.input]), ...plan.states];
+    } catch (error) {
+      if (error instanceof ComposeError) return undefined;
+      throw error;
+    }
+  };
+
+  const catalogue = planOf(driving);
+  if (catalogue !== undefined && movesAsConfigured(catalogue, device.variables, sends)) return 'same';
+
+  // **A configuration keeping no variable for the device has no input to choose**, whatever the catalogue lists: the
+  // empty list, under which the catalogue's ways of moving between inputs are not read, `inputPlan`.
+  if (device.variables.length === 0) {
+    const none: Partial<DeviceInputs> = { list: [] };
+    const planned = planOf(drivingStated(driving, { inputs: none }));
+
+    return planned !== undefined && planned.length === 0 ? none : undefined;
+  }
+
+  // Each code a move sends by its command, the catalogue's input and state commands first.
+  const preferred = new Set<string>();
+  const add = (steps: readonly DriveStep[] | undefined) => {
+    for (const step of steps ?? []) if (step.kind === 'send' || step.kind === 'hold') preferred.add(step.command);
+  };
+  for (const one of driving.inputs?.list ?? []) add(one.commands);
+  add(driving.inputs?.next);
+  const names = new Map<number, string>();
+  for (const variable of device.variables) {
+    for (const move of variable.moves) {
+      for (const step of move.steps) {
+        if (!('code' in step)) continue;
+        const name = nameOf(step.code, preferred);
+        if (name === undefined) return undefined;
+        names.set(step.code, name);
+      }
+    }
+  }
+
+  const raw = keptInputs(device, names) as { inputs?: { list: { name: string; commands?: unknown[] }[]; next?: unknown[] } };
+  if (raw.inputs === undefined) return undefined;
+
+  // A state a move sets, named by the value the device chosen declares at the same place.
+  const states = driving.states ?? new Map();
+  const valueOf = (step: unknown): unknown => {
+    if (typeof step !== 'object' || step === null || !('set' in step)) return step;
+    const { set, to } = step as { set: string; to: string };
+    const declared = states.get(set)?.values[Number(to)]?.name;
+    return declared === undefined ? undefined : { set, to: declared };
+  };
+  const counted = device.variables.slice(1);
+  if (counted.some((one) => states.get(one.name)?.values.length !== one.values)) return undefined;
+  const steps = (list: unknown[] | undefined): unknown[] | undefined => {
+    if (list === undefined) return undefined;
+    const out = list.map(valueOf);
+    return out.some((one) => one === undefined) ? undefined : out;
+  };
+  const listed = driving.inputs?.list ?? [];
+  const values = raw.inputs.list.length;
+  const list = raw.inputs.list.map((one) => {
+    const commands = steps(one.commands);
+    return {
+      name: one.name,
+      ...(commands === undefined ? {} : { commands }),
+    };
+  });
+  if (raw.inputs.list.some((one, at) => one.commands !== undefined && list[at]!.commands === undefined)) return undefined;
+  const next = steps(raw.inputs.next);
+  if (raw.inputs.next !== undefined && next === undefined) return undefined;
+
+  // The statement in the document's form, read as the catalogue's record is.
+  let stated: DeviceInputs | undefined;
+  try {
+    stated = deviceDriving({ ...chosen.definition.record, inputs: { type: 0, list, ...(next === undefined ? {} : { next }) } }).inputs;
+  } catch (error) {
+    if (error instanceof ArchiveError) return undefined;
+    throw error;
+  }
+  if (stated === undefined) return undefined;
+
+  // Each input by the catalogue's name of the one input reached by the same steps, since a compile numbers the inputs
+  // in an order of its own, `InputOrder`, which the catalogue does not keep; an input reached by stepping alone, which
+  // has no steps of its own to tell it by, by the catalogue's name at its place, where the catalogue lists as many and
+  // no other input took that name, since stepping goes in the catalogue's order; and as `keptInputs` names it otherwise,
+  // so a name never says an input is one it is not.
+  const spelt = (steps: readonly DriveStep[] | undefined) => JSON.stringify(steps ?? []).toLowerCase();
+  const own = stated.list ?? [];
+  const byStepsName = own.map((one) => {
+    const found = listed.filter((theirs) => spelt(theirs.commands) === spelt(one.commands));
+    return found.length === 1 ? found[0]!.name : undefined;
+  });
+  const taken = new Set(byStepsName.filter((one) => one !== undefined));
+  const named = own.map((one, at) => {
+    const stepped = (one.commands ?? []).length === 0 && stated.next !== undefined;
+    const placed = stepped && listed.length === values ? listed[at]!.name : undefined;
+    return { ...one, name: byStepsName[at] ?? (placed !== undefined && !taken.has(placed) ? placed : raw.inputs!.list[at]!.name) };
+  });
+  const unique = new Set(named.map((one) => one.name)).size === named.length;
+
+  const statement: Partial<DeviceInputs> = {
+    list: unique ? named : own,
+    ...(stated.next === undefined ? {} : { next: stated.next }),
+  };
+
+  const planned = planOf(drivingStated(driving, { inputs: statement }));
+
+  return planned !== undefined && movesAsConfigured(planned, device.variables, sends) ? statement : undefined;
+
+}
+
+/**
+ * Whether an input plan moves a device as the configuration does, `TakeoverDevice.variables`: the same variables by
+ * name with as many values each, and the same moves, each from the same value to the same one with the same steps, a
+ * send by a command that sends the code, `sends`, a wait as long and a state set to the same value. A move that runs
+ * nothing is the same as none.
+ */
+function movesAsConfigured(
+  plan: readonly PlannedVariable[],
+  variables: readonly TakeoverVariable[],
+  sends: (command: string, code: number) => boolean,
+): boolean {
+
+  if (plan.length !== variables.length) return false;
+
+  const fromOf = (from: number): number | 'any' | 'changed' => (from === FROM_ANY ? 'any' : from === FROM_CHANGED ? 'changed' : from);
+
+  return variables.every((variable) => {
+
+    const planned = plan.find((one) => one.property === variable.name);
+    if (planned === undefined || planned.values.length !== variable.values) return false;
+
+    const moves = variable.moves.filter((move) => move.steps.length > 0);
+    const transitions = planned.transitions.filter((one) => one.steps.length > 0);
+    if (moves.length !== transitions.length) return false;
+
+    return moves.every((move) => transitions.some((one) => fromOf(one.from) === move.from && one.to === move.to
+      && one.steps.length === move.steps.length
+      && one.steps.every((step, at) => {
+        const theirs = move.steps[at]!;
+        if (step.kind === 'send') return 'code' in theirs && sends(step.command, theirs.code);
+        if (step.kind === 'wait') return 'pause' in theirs && theirs.pause === step.tenths;
+        return 'variable' in theirs && theirs.variable === step.state && theirs.value === step.value;
+      })));
+
+  });
 
 }
 
@@ -1618,7 +1967,7 @@ function devicesOf(
     }
 
     const put = activity.inputs.find((one) => one.device === index);
-    const driving = deviceDriving(device.chosen.definition.record);
+    const { driving } = device;
     const listed = driving.inputs?.list ?? [];
     const input = put === undefined ? undefined : listed[put.value]?.name;
 

@@ -28,7 +28,7 @@
  */
 import { pulsesOfRun } from '../src/recipe/recipe.ts';
 import type { RecipeLearnedCode } from '../src/recipe/recipe.ts';
-import { codeReadings } from '../src/infrared/stated.ts';
+import { CARRIER_TOLERANCE, codeReadings } from '../src/infrared/stated.ts';
 import type { Takeover, TakeoverCode, TakeoverStep } from '../src/recipe/takeover.ts';
 import { type Container, EVENT_PRESS } from '../src/container/gspm.ts';
 import { GAP_US, mergedIntervals, type Pulse } from '../src/infrared/irframe.ts';
@@ -98,7 +98,7 @@ export const asNumber: CodeOf = (code) => code.number;
  * 38 kHz against the catalogue's 36.4 kHz; what set them apart was how many frames a press sends and whether a held key
  * repeats a run of its own.
  */
-export const RECEIVER_TOLERANCE = { duration: 0.25, carrier: 0.05 } as const;
+export const RECEIVER_TOLERANCE = { duration: 0.25, carrier: CARRIER_TOLERANCE } as const;
 
 /** A run as its frames, each the flashes and pauses between two gaps a frame ends on, `GAP_US`, from its first flash. */
 function framesOfRun(run: readonly number[] | undefined): Pulse[][] {

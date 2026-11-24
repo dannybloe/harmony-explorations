@@ -194,10 +194,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R14 Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held.
 
-* **Harmony One**, open, waiting on the FHSDK and its family: Catalogue power composes, a power code that must be held included, and device mode's power keys send that held code too; it has not been heard on the One.
-* **Harmony 600**, open, waiting on the FHSDK: Keeping a device on ran on the 600, and a device with no power is built with no power variable, read back off the file and not run; always on, extra power steps and a held power code are not offered.
-* **Harmony 650**, open, waiting on the FHSDK: The held power code ran on the 650, and a device with no power is built with no power variable, read back off the file; keep on, always on and no power have no test note.
-* **Harmony 700**, open, waiting on the FHSDK: One key, two keys, kept on and a held power code ran on the 700, and a device with no power is built with no power variable, read back off the file; no power and always on were not shown.
+* **Harmony One**, open, waiting on the FHSDK and its family: Catalogue power composes, a power code that must be held included, and device mode's power keys send that held code too; a person's power type and steps in a recipe are built over the catalogue's, read back off the file. None of it has been heard on the One.
+* **Harmony 600**, open, waiting on the FHSDK: Keeping a device on ran on the 600, and a device with no power is built with no power variable, read back off the file and not run, as are a person's power type and steps in a recipe; always on, extra power steps and a held power code are not offered.
+* **Harmony 650**, open, waiting on the FHSDK: The held power code ran on the 650, and a device with no power is built with no power variable, read back off the file, as are a person's power type and steps in a recipe; keep on, always on and no power have no test note.
+* **Harmony 700**, open, waiting on the FHSDK: One key, two keys, kept on and a held power code ran on the 700, and a device with no power is built with no power variable, read back off the file, as are a person's power type and steps in a recipe; no power and always on were not shown.
 * **Harmony 525**, open, waiting on the FHSDK and its family: No part of device power is composed for the 525, since no family serves it.
 * **Harmony 515**, open, waiting on the FHSDK and its family: No part of device power is composed for the 515, since no family serves it.
 * **Harmony 885**, open, waiting on the FHSDK and its family: The catalogue's power, long press version included, is composed and heard; none, always on, kept on and extra commands are not.
@@ -210,19 +210,19 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R15 Set how a device changes inputs and which inputs it has.
 
-* **Harmony One**, open, waiting on the FHSDK and its family: Direct inputs come from the catalogue; how a device changes inputs cannot be set, and inputs through a menu are refused. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
-* **Harmony 600**, open, waiting on the FHSDK and its family: Direct inputs ran on the 600, and inputs chosen through a menu are refused. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
-* **Harmony 650**, open, waiting on the FHSDK and its family: Direct and stepped inputs compose, inputs chosen through a menu are refused, and no test note shows an input on the 650. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
-* **Harmony 700**, open, waiting on the FHSDK and its family: Direct and stepped inputs ran on the 700, but inputs chosen through a menu are refused by the composer. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
-* **Harmony 525**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 525. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
-* **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 515. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
-* **Harmony 885**, open, waiting on the FHSDK and its family: A composed device's inputs are refused on the 885. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
-* **Harmony 785**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 785. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
-* **Harmony 300**, open, waiting on the FHSDK and its family: Inputs come from the catalogue only; how a device changes input cannot be set, and a stepping input is refused. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
-* **Harmony 350**, open, waiting on the FHSDK and its family: Direct inputs work; an input that steps or mixes codes and states is refused. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
-* **Harmony Touch**, open, waiting on the FHSDK: A device's inputs and how it changes them come only from its catalogue entry in a build. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
-* **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing sets a device's inputs in an Elite's setup. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
-* **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing sets a device's inputs in a hub's setup. The toolkit keeps a person's inputs in a recipe, which no build reads yet.
+* **Harmony One**, open, waiting on the FHSDK and its family: Direct inputs come from the catalogue, and a person's inputs in a recipe are built over them, read back off the file and not run; inputs through a menu are refused.
+* **Harmony 600**, open, waiting on the FHSDK and its family: Direct inputs ran on the 600, and inputs chosen through a menu are refused. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.
+* **Harmony 650**, open, waiting on the FHSDK and its family: Direct and stepped inputs compose, inputs chosen through a menu are refused, and no test note shows an input on the 650. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.
+* **Harmony 700**, open, waiting on the FHSDK and its family: Direct and stepped inputs ran on the 700, but inputs chosen through a menu are refused by the composer. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.
+* **Harmony 525**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 525. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.
+* **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 515. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.
+* **Harmony 885**, open, waiting on the FHSDK and its family: A composed device's inputs are refused on the 885. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.
+* **Harmony 785**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 785. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.
+* **Harmony 300**, open, waiting on the FHSDK and its family: Inputs come from the catalogue only; how a device changes input cannot be set, and a stepping input is refused. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.
+* **Harmony 350**, open, waiting on the FHSDK and its family: Direct inputs work; an input that steps or mixes codes and states is refused. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.
+* **Harmony Touch**, open, waiting on the FHSDK: A device's inputs and how it changes them come only from its catalogue entry in a build. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.
+* **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing sets a device's inputs in an Elite's setup. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.
+* **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing sets a device's inputs in a hub's setup. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.
 
 ### R16 Set a device's delays, and put them back to their defaults.
 

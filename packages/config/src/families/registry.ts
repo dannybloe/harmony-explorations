@@ -104,6 +104,31 @@ export function buildsLearnedCodes(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe switches a device as a person states its power, version 2's
+ * `RecipeDevice.power` but for `alwaysOn`: a compiled family's where it states so, `Family.buildsStatedPower`, the
+ * Harmony One's and the Harmony 600, 650 and 700's. No document family's yet: the Harmony Touch's build reads the
+ * catalogue's power. The one place the question is answered, so the reader's table of who reads what, `VERSION_TWO`, and
+ * the shared composer cannot come apart.
+ *
+ * @privateRemarks
+ * R14.
+ */
+export function buildsStatedPower(family: AnyFamily): boolean {
+  return family.kind === 'compiled' && family.buildsStatedPower === true;
+}
+
+/**
+ * Whether a family's build from a recipe moves a device between its inputs as a person states them, version 2's
+ * `RecipeDevice.inputs`: a compiled family's where it states so, `Family.buildsStatedInputs`, as `buildsStatedPower`.
+ *
+ * @privateRemarks
+ * R15.
+ */
+export function buildsStatedInputs(family: AnyFamily): boolean {
+  return family.kind === 'compiled' && family.buildsStatedInputs === true;
+}
+
+/**
  * Whether a family's build from a recipe builds a device's own screen as a person states it, version 2's
  * `RecipeDevice.screen`, each entry a command of the device itself: the Harmony Touch's documents hold it, and a
  * compiled family builds it where it states so, `Family.buildsDeviceScreens`, the Harmony One's and the Harmony 600, 650

@@ -429,6 +429,11 @@ interface Totals {
   reworded: Tally;
   /** What counted as equal as codes received alike, `receivedAlike`, by kind and what still differs. */
   received: Tally;
+  /**
+   * What counted as equal although its label reads otherwise, the same characters drawn and its lines broken at other
+   * places, `sameWords`, by what.
+   */
+  rebroken: Tally;
   /** Activities equal with no code counted equal only within a receiver's tolerance. */
   activitiesStrict: number;
   uncompared: Tally;
@@ -462,6 +467,7 @@ const zero = (): Totals => ({
   differences: new Tally(),
   reworded: new Tally(),
   received: new Tally(),
+  rebroken: new Tally(),
   activitiesStrict: 0,
   uncompared: new Tally(),
 });
@@ -627,6 +633,15 @@ function compare(sides: Sides, totals: Totals, where: string): void {
           continue;
         }
 
+        // The same characters drawn, its lines broken at other places, sending the same.
+        const words = find((one) => sameWords(one[0]) === sameWords(label) && one[1] === sends);
+        if (words >= 0) {
+          order.push(words);
+          totals.entriesEqual += 1;
+          totals.rebroken.add('screen entry', `${where}, ${activity} ${label}`);
+          continue;
+        }
+
         const byLabel = find((one) => one[0] === label);
         const bySends = byLabel >= 0 ? -1 : find((one) => one[1] === sends);
         const at = byLabel >= 0 ? byLabel : bySends;
@@ -678,21 +693,37 @@ function compare(sides: Sides, totals: Totals, where: string): void {
       else totals.differences.add(`device mode key: ${outcome}`, example);
     }
 
-    const labels = new Set([...mode.screen.map((one) => one[0]), ...(again?.screen.map((one) => one[0]) ?? [])]);
-    for (const label of labels) {
+    // Each entry by the characters its label draws, `sameWords`, so a label whose lines break elsewhere is one entry.
+    const labels = new Set([...mode.screen.map((one) => sameWords(one[0])), ...(again?.screen.map((one) => sameWords(one[0])) ?? [])]);
+    for (const words of labels) {
       totals.deviceEntries += 1;
+      const entryOf = (modes: Map<string, DeviceMode>) => modes.get(device)?.screen.find((one) => sameWords(one[0]) === words);
       const outcome = howFar(LEVEL_CODES.map((_, at) => [
-        sides.modesBefore[at]!.get(device)?.screen.find((one) => one[0] === label)?.[1],
-        sides.modesAfter[at]!.get(device)?.screen.find((one) => one[0] === label)?.[1],
+        entryOf(sides.modesBefore[at]!)?.[1],
+        entryOf(sides.modesAfter[at]!)?.[1],
       ] as const));
+      const label = entryOf(modes)?.[0] ?? entryOf(modesAfter)![0];
       const example = `${where}, ${device} ${label}`;
-      if (sameBehaviour(outcome, 'device screen entry', example, totals)) totals.deviceEntriesEqual += 1;
-      else totals.differences.add(`device screen entry: ${outcome}`, example);
+      if (sameBehaviour(outcome, 'device screen entry', example, totals)) {
+        totals.deviceEntriesEqual += 1;
+        const drawn = entryOf(modesAfter)?.[0];
+        if (drawn !== undefined && entryOf(modes) !== undefined && drawn !== label) totals.rebroken.add('device screen entry', example);
+      } else {
+        totals.differences.add(`device screen entry: ${outcome}`, example);
+      }
     }
 
   }
 
 }
+
+/**
+ * **A label as the characters a screen draws**, its spaces taken out: a reader joins a label's lines with a space, so a
+ * break between two lines and a space inside one read alike, and a build laying a name out in our letters breaks it at
+ * other places than Logitech's compiler in theirs, `ModeMulti` and `ChStereo` against `ModeMulti Ch` and `Stereo`. Two
+ * labels of the same characters are the same words on the screen, counted equal and counted apart, `Totals.rebroken`.
+ */
+const sameWords = (label: string): string => label.replaceAll(' ', '');
 
 /** What differs between two starts, as a class. */
 function startDifference(before: string | undefined, after: string | undefined): string {
@@ -995,6 +1026,7 @@ function report(totals: Totals, indent: string): void {
   section('what the check listed as taken over, by class (configurations):', totals.listed);
   section('adjusted before the build, by what (times):', totals.adjusted);
   section('counted equal, the same durations stored in other words, by what:', totals.reworded);
+  section('counted equal, the same characters drawn with the lines broken at other places, by what:', totals.rebroken);
   section(`counted equal, received alike: one family and number, each duration of the first frame within ${RECEIVER_TOLERANCE.duration * 100}% and the carrier within ${RECEIVER_TOLERANCE.carrier * 100}%, by what and what still differs:`, totals.received);
   section('differences, by class:', totals.differences);
   section('not compared on the original, by why:', totals.uncompared);

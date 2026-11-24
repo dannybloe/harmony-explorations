@@ -107,8 +107,9 @@ import { TOUCH_MAPS } from '../../src/families/harmony-touch/recipemaps.ts';
 import { recordContentOf } from '../../src/recipe/record.ts';
 import {
   encodeOurRecord, HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE, handlerSets, irBlockLength, irCarrier, irGroupCount, irGroups, irHeaderPointers,
-  keycodeNumbers, taggedList,
+  keycodeCarriers, keycodeKeys, keycodeNumbers, keycodeReadingKinds, nearCarrier, taggedList,
 } from '../../src/internal.ts';
+import { keycodeSends, type TakeoverCode } from '../../src/recipe/takeover.ts';
 
 /** The account a Harmony Touch's documents are built for, the test setups' own. */
 const TOUCH_ACCOUNT = JSON.parse(readFileSync(new URL('../references/john-doe-account.json', import.meta.url), 'utf8')) as never;
@@ -731,7 +732,7 @@ test('a code stored twice, one copy sent to switch the device on and the other t
 
 });
 
-test('an input is named by its place in the chosen device, and said to be uncertain or not named where the chosen device lists otherwise', () => {
+test('an input is named by its place in the chosen device, and said to be uncertain or not named where the chosen device lists otherwise, on a model whose build takes no inputs of a person\'s; where it takes them the remote\'s are stated', () => {
 
   const { document, takeover } = taken('h650-test');
   const own = document.devices.map((device, index) => ({ device: index, chosen: asChoice(device) }));
@@ -750,19 +751,31 @@ test('an input is named by its place in the chosen device, and said to be uncert
   };
 
   // The television is put on its fourth input by the first activity and on its sixth by the fourth. Cut to five
-  // inputs the fourth is still named, on a list of another length; the sixth is not there.
-  const finished = finishTakeover(takeover, {
-    model: document.model,
+  // inputs, on a Harmony Touch, whose build takes no inputs of a person's, the fourth is still named, on a list of
+  // another length; the sixth is not there.
+  const finishedFor = (model: RecipeModel) => finishTakeover(takeover, {
+    model,
     devices: [{ device: 0, chosen: cut(5) }, ...own.slice(1)],
     activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
   });
+  const touch = finishedFor({ name: 'Harmony Touch', skin: 99 });
 
-  assert.deepEqual(finished.left, [
+  assert.deepEqual(touch.left.filter((one) => one.left.startsWith('input')), [
     { left: 'input-uncertain', activity: 0, device: 0 },
     { left: 'input-not-named', activity: 3, device: 0 },
   ]);
-  assert.equal(finished.document.activities[0]!.devices[0]!.input, 'HDMI 1');
-  assert.equal(finished.document.activities[3]!.devices[0]!.input, undefined);
+  assert.equal(touch.document.activities[0]!.devices[0]!.input, 'HDMI 1');
+  assert.equal(touch.document.activities[3]!.devices[0]!.input, undefined);
+
+  // On the Harmony 650 the document states the remote's ten inputs over the five, each named by the catalogue input
+  // reached the same way where the five hold it, so both activities' inputs are named and nothing is uncertain.
+  const stated = finishedFor(document.model);
+
+  assert.deepEqual(stated.left, []);
+  assert.deepEqual(stated.document.devices[0]!.inputs?.list?.map((one) => one.name), [
+    'TV', 'DTV', 'Radio', 'HDMI 1', 'HDMI 2', 'Input 6', 'Input 7', 'Input 8', 'Input 9', 'Input 10',
+  ]);
+  assert.deepEqual([0, 3].map((at) => stated.document.activities[at]!.devices[0]!.input), ['HDMI 1', 'Input 6']);
 
 });
 
@@ -800,8 +813,9 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
   // Nothing is left out. The film activity's map holds one entry that is no call of a list, and whose number, read
   // as a list's, would be a list sending a command of the box, a device the activity does not use: the reader passes
   // it over, so no key of the activity is said to send another device's command. Every input sits on a list of the
-  // length the compile keeps, so none is uncertain.
-  assert.deepEqual(finished.left, []);
+  // length the compile keeps, so none is uncertain. The one thing said is the LG television's inputs: the compile
+  // waits for its connected apps before an app input, which the catalogue does not state and so the document cannot.
+  assert.deepEqual(finished.left, [{ left: 'inputs-not-stated', device: 5 }]);
 
   // Every activity's screen is the setup's, the radio entry a sequence of the box's two commands and a pause of two
   // seconds, as on our own build.
@@ -1013,7 +1027,8 @@ test('Logitech\'s compile of a Harmony 650 whose activity pauses and sends a com
     ['Muziek', [], []],
     ['TV kijken', [{ pause: 30 }, { device: 'KPN', command: '7' }], [{ device: 'KPN', command: '3' }]],
   ];
-  assert.deepEqual(finished.left, []);
+  // Nothing left but the LG television's inputs, whose connected app waits the catalogue does not state.
+  assert.deepEqual(finished.left, [{ left: 'inputs-not-stated', device: 5 }]);
   assert.deepEqual(stepsOf(finished.document), STATED);
   assert.deepEqual(recipe.check(finished.document), []);
 
@@ -1416,6 +1431,49 @@ test('Logitech\'s compiles hold a device whose codes are stated in fields, or re
   ];
 
   assert.deepEqual(crossed.map((one) => both(one.device.numbers).length - both(one.fit.missing).length), [0, 0]);
+
+});
+
+/**
+ * **A number is not a code**, `keycodeSends`: a catalogue command sends a code the remote stored only where it spells
+ * the code's number as a code of the same kind, `sameKind`, at a carrier a receiver of the stored code reads,
+ * `nearCarrier`. A number alone would hold a code that a choice does not send, and a takeover with such a device chosen
+ * would send the catalogue's codes in place of the remote's: a family's number is a count of bits, so two families
+ * spell one number with nothing else alike.
+ */
+test('a catalogue command sends a code the remote stored only where it spells its number as a code of the same kind, at a carrier the same receiver reads', needing(skipUnless('one_steps_config', 'compiled_protocols_2'), skipWithoutIrArchiveSample()), async () => {
+
+  /** Of a device's stored codes, how many spell a number the chosen device's keycodes spell, and how many it sends. */
+  const counts = (one: Awaited<ReturnType<typeof fitOf>>) => {
+    const keycodes = one.chosen.definition.commands.map((command) => command.keycode);
+    const spelled = one.device.stored.filter((code) => code.number !== undefined
+      && keycodes.some((keycode) => keycodeKeys(keycode).includes(code.number!)));
+    const sent = one.device.stored.filter((code) => keycodes.some((keycode) => keycodeSends(keycode, code)));
+    return [one.device.stored.length, spelled.length, sent.length];
+  };
+
+  // Of another kind: a video recorder's biphase codes against a code set whose bit is a pause's length, which spells
+  // three of their numbers at a carrier 3% away.
+  const recorder = await fitOf('compiled_protocols_2', 'Samsung DVR', 'Denon/AVR-28');
+  assert.deepEqual(counts(recorder), [recorder.device.stored.length, 3, 0]);
+  assert.deepEqual([...keycodeReadingKinds('G:Sharp 15 Bit 2:()(0x1284_0x117B)():3')!], ['frame']);
+
+  // At another carrier: a television's codes at 38 kHz against a code set at 33 kHz spelling 29 of its 35 numbers; the
+  // fit holds none of the 23 numbers it holds against.
+  const thomson = await fitOf('one_steps_config', 'Thomson TV', 'Thomson/28DG57H');
+  assert.deepEqual(counts(thomson), [35, 29, 0]);
+  assert.deepEqual([thomson.fit.held, thomson.fit.of], [0, 23]);
+  assert.deepEqual([...keycodeCarriers('G:Videocrypt 11 Bit Toggle:()(0x1CE)():3')!], [30303]);
+
+  // The control on the same compile: the receiver against its own code set sends all 145 of its codes at 38 kHz, and
+  // the same codes at 56 kHz none.
+  const denon = await fitOf('one_steps_config', 'Denon', 'Denon/AVC-X4800H');
+  const sends = (codes: readonly TakeoverCode[]) => codes.filter((code) => denon.chosen.definition.commands
+    .some((command) => keycodeSends(command.keycode, code))).length;
+  const shifted = denon.device.stored.map((code) => (code.kept === undefined ? code : { ...code, kept: { ...code.kept, periodNs: 17857 } }));
+
+  assert.deepEqual([denon.device.stored.length, sends(denon.device.stored), sends(shifted)], [145, 145, 0]);
+  assert.deepEqual([nearCarrier(26316, 27473), nearCarrier(26316, 30303)], [true, false]);
 
 });
 

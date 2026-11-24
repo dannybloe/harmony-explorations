@@ -39,6 +39,7 @@ import {
 import {
   cataloguePowerRefusal, catalogueSendingRefusal, type CommandSending, composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs,
   type ComposedCatalogueDevice, type ComposedDonorInfrared, composedCommandList, catalogueCommandsCarried, catalogueScreenCommands, learnedCodesOf,
+  type StatedDriving,
 } from '../compose/composecatalogue.ts';
 import type { HardKey } from '../compose/devicemode.ts';
 import { ArchiveError } from '../catalogue/archive.ts';
@@ -222,6 +223,10 @@ export function composeSetupParts(
     if (wanted.screen !== undefined && labelOf(wanted.name) !== undefined) {
       notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s screen`, 35);
     }
+    // And a person's power and inputs, R14 and R15, which are composed with the device: a donor's keeps the donor's.
+    if (statedDrivingOf(wanted) !== undefined && labelOf(wanted.name) !== undefined) {
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s power or inputs`, wanted.power === undefined ? 15 : 14);
+    }
   }
 
   // 1c. The donor's devices given the catalogue's infrared records, where the caller asks: before anything below
@@ -266,6 +271,8 @@ export function composeSetupParts(
       // Its own screen as the person stated it, R35, each entry a command of its own: one of another device's is
       // refused before anything is built, `VERSION_TWO`.
       const screen = one.screen?.map((entry) => ({ command: entry.command, ...(entry.label === undefined ? {} : { label: entry.label }) }));
+      // How the person states it is switched and moved between its inputs, R14 and R15, over the catalogue's.
+      const stated = statedDrivingOf(one);
       return {
         manufacturer,
         model,
@@ -275,6 +282,7 @@ export function composeSetupParts(
         ...(sending === undefined ? {} : { sending }),
         ...(learned === undefined ? {} : { learned }),
         ...(screen === undefined ? {} : { screen }),
+        ...(stated === undefined ? {} : { stated }),
       };
     });
     let result;
@@ -792,6 +800,29 @@ function microsecondsOf(ms: number): number | undefined {
 }
 
 /**
+ * **A person's power and inputs for a device**, R14 and R15, as the composer of a catalogue device takes them,
+ * `StatedDriving`: the document's `power` but for `alwaysOn`, which is no member of the catalogue's, and its `inputs`.
+ * Undefined where it states neither. Read by the build of a family that states it builds them, `buildsStatedPower` and
+ * `buildsStatedInputs`; every other build refuses a document stating them first, `VERSION_TWO`.
+ *
+ * @privateRemarks
+ * R14; R15.
+ */
+export function statedDrivingOf(device: RecipeDevice): StatedDriving | undefined {
+
+  const { alwaysOn: _alwaysOn, ...power } = device.power ?? {};
+  const hasPower = Object.keys(power).length > 0;
+
+  if (!hasPower && device.inputs === undefined) return undefined;
+
+  return {
+    ...(hasPower ? { power } : {}),
+    ...(device.inputs === undefined ? {} : { inputs: device.inputs }),
+  };
+
+}
+
+/**
  * **A device's tuning of how its commands are sent as the composer takes it**, `CommandSending` by the catalogue's
  * name of the command, from the document's `RecipeSending`: the count and the hold as they are, the lead in, the held
  * key's wait and its pace in the microseconds a block stores. Undefined where the device tunes nothing. A value the
@@ -935,6 +966,7 @@ export function devicePowerRefusals(recipe: Recipe, catalogue: CatalogueSource |
       catalogue,
       { manufacturer: device.device.slice(0, at), model: device.device.slice(at + 1) },
       learned,
+      statedDrivingOf(device),
     );
 
     return why === undefined ? [] : [{

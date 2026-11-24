@@ -73,6 +73,10 @@ export const ONE: Family<OneChoices> = {
   // record a command's key sends, `ONE_SENDS.sequenceRecords`, so a lead in reaches a sequence too.
   buildsSending: ONE_SENDING,
   buildsLearnedCodes: true,
+  // A device's power and inputs as a document states them, R14 and R15: each member over the catalogue's, handed to
+  // the shared composer of a catalogue device, which composes the power and input variables from them.
+  buildsStatedPower: true,
+  buildsStatedInputs: true,
   // A device's power keys pointed at the long press version a configuration read off a remote holds, R14: its power
   // commands are on its device mode's screen, each key running a send and its quantity, as on this family's compiles.
   longPressPowerKeys: true,

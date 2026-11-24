@@ -98,8 +98,10 @@ import { pulsesOfWords } from '../infrared/irda.ts';
 import type { Pulse } from '../infrared/irframe.ts';
 import { learnedBlock } from '../shared/infrared.ts';
 import { sameBytes } from '../support/bytes.ts';
-import { CODE_FROM_A_CONFIGURATION, runOfPulses, type RecipeLearnedCode } from './recipe.ts';
-import { keycodeKeys, recordKey } from '../infrared/stated.ts';
+import { CODE_FROM_A_CONFIGURATION, pulsesOfRun, runOfPulses, type RecipeLearnedCode } from './recipe.ts';
+import {
+  codeReadings, keycodeCarriers, keycodeKeys, keycodeReadingKinds, nearCarrier, readingKinds, recordKey, sameKind,
+} from '../infrared/stated.ts';
 import { SCAN_CODE_MASK, SEND_INFRARED } from '../inventory/instructions.ts';
 import { activities, deviceModeMaps, devices, type InfraredCode, infraredCodesPerList } from '../inventory/inventory.ts';
 import { actionListSteps, activityStartWrites } from '../inventory/activities.ts';
@@ -1114,22 +1116,70 @@ function numberOf(c: Container, address: number | undefined): string | undefined
   return address === undefined ? undefined : recordKey(c, address);
 }
 
-/** Every number a carried device's commands spell, as `keycodeKeys` writes one. */
-function numbersOfChoice(chosen: CarriedDevice): Set<string> {
+/**
+ * **Whether a keycode sends a code the remote stored**: it spells the code's number, `keycodeKeys`, and its code is of
+ * the kind the stored one reads as, `sameKind`, so a code whose bit is a pause's length and a biphase code that happen
+ * to spell one number are two codes; and it is sent at a carrier within `CARRIER_TOLERANCE` of the stored code's,
+ * `keycodeCarriers`, so a code set of one number at 56 kHz does not send a remote's code at 38 kHz, which the
+ * receiver it was taught for does not read. Where the stored code is not held as pulses, `TakeoverCode.kept`, its kind
+ * and carrier are not known and the number alone decides, as it does for a code that cannot be kept either way.
+ *
+ * @privateRemarks
+ * R83; decision 51.
+ */
+export function keycodeSends(keycode: string, code: TakeoverCode): boolean {
 
-  const out = new Set<string>();
+  if (code.number === undefined || !keycodeKeysOf(keycode).has(code.number)) return false;
 
-  for (const command of chosen.definition.commands) {
-    for (const number of keycodeKeys(command.keycode)) out.add(number);
+  if (!sameKind(kindsOfCode(code), kindsOfKeycode(keycode))) return false;
+
+  // At a carrier a receiver of the stored code reads, where both are known.
+  const carriers = carriersOfKeycode(keycode);
+  const period = code.kept?.periodNs;
+
+  return carriers === undefined || period === undefined || [...carriers].some((one) => nearCarrier(one, period));
+
+}
+
+/** `keycodeCarriers` of a keycode, read once per keycode. */
+function carriersOfKeycode(keycode: string): ReadonlySet<number> | undefined {
+  if (!KEYCODE_CARRIERS.has(keycode)) KEYCODE_CARRIERS.set(keycode, keycodeCarriers(keycode));
+  return KEYCODE_CARRIERS.get(keycode);
+}
+
+const KEYCODE_CARRIERS = new Map<string, ReadonlySet<number> | undefined>();
+
+/** `keycodeKeys` of a keycode, read once per keycode. */
+function keycodeKeysOf(keycode: string): ReadonlySet<string> {
+  let found = KEYCODE_KEYS.get(keycode);
+  if (found === undefined) {
+    found = new Set(keycodeKeys(keycode));
+    KEYCODE_KEYS.set(keycode, found);
   }
+  return found;
+}
 
-  return out;
+/** `keycodeReadingKinds` of a keycode, read once per keycode. */
+function kindsOfKeycode(keycode: string): ReadonlySet<string> | undefined {
+  if (!KEYCODE_KINDS.has(keycode)) KEYCODE_KINDS.set(keycode, keycodeReadingKinds(keycode));
+  return KEYCODE_KINDS.get(keycode);
+}
 
+const KEYCODE_KEYS = new Map<string, ReadonlySet<string>>();
+const KEYCODE_KINDS = new Map<string, ReadonlySet<string> | undefined>();
+
+/** The kinds a stored code reads as, `readingKinds`, from its first run; undefined where it is not held as pulses. */
+function kindsOfCode(code: TakeoverCode): ReadonlySet<string> | undefined {
+  const kept = code.kept;
+  return kept === undefined ? undefined : readingKinds(codeReadings(pulsesOfRun(kept.learned), kept.periodNs));
 }
 
 /**
  * **A choice of device held against the remote**: of the numbers the remote's device sends, how many the chosen
- * device's code set holds, and which it does not. A count and never a verdict: the archive holds ranges of near
+ * device's code set holds, and which it does not. **Held is a command sending the device's code**, `keycodeSends`: its
+ * number, its kind and its carrier, so a code set that spells a number in another kind of code, a biphase code where
+ * the remote stored one whose bit is a pause's length, or at a carrier the remote's receiver does not read, does not
+ * hold it, and the count says the choice does not fit where the numbers alone would say it does. A count and never a verdict: the archive holds ranges of near
  * identical code sets, one per model of a series, so a right choice may miss a code a person taught the remote, and
  * a neighbour of the right model may hold them all. An application shows the count and lets the person judge.
  *
@@ -1144,8 +1194,9 @@ export function choiceFit(device: TakeoverDevice, chosen: CarriedDevice): Choice
 
   if (device.numbers.length === 0) return 'not-checked';
 
-  const offered = numbersOfChoice(chosen);
-  const missing = device.numbers.filter((number) => !offered.has(number));
+  // A number is held where a command of the chosen device sends a code of the device's that spells it, `keycodeSends`.
+  const missing = device.numbers.filter((number) => !device.stored.some((code) => code.number === number
+    && chosen.definition.commands.some((command) => keycodeSends(command.keycode, code))));
 
   return {
     held: device.numbers.length - missing.length,

@@ -335,6 +335,21 @@ test('one input gets a variable only when it steps or its device has no power, a
     assert.deepEqual(lines(media), { Input: [] });
   }
   assert.deepEqual(inputPlan(made({})), { states: [] });
+
+  // Nothing to move between, an empty list as a takeover states one over a catalogue entry: the ways of moving are not
+  // read and a state nothing writes is left out, as Logitech's compiles hold such a device with no variable. The
+  // control: the same entry with its inputs listed is refused for each, and one input whose command sets a state is.
+  const moving = {
+    type: 0, next: ['InputNext'], previous: ['DirectionUp'], start: ['Source'], finish: ['OK'], canSkip: true,
+  };
+  const unread = { AV2Input: { values: [{ name: 'AV2' }, { name: 'AV2S' }], next: ['DirectionRight'], start: ['AV'] } };
+  assert.deepEqual(inputPlan(made({ power: toggle, inputs: { ...moving, list: [] }, states: unread })), { states: [] });
+  assert.throws(() => inputPlan(made({ power: toggle, inputs: { ...moving, list: [{ name: 'A' }, { name: 'B' }] }, states: unread })), /a start list/);
+  assert.throws(() => inputPlan(made({
+    power: toggle,
+    inputs: { type: 0, list: [{ name: 'A', commands: [{ set: 'AV2Input', to: 'AV2' }] }] },
+    states: unread,
+  })), /one input that does not step, and some states/);
 });
 
 test('what no compile shows is refused rather than guessed', () => {

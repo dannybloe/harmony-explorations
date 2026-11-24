@@ -659,6 +659,95 @@ export function keycodeKeys(keycode: string): string[] {
 
 }
 
+/** The kind `readingKinds` gives a reading by the frame reader, which names no family. */
+export const FRAME_READING = 'frame';
+
+/**
+ * **What kinds of code a set of readings is**, `codeReadings`: each reading's family, and `FRAME_READING` for the frame
+ * reader's, whose bit is the length of a flash or a pause and which names none.
+ */
+export function readingKinds(readings: readonly CodeReading[]): Set<string> {
+  return new Set(readings.map((one) => one.family ?? FRAME_READING));
+}
+
+/**
+ * **What kinds of code a keycode states**, read as a code read off a configuration is: the code rendered by each row of
+ * its family, a biphase or long toggle row through the rendering `keycodeKeys` reads back and any other through the
+ * row's own encoder, `pulsesOfStatedRow`, and each rendering read by `codeReadings`, `readingKinds`. A keycode of a
+ * biphase family whose rhythm another shares at the other polarity is both families, as its record reads; one of a
+ * family whose bit is a flash's or a pause's length is `FRAME_READING`. Undefined where the keycode does not read or no
+ * rendering reads, which says nothing either way.
+ *
+ * **What it is for**: a number is not a code. A family's number is a count of bits, so two families can spell one
+ * number with nothing else alike, a code whose bit is a pause's length and a biphase one, and only the kind tells them
+ * apart, `sameKind`.
+ */
+export function keycodeReadingKinds(keycode: string): ReadonlySet<string> | undefined {
+
+  const read = statedCode(keycode);
+  if (read === undefined) return undefined;
+
+  const kinds = new Set<string>();
+  const first = read.frames[0];
+
+  for (const row of PROTOCOLS) {
+
+    if (row.family !== read.family) continue;
+
+    let frame: Pulse[] | undefined;
+    try {
+      frame = row.longToggle !== undefined || biphaseOf(row) !== undefined
+        ? firstFrameOfRow(row, read.frames)
+        : first === undefined ? undefined : pulsesOfStatedRow(row, first.bits, first.value);
+    } catch {
+      frame = undefined;
+    }
+    if (frame === undefined || frame.length === 0) continue;
+
+    for (const kind of readingKinds(codeReadings(frame, row.periodNs))) kinds.add(kind);
+
+  }
+
+  return kinds.size === 0 ? undefined : kinds;
+
+}
+
+/**
+ * **How far apart two carriers may be and still be read by one receiver**, a share of the higher frequency: 5%. A
+ * receiver's filter is tuned to one carrier and passes a band around it, so the catalogue's 36.4 kHz against a
+ * remote's 38 kHz, 4.4% apart, is one code, and 56 kHz against 38 kHz is not. The takeover census holds every code it
+ * counts received alike to this, `RECEIVER_TOLERANCE` in `bin/takeoverbehaviour.ts`.
+ */
+export const CARRIER_TOLERANCE = 0.05;
+
+/** Whether two carriers, as periods in nanoseconds, are within `CARRIER_TOLERANCE` of each other. */
+export function nearCarrier(one: number, two: number): boolean {
+  return Math.abs(one - two) <= CARRIER_TOLERANCE * Math.max(one, two);
+}
+
+/**
+ * **The carriers a keycode is sent at**, as periods in nanoseconds: each row of its family's, `PROTOCOLS`. Undefined
+ * where the keycode does not read or its family has no row, which says nothing either way.
+ */
+export function keycodeCarriers(keycode: string): ReadonlySet<number> | undefined {
+  const read = statedCode(keycode);
+  if (read === undefined) return undefined;
+
+  const carriers = new Set(PROTOCOLS.filter((row) => row.family === read.family).map((row) => row.periodNs));
+
+  return carriers.size === 0 ? undefined : carriers;
+}
+
+/**
+ * **Whether two codes may be one code by their kinds**, `readingKinds` and `keycodeReadingKinds`: false only where both
+ * are known and share none, a code read as a frame against a keycode of a biphase family among them; true where either
+ * is not known, since the kinds then say nothing.
+ */
+export function sameKind(one: ReadonlySet<string> | undefined, two: ReadonlySet<string> | undefined): boolean {
+  if (one === undefined || two === undefined || one.size === 0 || two.size === 0) return true;
+  return [...one].some((kind) => two.has(kind));
+}
+
 /**
  * **The values at which one row's own encoder renders `frame` word for word**, in the order its keycodes state them,
  * or `undefined` where it does not. Three kinds of row read this way, each through its own encoder:

@@ -58,12 +58,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { needing, require_, skipUnless, slow } from '@freeharmony-sdk/lab';
+import { IR_ARCHIVE_SAMPLE, needing, require_, skipUnless, skipWithoutIrArchiveSample, slow } from '@freeharmony-sdk/lab';
 
 import '../../src/support/resources.node.ts';
 import {
-  beginTakeover, buildFromRecipe, chooseByModel, devices, finishTakeover, parse, payloadOf, recipe,
-  type Recipe, type RecipeModel,
+  archiveSourceAt, beginTakeover, buildFromRecipe, chooseByModel, devices, fetchDevice, finishTakeover, parse, payloadOf,
+  recipe, type CarriedDevice, type Recipe, type RecipeModel,
 } from '../../src/node.ts';
 import { learnedRawOf } from '../../src/families/harmony-touch/archivedevice.ts';
 import { irGroups } from '../../src/infrared/ir.ts';
@@ -88,6 +88,8 @@ interface Before extends Renames {
   readonly without?: (document: Recipe) => Recipe;
   /** For a control on the takeover itself: the first takeover run inside this, which puts back what it changed. */
   readonly takenOverIn?: <T>(run: () => T) => T;
+  /** A catalogue device chosen for a device of the compile, by the device's name; every other is kept on its codes. */
+  readonly chosen?: Readonly<Record<string, CarriedDevice>>;
 }
 
 /**
@@ -102,7 +104,9 @@ function keptAndBuilt(image: string, model: RecipeModel, before: Before = {}) {
     model,
     devices: takeover.devices.flatMap((one) => {
       const name = one.name === undefined ? undefined : before.names?.[one.name];
-      return name === undefined ? [] : [{ device: one.index, name }];
+      const chosen = one.name === undefined ? undefined : before.chosen?.[one.name];
+      if (name === undefined && chosen === undefined) return [];
+      return [{ device: one.index, ...(name === undefined ? {} : { name }), ...(chosen === undefined ? {} : { chosen }) }];
     }),
     activities: takeover.activities.flatMap((one) => {
       const name = one.name === undefined ? undefined : before.activityNames?.[one.name];
@@ -482,6 +486,117 @@ test('Logitech\'s compile of a Harmony 600 taken over: each device kept on its o
     }),
   });
   assert.deepEqual(startsSame(control.before, control.after), [0, 3]);
+
+});
+
+/** A device of the lab's sample of the infrared archive, by its entry, as a person would choose it. */
+async function sampleDevice(entry: string): Promise<CarriedDevice> {
+  const [manufacturer, model] = entry.split('/') as [string, string];
+  return fetchDevice([archiveSourceAt(IR_ARCHIVE_SAMPLE as string)], { source: 'archive', entry, manufacturer, model, match: 1 });
+}
+
+/** The document's device of that name with its power and inputs taken out, as a build of the catalogue's alone sees it. */
+function withoutDriving(document: Recipe, name: string): Recipe {
+  return recipe.open({
+    ...document,
+    devices: document.devices.map((one) => {
+      if (one.name !== name) return one;
+      const { power: _p, inputs: _i, ...rest } = one;
+      return rest;
+    }),
+    activities: document.activities.map((one) => ({ ...one, devices: one.devices.map(({ input: _i, ...rest }) => rest) })),
+  });
+}
+
+test('Logitech\'s compile of a Harmony 600 taken over with its television chosen as its catalogue device, whose inputs the compile numbers in another order: the document states the inputs as the remote moves them, each named by the catalogue input reached the same way where one is, and built and taken over again every start puts its devices on the same inputs', needing(skipUnless('h600_before_empty'), skipWithoutIrArchiveSample()), async () => {
+
+  const chosen = { TV: await sampleDevice('Panasonic/TX-P42GT30E') };
+  const { finished, document, before, after } = keptAndBuilt('h600_before_empty', H600, { screensToBuild: true, chosen });
+
+  const tv = document.devices.find((one) => one.name === 'TV')!;
+  assert.deepEqual(tv.power, undefined);
+  // Eight by the catalogue input that sets the same state values; the four that set the tuner state in a pairing no
+  // catalogue input has as `Input` and their place, since a catalogue name would say they are an input they are not.
+  assert.deepEqual(tv.inputs?.list?.map((one) => one.name), [
+    'AV 1', 'AV 2', 'Component', 'HDMI 1', 'HDMI 2', 'HDMI 3', 'HDMI 4', 'Input 8', 'Input 9', 'Input 10', 'Input 11', 'SD Card/USB',
+  ]);
+  assert.deepEqual(finished.left.filter((one) => one.left.endsWith('-stated')), []);
+  assert.deepEqual(startsSame(before, after), [3, 3]);
+
+  // The control: with the catalogue's inputs alone, the starts put the television on other inputs.
+  const control = keptAndBuilt('h600_before_empty', H600, { screensToBuild: true, chosen, without: (taken) => withoutDriving(taken, 'TV') });
+  assert.deepEqual(startsSame(control.before, control.after), [0, 3]);
+
+});
+
+test('Logitech\'s compile of a Harmony 600 taken over with a device the compile keeps no input for chosen as a catalogue device that moves between its inputs by lists no compile shows: the document states an empty list, and the build composes the device with none, where the catalogue\'s alone is refused', needing(skipUnless('h600_before_empty'), skipWithoutIrArchiveSample()), async () => {
+
+  const chosen = { PS: await sampleDevice('Philips/65OLED865_12') };
+  const { document, before, after } = keptAndBuilt('h600_before_empty', H600, { screensToBuild: true, chosen });
+
+  assert.deepEqual(document.devices.find((one) => one.name === 'PS')!.inputs, { list: [] });
+  assert.deepEqual(startsSame(before, after), [3, 3]);
+
+  // The control: the catalogue's inputs alone, a start, finish and previous list around a change, are refused.
+  assert.throws(() => keptAndBuilt('h600_before_empty', H600, {
+    screensToBuild: true,
+    chosen,
+    without: (taken) => withoutDriving(taken, 'PS'),
+  }), /the inputs state a start list, which no compile shows/);
+
+});
+
+test('Logitech\'s compile of a Harmony 700 taken over with its Blu-ray player chosen as a catalogue device that switches it by one toggle, where the remote switches it by two codes: the document states the remote\'s two, and built and taken over again every start switches the same', needing(skipUnless('h700_config'), skipWithoutIrArchiveSample(), slow()), async () => {
+
+  const chosen = { Bluray: await sampleDevice('LG/bp520') };
+  const names = { names: { 'A/V Switch': 'AV', Receiver: 'Amp' }, activityNames: { 'Play Audio Cassette': 'Cassette' } };
+  const { finished, document, before, after } = keptAndBuilt('h700_config', { name: 'Harmony 700' }, { ...names, screensToBuild: true, chosen });
+
+  assert.deepEqual(document.devices.find((one) => one.name === 'Bluray')!.power, {
+    type: 'discrete', on: [{ kind: 'send', command: 'PwrOn' }], off: [{ kind: 'send', command: 'PwrOff' }],
+  });
+  assert.deepEqual(finished.left.filter((one) => one.left.endsWith('-stated')), []);
+  assert.deepEqual(startsSame(before, after), [5, 5]);
+
+  // The control: switched by the catalogue's toggle, the starts that switch the player differ.
+  const control = keptAndBuilt('h700_config', { name: 'Harmony 700' }, {
+    ...names, screensToBuild: true, chosen, without: (taken) => withoutDriving(taken, 'Bluray'),
+  });
+  assert.deepEqual(startsSame(control.before, control.after), [0, 5]);
+
+});
+
+/**
+ * **A power command's pad sends the command alone where a document states the device's power steps**, `padPower` in
+ * `composecatalogue.ts`: Logitech's compiles send the plain command on a device mode's power key, and compiles of two
+ * Harmony 700s whose devices are switched on by their power command and one more send it alone on the command's pad
+ * and on an activity's entry naming it, where running the power action there would send both.
+ */
+test('a device whose power on a document states as two commands is switched on by both, while its power command\'s pad sends that command alone', () => {
+
+  const reference = recipe.open(JSON.parse(readFileSync(new URL('../references/h650-test.json', import.meta.url), 'utf8')) as Recipe);
+  const stated = recipe.open({
+    ...reference,
+    devices: reference.devices.map((one) => (one.name !== 'LG TV' ? one : {
+      ...one,
+      power: { on: [{ kind: 'send', command: 'PowerOn' }, { kind: 'send', command: 'InputHdmi1' }] },
+    })),
+  });
+
+  /** The LG television of a build of the document: how many codes its power on sends, and its PowerOn entry. */
+  const television = (document: Recipe) => {
+    const built = buildFromRecipe(document, { builtAt: BUILT_AT }) as { bytes: Uint8Array };
+    const c = parse(built.bytes);
+    const again = beginTakeover(c);
+    const device = again.devices.find((one) => one.name === 'LG TV')!;
+    const mode = deviceModeOf(c, again, {}, new Set(['LG TV']), asNumber).get('LG TV')!;
+    const entry = mode.screen.find(([label]) => label === 'Power On')!;
+    return [device.power.on.length, (JSON.parse(entry[1]) as unknown[]).length];
+  };
+
+  // Switched on by both, its pad sending one; the control, the catalogue's one step, switched on by one.
+  assert.deepEqual(television(stated), [2, 1]);
+  assert.deepEqual(television(reference), [1, 1]);
 
 });
 
