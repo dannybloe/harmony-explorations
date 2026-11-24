@@ -92,6 +92,31 @@ class TestTheCoverageTable(unittest.TestCase):
                     self.assertRegex(cell, r'^\d+(\.\d+)?%$')
 
 
+class TheRecordsKeepTheirMarkedValues(unittest.TestCase):
+    """`tools/facts.py`: the archive and the plans are records, so their marked values are neither compared nor rewritten.
+
+    The archive's text is frozen to a digest, `tests/project/test_archive.py`, and a plan is not swept, `CLAUDE.md`,
+    while a marker states what is true now. A `--write` over a record breaks the first rule to keep the second, so the
+    number check passes the records by, `facts.RECORDS`. Read without the lab: with no fact known, every marker the
+    check reads is a complaint, so a complaint naming a record is one it read.
+    """
+
+    def test_the_archive_and_every_plan_are_records_and_the_live_documents_are_not(self):
+        for name in ('docs/findings.md', 'docs/decisions.md', 'docs/plans/002-the-roadmap.md'):
+            self.assertTrue(facts.is_record(os.path.join(ROOT, name)), name)
+        for name in ('docs/status.md', 'docs/superseded.md', 'reference/config-format/screens.md', 'CLAUDE.md'):
+            self.assertFalse(facts.is_record(os.path.join(ROOT, name)), name)
+
+    def test_the_number_check_reads_no_marker_of_a_record_and_still_reads_the_live_documents(self):
+        problems = facts.check_numbers({}, write=False)
+        named = {problem.split(':')[0] for problem in problems}
+        self.assertEqual(sorted(one for one in named if facts.is_record(os.path.join(ROOT, one))), [])
+        # The control: the records do carry markers, and a live document's are read.
+        self.assertIn('fact:text_read', _read('docs/findings.md'))
+        self.assertIn('fact:text_read', _read('docs/plans/002-the-roadmap.md'))
+        self.assertIn('docs/status.md', named)
+
+
 class TestTheCorrectionExemption(unittest.TestCase):
     """`tools/facts.py`: which line openings excuse a dead phrase, and which must not.
 

@@ -15,8 +15,9 @@
  * * **not read**: the part is read by no kind the Touch is, and the build refuses as not built, naming the part and the
  *   requirement the table gives it; this is the control, that a change the table does not mark read is stopped rather
  *   than built and found equal;
- * * **none**: the part waits on no requirement, `highestIds` and where a device's definition came from, and the
- *   documents are the reference's.
+ * * **none**: the part waits on no requirement, `highestIds`, the document's id and where a device's definition came
+ *   from, and the documents are the reference's; and a favourite channel's name, which the build refuses before it is
+ *   reached, `refusedFirst`, below.
  *
  * Two rows every build reads, decision 44: an activity switched off is a read part whose documents differ, the activity
  * left out; and an activity's attention mark is a read part whose documents are the reference's, since a mark is a
@@ -33,7 +34,9 @@
  * **Three cases take care**, each because a rule of the build stands in front of the field: a hold on the favourites
  * given to a second activity alone is refused by the rule that one activity holds them, so the case moves the hold and
  * the opening screens with it; a sequence needs an id, the toolkit's form; and a double press exists only on a gesture,
- * so the activity's case is a swipe.
+ * so the activity's case is a swipe. A fourth cannot be built around: a favourite channel's name waits on nothing, since
+ * no build writes one, but a Harmony Touch's build refuses favourite channels whole, its favourites documents staying
+ * the remote's, so that case asserts the refusal of the favourites, which is no function not built.
  *
  * **What it does not settle.** That the change reaches the remote as the person meant: this says the documents differ,
  * not how. Which documents and fields each change moves is the composer's tests'. **Width**: the Harmony Touch alone,
@@ -74,6 +77,11 @@ interface Case {
    * that every build passes over, so its documents are the reference's.
    */
   readonly sameDocuments?: true;
+  /**
+   * A part a rule of the build refuses before the part is reached, a favourite channel's name, since the Touch's build
+   * refuses favourite channels whole: what the refusal says, and it is no function not built.
+   */
+  readonly refusedFirst?: RegExp;
   readonly change: (document: Json) => void;
 }
 
@@ -110,6 +118,18 @@ const CASES: Case[] = [
   { row: 'document language', label: 'a language other than English', expect: 'not read', where: 'the remote\'s language', change: (d) => { d.language = 'nl'; } },
   { row: 'document highestIds', label: 'the highest ids given', expect: 'none', where: 'the remote\'s highest ids given', change: (d) => { d.highestIds = { device: 99, activity: 99, sequence: 99 }; } },
   { row: 'document id', label: 'the document\'s own id', expect: 'none', where: 'the remote\'s id', change: (d) => { d.id = '6f1c2b2e3d4a4b5c8d6e7f8091a2b3c4'; } },
+  {
+    // No build writes a favourite channel's name. On a Harmony Touch the favourites themselves stand in front: its
+    // favourites documents stay the remote's, so the build refuses a document stating any, named or not.
+    row: 'document favourites name',
+    label: 'a favourite channel\'s name',
+    expect: 'none',
+    where: 'the remote\'s favourite channel 7 of LG TV\'s name',
+    refusedFirst: /the document states favourite channels for LG TV, which nothing here composes/,
+    change: (d) => {
+      d.favourites = [{ device: 'LG TV', channels: [{ channel: '7', name: 'News' }] }];
+    },
+  },
   // A device's timing and power, member by member, each stated alone on the Blu-ray, which states neither.
   ...Object.entries(TIMING).map(([name, value]): Case => {
     const expect = memberRead('timing', name, value);
@@ -219,7 +239,7 @@ test('every row of the table has a case and every case names a row, and the memb
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
   const counts = ['read', 'not read', 'none']
     .map((expect) => CASES.filter((one) => one.expect === expect).length);
-  assert.deepEqual(counts, [24, 19, 3]);
+  assert.deepEqual(counts, [24, 19, 4]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -233,7 +253,7 @@ test('each case states the part it says, and the table says of it what the case 
   }
 });
 
-test('a field the table says the Harmony Touch reads changes its six documents, but an attention mark, which changes nothing by design, one marked unread is refused as not built, and a part waiting on nothing, highestIds, the document\'s id or a definition\'s source, changes nothing', () => {
+test('a field the table says the Harmony Touch reads changes its six documents, but an attention mark, which changes nothing by design, one marked unread is refused as not built, and a part waiting on nothing, highestIds, the document\'s id or a definition\'s source, changes nothing, and a favourite channel\'s name is refused with the favourites before it is reached', () => {
   const plain = build(reference());
   const outcomes: Record<Expect, string[]> = { read: [], 'not read': [], none: [] };
   for (const one of CASES) {
@@ -243,10 +263,13 @@ test('a field the table says the Harmony Touch reads changes its six documents, 
       const part = versionTwoFields(readRecipe(document)).find((stated) => stated.where === one.where)!;
       assert.throws(() => build(document), (error: unknown) => error instanceof NotBuiltError && error.requirement === part.requirement
         && error.message.includes(one.where), one.label);
+    } else if (one.refusedFirst !== undefined) {
+      assert.throws(() => build(document), (error: unknown) => !(error instanceof NotBuiltError) && error instanceof Error
+        && one.refusedFirst!.test(error.message), one.label);
     } else {
       assert.equal(build(document) !== plain, one.expect === 'read' && one.sameDocuments !== true, one.label);
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [24, 19, 3]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [24, 19, 4]);
 });

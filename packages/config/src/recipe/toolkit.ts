@@ -533,8 +533,8 @@ export interface Favourite {
   readonly channel: string;
   readonly name?: string;
   /**
-   * By the name of an icon the document carries. Not built yet, R46, since the document has no field for it; not on
-   * this model on a remote with no screen.
+   * By the name of an icon the document carries. Not built yet, since the document has no field for it; not on this
+   * model on a remote with no screen.
    */
   readonly icon?: string;
 }
@@ -3480,8 +3480,8 @@ function entryLookOf(item: Extract<ScreenItem, { readonly command: string }>, he
  * for a digit, more channels than the printing has keys for, and favourites on a second device.
  *
  * Not built yet, `NotBuiltError`: every model whose build writes no favourite channel, every model but the Harmony
- * 300 and 350, `buildsFavourites`, R45; a model no family builds for; and an icon on a model with a screen, R46, which
- * the document has no field for yet.
+ * 300 and 350, `buildsFavourites`; a model no family builds for; and an icon on a model with a screen, which the
+ * document has no field for yet.
  *
  * @privateRemarks
  * R45; an icon, R46.

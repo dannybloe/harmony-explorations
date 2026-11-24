@@ -96,6 +96,21 @@ def is_correction(line):
 # person doing it has to mean it.
 QUOTED = '<!--superseded-->'
 
+# **The records, whose marked values the number check does not compare or rewrite**: the frozen archive,
+# `docs/findings.md` and `docs/decisions.md` (decision 25, held to a digest by `tests/project/test_archive.py`), and
+# every plan under `docs/plans/`, which `CLAUDE.md` says is a record of what was decided at the time and is not swept.
+# A marker in one was a claim about now on the day it was written, and neither kind of file may follow the number
+# since: a `--write` that followed it would break the archive's digest and sweep a plan. So the two rules a marker
+# there meets disagree, and the record wins. The phrase check still reads them.
+RECORDS = (os.path.join('docs', 'findings.md'), os.path.join('docs', 'decisions.md'))
+PLANS = os.path.join('docs', 'plans') + os.sep
+
+
+def is_record(path):
+    """Whether a document is a record whose marked values stand as written: the archive or a plan."""
+    name = os.path.relpath(os.path.abspath(path), ROOT)
+    return name in RECORDS or name.startswith(PLANS)
+
 
 # `worktrees` is `.claude/worktrees/`, where an agent working in isolation keeps a whole second
 # checkout. Its documents are this repository's at another commit, so walking them reported every
@@ -606,6 +621,9 @@ def check_numbers(facts, write, edits=None):
     """
     problems = []
     for doc in documents():
+        # A record's markers stand as written, `RECORDS`.
+        if is_record(doc):
+            continue
         with open(doc, encoding='utf-8') as fh:
             text = fh.read()
         changed = text
@@ -778,6 +796,8 @@ def main():
     # which is where anybody looking for a real warning would look.
     marked = 0
     for d in documents():
+        if is_record(d):
+            continue
         with open(d, encoding='utf-8') as fh:
             marked += len(MARKER.findall(fh.read()))
     print('facts: %d marked value(s) agree, %d superseded phrase(s) absent'

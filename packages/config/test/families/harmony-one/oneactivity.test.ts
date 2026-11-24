@@ -103,9 +103,19 @@ function shapeOf(c: Container, mode: number, self: { working: number; startup: n
   return { record: record.entries.map(entry), pages, instructionOne };
 }
 
-test('section 402: our builder rebuilds 52 of the 64 activities of Logitech\'s One compiles part for part, and each of the other 12 is a feature it does not build or a letter ours lack',
+test('section 402: our builder rebuilds 52 of the 64 activities of Logitech\'s One compiles part for part, and each of the other 12 is a feature it does not build or a screen in a language other than English',
      slow(skipUnless(...WITH_ACTIVITIES)), () => {
-  const tally = { activities: 0, same: 0, favourites: 0, gaps: 0, picturePads: 0, notLettered: 0, instructionOne: 0, other: [] as string[] };
+  const tally = {
+    activities: 0,
+    same: 0,
+    favourites: 0,
+    gaps: 0,
+    picturePads: 0,
+    notLettered: 0,
+    notEnglish: 0,
+    instructionOne: 0,
+    other: [] as string[],
+  };
   for (const name of WITH_ACTIVITIES) {
     const original = parse(load(name) as Uint8Array);
     const screens = activityScreens(original)!.screens;
@@ -114,7 +124,8 @@ test('section 402: our builder rebuilds 52 of the 64 activities of Logitech\'s O
     try {
       c = parse(letterOneDonor(original, ONE_CHOICES).bytes);
     } catch (error) {
-      // The one compile drawing a letter ours do not have, "ë"; its activities are counted and not rebuilt.
+      // A compile drawing a letter ours do not have; its activities are counted and not rebuilt. None since our letters
+      // hold every Latin-1 letter, the Dutch compile's "ë" among them.
       assert.match((error as Error).message, /which our letters do not have/, name);
       tally.notLettered += screens.size;
       continue;
@@ -160,7 +171,16 @@ test('section 402: our builder rebuilds 52 of the 64 activities of Logitech\'s O
       if (pads.flat().some((one) => one.label === '')) { tally.picturePads += 1; continue; }
       // A page short of six before the last, which a list of rows does not state.
       if (pads.slice(0, -1).some((one) => one.length < PAD_PLACES.length)) { tally.gaps += 1; continue; }
-      const built = buildOneActivityScreens(c, fresh, activity.name as string, pads.flat(), {});
+      // The builder takes the fonts of the words it draws from the words the compile draws in English, "Devices" first,
+      // so a compile whose screens are in another language, the Dutch one, is refused for the word it does not find.
+      let built: ReturnType<typeof buildOneActivityScreens>;
+      try {
+        built = buildOneActivityScreens(c, fresh, activity.name as string, pads.flat(), {});
+      } catch (error) {
+        if (!(error instanceof ComposeError) || !/draws "Devices" in 0 fonts/.test(error.message)) throw error;
+        tally.notEnglish += 1;
+        continue;
+      }
       const b = parse(built.bytes);
       const theirs = [shapeOf(c, working, { working, startup }), shapeOf(c, startup, { working, startup })];
       const ours = [shapeOf(b, built.mode, { working: built.mode, startup: built.startupMode }),
@@ -172,7 +192,7 @@ test('section 402: our builder rebuilds 52 of the 64 activities of Logitech\'s O
     }
   }
   assert.deepEqual(tally, {
-    activities: 64, same: 52, favourites: 8, gaps: 2, picturePads: 1, notLettered: 1, instructionOne: 13, other: [],
+    activities: 64, same: 52, favourites: 8, gaps: 2, picturePads: 1, notLettered: 0, notEnglish: 1, instructionOne: 13, other: [],
   });
 });
 
@@ -336,7 +356,7 @@ test('an activity our builder composes onto each Logitech One compile walked, th
   proves(21, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it']);
   // Section 402's method: each compile lettered in ours, as `composeSetup` letters its donor, and an activity built
   // onto it under a fresh number. Its pads do not matter here, so it has none.
-  const tally = { compiles: 0, theirs: 0, notLettered: [] as string[] };
+  const tally = { compiles: 0, theirs: 0, notLettered: [] as string[], notEnglish: [] as string[] };
   const walked = sampled(ONE_FAMILY, [...WITH_ACTIVITIES, ...WITHOUT_ACTIVITIES]);
   for (const name of walked) {
     let c: Container;
@@ -364,7 +384,15 @@ test('an activity our builder composes onto each Logitech One compile walked, th
     const entries = checkOneCasePrograms(c).entries;
     let fresh = 0;
     while (values.includes(fresh) || fresh === idle) fresh += 1;
-    const built = buildOneActivityScreens(c, fresh, 'Test', [], {});
+    // A compile whose screens are in another language is refused for the English word the builder takes a font from.
+    let built: ReturnType<typeof buildOneActivityScreens>;
+    try {
+      built = buildOneActivityScreens(c, fresh, 'Test', [], {});
+    } catch (error) {
+      if (!(error instanceof ComposeError) || !/draws "Devices" in 0 fonts/.test(error.message)) throw error;
+      tally.notEnglish.push(name);
+      continue;
+    }
     const b = parse(built.bytes);
     // Ours: the same four records, the two under Devices entering the idle device list, which the One family then
     // points at a list of the activity's own, `withOneActivityDeviceList`, section 424, working its working screen,
@@ -381,11 +409,17 @@ test('an activity our builder composes onto each Logitech One compile walked, th
     assert.equal(checkOneCasePrograms(b).entries, entries + 4, name);
     tally.compiles += 1;
   }
-  // The Dutch compile draws a letter ours lack and one compile of two devices has no single device mode header to
-  // letter by, both refused by the letterer and not composed onto; the 63 of theirs are the 64 of section 402 but
-  // the Dutch compile's one. A tally of all nineteen, so asserted when the slow tier walks all nineteen.
+  // One compile of two devices has no single device mode header to letter by, refused by the letterer and not composed
+  // onto; the Dutch compile is lettered, since our letters hold its "ë", and its activity's cases are counted, but the
+  // builder finds no "Devices" on its screens to take a font from and refuses it. The 64 of theirs are section 402's.
+  // A tally of all nineteen, so asserted when the slow tier walks all nineteen.
   if (walked.length === ONE_FAMILY.full.length) {
-    assert.deepEqual(tally, { compiles: 17, theirs: 63, notLettered: ['one_friend_asfound_config', 'harvest_one_families_1'] });
+    assert.deepEqual(tally, {
+      compiles: 17,
+      theirs: 64,
+      notLettered: ['harvest_one_families_1'],
+      notEnglish: ['one_friend_asfound_config'],
+    });
   } else {
     assert.equal(tally.compiles, walked.length, 'the pair are both lettered and composed onto');
   }

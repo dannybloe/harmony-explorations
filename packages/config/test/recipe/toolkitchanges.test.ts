@@ -1421,14 +1421,17 @@ test('a refusal the reader gives names the sequence by its name and says what an
   }
 });
 
-test('through the main entry with nothing supplied, the check says once that it judged no name, and lists everything else', () => {
+test('through the main entry with nothing supplied, the check of a Harmony One says once that it judged no name and once no label, and lists everything else', () => {
   // This file imports the main entry alone and supplies the codec nothing, as a renderer that has not yet supplied
   // its fonts, so judging a name, which draws it, cannot be done. The check says so, once, at the document; with the
-  // fonts supplied, `toolkit.test.ts` holds what it judges.
+  // fonts supplied, `toolkit.test.ts` holds what it judges. The labels of a device's own page are judged on a pad as an
+  // activity's screen entries are, which draws them too, so the family's label judgement says once that it judged no
+  // label, as the Harmony 600, 650 and 700's does below.
   const problems = recipe.check(oneTest());
   const notes = problems.filter((one) => one.code === 'names-not-judged');
-  assert.deepEqual(notes.map((one) => [one.severity, one.place]), [['note', { kind: 'document' }]]);
+  assert.deepEqual(notes.map((one) => [one.severity, one.place]), [['note', { kind: 'document' }], ['note', { kind: 'document' }]]);
   assert.match(notes[0]!.message, /^no name was judged against what a Harmony One draws, since the codec was supplied no \w+/);
+  assert.match(notes[1]!.message, /^no screen entry's label was judged against what a Harmony One draws, since the codec was supplied no \w+/);
   assert.deepEqual(problems.filter((one) => one.code === 'name-not-drawable'), []);
   // The control: a model whose family judges no name says nothing of names either way.
   assert.deepEqual(recipe.check(touchTest()).filter((one) => one.code === 'names-not-judged'), []);

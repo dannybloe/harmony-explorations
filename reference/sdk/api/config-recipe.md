@@ -496,8 +496,8 @@ it, [`Family.buildRefusals`](config-types.md#family): on the Harmony 300 and 350
 for a digit, more channels than the printing has keys for, and favourites on a second device.
 
 Not built yet, [`NotBuiltError`](config.md#notbuilterror): every model whose build writes no favourite channel, every model but the Harmony
-300 and 350, `buildsFavourites`, R45; a model no family builds for; and an icon on a model with a screen, R46, which
-the document has no field for yet.
+300 and 350, `buildsFavourites`; a model no family builds for; and an icon on a model with a screen, which the
+document has no field for yet.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recipe.Favourite`](#recipefavourite), [`recipe.Change`](#recipechange).
 
@@ -1007,8 +1007,8 @@ interface Favourite {
   readonly channel: string;
   readonly name?: string;
   /**
-   * By the name of an icon the document carries. Not built yet, R46, since the document has no field for it; not on
-   * this model on a remote with no screen.
+   * By the name of an icon the document carries. Not built yet, since the document has no field for it; not on this
+   * model on a remote with no screen.
    */
   readonly icon?: string;
 }

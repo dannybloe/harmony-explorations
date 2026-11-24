@@ -407,8 +407,19 @@ function valueImports(source: string): Map<string, string[]> {
 const ALLOWED_IMPORTS: readonly [string, readonly string[]][] = [
   ['../families/capabilities.ts', ['capabilitiesOf']],
   ['../families/maps.ts', ['binds', 'resolveMaps']],
-  // Whether a model's build takes a sequence on a key, the registry's one answer, which the reader's table asks too.
-  ['../families/registry.ts', ['buildsSequences', 'chooseByModel', 'mapsOfModel', 'NoFamilyError', 'settingsOfModel']],
+  // Whether a model's build takes a sequence on a key, the registry's one answer, which the reader's table asks too;
+  // and whether it builds a device's favourite channels, the registry's answer of the same kind off a family's flag.
+  [
+    '../families/registry.ts',
+    [
+      'buildsFavourites',
+      'buildsSequences',
+      'chooseByModel',
+      'mapsOfModel',
+      'NoFamilyError',
+      'settingsOfModel',
+    ],
+  ],
   // The settings a model's family states, read as data through the generic interface and never a family's own module:
   // the question, the change and the check judge a setting by the family's table and its one judgement, as the build does.
   ['../families/settings.ts', ['settingValue', 'settingVerdict']],

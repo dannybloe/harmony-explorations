@@ -279,12 +279,12 @@ test('a build that says no throws ComposeError, the main entry\'s one refusal cl
   const one = reference('one-test');
   (one.activities as { name: string; keys?: unknown }[]).find((activity) => activity.name === 'Muziek')!.keys = [{ key: 'Activities', action: { nothing: true } }];
   assert.match(caught(() => buildFromRecipe(one, { builtAt: BUILT_AT })), /^AssemblyError: .*Activities is no key the Harmony One's maps bind/);
-  // A name the build cannot draw: a device's wider than the Harmony One's device list row, which its screen records
-  // refuse and its assembly passes on naming the devices it was composing, and wider than a corner of a device page,
-  // on the Harmony 650.
+  // A name the build cannot draw: a device's wider than the Harmony One's device list row, which the build judges
+  // before anything is composed and refuses in the words `check` lists it with, and wider than a corner of a device
+  // page, on the Harmony 650.
   const longOne = reference('one-test');
   (longOne.devices as { name: string }[])[0]!.name = 'A'.repeat(20);
-  assert.match(caught(() => buildFromRecipe(longOne, { builtAt: BUILT_AT })), /^AssemblyError: composing A{20}, .*: 'A{20}' is wider than 101 pixels on its own$/);
+  assert.match(caught(() => buildFromRecipe(longOne, { builtAt: BUILT_AT })), /^ComposeError: the build cannot draw the device A{20}'s name: 'A{20}' is wider than 101 pixels on its own$/);
   const longFour = reference('h650-test');
   (longFour.devices as { name: string }[])[0]!.name = 'Living Room TV';
   assert.match(caught(() => buildFromRecipe(longFour, { builtAt: BUILT_AT })), /'Living Room TV' is \d+ pixels wide and a corner holds 59/);

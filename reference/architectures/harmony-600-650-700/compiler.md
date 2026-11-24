@@ -519,7 +519,7 @@ every working screen item, 64 per copy and 23 distinct, is an item of one device
 same list under the same label, so a command is named by its device and label (`activityScreenRows`).
 Which commands, and in which order, is the platform's soft button list and an input[^s323]. They fill four
 corners a page in the order given, and a label is broken onto two lines as a device page's: kept whole
-within 58 pixels, else greedily at spaces within 58, any threshold from 55 to 58 placing all 2037 measured
+within 58 pixels, else greedily at spaces within 58, any threshold from 55 to 58 placing all 2038 measured
 corner labels, at y 25 and 40 (75 and 90 in the bottom row), each line placed on its own[^s323][^s368].
 **A name with no space is split at its first word boundary, as a device page splits it**: the LG TV's
 catalogue name `SmartMenu` is drawn `Smart` over `Menu` on the working screens of 11 compiles of the

@@ -65,6 +65,7 @@ import {
   composeDeviceScreen,
   deviceModeLayout,
   layOutContainer,
+  OUR_CHARACTERS,
   screenCompare,
   takeApart,
   withOxaniumFonts,
@@ -113,8 +114,10 @@ test('section 325: a label goes in the first size it fits, and a split label is 
   assert.deepEqual(labelLayout('Surround'), { size: 1, lines: ['Surround'] });
   // Too wide for every size on one line or two, so cut in the smallest.
   assert.deepEqual(labelLayout('TV/Teletextoff'), { size: 5, lines: ['TV/Teletex..'] });
-  // A character no size has a width for is not measured.
-  assert.equal(labelLayout('#'), undefined);
+  // A character no size has a width for is not measured: `%`, which none of the thirteen compiles draws. The `#` the
+  // Blu-ray player's page draws has its width in the largest size, so it is measured.
+  assert.equal(labelLayout('%'), undefined);
+  assert.deepEqual(labelLayout('#'), { size: 0, lines: ['#'] });
 });
 
 test('section 325: a label with spaces wraps as many words to a line as fit, section 323\'s rule', () => {
@@ -516,11 +519,11 @@ const places = (s: Score): Record<string, string[]> =>
  * * **the archive's name is not the compile's** on the Panasonic TH-42PA30: one command is `Pip` in the
  *   archive and drawn `Multi`, `Window` by the compile, so the compile sorts it as `MultiWindow`, before
  *   `Normalize`, where the rules sort `Pip` after it. Two items;
- * * **a character with no width or no code**: `#`, the Blu-ray player's. The compile draws a glyph for
- *   it, but the character map names no code for it, so the glyph cannot be filed under its character and
- *   the table holds no width for it. The rules decline to measure it rather than guess. `J`, in
- *   `AspectJust` and in the JVC's title on all three of its pages, was the other until section 368 named
- *   the Harmony 650's `J`, and the table holds its width since;
+ * * **a character with no width or no code** is none since the screen reader names the Blu-ray player's
+ *   `#`, whose glyph the character map named no code for, so the table held no width for it and the rules
+ *   declined to measure it. The table holds its width since, and the Blu-ray player's label and page read
+ *   as Logitech's. `J`, in `AspectJust` and in the JVC's title on all three of its pages, was the other
+ *   until section 368 named the Harmony 650's `J`;
  * * **`-/--` is drawn `-/`** on the TH-42PA30, one line, with the rest dropped: one label, unexplained;
  * * **`Pip Channel Down` is drawn `Pip`, `Channel`** in the second size on the Sony KE-50MR1E, its third
  *   word dropped, where the rules, finding no size for `Channel Down`, cut it in the smallest. One label of
@@ -528,14 +531,16 @@ const places = (s: Score): Record<string, string[]> =>
  */
 const NAMED = {
   'item differs': ['Panasonic_TH-42PA30 item 12', 'Panasonic_TH-42PA30 item 13'],
-  'label differs': ['Panasonic_TH-42PA30 item 6', 'Sony_KE-50MR1E item 66', 'Panasonic_Blu-ray_Player item 7'],
+  'label differs': ['Panasonic_TH-42PA30 item 6', 'Sony_KE-50MR1E item 66'],
 };
 
 /** The thirteen arch 14 configurations Logitech compiled, section 312, which the width table is the union of. */
-test('the six sizes in our letters are Logitech\'s heights with every printable character, and the rules measure in them',
+test('the six sizes in our letters are Logitech\'s heights with every character our faces draw, 285, and the rules measure in them',
   () => {
     assert.deepEqual(oxaniumLabelSizes().map((one) => [one.name, one.height]), LABEL_SIZES.map((one) => [one.name, one.height]));
-    for (const one of oxaniumLabelSizes()) assert.equal(one.widths.size, 95, one.name);
+    // Printable ASCII and the 190 letters beyond it a name may hold, each with a width in every size.
+    assert.equal(OUR_CHARACTERS.length, 285);
+    for (const one of oxaniumLabelSizes()) assert.deepEqual([...one.widths.keys()].sort(), [...OUR_CHARACTERS].sort(), one.name);
     // Every digit of the title's size is one width in both, which is what lets `1/2` stand for every one
     // digit counter: 7 and a slash of 5 in Logitech's letters, 6 and 6 in ours.
     for (const ladder of [LABEL_SIZES, oxaniumLabelSizes()]) {
@@ -633,7 +638,7 @@ test('section 325: the compiler\'s device mode rules against twenty catalogue de
     assert.equal(lines, 734);
     // Every key of every device, and all but the named items, labels and titles.
     assert.deepEqual(tallies(s), {
-      pages: '20/20', keys: '546/546', items: '474/476', labels: '471/474', titles: '128/128', counters: '128/128',
+      pages: '20/20', keys: '546/546', items: '474/476', labels: '472/474', titles: '128/128', counters: '128/128',
     });
     assert.deepEqual(places(s), NAMED);
   });
@@ -732,22 +737,22 @@ test('section 325: a catalogue device composed whole reads back as the compiler\
     // with the table alone, so it has no page to compare. The catalogue composer builds them at the
     // device's repeat count since section 348, which `composecatalogue.test.ts` compares.
     assert.deepEqual(notWhole, ['Panasonic_TX-28A1U: every command']);
-    // The texts reported as substituted are exactly the ones the rules could not measure.
-    assert.deepEqual(substituted, ['Panasonic_Blu-ray_Player: label \'#\'']);
+    // The texts reported as substituted are exactly the ones the rules could not measure: none, since the table
+    // holds the width of the Blu-ray player's `#`.
+    assert.deepEqual(substituted, []);
     // Page for page, the composed device reads as Logitech's, but for the differences named. The named
-    // differences sit on five pages, the four programs that differ and the TH-42PA30's page 2, whose label
+    // differences sit on four pages, the three programs that differ and the TH-42PA30's page 2, whose label
     // differs in text only. The JVC's three titles and the
     // CS-29FJ20S's `AspectJust` page, which differed until section 368 named the `J`, read as Logitech's
     // now; three of them had differed in text only, which `shape` does not see: it compares instruction
     // kinds and font sizes.
     assert.deepEqual(tallies(s), {
-      pages: '19/19', keys: '527/527', items: '466/468', labels: '463/466', titles: '126/126',
-      counters: '126/126', backgrounds: '126/126', programs: '122/126',
+      pages: '19/19', keys: '527/527', items: '466/468', labels: '464/466', titles: '126/126',
+      counters: '126/126', backgrounds: '126/126', programs: '123/126',
     });
     assert.deepEqual(places(s), {
       ...NAMED,
-      'program differs': ['Panasonic_TH-42PA30 page 3', 'Panasonic_TH-42PA30 page 4', 'Sony_KE-50MR1E page 17',
-        'Panasonic_Blu-ray_Player page 2'],
+      'program differs': ['Panasonic_TH-42PA30 page 3', 'Panasonic_TH-42PA30 page 4', 'Sony_KE-50MR1E page 17'],
     });
     // The control: the same three devices in catalogue order agree on 2 items of 155, so the comparison
     // sees the order, and on every key, since the key map does not depend on it.

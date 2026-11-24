@@ -122,10 +122,10 @@ function size(name: string, height: number, chars: string, widths: string): Labe
  * configurations Logitech compiled.
  */
 export const LABEL_SIZES: readonly LabelSize[] = [
-  size('15', 15, ' +-./0123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz',
-    '4854588888888884baaa99ba48a8dab9ba98abfbba9898996994584c99996859ac997'),
-  size('14 wide', 14, ' -./0123456789:ABCDEFGHIJKLMNOPRSTUVWXZabcdefghiklmnopqrstuvwxyz',
-    '444577777777774b99988a94798b9a99989aea988788688474c888857489c987'),
+  size('15', 15, ' #*+-./0123456789:ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz',
+    '496854588888888884baaa99ba48a8dab9ba98abfbba9898996994584c99996859ac997'),
+  size('14 wide', 14, ' *-./0123456789:ABCDEFGHIJKLMNOPRSTUVWXZabcdefghiklmnopqrstuvwxyz',
+    '4644577777777774b99988a94798b9a99989aea988788688474c888857489c987'),
   size('14', 14, ' -./0123456789:ABCDEFGHIJKLMNOPQRSTUVWXZabcdefghijklmnopqrstuvwxyz',
     '343577777777773a88876983787a898988789d98777776773573b777757578b886'),
   size('13', 13, ' -./012346789:ABCDEFGHIJKLMNOPRSTUVWXZabcdefghiklmnopqrstuvwxyz',
@@ -194,8 +194,9 @@ export const LABEL_WIDTH = 59;
  *   and `InputAm`, are split. Read it as "a measured tie goes to the split": on those pages no label
  *   wider than 59 is drawn on one line in a size and none narrower than 59 is split in it;
  * * **section 323, corner labels**: over the 13 compiles, the labels drawn in their page's most common
- *   font where a corner label sits number 2037, counted once per configuration, label and place, 422
- *   distinct texts, and one rule places all 2036 whose width can be measured. Any width from 55 to 58
+ *   font where a corner label sits number 2038, counted once per configuration, label and place, and one
+ *   rule places all of them, every width measured since the screen reader names the `#` one of them is,
+ *   `activityroles.test.ts`. Any width from 55 to 58
  *   reproduces them, the widest label left whole with a space in it being 55 pixels, `TV Vol+`, and the
  *   narrowest broken one 59, `Sony TV` and `TV Input`, so the band rests on those three labels.
  *

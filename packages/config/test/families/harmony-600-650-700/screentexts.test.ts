@@ -150,9 +150,9 @@ test('on each Harmony 600, 650 and 700 compile walked, the pair on a step and al
     'built inline': 5183, 'built by reference': 10887, 'left out inline': 17122, 'left out by reference': 27178,
   });
   // On built screens, texts with a code the character map does not resolve keep their codes. 74 until section
-  // 368 named the Harmony 650's colon and `J` and another owner's `I`; the 3 left are a 600 calibration
-  // compile's lone glyph and a character after "Options" on two Harmony 700 compiles.
-  assert.equal(unresolved, 3);
+  // 368 named the Harmony 650's colon and `J` and another owner's `I`, and 3 until the screen reader named the
+  // last glyphs it could not read, among them the asterisk after "Options" on two Harmony 700 compiles: none now.
+  assert.equal(unresolved, 0);
 });
 
 /**

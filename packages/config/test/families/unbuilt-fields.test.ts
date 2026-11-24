@@ -273,7 +273,9 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     }
   }
   // Every field of the table reaches one sample here, so a field added to the table without a sample fails. The rows
-  // waiting on nothing, the highest ids given and a definition's source, are held by the control below instead.
+  // waiting on nothing, the highest ids given and a definition's source, are held by the control below instead; the
+  // document's id and a favourite channel's name wait on nothing too, the name since no build writes one, and each is a
+  // case of `touch-read-fields.test.ts`.
   const samples = [
     ...KINDS,
     ...EVERY_BUILD_READS,
@@ -293,7 +295,12 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     .filter(waitingOnNothing)
     .map((one) => one.member);
   assert.deepEqual([...new Set(waiting.map((one) => one.member))].sort(), [...sampled].sort());
-  assert.deepEqual(onNothing, ['highestIds', 'id', 'definition']);
+  assert.deepEqual(onNothing, [
+    'highestIds',
+    'id',
+    'favourites',
+    'definition',
+  ]);
   for (const model of [ONE, TOUCH]) {
     const read = readRecipe(document(model, DEFINITION_WITH_A_SOURCE));
     const parts = versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]);

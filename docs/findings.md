@@ -14713,7 +14713,7 @@ The application needs to show a config's activities and devices by name. Section
 devices, in base slot 0's name tree, and found that nothing there names an activity. What does name
 one is the screen: a mode page's program draws the activity's own label, and section 46 left that
 unreadable, with **what the glyph codes mean** standing as its last open item. This section reads
-them, on all four architectures, and the corpus comes to 170922<!--fact:text_read--> of
+them, on all four architectures, and the corpus comes to 170920<!--fact:text_read--> of
 170922<!--fact:text_glyphs--> drawn glyphs.
 
 ### The codes are per config, and the order they are assigned in says why
@@ -14830,7 +14830,7 @@ problem. That happened, and `Volume` came out as `V2 cme`.
 `make text` reports it per container. Every container but one reads every glyph it draws. The
 exception is the Harmony 700 pair, where one code is drawn once in each, in a string that reads
 `Options` followed by it, and its shape is a small mark this section does not identify. Two glyphs,
-and the corpus wide figure is 170922<!--fact:text_read--> of 170922<!--fact:text_glyphs--> since the
+and the corpus wide figure is 170920<!--fact:text_read--> of 170922<!--fact:text_glyphs--> since the
 population grew, section 124.
 
 ### Corrected on 12 August 2026: three of the hand read labels were wrong, and one rule found all three
@@ -16916,7 +16916,7 @@ shape is allowed to draw are exactly `I` against `l` and `O` against a zero with
 
 ### What this leaves
 
-`make text` reads 170922<!--fact:text_read--> of 170922<!--fact:text_glyphs--> drawn glyphs, over a
+`make text` reads 170920<!--fact:text_read--> of 170922<!--fact:text_glyphs--> drawn glyphs, over a
 population of 21 containers: the nineteen the byte accounting states plus the two arch 8 configs of 12
 August 2026. The two that do not read are one code, drawn once in each Harmony 700 config, in a string
 that reads `Options` followed by it. Its glyph is six pixels wide, ink on two rows only, and nothing here
