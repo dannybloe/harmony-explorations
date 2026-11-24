@@ -38,6 +38,10 @@ import { buildFromRecipe, chooseByModel, ComposeError, devices, parse, recipe, t
 import { activityScreenRows } from '../../src/compose/activityroles.ts';
 import { beginTakeover, type Takeover, type TakeoverScreenEntry } from '../../src/recipe/takeover.ts';
 import { ACTION_QUEUE_INSTRUCTIONS, worstQueueRun } from '../../src/container/queue.ts';
+import { carriedCatalogue } from '../../src/catalogue/carried.ts';
+import { lettersOf } from '../../src/drawing/lettering.ts';
+import { screenStrings } from '../../src/screens/text.ts';
+import { drawnLetters } from '../../src/shared/drawntexts.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
 const ACCOUNT = JSON.parse(readFileSync(join(FOLDER, 'john-doe-account.json'), 'utf8')) as never;
@@ -509,14 +513,156 @@ test('a document holding more letters beyond ASCII than a configuration has code
   for (const [name, model] of [['one-test', 'Harmony One'], ['h650-test', 'Harmony 650']] as const) {
     const found = verdicts(lettered(name, 33));
     assert.ok(agree(found), `${name} ${JSON.stringify(found)}`);
-    assert.match(found.refusal ?? '', /^the document's texts hold 33 letters beyond ASCII, .*, and a configuration spells at most 32$/, name);
+    assert.match(found.refusal ?? '', /^the names and labels its screens draw hold 33 letters beyond ASCII, .*, and a configuration spells at most 32$/, name);
     // The control on the rule: taken out of what the family tells the check, the check is silent and the build refuses.
     withoutRule(model, /letters beyond ASCII/, () => {
       assert.equal(agree(verdicts(lettered(name, 33))), false, name);
     });
   }
-  // The Harmony 350 draws no text, so its build keeps every name as written.
+  // The Harmony 350 draws no text, so its build keeps every name as written, and the Harmony Touch draws its own, so its
+  // documents keep them too: no limit on letters applies to either.
   assert.deepEqual(verdicts(lettered('h350-test', 33)), { errors: [], refusal: undefined });
+  assert.deepEqual(verdicts(lettered('touch-test', 33)), { errors: [], refusal: undefined });
+});
+
+/**
+ * Letters beyond ASCII our faces draw, Latin-1's capitals and four small letters, none two a Harmony 600, 650 or 700
+ * face draws alike: the texts a screen draws are given these. 33, one past the 32 codes printable ASCII leaves.
+ */
+const DRAWN_POOL = 'ÀÁÂÃÄÅÆÇÈÉËÌÍÎÏÑÒÓÔÕÖØÙÚÛÜÝÞàáâãä';
+
+/** Letters of Latin Extended-A our faces draw, none in `DRAWN_POOL`: the texts no screen draws are given these. */
+const UNDRAWN_POOL = 'āăąćčďēėęěğģīįķĺļľłńņňōőœŕŗřśşšţťūůűųźżž';
+
+/**
+ * **A reference whose drawn texts hold `drawn` and whose undrawn texts hold `undrawn`**, each a run of letters beyond
+ * ASCII. `drawn` is spread over every kind of text a screen family's build draws, four letters a text: the first
+ * activity's name, the label of its first screen entry, the label of the Switch's own page, stated as its screen, the
+ * name of the sequence on Plasma kijken's screen, and then the devices' names in turn. `undrawn` is spread over texts no
+ * screen draws: the names of two of the Switch's commands its stated page leaves out, the name of an activity switched
+ * off, and the document's description, which takes the rest.
+ */
+function spreadLetters(name: string, drawn: string, undrawn: string): Recipe {
+
+  const chunks = (letters: string): string[] => letters.match(/.{1,4}/gu) ?? [];
+  const toDraw = chunks(drawn);
+  const notToDraw = chunks(undrawn);
+  const json = written(name);
+  const take = (from: string[]): string => from.shift() ?? '';
+
+  // Texts no screen draws, set in the document as written: two of the Switch's commands, renamed, left off its page.
+  const renamed = new Map([
+    ['InputPrev', `Prev ${take(notToDraw)}`],
+    ['InputNext', `Next ${take(notToDraw)}`],
+  ]);
+  const switchDevice = json.devices.find((one) => one.name === 'Switch')!;
+  const commands = switchDevice.definition!.commands.map((one) => ({
+    ...one,
+    name: renamed.get(one.name) ?? one.name,
+  }));
+
+  // Texts a screen draws, set in the document as written: the Switch's own page, one entry under a label of its own, and
+  // the sequence written where it sits on Plasma kijken's screen.
+  const pageLabel = take(toDraw);
+  const sequenceName = take(toDraw);
+  const devicesWritten = json.devices.map((one) => (one.name !== 'Switch' ? one : {
+    ...one,
+    definition: { ...one.definition!, commands },
+    screen: [{ device: 'Switch', command: 'Input1', label: pageLabel }],
+  }));
+  const activitiesWritten = json.activities.map((one) => (one.name !== 'Plasma kijken' ? one : {
+    ...one,
+    screen: (one.screen ?? []).map((item) => ('sequence' in item ? { ...item, sequence: sequenceName } : item)),
+  }));
+
+  let document = recipe.open({
+    ...json,
+    devices: devicesWritten,
+    activities: activitiesWritten,
+  });
+
+  // The first activity's name and its first command entry's label, by the toolkit's changes.
+  const first = document.activities[0]!;
+  const idOf = (named: string): string => document.devices.find((one) => one.name === named)!.id!;
+  const at = (first.screen ?? []).findIndex((item) => 'device' in item);
+  const entryLabel = take(toDraw);
+  const items = (first.screen ?? []).flatMap((item, k) => {
+    if (!('device' in item)) return [];
+    const entry = { device: idOf(item.device), command: item.command };
+    return [k === at ? { ...entry, label: entryLabel } : entry];
+  });
+  document = recipe.setScreen(document, { activity: first.id! }, items).document;
+  document = recipe.setActivity(document, first.id!, { name: take(toDraw) }).document;
+
+  // The devices' names, in turn, until the drawn letters are spent; the Switch keeps its name, which its page is
+  // stated by above.
+  for (const device of document.devices.filter((one) => one.name !== 'Switch')) {
+    if (toDraw.length === 0) break;
+    document = recipe.setDevice(document, device.id!, { name: take(toDraw) }).document;
+  }
+
+  assert.equal(toDraw.length, 0, `${name} has texts enough to draw ${drawn}`);
+
+  // An activity switched off is drawn nowhere, so its name is undrawn; the description takes the rest.
+  const off = document.activities.find((one) => one.name === 'Muziek')!;
+  document = recipe.setActivity(document, off.id!, { name: `Off ${take(notToDraw)}` }).document;
+  document = recipe.setActivity(document, off.id!, { enabled: false }).document;
+
+  return { ...document, about: `Not drawn: ${notToDraw.join(' ')}` };
+
+}
+
+/** The letters beyond ASCII the screens of a configuration built from `document` draw, read back through its fonts. */
+function lettersDrawnBy(document: Recipe): string[] {
+
+  const built = buildFromRecipe(document, { builtAt: BUILT_AT, account: ACCOUNT });
+  assert.equal(built.kind, 'configuration');
+  if (built.kind !== 'configuration') return [];
+
+  return lettersOf(screenStrings(parse(built.bytes)).map((one) => one.text));
+
+}
+
+/** The letters of `run`, as `lettersOf` sorts them. */
+const sorted = (run: string): string[] => lettersOf([run]);
+
+test('a document whose undrawn texts hold more than 32 letters beyond ASCII is passed and built on the Harmony One and the Harmony 650, and its screens draw the drawn letters alone', slow(), () => {
+  // Twenty drawn, one text of each kind a screen draws, and 36 undrawn, more than a configuration spells on their own.
+  const drawn = DRAWN_POOL.slice(0, 20);
+  const undrawn = UNDRAWN_POOL.slice(0, 36);
+  for (const name of ['one-test', 'h650-test']) {
+    const document = spreadLetters(name, drawn, undrawn);
+    // The control on the premise: the document as a whole holds 56 letters beyond ASCII, which counted whole is past
+    // the 32 a configuration spells.
+    const everyText = JSON.stringify(document);
+    assert.equal(lettersOf([everyText]).length, 56, name);
+    // The count is over what the screens draw, the same rule for check and build.
+    const family = chooseByModel(document.model).family;
+    assert.ok(family.kind === 'compiled', name);
+    const sources = { catalogue: carriedCatalogue(document), hardKeys: family.deviceModeKeys };
+    assert.deepEqual(drawnLetters(document, sources), sorted(drawn), name);
+    assert.deepEqual(verdicts(document), { errors: [], refusal: undefined }, name);
+    // The closure: read back off the built configuration's screens, the letters drawn are the twenty, and none of the
+    // 36 the build was not asked to draw.
+    assert.deepEqual(lettersDrawnBy(document), sorted(drawn), name);
+  }
+});
+
+test('a document whose drawn texts hold 33 letters beyond ASCII is listed and refused alike on the Harmony One and the Harmony 650, naming the 33 and none of its undrawn ones', () => {
+  for (const name of ['one-test', 'h650-test']) {
+    const found = verdicts(spreadLetters(name, DRAWN_POOL, UNDRAWN_POOL.slice(0, 12)));
+    assert.ok(agree(found), `${name} ${JSON.stringify(found)}`);
+    assert.equal(found.refusal, `the names and labels its screens draw hold 33 letters beyond ASCII, ${sorted(DRAWN_POOL).join(' ')}, and a configuration spells at most 32`, name);
+  }
+});
+
+test('a document whose drawn texts hold exactly 32 letters beyond ASCII is passed and built on the Harmony One and the Harmony 650, its screens drawing all 32', slow(), () => {
+  const drawn = DRAWN_POOL.slice(0, 32);
+  for (const name of ['one-test', 'h650-test']) {
+    const document = spreadLetters(name, drawn, UNDRAWN_POOL.slice(0, 12));
+    assert.deepEqual(verdicts(document), { errors: [], refusal: undefined }, name);
+    assert.deepEqual(lettersDrawnBy(document), sorted(drawn), name);
+  }
 });
 
 test('two letters the Harmony 650\'s fonts draw alike, E with a circumflex and with a caron, are listed and refused alike by name, and the Harmony One, whose faces tell them apart, builds them', slow(), () => {

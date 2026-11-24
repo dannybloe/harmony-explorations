@@ -35,7 +35,8 @@ export interface LetteredDonor {
 /**
  * The donor in our letters, every set in its own colours, section 396, with the two sets more the activity
  * screens draw in: the start up title's face in its lighter weight and the page counter's, each smoothed against
- * what it is drawn on. Every set spells printable ASCII and `letters`, the letters beyond ASCII the setup's texts hold.
+ * what it is drawn on. Every set spells printable ASCII and `letters`, the letters beyond ASCII of the texts the setup's
+ * screens draw, `drawnLetters`.
  */
 export function letterOneDonor(c: Container, choices: OneChoices, letters: readonly string[] = []): LetteredDonor {
   const fonts = withOxaniumFonts(takeApart(c), 'own', {}, oneActivityFonts(c, choices), letters);

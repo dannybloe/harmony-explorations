@@ -92,7 +92,7 @@ import {
 
 import { checkOxaniumFonts, withOxaniumFonts, type SetFace } from '../../drawing/fonttable.ts';
 import { LETTERING_FACES, letterForm, lettersOf, maskForm } from '../../drawing/lettering.ts';
-import { recipeLetters } from '../../shared/spelling.ts';
+import { drawnLetters } from '../../shared/drawntexts.ts';
 import { type FontSet, IMAGE_SET_HEADER, fontSets, glyphOf } from '../../screens/font.ts';
 
 import { caseProgram } from '../../shared/menus.ts';
@@ -115,6 +115,7 @@ import { ASSEMBLY_SKINS, OUR_DONOR_SKINS } from './skins.ts';
 import { buildWiring, checkWiring, describeWiring, wiringModelOfSkin, type WiringSettings, type WiringSpec } from './wiring.ts';
 import { builtPieces, withWiring } from '../../assembly/wiringparts.ts';
 import { modeZeroKeyList } from './modezero.ts';
+import { HARD_KEYS } from './devicemode.ts';
 import { activityEntriesByValue, buildScreenRecords, checkScreenRecords, describeScreenRecords, inActivityOrder, withScreenRecords } from './screenrecords.ts';
 import { SCREEN_STATES, checkStateBackgrounds, ourPictureName, withStateBackgrounds } from './backgrounds.ts';
 import { LOGITECH_REPLACED, buildOurPictures, buildPictures, checkOurPictures, checkPictures, describePictures, withPictures } from './pictures.ts';
@@ -205,7 +206,18 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   //    writes is drawn in the font its page uses and none is borrowed from another size, and the text
   //    step places every text in our letters' widths, `withOxaniumFonts`, decision 19.
   if (!ours && choices.letters === 'oxanium') {
-    const lettered = withOxaniumFonts(takeApart(c), choices.letterInks, choices.faceWeights, [], recipeLetters(setup));
+    // With the letters beyond ASCII of the texts the screens will draw, by this family's hard keys, `drawnLetters`.
+    const letters = drawnLetters(setup, {
+      catalogue: options.archive,
+      hardKeys: HARD_KEYS,
+    });
+    const lettered = withOxaniumFonts(
+      takeApart(c),
+      choices.letterInks,
+      choices.faceWeights,
+      [],
+      letters,
+    );
     c = layOutContainer(lettered.layout).container;
     checkOxaniumFonts(c, lettered.faces);
     faces = lettered.faces;

@@ -14,8 +14,8 @@
  * which of Logitech's faces each one is, `withOxaniumFonts`; with no donor there is nothing to measure,
  * so the sets are stated: one per face and colouring a screen of ours draws in, in `EMPTY_FONT_SETS`'
  * order, and every printable ASCII character takes the code of its place in `LETTERING_CHARACTERS`
- * plus one, the same in every set, and each letter beyond ASCII the setup's texts hold the next code after them,
- * `EmptyOptions.letters`. The order of the sets is the order the faces first appear in on
+ * plus one, the same in every set, and each letter beyond ASCII of the texts the setup's screens draw the next code
+ * after them, `EmptyOptions.letters`. The order of the sets is the order the faces first appear in on
  * Logitech's two device compile, `harvest_650_two_devices`, which is what a reader that takes "the
  * first set of this height" has always been run against: the plain bold 14 before the shadowed one,
  * the regular 15 before the bold one. The regular 13, which only Help draws, is left out with Help.

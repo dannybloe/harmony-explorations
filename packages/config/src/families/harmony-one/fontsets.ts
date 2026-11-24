@@ -147,8 +147,9 @@ export const ONE_GLYPH_ORDER: readonly string[] = [
 ];
 
 /**
- * The code order of a table of ours that spells `letters` as well, the letters beyond ASCII a setup's texts hold,
- * `recipeLetters`: `ONE_GLYPH_ORDER`, then each of them not in it, in their order. With none it is `ONE_GLYPH_ORDER`.
+ * The code order of a table of ours that spells `letters` as well, the letters beyond ASCII of the texts a setup's
+ * screens draw, `drawnLetters`: `ONE_GLYPH_ORDER`, then each of them not in it, in their order. With none it is
+ * `ONE_GLYPH_ORDER`.
  */
 export function oneGlyphOrder(letters: readonly string[]): string[] {
 

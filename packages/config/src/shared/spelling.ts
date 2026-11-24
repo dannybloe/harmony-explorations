@@ -13,50 +13,8 @@ import {
 import { type ModePage } from '../container/sections.ts';
 import { ComposeError } from './core.ts';
 import { characterMap, type CharacterMap, glyphsReferencedBy } from '../screens/text.ts';
-import { LETTER_CODES_BEYOND_ASCII, drawnAs, lettersOf } from '../drawing/lettering.ts';
-import type { BuildRefusal, Recipe } from '../recipe/recipe.ts';
-
-/**
- * **The letters beyond ASCII a build of `recipe` spells**, `lettersOf` over every text the document states: its
- * names, labels and every other string, the members' values and not their names. A font table of ours gives each a
- * code beside printable ASCII, so a name a person typed with an accent is spelled in every set, and a document in
- * ASCII alone gives none, which leaves its build as it was. Taken from the whole document rather than from the texts
- * each builder draws, so the letters are known before anything is built and every builder finds them; a letter of a
- * text no screen draws costs a code and its glyphs, nothing else.
- */
-export function recipeLetters(recipe: Recipe): string[] {
-
-  const texts: string[] = [];
-  const walk = (value: unknown): void => {
-    if (typeof value === 'string') texts.push(value);
-    else if (Array.isArray(value)) value.forEach(walk);
-    else if (value !== null && typeof value === 'object') Object.values(value).forEach(walk);
-  };
-
-  walk(recipe);
-
-  return lettersOf(texts);
-
-}
-
-/**
- * **A document holding more letters beyond ASCII than a configuration has codes for**, one refusal on the document in
- * the words a screen family's build refuses it with: `recipeLetters` past `LETTER_CODES_BEYOND_ASCII`, naming them.
- * Part of `Family.buildRefusals` on the Harmony One, 600, 650 and 700, whose builds draw the document's texts; while
- * it stands, their judgements of a name or a label judge none, since the configuration they draw on cannot be built.
- */
-export function lettersRefusal(recipe: Recipe): BuildRefusal[] {
-
-  const letters = recipeLetters(recipe);
-  if (letters.length <= LETTER_CODES_BEYOND_ASCII) return [];
-
-  return [{
-    owner: 'document',
-    code: 'not-on-this-model',
-    message: `the document's texts hold ${letters.length} letters beyond ASCII, ${letters.join(' ')}, and a configuration spells at most ${LETTER_CODES_BEYOND_ASCII}`,
-  }];
-
-}
+import { drawnAs } from '../drawing/lettering.ts';
+import type { BuildRefusal } from '../recipe/recipe.ts';
 
 /**
  * **Letters a table of ours spells and the reader cannot read back**, on `c`, a configuration built with `letters`:

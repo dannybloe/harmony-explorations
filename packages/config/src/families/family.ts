@@ -781,8 +781,8 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly composedLook?: {
     /**
-     * The donor in our letters, its font table spelling printable ASCII and `letters`, the letters beyond ASCII the
-     * setup's texts hold, `recipeLetters`; none where not given.
+     * The donor in our letters, its font table spelling printable ASCII and `letters`, the letters beyond ASCII of the
+     * texts the setup's screens draw, `drawnLetters`; none where not given.
      */
     letterDonor(c: Container, choices: Choices, letters?: readonly string[]): { readonly bytes: Uint8Array; readonly faces: readonly SetFace[] };
     /**
@@ -862,10 +862,18 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * **Why the build from `recipe` refuses a name it draws**, in the builder's own sentence, or undefined where it draws
    * it: a device's on its row or label, an activity's on its start up screen. Asked by the toolkit's `check`, so a
    * document a build refuses for a name is listed before the build, `name-not-drawable`; answered by the family's own
-   * judgement on the configuration a build of `recipe` starts from, never by a copy of its rule. **Optional**: a family
-   * whose build refuses no name, or whose judgement is not stated yet, leaves it out, and `check` says nothing.
+   * judgement on the configuration a build of `recipe` starts from, never by a copy of its rule. `catalogue` is the
+   * devices' definitions the build composes from, as `buildRefusals` takes it, since which commands a device's page
+   * shows decides the letters that configuration spells, `drawnLetters`. **Optional**: a family whose build refuses no
+   * name, or whose judgement is not stated yet, leaves it out, and `check` says nothing.
    */
-  readonly nameRefusal?: (recipe: Recipe, skin: number, owner: 'device' | 'activity', name: string) => string | undefined;
+  readonly nameRefusal?: (
+    recipe: Recipe,
+    skin: number,
+    owner: 'device' | 'activity',
+    name: string,
+    catalogue?: CatalogueSource,
+  ) => string | undefined;
   /**
    * **What the build from `recipe` refuses that only the person can settle**, each in the words the build refuses it
    * with, `BuildRefusal`: asked by the toolkit's `check`, so a document a build refuses is listed before the build, and

@@ -26,13 +26,16 @@ import { FOUR_SLOT_START } from './start.ts';
 import { ComposeError } from '../../shared/core.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
 import { ResourceError } from '../../support/resources.ts';
-import { lettersRefusal, recipeLetters, unreadLettersRefusal } from '../../shared/spelling.ts';
+import { unreadLettersRefusal } from '../../shared/spelling.ts';
+import { type DrawnTextSources, drawnLetters, lettersRefusal } from '../../shared/drawntexts.ts';
+import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { activityRowLabel, fourSlotActivityLabelRefusal, fourSlotStartupRefusal } from './activityscreen.ts';
 import { assembleSetup } from './assemble.ts';
 import { FOUR_SLOT_CHOICES, fourSlotChoices, OUR_FOUR_SLOT_CHOICES, type FourSlotChoicesGiven } from './choices.ts';
 import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS } from './sends.ts';
 import { fourSlotRecipeChoices } from './settings.ts';
 import { inOurLook } from './chrome.ts';
+import { HARD_KEYS } from './devicemode.ts';
 import { cornerLabelRefusal } from './devicescreen.ts';
 import { buildEmptyFourSlotConfiguration } from './empty.ts';
 import { fourSlotTemplate } from './menus.ts';
@@ -65,18 +68,25 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   if (recipe.devices.length === 0 && recipe.activities.length === 0) {
     return buildEmptyFourSlotConfiguration({ skin, builtAt: sources.builtAt, choices }).bytes;
   }
-  // More letters beyond ASCII than a configuration has codes for, in the words `check` lists it with, before any name
-  // is judged on a configuration that could not spell them.
-  const letters = lettersRefusal(recipe)[0] ?? fourSlotLetterRefusals(recipe, skin)[0];
+  // More letters beyond ASCII in the texts the screens draw than a configuration has codes for, in the words `check`
+  // lists it with, before any name is judged on a configuration that could not spell them.
+  const letters = lettersRefusal(recipe, fourSlotDrawing(sources.archive))[0]
+    ?? fourSlotLetterRefusals(recipe, skin, sources.archive)[0];
   if (letters !== undefined) throw new ComposeError(letters.message);
   // An activity's name the build would refuse by drawing it, judged as `check` judges it, `fourSlotNameRefusal`, before
   // anything is assembled and in the words `check` lists it with.
   for (const activity of recipe.activities) {
-    const why = fourSlotNameRefusal(recipe, skin, 'activity', activity.name);
+    const why = fourSlotNameRefusal(
+      recipe,
+      skin,
+      'activity',
+      activity.name,
+      sources.archive,
+    );
     if (why !== undefined) throw new ComposeError(`the build cannot draw the activity ${activity.name}'s name: ${why}`);
   }
   // A screen entry's label an activity's screen cannot draw, in the words `check` lists it with.
-  const label = fourSlotScreenLabelRefusals(recipe, skin)[0];
+  const label = fourSlotScreenLabelRefusals(recipe, skin, sources.archive)[0];
   if (label !== undefined) throw new ComposeError(label.message);
   // A sequence the assembly would compose and its rails refuse, a pause too long or a sequence too large for the action
   // queue, in the words `check` lists it with, `sequenceRefusals`, by the model the queue's rail runs.
@@ -95,17 +105,26 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   const power = devicePowerRefusals(recipe, sources.archive)[0];
   if (power !== undefined) throw new ComposeError(power.message);
 
-  // The donor's font table spells the letters beyond ASCII the document's texts hold, so every composer finds them.
+  // The donor's font table spells the letters beyond ASCII of the texts the screens draw, so every composer finds them.
   const donor = buildEmptyFourSlotConfiguration({
     skin,
     builtAt: sources.builtAt,
     choices: { ...choices, blendLetters: false },
-    letters: recipeLetters(recipe),
+    letters: drawnLetters(recipe, fourSlotDrawing(sources.archive)),
   });
   // Handed to the assembly as the printing it is laid out as, which the assembly holds to the donor's skin.
   return assembleSetup(asLaidOut(recipe, skin), {
     donor: donor.bytes, builtAt: sources.builtAt, ...(sources.archive === undefined ? {} : { archive: sources.archive }),
   }).bytes;
+}
+
+/**
+ * **What this family's build draws a document's texts from**, `DrawnTextSources`: the catalogue it builds from, the
+ * document's own definitions over an archive given, and the family's hard keys, which say which commands a device's
+ * page shows. Asked by the build and by `Family.buildRefusals`, so the two count the same letters, `drawnLetters`.
+ */
+export function fourSlotDrawing(catalogue: CatalogueSource | undefined): DrawnTextSources {
+  return { catalogue, hardKeys: HARD_KEYS };
 }
 
 /**
@@ -121,12 +140,20 @@ const JUDGED_AT = '2026-01-01T00:00:00';
  * **Why a build of `recipe` refuses a name**, `Family.nameRefusal`: asked of the configuration the build assembles onto,
  * `fourSlotFromRecipe`'s, by the builders' own judgements, a device's name as its device mode label,
  * `cornerLabelRefusal`, and an activity's as its activity menu row's label, `activityRowLabel`, and on its start up
- * screen, `fourSlotStartupRefusal`.
+ * screen, `fourSlotStartupRefusal`. `catalogue` is what the build composes from, which says the letters the
+ * configuration is judged on spells, `fourSlotDrawing`.
  */
-export function fourSlotNameRefusal(recipe: Recipe, skin: number, owner: 'device' | 'activity', name: string): string | undefined {
+export function fourSlotNameRefusal(
+  recipe: Recipe,
+  skin: number,
+  owner: 'device' | 'activity',
+  name: string,
+  catalogue?: CatalogueSource,
+): string | undefined {
+
   // A document refused for its letters, `lettersStand`, has no configuration to judge a name on.
-  if (lettersStand(recipe, skin)) return undefined;
-  const on = judgedOn(recipe, skin);
+  if (lettersStand(recipe, skin, catalogue)) return undefined;
+  const on = judgedOn(recipe, skin, catalogue);
   const template = fourSlotTemplate(on.device, undefined);
 
   // A letter no font of the configuration holds is refused by the speller, which throws where a width is judged: that
@@ -164,14 +191,18 @@ export function fourSlotNameRefusal(recipe: Recipe, skin: number, owner: 'device
  * @privateRemarks
  * R34; R37; R78.
  */
-export function fourSlotScreenLabelRefusals(recipe: Recipe, skin: number): BuildRefusal[] {
+export function fourSlotScreenLabelRefusals(
+  recipe: Recipe,
+  skin: number,
+  catalogue: CatalogueSource | undefined,
+): BuildRefusal[] {
 
   const refused: BuildRefusal[] = [];
   const items = recipe.activities.flatMap((activity) => (activity.screen ?? []).map((item) => ({ activity, item })));
   // None judged where the document is refused for its letters, `lettersStand`, as `fourSlotNameRefusal` judges none.
-  if (items.length === 0 || lettersStand(recipe, skin)) return refused;
+  if (items.length === 0 || lettersStand(recipe, skin, catalogue)) return refused;
 
-  const on = judgedOn(recipe, skin);
+  const on = judgedOn(recipe, skin, catalogue);
   const choices = fourSlotChoices((recipe.choices ?? {}) as FourSlotChoicesGiven, OUR_FOUR_SLOT_CHOICES);
   const judge = fourSlotActivityLabelRefusal(on.device, choices);
 
@@ -214,10 +245,14 @@ export function fourSlotScreenLabelRefusals(recipe: Recipe, skin: number): Build
  * with no icon list and no font, `resources.ts`. The note stops nothing, as the names' note does not, and a build
  * asks `fourSlotScreenLabelRefusals` itself, which has every resource or refuses for want of one.
  */
-export function fourSlotScreenLabelJudgement(recipe: Recipe, skin: number): BuildRefusal[] {
+export function fourSlotScreenLabelJudgement(
+  recipe: Recipe,
+  skin: number,
+  catalogue: CatalogueSource | undefined,
+): BuildRefusal[] {
 
   try {
-    return fourSlotScreenLabelRefusals(recipe, skin);
+    return fourSlotScreenLabelRefusals(recipe, skin, catalogue);
   } catch (error) {
     if (!(error instanceof ResourceError)) throw error;
 
@@ -232,20 +267,33 @@ export function fourSlotScreenLabelJudgement(recipe: Recipe, skin: number): Buil
 
 /**
  * **The letters of a document a configuration of the family cannot read back**, `unreadLettersRefusal` on the
- * configuration names are judged on: two letters every font of it draws alike. None asked where the document holds
- * more letters than a configuration spells, `lettersRefusal`, which is refused first. Part of `Family.buildRefusals`,
- * and asked by `fourSlotFromRecipe` before anything is assembled.
+ * configuration names are judged on: two letters of the texts its screens draw, `drawnLetters`, that every font of it
+ * draws alike. None asked where those texts hold more letters than a configuration spells, `lettersRefusal`, which is
+ * refused first. Part of `Family.buildRefusals`, and asked by `fourSlotFromRecipe` before anything is assembled.
  */
-export function fourSlotLetterRefusals(recipe: Recipe, skin: number): BuildRefusal[] {
-  const letters = recipeLetters(recipe);
-  if (letters.length === 0 || lettersRefusal(recipe).length > 0) return [];
-  return unreadLettersRefusal(judgedOn(recipe, skin).device, letters, recipe.model.name);
+export function fourSlotLetterRefusals(
+  recipe: Recipe,
+  skin: number,
+  catalogue: CatalogueSource | undefined,
+): BuildRefusal[] {
+
+  const drawing = fourSlotDrawing(catalogue);
+  const letters = drawnLetters(recipe, drawing);
+
+  if (letters.length === 0 || lettersRefusal(recipe, drawing).length > 0) return [];
+
+  return unreadLettersRefusal(judgedOn(recipe, skin, catalogue).device, letters, recipe.model.name);
+
 }
 
 /** `fourSlotLetterRefusals` as `check` asks it: none where the codec was supplied nothing to draw with. */
-export function fourSlotLetterJudgement(recipe: Recipe, skin: number): BuildRefusal[] {
+export function fourSlotLetterJudgement(
+  recipe: Recipe,
+  skin: number,
+  catalogue: CatalogueSource | undefined,
+): BuildRefusal[] {
   try {
-    return fourSlotLetterRefusals(recipe, skin);
+    return fourSlotLetterRefusals(recipe, skin, catalogue);
   } catch (error) {
     if (!(error instanceof ResourceError)) throw error;
     return [];
@@ -253,17 +301,22 @@ export function fourSlotLetterJudgement(recipe: Recipe, skin: number): BuildRefu
 }
 
 /** Whether the document is refused for its letters, so no name or label of it is judged. */
-function lettersStand(recipe: Recipe, skin: number): boolean {
-  return lettersRefusal(recipe).length > 0 || fourSlotLetterRefusals(recipe, skin).length > 0;
+function lettersStand(recipe: Recipe, skin: number, catalogue: CatalogueSource | undefined): boolean {
+  return lettersRefusal(recipe, fourSlotDrawing(catalogue)).length > 0
+    || fourSlotLetterRefusals(recipe, skin, catalogue).length > 0;
 }
 
 /** The configurations a recipe's names and labels are judged on, `JUDGED_ON`, built where not built yet. */
-function judgedOn(recipe: Recipe, stated: number): { readonly device: Container; readonly activity: Container } {
+function judgedOn(
+  recipe: Recipe,
+  stated: number,
+  catalogue: CatalogueSource | undefined,
+): { readonly device: Container; readonly activity: Container } {
   // Judged on the layout the build lays out, so a printing laid out as its twin's is judged on its twin's.
   const skin = laidOutAs(stated, FOUR_SLOT_LAID_OUT_SKINS);
   const given = (recipe.choices ?? {}) as FourSlotChoicesGiven;
-  // With the document's letters beyond ASCII, as the build's donor spells them, `fourSlotFromRecipe`.
-  const letters = recipeLetters(recipe);
+  // With the letters beyond ASCII of the texts the screens draw, as the build's donor spells them, `fourSlotFromRecipe`.
+  const letters = drawnLetters(recipe, fourSlotDrawing(catalogue));
   const key = `${skin} ${JSON.stringify(given)} ${letters.join('')}`;
   let judged = JUDGED_ON.get(key);
   if (judged === undefined) {

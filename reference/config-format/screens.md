@@ -473,9 +473,13 @@ quote, because a face draws each as a printable ASCII character or as nothing, a
 alike with another cannot be read back as either.[^t-lettering] The typeface lacks the other 43 letters of Latin
 Extended-A, Esperanto's, Maltese's and Welsh's own among them, so a build for the Harmony One, 600, 650 or 700 refuses
 a name or a label holding one, naming the letter.[^t-name-letters] A glyph code is seven bits and printable ASCII
-takes 95 of them, so a build spells into its font table only the letters beyond ASCII its document's texts hold,
-and a configuration of ours holds at most 32 of them; a document whose texts hold more is refused, naming
-them.[^t-letter-codes] **Two letters are drawn alike in every face and weight**, the capital D with a stroke and the
+takes 95 of them, so a build spells into its font table only the letters beyond ASCII of the texts its screens
+draw, and a configuration of ours holds at most 32 of them; a document whose drawn texts hold more is refused, naming
+them.[^t-letter-codes] **What a build of ours draws of a document is the same on the Harmony One and the Harmony 600,
+650 and 700**: the devices' names, the names of the activities that take part, the labels of a device's own pages,
+and the labels and sequence names of an activity's screen, read back off the built configuration's screens letter
+for letter; a text no screen draws, such as the document's description or a command no page shows, takes no
+code.[^t-letter-codes] **Two letters are drawn alike in every face and weight**, the capital D with a stroke and the
 capital eth, so a table spells both by one code and a screen reads back as the eth; the name tree keeps the
 name as typed.[^t-lettering] **In a configuration of ours for the Harmony 600, 650 or 700 an accent above a capital
 has one row**, so the capital E with a circumflex and with a caron are drawn alike in every set of its table, and a

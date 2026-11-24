@@ -28,10 +28,14 @@ an activity's, a screen entry's label and a sequence's name take accents and the
 Where a model draws the text, the Harmony One, 600, 650 and 700, it is drawn in our letters, which hold printable
 ASCII and 190 characters beyond it, `LETTERS_BEYOND_ASCII`, [the font table](../reference/config-format/screens.md#what-a-glyph-code-means-and-how-the-text-is-recovered):
 every letter of Latin-1 and the 85 of Latin Extended-A our typeface holds, so a letter of Esperanto, Maltese or Welsh
-that it lacks is listed by `check` and refused by the build, naming the letter. A build spells only the letters its
-document holds, and at most 32 beyond ASCII; a document holding more is listed and refused naming them, and so is
-one holding two letters every font of the model's configuration draws alike, E with a circumflex and with a caron on
-the Harmony 600, 650 and 700. The Harmony 300 and 350 draw no text and keep a name in their name tree
+that it lacks is listed by `check` and refused by the build, naming the letter. A build spells only the letters of
+the texts its screens draw, `drawnLetters`, and at most 32 beyond ASCII: the devices' names, the names of the
+activities that take part, the labels of a device's own pages (an entry's label or its command's name, or the
+commands the catalogue's layout puts there where the document states no screen), and the labels and sequence names
+of an activity's screen. A text no screen draws takes no code, so the description, a command no page shows and an
+activity switched off can hold any number of letters. Where the drawn texts hold more than 32 the document is listed
+and refused naming them, and so is one holding two drawn letters every font of the model's configuration draws
+alike, E with a circumflex and with a caron on the Harmony 600, 650 and 700. The Harmony 300 and 350 draw no text and keep a name in their name tree
 as written, and the Harmony Touch keeps it in its documents. The remote's fixed words are not the person's text: they
 stay English, from the family's language file.
 
@@ -351,8 +355,9 @@ judgement, the Harmony 300 and 350's and the Harmony Touch's, whose builds were 
 nothing. **What the build refuses that only the person can settle** is listed as an error at its place, in the
 build's words, asked of the model's family by the rules its build refuses by, `Family.buildRefusals`, of the document
 the build reads: favourite channels on the Harmony One, 600, 650, 700 and Touch, whose builds write none
-(`not-on-this-model`); on the Harmony One, 600, 650 and 700 a document whose texts hold more than 32 letters beyond
-ASCII, which no configuration has codes for, named on the document, while no name or label is judged
+(`not-on-this-model`); on the Harmony One, 600, 650 and 700 a document whose drawn texts, `drawnTexts`, hold more
+than 32 letters beyond ASCII, which no configuration has codes for, named on the document, while no name or label is
+judged
 (`not-on-this-model`); on the Harmony 600, 650 and 700 an activity's screen entry whose label an activity's corner
 cannot draw on two lines, which it never cuts short, and on the Harmony One one whose label a pad cannot draw, a letter
 our faces lack among them (`not-on-this-model`); on the Harmony Touch an activity opening on favourites it does not

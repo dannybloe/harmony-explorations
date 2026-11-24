@@ -4264,17 +4264,20 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
   const drawable = choice.family.kind === 'compiled' && choicesRefused === undefined ? choice.family.nameRefusal : undefined;
   if (drawable !== undefined) {
     const skin = choice.skin;
+    // The definitions the build composes from, as `buildRefusals` is given them below: which commands a device's page
+    // shows decides the letters the configuration a name is judged on spells.
+    const catalogue = carriedCatalogue(document, sources?.archive);
     // Judging a name draws it, in the fonts the codec is supplied, and the main entry loads with none, `resources.ts`:
     // a check there says once that it judged no name rather than failing or passing every name unseen.
     try {
       for (const device of document.devices) {
         if (ruled.has(device.id!)) continue;
-        const why = drawable(document, skin, 'device', device.name);
+        const why = drawable(document, skin, 'device', device.name, catalogue);
         if (why !== undefined) say('error', 'name-not-drawable', { kind: 'device', device: device.id! }, `the build cannot draw the device ${device.name}'s name: ${why}`);
       }
       for (const activity of activitiesTakingPart(document)) {
         if (ruled.has(activity.id!)) continue;
-        const why = drawable(document, skin, 'activity', activity.name);
+        const why = drawable(document, skin, 'activity', activity.name, catalogue);
         if (why !== undefined) say('error', 'name-not-drawable', { kind: 'activity', activity: activity.id! }, `the build cannot draw the activity ${activity.name}'s name: ${why}`);
       }
     } catch (error) {

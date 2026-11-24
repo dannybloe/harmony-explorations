@@ -340,6 +340,27 @@ type TunableCommand = {
  */
 const LEARNED_KEY = '\u0000';
 
+/**
+ * **Every command name of a device with its keycode, in the order a layout reads them**: the first of each name in the
+ * codeset, since a codeset can state one name twice and the first is what every calibration here took, and then each
+ * code held as pulses, over the codeset's code of its name or after the codeset's names, under `LEARNED_KEY`. The one
+ * reading of a device's names, for `catalogueCodes` and for `catalogueScreenNames`.
+ */
+function codesByName(
+  available: readonly CatalogueCommand[],
+  learned: Readonly<Record<string, ComposeLearned>> | undefined,
+): Map<string, string> {
+
+  const byName = new Map<string, string>();
+
+  for (const command of available) if (!byName.has(command.name)) byName.set(command.name, command.keycode);
+
+  for (const name of Object.keys(learned ?? {})) byName.set(name, `${LEARNED_KEY}${name}`);
+
+  return byName;
+
+}
+
 function catalogueCodes(
   archive: CatalogueSource,
   manufacturer: string,
@@ -352,17 +373,11 @@ function catalogueCodes(
     throw new ComposeError(`${manufacturer} ${model} states no codeset`);
   }
   const available = archive.commands(entry.codeset);
-  // The first of each name, since a codeset can state one name twice and the first is what every
-  // calibration here took.
-  const byName = new Map<string, string>();
-  for (const command of available) if (!byName.has(command.name)) byName.set(command.name, command.keycode);
+  const byName = codesByName(available, learned);
 
-  // The device's codes held as pulses, each over the codeset's code of its name or after the codeset's names.
+  // The device's codes held as pulses, by the key each stands under in `byName`.
   const own = new Map<string, ComposeLearned>();
-  for (const [name, code] of Object.entries(learned ?? {})) {
-    own.set(`${LEARNED_KEY}${name}`, code);
-    byName.set(name, `${LEARNED_KEY}${name}`);
-  }
+  for (const [name, code] of Object.entries(learned ?? {})) own.set(`${LEARNED_KEY}${name}`, code);
   const learnedOf = (keycode: string): ComposeLearned | undefined => own.get(keycode);
 
   // A code whose family states no repeat count is composed at the device's count, section 348, from the
@@ -645,6 +660,33 @@ export function catalogueScreenCommands(
     .map((entry) => entry[0]);
 
   return wholeDeviceScreen(deviceModeLayout([...byName.keys()], hardKeys), wanted);
+
+}
+
+/**
+ * **The commands a whole catalogue device's own screen may show**, read from its names alone: the device laid out by
+ * `hardKeys` over every name of its codeset and its codes held as pulses, `deviceModeLayout`, with no code judged. The
+ * screen `catalogueScreenCommands` answers is this one with the commands whose code does not compose left out,
+ * `carriedLayout`, so every command that one shows is here, and no command here is on a key. For a question that
+ * needs no code read, such as which texts a build may draw, `shared/drawntexts.ts`, asked of documents whose
+ * definitions a check has not judged yet. Refuses a device the catalogue does not hold, through the catalogue, and one
+ * stating no codeset.
+ */
+export function catalogueScreenNames(
+  archive: CatalogueSource,
+  device: Parameters<typeof catalogueScreenCommands>[1],
+  hardKeys: readonly HardKey[],
+): string[] {
+
+  const entry = archive.device(device.manufacturer, device.model);
+
+  if (entry.codeset === undefined || entry.codeset === null) {
+    throw new ComposeError(`${device.manufacturer} ${device.model} states no codeset`);
+  }
+
+  const byName = codesByName(archive.commands(entry.codeset), device.learned);
+
+  return deviceModeLayout([...byName.keys()], hardKeys).screen;
 
 }
 

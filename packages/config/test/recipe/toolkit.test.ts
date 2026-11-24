@@ -1105,7 +1105,7 @@ test('check lists a name the build cannot draw, by the family\'s own judgement, 
   ]);
   assert.deepEqual(named('h650-test', 'TV', 'Netflix and chill'), []);
   // A letter of a Latin letter language our faces draw is spelled into the build's fonts, so a name with one is drawn
-  // on both screen families, `recipeLetters`.
+  // on both screen families, `drawnLetters`.
   assert.deepEqual(named('h650-test', 'Télé', 'Ça va'), []);
   assert.deepEqual(named('one-test', 'Łódź', 'ÉCRAN'), []);
   // A letter the face does not hold, W with a circumflex, is the speller's refusal, listed as the build's reason rather

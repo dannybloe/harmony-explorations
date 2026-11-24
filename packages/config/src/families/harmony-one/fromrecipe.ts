@@ -36,7 +36,10 @@ import { oneLabelLines, padFontOf } from './labels.ts';
 import { buildEmptyOneConfiguration } from './empty.ts';
 import { ONE_SENDING, ONE_SENDS } from './sends.ts';
 import { oneRecipeChoices } from './settings.ts';
-import { lettersRefusal, recipeLetters, unreadLettersRefusal } from '../../shared/spelling.ts';
+import { unreadLettersRefusal } from '../../shared/spelling.ts';
+import { type DrawnTextSources, drawnLetters, lettersRefusal } from '../../shared/drawntexts.ts';
+import type { CatalogueSource } from '../../catalogue/catalogue.ts';
+import { ONE_HARD_KEYS } from './devicekeys.ts';
 import { ONE_SKELETON_SKINS } from './skeleton.ts';
 import { ONE_START } from './start.ts';
 
@@ -62,9 +65,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   if (recipe.devices.length === 0 && recipe.activities.length === 0) {
     return buildEmptyOneConfiguration({ skin, builtAt: sources.builtAt, choices }).bytes;
   }
-  // More letters beyond ASCII than a configuration has codes for, or two it draws alike, in the words `check` lists
-  // them with.
-  const letters = lettersRefusal(recipe)[0] ?? oneLetterRefusals(recipe, skin)[0];
+  // More letters beyond ASCII in the texts the screens draw than a configuration has codes for, or two it draws alike,
+  // in the words `check` lists them with.
+  const letters = lettersRefusal(recipe, oneDrawing(sources.archive))[0]
+    ?? oneLetterRefusals(recipe, skin, sources.archive)[0];
   if (letters !== undefined) throw new ComposeError(letters.message);
   // A sequence the composer would compose and its rails refuse, a pause too long or a sequence too large for the action
   // queue, in the words `check` lists it with, `sequenceRefusals`, by the model the queue's rail runs.
@@ -82,20 +86,29 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   const power = devicePowerRefusals(recipe, sources.archive)[0];
   if (power !== undefined) throw new ComposeError(power.message);
   // A screen entry's label the activity's screen cannot draw, in the words `check` lists it with.
-  const label = oneScreenLabelRefusals(recipe, skin)[0];
+  const label = oneScreenLabelRefusals(recipe, skin, sources.archive)[0];
   if (label !== undefined) throw new ComposeError(label.message);
-  // The donor's font table spells the letters beyond ASCII the document's texts hold, so every composer finds them.
+  // The donor's font table spells the letters beyond ASCII of the texts the screens draw, so every composer finds them.
   const donor = buildEmptyOneConfiguration({
     skin,
     builtAt: sources.builtAt,
     blend: false,
     choices,
-    letters: recipeLetters(recipe),
+    letters: drawnLetters(recipe, oneDrawing(sources.archive)),
   });
   // Handed to the composer as the printing it is laid out as, which the composer holds to the skins it was run on.
   return composeSetup(asLaidOut(recipe, skin), {
     donor: donor.bytes, builtAt: sources.builtAt, ...(sources.archive === undefined ? {} : { archive: sources.archive }),
   }).bytes;
+}
+
+/**
+ * **What the Harmony One's build draws a document's texts from**, `DrawnTextSources`: the catalogue it builds from, the
+ * document's own definitions over an archive given, and the One's hard keys, which say which commands a device's page
+ * shows. Asked by the build and by `Family.buildRefusals`, so the two count the same letters, `drawnLetters`.
+ */
+export function oneDrawing(catalogue: CatalogueSource | undefined): DrawnTextSources {
+  return { catalogue, hardKeys: ONE_HARD_KEYS };
 }
 
 /**
@@ -110,13 +123,20 @@ const JUDGED_AT = '2026-01-01T00:00:00';
 /**
  * **Why a build of `recipe` refuses a name**, `Family.nameRefusal`: asked of the configuration the build composes onto,
  * `oneFromRecipe`'s, by the builders' own judgements, a device's name on a device list's row, `oneDeviceNameRefusal`,
- * and an activity's on its start up title, `oneStartTitleRefusal`.
+ * and an activity's on its start up title, `oneStartTitleRefusal`. `catalogue` is what the build composes from, which
+ * says the letters the configuration is judged on spells, `oneDrawing`.
  */
-export function oneNameRefusal(recipe: Recipe, stated: number, owner: 'device' | 'activity', name: string): string | undefined {
+export function oneNameRefusal(
+  recipe: Recipe,
+  stated: number,
+  owner: 'device' | 'activity',
+  name: string,
+  catalogue?: CatalogueSource,
+): string | undefined {
 
   // A document refused for its letters, `lettersStand`, has no configuration to judge a name on.
-  if (lettersStand(recipe, stated)) return undefined;
-  const c = oneJudgedOn(recipe, stated);
+  if (lettersStand(recipe, stated, catalogue)) return undefined;
+  const c = oneJudgedOn(recipe, stated, catalogue);
   const choices = oneChoices(recipe.choices ?? {});
 
   // A letter no font of the configuration holds is refused by the speller, which throws where a width is judged: that
@@ -135,13 +155,13 @@ export function oneNameRefusal(recipe: Recipe, stated: number, owner: 'device' |
 /**
  * The configuration a recipe's names and labels are judged on, `JUDGED_ON`, built where not built yet: the one the
  * build composes onto, on the layout the build lays out, so the European One is judged on skin 54's, and with the
- * document's letters beyond ASCII, as the build's donor spells them, `oneFromRecipe`.
+ * letters beyond ASCII of the texts its screens draw, as the build's donor spells them, `oneFromRecipe`.
  */
-function oneJudgedOn(recipe: Recipe, stated: number): Container {
+function oneJudgedOn(recipe: Recipe, stated: number, catalogue: CatalogueSource | undefined): Container {
 
   const skin = laidOutAs(stated, ONE_SKELETON_SKINS);
   const choices = oneChoices(recipe.choices ?? {});
-  const letters = recipeLetters(recipe);
+  const letters = drawnLetters(recipe, oneDrawing(catalogue));
   const key = `${skin} ${JSON.stringify(recipe.choices ?? {})} ${letters.join('')}`;
   let c = JUDGED_ON.get(key);
   if (c === undefined) {
@@ -171,14 +191,18 @@ function oneJudgedOn(recipe: Recipe, stated: number): Container {
  * @privateRemarks
  * R34; R37.
  */
-export function oneScreenLabelRefusals(recipe: Recipe, skin: number): BuildRefusal[] {
+export function oneScreenLabelRefusals(
+  recipe: Recipe,
+  skin: number,
+  catalogue: CatalogueSource | undefined,
+): BuildRefusal[] {
 
   const refused: BuildRefusal[] = [];
   const items = recipe.activities.flatMap((activity) => (activity.screen ?? []).map((item) => ({ activity, item })));
   // None judged where the document is refused for its letters, `lettersStand`, as `oneNameRefusal` judges none.
-  if (items.length === 0 || lettersStand(recipe, skin)) return refused;
+  if (items.length === 0 || lettersStand(recipe, skin, catalogue)) return refused;
 
-  const c = oneJudgedOn(recipe, skin);
+  const c = oneJudgedOn(recipe, skin, catalogue);
   const map = characterMap(c);
   const font = padFontOf(c) ?? firstDevicePageFonts(c).row;
   const set = (fontSets(c) ?? [])[font];
@@ -231,10 +255,14 @@ export function oneScreenLabelRefusals(recipe: Recipe, skin: number): BuildRefus
  * judged where the codec was supplied nothing to draw with, as the Harmony 600, 650 and 700's judgement notes it: judging
  * a label draws it, and the main entry loads with no font.
  */
-export function oneScreenLabelJudgement(recipe: Recipe, skin: number): BuildRefusal[] {
+export function oneScreenLabelJudgement(
+  recipe: Recipe,
+  skin: number,
+  catalogue: CatalogueSource | undefined,
+): BuildRefusal[] {
 
   try {
-    return oneScreenLabelRefusals(recipe, skin);
+    return oneScreenLabelRefusals(recipe, skin, catalogue);
   } catch (error) {
     if (!(error instanceof ResourceError)) throw error;
 
@@ -250,20 +278,34 @@ export function oneScreenLabelJudgement(recipe: Recipe, skin: number): BuildRefu
 
 /**
  * **The letters of a document a configuration of the family cannot read back**, `unreadLettersRefusal` on the
- * configuration names are judged on: two letters every font of it draws alike, which no pair of our letters is on the
- * Harmony One's faces. None asked where the document holds more letters than a configuration spells,
- * `lettersRefusal`, which is refused first. Part of `Family.buildRefusals`, and asked by `oneFromRecipe` first.
+ * configuration names are judged on: two letters of the texts its screens draw, `drawnLetters`, that every font of it
+ * draws alike, which no pair of our letters is on the Harmony One's faces. None asked where those texts hold more
+ * letters than a configuration spells, `lettersRefusal`, which is refused first. Part of `Family.buildRefusals`, and
+ * asked by `oneFromRecipe` first.
  */
-export function oneLetterRefusals(recipe: Recipe, skin: number): BuildRefusal[] {
-  const letters = recipeLetters(recipe);
-  if (letters.length === 0 || lettersRefusal(recipe).length > 0) return [];
-  return unreadLettersRefusal(oneJudgedOn(recipe, skin), letters, recipe.model.name);
+export function oneLetterRefusals(
+  recipe: Recipe,
+  skin: number,
+  catalogue: CatalogueSource | undefined,
+): BuildRefusal[] {
+
+  const drawing = oneDrawing(catalogue);
+  const letters = drawnLetters(recipe, drawing);
+
+  if (letters.length === 0 || lettersRefusal(recipe, drawing).length > 0) return [];
+
+  return unreadLettersRefusal(oneJudgedOn(recipe, skin, catalogue), letters, recipe.model.name);
+
 }
 
 /** `oneLetterRefusals` as `check` asks it: none where the codec was supplied nothing to draw with. */
-export function oneLetterJudgement(recipe: Recipe, skin: number): BuildRefusal[] {
+export function oneLetterJudgement(
+  recipe: Recipe,
+  skin: number,
+  catalogue: CatalogueSource | undefined,
+): BuildRefusal[] {
   try {
-    return oneLetterRefusals(recipe, skin);
+    return oneLetterRefusals(recipe, skin, catalogue);
   } catch (error) {
     if (!(error instanceof ResourceError)) throw error;
     return [];
@@ -271,6 +313,7 @@ export function oneLetterJudgement(recipe: Recipe, skin: number): BuildRefusal[]
 }
 
 /** Whether the document is refused for its letters, so no name or label of it is judged. */
-function lettersStand(recipe: Recipe, skin: number): boolean {
-  return lettersRefusal(recipe).length > 0 || oneLetterRefusals(recipe, skin).length > 0;
+function lettersStand(recipe: Recipe, skin: number, catalogue: CatalogueSource | undefined): boolean {
+  return lettersRefusal(recipe, oneDrawing(catalogue)).length > 0
+    || oneLetterRefusals(recipe, skin, catalogue).length > 0;
 }

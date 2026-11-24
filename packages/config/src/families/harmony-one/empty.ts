@@ -162,7 +162,7 @@ export interface EmptyOneOptions {
   blend?: boolean;
   /**
    * The letters beyond ASCII its font table spells after printable ASCII, those of the texts a setup composed onto it
-   * will draw, `recipeLetters`; none unless given, which is the table of every reference of ours.
+   * will draw, `drawnLetters`; none unless given, which is the table of every reference of ours.
    */
   letters?: readonly string[];
 }

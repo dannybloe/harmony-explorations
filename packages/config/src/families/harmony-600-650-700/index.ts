@@ -27,7 +27,9 @@ import { FOUR_SLOT_FONTS } from './fonts.ts';
 import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS } from './sends.ts';
 import { FOUR_SLOT_START, fourSlotActivityRewiring } from './start.ts';
 import { checkWiring } from './wiring.ts';
-import { fourSlotFromRecipe, fourSlotLetterJudgement, fourSlotNameRefusal, fourSlotScreenLabelJudgement } from './fromrecipe.ts';
+import {
+  fourSlotDrawing, fourSlotFromRecipe, fourSlotLetterJudgement, fourSlotNameRefusal, fourSlotScreenLabelJudgement,
+} from './fromrecipe.ts';
 import { FOUR_SLOT_SETTINGS, fourSlotChoicesRefusal } from './settings.ts';
 import { FOUR_SLOT_RECIPE_KEYS } from './recipekeys.ts';
 import { FOUR_SLOT_MAPS } from './recipemaps.ts';
@@ -110,10 +112,11 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   recordReadOn: FOUR_SLOT_RECORD_READ_ON,
   nameRefusal: fourSlotNameRefusal,
   buildRefusals: (recipe, skin, catalogue) => [
-    ...screenFamilyRefusals(recipe),
-    // Two letters of the document every font draws alike, as `fourSlotFromRecipe` refuses them.
-    ...fourSlotLetterJudgement(recipe, skin),
-    ...fourSlotScreenLabelJudgement(recipe, skin),
+    // The texts the screens draw counted by the catalogue the build composes from and this family's hard keys.
+    ...screenFamilyRefusals(recipe, fourSlotDrawing(catalogue)),
+    // Two letters of the texts the screens draw that every font draws alike, as `fourSlotFromRecipe` refuses them.
+    ...fourSlotLetterJudgement(recipe, skin, catalogue),
+    ...fourSlotScreenLabelJudgement(recipe, skin, catalogue),
     // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
     // them, `fourSlotFromRecipe`.
     ...sequenceRefusals(recipe, FOUR_SLOT_SENDS),
