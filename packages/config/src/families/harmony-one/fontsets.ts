@@ -41,9 +41,9 @@ import type { ContainerPiece, PieceRef } from '../../assembly/frame.ts';
 import { FONT_TABLE_COUNT_WIDTH, encodeGlyph } from '../../screens/font.ts';
 import { Writer } from '../../container/emit.ts';
 import { type CharacterMap } from '../../screens/text.ts';
-import { type SetFace, FontTableError, letterFaceOf, letteredCodes } from '../../drawing/fonttable.ts';
+import { type SetFace, FONT_CODE_CEILING, FontTableError, letterFaceOf, letteredCodes } from '../../drawing/fonttable.ts';
 import {
-  LETTERING_CHARACTERS, OXANIUM_FACE_SPECS, defaultWeight, letterRows, type LetterInks, type OxaniumFaceName,
+  LETTERING_CHARACTERS, OXANIUM_FACE_SPECS, defaultWeight, drawnAs, drawsCharacter, letterRows, type LetterInks, type OxaniumFaceName,
   type OxaniumWeight,
 } from '../../drawing/lettering.ts';
 import type { OneChoices } from './choices.ts';
@@ -147,6 +147,19 @@ export const ONE_GLYPH_ORDER: readonly string[] = [
 ];
 
 /**
+ * The code order of a table of ours that spells `letters` as well, the letters beyond ASCII a setup's texts hold,
+ * `recipeLetters`: `ONE_GLYPH_ORDER`, then each of them not in it, in their order. With none it is `ONE_GLYPH_ORDER`.
+ */
+export function oneGlyphOrder(letters: readonly string[]): string[] {
+
+  // A letter drawn alike with another takes the code of the one standing for both, `drawnAs`.
+  const drawn = letters.map(drawnAs);
+
+  return [...ONE_GLYPH_ORDER, ...drawn.filter((ch, k) => !ONE_GLYPH_ORDER.includes(ch) && drawn.indexOf(ch) === k)];
+
+}
+
+/**
  * What `measureSet` reads off Logitech's sets of each face, section 396's table: the stroke, one pixel for a
  * regular face and the bold 11 and two for the rest, and the row a capital starts on. A stated set has no
  * glyphs of Logitech's to measure, so it states what a donor's set of the face measures, and the faces of a
@@ -165,7 +178,10 @@ const SET_HEADER = 3;
 const POINTER = 3;
 
 export interface OneFontTableOptions {
-  /** The character each code stands for, code k + 1 for entry k; every printable character once. */
+  /**
+   * The character each code stands for, code k + 1 for entry k: every printable character once, and after them any
+   * letters beyond ASCII our faces draw, `oneGlyphOrder`.
+   */
   readonly characters?: readonly string[];
   /** The sets, in table order; `ONE_FONT_SETS` unless a test states another. */
   readonly sets?: readonly OneFontSet[];
@@ -204,14 +220,20 @@ function stated(set: OneFontSet, weights: OneFontTableOptions['weights'] = {}): 
  * and no glyph is shared between sets, since the One family's text routine is unread, `ONE_FONTS`. The
  * pieces come out in the order `withOxaniumFonts` leaves a lettered donor's in, every glyph set by set, then the
  * sets, so a stated table that equals a donor's lays out to the same bytes. Refuses a code order that is not
- * every printable character once, and an added set that copies a set the table does not hold.
+ * every printable character once and then letters beyond ASCII our faces draw, each once, within the seven bits a
+ * code has, and an added set that copies a set the table does not hold.
  */
 export function buildOneFontTable(choices: OneChoices, options: OneFontTableOptions = {}): OneFontTable {
   const characters = options.characters ?? ONE_GLYPH_ORDER;
-  if (characters.length !== LETTERING_CHARACTERS.length || new Set(characters).size !== characters.length
-      || characters.some((ch) => !LETTERING_CHARACTERS.includes(ch))) {
+  const ascii = characters.slice(0, LETTERING_CHARACTERS.length);
+  const beyond = characters.slice(LETTERING_CHARACTERS.length);
+  if (ascii.length !== LETTERING_CHARACTERS.length || new Set(characters).size !== characters.length
+      || ascii.some((ch) => !LETTERING_CHARACTERS.includes(ch))) {
     throw new FontTableError('a stated table gives every printable character one code, and this order does not');
   }
+  const undrawn = beyond.find((ch) => LETTERING_CHARACTERS.includes(ch) || !drawsCharacter(ch));
+  if (undrawn !== undefined) throw new FontTableError(`a stated table spells letters beyond ASCII after printable ASCII, and '${undrawn}' is not one our faces draw`);
+  if (characters.length >= FONT_CODE_CEILING) throw new FontTableError(`no seven bit code is left for '${characters[FONT_CODE_CEILING - 1]}'`);
   const own = (options.sets ?? ONE_FONT_SETS).map((set) => stated(set, options.weights));
   const added = (options.added ?? ONE_ADDED_SETS).map((one): StatedFace => {
     const like = own[one.like];

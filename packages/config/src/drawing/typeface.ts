@@ -76,7 +76,7 @@ export function oxanium(weight: string): Font {
 /** The letter drawn on the canvas, and its one bit ink's box: the inked pixels, the coverage, the leftmost and rightmost ink column, and the top row of the cell. */
 function draw(font: Font, spec: FaceSpec, character: string) {
   const path = font.charToGlyph(character).getPath(ORIGIN_X, BASELINE_Y, spec.px);
-  const raster = rasterise(spec.rows === undefined ? path.commands : fitted(font, spec, path.commands), CANVAS, CANVAS);
+  const raster = rasterise(spec.rows === undefined ? path.commands : fitted(font, spec, path.commands, character), CANVAS, CANVAS);
   let x0 = Infinity;
   let x1 = -Infinity;
   for (let k = 0; k < raster.ink.length; k += 1) {
@@ -101,21 +101,37 @@ function extent(font: Font, character: string, bottom = false): number {
  * capital's top lands on a row line rather than a fraction into one. Horizontally the outline is as it
  * scales.
  */
-function fitted(font: Font, spec: FaceSpec, commands: readonly PathCommand[]): PathCommand[] {
+function fitted(
+  font: Font,
+  spec: FaceSpec,
+  commands: readonly PathCommand[],
+  character: string,
+): PathCommand[] {
+
   const rows = spec.rows!;
   const scale = spec.px / font.unitsPerEm;
   const keys: [number, number][] = [
     [extent(font, 'p', true), -rows.descender], [0, 0], [extent(font, 'x'), rows.x],
     [extent(font, 'H'), rows.cap], [extent(font, 'd'), rows.ascender],
   ];
-  const fit = (units: number): number => {
+  const standard = (units: number): number => {
     let k = 1;
     while (k < keys.length - 1 && units > keys[k]![0]) k += 1;
     const [u0, p0] = keys[k - 1]!;
     const [u1, p1] = keys[k]!;
     return p0 + ((units - u0) * (p1 - p0)) / (u1 - u0);
   };
-  const y = (pixels: number): number => BASELINE_Y - fit((BASELINE_Y - pixels) / scale);
+  const unitsOf = (pixels: number): number => (BASELINE_Y - pixels) / scale;
+  const mark = markAbove(font, spec, character, standard, lowestMark(commands, unitsOf, extentOfBase(font, character)));
+  // Below the top of its base letter an accented letter is fitted as the base letter is, so its body is the
+  // base letter's; above it the mark is fitted on its own, into the rows the cell has left: the space between
+  // the letter and the mark into `gap` rows, the mark into the rest.
+  const fit = (units: number): number => {
+    if (mark === undefined || units <= mark.from) return standard(units);
+    if (units <= mark.bottom) return mark.row + ((units - mark.from) * mark.gap) / (mark.bottom - mark.from);
+    return mark.row + mark.gap + ((units - mark.bottom) * (mark.top - mark.row - mark.gap)) / (mark.to - mark.bottom);
+  };
+  const y = (pixels: number): number => BASELINE_Y - fit(unitsOf(pixels));
   return commands.map((c): PathCommand => {
     switch (c.type) {
       case 'M': case 'L': return { ...c, y: y(c.y) };
@@ -124,6 +140,156 @@ function fitted(font: Font, spec: FaceSpec, commands: readonly PathCommand[]): P
       case 'Z': return c;
     }
   });
+}
+
+/**
+ * **Where an accent above a letter goes**: the span of font units above the top of its base letter, `from` to `to`,
+ * and the rows above the baseline that span is drawn into, `row` to `top`. Undefined for a character drawn as it
+ * scales: one of printable ASCII, whose letters this leaves exactly as they were, one with no base letter (`ß`,
+ * `ø`, `ł`), and one whose marks sit beside or below its base (`ľ`, `ç`, `ą`), which the standard fit already
+ * places, since a cedilla or an ogonek ends above the descender of `p` that the face's rows hold.
+ *
+ * **Why a mark has a fit of its own.** The standard fit maps everything above the ascender of `d` with the slope
+ * between the capital height and that ascender, which on a face whose capitals are as tall as its ascenders is
+ * no slope at all, and on the others a row per few dozen units: an accent on a capital comes out either flattened
+ * onto the letter or several rows above the cell, cut off. So the mark is fitted the way Logitech's own accented
+ * letters sit, read in a French Harmony 650 compile: its base letter's body is the base letter's, row for row,
+ * and the mark fills the rows the cell holds above it.
+ *
+ * * **On a capital, or a lowercase letter with an ascender** (`É`, `Ž`, `ĺ`), the mark reaches the top of the cell,
+ *   `baseline + 1` rows above the baseline. A face with two rows above its capitals draws `É` with its accent in
+ *   the top row and an empty row under it, as Logitech's 14 pixel faces do; a face with one row, `F14W` and
+ *   `F10`, has the accent touching the capital, where Logitech's own 14 pixel wide face cuts the accent off.
+ * * **On a lowercase letter of x-height** (`é`, `ü`, `ñ`), the mark reaches one row above the capitals, as
+ *   Logitech's do on its 11, 14 and 15 pixel faces, and never past the cell.
+ *
+ * The base is the character's canonical decomposition's first letter, with the dotless `ı` and `ȷ` standing for
+ * `i` and `j`, since an accent replaces their dot.
+ */
+function markAbove(
+  font: Font,
+  spec: FaceSpec,
+  character: string,
+  standard: (units: number) => number,
+  lowest: number | undefined,
+): { from: number; to: number; bottom: number; row: number; gap: number; top: number } | undefined {
+
+  const letter = baseLetter(character);
+
+  if (letter === undefined) return undefined;
+
+  const from = extentOfBase(font, character)!;
+  const to = extent(font, character);
+
+  // A mark beside or below its base reaches no higher than the base, and the standard fit places it.
+  if (to <= from) return undefined;
+
+  const rows = spec.rows!;
+  const row = standard(from);
+  const tall = letter !== letter.toLowerCase() || from > extent(font, 'x');
+  const top = Math.max(row, tall ? spec.baseline + 1 : Math.min(rows.cap + 1, spec.baseline + 1));
+  // An empty row between the letter and its mark where the cell leaves two rows or more, as Logitech's 14
+  // pixel faces leave one under the accent of `É`; with one row the mark takes it and touches the letter.
+  const parted = lowest !== undefined && lowest > from && top - row >= 2;
+
+  return {
+    from,
+    to,
+    bottom: parted ? lowest : from,
+    row,
+    gap: parted ? 1 : 0,
+    top,
+  };
+
+}
+
+/**
+ * The letter an accented character is drawn on, its canonical decomposition's first character, or undefined for
+ * printable ASCII and for a character that does not decompose.
+ */
+function baseLetter(character: string): string | undefined {
+
+  if (character.length !== 1 || character.charCodeAt(0) < 0x80) return undefined;
+
+  const decomposed = character.normalize('NFD');
+  const letter = decomposed[0]!;
+
+  return decomposed.length < 2 || letter === character ? undefined : letter;
+
+}
+
+/**
+ * The top of the letter an accented character is drawn on, in font units, with the dotless `ı` and `ȷ`
+ * standing for `i` and `j`, since an accent takes the place of their dot. Undefined where `baseLetter` is.
+ */
+function extentOfBase(font: Font, character: string): number | undefined {
+
+  const letter = baseLetter(character);
+
+  if (letter === undefined) return undefined;
+
+  return extent(font, letter === 'i' ? '\u0131' : letter === 'j' ? '\u0237' : letter);
+
+}
+
+/**
+ * The lowest point, in font units, of the outline's contours that lie wholly above `above`: the bottom of a mark
+ * that stands free of its letter. Undefined where `above` is, or where no contour stands free, a ring joined to
+ * the letter under it among them.
+ */
+function lowestMark(
+  commands: readonly PathCommand[],
+  unitsOf: (pixels: number) => number,
+  above: number | undefined,
+): number | undefined {
+
+  if (above === undefined) return undefined;
+
+  let lowest: number | undefined;
+  let contour: number[] = [];
+  const close = (): void => {
+    const bottom = Math.min(...contour);
+    if (contour.length > 0 && bottom > above) lowest = Math.min(lowest ?? Infinity, bottom);
+    contour = [];
+  };
+
+  for (const c of commands) {
+    if (c.type === 'M') close();
+    if (c.type === 'Z') continue;
+    if (c.type === 'Q') contour.push(unitsOf(c.y1));
+    if (c.type === 'C') contour.push(unitsOf(c.y1), unitsOf(c.y2));
+    contour.push(unitsOf(c.y));
+  }
+  close();
+
+  return lowest;
+
+}
+
+/**
+ * **How much of a letter its cell cuts off**: the pixels of its one bit ink above the cell's top row and below its
+ * bottom one, which `renderLetter` leaves out without a word, since a glyph is the cell's rows and nothing else.
+ * What the character set is chosen by, so that an accent is never cut off unseen, `LETTERING_CHARACTERS`.
+ */
+export function inkOutsideCell(font: Font, spec: FaceSpec, character: string): { above: number; below: number } {
+
+  if (character === ' ') return { above: 0, below: 0 };
+
+  const { raster, top } = draw(font, spec, character);
+  let above = 0;
+  let below = 0;
+
+  for (let k = 0; k < raster.ink.length; k += 1) {
+    if (raster.ink[k] === 0) continue;
+
+    const y = Math.floor(k / CANVAS);
+
+    if (y < top) above += 1;
+    if (y >= top + spec.cell) below += 1;
+  }
+
+  return { above, below };
+
 }
 
 /** One character in one face: its mask and its grey levels, `cell` rows each. */

@@ -42,8 +42,16 @@ A node:
 +0x01  u16      n             4 + the name's length, so the field counts level, index and name
 +0x03  u16      level         0 is the top of the tree
 +0x05  u16      index         within its level
-+0x07  char     name[n - 4]   ASCII, not terminated
++0x07  u8       name[n - 4]   the name's bytes, not terminated
 ```
+
+**A name is one byte a character, in Latin-1, where Logitech's compiler writes a letter beyond ASCII**: a French
+Harmony 650 compile spells its device names' `é` as `0xE9`, the one configuration read whose names hold a letter
+beyond ASCII.[^t-name-latin1] This said a name was ASCII<!--superseded--> until that compile was read. Our builds
+write a name the same way where every character is one of Latin-1's, and in UTF-8 where one is beyond it, or where
+its Latin-1 bytes would also read as UTF-8, so a reader takes a name holding a byte past ASCII as UTF-8 where it is
+well formed UTF-8 and as Latin-1 otherwise.[^t-name-bytes] Nothing on the remote reads the tree, so the choice of
+UTF-8 is ours and decides nothing the remote does.[^s81]
 
 **The nine bytes `A7 08 00 00 00 00 00 "Root"` are one node**, the node named `Root` at level 0 index 0,
 whose `08` is its own length field. Every user configuration holds it first and the Harmony 525's safe
@@ -349,6 +357,8 @@ of the change. That is unresolved.[^s16][^s21] A pair whose direction was observ
 one Harmony One before and after a sync with Logitech's service, is ordered correctly by it.[^s58]
 
 [^s81]: Read in the firmware. [Section 81](../../docs/findings.md#s81)
+[^t-name-latin1]: Measured in configurations. [The test](../../packages/config/test/screens/text.test.ts)
+[^t-name-bytes]: Measured in configurations. [The test](../../packages/config/test/container/sections.test.ts)
 [^s138]: Read in the firmware. [Section 138](../../docs/findings.md#s138)
 [^s182]: Measured in configurations. [Section 182](../../docs/findings.md#s182)
 [^s15]: Measured in configurations. [Section 15](../../docs/findings.md#s15)

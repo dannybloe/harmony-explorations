@@ -11,7 +11,9 @@ import { type BlendedSet, checkBlendedLetters, withBlendedLetters } from '../../
 import { type FontSet, IMAGE_SET_HEADER, fontSets, glyphOf } from '../../screens/font.ts';
 import { type SetFace, withOxaniumFonts } from '../../drawing/fonttable.ts';
 import { ComposeError } from '../../shared/core.ts';
-import { buildOneFontTable } from './fontsets.ts';
+import { buildOneFontTable, oneGlyphOrder } from './fontsets.ts';
+import { lettersOf } from '../../drawing/lettering.ts';
+import { characterMap } from '../../screens/text.ts';
 import { layOutContainer, takeApart } from '../../assembly/frame.ts';
 import type { Container } from '../../container/gspm.ts';
 import { oneLabelWeight } from './activitypictures.ts';
@@ -33,10 +35,10 @@ export interface LetteredDonor {
 /**
  * The donor in our letters, every set in its own colours, section 396, with the two sets more the activity
  * screens draw in: the start up title's face in its lighter weight and the page counter's, each smoothed against
- * what it is drawn on.
+ * what it is drawn on. Every set spells printable ASCII and `letters`, the letters beyond ASCII the setup's texts hold.
  */
-export function letterOneDonor(c: Container, choices: OneChoices): LetteredDonor {
-  const fonts = withOxaniumFonts(takeApart(c), 'own', {}, oneActivityFonts(c, choices));
+export function letterOneDonor(c: Container, choices: OneChoices, letters: readonly string[] = []): LetteredDonor {
+  const fonts = withOxaniumFonts(takeApart(c), 'own', {}, oneActivityFonts(c, choices), letters);
   return { bytes: layOutContainer(fonts.layout).bytes, faces: fonts.faces };
 }
 
@@ -50,7 +52,10 @@ export function letterOneDonor(c: Container, choices: OneChoices): LetteredDonor
  * once, last, over every text the composers add, and a screen's description knows a role by one font.
  */
 export function oneDonorFaces(c: Container, choices: OneChoices): readonly SetFace[] | undefined {
-  const stated = buildOneFontTable(choices);
+  // The letters beyond ASCII the donor's table spells, read off its character map, follow the stated code order as an
+  // empty One built for a setup holding them gives them, `oneGlyphOrder`.
+  const letters = lettersOf(characterMap(c)?.codes.values() ?? []);
+  const stated = buildOneFontTable(choices, { characters: oneGlyphOrder(letters) });
   const sets = fontSets(c) ?? [];
   if (sets.length < stated.sets.length) return undefined;
   const same = stated.sets.every((piece, k) => {

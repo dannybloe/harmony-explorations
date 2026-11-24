@@ -104,6 +104,52 @@ export function eventMap(c: Container): EventMap | undefined {
   return { fallback: u24(c.blob, off), entries, length, start: off };
 }
 
+/**
+ * **A name's bytes in a node**: one byte a character, Latin-1, where every character is one of Latin-1's, as Logitech's
+ * compiler writes a device's name with an accent, `0xE9` for `\u00E9`, read on a French Harmony 650 compile, the one
+ * configuration of 221 read whose names hold anything beyond ASCII; and UTF-8 where a character is beyond Latin-1,
+ * which no Logitech configuration read shows and which is this project's own choice, since nothing on the remote reads
+ * the tree, `reference/config-format/header-records.md`. A name whose Latin-1 bytes would read as UTF-8 is written in
+ * UTF-8 too, so `nameOfBytes` reads back every name this writes.
+ */
+export function nameBytes(name: string): Uint8Array {
+
+  const latin = [...name].every((ch) => ch.codePointAt(0)! <= 0xff);
+
+  if (latin) {
+    const bytes = Uint8Array.from([...name].map((ch) => ch.codePointAt(0)!));
+    if (!readsAsUtf8(bytes)) return bytes;
+  }
+
+  return new TextEncoder().encode(name);
+
+}
+
+/**
+ * A name read from its node's bytes, `nameBytes`' reverse: UTF-8 where the bytes hold a byte past ASCII and are UTF-8
+ * throughout, and one character a byte otherwise, which is every name Logitech's compiler writes, ASCII or Latin-1.
+ */
+export function nameOfBytes(bytes: Uint8Array): string {
+  if (readsAsUtf8(bytes)) return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+
+  let name = '';
+  for (const byte of bytes) name += String.fromCharCode(byte);
+
+  return name;
+}
+
+/** Whether `bytes` hold a byte past ASCII and are well formed UTF-8 throughout. */
+function readsAsUtf8(bytes: Uint8Array): boolean {
+  if (bytes.every((byte) => byte < 0x80)) return false;
+
+  try {
+    new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Base slot 0's node tag. Every node in every frame in the corpus opens with it. */
 export const NAME_NODE_TAG = 0xa7;
 /** Bytes of a node before its name: the tag, the length, and the two `u16` fields. */
@@ -144,7 +190,7 @@ export interface NameNode {
  * +0x01  u16   4 + the name's length
  * +0x03  u16   level
  * +0x05  u16   index
- * +0x07  char  name[]
+ * +0x07  char  name[]      `nameBytes`
  * ```
  *
  * **This section was "understood only as far as how many bytes it has" until 8 August 2026**, and
@@ -173,10 +219,7 @@ export function nameNodes(c: Container): NameNode[] | undefined {
     if (stated < NAME_NODE_FIELDS) return undefined;
     const length = 3 + stated;
     if (at + length > end) return undefined;
-    let name = '';
-    for (let i = at + NAME_NODE_HEADER; i < at + length; i += 1) {
-      name += String.fromCharCode(u8(c.blob, i));
-    }
+    const name = nameOfBytes(c.blob.subarray(at + NAME_NODE_HEADER, at + length));
     out.push({ level: u16(c.blob, at + 3), index: u16(c.blob, at + 5), name, start: at, length });
     at += length;
   }

@@ -14,8 +14,9 @@
  * it table for table. The comparison is over the decoded tables and not over the base64, because the base64 is
  * zlib's output and another zlib may write the same tables in other bytes.
  *
- * Measured when the module was written: 10010 forms, 13169 structures, and 98 faces in their weights; the tables
- * are 4.2 MB of JSON and 379624 characters of base64.
+ * Measured when the module was last generated, with the letters beyond ASCII our faces draw, `LETTERS_BEYOND_ASCII`:
+ * 29248 forms, 38417 structures, and 98 faces in their weights; the tables are 12.4 MB of JSON and 1230852 characters
+ * of base64. Printable ASCII alone was 10010 forms, 13169 structures, 4.2 MB and 379624 characters.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -40,7 +41,7 @@ test('the generated alphabet is the one the font gives, every form, structure an
   const count = (table: Readonly<Record<string, unknown>> | undefined): number => Object.keys(table ?? {}).length;
   assert.deepEqual(
     [count(fromFont.forms), count(fromFont.structures), count(fromFont.drawnIn), new Set(Object.values(fromFont.drawnIn).flat()).size],
-    [10010, 13169, 10010, 98],
+    [29248, 38417, 29248, 98],
   );
   assert.deepEqual(fromFont.shapes, {});
 });

@@ -32,6 +32,7 @@ import {
 // From the module that imports nothing, since `AssemblyError` below extends it as this module loads.
 import { ComposeError } from '../support/refusal.ts';
 import { nameOfLabel } from './core.ts';
+import { lettersRefusal, recipeLetters } from './spelling.ts';
 import { notBuilt } from '../support/contract.ts';
 import {
   activityFromRoles, activityKeysFromRoles, activityScreenRows, deviceKeypadLists, type ActivityDevice,
@@ -531,12 +532,13 @@ function sameSends(c: Container, one: number, other: number): boolean {
 
 /**
  * What a screen family's build from a recipe refuses that only the person can settle, `Family.buildRefusals`: the
- * favourite channels it writes none of, `unwrittenFavourites`. The Harmony One's and the 600, 650 and 700's, whose
+ * favourite channels it writes none of, `unwrittenFavourites`, and more letters beyond ASCII than a configuration
+ * spells, `lettersRefusal`. The Harmony One's and the 600, 650 and 700's, whose
  * builds both run `composeSetupParts`. **An activity's screen command its device's own screen does not show is no
  * refusal**: the build runs the command's own list for it, as Logitech's compiles hold such entries.
  */
 export function screenFamilyRefusals(recipe: Recipe): BuildRefusal[] {
-  return [...unwrittenFavourites(recipe)];
+  return [...lettersRefusal(recipe), ...unwrittenFavourites(recipe)];
 }
 
 /**
@@ -1557,7 +1559,7 @@ export function composeSetup(setup: Recipe, options: AssembleOptions): ComposedS
   const look = target.family.composedLook;
   const ours = look?.donorOfOurs?.(c, choices);
   if (ours !== undefined) note('a donor of ours', `${ours.length} sets of our letters`);
-  const lettered = ours !== undefined ? undefined : look?.letterDonor(c, choices);
+  const lettered = ours !== undefined ? undefined : look?.letterDonor(c, choices, recipeLetters(setup));
   if (lettered !== undefined) {
     c = parse(lettered.bytes);
     note('lettered');

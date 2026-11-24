@@ -46,7 +46,7 @@ import type { ScreenInstruction } from './screen.ts';
 import { ALPHABETS } from './alphabets.ts';
 import type { Alphabet } from './alphabets.ts';
 import {
-  LETTERING_CHARACTERS, LETTERING_FACES, OXANIUM_WEIGHTS, coverageStructure, letterForm, letterStructure, maskForm,
+  LETTERING_FACES, OUR_CHARACTERS, OXANIUM_WEIGHTS, coverageStructure, drawnAs, letterForm, letterStructure, maskForm,
 } from '../drawing/lettering.ts';
 import { inflateZlib } from '../support/deflate.ts';
 import { OXANIUM_ALPHABET_TABLES } from './oxaniumalphabet.ts';
@@ -278,6 +278,13 @@ function resolveWith(alphabet: LetteredAlphabet, context: ResolveContext): Resol
     // characters and no shape draws both. It is left unresolved on purpose, since guessing which
     // size to believe is exactly what the intersection was there to avoid.
     if (found.size === 0) continue;
+    // Candidates our faces draw alike in every face, which a table of ours spells by one code, are the character that
+    // stands for them all, `drawnAs`: no pixel can tell them apart, and the build that drew them gave them one code.
+    const standing = new Set([...found].map(drawnAs));
+    if (standing.size === 1) {
+      codes.set(code, [...standing][0] as string);
+      continue;
+    }
     ambiguous.set(code, [...found]);
     // A code the pixels cannot settle. Two fallbacks, in order: the ASCII convention decides it
     // outright when the container's sets state ASCII, and otherwise the seed config's own
@@ -714,7 +721,7 @@ export function oxaniumAlphabetFromFont(): OxaniumAlphabet {
     for (const weight of OXANIUM_WEIGHTS) {
       const face = { name, weight };
       for (const lettering of ['shadowed', 'plain'] as const) {
-        for (const ch of LETTERING_CHARACTERS) {
+        for (const ch of OUR_CHARACTERS) {
           const form = maskForm(face, ch, lettering);
           if (!form.includes('#')) continue;
           add(forms, form, ch);

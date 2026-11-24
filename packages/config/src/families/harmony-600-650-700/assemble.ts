@@ -91,7 +91,8 @@ import {
 } from '../../assembly/statetables.ts';
 
 import { checkOxaniumFonts, withOxaniumFonts, type SetFace } from '../../drawing/fonttable.ts';
-import { LETTERING_FACES, letterForm, maskForm } from '../../drawing/lettering.ts';
+import { LETTERING_FACES, letterForm, lettersOf, maskForm } from '../../drawing/lettering.ts';
+import { recipeLetters } from '../../shared/spelling.ts';
 import { type FontSet, IMAGE_SET_HEADER, fontSets, glyphOf } from '../../screens/font.ts';
 
 import { caseProgram } from '../../shared/menus.ts';
@@ -204,7 +205,7 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   //    writes is drawn in the font its page uses and none is borrowed from another size, and the text
   //    step places every text in our letters' widths, `withOxaniumFonts`, decision 19.
   if (!ours && choices.letters === 'oxanium') {
-    const lettered = withOxaniumFonts(takeApart(c), choices.letterInks, choices.faceWeights);
+    const lettered = withOxaniumFonts(takeApart(c), choices.letterInks, choices.faceWeights, [], recipeLetters(setup));
     c = layOutContainer(lettered.layout).container;
     checkOxaniumFonts(c, lettered.faces);
     faces = lettered.faces;
@@ -351,11 +352,13 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
 
 /**
  * The faces of a donor of ours: the empty configuration's font table as described, `emptyFontTable`, in the
- * choices' inks and weights, refused unless the donor holds exactly those sets, glyph for glyph. A donor
- * already blended holds more sets than the description and is refused with the rest.
+ * choices' inks and weights and with the letters beyond ASCII the donor's character map reads, refused unless the
+ * donor holds exactly those sets, glyph for glyph. A donor already blended holds more sets than the description and
+ * is refused with the rest.
  */
 function donorFaces(c: Container, choices: FourSlotChoices): SetFace[] {
-  const built = emptyFontTable(choices.letterInks, choices.faceWeights);
+  const letters = lettersOf(characterMap(c)?.codes.values() ?? []);
+  const built = emptyFontTable(choices.letterInks, choices.faceWeights, letters);
   const sets = fontSets(c) ?? [];
   if (sets.length !== built.sets.length) {
     throw new AssemblyError(`a donor of ours holds ${sets.length} font sets where the empty configuration's are ${built.sets.length}, `

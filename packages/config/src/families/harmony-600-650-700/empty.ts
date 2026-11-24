@@ -14,7 +14,8 @@
  * which of Logitech's faces each one is, `withOxaniumFonts`; with no donor there is nothing to measure,
  * so the sets are stated: one per face and colouring a screen of ours draws in, in `EMPTY_FONT_SETS`'
  * order, and every printable ASCII character takes the code of its place in `LETTERING_CHARACTERS`
- * plus one, the same in every set. The order of the sets is the order the faces first appear in on
+ * plus one, the same in every set, and each letter beyond ASCII the setup's texts hold the next code after them,
+ * `EmptyOptions.letters`. The order of the sets is the order the faces first appear in on
  * Logitech's two device compile, `harvest_650_two_devices`, which is what a reader that takes "the
  * first set of this height" has always been run against: the plain bold 14 before the shadowed one,
  * the regular 15 before the bold one. The regular 13, which only Help draws, is left out with Help.
@@ -44,9 +45,9 @@ import {
   SCREEN_TEXT_INLINE,
 } from '../../screens/screen.ts';
 import { modeZeroKeyList } from './modezero.ts';
-import { type SetFace, letterFaceOf } from '../../drawing/fonttable.ts';
+import { FONT_CODE_CEILING, type SetFace, letterFaceOf } from '../../drawing/fonttable.ts';
 import {
-  LETTERING_CHARACTERS, OXANIUM_FACE_SPECS, defaultWeight, letterRows, type LetterInks, type Lettering,
+  LETTERING_CHARACTERS, OXANIUM_FACE_SPECS, defaultWeight, drawnAs, drawsCharacter, letterRows, type LetterInks, type Lettering,
   type OxaniumFaceName, type OxaniumWeight,
 } from '../../drawing/lettering.ts';
 import { type BlendedSet, checkBlendedLetters, withBlendedLetters } from '../../drawing/blending.ts';
@@ -101,8 +102,14 @@ export interface EmptyFontTable {
 }
 
 export function emptyFontTable(
-  inks: LetterInks, weights: Readonly<Partial<Record<OxaniumFaceName, OxaniumWeight>>> = {},
+  inks: LetterInks,
+  weights: Readonly<Partial<Record<OxaniumFaceName, OxaniumWeight>>> = {},
+  letters: readonly string[] = [],
 ): EmptyFontTable {
+
+  // Printable ASCII first, so each of its characters keeps the code `emptyCodeOf` gives it, and then the letters
+  // beyond ASCII the texts to be drawn hold, `lettersOf`, each the next code.
+  const characters = emptyCharacters(letters);
   const glyphPieces = new Map<string, ContainerPiece>();
   const faces = EMPTY_FONT_SETS.map(({ face, lettering }): SetFace => ({
     height: OXANIUM_FACE_SPECS[face].cell,
@@ -117,13 +124,13 @@ export function emptyFontTable(
     inks,
     weight: weights[face] ?? defaultWeight(face),
   }));
-  const count = LETTERING_CHARACTERS.length;
+  const count = characters.length;
   const sets = faces.map((one): ContainerPiece => {
     const bytes = new Uint8Array(FONT_SET_HEADER + POINTER * count);
     bytes[0] = one.height;
     bytes[1] = 1;
     bytes[2] = count;
-    const refs: PieceRef[] = LETTERING_CHARACTERS.map((ch, k) => {
+    const refs: PieceRef[] = characters.map((ch, k) => {
       const key = `${one.face} ${one.weight} ${one.lettering} ${ch}`;
       let glyph = glyphPieces.get(key);
       if (glyph === undefined) {
@@ -136,6 +143,26 @@ export function emptyFontTable(
     return { bytes, refs, owner: 'slot-7-set' };
   });
   return { table: countedTable(2, sets, 'slot-7-table'), sets, glyphs: [...glyphPieces.values()], faces };
+}
+
+/**
+ * The characters of an empty table, code k + 1 for entry k: printable ASCII, then `letters` that are not ASCII, once
+ * each. Refuses a letter our faces do not draw, and a table past the seven bits a code has.
+ */
+function emptyCharacters(letters: readonly string[]): string[] {
+
+  const characters = [...LETTERING_CHARACTERS];
+
+  // A letter drawn alike with another takes the code of the one standing for both, `drawnAs`.
+  for (const ch of letters.map(drawnAs)) {
+    if (characters.includes(ch)) continue;
+    if (!drawsCharacter(ch)) throw new EmptyConfigurationError(`'${ch}' is not a character our letters draw`);
+    if (characters.length + 1 >= FONT_CODE_CEILING) throw new EmptyConfigurationError(`no seven bit code is left for '${ch}'`);
+    characters.push(ch);
+  }
+
+  return characters;
+
 }
 
 /**
@@ -173,6 +200,8 @@ export interface EmptyOptions {
   builtAt: string;
   inks: LetterInks;
   weights?: Readonly<Partial<Record<OxaniumFaceName, OxaniumWeight>>>;
+  /** The letters beyond ASCII the font table spells as well, those of the texts the configuration will draw, `lettersOf`. */
+  letters?: readonly string[];
 }
 
 export interface EmptyBuilt {
@@ -192,7 +221,7 @@ export function buildEmptySkeleton(options: EmptyOptions): EmptyBuilt {
 /** The skeleton with `programs` as base slot 11's entries, which `spellingContainer` uses to draw a probe. */
 function layOutSkeleton(options: EmptyOptions, programs: ContainerPiece[]): EmptyBuilt {
   const model = emptyModelOf(options.skin);
-  const fonts = emptyFontTable(options.inks, options.weights);
+  const fonts = emptyFontTable(options.inks, options.weights, options.letters);
   const states = buildStateTables({ clock: clockSpec(options.builtAt), hourList: 0, variables: [], valueMaps: [] }, FOUR_SLOT_STATE_TABLES);
   const empty = (owner: string, length: number): ContainerPiece => ({ bytes: new Uint8Array(length), refs: [], owner });
   const tables: (ContainerPiece | undefined)[] = new Array(20).fill(undefined);
@@ -610,7 +639,7 @@ function emptyPictureNames(model: EmptyModel): Set<OurPictureName> {
  * findings section 431. The program is not part of the result.
  */
 function spellingContainer(options: EmptyOptions): Container {
-  const codes = LETTERING_CHARACTERS.map(emptyCodeOf);
+  const codes = emptyCharacters(options.letters ?? []).map((_, k) => k + 1);
   const probe: ContainerPiece = {
     bytes: Uint8Array.from([SCREEN_SELECT_FONT, 0, SCREEN_TEXT_INLINE, 0, 0, ...codes, 0, SCREEN_END]),
     refs: [], owner: 'slot-11-program',
@@ -722,7 +751,7 @@ export interface EmptyConfiguration extends EmptyBuilt {
  */
 export function buildEmptyConfiguration(options: EmptyConfigurationOptions): EmptyConfiguration {
   const model = emptyModelOf(options.skin);
-  const fonts = emptyFontTable(options.inks, options.weights);
+  const fonts = emptyFontTable(options.inks, options.weights, options.letters);
   const pictures = emptyPictures(options.look, model);
   // The corner program first, so it is base slot 11 entry 0, below the 256 a queued program can reach, section 369.
   const cornerPieces = cornerProgram(pictures.idlePatch, ourPicture(pictures, 'corner mark'));
@@ -820,6 +849,11 @@ export interface EmptyFourSlotOptions {
   builtAt: string;
   /** The family's choices, `FOUR_SLOT_CHOICES` unless given; `fourSlotChoices` makes one from a few changes. */
   choices?: FourSlotChoices;
+  /**
+   * The letters beyond ASCII its font table spells as well as printable ASCII, those of the texts a setup composed onto
+   * it will draw, `lettersOf`; none unless given.
+   */
+  letters?: readonly string[];
 }
 
 /**
@@ -850,6 +884,7 @@ export function buildEmptyFourSlotConfiguration(options: EmptyFourSlotOptions): 
       pictures: { icons: choices.icons, colour: choices.iconColour, background: choices.iconBackground },
     },
     blendLetters: choices.blendLetters,
+    ...(options.letters === undefined ? {} : { letters: options.letters }),
   });
 }
 

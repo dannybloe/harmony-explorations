@@ -53,8 +53,120 @@ export interface LetterInks {
   readonly shadow: number;
 }
 
-/** The characters every face holds: printable ASCII, the space included. */
+/**
+ * The characters every font table of ours spells, whatever text it holds: printable ASCII, the space included. Every
+ * set of a table we letter gives each of them a code, so a fixed word of a build is spelled in any set.
+ */
 export const LETTERING_CHARACTERS: readonly string[] = Array.from({ length: 95 }, (_, k) => String.fromCharCode(32 + k));
+
+/** Every character of the code points from `first` to `last`, both included, but those `left` names. */
+function codePoints(first: number, last: number, left = ''): string[] {
+  const out: string[] = [];
+  for (let point = first; point <= last; point += 1) {
+    const ch = String.fromCodePoint(point);
+    if (!left.includes(ch)) out.push(ch);
+  }
+  return out;
+}
+
+/**
+ * The letters of Latin Extended-A that Oxanium does not hold, 43 of its 128, read off the typeface's character map,
+ * which is the same in all seven cuts. A name holding one is refused naming the letter, as any character no face
+ * draws is.
+ */
+export const OXANIUM_LACKS: readonly string[] = [
+  ...'\u0108\u0109\u010a\u010b\u0114\u0115\u011c\u011d\u0120\u0121\u0124\u0125\u0126\u0127\u0128\u0129',
+  ...'\u012c\u012d\u0132\u0133\u0134\u0135\u0138\u013f\u0140\u0149\u014a\u014b\u014e\u014f\u015c\u015d',
+  ...'\u0166\u0167\u0168\u0169\u016c\u016d\u0174\u0175\u0176\u0177\u017f',
+];
+
+/**
+ * **The letters beyond ASCII our faces draw**, for the text a person types in a language written in Latin letters: a
+ * device's name, an activity's, a screen entry's label, a sequence's name. A table spells one of them only where the
+ * text it is built for holds it, `lettersOf`, since a code is seven bits and every table spells all of
+ * `LETTERING_CHARACTERS` first. In code point order:
+ *
+ * * **Latin-1's letters, signs and punctuation**, `\u00A1` to `\u00FF`, but five: the soft hyphen, which draws as
+ *   the hyphen in every face; the spacing macron and acute, which draw as the grave accent in most; the division
+ *   sign, which our smoothed letters draw as the plus sign at the default weight of the 10, 11, 13 and 14 pixel
+ *   faces; and the middle dot, which the lightest cut draws as nothing at nine pixels.
+ * * **Latin Extended-A**, `\u0100` to `\u017F`, every letter Oxanium holds, 85 of the 128, so Polish, Czech,
+ *   Slovak, Hungarian, Turkish, Romanian, Croatian, Slovenian, Latvian, Lithuanian and Estonian are written whole.
+ *   The other 43 are `OXANIUM_LACKS`, Esperanto's, Maltese's and Welsh's own letters among them.
+ * * **Romanian's comma below**, `\u0218` to `\u021B`, the capital sharp s, the em dash, the curly quotes, the
+ *   German low double quote, the ellipsis, the single guillemets and the euro sign. The low single quote is left
+ *   out, since it draws as the comma in nearly every face, and the en dash, which our smoothed letters draw as the
+ *   tilde at every weight of the 10 and 11 pixel faces.
+ *
+ * **Why a character that draws as one of printable ASCII is left out**: a configuration's letters are read back by
+ * their pixels, `text.ts`, and a form two characters share names both, so where every set of a configuration draws
+ * the two alike its code is read as neither. A table spells all of printable ASCII, so such a character would make
+ * a character every configuration uses unreadable for the sake of one no name needs. The letters kept that draw
+ * alike with another in a face, the accents of the smallest faces flattened onto one row and `\u00F8` smoothed
+ * into `o` among them, are told apart by the other faces of the table, which a build checks, `checkOxaniumFonts`.
+ *
+ * 190 in all. `lettering.test.ts` holds the list to the font: every one is in all seven cuts, draws ink in every face
+ * and weight, and loses none to its cell.
+ */
+export const LETTERS_BEYOND_ASCII: readonly string[] = [
+  ...codePoints(0xa1, 0xff, '\u00ad\u00af\u00b4\u00b7\u00f7'),
+  ...codePoints(0x100, 0x17f, OXANIUM_LACKS.join('')),
+  ...codePoints(0x218, 0x21b),
+  '\u1e9e', '\u2014', '\u2018', '\u2019', '\u201c', '\u201d', '\u201e', '\u2026', '\u2039', '\u203a', '\u20ac',
+];
+
+/** A glyph code is seven bits in every string the composers write, `codesFor` in `shared/spelling.ts`. */
+export const FONT_CODE_CEILING = 0x80;
+
+/**
+ * **How many letters beyond ASCII one configuration of ours spells**, 32: a code is seven bits and one based, since
+ * zero ends an inline string, and printable ASCII takes 95 of the 127. A document whose texts hold more is refused
+ * naming them, `lettersRefusal`.
+ */
+export const LETTER_CODES_BEYOND_ASCII = FONT_CODE_CEILING - 1 - LETTERING_CHARACTERS.length;
+
+/** Every character our faces draw: `LETTERING_CHARACTERS` and then `LETTERS_BEYOND_ASCII`, 285 in all. */
+export const OUR_CHARACTERS: readonly string[] = [...LETTERING_CHARACTERS, ...LETTERS_BEYOND_ASCII];
+
+const BEYOND_ASCII = new Set(LETTERS_BEYOND_ASCII);
+const DRAWN = new Set(OUR_CHARACTERS);
+
+/**
+ * **Characters our faces draw alike in every face and weight**, each with the one that stands for it: the capital D
+ * with a stroke, Croatian's and Vietnamese's, is drawn as Icelandic's capital eth. They are two glyphs of the typeface
+ * and every face fits them to the same pixels, so a code drawing one could not be read back as either; a table spells
+ * the one code for both, and its screens read back as the eth. Measured over all 14 faces and 7 weights, the one pair
+ * of `OUR_CHARACTERS` drawn alike everywhere, `lettering.test.ts`; the name a person typed is kept as typed where a
+ * configuration keeps it as text, the name tree.
+ */
+const DRAWN_AS: ReadonlyMap<string, string> = new Map([['\u0110', '\u00d0']]);
+
+/** The character `ch` is drawn and spelled as: itself, or the one `DRAWN_AS` says stands for it. */
+export function drawnAs(ch: string): string {
+  return DRAWN_AS.get(ch) ?? ch;
+}
+
+/** Whether our faces draw `ch`. */
+export function drawsCharacter(ch: string): boolean {
+  return DRAWN.has(ch);
+}
+
+/**
+ * **The letters beyond ASCII a table has to spell for `texts`**: every character of them our faces draw and printable
+ * ASCII does not hold, as the one it is drawn as, `drawnAs`, once each, in code point order, so the same texts give the same table whatever order they come
+ * in. A character no face draws is not among them, and the speller refuses the text that holds it, naming it.
+ */
+export function lettersOf(texts: Iterable<string>): string[] {
+
+  const found = new Set<string>();
+
+  for (const text of texts) {
+    for (const ch of text) if (BEYOND_ASCII.has(ch)) found.add(drawnAs(ch));
+  }
+
+  return [...found].sort((a, b) => a.codePointAt(0)! - b.codePointAt(0)!);
+
+}
 
 /**
  * The faces our letters come in, one catalogue for every family: a face is a size and cut of Oxanium fitted to
@@ -112,7 +224,7 @@ export const OXANIUM_FACE_SPECS = {
 
 export type OxaniumFaceName = keyof typeof OXANIUM_FACE_SPECS;
 
-/** A face and its letters: per character the one bit mask and the grey coverage on the same box. */
+/** A face and its letters: per character of `OUR_CHARACTERS` the one bit mask and the grey coverage on the same box. */
 export interface OxaniumFace extends FaceSpec, RenderedFace {}
 
 /**
@@ -153,7 +265,7 @@ export function oxaniumFace(name: OxaniumFaceName, weight: OxaniumWeight = defau
   let face = faces.get(key);
   if (face === undefined) {
     const spec = { ...OXANIUM_FACE_SPECS[name], weight };
-    const letters = renderFace(spec, LETTERING_CHARACTERS);
+    const letters = renderFace(spec, OUR_CHARACTERS);
     face = { ...spec, glyphs: letters.glyphs, greys: letters.greys };
     faces.set(key, face);
   }

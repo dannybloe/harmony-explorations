@@ -2289,9 +2289,11 @@ test('the activity composer refuses what would produce a container that merely p
      skipUnless('h600_config'), () => {
   const c = parse(require_('h600_config'));
   const ok = { label: 'Test', targets: [{ variable: aDeviceVariable(c), value: 1 }] };
-  // A label has to be drawable, which is printable ASCII, and cannot be nothing.
+  // A label cannot be nothing and holds no control character, `activityNameRefusal`; what a screen can draw of it is
+  // judged where it is drawn, so an accented label is taken here.
   assert.throws(() => composeActivity(c, { ...ok, label: '' }), ComposeError);
-  assert.throws(() => composeActivity(c, { ...ok, label: 'Caf\u00e9' }), ComposeError);
+  assert.throws(() => composeActivity(c, { ...ok, label: 'Caf\u0007' }), ComposeError);
+  assert.doesNotThrow(() => composeActivity(c, { ...ok, label: 'Caf\u00e9' }));
   // The firmware owns a block of variables and an activity may not write one, sections 138 and 284.
   assert.throws(() => composeActivity(c, { ...ok, targets: [{ variable: 3, value: 1 }] }),
     ComposeError);

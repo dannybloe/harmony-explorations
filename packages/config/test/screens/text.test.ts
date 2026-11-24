@@ -111,8 +111,9 @@ test('every glyph the corpus draws has a character behind it',
  *   dark plain ink of a highlighted row, where the seeds have it in white; `#` on a device page, which the Harmony
  *   600's calibration compile draws in the same set; and a colon in a help page's own set. So the seeds' `j` and
  *   `Q` were never refused by a threshold: there was no shape of them to match.
- * * **The accented letters French needs**: `é`, `à`, `è`, `ê`, `ç`, `ô`, `â` and `É`. Reading is not drawing:
- *   our letters draw printable ASCII alone, so a name holding one of these is refused by name before a build.
+ * * **The accented letters French needs**: `é`, `à`, `è`, `ê`, `ç`, `ô`, `â` and `É`. Reading is not drawing: our
+ *   letters draw these too, among the letters beyond ASCII `LETTERS_BEYOND_ASCII` names, and Logitech's glyphs of them
+ *   are read here and never copied into a face of ours.
  *
  * **The closure for `é` is base slot 0**, which this decoder never reads: the compile's device names are spelt
  * there in a Latin 1 byte for the letter, and every drawn string holding a letter outside ASCII that a name there

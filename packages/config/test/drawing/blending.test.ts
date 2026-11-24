@@ -134,10 +134,16 @@ test('our alphabet names a blended letter by its structure, which tells every ch
   // of the same configuration tells apart. The Harmony One's faces brought 5458 structures and two new pairs,
   // `-` with `~` and `8` with `B`, both in cuts no family draws by default.
   const structures = Object.values(oxaniumAlphabet().structures ?? {});
-  assert.equal(structures.length, 13169);
+  assert.equal(structures.length, 38417);
+  // Among printable ASCII, each structure narrowed to the characters of it that are ASCII.
   const shared: Record<string, number> = {};
-  for (const one of structures) if (one.length > 1) shared[[...one].sort().join('')] = (shared[[...one].sort().join('')] ?? 0) + 1;
+  for (const one of structures) {
+    const ascii = [...one].filter((ch) => ch <= '~').sort().join('');
+    if (ascii.length > 1) shared[ascii] = (shared[ascii] ?? 0) + 1;
+  }
   assert.deepEqual(shared, { '!I': 13, '!Il': 12, '([': 4, '-~': 2, '08': 10, '09': 5, '5S': 9, '8B': 1, DO: 4, ']}': 4 });
+  // The characters beyond ASCII share more, settled across the sets a table draws them in as the forms are.
+  assert.equal(structures.filter((one) => one.length > 1 && [...one].some((ch) => ch > '~')).length, 1546);
 });
 
 test('flatColour takes a box of one colour, or dithered by one step, and nothing else', () => {

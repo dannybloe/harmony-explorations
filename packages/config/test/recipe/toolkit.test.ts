@@ -1104,17 +1104,21 @@ test('check lists a name the build cannot draw, by the family\'s own judgement, 
     [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Movie Night Extra\'s name: \'Movie Night Extra\' is 123 pixels wide and a row holds 122: give it a shorter label'],
   ]);
   assert.deepEqual(named('h650-test', 'TV', 'Netflix and chill'), []);
-  // A letter the Harmony 650's label font does not hold is the speller's refusal, listed as the build's reason rather
-  // than thrown out of the check, so a setup taken over with an accented name is listed like any other it cannot draw.
-  assert.deepEqual(named('h650-test', 'Télé', 'Télé'), [
-    [{ kind: 'device', device: 'd1' }, 'the build cannot draw the device Télé\'s name: font 3 has no glyph for \'é\', so it cannot be drawn'],
-    [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Télé\'s name: font 3 has no glyph for \'é\', so it cannot be drawn'],
+  // A letter of a Latin letter language our faces draw is spelled into the build's fonts, so a name with one is drawn
+  // on both screen families, `recipeLetters`.
+  assert.deepEqual(named('h650-test', 'Télé', 'Ça va'), []);
+  assert.deepEqual(named('one-test', 'Łódź', 'ÉCRAN'), []);
+  // A letter the face does not hold, W with a circumflex, is the speller's refusal, listed as the build's reason rather
+  // than thrown out of the check, so a setup taken over with such a name is listed like any other it cannot draw.
+  assert.deepEqual(named('h650-test', 'Ŵow', 'Ŵow'), [
+    [{ kind: 'device', device: 'd1' }, 'the build cannot draw the device Ŵow\'s name: font 3 has no glyph for \'Ŵ\', so it cannot be drawn'],
+    [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Ŵow\'s name: font 3 has no glyph for \'Ŵ\', so it cannot be drawn'],
   ]);
   // The Harmony One lists the speller's refusal the same way, a device's name on its device list row and an
   // activity's in its start up title, rather than throwing it out of the check.
-  assert.deepEqual(named('one-test', 'Télé', 'Télé'), [
-    [{ kind: 'device', device: 'd1' }, 'the build cannot draw the device Télé\'s name: font 11 has no glyph for \'é\', so it cannot be drawn'],
-    [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Télé\'s name: font 16 has no glyph for \'é\', so it cannot be drawn'],
+  assert.deepEqual(named('one-test', 'Ŵow', 'Ŵow'), [
+    [{ kind: 'device', device: 'd1' }, 'the build cannot draw the device Ŵow\'s name: font 11 has no glyph for \'Ŵ\', so it cannot be drawn'],
+    [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Ŵow\'s name: font 16 has no glyph for \'Ŵ\', so it cannot be drawn'],
   ]);
   // An activity switched off is left out of the build, so its name is not judged.
   let off = recipe.setActivity(recipe.open(reference('one-test')), 'a1', { name: long }).document;
@@ -1122,4 +1126,53 @@ test('check lists a name the build cannot draw, by the family\'s own judgement, 
   assert.deepEqual(recipe.check(off).filter((one) => one.code === 'name-not-drawable'), []);
   // The Harmony Touch and the Harmony 350 draw no name the build can refuse, so their families judge none.
   assert.deepEqual(named('h350-test', long, long), []);
+});
+
+test('check lists a device name the name grammar refuses on every compiled family, the Harmony 350 that draws no name among them', () => {
+  const reference = (name: string): Record<string, unknown> =>
+    JSON.parse(readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8')) as Record<string, unknown>;
+  const listed = (name: string, device: string) => {
+    const document = recipe.setDevice(recipe.open(reference(name)), 'd1', { name: device }).document;
+    return recipe.check(document).filter((one) => one.severity === 'error').map((one) => [one.code, one.place, one.message]);
+  };
+  // A state variable is named `<label>_<property>_<values>`, so an underscore in a device's name is refused by every
+  // compiled build, `deviceNameRefusal`, and the Harmony 350's build, which judges no drawing, refused it unlisted.
+  const why = 'the build cannot take the device Tele_Box\'s name: a device\'s name holds no underscore, which the name grammar parts a variable\'s name at';
+  for (const name of ['h350-test', 'one-test', 'h650-test']) {
+    assert.deepEqual(listed(name, 'Tele_Box'), [['invalid', { kind: 'device', device: 'd1' }, why]], name);
+  }
+  // The control: a name with a letter beyond ASCII and none of the grammar's separators is taken by all three, and the
+  // Harmony Touch, whose documents name a device by text alone, takes the underscore too.
+  for (const name of ['h350-test', 'one-test', 'h650-test']) assert.deepEqual(listed(name, 'Télé'), [], name);
+  assert.deepEqual(listed('touch-test', 'Tele_Box'), []);
+});
+
+test('the Harmony One\'s check lists an activity screen entry\'s label its build cannot draw, in the build\'s own words', () => {
+  const reference = (name: string): Record<string, unknown> =>
+    JSON.parse(readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8')) as Record<string, unknown>;
+  const labelled = (name: string, label: string) => {
+    const document = recipe.open(reference(name));
+    const activity = document.activities[0]!;
+    const deviceId = (device: string) => document.devices.find((one) => one.name === device)!.id!;
+    // The activity's own entries, the first that sends a command given `label`.
+    const first = (activity.screen ?? []).findIndex((item) => 'device' in item);
+    const items = (activity.screen ?? []).flatMap((item, at) => {
+      if (!('device' in item)) return [];
+      const entry = { device: deviceId(item.device), command: item.command };
+      return [at === first ? { ...entry, label } : entry];
+    });
+    const changed = recipe.setScreen(document, { activity: activity.id! }, items).document;
+    return recipe.check(changed).filter((one) => one.severity === 'error').map((one) => one.message);
+  };
+  // W with a circumflex is a letter our face does not hold: both screen families list the speller's refusal, each in
+  // its label font, which is what its build refuses with.
+  assert.deepEqual(labelled('one-test', 'Ŵow'), [
+    'activity TV kijken\'s screen shows KPN\'s Teletext as \'Ŵow\', which it cannot draw: font 7 has no glyph for \'Ŵ\', so it cannot be drawn',
+  ]);
+  assert.deepEqual(labelled('h650-test', 'Ŵow'), [
+    'activity TV kijken\'s screen shows KPN\'s Teletext as \'Ŵow\', which it cannot draw: font 3 has no glyph for \'Ŵ\', so it cannot be drawn',
+  ]);
+  // The control: an accented label our face draws is listed by neither.
+  assert.deepEqual(labelled('one-test', 'Žluť'), []);
+  assert.deepEqual(labelled('h650-test', 'Žluť'), []);
 });

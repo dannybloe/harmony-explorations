@@ -24,7 +24,7 @@ import {
   modeRecords, nameNodes, stateTable, taggedList,
 } from '../container/sections.ts';
 import {
-  ACTION_TABLE_SLOT, ComposeError, HANDLER_TAG_RESUME, restamped, STATE_WRITE_LIMIT,
+  ACTION_TABLE_SLOT, activityNameRefusal, ComposeError, HANDLER_TAG_RESUME, restamped, STATE_WRITE_LIMIT,
 } from './core.ts';
 import { appendTableEntries } from './infrared.ts';
 import { valueMaps } from '../container/valuemap.ts';
@@ -55,8 +55,8 @@ export interface ComposeActivity {
    * function did: it refused an underscore, which is right for a device because a state variable is
    * named `<label>_<property>_<values>` and the underscore is the separator that makes the label
    * recoverable. An activity has **no node in the name tree at all**, so that reason
-   * does not transfer and the rule refused `Watch_TV` for nothing. Printable ASCII still holds,
-   * since the glyph sets are what draw it.
+   * does not transfer and the rule refused `Watch_TV` for nothing. What the glyph sets can draw
+   * is judged where it is drawn, by the screen half, and here only `activityNameRefusal` holds.
    *
    * This function only checks and carries it. Nothing here writes it into the container, which is
    * why it comes back in `ComposedActivity`: the screen half is what draws it, and an unused field
@@ -237,10 +237,9 @@ export interface ComposedActivity {
 export function composeActivityFor(
   c: Container, activity: ComposeActivity, start: ActivityStart, family: Family | undefined,
 ): ComposedActivity {
-  if (activity.label === ''
-      || [...activity.label].some((ch) => ch.charCodeAt(0) < 0x20 || ch.charCodeAt(0) > 0x7e)) {
-    throw new ComposeError('an activity label is printable ASCII, which is what the glyphs draw');
-  }
+  // In the words `check` lists it with, so the two agree on every compiled family.
+  const refused = activityNameRefusal(activity.label);
+  if (refused !== undefined) throw new ComposeError(`the build cannot take the activity ${activity.label}'s name: ${refused}`);
   if (c.architecture === undefined) throw new ComposeError('the container states no architecture');
 
   const variable = stateVariables(c).find((one) => one.label.startsWith(ACTIVITY_STATE_NAME));

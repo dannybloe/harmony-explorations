@@ -10,8 +10,9 @@
  * build refuses by the same functions before anything is composed: `unwrittenFavourites` on the Harmony One, 600, 650
  * and 700, `sequenceRefusals` for a sequence's pause and its size against the remote's
  * action queue on the same four, `fourSlotScreenLabelRefusals` for an activity screen's labels on the 600, 650
- * and 700, `touchFavouritesRefusals` and `touchOpeningRefusals` on the Harmony Touch, `noScreenBuildRefusals` on the
- * Harmony 300 and 350, and `fourSlotNameRefusal` for an activity's name on the 600, 650 and 700. Taking one rule's
+ * and 700 and `oneScreenLabelRefusals` on the One, `touchFavouritesRefusals` and `touchOpeningRefusals` on the Harmony Touch, `noScreenBuildRefusals` on the
+ * Harmony 300 and 350, and `fourSlotNameRefusal` for an activity's name on the 600, 650 and 700. The name grammar's
+ * rule, `deviceNameRefusal`, is the one the check asks itself rather than a family, since every compiled build keeps it. Taking one rule's
  * refusals out of the family's answer leaves the build refusing and the check silent, which is what the controls show.
  *
  * **Why each is listed rather than settled by a change**, decision 44: which device goes on a key's short press, which
@@ -447,6 +448,103 @@ test('a Harmony 650 activity screen sequence whose name its screen cannot draw i
   withoutRule('Harmony 650', /the sequence .* whose label it cannot draw/, () => {
     assert.equal(agree(verdicts(named('Supercalifragilistic'))), false);
   });
+});
+
+/**
+ * A reference whose first device is named `device` and whose first activity's first command entry is shown as `label`,
+ * by the toolkit's own changes, so every place naming the device follows it.
+ */
+function accented(name: string, label: string, device = 'T\u00e9l\u00e9'): Recipe {
+
+  let document = recipe.open(written(name));
+  document = recipe.setDevice(document, document.devices[0]!.id!, { name: device }).document;
+  const activity = document.activities[0]!;
+  const idOf = (named: string): string => document.devices.find((one) => one.name === named)!.id!;
+  const first = (activity.screen ?? []).findIndex((item) => 'device' in item);
+  // The activity's own command entries, as `setScreen` takes them, the first given `label`.
+  const items = (activity.screen ?? []).flatMap((item, at) => {
+    if (!('device' in item)) return [];
+    const entry = { device: idOf(item.device), command: item.command };
+    return [at === first ? { ...entry, label } : entry];
+  });
+
+  return recipe.setScreen(document, { activity: activity.id! }, items).document;
+
+}
+
+test('an activity screen entry\'s label with a letter our face does not hold is listed and refused alike on the Harmony One and the Harmony 650, and one with letters it holds is passed and built',
+     slow(), () => {
+  for (const [name, model] of [['one-test', 'Harmony One'], ['h650-test', 'Harmony 650']] as const) {
+    // W with a circumflex is one of the letters Oxanium lacks, so no font of ours spells it.
+    const found = verdicts(accented(name, '\u0174ow'));
+    assert.ok(agree(found), `${name} ${JSON.stringify(found)}`);
+    assert.match(found.refusal ?? '', /as '\u0174ow', which it cannot draw: font \d+ has no glyph for '\u0174'/, name);
+    // The control on the document: a label of Czech letters and a device named with French ones are drawn and taken.
+    assert.deepEqual(verdicts(accented(name, '\u017dlu\u0165')), { errors: [], refusal: undefined }, name);
+    // The name the build writes reads back as written, in the name tree, `nameBytes`.
+    const built = buildFromRecipe(accented(name, '\u017dlu\u0165'), { builtAt: BUILT_AT, account: ACCOUNT });
+    assert.equal(built.kind, 'configuration', name);
+    if (built.kind !== 'configuration') continue;
+    assert.ok(devices(parse(built.bytes)).some((one) => one.name === 'T\u00e9l\u00e9'), name);
+    // And on the rule: with it taken out of what the family tells the check, the build still refuses alone.
+    withoutRule(model, /which it cannot draw/, () => {
+      assert.equal(agree(verdicts(accented(name, '\u0174ow'))), false, name);
+    });
+  }
+});
+
+test('a document holding more letters beyond ASCII than a configuration has codes for is listed and refused alike on the Harmony One and the Harmony 650, and built on the Harmony 350, which draws none', () => {
+  // 33 letters beyond ASCII over the first devices' names, one past the 32 codes printable ASCII leaves of seven bits.
+  const names = ['\u00c0\u00c1\u00c2\u00c3\u00c4\u00c5', '\u00c6\u00c7\u00c8\u00c9\u00ca\u00cb', '\u00cc\u00cd\u00ce\u00cf\u00d1',
+    '\u00d2\u00d3\u00d4\u00d5\u00d6\u00d8', '\u00d9\u00da\u00db\u00dc\u00dd\u00de', '\u00e0\u00e1\u00e2\u00e3'];
+  const lettered = (name: string, count: number): Recipe => {
+    let document = recipe.open(written(name));
+    const all = names.join('').slice(0, count);
+    // Six letters a name, as many names as the letters take.
+    for (let k = 0; k * 6 < all.length; k += 1) {
+      document = recipe.setDevice(document, document.devices[k]!.id!, { name: all.slice(k * 6, k * 6 + 6) }).document;
+    }
+    return document;
+  };
+  for (const [name, model] of [['one-test', 'Harmony One'], ['h650-test', 'Harmony 650']] as const) {
+    const found = verdicts(lettered(name, 33));
+    assert.ok(agree(found), `${name} ${JSON.stringify(found)}`);
+    assert.match(found.refusal ?? '', /^the document's texts hold 33 letters beyond ASCII, .*, and a configuration spells at most 32$/, name);
+    // The control on the rule: taken out of what the family tells the check, the check is silent and the build refuses.
+    withoutRule(model, /letters beyond ASCII/, () => {
+      assert.equal(agree(verdicts(lettered(name, 33))), false, name);
+    });
+  }
+  // The Harmony 350 draws no text, so its build keeps every name as written.
+  assert.deepEqual(verdicts(lettered('h350-test', 33)), { errors: [], refusal: undefined });
+});
+
+test('two letters the Harmony 650\'s fonts draw alike, E with a circumflex and with a caron, are listed and refused alike by name, and the Harmony One, whose faces tell them apart, builds them', slow(), () => {
+  const named = (name: string): Recipe => {
+    let document = recipe.open(written(name));
+    document = recipe.setDevice(document, document.devices[0]!.id!, { name: '\u00catre' }).document;
+    return recipe.setDevice(document, document.devices[1]!.id!, { name: '\u011ava' }).document;
+  };
+  const found = verdicts(named('h650-test'));
+  assert.ok(agree(found), JSON.stringify(found));
+  assert.equal(found.refusal, 'the letters \u00ca \u011a are drawn alike in every font of a Harmony 650\'s configuration, so a screen cannot tell them apart: a document holds one letter of each such pair');
+  // The control on the rule: taken out of what the family tells the check, the check is silent and the build refuses.
+  withoutRule('Harmony 650', /drawn alike/, () => {
+    assert.equal(agree(verdicts(named('h650-test'))), false);
+  });
+  // The Harmony One's faces give an accent rows enough to draw the two apart.
+  assert.deepEqual(verdicts(named('one-test')), { errors: [], refusal: undefined });
+});
+
+test('a device name with an underscore is listed and refused alike on the Harmony 350, which draws no name, and an accented one is built', () => {
+  const document = recipe.open(written('h350-test'));
+  const named = (device: string): Recipe => recipe.setDevice(document, document.devices[0]!.id!, { name: device }).document;
+  const refused = verdicts(named('Tele_Box'));
+  assert.ok(agree(refused), JSON.stringify(refused));
+  assert.match(refused.refusal ?? '', /a device's name holds no underscore/);
+  // The control: the same device named with accents and none of the grammar's separators is built.
+  assert.deepEqual(verdicts(named('T\u00e9l\u00e9')), { errors: [], refusal: undefined });
+  assert.deepEqual(verdicts(named('\u0141\u00f3d\u017a')), { errors: [], refusal: undefined });
 });
 
 test('favourite channels are listed and refused alike where the build writes none, and built on the Harmony 350', () => {

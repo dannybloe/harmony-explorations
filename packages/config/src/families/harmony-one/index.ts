@@ -28,7 +28,7 @@ import { oneHelpRefusals } from './helpscreens.ts';
 import { withOneActivityMenuRow } from './activitymenu.ts';
 import { withOneActivityDeviceList } from './devicelists.ts';
 import { oneMenuMarkerWriter } from './menus.ts';
-import { oneFromRecipe, oneNameRefusal } from './fromrecipe.ts';
+import { oneFromRecipe, oneLetterJudgement, oneNameRefusal, oneScreenLabelJudgement } from './fromrecipe.ts';
 import { ONE_RECIPE_KEYS } from './recipekeys.ts';
 import { ONE_MAPS } from './recipemaps.ts';
 
@@ -111,8 +111,12 @@ export const ONE: Family<OneChoices> = {
   // Where our record is written, decision 48.
   recordReadOn: ONE_RECORD_READ_ON,
   nameRefusal: oneNameRefusal,
-  buildRefusals: (recipe, _skin, catalogue) => [
+  buildRefusals: (recipe, skin, catalogue) => [
     ...screenFamilyRefusals(recipe),
+    // Two letters of the document every font draws alike, as `oneFromRecipe` refuses them.
+    ...oneLetterJudgement(recipe, skin),
+    // A screen entry's label the activity's screen cannot draw, as `oneFromRecipe` refuses it.
+    ...oneScreenLabelJudgement(recipe, skin),
     ...oneHelpRefusals(recipe, catalogue),
     // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
     // them, `oneFromRecipe`.

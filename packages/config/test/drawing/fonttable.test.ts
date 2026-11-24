@@ -107,10 +107,19 @@ test('our alphabet tells every character apart by form but I from l in the weigh
   // heaviest cuts of the small faces; a code is still settled across the sets that draw it.
   // The Harmony One's five faces add 4150 forms and no new kind of pair, section 396.
   const forms = Object.values(oxaniumAlphabet().forms ?? {});
-  assert.equal(forms.length, 10010);
+  assert.equal(forms.length, 29248);
+  // Among printable ASCII, each form narrowed to the characters of it that are ASCII.
   const shared: Record<string, number> = {};
-  for (const one of forms) if (one.length > 1) shared[[...one].sort().join('')] = (shared[[...one].sort().join('')] ?? 0) + 1;
+  for (const one of forms) {
+    const ascii = [...one].filter((ch) => ch <= '~').sort().join('');
+    if (ascii.length > 1) shared[ascii] = (shared[ascii] ?? 0) + 1;
+  }
   assert.deepEqual(shared, { '!Il': 6, '5S': 12, DO: 10, Il: 16 });
+  // The characters beyond ASCII share more, an accent the smallest faces give one row drawn as one bar whatever its
+  // shape: 1178 forms name two or more characters one of which is beyond ASCII. A code is still settled across the
+  // sets a table draws it in, and two letters no set of a table tells apart are refused by name,
+  // `unreadLettersRefusal`.
+  assert.equal(forms.filter((one) => one.length > 1 && [...one].some((ch) => ch > '~')).length, 1178);
 });
 
 test('withOxaniumFonts re-letters each Harmony 650 compile walked, every text reading the same, the setup unchanged: the pair on a step, all 13 and their tallies in the slow tier',
@@ -221,16 +230,13 @@ test('section 396: every font set of the nineteen Harmony One compiles is one of
   }
 });
 
-test('section 396: eighteen of the nineteen Harmony One compiles lettered in ours read the same, each set read back as its face, and the Dutch one refused by name',
+test('section 396: the nineteen Harmony One compiles lettered in ours read the same, each set read back as its face, a friend\'s Dutch one with its accented letters among them',
      slow(skipUnless(...ONE_COMPILES)), () => {
   let same = 0;
   for (const name of ONE_COMPILES) {
+    // A friend's Dutch compile draws two letters beyond ASCII, which our letters draw too, `LETTERS_BEYOND_ASCII`; it
+    // was refused by name while our letters drew printable ASCII alone.
     const logitech = containerOf(name);
-    if (name === 'one_friend_asfound_config') {
-      // A friend's Dutch compile: `ë` and `é` are not in our letters, printable ASCII.
-      assert.throws(() => withOxaniumFonts(takeApart(logitech), 'own'), /draws 'ë', which our letters do not have/);
-      continue;
-    }
     const made = withOxaniumFonts(takeApart(logitech), 'own');
     const out = parse(layOutContainer(made.layout).bytes);
     checkOxaniumFonts(out, made.faces);
@@ -243,7 +249,7 @@ test('section 396: eighteen of the nineteen Harmony One compiles lettered in our
     fontSets(out)!.forEach((set, k) => assert.equal(measureSet(out, set, read).face, made.faces[k]!.face, `${name} set ${k}`));
     same += 1;
   }
-  assert.equal(same, 18);
+  assert.equal(same, 19);
 });
 
 test('section 396: Logitech\'s Harmony One compile of the Denon and the LG lettered in ours, each set in its own colours, reads the same',

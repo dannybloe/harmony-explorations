@@ -780,7 +780,11 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * file keeps the donor's look. The Harmony One has one.
    */
   readonly composedLook?: {
-    letterDonor(c: Container, choices: Choices): { readonly bytes: Uint8Array; readonly faces: readonly SetFace[] };
+    /**
+     * The donor in our letters, its font table spelling printable ASCII and `letters`, the letters beyond ASCII the
+     * setup's texts hold, `recipeLetters`; none where not given.
+     */
+    letterDonor(c: Container, choices: Choices, letters?: readonly string[]): { readonly bytes: Uint8Array; readonly faces: readonly SetFace[] };
     /**
      * The faces of a donor of ours, an empty configuration of the family's, which is in our letters already and is
      * not lettered again; undefined for a Logitech compile. Refuses a donor of ours that is blended, since the look's

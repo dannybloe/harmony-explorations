@@ -14,7 +14,9 @@
  */
 import { withStatedSkin } from '../../assembly/frame.ts';
 import { parse, type Container } from '../../container/gspm.ts';
-import { recipeToBuild, type Recipe } from '../../recipe/recipe.ts';
+import { activityEntryLabel, recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
+import { fontSets } from '../../screens/font.ts';
+import { characterMap } from '../../screens/text.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
 import {
   activityStepRefusals,
@@ -24,13 +26,17 @@ import {
   sequenceRefusals,
 } from '../../shared/setup.ts';
 import { ComposeError } from '../../support/refusal.ts';
+import { ResourceError } from '../../support/resources.ts';
 import type { RecipeSources } from '../family.ts';
 import { oneStartTitleRefusal } from './activityscreen.ts';
 import { oneChoices } from './choices.ts';
 import { oneDeviceNameRefusal } from './devicelists.ts';
+import { firstDevicePageFonts } from './devicepages.ts';
+import { oneLabelLines, padFontOf } from './labels.ts';
 import { buildEmptyOneConfiguration } from './empty.ts';
 import { ONE_SENDING, ONE_SENDS } from './sends.ts';
 import { oneRecipeChoices } from './settings.ts';
+import { lettersRefusal, recipeLetters, unreadLettersRefusal } from '../../shared/spelling.ts';
 import { ONE_SKELETON_SKINS } from './skeleton.ts';
 import { ONE_START } from './start.ts';
 
@@ -56,6 +62,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   if (recipe.devices.length === 0 && recipe.activities.length === 0) {
     return buildEmptyOneConfiguration({ skin, builtAt: sources.builtAt, choices }).bytes;
   }
+  // More letters beyond ASCII than a configuration has codes for, or two it draws alike, in the words `check` lists
+  // them with.
+  const letters = lettersRefusal(recipe)[0] ?? oneLetterRefusals(recipe, skin)[0];
+  if (letters !== undefined) throw new ComposeError(letters.message);
   // A sequence the composer would compose and its rails refuse, a pause too long or a sequence too large for the action
   // queue, in the words `check` lists it with, `sequenceRefusals`, by the model the queue's rail runs.
   const sequence = sequenceRefusals(recipe, ONE_SENDS)[0];
@@ -71,7 +81,17 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // lists it with.
   const power = devicePowerRefusals(recipe, sources.archive)[0];
   if (power !== undefined) throw new ComposeError(power.message);
-  const donor = buildEmptyOneConfiguration({ skin, builtAt: sources.builtAt, blend: false, choices });
+  // A screen entry's label the activity's screen cannot draw, in the words `check` lists it with.
+  const label = oneScreenLabelRefusals(recipe, skin)[0];
+  if (label !== undefined) throw new ComposeError(label.message);
+  // The donor's font table spells the letters beyond ASCII the document's texts hold, so every composer finds them.
+  const donor = buildEmptyOneConfiguration({
+    skin,
+    builtAt: sources.builtAt,
+    blend: false,
+    choices,
+    letters: recipeLetters(recipe),
+  });
   // Handed to the composer as the printing it is laid out as, which the composer holds to the skins it was run on.
   return composeSetup(asLaidOut(recipe, skin), {
     donor: donor.bytes, builtAt: sources.builtAt, ...(sources.archive === undefined ? {} : { archive: sources.archive }),
@@ -93,20 +113,16 @@ const JUDGED_AT = '2026-01-01T00:00:00';
  * and an activity's on its start up title, `oneStartTitleRefusal`.
  */
 export function oneNameRefusal(recipe: Recipe, stated: number, owner: 'device' | 'activity', name: string): string | undefined {
-  // Judged on the layout the build lays out, so the European One is judged on skin 54's.
-  const skin = laidOutAs(stated, ONE_SKELETON_SKINS);
+
+  // A document refused for its letters, `lettersStand`, has no configuration to judge a name on.
+  if (lettersStand(recipe, stated)) return undefined;
+  const c = oneJudgedOn(recipe, stated);
   const choices = oneChoices(recipe.choices ?? {});
-  const key = `${skin} ${JSON.stringify(recipe.choices ?? {})}`;
-  let c = JUDGED_ON.get(key);
-  if (c === undefined) {
-    c = parse(buildEmptyOneConfiguration({ skin, builtAt: JUDGED_AT, blend: false, choices }).bytes);
-    JUDGED_ON.set(key, c);
-  }
 
   // A letter no font of the configuration holds is refused by the speller, which throws where a width is judged: that
   // is the build's own refusal of the name, so it is the answer, and `check` lists it rather than throwing it, as the
-  // Harmony 600, 650 and 700's judgement does. A name a Logitech compile draws with a letter outside ASCII, such as
-  // an accented one, meets this, since our letters draw printable ASCII alone.
+  // Harmony 600, 650 and 700's judgement does. A name holding a character our faces do not draw, `drawsCharacter`,
+  // meets this.
   try {
     return owner === 'device' ? oneDeviceNameRefusal(c, name) : oneStartTitleRefusal(c, name, choices);
   } catch (error) {
@@ -114,4 +130,147 @@ export function oneNameRefusal(recipe: Recipe, stated: number, owner: 'device' |
     throw error;
   }
 
+}
+
+/**
+ * The configuration a recipe's names and labels are judged on, `JUDGED_ON`, built where not built yet: the one the
+ * build composes onto, on the layout the build lays out, so the European One is judged on skin 54's, and with the
+ * document's letters beyond ASCII, as the build's donor spells them, `oneFromRecipe`.
+ */
+function oneJudgedOn(recipe: Recipe, stated: number): Container {
+
+  const skin = laidOutAs(stated, ONE_SKELETON_SKINS);
+  const choices = oneChoices(recipe.choices ?? {});
+  const letters = recipeLetters(recipe);
+  const key = `${skin} ${JSON.stringify(recipe.choices ?? {})} ${letters.join('')}`;
+  let c = JUDGED_ON.get(key);
+  if (c === undefined) {
+    c = parse(buildEmptyOneConfiguration({
+      skin,
+      builtAt: JUDGED_AT,
+      blend: false,
+      choices,
+      letters,
+    }).bytes);
+    JUDGED_ON.set(key, c);
+  }
+
+  return c;
+
+}
+
+/**
+ * **Why an activity's screen cannot draw an entry's label**, one refusal per entry, in the words the build refuses it
+ * with: the label laid out on a pad as the working screen lays it out, `oneLabelLines`, in the font the device pages
+ * draw their pads in, which on the configuration a build composes onto is the font its fixed screens draw their items
+ * in, `firstDevicePageFonts`. An entry's label is the one the build draws, `activityEntryLabel`, and a sequence's row is
+ * drawn by the sequence's name. A letter no font holds and a label longer than a pad's lines are what it refuses.
+ *
+ * Part of `Family.buildRefusals`, and asked by `oneFromRecipe` before anything is composed.
+ *
+ * @privateRemarks
+ * R34; R37.
+ */
+export function oneScreenLabelRefusals(recipe: Recipe, skin: number): BuildRefusal[] {
+
+  const refused: BuildRefusal[] = [];
+  const items = recipe.activities.flatMap((activity) => (activity.screen ?? []).map((item) => ({ activity, item })));
+  // None judged where the document is refused for its letters, `lettersStand`, as `oneNameRefusal` judges none.
+  if (items.length === 0 || lettersStand(recipe, skin)) return refused;
+
+  const c = oneJudgedOn(recipe, skin);
+  const map = characterMap(c);
+  const font = padFontOf(c) ?? firstDevicePageFonts(c).row;
+  const set = (fontSets(c) ?? [])[font];
+  if (map === undefined || set === undefined) throw new ComposeError('the configuration a label is judged on draws no pad font');
+
+  const judge = (label: string): string | undefined => {
+    try {
+      oneLabelLines(c, map, set, font, label, { x: 0, y: 0 });
+      return undefined;
+    } catch (error) {
+      if (error instanceof ComposeError) return error.message;
+      throw error;
+    }
+  };
+
+  for (const one of items) {
+    const activity = one.activity.name;
+    if (!('device' in one.item)) {
+      const why = judge(one.item.sequence);
+      if (why !== undefined) {
+        refused.push({
+          owner: { activity },
+          code: 'not-on-this-model',
+          message: `activity ${activity}'s screen shows the sequence ${one.item.sequence}, whose label it cannot draw: ${why}`,
+        });
+      }
+      continue;
+    }
+
+    const { device, command } = one.item;
+    const label = activityEntryLabel(recipe, one.item);
+    const why = judge(label);
+    if (why !== undefined) {
+      refused.push({
+        owner: { activity },
+        code: 'not-on-this-model',
+        message: label === command
+          ? `activity ${activity}'s screen shows ${device}'s ${command}, whose label it cannot draw: ${why}`
+          : `activity ${activity}'s screen shows ${device}'s ${command} as '${label}', which it cannot draw: ${why}`,
+      });
+    }
+  }
+
+  return refused;
+
+}
+
+/**
+ * **The labels judged as `check` asks for them**, `oneScreenLabelRefusals`, or one note at the document that none was
+ * judged where the codec was supplied nothing to draw with, as the Harmony 600, 650 and 700's judgement notes it: judging
+ * a label draws it, and the main entry loads with no font.
+ */
+export function oneScreenLabelJudgement(recipe: Recipe, skin: number): BuildRefusal[] {
+
+  try {
+    return oneScreenLabelRefusals(recipe, skin);
+  } catch (error) {
+    if (!(error instanceof ResourceError)) throw error;
+
+    return [{
+      owner: 'document',
+      code: 'names-not-judged',
+      severity: 'note',
+      message: `no screen entry's label was judged against what a ${recipe.model.name} draws, since ${error.message}`,
+    }];
+  }
+
+}
+
+/**
+ * **The letters of a document a configuration of the family cannot read back**, `unreadLettersRefusal` on the
+ * configuration names are judged on: two letters every font of it draws alike, which no pair of our letters is on the
+ * Harmony One's faces. None asked where the document holds more letters than a configuration spells,
+ * `lettersRefusal`, which is refused first. Part of `Family.buildRefusals`, and asked by `oneFromRecipe` first.
+ */
+export function oneLetterRefusals(recipe: Recipe, skin: number): BuildRefusal[] {
+  const letters = recipeLetters(recipe);
+  if (letters.length === 0 || lettersRefusal(recipe).length > 0) return [];
+  return unreadLettersRefusal(oneJudgedOn(recipe, skin), letters, recipe.model.name);
+}
+
+/** `oneLetterRefusals` as `check` asks it: none where the codec was supplied nothing to draw with. */
+export function oneLetterJudgement(recipe: Recipe, skin: number): BuildRefusal[] {
+  try {
+    return oneLetterRefusals(recipe, skin);
+  } catch (error) {
+    if (!(error instanceof ResourceError)) throw error;
+    return [];
+  }
+}
+
+/** Whether the document is refused for its letters, so no name or label of it is judged. */
+function lettersStand(recipe: Recipe, skin: number): boolean {
+  return lettersRefusal(recipe).length > 0 || oneLetterRefusals(recipe, skin).length > 0;
 }

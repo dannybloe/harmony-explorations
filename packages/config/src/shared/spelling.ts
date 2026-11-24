@@ -13,6 +13,71 @@ import {
 import { type ModePage } from '../container/sections.ts';
 import { ComposeError } from './core.ts';
 import { characterMap, type CharacterMap, glyphsReferencedBy } from '../screens/text.ts';
+import { LETTER_CODES_BEYOND_ASCII, drawnAs, lettersOf } from '../drawing/lettering.ts';
+import type { BuildRefusal, Recipe } from '../recipe/recipe.ts';
+
+/**
+ * **The letters beyond ASCII a build of `recipe` spells**, `lettersOf` over every text the document states: its
+ * names, labels and every other string, the members' values and not their names. A font table of ours gives each a
+ * code beside printable ASCII, so a name a person typed with an accent is spelled in every set, and a document in
+ * ASCII alone gives none, which leaves its build as it was. Taken from the whole document rather than from the texts
+ * each builder draws, so the letters are known before anything is built and every builder finds them; a letter of a
+ * text no screen draws costs a code and its glyphs, nothing else.
+ */
+export function recipeLetters(recipe: Recipe): string[] {
+
+  const texts: string[] = [];
+  const walk = (value: unknown): void => {
+    if (typeof value === 'string') texts.push(value);
+    else if (Array.isArray(value)) value.forEach(walk);
+    else if (value !== null && typeof value === 'object') Object.values(value).forEach(walk);
+  };
+
+  walk(recipe);
+
+  return lettersOf(texts);
+
+}
+
+/**
+ * **A document holding more letters beyond ASCII than a configuration has codes for**, one refusal on the document in
+ * the words a screen family's build refuses it with: `recipeLetters` past `LETTER_CODES_BEYOND_ASCII`, naming them.
+ * Part of `Family.buildRefusals` on the Harmony One, 600, 650 and 700, whose builds draw the document's texts; while
+ * it stands, their judgements of a name or a label judge none, since the configuration they draw on cannot be built.
+ */
+export function lettersRefusal(recipe: Recipe): BuildRefusal[] {
+
+  const letters = recipeLetters(recipe);
+  if (letters.length <= LETTER_CODES_BEYOND_ASCII) return [];
+
+  return [{
+    owner: 'document',
+    code: 'not-on-this-model',
+    message: `the document's texts hold ${letters.length} letters beyond ASCII, ${letters.join(' ')}, and a configuration spells at most ${LETTER_CODES_BEYOND_ASCII}`,
+  }];
+
+}
+
+/**
+ * **Letters a table of ours spells and the reader cannot read back**, on `c`, a configuration built with `letters`:
+ * two letters every font of the table draws alike, so no set tells their codes apart, which the capital E with a
+ * circumflex and with a caron are on the Harmony 600, 650 and 700, whose faces give an accent one row. One refusal on
+ * the document naming them, in the words a screen family's build refuses with; none where every letter reads back.
+ * Asked by the Harmony One's and the 600, 650 and 700's builds and checks on the configuration they judge names on.
+ */
+export function unreadLettersRefusal(c: Container, letters: readonly string[], model: string): BuildRefusal[] {
+
+  const read = new Set(characterMap(c)?.codes.values() ?? []);
+  const unread = letters.filter((ch) => !read.has(ch));
+  if (unread.length === 0) return [];
+
+  return [{
+    owner: 'document',
+    code: 'not-on-this-model',
+    message: `the letters ${unread.join(' ')} are drawn alike in every font of a ${model}'s configuration, so a screen cannot tell them apart: a document holds one letter of each such pair`,
+  }];
+
+}
 
 /** The glyph codes that spell `text` in `set`, or a refusal naming the first missing character. */
 export function codesFor(
@@ -21,9 +86,11 @@ export function codesFor(
 ): number[] {
   const out: number[] = [];
   for (const ch of text) {
+    // A character drawn alike with another is spelled by the code of the one that stands for both, `drawnAs`.
+    const drawn = drawnAs(ch);
     let found: number | undefined;
     for (const [code, char] of map.codes) {
-      if (char !== ch || glyphOf(c, set, code) === undefined) continue;
+      if (char !== drawn || glyphOf(c, set, code) === undefined) continue;
       found = code;
       break;
     }

@@ -23,6 +23,18 @@ working screen, every choice of ours, `FourSlotChoices` for a Harmony 600, 650 o
 family's defaults for what it does not state, and the remote's own settings. What stays fixed for now, and why, is on
 that type.
 
+**The text a person types may be written in any language written in Latin letters**, decision 49: a device's name,
+an activity's, a screen entry's label and a sequence's name take accents and the other letters of those languages.
+Where a model draws the text, the Harmony One, 600, 650 and 700, it is drawn in our letters, which hold printable
+ASCII and 190 characters beyond it, `LETTERS_BEYOND_ASCII`, [the font table](../reference/config-format/screens.md#what-a-glyph-code-means-and-how-the-text-is-recovered):
+every letter of Latin-1 and the 85 of Latin Extended-A our typeface holds, so a letter of Esperanto, Maltese or Welsh
+that it lacks is listed by `check` and refused by the build, naming the letter. A build spells only the letters its
+document holds, and at most 32 beyond ASCII; a document holding more is listed and refused naming them, and so is
+one holding two letters every font of the model's configuration draws alike, E with a circumflex and with a caron on
+the Harmony 600, 650 and 700. The Harmony 300 and 350 draw no text and keep a name in their name tree
+as written, and the Harmony Touch keeps it in its documents. The remote's fixed words are not the person's text: they
+stay English, from the family's language file.
+
 ## The fields
 
 JSON, one object. Every field below is checked by `readRecipe`, and a field not listed is refused, so a
@@ -326,7 +338,10 @@ may read it. **Choices the family refuses** are listed as one error on the docum
 asked of the reader the build reads them by, `Family.choicesRefusal`: on the Harmony One and the Harmony 600, 650 and
 700 a choice the family does not make, a remote's setting stated among the choices included, and an icon it cannot
 draw. While the choices are refused, the names and the build's own refusals below are not judged, since the build
-refuses on the choices before it reaches either. **A name the build would refuse to draw** is listed as an error, `name-not-drawable`, asked of the model's
+refuses on the choices before it reaches either. **A name the build cannot take whatever it draws** is listed as an
+error, `invalid`, on every model whose family compiles a configuration, the Harmony 300 and 350 included: a device's
+name holding an underscore, the separator of a state variable's name, or a control character, and an activity's name
+holding a control character, `deviceNameRefusal` and `activityNameRefusal`. **A name the build would refuse to draw** is listed as an error, `name-not-drawable`, asked of the model's
 family by its builders' own judgement, `Family.nameRefusal`: on the Harmony One a device's name on a device list's row
 and an activity's on its start up title, on the Harmony 600, 650 and 700 a device's as its device mode label and an
 activity's as its activity menu row's label and on its start up screen, where only a title too wide for two lines is
@@ -336,8 +351,11 @@ judgement, the Harmony 300 and 350's and the Harmony Touch's, whose builds were 
 nothing. **What the build refuses that only the person can settle** is listed as an error at its place, in the
 build's words, asked of the model's family by the rules its build refuses by, `Family.buildRefusals`, of the document
 the build reads: favourite channels on the Harmony One, 600, 650, 700 and Touch, whose builds write none
+(`not-on-this-model`); on the Harmony One, 600, 650 and 700 a document whose texts hold more than 32 letters beyond
+ASCII, which no configuration has codes for, named on the document, while no name or label is judged
 (`not-on-this-model`); on the Harmony 600, 650 and 700 an activity's screen entry whose label an activity's corner
-cannot draw on two lines, which it never cuts short (`not-on-this-model`); on the Harmony Touch an activity opening on favourites it does not
+cannot draw on two lines, which it never cuts short, and on the Harmony One one whose label a pad cannot draw, a letter
+our faces lack among them (`not-on-this-model`); on the Harmony Touch an activity opening on favourites it does not
 show (`invalid`), which a removal of the device it changed channels with settles itself; and on the Harmony 300 and 350 a device with no device key, a place that is none, two devices
 on one press of one key, a device on a long press with no device on the short press of its key, and Watch TV with no
 device or two changing channels (`invalid`), and favourite channels more than the printing's keypad has keys for

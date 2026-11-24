@@ -79,6 +79,7 @@ import { encodeOurRecord, OurRecordError } from '../container/ourrecord.ts';
 import { recordContentOf } from './record.ts';
 import { notBuilt } from '../support/contract.ts';
 import { ResourceError } from '../support/resources.ts';
+import { activityNameRefusal, deviceNameRefusal } from '../shared/core.ts';
 import { colourChannels } from '../support/colour.ts';
 import {
   changesChannels, favouritesShownBy, inputsOver, isLanguageCode, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, unbuiltFields, type BuildRefusal,
@@ -4238,8 +4239,28 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
   const choicesRefused = choice.family.kind === 'compiled' ? choice.family.choicesRefusal?.(document) : undefined;
   if (choicesRefused !== undefined) say('error', 'invalid', whole, choicesRefused);
 
+  // A name the composers refuse whatever the model draws, by the rules every compiled family's build keeps,
+  // `deviceNameRefusal` and `activityNameRefusal`: a device's name with an underscore or a control character in it,
+  // which the Harmony 300 and 350, drawing no name, would otherwise build into a refusal the check never listed.
+  const ruled = new Set<string>();
+  if (choice.family.kind === 'compiled') {
+    for (const device of document.devices) {
+      const why = deviceNameRefusal(device.name);
+      if (why === undefined) continue;
+      ruled.add(device.id!);
+      say('error', 'invalid', { kind: 'device', device: device.id! }, `the build cannot take the device ${device.name}'s name: ${why}`);
+    }
+    for (const activity of activitiesTakingPart(document)) {
+      const why = activityNameRefusal(activity.name);
+      if (why === undefined) continue;
+      ruled.add(activity.id!);
+      say('error', 'invalid', { kind: 'activity', activity: activity.id! }, `the build cannot take the activity ${activity.name}'s name: ${why}`);
+    }
+  }
+
   // A name the build would refuse to draw, asked of the model's family by its own judgement, `Family.nameRefusal`:
-  // each device, and each activity that takes part, since the build leaves the others out.
+  // each device, and each activity that takes part, since the build leaves the others out, but a name the rules
+  // above already refuse.
   const drawable = choice.family.kind === 'compiled' && choicesRefused === undefined ? choice.family.nameRefusal : undefined;
   if (drawable !== undefined) {
     const skin = choice.skin;
@@ -4247,10 +4268,12 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
     // a check there says once that it judged no name rather than failing or passing every name unseen.
     try {
       for (const device of document.devices) {
+        if (ruled.has(device.id!)) continue;
         const why = drawable(document, skin, 'device', device.name);
         if (why !== undefined) say('error', 'name-not-drawable', { kind: 'device', device: device.id! }, `the build cannot draw the device ${device.name}'s name: ${why}`);
       }
       for (const activity of activitiesTakingPart(document)) {
+        if (ruled.has(activity.id!)) continue;
         const why = drawable(document, skin, 'activity', activity.name);
         if (why !== undefined) say('error', 'name-not-drawable', { kind: 'activity', activity: activity.id! }, `the build cannot draw the activity ${activity.name}'s name: ${why}`);
       }

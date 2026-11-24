@@ -20,7 +20,9 @@ import {
   SECTION_ITEM_SIZE,
   SECTION_TABLE_OFFSET,
   Section,
+  nameBytes,
   nameNodes,
+  nameOfBytes,
   ACTION_NOOP_LIMIT,
   ACTION_LIST_INDEX_OPCODE,
   archSlot,
@@ -1662,4 +1664,20 @@ test('a state table header whose split does not add up, or whose repeat disagree
   skewedRepeat[t.start + 6] = (t.narrow + 1) & 0xff;
   skewedRepeat[t.start + 7] = ((t.narrow + 1) >> 8) & 0xff;
   assert.throws(() => assertStateTableConsistent(parse(skewedRepeat)), StateTableError);
+});
+
+test('a name in the name tree is written in Latin-1 where every character is one of Latin-1\'s, in UTF-8 otherwise, and reads back', () => {
+  // A French name is one byte a character, `0xE9` for e with an acute, as Logitech's compiler writes it.
+  assert.deepEqual([...nameBytes('Télé')], [0x54, 0xe9, 0x6c, 0xe9]);
+  // A Polish name holds letters beyond Latin-1, so it is UTF-8, two bytes for each of those.
+  assert.deepEqual([...nameBytes('Łódź')], [0xc5, 0x81, 0xc3, 0xb3, 0x64, 0xc5, 0xba]);
+  // Latin-1 bytes that would read as UTF-8, A with a tilde before a superscript three, are written in UTF-8, so the
+  // reader cannot take them for another name.
+  assert.deepEqual([...nameBytes('Ã³')], [0xc3, 0x83, 0xc2, 0xb3]);
+  for (const name of ['Living Room TV', 'Télé', 'Küche', 'Łódź', 'Ã³', 'ÉCRAN', 'Straße €']) {
+    assert.equal(nameOfBytes(nameBytes(name)), name, name);
+  }
+  // The control: ASCII is one byte a character either way, and a byte that is no UTF-8 reads as Latin-1.
+  assert.deepEqual([...nameBytes('TV')], [0x54, 0x56]);
+  assert.equal(nameOfBytes(Uint8Array.of(0x54, 0xe9)), 'Té');
 });

@@ -67,6 +67,7 @@ import {
   modeTable,
   stateRecords,
   logArea,
+  nameBytes,
   nameNodes,
   stateTable,
   taggedList,
@@ -374,11 +375,12 @@ export function rebuilds(c: Container): Rebuild[] {
       .raw(FRAME_COOKIE)
       .u24(c.frameLength);
     for (const node of nodes) {
+      const name = nameBytes(node.name);
       w.u8(NAME_NODE_TAG)
-        .u16(NAME_NODE_FIELDS + node.name.length)
+        .u16(NAME_NODE_FIELDS + name.length)
         .u16(node.level)
         .u16(node.index)
-        .ascii(node.name);
+        .raw(name);
     }
     // The terminator sits outside the stated length, which is why the writer is two bytes longer.
     partly(treeAt, 'slot-0-tree', w.raw(FRAME_END), c.frameLength + FRAME_END_LENGTH - 1);

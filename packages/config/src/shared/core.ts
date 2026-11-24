@@ -13,7 +13,7 @@ import { deviceIds, firmwareStateVariableMax, stateVariables } from '../inventor
 import { relocate } from '../edit/relocate.ts';
 import { SCREEN_END, SCREEN_QUEUE_INSTRUCTION, screenProgram } from '../screens/screen.ts';
 import {
-  assertStateTableConsistent, NAME_LEVEL_STATE_VARIABLE, nameNodes, STATE_RECORD_HEADER, STATE_TABLE_HEADER,
+  assertStateTableConsistent, NAME_LEVEL_STATE_VARIABLE, nameBytes, nameNodes, STATE_RECORD_HEADER, STATE_TABLE_HEADER,
   STATE_VALUE_LENGTH, stateRecords, stateTable,
 } from '../container/sections.ts';
 import { appendTableEntries } from './infrared.ts';
@@ -155,6 +155,35 @@ export function stateRecordEnd(c: Container): number {
 }
 
 /**
+ * **Why a device's name cannot be built**, or undefined where it can: one with no character, one holding an underscore,
+ * which the name grammar parts a variable's name at, `<label>_<qualifier>_<values>`, and one holding a control
+ * character. Any other character is kept in the name tree, `nameBytes`, which nothing on the remote reads, so these
+ * are this project's rules and not the remote's; whether a screen can draw the name is its family's to judge, by its
+ * letters. The same on every compiled family, since every one composes a device through `composeDeviceFor`.
+ */
+export function deviceNameRefusal(name: string): string | undefined {
+  if (name === '') return 'a device\'s name holds a character at least';
+  if (name.includes('_')) return 'a device\'s name holds no underscore, which the name grammar parts a variable\'s name at';
+  if (holdsControl(name)) return 'a device\'s name holds no control character';
+  return undefined;
+}
+
+/** Why an activity's name cannot be built, `deviceNameRefusal`'s rule without the underscore, which no variable's name takes from it. */
+export function activityNameRefusal(name: string): string | undefined {
+  if (name === '') return 'an activity\'s name holds a character at least';
+  if (holdsControl(name)) return 'an activity\'s name holds no control character';
+  return undefined;
+}
+
+/** Whether `text` holds a control character, C0 or C1. */
+function holdsControl(text: string): boolean {
+  return [...text].some((ch) => {
+    const code = ch.codePointAt(0)!;
+    return code < 0x20 || (code >= 0x7f && code < 0xa0);
+  });
+}
+
+/**
  * A label as base slot 0 spells it, a space written as an underscore: Logitech's compilers write no space
  * in a name, none of 5397 names across 128 configurations of five architectures, and spell a device
  * "LG TV" as `LG_TV_Power_2`, section 86. A label itself holds no underscore, `composeDeviceFor`, so the
@@ -186,11 +215,12 @@ export function appendNameNode(c: Container, name: string, variable: number): Ui
   }
   const treeStart = c.blobOffsetOf(treeSection.address);
   if (treeStart === undefined) throw new ComposeError('the name tree is outside the container');
-  const nodeLength = 3 + 4 + name.length;
+  const bytes = nameBytes(name);
+  const nodeLength = 3 + 4 + bytes.length;
   const nodeAt = treeStart + c.frameLength;
   const nodeHole = relocate(c, nodeAt, nodeLength);
-  const node = new Writer(nodeLength).u8(0xa7).u16(4 + name.length).u16(1).u16(variable);
-  node.ascii(name);
+  const node = new Writer(nodeLength).u8(0xa7).u16(4 + bytes.length).u16(1).u16(variable);
+  node.raw(bytes);
   nodeHole.bytes.set(node.bytes, nodeAt);
   nodeHole.bytes.set(new Writer(3).u24(c.frameLength + nodeLength).bytes, treeStart + 2);
   return orderNameTree(parse(nodeHole.bytes));

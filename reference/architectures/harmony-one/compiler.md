@@ -717,8 +717,9 @@ The bold faces are Bold and the others SemiBold and Regular, the weights whose s
 lettered in its own ink and shadow, ten pairs over the nineteen compiles, where the 650 family letters every set
 in one scheme; no glyph is shared between sets, since the One's text routine is unread; and a second code for
 one character, the One's second space, gets a copy of the glyph, since two codes of one set may not point at
-one. Eighteen of Logitech's nineteen One compiles lettered so pass every check and read every text as before;
-the nineteenth, Dutch, is refused for its `ë` and `é`[^s396]. A table built from nothing holds the sixteen sets
+one. All nineteen of Logitech's One compiles lettered so pass every check and read every text as before, the
+Dutch one's `ë` and `é` drawn by our letters beyond ASCII[^t-one-relettered]; this said the Dutch one was refused for
+its `ë` and `é`<!--superseded--> until our letters drew them, the eighteen others as section 396 found them[^s396]. A table built from nothing holds the sixteen sets
 above and neither setup set, adds two copies after the sixteen, set 11 for the start up title and set 6 in set
 3's colours, both smoothed against black, and keeps Logitech's first 60 codes, giving the other 35 printable
 characters the next codes in ASCII order and no code to a start up title joiner; `buildOneFontTable` lays out
@@ -902,6 +903,7 @@ described there.
 [^d24]: Chosen by this project. [Decision 24](../../../docs/decisions.md#d24)
 [^d22]: Chosen by this project. [Decision 22](../../../docs/decisions.md#d22)
 [^s396]: Measured in configurations. [Section 396](../../../docs/findings.md#s396)
+[^t-one-relettered]: Measured in configurations. [The test](../../../packages/config/test/drawing/fonttable.test.ts)
 [^s422]: Measured in configurations. [Section 422](../../../docs/findings.md#s422)
 [^s428]: Measured in configurations. [Section 428](../../../docs/findings.md#s428)
 [^s426]: Measured in configurations. [Section 426](../../../docs/findings.md#s426)

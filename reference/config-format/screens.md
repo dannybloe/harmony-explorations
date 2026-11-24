@@ -462,9 +462,32 @@ in the regular face with its black shadow and `Q` in the dark ink of a highlight
 in other sets, so both went unread there while they read everywhere else; no threshold was involved. Seeded from
 that configuration as well, the Harmony 600, 650 and 700's alphabet reads them, a `#`, a colon in a help page's
 own set, and the accented letters French needs, `é`, `à`, `è`, `ê`, `ç`, `ô`, `â` and `É`. Base slot 0 closes the
-`é`: it spells the device names with the same letter, in one byte each.[^t-text-asterisk] Our own letters draw
-printable ASCII alone, so a build for the Harmony One, 600, 650 or 700 refuses a name holding an accented letter,
-naming the letter.[^t-name-letters]
+`é`: it spells the device names with the same letter, in one byte each.[^t-text-asterisk]
+
+**Our own letters draw printable ASCII and 190 characters beyond it**, for the text a person types in a language
+written in Latin letters: every letter, sign and punctuation mark of Latin-1 but five, the 85 letters of Latin
+Extended-A the typeface holds, Romanian's comma below, the capital sharp s, the curly quotes, the German low double
+quote, the ellipsis, the single guillemets, the em dash and the euro sign.[^d49] The five of Latin-1, the soft hyphen,
+the spacing macron and acute, the middle dot and the division sign, are left out with the en dash and the low single
+quote, because a face draws each as a printable ASCII character or as nothing, and a character every set draws
+alike with another cannot be read back as either.[^t-lettering] The typeface lacks the other 43 letters of Latin
+Extended-A, Esperanto's, Maltese's and Welsh's own among them, so a build for the Harmony One, 600, 650 or 700 refuses
+a name or a label holding one, naming the letter.[^t-name-letters] A glyph code is seven bits and printable ASCII
+takes 95 of them, so a build spells into its font table only the letters beyond ASCII its document's texts hold,
+and a configuration of ours holds at most 32 of them; a document whose texts hold more is refused, naming
+them.[^t-letter-codes] **Two letters are drawn alike in every face and weight**, the capital D with a stroke and the
+capital eth, so a table spells both by one code and a screen reads back as the eth; the name tree keeps the
+name as typed.[^t-lettering] **In a configuration of ours for the Harmony 600, 650 or 700 an accent above a capital
+has one row**, so the capital E with a circumflex and with a caron are drawn alike in every set of its table, and a
+document holding both is refused, naming the two; every other pair of our letters that a face draws alike is told
+apart by another face of the same table, on those three and on the Harmony One in our default look; a look
+choosing other weights is judged the same way when it is built, since the build asks the reader.[^t-letter-codes]
+
+**An accent above a capital is drawn in the rows above it**, the capital keeping its own rows: one row clear of the
+letter where the face's cell has two rows or more above its capitals, and touching it in the faces that have one.
+A cedilla or an ogonek stays inside the rows below the baseline, and no character of ours draws ink outside its
+cell in any face or weight but the ASCII grave accent at the heaviest weight of the 15 pixel faces, one row
+above.[^t-lettering]
 
 **A glyph code is one character and a character is one code**, which is the generator's own rule: the code
 is that character's position in the string list it walks. As a check it found three hand read labels that
@@ -572,4 +595,7 @@ in its pool copy, and binds no list that opens with a beep[^t-side-keys]. The de
 [^t-glyph-borrow]: Measured in configurations. [The test](../../packages/config/test/drawing/glyphborrow.test.ts)
 [^t-text-asterisk]: Measured in configurations. [The test](../../packages/config/test/screens/text.test.ts)
 [^t-name-letters]: Measured in configurations. [The test](../../packages/config/test/recipe/toolkit.test.ts)
+[^t-letter-codes]: Measured in configurations. [The test](../../packages/config/test/recipe/toolkitbuildrefusals.test.ts)
+[^t-lettering]: Measured in configurations. [The test](../../packages/config/test/drawing/lettering.test.ts)
+[^d49]: Chosen by this project. [Decision 49](../../docs/decisions.md#d49)
 [^s173]: Measured in configurations. [Section 173](../../docs/findings.md#s173)

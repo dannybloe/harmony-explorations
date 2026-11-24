@@ -26,6 +26,7 @@ import { FOUR_SLOT_START } from './start.ts';
 import { ComposeError } from '../../shared/core.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
 import { ResourceError } from '../../support/resources.ts';
+import { lettersRefusal, recipeLetters, unreadLettersRefusal } from '../../shared/spelling.ts';
 import { activityRowLabel, fourSlotActivityLabelRefusal, fourSlotStartupRefusal } from './activityscreen.ts';
 import { assembleSetup } from './assemble.ts';
 import { FOUR_SLOT_CHOICES, fourSlotChoices, OUR_FOUR_SLOT_CHOICES, type FourSlotChoicesGiven } from './choices.ts';
@@ -64,6 +65,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   if (recipe.devices.length === 0 && recipe.activities.length === 0) {
     return buildEmptyFourSlotConfiguration({ skin, builtAt: sources.builtAt, choices }).bytes;
   }
+  // More letters beyond ASCII than a configuration has codes for, in the words `check` lists it with, before any name
+  // is judged on a configuration that could not spell them.
+  const letters = lettersRefusal(recipe)[0] ?? fourSlotLetterRefusals(recipe, skin)[0];
+  if (letters !== undefined) throw new ComposeError(letters.message);
   // An activity's name the build would refuse by drawing it, judged as `check` judges it, `fourSlotNameRefusal`, before
   // anything is assembled and in the words `check` lists it with.
   for (const activity of recipe.activities) {
@@ -90,8 +95,12 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   const power = devicePowerRefusals(recipe, sources.archive)[0];
   if (power !== undefined) throw new ComposeError(power.message);
 
+  // The donor's font table spells the letters beyond ASCII the document's texts hold, so every composer finds them.
   const donor = buildEmptyFourSlotConfiguration({
-    skin, builtAt: sources.builtAt, choices: { ...choices, blendLetters: false },
+    skin,
+    builtAt: sources.builtAt,
+    choices: { ...choices, blendLetters: false },
+    letters: recipeLetters(recipe),
   });
   // Handed to the assembly as the printing it is laid out as, which the assembly holds to the donor's skin.
   return assembleSetup(asLaidOut(recipe, skin), {
@@ -115,6 +124,8 @@ const JUDGED_AT = '2026-01-01T00:00:00';
  * screen, `fourSlotStartupRefusal`.
  */
 export function fourSlotNameRefusal(recipe: Recipe, skin: number, owner: 'device' | 'activity', name: string): string | undefined {
+  // A document refused for its letters, `lettersStand`, has no configuration to judge a name on.
+  if (lettersStand(recipe, skin)) return undefined;
   const on = judgedOn(recipe, skin);
   const template = fourSlotTemplate(on.device, undefined);
 
@@ -157,7 +168,8 @@ export function fourSlotScreenLabelRefusals(recipe: Recipe, skin: number): Build
 
   const refused: BuildRefusal[] = [];
   const items = recipe.activities.flatMap((activity) => (activity.screen ?? []).map((item) => ({ activity, item })));
-  if (items.length === 0) return refused;
+  // None judged where the document is refused for its letters, `lettersStand`, as `fourSlotNameRefusal` judges none.
+  if (items.length === 0 || lettersStand(recipe, skin)) return refused;
 
   const on = judgedOn(recipe, skin);
   const choices = fourSlotChoices((recipe.choices ?? {}) as FourSlotChoicesGiven, OUR_FOUR_SLOT_CHOICES);
@@ -218,16 +230,48 @@ export function fourSlotScreenLabelJudgement(recipe: Recipe, skin: number): Buil
   }
 }
 
+/**
+ * **The letters of a document a configuration of the family cannot read back**, `unreadLettersRefusal` on the
+ * configuration names are judged on: two letters every font of it draws alike. None asked where the document holds
+ * more letters than a configuration spells, `lettersRefusal`, which is refused first. Part of `Family.buildRefusals`,
+ * and asked by `fourSlotFromRecipe` before anything is assembled.
+ */
+export function fourSlotLetterRefusals(recipe: Recipe, skin: number): BuildRefusal[] {
+  const letters = recipeLetters(recipe);
+  if (letters.length === 0 || lettersRefusal(recipe).length > 0) return [];
+  return unreadLettersRefusal(judgedOn(recipe, skin).device, letters, recipe.model.name);
+}
+
+/** `fourSlotLetterRefusals` as `check` asks it: none where the codec was supplied nothing to draw with. */
+export function fourSlotLetterJudgement(recipe: Recipe, skin: number): BuildRefusal[] {
+  try {
+    return fourSlotLetterRefusals(recipe, skin);
+  } catch (error) {
+    if (!(error instanceof ResourceError)) throw error;
+    return [];
+  }
+}
+
+/** Whether the document is refused for its letters, so no name or label of it is judged. */
+function lettersStand(recipe: Recipe, skin: number): boolean {
+  return lettersRefusal(recipe).length > 0 || fourSlotLetterRefusals(recipe, skin).length > 0;
+}
+
 /** The configurations a recipe's names and labels are judged on, `JUDGED_ON`, built where not built yet. */
 function judgedOn(recipe: Recipe, stated: number): { readonly device: Container; readonly activity: Container } {
   // Judged on the layout the build lays out, so a printing laid out as its twin's is judged on its twin's.
   const skin = laidOutAs(stated, FOUR_SLOT_LAID_OUT_SKINS);
   const given = (recipe.choices ?? {}) as FourSlotChoicesGiven;
-  const key = `${skin} ${JSON.stringify(given)}`;
+  // With the document's letters beyond ASCII, as the build's donor spells them, `fourSlotFromRecipe`.
+  const letters = recipeLetters(recipe);
+  const key = `${skin} ${JSON.stringify(given)} ${letters.join('')}`;
   let judged = JUDGED_ON.get(key);
   if (judged === undefined) {
     const c = parse(buildEmptyFourSlotConfiguration({
-      skin, builtAt: JUDGED_AT, choices: fourSlotChoices({ ...given, blendLetters: false }, OUR_FOUR_SLOT_CHOICES),
+      skin,
+      builtAt: JUDGED_AT,
+      choices: fourSlotChoices({ ...given, blendLetters: false }, OUR_FOUR_SLOT_CHOICES),
+      letters,
     }).bytes);
     // The device screen's builder first gives a configuration of ours the device state's look, which an empty one does
     // not hold until its first device, and judges on that; so the judgement here takes the same step, or it asks a

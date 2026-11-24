@@ -87,6 +87,8 @@ import {
   STATE_TABLE_HEADER,
   STATE_TABLE_SLOT,
   STATE_VALUE_LENGTH,
+  nameBytes,
+  nameOfBytes,
 } from '../container/sections.ts';
 import { VALUE_MAP_KEY_WIDTH, VALUE_MAP_RANGE_BYTES, VALUE_MAP_SLOT } from '../container/valuemap.ts';
 
@@ -332,19 +334,20 @@ export function composedNameTreeOrder(indices: readonly number[]): number[] {
   return [...indices].sort((a, b) => bucketOf(a) - bucketOf(b) || b - a);
 }
 
-/** A name, as the frame stores it: one byte a character, printable ASCII. */
+/** A name, as the frame stores it, `nameBytes`: any text with no control character in it. */
 function checkName(name: string): void {
-  for (let i = 0; i < name.length; i += 1) {
-    const code = name.charCodeAt(i);
-    if (code < 0x20 || code > 0x7e) throw new StateTablesError(`a name is printable ASCII, and ${JSON.stringify(name)} is not`);
+  for (const ch of name) {
+    const code = ch.codePointAt(0)!;
+    if (code < 0x20 || (code >= 0x7f && code < 0xa0)) throw new StateTablesError(`a name holds no control character, and ${JSON.stringify(name)} does`);
   }
 }
 
-/** One name node: tag, `4 + length`, level, index, the name. */
+/** One name node: tag, `4 + length`, level, index, the name in `nameBytes`. */
 function nameNode(level: number, index: number, name: string): Uint8Array {
   checkName(name);
-  return new Writer(NAME_NODE_HEADER + name.length)
-    .u8(NAME_NODE_TAG).u16(NAME_NODE_FIELDS + name.length).u16(level).u16(index).ascii(name).bytes;
+  const bytes = nameBytes(name);
+  return new Writer(NAME_NODE_HEADER + bytes.length)
+    .u8(NAME_NODE_TAG).u16(NAME_NODE_FIELDS + bytes.length).u16(level).u16(index).raw(bytes).bytes;
 }
 
 /**
@@ -677,8 +680,7 @@ export function describeStateTables(layout: ContainerLayout, facts: StateTableFa
     const stated = u16(tree, at + 1);
     const level = u16(tree, at + 3);
     const index = u16(tree, at + 5);
-    let name = '';
-    for (let i = at + NAME_NODE_HEADER; i < at + 3 + stated; i += 1) name += String.fromCharCode(tree[i]!);
+    const name = nameOfBytes(tree.subarray(at + NAME_NODE_HEADER, at + 3 + stated));
     if (level === NAME_LEVEL_STATE_VARIABLE) names.set(index, name);
     at += 3 + stated;
   }

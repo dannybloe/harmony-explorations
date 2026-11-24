@@ -12,16 +12,17 @@ import { DEVICE_QUANTITY_DEFAULT } from '../inventory/inventory.ts';
 import { relocate } from '../edit/relocate.ts';
 import { ACTION_LIST_INDEX_OPCODE, STATE_RECORD_HEADER, STATE_VALUE_LENGTH } from '../container/sections.ts';
 import {
-  ACTION_TABLE_SLOT, appendNarrowStateVariable, ComposeError, nameOfLabel, restamped,
+  ACTION_TABLE_SLOT, appendNarrowStateVariable, ComposeError, deviceNameRefusal, nameOfLabel, restamped,
 } from './core.ts';
 import { appendTableEntries, type ComposeCommand, composeIrGroup, type ComposePowerStep, fillIrGroup } from './infrared.ts';
 
 /** A device to compose whole: its label, its commands, and which command toggles the power. */
 export interface ComposeDevice {
   /**
-   * The word the config knows the device by, ASCII with no underscore, because a state
-   * variable's name is `<label>_<property>_<values>` and the underscore is the separator that
-   * makes the label recoverable.
+   * The word the config knows the device by, with no underscore, because a state variable's name
+   * is `<label>_<property>_<values>` and the underscore is the separator that makes the label
+   * recoverable, and no control character, `deviceNameRefusal`. A letter beyond ASCII is written
+   * into the name tree as `nameBytes` writes it.
    *
    * @privateRemarks
    * section 126.
@@ -246,10 +247,9 @@ export interface DevicePlacement {
 export function composeDeviceFor(
   c: Container, device: ComposeDevice, shape: SendShape, delayDefaults?: DelayDefaults, placement: DevicePlacement = {},
 ): ComposedDevice {
-  if (device.label === '' || device.label.includes('_')
-      || [...device.label].some((ch) => ch.charCodeAt(0) < 0x20 || ch.charCodeAt(0) > 0x7e)) {
-    throw new ComposeError('a label is printable ASCII with no underscore, per the name grammar');
-  }
+  // In the words `check` lists it with, so the two agree on every compiled family.
+  const refused = deviceNameRefusal(device.label);
+  if (refused !== undefined) throw new ComposeError(`the build cannot take the device ${device.label}'s name: ${refused}`);
   const power = device.power ?? 0;
   if (device.commands[power] === undefined) {
     throw new ComposeError(`command ${power} cannot toggle the power: there is no such command`);

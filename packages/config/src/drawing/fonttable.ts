@@ -48,16 +48,16 @@ import { FONT_TABLE_COUNT_WIDTH, IMAGE_TABLE_SLOT, encodeGlyph, fontSets, glyphO
 import { Writer } from '../container/emit.ts';
 import { characterMap, type CharacterMap } from '../screens/text.ts';
 import {
-  LETTERING_CHARACTERS, defaultWeight, letterRows, type LetterFace, type LetterInks, type Lettering, type OxaniumFaceName,
-  type OxaniumWeight,
+  FONT_CODE_CEILING, LETTERING_CHARACTERS, defaultWeight, drawnAs, drawsCharacter, letterRows, lettersOf, type LetterFace, type LetterInks, type Lettering,
+  type OxaniumFaceName, type OxaniumWeight,
 } from './lettering.ts';
 import { familyOf } from '../families/registry.ts';
 
 /** A refusal, named so a caller can tell a configuration this does not describe from a bug. */
 export class FontTableError extends Error {}
 
-/** A glyph code is seven bits in every string the composers write, `compose.ts`'s `codesFor`. */
-export const FONT_CODE_CEILING = 0x80;
+// The ceiling a glyph code stays under, kept with the letters whose codes it bounds, `LETTER_CODES_BEYOND_ASCII`.
+export { FONT_CODE_CEILING } from './lettering.ts';
 
 /** What a set was measured to be, and the face and colouring it is given. */
 export interface SetFace {
@@ -207,12 +207,15 @@ export function measureSet(c: Container, set: FontSet, map: CharacterMap): SetFa
  * The character each code of a configuration lettered in ours stands for, `withOxaniumFonts`' numbering: every
  * code the configuration's character map reads keeps its character, and every printable character it has no
  * code for takes the next code after the highest one in use, the map's or a set's (`highestSet`), in
- * `LETTERING_CHARACTERS` order. A family that states its table for a configuration built from nothing reads
- * a donor's numbering through this, so the two cannot drift, `families/harmony-one/fontsets.ts`. Refuses a
- * character past the seven bits a code has.
+ * `LETTERING_CHARACTERS` order, and then each of `letters` it has no code for, in their order: the letters beyond
+ * ASCII the texts it is built for hold, `lettersOf`. A family that states its table for a configuration built from
+ * nothing reads a donor's numbering through this, so the two cannot drift, `families/harmony-one/fontsets.ts`.
+ * Refuses a character past the seven bits a code has.
  */
 export function letteredCodes(
-  map: CharacterMap, highestSet: number,
+  map: CharacterMap,
+  highestSet: number,
+  letters: readonly string[] = [],
 ): { characters: Map<number, string>; added: [string, number][]; last: number } {
   const characters = new Map<number, string>();
   for (const [code, ch] of map.codes) characters.set(code, ch);
@@ -220,9 +223,11 @@ export function letteredCodes(
   const have = new Set(characters.values());
   const added: [string, number][] = [];
   let next = highest + 1;
-  for (const ch of LETTERING_CHARACTERS) {
+  // A letter drawn alike with another takes the code of the one standing for both, `drawnAs`.
+  for (const ch of [...LETTERING_CHARACTERS, ...letters.map(drawnAs)]) {
     if (have.has(ch)) continue;
     if (next >= FONT_CODE_CEILING) throw new FontTableError(`no seven bit code is left for '${ch}'`);
+    have.add(ch);
     characters.set(next, ch);
     added.push([ch, next]);
     next += 1;
@@ -242,13 +247,15 @@ export interface FontTableBuilt {
 
 /**
  * Re-letter every font set of a configuration in our letters and give every printable ASCII
- * character a code, per the header. `layout` is `takeApart` of the configuration. Refuses a configuration
+ * character a code, per the header, and each of `letters` too, the letters beyond ASCII the texts to be drawn in it
+ * hold, `lettersOf`. `layout` is `takeApart` of the configuration. Refuses a configuration
  * whose texts no character map reads, a glyph whose character it does not settle, a character our letters
  * do not have, a code past seven bits, and a glyph something other than its set points at.
  */
 export function withOxaniumFonts(
   layout: ContainerLayout, inks: LetterInks | 'own', weights: Readonly<Partial<Record<OxaniumFaceName, OxaniumWeight>>> = {},
   extra: readonly ExtraFontSet[] = [],
+  letters: readonly string[] = [],
 ): FontTableBuilt {
   if (inks !== 'own' && new Set([inks.shadowed, inks.plain, inks.shadow]).size !== 3) {
     throw new FontTableError('the two inks and the shadow are three colours, or a letter could not be read back');
@@ -288,7 +295,7 @@ export function withOxaniumFonts(
   }
 
   // Every character a code stands for, which every set will now draw, and a code for those with none.
-  const { characters, added, last } = letteredCodes(map, Math.max(...sets.map((set) => set.first + set.count - 1)));
+  const { characters, added, last } = letteredCodes(map, Math.max(...sets.map((set) => set.first + set.count - 1)), letters);
 
   const faces = sets.map((set): SetFace => {
     const measured = measureSet(c, set, map);
@@ -327,7 +334,7 @@ export function withOxaniumFonts(
     for (const [code] of setGlyphs(c, set)) {
       const ch = characters.get(code);
       if (ch === undefined) throw new FontTableError(`code ${code} of font set ${index} draws no character the map settles`);
-      if (!LETTERING_CHARACTERS.includes(ch)) throw new FontTableError(`code ${code} draws '${ch}', which our letters do not have`);
+      if (!drawsCharacter(ch)) throw new FontTableError(`code ${code} draws '${ch}', which our letters do not have`);
     }
     const count = last - set.first + 1;
     if (count > 0xff) throw new FontTableError(`font set ${index} would hold ${count} codes`);
@@ -347,7 +354,7 @@ export function withOxaniumFonts(
     const drawn = new Set<string>();
     for (let k = 0; k < count; k += 1) {
       const ch = characters.get(set.first + k);
-      if (ch === undefined || !LETTERING_CHARACTERS.includes(ch)) continue;
+      if (ch === undefined || !drawsCharacter(ch)) continue;
       refs.push({ at: 3 + 3 * k, to: glyphPiece(face, ch, index, drawn.has(ch) ? set.first + k : undefined), offset: 0 });
       drawn.add(ch);
     }
@@ -382,7 +389,7 @@ export function withOxaniumFonts(
     const drawn = new Set<string>();
     for (let code = like.first; code <= last; code += 1) {
       const ch = characters.get(code);
-      if (ch === undefined || !LETTERING_CHARACTERS.includes(ch)) continue;
+      if (ch === undefined || !drawsCharacter(ch)) continue;
       refs.push({ at: 3 + 3 * (code - like.first), to: glyphPiece(face, ch, index, drawn.has(ch) ? code : undefined), offset: 0 });
       drawn.add(ch);
     }
@@ -529,9 +536,10 @@ export interface FontTableChecked {
 
 /**
  * Read a configuration's font table back and hold it to what `withOxaniumFonts` promises: every set spells
- * every printable ASCII character, each glyph is exactly that character in the face and colouring the set
- * was given, and the character map reads the configuration through our alphabet with every drawn code
- * resolved. `faces` is the build's own, since a set's face is read off Logitech's glyphs, which are gone.
+ * every printable ASCII character and every letter beyond ASCII the character map reads, each glyph is exactly that
+ * character in the face and colouring the set was given, and the character map reads the configuration through our
+ * alphabet with every drawn code resolved. `faces` is the build's own, since a set's face is read off Logitech's
+ * glyphs, which are gone.
  */
 export function checkOxaniumFonts(c: Container, faces: readonly SetFace[]): FontTableChecked {
   const map = characterMap(c);
@@ -544,9 +552,10 @@ export function checkOxaniumFonts(c: Container, faces: readonly SetFace[]): Font
   const codeOf = new Map<string, number>();
   for (const [code, ch] of map.codes) if (!codeOf.has(ch)) codeOf.set(ch, code);
   let glyphs = 0;
+  const spelled = [...LETTERING_CHARACTERS, ...lettersOf(map.codes.values())];
   sets.forEach((set, index) => {
     const face = faces[index]!;
-    for (const ch of LETTERING_CHARACTERS) {
+    for (const ch of spelled) {
       const code = codeOf.get(ch);
       if (code === undefined) throw new FontTableError(`no code draws '${ch}'`);
       const glyph = glyphOf(c, set, code);

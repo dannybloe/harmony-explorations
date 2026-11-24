@@ -83,7 +83,9 @@ import { withCentredPadLabels } from './centring.ts';
 import { oneLabelWeight } from './activitypictures.ts';
 import type { OneScreenSet } from './numbering.ts';
 import { ONE_BUILT, type OneBuilt, oneBuiltBytes } from './builders.ts';
-import { ONE_GLYPH_ORDER, buildOneFontTable } from './fontsets.ts';
+import { buildOneFontTable, oneGlyphOrder } from './fontsets.ts';
+import { lettersOf } from '../../drawing/lettering.ts';
+import { characterMap } from '../../screens/text.ts';
 import { claims } from '../../container/coverage.ts';
 import { IMAGE_SET_HEADER, encodeGlyph, fontSets, glyphOf } from '../../screens/font.ts';
 import { letterRows } from '../../drawing/lettering.ts';
@@ -158,6 +160,11 @@ export interface EmptyOneOptions {
    * screen's description knows a role by one font, which the blending splits by background.
    */
   blend?: boolean;
+  /**
+   * The letters beyond ASCII its font table spells after printable ASCII, those of the texts a setup composed onto it
+   * will draw, `recipeLetters`; none unless given, which is the table of every reference of ours.
+   */
+  letters?: readonly string[];
 }
 
 export interface EmptyOneConfiguration {
@@ -209,7 +216,13 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
   const choices = options.choices ?? ONE_CHOICES;
   const year = Number(options.builtAt.slice(0, 4));
   if (!Number.isInteger(year)) throw new EmptyOneError(`${options.builtAt} states no year`);
-  const skeleton = { skin: options.skin, builtAt: options.builtAt, choices };
+  const letters = options.letters ?? [];
+  const skeleton = {
+    skin: options.skin,
+    builtAt: options.builtAt,
+    choices,
+    ...(letters.length === 0 ? {} : { fonts: { characters: oneGlyphOrder(letters) } }),
+  };
   const numbering = emptyOneNumbering({ year, screenLight: choices.screenLightSeconds });
   const spelling = oneSpellingContainer(skeleton);
 
@@ -425,7 +438,8 @@ const TABLE_CLAIM = /^slot-\d+-table$/;
  *   caller's to compare, as `oneempty.test.ts` does;
  * * **the letters**: every glyph that is byte for byte the one our stated font table, `buildOneFontTable` with
  *   `choices`, holds for that set and code, or for a blended copy the one `letterRows` draws for its character blended
- *   for the copy's colour, the character being the stated code order's, `ONE_GLYPH_ORDER`; and a set's header and
+ *   for the copy's colour, the character being the stated code order's, `oneGlyphOrder` with the letters beyond ASCII
+ *   the configuration's character map reads; and a set's header and
  *   addresses where every glyph of it is ours and its header is the stated set's;
  * * **the table headers**: a table's count and its three byte addresses, where its claim is exactly the count and as
  *   many addresses as it states, section 375's reading of the Harmony 650's: consistent with itself, the addresses
@@ -454,8 +468,10 @@ export function oneAttributedBytes(c: Container, blended: readonly BlendedSet[],
   const all = claims(c);
   for (const claim of all) if (FRAME_CLAIMS.has(claim.owner)) mark(claim.start, claim.length, 'frame');
 
-  // Our letters, each glyph against the one the stated table or the blending makes for its set and code.
-  const stated = buildOneFontTable(choices);
+  // Our letters, each glyph against the one the stated table or the blending makes for its set and code, the table
+  // spelling the letters beyond ASCII the configuration's character map reads after printable ASCII.
+  const order = oneGlyphOrder(lettersOf(characterMap(c)?.codes.values() ?? []));
+  const stated = buildOneFontTable(choices, { characters: order });
   const copies = new Map(blended.map((one) => [one.set, one]));
   const same = (at: number, bytes: Uint8Array): boolean => bytes.every((one, k) => c.blob[at + k] === one);
   (fontSets(c) ?? []).forEach((set, s) => {
@@ -468,7 +484,7 @@ export function oneAttributedBytes(c: Container, blended: readonly BlendedSet[],
       }
       if (copy === undefined) return undefined;
       const face = stated.faces[copy.source];
-      const ch = ONE_GLYPH_ORDER[code - 1];
+      const ch = order[code - 1];
       if (face === undefined || ch === undefined) return undefined;
       const one: SetFace = copy.weight === undefined ? face : { ...face, weight: copy.weight };
       const rows = letterRows(letterFaceOf(one), ch, one.lettering, lettered(one), copy.background);
