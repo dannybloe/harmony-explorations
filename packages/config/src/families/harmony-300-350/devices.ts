@@ -63,11 +63,12 @@ import {
 import { appendActionLists, ComposeError, nameOfLabel, restamped } from '../../shared/core.ts';
 import { composeDeviceFor, type ComposeDevice, type ComposedDevice } from '../../shared/devices.ts';
 import { appendTableEntries } from '../../shared/infrared.ts';
+import { deviceModeLayout } from '../../compose/devicemode.ts';
 import { channelFinish, deviceCopyLists, deviceDigitLists } from './digits.ts';
 import {
-  DEVICE_KEYS, DIGIT_COPIES_BY_TYPE, FAVOURITE_FIVE, INPUT_KEY, KEY_MAP_SLOT, KEY_TIMERS, LONG_PRESS_GROUP_BASE, POWER_RESETS,
-  POWER_SCAN, START_UP_SELECT_ENTRY, START_UP_SLOT, STORED_UNBOUND, TELEVISION_STORED_UNBOUND, TELEVISION_TYPE, TIMER_SLOT,
-  VOLUME_SCANS,
+  DEVICE_KEYS, DIGIT_COPIES_BY_TYPE, FAVOURITE_FIVE, INPUT_KEY, KEY_MAP_SLOT, KEY_TIMERS, LONG_PRESS_GROUP_BASE, NO_SCREEN_HARD_KEYS, POWER_RESETS,
+  POWER_SCAN, SKIN_HARD_KEYS, START_UP_SELECT_ENTRY, START_UP_SLOT, STORED_UNBOUND, TELEVISION_STORED_UNBOUND, TELEVISION_TYPE,
+  TIMER_SLOT, VOLUME_SCANS,
 } from './keys.ts';
 import {
   bodyOf, flipList, gateList, keyTimerRecords, pressList, resetList, selectList, TIMER_RECORD_LENGTH,
@@ -133,6 +134,13 @@ export interface NoScreenDeviceRequest {
   readonly sending?: Readonly<Record<string, CommandSending>>;
   /** The device's codes held as pulses, by command name, `CatalogueDeviceRequest.learned`, handed to every plan of its records. */
   readonly learned?: Readonly<Record<string, ComposeLearned>>;
+  /**
+   * **Commands stored with a send list though no key of the device's map binds them**, by name: those a key a setup
+   * chooses otherwise sends, in this device's own map or another device's, which the setup binds once every device is
+   * composed, `composeNoScreenSetup`. The build stores only what a key sends, so a command a chosen key names is stored
+   * here or not at all. Each must be a command of the device.
+   */
+  readonly alsoStore?: readonly string[];
 }
 
 export interface ComposedNoScreenDevice {
@@ -143,6 +151,8 @@ export interface ComposedNoScreenDevice {
   readonly map: number;
   /** The catalogue commands composed, one record each in this order, then the power steps' records. */
   readonly commands: readonly string[];
+  /** The send list of each command composed, by its name: what a key that sends the command is bound to. */
+  readonly sendLists: ReadonlyMap<string, number>;
   /** Which of the device's own commands each key of its map sends, by scan code; the power key is in `power`. */
   readonly keys: ReadonlyMap<number, string>;
   /** How its power key works: the toggle's step sent, or the power variable switched. */
@@ -318,6 +328,48 @@ export function withMapEntries(c: Container, map: number, added: readonly KeyEnt
 }
 
 /**
+ * A key map with the entry of `tag` running `list`, or with no entry of `tag` where `list` is undefined, rewritten in
+ * place at its own address, the room made or given back at its end as `withMapEntries` makes it: an entry already
+ * there keeps its place in the stored order and takes the new list, a new one goes in in the compiler's order,
+ * `inCompilerOrder`, and one taken out leaves the others in theirs. A key with no entry does nothing when pressed, as a
+ * map of Logitech's leaves a key the device has no command for.
+ */
+export function withMapBinding(
+  c: Container,
+  map: number,
+  tag: number,
+  list: number | undefined,
+): Container {
+
+  const now = keyMaps(c)[map];
+  if (now === undefined) throw new ComposeError(`raw slot 6 holds no map ${map}`);
+  if (taggedListExtent(c.blob, now.start)?.wide !== false) throw new ComposeError(`map ${map} is not in the narrow form`);
+
+  const held = now.entries.some((one) => one.tag === tag);
+  if (!held && list === undefined) return c;
+
+  const entry = { tag, operand: list ?? 0, opcode: ACTION_LIST_INDEX_OPCODE };
+  const entries = list === undefined
+    ? now.entries.filter((one) => one.tag !== tag)
+    : held
+      ? now.entries.map((one) => (one.tag === tag ? entry : one))
+      : inCompilerOrder(now.entries, [entry]);
+  const bytes = taggedListBytes(entries);
+  const delta = bytes.length - now.length;
+
+  // The list grows or shrinks at its own end; nothing points inside a tagged list, so only what follows it moves.
+  const out = delta > 0
+    ? relocate(c, now.start + now.length, delta).bytes
+    : delta < 0
+      ? excise(c, now.start + bytes.length, -delta).bytes
+      : c.blob.slice();
+  out.set(bytes, now.start);
+
+  return parse(restamped(out));
+
+}
+
+/**
  * The key map a device's key selects: its key's release for a short press device on a Harmony 350, its press on a
  * Harmony 300, whose device keys select on the press, `reference/architectures/harmony-300-350/memory.md` "A device
  * key and its long press", and the held event for a long press device. Read off entry 0's binding for the key, the
@@ -348,9 +400,12 @@ export function mapOfGroup(c: Container, group: number): number {
  * The device on the TV key's short press, group 0, the TV mode device, has its Input key named by the command the
  * composer lays there for it, the first of `INPUT_KEY`'s, so a code kept from that key is named so and laid there again,
  * and every other device's map borrows it, as the composer does; the table every device's map is laid out by,
- * `NO_SCREEN_HARD_KEYS`, holds no Input, since every other device's Input is borrowed.
+ * `NO_SCREEN_HARD_KEYS`, holds no Input, since every other device's Input is borrowed. A key of the printing's own,
+ * `SKIN_HARD_KEYS`, is named by the first command its row takes, as the table's are. The volume keys, `VOLUME_SCANS`,
+ * are `routed`: the composer fills them from the map of the device `volumeSource` chooses by the setup's types, so it
+ * lays no command of the device itself there by name.
  */
-export function deviceOwnKeys(c: Container, group: number): { scan: number; list: number; command?: string }[] | undefined {
+export function deviceOwnKeys(c: Container, group: number): { scan: number; list: number; command?: string; routed?: true }[] | undefined {
   let map: number;
   try {
     map = mapOfGroup(c, group);
@@ -360,13 +415,50 @@ export function deviceOwnKeys(c: Container, group: number): { scan: number; list
   }
   const entries = keyMaps(c)[map]?.entries;
   if (entries === undefined) return undefined;
+  const printing = SKIN_HARD_KEYS[(c.versionWord ?? -1) & 0xff] ?? [];
   return entries
     .filter((one) => (one.tag & (PRESS | RELEASE)) === PRESS && one.opcode === ACTION_LIST_INDEX_OPCODE)
     .map((one) => {
       const scan = one.tag & SCAN_MASK;
       const tvInput = group === 0 && scan === INPUT_KEY.scan;
-      return { scan, list: one.operand, ...(tvInput ? { command: INPUT_KEY.prefer[0] } : {}) };
+      const command = tvInput ? INPUT_KEY.prefer[0] : printing.find((key) => key.scan === scan)?.prefer[0];
+      const routed = VOLUME_SCANS.includes(scan);
+      return {
+        scan,
+        list: one.operand,
+        ...(command === undefined ? {} : { command }),
+        ...(routed ? { routed: true as const } : {}),
+      };
     });
+}
+
+/**
+ * **The keys a build of the family may bind by itself in the own map of a device with `commands`**, by scan, on the
+ * printing of `skin`, the family's `deviceModeScans`: the table's keys the device has a command for, `deviceModeLayout`
+ * over `NO_SCREEN_HARD_KEYS` as the composer lays them; the volume keys and the Input key whatever its commands, since
+ * the composer fills them from another device's map, `volumeSource` and `INPUT_KEY`; the fifth favourite key where the
+ * printing has it and the device has its command, which the composer lays on a television alone, `FAVOURITE_FIVE`; and
+ * the printing's own keys the device has a command for, `SKIN_HARD_KEYS`. The power key is not among them, since every
+ * device's map binds it, and nor are the favourite keys, which only a setup's favourite channels bind. A key of these
+ * that a configuration's map leaves unbound does nothing on the remote, and a build may bind it, so a takeover states
+ * it as doing nothing.
+ */
+export function deviceModeScans(skin: number, commands: readonly string[]): number[] {
+
+  const have = new Set(commands);
+  const laid = deviceModeLayout(commands, NO_SCREEN_HARD_KEYS).keys;
+  const five = FAVOURITE_FIVE[skin];
+  const fiveScan = five?.scan !== undefined && five.prefer.some((name) => have.has(name)) ? [five.scan] : [];
+  const printing = (SKIN_HARD_KEYS[skin] ?? []).filter((one) => one.prefer.some((name) => have.has(name)));
+
+  return [...new Set([
+    ...laid.keys(),
+    ...VOLUME_SCANS,
+    INPUT_KEY.scan,
+    ...fiveScan,
+    ...printing.map((one) => one.scan),
+  ])];
+
 }
 
 /**
@@ -550,6 +642,12 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
     if (command !== undefined && five.scan !== undefined) own.set(five.scan, command);
     if (command !== undefined && five.scan === undefined) fifthUnbound = [command];
   }
+  // The keys one printing has and the other not, per skin, each the first command of its list the device has, on a key
+  // the device's map does not take already, `SKIN_HARD_KEYS`.
+  for (const one of SKIN_HARD_KEYS[(c.versionWord ?? -1) & 0xff] ?? []) {
+    const command = one.prefer.find((name) => planned.wanted.includes(name));
+    if (command !== undefined && !own.has(one.scan)) own.set(one.scan, command);
+  }
   // And what Logitech stores with a send list and binds to no key of this keypad: Teletext on any device, a
   // television's Back where the setup holds another device, `TELEVISION_STORED_UNBOUND`, and its fifth favourite
   // command on a keypad without that key.
@@ -564,7 +662,11 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
     throw new ComposeError(`${request.manufacturer} ${request.model} finishes a channel with ${finish}, and whether Logitech stores its copy for a `
       + `device of type ${type}, which stores no digit copies, is in no compile read`);
   }
-  const names = planned.wanted.filter((name) => ownNames.has(name) || unbound.includes(name));
+  // And the commands a key a setup chooses otherwise sends, stored so that key can be bound to them.
+  const chosen = request.alsoStore ?? [];
+  const absent = chosen.find((name) => !planned.wanted.includes(name));
+  if (absent !== undefined) throw new ComposeError(`${label} has no command ${absent} for a key to send`);
+  const names = planned.wanted.filter((name) => ownNames.has(name) || unbound.includes(name) || chosen.includes(name));
   const commands = names.map((name) => planned.device.commands[planned.wanted.indexOf(name)]!);
   if (planned.power === undefined || planned.device.powerOn === undefined || planned.device.powerOff === undefined) {
     throw new ComposeError(`${request.manufacturer} ${request.model} states no power steps, and a device without them is not measured on this family`);
@@ -710,6 +812,7 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
     group: composed.group,
     map,
     commands: names,
+    sendLists: new Map(names.map((name) => [name, sendList(name)])),
     keys: new Map([...own].map(([scan, name]) => [scan, name])),
     power: toggle ? 'toggle' : 'variable',
     borrowed,

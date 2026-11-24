@@ -10,7 +10,9 @@
  * `favourites.ts`, and the one activity, Watch TV, is `composeNoScreenActivity` in `activity.ts`, for the same
  * reason. A whole setup is `composeNoScreenSetup` in `setup.ts`, which runs the device, activity and favourite
  * composers in the order they need, and onto the empty configuration of `empty.ts` it is the setup built from
- * nothing, `buildNoScreenSetup`. A power on delay's second copy, Watch TV's for a device with one power code, is
+ * nothing, `buildNoScreenSetup`. A key a document chooses otherwise in a device's own map is `recipeKeys`,
+ * `recipekeys.ts`, a device's alone, whose words a takeover names and whose unbound keys it states,
+ * `deviceOwnKeys` and `deviceModeScans`. A power on delay's second copy, Watch TV's for a device with one power code, is
  * `powerOnDelayCopies`, `delay.ts`. Everything else refuses with a message saying why, as code-for-a-family's
  * fourth question asks, rather than borrowing another family's answer:
  *
@@ -35,7 +37,8 @@ import { NO_SCREEN_SENDING, NO_SCREEN_SENDS } from './sends.ts';
 import { NO_SCREEN_STATE_TABLES } from './statetables.ts';
 import { noScreenBuildRefusals, noScreenFromRecipe } from './fromrecipe.ts';
 import { placeOfGroup } from './setup.ts';
-import { deviceOwnKeys } from './devices.ts';
+import { deviceModeScans, deviceOwnKeys } from './devices.ts';
+import { NO_SCREEN_RECIPE_KEYS } from './recipekeys.ts';
 
 /** The models this family serves, as a person names them, for a refusal. */
 const NAME = 'the Harmony 300 and 350';
@@ -107,8 +110,11 @@ export const NO_SCREEN_FAMILY: Family = {
   // refuse, which is what leaving the member out says, `Family.activityScreenItems`.
   // A device's key, read off its infrared group.
   deviceKeyOf: placeOfGroup,
-  // A device's own map, the one its key selects, which is its device mode.
+  // A device's own map, the one its key selects, which is its device mode, and the keys a build binds in it by itself.
   deviceOwnKeys,
+  deviceModeScans,
+  // The keys a document chooses otherwise in a device's own map; an activity has none here.
+  recipeKeys: NO_SCREEN_RECIPE_KEYS,
   composeDeviceScreen: refuses(NO_SCREEN),
   activityMenu: refuses(NO_SCREEN),
   menuMarkerWriter: refuses(NO_SCREEN),

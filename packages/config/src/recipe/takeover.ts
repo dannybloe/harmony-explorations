@@ -362,10 +362,12 @@ export interface TakeoverKey {
   readonly key?: string;
   /**
    * **The command a build lays on the key in device mode**, the first its remote's family's device map takes there,
-   * `Family.deviceModeKeys`: what a code kept off this key is named where the key has no word, so that a build lays it
-   * on the same key again. On a Harmony 300 or 350, whose family names no keys, it is how a kept device's map comes
-   * back. A key of a device's own map only, `TakeoverDevice.keys`; undefined on an activity's key, where no family
-   * serves the remote, or where its device map takes no command at this scan.
+   * `Family.deviceModeKeys`: what a code kept off this key is named where the key has no word, or where the keys a
+   * build gives cannot be asked of a document, so that a build lays it on the same key again. On a Harmony 300 or 350,
+   * whose keys cannot be asked so, it is how a kept device's map comes back. A key of a device's own map only,
+   * `TakeoverDevice.keys`; undefined on an activity's key, where no family serves the remote, where its device map takes
+   * no command at this scan, or where the build fills the key from a device it chooses by the devices' types, a Harmony
+   * 300's or 350's volume keys.
    *
    * @privateRemarks
    * R32; R83.
@@ -435,11 +437,13 @@ export function beginTakeover(c: Container): Takeover {
   const groups = irGroups(c) ?? [];
   const read = devices(c);
 
-  // The words of the remote's keys, from its own family's table turned round; none where no family names its keys.
+  // The words of the remote's keys, from its own family's table turned round on the configuration's printing; none where
+  // no family names its keys.
   const named = familyOf(c)?.recipeKeys;
+  const skin = c.versionWord === undefined ? undefined : c.versionWord & 0xff;
   const wordOfScan = new Map<number, string>();
   for (const word of named?.keys ?? []) {
-    const scan = named!.scanOf(word);
+    const scan = named!.scanOf(word, skin);
     if (scan !== undefined) wordOfScan.set(scan, word);
   }
 
@@ -613,12 +617,13 @@ export function beginTakeover(c: Container): Takeover {
     if (!(error instanceof ComposeError)) throw error;
   }
   // A family that reads a device's own map itself may name the command a key of that device takes, `own`, where its
-  // device map gives that device another than every other's.
-  const keyOfList = (scan: number, list: number, own?: string): TakeoverKey[] => {
+  // device map gives that device another than every other's, or say the key is `routed`, filled from a device its build
+  // chooses by the devices' types, so that no command of this device is laid there by name.
+  const keyOfList = (scan: number, list: number, own?: string, routed?: true): TakeoverKey[] => {
     const steps = stepsOf(list);
     if (!steps.some((step) => !('pause' in step))) return [];
     const word = wordOfScan.get(scan);
-    const command = own ?? commandOfScan.get(scan);
+    const command = routed ? undefined : own ?? commandOfScan.get(scan);
     return [{ scan, ...(word === undefined ? {} : { key: word }), ...(command === undefined ? {} : { command }), steps }];
   };
   const ownKeys = (group: number | undefined): TakeoverDevice['keys'] => {
@@ -629,7 +634,7 @@ export function beginTakeover(c: Container): Takeover {
       // A family whose device mode is a map of the device's own with no mode record, the Harmony 300's and 350's,
       // reads it itself, `Family.deviceOwnKeys`.
       const own = family?.deviceOwnKeys?.(c, group);
-      return own === undefined ? 'not-read' : own.flatMap((one) => keyOfList(one.scan, one.list, one.command));
+      return own === undefined ? 'not-read' : own.flatMap((one) => keyOfList(one.scan, one.list, one.command, one.routed));
     }
     return record.entries.flatMap((entry): TakeoverKey[] => {
       if (entry.opcode !== ACTION_LIST_INDEX_OPCODE || (entry.tag & EVENT_MASK) !== EVENT_PRESS) return [];

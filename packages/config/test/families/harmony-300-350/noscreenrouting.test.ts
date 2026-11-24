@@ -30,7 +30,10 @@
  * * **The fifth favourite key** holds a television's Home, else Internet: 4 of 5 televisions with either, on the
  *   Harmony 350; the Philips of the bench 350's first configuration binds nothing there. No other type binds it.
  * * **Teletext** is stored with a send list nothing calls, for 11 of 11 devices with the command on the Harmony 350
- *   compiles; the service's maps put it on a `Teletext` key the Harmony 350 does not have.
+ *   compiles; the service's maps put it on a `Teletext` key the Harmony 350 does not have. The European Harmony 300
+ *   has that key, scan 11, and binds the device's own Teletext there, 3 of 3 devices with one, `SKIN_HARD_KEYS`.
+ * * **Scan 16**, the 350's DVR key and the 300's List, binds a device's own DVR, 4 of 4 devices with one, or its List
+ *   where it has no DVR, 2 of 3; another owner's LG television binds nothing there, `NO_SCREEN_HARD_KEYS`.
  * * **The ten digit copies** are stored for some device types and not others, 25 of 25 devices of the six
  *   current compiles agreeing, `DIGIT_COPIES_BY_TYPE`; the Harmony 300's first configuration, from a 2011 generation
  *   of the compiler, is left out of the per type counts, as its one block records are of another shape.
@@ -80,7 +83,16 @@ import {
   volumeSource,
 } from '../../../src/build.ts';
 import { bytes, stateVariables, taggedList } from '../../../src/internal.ts';
-import { DEVICE_KEYS, FAVOURITE_FIVE, INPUT_KEY, POWER_RESETS, START_UP_SELECT_ENTRY, VOLUME_SCANS } from '../../../src/families/harmony-300-350/keys.ts';
+import {
+  DEVICE_KEYS,
+  FAVOURITE_FIVE,
+  INPUT_KEY,
+  NO_SCREEN_HARD_KEYS,
+  POWER_RESETS,
+  SKIN_HARD_KEYS,
+  START_UP_SELECT_ENTRY,
+  VOLUME_SCANS,
+} from '../../../src/families/harmony-300-350/keys.ts';
 import { SILENT_WRITE } from '../../../src/container/actions.ts';
 import { withoutStartUpSelect, withStartUpSelect } from '../../../src/families/harmony-300-350/devices.ts';
 import { IDENTIFIED, onceWithoutLeadIn, recordKey } from './noscreenparts.ts';
@@ -415,6 +427,44 @@ test('Teletext is stored with a send list nothing calls for every device with th
       'programmed KPN': '1 idle', 'programmed TV': '1 idle', 'three KPN': '1 idle', 'three TV': '1 idle',
       'factory TV': '2 idle', 'factory Delta': '1 idle',
       'h300programmed KPN': '0 not idle', 'h300programmed Panasonic TV': '1 not idle',
+    });
+  });
+
+test('the European Harmony 300\'s Teletext key binds the device\'s own Teletext on 3 of 3 devices with one, and scan 16 its DVR on 4 of 4 and else its List on 2 of 3',
+  needs, () => {
+    const seen: Record<string, string> = {};
+    for (const [file, c] of Object.entries(compiles())) {
+      const skin = (c.versionWord ?? 0) & 0xff;
+      const keys = [
+        ...(SKIN_HARD_KEYS[skin] ?? []),
+        NO_SCREEN_HARD_KEYS.find((one) => one.scan === 16)!,
+      ];
+      for (const one of accountOf(file, c)) {
+        if (one.group === undefined) continue;
+        const map = mapOf(c, one.group);
+        for (const key of keys) {
+          const has = key.prefer.find((name) => one.commands.includes(name));
+          const sent = groupsSent(c, map, PRESS | key.scan).join(',');
+          const state = sent === '' ? 'none' : sent === String(one.group) ? 'own' : `group ${sent}`;
+          // Every device with one of the commands, and every binding of the key: a device with neither and the key
+          // unbound agrees and is not listed.
+          if (has === undefined && state === 'none') continue;
+          seen[`${file} ${one.name} ${key.scan}`] = `${has ?? '-'} ${state}`;
+        }
+      }
+    }
+    // Scan 11 is asked of the European Harmony 300 alone, skin 79, where it is the Teletext key; on the Harmony 350 it
+    // is a favourite key. All three devices of its two compiles with a Teletext bind their own there; none has only a
+    // TextTv, which the build takes second for a catalogue device naming the same code so. Scan 16: the four KPN boxes
+    // with a DVR and two of the three devices with a List and no DVR bind their own, a television and a set top box;
+    // another owner's LG television binds nothing there, and a Humax recorder with neither command binds a code of its
+    // own there, neither explained by the files.
+    assert.deepEqual(seen, {
+      'setup KPN 16': 'DVR own', 'programmed KPN 16': 'DVR own', 'three KPN 16': 'DVR own', 'h300programmed KPN 16': 'DVR own',
+      'factory TV 16': 'List own', 'h300 Sagem ITAD-83 SD 16': 'List own', 'issue37 LG TV 16': 'List none',
+      'issue37 Humax DVR 16': '- own',
+      'h300programmed KPN 11': 'Teletext own', 'h300programmed Panasonic TV 11': 'Teletext own',
+      'h300 Panasonic TX-29PS11P 11': 'Teletext own',
     });
   });
 

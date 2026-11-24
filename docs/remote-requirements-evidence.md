@@ -534,8 +534,8 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 515**, open, waiting on its family: No family serves the 515, so nothing changes an activity's key binding in a configuration of it.
 * **Harmony 885**, open, waiting on its family: An activity's key map is not composed for the 885.
 * **Harmony 785**, open, waiting on its family: An activity's key map is not composed for the 785.
-* **Harmony 300**, open, waiting on its family: Watch TV ends in the channel device's map, and this family states no maps yet, so the toolkit's setKey answers not built.
-* **Harmony 350**, open, waiting on its family: Watch TV ends in one device's map, and this family states no maps yet, so the toolkit's setKey answers not built.
+* **Harmony 300**, open, waiting on its family: Watch TV ends in the channel device's map and has no map of its own, so an activity's key is not built and the toolkit's setKey answers not built.
+* **Harmony 350**, open, waiting on its family: Watch TV ends in one device's map and has no map of its own, so an activity's key is not built and the toolkit's setKey answers not built.
 * **Harmony Touch**, proven by `packages/config/test/families/harmony-touch/touch-activity-add.test.ts`, "an activity described by its devices composes and reads back: devices in order with their input, steps, its map by the engine's identifier, no finding"; `packages/config/test/families/harmony-touch/touch-setup.test.ts`, "a whole setup composes and reads back: devices from their catalogue record with what the person chose, maps in the ordered form, an activity with the favourites, a channel step and a sequence". Shown on a unit in `packages/bench/test/harmony-touch/touch-activity-runs.test.ts`, `packages/bench/test/harmony-touch/touch-setup-runs.test.ts`, `docs/test-notes/harmony-touch.md`.
 * **Harmony Elite**, open, waiting on its family: No family serves the Elite, so nothing changes what a key does in an activity on it; its keys are not read.
 * **Harmony Hub**, unknown: A hub has no keys of its own; how its setup carries the key maps of a remote paired to it is not read.
@@ -550,8 +550,8 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 515**, open, waiting on its family: No family serves the 515, so nothing changes a device mode map in a configuration of it.
 * **Harmony 885**, open, waiting on its family: Which command each key takes in an 885 device mode is not read, and nothing changes one.
 * **Harmony 785**, open, waiting on its family: Which command each key takes in a 785 device mode is not read, and nothing changes one.
-* **Harmony 300**, open, waiting on its family: A device mode remap ran on the unit, made by a lab script; this family states no maps yet, so the toolkit's setKey answers not built.
-* **Harmony 350**, open, waiting on its family: A device's map comes from the family's table, and this family states no maps yet, so the toolkit's setKey answers not built.
+* **Harmony 300**, open, waiting on a run on a unit: A document gives a device's own key another device's command or nothing on the keys of the European printing, Teletext among them, and the build binds it, held against Logitech's 300 compiles taken over and built again; a device mode remap ran on the unit as a lab script's, and no key a document chose otherwise has been sent to a 300.
+* **Harmony 350**, open, waiting on a run on a unit: A document gives a device's own key another device's command or nothing, and the build binds it, held against Logitech's 350 compiles taken over and built again; no key a document chose otherwise has been sent to a 350.
 * **Harmony Touch**, open, waiting on a run on a unit: A device's own keys are composed and heard, and a key of its map given another device's command is built and read back from the documents, but no device map binding another device's command has been sent to the unit.
 * **Harmony Elite**, open, waiting on its family: No family serves the Elite, so nothing changes what a key does in device mode on it; its keys are not read.
 * **Harmony Hub**, unknown: A hub has no keys of its own; how its setup carries a paired remote's device mode maps is not read.
@@ -566,7 +566,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 515**, open, waiting on its family: No device mode map is composed from the catalogue for the 515.
 * **Harmony 885**, open, waiting on its family: A full device mode map from the catalogue is refused for the 885; only one labelled screen page is composed.
 * **Harmony 785**, open, waiting on its family: Device mode maps are not composed for the 785.
-* **Harmony 300**, open, waiting on its family: Maps follow the 350's key table; Logitech binds Teletext to a key on the 300, and no 300 map was checked whole.
+* **Harmony 300**, open, waiting on its family: Maps follow the 350's key table and bind the 300's Teletext key as Logitech's 300 compiles do; no 300 map was checked whole.
 * **Harmony 350**, open, waiting on its family: Device maps match Logitech's and were heard, except Replay and Advance on the set top box.
 * **Harmony Touch**, open, waiting on its family: keysByName binds keys by exact command name only; nothing lays out a device mode map and screen as Logitech's software would.
 * **Harmony Elite**, open, waiting on its family: Nothing lays out a device mode map for an Elite.

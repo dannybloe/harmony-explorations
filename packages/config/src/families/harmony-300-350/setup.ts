@@ -22,8 +22,13 @@
  *    role, are the setup's, and the composer creates the flag and every input variable it writes, since a
  *    configuration of ours has none to reuse. Where the configuration holds an activity already it is kept, as
  *    before, and the refusals below say when that is not the setup's.
- * 3. **The favourite channels**, `composeNoScreenFavourites`, per device, last, since a channel is a binding in its
+ * 3. **The favourite channels**, `composeNoScreenFavourites`, per device, since a channel is a binding in its
  *    device's map and is sent by that device's digit lists.
+ * 4. **The keys a person chose otherwise in a device's own map**, last, `NO_SCREEN_RECIPE_KEYS`, since a key may send a
+ *    command of any device of the setup and so needs every device composed: the key runs the send list that device's
+ *    composer made for the command, stored for it where no key of its own binds it, `alsoStore`, or loses its entry
+ *    for a key chosen to do nothing. An activity's key is not built, the one activity having no map of its own, and a
+ *    key a favourite channel of the same device is on is refused, `chosenKeyRefusals`.
  *
  * **Which key a device goes on is not in the setup**: Logitech's service chooses it, and `h350-test.json` records
  * its choice in prose only. So the caller states it, `keys`, and `devicePlaces` reads it off a configuration that
@@ -62,7 +67,8 @@ import { type ComposedNoScreenActivity, composeNoScreenActivity, type NoScreenAc
 import { composeNoScreenDevice, keyMaps, PRESS } from './devices.ts';
 import { emptyNoScreenForComposing, withAcknowledgingEntry } from './empty.ts';
 import { type ComposedNoScreenFavourites, composeNoScreenFavourites } from './favourites.ts';
-import { type AccountDevice, DEVICE_KEYS, LONG_PRESS_GROUP_BASE, volumeSource } from './keys.ts';
+import { type AccountDevice, DEVICE_KEYS, FAVOURITE_SCANS, LONG_PRESS_GROUP_BASE, volumeSource } from './keys.ts';
+import { NO_SCREEN_KEYS_BY_SKIN, NO_SCREEN_RECIPE_KEYS } from './recipekeys.ts';
 
 /** Where a device goes: the device key's place, `DEVICE_KEYS`, and which press of it. */
 export interface DevicePlace {
@@ -130,14 +136,21 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
   // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
   // activity switched off or with no device is left out as every build leaves it out, decision 44, `recipeToBuild`.
   const recipe = recipeToBuild(request.recipe, 'composeNoScreenSetup', 'compiled');
-  // A key the recipe chooses otherwise, R31 and R32, is not built on these remotes yet, and a file built without it
-  // would leave the key doing what the builders give it, so the recipe is refused rather than built.
-  const chosen = statedKeys(recipe)[0];
-  if (chosen !== undefined) notBuilt(`composeNoScreenSetup for ${chosen.where}`, chosen.owner === 'device' ? 32 : 31);
+  // A key the recipe chooses otherwise in a device's own map is built, last, `withChosenDeviceKeys`. One in an activity's
+  // map is not built on these remotes, whose activity has no map, R31, nor a press other than the short one, R38 and
+  // R40: a file built without it would leave the key doing what the builders give it, so the recipe is refused.
+  const chosen = statedKeys(recipe);
+  const unbuilt = chosen.find((one) => one.owner === 'activity' || (one.key.press ?? 'short') !== 'short');
+  if (unbuilt !== undefined) {
+    const requirement = unbuilt.owner === 'activity' ? 31 : unbuilt.key.press === 'double' ? 40 : 38;
+    notBuilt(`composeNoScreenSetup for ${unbuilt.where}`, requirement);
+  }
   const skin = (c.versionWord ?? -1) & 0xff;
   if (recipe.model.skin !== undefined && recipe.model.skin !== skin) {
     throw new ComposeError(`the setup is for skin ${recipe.model.skin} and the configuration is skin ${skin}`);
   }
+  const keyRefused = chosenKeyRefusals(recipe, skin)[0];
+  if (keyRefused !== undefined) throw new ComposeError(keyRefused.message);
   const names = recipe.devices.map((one) => one.name);
   if (new Set(names.map(nameOfLabel)).size !== names.length) throw new ComposeError('the setup names a device twice');
 
@@ -206,18 +219,34 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
   };
   for (const name of kept) sendingOf(name);
 
+  // The keys chosen in a device's own map, R32: each command one sends is stored with its device, whose send list the
+  // key is bound to once every device is composed. A device the configuration holds already keeps its own lists, which
+  // nothing here names by command, so a key of it or sending to it is not built rather than guessed.
+  const store = new Map<string, string[]>();
+  for (const one of chosen) {
+    const { action } = one.key;
+    if ('sequence' in action) throw new ComposeError(`${one.where} runs a sequence, and a device has none`);
+    const held = kept.find((name) => name === one.name || ('device' in action && name === action.device));
+    if (held !== undefined) notBuilt(`composeNoScreenSetup for ${one.where}, on the device ${held} the configuration holds`, 32);
+    if ('device' in action) store.set(action.device, [...(store.get(action.device) ?? []), action.command]);
+  }
+
   let current = c;
   const composed: { name: string; group: number; map: number }[] = [];
+  const sendLists = new Map<string, ReadonlyMap<string, number>>();
   for (const name of compositionOrder(missing, kept, keys, volumeFrom)) {
     const { manufacturer, model } = entryOf(recipe.devices.find((one) => one.name === name)!.device);
     const where = keys[name]!;
+    const alsoStore = store.get(name);
     const out = composeNoScreenDevice(current, archive, {
       manufacturer, model, name, place: where.place, press: where.press, volumeFrom: volumeFrom.get(name)!,
       // Whether the setup holds no other device, which decides a television's stored Back, `TELEVISION_STORED_UNBOUND`.
       alone: recipe.devices.length === 1,
       ...sendingOf(name),
+      ...(alsoStore === undefined ? {} : { alsoStore }),
     });
     composed.push({ name, group: out.group, map: out.map });
+    sendLists.set(name, out.sendLists);
     current = parse(out.bytes);
   }
 
@@ -239,6 +268,17 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
     });
     favourites.push(out);
     current = parse(out.bytes);
+  }
+
+  // Last, the keys chosen in a device's own map, over whatever a composer bound there: a command of any device of the
+  // setup runs that device's own send list, as a Logitech compile's television runs its receiver's volume, and a key
+  // chosen to do nothing loses its entry, as a key Logitech's map leaves unbound has none.
+  for (const one of chosen) {
+    const { action } = one.key;
+    const owner = composed.find((device) => device.name === one.name)!;
+    const list = 'device' in action ? sendLists.get(action.device)?.get(action.command) : undefined;
+    if ('device' in action && list === undefined) throw new ComposeError(`${one.where} sends ${action.device}'s ${action.command}, which was not stored`);
+    current = parse(NO_SCREEN_RECIPE_KEYS.bindDeviceModeKey(current, owner.group, one.key.key, list));
   }
 
   // A setup with nothing to compose returns a copy, so the caller never holds the input's own bytes.
@@ -286,6 +326,47 @@ export function devicePlaceRefusals(
     if (!short) {
       say(name, `${name} is on the long press of the ${DEVICE_KEYS[where.place]!.place} device key, and no device is on `
         + 'its short press, which a long press needs');
+    }
+  }
+
+  return refused;
+
+}
+
+/**
+ * **The keys chosen in a device's own map that the build cannot bind**, in the words it refuses with before anything is
+ * composed: a key the printing of `skin` does not have, the Harmony 350's fifth favourite on a European Harmony 300 or
+ * its Teletext on a Harmony 350, `NO_SCREEN_KEYS_BY_SKIN`, and a favourite key the device's own favourite channels take,
+ * `FAVOURITE_SCANS`, since one key runs one list. Only the person can settle either, by choosing another key or another
+ * channel's place. A choice in an activity's map, and a press other than the short one, the toolkit's check lists as not
+ * built from the family's keys, `RecipeKeyBuilder.owners`.
+ *
+ * @privateRemarks
+ * R32; R78.
+ */
+export function chosenKeyRefusals(recipe: Recipe, skin: number): BuildRefusal[] {
+
+  const printing = NO_SCREEN_KEYS_BY_SKIN[skin];
+  const refused: BuildRefusal[] = [];
+
+  for (const device of recipe.devices) {
+    const channels = recipe.favourites?.find((one) => one.device === device.name)?.channels.length ?? 0;
+    const taken = new Set((FAVOURITE_SCANS[skin] ?? []).slice(0, channels));
+    for (const key of device.keys ?? []) {
+      const scan = printing?.find((one) => one.key === key.key)?.scan;
+      if (scan === undefined) {
+        refused.push({
+          owner: { device: device.name },
+          code: 'not-on-this-model',
+          message: `${device.name}'s own map chooses what the ${key.key} key does, and a Harmony 300 or 350 of skin ${skin} has no ${key.key} key its maps bind`,
+        });
+      } else if (taken.has(scan)) {
+        refused.push({
+          owner: { device: device.name },
+          code: 'invalid',
+          message: `${device.name}'s own map chooses what the ${key.key} key does, and one of its favourite channels is on that key`,
+        });
+      }
     }
   }
 

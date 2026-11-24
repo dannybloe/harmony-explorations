@@ -1314,8 +1314,9 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * The keys a recipe chooses otherwise, `RecipeKey`, built for this family: which keys a
    * recipe may name, by Logitech's word for each, and how a device mode's own map is rebound. Absent where the family builds none yet, and then a
    * recipe stating a key is refused rather than built without it, since an ignored choice gives a file the remote
-   * accepts and a key that does something else. The Harmony One has it, `families/harmony-one/recipekeys.ts`, and the
-   * Harmony 600, 650 and 700, `families/harmony-600-650-700/recipekeys.ts`.
+   * accepts and a key that does something else. The Harmony One has it, `families/harmony-one/recipekeys.ts`, the
+   * Harmony 600, 650 and 700, `families/harmony-600-650-700/recipekeys.ts`, and the Harmony 300 and 350 for a device's
+   * own map alone, `families/harmony-300-350/recipekeys.ts`.
    */
   readonly recipeKeys?: RecipeKeyBuilder;
   /**
@@ -1532,9 +1533,25 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * selects no map. **Absent on a family whose device mode is a mode record**, which the inventory's readers find,
    * `deviceModeMaps`. A key's `command` is the command the family's build lays on that key of this device where it is
    * not the one `deviceModeKeys` gives every device there: the Input key of the device on the TV key, whose input
-   * command every other map borrows.
+   * command every other map borrows, and a key only one printing of the family has, the European Harmony 300's Teletext.
+   * A key is `routed` where the family's build fills it from the map of a device it chooses by the devices' types, the
+   * volume keys, so that it lays no command of this device there by name.
    */
-  deviceOwnKeys?(c: Container, group: number): readonly { readonly scan: number; readonly list: number; readonly command?: string }[] | undefined;
+  deviceOwnKeys?(c: Container, group: number): readonly {
+    readonly scan: number;
+    readonly list: number;
+    readonly command?: string;
+    readonly routed?: true;
+  }[] | undefined;
+  /**
+   * **The keys the family's build may bind by itself in the own map of a device with `commands`**, by scan, on the
+   * printing of `skin`, beside `deviceOwnKeys` on the family that states it: a key of these a configuration's map leaves
+   * unbound does nothing on the remote and a build may bind it, so a takeover of a model whose keys cannot be asked for
+   * states it as doing nothing. A key the build fills from another device, or by a device's type, is among them
+   * whatever the commands, since which it is depends on the whole document. The keys every device's map binds, its
+   * power key, are not.
+   */
+  deviceModeScans?(skin: number, commands: readonly string[]): readonly number[];
   /** A device's own screen: its page or pages, `composeDeviceScreen`. */
   composeDeviceScreen(c: Container, label: string, rows: readonly ComposeRow[], options: WithChoices<ComposeScreenOptions, Choices>): ComposedScreen;
   /**
@@ -2760,8 +2777,18 @@ interface RecipeKeyBuilder {
    * key away.
    */
   readonly keys: readonly string[];
-  /** The scan code the key of that word reports on this family's remotes, or undefined for a word not in `keys`. */
-  scanOf(key: string): number | undefined;
+  /**
+   * The scan code the key of that word reports on this family's remotes, or undefined for a word not in `keys`. Where
+   * the family's printings put a word on other scans, the Harmony 300's and 350's favourite keys, `skin` says which
+   * printing; without it the answer is the scan every printing agrees on, and undefined where they do not.
+   */
+  scanOf(key: string, skin?: number): number | undefined;
+  /**
+   * **Whose maps a choice is built in, where the family builds a device's own alone**: `device` on the Harmony 300 and
+   * 350, whose activity has no map of its own, so an activity's key is not built there. Absent where the family
+   * builds a choice in a device's map and an activity's alike.
+   */
+  readonly owners?: 'device';
   /**
    * The configuration with device mode's own map for the device of `group` binding the press of the key named `key`
    * to `list`, or to nothing where `list` is undefined; its bytes. Refuses a word not in `keys`, a device with no

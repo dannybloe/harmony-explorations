@@ -276,9 +276,11 @@ test('the 650\'s setup on the 350 leaves its one screen, four activities and its
 
 });
 
-test('the Touch\'s setup on the 350 leaves twelve things, each once: keys, a screen it opens on, a screen and four activities', () => {
+test('the Touch\'s setup on the 350 leaves nine things, each once: three held keys, a screen it opens on, a screen and four activities', () => {
 
   const moved = moveToModel(reference('touch-test'), H350);
+  // A device's own short press is built on the 350, so the Touch's Info, Red and Exit keys come across; a held press is
+  // built on no compiled family, R38, and an activity's key is not built on the 350, whose activity has no map, R31.
   const notBuilt = (
     owner: { readonly device: string } | { readonly activity: string },
     key: string,
@@ -290,16 +292,15 @@ test('the Touch\'s setup on the 350 leaves twelve things, each once: keys, a scr
     key,
     press,
     reason: 'not-built',
-    message: `recipe.setKey for the Harmony 350 is in the contract and not built yet, requirement R${requirement}`,
+    message: requirement === 38
+      ? 'recipe.setKey for a held press is in the contract and not built yet, requirement R38'
+      : `recipe.setKey for the Harmony 350 is in the contract and not built yet, requirement R${requirement}`,
     requirement,
   });
 
   assert.deepEqual(moved.left, [
-    notBuilt({ device: 'd1' }, 'Menu', 'held', 32),
-    notBuilt({ device: 'd2' }, 'Info', 'short', 32),
-    notBuilt({ device: 'd2' }, 'Info', 'held', 32),
-    notBuilt({ device: 'd2' }, 'Red', 'short', 32),
-    notBuilt({ device: 'd6' }, 'Exit', 'short', 32),
+    notBuilt({ device: 'd1' }, 'Menu', 'held', 38),
+    notBuilt({ device: 'd2' }, 'Info', 'held', 38),
     {
       left: 'activity-part',
       activity: 'a1',
@@ -314,8 +315,8 @@ test('the Touch\'s setup on the 350 leaves twelve things, each once: keys, a scr
     pastThe350('a4'),
     pastThe350('a5'),
   ]);
-  assert.deepEqual(kinds(moved.left), { key: 6, 'activity-part': 1, screen: 1, activity: 4 });
-  assert.equal(new Set(moved.left.map((one) => JSON.stringify(one))).size, 12, 'each said once');
+  assert.deepEqual(kinds(moved.left), { key: 3, 'activity-part': 1, screen: 1, activity: 4 });
+  assert.equal(new Set(moved.left.map((one) => JSON.stringify(one))).size, 9, 'each said once');
   assert.equal(moved.document.devices.length, 7);
   assert.deepEqual(moved.document.activities.map((one) => one.name), ['Watch TV']);
 

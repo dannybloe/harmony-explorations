@@ -89,9 +89,10 @@ long press. The same document built for each model differs only where the Europe
 channels go on the four keys printed 1 to 4, the third on the key the 350 has as its fifth favourite, since the 350's
 third is the 300's Teletext key, and a fifth channel is refused. A television's Home or Internet, which the 350 puts on
 its fifth favourite key, is stored with nothing calling it, as Logitech's compiles for a 300 store it. And the skin
-differs. Every record, action list, transition, timer and sender is the same[^t-noscreen-from-nothing-c]. What a
-300 build of ours still leaves out is the Teletext key's own binding, which Logitech's compiles for a 300
-give[^t-noscreen-attribution].
+differs. Every record, action list, transition, timer and sender is the same[^t-noscreen-from-nothing-c]. The 300's
+Teletext key takes a device's own Teletext, as Logitech's compiles for a 300 bind it on all three of their devices
+with one[^t-noscreen-routing-c]; this page said a 300 build of ours left that binding out<!--superseded--> until it was
+built[^t-noscreen-attribution].
 
 **Why it is needed.** The two applications are one program but for one routine, [firmware.md](firmware.md#the-two-models-images-compared).
 A send from an infrared group above 3 gets a send kind of `0xFF`. The 350's build keeps two bits of it, so every
@@ -191,4 +192,5 @@ bootloaders and safe mode images are different builds, [firmware.md](firmware.md
 [^t-noscreen-acknowledging-c]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenacknowledging.test.ts)
 [^t-noscreen-from-nothing-c]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenfromnothing.test.ts)
 [^t-noscreen-attribution]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenattribution.test.ts)
+[^t-noscreen-routing-c]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenrouting.test.ts)
 [^t-long-press]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_long_press.py)

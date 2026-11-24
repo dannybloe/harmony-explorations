@@ -4639,10 +4639,12 @@ interface TakeoverKey {
   readonly key?: string;
   /**
    * **The command a build lays on the key in device mode**, the first its remote's family's device map takes there,
-   * `Family.deviceModeKeys`: what a code kept off this key is named where the key has no word, so that a build lays it
-   * on the same key again. On a Harmony 300 or 350, whose family names no keys, it is how a kept device's map comes
-   * back. A key of a device's own map only, `TakeoverDevice.keys`; undefined on an activity's key, where no family
-   * serves the remote, or where its device map takes no command at this scan.
+   * `Family.deviceModeKeys`: what a code kept off this key is named where the key has no word, or where the keys a
+   * build gives cannot be asked of a document, so that a build lays it on the same key again. On a Harmony 300 or 350,
+   * whose keys cannot be asked so, it is how a kept device's map comes back. A key of a device's own map only,
+   * `TakeoverDevice.keys`; undefined on an activity's key, where no family serves the remote, where its device map takes
+   * no command at this scan, or where the build fills the key from a device it chooses by the devices' types, a Harmony
+   * 300's or 350's volume keys.
    */
   readonly command?: string;
   /**

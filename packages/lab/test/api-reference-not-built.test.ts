@@ -386,13 +386,14 @@ test('the sites, the names they reach and the table are exactly these, so a chan
     .map((one) => one.shown)
     .sort();
 
-  // 35: the build's three sites among them, the third our record on a model none of whose firmware builds is read
+  // 36: the build's three sites among them, the third our record on a model none of whose firmware builds is read
   // for one, the four that refuse how a command is sent or a code held as pulses on a device kept rather than
   // composed, two per way a setup keeps one, the one that refuses a device's own screen stated on a device the setup
   // keeps from the configuration it is composed onto, the one that refuses a person's power or inputs on such a
-  // device, and the composer's of an activity's extra steps on a family that places none, or a step tuning a channel
-  // or running a sequence it cannot.
-  assert.equal(sites.length, 35);
+  // device, the one that refuses a key chosen in such a device's map or sending to it on the Harmony 300 and 350, and
+  // the composer's of an activity's extra steps on a family that places none, or a step tuning a channel or running a
+  // sequence it cannot.
+  assert.equal(sites.length, 36);
   assert.deepEqual(direct, [
     'recipe.favourites', 'recipe.setActivity', 'recipe.setFavourites', 'recipe.setKey',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',

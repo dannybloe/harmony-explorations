@@ -371,16 +371,17 @@ test('control: the refusal check fails on a recipe whose choice is one the build
     (error: unknown) => error instanceof assert.AssertionError);
 });
 
-test('every family that builds no key choice answers not built for a recipe stating one, through the one build and through its own route', () => {
+test('every family that builds no key choice of an owner answers not built for a recipe stating one, through the one build and through its own route', () => {
   const key = [{ key: 'VolumeUp', action: { nothing: true } }];
   for (const name of ['h350-test']) {
     const json = recipeJson(name);
-    const first = (json.devices as Json[])[0] as Json;
+    const first = (json.activities as Json[])[0] as Json;
     first.keys = key;
-    // A device's key choice is R32, and the one build names the family and the place.
+    // The Harmony 300 and 350's family builds a device's key and no activity's, whose activity has no map: an
+    // activity's key choice is R31, and the one build names the family and the place.
     assert.throws(() => buildFromRecipe(json, { builtAt: BUILT_AT, account: {} as never }),
-      (error: unknown) => error instanceof NotBuiltError && error.requirement === 32
-        && error.contract === `buildFromRecipe for the device ${first.name}'s VolumeUp key on ${chooseByModel(json.model).family.name}`,
+      (error: unknown) => error instanceof NotBuiltError && error.requirement === 31
+        && error.contract === `buildFromRecipe for the activity ${first.name}'s VolumeUp key on ${chooseByModel(json.model).family.name}`,
       name);
   }
   // The control: the Harmony Touch builds a key choice its places take, decision 43, so the one build goes past the
@@ -389,10 +390,10 @@ test('every family that builds no key choice answers not built for a recipe stat
   ((touchKeyed.devices as Json[])[0] as Json).keys = key;
   assert.throws(() => buildFromRecipe(touchKeyed, { builtAt: BUILT_AT }), /no account was given/);
   // The family's own route, which a script may take without the one build.
-  const h350 = readRecipe({ ...recipeJson('h350-test'), devices: (recipeJson('h350-test').devices as Json[]).map((one, k) => (k === 0 ? { ...one, keys: key } : one)) });
+  const h350 = readRecipe({ ...recipeJson('h350-test'), activities: (recipeJson('h350-test').activities as Json[]).map((one, k) => (k === 0 ? { ...one, keys: key } : one)) });
   const noScreen = chooseByModel(h350.model);
   assert.throws(() => noScreen.family.kind === 'compiled' && noScreen.family.fromRecipe?.(h350, noScreen.skin, { builtAt: BUILT_AT, archive: carriedCatalogue(h350) as never }),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 32 && /^composeNoScreenSetup for the device /.test(error.contract));
+    (error: unknown) => error instanceof NotBuiltError && error.requirement === 31 && /^composeNoScreenSetup for the activity /.test(error.contract));
   // A Harmony Touch's setup file of the earlier form takes its keys from its own block and refuses the recipe's.
   const touch = JSON.parse(readFileSync(new URL('../harmony-touch/touch-test-earlier-form.json', import.meta.url), 'utf8')) as Json;
   (touch.activities as Json[])[0]!.keys = key;

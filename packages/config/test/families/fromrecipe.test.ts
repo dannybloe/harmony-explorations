@@ -304,14 +304,14 @@ test('a build that says no throws ComposeError, the main entry\'s one refusal cl
 });
 
 test('what is missing answers in one of two classes on every model: a build not built yet, or a source the caller did not give', () => {
-  // Not built: the Harmony 885's family builds nothing from a recipe yet, R4; a key a recipe chooses is not built on
-  // the Harmony 300 and 350, R32 for a device's key; and a held press is built on no compiled family, R38, the Harmony
-  // 650 standing for the families that do build a chosen key.
+  // Not built: the Harmony 885's family builds nothing from a recipe yet, R4; a key a recipe chooses for an activity is
+  // not built on the Harmony 300 and 350, whose activity has no map, R31, where a device's key is; and a held press is
+  // built on no compiled family, R38, the Harmony 650 standing for the families that do build a chosen key.
   assert.throws(() => buildFromRecipe(empty('Harmony 885', 17), { builtAt: BUILT_AT }),
     (error: unknown) => error instanceof NotBuiltError && error.requirement === 4 && error.contract === 'buildFromRecipe for the Harmony 880 and 885');
-  for (const [name, press, requirement] of [['h650-test', 'held', 38], ['h350-test', 'short', 32]] as const) {
-    const keyed = JSON.parse(readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8')) as { devices: { keys?: unknown }[] };
-    keyed.devices[0]!.keys = [{ key: 'VolumeUp', press, action: { nothing: true } }];
+  for (const [name, owner, press, requirement] of [['h650-test', 'devices', 'held', 38], ['h350-test', 'activities', 'short', 31]] as const) {
+    const keyed = JSON.parse(readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8')) as Record<typeof owner, { keys?: unknown }[]>;
+    keyed[owner][0]!.keys = [{ key: 'VolumeUp', press, action: { nothing: true } }];
     assert.throws(() => buildFromRecipe(keyed, { builtAt: BUILT_AT }), (error: unknown) => error instanceof NotBuiltError && error.requirement === requirement, name);
   }
   // A missing source: a device that carries no definition, built with no archive, on a model of every kind. The class

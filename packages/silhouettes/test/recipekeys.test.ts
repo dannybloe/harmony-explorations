@@ -22,6 +22,14 @@
  * is one the family offers; the one other key a drawing gives a scan, Help, is drawn as a key of the screen and is in no
  * map this family builds.
  *
+ * **And for the Harmony 300 and 350**, one family and two printings, whose words are turned into scans on the printing
+ * a configuration states, so each drawing is compared with the words the family gives its skin. The Harmony 350, skin
+ * 104: of 49 words, 48 name the key the drawing carries at the same scan, and the 49th, `Dvr`, is a key the drawing
+ * names and carries no scan for, since no press has decided it; its scan, 16, rests on configurations and is argued in
+ * the family's table, `families/harmony-300-350/recipekeys.ts`. The European Harmony 300, skin 79: all 44 words at the
+ * drawing's own scan. On both, the keypad keys the drawing gives a scan and the family offers no word for are the four
+ * device keys and Watch TV, which the key table binds and no device's map. The US Harmony 300, skin 78, has no word.
+ *
  * **Control**: the same comparison over the family's words with two scans swapped, and with one word misspelt, finds
  * each.
  */
@@ -30,7 +38,7 @@ import { test } from 'node:test';
 
 import { chooseByModel } from '@freeharmony-sdk/config';
 
-import { H600, H650, H700, ONE, keyOf, keyOfScan } from '../src/index.ts';
+import { H300EU, H350, H600, H650, H700, ONE, keyOf, keyOfScan } from '../src/index.ts';
 import type { Model } from '../src/types.ts';
 
 /** How a family's words for its keys stand against a model's drawing. */
@@ -122,6 +130,61 @@ test('the Harmony 600, 650 and 700 family\'s 41 words for its keys are each draw
     assert.equal(scanOf('Enter'), 54, name);
     assert.equal(keyOfScan(model, 54), undefined, name);
   }
+});
+
+/** A family's words on one printing, and the scan of each there, from the codec's main entry. */
+function printingKeys(
+  name: string,
+  skin: number,
+): { readonly words: readonly string[]; readonly scanOf: (word: string) => number | undefined } {
+
+  const { family } = chooseByModel({ name, skin });
+  assert.ok(family.kind === 'compiled' && family.recipeKeys !== undefined, `the ${name}'s family builds key choices`);
+  const builder = family.recipeKeys;
+  const words = builder.keys.filter((word) => builder.scanOf(word, skin) !== undefined);
+
+  return { words, scanOf: (word) => builder.scanOf(word, skin) };
+
+}
+
+test('the Harmony 300 and 350 family\'s words are each printing\'s drawing\'s: 48 of 49 at the Harmony 350\'s own scans with DVR on a key it carries no scan for, all 44 at the European Harmony 300\'s', () => {
+
+  const deviceKeys = (model: Model): string[] => model.keys
+    .filter((key) => key.kind === 'keypad' && key.scan !== undefined && [1, 4, 5, 6, 7].includes(key.scan))
+    .map((key) => key.name);
+
+  const h350 = printingKeys('Harmony 350', 104);
+  assert.equal(h350.words.length, 49);
+  const on350 = compare(H350, h350.words, h350.scanOf);
+  assert.equal(on350.sameScan.length, 48);
+  assert.deepEqual(on350.drawnWithoutScan, ['Dvr']);
+  assert.deepEqual(on350.notDrawn, []);
+  assert.deepEqual(on350.differs, []);
+  assert.deepEqual([...on350.notOffered].sort(), deviceKeys(H350).sort());
+  assert.equal(on350.notOffered.length, 5);
+  assert.equal(h350.scanOf('Dvr'), 16);
+  assert.equal(keyOfScan(H350, 16), undefined);
+
+  const h300 = printingKeys('Harmony 300', 79);
+  assert.equal(h300.words.length, 44);
+  const on300 = compare(H300EU, h300.words, h300.scanOf);
+  assert.equal(on300.sameScan.length, 44);
+  assert.deepEqual(on300.drawnWithoutScan, []);
+  assert.deepEqual(on300.notDrawn, []);
+  assert.deepEqual(on300.differs, []);
+  assert.deepEqual([...on300.notOffered].sort(), deviceKeys(H300EU).sort());
+  assert.equal(on300.notOffered.length, 5);
+
+  // The three keys the printings put on one scan under different words, each turned into its scan by the skin.
+  assert.deepEqual([h350.scanOf('Favorite5'), h300.scanOf('Favorite3'), h350.scanOf('Favorite3'), h300.scanOf('Teletext')], [2, 2, 11, 11]);
+  assert.deepEqual([h300.scanOf('List'), h300.scanOf('Dvr'), h350.scanOf('Teletext')], [16, undefined, undefined]);
+
+  // The US printing, skin 78, has no word: none of its keys has been pressed.
+  const { family } = chooseByModel({ name: 'Harmony 350', skin: 104 });
+  assert.ok(family.kind === 'compiled' && family.recipeKeys !== undefined);
+  const builder = family.recipeKeys;
+  assert.deepEqual(builder.keys.filter((word) => builder.scanOf(word, 78) !== undefined), []);
+
 });
 
 test('control: the comparison finds two words swapped between scans, and a word the drawing does not carry', () => {

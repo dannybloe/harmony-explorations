@@ -364,7 +364,7 @@ test('Logitech\'s compile of a Harmony 600 taken over: a key it leaves doing not
 
 const H350 = { name: 'Harmony 350', skin: 104 } as const;
 
-test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on its key, its own map read, every code named by the key it sits on and a code two keys send under both, and built and taken over again the keys of every device\'s map send the same but for two kinds the document cannot state', skipUnless('h350_programmed_config'), () => {
+test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on its key, its own map read, every code named by the key it sits on and a code two keys send named once and stated on the second, and built and taken over again the keys of every device\'s map send the same', skipUnless('h350_programmed_config'), () => {
 
   const { finished, document, before, after, deviceMode } = keptAndBuilt('h350_programmed_config', H350);
 
@@ -379,14 +379,16 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on
     { place: 0, press: 'short' }, { place: 1, press: 'short' }, { place: 2, press: 'short' },
   ]);
   // The family stores a code only where a key binds it, so of each device's distinct codes the build holds those its map
-  // sends and no other.
+  // sends and no other: the television's fifth favourite key among them, which the document states.
   assert.deepEqual([...before.codes].map(([name, codes]) => {
     const again = after.codes.get(name) ?? new Set<string>();
     return [codes.size, again.size, [...again].every((one) => codes.has(one))];
-  }), [[51, 39, true], [45, 32, true], [45, 35, true]]);
+  }), [[51, 40, true], [45, 32, true], [45, 35, true]]);
 
-  // The box's Play and Pause keys send one code, which is named once and given again under the second key's command,
-  // so the build lays it on both, the one code two commands of the document hold.
+  // The box's Play and Pause keys send one code, which is named once, by the command the build lays on the Pause key,
+  // and the Play key is stated sending it, so no code is held under two commands of the document. Each other key the
+  // document states is one the build would lay otherwise by name: the television's volume and mute on all three maps,
+  // routed by the devices' types, and the television's fifth favourite key, laid for a television type alone.
   const sharing = document.devices.map((device) => {
     const byCode = new Map<string, string[]>();
     for (const [name, command] of Object.entries(device.commands ?? {})) {
@@ -395,19 +397,28 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on
     }
     return [...byCode.values()].filter((names) => names.length > 1);
   });
-  assert.deepEqual(sharing, [[], [['Pause', 'Play']], []]);
+  assert.deepEqual(sharing, [[], [], []]);
+  const volume = (device: string) => ['VolumeMute', 'VolumeUp', 'VolumeDown'].map((key) => [key, { device, command: key }]);
+  const stated = document.devices.map((one) => (one.keys ?? []).map((key) => [key.key, key.action]));
+  assert.deepEqual(stated, [
+    [volume('TV')[0], ['Favorite5', { device: 'TV', command: 'Favorite5' }], volume('TV')[1], volume('TV')[2]],
+    [volume('TV')[0], ['Play', { device: 'KPN', command: 'Pause' }], volume('TV')[1], volume('TV')[2]],
+    volume('TV'),
+  ]);
 
-  // A device's map is its device mode on this remote. What differs is what the document cannot state, since a build's
-  // keys cannot be asked for on this family: the television's volume and mute on the box's and the games console's
-  // maps, which a build routes by the devices' types and a device kept on its own codes has none; and the fifth
-  // favourite key of the television, which the family lays a command on for a television alone.
-  assert.deepEqual(deviceModeSame(deviceMode), { keys: 110, keysSame: 103, entries: 0, entriesSame: 0 });
+  // A device's map is its device mode on this remote. A build's keys cannot be asked for on this family, so the document
+  // states each key the build would lay otherwise by name: the television's volume and mute on every map, which a build
+  // routes by the devices' types and a device kept on its own codes has none of; and the fifth favourite key of the
+  // television, which the family lays a command on for a television alone. Every key sends the same; seven did not
+  // until the document could state them.
+  assert.deepEqual(deviceModeSame(deviceMode), { keys: 110, keysSame: 110, entries: 0, entriesSame: 0 });
 
   // The control: taken over without the command each key takes in device mode, a code is named by its role or its
-  // place alone, the build lays none of them on a key, and since the family stores only what a key binds, it is left
-  // with no command for the power key to send and refuses.
+  // place alone, the build lays none of them on a key by name, and so the document states nearly every key of every
+  // map, 109 where it stated 11, and every key still sends the same. Naming a code by the command the build lays on its
+  // key is what leaves the document stating only what differs.
   const family = chooseByModel(H350).family;
-  assert.throws(() => keptAndBuilt('h350_programmed_config', H350, {
+  const control = keptAndBuilt('h350_programmed_config', H350, {
     takenOverIn: (run) => {
       const kept = Reflect.get(family, 'deviceModeKeys');
       assert.ok(Reflect.set(family, 'deviceModeKeys', []), 'the family lets its device map\'s keys be replaced');
@@ -417,18 +428,22 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on
         Reflect.set(family, 'deviceModeKeys', kept);
       }
     },
-  }), /command 0 cannot toggle the power: there is no such command/);
+  });
+  assert.deepEqual(control.document.devices.map((one) => one.keys?.length ?? 0), [38, 35, 36]);
+  assert.deepEqual(deviceModeSame(control.deviceMode), { keys: 110, keysSame: 110, entries: 0, entriesSame: 0 });
 
 });
 
 /**
  * **The Input key of the device on the TV key**, which every other device's map borrows on this family: the family names
  * the code the TV mode device's own Input key sends by the command its build lays there, `Family.deviceOwnKeys`, so the
- * build lays it on that device's map again and every other map borrows it. On this compile the television sends a code
- * of its own on the Input key and the other two devices' maps send that code. The control: taken over with the family
- * naming no command on the key, the code is named by its place, laid on no key, and all three Input keys are missing
- * after the build. What still differs is the volume and mute one other map borrows from the television, three keys,
- * which a build routes by the devices' types.
+ * build lays it on that device's map again and every other map borrows it, and the document states the television's
+ * own Input key not at all and the other two maps' as sending the television's `InputNext`. On this compile the
+ * television sends a code of its own on the Input key and the other two devices' maps send that code. The control:
+ * taken over with the family naming no command on the key, the code is named by its place, and the document has to
+ * state the television's own Input key too, as sending that code, so the three Input keys still come back. The volume
+ * and mute one other map borrows from the television, three keys, which a build routes by the devices' types, are
+ * stated in the document as that map's, so every key sends the same.
  */
 /** The Input key's scan on the Harmony 300 and 350, `reference/remotes/harmony-350/keys.md`. */
 const INPUT_SCAN = 35;
@@ -441,7 +456,7 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: the Input key 
   const { document, deviceMode } = keptAndBuilt('h350_config', H350);
   assert.ok(document.devices[0]!.commands?.['InputNext'] !== undefined, 'the television\'s Input code is named InputNext');
   assert.deepEqual(input(deviceMode), [[true, true, true], [true, true, true]]);
-  assert.deepEqual(deviceModeSame(deviceMode), { keys: 111, keysSame: 108, entries: 0, entriesSame: 0 });
+  assert.deepEqual(deviceModeSame(deviceMode), { keys: 111, keysSame: 111, entries: 0, entriesSame: 0 });
 
   // The control: the family's own maps read with no command named on any key.
   const family = chooseByModel(H350).family;
@@ -457,7 +472,10 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: the Input key 
       }
     },
   });
-  assert.deepEqual(input(control.deviceMode), [[true, true, true], [false, false, false]]);
+  const inputKeys = (one: Recipe) => one.devices.map((device) => (device.keys ?? []).filter((key) => key.key === 'Input').map((key) => key.action));
+  assert.deepEqual(inputKeys(document), [[], [{ device: 'TV', command: 'InputNext' }], [{ device: 'TV', command: 'InputNext' }]]);
+  assert.deepEqual(inputKeys(control.document), [[{ device: 'TV', command: 'Input' }], [{ device: 'TV', command: 'Input' }], [{ device: 'TV', command: 'Input' }]]);
+  assert.deepEqual(input(control.deviceMode), [[true, true, true], [true, true, true]]);
 
 });
 

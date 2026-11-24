@@ -537,11 +537,12 @@ test('the test setup builds for the Harmony 300\'s own skin as for the 350, ever
     assert.deepEqual(startUp(ours), startUp(theirs));
     assert.deepEqual(senders(ours), senders(theirs));
 
-    // What differs is four bindings of three maps, scan 2 (tag 0x82) and scan 11 (0x8b): the televisions' Home and
-    // Internet, which the 350 binds on its fifth favourite key, are bound on no key and their lists called by nothing,
-    // and the third favourite channel goes on the key printed 3, scan 2, where the 350's third is scan 11, the 300's
-    // Teletext key. Two entries fewer, four bytes each.
-    assert.deepEqual(mapDifferences(theirs, ours), { LG_TV: ['82'], Plasma: ['82'], KPN: ['82+', '8b'] });
+    // What differs is five bindings of three maps, scan 2 (tag 0x82) and scan 11 (0x8b): the televisions' Home and
+    // Internet, which the 350 binds on its fifth favourite key, are bound on no key and their lists called by nothing;
+    // the third favourite channel goes on the key printed 3, scan 2, where the 350's third is scan 11; and scan 11 is
+    // the 300's Teletext key, which takes the Teletext of the two devices with one, the plasma and the KPN, whose list
+    // the 350 stores and calls from nothing, `SKIN_HARD_KEYS`. Three entries each, so the two files are one length.
+    assert.deepEqual(mapDifferences(theirs, ours), { LG_TV: ['82'], Plasma: ['82', '8b+'], KPN: ['82+', '8b~'] });
     assert.equal(maps(ours)['KPN']!['82'], maps(theirs)['KPN']!['8b']);
-    assert.equal(theirs.blob.length - ours.blob.length, 8);
+    assert.equal(theirs.blob.length - ours.blob.length, 0);
   });

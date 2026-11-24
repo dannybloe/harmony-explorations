@@ -991,6 +991,16 @@ function keyNamesOf(model: RecipeModel, asked: Asked): readonly string[] | undef
   return family.kind === 'compiled' ? family.recipeKeys?.keys : undefined;
 }
 
+/**
+ * Whether the builder of a model whose family has no maps takes a choice in an owner of `kind`'s map: both kinds unless
+ * it says a device's own alone, `RecipeKeyBuilder.owners`, as the Harmony 300's and 350's does, whose activity has no map.
+ */
+function keyOwnerBuilt(model: RecipeModel, kind: 'device' | 'activity', asked: Asked): boolean {
+  const { family } = servedBy(model, asked);
+  const owners = family.kind === 'compiled' ? family.recipeKeys?.owners : undefined;
+  return owners === undefined || owners === kind;
+}
+
 /** The maps of a document's model, decision 43, as `mapsOfModel` gives them: undefined where its family states none yet. */
 function mapsOf(model: RecipeModel, asked: Asked): ModelMaps | undefined {
   servedBy(model, asked);
@@ -3291,7 +3301,9 @@ export function setSequence(document: Recipe, sequence: SequenceId, changes: Par
  *
  * Not built yet, `NotBuiltError`: a choice on a key `keyNames` lists as not built; every choice on a model whose
  * family has no key maps yet, where `keyNames` answers not built yet as well, but a short press on a key the family's
- * build names; and every choice on a model no family builds for, which `capabilitiesOf` shows by leaving out its
+ * build names, in a map its build binds a choice in: a device's own alone on a Harmony 300 or 350, whose activity has
+ * no map, so a key's word there is one of either printing's and the build holds it to the configuration's; and every
+ * choice on a model no family builds for, which `capabilitiesOf` shows by leaving out its
  * `properties.family`.
  *
  * Giving a press back is judged by none of these, so a document that holds a choice can always be put right. **This
@@ -3321,7 +3333,7 @@ export function setKey(document: Recipe, key: KeyPlace, action: KeyAction | 'def
     if (found === undefined) {
       // A model whose family states no places: the builder's own list of words, where it has one, as before maps.
       const names = keyNamesOf(document.model, asked);
-      if (names === undefined) return notBuilt(`recipe.setKey for the ${model}`, kind === 'device' ? 32 : 31);
+      if (names === undefined || !keyOwnerBuilt(document.model, kind, asked)) return notBuilt(`recipe.setKey for the ${model}`, kind === 'device' ? 32 : 31);
       if (!names.includes(key.key)) throw noSuchKey(model, key.key, place);
       if (press === 'held') return notBuilt('recipe.setKey for a held press', 38);
       if (press === 'double') return notBuilt('recipe.setKey for a double press', 40);
@@ -4397,7 +4409,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
         const at = places?.find((one) => one.key === key.key);
         if (at !== undefined && !at.built) {
           say('error', 'not-on-this-model', place, `${what} chooses what the ${key.key} key does, which nothing builds for a ${model} yet: ${at.why ?? 'the build takes no choice on it'}`);
-        } else if (places === undefined && names === undefined) {
+        } else if (places === undefined && (names === undefined || !keyOwnerBuilt(document.model, kindOf(owner), asked))) {
           say('error', 'not-on-this-model', place, `${what} chooses what the ${key.key} key does, which nothing builds for a ${model} yet`);
         } else if (places === undefined && names?.includes(key.key) === false) {
           noKey(place, what, key.key);

@@ -183,8 +183,10 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
   // `Family.recipeKeys`, and refused by every other before anything is built: a file built without the choice is one
   // the remote accepts and whose key does something else. The Harmony Touch builds every choice its places take, its
   // maps' `resolveMaps`, and refuses one they do not, `touchSetupOfDocument`.
-  const chosen = statedKeys(recipe)[0];
-  if (chosen !== undefined && family.kind === 'compiled' && family.recipeKeys === undefined) {
+  // A family whose builder takes a device's own key alone, the Harmony 300 and 350's, refuses an activity's the same way.
+  const chosen = statedKeys(recipe).find((one) => family.kind === 'compiled'
+    && (family.recipeKeys === undefined || (family.recipeKeys.owners !== undefined && family.recipeKeys.owners !== one.owner)));
+  if (chosen !== undefined) {
     // An activity's key is R31, a device's own R32.
     notBuilt(`buildFromRecipe for ${chosen.where} on ${family.name}`, chosen.owner === 'device' ? 32 : 31);
   }

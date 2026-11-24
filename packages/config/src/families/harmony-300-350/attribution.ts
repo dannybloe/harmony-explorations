@@ -70,13 +70,14 @@ import {
 import { HELD, inCompilerOrder, instructionsAt, PRESS, RELEASE } from './devices.ts';
 import { NO_SCREEN_COUNT_WIDTHS } from './empty.ts';
 import {
-  DEVICE_KEYS, FAVOURITE_FIVE, FAVOURITE_SCANS, INPUT_KEY, KEY_MAP_SLOT, NO_SCREEN_HARD_KEYS, POWER_SCAN, START_UP_SLOT, TIMER_SLOT,
+  DEVICE_KEYS, FAVOURITE_FIVE, FAVOURITE_SCANS, INPUT_KEY, KEY_MAP_SLOT, NO_SCREEN_HARD_KEYS, POWER_SCAN, SKIN_HARD_KEYS, START_UP_SLOT, TIMER_SLOT,
   VOLUME_SCANS,
 } from './keys.ts';
 import {
   channelDigitsList, keyTimerRecords, type ListNames, NO_SCREEN_LIST_KINDS, numberSenderBlock, readChannelDigits, TIMER_RECORD_LENGTH,
 } from './lists.ts';
 import { noScreenMetadataSection } from './metadata.ts';
+import { NO_SCREEN_KEYS_BY_SKIN } from './recipekeys.ts';
 import { NO_SCREEN_STATE_TABLES } from './statetables.ts';
 
 /** The generators a byte can belong to, in the order they mark; the list kinds by the names `lists.ts` gives them. */
@@ -460,12 +461,13 @@ export function noScreenAttributedBytes(c: Container, options: NoScreenAttributi
 
   // The key maps: stored in the compiler's hash order, and each entry a call of a list on a key some composer of the
   // family binds. The key table takes the device keys' three events and Watch TV, its send event entries being the
-  // constants' already; a device's map takes the family's keys, its power, its input, its volume and the model's
-  // favourite keys.
+  // constants' already; a device's map takes the family's keys, its power, its input, its volume, the model's
+  // favourite keys, the printing's own keys and every key of the printing a document may choose otherwise.
   const skin = archAt === undefined ? -1 : c.blob[archAt + 2] ?? -1;
   const deviceScans = new Set([
     ...NO_SCREEN_HARD_KEYS.map((one) => one.scan), POWER_SCAN, INPUT_KEY.scan, ...VOLUME_SCANS,
     ...(FAVOURITE_FIVE[skin]?.scan === undefined ? [] : [FAVOURITE_FIVE[skin]!.scan!]), ...(FAVOURITE_SCANS[skin] ?? []),
+    ...(SKIN_HARD_KEYS[skin] ?? []).map((one) => one.scan), ...(NO_SCREEN_KEYS_BY_SKIN[skin] ?? []).map((one) => one.scan),
   ]);
   const keyTableTags = new Set([
     ...DEVICE_KEYS.flatMap((key) => [PRESS | key.scan, RELEASE | key.scan, HELD | key.scan]), PRESS | WATCH_TV_SCAN,

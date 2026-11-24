@@ -15,7 +15,7 @@ import type { RecipeSources } from '../family.ts';
 import { buildEmptyNoScreenConfiguration } from './empty.ts';
 import { favouriteKeysRefusal } from './favourites.ts';
 import { NO_SCREEN_SENDING, NO_SCREEN_SENDS } from './sends.ts';
-import { buildNoScreenSetup, devicePlaceRefusals, type DevicePlace, watchTvRefusals } from './setup.ts';
+import { buildNoScreenSetup, chosenKeyRefusals, devicePlaceRefusals, type DevicePlace, watchTvRefusals } from './setup.ts';
 
 export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
   // A field of version 2 no compiled family's build reads yet stops this route as every other, decision 43, and an
@@ -36,8 +36,9 @@ export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: Recipe
 /**
  * **What the Harmony 300 and 350's build from `recipe` refuses that only the person can settle**,
  * `Family.buildRefusals`: a device with no device key, the places its key gives the devices, `devicePlaceRefusals`,
- * favourite channels the keypad of `skin` cannot hold, `favouriteKeysRefusal`, and Watch TV with no device or two to
- * end in, `watchTvRefusals`; and a person's count for a command that the composer cannot build on its code,
+ * favourite channels the keypad of `skin` cannot hold, `favouriteKeysRefusal`, Watch TV with no device or two to
+ * end in, `watchTvRefusals`, and a key chosen in a device's own map that the printing lacks or a favourite channel
+ * takes, `chosenKeyRefusals`; and a person's count for a command that the composer cannot build on its code,
  * `commandSendingRefusals`, R89, and a device's power the composer does not take, `devicePowerRefusals`, both judged on
  * `catalogue`'s definitions where given. `recipe` is the one the build reads,
  * the activities that take no part taken out.
@@ -69,6 +70,7 @@ export function noScreenBuildRefusals(recipe: Recipe, skin: number, catalogue?: 
     ...devicePlaceRefusals(recipe.devices.map((device) => device.name), devicePlacesOf(recipe)),
     ...favourites,
     ...watchTvRefusals(recipe),
+    ...chosenKeyRefusals(recipe, skin),
     ...commandSendingRefusals(recipe, catalogue, { buildsSending: NO_SCREEN_SENDING, sends: NO_SCREEN_SENDS }),
     ...devicePowerRefusals(recipe, catalogue),
   ];

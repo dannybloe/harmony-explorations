@@ -450,11 +450,13 @@ test('a key\'s choice is refused for an owner, a device, a command or a sequence
   assert.deepEqual(refused(() => recipe.setKey(document, key, { sequence: 's1' })), ['unknown', { kind: 'sequence', sequence: 's1' }]);
   // A key the model's maps do not bind: the Harmony One's Activities key, which its drawing names and no map binds.
   assert.deepEqual(refused(() => recipe.setKey(document, { ...key, key: 'Activities' }, { nothing: true })), ['unknown', { ...place, key: 'Activities' }]);
-  // A model whose builder takes no key's choice yet, the Harmony 350, refuses by name, with the requirement of the map
-  // asked for, and gives a choice it holds back all the same.
+  // A model whose builder takes a device's own key alone, the Harmony 350, whose activity has no map: a device's key is
+  // written, a word of the family's builder and a command of another device of the document among them, and an
+  // activity's refuses by name, with the requirement of the map asked for; a choice held is given back all the same.
   const other = recipe.open({ ...least(), model: { name: 'Harmony 350' }, devices: [{ name: 'Television', device: 'Sony/KDL-32W705B', keys: [{ key: 'VolumeUp', action: { nothing: true } }] }] });
-  assert.throws(() => recipe.setKey(other, { owner: { device: 'd1' }, key: 'VolumeUp' }, { nothing: true }),
-    (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.setKey for the Harmony 350' && error.requirement === 32);
+  assert.deepEqual(recipe.setKey(other, { owner: { device: 'd1' }, key: 'Favorite5' }, { device: 'd1', command: 'Home' }).document.devices[0]!.keys,
+    [{ key: 'VolumeUp', action: { nothing: true } }, { key: 'Favorite5', action: { device: 'Television', command: 'Home' } }]);
+  assert.deepEqual(refused(() => recipe.setKey(other, { owner: { device: 'd1' }, key: 'Dance' }, { nothing: true })), ['unknown', { kind: 'key', owner: { device: 'd1' }, key: 'Dance' }]);
   assert.throws(() => recipe.setKey(other, { owner: { activity: 'a1' }, key: 'VolumeUp' }, { nothing: true }),
     (error: unknown) => error instanceof NotBuiltError && error.contract === 'recipe.setKey for the Harmony 350' && error.requirement === 31);
   assert.equal('keys' in recipe.setKey(other, { owner: { device: 'd1' }, key: 'VolumeUp' }, 'default').document.devices[0]!, false);

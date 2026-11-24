@@ -60,6 +60,7 @@ import { deviceDriving, type DeviceDriving, type DeviceInputs, type DevicePower,
 import type { CarriedDevice } from '../catalogue/search.ts';
 import type { ActivityRoleName } from '../compose/activityroles.ts';
 import { drivingStated, type StatedDriving } from '../compose/composecatalogue.ts';
+import { deviceModeLayout } from '../compose/devicemode.ts';
 import { ComposeError } from '../support/refusal.ts';
 import { FROM_ANY, FROM_CHANGED, inputPlan, type PlannedVariable } from '../compose/inputs.ts';
 import { buildsStatedInputs, buildsStatedPower, chooseByModel, NoFamilyError } from '../families/registry.ts';
@@ -388,6 +389,7 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
   const taken: { activity: TakeoverActivity; id: ActivityId }[] = [];
 
   let document = create(choices.model);
+  const carriedKeys = deviceKeysCarried(choices.model);
 
   for (const device of takeover.devices) {
 
@@ -414,6 +416,7 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
       new Set(chosen?.definition.commands.map((one) => one.name) ?? []),
       chosen === undefined ? roleNames(device) : new Map(),
       words.get(device.index),
+      carriedKeys !== 'asked',
     );
     const carried = chosen ?? keptDevice(device, name, keptOf);
 
@@ -443,7 +446,7 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
     }
 
     // A code a further key of the device's own map sends too, `sharedKeyCommands`, under that key's command.
-    const aliases = sharedKeyCommands(document, id, device, keptOf, new Set([...added, ...(chosen?.definition.commands.map((one) => one.name) ?? [])]));
+    const aliases = sharedKeyCommands(carriedKeys, device, keptOf, new Set([...added, ...(chosen?.definition.commands.map((one) => one.name) ?? [])]));
     for (const [command, code] of aliases) {
       document = setDeviceCommand(document, id, command, { code: device.stored[code]!.kept! }).document;
     }
@@ -518,7 +521,9 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
     const id = chosenOf.get(device.index)?.id;
     if (id === undefined) continue;
     document = withDeviceScreen(document, device, id, chosenOf, left);
-    document = withDeviceKeys(document, device, id, chosenOf, left);
+    document = carriedKeys === 'stated'
+      ? withDeviceKeysStated(document, device, id, chosenOf, left)
+      : withDeviceKeys(document, device, id, chosenOf, left);
   }
 
   // The screens and the keys last, with every device and activity in place: what a build gives a key or a screen is
@@ -571,19 +576,44 @@ function wordsOfCodes(activities: readonly TakeoverActivity[]): Map<number, Code
 }
 
 /**
- * The word of a key of the device's own map, device mode's, that sends the code at `code` of the device alone, a digit
- * key's by its digit, `DIGIT_KEY`; the first such key in the map's order, and undefined where none does. A key with no
- * word gives the command a build lays on it, `TakeoverKey.command`, so the code goes back on the same key: the one way
- * a Harmony 300's or 350's device map comes back, since its family names no keys.
+ * **How a document of `model` carries a device's own keys**, `withDeviceKeys`: `asked` where the keys a build gives a
+ * device can be asked of the document, `keys`, a model whose family carries maps, and a key is stated where the remote's
+ * differs; `stated` where a key can be stated, `setKey`, and not asked, a model whose family's builder takes a device's
+ * key and carries no maps, the Harmony 300's and 350's; `none` where neither, and then a code kept is laid back on its
+ * key by its name alone, `TakeoverKey.command`.
+ *
+ * @privateRemarks
+ * R32; R77.
  */
-function ownWord(device: TakeoverDevice, code: number): string | undefined {
+type DeviceKeysCarried = 'asked' | 'stated' | 'none';
+
+function deviceKeysCarried(model: RecipeModel): DeviceKeysCarried {
+
+  const { family } = chooseByModel(model);
+
+  if (family.maps !== undefined) return 'asked';
+  if (family.kind === 'compiled' && family.recipeKeys !== undefined) return 'stated';
+
+  return 'none';
+
+}
+
+/**
+ * The word of a key of the device's own map, device mode's, that sends the code at `code` of the device alone, a digit
+ * key's by its digit, `DIGIT_KEY`; the first such key in the map's order, and undefined where none does. **Where the keys
+ * a build gives cannot be asked of the document**, `byCommand`, the command a build lays on the key comes first,
+ * `TakeoverKey.command`, and the key's word only where it has none, so the code goes back on the same key by its name:
+ * the way a Harmony 300's or 350's device map comes back, a key the build lays no command on being stated,
+ * `withDeviceKeys`. Elsewhere the key's word first, and the command where the key has no word.
+ */
+function ownWord(device: TakeoverDevice, code: number, byCommand: boolean): string | undefined {
 
   if (device.keys === 'not-read') return undefined;
 
   for (const key of device.keys) {
     const only = key.steps.length === 1 ? key.steps[0]! : undefined;
     if (only === undefined || 'pause' in only || only.device !== device.index || only.code !== code) continue;
-    const word = key.key ?? key.command;
+    const word = byCommand ? key.command ?? key.key : key.key ?? key.command;
     if (word === undefined) continue;
     return DIGIT_KEY.exec(word)?.[1] ?? word;
   }
@@ -657,6 +687,7 @@ function keptNames(
   taken: ReadonlySet<string>,
   roles: ReadonlyMap<number, string>,
   words: CodeWords | undefined,
+  byCommand: boolean,
 ): Map<number, string> {
 
   // The codes kept by their runs, each set of copies in the order of its first.
@@ -674,7 +705,7 @@ function keptNames(
     const first = <T>(of: (code: number) => T | undefined): T | undefined => codes.map(of).find((one) => one !== undefined);
     // A key's word: one of an activity's map first, and where none sends the code, one of the device's own map, the
     // one map a Harmony 300's or 350's device has.
-    const word = first((code) => words?.keys.get(code)) ?? first((code) => ownWord(device, code));
+    const word = first((code) => words?.keys.get(code)) ?? first((code) => ownWord(device, code, byCommand));
     const label = first((code) => device.stored[code]!.label);
     const drawn = label !== undefined && word !== undefined && mayDraw(label, word) ? word : label;
 
@@ -702,30 +733,22 @@ function keptNames(
 
 /**
  * **A code kept given again under the command of each further key of the device's own map that sends it**, by command
- * name, on a model whose device keys a document cannot state, the Harmony 300 and 350's (R32). There the build lays on
- * each key the command the family's map names for it, `TakeoverKey.command`, so a code two keys send, which `keptNames`
- * names once, would be laid on one of them alone; under each further key's command too, the build lays it on both, the
- * same code from two records where the remote held one. A name the device has already, `taken`, is left as it is.
- * Empty where the model's device keys can be stated, since a key a build gives another is then stated instead,
- * `withDeviceKeys`.
+ * name, on a model whose device keys a document can neither ask nor state, `none`. There the build lays on each key the
+ * command the family's map names for it, `TakeoverKey.command`, so a code two keys send, which `keptNames` names once,
+ * would be laid on one of them alone; under each further key's command too, the build lays it on both, the same code
+ * from two records where the remote held one. A name the device has already, `taken`, is left as it is. Empty where
+ * the model's device keys can be stated, since the further key is then stated sending the one command instead,
+ * `withDeviceKeys`, as the Harmony 300's and 350's are.
  */
 function sharedKeyCommands(
-  document: Recipe,
-  id: DeviceId,
+  carried: DeviceKeysCarried,
   device: TakeoverDevice,
   keptOf: ReadonlyMap<number, string>,
   taken: ReadonlySet<string>,
 ): Map<string, number> {
 
   const out = new Map<string, number>();
-  if (device.keys === 'not-read') return out;
-
-  try {
-    keys(document, { device: id });
-    return out;
-  } catch (error) {
-    if (!(error instanceof NotBuiltError)) throw error;
-  }
+  if (device.keys === 'not-read' || carried !== 'none') return out;
 
   const used = new Set([...taken].map((one) => one.toLowerCase()));
 
@@ -1543,6 +1566,131 @@ function withDeviceKeys(
   const sending = new Set(device.keys.flatMap((key) => (key.key === undefined ? [] : [key.key])));
 
   return withNothingWhereUnbound(out, { device: id }, answers.values(), sending);
+
+}
+
+/**
+ * **A device's own map in device mode, stated where the keys a build gives cannot be asked of the document**, `stated`,
+ * a Harmony 300's or 350's: each key of the remote's map is held against the command the family's build lays on it by
+ * name, the first of the key's in the family's table the device has, `deviceModeLayout`, or the one the takeover names,
+ * `TakeoverKey.command`, which is what a code kept off it is named, `ownWord`; so a key sending that command of its own
+ * device states nothing. A key is stated, `setKey`, where the build would not give it the same:
+ *
+ * * **a command of another device**, a television's volume keys sending the receiver's: the build lays only a device's
+ *   own commands by name, and routes the volume by the devices' types, which a device kept on its own codes has none of;
+ * * **a command of its own on a key the build lays no command on by name**, a television's fifth favourite key, which
+ *   a build fills for a television's type alone; but the power key sending the device's own toggle, which the build's
+ *   power key sends;
+ * * **another command of its own than the one the build lays there by name**, the catalogue device chosen spelling the
+ *   remote's code under another name, its `MenuSelect` on the OK key.
+ *
+ * **And a key the remote's map leaves unbound that a build may bind**, `Family.deviceModeScans` for the device's
+ * commands, is stated as doing nothing on a device a catalogue device was chosen for, whose commands a build lays by
+ * name though the remote never bound them. A device kept on its own codes has no command the remote's map did not send,
+ * so nothing is stated for it.
+ *
+ * A key of a device's map runs one code: a key the remote has run several codes, a favourite channel's digits among
+ * them, is left out and reported, `device-key-left-out`, as is one with no word on the configuration's printing and one
+ * the model's builder refuses.
+ *
+ * @privateRemarks
+ * R32; R83.
+ */
+function withDeviceKeysStated(
+  document: Recipe,
+  device: TakeoverDevice,
+  id: DeviceId,
+  chosenOf: ReadonlyMap<number, Chosen>,
+  left: TakeoverLeft[],
+): Recipe {
+
+  if (device.keys === 'not-read') {
+    left.push({ left: 'device-keys-not-compared', device: device.index });
+    return document;
+  }
+
+  const own = chosenOf.get(device.index)!;
+  const toggles = toggleCommands(own.driving);
+  const { family, skin } = chooseByModel(document.model);
+  const commands = own.chosen.definition.commands.map((one) => one.name);
+  // The command the build lays on each key of the family's table by name, the first of the key's the device has, as the
+  // composers lay it, `deviceModeLayout`; a key outside the table keeps the one the takeover named.
+  const table = family.kind === 'compiled' ? deviceModeLayout(commands, family.deviceModeKeys).keys : new Map<number, string>();
+  let out = document;
+
+  for (const key of device.keys) {
+
+    const leftOut = (): void => {
+      left.push({
+        left: 'device-key-left-out',
+        device: device.index,
+        scan: key.scan,
+        ...(key.key === undefined ? {} : { key: key.key }),
+      });
+    };
+
+    const only = key.steps.length === 1 ? key.steps[0]! : undefined;
+    const target = only === undefined || 'pause' in only || only.device === undefined ? undefined : chosenOf.get(only.device);
+
+    // A key of a device that was left out is said once already, with the device.
+    if (only !== undefined && !('pause' in only) && only.device !== undefined && target === undefined) continue;
+
+    const names = target === undefined || only === undefined || 'pause' in only ? [] : namesOfStep(target, only);
+
+    if (target === undefined || names.length === 0) {
+      leftOut();
+      continue;
+    }
+
+    const self = target.id === id;
+    const command = key.command === undefined ? undefined : table.get(key.scan) ?? key.command;
+    const laid = command !== undefined && names.includes(command);
+    const power = key.command === undefined && names.some((name) => toggles.has(name));
+
+    if (self && (laid || power)) continue;
+
+    if (key.key === undefined) {
+      leftOut();
+      continue;
+    }
+
+    try {
+      out = setKey(out, { owner: { device: id }, key: key.key }, { device: target.id, command: laid ? command : names[0]! }).document;
+    } catch (error) {
+      if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+      leftOut();
+    }
+
+  }
+
+  // The keys the remote leaves doing nothing that a build may bind, on a device of the catalogue, by the word each has
+  // on the printing.
+  if (own.chosen.source === CODE_FROM_A_CONFIGURATION || family.kind !== 'compiled') return out;
+
+  const bound = new Set(device.keys.map((key) => key.scan));
+  const named = family.recipeKeys;
+  const unbound = (family.deviceModeScans?.(skin, commands) ?? []).filter((scan) => !bound.has(scan));
+
+  for (const scan of unbound) {
+    const word = named?.keys.find((one) => named.scanOf(one, skin) === scan);
+    if (word === undefined) continue;
+    try {
+      out = setKey(out, { owner: { device: id }, key: word }, { nothing: true }).document;
+    } catch (error) {
+      if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+    }
+  }
+
+  return out;
+
+}
+
+/** The commands a device's power toggle sends, where it is switched by a toggle: what the build's power key sends. */
+function toggleCommands(driving: DeviceDriving): ReadonlySet<string> {
+
+  if (driving.power?.type !== 'toggle') return new Set();
+
+  return new Set((driving.power.toggle ?? []).flatMap((step) => (step.kind === 'send' ? [step.command] : [])));
 
 }
 

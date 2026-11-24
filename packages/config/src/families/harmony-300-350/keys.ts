@@ -46,6 +46,13 @@ import type { HardKey } from '../../compose/devicemode.ts';
  * above was read. **Scan 3, Power, is not here**: a device's power key sends its power step where
  * the catalogue's power is a toggle and switches its power variable where it is not, `devices.ts`.
  *
+ * **Scan 16 takes a device's `List` where it has no `DVR`**: the key the Harmony 350 prints DVR and the European
+ * Harmony 300 prints List, `reference/remotes/harmony-300/keys.md`. No device of the test setup has a `List`; over the
+ * family's compiles the four devices with a DVR bind it there, and two of the three with a List and no DVR bind that,
+ * a television on a Harmony 350 compile and a set top box on a Harmony 300 one, which a takeover with a catalogue
+ * device chosen found missing from the build; the third, another owner's LG television, binds nothing there, and the
+ * files do not say why, `noscreenrouting.test.ts`.
+ *
  * The names are the scan codes' in `reference/remotes/harmony-350/keys.md`. Scan 54, Enter, takes `NumberEnter`
  * and otherwise `Enter` only where no other key holds it, the Harmony One's rule, `HardKey.ifFree`: the Kodi's
  * Enter is on it because its OK key sends Ok, and the Denon's is not because its OK key sends Enter.
@@ -92,8 +99,20 @@ export const NO_SCREEN_HARD_KEYS: readonly HardKey[] = [
   { scan: 55, button: 'Channel up', prefer: ['ChannelUp'] },
   { scan: 50, button: 'OK', prefer: ['OK', 'Ok', 'Select', 'Enter'] },
   { scan: 54, button: 'Enter', prefer: ['NumberEnter'], ifFree: ['Enter'] },
-  { scan: 16, button: 'DVR', prefer: ['DVR'] },
+  { scan: 16, button: 'DVR', prefer: ['DVR', 'List'] },
 ];
+
+/**
+ * **Keys a device's own map takes on one printing and not the other**, per skin, read as `NO_SCREEN_HARD_KEYS` is: the
+ * European Harmony 300's Teletext key, scan 11, `reference/remotes/harmony-300/keys.md`, which the Harmony 350 has as
+ * its third favourite key. Logitech's two compiles of that printing bind the device's `Teletext` there on all three of
+ * their devices that have one, a television in each and a set top box, `noscreenrouting.test.ts`. `TextTv` second is our
+ * choice: the catalogue names the same code so on a television with no `Teletext`, and no compile read holds one. The
+ * Harmony 350 stores the same command bound to no key, `STORED_UNBOUND`. A skin with no row has no such key.
+ */
+export const SKIN_HARD_KEYS: Readonly<Record<number, readonly HardKey[]>> = {
+  79: [{ scan: 11, button: 'Teletext', prefer: ['Teletext', 'TextTv'] }],
+};
 
 /** The Power key's scan code, whose binding in a device's map is the power step or the power variable's switch. */
 export const POWER_SCAN = 3;

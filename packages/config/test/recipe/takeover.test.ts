@@ -460,7 +460,7 @@ for (const name of ['h650-test', 'one-test']) {
   });
 }
 
-test('h350-test: our own Harmony 350 build taken over with the choices its record offers gives its eight devices in the remote\'s order, and no activity, which the takeover reads none of there', async () => {
+test('h350-test: our own Harmony 350 build taken over with the choices its record offers gives its eight devices in the remote\'s order, which build again with every key of their maps but a favourite channel\'s, and no activity, which the takeover reads none of there', async () => {
 
   const { document, takeover } = taken('h350-test');
 
@@ -484,9 +484,39 @@ test('h350-test: our own Harmony 350 build taken over with the choices its recor
     return [one.keys.length, one.keys.filter((key) => key.steps.some((step) => !('pause' in step) && step.device !== one.index)).length];
   };
   assert.deepEqual(takeover.devices.map(borrowing), [[37, 0], [39, 1], [28, 1], [39, 4], [10, 4], [41, 4], [7, 4], [30, 4]]);
-  // A map is read, but what a build of the document would give each key cannot be asked for on this family, so each
-  // device's own keys are said not to have been compared.
-  assert.deepEqual(finished.left, finished.document.devices.map((_, device) => ({ left: 'device-keys-not-compared', device })));
+  // What a build of the document gives each key cannot be asked for on this family, so each key is held against the
+  // command the build lays on it by name and stated where the build would lay another or none by name: every key
+  // sending another device's code, the volume keys, which the build routes by the devices' types, and a television's
+  // fifth favourite key, which it fills by the device's type. The KPN's mute, which its map leaves unbound and a build
+  // might take from the receiver, is stated as doing nothing. The KPN's five favourite keys each run a channel's digits,
+  // several codes, which a key of a device's map cannot state, so they are left out.
+  const stated = finished.document.devices.map((one) => [one.name, (one.keys ?? []).map((key) => key.key)]);
+  assert.deepEqual(stated, [
+    ['LG TV', ['VolumeMute', 'Favorite5', 'VolumeUp', 'VolumeDown']],
+    ['Plasma', ['VolumeMute', 'Favorite5', 'Input', 'VolumeUp', 'VolumeDown']],
+    ['Denon', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
+    ['KPN', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
+    ['Knoll', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
+    ['Kodi', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
+    ['Switch', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
+    ['Sony HT', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
+  ]);
+  assert.deepEqual(finished.left, [{ left: 'device-key-left-out', device: 3, scan: 2, key: 'Favorite5' }]);
+
+  // The closure: the document taken over builds every device's map as the configuration it was taken from holds it,
+  // key for key, each key running the same codes, but the one key left out. The favourite channels are not read off
+  // this family's configuration, so the KPN's five favourite keys come back unbound; four of them send through the
+  // number sender and no code of a device's, so the takeover reads no key there in either build.
+  const again = parse((buildFromRecipe(finished.document, { builtAt: '2026-11-20T09:00:00' }) as { bytes: Uint8Array }).bytes);
+  const retaken = beginTakeover(again);
+  const codesOf = (devices: Takeover['devices']) => devices.map((one, index) => {
+    assert.ok(one.keys !== 'not-read', one.name);
+    return one.keys
+      .filter((key) => !(index === 3 && key.scan === 2))
+      .map((key) => [key.scan, key.steps.map((step) => ('pause' in step ? step.pause : `${step.device}:${step.number}`))]);
+  });
+  assert.deepEqual(codesOf(retaken.devices), codesOf(takeover.devices));
+  assert.equal(codesOf(takeover.devices).flat().length, 230);
 
   // The record names the one activity and its type; the takeover reads no activity off this family's configuration,
   // so there is none to give it to.

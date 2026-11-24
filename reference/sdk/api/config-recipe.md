@@ -509,7 +509,9 @@ build binds by:
 
 Not built yet, [`NotBuiltError`](config.md#notbuilterror): a choice on a key [`keyNames`](#recipekeynames) lists as not built; every choice on a model whose
 family has no key maps yet, where [`keyNames`](#recipekeynames) answers not built yet as well, but a short press on a key the family's
-build names; and every choice on a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its
+build names, in a map its build binds a choice in: a device's own alone on a Harmony 300 or 350, whose activity has
+no map, so a key's word there is one of either printing's and the build holds it to the configuration's; and every
+choice on a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its
 `properties.family`.
 
 Giving a press back is judged by none of these, so a document that holds a choice can always be put right. **This
