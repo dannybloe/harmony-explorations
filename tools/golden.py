@@ -308,6 +308,15 @@ CONTAINERS = (
     # wide totals as the 885s' reads are.
     'h785_a_config', 'h785_a_flash', 'h785_a_flash_2', 'h785_b_config', 'h785_b_flash', 'h785_b_flash_2',
     'h515_region', 'h515_region_2',
+    # The bench Harmony 555's configuration as it came and its configuration region read twice, and both copies of
+    # its application image, the bench unit's and the one contributed for a Harmony 555, each carrying the safe mode
+    # container at 0x8000 as the 515's do. All parse, so each gets a vector; excluded from the corpus wide totals as
+    # the 515's reads are.
+    'h555_asfound_config', 'h555_region', 'h555_region_2',
+    'h555_application_firmware', 'h555_contributed_application',
+    # Logitech's compiles of a Harmony 650 record and a Harmony One record once an activity held start and end steps
+    # as MyHarmony saves them. Containers like every other compile here.
+    'h650_steps_config', 'one_steps_config',
 )
 
 

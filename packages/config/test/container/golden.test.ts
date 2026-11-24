@@ -290,6 +290,12 @@ const CONTAINERS = [
   // Harmony 515's configuration region read twice, excluded from the corpus wide totals as the 885s' reads are.
   'h785_a_config', 'h785_a_flash', 'h785_a_flash_2', 'h785_b_config', 'h785_b_flash', 'h785_b_flash_2',
   'h515_region', 'h515_region_2',
+  // The bench Harmony 555's configuration and region read twice, and both copies of its application image with the
+  // safe mode container at 0x8000; Logitech's two compiles of an activity holding start and end steps.
+  // `tools/golden.py` says why.
+  'h555_asfound_config', 'h555_region', 'h555_region_2',
+  'h555_application_firmware', 'h555_contributed_application',
+  'h650_steps_config', 'one_steps_config',
 ];
 
 for (const name of CONTAINERS) {
@@ -406,7 +412,8 @@ test('the vectors carry the fields worth comparing, rather than being nearly emp
   // the whole flash reads, the reads after each write, the files written and our compositions.
   // 223 with the two Harmony 785s' six reads and the Harmony 515's two region reads, 225 with the spare Harmony
   // One's region before a document was synced to it and after.
-  assert.equal(present.length, 225, 'every vector, which is what `make golden` compares');
+  // 230 with the Harmony 555's five reads and images, 232 with the two compiles of an activity's start and end steps.
+  assert.equal(present.length, 232, 'every vector, which is what `make golden` compares');
   // 38 since the Harmony 895 landed: its key table reads with the existing reader even though
   // every other arch 10 reader is gated, which is what made section 177's keypad closure possible
   // without any arch 10 progress at all.
@@ -460,7 +467,9 @@ test('the vectors carry the fields worth comparing, rather than being nearly emp
   // 212 with the two Harmony 785s' six reads, every one with a key table; the Harmony 515's two region reads
   // have none, arch 9 containers like the Harmony 525's. 214 with the spare Harmony One's region before a
   // document was synced to it and after, both with a key table.
-  assert.equal(complete, 214, 'the vectors whose container has a key table at all');
+  // 216 with the two compiles of an activity's start and end steps, both with one; the Harmony 555's five have
+  // none, arch 9 containers like the Harmony 525's.
+  assert.equal(complete, 216, 'the vectors whose container has a key table at all');
 
   // **The number sender field, and why it needs its own guard.** It is an empty array on 30 vectors
   // and null on 8, with eight carrying a record since 30 August 2026, and this comment said 25 and 9
@@ -524,7 +533,9 @@ test('the vectors carry the fields worth comparing, rather than being nearly emp
   // 166 with seven of the two Harmony 785s' and the Harmony 515's eight reads: unit B's configuration, the four
   // whole flash reads, which parse as the built in configuration below the user's, and the 515's two regions.
   // 168 with the spare Harmony One's region before a document was synced to it and after, which declare none.
-  assert.equal(senders.filter((one) => Array.isArray(one) && one.length === 0).length, 168);
+  // 174 with the Harmony 555's five and the Harmony 650's compile of an activity's start and end steps, which
+  // declare none.
+  assert.equal(senders.filter((one) => Array.isArray(one) && one.length === 0).length, 174);
   // **Four since the second compiled sample**, and the reason is the account rather than the request:
   // every configuration compiled from the account that carries favourite channels carries the sender
   // record too, whichever appliances are on it that day. Three of them were made deliberately for base
@@ -574,7 +585,8 @@ test('the vectors carry the fields worth comparing, rather than being nearly emp
   // configuration, so the records survived that write. The compositions after it are built on A's, which carries
   // none.
   // 46 with the first bench Harmony 785's configuration, a previous owner's, which holds one.
-  assert.equal(senders.filter((one) => Array.isArray(one) && one.length > 0).length, 46,
+  // 47 with the Harmony One's compile of an activity's start and end steps, which holds one.
+  assert.equal(senders.filter((one) => Array.isArray(one) && one.length > 0).length, 47,
     'the configs that populate base slot 16');
 });
 
@@ -617,7 +629,8 @@ test('the list above covers exactly what the Python side writes a vector for', (
   // the whole flash reads, the reads after each write, the files written and our compositions.
   // 223 with the two Harmony 785s' six reads and the Harmony 515's two region reads, 225 with the spare Harmony
   // One's region before a document was synced to it and after.
-  assert.equal(python.length, 225, 'the golden vectors, which is what `make golden` prints');
+  // 230 with the Harmony 555's five reads and images, 232 with the two compiles of an activity's start and end steps.
+  assert.equal(python.length, 232, 'the golden vectors, which is what `make golden` prints');
   assert.deepEqual([...CONTAINERS].sort(), python.sort());
 });
 

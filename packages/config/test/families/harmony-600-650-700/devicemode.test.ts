@@ -760,6 +760,53 @@ test('section 325: a catalogue device composed whole reads back as the compiler\
     assert.equal(tallies(control)['keys'], '111/111');
   });
 
+/**
+ * **A label the rules measure is drawn as itself only where the configuration composed onto can spell it.**
+ * The size table holds the width of `#`, which Logitech's compiles draw, but a configuration whose letters hold
+ * no `#` cannot draw it, and composing a device with such a label onto one refused the whole device until the
+ * composer sent it the way of a label the rules cannot measure: what the letters lack is left out, a label of
+ * `#` alone is bound and drawn empty, and the label is named as substituted. `h650_panasonic_config` is such a
+ * Harmony 650 configuration, and the catalogue composer meets a `#` label on it in `cataloguereading.test.ts`.
+ */
+test('a label the size table measures that the configuration\'s letters cannot spell, `#` on a Harmony 650 whose letters hold none, is bound, drawn empty and named as substituted, and the label beside it is drawn',
+  skipUnless('h650_panasonic_config'), () => {
+
+    const c = open('h650_panasonic_config');
+
+    // The premise, both halves: the rules measure `#`, and this configuration's letters name no code for it.
+    assert.deepEqual(labelLayout('#'), { size: 0, lines: ['#'] });
+    assert.equal([...characterMap(c)!.codes.values()].includes('#'), false);
+
+    const device = composeDevice(c, {
+      label: 'Hash',
+      commands: [
+        { stated: 'G:Toshiba 32 Bit:(0x20DF10EF)(Repeat)():3' },
+        { stated: 'G:Toshiba 32 Bit:(0x20DF40BF)(Repeat)():3' },
+      ],
+    });
+
+    const rows = [
+      { label: '#', list: device.lists[0]! },
+      { label: 'Menu', list: device.lists[1]! },
+    ];
+
+    const placed = composeDeviceScreen(
+      parse(device.bytes),
+      'TV',
+      rows,
+      { compiled: { title: 'Hash', keys: new Map() } },
+    );
+
+    assert.deepEqual(placed.substituted, ['label \'#\'']);
+
+    // Read back off the composed page: both corners are bound, the first draws nothing and the second its label.
+    const after = parse(placed.bytes);
+    const page = readMode(after, placed.mode, () => new Set()).pages[0]!;
+    assert.equal(page.items.length, 2);
+    assert.deepEqual(page.labels.map((lines) => lines.map((line) => line.text)), [[], ['Menu']]);
+
+  });
+
 // ---------------------------------------------------------------------------------------------------
 // 3. Several devices in one run, section 331
 

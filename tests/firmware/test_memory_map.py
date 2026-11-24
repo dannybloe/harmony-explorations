@@ -750,6 +750,10 @@ _PUBLISHABLE_BYTE_RUNS = {
     # skin 67, platform 9, published in the architecture's `usb.md` and the 515's test notes since
     # commit 15ab9836. A model's build and skin, with no serial in it, like the 525's reply above.
     '34 10 12 ff 90 43 09',
+    # The Harmony 555's version fields in the same layout, firmware 3.0, board 3.0, flash `FF:12`, architecture 9
+    # with software type 0, skin 48, platform 9, published in the architecture's `usb.md` and the 555's test
+    # notes. A model's build, skin and board revision, with no serial in it, like the 515's run above.
+    '30 30 12 ff 90 30 09',
     # Base slot 3's clock record on the bench Harmony 525: a build timestamp of 2 October 2013, the
     # unit on our own bench, and the document spells out what each byte means two lines above it.
     '2c 28 12 01 03 09 0d',

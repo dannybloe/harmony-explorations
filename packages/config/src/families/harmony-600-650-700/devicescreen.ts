@@ -132,7 +132,8 @@ interface CompiledPage {
  * compiler draws one size from several sets, each holding what its own texts use, so a label is drawn in
  * the first set of its size that spells every line of it, the template's own font first. Where none
  * does, it is drawn in the nearest height that spells it; where the rules cannot measure the text at
- * all, a character the character map does not know is dropped and the rest drawn whole or cut with `..`,
+ * all, or a label they measure is spelled by none of the configuration's fonts but the chrome's, a
+ * character the character map does not know is dropped and the rest drawn whole or cut with `..`,
  * the template's font first, and a text with nothing left is drawn empty. Either way it is named in
  * `substituted`, so the difference from the compiler's page is reported rather than silent. On the
  * twenty devices of section 325 all three substitutions take the second route. A text that no font
@@ -221,12 +222,29 @@ function compiledDeviceModePages(
     titleText = { font: one.font, codes: one.codes, x: FOUR_SLOT_TITLE_XY[0], y: FOUR_SLOT_TITLE_XY[1] };
   }
 
+  // **A label is laid out by the rules only where this configuration can also spell it**, in a
+  // font that is none of the chrome's. The size table measures what Logitech's compiles draw, `#`
+  // and `*` among them, and a configuration whose letters hold no `#` cannot draw a label the table
+  // measures, as on one Harmony 650 compile the catalogue tests compose onto. Such a label takes the
+  // route of one the rules cannot measure, `unruled`, which leaves out what the letters lack, so a
+  // label of `#` alone is bound and drawn empty rather than refusing the device.
+  const spellable = (lines: readonly string[]): boolean => sets.some((_, font) =>
+    !chromeFonts.has(font) && lines.every((text) => spell(font, text) !== undefined));
+
   // Every row's lines and font, measured once. **The labels of one size on one page share a font
   // where one set spells them all**, chosen before any of them is drawn: a page selects a font only
   // where the size changes, which two sets of one size side by side would break, and the set the first
   // label happens to fit need not spell the second.
   const perPageOf = FOUR_SLOT_ITEMS.length;
-  const layouts = rows.map((row) => labelLayout(row.label, ladder));
+
+  const layouts = rows.map((row) => {
+
+    const layout = labelLayout(row.label, ladder);
+
+    return layout !== undefined && spellable(layout.lines) ? layout : undefined;
+
+  });
+
   const shared = new Map<string, number>();
   layouts.forEach((layout, index) => {
     if (layout === undefined) return;
@@ -241,7 +259,8 @@ function compiledDeviceModePages(
     const item = FOUR_SLOT_ITEMS[index % FOUR_SLOT_ITEMS.length] as (typeof FOUR_SLOT_ITEMS)[number];
     const layout = layouts[index];
     if (layout === undefined) {
-      // Not measurable by the rules: one line, the template's label font first, cut to the corner.
+      // Not measurable by the rules, or measured but not spelled here: one line, the template's label
+      // font first, cut to the corner.
       const one = unruled(row.label, template.labelFont, LABEL_WIDTH, `label '${row.label}'`);
       const x = item.column === 0 ? FOUR_SLOT_LEFT_X : FOUR_SLOT_RIGHT_END - width(one.font, one.codes);
       return [{ font: one.font, codes: one.codes, x, y: FOUR_SLOT_LABEL_Y[item.row] }];
