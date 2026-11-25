@@ -9,9 +9,9 @@ this file is our unit only.
 
 A Harmony 665, our own remote and not a second hand one, the first of that model on the bench. It is a permitted
 write target since decision 56 and nothing has been written to it. Its application 0.5 is read, below, and its cache
-drop and restart are the builds' already written on; the configuration writer still names no Harmony 665, so it
-refuses a commit on it. Its identity record is `h665` in the lab's `units/`, and the two GUIDs
-live only in `units/h665.txt`.
+drop and restart are the builds' already written on, so the configuration writer names the Harmony 665 on 0.5 and the
+unit as `h665`, and the block rehearsal names it too; neither has a region read of it to compare against yet, below.
+Its identity record is `h665` in the lab's `units/`, and the two GUIDs live only in `units/h665.txt`.
 
 ## Prediction, written before the first read
 
@@ -71,10 +71,30 @@ and `-2`, `ff-1` and `-2`, and registered as `h665_internal_fe`, `h665_internal_
 **What a write needs, read in the image**: the cache drop is 2.8's at 2.8's address, setting the 0.4 package's
 reload flag as well; the restart is 2.5's and 2.8's; the update status byte's handler is theirs; and the section
 seeker is never called for raw slot 0 or 1. So the record list names 0.5 for skin 75 and the status byte list names
-0.5, and the configuration writer's list of models has no Harmony 665 yet, which is what keeps a commit on it
-refused. The reference holds the facts, `reference/remotes/harmony-665/firmware.md`; the tests that hold the image
+0.5, and the configuration writer's list of models names the Harmony 665 on 0.5. The reference holds the facts, `reference/remotes/harmony-665/firmware.md`; the tests that hold the image
 are `tests/harmony_600_650_700/test_harmony_665.py`, `test_harmony_700_cache_drop.py`,
 `test_harmony_700_status_byte.py`, `test_arch14_write_target.py` and `tests/firmware/test_base_slot_0_unread.py`.
 
 **0.5 is closest to the Harmony 650's 0.4 package**, about 97 in 100 instructions alike by shape, and its settings
 store routines are the Harmony 700's 2.8's.
+
+## On the configuration writer's lists, nothing written
+
+With the 0.5 build read, the Harmony 665 joined the writer's list of models on 0.5, `CONFIG_WRITE_MODELS`, and the
+bench unit its list of units as `h665`, `CONFIG_WRITE_UNITS`; `write-config.ts` and `rehearse-block.ts` name the
+unit as well, and both check the identity block read off the remote against `units/h665.txt` before anything is
+erased. It is not among the models written through an adoption record, decision 47, since no whole write has been
+shown on a 665. A sync of a 665's document is built from then on, since the sync takes its models from the same
+list.
+
+**Nothing has been written to it, and nothing can be until the lab holds a read of its configuration region.** Both
+scripts compare against a region read from the configuration's base, `0x030000`, and the unit's lists of them are
+empty: the whole flash reads start at `0x000000`. The read, twice, to the top of the part, as the 600's was:
+
+    node packages/remote/bin/read-region.ts --label h665-config-region --address 0x30000 --count 0x1d0000 --product 0xc122
+    node packages/remote/bin/read-region.ts --label h665-config-region-2 --address 0x30000 --count 0x1d0000 --product 0xc122
+
+The two compared, and each against `h665_flash` from `0x030000`, then registered as `h665_config_region` and
+`h665_config_region_2` in `IMAGES` and `PARSEABLE_EXCLUDED` in `packages/lab/src/index.ts` and in `tests/lab.py`,
+the counts in `packages/lab/test/parity.test.ts` raised, and the name added to `H665_DUMPS` in both scripts. Then the
+order every unit has taken: block `0x030000` written back unchanged by `rehearse-block.ts`, a dry run first.

@@ -2686,7 +2686,7 @@ async function syncAttachedTouch(request: SyncRequest, remote: AttachedRemote): 
  * remote that `pretendRemote` did not make. A Harmony 885's document gets as far as the build and ends `refused`, since
  * no document builds for an 885 yet.
  *
- * Not built yet: a sync of every model but the Harmony One, 600, 650, 700, 885, 300 and 350 and the Harmony Touch.
+ * Not built yet: a sync of every model but the Harmony One, 600, 650, 665, 700, 885, 300 and 350 and the Harmony Touch.
  *
  * **Asking beforehand.** `syncIsBuilt` with the document's model says whether this sync is there for it, both cases
  * above at once: a model this function rejects, and a model whose document it takes and nothing builds. An application

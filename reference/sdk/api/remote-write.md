@@ -1028,7 +1028,7 @@ with [`NotBuiltError`](config.md#notbuilterror) for a document of a model whose 
 remote that [`pretendRemote`](#pretendremote) did not make. A Harmony 885's document gets as far as the build and ends `refused`, since
 no document builds for an 885 yet.
 
-Not built yet: a sync of every model but the Harmony One, 600, 650, 700, 885, 300 and 350 and the Harmony Touch.
+Not built yet: a sync of every model but the Harmony One, 600, 650, 665, 700, 885, 300 and 350 and the Harmony Touch.
 
 **Asking beforehand.** [`syncIsBuilt`](#syncisbuilt) with the document's model says whether this sync is there for it, both cases
 above at once: a model this function rejects, and a model whose document it takes and nothing builds. An application
@@ -1301,6 +1301,7 @@ const CONFIG_WRITE_MODELS = {
   'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2'] },
   'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'] },
   'Harmony 700': { architecture: 14, sequenceReadOn: ['2.8'] },
+  'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] },
 } as const satisfies Readonly<Record<string, ConfigWriteModel>>
 ```
 

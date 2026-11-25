@@ -120,7 +120,8 @@ Open: 63, of which 60 its own or its family's work, 3 the FHSDK's work alone and
 ## The remote's own work
 
 Work for the Harmony 665 that no requirement names. Decision 56 permits writing the unit, in the order every unit has
-taken, and the writer refuses a commit on its application 0.5 until that build's cache drop and restart are read. Load the
+taken; its application 0.5's cache drop and restart are read and the configuration writer names the model and the unit,
+and the first write waits on a read of its configuration region from `0x030000`. Load the
 `harmony-665` skill first, and the `harmony-600`, `harmony-650` and `harmony-700` skills for the platform.
 
 ### 1. Decisions to take

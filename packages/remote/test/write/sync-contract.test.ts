@@ -259,6 +259,7 @@ test('a sync is built for a model exactly where a sync of its document to a pret
     'harmony-one',
     'harmony-600',
     'harmony-650',
+    'harmony-665',
     'harmony-700',
     'harmony-300',
     'harmony-350',
@@ -267,13 +268,12 @@ test('a sync is built for a model exactly where a sync of its document to a pret
 
   // The control: every way a sync can not be there occurs among the models, so the answer is held against each. The
   // Harmony 885 is the one the build half of the answer exists for: its document is taken by a write path and
-  // nothing builds it. The Harmony 665's document builds and no write path takes it: its application's cache drop and
-  // restart are read, and the configuration write's list of models has no Harmony 665 in it.
+  // nothing builds it. A Harmony 785 has a document and no write path takes it.
   assert.deepEqual(kinds, {
     'harmony-one': 'written',
     'harmony-600': 'written',
     'harmony-650': 'written',
-    'harmony-665': 'not built',
+    'harmony-665': 'written',
     'harmony-700': 'written',
     'harmony-525': 'no family',
     'harmony-515': 'no family',
@@ -294,7 +294,8 @@ test('a document of either printing syncs to a remote of either printing of its 
   // The write paths are keyed by the model's name, so a gate that asked by the printing's own name refused every
   // European unit before it was opened, while every check after it already went by the skin.
   // The Harmony 300 and 350 are left out: each has one printing among the bench models, and the model table names
-  // neither, so no document of theirs carries a printing's name.
+  // neither, so no document of theirs carries a printing's name. The Harmony 665 has one printing, which the table
+  // names, so it is here with its own number alone.
   const printings = BENCH_MODELS
     .filter((model) => model.name !== TOUCH.name)
     .filter((model) => model.skins.every((skin) => modelForSkin(skin) !== undefined))
@@ -306,7 +307,7 @@ test('a document of either printing syncs to a remote of either printing of its 
     printings.map((one) => one.name),
     [
       'Harmony One', 'Harmony One EMEA', 'Harmony 600', 'Harmony 600 EMEA',
-      'Harmony 650', 'Harmony 650 EMEA', 'Harmony 700', 'Harmony 700 EMEA',
+      'Harmony 650', 'Harmony 650 EMEA', 'Harmony 665', 'Harmony 700', 'Harmony 700 EMEA',
     ],
   );
 
@@ -341,6 +342,7 @@ test('a document of either printing syncs to a remote of either printing of its 
     '73 to 71: written, states 71', '73 to 73: written, states 73',
     '72 to 72: written, states 72', '72 to 74: written, states 74',
     '74 to 72: written, states 72', '74 to 74: written, states 74',
+    '75 to 75: written, states 75',
     '66 to 66: written, states 66', '66 to 69: written, states 69',
     '69 to 66: written, states 66', '69 to 69: written, states 69',
   ]);

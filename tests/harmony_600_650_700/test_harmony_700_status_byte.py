@@ -192,11 +192,10 @@ class TheListsNameOnlyTheBuildsReadHere(unittest.TestCase):
             named |= set(re.findall(r"'([0-9.]+)'", builds))
         self.assertLessEqual(named, set(cache_drop.BUILDS))
         self.assertLessEqual(named, RESTART_READ)
-        # The Harmony 665's 0.5 is read for both and named by no model yet: the writer's list is per model, and the
-        # Harmony 665 has no entry in it.
-        self.assertEqual(named, {'0.2', '2.8'})
+        # Every arch 14 build the writer names, the Harmony 665's 0.5 among them, read for both here.
+        self.assertEqual(named, {'0.2', '2.8', '0.5'})
         self.assertIn('0.5', set(cache_drop.BUILDS) & RESTART_READ)
-        self.assertNotIn("'Harmony 665'", text)
+        self.assertIn("'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] }", text)
 
     def test_the_status_byte_list_is_the_builds_whose_handler_is_read_here(self):
         listed = ts_builds('packages/usb/src/rails.ts',

@@ -189,7 +189,7 @@ function rehearsalScript(): string {
   return readFileSync(fileURLToPath(new URL('../../bin/rehearse-block.ts', import.meta.url)), 'utf8');
 }
 
-test('the rehearsal names five units and keys them by the architecture off the remote', () => {
+test('the rehearsal names its units, the Harmony 665 among them, and keys them by the architecture off the remote', () => {
   // Danny's decision of 5 September 2026 made the permitted units two, and section 267 gave arch 9
   // (Harmony 525) the three constants a comparison needs. Before that the script had one hardcoded
   // label and one hardcoded dump set. **Three since 27 September 2026**, section 281: the Harmony 650
@@ -208,6 +208,10 @@ test('the rehearsal names five units and keys them by the architecture off the r
   // its configuration region as read on 2.8.
   assert.match(text, /const H600_DUMPS = new Set<string>\(\[\s*'h600_config_region',\s*\]\);/);
   assert.match(text, /const H700_DUMPS = new Set<string>\(\[\s*(\/\/[^\n]*\n\s*)*'h700_28_config_region',\s*\]\);/);
+  // The Harmony 665, decision 56, with its own unit record and no dump: a dump is a read from the configuration's base,
+  // and the lab holds none of the 665 yet, only whole flash reads from 0x000000.
+  assert.match(text, /\{ model: 'the Harmony 665', unitLabel: 'h665', dumps: H665_DUMPS \}/);
+  assert.match(text, /const H665_DUMPS = new Set<string>\(\[\]\);/);
   // Keyed by what the device says, and within an architecture by the dump, which the identity check
   // then holds to: an argument alone would let an operator point one unit's allow list at another.
   assert.match(text, /const targets = TARGETS\[architecture\];/);
@@ -229,11 +233,15 @@ test('the config writer refuses a commit on a firmware build whose drop and rest
   assert.match(library, /'Harmony 650': \{ architecture: 14, sequenceReadOn: \['0\.2'\] \}/);
   assert.match(library, /'Harmony 600': \{ architecture: 14, sequenceReadOn: \['0\.2'\] \}/);
   assert.match(library, /'Harmony 700': \{ architecture: 14, sequenceReadOn: \['2\.8'\] \}/);
+  assert.match(library, /'Harmony 665': \{ architecture: 14, sequenceReadOn: \['0\.5'\] \}/);
   assert.match(library, /one_spare: \{ name: 'the spare Harmony One', model: 'Harmony One' \}/);
   assert.match(library, /h650: \{ name: 'the Harmony 650', model: 'Harmony 650' \}/);
   assert.match(library, /h600: \{ name: 'the Harmony 600', model: 'Harmony 600' \}/);
   assert.match(library, /h700: \{ name: 'the Harmony 700', model: 'Harmony 700' \}/);
-  assert.match(script, /one_spare: SPARE_DUMPS,\s*h650: H650_DUMPS,\s*h600: H600_DUMPS,\s*h700: H700_DUMPS,/);
+  assert.match(library, /h665: \{ name: 'the Harmony 665', model: 'Harmony 665' \}/);
+  assert.match(script, /one_spare: SPARE_DUMPS,\s*h650: H650_DUMPS,\s*h600: H600_DUMPS,\s*h700: H700_DUMPS,\s*h665: H665_DUMPS,/);
+  // The Harmony 665's compare bases are empty until a read of its configuration region is in the lab.
+  assert.match(script, /const H665_DUMPS = new Set<string>\(\[\]\);/);
   // What each may be written against starts with the read taken straight after its first block went
   // back unchanged, sections 302 and 300, then the read after its delay write. Every later write appends
   // the read it leaves behind, so the list is asserted from its start and not to its end, which is what

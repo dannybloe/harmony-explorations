@@ -314,6 +314,13 @@ const H700_DUMPS = new Set<string>([
 ]);
 
 /**
+ * The Harmony 665's region reads, decision 56. Empty until the lab holds a read of its configuration region from
+ * `0x030000`, the compare base a write needs and the bytes it would restore from: the whole flash reads start at
+ * `0x000000`, so they are not one.
+ */
+const H665_DUMPS = new Set<string>([]);
+
+/**
  * The two bench Harmony 885s' region reads, arch 8. The same rule as every list
  * above: region reads only, each the unit's content when it was read, so a write adds the next one.
  *
@@ -362,6 +369,7 @@ const REGIONS: Readonly<Record<ConfigWriteUnitLabel, ReadonlySet<string>>> = {
   h650: H650_DUMPS,
   h600: H600_DUMPS,
   h700: H700_DUMPS,
+  h665: H665_DUMPS,
 };
 const UNITS: readonly ConfigWriteUnit[] = Object.entries(REGIONS).map(([label, regions]) => ({ label, regions }));
 const ALL_DUMPS = new Set(UNITS.flatMap((unit) => [...unit.regions]));

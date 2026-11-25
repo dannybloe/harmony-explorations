@@ -1,6 +1,6 @@
 ---
 name: harmony-665
-description: "Everything needed before working on the Harmony 665: where its facts are (read them first), what it shares with the Harmony 600, 650 and 700 and what it does not (an application 0.5 of its own, read out of its processor's flash and closest to the 650's 0.4, the 700's face with its own model number, a whole flash read and its processor's second page that carry the unit's identity), how the bench unit was read, and why the configuration writer still refuses it though decision 56 permits writing it. Use before any task on the Harmony 665, before plugging the 665 in, before reading or composing a 665 configuration, before any item of todo/todo-harmony-665.md, and in every agent brief for 665 work."
+description: "Everything needed before working on the Harmony 665: where its facts are (read them first), what it shares with the Harmony 600, 650 and 700 and what it does not (an application 0.5 of its own, read out of its processor's flash and closest to the 650's 0.4, the 700's face with its own model number, a whole flash read and its processor's second page that carry the unit's identity), how the bench unit was read, and what the configuration writer needs before its first write to it. Use before any task on the Harmony 665, before plugging the 665 in, before reading or composing a 665 configuration, before any item of todo/todo-harmony-665.md, and in every agent brief for 665 work."
 ---
 
 # Working on the Harmony 665
@@ -59,12 +59,28 @@ as the whole flash read is. Never an odd count internal read.
 ## 4. Writing
 
 **Decision 56 permits writing the bench 665**, and nothing has been written to it. Its 0.5 build's cache drop and
-restart are read, as the builds already written on, and our record may go into a 665 configuration; **the
-configuration writer still names no Harmony 665**: its list of models, `CONFIG_WRITE_MODELS`, has no entry, and
-`CONFIG_WRITE_UNITS` no `h665`. Adding the model also makes `syncIsBuilt` answer yes for a 665, since the sync
-reads the same list, so it is a change of its own, made with the unit's line. After that the order every unit has
-taken: one block of its configuration written back unchanged, then a whole configuration, then the adoption
-route.
+restart are read, as the builds already written on, and our record may go into a 665 configuration. **The
+configuration writer names it**: `CONFIG_WRITE_MODELS` holds the Harmony 665 on 0.5 and `CONFIG_WRITE_UNITS` the
+unit as `h665`, and `write-config.ts` and `rehearse-block.ts` take the label, each checking the identity block read
+off the remote against the lab's `units/h665.txt`. So `syncIsBuilt` answers yes for a 665. **It is not one of
+`ADOPTED_CONFIG_WRITE_MODELS`**, the adoption door of decision 47, until a whole write has been shown on the unit.
+
+**Neither script has a compare base for it yet**: both compare against a region read from the configuration's base,
+`0x030000`, and the whole flash reads start at `0x000000`. So the first step is that read, twice, then registered,
+as the 650 skill's step 2 describes (`IMAGES` and `PARSEABLE_EXCLUDED` in `packages/lab` and `tests/lab.py`, the
+counts in `packages/lab/test/parity.test.ts`, and the name in `H665_DUMPS` in both scripts):
+
+    node packages/remote/bin/read-region.ts --label h665-config-region --address 0x30000 --count 0x1d0000 --product 0xc122
+    node packages/remote/bin/read-region.ts --label h665-config-region-2 --address 0x30000 --count 0x1d0000 --product 0xc122
+
+Then the order every unit has taken: one block written back unchanged, a dry run first,
+
+    node packages/usb/bin/rehearse-block.ts --dump h665_config_region --block 0x030000
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/usb/bin/rehearse-block.ts \
+      --dump h665_config_region --block 0x030000 --commit
+
+then a whole configuration through `write-config.ts`, as the `harmony-650` skill's section 2 does it, then the
+adoption route.
 
 ## Where things live
 

@@ -51,9 +51,10 @@ function withFlags(scenario: WriteScenario): WriteRun {
 }
 
 describe('the units and models are the library\'s, and hold what the script\'s table held', () => {
-  it('holds every unit with the name and the model `write-config.ts`\'s table gave it at 24590a98, and no other', () => {
+  it('holds every unit with the name and the model `write-config.ts`\'s table gave it at 24590a98, the Harmony 665 of decision 56, and no other', () => {
     // Copied by hand from `TARGETS` in `packages/remote/bin/write-config.ts` as it stood at 24590a98, the commit
     // before the write moved into the library, so a change to the list is a change to this test and is visible in its diff.
+    // The one unit that table did not hold is the bench Harmony 665, permitted by decision 56.
     assert.deepEqual(CONFIG_WRITE_UNITS, {
       h885_a: { name: 'the Harmony 885 unit A', model: 'Harmony 885' },
       h885_b: { name: 'the Harmony 885 unit B', model: 'Harmony 885' },
@@ -61,10 +62,11 @@ describe('the units and models are the library\'s, and hold what the script\'s t
       h650: { name: 'the Harmony 650', model: 'Harmony 650' },
       h600: { name: 'the Harmony 600', model: 'Harmony 600' },
       h700: { name: 'the Harmony 700', model: 'Harmony 700' },
+      h665: { name: 'the Harmony 665', model: 'Harmony 665' },
     });
   });
 
-  it('holds each model\'s architecture, builds, required drop and install status address as that table did', () => {
+  it('holds each model\'s architecture, builds, required drop and install status address as that table did, and the Harmony 665 on its 0.5', () => {
     const drop = 'on the Harmony 885 the cache drop moves every lookup to the built in '
       + 'configuration until the restart, and the firmware runs from the same flash part, so without it the '
       + 'remote can read a block between its erase and its write';
@@ -74,13 +76,14 @@ describe('the units and models are the library\'s, and hold what the script\'s t
       'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2'] },
       'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'] },
       'Harmony 700': { architecture: 14, sequenceReadOn: ['2.8'] },
+      'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] },
     });
   });
 
   it('refuses a label outside the list before it stamps, checks or opens anything', skipUnless(ONE), async () => {
     const run = await runWrite({ sample: ONE, architecture: 12, label: 'everyday_one' });
     assert.equal(run.error?.name, 'ConfigWriteRefusal');
-    assert.match(run.error!.message, /^everyday_one is not a unit this may write: the units are the library's, h885_a, h885_b, one_spare, h650, h600, h700/);
+    assert.match(run.error!.message, /^everyday_one is not a unit this may write: the units are the library's, h885_a, h885_b, one_spare, h650, h600, h700, h665\. /);
     assert.equal(run.opened, false);
     assert.deepEqual(run.lines, []);
     // The control: a label on the list with the same everything opens the remote.

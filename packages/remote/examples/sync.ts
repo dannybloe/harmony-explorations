@@ -176,9 +176,9 @@ assert.deepEqual([later.result, later.remote], ['refused', 'as-before']);
 
 // A sync rejects in two cases only, both before anything is opened. One is a
 // document of a model whose sync is not built, with `NotBuiltError`, such as a
-// Harmony 785's: every model but the Harmony One, 600, 650, 700, 885, 300 and
-// 350 and the Harmony Touch. The other is a pretend remote `pretendRemote` did
-// not make, with a `TypeError`.
+// Harmony 785's: every model but the Harmony One, 600, 650, 665, 700, 885, 300
+// and 350 and the Harmony Touch. The other is a pretend remote `pretendRemote`
+// did not make, with a `TypeError`.
 const harmony785 = {
   name: 'Harmony 785',
 };

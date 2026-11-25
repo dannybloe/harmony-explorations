@@ -211,7 +211,7 @@ call, with a thin script over it, and none is on a main entry:
 
 | path | function | subpath | the units it may write |
 |---|---|---|---|
-| a compiled configuration to the Harmony One, 600, 650, 700 and 885 | `writeConfiguration`, `remote/src/writeconfig.ts` | `@freeharmony-sdk/remote/write` | `CONFIG_WRITE_UNITS`, with `CONFIG_WRITE_MODELS` holding what each model's write end needs |
+| a compiled configuration to the Harmony One, 600, 650, 665, 700 and 885 | `writeConfiguration`, `remote/src/writeconfig.ts` | `@freeharmony-sdk/remote/write` | `CONFIG_WRITE_UNITS`, with `CONFIG_WRITE_MODELS` holding what each model's write end needs |
 | the file write to the Harmony 300 and 350 | `writeFileFamilyConfiguration`, `usb/src/filewrite.ts` | `@freeharmony-sdk/usb/write` | `FILE_FAMILY_UNITS` |
 | answering the Harmony Touch's sync | `answerTouchSync`, `remote/src/touchsync.ts` | `@freeharmony-sdk/remote/write` | `TOUCH_SYNC_UNITS` |
 

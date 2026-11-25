@@ -19,7 +19,8 @@
  * * **Every outcome of a sync through a record carries the record to keep**, the one given wherever the remote was
  *   left as it was.
  * * **The door adds nothing to the bench's lists**, and `adoptionAnswer` says up front what a sync would refuse by the
- *   model and the build.
+ *   model and the build. Nor does a model on those lists join the door: the Harmony 665 is a bench unit of the writer,
+ *   its sync built, and a record for one is refused before anything is opened.
  *
  * **What is not claimed.** Anything about a remote: the stand in keeps flash as an array and asserts the real rails,
  * `fake-classic-remote.ts`. A bench unit adopted and written through this door is the bench's to show.
@@ -41,7 +42,8 @@ import { ADOPTABLE_MODELS } from '../../src/adopt.ts';
 import { bytesOfContent } from '../../src/adoption.ts';
 import { SWITCHED_OFF } from '../../src/sync.ts';
 import {
-  ADOPTED_CONFIG_WRITE_MODELS, ADOPTED_WRITE_MODELS, CONFIG_WRITE_UNITS, ConfigWriteRefusal, TOUCH_SYNC_UNITS, adoptionAnswer, writeConfiguration,
+  ADOPTED_CONFIG_WRITE_MODELS, ADOPTED_WRITE_MODELS, CONFIG_WRITE_MODELS, CONFIG_WRITE_UNITS, ConfigWriteRefusal, TOUCH_SYNC_UNITS, adoptionAnswer,
+  syncIsBuilt, writeConfiguration,
   type AdoptedConfigWrite,
 } from '../../src/write.ts';
 import { identityFor } from './fake-classic-remote.ts';
@@ -291,6 +293,49 @@ test('a keeper or a model the path does not take is refused before anything is o
   assert.equal(opened, 1);
 });
 
+test('a Harmony 665 is written as a bench unit and never through an adoption record: its sync is built, and a record for one is refused before anything is opened', async () => {
+  // Decision 56 puts the bench 665 on the writer's lists, and a sync of a 665's document is built because the sync takes
+  // its models from the same list. A user's own remote is written through its record only on a model whose whole write
+  // was demonstrated on a unit, decision 47, and none has been on a 665, so it is not among the door's models.
+  assert.deepEqual(CONFIG_WRITE_MODELS['Harmony 665'], { architecture: 14, sequenceReadOn: ['0.5'] });
+  assert.deepEqual(CONFIG_WRITE_UNITS.h665, { name: 'the Harmony 665', model: 'Harmony 665' });
+  assert.equal(syncIsBuilt({ name: 'Harmony 665', skin: 75 }), true);
+  assert.ok(!(ADOPTED_CONFIG_WRITE_MODELS as readonly string[]).includes('Harmony 665'));
+  assert.ok(!(ADOPTED_WRITE_MODELS as readonly string[]).includes('Harmony 665'));
+
+  // Asked before trying, a 665 on the build its write end was read in is neither adopted nor written.
+  const answer = adoptionAnswer({ skin: 75, firmware: '0.5' });
+  assert.deepEqual([answer.model, answer.adopt, answer.write, answer.reason], ['Harmony 665', false, false, 'model-not-built']);
+
+  // The write's own door, given a record for a 665 on that build and a 665's own configuration: refused by its model,
+  // before anything is opened.
+  const bytes = (buildFromRecipe(recipe.create({ name: 'Harmony 665', skin: 75 }), { builtAt: BUILT_AT }) as { bytes: Uint8Array }).bytes;
+  const region = new Uint8Array(Math.ceil(bytes.length / 0x10000) * 0x10000).fill(0xff);
+  region.set(bytes, 0);
+  let opened = 0;
+  const request: AdoptedConfigWrite = {
+    config: { name: 'a configuration', bytes },
+    region: { name: 'a record', bytes: region },
+    adopted: { model: 'Harmony 665', identity: identityFor(1), firmware: '0.5' },
+    stamp: { kind: 'as-is' },
+    commit: false,
+    invalidate: true,
+    restart: true,
+    open: async () => {
+      opened += 1;
+      throw new Error('never opened');
+    },
+    saveStamped: () => undefined,
+    say: () => undefined,
+  };
+  await assert.rejects(writeConfiguration(request), (error) => error instanceof ConfigWriteRefusal
+    && /^a Harmony 665 is not a model whose configuration this writes into a user's own remote/.test(error.message));
+  assert.equal(opened, 0);
+  // The control: the same request for a Harmony 700 on its build gets as far as the open.
+  await assert.rejects(writeConfiguration({ ...request, adopted: { ...request.adopted, model: 'Harmony 700', firmware: '2.8' } }), /never opened/);
+  assert.equal(opened, 1);
+});
+
 test('a damaged record is refused before anything is opened, with no record to keep on the outcome', async () => {
   const run = await runAdopted({ damaged: true });
   assert.equal(run.outcome.result, 'refused');
@@ -300,7 +345,7 @@ test('a damaged record is refused before anything is opened, with no record to k
 });
 
 test('the door adds nothing to the bench\'s lists, and its models are models a record is taken of', () => {
-  assert.deepEqual(Object.keys(CONFIG_WRITE_UNITS), ['h885_a', 'h885_b', 'one_spare', 'h650', 'h600', 'h700']);
+  assert.deepEqual(Object.keys(CONFIG_WRITE_UNITS), ['h885_a', 'h885_b', 'one_spare', 'h650', 'h600', 'h700', 'h665']);
   assert.deepEqual([...TOUCH_SYNC_UNITS], ['touch']);
   assert.deepEqual(Object.keys(FILE_FAMILY_UNITS), ['h350', 'h300']);
   for (const model of ADOPTED_WRITE_MODELS) assert.ok(Object.hasOwn(ADOPTABLE_MODELS, model), model);

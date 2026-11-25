@@ -189,7 +189,7 @@ expected codes on the bench 350 and the same file 33 of 33 on the bench 300, `pa
 Two Harmony 885s are on the bench as well, one of which has taken whole configurations, and two Harmony 785s, which may
 be written by decision 34 and have only been read. A Harmony 665, on the platform of the 600, 650 and 700 with a
 firmware 0.5 of its own, may be written by decision 56 and has only been read, its 0.5 application among what was
-read; the configuration writer names no Harmony 665 yet.
+read; the configuration writer names the Harmony 665 and its bench unit, and nothing has been written to it.
 
 **The Harmony Touch is described from its own reading, thirty five syncs of ours have run on it, thirty three committed, twenty of them changing what it does and one more delivering a set built from a recipe that nobody has heard it play, its first full bench test has run, a device, an activity and favourites with a logo composed by us have each been delivered to it and heard, a Settings of ours has been delivered and seen, an activity and a device of Logitech's have been taken out and the rest heard without them, a whole setup composed by us has run its full bench test, the empty configuration has been delivered, started on and put back, and a configuration built by us from nothing has been delivered, run and put back, the track's finish line, and delivered again from its recipe through the function an application calls.** Its configuration
 is Logitech's documents rather than a file, fetched by the remote through the computer during a sync, and both

@@ -17,9 +17,8 @@ seven routines over the same windows, compared with 0.2 the same way and mapped 
 2.8's address, and its second flag is `0x0E9`, the one the Harmony 650's 0.4 package sets, whose reader on the
 boot path is asserted for both in `test_arch14_write_target.py`. The four records and their entries are 2.8's
 tables at 2.8's addresses. Equal in shape to 0.2's, the seven routines are equal in shape to 2.8's as well, with
-their data addresses moved: the erase flag is `0x37E` where 2.8's is `0x380`. So the configuration writer may
-name 0.5 for the Harmony 665 on the drop's side, where its list of models gains one; the restart's side is
-`test_harmony_700_status_byte.py`.
+their data addresses moved: the erase flag is `0x37E` where 2.8's is `0x380`. So the configuration writer names
+0.5 for the Harmony 665 on the drop's side; the restart's side is `test_harmony_700_status_byte.py`.
 """
 import unittest
 

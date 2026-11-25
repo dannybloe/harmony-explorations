@@ -215,6 +215,11 @@ export const CONFIG_WRITE_MODELS = {
   // 2.8, the build the drop was read in, section 299, and the restart, section 97. Its first configuration change,
   // a power on delay raised and put back, is section 301.
   'Harmony 700': { architecture: 14, sequenceReadOn: ['2.8'] },
+  // 0.5, the application cut out of the bench unit's own processor flash: its cache drop is 2.8's at 2.8's address,
+  // `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, and its restart 2.5's and 2.8's,
+  // `test_harmony_700_status_byte.py`, `reference/remotes/harmony-665/firmware.md`. Not one of
+  // `ADOPTED_CONFIG_WRITE_MODELS`: no whole write has been demonstrated on a 665.
+  'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] },
 } as const satisfies Readonly<Record<string, ConfigWriteModel>>;
 
 /** A model the configuration write serves, by its name in `CONFIG_WRITE_MODELS`. */
@@ -266,6 +271,8 @@ export const CONFIG_WRITE_UNITS = {
   h650: { name: 'the Harmony 650', model: 'Harmony 650' },
   h600: { name: 'the Harmony 600', model: 'Harmony 600' },
   h700: { name: 'the Harmony 700', model: 'Harmony 700' },
+  // The bench Harmony 665, decision 56.
+  h665: { name: 'the Harmony 665', model: 'Harmony 665' },
 } as const satisfies Readonly<Record<string, { readonly name: string; readonly model: ConfigWriteModelName }>>;
 
 /** A label of `CONFIG_WRITE_UNITS`, which a caller's table can be typed by so that the compiler holds it to the list. */

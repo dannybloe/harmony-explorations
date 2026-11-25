@@ -272,6 +272,13 @@ const H700_DUMPS = new Set<string>([
 ]);
 
 /**
+ * The Harmony 665's, decision 56. Empty until the lab holds a read of its configuration region from `0x030000`,
+ * since a block's offset in a dump is its distance from the region's base; the whole flash reads start at
+ * `0x000000`, so they are not one.
+ */
+const H665_DUMPS = new Set<string>([]);
+
+/**
  * The Harmony 885 unit A's configuration region, arch 8: `0x020000` to `0x1D0000`, read twice on 5
  * November 2026 and identical, `docs/test-notes/harmony-885.md`. Both reads start at the region's base,
  * so a block's offset in them is its distance from `0x020000`, which is what the compare below takes.
@@ -358,12 +365,14 @@ const TARGETS: Readonly<Record<number, readonly Target[]>> = {
   ],
   9: [{ model: 'the Harmony 525', unitLabel: 'h525', dumps: H525_DUMPS }],
   12: [{ model: 'the spare Harmony One', unitLabel: 'one_spare', dumps: SPARE_DUMPS }],
-  // Three units on arch 14 since Danny's decision of 29 September 2026, and the 600 and the 650 enumerate identically, so the
-  // dump says which unit is expected and the unit record is what says the one on the cable is it.
+  // Four units on arch 14, the 600 and 700 by the decision of 29 September 2026 and the 665 by decision 56, and all four
+  // report one product id, so the dump says which unit is expected and the unit record is what says the one on the
+  // cable is it.
   14: [
     { model: 'the Harmony 650', unitLabel: 'h650', dumps: H650_DUMPS },
     { model: 'the Harmony 600', unitLabel: 'h600', dumps: H600_DUMPS },
     { model: 'the Harmony 700', unitLabel: 'h700', dumps: H700_DUMPS },
+    { model: 'the Harmony 665', unitLabel: 'h665', dumps: H665_DUMPS },
   ],
 };
 
