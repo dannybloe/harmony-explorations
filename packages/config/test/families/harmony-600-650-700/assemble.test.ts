@@ -625,7 +625,8 @@ test('the smallest Harmony 650 compile the lab registers, two devices and no act
   assert.deepEqual(mapped, [96, 97, 101]);
   assert.throws(() => assembleSetup(setupOf('h650-test.json'), { donor: smallest, ...composing() }),
     /composing Plasma, KPN, Kodi, Switch, Sony HT: menu 98's page 1 draws no title/);
-  // Each device alone, by its first refusal.
+  // Each device alone, by its first refusal. The Sony HT's 'Eject', which no font of this compile spells, is
+  // substituted rather than refused, so it meets the same two row list as Plasma and Switch.
   const alone = (name: string): string => {
     const setup = setupOf('h650-test.json');
     const one = { model: setup.model, devices: setup.devices.filter((d) => ['LG TV', 'Denon', name].includes(d.name)), activities: [] };
@@ -641,7 +642,7 @@ test('the smallest Harmony 650 compile the lab registers, two devices and no act
     KPN: 'font 6 has no glyph for \'K\', so it cannot be drawn',
     Kodi: 'font 6 has no glyph for \'K\', so it cannot be drawn',
     Switch: 'menu 98\'s page 1 draws no title',
-    'Sony HT': 'no font in this config spells \'Eject\'',
+    'Sony HT': 'menu 98\'s page 1 draws no title',
   });
   // In our letters no refusal names a font, 8.2.3: every set spells every printable character, and what is
   // left is the same two row list, whose page is not the one built, and for KPN, whose pages hold one command,
