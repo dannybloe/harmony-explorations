@@ -6,8 +6,7 @@
  * The composer copies a working screen where the configuration already holds activities of Logitech's, and draws the
  * activity's name twice: as the screen's title and as its row on the activity menu. Both are drawn in Logitech's
  * letters, which hold only the glyphs their own texts drew, so the cut is measured in the font each place will draw
- * it in, the one it prefers where that spells it and otherwise the nearest in height that does. Before the cut, a name
- * too wide was drawn whole in both places, over the edge of the title's place and past a row's line.
+ * it in, the one it prefers where that spells it and otherwise the nearest in height that does.
  *
  * On `one_spare_20260830`, a Logitech compile of the spare Harmony One with seven activities. The names are made up.
  */
