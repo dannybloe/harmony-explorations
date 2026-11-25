@@ -44,7 +44,7 @@ import {
   SCREEN_DRAW_IMAGE, SCREEN_END, SCREEN_JUMP, SCREEN_QUEUE_INSTRUCTION, SCREEN_SELECT_FONT, SCREEN_SWITCH_NARROW,
   SCREEN_TEXT_INLINE,
 } from '../../screens/screen.ts';
-import { modeZeroKeyList } from './modezero.ts';
+import { modeZeroKeyList, type ModeZeroModel } from './modezero.ts';
 import { FONT_CODE_CEILING, type SetFace, letterFaceOf } from '../../drawing/fonttable.ts';
 import {
   LETTERING_CHARACTERS, OXANIUM_FACE_SPECS, defaultWeight, drawnAs, drawsCharacter, letterRows, type LetterInks, type Lettering,
@@ -166,24 +166,26 @@ function emptyCharacters(letters: readonly string[]): string[] {
 }
 
 /**
- * The models an empty configuration is built for, by skin: the Harmony 650's two, and the Harmony 700's 66. Its EMEA
- * twin 69 has no compile or unit here and stays out.
+ * The models an empty configuration is built for, by skin: the Harmony 650's two, the Harmony 700's 66 and the Harmony
+ * 665's 75. The 700's EMEA twin 69 has no compile or unit here and stays out.
  */
-export type EmptyModel = 'harmony-600' | 'harmony-650' | 'harmony-700';
+export type EmptyModel = ModeZeroModel;
 /**
  * The skins an empty configuration is built for. The Harmony 600's two: 73,
  * the European 600 that Logitech's compile of the bench unit's configuration, `h600_config`, states, and 71,
  * `calibration_h600`'s and the one the bench unit itself reports, section 387. A file of ours states the number
- * the remote reports, decision 23, so 71 on the bench 600; the builder takes either.
+ * the remote reports, decision 23, so 71 on the bench 600; the builder takes either. The Harmony 665's 75, whose
+ * firmware screens, wiring and mode 0 list are the 650's, `wiring.ts`' `WIRING_SKINS`.
  */
 const EMPTY_MODELS: ReadonlyMap<number, EmptyModel> = new Map([
   [71, 'harmony-600'], [73, 'harmony-600'], [72, 'harmony-650'], [74, 'harmony-650'], [66, 'harmony-700'],
+  [75, 'harmony-665'],
 ]);
 
 /** The model an empty configuration of `skin` is built for, refused where none is. */
 export function emptyModelOf(skin: number): EmptyModel {
   const model = EMPTY_MODELS.get(skin);
-  if (model === undefined) throw new EmptyConfigurationError(`an empty configuration is built for the Harmony 600, 650 and 700, not skin ${skin}`);
+  if (model === undefined) throw new EmptyConfigurationError(`an empty configuration is built for the Harmony 600, 650, 665 and 700, not skin ${skin}`);
   return model;
 }
 
@@ -609,9 +611,10 @@ const SIX_FIFTY_SCREEN_PICTURES: Readonly<Record<string, OurPictureName>> = {
 };
 
 const FIRMWARE_SCREEN_PICTURES: Readonly<Record<EmptyModel, Readonly<Record<string, OurPictureName>>>> = {
-  // The Harmony 600's firmware screens are the 650's fourteen, `FIRMWARE_SCREENS`, and get the same pictures.
+  // The Harmony 600's and 665's firmware screens are the 650's fourteen, `FIRMWARE_SCREENS`, and get the same pictures.
   'harmony-600': SIX_FIFTY_SCREEN_PICTURES,
   'harmony-650': SIX_FIFTY_SCREEN_PICTURES,
+  'harmony-665': SIX_FIFTY_SCREEN_PICTURES,
   'harmony-700': {
     frame0: 'charging 1',
     frame1: 'charging 2',
@@ -843,7 +846,7 @@ export function buildEmptyConfiguration(options: EmptyConfigurationOptions): Emp
 
 /** What an application asks an empty Harmony 600, 650 or 700 configuration for, as `EmptyOneOptions` for the One. */
 export interface EmptyFourSlotOptions {
-  /** The model the configuration states: 71 or 73 for the Harmony 600, 72 for the 650, 66 for the 700. */
+  /** The model the configuration states: 71 or 73 for the Harmony 600, 72 for the 650, 75 for the 665, 66 for the 700. */
   skin: number;
   /** When it is built, `YYYY-MM-DDTHH:MM:SS`, which the clock is stamped from. */
   builtAt: string;

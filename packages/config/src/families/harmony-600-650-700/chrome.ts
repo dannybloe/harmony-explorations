@@ -232,7 +232,8 @@ export function sentFrame(c: Container, list: readonly Instruction[] | undefined
  * the skin is needed and the pictures alone do not decide.
  *
  * Only the skins measured are named: 66 the Harmony 700, 71 and 73 the Harmony 600 and its European
- * model, 72 the Harmony 650. The European 650 and 700, 74 and 69, would take their twins' looks if
+ * model, 72 the Harmony 650, 75 the Harmony 665, whose one compile read holds the look of 2026 whole, all eleven
+ * pictures, and of the other two looks no more than the pictures every look shares. The European 650 and 700, 74 and 69, would take their twins' looks if
  * section 131's pairing carries over to pictures, which nothing here has read, so they are refused.
  *
  * The keys are content hashes and not the pictures; a key names a picture the configuration already
@@ -283,7 +284,7 @@ export interface DevicePageLook {
 
 export const DEVICE_PAGE_LOOKS: readonly DevicePageLook[] = [
   {
-    name: 'the colour look of 2026', skins: [66, 72],
+    name: 'the colour look of 2026', skins: [66, 72, 75],
     single: '0061c06666b425f1', crossed: '45888f139bd13f9c',
     topBar: 'e247f3ff422472de', bottomBar: '9e81b982b33e2ff5', cornerPatch: 'c7d320f981025b68',
     rows: '45888f139bd13f9c', activitiesFull: '711cbbb1a44ca656', activitiesSingle: '21bc4747e696eba8',

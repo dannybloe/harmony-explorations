@@ -8,6 +8,8 @@
  *   node packages/config/bin/reference.ts --diff --name <reference> [--at <commit>]
  *
  * **`--record`** builds every reference, or the one named, and writes its fingerprint and size into `references.json`.
+ * A reference whose `record` is false is built with our record left out, as the build of a model none of whose firmware
+ * builds is read for one has to be.
  * Run it only when a change to the build is meant to move a reference, and say in the commit which change and whether
  * the new build has been on a remote.
  *
@@ -46,12 +48,18 @@ interface Reference {
   readonly onRemote: string;
   readonly benchFile?: string;
   readonly stampedAt?: string;
+  /** False where the build leaves our record out, for a model none of whose firmware builds is read for one. */
+  readonly record?: false;
 }
 
 const references = (): Reference[] => JSON.parse(readFileSync(INDEX, 'utf8')) as Reference[];
 const account = (): unknown => JSON.parse(readFileSync(join(FOLDER, 'john-doe-account.json'), 'utf8'));
 const recipe = (name: string): unknown => JSON.parse(readFileSync(join(FOLDER, `${name}.json`), 'utf8'));
-const build = (r: Reference): Built => buildFromRecipe(recipe(r.name), { builtAt: r.builtAt, account: account() as never });
+const build = (r: Reference): Built => buildFromRecipe(recipe(r.name), {
+  builtAt: r.builtAt,
+  account: account() as never,
+  ...(r.record === false ? { record: false } : {}),
+});
 const sizeOf = (built: Built): number => (built.kind === 'configuration' ? built.bytes.length
   : JSON.stringify(built.documents).length + built.pictures.reduce((n, p) => n + p.png.length, 0));
 
@@ -120,7 +128,8 @@ function buildAt(tree: string, r: Reference): Built {
     `import { buildFromRecipe } from './packages/config/src/node.ts';`,
     `import { readFileSync, writeFileSync } from 'node:fs';`,
     `const built = buildFromRecipe(JSON.parse(readFileSync(${JSON.stringify(join(FOLDER, `${r.name}.json`))}, 'utf8')),`,
-    `  { builtAt: ${JSON.stringify(r.builtAt)}, account: JSON.parse(readFileSync(${JSON.stringify(join(FOLDER, 'john-doe-account.json'))}, 'utf8')) });`,
+    `  { builtAt: ${JSON.stringify(r.builtAt)}, account: JSON.parse(readFileSync(${JSON.stringify(join(FOLDER, 'john-doe-account.json'))}, 'utf8')),`,
+    `    ${r.record === false ? 'record: false ' : ''}});`,
     `writeFileSync(${JSON.stringify(out)}, JSON.stringify(built.kind === 'configuration'`,
     `  ? { ...built, bytes: Buffer.from(built.bytes).toString('base64') }`,
     `  : { ...built, pictures: built.pictures.map((p) => ({ uri: p.uri, png: Buffer.from(p.png).toString('base64') })) }));`,

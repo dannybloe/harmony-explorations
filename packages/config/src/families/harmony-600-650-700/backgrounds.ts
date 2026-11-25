@@ -91,12 +91,13 @@ const STATE_PATCHES = new Set(['corner patch, grey', 'corner patch, red']);
  * turning Logitech's letters into ours, the font table, and the state backgrounds stay the Harmony 650's alone, so no
  * Logitech 700 compile passes through this. Its EMEA twin 69 has no compile or unit here and stays out until one is
  * read. The Harmony 600's 71 and 73 too, decided on 14 October 2026 once its panel was seen to show a colour as a grey
- * of its own rather than as black or white, section 387.
+ * of its own rather than as black or white, section 387. And the Harmony 665's 75, a colour panel whose Logitech
+ * compile draws the 650's look of 2026 whole, `chrome.ts`' `DEVICE_PAGE_LOOKS`; no letter of ours has been seen on one.
  */
-export const BLENDED_LETTER_SKINS: ReadonlySet<number> = new Set([...HARMONY_650_SKINS, 66, 71, 73]);
+export const BLENDED_LETTER_SKINS: ReadonlySet<number> = new Set([...HARMONY_650_SKINS, 66, 71, 73, 75]);
 
 /**
- * The skins a configuration of ours is built for, which `inOurLook` can answer for: the Harmony 650's and 700's,
+ * The skins a configuration of ours is built for, which `inOurLook` can answer for: the Harmony 650's, 665's and 700's,
  * and the Harmony 600's 71 and 73. The same skins as the blended letters', and kept apart because the two need
  * not stay alike.
  */

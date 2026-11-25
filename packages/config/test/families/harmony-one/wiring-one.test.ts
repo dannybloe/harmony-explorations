@@ -230,7 +230,7 @@ test('section 410: the controls fail: two timers swapped, a list missing, a firm
   const plain = describeOneWiring(takeApart(containerOf('one_config')));
   refuses(() => buildOneWiring({ ...plain, settings: { ...plain.settings, ladderCancelsTimers: true } }), /^no compile opens the ladder with 07 FFFB where it has no Remote Assistant$/);
   // The Harmony 600 family's builder does not read a One.
-  refuses(() => describeWiring(takeApart(c)), /^skin 54 is not a Harmony 600, 650 or 700 measured here$/);
+  refuses(() => describeWiring(takeApart(c)), /^skin 54 is not a Harmony 600, 650, 665 or 700 measured here$/);
   // And the description a One compile gives is checked whole: checkOneWiring passes it.
   assert.ok(checkOneWiring(c).lists > 0);
 });

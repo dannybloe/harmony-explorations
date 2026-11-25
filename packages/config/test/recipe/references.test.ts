@@ -23,6 +23,9 @@
  * after the bench run, each pinned to its commit in `onRemote`; the Harmony Touch's differs by its account, John Doe's
  * here, `john-doe-account.json`, invented.
  *
+ * **The Harmony 665's is built with our record left out**, `record` false in `references.json`: none of its firmware builds
+ * is read for a record, so a build with one is refused as not built, R3, and nothing has been written to a 665.
+ *
  * **What each recipe must state**: every device carried, so no archive is read, and every choice its family makes,
  * `unstatedChoices` empty, so a default changed later cannot move a reference without its recipe saying so.
  *
@@ -56,21 +59,37 @@ interface Reference {
   /** The lab file a remote ran, where this reference's build is that file once stamped as its write stamped it. */
   readonly benchFile?: string;
   readonly stampedAt?: string;
+  /** False where the build leaves our record out, for a model none of whose firmware builds is read for one. */
+  readonly record?: false;
 }
 
 const REFERENCES = JSON.parse(readFileSync(join(FOLDER, 'references.json'), 'utf8')) as readonly Reference[];
 const ACCOUNT = JSON.parse(readFileSync(join(FOLDER, 'john-doe-account.json'), 'utf8')) as unknown;
 const recipeOf = (name: string): Record<string, unknown> => JSON.parse(readFileSync(join(FOLDER, `${name}.json`), 'utf8')) as Record<string, unknown>;
 // No archive: a reference recipe carries every device it names.
-const build = (recipe: unknown, builtAt: string): Built => buildFromRecipe(recipe, { builtAt, account: ACCOUNT as never });
+const build = (recipe: unknown, builtAt: string, record?: false): Built => buildFromRecipe(recipe, {
+  builtAt,
+  account: ACCOUNT as never,
+  ...(record === false ? { record } : {}),
+});
 
-test('the references listed are the recipes there are, eleven on six models', () => {
+test('the references listed are the recipes there are, twelve on seven models', () => {
   const recipes = readdirSync(FOLDER).filter((f) => f.endsWith('.json') && f !== 'references.json' && f !== 'john-doe-account.json')
     .map((f) => f.slice(0, -5)).sort();
   assert.deepEqual(REFERENCES.map((r) => r.name).sort(), recipes);
-  assert.equal(REFERENCES.length, 11);
+  assert.equal(REFERENCES.length, 12);
   const models = new Set(REFERENCES.map((r) => (recipeOf(r.name)['model'] as { name: string }).name));
-  assert.deepEqual([...models].sort(), ['Harmony 350', 'Harmony 600 EMEA', 'Harmony 650', 'Harmony 700', 'Harmony One', 'Harmony Touch']);
+  assert.deepEqual([...models].sort(), [
+    'Harmony 350',
+    'Harmony 600 EMEA',
+    'Harmony 650',
+    'Harmony 665',
+    'Harmony 700',
+    'Harmony One',
+    'Harmony Touch',
+  ]);
+  // Our record is left out of the Harmony 665's alone, the one model none of whose firmware builds is read for one.
+  assert.deepEqual(REFERENCES.filter((r) => r.record === false).map((r) => r.name), ['h665-empty']);
   for (const r of REFERENCES) {
     assert.match(r.builtAt, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/, `${r.name}'s stamp`);
     assert.match(r.sha256, /^[0-9a-f]{64}$/, `${r.name}'s fingerprint`);
@@ -90,7 +109,7 @@ for (const reference of REFERENCES) {
     assert.deepEqual(unstatedChoices(recipe), [], 'every choice of the family stated');
     const devices = recipe['devices'] as { definition?: unknown; name: string }[];
     assert.deepEqual(devices.filter((d) => d.definition === undefined).map((d) => d.name), [], 'every device carried');
-    const built = build(recipe, reference.builtAt);
+    const built = build(recipe, reference.builtAt, reference.record);
     assert.equal(builtDigest(built), reference.sha256,
       `${reference.name} built differently: node packages/config/bin/reference.ts --diff --name ${reference.name}`);
   });

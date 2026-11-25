@@ -15,7 +15,7 @@
  *
  * **Where it may be written** is `Family.recordReadOn`, per skin the firmware builds read and found never to reach
  * base slot 0, `tests/firmware/test_base_slot_0_unread.py`; this file holds that every skin a compiled family builds
- * from a recipe has such a list but the Harmony 665's, which no family builds yet.
+ * from a recipe has such a list but the Harmony 665's, whose application 0.5 no image of has been read.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -207,10 +207,12 @@ test('every skin a compiled family builds from a recipe has firmware builds read
     if ((family.recordReadOn?.[Number(skin)] ?? []).length === 0) unread.push(`${skin} ${modelName(model)}`);
   }
   assert.deepEqual(unread, ['75 Harmony 665']);
-  // The Harmony 665 is not built by its family, which refuses it first and in its own words; checked, the record is
-  // said not built, since the check judges the record by the same lists.
+  // The Harmony 665 is built by its family, and the record in it is refused as not built, R3; checked, the record is
+  // said not built, since the check judges the record by the same lists. Left out, the build takes the document and
+  // writes no record.
   assert.throws(() => buildFromRecipe(empty('Harmony 665', 75), { builtAt: BUILT_AT }),
-    (error: unknown) => error instanceof Error && !(error instanceof NotBuiltError && error.requirement === 3) && /not skin 75/.test(error.message));
+    (error: unknown) => error instanceof NotBuiltError && error.requirement === 3 && /Harmony 665/.test(error.message));
+  assert.equal(ourRecord(parse(bytesOf(buildFromRecipe(empty('Harmony 665', 75), { builtAt: BUILT_AT, record: false })))), undefined);
   const said = recipe.check(recipe.open(empty('Harmony 665', 75)));
   assert.deepEqual(said.map((one) => one.code), ['not-on-this-model']);
   assert.match(said[0]!.message, /our record, which nothing builds for a Harmony 665 yet, R3/);

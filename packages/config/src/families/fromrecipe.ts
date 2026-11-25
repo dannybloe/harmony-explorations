@@ -251,8 +251,8 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
   if (record === undefined) return { kind: 'configuration', model: model.name, skin, bytes, leftOut, cutNames };
   // Written only for a skin whose family lists a firmware build read for it, `recordReadOn`: a model none of whose
   // builds is read gets no record rather than an unchecked one, and is refused as not built unless the caller leaves
-  // the record out. Asked after the family's build, so a model the family itself does not build yet, the Harmony 665
-  // today, is refused for that first, in the family's words. Which build the remote runs is the write's to check.
+  // the record out, the Harmony 665 among them. Asked after the family's build, so a model the family itself does not
+  // build is refused for that first, in the family's words. Which build the remote runs is the write's to check.
   if ((family.recordReadOn?.[skin] ?? []).length === 0) notBuilt(`our record in a configuration for the ${model.name}`, 3);
   // The record put in after the tree, and read back off the result, so what the build says it wrote is what an
   // application reading the remote will find.

@@ -74,13 +74,20 @@ import {
   type BuiltWiring, type DeviceTimer, type EntryTemplate, type SymbolKind, type Symbols, type WiringChecked, type WiringInstruction,
 } from '../../assembly/wiringparts.ts';
 
-/** The models this builds for, by their skin, section 131. The European 650 and 700 are not measured. */
+/**
+ * The models this builds for, by their skin, section 131. The European 650 and 700 are not measured. The Harmony
+ * 665, skin 75, is a model of its own whose every table here holds the 650's values: Logitech's compile of the bench
+ * unit's configuration checks byte for byte against the 650's wiring, the event map's base, the parameter block and
+ * every list, and against no other model's, `test/families/harmony-600-650-700/harmony665.test.ts`. It wears the
+ * 700's face and none of the 700's charging screens.
+ */
 export type WiringModel = ModeZeroModel;
 export const WIRING_SKINS: ReadonlyMap<number, WiringModel> = new Map([
   [66, 'harmony-700'],
   [71, 'harmony-600'],
   [72, 'harmony-650'],
   [73, 'harmony-600'],
+  [75, 'harmony-665'],
 ]);
 
 
@@ -102,6 +109,13 @@ export const FIRMWARE_SCREENS: Readonly<Record<WiringModel, readonly string[]>> 
     'commandReceived', 'startUpgrade', 'terminateEntry',
   ],
   'harmony-650': [
+    'addActivityHere', 'addActivities', 'usbConnected', 'lowBattery', 'batteryBlank', 'insertBatteries',
+    'unableToCharge', 'updateSuccessful', 'upgradeSuccessful', 'startUpdate', 'readyToLearn',
+    'commandReceived', 'startUpgrade', 'terminateEntry',
+  ],
+  // The 650's fourteen, read off Logitech's compile of the bench 665's configuration: no charging frame and no
+  // "Please charge your remote".
+  'harmony-665': [
     'addActivityHere', 'addActivities', 'usbConnected', 'lowBattery', 'batteryBlank', 'insertBatteries',
     'unableToCharge', 'updateSuccessful', 'upgradeSuccessful', 'startUpdate', 'readyToLearn',
     'commandReceived', 'startUpgrade', 'terminateEntry',
@@ -148,6 +162,9 @@ export const PARAMETER_VALUES: Readonly<Record<WiringModel, readonly (readonly n
   'harmony-600': [PARAMETERS_COMMON.g0, PARAMETERS_COMMON.g1, PARAMETERS_COMMON.g2, [1, 3, 5, 32],
     PARAMETERS_COMMON.g4, GROUP5_600_650, PARAMETERS_COMMON.g6, PARAMETERS_COMMON.g7, PARAMETERS_COMMON.g8],
   'harmony-650': [PARAMETERS_COMMON.g0, PARAMETERS_COMMON.g1, PARAMETERS_COMMON.g2, [10, 20, 8, 32],
+    PARAMETERS_COMMON.g4, GROUP5_600_650, PARAMETERS_COMMON.g6, PARAMETERS_COMMON.g7, PARAMETERS_COMMON.g8],
+  // The 650's, on the one compile of a Harmony 665 read; the 600's group 3 differs there.
+  'harmony-665': [PARAMETERS_COMMON.g0, PARAMETERS_COMMON.g1, PARAMETERS_COMMON.g2, [10, 20, 8, 32],
     PARAMETERS_COMMON.g4, GROUP5_600_650, PARAMETERS_COMMON.g6, PARAMETERS_COMMON.g7, PARAMETERS_COMMON.g8],
   'harmony-700': [PARAMETERS_COMMON.g0, PARAMETERS_COMMON.g1, PARAMETERS_COMMON.g2, [3, 5, 10, 32],
     PARAMETERS_COMMON.g4, PARAMETERS_COMMON.g6, PARAMETERS_COMMON.g6, PARAMETERS_COMMON.g7, PARAMETERS_COMMON.g8],
@@ -719,7 +736,7 @@ export function glowTimeRefusal(seconds: unknown): string | undefined {
 /** The model a skin names, or a refusal. */
 export function wiringModelOfSkin(skin: number): WiringModel {
   const model = WIRING_SKINS.get(skin);
-  if (model === undefined) throw new WiringError(`skin ${skin} is not a Harmony 600, 650 or 700 measured here`);
+  if (model === undefined) throw new WiringError(`skin ${skin} is not a Harmony 600, 650, 665 or 700 measured here`);
   return model;
 }
 

@@ -14,7 +14,7 @@
  * `packages/lab`, whose file is present and parses as a container, each container once by the SHA-256 of the container
  * itself, cookie through end marker, so a configuration read as a file and inside a region read is one; of those, the
  * containers whose architecture record states a model of the first release a family builds from a document, the
- * Harmony One, 600, 650, 700, 300 and 350, by its skin; and of those, the ones Logitech's software built, which is
+ * Harmony One, 600, 650, 665, 700, 300 and 350, by its skin; and of those, the ones Logitech's software built, which is
  * every one but **ours**, told apart two ways and each counted: a container carrying our record, `ourRecord`, and a
  * container registered here as a build of ours or an edit of one, `OUR_BUILDS`, since every build of ours the lab
  * holds was written before the record existed. A container that holds no device has nothing to take over, a remote's
@@ -34,7 +34,9 @@
  * message with its names taken out. Where it lists something, the document is adjusted the way the round trip tests
  * adjust one, each adjustment counted: a name the build cannot draw or that two devices share is replaced by a short
  * one, a device the build cannot switch is taken out, and the activities' screens are left to the build where the
- * check lists an activity's screen. A document that still does not build is counted by the build's refusal, its class the same way.
+ * check lists an activity's screen; and our record is left out where the check says the model's family reads none of
+ * its firmware builds for one, as on the Harmony 665. A document that still does not build is counted by the build's
+ * refusal, its class the same way.
  * A name only too wide for its place is no longer among what the check lists: the build cuts it short with `..`,
  * decision 54, and every name a build cut is counted by whose it is and where, from the build's own report.
  *
@@ -127,7 +129,7 @@ function say(line = ''): void {
 }
 
 /** The models of the first release whose families build from a document and whose remotes hold a compile. */
-const RELEASE_MODELS = ['Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 700', 'Harmony 300', 'Harmony 350'];
+const RELEASE_MODELS = ['Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 665', 'Harmony 700', 'Harmony 300', 'Harmony 350'];
 
 /**
  * **The lab's images that are builds of ours, or edits of ours to a compile of Logitech's**, with why, read off their
@@ -957,6 +959,9 @@ function measure(member: Member, takeover: Takeover, choices: readonly TakeoverD
   const renames: { names: Record<string, string>; activityNames: Record<string, string> } = { names: {}, activityNames: {} };
   let screensToBuild = false;
   const removed: string[] = [];
+  // Our record is left out where the check says the model's family reads none of its firmware builds for it, since the
+  // build refuses it there; what the census compares is behaviour, which the record does not change.
+  let recordLeftOut = false;
 
   // The document, adjusted until the check lists nothing or nothing more can be adjusted.
   let document: Recipe | undefined;
@@ -993,7 +998,7 @@ function measure(member: Member, takeover: Takeover, choices: readonly TakeoverD
     // A check that throws is counted as a refusal of its own, since it is a fault of the check and not of the document.
     let problems: recipe.Problem[];
     try {
-      problems = recipe.check(document).filter((one) => one.severity === 'error');
+      problems = recipe.check(document, { record: !recordLeftOut }).filter((one) => one.severity === 'error');
     } catch (error) {
       totals.refused.add(`the check threw: ${(error as Error).constructor.name}: ${classOf((error as Error).message, namesOf(takeover, document))}`, where);
       return;
@@ -1035,6 +1040,10 @@ function measure(member: Member, takeover: Takeover, choices: readonly TakeoverD
           totals.adjusted.add('a device the build cannot switch taken out', where);
           adjusted = true;
         }
+      } else if (!recordLeftOut && problem.code === 'not-on-this-model' && /^the build carries our record/.test(problem.message)) {
+        recordLeftOut = true;
+        totals.adjusted.add('our record left out, the model\'s family reading none of its firmware builds for one', where);
+        adjusted = true;
       } else if (!screensToBuild && /screen/.test(problem.message) && place.kind === 'activity') {
         screensToBuild = true;
         totals.adjusted.add('the activities\' screens left to the build', where);
@@ -1053,7 +1062,7 @@ function measure(member: Member, takeover: Takeover, choices: readonly TakeoverD
 
   let bytes: Uint8Array;
   try {
-    const built = buildFromRecipe(document, { builtAt: BUILT_AT });
+    const built = buildFromRecipe(document, { builtAt: BUILT_AT, record: !recordLeftOut });
     if (built.kind !== 'configuration') throw new Error(`a build of ${built.kind}`);
     bytes = built.bytes;
     for (const one of built.cutNames) totals.cut.add(`${one.owner} name: ${one.place}`, where);

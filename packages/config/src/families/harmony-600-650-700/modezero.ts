@@ -35,8 +35,16 @@ import { KEY_EVENT_PRESS, KEY_EVENT_SHIFT } from '../../inventory/inventory.ts';
 import { keyListOrder } from '../../container/modezero.ts';
 import { taggedListBytes } from '../../container/sections.ts';
 
-/** The models whose mode 0 list this generates. */
-export type ModeZeroModel = 'harmony-600' | 'harmony-650' | 'harmony-700';
+/**
+ * The models whose mode 0 list this generates. The Harmony 665's is the 600's and 650's, 162 entries with Exit
+ * popping back and no leading entry: Logitech's compile of the bench unit's configuration carries that list byte for
+ * byte, `test/families/harmony-600-650-700/harmony665.test.ts`, although the 665 wears the 700's face.
+ */
+export type ModeZeroModel =
+  | 'harmony-600'
+  | 'harmony-650'
+  | 'harmony-665'
+  | 'harmony-700';
 
 /** The key events a key list binds, as the tag's top two bits: release, press and repeat. Section 17. */
 const KEY_EVENTS = [1, KEY_EVENT_PRESS, 3] as const;

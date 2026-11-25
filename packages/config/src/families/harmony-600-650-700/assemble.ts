@@ -151,7 +151,7 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   // The recipe's model, whose definition says what it can hold and whose family builds for it.
   const target = recipeTarget(setup);
   if (target.family !== FOUR_SLOT || !(ASSEMBLY_SKINS.has(target.skin) || OUR_DONOR_SKINS.has(target.skin))) {
-    throw new AssemblyError(`the assembly is measured on the Harmony 650, skin 72, and on a donor of ours the 700, skin 66, and the 600, skins 71 and 73, and the recipe is for the ${setup.model.name}`);
+    throw new AssemblyError(`the assembly is measured on the Harmony 650, skin 72, and on a donor of ours the 700, skin 66, the 600, skins 71 and 73, and the 665, skin 75, and the recipe is for the ${setup.model.name}`);
   }
   let c = parse(options.donor);
   if (c.architecture !== 14) throw new AssemblyError(`the assembly is arch 14's, and the donor is arch ${c.architecture}`);
@@ -431,7 +431,7 @@ function stateTablesOf(_c: Container): StateTableFacts {
 
 /**
  * Mode 0's key list for a wiring: on the Harmony 700 its leading entry sets the low battery variable the
- * wiring names, section 357, and on the Harmony 600 and 650 it takes none.
+ * wiring names, section 357, and on the Harmony 600, 650 and 665 it takes none.
  */
 function modeZeroOf(wiring: WiringSpec): Uint8Array {
   if (wiring.model !== 'harmony-700') return modeZeroKeyList(wiring.model);
