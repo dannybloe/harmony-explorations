@@ -35,10 +35,11 @@
  *
  * **What it refuses**, each one something no compile here shows or nothing here builds yet: a short
  * press on a key that already holds a device, a long press on a key with no short press device or with a long
- * press device already, a device whose catalogue states no power steps or whose type no compile shows,
- * `DIGIT_COPIES_BY_TYPE`, a television on a model with no fifth favourite key measured, and a configuration whose
- * key maps, start up instructions or timers name a state variable at or above `narrow`, which the shared
- * composer renumbers in action lists and the name tree only.
+ * press device already, a device whose catalogue states no power steps, a television on a model with no fifth
+ * favourite key measured, and a configuration whose key maps, start up instructions or timers name a state variable at
+ * or above `narrow`, which the shared composer renumbers in action lists and the name tree only. A device whose type
+ * no compile shows, `DIGIT_COPIES_BY_TYPE`, a DVD recorder among them, is not built yet, `NotBuiltError` naming the
+ * requirement to add a device from the catalogue, since what is missing is a measurement and not a limit of the remote.
  *
  * **What it does not do**: a receiver composed onto a configuration does not take over the volume of the devices
  * already there, which Logitech's service would give it, and the test setup's LG television's second stored but
@@ -75,6 +76,7 @@ import {
 } from './lists.ts';
 import { NO_SCREEN_SENDS } from './sends.ts';
 import { CODE_FROM_A_CONFIGURATION } from '../../recipe/recipe.ts';
+import { notBuilt } from '../../support/contract.ts';
 
 /**
  * A key event's type, in the top two bits of a key map's tag, `reference/config-format/modes-and-keys.md`: the
@@ -602,9 +604,20 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
   // given no digit copies: a favourite that needs them makes them where the group lacks them, `composeNoScreenFavourites`.
   const kept = request.manufacturer === CODE_FROM_A_CONFIGURATION;
   const copies = kept ? false : DIGIT_COPIES_BY_TYPE.get(type);
+
+  // A type no compile of the family holds is not built yet, rather than refused: nothing says the remote could not
+  // hold such a device, only that no compile shows whether Logitech stores the copies for it, and a measurement on
+  // one type is not taken for another. The case met first is type 34, which Logitech's client names a DVD recorder,
+  // `DIGIT_COPIES_BY_TYPE` says what that and the nearest measured types do and do not settle.
   if (copies === undefined) {
-    throw new ComposeError(`whether Logitech stores digit copies for a device of type ${type} is in no compile read, `
-      + `so ${request.manufacturer} ${request.model} is not composed; the measured types are ${[...DIGIT_COPIES_BY_TYPE.keys()].join(', ')}`);
+    const measured = [...DIGIT_COPIES_BY_TYPE.keys()].join(', ');
+
+    notBuilt(
+      `composeNoScreenDevice for ${request.manufacturer} ${request.model} on the Harmony 300 and 350, a device of `
+        + `Logitech's type ${type}, for which no compile read shows whether Logitech stores copies of its digit codes `
+        + `for favourite channels (the compiles read hold the types ${measured})`,
+      10,
+    );
   }
 
   // Logitech's routing, `keys.ts`: which keys the map binds to the device's own

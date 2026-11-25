@@ -209,6 +209,16 @@ them, the ten digits' one block copies, which a favourite channel sends where th
 agreeing by type[^t-noscreen-routing]. A television's fifth favourite key holds its Home or its Internet, on 4
 of the 5 televisions with either[^t-noscreen-routing].
 
+**Which types store the digits' copies is known only for the types a configuration read holds**: a television, a
+VCR, a satellite receiver, a PVR, a games console and a media player do, and a DVD player, a receiver, a projector,
+a network receiver, a home theatre system and a switch do not[^t-noscreen-routing]. A DVD recorder, Logitech's type
+34, is in no configuration of the family read, and whether it stores them is not known[^unchecked]. The lead is
+Logitech's client, which counts a DVD recorder among the devices that change channels outright, as it does a
+television, a VCR, a satellite receiver and the type of the media players above, every other type by a capability the
+service states per device, and offers a Harmony 300's favourite channels for exactly those
+devices[^r-client-channel-changing]. The four types it counts outright all store the copies, but where the client
+shows a link is not what the compiler stores.
+
 **Two more kinds are stored the same way**, read over every send list nothing calls in twelve current compiles of
 the family[^t-noscreen-stored]:
 
@@ -578,6 +588,7 @@ variable walk, the order of the device key maps, the order of the timers, and th
 [^t-firmware]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_firmware.py)
 [^t-harmony-350-file-write]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_file_write.py)
 [^unchecked]: Not checked.
+[^r-client-channel-changing]: Stated by Logitech, in their client. MyHarmony's device record: its device type enumeration numbers a DVD recorder 34, and the property `IsChannelChanging` switches over the device type, true outright for a television, a VCR, a satellite receiver, a DVD recorder and a media center PC among others, and otherwise by the device's channel changing capability; the Harmony 300's devices page shows its favourite channels link only for a device where that property is true.
 [^s194b]: Measured on a unit. [Section 194](../../../docs/findings.md#s194)
 [^s194]: Measured in configurations. [Section 194](../../../docs/findings.md#s194)
 [^s259]: Read in the firmware. [Section 259](../../../docs/findings.md#s259)

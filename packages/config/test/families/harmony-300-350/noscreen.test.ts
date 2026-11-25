@@ -69,7 +69,15 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { IR_ARCHIVE_SAMPLE, LAB, needing, require_, skipUnless, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
 
-import { ComposeError, type Container, devices, irGroups, metadataArchive, parse } from '../../../src/index.ts';
+import {
+  ComposeError,
+  type Container,
+  devices,
+  irGroups,
+  metadataArchive,
+  NotBuiltError,
+  parse,
+} from '../../../src/index.ts';
 import {
   type AccountDevice,
   catalogueDevicePlan,
@@ -471,6 +479,38 @@ test('the composer refuses what no compile shows or a later step builds', needsA
   assert.throws(compose(ours, { name: 'Other' }), /already holds a device/);
   assert.equal(familyOf(ours), NO_SCREEN_FAMILY);
 });
+
+// Whether Logitech stores copies of a device's ten digit codes is measured per device type, `DIGIT_COPIES_BY_TYPE`,
+// and no compile of the family holds a DVD recorder, type 34. The archive sample's one is the Sony RDR-GXD500, so
+// composing it is the case: it is not built yet, the requirement to add a device from the catalogue, rather than a
+// refusal of the document, and its message names the device, its type and the types that are measured. The plasma
+// composed onto the same donor is the control: the same call builds where the type has a row.
+test('a catalogue device of a type whose digit copies no compile shows, a DVD recorder, is not built yet on the Harmony 300 and 350',
+  needsAll, () => {
+
+    const { donor, ours } = composed();
+    const archive = archiveAt(IR_ARCHIVE_SAMPLE!);
+    const recorder = {
+      manufacturer: 'Sony',
+      model: 'RDR-GXD500',
+      name: 'Recorder',
+      place: PLACE,
+    };
+
+    assert.equal(archive.device('Sony', 'RDR-GXD500').deviceType, 34);
+    assert.throws(() => composeNoScreenDevice(donor, archive, recorder), (error: unknown) => {
+
+      assert.ok(error instanceof NotBuiltError, String(error));
+      assert.equal(error.requirement, 10);
+      assert.match(error.message, /^composeNoScreenDevice for Sony RDR-GXD500 on the Harmony 300 and 350, a device of Logitech's type 34, /);
+      assert.match(error.message, /stores copies of its digit codes for favourite channels \(the compiles read hold the types 1, 2, 16, 18, 23, 35, 4, 5, 7, 21, 22, 30\)/);
+      assert.match(error.message, /not built yet, requirement R10$/);
+      return true;
+    });
+
+    // The control: the plasma, a television, composed onto the same donor on the same key.
+    assert.equal(devices(ours).filter((one) => one.name !== undefined).length, 3);
+  });
 
 // ---------------------------------------------------------------------------------------------------------------
 // The order inside a shared bucket, which `inCompilerOrder` simulates, read off the family's key tables.
