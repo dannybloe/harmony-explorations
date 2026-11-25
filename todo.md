@@ -92,6 +92,11 @@ R75, decision 39. FreeHarmony takes the FHSDK by version through its `package.js
 - [ ] 3.2 The first numbered release of `packages/*`, so somebody without this checkout can build on it, and FreeHarmony's `link:` dependency replaced by it; held back on 16 November 2026 until three things are in: writing a user's own remote, 5.4, which is done; taking over a configuration Logitech's software built, 14.2; and the catalogue over the network, 6.3; the rehearsal of the release already passes (`make release-check`)
   - [ ] 3.2.1 The bar widened by decision 51: the Harmony One, 300, 350, 600, 650, 700 and Touch, each with the core loop on a person's own remote (back up, take over or start fresh, edit, build, write), and what each lacks listed per model in the release notes
   - [ ] 3.2.2 The adoption route run on the bench 600 and 700, which it never was; a takeover on a 300 and a 350
+  - [ ] 3.2.3 The Harmony 665 joins, decision 56, before the release: the core loop as on the 600, 650 and 700, and the release waits for it
+    - [ ] 3.2.3.1 A model of its own in the family of the 600, 650 and 700, by skin 75, closest to the 700: an empty configuration, ten devices, our record's builds, the check and the build; then in the takeover census with Logitech's compile read off the bench unit
+    - [ ] 3.2.3.2 It joins `BENCH_MODELS`, its requirements listed and its checklist generated
+    - [ ] 3.2.3.3 Its application 0.5 read off the unit, read only (both pages of the processor's own flash, as on the 600), and the cache drop, the restart and our record's section seeker found in it, so the writer and `FOUR_SLOT_RECORD_READ_ON` name 0.5
+    - [ ] 3.2.3.4 At the bench: one block written back unchanged, then a configuration of ours written and heard, then the adoption route
 - [x] 3.3 The whole API documented for somebody building on it, published as the website's own section, `reference/sdk/`: a page per entry generated from the sources, the documents' shapes, and a guide whose examples run as tests, held by `make api-reference`, the pre-commit hook and the site workflow
 
 ## 4. The document toolkit
