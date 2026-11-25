@@ -43,7 +43,8 @@ SVG = '{http://www.w3.org/2000/svg}'
 KEYS_PAGE = {
     'h300.svg': 'harmony-300', 'h300eu.svg': ('harmony-300', 'keys-h300eu'), 'h350.svg': 'harmony-350',
     'h515.svg': 'harmony-515', 'h525.svg': 'harmony-525', 'h555.svg': 'harmony-555',
-    'h600.svg': 'harmony-600', 'h650.svg': 'harmony-650', 'h700.svg': 'harmony-700', 'h885.svg': 'harmony-885',
+    'h600.svg': 'harmony-600', 'h650.svg': 'harmony-650', 'h665.svg': 'harmony-665', 'h700.svg': 'harmony-700',
+    'h885.svg': 'harmony-885',
     'h880.svg': ('harmony-885', 'keys-h880'), 'h880pro.svg': ('harmony-885', 'keys-h880pro'),
     'h890pro.svg': 'harmony-890', 'h720.svg': 'harmony-720', 'h785.svg': 'harmony-785',
     'one.svg': 'harmony-one', 'touch.svg': 'harmony-touch',
@@ -739,6 +740,16 @@ class TestTheHarmony700Silhouette(TestTheHarmony650Silhouette):
     MODEL = '700'
 
 
+class TestTheHarmony665Silhouette(TestTheHarmony650Silhouette):
+    """
+    The same for the Harmony 665, whose face is the Harmony 700's apart from the logo by a person's comparison
+    of the two; the logo's artwork is in no drawing, so the number is again the one thing to check.
+    """
+
+    NAME = 'h665.svg'
+    MODEL = '665'
+
+
 class TestTheHarmonyTouchSilhouette(_SilhouetteConventions, unittest.TestCase):
     """Twenty nine, counted off Logitech's own drawing, with a touch screen and no measured code."""
 
@@ -1352,6 +1363,7 @@ class TestTheSilhouetteDirectory(unittest.TestCase):
         'h555.svg': TestTheHarmony555Silhouette,
         'h600.svg': TestTheHarmony600Silhouette,
         'h650.svg': TestTheHarmony650Silhouette,
+        'h665.svg': TestTheHarmony665Silhouette,
         'h700.svg': TestTheHarmony700Silhouette,
         'h720.svg': TestTheHarmony720Silhouette,
         'h785.svg': TestTheHarmony785Silhouette,

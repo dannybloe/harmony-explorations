@@ -198,6 +198,9 @@ export const REMOTES: readonly RemoteFolder[] = [
   { folder: 'harmony-600', skins: [71, 73], drawing: 'h600', architecture: 14 },
   { folder: 'harmony-650', skins: [72, 74], drawing: 'h650', architecture: 14 },
   { folder: 'harmony-700', skins: [66, 69], drawing: 'h700', architecture: 14 },
+  // Skin 75 alone, read off a remote. The drawing is the 700's face with its own model number, `h665.ts`, on a
+  // person's comparison of the two.
+  { folder: 'harmony-665', skins: [75], drawing: 'h665', architecture: 14 },
   // Skin 22 alone, as the drawing serves it. Skin 18, the Harmony 520, is the same remote under its
   // other regional name in `MODELS_BY_SKIN`, but its face lacks the four teletext keys this drawing
   // carries, `reference/remotes/harmony-525/README.md`, so it is not this drawing's skin and not this
@@ -265,7 +268,7 @@ export const ARCHITECTURES: readonly ArchitectureFolder[] = [
   { folder: 'harmony-300-350', architecture: 16, files: ARCHITECTURE_FILES, blocks: ['skins', 'usb-identity'] },
   // Named for the 5xx series rather than for the one bench model, because the skins it lists are every
   // model `MODELS_BY_SKIN` places on architecture 9, the Harmony 510, 515, 520 and the Xbox 360 remote
-  // among them, the way the arch 14 folder lists the Harmony 665 it holds nothing of.
+  // among them.
   {
     folder: 'harmony-5xx', architecture: 9, files: ARCHITECTURE_FILES,
     blocks: ['skins', 'memory-constants', 'usb-identity', 'write-rails'],

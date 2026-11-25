@@ -42,8 +42,8 @@ reports itself as EON's 2 MiB part, flash id `15:1C`[^s88b], on each of the thre
 
 | address | contents | evidence |
 |---|---|---|
-| `0x000000` to `0x020000` | the region an install copies the application from, see [firmware.md](firmware.md). **What it holds differs by model**: a stored copy of the application on the 600, nothing but a copy of the identity block's first bytes on the 650, an image staged for an update on the 700 | [^s281b], [^s297] |
-| `0x020000` | the **safe mode configuration**, 7115 bytes to `0x021BCB`, container format 1.4 with 20 pointer slots. It is the **status screen library**: no devices, no activities, 35 status screens, linked for this address, its end marker at `0x021BC7`. Its section table is byte identical on all three models | [^s24], [^s353], [^t-memory-map] |
+| `0x000000` to `0x020000` | the region an install copies the application from, see [firmware.md](firmware.md). **What it holds differs by model**: a stored copy of the application on the 600, nothing but a copy of the identity block's first bytes on the 650 and on the Harmony 665, an image staged for an update on the 700 | [^s281b], [^s297], [^t-harmony-665] |
+| `0x020000` | the **safe mode configuration**, 7115 bytes to `0x021BCB`, container format 1.4 with 20 pointer slots. It is the **status screen library**: no devices, no activities, 35 status screens, linked for this address, its end marker at `0x021BC7`. Its section table is byte identical on all three models, and on a Harmony 665, whose library states its own skin, 75 | [^s24], [^s353], [^t-memory-map], [^t-harmony-665] |
 | `0x030000` to `0x200000` | the **user configuration**, 1856 KiB of room | [^s88] |
 | `0x0E0000` to `0x100000` | declared as the log area by every safe mode configuration of the three models, and the region Logitech's client names for a user log, 128 KiB | [^s206] |
 | `0x1E0000` to `0x200000` | declared as the log area by the user configurations instead: the same 128 KiB at the top of the 2 MiB part. Which of the two a remote wants is open, and nothing on these models is known to write either. Of the firmware read, the Harmony One's and the Harmony 880 and 885's write their declared log area, [state](../../config-format/state.md#base-slot-2-the-log-area); this said the log area's writer is the Harmony One's alone<!--superseded--> until the 880 and 885's was read | [^s206], [^s47], [^t-885-log] |
@@ -207,3 +207,4 @@ rest is on [the Harmony 700's memory page](../../remotes/harmony-700/memory.md)[
 [^s108]: Read in the firmware. [Section 108](../../../docs/findings.md#s108)
 [^s109]: Measured on a unit. [Section 109](../../../docs/findings.md#s109)
 [^t-885-log]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_log_area.py)
+[^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)

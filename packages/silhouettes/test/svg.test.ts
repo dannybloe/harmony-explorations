@@ -184,6 +184,8 @@ test('a detail level leaves out what it says it leaves out', () => {
       // The 600's printing with only the nameplate's number changed.
       h650: { text: 37, marks: 56, keys: 54 },
       h700: { text: 37, marks: 56, keys: 54 },
+      // The 700's printing, so the 600's, with only the nameplate's number changed.
+      h665: { text: 37, marks: 56, keys: 54 },
       // Off, Activities, Help, Glow, Device, Media, Mute, Prev, OK, the Menu row's four, the eight transport
       // words, the 21 numerals, letter groups and words of the digits, Vol, Ch and the nameplate. The marks:
       // the power ring's two parts, eight dots beside the screen, the two paging arrows at four parts each,

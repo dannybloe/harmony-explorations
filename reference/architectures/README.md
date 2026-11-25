@@ -32,7 +32,7 @@ below: it shares a number range with the family, which is suggestive and not a m
 | 9 | Harmony 510, 515, 520, 522, 525, 550, 555, and the Harmony for Xbox 360, [harmony-5xx](harmony-5xx/README.md) | a Harmony 525 measured,[^s76] and a Harmony 515's and 555's identity and firmware build;[^t-harmony-515][^t-harmony-555] the rest by concordance's table and Logitech's client[^x-concordance][^s207] |
 | 10 | Harmony 890, 895, and presumed 890 Pro, 892, 897, [harmony-890-895](harmony-890-895/README.md) | configurations[^s182] |
 | 12 | Harmony One, [harmony-one](harmony-one/README.md) | measured[^s57] |
-| 14 | Harmony 600, 650, 665, 700, [harmony-600-650-700](harmony-600-650-700/README.md) | measured on the 600, 650 and 700[^s281]; the 665 by Logitech's service[^s131] |
+| 14 | Harmony 600, 650, 665, 700, [harmony-600-650-700](harmony-600-650-700/README.md) | measured on the 600, 650, 665 and 700[^s281][^t-harmony-665], and Logitech's service places the 665 here too[^s131] |
 | 15 | Harmony 900, 1000, 1000i, 1100, and presumed 1100i | concordance's table[^x-concordance] |
 | 16 | Harmony 300, 350, [harmony-300-350](harmony-300-350/README.md) | measured[^s264] |
 | 17 or 18 | Harmony Touch, [harmony-touch](harmony-touch/README.md) | the remote reports 17, Logitech's templates say 18[^s197][^s200] |
@@ -233,3 +233,4 @@ part and is not a confirmation, since every sibling with that flash size would a
 [^s18]: Read in the firmware. [Section 18](../../docs/findings.md#s18)
 [^s80]: Read in the firmware. [Section 80](../../docs/findings.md#s80)
 [^s22]: Measured on a unit. [Section 22](../../docs/findings.md#s22)
+[^t-harmony-665]: Measured on a unit. [The test](../../tests/harmony_600_650_700/test_harmony_665.py)

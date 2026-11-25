@@ -185,6 +185,17 @@ nav:
           - Firmware: remotes/harmony-650/firmware.md
           - USB: remotes/harmony-650/usb.md
           - Other: remotes/harmony-650/misc.md
+      - Harmony 665:
+          - remotes/harmony-665/README.md
+          - Keys: remotes/harmony-665/keys.md
+          - Display: remotes/harmony-665/display.md
+          - Features: remotes/harmony-665/features.md
+          - Behaviour: remotes/harmony-665/behaviour.md
+          - Hardware: remotes/harmony-665/hardware.md
+          - Memory: remotes/harmony-665/memory.md
+          - Firmware: remotes/harmony-665/firmware.md
+          - USB: remotes/harmony-665/usb.md
+          - Other: remotes/harmony-665/misc.md
       - Harmony 700:
           - remotes/harmony-700/README.md
           - Keys: remotes/harmony-700/keys.md

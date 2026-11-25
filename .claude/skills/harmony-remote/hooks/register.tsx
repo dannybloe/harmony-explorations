@@ -85,6 +85,25 @@ const MOCHA_SKINS: Record<number, string> = {
   68: 'Harmony 510',
 }
 
+// The Harmony 600's product id is shared by the 650, 700 and 665, and their bcdDevice is BCD of 1000 plus the
+// skin (harmony-explorations reference/architectures/harmony-600-650-700/usb.md): 0x1071 is skin 71, a Harmony
+// 600, and 0x1075 is skin 75, a Harmony 665. Naming the product id alone showed a 665 as a 600, 650 or 700.
+const MOLSON = 0xc122
+const MOLSON_SKINS: Record<number, string> = {
+  66: 'Harmony 700',
+  69: 'Harmony 700',
+  71: 'Harmony 600',
+  72: 'Harmony 650',
+  73: 'Harmony 600',
+  74: 'Harmony 650',
+  75: 'Harmony 665',
+}
+
+/** The skin a remote of the Harmony 600's platform states in its bcdDevice: the word read as decimal, less 1000. */
+export function molsonSkin(bcdDevice: number): number {
+  return Number.parseInt(bcdDevice.toString(16), 10) - 1000
+}
+
 // The Harmony Touch's product id is shared by the remotes of its generation, and their bcdDevice carries the
 // skin differently: a leading 1, then the skin in decimal digits, so 0x1099 is skin 99, a Harmony Touch, and
 // the hub's 0x1106 is skin 106 (harmony-explorations reference/remotes/harmony-touch/usb.md and
@@ -109,6 +128,7 @@ export function touchSkin(bcdDevice: number): number {
 export function modelName(product: number, bcdDevice: number): string {
   if (product === ESPRESSO) return ESPRESSO_SKINS[bcdDevice & 0xff] ?? MODELS[product]!
   if (product === MOCHA) return MOCHA_SKINS[bcdDevice & 0xff] ?? MODELS[product]!
+  if (product === MOLSON) return MOLSON_SKINS[molsonSkin(bcdDevice)] ?? MODELS[product]!
   if (product === TOUCH) return TOUCH_SKINS[touchSkin(bcdDevice)] ?? `${MODELS[product]!} family, skin ${touchSkin(bcdDevice)}`
   return MODELS[product] ?? `Harmony 0x${product.toString(16)}`
 }
@@ -169,7 +189,7 @@ export function usbStates(usb: string, hid: string): string[] {
 // The lab's unit records, `units/<label>.txt`, by the product id their remote enumerates with, so a
 // write that names its unit can be drawn under the remote it goes to. The longest prefix wins.
 const UNIT_PRODUCTS: [string, number][] = [
-  ['one_', 0xc121], ['h600', 0xc122], ['h650', 0xc122], ['h700', 0xc122], ['h515', 0xc111], ['h525', 0xc111],
+  ['one_', 0xc121], ['h600', 0xc122], ['h650', 0xc122], ['h665', 0xc122], ['h700', 0xc122], ['h515', 0xc111], ['h525', 0xc111],
   ['h300', 0xc124], ['h350', 0xc124], ['h880', 0xc110], ['h885', 0xc110], ['touch', 0xc12b],
 ]
 

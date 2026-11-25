@@ -248,6 +248,14 @@ const H650: Model
 
 Uses [`Model`](#model).
 
+### `H665`
+
+```ts
+const H665: Model
+```
+
+Uses [`Model`](#model).
+
 ### `H700`
 
 ```ts

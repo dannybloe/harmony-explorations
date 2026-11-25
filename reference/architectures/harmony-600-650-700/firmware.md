@@ -17,6 +17,7 @@ the model number and USB release number each build reports, 71 and `0x1071` on t
 | 0.4, application 75392 bytes, entry `0x1B658` | Harmony 650 | Logitech's package, from a repair site | [^s30] |
 | 2.5, 71552 bytes | Harmony 700 | read out of a remote's staging region | [^s295], [^s298] |
 | 2.8, application 76672 bytes, entry `0x1BB38` | Harmony 700 | Logitech's package, installed on a remote by staging it | [^s297] |
+| 0.5 | Harmony 665 | named by a remote's version block and product string; no image of it has been read, since it sits in the processor's own flash and the 665's external flash holds no copy | [^t-harmony-665] |
 
 Every image loads at `0x9000`, its header is `0x00` to `0x0F` so its code starts at `0x9010`, and its own
 checksum verifies[^s5][^s10][^s4]. On the Harmony 600 the 0.2 entry point lies past the first 64 KiB, so
@@ -283,3 +284,4 @@ and `0x0C4C0` on the 600[^s19][^t-usb-firmware].
 [^r-band-b0]: Read in the firmware. The Harmony 650's 0.2 build: the `0x3F` ladder sends an operand high byte below `0xD0`, tested at `0x0EDC8`, to its lowest band at `0x0EE36`, which takes one from `0xB0`, stores the operand's low byte and calls `0x0F35C`, which starts that entry through the base slot 8 lookup at `0x0F32C`, bounded by the list's count.
 [^r-restart-ack]: Read in the firmware. The Harmony 650's 0.2 build: the `0x07` ladder's arm for low byte `0xF4` at `0x0F2E2` calls `0x0D268`, and the main loop's state chain from `0x0C684` sends state `0x0C` to state 9's executor at `0x0CAB0`, which answers `0xF0 0xA0`; on the Harmony 700's 2.8 the arm is at `0x0F738` and calls `0x0D404`, and the state chain from `0x0C720` sends states 9 and `0x0C` to `0x0CB6E`, which sends `0xF0` and `0xA0`.
 [^r-type-nibble]: Read in the firmware. The Harmony 650's 0.2 build: `0x0F35C` clears `0xD36` and, after an empty switch on the stored configuration type, tests it and branches to `0x0F3CA` when it is zero, which by this reading is always, so the instructions from `0x0F374`, the call at `0x0F390` among them, are skipped; no jump or call lands inside them.
+[^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)

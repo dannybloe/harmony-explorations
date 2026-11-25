@@ -18,11 +18,13 @@ rest.
 Generated from `packages/remote` and `packages/usb` by `make remote-reference-write`. Change the source, not this block.
 <!-- /generated -->
 
-* **One product id for three models**, measured on all three. Nothing on the bus separates them but the
-  skin in the version block and, per remote, the identity block[^s281][^s295].
+* **One product id for three models**, measured on all three, and a fourth, the Harmony 665, enumerates with it
+  too[^t-harmony-665]. Nothing on the bus separates them but the skin in the version block and `bcdDevice` and,
+  per remote, the identity block[^s281][^s295].
 * `bcdDevice` is BCD of 1000 plus the skin, measured on a 600 as `0x1071`,
   [the transport](../../usb-protocol/transport.md)[^s302]. The 650's 0.2 build carries `0x1072` in its
-  device descriptor[^s392]; on the 650's bus and on the 700 it is not checked[^unchecked].
+  device descriptor[^s392]; on the 650's bus and on the 700 it is not checked[^unchecked]. A Harmony 665 reports
+  `0x1075` on the bus, skin 75, with the product string `Harmony Remote 0-0.5.0`[^t-harmony-665].
 * The model number in the version reply is the build's own constant: 71 in the 600's 0.2 and 72 in the
   650's[^s392].
 * The version block's twelve bytes: firmware, hardware, flash id, architecture in field 4's high nibble,
@@ -205,3 +207,4 @@ That is one reading of one build and not settled; the Harmony 700's 2.8 is not r
 [^s99]: Read in the firmware. [Section 99](../../../docs/findings.md#s99)
 [^r-client-write-66-68]: Stated by Logitech, in their client. MyHarmony's driver resources, the user configuration template of skin 66, model 66 and architecture 14: each step a command builder with the bytes it sends and the one acknowledgement packet it checks, the start update request answered by a packet whose second byte is `0xA0`.
 [^r-type-nibble]: Read in the firmware. The Harmony 650's 0.2 build: `0x0F35C` clears `0xD36` and, after an empty switch on the stored type, tests it and branches to `0x0F3CA` when it is zero, which by this reading is always; the skipped instructions from `0x0F374` take three bytes off the action queue and call `0x16024`, `0x11CFC`, `0x0E4D4` and `0x14778`, and no jump or call lands inside them.
+[^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)

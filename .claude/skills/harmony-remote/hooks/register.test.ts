@@ -33,6 +33,14 @@ test('a remote on the 525 platform is named by the skin in its bcdDevice, not by
   expect(modelName(0xc111, 0x0999)).toBe('Harmony 5xx')
 })
 
+test('a remote on the 600 platform is named by the skin in its bcdDevice, read as BCD of 1000 plus the skin', () => {
+  // 0x1071 and 0x1075 as the bench 600 and 665 reported them; a listing with no bcdDevice names the family.
+  expect(modelName(0xc122, 0x1071)).toBe('Harmony 600')
+  expect(modelName(0xc122, 0x1075)).toBe('Harmony 665')
+  expect(modelName(0xc122, 0x1099)).toBe('Harmony 600/650/700')
+  expect(modelName(0xc122, Number.NaN)).toBe('Harmony 600/650/700')
+})
+
 test('the hub is named by its product id, and the Touch generation by the skin in decimal digits', () => {
   // 0x1106 and 0x1099 as the hub and the Touch reported them on the bench; the Elite and the 950 as the rule gives.
   expect(modelName(0xc129, 0x1106)).toBe('Harmony Hub')
@@ -187,6 +195,7 @@ test('every unit record label in use names its remote, and the 350 writer names 
   expect(productOfUnit('h885_a')).toBe(0xc110)
   expect(productOfUnit('one_spare')).toBe(0xc121)
   expect(productOfUnit('h525_friend')).toBe(0xc111)
+  expect(productOfUnit('h665')).toBe(0xc122)
   expect(productOfUnit('touch')).toBe(0xc12b)
   expect(productOfUnit('somebody_else')).toBe(undefined)
   expect(fileWriteUnit(fileRun)).toBe('h350')

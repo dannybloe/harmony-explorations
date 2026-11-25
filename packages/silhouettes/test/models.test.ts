@@ -151,6 +151,14 @@ const EXPECTED: Readonly<Record<string, {
     decided: { 26: 'UpArrow', 27: 'DownArrow', 50: 'DirectionUp', 42: 'DirectionDown', 3: 'Help' },
     why: "the Harmony 600's drawing and measurements, the same face per a statement made holding both",
   },
+  // The 700's face with another model number, per a person's comparison of the two; `h665.ts` takes `H700`
+  // whole, so the counts and their grounds are the 600's again.
+  h665: {
+    buttons: 54,
+    scans: { 133: 36, 323: 4, 333: 1 },
+    decided: { 26: 'UpArrow', 27: 'DownArrow', 50: 'DirectionUp', 42: 'DirectionDown', 3: 'Help' },
+    why: "the Harmony 700's drawing, so the 600's, and its measurements, the same face per a person's comparison",
+  },
   /**
    * Its own face, `h720.ts`, measured off its product photograph and checked against the picture in Logitech's
    * manual for the 720, and 49 is what its one configuration's key table holds as press codes. No Harmony 720
@@ -385,7 +393,7 @@ test('a key whose code is undecided carries candidates and no scan', () => {
      */
     const SETS: Readonly<Record<string, readonly { keys: number; codes: number }[]>> = {
       h300: [], h300eu: [], h350: [{ keys: 1, codes: 2 }],
-      h515: [{ keys: 4, codes: 4 }], h525: [{ keys: 4, codes: 4 }], h555: [], h600: [], h650: [], h700: [], h720: [], h785: [], h880: [{ keys: 2, codes: 2 }], h880pro: [], h885: [], h890pro: [], one: [],
+      h515: [{ keys: 4, codes: 4 }], h525: [{ keys: 4, codes: 4 }], h555: [], h600: [], h650: [], h665: [], h700: [], h720: [], h785: [], h880: [{ keys: 2, codes: 2 }], h880pro: [], h885: [], h890pro: [], one: [],
       touch: [],
     };
     const want = SETS[id]!;
@@ -494,7 +502,7 @@ test('the screen carries the raster its own firmware draws into', () => {
   // across its height on its photograph, and is drawn at the raster's 0.8 on that height, `h720.ts`. The Harmony
   // 785 takes the 720's screen, `h785.ts`.
   const APERTURE: Readonly<Record<string, number>> = {
-    h515: 1.513, h525: 1.513, h555: 1.513, h600: 0.865, h650: 0.865, h700: 0.865, h720: 0.8, h785: 0.8, h880: 0.8, h880pro: 0.8, h885: 0.8, h890pro: 0.8, one: 0.794, touch: 0.754,
+    h515: 1.513, h525: 1.513, h555: 1.513, h600: 0.865, h650: 0.865, h665: 0.865, h700: 0.865, h720: 0.8, h785: 0.8, h880: 0.8, h880pro: 0.8, h885: 0.8, h890pro: 0.8, one: 0.794, touch: 0.754,
   };
   /**
    * Where there is no bezel, the pair of shapes that has to sit symmetric about the glass, and which
@@ -694,7 +702,7 @@ test('a model that has no tilted key says so by measurement', () => {
    * 720's and its colour keys take the transport keys' outlines, `h785.ts`, so they are level too.
    */
   const LEVEL: Readonly<Record<string, boolean>> = {
-    h300: true, h300eu: true, h350: true, h515: true, h525: true, h555: true, h600: true, h650: true, h700: true, h720: true, h785: true, one: true, touch: true,
+    h300: true, h300eu: true, h350: true, h515: true, h525: true, h555: true, h600: true, h650: true, h665: true, h700: true, h720: true, h785: true, one: true, touch: true,
   };
   for (const [id, model] of drawn) {
     for (const key of model.keys) {

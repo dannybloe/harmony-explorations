@@ -14,12 +14,14 @@ same number.
 | Harmony 600 | [harmony-600](../../remotes/harmony-600/README.md) |
 | Harmony 650 | [harmony-650](../../remotes/harmony-650/README.md) |
 | Harmony 700 | [harmony-700](../../remotes/harmony-700/README.md) |
-| Harmony 665 | none: Logitech's service places skin 75 here[^s131], and nothing of it has been read |
+| Harmony 665 | [harmony-665](../../remotes/harmony-665/README.md): read on a unit, its identity, a configuration and its external flash; its face is the 700's[^t-harmony-665][^t-models] |
 
 **The three share one face**: the same keys in the same places and the same form factor, with only the
 model number near the bottom differing[^t-models]. The three manuals give the same dimensions and
 weight[^x-manual-600][^x-manual-650][^x-manual-700-2010]. So the 600's drawing serves all three: `h650.ts`
 and `h700.ts` in `packages/silhouettes/src/models/` take it by reference and print their own model number.
+**The Harmony 665 has the 700's face too**, apart from the logo, by a person's comparison of the two[^t-models], so
+`h665.ts` takes the 700's drawing the same way.
 
 ## Skins
 
@@ -38,7 +40,8 @@ Generated from `MODELS_BY_SKIN` in `packages/base/src/models.ts` by `make remote
 <!-- /generated -->
 
 Skins 71 and 72 are what a Harmony 600 and a Harmony 650 report[^s281], and 66 what a Harmony 700
-reports[^s295]; 69, 73, 74 and 75 are Logitech's service[^s131]. The max devices column is Logitech's
+reports[^s295], and 75 what a Harmony 665 reports[^t-harmony-665]; 69, 73 and 74 are Logitech's service, which
+places 75 here as well[^s131]. The max devices column is Logitech's
 service too[^s136]. The panel, favourites and firmware columns are a forum's table[^x-forum], except the
 600's monochrome panel, which its manual states[^x-manual-600].
 
@@ -120,7 +123,8 @@ service does[^s136]. So the figure was raised between the two editions, and a re
 
 ## Not checked
 
-* The Harmony 665: whether it is architecture 14 in anything but Logitech's table[^unchecked].
+* The Harmony 665's application, a 0.5 build no image of has been read, and how it differs from the 0.2
+  builds[^unchecked]. The 665 is left out of the table above until something of its own fills a column.
 * Whether the remote enforces any device limit at all: each model has run more devices than an edition of
   its manual names, the 600 six, the 650 six and the 700 seven, above[^unchecked].
 * Which light parameter group 3 sets[^s392].
@@ -153,6 +157,7 @@ service does[^s136]. So the figure was raised between the two editions, and a re
 [^s128]: Measured in configurations. [Section 128](../../../docs/findings.md#s128)
 [^s392]: Read in the firmware. [Section 392](../../../docs/findings.md#s392)
 [^unchecked]: Not checked.
+[^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)
 [^x-manual-700-2009]: Stated by Logitech, in the manual. [The Harmony 700 user manual, 2009 edition](https://www.manualslib.com/manual/96454/Logitech-Harmony-700.html)
 [^s390]: Measured on a unit. [Section 390](../../../docs/findings.md#s390)
 [^s305]: Measured on a unit. [Section 305](../../../docs/findings.md#s305)
