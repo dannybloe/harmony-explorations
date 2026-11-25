@@ -2725,18 +2725,23 @@
      "command": "Aspect"
     },
     {
-     "sequence": "Radio",
+     "sequence": "Radio"
+    }
+   ],
+   "sequences": [
+    {
+     "name": "Radio",
      "steps": [
       {
        "device": "KPN",
-       "scan": 24
+       "command": "1"
       },
       {
        "pause": 20
       },
       {
        "device": "KPN",
-       "scan": 47
+       "command": "2"
       }
      ]
     }

@@ -37,7 +37,7 @@ import { fileURLToPath } from 'node:url';
 
 import { slow } from '@freeharmony-sdk/lab';
 import '../../src/support/resources.node.ts';
-import { buildFromRecipe, chooseByModel, ComposeError, devices, parse, recipe, type Recipe } from '../../src/node.ts';
+import { buildFromRecipe, chooseByModel, ComposeError, devices, parse, recipe, type Recipe, type RecipeActivity } from '../../src/node.ts';
 import { activityScreenRows } from '../../src/compose/activityroles.ts';
 import { beginTakeover, type Takeover, type TakeoverScreenEntry } from '../../src/recipe/takeover.ts';
 import { ACTION_QUEUE_INSTRUCTIONS, worstQueueRun } from '../../src/container/queue.ts';
@@ -436,16 +436,24 @@ test('a Harmony 650 activity screen command whose label its device\'s own screen
   assert.equal(activityScreenRows(c, [{ group, label: 'Caption' }]).length, 1);
 });
 
+/** An activity as written with its sequences, and the screen entries running them, given the name `name`. */
+function withSequenceNamed(activity: RecipeActivity, name: string): RecipeActivity {
+  return {
+    ...activity,
+    ...(activity.screen === undefined ? {} : {
+      screen: activity.screen.map((item) => ('sequence' in item ? { ...item, sequence: name } : item)),
+    }),
+    ...(activity.sequences === undefined ? {} : {
+      sequences: activity.sequences.map((one) => ({ ...one, name })),
+    }),
+  };
+}
+
 test('a Harmony 650 activity screen sequence whose name its screen cannot draw is listed and refused alike', () => {
   const json = written('h650-test');
   const named = (name: string): Recipe => ({
     ...json,
-    activities: json.activities.map((one) => ({
-      ...one,
-      ...(one.screen === undefined ? {} : {
-        screen: one.screen.map((item) => ('sequence' in item ? { ...item, sequence: name } : item)),
-      }),
-    })),
+    activities: json.activities.map((one) => withSequenceNamed(one, name)),
   });
   const found = verdicts(named('Supercalifragilistic'));
   assert.ok(agree(found), JSON.stringify(found));
@@ -687,7 +695,7 @@ function spreadLetters(name: string, drawn: string, undrawn: string): Recipe {
   }));
 
   // Texts a screen draws, set in the document as written: the Switch's own page, one entry under a label of its own, and
-  // the sequence written where it sits on Plasma kijken's screen.
+  // the name of Plasma kijken's sequence, which its screen shows.
   const pageLabel = take(toDraw);
   const sequenceName = take(toDraw);
   const devicesWritten = json.devices.map((one) => (one.name !== 'Switch' ? one : {
@@ -695,10 +703,7 @@ function spreadLetters(name: string, drawn: string, undrawn: string): Recipe {
     definition: { ...one.definition!, commands },
     screen: [{ device: 'Switch', command: 'Input1', label: pageLabel }],
   }));
-  const activitiesWritten = json.activities.map((one) => (one.name !== 'Plasma kijken' ? one : {
-    ...one,
-    screen: (one.screen ?? []).map((item) => ('sequence' in item ? { ...item, sequence: sequenceName } : item)),
-  }));
+  const activitiesWritten = json.activities.map((one) => (one.name !== 'Plasma kijken' ? one : withSequenceNamed(one, sequenceName)));
 
   let document = recipe.open({
     ...json,
@@ -1066,22 +1071,24 @@ for (const at of AT_THE_LIMIT) {
   });
 }
 
-test('a sequence written where it sits on a screen, the form of version 1, pausing longer than a pause waits, is listed at its screen entry and refused by the build', () => {
+test('the reference\'s Radio sequence, its screen entry\'s, pausing longer than a pause waits, is listed at its step and refused by the build', () => {
 
-  // The Radio entry of the last activity's screen, KPN's two keys with a pause of two seconds between them.
+  // The last activity's Radio sequence, which its screen shows: KPN's 1 and 2 with a pause of two seconds between them,
+  // the pause made thirty.
   const json = written('one-test');
   const activities = json.activities.map((activity) => ({
     ...activity,
-    screen: activity.screen?.map((item) => ('sequence' in item && item.steps !== undefined
-      ? { ...item, steps: item.steps.map((step) => ('pause' in step ? { pause: 300 } : step)) }
-      : item)),
+    sequences: activity.sequences?.map((one) => ({
+      ...one,
+      steps: one.steps.map((step) => ('pause' in step ? { pause: 300 } : step)),
+    })),
   }));
   const document = recipe.open({ ...json, activities });
-  const radio = document.activities[4]!;
+  const radio = document.activities[4]!.sequences![0]!;
 
   const listed = recipe.check(document);
   assert.deepEqual(listed.map((one) => [one.code, one.place]), [
-    ['over-limit', { kind: 'screen-item', owner: { activity: radio.id! }, item: 3 }],
+    ['over-limit', { kind: 'sequence-step', sequence: radio.id!, step: 1 }],
   ]);
   const refused = verdicts(document);
   assert.ok(agree(refused), JSON.stringify(refused));

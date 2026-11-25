@@ -7,8 +7,8 @@
  * written by an application and a build, and a field read loosely is a field whose misspelling becomes a default.
  * **And why a field of version 2 is refused in a document of version 1**: the reader of version 1 refused every field
  * it did not know, so that refusal is what "a document of version 1 reads as before" means, and the last test holds
- * it for every field. The documents built from version 1, the references, state none of these, and their
- * fingerprints are held by `references.test.ts`.
+ * it for every field. The references state those their builds read and no other, the last test holds that too, and
+ * their fingerprints are held by `references.test.ts`.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -582,8 +582,9 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   ]);
 
   // The plain document states none. The references of the Harmony 350 are of version 1 and state none; those of the
-  // Harmony One and the Harmony 600, 650 and 700 are of version 2 for the remote's settings alone, which their builds
-  // read; the Harmony Touch's states fields its build reads and nothing else, decision 43.
+  // Harmony One and the Harmony 600, 650 and 700 are of version 2 for the remote's settings, which their builds read,
+  // and their test setups for Plasma kijken's sequence too, one of its own shown on its screen, which their builds
+  // read as well; the Harmony Touch's states fields its build reads and nothing else, decision 43.
   assert.deepEqual(versionTwoFields(readRecipe(document())), []);
   const folder = new URL('../references/', import.meta.url).pathname;
   const recipes = readdirSync(folder).filter((f) => f.endsWith('.json') && f !== 'references.json' && f !== 'john-doe-account.json');
@@ -618,7 +619,14 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     }
 
     assert.equal(read.version, 2, file);
-    assert.deepEqual(versionTwoFields(read).map((one) => [one.field, one.readBy]), [['settings', ['compiled']]], file);
+    const sequenced = ['one-test.json', 'h650-test.json', 'h600-five.json', 'h700-test-bright.json'].includes(file);
+    assert.deepEqual(versionTwoFields(read).map((one) => [one.field, one.where, one.readBy]), [
+      ['settings', 'the remote\'s settings', ['compiled']],
+      ...(sequenced ? [
+        ['sequences', 'the activity Plasma kijken\'s sequences', ['compiled', 'document']],
+        ['screen', 'the activity Plasma kijken\'s screen item 4, the sequence Radio', ['compiled', 'document']],
+      ] : []),
+    ], file);
     assert.deepEqual(unbuiltFields(read), [], file);
   }
 });

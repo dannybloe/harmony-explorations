@@ -49,9 +49,9 @@
  *    remote's bytes, a second sample of the same claim.
  * 10. **A sequence on an activity's key is built**, R31 and R37: Plasma kijken's Info key given a sequence of the
  *    activity's own, the box's 1, two seconds and its 2, by the commands' names, is the only key of every map that
- *    changes, and runs what the activity's Radio entry runs, which the reference writes as the same steps by the scans
- *    of the box's own keys. Read back through the takeover's reader of what a key and an entry run, codes by the number
- *    each spells and pauses by their length: two routes, names and scans, meet on one run.
+ *    changes, and runs what the activity's Radio entry runs, the reference's own sequence of the same steps. Read back
+ *    through the takeover's reader of what a key and an entry run, codes by the number each spells and pauses by their
+ *    length: a key and a screen entry, two places a sequence is run from, meet on one run.
  * 11. **The family's words are 37, one per keypad scan a map binds**, `ONE_KEYPAD_SCANS`, each scan once; a word not
  *    in it has no scan. That they are the drawing's words for the same scans is held on the drawing's side,
  *    `packages/silhouettes/test/recipekeys.test.ts`, since the codec does not depend on the drawing's package.
@@ -114,7 +114,7 @@ function withKeys(
 
 /**
  * A sequence Zender of Plasma kijken's own, the box's 1, a pause of two seconds and its 2, by the commands' names: the
- * steps the activity's Radio entry runs, which the reference writes by the scans of the box's own keys.
+ * steps of the reference's Radio sequence, which the activity's Radio entry runs.
  */
 const ZENDER = [{ name: 'Zender', steps: [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }] }];
 
@@ -338,10 +338,12 @@ test('a held press answers not built, and a scan no map binds, an unknown device
     (error: unknown) => error instanceof NotBuiltError && error.requirement === 38);
 });
 
-test('a sequence of the activity\'s own on its Info key is the only key that changes, and runs what the Radio entry written by scan runs', slow(), () => {
+test('a sequence of the activity\'s own on its Info key is the only key that changes, and runs what the Radio entry runs', slow(), () => {
   const { base } = built();
   const json = withKeys({ activities: { 'Plasma kijken': [{ key: 'Info', action: { sequence: 'Zender' } }] } });
-  json.activities.find((one: Json) => one.name === 'Plasma kijken').sequences = ZENDER;
+  // Beside the reference's own Radio, which the screen entry runs.
+  const plasma = json.activities.find((one: Json) => one.name === 'Plasma kijken');
+  plasma.sequences = [...plasma.sequences, ...ZENDER];
   const chosen = configuration(json);
   // The Info key of Plasma kijken alone, and it sends the box's two codes.
   const changed = differences(keyMaps(base), keyMaps(chosen));

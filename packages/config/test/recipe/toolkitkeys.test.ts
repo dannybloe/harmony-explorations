@@ -173,13 +173,13 @@ test('the control: the comparison of a key\'s answers sees a press whose action 
   assert.equal(differences(pressesOf(answers), pressesOf(broken)).length, 2);
 });
 
-test('on the Harmony One an activity\'s screen answers its stated entries in order, each the person\'s, a sequence of version 1 by its name, and a device\'s the family\'s', () => {
+test('on the Harmony One an activity\'s screen answers its stated entries in order, each the person\'s, a sequence of the activity\'s own by its name and id, and a device\'s the family\'s', () => {
   const document = oneTest();
   const plasmaKijken = recipe.screen(document, { activity: 'a5' });
   assert.deepEqual(plasmaKijken, {
     owner: { activity: 'a5' }, isDefault: false, items: [
       { device: 'd4', command: 'Teletext', isDefault: false }, { device: 'd4', command: 'DVR', isDefault: false },
-      { device: 'd2', command: 'Aspect', isDefault: false }, { sequence: 'Radio', isDefault: false },
+      { device: 'd2', command: 'Aspect', isDefault: false }, { sequence: 'Radio', id: 's1', isDefault: false },
     ],
   });
   const tv = recipe.screen(document, { device: 'd1' });

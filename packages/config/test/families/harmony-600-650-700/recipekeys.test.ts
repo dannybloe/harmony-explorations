@@ -33,9 +33,9 @@
  *    longer than 25.5 seconds, is refused as the build's own refusal when it is composed.
  * 8. **A sequence on an activity's key is built**, R31 and R37: Plasma kijken's Info key given a sequence of the
  *    activity's own, the box's 1, two seconds and its 2, by the commands' names, is the only key of every map that
- *    changes, and runs what the activity's Radio entry runs, which the reference writes as the same steps by the scans
- *    of the box's own keys. Read back through the takeover's reader of what a key and an entry run, codes by the number
- *    each spells and pauses by their length: two routes, names and scans, meet on one run. On this family a sequence
+ *    changes, and runs what the activity's Radio entry runs, the reference's own sequence of the same steps. Read back
+ *    through the takeover's reader of what a key and an entry run, codes by the number each spells and pauses by their
+ *    length: a key and a screen entry, two places a sequence is run from, meet on one run. On this family a sequence
  *    sends each command's one block copy, section 349, so the codes are not the box's own keys' codes, and the numbers
  *    they spell are what is compared.
  *
@@ -277,14 +277,16 @@ const SLEEP_REFUSED = /sequence Sleep pauses for 500 tenths of a second at step 
 
 /**
  * A sequence Zender of Plasma kijken's own, the box's 1, a pause of two seconds and its 2, by the commands' names: the
- * steps the activity's Radio entry runs, which the reference writes by the scans of the box's own keys.
+ * steps of the reference's Radio sequence, which the activity's Radio entry runs.
  */
 const ZENDER = [{ name: 'Zender', steps: [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }] }];
 
-test('a sequence of the activity\'s own on its Info key is the only key that changes, and runs what the Radio entry written by scan runs', slow(), () => {
+test('a sequence of the activity\'s own on its Info key is the only key that changes, and runs what the Radio entry runs', slow(), () => {
   const { base } = built();
   const json = withKeys({ activities: { 'Plasma kijken': [{ key: 'Info', action: { sequence: 'Zender' } }] } });
-  json.activities.find((one: Json) => one.name === 'Plasma kijken').sequences = ZENDER;
+  // Beside the reference's own Radio, which the screen entry runs.
+  const plasma = json.activities.find((one: Json) => one.name === 'Plasma kijken');
+  plasma.sequences = [...plasma.sequences, ...ZENDER];
   const chosen = configuration(json);
   // The Info key of Plasma kijken alone, and it sends two codes of the box.
   const changed = differences(keyMaps(base), keyMaps(chosen));

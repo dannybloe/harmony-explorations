@@ -141,8 +141,9 @@ function oneStated(): Recipe {
     end: [{ device: 'd1', command: 'PowerToggle' }],
   }).document;
   document = recipe.addSequence(document, 'a1', { name: 'Zappen', steps: [{ device: 'd4', command: 'ChannelUp' }, { pause: 3 }, { device: 'd4', command: 'Info' }] }).document;
-  document = recipe.setKey(document, { owner: { activity: 'a1' }, key: 'Info' }, { sequence: 's1' }).document;
-  document = recipe.setScreen(document, { activity: 'a1' }, [{ sequence: 's1' }, { device: 'd4', command: 'Guide', label: 'Gids' }]).document;
+  // The reference's own sequence, Plasma kijken's Radio, holds s1, so Zappen is s2.
+  document = recipe.setKey(document, { owner: { activity: 'a1' }, key: 'Info' }, { sequence: 's2' }).document;
+  document = recipe.setScreen(document, { activity: 'a1' }, [{ sequence: 's2' }, { device: 'd4', command: 'Guide', label: 'Gids' }]).document;
   document = recipe.setKey(document, { owner: { device: 'd1' }, key: 'Guide' }, { device: 'd4', command: 'Guide' }).document;
   document = recipe.setScreen(document, { device: 'd1' }, [{ device: 'd4', command: 'Teletext' }]).document;
   document = recipe.setDevice(document, 'd4', { timing: { interKeyDelay: 400 }, channelTuning: { fixedDigits: 3 } }).document;
@@ -191,7 +192,7 @@ test('on both references an activity renamed changes its name alone, a name anot
  * the reference itself holds, independently of the toolkit's walk: the LG TV's own key and screen entry; Watch TV's
  * devices, the role of changing channels, which the KPN alone has there, power order, its screen entry, its sequence
  * Zappen with the screen entry and the key running it, and two of its extra steps; and Plasma's activity's devices, the
- * same role, and three screen entries, the third a sequence written out with its steps, which sends to the KPN alone.
+ * same role, two screen entries, and its sequence Radio, which sends to the KPN alone, with the screen entry running it.
  * Last, the two activities that used the KPN, each marked as needing attention, decision 44, since a removal marks every
  * activity that used the device: which keys do otherwise is read off the maps, not the walk, and held by
  * `toolkitattention.test.ts`.
@@ -203,7 +204,7 @@ const ONE_KPN_NAMED_AT: readonly Place[] = [
   { kind: 'role', activity: 'a1', role: 'ChannelChanging' },
   { kind: 'power-order', activity: 'a1', device: 'd4' },
   { kind: 'screen-item', owner: { activity: 'a1' }, item: 1 },
-  { kind: 'sequence', sequence: 's1' },
+  { kind: 'sequence', sequence: 's2' },
   { kind: 'screen-item', owner: { activity: 'a1' }, item: 0 },
   { kind: 'key', owner: { activity: 'a1' }, key: 'Info' },
   { kind: 'step', activity: 'a1', when: 'start', step: 0 },
@@ -212,6 +213,7 @@ const ONE_KPN_NAMED_AT: readonly Place[] = [
   { kind: 'role', activity: 'a5', role: 'ChannelChanging' },
   { kind: 'screen-item', owner: { activity: 'a5' }, item: 0 },
   { kind: 'screen-item', owner: { activity: 'a5' }, item: 1 },
+  { kind: 'sequence', sequence: 's1' },
   { kind: 'screen-item', owner: { activity: 'a5' }, item: 3 },
   { kind: 'attention', activity: 'a1' },
   { kind: 'attention', activity: 'a5' },
@@ -395,11 +397,12 @@ test('on both references the id of the device and of the activity removed last i
 test('on both references the id of the sequence removed last is not given again, and the record of ids is what keeps it', () => {
   for (const [model, make] of SEQUENCED) {
     const document = make();
-    const last = recipe.sequences(document).at(-1)!;
+    const number = (id: string): number => Number(id.slice(1));
+    // The sequence given the highest id, which on the One is the one `oneStated` added after the reference's own.
+    const last = recipe.sequences(document).reduce((a, b) => (number(b.id) > number(a.id) ? b : a));
     const removed = recipe.remove(document, { sequence: last.id }).document;
     const again = { name: 'Again', steps: last.steps };
     const added = recipe.addSequence(removed, last.activity, again).document;
-    const number = (id: string): number => Number(id.slice(1));
     assert.equal(number(recipe.sequences(added).find((one) => one.name === 'Again')!.id), number(last.id) + 1, model);
     // The control: without its record of ids the same document gives the removed number again.
     const { highestIds: _ids, ...forgetful } = removed;
@@ -667,7 +670,8 @@ function oneInfoEverywhere(): Recipe {
   document = recipe.setDeviceCommand(document, 'd4', 'Info', { sending: { copies: 2 } }).document;
   document = recipe.addSequence(document, 'a1', alone).document;
 
-  return recipe.setKey(document, guide, { sequence: 's2' }).document;
+  // The reference's Radio is s1 and Zappen s2, so Info alone is s3.
+  return recipe.setKey(document, guide, { sequence: 's3' }).document;
 
 }
 
@@ -681,8 +685,8 @@ function oneInfoEverywhere(): Recipe {
 const ONE_INFO_SETTLED_AT: readonly (readonly [Place, string])[] = [
   [{ kind: 'screen-item', owner: { device: 'd4' }, item: 0 }, 'removed'],
   [{ kind: 'command', device: 'd4', command: 'Info' }, 'changed'],
-  [{ kind: 'sequence', sequence: 's1' }, 'changed'],
-  [{ kind: 'sequence', sequence: 's2' }, 'removed'],
+  [{ kind: 'sequence', sequence: 's2' }, 'changed'],
+  [{ kind: 'sequence', sequence: 's3' }, 'removed'],
   [{ kind: 'key', owner: { activity: 'a1' }, key: 'Guide' }, 'removed'],
   [{ kind: 'step', activity: 'a1', when: 'start', step: 0 }, 'removed'],
   [{ kind: 'command', device: 'd4', command: 'Info' }, 'removed'],
@@ -737,7 +741,8 @@ function oneKidsEverywhere(): Recipe {
   document = recipe.addSequence(document, 'a1', { name: 'Kids alone', steps: [kids] }).document;
   document = recipe.addSequence(document, 'a1', mixed).document;
 
-  return recipe.setKey(document, { owner: { activity: 'a1' }, key: 'Guide' }, { sequence: 's1' }).document;
+  // The reference's Radio is s1, so Kids alone is s2 and Mixed s3.
+  return recipe.setKey(document, { owner: { activity: 'a1' }, key: 'Guide' }, { sequence: 's2' }).document;
 
 }
 
@@ -752,9 +757,9 @@ const ONE_KIDS_SETTLED_AT: readonly (readonly [Place, string])[] = [
   [{ kind: 'key', owner: { device: 'd4' }, key: 'Info' }, 'removed'],
   [{ kind: 'screen-item', owner: { device: 'd4' }, item: 0 }, 'removed'],
   [{ kind: 'command', device: 'd4', command: 'Kids' }, 'changed'],
-  [{ kind: 'sequence', sequence: 's1' }, 'removed'],
+  [{ kind: 'sequence', sequence: 's2' }, 'removed'],
   [{ kind: 'key', owner: { activity: 'a1' }, key: 'Guide' }, 'removed'],
-  [{ kind: 'sequence', sequence: 's2' }, 'changed'],
+  [{ kind: 'sequence', sequence: 's3' }, 'changed'],
   [{ kind: 'step', activity: 'a1', when: 'start', step: 0 }, 'removed'],
   [{ kind: 'command', device: 'd4', command: 'Kids' }, 'removed'],
 ];
@@ -1102,7 +1107,7 @@ test('the check lists a step and an entry naming a command their device lacks, f
   json.activities[0].sequences[0].steps[0].command = 'Dance';
   const damaged = recipe.open(json);
   const unknown = (problems: ReturnType<typeof recipe.check>) => problems.filter((one) => one.code === 'unknown-command').map((one) => one.place);
-  assert.deepEqual(unknown(recipe.check(damaged)), [{ kind: 'sequence-step', sequence: 's1', step: 0 }, { kind: 'step', activity: 'a1', when: 'start', step: 0 }]);
+  assert.deepEqual(unknown(recipe.check(damaged)), [{ kind: 'sequence-step', sequence: 's2', step: 0 }, { kind: 'step', activity: 'a1', when: 'start', step: 0 }]);
   // The control: the document as it was lists none.
   assert.deepEqual(unknown(recipe.check(oneStated())), []);
   // With the KPN's definition taken out nothing says which commands it has, until an archive serving it is given.
@@ -1111,7 +1116,7 @@ test('the check lists a step and an entry naming a command their device lacks, f
   const bare = recipe.open(json);
   assert.deepEqual(unknown(recipe.check(bare)), []);
   const archive: CatalogueSource = carriedCatalogue({ model: json.model, devices: [{ ...json.devices[3], definition }], activities: [], protocols: json.protocols })!;
-  assert.deepEqual(unknown(recipe.check(bare, { archive })), [{ kind: 'sequence-step', sequence: 's1', step: 0 }, { kind: 'step', activity: 'a1', when: 'start', step: 0 }]);
+  assert.deepEqual(unknown(recipe.check(bare, { archive })), [{ kind: 'sequence-step', sequence: 's2', step: 0 }, { kind: 'step', activity: 'a1', when: 'start', step: 0 }]);
 });
 
 test('a document a change returns shares nothing with the one given or with what a caller passed in', () => {

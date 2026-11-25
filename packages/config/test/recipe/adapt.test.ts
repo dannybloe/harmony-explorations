@@ -12,8 +12,8 @@
  *   and the map of ids says which became which, the marks of needing attention the removal left carried with them.
  * * **Between the Harmony 650 and the Harmony One, and back**: the 650's test setup moved to the One is the One's test
  *   setup in everything but what is each model's own, its look, which the other family does not take, the two settings
- *   the other remote lacks, and its `about`; the sequence written with the 650's scan codes comes over as the One's,
- *   through the keys' names. The same the other way round, and back again nothing more is left. Each moved document has
+ *   the other remote lacks, and its `about`; the activity's sequence, written by its commands, comes over as it is. The
+ *   same the other way round, and back again nothing more is left. Each moved document has
  *   no error in `recipe.check`, as its source has none, and builds, in the slow tier, since a build of either is seconds.
  * * **A move to a smaller model leaves out exactly what it cannot hold, each once**: the 650's setup on the Harmony 350
  *   leaves its one screen and four of its five activities and its look, six things; the Touch's on the 350 leaves twelve,
@@ -22,8 +22,8 @@
  *   activities' uses of them.
  * * **A control per kind of thing left**: each cause taken away carries the thing. A device past the count is carried to
  *   the 700, which holds eight; an activity past the 350's one is carried switched off, which takes no part; a screen is
- *   carried to a model with one; a sequence step on a key the One lacks is left, where the same sequence on keys it has
- *   is carried; a held press is left on the One where the short press of the same key is carried; a key the 350 builds
+ *   carried to a model with one; a sequence's step sending a command the One has no key for, the 650's Red, is carried,
+ *   since a sequence names commands and no key; a held press is left on the One where the short press of the same key is carried; a key the 350 builds
  *   none of is carried on the One; the screen an activity opens on is carried to its own model; a setting is left where
  *   the setting both have is carried; the look is carried within its family; a language the 350 takes none of is
  *   carried to the 650; favourite channels the One's build writes none of are carried on the 350's own model, as are
@@ -205,15 +205,17 @@ test('the 650\'s setup moved to the One is the One\'s but for each model\'s own,
     noSetting('Harmony One', 'RemoteAssistant', ONE_SETTINGS),
     { left: 'look', reason: 'not-on-this-model', message: 'the Harmony One makes no choice called letters' },
   ]);
-  // Everything else is the One's own setup, the sequence's scan codes 24 and 47 become the One's 8 and 32 among it.
+  // Everything else is the One's own setup, the sequence's commands among it as they are.
   assert.deepEqual(without(toOne.document, 'about', 'choices', 'settings'), without(one, 'about', 'choices', 'settings'));
   assert.deepEqual(toOne.document.settings, { GlowTime: 20 });
   assert.equal(toOne.document.choices, undefined);
   assert.equal(toOne.document.about, h650.about);
-  assert.deepEqual(toOne.document.activities[4]!.screen![3], {
-    sequence: 'Radio',
-    steps: [{ device: 'KPN', scan: 8 }, { pause: 20 }, { device: 'KPN', scan: 32 }],
-  });
+  assert.deepEqual(toOne.document.activities[4]!.screen![3], { sequence: 'Radio' });
+  assert.deepEqual(toOne.document.activities[4]!.sequences, [{
+    id: 's1',
+    name: 'Radio',
+    steps: [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }],
+  }]);
 
   const to650 = moveToModel(one, H650);
   assert.deepEqual(to650.left, [
@@ -363,19 +365,19 @@ test('the controls: each cause taken away, the thing is carried', () => {
   assert.deepEqual(kinds(offTo350.left), { screen: 5, look: 1 });
   assert.deepEqual(offTo350.document.activities.map((one) => one.enabled), [undefined, false, false, false, false]);
 
-  // A step of a sequence written with scan codes on a key the One lacks, the 650's Red: that entry is left, where the
-  // same sequence on keys both have is carried, above.
-  const red = written('h650-test') as { activities: { screen: { steps?: { scan?: number }[] }[] }[] };
-  red.activities[4]!.screen[3]!.steps![2]!.scan = 13;
+  // A step of a sequence sending a command the One has no key for, the box's Red, which the 650 has a key of: a
+  // sequence names a command and no key, so it is carried whole, entry and all, and only what the move leaves anyway
+  // is left.
+  const red = written('h650-test') as { activities: { sequences?: { steps: { command?: string }[] }[] }[] };
+  red.activities[4]!.sequences![0]!.steps[2]!.command = 'Red';
   const redToOne = moveToModel(recipe.open(red), ONE);
-  assert.deepEqual(redToOne.left[0], {
-    left: 'screen-entry',
-    owner: { activity: 'a5' },
-    entry: 3,
-    reason: 'not-on-this-model',
-    message: 'the sequence Radio sends the key of scan code 13 of a Harmony 650, which has no key of the same name on a Harmony One',
-  });
-  assert.equal(redToOne.document.activities[4]!.screen!.length, 3);
+  assert.deepEqual(redToOne.left, moveToModel(reference('h650-test'), ONE).left);
+  assert.deepEqual(redToOne.document.activities[4]!.sequences![0]!.steps, [
+    { device: 'KPN', command: '1' },
+    { pause: 20 },
+    { device: 'KPN', command: 'Red' },
+  ]);
+  assert.deepEqual(redToOne.document.activities[4]!.screen![3], { sequence: 'Radio' });
 
   // A held press is left on the One, the short press of the same key carried; a key the 350 builds none of is
   // carried on the One.

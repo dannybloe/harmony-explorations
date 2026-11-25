@@ -256,8 +256,13 @@ const noDeviceNote = (name: string): string => `activity ${name} uses no device 
 
 function noDeviceBuildsAsRemoved(names: readonly string[]): void {
   for (const name of names) {
-    const document = reference(name);
+    // The last activity's own sequences go first, the One's and 650's Radio among them: a sequence sending to a device
+    // keeps the activity using it, so setActivity refuses to take its devices away while one does.
+    let document = reference(name);
     const last = document.activities.at(-1)!;
+    for (const one of recipe.sequences(document).filter((each) => each.activity === last.id)) {
+      document = recipe.remove(document, { sequence: one.id }).document;
+    }
     const empty = kept(document, () => recipe.setActivity(document, last.id!, { devices: [] })).document;
     assert.deepEqual(empty.activities.at(-1)!.devices, [], name);
     const builtEmpty = build(empty);
@@ -315,8 +320,12 @@ test('on a Harmony 350 the limit counts only the activities that take part, so o
 });
 
 test('an activity that loses its last device is kept, and the change says a build and a sync now leave it out', () => {
-  // Through setActivity on a Harmony One: an effect at the activity, after the roles and presses it changed.
-  const one = reference('one-test');
+  // Through setActivity on a Harmony One: an effect at the activity, after the roles and presses it changed. Plasma
+  // kijken's Radio sequence goes first, with its screen entry: a sequence sending to a device keeps the activity using
+  // it, so setActivity refuses to take the device away while one does.
+  const radio = recipe.sequences(reference('one-test')).find((one) => one.name === 'Radio')!.id;
+  assert.throws(() => recipe.setActivity(reference('one-test'), 'a5', { devices: [] }), /sequence Radio still sends to KPN/);
+  const one = recipe.remove(reference('one-test'), { sequence: radio }).document;
   const emptied = kept(one, () => recipe.setActivity(one, 'a5', { devices: [] }));
   assert.deepEqual(emptied.effects.at(-1), { place: { kind: 'activity', activity: 'a5' }, effect: 'changed', message: noDeviceNow('Plasma kijken') });
   assert.equal(emptied.effects.filter((each) => each.message === noDeviceNow('Plasma kijken')).length, 1);

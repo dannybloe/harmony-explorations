@@ -24,7 +24,7 @@
  * * Finished, `finishTakeover`, with each device's own definition chosen and each activity's kind given, the document
  *   holds the devices and the activities of the document the configuration was built from: every activity's devices
  *   in order, each input by name and each role, and every activity's screen, its one entry that runs several codes as
- *   a sequence of the commands the document's steps name by a key. With no kind given three of five are assumed right,
+ *   the document's own sequence of those commands. With no kind given three of five are assumed right,
  *   each said to be assumed, and the roles are still the document's.
  * * A screen a person chose otherwise, built and taken over, comes back whole and in order; a screen the remote's
  *   family did not read is said not to be compared, and one the remote has none of is left as the build gives it.
@@ -106,7 +106,7 @@ import {
 
 import '../../src/support/resources.node.ts';
 import {
-  activities, archiveSourceAt, beginTakeover, buildFromRecipe, choiceFit, chooseByModel, codeKey, fetchDevice, finishTakeover,
+  activities, archiveSourceAt, beginTakeover, buildFromRecipe, choiceFit, codeKey, fetchDevice, finishTakeover,
   ourRecord, parse, payloadOf, recipe,
   type CarriedDevice, type ChoiceFit, type Container, type DeviceSource, type Recipe, type RecipeDevice, type RecipeModel,
   type Takeover, type TakeoverChoices,
@@ -273,32 +273,18 @@ const statedActivities = (document: Recipe) => {
 
 /**
  * What a document's activities show on their screens, in the form a takeover states it: each entry a device's command
- * by the device's name, with its label where it states one, or a sequence by its name and its steps, each a device's
- * command by the device's name or a pause. A sequence the document writes where it sits, by the scan of a device's key,
- * is read as the command that key sends in the device's own map, as the document answers it, `recipe.key`: the scan
- * turned into the key's word by the model's family, so the commands are found without the takeover.
+ * by the device's name, with its label where it states one, or a sequence by its name and the steps of the activity's
+ * own sequence of that name, each a device's command by the device's name or a pause.
  */
 const statedScreens = (document: Recipe) => {
 
-  const { family } = chooseByModel(document.model);
-  assert.ok(family.kind === 'compiled' && family.recipeKeys !== undefined, 'the model\'s family names its keys');
-  const words = family.recipeKeys;
-  const idOf = new Map(document.devices.map((device) => [device.name, device.id ?? device.name]));
   const nameOf = new Map(document.devices.map((device) => [device.id ?? device.name, device.name]));
-
-  const commandOfScan = (device: string, scan: number) => {
-    const word = words.keys.find((one) => words.scanOf(one) === scan)!;
-    const action = recipe.key(document, { owner: { device: idOf.get(device)! }, key: word }).presses[0]!.action;
-    assert.ok('command' in action, `${device}'s key ${word} sends a command`);
-    return { device, command: action.command };
-  };
 
   return document.activities.map((activity) => (activity.screen ?? []).map((item) => {
     if ('device' in item) return { device: nameOf.get(item.device) ?? item.device, command: item.command, label: item.label };
-    const steps = item.steps ?? activity.sequences!.find((one) => one.name === item.sequence)!.steps;
     return {
       sequence: item.sequence,
-      steps: steps.map((step) => ('scan' in step ? commandOfScan(step.device, step.scan) : step)),
+      steps: activity.sequences!.find((one) => one.name === item.sequence)!.steps,
     };
   }));
 
@@ -445,8 +431,8 @@ for (const name of ['h650-test', 'one-test']) {
     // What does not come back, since the configuration does not hold it in the form the document stated it: the look
     // and the remote's settings, which the document's build gives as its defaults again; and the about. The device kept
     // on between activities does come back, since the starts that do not use it leave it as it is. The screen's
-    // sequence comes back named among the activity's sequences, where the document wrote it on the screen by its keys'
-    // scans. The document is a new one, with an id of its own.
+    // sequence comes back as the activity's own of the same name and steps. The document is a new one, with an id of its
+    // own.
     const original = document as Recipe & Record<string, unknown>;
     const taken_ = finished.document as Recipe & Record<string, unknown>;
     assert.deepEqual(
