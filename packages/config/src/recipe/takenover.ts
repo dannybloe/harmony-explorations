@@ -1215,8 +1215,12 @@ function statedInputs(
 
   const states = driving.states ?? new Map<string, DeviceState>();
   const [inputVariable, ...counted] = device.variables;
-  // Whether the catalogue's state of a variable's name declares as many values, so its names name the variable's.
-  const declares = (name: string): boolean => states.get(name)?.values.length === counted.find((one) => one.name === name)?.values;
+  // Whether the catalogue's state of a variable's name declares as many values, so its names name the variable's. A
+  // name the catalogue has no state of, or the configuration no variable of, declares nothing.
+  const declares = (name: string): boolean => {
+    const declared = states.get(name)?.values.length;
+    return declared !== undefined && declared === counted.find((one) => one.name === name)?.values;
+  };
   // The states the catalogue lacks: none of the name, or one of another count of values.
   const lacking = new Set(counted.filter((one) => !declares(one.name)).map((one) => one.name));
   // **A state the catalogue lacks and the configuration never moves is not stated**, since nothing moves through it: it
@@ -1237,7 +1241,11 @@ function statedInputs(
     const valueOf = (step: unknown): unknown => {
       if (typeof step !== 'object' || step === null || !('set' in step)) return step;
       const { set, to } = step as { set: string; to: string };
-      if (declares(set)) return { set, to: states.get(set)!.values[Number(to)]!.name };
+      if (declares(set)) {
+        // A number past the values declared names nothing, so the move cannot be stated.
+        const named = states.get(set)?.values[Number(to)]?.name;
+        return named === undefined ? undefined : { set, to: named };
+      }
       return stating.has(set) ? step : undefined;
     };
     const steps = (list: readonly unknown[] | undefined): unknown[] | undefined => {
