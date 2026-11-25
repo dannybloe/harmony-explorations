@@ -41,4 +41,16 @@ observations and not predictions:
 
 ## Outcomes
 
-Not read yet.
+Read the same day, and every prediction that named a value held:
+
+* **The version block** was `05 14 1C 15 E0 4B 0C 05 00 00 05 05`: fields 0, 2 to 7, 10 and 11 exactly as predicted, so
+  application 0.5 and the 600's flash part, which the prediction made conditional. The hardware version, not
+  predicted, is 1.4, and fields 8 and 9 read zero as on the 600.
+* **The configuration** sits at external `0x030000`, 958031 bytes, every container check passing, and states
+  architecture 14 and skin 75 in its version word.
+* **The whole external flash**, read twice, was identical both times. Past the end of the configuration it is
+  erased, so it holds no earlier configuration; below `0x020000` it holds 66 bytes, as the 650 holds nearly nothing
+  there; `0x020000` to `0x030000` holds the platform's status screen library.
+
+**What nobody predicted**: the application is 0.5, a build of the platform no image in the lab is of, where
+Logitech's service names 0.2 for skin 75. The application's image in the processor's own flash was not read.
