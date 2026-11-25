@@ -1,6 +1,6 @@
 ---
 name: harmony-665
-description: "Everything needed before working on the Harmony 665: where its facts are (read them first), what it shares with the Harmony 600, 650 and 700 and what it does not (an application 0.5 no image of has been read, the 700's face with its own model number, a whole flash read that carries the unit's identity), how the bench unit was read, and why it stays read only until a decision permits writing it. Use before any task on the Harmony 665, before plugging the 665 in, before reading or composing a 665 configuration, before any item of todo/todo-harmony-665.md, and in every agent brief for 665 work."
+description: "Everything needed before working on the Harmony 665: where its facts are (read them first), what it shares with the Harmony 600, 650 and 700 and what it does not (an application 0.5 no image of has been read, the 700's face with its own model number, a whole flash read that carries the unit's identity), how the bench unit was read, and why nothing is written to it before its application 0.5 is read, though decision 56 permits writing it. Use before any task on the Harmony 665, before plugging the 665 in, before reading or composing a 665 configuration, before any item of todo/todo-harmony-665.md, and in every agent brief for 665 work."
 ---
 
 # Working on the Harmony 665

@@ -7,8 +7,9 @@ this file is our unit only.
 
 ## The unit
 
-A Harmony 665, our own remote and not a second hand one, the first of that model on the bench. It is not a write
-target: no decision permits writing it. Its identity record is `h665` in the lab's `units/`, and the two GUIDs
+A Harmony 665, our own remote and not a second hand one, the first of that model on the bench. It is a permitted
+write target since decision 56 and nothing has been written to it: its application 0.5 has no read cache drop and
+restart, so the configuration writer refuses a commit on it until they are read. Its identity record is `h665` in the lab's `units/`, and the two GUIDs
 live only in `units/h665.txt`.
 
 ## Prediction, written before the first read
