@@ -1456,3 +1456,19 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      what a configuration does with a state is the remote's to run, so the document may say it. Where a model does
      not build a state, the check says so as it does for any part of a document a model does not build. A field of
      the document's version 2.
+
+56. <a id="d56"></a>**The Harmony 665 joins the first release and the bench models, and the bench unit may be written.**
+    *Taken on 25 November 2026*, changing [decision 51](#d51): a Harmony 665 came to the bench and was read whole, and
+    it is the Harmony 700's platform with the 700's face.
+
+   * **The first release covers the Harmony 665 as well**, with the same core loop as every other model of decision
+     51, and the release waits for it.
+   * **It joins the bench models**, so its requirements are listed and proved as the 600's, 650's and 700's are.
+   * **It is built as a model of its own in the family of the Harmony 600, 650 and 700**, by its skin, 75. Where it
+     differs from the 700, which it is closest to, the difference lives in that family and is never a test of which
+     remote it is, plan 007.
+   * **The bench Harmony 665 is a permitted write target**, in the order every unit has taken: its identity and its
+     whole flash read twice and identical, which is done, then one block written back unchanged, then a real write.
+     Every write stays behind the write switches and the unit check against its record, and each needs a person's
+     say. Its application is 0.5, a build whose cache drop and restart nobody has read, so the configuration writer
+     refuses a commit on it until they are read in an image of 0.5 read off the unit, read only.

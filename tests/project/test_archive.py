@@ -120,10 +120,12 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # Repinned for decision 55, a new entry: a device's states may be stated in the document, whole, where the catalogue
 # entry states none or states them otherwise, and a takeover states them so a rebuild sends only on a change where
 # Logitech's compile does. The digest before it was 4c4eaf72.
-DECISIONS_DIGEST = "2f720b2429d30cbdd8161ce5805e556f5d8154bba899a0c26bcb173cfd207c97"
+# Repinned for decision 56, a new entry: the Harmony 665 joins the first release and the bench models as a model of
+# its own in the family of the 600, 650 and 700, and the bench unit may be written. The digest before it was 2f720b24.
+DECISIONS_DIGEST = "af5807cf0d05060d14d8b261a6cb270b1fd5756c1c92e10786bfb2c76f42a959"
 
 SECTIONS = 436
-DECISIONS = 55
+DECISIONS = 56
 
 
 def anchor_problems(findings, decisions):
