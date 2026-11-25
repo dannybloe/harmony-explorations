@@ -1359,6 +1359,15 @@ IMAGES = {
     # `tests/harmony_600_650_700/test_harmony_665.py`.
     'h665_flash': '20261125T1537Z-h665-flash-region.bin',
     'h665_flash_2': '20261125T1539Z-h665-flash-2-region.bin',
+    # The same unit's two pages of the processor's own flash, 0xFE0000 to 0x1000000, each read twice
+    # and identical, and the application 0.5 cut out of them from program 0x9000 at the length its own
+    # header states, its checksum verifying. Page 0xFF holds the identity block at +0xF400, so a test
+    # reads it and prints nothing of it. `tests/harmony_600_650_700/test_harmony_665.py`.
+    'h665_internal_fe': '20261125T1624Z-h665-internal-fe-1-region.bin',
+    'h665_internal_fe_2': '20261125T1624Z-h665-internal-fe-2-region.bin',
+    'h665_internal_ff': '20261125T1624Z-h665-internal-ff-1-region.bin',
+    'h665_internal_ff_2': '20261125T1624Z-h665-internal-ff-2-region.bin',
+    'h665_code': '665-0.5-code-base0x9000.bin',
     # The spare Harmony One either side of a sync, 7 August 2026. The change was decided and
     # written down before it was made, which no other pair here can say, and the second half was
     # compiled by the live service rather than found. findings.md section 58.

@@ -1736,7 +1736,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 207 with `work/adoption-300/`, the Harmony 300's adoption run.
         # 211 with `dumps/danny/harmony-665-asfound/`, the bench Harmony 665's configuration as it was found.
         # 212 with `work/h665-firmware/`, the brief for reading the Harmony 665's application 0.5.
-        self.assertEqual(len(named), 212, "lab paths the register names")
+        # 213 with `firmware/derived/665-0.5-code-base0x9000.bin`, the application cut out of its two internal pages.
+        self.assertEqual(len(named), 213, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:

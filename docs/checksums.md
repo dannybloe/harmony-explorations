@@ -57,6 +57,7 @@ hex-encoded inside `<DATA>` XML elements and need decoding to get the binary.
 | `600-0.2-internal-page-fe.bin` | `d5c7abdfe4f7e41031cf294c77347730c7f99871316720514ec2640b656f1e0f` | the Harmony 600's `0xFE` page: bootloader, safe mode image, application firmware |
 | `600-0.2-internal-page-ff.bin` | not listed | the 600's `0xFF` page, which holds its identity block |
 | `600-0.2-safemode-gspm-base0x20000.bin` | `18db67b9cb2b187a8e6f775dd66d5c555a2a3950e61d446ad83ab257bba5a767` | the 600's safe mode config, read off external flash at `0x020000` |
+| `665-0.5-code-base0x9000.bin` | `35c1687e3ac026087362354f953b7c70bd281d4d213ffeebf5cd29f43cbaada3` | the Harmony 665's application 0.5, cut out of its two internal pages read off the remote, from program `0x9000` at the 75968 bytes its header states |
 
 Those come from specific physical remotes, so their checksums will not reproduce on anyone else's
 hardware. They are listed for the record, not as verification targets, with **one exception**:
@@ -85,6 +86,13 @@ extends that far.
 7115 and the rest is erased. Its address was previously known only from the 700's package, so this
 is the arch 14 layout confirmed on a 600. It is a factory artifact rather than a user config, and
 the same length as the 700's to the byte, differing in 83 places.
+
+`665-0.5-code-base0x9000.bin` was cut the same way as the 600's complete image below, from the two internal pages
+read twice each, the reads identical in pairs, and its own header checksum verifies over all 75968 bytes. It runs
+across the boundary between the pages, so the checksum closes the two reads together. Unlike the 600's pages, these
+read all 65536 bytes of each page, and the image's bytes at program `0x0FFFE` and `0x0FFFF` are inside the checksum
+that verifies. Neither 665 page is listed: page `0xFF` holds the identity block, as above.
+`tests/harmony_600_650_700/test_harmony_665.py`.
 
 `600-0.2-code-base0x9000-COMPLETE.bin` supersedes the truncated one and is 70336 bytes against
 65536. It is the first binary here that this project produced rather than decoded from somebody

@@ -180,8 +180,9 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // sync of eight request lists with the replies to its kept write and its picture list's write. 1112 with the bench
   // Harmony 555's seven: its configuration, its region read twice, its two firmware images and the two kkong42 posted.
   // 1114 with Logitech's compiles of a Harmony 650's and a Harmony One's record once an activity held start and end
-  // steps. 1117 with the bench Harmony 665's three: its configuration and its whole flash read twice.
-  assert.equal(Object.keys(pythonImages()).length, 1117, 'every fixture tests/lab.py names');
+  // steps. 1117 with the bench Harmony 665's three: its configuration and its whole flash read twice. 1122 with its
+  // two internal pages read twice each and the application 0.5 cut out of them.
+  assert.equal(Object.keys(pythonImages()).length, 1122, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {
