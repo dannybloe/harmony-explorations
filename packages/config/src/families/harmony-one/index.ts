@@ -24,7 +24,6 @@ import { checkOneWiring } from './wiring.ts';
 import { ONE_SENDING, ONE_SENDS } from './sends.ts';
 import { ONE_START } from './start.ts';
 import { withOneComposedBuilders } from './builders.ts';
-import { oneHelpRefusals } from './helpscreens.ts';
 import { oneActivityRowName, withOneActivityMenuRow } from './activitymenu.ts';
 import { withOneActivityDeviceList } from './devicelists.ts';
 import { oneMenuMarkerWriter } from './menus.ts';
@@ -122,7 +121,6 @@ export const ONE: Family<OneChoices> = {
     ...oneLetterJudgement(recipe, skin, catalogue),
     // A screen entry's label the activity's screen cannot draw, as `oneFromRecipe` refuses it.
     ...oneScreenLabelJudgement(recipe, skin, catalogue),
-    ...oneHelpRefusals(recipe, catalogue),
     // A sequence's pause too long and a sequence too large for the action queue, as the build from a document refuses
     // them, `oneFromRecipe`.
     ...sequenceRefusals(recipe, ONE_SENDS),

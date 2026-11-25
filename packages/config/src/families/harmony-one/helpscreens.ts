@@ -21,6 +21,9 @@
  * directly, and "Nothing to do", which the first of those timers enters after three seconds. The test setup's donor,
  * `harvest_one_two_devices`, holds two: ten screens, the four once counted as generic
  * being the attempt, the "If not" and the two devices' "Did that fix the problem?", which go with the devices.
+ * **With devices none of which is sent unasked**, every one a toggle, 4n + 1: no "If not" question, the attempt
+ * screen the one with no device, and its three second timer entering the first device's first question, on the one
+ * compile of Logitech's that holds such a chain, a Dutch one, `helpScreens`.
  *
  * **Which screen goes where is the configuration's numbering**, the modes each screen's lists enter, and the
  * description carries it as the tour's does; what the template states is which kind of list each touch area and
@@ -75,7 +78,7 @@ import { characterMap, decode } from '../../screens/text.ts';
 import { type BuiltScreen, type ModeRecordsPlace, ScreenRecordError, assertRebuilt, recordReading, withModeRecords } from '../../compose/screenrecords.ts';
 import { type ValueReader, blobReader, speller, textGlyphs } from '../../shared/spelling.ts';
 import { longestCut, noteCutName } from '../../shared/cutnames.ts';
-import { TOUCH_AREA_LENGTH, touchPages } from '../../container/tables.ts';
+import { TOUCH_AREA_LENGTH, timers, touchPages } from '../../container/tables.ts';
 import { deviceVariables } from '../../inventory/inventory.ts';
 import { appendActionLists } from '../../shared/core.ts';
 import { STATE_WRITE_BASE } from '../../container/actions.ts';
@@ -84,14 +87,11 @@ import { withHitPage } from './menus.ts';
 import { grownList } from './menupages.ts';
 import { appendMode } from '../../shared/modes.ts';
 import type { ComposedDeviceNote } from '../family.ts';
-import type { BuildRefusal, Recipe } from '../../recipe/recipe.ts';
-import { ArchiveError } from '../../catalogue/archive.ts';
-import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import {
   HELP_HIT_PARTS, type HitPart, type OneHitPagesPlace, hitPageAreasOf, hitPageRunOf, oneHitPagesPlace, withOneHitPages,
 } from './hitpages.ts';
 import {
-  ARROWS, type BuiltTemplateScreens, CLICK, ENTER, type Entry, HEADER, LIST, MAP, type Part, type Step, TAG_ENTER,
+  ARROWS, BAND, type BuiltTemplateScreens, CLICK, ENTER, type Entry, HEADER, LIST, MAP, type Part, type Step, TAG_ENTER,
   TAG_HEADER, TAG_LEAVE, TIMER_CANCEL, TIMER_START, TITLE_AT, type TemplateScreen, type TemplateScreensDescribed,
   type TemplateScreensSpec, buildTemplateScreens, chrome, describeTemplateScreens, font as fontPart, k,
   joinLines, leftHalf, named, owns, picture, press, rightHalf, templateNumberSlots, wrapLines, wrapped, wrapsWithin,
@@ -241,47 +241,19 @@ export const NOTHING_LINE = 'Nothing to do';
  */
 export const HELP_FIXED_ROWS: readonly string[] = [ATTEMPT_LINE, ATTEMPT_TEXT, FIXED, IF_NOT_TEXT, NOTHING_LINE];
 
-/** The refusal of a chain none of whose devices is sent unasked, in words for the person whose setup it is. */
-export const NO_DEVICE_SENT_UNASKED = 'no device of the setup has separate on and off codes, and the Harmony One\'s '
-  + 'help for a device left on is built only where one has';
-
-/**
- * **A setup none of whose devices has separate on and off codes**, the one refusal of the power off help a person's
- * choice of devices alone brings on, in the words `helpScreens` refuses with, for `Family.buildRefusals`: a device is
- * sent unasked exactly where its power is discrete, as a person states it or else as the catalogue does,
- * `composedHelpDevice`, and a chain with no such device has a shape only a Dutch compile shows. A device with no power, `none` or none stated, has no power
- * variable and no help asks about it, so it is passed over. Says nothing of a setup with no device, whose chain is the two
- * screens the empty configuration holds, nor of one a device of which the catalogue cannot be read for, which the
- * build refuses on first.
- */
-export function oneHelpRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
-
-  if (catalogue === undefined || recipe.devices.length === 0) return [];
-
-  for (const device of recipe.devices) {
-    const at = device.device.indexOf('/');
-    if (at <= 0) return [];
-    // The type a person states stands over the catalogue's, R14, as it does where the device is composed.
-    let type = device.power?.type;
-    try {
-      type ??= catalogue.driving(device.device.slice(0, at), device.device.slice(at + 1)).power?.type;
-    } catch (error) {
-      if (!(error instanceof ArchiveError)) throw error;
-      return [];
-    }
-    // A device with no power is asked about by no help, so it neither makes the refusal nor lifts it.
-    if (type === undefined || type === 'none') continue;
-    if (type !== 'toggle') return [];
-  }
-
-  return [{ owner: 'document', code: 'not-on-this-model', message: NO_DEVICE_SENT_UNASKED }];
-
-}
-
 /**
  * The template's screens for a chain asking about `devices`, in the order a description lists them: the attempt
  * screen, the "If not" question, then per device its first question, the question after a resend, the first
  * question again, and its "Did that fix the problem?". With no device, the attempt screen and "Nothing to do".
+ *
+ * **With devices none of which is sent unasked**, every one a toggle, there is no "If not" question: the attempt screen
+ * is the one a chain of no device has, sending nothing, starting the three second timer and its own on entering and
+ * cancelling its own, bound directly, on leaving; and the three second timer enters the first device's first question
+ * where it would enter "Nothing to do", through the same list of the remote's, `show3`. Then each device's four
+ * questions as in every chain, the first question's enter list resending nothing. 4n + 1 screens. Read on the one
+ * compile of Logitech's whose devices are all toggles, `one_friend_asfound_config`, a Dutch one: its nine screens, a
+ * television and a set top box, link and send exactly so, by the list each touch area and handler runs; its words are
+ * Dutch, so its bytes are not rebuilt here.
  */
 export function helpScreens(devices: readonly HelpDevice[]): HelpScreen[] {
   // The first line a block of its own centred on y 43, so in our letters it breaks into two lines around it.
@@ -293,14 +265,17 @@ export function helpScreens(devices: readonly HelpDevice[]): HelpScreen[] {
     chrome: chrome<HelpScreenFont>(HELP_TITLE, 1, { title: 'title', count: 'title' }),
     pages: [{ list: [], parts: attemptParts }],
   });
-  // No device: nothing to resend and no question to ask, so the attempt screen starts two timers on entering
-  // and cancels one, bound directly, on leaving; "Nothing to do" is the other screen, which the first of those
-  // timers enters after three seconds through a list of the configuration's (`07 FFFB`, one of the remote's
-  // lists, the enter), neither built here. `harvest_one_families_1` alone, one compile.
+  // The attempt screen that sends nothing: on entering, the three second timer and then its own; on leaving, its own
+  // cancelled, bound directly. The roles, section 432. What the three second timer enters, after three seconds through a
+  // list of the configuration's (`07 FFFB`, one of the remote's lists, the enter), is not built here: "Nothing to do"
+  // with no device, the first device's first question where none is sent unasked.
+  const attemptSendingNothing = (): HelpScreen => attempt(owns(named(TIMER_START, 'three second timer'), ATTEMPT_START), ATTEMPT_CANCEL);
+  // No device: nothing to resend and no question to ask, so "Nothing to do" is the other screen. `harvest_one_families_1`
+  // alone, one compile.
   if (devices.length === 0) {
-    // The roles, section 432: the three second timer first, then the attempt screen's own; "Nothing to do"
-    // starts the questions' timer and lights channel 7, and switches it off through the off list the other screens build.
-    return [attempt(owns(named(TIMER_START, 'three second timer'), ATTEMPT_START), ATTEMPT_CANCEL), {
+    // "Nothing to do" starts the questions' timer and lights channel 7, and switches it off through the off list the
+    // other screens build.
+    return [attemptSendingNothing(), {
       name: NOTHING_SCREEN,
       own: questionOwn(owns(QUESTION_START, named(LIST, 'light 7 on')), owns(QUESTION_CANCEL, named(LIST, 'light 7 off'))),
       chrome: chrome<HelpScreenFont>(HELP_TITLE, 1, { title: 'title', count: 'title' }),
@@ -313,17 +288,19 @@ export function helpScreens(devices: readonly HelpDevice[]): HelpScreen[] {
   }
   const n = devices.length;
   const resent = devices.reduce((sum, one) => sum + (one.resend ? one.offLists : 0), 0);
-  // A chain none of whose devices is sent unasked has no "If not" question: the attempt screen sends nothing and a
-  // timer goes on to the first device, as with no device at all. Only the Dutch compile shows it, by the blind
-  // reviewer of section 415, so it is refused rather than built in a shape no English compile holds.
-  if (resent === 0) throw new ScreenRecordError(NO_DEVICE_SENT_UNASKED);
   const names = devices.map((_, i) => helpScreenNames(i));
-  return [
+  // A chain none of whose devices is sent unasked has the attempt screen that sends nothing and no "If not" question,
+  // and its timer goes on to the first device, as Logitech's one such compile does; why it leaves the question out is
+  // not read.
+  const opening: HelpScreen[] = resent === 0 ? [attemptSendingNothing()] : [
     // The power off lists of every device resent unasked, in the chain's order, then the "If not" question entered.
     attempt(owns(SEVEN, ...devices.flatMap((one, i) => (one.resend ? offLists(i, one.offLists) : [])), to(IF_NOT_SCREEN), ATTEMPT_START),
       owns(SEVEN_LIST, ATTEMPT_CANCEL)),
     question(IF_NOT_SCREEN, questionOwn(owns(ENTER_1, ENTER_2, QUESTION_START, ENTER_1, ENTER_2), owns(SEVEN, SEVEN_LIST, QUESTION_CANCEL, LEAVE_1, LEAVE_2)),
       tap(SEVEN, SEVEN_LIST, to(names[0]!.first)), LEAVE_HELP, [block(IF_NOT)]),
+  ];
+  return [
+    ...opening,
     ...devices.flatMap(({ name, resend, offLists: count }, i) => {
       const own = names[i] as HelpScreenNames;
       // The device after this one's first question, or leaving help after the last.
@@ -373,7 +350,8 @@ export interface HelpChain {
  * The mode each screen is, found the way the configuration links them. The attempt screen by look: the one page
  * screen whose chrome is titled "PowerOff" at 6, 4 and whose page first draws "Attemping to fix the problem...".
  * Then by the lists: the attempt screen's enter list enters the "If not" question; its No enters the first
- * device's first question; a first question's No the question after a resend, whose No enters the first question
+ * device's first question, or, where the attempt screen enters nothing, the first timer it starts does, `timerEnters`,
+ * which enters "Nothing to do" where the chain asks about no device; a first question's No the question after a resend, whose No enters the first question
  * again and whose Yes the device's "Did that fix the problem?"; and that one's No, or the first question's Yes,
  * the next device's first question, until both run the value map. Refused: no attempt screen or two, a link that
  * is not a list holding one entering, a screen reached twice, or a screen titled "PowerOff" left out of the chain.
@@ -438,36 +416,45 @@ export function oneHelpScreenModes(c: Container): HelpChain {
   const firsts: HelpChain['firsts'] = [];
   // The enter list of a mode, as its instructions.
   const enterOf = (mode: number) => called((records[mode]?.entries ?? []).find((one) => one.tag === TAG_ENTER), `mode ${mode}'s enter handler`);
+  // The first device's first question, where the chain asks about a device; undefined where it asks about none.
+  let next: number | undefined;
   if (into.length === 0) {
-    // No device to ask about: the attempt screen and "Nothing to do", found by its look.
-    if (nothing.length !== 1) throw new ScreenRecordError(`the power off help asks about no device and holds ${nothing.length} "${NOTHING_LINE}" screens, not one`);
-    modes.push(nothing[0] as number);
+    // An attempt screen that enters nothing: what its first timer enters is "Nothing to do", found by its look, where
+    // the chain asks about no device, and otherwise the first device's first question, where none is sent unasked.
+    const reached = timerEnters(c, enterOf(start), `mode ${start}'s enter handler`);
+    if (nothing.includes(reached)) {
+      if (nothing.length !== 1) throw new ScreenRecordError(`the power off help asks about no device and holds ${nothing.length} "${NOTHING_LINE}" screens, not one`);
+      modes.push(reached);
+    } else {
+      if (!titled.has(reached)) throw new ScreenRecordError(`the attempt screen's timer enters mode ${reached}, which is not titled ${HELP_TITLE}`);
+      next = reached;
+    }
   } else {
     const ifNot = (into[0] as { operand: number }).operand;
     modes.push(ifNot);
-    let next = target(ifNot, NO);
-    while (next !== undefined) {
-      const first = next;
-      const now = must(target(first, NO), `mode ${first}'s No`);
-      const again = must(target(now, NO), `mode ${now}'s No`);
-      const fixed = must(target(now, YES), `mode ${now}'s Yes`);
-      if (target(again, NO) !== now || target(again, YES) !== fixed) {
-        throw new ScreenRecordError(`mode ${again} does not go where mode ${now} goes`);
-      }
-      // The first question's Yes and its "Did that fix the problem?"'s No go on to the same device, or both leave.
-      const after = target(first, YES);
-      if (target(fixed, NO) !== after) throw new ScreenRecordError(`mode ${fixed}'s No and mode ${first}'s Yes go on to different screens`);
-      modes.push(first, now, again, fixed);
-      // The power off lists the first question's No resends, and whether its enter list sends them as well.
-      const page = records[first]?.pages[0];
-      const no = called(page === undefined ? undefined : taggedList(c, page.list)?.entries.find((one) => one.tag === NO), `mode ${first}'s No`);
-      const off = no.filter((one) => one.opcode === 0x7f).map((one) => one.operand);
-      if (off.length === 0) throw new ScreenRecordError(`mode ${first}'s No resends no list`);
-      const sent = enterOf(first).filter((one) => one.opcode === 0x7f).map((one) => one.operand);
-      firsts.push({ mode: first, resend: off.every((list) => sent.includes(list)), offLists: off.length });
-      if (modes.length > records.length) throw new ScreenRecordError('the power off help goes round in a loop');
-      next = after;
+    next = target(ifNot, NO);
+  }
+  while (next !== undefined) {
+    const first = next;
+    const now = must(target(first, NO), `mode ${first}'s No`);
+    const again = must(target(now, NO), `mode ${now}'s No`);
+    const fixed = must(target(now, YES), `mode ${now}'s Yes`);
+    if (target(again, NO) !== now || target(again, YES) !== fixed) {
+      throw new ScreenRecordError(`mode ${again} does not go where mode ${now} goes`);
     }
+    // The first question's Yes and its "Did that fix the problem?"'s No go on to the same device, or both leave.
+    const after = target(first, YES);
+    if (target(fixed, NO) !== after) throw new ScreenRecordError(`mode ${fixed}'s No and mode ${first}'s Yes go on to different screens`);
+    modes.push(first, now, again, fixed);
+    // The power off lists the first question's No resends, and whether its enter list sends them as well.
+    const page = records[first]?.pages[0];
+    const no = called(page === undefined ? undefined : taggedList(c, page.list)?.entries.find((one) => one.tag === NO), `mode ${first}'s No`);
+    const off = no.filter((one) => one.opcode === 0x7f).map((one) => one.operand);
+    if (off.length === 0) throw new ScreenRecordError(`mode ${first}'s No resends no list`);
+    const sent = enterOf(first).filter((one) => one.opcode === 0x7f).map((one) => one.operand);
+    firsts.push({ mode: first, resend: off.every((list) => sent.includes(list)), offLists: off.length });
+    if (modes.length > records.length) throw new ScreenRecordError('the power off help goes round in a loop');
+    next = after;
   }
   if (new Set(modes).size !== modes.length) throw new ScreenRecordError('the power off help reaches one screen twice');
   const left = [...titled].filter((mode) => !modes.includes(mode));
@@ -477,6 +464,35 @@ export function oneHelpScreenModes(c: Container): HelpChain {
 
 /** The value map opcode, `MAP`'s. */
 const MAP_OPCODE = 0x72;
+
+/** The band a timer is started by, `TIMER_START`'s: `1F EBnn` starts timer `nn`. */
+const TIMER_START_BAND = 0xeb;
+
+/**
+ * **The mode the first timer an enter list starts goes on to**: the timer's one instruction calls a list of the
+ * configuration's, and that list enters one mode. On the attempt screen that sends nothing it is the three second timer,
+ * whose list is the wiring's `show3`, `07 FFFB`, the lights and the enter, section 410. Refused where any link is not
+ * there or not that shape, so a chain is never read past a guess.
+ */
+function timerEnters(
+  c: Container,
+  enter: readonly { opcode: number; operand: number }[],
+  what: string,
+): number {
+
+  const start = enter.find((one) => one.opcode === BAND && one.operand >> 8 === TIMER_START_BAND);
+  if (start === undefined) throw new ScreenRecordError(`${what} enters no mode and starts no timer`);
+
+  const timer = timers(c)?.records[start.operand & 0xff];
+  if (timer === undefined) throw new ScreenRecordError(`${what} starts timer ${start.operand & 0xff}, which is not there`);
+  if (timer.instruction.opcode !== CALL_OPCODE) throw new ScreenRecordError(`${what} starts a timer that calls no list`);
+
+  const enters = (c.actionLists()?.[timer.instruction.operand] ?? []).filter((one) => one.opcode === 0x7e);
+  if (enters.length !== 1) throw new ScreenRecordError(`${what} starts a timer whose list enters ${enters.length} modes, not one`);
+
+  return (enters[0] as { operand: number }).operand;
+
+}
 
 // ---------------------------------------------------------------------------------------------------------
 // The names.
@@ -876,13 +892,22 @@ export function withOneHelpChain(start: Container, composed: readonly ComposedDe
   if (twice !== undefined) throw new ScreenRecordError(`the power off help already asks about ${twice.name}`);
   // A chain of no device, the empty One's: its two screens become the attempt screen
   // and the "If not" question, which takes "Nothing to do"'s mode, its lists of their own reused and more appended,
-  // and every question is touched through the question's hit page, `firstQuestionPage`.
+  // and every question is touched through the question's hit page, `firstQuestionPage`. Where no device added is sent
+  // unasked there is no "If not" question: the attempt screen stays as it is and the first device's first question takes
+  // "Nothing to do"'s mode, which the three second timer already enters, as on the one compile of Logitech's whose
+  // devices are all toggles.
   const noDevice = d0.spec.devices.length === 0;
   const questionPage = noDevice ? firstQuestionPage(start, (d0.spec.screens[1] as OneHelpScreensSpec['screens'][number]).leads[0] as number) : undefined;
   const c = questionPage?.container ?? start;
   const d = questionPage === undefined || questionPage.container === start ? d0 : describeOneHelpScreens(c, takeApart(c));
   const { roles, own } = noDevice ? firstHelpNumbering(c, d) : helpNumbering(d);
   const devices: HelpDevice[] = [...d.spec.devices, ...added.map(({ name, resend, offLists }) => ({ name, resend, offLists }))];
+  // A chain whose devices are all toggles has no "If not" question, so a device sent unasked added to one would put a
+  // screen in the middle of the screens held, which are numbered and placed as they sit. Only a Dutch compile holds such
+  // a chain, and it is refused as a donor before this; refused here too rather than numbered wrongly.
+  if (!noDevice && !d.spec.devices.some((one) => one.resend) && devices.some((one) => one.resend)) {
+    throw new ScreenRecordError('the power off help asks about no device sent unasked, so it has no "If not" question to put one after');
+  }
   const template = helpScreens(devices);
   // The screens the configuration holds are the template's first ones, the attempt, "If not" and its devices'.
   const held = d.spec.screens.length;
@@ -930,7 +955,8 @@ export function withOneHelpChain(start: Container, composed: readonly ComposedDe
   }));
   if (appended.first !== firstList) throw new ScreenRecordError(`the new lists start at ${appended.first}, not ${firstList}`);
   let grown = parse(appended.bytes);
-  // A chain of no device's two screens become the attempt screen and "If not", whose page binds No as well as Yes:
+  // A chain of no device's two screens become the attempt screen and "If not", or the first device's first question
+  // where none is sent unasked, whose page binds No as well as Yes:
   // each held page's list and its copy grown to the built ones first, the copy before the list since the pool sits
   // below the page lists, and its lead pointed at the page it is touched through, as the activity menu grows a page.
   if (noDevice) {

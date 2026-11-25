@@ -10,6 +10,10 @@
  * through the lists that link the screens. The devices' names are the one description value that is words, read
  * off each device's first question through the blinded reader, so those glyph codes count as read.
  *
+ * **A chain whose devices are all toggles** has no "If not" question, and the one compile of Logitech's holding one is
+ * Dutch, so it is not rebuilt byte for byte: it is taken over and built, and our chain and Logitech's are held screen
+ * for screen by what each handler and touch area runs, `chainShape`, which no word and no number of either enters.
+ *
  * Every figure is exact, and the populations are literals in this file.
  */
 import test from 'node:test';
@@ -17,6 +21,7 @@ import assert from 'node:assert/strict';
 
 import { require_, skipUnless } from '@freeharmony-sdk/lab';
 import { type Container, parse } from '../../../src/index.ts';
+import { beginTakeover, buildFromRecipe, finishTakeover, payloadOf, recipe } from '../../../src/node.ts';
 import { type ContainerPiece, ScreenRecordError, layOutContainer, takeApart } from '../../../src/build.ts';
 import {
   SCREEN_CALL,
@@ -25,8 +30,10 @@ import {
   SCREEN_TEXT_INLINE,
   characterMap,
   decode,
+  deviceVariables,
   modeRecords,
   screenProgram,
+  stateRecords,
   stateVariables,
   taggedList,
   timers,
@@ -41,6 +48,7 @@ import {
 import { speller, textGlyphs } from '../../../src/shared/spelling.ts';
 import { listsBelow } from './screenlists.ts';
 import { ONE } from '../../../src/families/harmony-one/index.ts';
+import { describeOneWiring } from '../../../src/families/harmony-one/wiring.ts';
 import '../../../src/support/resources.node.ts';
 
 test('on the test setup\'s donor lettered in ours the attempt line, 177 pixels, breaks in two by the questions\' wrap at 171 and the "If not" paragraph flows onto three lines of its own, each block centred again, where the engine refused the attempt line, which would start at x -1',
@@ -379,6 +387,117 @@ test('with no device in the chain, harvest_one_families_1, "Nothing to do" is en
   assert.deepEqual((lists[enter?.operand as number] ?? [])[0], { opcode: 0x1f, operand: 0xeb00 | timer });
 });
 
+/**
+ * **A help chain as the remote runs it, in no language**: from the attempt screen, every screen the chain reaches in the
+ * order a walk meets it, and per screen what its enter and leave handlers and its No and Yes run, each instruction by
+ * what it does: a device's power off list called, another list called, a timer of so many seconds started or cancelled
+ * (and the screen the started timer's list enters), a screen entered by its place in the walk, the click, and the value
+ * map that leaves help. List and mode numbers drop out, so two configurations numbered apart compare.
+ */
+function chainShape(c: Container, attempt: number): string[][][] {
+
+  const records = modeRecords(c) ?? [];
+  const lists = c.actionLists() ?? [];
+  const timerTable = timers(c)?.records ?? [];
+  const powerOff = new Set(deviceVariables(c)
+    .filter((one) => one.property === 'Power')
+    .flatMap((one) => stateRecords(c)?.[one.index]?.values.filter((v) => v.from === 1 && v.to === 0).map((v) => v.operand) ?? []));
+
+  const order = [attempt];
+  const placeOf = (mode: number): number => {
+    if (!order.includes(mode)) order.push(mode);
+    return order.indexOf(mode);
+  };
+  const timerEnters = (index: number): number | undefined => {
+    const timer = timerTable[index];
+    if (timer?.instruction.opcode !== 0x7f) return undefined;
+    return (lists[timer.instruction.operand] ?? []).find((one) => one.opcode === 0x7e)?.operand;
+  };
+  const symbol = (one: { opcode: number; operand: number }): string => {
+    if (one.opcode === 0x7f) return powerOff.has(one.operand) ? 'power off' : 'call';
+    if (one.opcode === 0x7e) return `enter ${placeOf(one.operand)}`;
+    if (one.opcode === 0x72) return 'value map';
+    if (one.opcode === 0x75) return 'click';
+    if (one.opcode === 0x1f && one.operand >> 8 === 0xea) return `cancel a ${timerTable[one.operand & 0xff]?.duration} s timer`;
+    if (one.opcode === 0x1f && one.operand >> 8 === 0xeb) {
+      const enters = timerEnters(one.operand & 0xff);
+      return `start a ${timerTable[one.operand & 0xff]?.duration} s timer${enters === undefined ? '' : ` entering ${placeOf(enters)}`}`;
+    }
+    return `${one.opcode.toString(16)} ${one.operand.toString(16)}`;
+  };
+  // A handler or touch area: the list it calls, or the one instruction bound directly.
+  const runs = (entry: { opcode: number; operand: number } | undefined): string[] => {
+    if (entry === undefined) return [];
+    if (entry.opcode !== 0x7f) return [symbol(entry)];
+    return (lists[entry.operand] ?? []).map(symbol);
+  };
+
+  const shapes: string[][][] = [];
+  for (let k = 0; k < order.length; k += 1) {
+    const record = records[order[k] as number];
+    const page = record?.pages[0];
+    const touch = page === undefined ? [] : taggedList(c, page.list)?.entries ?? [];
+    shapes.push([
+      runs(record?.entries.find((one) => one.tag === 0x06)),
+      runs(record?.entries.find((one) => one.tag === 0x07)),
+      runs(touch.find((one) => one.tag === NO)),
+      runs(touch.find((one) => one.tag === YES)),
+    ]);
+  }
+
+  return shapes;
+
+}
+
+test('Logitech\'s one compile whose devices are both toggles, the Dutch one, taken over with nothing chosen, builds: its help asks about each device with no "If not" question, the attempt screen sending nothing and its three second timer entering the first device\'s first question, as the compile\'s own help does screen for screen',
+     skipUnless(DUTCH, 'harvest_one_two_devices'), () => {
+
+  const original = parse(payloadOf(require_(DUTCH)));
+  const takeover = beginTakeover(original);
+  const document = finishTakeover(takeover, {
+    model: { name: 'Harmony One' },
+    devices: [],
+    activities: [],
+  }).document;
+
+  // The check listed, and the build refused, a setup none of whose devices has separate on and off codes.
+  assert.deepEqual(recipe.check(document), []);
+  const built = buildFromRecipe(document, { builtAt: '2026-11-20T09:00:00' });
+  assert.equal(built.kind, 'configuration');
+  const ours = parse((built as { bytes: Uint8Array }).bytes);
+
+  // Ours read as a chain: nine screens, the attempt screen and four per device, neither device sent unasked.
+  const chain = oneHelpScreenModes(ours);
+  assert.equal(chain.modes.length, 9);
+  assert.deepEqual(chain.firsts.map((one) => [one.resend, one.offLists]), [[false, 1], [false, 1]]);
+
+  // Logitech's attempt screen found in no language: the one screen whose enter list starts the timer that runs the
+  // wiring's three second list, `show3`, the timer a chain sending nothing goes on by.
+  const show3 = describeOneWiring(takeApart(original)).lists['show3'];
+  const timer = (timers(original)?.records ?? []).findIndex((one) => one.instruction.opcode === 0x7f && one.instruction.operand === show3);
+  const lists = original.actionLists() ?? [];
+  const starting = (modeRecords(original) ?? []).flatMap((record, mode) => {
+    const enter = record.entries.find((one) => one.tag === 0x06 && one.opcode === 0x7f);
+    const starts = (lists[enter?.operand as number] ?? []).some((one) => one.opcode === 0x1f && one.operand === (0xeb00 | timer));
+    return enter !== undefined && starts ? [mode] : [];
+  });
+  assert.equal(starting.length, 1);
+
+  const theirs = chainShape(original, starting[0] as number);
+  assert.equal(theirs.length, 9);
+  assert.deepEqual(chainShape(ours, chain.modes[0] as number), theirs);
+
+  // What it amounts to, on the attempt screen and the first device's first question: nothing sent, a three second timer
+  // entering that question, and a No that sends the device's power off again.
+  assert.deepEqual(theirs[0], [['start a 3 s timer entering 1', 'start a 4 s timer'], ['cancel a 4 s timer'], [], []]);
+  assert.deepEqual(theirs[1]?.[2], ['click', 'power off', 'enter 2']);
+
+  // The control: an English chain with a device sent unasked, which has an "If not" question, does not compare.
+  const english = parse(require_('harvest_one_two_devices'));
+  assert.notDeepEqual(chainShape(english, oneHelpScreenModes(english).modes[0] as number), theirs);
+
+});
+
 test('a blinded input rebuilds all sixteen: no byte of the screens outside the description reaches the build',
      skipUnless(...SIXTEEN), () => {
   const totals = { structure: 0, inside: 0, outside: 0, blinded: 0 };
@@ -433,8 +552,9 @@ test('a description with a name changed, two devices swapped, a device\'s resend
   // Resent unasked or not changes how many numbers the template takes, so the builder runs out of them or has
   // some left; a second power off list likewise.
   assert.throws(() => tamper((spec) => { spec.devices[0]!.resend = false; }), /list 26 is built two ways/);
-  // Neither device sent unasked: a chain with no "If not" question, which only the Dutch compile shows, refused.
-  assert.throws(() => tamper((spec) => { for (const one of spec.devices) one.resend = false; }), /no device of the setup has separate on and off codes/);
+  // Neither device sent unasked: a chain with no "If not" question, the Dutch compile's shape, one screen fewer than
+  // the ten the description places, refused by the builder.
+  assert.throws(() => tamper((spec) => { for (const one of spec.devices) one.resend = false; }), /the description holds 10 screens, not 9/);
   assert.throws(() => tamper((spec) => { spec.devices[1]!.offLists = 2; }), /too few numbers/);
   // The attempt screen's numbers in walk order: its enter list's index, then that list's two power off lists, the
   // "If not" question's mode and the timer it starts, then its leave list's index. Its enter list moved one on is

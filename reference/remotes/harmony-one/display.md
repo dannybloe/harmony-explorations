@@ -97,7 +97,9 @@ Generated from `packages/config`, `packages/usb` and the drawing by `make remote
   the problem..." (Logitech's spelling) while it sends some devices' power off again, then "Did that fix the
   problem? If not, the remote will ask you questions to help correct the problem.", and on No one question per
   device, "Is the TV off?", whose No sends that device's power off again and asks "Now is the TV off?", until
-  Yes. With no device to turn off it shows "Nothing to do"[^s415]. Every question is answered through the
+  Yes. With no device to turn off it shows "Nothing to do"[^s415]. Where every device's power is a toggle, one
+  code for on and off, it sends nothing while attempting and goes straight to the first device's question after
+  three seconds, without "Did that fix the problem?"[^t-help-all-toggles]. Every question is answered through the
   keys below the screen, "Yes" the left and "No" the right[^s429].
 * **Safe mode** lists five images, each with a checksum and a version[^s190]; [firmware.md](firmware.md).
 
@@ -229,6 +231,7 @@ What Logitech's compiler puts on every configuration whatever the setup, 78 scre
 * What the slideshow and the infrared indicator look like on a remote[^unchecked].
 * Whether the One runs a configuration that leaves out the screens nothing enters[^unchecked].
 
+[^t-help-all-toggles]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onehelpscreens.test.ts)
 [^t-one-title-width]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onedevicepages.test.ts)
 [^t-pad-looks]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/padlooks.test.ts)
 [^x-one-manual]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)

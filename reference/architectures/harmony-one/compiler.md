@@ -517,9 +517,14 @@ that fix the problem?"; with no device, the attempt screen and "Nothing to do", 
 attempt starts enters (one compile). The devices in the chain are those with a power state variable. Found by
 the attempt screen's look and then the lists that link the screens; the Help key of the idle handler set reaches
 the attempt screen through a value map on `CurrentLocation`, its case for 0 a queued `0x7E`. Rebuilt byte for
-byte on the sixteen and both European compiles; the Dutch one refused, and a chain none of whose devices is sent
-unasked (no "If not" question, the Dutch compile's shape) is refused. 75 devices, 332 screens and 2589 lists
-over the sixteen.
+byte on the sixteen and both European compiles; the Dutch one refused. **A chain none of whose devices is sent
+unasked**, every device a toggle, is 4n + 1 screens: no "If not" question, the attempt screen the one a chain of no
+device has, sending nothing, and the three second timer it starts entering the first device's first question where
+it would enter "Nothing to do", then each device's four questions as above, the first resending nothing as it comes
+up. One compile holds such a chain, the Dutch one, two devices and nine screens, and a build of ours with two
+toggles holds it screen for screen by what every handler and touch area runs[^t-help-all-toggles]. This said such a
+chain was refused<!--superseded--> until a build had to make one: the builder makes it now. 75 devices, 332 screens
+and 2589 lists over the sixteen.
 
 | what | rule, on the sixteen and both European compiles |
 |---|---|
@@ -883,6 +888,7 @@ described there.
 [^s352]: Measured in configurations. [Section 352](../../../docs/findings.md#s352)
 [^s402]: Measured in configurations. [Section 402](../../../docs/findings.md#s402)
 [^s415]: Measured in configurations. [Section 415](../../../docs/findings.md#s415)
+[^t-help-all-toggles]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onehelpscreens.test.ts)
 [^s420]: Measured in configurations. [Section 420](../../../docs/findings.md#s420)
 [^s397]: Measured in configurations. [Section 397](../../../docs/findings.md#s397)
 [^s271]: Measured in configurations. [Section 271](../../../docs/findings.md#s271)
