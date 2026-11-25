@@ -1368,6 +1368,11 @@ IMAGES = {
     'h665_internal_ff': '20261125T1624Z-h665-internal-ff-1-region.bin',
     'h665_internal_ff_2': '20261125T1624Z-h665-internal-ff-2-region.bin',
     'h665_code': '665-0.5-code-base0x9000.bin',
+    # The same unit's configuration region, 0x030000 to the top of the flash, read twice and
+    # identical, and equal to the whole flash read from 0x030000: the compare base a write to the unit
+    # is checked against and restores from.
+    'h665_config_region': '20261125T1819Z-h665-config-region-region.bin',
+    'h665_config_region_2': '20261125T1820Z-h665-config-region-2-region.bin',
     # The spare Harmony One either side of a sync, 7 August 2026. The change was decided and
     # written down before it was made, which no other pair here can say, and the second half was
     # compiled by the live service rather than found. findings.md section 58.
@@ -1849,6 +1854,7 @@ PARSEABLE_EXCLUDED = ('vendor_region_user_config', 'vendor_region_embedded_confi
                       # The bench Harmony 665, out for the same reason: its configuration, and its
                       # whole flash, which holds the configuration again and the status screen library.
                       'h665_asfound_config', 'h665_flash', 'h665_flash_2',
+                      'h665_config_region', 'h665_config_region_2',
                       # The two bench Harmony 885s' configurations and regions, out of the corpus
                       # wide totals: each unit's is counted nowhere yet, and whether a bench
                       # configuration joins the corpus is a decision of its own, as for the 650's.

@@ -2115,7 +2115,9 @@ class TheWriteReviewWithholdListIsComplete(unittest.TestCase):
         # pages in order to hold that they stay off.
         # 45 with the sync through a user's adoption record: its runner and test, which drive the configuration write
         # end to end against the fake remote with the write flags set, and name which of its steps a refusal sends.
-        self.assertEqual(len(must), 45, 'the withhold list should resolve to 45 paths, got %s'
+        # 47 with the Harmony 665's skill and test notes, which name the block rehearsal and the block a first write
+        # puts back unchanged.
+        self.assertEqual(len(must), 47, 'the withhold list should resolve to 47 paths, got %s'
                          % sorted(must))
 
     def test_every_may_read_path_is_clean_of_the_write_path(self):
@@ -2257,7 +2259,9 @@ class TheWriteReviewWithholdListIsComplete(unittest.TestCase):
         # 54 with `packages/remote/test/write/sync-adopted-run.ts`, which fails the fake remote's flash write part way to
         # hold that a stopped write through an adoption record is finished only at the same moment. It was already on
         # the withhold list with its test; the list was re-read.
-        self.assertEqual(len(stating), 54,
+        # 56 with the Harmony 665's skill and test notes, which name the block rehearsal once the 665 went on the
+        # writer's lists. Both went on the withhold list in the same commit; the list was re-read.
+        self.assertEqual(len(stating), 56,
                          'the number of files stating the write path moved, so re-read the withhold '
                          'list before restamping this: %s' % stating)
 

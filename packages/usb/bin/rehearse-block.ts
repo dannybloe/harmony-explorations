@@ -272,11 +272,10 @@ const H700_DUMPS = new Set<string>([
 ]);
 
 /**
- * The Harmony 665's, decision 56. Empty until the lab holds a read of its configuration region from `0x030000`,
- * since a block's offset in a dump is its distance from the region's base; the whole flash reads start at
- * `0x000000`, so they are not one.
+ * The Harmony 665's, decision 56: its configuration region from `0x030000`, since a block's offset in a dump is its
+ * distance from the region's base; the whole flash reads start at `0x000000`, so they are not one.
  */
-const H665_DUMPS = new Set<string>([]);
+const H665_DUMPS = new Set<string>(['h665_config_region']);
 
 /**
  * The Harmony 885 unit A's configuration region, arch 8: `0x020000` to `0x1D0000`, read twice on 5
