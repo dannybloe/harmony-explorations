@@ -7,7 +7,7 @@
  * activity keys and the delays.
  */
 import {
-  activityEntryLabel, type BuildRefusal, deviceEntryLabel, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeScreenCommand, type RecipeSending, type RecipeSequenceStep,
+  activityEntryLabel, type BuildRefusal, deviceEntryLabel, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeScreenCommand, type RecipeSending,
   type RecipeTarget, recipeTarget, recipeToBuild, SENDING_VALUES, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
 import { buildsActivitySteps, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
@@ -35,7 +35,7 @@ import { nameOfLabel } from './core.ts';
 import { type DrawnTextSources, drawnLetters, lettersRefusal } from './drawntexts.ts';
 import { notBuilt } from '../support/contract.ts';
 import {
-  activityFromRoles, activityKeysFromRoles, activityScreenRows, deviceKeypadLists, type ActivityDevice,
+  activityFromRoles, activityKeysFromRoles, activityScreenRows, type ActivityDevice,
 } from '../compose/activityroles.ts';
 import {
   cataloguePowerRefusal, catalogueSendingRefusal, type CommandSending, composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs,
@@ -552,8 +552,8 @@ export function screenFamilyRefusals(recipe: Recipe, drawing: DrawnTextSources):
  * builds compose a sequence through `composeSequence`; `sends` is the family's, `Family.sends`, and a family whose sends
  * compose no sequence is refused nothing here.
  *
- * **Which sequences**: those a build composes, each one a screen entry or an activity's key runs, in either form, once
- * however many run it; one of the activity's own that nothing runs is not composed and so not refused. Each activity
+ * **Which sequences**: those a build composes, each one a screen entry or an activity's key runs, once however many
+ * run it; one of the activity's own that nothing runs is not composed and so not refused. Each activity
  * of `recipe` is judged, so a caller hands it the activities that take part, as every build and `check` do.
  *
  * **Why every device of the activity is paused**: a pause names the devices the activity's start switches on, each
@@ -606,12 +606,12 @@ export function sequenceRefusals(recipe: Recipe, sends: SendShape): BuildRefusal
         continue;
       }
 
-      // Each command told apart by its device and its command or key, which is all the queue's model asks of it.
+      // Each command told apart by its device and its command, which is all the queue's model asks of it.
       const commands = new Map<string, number>();
       const counted = steps.map((step): SequenceStep => {
         if ('pause' in step) return { pause: step.pause };
 
-        const key = `${step.device}\u0000${'scan' in step ? step.scan : step.command}`;
+        const key = `${step.device}\u0000${step.command}`;
         if (!commands.has(key)) commands.set(key, commands.size);
 
         return { send: { group: deviceOf.get(step.device) ?? -1, code: commands.get(key)! } };
@@ -1111,27 +1111,15 @@ function groupOfDevice(
 /** The list that sends a device's command, by the device's name and the command's, `commandList` in `composeSetupParts`. */
 type CommandList = (device: string, command: string, at: Container, where: string) => number;
 
-/** A step of an activity's sequence in either form: a device's key by its scan, a device's command, or a pause. */
-type EitherStep = RecipeSequenceStep | RecipeCommandStep;
-
 /** An activity's extra step running one of its own sequences by its name, `RecipeActivityStep`. */
 type RunsSequence = { readonly sequence: string };
 
 /**
- * The steps of the activity's sequence named `name`, in either form: one of its own, `RecipeActivity.sequences`, whose
- * steps name commands, or one written where it sits on its screen, whose steps name a device's key by its scan; or
- * undefined where it has none of that name. A name is one sequence within an activity, `readRecipe`, so the two are
- * never both found.
+ * The steps of the activity's own sequence named `name`, `RecipeActivity.sequences`, whose steps name commands; or
+ * undefined where it has none of that name.
  */
-function sequenceNamed(activity: RecipeActivity, name: string): readonly EitherStep[] | undefined {
-
-  const own = activity.sequences?.find((one) => one.name === name);
-  if (own !== undefined) return own.steps;
-
-  const written = (activity.screen ?? []).find((item) => 'sequence' in item && item.sequence === name && item.steps !== undefined);
-
-  return written !== undefined && 'sequence' in written ? written.steps : undefined;
-
+function sequenceNamed(activity: RecipeActivity, name: string): readonly RecipeCommandStep[] | undefined {
+  return activity.sequences?.find((one) => one.name === name)?.steps;
 }
 
 /**
@@ -1215,17 +1203,15 @@ function composeSetupActivity(
   /**
    * A sequence of the activity's composed onto `c`, the list a binding runs returned: one key copy, without the click,
    * since the activity screen's pad clicks itself on the Harmony One and the two copies are the same body on the 600
-   * family, section 404; one list per binding, as Logitech's compiles bind one. **Either form of a step resolves to the
-   * list its device's own map runs for it** and is sent as that list sends: a step by scan, written in place, through
-   * the device mode key of that scan, `deviceKeypadLists`; a step by command, of the activity's own sequences, through
-   * the list the command's key runs, `commandList`, the derivation a key chosen to send the command takes. Each sends
-   * the code that list sends at that list's quantity, the device's inter key delay, so a sequence stated either way
-   * that sends the same commands composes the same lists. Refused, as a build's refusal, where a step's list sends no
+   * family, section 404; one list per binding, as Logitech's compiles bind one. **A step resolves to the list its
+   * device's own map runs for its command**, `commandList`, the derivation a key chosen to send the command takes, and
+   * is sent as that list sends: the code that list sends at that list's quantity, the device's inter key delay.
+   * Refused, as a build's refusal, where a step's list sends no
    * code, and where the sequence does not fit the remote's action queue, `assertQueueFits` in `composeSequence`: a
    * sequence too large hung a Harmony One, the `writing-a-config` skill.
    */
   const resolveSteps = (
-    steps: readonly (EitherStep | RunsSequence)[],
+    steps: readonly (RecipeCommandStep | RunsSequence)[],
     what: string,
     label: string,
     calls: ReadonlyMap<string, number> = new Map(),
@@ -1242,16 +1228,12 @@ function composeSetupActivity(
         return { call: list };
       }
       const group = groupOfDevice(c, labelOf(step.device), step.device, composedDevices);
-      const list = 'scan' in step
-        ? deviceKeypadLists(c, group).get(step.scan)
-        : commandList(step.device, step.command, c, `${what}'s step ${at + 1},`);
+      const list = commandList(step.device, step.command, c, `${what}'s step ${at + 1},`);
       const body = list === undefined ? undefined : lists[list];
       const send = body?.find((one) => one.opcode === SEND_INFRARED);
       const quantity = body?.find((one) => one.opcode === DEVICE_QUANTITY);
       if (send === undefined || quantity === undefined) {
-        throw new AssemblyError('scan' in step
-          ? `${label}: ${step.device}'s key ${step.scan} sends no code to put in a sequence`
-          : `${label}: ${step.device}'s ${step.command} sends no code to put in a sequence`);
+        throw new AssemblyError(`${label}: ${step.device}'s ${step.command} sends no code to put in a sequence`);
       }
       interKeyDelays[group] = quantity.operand & 0xff;
       return { send: { group, code: send.operand & 0xff } };
@@ -1261,7 +1243,7 @@ function composeSetupActivity(
 
   };
 
-  const composeNamed = (name: string, steps: readonly EitherStep[], where: string): number =>
+  const composeNamed = (name: string, steps: readonly RecipeCommandStep[], where: string): number =>
     composeAsSequence(steps, `${where}, the sequence ${name}`, name);
 
   /**
@@ -1269,7 +1251,7 @@ function composeSetupActivity(
    * names the list of each sequence a step runs, for an activity's extra steps.
    */
   const composeAsSequence = (
-    steps: readonly (EitherStep | RunsSequence)[],
+    steps: readonly (RecipeCommandStep | RunsSequence)[],
     what: string,
     label: string,
     calls?: ReadonlyMap<string, number>,
@@ -1321,8 +1303,8 @@ function composeSetupActivity(
       rows.push({ label: activityEntryLabel(setup, item), list: list! });
       continue;
     }
-    // Written where it sits, by scan, or one of the activity's own by its name, R37: drawn by its name either way.
-    const steps = item.steps ?? sequenceNamed(activity, item.sequence);
+    // One of the activity's own by its name, R37, drawn by its name.
+    const steps = sequenceNamed(activity, item.sequence);
     if (steps === undefined) throw new AssemblyError(`activity ${activity.name}'s screen names the sequence ${item.sequence}, which is not one of the activity's`);
     rows.push({ label: item.sequence, list: composeNamed(item.sequence, steps, `activity ${activity.name}'s screen`) });
     sequenced = true;

@@ -332,14 +332,26 @@ test('an activity\'s extra steps at its start and end send, pause, run one of it
   refuses('activity', 'sequences', [[[{ name: 'Films', steps: [{ device: 'Television', channel: '7' }] }], /has a field channel no recipe has/]]);
 });
 
-test('an activity\'s screen takes a label on a command and one of its sequences by name; the steps of version 1 still read', () => {
+test('an activity\'s screen takes a label on a command and one of its sequences by name, and refuses a sequence written out with steps by key scans in any version', () => {
   const sequences = [{ name: 'Films', steps: [{ device: 'Television', command: 'Netflix' }] }];
-  const screen = [{ device: 'Television', command: 'Netflix', label: 'Films' }, { sequence: 'Films' }, { sequence: 'Old', steps: [{ device: 'Television', scan: 3 }] }];
+  const screen = [{ device: 'Television', command: 'Netflix', label: 'Films' }, { sequence: 'Films' }];
   assert.deepEqual(readBack(document({ activity: { sequences, screen } })).activities[0]!.screen, screen);
   refuses('activity', 'screen', [
     [[{ sequence: 'Films' }], /names the sequence Films, which is not one of the activity's/],
     [[{ device: 'Television', command: 'Netflix', label: 3 }], /label is not a name/],
   ]);
+  // A sequence is written by its commands and in no other form: an entry stating its steps where it sits, each a
+  // device's key by its scan code, is a shape the reader does not know, in a document of version 1 as of version 2,
+  // and beside a sequence of the activity's own of the same name too.
+  const written = [{ sequence: 'Old', steps: [{ device: 'Television', scan: 3 }, { pause: 20 }] }];
+  for (const version of [1, 2]) {
+    assert.throws(() => readRecipe(document({ version, activity: { screen: written } })),
+      (error: unknown) => error instanceof RecipeError && /screen item 1 has a field steps no recipe has/.test(error.message), `version ${version}`);
+  }
+  assert.throws(() => readRecipe(document({ activity: { sequences, screen: [{ sequence: 'Films', steps: [{ device: 'Television', scan: 3 }] }] } })),
+    /screen item 1 has a field steps no recipe has/);
+  // The control: the same entry by its name alone, with the sequence of the activity's own, reads.
+  readBack(document({ activity: { sequences: [{ name: 'Old', steps: [{ device: 'Television', command: 'Netflix' }, { pause: 20 }] }], screen: [{ sequence: 'Old' }] } }));
 });
 
 test('the settings take a text, a number or true or false by name, and the highest ids given whole numbers by kind', () => {
@@ -406,12 +418,8 @@ test('the steps, screens and keys of version 2 name what the document holds: the
   // A key running a sequence the activity does not name, and a device's key running one at all.
   refused(document({ activity: { keys: [{ key: 'Play', action: { sequence: 'Films' } }] } }), /Play key runs the sequence Films, which is not one of the activity's/);
   refused(document({ device: { keys: [{ key: 'Play', action: { sequence: 'Films' } }] } }), /device Television's Play key runs the sequence Films, and a device has no sequences/);
-  // Either form of a sequence is one a key may run.
+  // One of the activity's sequences is one a key may run.
   readBack(document({ activity: { sequences: FILMS, keys: [{ key: 'Play', action: { sequence: 'Films' } }] } }));
-  readBack(document({ activity: { screen: [{ sequence: 'Old', steps: [{ device: 'Television', scan: 3 }] }], keys: [{ key: 'Play', action: { sequence: 'Old' } }] } }));
-  // One name for a sequence written out on the screen and for one of the activity's sequences.
-  refused(document({ activity: { sequences: FILMS, screen: [{ sequence: 'Films', steps: [{ device: 'Television', scan: 3 }] }] } }),
-    /names two sequences Films, one on its screen with its steps and one of its sequences/);
   // A sequence's id of no form the toolkit gives.
   refused(document({ activity: { sequences: [{ id: 'films', ...FILMS[0]! }] } }), /sequence 1's id films is not of the toolkit's form/);
   // What version 1 allowed it still does: an activity's screen naming a device the document lacks, and a key

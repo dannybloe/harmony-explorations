@@ -94,8 +94,11 @@ test('a recipe\'s shape is checked before anything is built: an unknown field, a
   refuses({ ...start, activities: [{ ...first, devices: [{ ...first.devices[0], roles: ['Lighting'] }] }] },
     /has a role Lighting no activity has/);
   const withScreen = (screen: unknown) => ({ ...start, activities: [{ ...first, screen }] });
-  refuses(withScreen([{ sequence: 'Radio', steps: [] }]), /screen item 1 has no step/);
-  refuses(withScreen([{ sequence: 'Radio', steps: [{ pause: 1.5 }] }]), /pauses for no whole number of tenths/);
+  // A sequence is one of the activity's own, of version 2, its steps there and nowhere else.
+  const withSequences = (sequences: unknown) => ({ ...start, version: 2, activities: [{ ...first, sequences }] });
+  refuses(withSequences([{ name: 'Radio', steps: [] }]), /sequence 1's steps is empty/);
+  refuses(withSequences([{ name: 'Radio', steps: [{ device: 'KPN', command: '1' }, { pause: 1.5 }] }]), /pauses for no whole number of tenths/);
+  refuses(withScreen([{ sequence: 'Radio', steps: [{ device: 'KPN', scan: 24 }] }]), /screen item 1 has a field steps no recipe has/);
   refuses(withScreen([{ device: 'KPN' }]), /screen item 1 has no command/);
 });
 

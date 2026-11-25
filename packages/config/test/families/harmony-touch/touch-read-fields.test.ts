@@ -173,6 +173,15 @@ const CASES: Case[] = [
     change: (d) => { device(d, 'Blu-ray').inputs = { list: [] }; },
   },
   {
+    // A person's states, read by the builds that read their inputs: no build of a Harmony Touch does, so a build that
+    // took no notice would drive the definition's.
+    row: 'device states',
+    label: 'a person\'s states',
+    expect: 'not read',
+    where: 'the device Blu-ray\'s states',
+    change: (d) => { device(d, 'Blu-ray').states = { Picture: { values: [{ name: 'Aerial' }] } }; },
+  },
+  {
     // Where a definition came from changes no byte a remote receives.
     row: 'device definition source',
     label: 'where a definition came from',
@@ -239,7 +248,7 @@ test('every row of the table has a case and every case names a row, and the memb
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
   const counts = ['read', 'not read', 'none']
     .map((expect) => CASES.filter((one) => one.expect === expect).length);
-  assert.deepEqual(counts, [24, 19, 4]);
+  assert.deepEqual(counts, [24, 20, 4]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -271,5 +280,5 @@ test('a field the table says the Harmony Touch reads changes its six documents, 
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [24, 19, 4]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [24, 20, 4]);
 });

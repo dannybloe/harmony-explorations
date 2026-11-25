@@ -393,8 +393,7 @@ const statedKeys = (document: Recipe) => {
     ...document.activities.map((activity) => [activity.name, { activity: activity.id! }] as const),
   ];
 
-  const step = (one: SequenceStepAnswer): string => ('pause' in one ? `pause ${one.pause}`
-    : 'command' in one ? `${nameOf.get(one.device)} ${one.command}` : `${nameOf.get(one.device)} scan ${one.scan}`);
+  const step = (one: SequenceStepAnswer): string => ('pause' in one ? `pause ${one.pause}` : `${nameOf.get(one.device)} ${one.command}`);
 
   return owners.map(([name, owner]) => [name, recipe.keys(document, owner).map((key) => [key.key, key.presses.map((press) => [
     press.press,

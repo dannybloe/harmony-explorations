@@ -31,10 +31,6 @@
  * * **Favourite channels**, `Recipe.favourites`, which `setFavourites` does not build yet: carried per device and then
  *   held to `recipe.check`, so a device's favourites the target's build refuses, `Family.buildRefusals`, are left out
  *   in the build's words.
- * * **A sequence written out on a screen with scan codes**, the form of version 1: a scan code is a number of one
- *   family's firmware, `RecipeKey`, so it is carried as written where the target's family is the source's, the
- *   registry's answer for both models, and left out otherwise. Restating it as one of the activity's own sequences
- *   would take reading each scan's command off the source family's maps, which is not done here.
  * * **An activity's mark of needing attention**, whose reasons only a removal of a device writes, and the document's
  *   `about`, on a move: neither is any model's.
  *
@@ -55,7 +51,7 @@
 import { catalogueProtocol } from '../compose/cataloguecodes.ts';
 import type { ArchiveProtocol } from '../catalogue/archive.ts';
 import { capabilitiesOf } from '../families/capabilities.ts';
-import { chooseByModel, familyOfModel } from '../families/registry.ts';
+import { chooseByModel } from '../families/registry.ts';
 import { NotBuiltError } from '../support/contract.ts';
 import type {
   Recipe,
@@ -64,7 +60,6 @@ import type {
   RecipeModel,
   RecipePress,
   RecipeScreenItem,
-  RecipeSequenceStep,
 } from './recipe.ts';
 import {
   ChangeRefused,
@@ -756,7 +751,7 @@ class Adapter {
       } else if ('sequence' in key.action) {
         const found = sequences?.get(key.action.sequence);
         if (found === 'gone') continue;
-        // A sequence written out on the screen, the form of version 1, has no id a key names it by in the result.
+        // A sequence the activity does not hold is given by its name, for the toolkit to refuse in its own words.
         action = { sequence: found ?? key.action.sequence };
       } else {
         const fate = this.fateOf(key.action.device);
@@ -784,8 +779,7 @@ class Adapter {
    * **An owner's screen, through `setScreen`**: the list whole where the toolkit takes it. Where it refuses, an empty
    * list asks whether the model takes a screen at all: one it refuses too is the screen left out whole, in its words;
    * otherwise each entry is asked on its own and those refused are said, the rest stated without them. An entry naming
-   * a device or a sequence that went is not said again; a sequence written out with scan codes is carried as written
-   * where the target's family is the source's and said otherwise.
+   * a device or a sequence that went is not said again.
    */
   private carryScreen(
     from: Owner,
@@ -796,43 +790,12 @@ class Adapter {
 
     if (items === undefined) return;
 
-    // Each entry of the source, by its place there: what the toolkit is given for it, or written as it stands. An entry
-    // left out is said only once the screen is known to be carried, since a screen left out whole is said once.
-    const entries: { readonly at: number; readonly item?: ScreenItem; readonly written?: RecipeScreenItem }[] = [];
+    // Each entry of the source, by its place there, and what the toolkit is given for it. An entry left out is said
+    // only once the screen is known to be carried, since a screen left out whole is said once.
+    const entries: { readonly at: number; readonly item: ScreenItem }[] = [];
     const entriesLeft: AdaptedLeft[] = [];
-    const scans = scanTranslation(this.source.model, this.document.model);
 
     items.forEach((item, at) => {
-
-      if ('sequence' in item && item.steps !== undefined) {
-
-        // A step to a device that went takes the sequence with it, said with the device.
-        if (item.steps.some((step) => 'device' in step && this.fateOf(step.device).fate !== 'carried')) return;
-
-        const steps: RecipeSequenceStep[] = [];
-        for (const step of item.steps) {
-          if ('pause' in step) {
-            steps.push(step);
-            continue;
-          }
-          const scan = scans(step.scan);
-          if (scan === undefined) {
-            entriesLeft.push({
-              left: 'screen-entry',
-              owner: from,
-              entry: at,
-              reason: 'not-on-this-model',
-              message: `the sequence ${item.sequence} sends the key of scan code ${step.scan} of a ${this.source.model.name}, which has no key of the same name on a ${this.document.model.name}`,
-            });
-            return;
-          }
-          steps.push({ device: (this.fateOf(step.device) as { readonly name: string }).name, scan });
-        }
-
-        entries.push({ at, written: { sequence: item.sequence, steps } });
-        return;
-
-      }
 
       if ('sequence' in item) {
         const found = sequences?.get(item.sequence);
@@ -864,7 +827,7 @@ class Adapter {
 
     });
 
-    const given = (kept: typeof entries): ScreenItem[] => kept.flatMap((one) => (one.item === undefined ? [] : [one.item]));
+    const given = (kept: typeof entries): ScreenItem[] => kept.map((one) => one.item);
     let kept = entries;
     let whole = this.attemptChange(() => setScreen(this.document, to, given(kept)));
 
@@ -877,8 +840,7 @@ class Adapter {
       }
 
       kept = entries.filter((one) => {
-        if (one.item === undefined) return true;
-        const alone = this.attemptChange(() => setScreen(this.document, to, [one.item!]));
+        const alone = this.attemptChange(() => setScreen(this.document, to, [one.item]));
         if ('why' in alone) entriesLeft.push({ left: 'screen-entry', owner: from, entry: one.at, ...alone.why });
         return 'done' in alone;
       });
@@ -893,22 +855,6 @@ class Adapter {
     // The entries said in the order of the source's list.
     this.left.push(...entriesLeft.sort((a, b) => (a as { entry: number }).entry - (b as { entry: number }).entry));
     this.document = whole.done;
-    if (!kept.some((one) => one.written !== undefined)) return;
-
-    // The toolkit's list, with each entry written out as it stands put back at its place: no change writes one.
-    const stated = 'device' in to
-      ? this.document.devices.find((one) => one.id === to.device)!.screen ?? []
-      : this.document.activities.find((one) => one.id === to.activity)!.screen ?? [];
-    let next = 0;
-    const screen = kept.map((one) => one.written ?? stated[next++]!);
-
-    // Only an activity's screen holds a sequence, so only an activity's is written here.
-    if ('activity' in to) {
-      this.document = {
-        ...this.document,
-        activities: this.document.activities.map((one) => (one.id === to.activity ? { ...one, screen } : one)),
-      };
-    }
 
   }
 
@@ -1057,31 +1003,6 @@ function notCopied(device: string): AdaptedWhy {
 /** The most devices a model holds, as its capabilities state it, the answer `addDevice` reads; undefined where none is stated. */
 function maxDevicesOf(model: RecipeModel): number | undefined {
   return capabilitiesOf(chooseByModel(model).skin)?.properties.maxDevices;
-}
-
-/**
- * **A key's scan code on one model as the scan code of the same key on another**, for a sequence written out with scan
- * codes, the form of version 1, whose step sends what a device's key sends. A scan code is a number of one family's
- * firmware, so on the same family it stays as it is; between two families it goes through the key's word, Logitech's,
- * the same key on every model that has it, `RecipeKey`: the word the source family's builder reports the scan for,
- * `RecipeKeyBuilder.scanOf`, and that word's scan on the target's. Undefined where either family states no word for it,
- * a key the other model lacks among them.
- */
-function scanTranslation(from: RecipeModel, to: RecipeModel): (scan: number) => number | undefined {
-
-  const source = familyOfModel(from);
-  const target = familyOfModel(to);
-
-  if (source === target) return (scan) => scan;
-
-  const sourceKeys = source.kind === 'compiled' ? source.recipeKeys : undefined;
-  const targetKeys = target.kind === 'compiled' ? target.recipeKeys : undefined;
-
-  return (scan) => {
-    const word = sourceKeys?.keys.find((key) => sourceKeys.scanOf(key) === scan);
-    return word === undefined ? undefined : targetKeys?.scanOf(word);
-  };
-
 }
 
 /**

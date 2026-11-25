@@ -22,8 +22,10 @@
  * **Version 2, decision 43**, is one document shape for every model: what a Harmony Touch's own block held a person's
  * choice of becomes ordinary fields that every model shares, a device's timing, power, channel tuning, screen and
  * commands, an activity's opening screen, favourites, power order, extra steps and sequences, the remote's settings,
- * and a third press. Version 2 only adds fields, so a version 1 document reads as it did; the fields of version 2 are
- * refused in a document of version 1, which is exactly what the reader of version 1 did with them. **A build reads a
+ * and a third press. Version 2 only adds fields, so a version 1 document reads as it did, but for a sequence: a
+ * sequence is one of an activity's own, its steps naming commands, which is of version 2, so a document of version 1
+ * states none. The fields of version 2 are refused in a document of version 1, which is exactly what the reader of
+ * version 1 did with them. **A build reads a
  * field of version 2 only where the table below says so**, and a build must not leave one out without a word, since a timing dropped would give a
  * configuration the remote accepts and that sends at the catalogue's pace: `unbuiltFields` lists every one a document
  * states, and every build from a recipe refuses on the first, `refuseUnbuiltFields`.
@@ -86,10 +88,11 @@ export const TOUCH_CONVERTER = 'harmonyTouch.describeTouchDocument on @freeharmo
 
 /**
  * The version of the recipe's format this reads and writes, `Recipe.version`. Version 2 adds the fields of one shape
- * for every model, and changes the meaning of none, so a document of version 1 reads as before.
+ * for every model, and changes the meaning of none, so a document of version 1 reads as before, but for a sequence
+ * written out on its screen, which is read in no version: a sequence is one of the activity's own, of version 2.
  *
  * @privateRemarks
- * decision 43.
+ * decision 43; decision 51.
  */
 export const RECIPE_VERSION = 2;
 
@@ -1124,7 +1127,7 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   {
     owner: 'activity', member: 'screen', form: 'sequence', requirements: [37],
     parts: (value, model) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
-      ('sequence' in item && item.steps === undefined ? [{ what: `screen item ${at + 1}, the sequence ${item.sequence}`, requirement: 37, readBy: sequencesReadBy(model) }] : [])),
+      ('sequence' in item ? [{ what: `screen item ${at + 1}, the sequence ${item.sequence}`, requirement: 37, readBy: sequencesReadBy(model) }] : [])),
   },
   { owner: 'activity', member: 'keys', form: 'double', requirements: [40], parts: doubles(DOCUMENTS) },
   { owner: 'activity', member: 'enabled', requirements: [92], parts: entire('switch', 92, EVERY_BUILD) },
@@ -1237,7 +1240,7 @@ export interface RecipeActivityDevice {
  *   family shades as its screens draw that key, or a colour written `#rrggbb`; `false` for none.
  *
  * Left out, each is its default, `screenEntryLook`: a colour key is its circle with its word on it, a symbol key its
- * symbol with no word and no circle, every other entry its text. The steps of a version 1 screen use none of these.
+ * symbol with no word and no circle, every other entry its text.
  *
  * @privateRemarks
  * R34; R35; decision 49; decision 53.
@@ -1355,25 +1358,20 @@ export function screenEntryLookRefusal(entry: Pick<RecipeScreenCommand, 'label' 
 
 /**
  * One item of an activity's working screen: a device's command by the label that device's own screen
- * draws it under, or a sequence, Logitech's "sequence" of MyHarmony. **Two forms of a sequence**: version 1 states
- * one where it sits, by its name and its steps, a step sending the command a device's key sends by the key's scan
- * code, `keys.md`, or pausing, in tenths of a second; version 2 names one of the activity's own sequences,
- * `RecipeActivity.sequences`, whose steps name commands and never a scan, so a document moved to another model means
- * the same commands. `steps` is what tells the two apart: present on the first form, never on the second.
+ * draws it under, or a sequence, Logitech's "sequence" of MyHarmony, by the name of one of the activity's own,
+ * `RecipeActivity.sequences`. **A sequence is written by its commands and in no other form**: its steps name a
+ * device's command and never a key, so a document moved to another model means the same commands. Version 2.
  *
  * @privateRemarks
- * section 323.
+ * section 323; decision 51.
  */
 export type RecipeScreenItem =
   | RecipeScreenCommand
-  | { readonly sequence: string; readonly steps: readonly RecipeSequenceStep[] }
-  | { readonly sequence: string; readonly steps?: undefined };
-/** One step of a sequence as version 1 states it: a device's key by its scan code, or a pause. */
-export type RecipeSequenceStep = { readonly device: string; readonly scan: number } | { readonly pause: number };
+  | { readonly sequence: string };
 
 /**
  * One step of a version 2 sequence: a device's command by the device's name and the command's, or a pause in
- * tenths of a second, as the toolkit's `SequenceStep` and the version 1 steps count a pause.
+ * tenths of a second, as the toolkit's `SequenceStep` counts a pause.
  *
  * @privateRemarks
  * R37.
@@ -1625,8 +1623,7 @@ export function changesChannels(activity: RecipeActivity): boolean {
  * family writes none of. `owner` is what it concerns, by the document's name for it, and `code` how `check` codes it,
  * `invalid` for what makes no sense on the model as stated, `not-on-this-model` for what the model's build does not
  * do, and `over-limit` for what is more than the model takes, such as a sequence too large for its action queue.
- * **A sequence** is named by its activity and its name within it, the activity's own or one written where it sits on
- * its screen, and `step`, counted from 0, where the refusal is of one step of it. **A device's favourite channels** are
+ * **A sequence** is named by its activity and its name within it, and `step`, counted from 0, where the refusal is of one step of it. **A device's favourite channels** are
  * named by the device, and `favourite`, counted from 0, where the refusal is of one channel of them. **A label of a
  * device's own page** is named by the device and `item`, the entry of its stated screen counted from 0, or `command`,
  * the command whose name the page draws where the device states no screen.
@@ -2167,34 +2164,18 @@ function screenCircle(value: unknown, what: string): string | false {
 }
 
 /**
- * One item of an activity's screen, either form of a sequence: with its steps where it sits, of version 1, or by
- * the name of one of the activity's sequences, of version 2, which `sequences` must hold.
+ * One item of an activity's screen: a command, or a sequence by the name of one of the activity's sequences, which
+ * `sequences` must hold. A sequence item stating anything beside its name, steps among them, is refused as a field
+ * the reader does not know: a sequence's steps are its own, `RecipeSequence`, and nowhere else.
  */
 function screenItem(value: unknown, what: string, version: number, sequences: ReadonlySet<string>): RecipeScreenItem {
   const one = object(value, what);
   if ('sequence' in one) {
-    if (!('steps' in one)) {
-      fields(one, what, ['sequence']);
-      formOfVersionTwo(version, 'activity', 'screen', 'sequence', `${what}, a sequence by its name alone,`);
-      const name = text(one.sequence, `${what}'s sequence`);
-      if (!sequences.has(name)) throw new RecipeError(`${what} names the sequence ${name}, which is not one of the activity's`);
-      return { sequence: name };
-    }
-    fields(one, what, ['sequence', 'steps']);
-    const steps = list(one.steps, `${what}'s steps`).map((step, k): RecipeSequenceStep => {
-      const at = `${what}'s step ${k + 1}`;
-      const s = object(step, at);
-      if ('pause' in s) {
-        fields(s, at, ['pause']);
-        if (!Number.isInteger(s.pause) || (s.pause as number) <= 0) throw new RecipeError(`${at} pauses for no whole number of tenths`);
-        return { pause: s.pause as number };
-      }
-      fields(s, at, ['device', 'scan']);
-      if (!Number.isInteger(s.scan) || (s.scan as number) < 0) throw new RecipeError(`${at} names no key`);
-      return { device: text(s.device, `${at}'s device`), scan: s.scan as number };
-    });
-    if (steps.length === 0) throw new RecipeError(`${what} has no step`);
-    return { sequence: text(one.sequence, `${what}'s name`), steps };
+    fields(one, what, ['sequence']);
+    formOfVersionTwo(version, 'activity', 'screen', 'sequence', `${what}, a sequence by its name,`);
+    const name = text(one.sequence, `${what}'s sequence`);
+    if (!sequences.has(name)) throw new RecipeError(`${what} names the sequence ${name}, which is not one of the activity's`);
+    return { sequence: name };
   }
   if (one.label !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'label', `${what}'s label`);
   if (one.icon !== undefined || one.blank !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'shows', `${what}'s icon or blank`);
@@ -2217,7 +2198,7 @@ function commandStep(s: Json, at: string): RecipeCommandStep {
  * An activity's sequences, `RecipeSequence`: each named once within the activity, each with a step that sends
  * something, since a sequence of pauses alone sends nothing and a removal takes one away when it comes to that. Its
  * id, where given, is of the toolkit's form, `s` and a number, which `highestIds` counts: a sequence has no id written
- * by hand to keep, since version 1 had no sequence of its own.
+ * by hand to keep, since a document of version 1 states no sequence.
  */
 function sequencesOf(value: unknown, what: string): RecipeSequence[] {
   const out = some(value, `${what}'s sequences`).map((one, k): RecipeSequence => {
@@ -2595,12 +2576,6 @@ export function readRecipe(json: unknown): Recipe {
     const sequenceNames = new Set((sequences ?? []).map((one) => one.name));
     const screen = a.screen === undefined ? undefined
       : list(a.screen, `${what}'s screen`).map((item, j) => screenItem(item, `${what}'s screen item ${j + 1}`, version, sequenceNames));
-    // A sequence written out on the screen, version 1's form, is named as well, and one name is one sequence: the
-    // same name for that and for one of `sequences` would leave which a key or a step runs to a builder's order.
-    const written = (screen ?? []).flatMap((item) => ('sequence' in item && item.steps !== undefined ? [item.sequence] : []));
-    for (const name of written) {
-      if (sequenceNames.has(name)) throw new RecipeError(`${what} names two sequences ${name}, one on its screen with its steps and one of its sequences`);
-    }
     const devicesUsed = new Set(used.map((one) => one.device));
     // The steps of a sequence and those at the start or the end send to the activity's own devices: a device the
     // activity does not switch on would be sent to while it may be off. All of these are of version 2, so no
@@ -2617,11 +2592,10 @@ export function readRecipe(json: unknown): Recipe {
     }
     const keys = a.keys === undefined ? undefined : keysOf(a.keys, what, version, 'activity');
     if (version >= 2) {
-      // A key that runs a sequence runs one of this activity's, by its name, either form. Checked from version 2
-      // only, where an activity's sequences are named things; what version 1 allowed it still does.
-      const runnable = new Set([...sequenceNames, ...written]);
+      // A key that runs a sequence runs one of this activity's, by its name. Checked from version 2 only, where an
+      // activity's sequences are named things; what version 1 allowed it still does.
       for (const key of keys ?? []) {
-        if ('sequence' in key.action && !runnable.has(key.action.sequence)) {
+        if ('sequence' in key.action && !sequenceNames.has(key.action.sequence)) {
           throw new RecipeError(`${what}'s ${key.key} key runs the sequence ${key.action.sequence}, which is not one of the activity's`);
         }
       }

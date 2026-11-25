@@ -8,7 +8,8 @@
  * what it drops, what a person sees against the donor and against the 10.2.2 composition, and why the
  * two differ in length. And which bytes of each a generator reproduces, which is the premise table of
  * section 362: what is still the donor's. And, since section 364, the assembly composing the setup's
- * devices and activities the donor lacks: on the starting compile, and refused on the smallest one.
+ * devices and activities the donor lacks: on the starting compile, the test setup there without its Radio sequence,
+ * whose steps send to a device the compile holds, and refused on the smallest one.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,8 +18,6 @@ import { readFileSync } from 'node:fs';
 import { ARCH14_22_FAMILY, IR_ARCHIVE_SAMPLE, needing, require_, skipUnless, skipWithoutIrArchiveSample, slow } from '@freeharmony-sdk/lab';
 import type { CatalogueSource, Container, Recipe, RecipeScreenItem } from '../../../src/index.ts';
 import { archiveAt } from '../../../src/catalogue/catalogue.node.ts';
-import { screenProgram } from '../../../src/screens/screen.ts';
-import { valueMaps } from '../../../src/container/valuemap.ts';
 import { devices, parse, readRecipe } from '../../../src/index.ts';
 import {
   AssemblyError,
@@ -383,62 +382,85 @@ test('the track settings are the ones the 10.2.2 file was built with, with the s
 // ---------------------------------------------------------------------------------------------------
 
 /**
- * Plasma kijken's working screen, which the setup file does not state: the three device commands and the
- * Radio sequence Logitech's compile of the setup draws there, the sequence as the setup's `about` states
- * it, KPN 1, a two second pause, KPN 2, by the keys' scan codes, `keys.md`.
+ * Plasma kijken's working screen, as the setup file states it: the three device commands and the Radio sequence
+ * Logitech's compile of the setup draws there, the sequence one of the activity's own, by its name.
  */
 const PLASMA_KIJKEN_SCREEN: readonly RecipeScreenItem[] = [
   { device: 'KPN', command: 'Teletext' }, { device: 'KPN', command: 'DVR' }, { device: 'Plasma', command: 'Aspect' },
-  { sequence: 'Radio', steps: [{ device: 'KPN', scan: 24 }, { pause: 20 }, { device: 'KPN', scan: 47 }] },
+  { sequence: 'Radio' },
 ];
 
-test('on Logitech\'s starting compile the test setup\'s fifth activity is composed from the setup file and its screen, and the result is the 6.2.13 file put through the same assembly but for its build stamp and where its new case programs sit, and lays 147798 bytes as content',
+/** The Radio sequence as the setup's `about` states it, KPN 1, a two second pause, KPN 2, by the commands. */
+const PLASMA_KIJKEN_SEQUENCES = [
+  { name: 'Radio', steps: [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }] },
+];
+
+/**
+ * **The test setup without its Radio sequence**: Plasma kijken's screen entry running it and the sequence itself left
+ * out, everything else as the setup file states it.
+ *
+ * **Why.** A sequence step names a device's command, and a build onto Logitech's starting compile finds a command
+ * only on a device it composes itself. The KPN is one the starting compile holds and the assembly keeps, so the Radio
+ * sequence's steps reach nothing there and the assembly refuses the setup whole, as it refuses a key given a command
+ * of a kept device; the first test below holds that refusal. The tests on the starting compile compose the setup
+ * without it, and the one difference that leaves against Logitech's compile, the Radio label on Plasma kijken's
+ * working screen, is expected by name, `RADIO_ONLY_IN_LOGITECHS`.
+ */
+const withoutRadio = (recipe: Recipe): Recipe => ({
+  ...recipe,
+  activities: recipe.activities.map((one) => {
+    if (one.name !== 'Plasma kijken') return one;
+    const { sequences: _, ...rest } = one;
+    return one.screen === undefined ? rest : { ...rest, screen: one.screen.filter((item) => !('sequence' in item)) };
+  }),
+});
+/** What a person sees on Logitech's compile and not on one assembled `withoutRadio`: the Radio label on its key. */
+const RADIO_ONLY_IN_LOGITECHS = [['activity Plasma kijken | page 1 | scan 34', 'only in b', 'Radio']];
+/** A comparison of two views, by what a person would miss, as `RADIO_ONLY_IN_LOGITECHS` states it. */
+const missed = (a: Container, b: Container, options?: { menuOrder: boolean }): string[][] =>
+  compareViews(setupView(a), setupView(b), options).map((one) => [one.key, one.kind, one.b?.label ?? '']);
+
+test('on Logitech\'s starting compile the test setup is refused while its Radio sequence sends to a kept device, and without it the fifth activity is composed from the setup file and its screen, shows what the 6.2.13 file shows but the Radio label, and lays 147789 bytes as content',
      needing(skipWithoutIrArchiveSample(), skipUnless('h650_start_config', 'h650_7_1_base', 'h650_test_config_clean')), () => {
-  // The setup file states the screen.
-  assert.deepEqual(setupOf('h650-test.json').activities.find((one) => one.name === 'Plasma kijken')?.screen, PLASMA_KIJKEN_SCREEN);
-  const out = assembleSetup(setupOf('h650-test.json'), { donor: require_('h650_start_config'), ...composing() });
+  // The setup file states the screen and the sequence on it.
+  const plasma = setupOf('h650-test.json').activities.find((one) => one.name === 'Plasma kijken');
+  assert.deepEqual(plasma?.screen, PLASMA_KIJKEN_SCREEN);
+  assert.deepEqual(plasma?.sequences, PLASMA_KIJKEN_SEQUENCES);
+  // The Radio sequence sends to the KPN, which the starting compile holds and the assembly keeps: refused whole.
+  assert.throws(() => assembleSetup(setupOf('h650-test.json'), { donor: require_('h650_start_config'), ...composing() }), (error: unknown) =>
+    error instanceof AssemblyError && /the sequence Radio's step 1, sends a command of KPN, which is not composed here/.test(error.message));
+  const out = assembleSetup(withoutRadio(setupOf('h650-test.json')), { donor: require_('h650_start_config'), ...composing() });
   assert.deepEqual(out.composed, { devices: [], activities: ['Plasma kijken'] });
   assert.deepEqual(out.keptOn, ['KPN']);
-  assert.equal(out.bytes.length, 997313);
+  assert.equal(out.bytes.length, 997280);
   assert.equal(out.dropped.length, 70);
-  // The 6.2.13 file, the lab's chain of composers on the same compile, through the same passes: the same
-  // bytes but the build stamp, five in base slot 3 and the same five in the clock's records, and where the
-  // new cases' programs sit. Until section 376 a new case's program went in front of the case program just
-  // below the one the record's lowest case names, because its address was written before the hole moved
-  // it; a case entry and a case program are both five bytes, so that was always a program's start, and the
-  // 6.2.13 file was made so. The same programs, the same records and the same views.
+  // The 6.2.13 file, the lab's chain of composers on the same compile, through the same passes, with the Radio
+  // sequence, which a chain's donor holds. What a person sees is the same but the Radio label, and the same texts are
+  // drawn but that one, 33 bytes the composed working screen does not hold.
   const chain = assembleSetup(setupOf('h650-test.json'), { donor: require_('h650_7_1_base') });
   assert.deepEqual(chain.composed, { devices: [], activities: [] });
-  const owners = claims(out.container);
-  const differing = [...out.bytes.keys()].filter((k) => out.bytes[k] !== chain.bytes[k])
-    .map((k) => owners.find((one) => k >= one.start && k < one.start + one.length)?.owner);
-  assert.equal(chain.bytes.length, out.bytes.length);
-  assert.deepEqual([...new Set(differing)].sort(), ['slot-11-program', 'slot-11-table', 'slot-13-record', 'slot-14-record', 'slot-3-clock', 'trailer']);
-  assert.equal(differing.filter((one) => one === 'slot-3-clock').length, 5);
-  assert.deepEqual(compareViews(setupView(out.container), setupView(chain.container)), []);
-  assert.deepEqual(compareDrawnTexts(out.container, chain.container), []);
-  const programs = (c: typeof out.container): string[] => (valueMaps(c) ?? []).flatMap((map) => map.entries.map(([key, target]) =>
-    `${key}:${[...(screenProgram(c, target) ?? [])].map((one) => `${one.opcode}/${[...one.operands].join('.')}`).join(' ')}`)).sort();
-  assert.deepEqual(programs(out.container), programs(chain.container));
-  // Against Logitech's compile of the setup, the menu's order alone; against the 10.2.2 file, nothing.
+  assert.equal(chain.bytes.length - out.bytes.length, 33);
+  assert.deepEqual(missed(out.container, chain.container), RADIO_ONLY_IN_LOGITECHS);
+  assert.deepEqual(compareDrawnTexts(out.container, chain.container), [{ text: 'corner page|Radio|85,90', a: 0, b: 1 }]);
+  // Against Logitech's compile of the setup, the menu's order and the Radio label; against the 10.2.2 file, the label.
   const clean = containerOf('h650_test_config_clean');
-  assert.deepEqual(compareViews(setupView(out.container), setupView(clean), { menuOrder: false }), []);
-  assert.equal(compareDrawnTexts(out.container, clean).length, 8);
+  assert.deepEqual(missed(out.container, clean, { menuOrder: false }), RADIO_ONLY_IN_LOGITECHS);
+  assert.equal(compareDrawnTexts(out.container, clean).length, 9);
   const ten = tenTwoTwo();
-  assert.deepEqual(compareViews(setupView(out.container), setupView(ten)), []);
-  assert.deepEqual(compareDrawnTexts(out.container, ten), []);
-  assert.equal(ten.blob.length - out.bytes.length, 886);
+  assert.deepEqual(missed(out.container, ten), RADIO_ONLY_IN_LOGITECHS);
+  assert.deepEqual(compareDrawnTexts(out.container, ten), [{ text: 'corner page|Radio|85,90', a: 0, b: 1 }]);
+  assert.equal(ten.blob.length - out.bytes.length, 919);
   // Which bytes are ours, and what composing Plasma kijken added: the same assembly without it.
   const a = attributeBytes(out.container);
   assert.deepEqual(a.generated, {
-    frame: 136, addresses: 67218, description: 37568, 'mode 0': 649, wiring: 1140, 'state tables': 51631,
-    'screen records': 858, 'firmware screens': 4712, 'corner programs': 114, texts: 9924, pictures: 41066, letters: 0,
+    frame: 136, addresses: 67215, description: 37561, 'mode 0': 649, wiring: 1140, 'state tables': 51631,
+    'screen records': 858, 'firmware screens': 4712, 'corner programs': 114, texts: 9922, pictures: 41066, letters: 0,
   });
-  assert.equal([...a.carried.values()].reduce((n, v) => n + v, 0), 782297);
+  assert.equal([...a.carried.values()].reduce((n, v) => n + v, 0), 782276);
   const setup = setupOf('h650-test.json');
   const without = assembleSetup({ ...setup, activities: setup.activities.filter((one) => one.name !== 'Plasma kijken') },
     { donor: require_('h650_start_config'), ...composing() });
-  assert.equal(out.bytes.length - without.bytes.length, 1308);
+  assert.equal(out.bytes.length - without.bytes.length, 1275);
 });
 
 test('with no screen stated, the composed activity\'s screen is empty: the menu\'s order aside, its four items are what a person misses',
@@ -459,21 +481,22 @@ test('with no screen stated, the composed activity\'s screen is empty: the menu\
 
 test('in our letters the test setup assembles on Logitech\'s starting compile with every label in its page\'s font, and Teletext, too wide for it in ours, a size down',
      needing(skipWithoutIrArchiveSample(), skipUnless('h650_start_config', 'h650_test_config_clean')), () => {
-  const out = assembled({ ...setupOf('h650-test.json'), choices: { letters: 'oxanium' } }, 'h650_start_config', composing());
+  // Without the Radio sequence, whose steps a build onto the starting compile cannot reach, `withoutRadio`.
+  const out = assembled({ ...withoutRadio(setupOf('h650-test.json')), choices: { letters: 'oxanium' } }, 'h650_start_config', composing());
   assert.deepEqual(out.composed, { devices: [], activities: ['Plasma kijken'] });
   assert.ok(out.container.allChecksPass);
-  assert.deepEqual(compareViews(setupView(out.container), setupView(containerOf('h650_test_config_clean')), { menuOrder: false }), []);
+  assert.deepEqual(missed(out.container, containerOf('h650_test_config_clean'), { menuOrder: false }), RADIO_ONLY_IN_LOGITECHS);
   // Every set still our letters and spelling every printable character, so no composer had to borrow one.
   assert.ok(out.faces !== undefined);
   checkOxaniumFonts(out.container, out.faces);
-  // The composed working screen: the title, the four labels and the bottom word, three labels in the
+  // The composed working screen: the title, the three labels and the bottom word, two labels in the
   // page's label font and Teletext, 60 pixels in it, in a set one size down of the same colours.
-  const program = Math.max(...screenStrings(out.container).filter((one) => one.text === 'Radio').map((one) => one.program));
+  const program = Math.max(...screenStrings(out.container).filter((one) => one.text === 'Teletext').map((one) => one.program));
   const drawn = screenStrings(out.container).filter((one) => one.program === program);
-  assert.deepEqual(drawn.map((one) => one.text), ['Plasma kijken', 'Teletext', 'DVR', 'Aspect', 'Radio', 'Devices']);
+  assert.deepEqual(drawn.map((one) => one.text), ['Plasma kijken', 'Teletext', 'DVR', 'Aspect', 'Devices']);
   const sets = fontSets(out.container)!;
   const labels = drawn.slice(1, -1);
-  assert.deepEqual(labels.map((one) => one.text), ['Teletext', 'DVR', 'Aspect', 'Radio']);
+  assert.deepEqual(labels.map((one) => one.text), ['Teletext', 'DVR', 'Aspect']);
   const labelFont = labels[1]!.font;
   assert.ok(labels.slice(1).every((one) => one.font === labelFont));
   assert.equal(sets[labelFont]!.height, 15);
@@ -490,7 +513,8 @@ test('in our letters the test setup assembles on Logitech\'s starting compile wi
 test('the four slot family\'s choices reach the assembly: state colours and blended letters as its last two steps, a label too wide refused when that is chosen, and blending refused without our letters',
      needing(skipWithoutIrArchiveSample(), skipUnless('h650_start_config', 'h650_test_config_clean')), () => {
   const given = { donor: require_('h650_start_config'), ...composing() };
-  const setup = setupOf('h650-test.json');
+  // Without the Radio sequence, whose steps a build onto the starting compile cannot reach, `withoutRadio`.
+  const setup = withoutRadio(setupOf('h650-test.json'));
   // Blending needs grey levels, which only our letters have: refused before anything is built.
   assert.throws(() => assembleSetup({ ...setup, choices: { blendLetters: true } }, given), /only our letters can be blended/);
   // A label too wide for its corner refused rather than drawn a size down: Teletext, 60 pixels in ours.
@@ -500,7 +524,7 @@ test('the four slot family\'s choices reach the assembly: state colours and blen
   const out = assembled({ ...setup, choices: { letters: 'oxanium', backgrounds: 'state colours', blendLetters: true } }, 'h650_start_config', composing());
   assert.deepEqual(out.steps.slice(-2).map((one) => one.step), ['state colours', 'blended letters']);
   assert.ok(out.container.allChecksPass);
-  assert.deepEqual(compareViews(setupView(out.container), setupView(containerOf('h650_test_config_clean')), { menuOrder: false }), []);
+  assert.deepEqual(missed(out.container, containerOf('h650_test_config_clean'), { menuOrder: false }), RADIO_ONLY_IN_LOGITECHS);
   checkStateBackgrounds(out.container, takeApart(out.container), FOUR_SLOT_CHOICES.stateColours);
   assert.ok(out.faces !== undefined && out.blended !== undefined && out.blended.length > 0);
   checkBlendedLetters(out.container, out.faces, out.blended);
@@ -509,7 +533,8 @@ test('the four slot family\'s choices reach the assembly: state colours and blen
 test('the letters\' colours are a choice, and letters in other inks are read back as ours, by every reader that reads letters',
      slow(needing(skipWithoutIrArchiveSample(), skipUnless('h650_start_config', 'h650_test_config_clean'))), () => {
   const given = { donor: require_('h650_start_config'), ...composing() };
-  const setup = setupOf('h650-test.json');
+  // Without the Radio sequence, whose steps a build onto the starting compile cannot reach, `withoutRadio`.
+  const setup = withoutRadio(setupOf('h650-test.json'));
   // Yellow letters on a red shadow and blue ones on the bars: three inks no compile of Logitech's letters in.
   // Blended over the state colours as the Harmony 650 was written, and plain where the tally reads it, since
   // the tally knows a device page by its designed backgrounds.
@@ -521,7 +546,7 @@ test('the letters\' colours are a choice, and letters in other inks are read bac
   } }, given);
   for (const one of [out, blended]) {
     assert.ok(one.container.allChecksPass);
-    assert.deepEqual(compareViews(setupView(one.container), setupView(containerOf('h650_test_config_clean')), { menuOrder: false }), []);
+    assert.deepEqual(missed(one.container, containerOf('h650_test_config_clean'), { menuOrder: false }), RADIO_ONLY_IN_LOGITECHS);
   }
   // Every set lettered in the inks chosen, and both checks read them back from the pixels.
   assert.ok(out.faces !== undefined && blended.faces !== undefined && blended.blended !== undefined);
@@ -547,7 +572,8 @@ test('the letters\' colours are a choice, and letters in other inks are read bac
 test('the weight each face is drawn in is a choice, and a configuration in other weights is read and measured in them with no memory of the build',
      slow(needing(skipWithoutIrArchiveSample(), skipUnless('h650_start_config', 'h650_test_config_clean'))), () => {
   const given = { donor: require_('h650_start_config'), ...composing() };
-  const setup = setupOf('h650-test.json');
+  // Without the Radio sequence, whose steps a build onto the starting compile cannot reach, `withoutRadio`.
+  const setup = withoutRadio(setupOf('h650-test.json'));
   // Bolder labels, lighter regular screens: every face moved from the weight decided in 8.2.
   const faceWeights = {
     F15: 'Bold', F14W: 'Bold', F14: 'Bold', F13: 'Bold', F11: 'Medium', F10: 'Medium', R15: 'Light', R14: 'Light', R13: 'Light',
@@ -555,7 +581,7 @@ test('the weight each face is drawn in is a choice, and a configuration in other
   const ours = assembled({ ...setup, choices: { letters: 'oxanium' } }, 'h650_start_config', composing());
   const out = assembleSetup({ ...setup, choices: { letters: 'oxanium', faceWeights } }, given);
   assert.ok(out.container.allChecksPass);
-  assert.deepEqual(compareViews(setupView(out.container), setupView(containerOf('h650_test_config_clean')), { menuOrder: false }), []);
+  assert.deepEqual(missed(out.container, containerOf('h650_test_config_clean'), { menuOrder: false }), RADIO_ONLY_IN_LOGITECHS);
   assert.ok(out.faces !== undefined);
   // The Harmony One's faces are in the table too and no 650 set is one of them, so the lookup is by name.
   assert.ok(out.faces.every((one) => one.weight === (faceWeights as Readonly<Record<string, string>>)[one.face]));
@@ -586,12 +612,13 @@ test('the weight each face is drawn in is a choice, and a configuration in other
 test('our pictures replace the six that are no state\'s background, after the checks and the colours, the setup and every text unchanged',
      needing(skipWithoutIrArchiveSample(), skipUnless('h650_start_config', 'h650_test_config_clean')), () => {
   const given = { donor: require_('h650_start_config'), ...composing() };
-  const setup = setupOf('h650-test.json');
+  // Without the Radio sequence, whose steps a build onto the starting compile cannot reach, `withoutRadio`.
+  const setup = withoutRadio(setupOf('h650-test.json'));
   const look = { letters: 'oxanium', backgrounds: 'state colours', blendLetters: true } as const;
   const theirs = assembled({ ...setup, choices: look }, 'h650_start_config', composing());
   const out = assembleSetup({ ...setup, choices: { ...look, pictures: 'ours' } }, given);
   assert.ok(out.container.allChecksPass);
-  assert.deepEqual(compareViews(setupView(out.container), setupView(containerOf('h650_test_config_clean')), { menuOrder: false }), []);
+  assert.deepEqual(missed(out.container, containerOf('h650_test_config_clean'), { menuOrder: false }), RADIO_ONLY_IN_LOGITECHS);
   // Between the colours and the blending, all six found and replaced; `checkOurPictures` read them back.
   assert.deepEqual(out.steps.slice(-3).map((one) => one.step), ['state colours', 'our pictures', 'blended letters']);
   assert.deepEqual(out.steps.at(-2)!.detail!.split(', ').sort(), [

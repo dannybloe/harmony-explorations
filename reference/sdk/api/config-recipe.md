@@ -812,8 +812,7 @@ function sequences(document: Recipe): SequenceSummary[]
 ```
 
 The sequences, each with the activity it belongs to, in the document's order: the activities' in the menu's
-order and each activity's in its own. A step names its device by id. A sequence written out on a screen, the form of
-version 1, has no id to address it by and is not listed; [`key`](#recipekey) and [`screen`](#recipescreen) still answer it where it runs.
+order and each activity's in its own. A step names its device by id.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.SequenceSummary`](#recipesequencesummary).
 
@@ -1500,22 +1499,20 @@ interface SequenceAnswer {
 }
 ```
 
-A sequence a press runs: its name in its activity, the id the document gives it where it has one (a sequence written
-out where it sits on a screen, the form of version 1, has none), and its steps in order.
+A sequence a press runs: its name in its activity, the id the document gives it where it has one (a document written
+by hand may give none), and its steps in order.
 
 Uses [`recipe.SequenceId`](#recipesequenceid), [`recipe.SequenceStepAnswer`](#recipesequencestepanswer).
 
 ### `recipe.SequenceStepAnswer`
 
 ```ts
-type SequenceStepAnswer = SequenceStep | { readonly device: DeviceId; readonly scan: number };
+type SequenceStepAnswer = SequenceStep;
 ```
 
-One step of a sequence as a question answers it: a device's command, a pause in tenths of a second, or, in a
-sequence written out in the form of version 1, the command a device's key sends, by the key's scan code as that form
-states it, [`RecipeSequenceStep`](config.md#recipesequencestep), since that form names no command.
+One step of a sequence as a question answers it: a device's command, or a pause in tenths of a second.
 
-Uses [`recipe.SequenceStep`](#recipesequencestep), [`recipe.DeviceId`](#recipedeviceid).
+Uses [`recipe.SequenceStep`](#recipesequencestep).
 
 ### `recipe.SequenceSummary`
 

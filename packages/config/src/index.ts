@@ -155,7 +155,6 @@ export type {
   RecipeScreenItem,
   RecipeSending,
   RecipeSequence,
-  RecipeSequenceStep,
   RecipeSetting,
   RecipeTarget,
 } from './recipe/recipe.ts';

@@ -530,14 +530,15 @@ test('the check lists every problem with its place and code, and a document with
   // An input the device does not have, where its definition says which it has.
   assert.deepEqual(codes(damaged((json) => { (json.activities[0]!['devices'] as Json[])[0]!['input'] = 'HDMI 9'; })),
     [['error', 'unknown-input', { kind: 'activity-device', activity: 'a1', device: 'd1' }]]);
-  // A key given a command its device does not have, a device that is not there and a held press; and a sequence, the
-  // one written out on the activity's screen, which the Harmony One's build puts on a key, so the check lists nothing
+  // A key given a command its device does not have, a device that is not there and a held press; and a sequence of the
+  // activity's own, shown on its screen, which the Harmony One's build puts on a key, so the check lists nothing
   // there. A key running a sequence the activity does not name is refused by the reader itself, so it never reaches
   // the check.
   assert.throws(() => damaged((json) => { json.activities[0]!['keys'] = [{ key: 'Rewind', action: { sequence: 'Movie night' } }]; }),
     (error: unknown) => error instanceof RecipeError && /Rewind key runs the sequence Movie night, which is not one of the activity's/.test(error.message));
   assert.deepEqual(codes(damaged((json) => {
-    json.activities[0]!['screen'] = [{ sequence: 'Movie night', steps: [{ device: 'Television', scan: 1 }] }];
+    json.activities[0]!['sequences'] = [{ name: 'Movie night', steps: [{ device: 'Television', command: 'VolumeUp' }] }];
+    json.activities[0]!['screen'] = [{ sequence: 'Movie night' }];
     json.activities[0]!['keys'] = [
       { key: 'VolumeUp', action: { device: 'Television', command: 'Dance' } },
       { key: 'VolumeDown', action: { device: 'Amplifier', command: 'VolumeUp' } },
@@ -633,11 +634,13 @@ test('every setup file of ours opens and checks: no error but the Harmony 300 an
 
 /**
  * A document in which the television is named everywhere a recipe can name a device: in two activities, in keys
- * of an activity and of another device's own map, as an item and as a sequence's steps on a screen, and in the
- * favourites. Opened from plain data, since the toolkit sets no screen, and no favourites on a Harmony One.
+ * of an activity and of another device's own map, as an item of a screen and in the steps of two of the activity's own
+ * sequences, which its screen shows, and in the favourites. Opened from plain data, since the toolkit sets no screen,
+ * and no favourites on a Harmony One.
  */
 function everywhere(): ReturnType<typeof recipe.open> {
   return recipe.open({
+    version: 2,
     model: ONE,
     devices: [
       { name: 'Television', device: 'Made/TV', poweredOnBetweenActivities: true, key: { place: 0 } },
@@ -650,12 +653,16 @@ function everywhere(): ReturnType<typeof recipe.open> {
         screen: [
           { device: 'Television', command: 'Sleep' },
           { device: 'Receiver', command: 'Dolby' },
-          { sequence: 'Both', steps: [{ device: 'Television', scan: 3 }, { pause: 5 }, { device: 'Receiver', scan: 4 }] },
-          { sequence: 'Alone', steps: [{ device: 'Television', scan: 3 }, { pause: 5 }] },
+          { sequence: 'Both' },
+          { sequence: 'Alone' },
         ],
         keys: [
           { key: 'VolumeUp', action: { device: 'Television', command: 'VolumeUp' } },
           { key: 'VolumeDown', action: { device: 'Receiver', command: 'VolumeDown' } },
+        ],
+        sequences: [
+          { name: 'Both', steps: [{ device: 'Television', command: 'Sleep' }, { pause: 5 }, { device: 'Receiver', command: 'Dolby' }] },
+          { name: 'Alone', steps: [{ device: 'Television', command: 'Sleep' }, { pause: 5 }] },
         ],
       },
       { name: 'Listen', type: 'ListenToMusic', devices: [{ device: 'Receiver', roles: ['Volume'] }] },
@@ -982,7 +989,10 @@ test('what uses a device is every place that names it, and removing it settles e
     // The television's role there, the picture, which the receiver that stays does not have.
     { kind: 'role', activity: 'a1', role: 'Display' },
     { kind: 'screen-item', owner: { activity: 'a1' }, item: 0 },
-    { kind: 'screen-item', owner: { activity: 'a1' }, item: 2 },
+    // The two sequences that send to it: Both keeps the receiver's step, Alone sent to the television alone and goes,
+    // and with it the screen entry that ran it.
+    { kind: 'sequence', sequence: 's1' },
+    { kind: 'sequence', sequence: 's2' },
     { kind: 'screen-item', owner: { activity: 'a1' }, item: 3 },
     { kind: 'key', owner: { activity: 'a1' }, key: 'VolumeUp' },
     { kind: 'favourite', device: 'd1', favourite: 0 },
@@ -993,8 +1003,10 @@ test('what uses a device is every place that names it, and removing it settles e
   const change = recipe.remove(document, { device: 'd1' });
   // The effects are the same places, in the same order, and what happened to each.
   assert.deepEqual(change.effects.map((one) => one.place), places);
-  assert.deepEqual(change.effects.map((one) => one.effect), ['removed', 'changed', 'changed', 'removed', 'changed', 'changed', 'removed', 'removed', 'changed']);
-  for (const one of change.effects) assert.match(one.message, /Television/);
+  assert.deepEqual(change.effects.map((one) => one.effect), ['removed', 'changed', 'changed', 'removed', 'changed', 'removed', 'removed', 'removed', 'removed', 'changed']);
+  // Each names the television, but the entry that ran the sequence gone with it, which names the sequence.
+  for (const one of change.effects.filter((each) => each.place.kind !== 'screen-item' || each.place.item !== 3)) assert.match(one.message, /Television/);
+  assert.equal(change.effects[6]!.message, 'activity Watch TV\'s screen entry 4, which runs Alone, goes with that sequence');
   assert.deepEqual(change.document.activities[0]!.attention, [{
     happened: 'device-removed', device: 'Television',
     message: 'Television was removed, and what the activity\'s keys do now is not known, since the document carries no definition, and no archive was given',
@@ -1006,9 +1018,11 @@ test('what uses a device is every place that names it, and removing it settles e
   assert.deepEqual(change.document.devices, [{ id: 'd2', name: 'Receiver', device: 'Made/AVR' }]);
   assert.deepEqual(change.document.activities[0], {
     id: 'a1', name: 'Watch TV', type: 'WatchTV', devices: [{ device: 'Receiver', roles: ['Volume'] }],
-    // The sequence with a step of the receiver's keeps it and its pause; the one left with a pause alone is gone.
-    screen: [{ device: 'Receiver', command: 'Dolby' }, { sequence: 'Both', steps: [{ pause: 5 }, { device: 'Receiver', scan: 4 }] }],
+    // The sequence with a step of the receiver's keeps it and its pause; the one left with a pause alone is gone, and
+    // so is its entry.
+    screen: [{ device: 'Receiver', command: 'Dolby' }, { sequence: 'Both' }],
     keys: [{ key: 'VolumeDown', action: { device: 'Receiver', command: 'VolumeDown' } }],
+    sequences: [{ id: 's1', name: 'Both', steps: [{ pause: 5 }, { device: 'Receiver', command: 'Dolby' }] }],
     attention: change.document.activities[0]!.attention,
   });
   assert.deepEqual(change.document.activities[1], document.activities[1]);
@@ -1043,13 +1057,14 @@ test('an activity is removed with no effect, since nothing names one, and a remo
   assert.deepEqual(recipe.uses(document, { activity: 'a1' }), []);
   const change = recipe.remove(document, { activity: 'a1' });
   assert.deepEqual(change.effects, []);
-  assert.deepEqual(change.document, { ...document, activities: [document.activities[1]] });
+  // The activity's sequences go with it, and the document keeps the highest sequence id given, so none is given again.
+  assert.deepEqual(change.document, { ...document, activities: [document.activities[1]], highestIds: { sequence: 2 } });
   assert.deepEqual(refused(() => recipe.remove(document, { device: 'd9' })), ['unknown', { kind: 'device', device: 'd9' }]);
   assert.deepEqual(refused(() => recipe.remove(document, { activity: 'a9' })), ['unknown', { kind: 'activity', activity: 'a9' }]);
   assert.deepEqual(refused(() => recipe.uses(document, { device: 'd9' })), ['unknown', { kind: 'device', device: 'd9' }]);
   assert.deepEqual(refused(() => recipe.uses(document, { activity: 'a9' })), ['unknown', { kind: 'activity', activity: 'a9' }]);
   for (const call of [recipe.remove, recipe.uses] as const) {
-    assert.deepEqual(refused(() => call(document, { sequence: 's1' })), ['unknown', { kind: 'sequence', sequence: 's1' }]);
+    assert.deepEqual(refused(() => call(document, { sequence: 's9' })), ['unknown', { kind: 'sequence', sequence: 's9' }]);
   }
 });
 

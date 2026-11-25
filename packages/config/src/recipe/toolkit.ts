@@ -97,7 +97,7 @@ import {
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
   type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
   type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending, type RecipeSequence,
-  type RecipeSequenceStep, type RecipeSetting, type RecipeAttention, type RecipeAttentionKey,
+  type RecipeSetting, type RecipeAttention, type RecipeAttentionKey,
 } from './recipe.ts';
 
 // ---------------------------------------------------------------------------------------------------
@@ -794,16 +794,12 @@ export interface SendingAnswer {
   readonly command?: CommandTuningAnswer;
 }
 
-/**
- * One step of a sequence as a question answers it: a device's command, a pause in tenths of a second, or, in a
- * sequence written out in the form of version 1, the command a device's key sends, by the key's scan code as that form
- * states it, `RecipeSequenceStep`, since that form names no command.
- */
-export type SequenceStepAnswer = SequenceStep | { readonly device: DeviceId; readonly scan: number };
+/** One step of a sequence as a question answers it: a device's command, or a pause in tenths of a second. */
+export type SequenceStepAnswer = SequenceStep;
 
 /**
- * A sequence a press runs: its name in its activity, the id the document gives it where it has one (a sequence written
- * out where it sits on a screen, the form of version 1, has none), and its steps in order.
+ * A sequence a press runs: its name in its activity, the id the document gives it where it has one (a document written
+ * by hand may give none), and its steps in order.
  */
 export interface SequenceAnswer {
   readonly id?: SequenceId;
@@ -1203,27 +1199,16 @@ class Answerer {
   }
 
   /**
-   * One of an activity's sequences by its name, with its steps: a sequence of version 2, `RecipeActivity.sequences`,
-   * or one written out where it sits on the activity's screen, the form of version 1. The reader refuses a key naming
-   * a sequence the activity has under neither form, so one is always found for a document that reads.
+   * One of an activity's sequences by its name, with its steps, `RecipeActivity.sequences`. The reader refuses a key
+   * naming a sequence the activity does not have, so one is always found for a document that reads.
    */
   sequenceOf(activity: RecipeActivity | undefined, name: string, where: string): SequenceAnswer {
     const own = activity?.sequences?.find((one) => one.name === name);
-    if (own !== undefined) {
-      return {
-        ...(own.id === undefined ? {} : { id: own.id }),
-        name,
-        steps: own.steps.map((step): SequenceStepAnswer => ('pause' in step ? { pause: step.pause } : { device: this.idOf(step.device, where), command: step.command })),
-      };
-    }
-    let written: readonly RecipeSequenceStep[] | undefined;
-    for (const item of activity?.screen ?? []) {
-      if ('sequence' in item && item.sequence === name && item.steps !== undefined) written = item.steps;
-    }
-    if (written === undefined) throw new RecipeError(`${where} runs the sequence ${name}, which is not one of the activity's`);
+    if (own === undefined) throw new RecipeError(`${where} runs the sequence ${name}, which is not one of the activity's`);
     return {
+      ...(own.id === undefined ? {} : { id: own.id }),
       name,
-      steps: written.map((step): SequenceStepAnswer => ('pause' in step ? { pause: step.pause } : { device: this.idOf(step.device, where), scan: step.scan })),
+      steps: own.steps.map((step): SequenceStepAnswer => ('pause' in step ? { pause: step.pause } : { device: this.idOf(step.device, where), command: step.command })),
     };
   }
 
@@ -1725,8 +1710,7 @@ interface CommandUse {
  * **Every place a document names a device's command**: a key's choice in any map, an entry of any screen, a step of a
  * sequence, a step at an activity's start or end, and a step of a device's own power or channel tuning. The one walk
  * `refreshDevice` reports from, `setDeviceCommand` refuses a removal by, and `check` holds to each device's commands,
- * so the three cannot disagree about where a command is used. A sequence written out on a screen, the form of version
- * 1, names a key's scan and no command, so it is not here.
+ * so the three cannot disagree about where a command is used.
  */
 function commandUses(document: Recipe): CommandUse[] {
   const out: CommandUse[] = [];
@@ -1772,8 +1756,8 @@ function commandUses(document: Recipe): CommandUse[] {
 
 /**
  * One place a device or a sequence is named, and what kind of mention it is, which is what a removal does about it:
- * a key's choice, a part in an activity, a place in a power order, an entry of a screen, a sequence written out on a
- * screen (version 1's form), a sequence of an activity's own, a key, entry or extra step running a sequence that goes,
+ * a key's choice, a part in an activity, a place in a power order, an entry of a screen, a sequence of an activity's
+ * own, a key, entry or extra step running a sequence that goes,
  * an extra step at a start or an end, the favourites, a role of an activity that no device of it has once the
  * device is gone, and the mark and the opening screen of the activity that showed the device's favourites.
  */
@@ -1785,7 +1769,6 @@ interface Mention {
     | 'role'
     | 'order'
     | 'screen'
-    | 'step'
     | 'sequence'
     | 'runs'
     | 'activity-step'
@@ -1800,15 +1783,14 @@ interface Mention {
 
 /**
  * Everywhere an activity runs one of its sequences, by the sequence's name: a key, and where `entries` is set an entry
- * of its screen and a step at its start or end. A sequence written out on a screen, version 1's form, is its own
- * screen entry and runs at no step, so for one of those only the keys are asked.
+ * of its screen and a step at its start or end.
  */
 function runsOf(activity: RecipeActivity, name: string, entries: boolean): Mention[] {
   const owner: Owner = { activity: activity.id! };
   const found: Mention[] = [];
   if (entries) {
     (activity.screen ?? []).forEach((item, at) => {
-      if ('sequence' in item && item.steps === undefined && item.sequence === name) {
+      if ('sequence' in item && item.sequence === name) {
         found.push({ place: { kind: 'screen-item', owner, item: at }, kind: 'runs', where: `activity ${activity.name}'s screen entry ${at + 1}, which runs ${name},` });
       }
     });
@@ -2040,13 +2022,8 @@ function mentionsOf(document: Recipe, device: RecipeDevice): Mention[] {
       found.push({ place: { kind: 'power-order', activity: activity.id!, device: device.id! }, kind: 'order', where: `activity ${activity.name}'s power order` });
     }
     (activity.screen ?? []).forEach((item, at) => {
-      if ('sequence' in item) {
-        // A sequence named by the activity's own list, of version 2, carries no steps here to name a device.
-        if (item.steps === undefined || !item.steps.some((step) => sendsTo(step, name))) return;
-        found.push({ place: { kind: 'screen-item', owner, item: at }, kind: 'step', where: `activity ${activity.name}'s sequence ${item.sequence}` });
-        // One left with no step that sends goes, and the keys that ran it go back to their defaults.
-        if (!item.steps.some((step) => 'device' in step && step.device !== name)) found.push(...runsOf(activity, item.sequence, false));
-      } else if (item.device === name) {
+      // A sequence entry names the activity's own sequence and no device; its steps are the sequence's, below.
+      if (!('sequence' in item) && item.device === name) {
         found.push({ place: { kind: 'screen-item', owner, item: at }, kind: 'screen', where: `activity ${activity.name}'s screen` });
       }
     });
@@ -2223,9 +2200,7 @@ function renamedDevice(document: Recipe, from: string, to: string): Recipe {
     activities: document.activities.map((activity) => ({
       ...activity,
       devices: activity.devices.map(entry),
-      ...stated('screen', activity.screen?.map((item): RecipeScreenItem => ('sequence' in item
-        ? (item.steps === undefined ? item : { ...item, steps: item.steps.map(step) })
-        : entry(item)))),
+      ...stated('screen', activity.screen?.map((item): RecipeScreenItem => ('sequence' in item ? item : entry(item)))),
       ...keys(activity.keys),
       ...stated('powerOrder', activity.powerOrder?.map((one) => (one === from ? to : one))),
       ...stated('sequences', activity.sequences?.map((one) => ({ ...one, steps: one.steps.map(step) }))),
@@ -2248,7 +2223,7 @@ function renamedSequence(activity: RecipeActivity, from: string, to: string): Re
   const step = (one: RecipeActivityStep): RecipeActivityStep => (runs(one) ? { sequence: to } : one);
   return {
     ...activity,
-    ...stated('screen', activity.screen?.map((item): RecipeScreenItem => (runs(item) && 'sequence' in item && item.steps === undefined ? { sequence: to } : item))),
+    ...stated('screen', activity.screen?.map((item): RecipeScreenItem => (runs(item) ? { sequence: to } : item))),
     ...stated('keys', activity.keys?.map((one) => (runs(one.action) ? { ...one, action: { sequence: to } } : one))),
     ...stated('start', activity.start?.map(step)),
     ...stated('end', activity.end?.map(step)),
@@ -3360,8 +3335,7 @@ export function setSequence(document: Recipe, sequence: SequenceId, changes: Par
   let name = now.name;
   if (changes.name !== undefined) {
     name = named(changes.name, 'the sequence', place);
-    const taken = [...(activity.sequences ?? []).filter((one) => one.id !== sequence).map((one) => one.name),
-      ...(activity.screen ?? []).flatMap((item) => ('sequence' in item && item.steps !== undefined ? [item.sequence] : []))];
+    const taken = (activity.sequences ?? []).filter((one) => one.id !== sequence).map((one) => one.name);
     if (taken.includes(name)) throw new ChangeRefused('invalid', place, `activity ${activity.name} already has a sequence named ${name}`);
   }
   const steps = changes.steps === undefined ? now.steps : sequenceSteps(document, activity, changes.steps, place);
@@ -3777,7 +3751,6 @@ function removedDevice(document: Recipe, gone: RecipeDevice, sources: QuestionSo
       case 'order': return { place: one.place, effect: 'changed', message: `${one.where} no longer switches ${name}` };
       case 'key': return { place: one.place, effect: 'removed', message: `${one.where} sent a command of ${name} and goes back to its default` };
       case 'screen': return { place: one.place, effect: 'removed', message: `${one.where} showed a command of ${name}, which is taken off it` };
-      case 'step': return { place: one.place, effect: 'changed', message: `${one.where} loses the steps that sent a command of ${name}` };
       case 'sequence': return one.goes === true
         ? { place: one.place, effect: 'removed', message: `${one.where} sent commands to ${name} alone and goes with it` }
         : { place: one.place, effect: 'changed', message: `${one.where} loses the steps that sent a command of ${name}` };
@@ -3856,12 +3829,7 @@ function settledActivity(
   });
   const screen = activity.screen?.flatMap((item): RecipeScreenItem[] => {
     if (!('sequence' in item)) return sends(item) ? [] : [item];
-    if (item.steps === undefined) return goneNames.has(item.sequence) ? [] : [item];
-    const steps = item.steps.filter((step) => !sends(step));
-    // A sequence written out with no step left that sends goes, and the keys that ran it with it.
-    if (steps.some((step) => 'device' in step)) return [{ ...item, steps }];
-    goneNames.add(item.sequence);
-    return [];
+    return goneNames.has(item.sequence) ? [] : [item];
   });
   const runsGone = (item: object): boolean => 'sequence' in item && goneNames.has((item as { sequence: string }).sequence);
   const keys = activity.keys?.filter((one) => !sends(one.action) && !runsGone(one.action));
@@ -3963,8 +3931,7 @@ export function activities(document: Recipe): ActivitySummary[] {
 
 /**
  * The sequences, each with the activity it belongs to, in the document's order: the activities' in the menu's
- * order and each activity's in its own. A step names its device by id. A sequence written out on a screen, the form of
- * version 1, has no id to address it by and is not listed; `key` and `screen` still answer it where it runs.
+ * order and each activity's in its own. A step names its device by id.
  *
  * @privateRemarks
  * R37.
@@ -4255,9 +4222,8 @@ function placeOfRefusal(document: Recipe, refusal: BuildRefusal): Place {
 }
 
 /**
- * Where a refusal of an activity's sequence is: the sequence, or its step, where it is one of the activity's own, which
- * have ids; the screen entry it is written in where it is written where it sits, the form of version 1, which has no
- * id and whose steps no place names; the activity where neither is found, and the document where the activity is not.
+ * Where a refusal of an activity's sequence is: the sequence, or its step, where it has an id; the activity where it
+ * has none or is not found, and the document where the activity is not.
  */
 function placeOfSequence(
   document: Recipe,
@@ -4268,17 +4234,11 @@ function placeOfSequence(
   if (activity === undefined) return { kind: 'document' };
 
   const own = activity.sequences?.find((one) => one.name === owner.sequence);
-  if (own?.id !== undefined) {
-    return owner.step === undefined
-      ? { kind: 'sequence', sequence: own.id }
-      : { kind: 'sequence-step', sequence: own.id, step: owner.step };
-  }
+  if (own?.id === undefined) return { kind: 'activity', activity: activity.id! };
 
-  const item = (activity.screen ?? []).findIndex((one) => 'sequence' in one && one.sequence === owner.sequence && one.steps !== undefined);
-
-  return item < 0
-    ? { kind: 'activity', activity: activity.id! }
-    : { kind: 'screen-item', owner: { activity: activity.id! }, item };
+  return owner.step === undefined
+    ? { kind: 'sequence', sequence: own.id }
+    : { kind: 'sequence-step', sequence: own.id, step: owner.step };
 
 }
 
@@ -4724,12 +4684,8 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
         say('error', 'unknown-device', place, `activity ${activity.name}'s screen shows a command of ${item.device}, which is no device of the document`);
       }
     }
-    // The sequences a key of it may run, by name, either form, as `readRecipe` holds them: its own, and one written out
-    // where it sits on its screen, the form of version 1.
-    const runnable = new Set([
-      ...(activity.sequences ?? []).map((one) => one.name),
-      ...(activity.screen ?? []).flatMap((item) => ('sequence' in item && 'steps' in item ? [item.sequence] : [])),
-    ]);
+    // The sequences a key of it may run, by name, as `readRecipe` holds them: its own.
+    const runnable = new Set((activity.sequences ?? []).map((one) => one.name));
     checkKeys({ activity: activity.id! }, activity.keys, `activity ${activity.name}`, runnable);
   }
 

@@ -290,7 +290,8 @@ const RECIPE_VERSION = 2
 ```
 
 The version of the recipe's format this reads and writes, [`Recipe.version`](#recipe). Version 2 adds the fields of one shape
-for every model, and changes the meaning of none, so a document of version 1 reads as before.
+for every model, and changes the meaning of none, so a document of version 1 reads as before, but for a sequence
+written out on its screen, which is read in no version: a sequence is one of the activity's own, of version 2.
 
 ### `RecipeError`
 
@@ -3280,7 +3281,7 @@ type RecipeCommandStep = { readonly device: string; readonly command: string } |
 ```
 
 One step of a version 2 sequence: a device's command by the device's name and the command's, or a pause in
-tenths of a second, as the toolkit's `SequenceStep` and the version 1 steps count a pause.
+tenths of a second, as the toolkit's `SequenceStep` counts a pause.
 
 ### `RecipeDevice`
 
@@ -3552,25 +3553,22 @@ the entry shows and what stands behind it, two separate things.
   family shades as its screens draw that key, or a colour written `#rrggbb`; `false` for none.
 
 Left out, each is its default, [`screenEntryLook`](#screenentrylook): a colour key is its circle with its word on it, a symbol key its
-symbol with no word and no circle, every other entry its text. The steps of a version 1 screen use none of these.
+symbol with no word and no circle, every other entry its text.
 
 ### `RecipeScreenItem`
 
 ```ts
 type RecipeScreenItem =
   | RecipeScreenCommand
-  | { readonly sequence: string; readonly steps: readonly RecipeSequenceStep[] }
-  | { readonly sequence: string; readonly steps?: undefined };
+  | { readonly sequence: string };
 ```
 
 One item of an activity's working screen: a device's command by the label that device's own screen
-draws it under, or a sequence, Logitech's "sequence" of MyHarmony. **Two forms of a sequence**: version 1 states
-one where it sits, by its name and its steps, a step sending the command a device's key sends by the key's scan
-code, `keys.md`, or pausing, in tenths of a second; version 2 names one of the activity's own sequences,
-[`RecipeActivity.sequences`](#recipeactivity), whose steps name commands and never a scan, so a document moved to another model means
-the same commands. `steps` is what tells the two apart: present on the first form, never on the second.
+draws it under, or a sequence, Logitech's "sequence" of MyHarmony, by the name of one of the activity's own,
+[`RecipeActivity.sequences`](#recipeactivity). **A sequence is written by its commands and in no other form**: its steps name a
+device's command and never a key, so a document moved to another model means the same commands. Version 2.
 
-Uses [`RecipeScreenCommand`](#recipescreencommand), [`RecipeSequenceStep`](#recipesequencestep).
+Uses [`RecipeScreenCommand`](#recipescreencommand).
 
 ### `RecipeSending`
 
@@ -3624,14 +3622,6 @@ its name, and its steps, at least one of them sending a command. It draws on its
 screen item and an extra step of the same activity name it. Version 2.
 
 Uses [`RecipeCommandStep`](#recipecommandstep).
-
-### `RecipeSequenceStep`
-
-```ts
-type RecipeSequenceStep = { readonly device: string; readonly scan: number } | { readonly pause: number };
-```
-
-One step of a sequence as version 1 states it: a device's key by its scan code, or a pause.
 
 ### `RecipeSetting`
 

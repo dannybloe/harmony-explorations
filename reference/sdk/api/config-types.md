@@ -385,8 +385,7 @@ long press alone, an activity's screen showing a command its device's own screen
 family writes none of. `owner` is what it concerns, by the document's name for it, and `code` how `check` codes it,
 `invalid` for what makes no sense on the model as stated, `not-on-this-model` for what the model's build does not
 do, and `over-limit` for what is more than the model takes, such as a sequence too large for its action queue.
-**A sequence** is named by its activity and its name within it, the activity's own or one written where it sits on
-its screen, and `step`, counted from 0, where the refusal is of one step of it. **A device's favourite channels** are
+**A sequence** is named by its activity and its name within it, and `step`, counted from 0, where the refusal is of one step of it. **A device's favourite channels** are
 named by the device, and `favourite`, counted from 0, where the refusal is of one channel of them. **A label of a
 device's own page** is named by the device and `item`, the entry of its stated screen counted from 0, or `command`,
 the command whose name the page draws where the device states no screen.

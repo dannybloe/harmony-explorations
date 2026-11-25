@@ -791,7 +791,7 @@ export function touchFavouritesRefusals(document: Recipe): BuildRefusal[] {
  * another model, favourite channels, `touchFavouritesRefusals`, an activity opening on favourites it does not show,
  * `touchOpeningRefusals`, choices; a device key, `refuseDeviceKey`; a key no place takes,
  * `refuseUnplaced`; a start screen the
- * Touch's composer does not write; a step running a sequence; a list item of version 1's form; a document stating no
+ * Touch's composer does not write; a step running a sequence; a document stating no
  * settings or not every row; and whatever `resolveMaps` and the family's maps refuse.
  */
 export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSource): TouchDocumentParts {
@@ -858,9 +858,6 @@ export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSourc
     if (!(ACTIVITY_TYPES as readonly string[]).includes(activity.type)) refuse(`${what} is of the type ${activity.type}, which is no type of Logitech's`);
     const opensOn = activity.opensOn ?? DEFAULT_OPENS_ON;
     if (!(ACTIVITY_START_SCREENS as readonly string[]).includes(opensOn)) refuse(`${what} opens on ${opensOn}, and a Harmony Touch's activity of ours opens on ${ACTIVITY_START_SCREENS.join(', ')}`);
-    for (const item of activity.screen ?? []) {
-      if ('steps' in item && item.steps !== undefined) refuse(`${what}'s screen states the sequence ${item.sequence} with steps by scan code, which a Harmony Touch has none of`);
-    }
     const order = activity.powerOrder ?? defaultPowerOrder(activity);
     const start = activity.start ?? [];
     const end = activity.end ?? [];
