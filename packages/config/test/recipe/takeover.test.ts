@@ -73,6 +73,11 @@
  *   the code set of their model, 24 and 76, which states the family; the six and three keys they miss are numbers the
  *   frame reader reads, and each key is held under its `Magnavox 13 Bit` reading, never its complement. **The control**:
  *   chosen as the Yamaha player, a device of another family, neither holds a key read both ways.
+ * * **An activity whose name our build cut short with `..`**, on the Harmony 650 and the Harmony One: the remote draws
+ *   the cut, and a takeover of a configuration with no record reads that, which is the control; with our record the
+ *   takeover finds the record's entry the drawn name is a cut of and gives the activity the whole name and the type the
+ *   record states, since the cut is the build's and never the document's. Before, the record was matched by the drawn
+ *   name exactly, so such an activity came back under its cut name and with no type.
  * * **A sequence a person put on a key and on a screen entry of our own build**, on the Harmony 650 and the Harmony One:
  *   built and taken over, both come back as one sequence of the activity's with the same steps, each command by its
  *   name and each pause by its length, run by the key and by the entry, and nothing is left.
@@ -556,6 +561,46 @@ test('a configuration of somebody else\'s, or one whose record does not read, of
   assert.deepEqual(stripped, without);
 
 });
+
+for (const name of ['h650-test', 'one-test']) {
+  test(`${name}: an activity whose name our build cut short with two dots is taken over by the whole name and the type our record states`, () => {
+
+    const { document } = taken(name);
+
+    // The first activity given a name no place on either remote's screen draws whole, so the build cuts it.
+    const long = 'Watch films in the upstairs living room';
+    const renamed = recipe.open({
+      ...document,
+      activities: document.activities.map((one, at) => (at === 0 ? { ...one, name: long } : one)),
+    });
+
+    const built = buildFromRecipe(renamed, { builtAt: '2026-11-20T09:00:00' });
+    assert.ok(built.kind === 'configuration');
+
+    const { bytes, cutNames } = built;
+    assert.ok(cutNames.some((one) => one.owner === 'activity' && one.name === long), JSON.stringify(cutNames));
+
+    // The control: without our record the takeover reads the name the remote draws, a start of the whole one with
+    // two dots after it, and offers no type.
+    const plain = buildFromRecipe(renamed, {
+      builtAt: '2026-11-20T09:00:00',
+      record: false,
+    }) as { bytes: Uint8Array };
+
+    const drawn = beginTakeover(parse(plain.bytes)).activities[0]!;
+    assert.ok(drawn.name !== undefined && drawn.name.endsWith('..'), drawn.name);
+    assert.ok(long.startsWith(drawn.name.slice(0, -2)), drawn.name);
+    assert.equal(drawn.type, undefined);
+
+    // With the record, the whole name and the record's type, and every other activity as before.
+    const takeover = beginTakeover(parse(bytes));
+    assert.deepEqual(
+      takeover.activities.map((one) => [one.name, one.type]),
+      renamed.activities.map((one) => [one.name, one.type]),
+    );
+
+  });
+}
 
 test('a device no device is chosen for is kept on the codes the remote stored, with every use of it, named from what the configuration shows', () => {
 

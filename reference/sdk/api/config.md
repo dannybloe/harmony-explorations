@@ -4451,7 +4451,10 @@ Uses [`TakeoverDevice`](#takeoverdevice), [`TakeoverActivity`](#takeoveractivity
 ```ts
 interface TakeoverActivity {
   readonly index: number;
-  /** The name the remote shows for it; undefined where none could be read. */
+  /**
+   * The name the remote shows for it; undefined where none could be read. On a build of ours whose record names it, the
+   * record's name, which is whole where the build drew it cut short with `..`.
+   */
   readonly name: string | undefined;
   /**
    * The devices it uses, by their `TakeoverDevice.index`: those its start switches on, in that order, then those it

@@ -96,6 +96,7 @@ import {
 } from '../infrared/ir.ts';
 import { pulsesOfWords } from '../infrared/irda.ts';
 import type { Pulse } from '../infrared/irframe.ts';
+import { isCutOf } from '../shared/cutnames.ts';
 import { learnedBlock } from '../shared/infrared.ts';
 import { sameBytes } from '../support/bytes.ts';
 import { CODE_FROM_A_CONFIGURATION, pulsesOfRun, runOfPulses, type RecipeLearnedCode } from './recipe.ts';
@@ -265,7 +266,13 @@ export interface TakeoverCode {
 /** One activity of a setup being taken over. */
 export interface TakeoverActivity {
   readonly index: number;
-  /** The name the remote shows for it; undefined where none could be read. */
+  /**
+   * The name the remote shows for it; undefined where none could be read. On a build of ours whose record names it, the
+   * record's name, which is whole where the build drew it cut short with `..`.
+   *
+   * @privateRemarks
+   * Decisions 52 and 54.
+   */
   readonly name: string | undefined;
   /**
    * The devices it uses, by their `TakeoverDevice.index`: those its start switches on, in that order, then those it
@@ -789,6 +796,17 @@ export function beginTakeover(c: Container): Takeover {
  * the remote shows, the first of the record's entries under that name not taken yet. Nothing is offered where the
  * configuration carries no record of ours, carries one of a version this build does not read, or carries a damaged one:
  * the takeover then is one of a configuration of somebody else's, which it reads in full all the same.
+ *
+ * **A name the build cut short is found too.** An activity's name is read off what the remote draws, and a build of ours
+ * draws a name too wide for its place as its longest start that fits with `..` after it, while the document, and so the
+ * record, keeps the whole name. So where no entry carries the drawn name itself, the first entry not taken yet whose name
+ * the drawn one is a cut of, `isCutOf`, is the activity's, and the activity takes the record's whole name with its type:
+ * the cut is the build's and never the document's, so a takeover that kept it would write it into the next document.
+ * A device's name is read off the configuration's text and never drawn, so it comes back whole; it is matched the same
+ * way, which changes nothing for it.
+ *
+ * @privateRemarks
+ * Decisions 52 and 54.
  */
 function withRecordOffer(c: Container, takeover: Takeover): Takeover {
 
@@ -802,13 +820,25 @@ function withRecordOffer(c: Container, takeover: Takeover): Takeover {
 
   if (record?.kind !== 'record') return takeover;
 
-  // Each entry is taken once, so two devices of one name take the record's two entries in order.
+  // Each entry is taken once, so two devices of one name take the record's two entries in order. The name itself is
+  // looked for first, so a name a person wrote ending in two dots is never taken for a cut of another entry's; then a
+  // name the drawn one is a cut of, the first in the record's order, so two names cut to the same start take the
+  // record's entries in the order it lists them.
   const pick = <T extends { readonly name: string }>(entries: readonly T[]) => {
+
     const left = [...entries];
+
     return (name: string | undefined): T | undefined => {
-      const at = left.findIndex((one) => one.name === name);
+
+      if (name === undefined) return undefined;
+
+      let at = left.findIndex((one) => one.name === name);
+      if (at < 0) at = left.findIndex((one) => isCutOf(name, one.name));
+
       return at < 0 ? undefined : left.splice(at, 1)[0];
+
     };
+
   };
 
   const deviceOf = pick(record.devices);
@@ -836,9 +866,17 @@ function withRecordOffer(c: Container, takeover: Takeover): Takeover {
 
   });
 
+  // The record's name, whole where the remote draws it cut short, and its type.
   const activities = takeover.activities.map((activity): TakeoverActivity => {
-    const type = activityOf(activity.name)?.type;
-    return type === undefined ? activity : { ...activity, type };
+
+    const entry = activityOf(activity.name);
+
+    return entry === undefined ? activity : {
+      ...activity,
+      name: entry.name,
+      type: entry.type,
+    };
+
   });
 
   return { ...takeover, devices, activities };
