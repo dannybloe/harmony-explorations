@@ -147,6 +147,7 @@ type Built =
   | {
     readonly kind: 'configuration'; readonly model: string; readonly skin: number; readonly bytes: Uint8Array;
     readonly leftOut: readonly LeftOutActivity[];
+    readonly cutNames: readonly CutName[];
     /**
      * Our record as the configuration carries it, read back off the bytes built: what it names the document by, its
      * devices and activities, the FHSDK's version and the record's size. Absent where `BuildSources.record` left it out.
@@ -157,6 +158,7 @@ type Built =
     readonly kind: 'documents'; readonly model: string; readonly skin: number;
     readonly documents: SyncDocuments; readonly pictures: readonly OwnPicture[];
     readonly leftOut: readonly LeftOutActivity[];
+    readonly cutNames: readonly CutName[];
   };
 ```
 
@@ -167,7 +169,13 @@ way on every model. Said here because the bytes or documents built cannot say it
 in them, and a person who switched one off and forgot, or removed its last device, would otherwise see it vanish
 unexplained.
 
-Uses [`LeftOutActivity`](#leftoutactivity), [`OurRecord`](#ourrecord-type), [`harmonyTouch.SyncDocuments`](config-harmony-touch.md#harmonytouchsyncdocuments), [`OwnPicture`](config-types.md#ownpicture).
+**And the names the build cut short**, `cutNames`, for the same reason: a device's or an activity's name too wide
+for a place on the remote's screen is drawn as the longest start of it that fits with `..` after it, and the
+document keeps the whole name, so the person sees on the remote what the document does not say. One entry per name
+and place, in the order the build drew them; empty where every name is drawn whole, and always on a model whose
+screens the build does not draw, the Harmony 300 and 350 and the Harmony Touch.
+
+Uses [`LeftOutActivity`](#leftoutactivity), [`CutName`](#cutname), [`OurRecord`](#ourrecord-type), [`harmonyTouch.SyncDocuments`](config-harmony-touch.md#harmonytouchsyncdocuments), [`OwnPicture`](config-types.md#ownpicture).
 
 ### `builtDigest`
 
@@ -193,6 +201,45 @@ writes on every code it keeps, so the code says where it came from for as long a
 is what that software compiled, from Logitech's database where Logitech's compiler built it, so it is held as an
 archive definition is: usable on the machine that took it over and on the person's own remote, and never shared
 with anyone else. It is no code learned from hardware, which alone may be shared.
+
+### `CutName`
+
+```ts
+interface CutName {
+  readonly owner: 'device' | 'activity';
+  readonly id?: string;
+  readonly name: string;
+  readonly place: CutNamePlace;
+  readonly drawn: readonly string[];
+}
+```
+
+**A name the build cut short, and where**: whose name it is, its id where the document gives one, the whole name as
+the document holds it, the place, and the lines the place draws, the last of them ending in `..`. A name cut in two
+places is two of these.
+
+Uses [`CutNamePlace`](#cutnameplace).
+
+### `CutNamePlace`
+
+```ts
+type CutNamePlace =
+  | 'device-list-row'
+  | 'device-page-title'
+  | 'help-question'
+  | 'activity-menu-row'
+  | 'start-up-screen'
+  | 'working-screen-title';
+```
+
+**Where a name was cut**, by what a person holding the remote sees:
+
+* `device-list-row`: the device's row or corner on a device list, the idle one and every activity's own;
+* `device-page-title`: the title of the device's own pages;
+* `help-question`: a question of the Harmony One's power off help that names the device;
+* `activity-menu-row`: the activity's row on the activity menu;
+* `start-up-screen`: the screen drawn while the activity starts, "Starting" and its name;
+* `working-screen-title`: the title of the activity's own screen while it runs.
 
 ### `LeftOutActivity`
 

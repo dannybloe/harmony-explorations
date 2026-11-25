@@ -34,6 +34,7 @@ import {
   type ComposedScreen, type ComposeRow, type ComposeScreenOptions, deviceListMenus,
 } from '../../shared/menus.ts';
 import { codesFor, textWidth } from '../../shared/spelling.ts';
+import { CUT_MARK, longestCut, noteCutName } from '../../shared/cutnames.ts';
 import { characterMap } from '../../screens/text.ts';
 import { FOUR_SLOT_CHOICES } from './choices.ts';
 import { ourStateColours, withStateLook } from './statelook.ts';
@@ -141,7 +142,7 @@ interface CompiledPage {
  */
 function compiledDeviceModePages(
   c: Container, template: FourSlotTemplate, title: string, rows: readonly ComposeRow[], pageCount: number,
-): { pages: CompiledPage[]; substituted: string[] } {
+): { pages: CompiledPage[]; substituted: string[]; title: string } {
   const map = characterMap(c);
   if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
   const sets = fontSets(c) ?? [];
@@ -186,23 +187,26 @@ function compiledDeviceModePages(
   // A text the rules could not measure: drawn whole or cut with `..` to `limit` by the widths of the
   // font it ends up in, the preferred font first and then the nearest height that spells the result.
   const unruled = (text: string, preferred: number, limit: number, what: string):
-      { font: number; codes: number[] } => {
+      { font: number; codes: number[]; text: string } => {
     substituted.push(what);
     // A character the configuration's character map has no code for cannot be drawn by anything here,
     // `J` on every arch 14 configuration, section 325, so it is left out rather than refusing the page.
     const known = new Set(map.codes.values());
     text = [...text].filter((ch) => known.has(ch)).join('');
     // Nothing left to draw, a label of `#` alone: the item is bound and drawn without a label.
-    if (text === '') return { font: preferred, codes: [] };
+    if (text === '') return { font: preferred, codes: [], text };
     const height = sets[preferred]?.height ?? 0;
     const order = [preferred, ...sets.map((_, font) => font).filter((font) => font !== preferred && !chromeFonts.has(font))
       .sort((a, b) => Math.abs((sets[a] as FontSet).height - height) - Math.abs((sets[b] as FontSet).height - height))];
     for (const font of order) {
-      for (let n = text.length; n > 0; n -= 1) {
-        const candidate = n === text.length ? text : `${text.slice(0, n)}..`;
+      // Whole where it fits this font, and otherwise the longest start of it that does with `..` after it, the cut
+      // every place a text is cut by, `longestCut`.
+      const fits = (candidate: string): boolean => {
         const codes = spell(font, candidate);
-        if (codes !== undefined && width(font, codes) <= limit) return { font, codes };
-      }
+        return codes !== undefined && width(font, codes) <= limit;
+      };
+      const drawn = fits(text) ? text : longestCut(text, fits);
+      if (drawn !== undefined) return { font, codes: spell(font, drawn) as number[], text: drawn };
     }
     throw new ComposeError(`no font in this config spells any part of '${text}'`);
   };
@@ -211,15 +215,19 @@ function compiledDeviceModePages(
   const titleRung = TITLE_RUNG;
   const ruled = deviceModeTitle(title, pageCount, ladder);
   let titleText: CompiledText;
+  // The title as drawn, the device's name whole or cut short, which the composer reports where it is cut.
+  let titleDrawn: string;
   if (ruled !== undefined) {
     const one = pick(titleRung, [ruled], template.titleFont, `title '${title}'`);
     titleText = { font: one.font, codes: one.codes[0] as number[], x: FOUR_SLOT_TITLE_XY[0], y: FOUR_SLOT_TITLE_XY[1] };
+    titleDrawn = ruled;
   } else {
     // The limit `deviceModeTitle` would have applied, left of the widest counter less its gap.
     const limit = pageCount < 2 ? FOUR_SLOT_RIGHT_END
       : (pageCounter(pageCount, pageCount, ladder)[0] as { x: number }).x - 3;
     const one = unruled(title, template.titleFont, limit, `title '${title}'`);
     titleText = { font: one.font, codes: one.codes, x: FOUR_SLOT_TITLE_XY[0], y: FOUR_SLOT_TITLE_XY[1] };
+    titleDrawn = one.text;
   }
 
   // **A label is laid out by the rules only where this configuration can also spell it**, in a
@@ -294,7 +302,7 @@ function compiledDeviceModePages(
       labels: labels.slice(p * perPage, (p + 1) * perPage),
     };
   });
-  return { pages, substituted: [...new Set(substituted)] };
+  return { pages, substituted: [...new Set(substituted)], title: titleDrawn };
 }
 
 /**
@@ -354,7 +362,10 @@ export function composeFourSlotDeviceScreen(
   // fonts its rules pick, and only the device list row is spelled here.
   const titleCodes = compiled !== undefined ? []
     : codesFor(map, c, setOf(template.titleFont), label, template.titleFont);
-  const menuCodes = codesFor(map, c, setOf(template.labelFont), label, template.labelFont);
+  // The device's row on the device lists: its name whole where a corner holds it, and otherwise cut short with `..`,
+  // which the build reports, decision 54.
+  const menuLabel = deviceListLabel(c, template, label);
+  const menuCodes = menuLabel.codes;
   const rowCodes = compiled !== undefined ? []
     : rows.map((row) => codesFor(map, c, setOf(template.labelFont), row.label, template.labelFont));
   const digitCodes = (n: number): number[] =>
@@ -363,9 +374,28 @@ export function composeFourSlotDeviceScreen(
     : codesFor(map, c, setOf(template.counterFont), '/', template.counterFont);
   const laidOut = compiled === undefined ? undefined
     : compiledDeviceModePages(c, template, compiled.title, rows, pageCount);
-  for (const text of [label, ...(compiled === undefined ? rows.map((row) => row.label) : [])]) {
+  // A command's label under the plain layout is drawn whole or refused; under the compiler's layout the pages cut it.
+  for (const text of compiled === undefined ? rows.map((row) => row.label) : []) {
     const tooWide = cornerLabelRefusal(c, template, text);
     if (tooWide !== undefined) throw new ComposeError(tooWide);
+  }
+  // Every refusal above is behind us, so what is cut is what is built: the row, and under the compiler's layout the
+  // title of the device's own pages, `deviceModeTitle`, each reported where it is the name cut short.
+  if (menuLabel.text !== label) {
+    noteCutName({
+      owner: 'device',
+      name: label,
+      place: 'device-list-row',
+      drawn: [menuLabel.text],
+    });
+  }
+  if (laidOut !== undefined && laidOut.title !== compiled?.title && laidOut.title.endsWith(CUT_MARK)) {
+    noteCutName({
+      owner: 'device',
+      name: label,
+      place: 'device-page-title',
+      drawn: [laidOut.title],
+    });
   }
 
   // The device lists as `fourSlotMenus` finds them, which finds the idle one with no row too, the only one an
@@ -520,9 +550,9 @@ export function composeFourSlotDeviceScreen(
 }
 
 /**
- * **Why a text cannot be a device mode page's label**, its menu row or a corner, or undefined where it can: wider in the
- * label font of `template` than a corner holds, `LABEL_WIDTH`. The one judgement the device screen's builder refuses by
- * and the family's `nameRefusal` answers `check` with, a device's name being its menu row's label.
+ * **Why a text cannot be a device mode page's label** under the plain layout, a corner of one line, or undefined where
+ * it can: wider in the label font of `template` than a corner holds, `LABEL_WIDTH`. A device's name is never judged
+ * by it: its row on a device list is cut short instead, `deviceListLabel`.
  */
 export function cornerLabelRefusal(c: Container, template: FourSlotTemplate, text: string): string | undefined {
   const map = characterMap(c);
@@ -531,4 +561,36 @@ export function cornerLabelRefusal(c: Container, template: FourSlotTemplate, tex
   if (set === undefined) throw new ComposeError(`the config does not carry font ${template.labelFont}`);
   const wide = textWidth(c, set, codesFor(map, c, set, text, template.labelFont));
   return wide > LABEL_WIDTH ? `'${text}' is ${wide} pixels wide and a corner holds ${LABEL_WIDTH}: give it a shorter label` : undefined;
+}
+
+/**
+ * **A device's name as its row on a device list draws it**, one line in the label font of `template`: whole where a
+ * corner holds it, `LABEL_WIDTH`, and otherwise the longest start of it that does with `..` after it, `longestCut`.
+ * The text drawn and its glyph codes. A letter the font cannot spell is refused by the speller, `codesFor`, which is
+ * the one refusal left here, and the family's `nameRefusal` answers `check` with it.
+ *
+ * Only cut where it is too wide on one line: the row is never broken onto two lines nor drawn a size down, since the
+ * menu's pages draw one font for every row, `growFourSlotMenu`.
+ *
+ * @privateRemarks
+ * Decision 54.
+ */
+export function deviceListLabel(
+  c: Container,
+  template: FourSlotTemplate,
+  name: string,
+): { readonly text: string; readonly codes: number[] } {
+
+  const map = characterMap(c);
+  if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
+  const set = (fontSets(c) ?? [])[template.labelFont];
+  if (set === undefined) throw new ComposeError(`the config does not carry font ${template.labelFont}`);
+
+  const spell = (text: string): number[] => codesFor(map, c, set, text, template.labelFont);
+  const fits = (text: string): boolean => textWidth(c, set, spell(text)) <= LABEL_WIDTH;
+  const text = fits(name) ? name : longestCut(name, fits);
+  if (text === undefined) throw new ComposeError(`no start of '${name}' fits a corner of ${LABEL_WIDTH} pixels`);
+
+  return { text, codes: spell(text) };
+
 }

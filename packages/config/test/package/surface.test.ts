@@ -43,7 +43,7 @@ const TYPES = [
   'Activity', 'ActivityBinding', 'ActivityName', 'ActivityRoleName', 'ActivityScreens', 'Adapted', 'AdaptedActivityPart',
   'AdaptedDevicePart', 'AdaptedIds', 'AdaptedLeft', 'AdaptedWhy', 'AnyFamily',
   'ArchiveManifest', 'ArchiveProtocol', 'BenchModelKey', 'BuildSources', 'Built', 'CarriedDevice', 'CatalogueCommand', 'CatalogueDevice', 'CatalogueManufacturer',
-  'CatalogueModel', 'CatalogueSource', 'ChoiceFit', 'CodecResources', 'ConfigLanguage', 'CopyChoice', 'Device', 'DeviceCache', 'DeviceChannelTuning',
+  'CatalogueModel', 'CatalogueSource', 'ChoiceFit', 'CodecResources', 'ConfigLanguage', 'CopyChoice', 'CutName', 'CutNamePlace', 'Device', 'DeviceCache', 'DeviceChannelTuning',
   'DeviceDelays', 'DeviceDriving', 'DeviceInput', 'DeviceInputs', 'DeviceListRow', 'DeviceModeMap', 'DevicePower',
   'DeviceQuery', 'DeviceSearch', 'DeviceSource', 'DeviceState', 'DeviceTiming', 'DocumentFamily', 'DocumentTypes', 'Edit', 'EditReport', 'EzHex',
   'FoundDevice', 'Identification', 'InfraredCode', 'IntendedVersionField', 'IntroductionTour', 'Inventory', 'IrFrame', 'IrGroup',

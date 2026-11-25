@@ -36,7 +36,8 @@ import { parse } from '../container/gspm.ts';
 import { encodeOurRecord, ourRecord, OurRecordError, type OurRecord } from '../container/ourrecord.ts';
 import { recordContentOf } from '../recipe/record.ts';
 import { ComposeError } from '../shared/core.ts';
-import { readRecipe, RecipeError, refuseUnbuiltFields, statedKeys, takingPart, type LeftOutActivity, type LeftOutReason } from '../recipe/recipe.ts';
+import { collectingCutNames, type CutName, type CutNamePlace, type NotedCut } from '../shared/cutnames.ts';
+import { readRecipe, RecipeError, refuseUnbuiltFields, statedKeys, takingPart, type LeftOutActivity, type LeftOutReason, type Recipe } from '../recipe/recipe.ts';
 import { keepingGlyphFacts } from '../screens/text.ts';
 import { notBuilt } from '../support/contract.ts';
 import { resource } from '../support/resources.ts';
@@ -57,6 +58,14 @@ export type { TouchAccount };
  * gives.
  */
 export type { LeftOutActivity, LeftOutReason };
+
+/**
+ * A device's or an activity's name a build cut short with `..` and where, exported beside what a build gives.
+ *
+ * @privateRemarks
+ * Decision 54.
+ */
+export type { CutName, CutNamePlace };
 
 /** What a build takes besides the recipe. */
 export interface BuildSources {
@@ -102,13 +111,20 @@ export interface BuildSources {
  * in them, and a person who switched one off and forgot, or removed its last device, would otherwise see it vanish
  * unexplained.
  *
+ * **And the names the build cut short**, `cutNames`, for the same reason: a device's or an activity's name too wide
+ * for a place on the remote's screen is drawn as the longest start of it that fits with `..` after it, and the
+ * document keeps the whole name, so the person sees on the remote what the document does not say. One entry per name
+ * and place, in the order the build drew them; empty where every name is drawn whole, and always on a model whose
+ * screens the build does not draw, the Harmony 300 and 350 and the Harmony Touch.
+ *
  * @privateRemarks
- * decision 44; R92.
+ * decision 44; R92; decision 54.
  */
 export type Built =
   | {
     readonly kind: 'configuration'; readonly model: string; readonly skin: number; readonly bytes: Uint8Array;
     readonly leftOut: readonly LeftOutActivity[];
+    readonly cutNames: readonly CutName[];
     /**
      * Our record as the configuration carries it, read back off the bytes built: what it names the document by, its
      * devices and activities, the FHSDK's version and the record's size. Absent where `BuildSources.record` left it out.
@@ -122,6 +138,7 @@ export type Built =
     readonly kind: 'documents'; readonly model: string; readonly skin: number;
     readonly documents: SyncDocuments; readonly pictures: readonly OwnPicture[];
     readonly leftOut: readonly LeftOutActivity[];
+    readonly cutNames: readonly CutName[];
   };
 
 /**
@@ -208,6 +225,8 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
       documents: family.build(setup, { archive, account: sources.account }) as SyncDocuments,
       pictures: family.buildPictures(setup) as readonly OwnPicture[],
       leftOut,
+      // The Harmony Touch draws its names itself, so nothing of ours cuts one.
+      cutNames: [],
     };
   }
   // Our record, decisions 48 and 52, encoded before anything is built, so a record too large to carry is refused before
@@ -222,8 +241,14 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
       throw error;
     }
   }
-  const bytes = family.fromRecipe!(recipe, skin, { builtAt: sources.builtAt, ...(archive === undefined ? {} : { archive }) });
-  if (record === undefined) return { kind: 'configuration', model: model.name, skin, bytes, leftOut };
+  // The names the family's builders cut short as they draw them, decision 54, collected around the whole build.
+  const built = collectingCutNames(() => family.fromRecipe!(recipe, skin, {
+    builtAt: sources.builtAt,
+    ...(archive === undefined ? {} : { archive }),
+  }));
+  const bytes = built.result;
+  const cutNames = withIds(built.cut, recipe);
+  if (record === undefined) return { kind: 'configuration', model: model.name, skin, bytes, leftOut, cutNames };
   // Written only for a skin whose family lists a firmware build read for it, `recordReadOn`: a model none of whose
   // builds is read gets no record rather than an unchecked one, and is refused as not built unless the caller leaves
   // the record out. Asked after the family's build, so a model the family itself does not build yet, the Harmony 665
@@ -237,9 +262,24 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
     kind: 'configuration', model: model.name, skin,
     bytes: carried,
     leftOut,
+    cutNames,
     // A record of this build's own version, just written, so it reads as one and never as another version's.
     record: ourRecord(parse(carried)) as OurRecord,
   };
+
+}
+
+/**
+ * The cuts a build noted, each with the id the document gives its device or activity, found by its name, as the
+ * builders draw a name and know no id. A name the document gives no id keeps none.
+ */
+function withIds(cut: readonly NotedCut[], recipe: Recipe): CutName[] {
+
+  return cut.map((one) => {
+    const owners = one.owner === 'device' ? recipe.devices : recipe.activities;
+    const id = owners.find((owner) => owner.name === one.name)?.id;
+    return id === undefined ? { ...one } : { ...one, id };
+  });
 
 }
 

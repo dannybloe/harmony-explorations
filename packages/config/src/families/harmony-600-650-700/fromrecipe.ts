@@ -37,7 +37,7 @@ import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS } from './sends.ts';
 import { fourSlotRecipeChoices } from './settings.ts';
 import { inOurLook } from './chrome.ts';
 import { HARD_KEYS } from './devicemode.ts';
-import { cornerLabelRefusal } from './devicescreen.ts';
+import { deviceListLabel } from './devicescreen.ts';
 import { buildEmptyFourSlotConfiguration } from './empty.ts';
 import { fourSlotTemplate } from './menus.ts';
 import { FOUR_SLOT_LAID_OUT_SKINS } from './skins.ts';
@@ -137,12 +137,17 @@ const JUDGED_AT = '2026-01-01T00:00:00';
 
 /**
  * **Why a build of `recipe` refuses a name**, `Family.nameRefusal`: asked of the configuration the build assembles onto,
- * `fourSlotFromRecipe`'s, by the builders' own judgements, a device's name as its device mode label,
- * `cornerLabelRefusal`, and an activity's as its activity menu row's label, `activityRowLabel`, and on its start up
- * screen, `fourSlotStartupRefusal`, after a character our faces do not draw, `undrawnCharactersRefusal`, which needs no
- * configuration. `catalogue` is what the build composes from, which says the letters the configuration is judged on
- * spells, `fourSlotDrawing`. `fourSlotFromRecipe` asks it of every name before anything is assembled,
+ * `fourSlotFromRecipe`'s, by the builders' own drawing, a device's name as its row on a device list, `deviceListLabel`,
+ * and an activity's as its activity menu row's label, `activityRowLabel`, and on its start up screen,
+ * `fourSlotStartupRefusal`, after a character our faces do not draw, `undrawnCharactersRefusal`, which needs no
+ * configuration. **What is refused is a letter, never a width**: each of those places cuts a name too wide for it
+ * short with `..`, and the build reports the cut, so the one refusal a drawing still makes is a letter no font of the
+ * configuration spells. `catalogue` is what the build composes from, which says the letters the configuration is
+ * judged on spells, `fourSlotDrawing`. `fourSlotFromRecipe` asks it of every name before anything is assembled,
  * `drawnNameRefusal`.
+ *
+ * @privateRemarks
+ * Decision 54.
  */
 export function fourSlotNameRefusal(
   recipe: Recipe,
@@ -163,14 +168,16 @@ export function fourSlotNameRefusal(
   // A letter no font of the configuration holds is refused by the speller, which throws where a width is judged: that
   // is the build's own refusal of the name, so it is the answer, the same way the start up title's judgement answers.
   try {
-    if (owner === 'device') return cornerLabelRefusal(on.device, template, name);
+    if (owner === 'device') {
+      deviceListLabel(on.device, template, name);
+      return undefined;
+    }
     // An activity's name is drawn twice: as its activity menu row's label, in the device pages' label font where the
     // page holds no label yet and in the font of the label already there otherwise, which is the same one unless that
     // label needed another to be spelled; and as the title of its start up screen. A second title line with the
     // letters of a row, its own or another activity's, is built, so the other activities' names do not enter the
     // judgement.
-    const row = activityRowLabel(on.device, name, template.labelFont);
-    if (row.refusal !== undefined) return row.refusal;
+    activityRowLabel(on.device, name, template.labelFont);
   } catch (error) {
     if (error instanceof ComposeError) return error.message;
     throw error;

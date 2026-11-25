@@ -1111,6 +1111,15 @@ interface SyncOutcome {
    */
   readonly leftOut?: readonly LeftOutActivity[];
   /**
+   * **The names the build cut short**, each device's or activity's name a place on the remote's screen draws as the
+   * longest start of it that fits with `..` after it, by owner, id, the whole name, the place and the lines drawn. On
+   * every outcome reached after the build, and absent where every name is drawn whole or the sync ended before the
+   * build. Stated on the outcome for the reason `leftOut` is: the document keeps the whole name, so the person sees on
+   * the remote what the document does not say. The build's own result says the same, `Built.cutNames`, and the journal
+   * has a line of each.
+   */
+  readonly cutNames?: readonly CutName[];
+  /**
    * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`,
    * `AdoptedFileKeeper` or `AdoptedDocumentKeeper`, and on no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
    * new configuration whole, `written` or a restart owed or withheld, and the record as it was otherwise. The
@@ -1136,7 +1145,7 @@ still handed the remote's own changes up and committed, so it is `written`.
 or switch, since an application's user has none of them; what an application acts
 on is `result`, `remote`, `phase` and `state`.
 
-Uses [`SyncEnding`](#syncending), [`SyncPhase`](#syncphase), [`SyncState`](#syncstate), [`LeftOutActivity`](config.md#leftoutactivity), [`AdoptionRecord`](remote-adopt.md#adoptionrecord).
+Uses [`SyncEnding`](#syncending), [`SyncPhase`](#syncphase), [`SyncState`](#syncstate), [`LeftOutActivity`](config.md#leftoutactivity), [`CutName`](config.md#cutname), [`AdoptionRecord`](remote-adopt.md#adoptionrecord).
 
 ### `SyncPhase`
 

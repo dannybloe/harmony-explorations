@@ -359,10 +359,11 @@ error, `invalid`, on every model whose family compiles a configuration, the Harm
 name holding an underscore, the separator of a state variable's name, or a control character, and an activity's name
 holding a control character, `deviceNameRefusal` and `activityNameRefusal`. **A name the build would refuse to draw** is listed as an error, `name-not-drawable`, asked of the model's
 family by its builders' own judgement, `Family.nameRefusal`: on the Harmony One a device's name on a device list's row
-and an activity's on its start up title, on the Harmony 600, 650 and 700 a device's as its device mode label and an
-activity's as its activity menu row's label and on its start up screen, where only a title too wide for two lines is
-refused; on all four a name holding a character our faces do not draw is refused first, naming it,
-`undrawnCharactersRefusal`. The build of either family judges every name the same way before anything is composed,
+and an activity's on its start up title, on the Harmony 600, 650 and 700 a device's as its row on a device list and an
+activity's as its activity menu row's label and on its start up screen. **What is refused is a letter, never a
+width**, decision 54: on all four a name holding a character our faces do not draw is refused, naming it,
+`undrawnCharactersRefusal`, and so is one a font of the configuration cannot spell, while a name too wide for a place
+is cut short there by the build, the longest start of it that fits with `..` after it, and reported, `Built.cutNames`. The build of either family judges every name the same way before anything is composed,
 `drawnNameRefusal`, so it refuses in the words the check lists. Judging a name draws it, so through the main
 entry with no fonts supplied the check judges none and says so once, a note, `names-not-judged`. Every other place a family draws a name is not judged yet, and a family stating no
 judgement, the Harmony 300 and 350's and the Harmony Touch's, whose builds were not seen to refuse a name, says
@@ -469,6 +470,16 @@ activity it left out by id, name and `reason`, `switched-off` or `no-device`, in
 and a sync says the same once in its journal right after the build, one line per reason, `left out, switched off:
 activity Watch a Film (a2)` and `left out, with no device: activity Watch a Film (a2)`, and on every outcome after the
 build, `SyncOutcome.leftOut`, present only where one was left out, on the attached paths and the pretend remote alike.
+**A name cut short is said too**, decision 54: `buildFromRecipe` answers `cutNames`, each device's or activity's name
+a place on the remote's screen draws cut short with `..`, by owner, id, the whole name, the place (`device-list-row`,
+`device-page-title`, `help-question`, `activity-menu-row`, `start-up-screen`, `working-screen-title`) and the lines it
+draws, empty where every name is drawn whole, and a sync says the same on every outcome after the build,
+`SyncOutcome.cutNames`, present only where a name was cut, and in its journal, one line per name and place: `cut short,
+device Television (d1) at its device-list-row: Televis..`. On the Harmony 600, 650 and 700 an activity's name is one text on its
+start up screen, its working screen's title and its menu row, cut where any of them cuts it, and on the Harmony One one
+text on its start up screen, its working screen's title and its menu row likewise, since a reader names an activity by
+the text its screens agree on; a device's name is cut in each place by itself, since its name tree keeps it whole.
+The document keeps the whole name, and so does our record in the configuration.
 On a Harmony Touch the favourite channels go to no other activity when the one showing them is left out, decision
 46: no activity is marked, the set builds and passes the checks a sync makes before sending. A set with no activity at
 all made the remote ask for no favourites document, `reference/architectures/harmony-touch/answering-a-sync.md`, "The

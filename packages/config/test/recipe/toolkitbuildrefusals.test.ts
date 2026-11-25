@@ -18,8 +18,9 @@
  * refusals out of the family's answer leaves the build refusing and the check silent, which is what the controls show.
  *
  * **Why each is listed rather than settled by a change**, decision 44: which device goes on a key's short press, which
- * device's channels Watch TV changes, a name too wide to draw and favourite channels on a model whose build writes none
- * are each the person's to choose, so the check lists them and the build refuses them until they do. **The one a change
+ * device's channels Watch TV changes, a name holding a letter our faces do not draw and favourite channels on a model
+ * whose build writes none are each the person's to choose, so the check lists them and the build refuses them until
+ * they do. A name only too wide for its place is not among them: the build cuts it short, decision 54. **The one a change
  * settles itself** is an activity opening on the favourites of a device removed: the removal gives it its default
  * opening screen, as it gives a key that sent the device's commands its default, decision 46, so every removal on the
  * Harmony Touch's document builds; the check lists only such a screen stated otherwise, and notes a document in which
@@ -250,21 +251,23 @@ function secondNamed(name: string): Recipe {
 
 }
 
-// Each name the check passes is a whole build of the test setup, seconds each: a step builds one of them, the widest
-// name a row draws, alone on the title's second line, beside the name one letter wider; the slow tier the other four.
-test('a Harmony 650 activity whose start up title wraps onto an activity menu row\'s letters is passed and built alike, and one too wide for its row is listed and refused alike', () => {
-  // Taken: a name alone on the title's second line, which draws its own row's letters there, WWWWWWWW, as wide as a
+// Each name is a whole build of the test setup, seconds each: a step builds two of them, the widest name a row draws
+// whole, alone on the title's second line, beside the name one letter wider; the slow tier the other four.
+test('a Harmony 650 activity whose start up title wraps onto an activity menu row\'s letters is passed and built alike, and one too wide for its row is passed, built cut short and reported', () => {
+  // Whole: a name alone on the title's second line, which draws its own row's letters there, WWWWWWWW, as wide as a
   // row draws. The menu row points at the start up screen's copy of the letters, so the activities composed after it
-  // pass the check of every start up screen. Refused: a name wider than a row of the activity menu, one W more.
-  for (const [name, refused] of [['WWWWWWWW', false], ['WWWWWWWWW', true]] as const) {
-    const found = verdicts(secondNamed(name));
-    assert.ok(agree(found), `${name}: ${JSON.stringify(found)}`);
-    assert.equal(found.refusal !== undefined, refused, name);
+  // pass the check of every start up screen. Cut: a name wider than a row of the activity menu, one W more, which the
+  // build draws as the longest start of it that fits, on the row and on both of its screens, and reports at all three,
+  // decision 54; the check lists nothing for it.
+  const everywhere = ['start-up-screen', 'working-screen-title', 'activity-menu-row'];
+  for (const [name, places] of [['WWWWWWWW', []], ['WWWWWWWWW', everywhere]] as const) {
+    const document = recipe.open(secondNamed(name));
+    const errors = recipe.check(document).filter((problem) => problem.severity === 'error');
+    assert.deepEqual(errors, [], name);
+    const built = buildFromRecipe(document, { builtAt: BUILT_AT, account: ACCOUNT });
+    assert.deepEqual(built.cutNames.filter((one) => one.name === name).map((one) => one.place), places, name);
+    for (const one of built.cutNames) assert.match(one.drawn.at(-1) ?? '', /^W+\.\.$/, `${name} ${one.place}`);
   }
-
-  withoutNameRefusal('Harmony 650', () => {
-    assert.equal(agree(verdicts(secondNamed('WWWWWWWWW'))), false);
-  });
 });
 
 test('a Harmony 650 activity named Muziekzender, alone on its title\'s second line, or with a last word that is another activity\'s whole name, or whose title\'s second line holds other text or that fits one line, is passed and built alike',
@@ -590,10 +593,11 @@ test('a label of a Harmony One device\'s own page its pads cannot draw, of more 
   }
 });
 
-test('a device\'s name and an activity\'s name the build cannot draw, for a letter our faces do not draw or a width, are listed and refused alike in the same words on the Harmony One and the Harmony 650', () => {
+test('a device\'s name and an activity\'s name the build cannot draw, for a letter our faces do not draw, are listed and refused alike in the same words on the Harmony One and the Harmony 650, and one only too wide is passed and built alike', () => {
   // Before the build judged every name first, it met a device's name, and on the Harmony One an activity's, in
   // whichever builder drew it first, in that builder's words: on the One a device's name lacking a letter in another
-  // font than the one the check named.
+  // font than the one the check named. A name only too wide for a place was refused the same way until decision 54,
+  // and is cut short by the build now, so the check lists nothing for it and the build takes it.
   const long = 'Supercalifragilisticexpialidocious';
   const named = (name: string, owner: 'device' | 'activity', text: string): Recipe => {
     const document = recipe.open(written(name));
@@ -608,10 +612,7 @@ test('a device\'s name and an activity\'s name the build cannot draw, for a lett
         errors: [`the build cannot draw the ${owner} \u0174ow's name: the letters its screens draw hold no '\u0174'`],
         refusal: `the build cannot draw the ${owner} \u0174ow's name: the letters its screens draw hold no '\u0174'`,
       }, `${name} ${owner}`);
-      const wide = verdicts(named(name, owner, long));
-      assert.equal(wide.errors.length, 1, `${name} ${owner} ${JSON.stringify(wide)}`);
-      assert.equal(wide.refusal, wide.errors[0], `${name} ${owner}`);
-      assert.match(wide.refusal ?? '', new RegExp(`^the build cannot draw the ${owner} ${long}'s name: `), `${name} ${owner}`);
+      assert.deepEqual(verdicts(named(name, owner, long)), { errors: [], refusal: undefined }, `${name} ${owner}`);
       // The control on the rule: with the family's judgement of names taken off, the check is silent and the build
       // still refuses, by the same judgement it asks itself.
       withoutNameRefusal(model, () => {

@@ -1080,7 +1080,7 @@ test('a document carrying a Harmony Touch\'s own block of the earlier form never
   assert.equal(recipe.setDevice(plain, 'd1', { name: 'Screen' }).document.devices[0]!.name, 'Screen');
 });
 
-test('check lists a name the build cannot draw, by the family\'s own judgement, for a device and a switched on activity', () => {
+test('check lists a name the build cannot draw, by the family\'s own judgement, for a device and a switched on activity, and no name that is only too wide, which the build cuts short', () => {
   const reference = (name: string): Record<string, unknown> =>
     JSON.parse(readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8')) as Record<string, unknown>;
   const named = (name: string, device: string | undefined, activity: string | undefined) => {
@@ -1089,22 +1089,15 @@ test('check lists a name the build cannot draw, by the family\'s own judgement, 
     if (activity !== undefined) document = recipe.setActivity(document, 'a1', { name: activity }).document;
     return recipe.check(document).filter((one) => one.code === 'name-not-drawable').map((one) => [one.place, one.message]);
   };
-  // The Harmony One: a device's name wider than its device list row, and an activity's "Starting" line wider than the
-  // start up screen. The reasons are the builders' own words, which the build refuses with.
+  // A name too wide for its place is cut short with `..` by the build and reported, decision 54, so the check lists
+  // none: on the Harmony One a device's name wider than its device list row and an activity's "Starting" line wider
+  // than the start up screen; on the Harmony 650 a device's name wider than a corner of 59 pixels and an activity's
+  // wider than its activity menu row of 122.
   const long = 'A'.repeat(20);
-  assert.deepEqual(named('one-test', long, long), [
-    [{ kind: 'device', device: 'd1' }, `the build cannot draw the device ${long}'s name: '${long}' is wider than 101 pixels on its own`],
-    [{ kind: 'activity', activity: 'a1' }, `the build cannot draw the activity ${long}'s name: 'Starting ${long}' is 201 pixels wide and the start up screen 176`],
-  ]);
-  // The control: names the One draws.
+  assert.deepEqual(named('one-test', long, long), []);
   assert.deepEqual(named('one-test', 'Living Room TV', 'Movie Night Extra'), []);
-  // The Harmony 650 judges by its own rules: a device's name is the label of a corner of 59 pixels, which a name the
-  // One draws does not fit, and an activity's is the label of its activity menu row, 122 pixels, which the One's
-  // start up screen takes. A pixel apart: Movie Night Extra is 123 wide.
-  assert.deepEqual(named('h650-test', 'Living Room TV', 'Movie Night Extra'), [
-    [{ kind: 'device', device: 'd1' }, 'the build cannot draw the device Living Room TV\'s name: \'Living Room TV\' is 108 pixels wide and a corner holds 59: give it a shorter label'],
-    [{ kind: 'activity', activity: 'a1' }, 'the build cannot draw the activity Movie Night Extra\'s name: \'Movie Night Extra\' is 123 pixels wide and a row holds 122: give it a shorter label'],
-  ]);
+  assert.deepEqual(named('h650-test', 'Living Room TV', 'Movie Night Extra'), []);
+  assert.deepEqual(named('h650-test', long, long), []);
   assert.deepEqual(named('h650-test', 'TV', 'Netflix and chill'), []);
   // A letter of a Latin letter language our faces draw is spelled into the build's fonts, so a name with one is drawn
   // on both screen families, `drawnLetters`.
@@ -1119,12 +1112,13 @@ test('check lists a name the build cannot draw, by the family\'s own judgement, 
   ];
   assert.deepEqual(named('h650-test', 'Ŵow', 'Ŵow'), lacking);
   assert.deepEqual(named('one-test', 'Ŵow', 'Ŵow'), lacking);
-  // An activity switched off is left out of the build, so its name is not judged.
-  let off = recipe.setActivity(recipe.open(reference('one-test')), 'a1', { name: long }).document;
+  // An activity switched off is left out of the build, so its name is not judged, even for a letter.
+  let off = recipe.setActivity(recipe.open(reference('one-test')), 'a1', { name: 'Ŵow' }).document;
   off = recipe.setActivity(off, 'a1', { enabled: false }).document;
   assert.deepEqual(recipe.check(off).filter((one) => one.code === 'name-not-drawable'), []);
   // The Harmony Touch and the Harmony 350 draw no name the build can refuse, so their families judge none.
   assert.deepEqual(named('h350-test', long, long), []);
+  assert.deepEqual(named('h350-test', 'Ŵow', 'Ŵow'), []);
 });
 
 test('check lists a device name the name grammar refuses on every compiled family, the Harmony 350 that draws no name among them', () => {

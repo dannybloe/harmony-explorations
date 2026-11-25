@@ -297,15 +297,11 @@ export function wrapRows(rows: readonly string[], width: number, widthOf: (line:
 }
 
 /**
- * `word` broken into lines no wider than `width` by `widthOf`, greedily: as many pieces to a line as fit, a piece
- * ending at a space, which the break swallows, or just after a hyphen, which stays at the end of its line. So a
- * device name breaks at its hyphens as well as its spaces: "Now is the Denon AVR-" over "X4800H off?", and never
- * at a slash, "Now is the Philips" over "70FA930/00S off?". Measured on every help question of the eighteen
- * English Harmony One compiles, the "on?", "off?" and input ones alike, section 415: 171 pixels is the widest line
- * drawn and 172 the narrowest a next piece would have made. A piece wider than `width` on its own is refused,
- * since no compile shows how the compiler breaks one.
+ * The pieces `wrapLines` breaks `word` at, each with what separates it from the next: a piece ends at a space, which
+ * the break swallows, or just after a hyphen, which stays with it. A doubled space or hyphen makes a piece of nothing.
  */
-export function wrapLines(word: string, width: number, widthOf: (line: string) => number): string[] {
+function wrapPieces(word: string): { text: string; sep: string }[] {
+
   const pieces: { text: string; sep: string }[] = [];
   let piece = '';
   for (const ch of word) {
@@ -318,6 +314,31 @@ export function wrapLines(word: string, width: number, widthOf: (line: string) =
     } else piece += ch;
   }
   if (piece !== '') pieces.push({ text: piece, sep: '' });
+
+  return pieces;
+
+}
+
+/**
+ * **Whether `word` wraps at `width` with no piece wider than it on its own**: the one width `wrapLines` refuses, so a
+ * name it would refuse for its width alone is told apart from one it refuses for a doubled space, and can be cut short
+ * instead, `longestCut`.
+ */
+export function wrapsWithin(word: string, width: number, widthOf: (line: string) => number): boolean {
+  return wrapPieces(word).every((one) => one.text === '' || widthOf(one.text) <= width);
+}
+
+/**
+ * `word` broken into lines no wider than `width` by `widthOf`, greedily: as many pieces to a line as fit, a piece
+ * ending at a space, which the break swallows, or just after a hyphen, which stays at the end of its line. So a
+ * device name breaks at its hyphens as well as its spaces: "Now is the Denon AVR-" over "X4800H off?", and never
+ * at a slash, "Now is the Philips" over "70FA930/00S off?". Measured on every help question of the eighteen
+ * English Harmony One compiles, the "on?", "off?" and input ones alike, section 415: 171 pixels is the widest line
+ * drawn and 172 the narrowest a next piece would have made. A piece wider than `width` on its own is refused,
+ * since no compile shows how the compiler breaks one.
+ */
+export function wrapLines(word: string, width: number, widthOf: (line: string) => number): string[] {
+  const pieces = wrapPieces(word);
   const lines: string[] = [];
   let line = '';
   let sep = '';

@@ -73,7 +73,8 @@ import { fillTarget } from '../../drawing/pictures.ts';
 import type { PieceTarget } from '../../assembly/statetables.ts';
 import { characterMap, decode } from '../../screens/text.ts';
 import { type BuiltScreen, type ModeRecordsPlace, ScreenRecordError, assertRebuilt, recordReading, withModeRecords } from '../../compose/screenrecords.ts';
-import { type ValueReader, blobReader, textGlyphs } from '../../shared/spelling.ts';
+import { type ValueReader, blobReader, speller, textGlyphs } from '../../shared/spelling.ts';
+import { longestCut, noteCutName } from '../../shared/cutnames.ts';
 import { TOUCH_AREA_LENGTH, touchPages } from '../../container/tables.ts';
 import { deviceVariables } from '../../inventory/inventory.ts';
 import { appendActionLists } from '../../shared/core.ts';
@@ -93,7 +94,7 @@ import {
   ARROWS, type BuiltTemplateScreens, CLICK, ENTER, type Entry, HEADER, LIST, MAP, type Part, type Step, TAG_ENTER,
   TAG_HEADER, TAG_LEAVE, TIMER_CANCEL, TIMER_START, TITLE_AT, type TemplateScreen, type TemplateScreensDescribed,
   type TemplateScreensSpec, buildTemplateScreens, chrome, describeTemplateScreens, font as fontPart, k,
-  joinLines, leftHalf, named, owns, picture, press, rightHalf, templateNumberSlots, wrapped,
+  joinLines, leftHalf, named, owns, picture, press, rightHalf, templateNumberSlots, wrapLines, wrapped, wrapsWithin,
 } from './screentemplate.ts';
 import { ONE_WORDS } from './words.ts';
 
@@ -759,6 +760,37 @@ function firstQuestionPage(c: Container, nothing: number): { container: Containe
   return withHitPage(c, wanted.map(({ area, code }) => [code, { ...area, code, self: 0, address: 0 }] as const));
 }
 
+/**
+ * **A device's name as its help questions draw it**, in `font`, the questions' body font of `c`: whole where both
+ * questions that name it wrap at `QUESTION_WIDTH`, and otherwise the longest start of it with `..` after it that does,
+ * `longestCut`, reported by the build as a cut. The wrap refuses only a piece wider than a line on its own, which no
+ * compile shows broken, so that is the one width a name is cut for here; a name its device list row draws whole has
+ * no such piece, since the row's lines are narrower than a question's.
+ *
+ * @privateRemarks
+ * Decision 54.
+ */
+function helpQuestionName(c: Container, font: number, name: string): string {
+
+  const spell = speller(c);
+  const widthOf = (line: string): number => spell(font, line).width;
+  const fits = (text: string): boolean => [ONE_WORDS.helpIsOff(text), ONE_WORDS.helpNowOff(text)]
+    .every((question) => wrapsWithin(question, QUESTION_WIDTH, widthOf));
+
+  if (fits(name)) return name;
+
+  const cut = longestCut(name, fits) ?? name;
+  noteCutName({
+    owner: 'device',
+    name,
+    place: 'help-question',
+    drawn: wrapLines(ONE_WORDS.helpIsOff(cut), QUESTION_WIDTH, widthOf),
+  });
+
+  return cut;
+
+}
+
 /** A device a composer added, as its help asks about it: `HelpDevice`, and the power off lists it resends. */
 export interface ComposedHelpDevice extends HelpDevice {
   lists: number[];
@@ -827,12 +859,16 @@ export function composedHelpDevice(c: Container, note: ComposedDeviceNote): Comp
  * whatever the description, the numbering or the builder refuses.
  */
 export function withOneHelpChain(start: Container, composed: readonly ComposedDeviceNote[] = []): Container {
-  const added = composed.flatMap((note) => {
-    const one = composedHelpDevice(start, note);
-    return one === undefined ? [] : [one];
-  });
   const layout0 = takeApart(start);
   const d0 = describeOneHelpScreens(start, layout0);
+  // Each device asked about by the name its questions draw: the setup's, cut short where a piece of it is wider than a
+  // question's line on its own, `helpQuestionName`.
+  const added = composed.flatMap((note) => {
+    const one = composedHelpDevice(start, note);
+    if (one === undefined) return [];
+    const name = helpQuestionName(start, d0.spec.fonts.body, one.name);
+    return [{ ...one, name }];
+  });
   if (added.length === 0) return layOutContainer(withOneHelpScreens(layout0, buildOneHelpScreens(start, d0.spec), d0.place)).container;
 
   const asked = new Set(d0.spec.devices.map((one) => one.name));

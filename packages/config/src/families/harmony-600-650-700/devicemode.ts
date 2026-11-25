@@ -22,6 +22,7 @@ import {
 } from '../../drawing/lettering.ts';
 import { type HardKey, oxaniumFacesOf } from '../../compose/devicemode.ts';
 import { FOUR_SLOT_LEFT_X, FOUR_SLOT_RIGHT_END, FOUR_SLOT_LABEL_Y } from './geometry.ts';
+import { longestCut } from '../../shared/cutnames.ts';
 
 // ---------------------------------------------------------------------------------------------------
 // Keys
@@ -310,14 +311,12 @@ export function labelLines(text: string, widthOf: (line: string) => number | und
 
 }
 
-/** The longest prefix of `text` that fits `limit` with `..` after it, in a size. */
+/** The longest prefix of `text` that fits `limit` with `..` after it, in a size: the shared cut, `longestCut`. */
 function cut(sizeOf: LabelSize, text: string, limit: number): string | undefined {
-  for (let n = text.length; n > 0; n -= 1) {
-    const candidate = `${text.slice(0, n)}..`;
+  return longestCut(text, (candidate) => {
     const wide = textWidthIn(sizeOf, candidate);
-    if (wide !== undefined && wide <= limit) return candidate;
-  }
-  return undefined;
+    return wide !== undefined && wide <= limit;
+  });
 }
 
 /**

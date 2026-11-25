@@ -45,6 +45,7 @@ import { isSmoothedSet, measureSet } from '../../drawing/fonttable.ts';
 import type { Container } from '../../container/gspm.ts';
 import { type BytesMemo, memoOverBytes } from '../../container/memo.ts';
 import { ComposeError } from '../../shared/core.ts';
+import { longestCut } from '../../shared/cutnames.ts';
 import { codesFor, textWidth } from '../../shared/spelling.ts';
 import { type CharacterMap, characterMap } from '../../screens/text.ts';
 import { modeRecords } from '../../container/sections.ts';
@@ -69,9 +70,6 @@ export const ONE_PAD_WIDTH = 81;
 
 /** And this high. */
 export const ONE_PAD_HEIGHT = 50;
-
-/** What a cut word ends in. */
-const CUT = '..';
 
 /** One line of a pad's label: its text, the glyph codes that spell it, and where its first glyph goes. */
 export interface OneLabelLine {
@@ -135,10 +133,10 @@ export function oneLabelLines(
     const wide = measure(one.text);
     if (wide > ONE_LABEL_LINE_WIDTH) {
       if (line !== undefined) lines.push(line);
-      let k = one.text.length - 1;
-      while (k > 0 && measure(one.text.slice(0, k) + CUT) > ONE_LABEL_LINE_WIDTH) k -= 1;
-      if (k === 0) throw new ComposeError(`'${label}': no part of '${one.text}' fits a line`);
-      lines.push(one.text.slice(0, k) + CUT);
+      // The longest start of the word that fits a line with `..` after it, the one cut, `longestCut`.
+      const cut = longestCut(one.text, (candidate) => measure(candidate) <= ONE_LABEL_LINE_WIDTH);
+      if (cut === undefined) throw new ComposeError(`'${label}': no part of '${one.text}' fits a line`);
+      lines.push(cut);
       line = undefined;
       cutLast = true;
       continue;

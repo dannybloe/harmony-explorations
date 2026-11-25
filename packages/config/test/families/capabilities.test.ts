@@ -235,8 +235,8 @@ test('the control: the answer follows what a family states, and the gate is told
 
   // A document of a model that builds, asking for a held press, which the build does not choose yet, is refused as not
   // built by another requirement after the gate; the classifier throws it on rather than reading it as "does not build".
-  // The device's name fits a corner, since the build judges every name it draws before it reaches the press, and
-  // `Television`, 71 pixels in the label font, is wider than a corner's 59.
+  // The build judges every name it draws before it reaches the press, for a letter our faces lack; a name too wide for
+  // a corner, `Television` at 71 pixels in the label font against a corner's 59, would be cut short, decision 54.
   const keyed = recipe.open({
     model: { name: 'Harmony 650', skin: 72 },
     devices: [{

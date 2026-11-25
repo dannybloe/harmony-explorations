@@ -67,6 +67,7 @@ import {
 } from '../../compose/screenrecords.ts';
 import { modePages, modeRecords, pageListCopies } from '../../container/sections.ts';
 import { appendActionLists, ComposeError, restamped } from '../../shared/core.ts';
+import { activityRowName, noteCutName } from '../../shared/cutnames.ts';
 import type { ComposeActivityRowOptions, ComposedActivityRow } from '../../shared/menus.ts';
 import { type ValueReader, blobReader, textGlyphs } from '../../shared/spelling.ts';
 import { TOUCH_AREA_LENGTH, touchPages } from '../../container/tables.ts';
@@ -468,6 +469,27 @@ function hitPageNamers(c: Container): Map<number, number> {
 /** A hit page's areas and codes as one string, for telling two pages apart by what they hold. */
 function hitShape(areas: readonly { x: number; width: number; y: number; height: number; code: number }[]): string {
   return areas.map((a) => `${a.x},${a.width},${a.y},${a.height}:${a.code}`).join(' ');
+}
+
+/**
+ * **The name an activity's menu row draws**: the name as the activity's screens draw it where their composer says,
+ * `activityRowName`, reported as cut where it is a start of the name cut short, decision 54. The Harmony One's row
+ * draws it as it is given, since a row is drawn from its place to the screen's edge and nothing of ours measures it.
+ */
+export function oneActivityRowName(name: string, drawnName: string | undefined): string {
+
+  const drawn = activityRowName(name, drawnName);
+  if (drawn !== name) {
+    noteCutName({
+      owner: 'activity',
+      name,
+      place: 'activity-menu-row',
+      drawn: [drawn],
+    });
+  }
+
+  return drawn;
+
 }
 
 /**

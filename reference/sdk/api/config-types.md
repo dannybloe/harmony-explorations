@@ -590,6 +590,13 @@ interface ComposeActivityRowOptions {
    * needs it. The Harmony 600, 650 and 700 draw no icon on a row and ignore it.
    */
   type?: string;
+  /**
+   * **The activity's name as its screens draw it**, `ComposedActivityScreen.drawnName`, which the row draws in place of
+   * the name given: the name itself, or the longest start of it with `..` after it that every place its family draws
+   * the name holds. Without it the row draws the name, cut short only where the row itself cannot hold it. A text
+   * that is neither the name nor a start of it cut short is refused.
+   */
+  drawnName?: string;
 }
 ```
 
@@ -793,6 +800,14 @@ interface ComposedActivityScreen {
    * Logitech's compiles.
    */
   keys?: { scan: number; list: number }[];
+  /**
+   * **The activity's name as the screens just composed draw it**, for its menu row to draw the same: the name, or where
+   * it does not fit every place the family draws an activity's name, its start up screen, its working screen's title
+   * and its menu row, the longest start of it with `..` after it that does. One text for all of them, since a reader
+   * names an activity by the text its menu row and its own screens agree on, `activityNames`. Absent where a family
+   * draws the name in no other place than the row.
+   */
+  drawnName?: string;
 }
 ```
 
@@ -1683,7 +1698,9 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
   readonly recordReadOn?: Readonly<Record<number, readonly string[]>>;
   /**
    * **Why the build from `recipe` refuses a name it draws**, in the builder's own sentence, or undefined where it draws
-   * it: a device's on its row or label, an activity's on its start up screen. Asked by the toolkit's `check`, so a
+   * it: a device's on its row or label, an activity's on its start up screen. **A letter and never a width**: a name
+   * too wide for its place is cut short with `..` by the build, which reports the cut, decision 54, so a judgement
+   * refuses only what cutting cannot settle, a letter no font spells. Asked by the toolkit's `check`, so a
    * document a build refuses for a name is listed before the build, `name-not-drawable`; answered by the family's own
    * judgement on the configuration a build of `recipe` starts from, never by a copy of its rule. `catalogue` is the
    * devices' definitions the build composes from, as `buildRefusals` takes it, since which commands a device's page

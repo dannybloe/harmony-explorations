@@ -53,6 +53,7 @@ import {
 } from '../../container/sections.ts';
 import { activityKeyedMaps } from '../../shared/activities.ts';
 import { appendActionLists, ComposeError, restamped } from '../../shared/core.ts';
+import { longestCut, noteCutName } from '../../shared/cutnames.ts';
 import {
   activityMenuByRows, appendValueMapCase, caseProgram, type ComposeActivityScreenOptions, type ComposedActivityScreen, type ComposeRow,
 } from '../../shared/menus.ts';
@@ -458,18 +459,43 @@ function titleFontAsFarAsKnown(c: Container, choices: OneChoices): number {
 }
 
 /**
- * **Why an activity's name cannot be drawn as its start up title**, "Starting" and the name on one line no wider than
- * the screen, or undefined where it can: the one judgement the builder refuses by and the family's `nameRefusal`
- * answers `check` with. In the font the title is drawn in on `c`, as `c` stands.
+ * **An activity's start up title as the builder draws it**, "Starting" and the name on one line no wider than the
+ * screen: the name whole where it fits, and otherwise the longest start of it that does with `..` after it,
+ * `longestCut`. The name drawn and the whole title, or the whole name where not even its first letter fits, which
+ * `oneStartTitleRefusal` then refuses. In the font the title is drawn in on `c`, as `c` stands. A letter the font
+ * cannot spell is refused by the speller.
+ *
+ * @privateRemarks
+ * Decision 54.
  */
-export function oneStartTitleRefusal(c: Container, label: string, choices: OneChoices = ONE_CHOICES): string | undefined {
+export function oneStartTitle(
+  c: Container,
+  label: string,
+  choices: OneChoices = ONE_CHOICES,
+): { readonly name: string; readonly title: string; readonly width: number } {
+
   const map = characterMap(c);
   if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
   const font = titleFontAsFarAsKnown(c, choices);
   const set = (fontSets(c) ?? [])[font];
   if (set === undefined) throw new ComposeError(`the config does not carry font ${font}`);
-  const title = `${STARTUP_TITLE_WORD} ${label}`;
-  const width = textWidth(c, set, codesFor(map, c, set, title, font));
+
+  const widthOf = (name: string): number => textWidth(c, set, codesFor(map, c, set, `${STARTUP_TITLE_WORD} ${name}`, font));
+  const fits = (name: string): boolean => widthOf(name) <= SCREEN_WIDTH;
+  const name = fits(label) ? label : longestCut(label, fits) ?? label;
+
+  return { name, title: `${STARTUP_TITLE_WORD} ${name}`, width: widthOf(name) };
+
+}
+
+/**
+ * **Why an activity's name cannot be drawn as its start up title**, or undefined where it can, as the builder draws it,
+ * `oneStartTitle`: a name too wide is cut short and is no refusal, so what is left is a letter the font cannot spell,
+ * which the speller throws, and a title too wide where not even the name's first letter fits. The one judgement the
+ * builder refuses by and the family's `nameRefusal` answers `check` with.
+ */
+export function oneStartTitleRefusal(c: Container, label: string, choices: OneChoices = ONE_CHOICES): string | undefined {
+  const { title, width } = oneStartTitle(c, label, choices);
   return width > SCREEN_WIDTH ? `'${title}' is ${width} pixels wide and the start up screen ${SCREEN_WIDTH}` : undefined;
 }
 
@@ -534,20 +560,27 @@ export function buildOneActivityScreens(
   const width = (font: number, codes: readonly number[]): number => textWidth(c, setOf(font), codes);
 
   // The texts, all laid out now, against the fonts as they are: nothing below changes a glyph.
-  const startTitle = spelled(fonts.startTitle, `${STARTUP_TITLE_WORD} ${label}`);
-  const startTitleWidth = width(fonts.startTitle, startTitle);
+  // The activity's name as its screens and its menu row draw it, one text for all of them: the name where "Starting"
+  // and it fit the start up screen, `oneStartTitle`, and it fits the working screen's title from the title's place to
+  // the screen's edge, and otherwise the longest start of it that fits both with `..` after it. One text, since a
+  // reader names an activity by the text its menu row and its own screens agree on, `activityNames`.
   const tooWide = oneStartTitleRefusal(c, label, choices);
   if (tooWide !== undefined) throw new ComposeError(tooWide);
+  const titleRoom = SCREEN_WIDTH - MODE_TITLE_X;
+  const titleFits = (text: string): boolean => width(fonts.title, spelled(fonts.title, text)) <= titleRoom;
+  const bothFit = (text: string): boolean => oneStartTitle(c, text, choices).name === text && titleFits(text);
+  const drawnName = bothFit(label) ? label : longestCut(label, bothFit);
+  if (drawnName === undefined) throw new ComposeError(`no start of '${label}' fits the working screen's title of ${titleRoom} pixels`);
+  const started = oneStartTitle(c, drawnName, choices);
+  const startTitle = spelled(fonts.startTitle, started.title);
+  const startTitleWidth = width(fonts.startTitle, startTitle);
   const startTitleX = Math.floor((SCREEN_WIDTH - startTitleWidth) / 2);
   const startLines = STARTUP_LINES.map(([text, y]) => {
     const codes = spelled(fonts.startLines, text);
     return { codes, x: Math.floor((SCREEN_WIDTH - width(fonts.startLines, codes)) / 2), y };
   });
-  const title = spelled(fonts.title, label);
-  const titleRoom = SCREEN_WIDTH - MODE_TITLE_X;
-  if (width(fonts.title, title) > titleRoom) {
-    throw new ComposeError(`'${label}' is ${width(fonts.title, title)} pixels wide and the working screen's title holds ${titleRoom}`);
-  }
+  // The working screen's title, the name as drawn.
+  const title = spelled(fonts.title, drawnName);
   const devicesWord = spelled(fonts.devices, DEVICES_WORD);
   const devicesX = Math.floor((DEVICES_CENTRE_TWICE - width(fonts.devices, devicesWord)) / 2);
   const perPage = PAD_HITS.length;
@@ -577,6 +610,22 @@ export function buildOneActivityScreens(
   const signals = new Set(signal.map((one) => contentKeyAt(c, one.address)));
   if (signals.size !== 1) throw new ComposeError(`the config holds ${signals.size} pictures of the remote's signal, not one`);
   const signalKey = [...signals][0] as string;
+  // Every refusal of the texts is behind us, so the name cut is the one built, reported at both screens, decision 54;
+  // its menu row's composer reports the row.
+  if (drawnName !== label) {
+    noteCutName({
+      owner: 'activity',
+      name: label,
+      place: 'start-up-screen',
+      drawn: [started.title],
+    });
+    noteCutName({
+      owner: 'activity',
+      name: label,
+      place: 'working-screen-title',
+      drawn: [drawnName],
+    });
+  }
 
   // 1. Our pictures, in the bank: the pad box and the type's icon over the background where it goes. On a Logitech
   // compile the composers run before the background is made a fill, so the background is a picture; on a donor of
@@ -791,6 +840,7 @@ export function buildOneActivityScreens(
     bytes: restamped(current.blob), activity, mode, startupMode, activeList: running, map: keyed.working,
     devicesList: devicesKey, scans: rows.map((_, k) => (PAD_HITS[k % perPage] as { code: number }).code), set,
     keys: [{ scan: SCAN_DEVICES_KEY, list: idle_.scan55 }],
+    drawnName,
   };
 }
 

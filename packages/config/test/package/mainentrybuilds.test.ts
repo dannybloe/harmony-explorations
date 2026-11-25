@@ -122,7 +122,7 @@ test('once a renderer supplies the five, the empty Harmony One builds to its rec
   assert.ok(asked.has('deflate'));
 });
 
-test('a build through the main entry draws a device\'s name: another name builds other bytes, and one too wide is refused as the check reports it', () => {
+test('a build through the main entry draws a device\'s name: another name builds other bytes, and one too wide is cut short and reported, the check listing nothing', () => {
   // Runs after the resources were supplied above.
   const first = builtDigest(buildFromRecipe(oneDevice650(), { builtAt: BUILT_AT }));
   const renamed = builtDigest(buildFromRecipe(oneDevice650('TV'), { builtAt: BUILT_AT }));
@@ -131,12 +131,15 @@ test('a build through the main entry draws a device\'s name: another name builds
   const codes = recipe.check(oneDevice650('TV')).map((one) => one.code);
   assert.ok(!codes.includes('names-not-judged'), codes.join(', '));
   assert.ok(!codes.includes('name-not-drawable'), codes.join(', '));
-  // The control: a name wider than the Harmony 650's corner is refused by the build, in the words the check uses.
+  // A name wider than the Harmony 650's corner, 220 pixels where a corner holds 59, and than its device page's title, is
+  // no refusal: the build draws the longest start of it that fits each with `..` after it and reports both, decision 54,
+  // and the check lists nothing.
   const wide = oneDevice650('A'.repeat(20));
-  const why = recipe.check(wide).filter((one) => one.code === 'name-not-drawable').map((one) => one.message);
-  assert.equal(why.length, 1);
-  const reason = / is 220 pixels wide and a corner holds 59: give it a shorter label$/;
-  assert.match(why[0]!, reason);
-  assert.throws(() => buildFromRecipe(wide, { builtAt: BUILT_AT }), (error: unknown) =>
-    error instanceof Error && !(error instanceof ResourceError) && reason.test(error.message));
+  assert.deepEqual(recipe.check(wide).filter((one) => one.code === 'name-not-drawable'), []);
+  const built = buildFromRecipe(wide, { builtAt: BUILT_AT });
+  assert.deepEqual(built.cutNames.map((one) => [one.name, one.place]), [
+    ['A'.repeat(20), 'device-list-row'],
+    ['A'.repeat(20), 'device-page-title'],
+  ]);
+  for (const one of built.cutNames) assert.match(one.drawn.join(' '), /^A+\.\.$/, one.place);
 });

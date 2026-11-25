@@ -1416,7 +1416,13 @@ function composeSetupActivity(
     ...(key === undefined ? {} : { activityKey: key }),
     ...(stepped ? { steps: stepsOf } : {}),
   });
-  const rowed = parse(composeActivityMenuRow(parse(built.bytes), built.label, built.set, { type: activity.type }).bytes);
+  // The row draws the name as the activity's screens draw it, which is a start of it cut short where the name does not
+  // fit them, decision 54.
+  const rowOptions = {
+    type: activity.type,
+    ...(screen.drawnName === undefined ? {} : { drawnName: screen.drawnName }),
+  };
+  const rowed = parse(composeActivityMenuRow(parse(built.bytes), built.label, built.set, rowOptions).bytes);
   const after = parse(parts.family.activityDeviceList(rowed, built.activity));
   // The rail over the lists the steps went into, the start and the leave list, as a sequence's rail runs over its own:
   // a start too large for the action queue would drop the rest of what it runs, the `writing-a-config` skill.

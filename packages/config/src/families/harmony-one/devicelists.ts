@@ -87,6 +87,7 @@ import {
 import { handlerSets, modePages, modeRecords, modeTable, pageListCopies, taggedList } from '../../container/sections.ts';
 import { startSwitchedOn } from '../../shared/activities.ts';
 import { appendActionLists, ComposeError, restamped } from '../../shared/core.ts';
+import { longestCut, noteCutName } from '../../shared/cutnames.ts';
 import { appendMode } from '../../shared/modes.ts';
 import { deviceListMenus } from '../../shared/menus.ts';
 import { type ValueReader, blobReader, fontThatSpells, speller, textGlyphs } from '../../shared/spelling.ts';
@@ -105,7 +106,7 @@ import {
   ARROWS, CALL, CLICK, ENTER, type Entry, HEADER, LIST, MAP, lightOff,
   type Part, type Step, TAG_ENTER, TAG_HEADER, TAG_LEAVE, TIMER_CANCEL, TIMER_START, TITLE_AT, type TemplateScreen,
   type BuiltTemplateScreens, type TemplateScreensDescribed, type TemplateScreensSpec, buildTemplateScreens, chrome, describeTemplateScreens,
-  font, joinLines, leftHalf, named, owns, picture, press, templateNumberSlots, text, wrapLines, write,
+  font, joinLines, leftHalf, named, owns, picture, press, templateNumberSlots, text, wrapLines, wrapsWithin, write,
 } from './screentemplate.ts';
 import { ONE_WORDS } from './words.ts';
 
@@ -595,10 +596,24 @@ export function deviceListNumbers(shape: DeviceListShape, roles: ReadonlyMap<str
  */
 export const DEVICE_LIST_NAME_WIDTH = 101;
 
-/** A device's name as the lines a list row draws it in, in `font` of `c`: `wrapLines` at `DEVICE_LIST_NAME_WIDTH`. */
+/**
+ * A device's name as the lines a list row draws it in, in `font` of `c`: `wrapLines` at `DEVICE_LIST_NAME_WIDTH`. A
+ * name with a piece wider than a line on its own, which no compile shows broken, is cut short instead: the longest
+ * start of it whose pieces each fit, with `..` after it, `longestCut`, so the lines before the wide piece are drawn
+ * as they would be and the cut piece is the last.
+ *
+ * @privateRemarks
+ * Decision 54.
+ */
 export function deviceListNameLines(c: Container, font: number, name: string): string[] {
+
   const spell = speller(c);
-  return wrapLines(name, DEVICE_LIST_NAME_WIDTH, (line) => spell(font, line).width);
+  const widthOf = (line: string): number => spell(font, line).width;
+  const fits = (text: string): boolean => wrapsWithin(text, DEVICE_LIST_NAME_WIDTH, widthOf);
+  const drawn = fits(name) ? name : longestCut(name, fits) ?? name;
+
+  return wrapLines(drawn, DEVICE_LIST_NAME_WIDTH, widthOf);
+
 }
 
 /**
@@ -932,7 +947,8 @@ function rowFontOf(c: Container, held: ReturnType<typeof describeOneDeviceLists>
 /**
  * **Why a device's name cannot be drawn on a device list's row**, or undefined where it can: broken into lines as
  * `withOneDeviceListRow` breaks it, `deviceListNameLines`, in the row font of `c`'s lists, so the family's
- * `nameRefusal` answers `check` with the builder's own judgement.
+ * `nameRefusal` answers `check` with the builder's own judgement. A name too wide is cut short there and is no
+ * refusal; a doubled space or hyphen, which no compile shows broken, is.
  */
 export function oneDeviceNameRefusal(c: Container, name: string): string | undefined {
   // The lists and their row font depend on the configuration alone, and a check asks this of every device's name on
@@ -988,6 +1004,15 @@ export function withOneDeviceListRow(
   const { plans, roles } = heldPlans(start, held, lists);
   const heldFonts = { ...held.spec.screen.fonts, row: rowFontOf(start, held) };
   const lines = deviceListNameLines(start, heldFonts.row, name);
+  // A name cut short on its row is reported by the build, decision 54: the lines end in `..` where the name does not.
+  if (lines.join(' ').replaceAll(' ', '') !== name.replaceAll(' ', '')) {
+    noteCutName({
+      owner: 'device',
+      name,
+      place: 'device-list-row',
+      drawn: lines,
+    });
+  }
   const firstList = (start.actionLists() ?? []).length;
   let nextList = firstList;
   plans.forEach((plan, s) => {

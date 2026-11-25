@@ -13,7 +13,8 @@ import assert from 'node:assert/strict';
 import '../../src/support/resources.node.ts';
 import { readFileSync } from 'node:fs';
 
-import { buildFromRecipe, ComposeError, NotBuiltError, parse, RecipeError, unstatedChoices } from '../../src/node.ts';
+import { buildFromRecipe, ComposeError, NotBuiltError, parse, recipe, RecipeError, unstatedChoices, type Recipe } from '../../src/node.ts';
+import { characterMap, screenStrings } from '../../src/screens/text.ts';
 import { slow } from '@freeharmony-sdk/lab';
 import { carriedCatalogue } from '../../src/catalogue/carried.ts';
 import { buildTouchDocuments, ourBackground, readTouchDocument } from '../../src/families/harmony-touch/fromnothing.ts';
@@ -279,15 +280,15 @@ test('a build that says no throws ComposeError, the main entry\'s one refusal cl
   const one = reference('one-test');
   (one.activities as { name: string; keys?: unknown }[]).find((activity) => activity.name === 'Muziek')!.keys = [{ key: 'Activities', action: { nothing: true } }];
   assert.match(caught(() => buildFromRecipe(one, { builtAt: BUILT_AT })), /^AssemblyError: .*Activities is no key the Harmony One's maps bind/);
-  // A name the build cannot draw: a device's wider than the Harmony One's device list row, which the build judges
-  // before anything is composed and refuses in the words `check` lists it with, and wider than a corner of a device
-  // page, on the Harmony 650.
-  const longOne = reference('one-test');
-  (longOne.devices as { name: string }[])[0]!.name = 'A'.repeat(20);
-  assert.match(caught(() => buildFromRecipe(longOne, { builtAt: BUILT_AT })), /^ComposeError: the build cannot draw the device A{20}'s name: 'A{20}' is wider than 101 pixels on its own$/);
-  const longFour = reference('h650-test');
-  (longFour.devices as { name: string }[])[0]!.name = 'Living Room TV';
-  assert.match(caught(() => buildFromRecipe(longFour, { builtAt: BUILT_AT })), /'Living Room TV' is \d+ pixels wide and a corner holds 59/);
+  // A name the build cannot draw: a device's holding a letter our faces lack, W with a circumflex, which the build
+  // judges before anything is composed and refuses in the words `check` lists it with, on the Harmony One and the
+  // Harmony 650. A name only too wide is no refusal: the build cuts it short, decision 54, the test below.
+  for (const name of ['one-test', 'h650-test']) {
+    const lacking = recipe.open(reference(name));
+    const renamed = recipe.setDevice(lacking, lacking.devices[0]!.id!, { name: '\u0174ow' }).document;
+    assert.equal(caught(() => buildFromRecipe(renamed, { builtAt: BUILT_AT })),
+      'ComposeError: the build cannot draw the device \u0174ow\'s name: the letters its screens draw hold no \'\u0174\'', name);
+  }
   // The Harmony One's own choices, and the Harmony 600, 650 and 700's, each a choice the family does not make.
   assert.match(caught(() => buildFromRecipe({ ...(empty('Harmony One', 54) as object), choices: { screenLight: 30 } }, { builtAt: BUILT_AT })), /^ComposeError: .*no choice called screenLight/);
   assert.match(caught(() => buildFromRecipe({ ...(empty('Harmony 650', 72) as object), choices: { screenLight: 30 } }, { builtAt: BUILT_AT })), /^ChoiceError: .*no choice called screenLight/);
@@ -301,6 +302,66 @@ test('a build that says no throws ComposeError, the main entry\'s one refusal cl
   // build, so an application tells the three apart by class.
   assert.throws(() => buildFromRecipe({ devices: [], activities: [] }, { builtAt: BUILT_AT }), (error: unknown) => error instanceof RecipeError && !(error instanceof ComposeError));
   assert.ok(!(new NotBuiltError('recipe.setLook', 42) instanceof ComposeError));
+});
+
+test('a name too wide for its place is drawn cut short with two dots and reported where, the document keeping the whole name, on the Harmony 650 and the Harmony One', () => {
+  const reference = (name: string): Record<string, unknown> =>
+    JSON.parse(readFileSync(new URL(`../references/${name}.json`, import.meta.url), 'utf8')) as Record<string, unknown>;
+  const named = (name: string, device: string, activity?: string): Recipe => {
+    let document = recipe.open(reference(name));
+    document = recipe.setDevice(document, document.devices[0]!.id!, { name: device }).document;
+    if (activity !== undefined) document = recipe.setActivity(document, document.activities[0]!.id!, { name: activity }).document;
+    return document;
+  };
+  // What a screen of the configuration draws, every text through its character map.
+  const drawn = (bytes: Uint8Array): string[] => {
+    const c = parse(bytes);
+    return screenStrings(c, characterMap(c)).map((one) => one.text);
+  };
+
+  // The Harmony 650: Television is 71 pixels in the label font, wider than a corner's 59, and a device list's row is one
+  // line in one font, so the row draws the longest start of it that fits, `Televis..`, on the idle list and on every
+  // activity's own list. Its device page's title, which holds 103, draws it whole. The check lists nothing.
+  const television = named('h650-test', 'Television');
+  assert.deepEqual(recipe.check(television).filter((one) => one.severity === 'error'), []);
+  const four = buildFromRecipe(television, { builtAt: BUILT_AT });
+  assert.equal(four.kind, 'configuration');
+  if (four.kind !== 'configuration') return;
+  assert.deepEqual(four.cutNames, [
+    { owner: 'device', id: 'd1', name: 'Television', place: 'device-list-row', drawn: ['Televis..'] },
+  ]);
+  const fourTexts = drawn(four.bytes);
+  assert.ok(fourTexts.includes('Televis..'), 'the row draws the name cut short');
+  assert.ok(fourTexts.includes('Television'), 'the device page\'s title draws it whole');
+  // The document keeps the whole name, and so does our record in the configuration.
+  assert.equal(television.devices[0]!.name, 'Television');
+  assert.equal(four.record?.devices[0]?.name, 'Television');
+
+  // The Harmony One: twenty A's are a device's name wider than its device list row and than a line of its help's
+  // questions, and an activity's name wider than its start up screen with "Starting" before it. The activity's name is
+  // drawn as one text on its start up screen, its working screen's title and its menu row, cut where any of them cuts
+  // it, so a reader still finds the activity by the text its screens agree on.
+  const long = 'A'.repeat(20);
+  const one = buildFromRecipe(named('one-test', long, long), { builtAt: BUILT_AT });
+  assert.equal(one.kind, 'configuration');
+  if (one.kind !== 'configuration') return;
+  const activity = 'A'.repeat(16) + '..';
+  assert.deepEqual(one.cutNames, [
+    { owner: 'device', id: 'd1', name: long, place: 'device-list-row', drawn: ['A'.repeat(10) + '..'] },
+    { owner: 'activity', id: 'a1', name: long, place: 'start-up-screen', drawn: [`Starting ${activity}`] },
+    { owner: 'activity', id: 'a1', name: long, place: 'working-screen-title', drawn: [activity] },
+    { owner: 'activity', id: 'a1', name: long, place: 'activity-menu-row', drawn: [activity] },
+    { owner: 'device', id: 'd1', name: long, place: 'help-question', drawn: ['Is the', 'A'.repeat(18) + '..', 'off?'] },
+  ]);
+  const oneTexts = drawn(one.bytes);
+  for (const text of ['A'.repeat(10) + '..', `Starting ${activity}`, activity, 'A'.repeat(18) + '..']) {
+    assert.ok(oneTexts.includes(text), text);
+  }
+  assert.deepEqual(one.record?.activities.map((each) => each.name).slice(0, 1), [long]);
+
+  // The control: a name that fits every place is drawn whole and reported nowhere, on the reference itself.
+  const fits = buildFromRecipe(recipe.open(reference('h650-test')), { builtAt: BUILT_AT });
+  assert.deepEqual(fits.cutNames, []);
 });
 
 test('what is missing answers in one of two classes on every model: a build not built yet, or a source the caller did not give', () => {

@@ -25,7 +25,7 @@ import { ONE_SENDING, ONE_SENDS } from './sends.ts';
 import { ONE_START } from './start.ts';
 import { withOneComposedBuilders } from './builders.ts';
 import { oneHelpRefusals } from './helpscreens.ts';
-import { withOneActivityMenuRow } from './activitymenu.ts';
+import { oneActivityRowName, withOneActivityMenuRow } from './activitymenu.ts';
 import { withOneActivityDeviceList } from './devicelists.ts';
 import { oneMenuMarkerWriter } from './menus.ts';
 import { oneDrawing, oneFromRecipe, oneLetterJudgement, oneNameRefusal, oneScreenLabelJudgement } from './fromrecipe.ts';
@@ -94,9 +94,13 @@ export const ONE: Family<OneChoices> = {
   menuMarkerWriter: oneMenuMarkerWriter,
   // A row in our pictures, which the activity's type gives, the composed path's, is put on by building the whole menu
   // again, section 419; without a type the copying composer adds one to a menu of Logitech's in its look.
-  composeActivityRow: (c, label, set, menu, marker, options) => (options.type === undefined
-    ? composeOneActivityRow(c, label, set, menu, marker, options)
-    : withOneActivityMenuRow(c, label, set, menu, marker, options)),
+  // The row draws the name as the activity's screens draw it, cut short where they cut it, decision 54.
+  composeActivityRow: (c, label, set, menu, marker, options) => {
+    const drawn = oneActivityRowName(label, options.drawnName);
+    return options.type === undefined
+      ? composeOneActivityRow(c, drawn, set, menu, marker, options)
+      : withOneActivityMenuRow(c, drawn, set, menu, marker, options);
+  },
   composeActivityScreen: composeOneActivityScreen,
   // The Devices item opens a list of the activity's own, every device with those its start switches on first, as on
   // Logitech's compiles, findings section 424, rather than the idle list.

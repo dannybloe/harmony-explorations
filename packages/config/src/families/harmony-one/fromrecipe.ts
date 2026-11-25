@@ -136,7 +136,9 @@ const JUDGED_AT = '2026-01-01T00:00:00';
  * **Why a build of `recipe` refuses a name**, `Family.nameRefusal`: asked of the configuration the build composes onto,
  * `oneFromRecipe`'s, by the builders' own judgements, a device's name on a device list's row, `oneDeviceNameRefusal`,
  * and an activity's on its start up title, `oneStartTitleRefusal`, after a character our faces do not draw,
- * `undrawnCharactersRefusal`, which needs no configuration. `catalogue` is what the build composes from, which says the
+ * `undrawnCharactersRefusal`, which needs no configuration. **A width is never what is refused**: a name too wide for
+ * a place is cut short there with `..` and the build reports it, decision 54, so what a drawing still refuses is a
+ * letter no font of the configuration spells, and on a device list's row a doubled space or hyphen. `catalogue` is what the build composes from, which says the
  * letters the configuration is judged on spells, `oneDrawing`. `oneFromRecipe` asks it of every name before anything is
  * composed, `drawnNameRefusal`.
  */

@@ -76,7 +76,7 @@ import { randomBytes } from 'node:crypto';
 
 import {
   buildFromRecipe, capabilitiesOf, chooseByModel, NoFamilyError, NotBuiltError, recipe, recipeTarget,
-  type BuildSources, type Built, type LeftOutActivity, type LeftOutReason, type Recipe, type RecipeModel,
+  type BuildSources, type Built, type CutName, type LeftOutActivity, type LeftOutReason, type Recipe, type RecipeModel,
 } from '@freeharmony-sdk/config/node';
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import { bytes as byteUtil } from '@freeharmony-sdk/config/internal';
@@ -226,6 +226,18 @@ export interface SyncOutcome {
    * Decision 44; switching an activity off is R92.
    */
   readonly leftOut?: readonly LeftOutActivity[];
+  /**
+   * **The names the build cut short**, each device's or activity's name a place on the remote's screen draws as the
+   * longest start of it that fits with `..` after it, by owner, id, the whole name, the place and the lines drawn. On
+   * every outcome reached after the build, and absent where every name is drawn whole or the sync ended before the
+   * build. Stated on the outcome for the reason `leftOut` is: the document keeps the whole name, so the person sees on
+   * the remote what the document does not say. The build's own result says the same, `Built.cutNames`, and the journal
+   * has a line of each.
+   *
+   * @privateRemarks
+   * Decision 54.
+   */
+  readonly cutNames?: readonly CutName[];
   /**
    * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`,
    * `AdoptedFileKeeper` or `AdoptedDocumentKeeper`, and on no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
@@ -822,6 +834,11 @@ interface Reporter {
    */
   readonly leftOut: (activities: readonly LeftOutActivity[]) => void;
   /**
+   * The names the build cut short, said once in the journal by the build and on every outcome after it, decision 54, in
+   * the one place every path says it, as the activities left out are.
+   */
+  readonly cutNames: (names: readonly CutName[]) => void;
+  /**
    * The adoption record every outcome after this carries, `SyncOutcome.record`: set once a sync through a record has
    * read it, and again once the remote holds a new configuration whole. The one place an outcome gains it, so no way
    * a sync through a record ends goes without it.
@@ -854,11 +871,17 @@ function reporterOf(request: SyncRequest, say: (line: string) => void, log: (lin
   let current: SyncPhase | undefined;
   // The activities the build left out, attached to whatever outcome follows the build.
   let left: readonly LeftOutActivity[] = [];
+  // The names the build cut short, attached the same way.
+  let cut: readonly CutName[] = [];
   // The adoption record to keep, attached to whatever outcome follows the moment it was set.
   let kept: AdoptionRecord | undefined;
   const end = (given: SyncOutcome): SyncOutcome => {
     const withLeft: SyncOutcome = left.length === 0 ? given : { ...given, leftOut: left.map((one) => ({ ...one })) };
-    const outcome: SyncOutcome = kept === undefined ? withLeft : { ...withLeft, record: kept };
+    const withCut: SyncOutcome = cut.length === 0 ? withLeft : {
+      ...withLeft,
+      cutNames: cut.map((one) => ({ ...one, drawn: [...one.drawn] })),
+    };
+    const outcome: SyncOutcome = kept === undefined ? withCut : { ...withCut, record: kept };
     say(`${outcome.result}${outcome.phase === undefined ? '' : ` in ${outcome.phase}`}, the remote ${outcome.remote}`
       + `${outcome.state === undefined ? '' : `, ${outcome.state}`}${outcome.message === undefined ? '' : `: ${outcome.message}`}`);
     emit({ kind: 'outcome', outcome });
@@ -890,6 +913,14 @@ function reporterOf(request: SyncRequest, say: (line: string) => void, log: (lin
       for (const [reason, words] of LEFT_OUT_WORDS) {
         const these = activities.filter((one) => one.reason === reason);
         if (these.length > 0) say(`left out, ${words}: ${these.map((one) => `activity ${one.name}${one.id === undefined ? '' : ` (${one.id})`}`).join(', ')}`);
+      }
+    },
+    cutNames: (names) => {
+      cut = names;
+      // One line per name and place, in the order the build drew them.
+      for (const one of names) {
+        say(`cut short, ${one.owner} ${one.name}${one.id === undefined ? '' : ` (${one.id})`} at its ${one.place}: `
+          + `${one.drawn.join(' ')}`);
       }
     },
     record: (record) => {
@@ -1000,8 +1031,10 @@ function checkAndBuild(
     // Every refusal of a build is the document's or the sources', and nothing has touched the remote.
     return { outcome: r.refused(said(error)) };
   }
-  // The activities the build left out, switched off or with no device: said here, once, for every path.
+  // The activities the build left out, switched off or with no device, and the names it cut short: said here, once, for
+  // every path.
   r.leftOut(built.leftOut);
+  r.cutNames(built.cutNames);
   return { built };
 }
 

@@ -694,9 +694,17 @@ test('a device the donor lacks is composed from the catalogue with an activity o
   // its definition states and the recipe does not.
   const ninth = { ...setup, devices: [...setup.devices, { name: 'Pana 2', device: 'Panasonic/TX-P42GT30E' }] };
   assert.throws(() => assembleSetup(ninth, { donor: require_('h650_start_config'), ...composing() }), /this model holds 8/);
-  // A label the corner cannot hold is the composer's refusal, named with the device.
+  // A name the corner cannot hold is cut short on the device's row rather than refused, decision 54: Plasma 2, 61
+  // pixels, is drawn as the longest start of it a corner of 59 holds with `..` after it, and the name tree keeps it
+  // whole. In our letters, which draw every character; Logitech's label font on this compile holds only the glyphs its
+  // own texts drew and no full stop, so there the cut cannot be drawn and the composer says why.
   const wide = { ...setup, devices: [...start.devices, { name: 'Plasma 2', device: 'Panasonic/TX-P42GT30E' }],
     activities: start.activities };
   assert.throws(() => assembleSetup(wide, { donor: require_('h650_start_config'), ...composing() }),
-    /composing Plasma 2: 'Plasma 2' is 61 pixels wide and a corner holds 59/);
+    /composing Plasma 2: font \d+ has no glyph for '\.', so it cannot be drawn/);
+  const cut = assembleSetup({ ...wide, choices: { letters: 'oxanium' } }, { donor: require_('h650_start_config'), ...composing() });
+  assert.ok(devices(cut.container).some((one) => one.name?.replaceAll('_', ' ') === 'Plasma 2'));
+  const texts = screenStrings(cut.container).map((one) => one.text);
+  assert.deepEqual(texts.filter((text) => text.startsWith('Plasma') && text.endsWith('..')).slice(0, 1), ['Plasma..']);
+  assert.ok(texts.includes('Plasma 2'), 'its device page\'s title, which holds it, draws it whole');
 });

@@ -35,6 +35,8 @@
  * adjust one, each adjustment counted: a name the build cannot draw or that two devices share is replaced by a short
  * one, a device the build cannot switch is taken out, and the activities' screens are left to the build where the
  * check lists an activity's screen. A document that still does not build is counted by the build's refusal, its class the same way.
+ * A name only too wide for its place is no longer among what the check lists: the build cuts it short with `..`,
+ * decision 54, and every name a build cut is counted by whose it is and where, from the build's own report.
  *
  * **What is held side by side**, `behaviourOf` and `deviceModeOf` in `takeoverbehaviour.ts`, the reading
  * `takeoverkept.test.ts` holds its four compiles by: per activity what its start switches on, off and to which input,
@@ -428,6 +430,8 @@ interface Totals {
   refused: Tally;
   listed: Tally;
   adjusted: Tally;
+  /** The names the build cut short with `..`, decision 54, by whose name and the place it was cut in. */
+  cut: Tally;
   differences: Tally;
   /** What counted as equal although its record was stored in other words, the same durations sent. */
   reworded: Tally;
@@ -470,6 +474,7 @@ const zero = (): Totals => ({
   refused: new Tally(),
   listed: new Tally(),
   adjusted: new Tally(),
+  cut: new Tally(),
   differences: new Tally(),
   reworded: new Tally(),
   received: new Tally(),
@@ -987,6 +992,7 @@ function measure(member: Member, takeover: Takeover, choices: readonly TakeoverD
     const built = buildFromRecipe(document, { builtAt: BUILT_AT });
     if (built.kind !== 'configuration') throw new Error(`a build of ${built.kind}`);
     bytes = built.bytes;
+    for (const one of built.cutNames) totals.cut.add(`${one.owner} name: ${one.place}`, where);
   } catch (error) {
     totals.refused.add(`the build: ${(error as Error).constructor.name}: ${classOf((error as Error).message, namesOf(takeover, document))}`, where);
     return;
@@ -1045,6 +1051,7 @@ function report(totals: Totals, indent: string): void {
   section('not built, by why:', totals.refused);
   section('what the check listed as taken over, by class (configurations):', totals.listed);
   section('adjusted before the build, by what (times):', totals.adjusted);
+  section('cut short with two dots by the build, by whose name and where (times):', totals.cut);
   section('counted equal, the same durations stored in other words, by what:', totals.reworded);
   section('counted equal, the same characters drawn with the lines broken at other places, by what:', totals.rebroken);
   section(`counted equal, received alike: one family and number, each duration of the first frame within ${RECEIVER_TOLERANCE.duration * 100}% and the carrier within ${RECEIVER_TOLERANCE.carrier * 100}%, by what and what still differs:`, totals.received);

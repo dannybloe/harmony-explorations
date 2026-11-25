@@ -39,10 +39,11 @@ import { arch14Starts, type Arch14Starts } from './start.ts';
 import { ACTION_TABLE_SLOT, ComposeError, restamped } from '../../shared/core.ts';
 import { appendTableEntries } from '../../shared/infrared.ts';
 import {
-  appendValueMapCase, caseProgram, type ComposeActivityRowOptions, type ComposeActivityScreenOptions, type ComposedActivityRow,
-  type ComposedActivityScreen, type ComposeRow,
+  activityMenus, appendValueMapCase, caseProgram, type ComposeActivityRowOptions, type ComposeActivityScreenOptions,
+  type ComposedActivityRow, type ComposedActivityScreen, type ComposeRow,
 } from '../../shared/menus.ts';
 import { codesFor, fontThatSpells, textWidth } from '../../shared/spelling.ts';
+import { activityRowName, longestCut, noteCutName } from '../../shared/cutnames.ts';
 import { stateVariableName } from '../../assembly/statetables.ts';
 import { characterMap, screenStrings } from '../../screens/text.ts';
 import { type ValueMap, valueMaps } from '../../container/valuemap.ts';
@@ -197,22 +198,19 @@ export function composeFourSlotActivityRow(
       + `of one activity draws in ${menuChrome.look}`);
   }
 
-  // The label's font: the one in effect at the closing bar of the page being grown, which is its
-  // existing label's, unless that font cannot spell the name. **One font per page** is the compiler's
-  // rule, 5 of 5 full pages on the four arch 14 configurations drawing both labels in one, and the
-  // Harmony 700's last page is why it is read off that page and not the first: its lone label is in a
-  // smaller font than the menu's others, section 289. Spelled before anything moves.
-  const lastProgram = screenProgram(c, page.program) ?? [];
-  const bar = lastProgram.findLastIndex((one) => one.opcode === SCREEN_DRAW_IMAGE_AT);
-  // A page with no label has only its title's font in effect there, so the first label takes the device
-  // pages' label font, the first set of the largest label size: the font of 87 of the 99 labelled activity
-  // menu pages on the Harmony 600, 650 and 700 files in the lab; 3 of the rest are long labels a size
-  // smaller and 9 one file of ours. Section 379.
-  const preferred = layout.used === 0 ? fourSlotTemplate(c, undefined).labelFont
-    : lastProgram.slice(0, bar < 0 ? 0 : bar).findLast((one) => one.opcode === SCREEN_SELECT_FONT)?.operands[0];
-  if (preferred === undefined) throw new ComposeError("the activity menu's last page selects no label font");
-  const { font, codes, refusal } = activityRowLabel(c, label, preferred);
-  if (refusal !== undefined) throw new ComposeError(refusal);
+  // The label's font, `activityRowFont`, spelled before anything moves.
+  const preferred = activityRowFont(c, menu);
+  // The activity's name as its screens draw it where the composer of those says, and otherwise the name; whole where a
+  // row holds it, and otherwise cut short with `..`, which the build reports, decision 54.
+  const { font, codes, text } = activityRowLabel(c, activityRowName(label, options.drawnName), preferred);
+  if (text !== label) {
+    noteCutName({
+      owner: 'activity',
+      name: label,
+      place: 'activity-menu-row',
+      drawn: [text],
+    });
+  }
 
   // 1. The row lists: select the entry, write 0 into the marker. One per button on the page and one
   // per button on its copy, identical, below base slot 10's table with their pointers appended. A new
@@ -614,24 +612,61 @@ function ourActivityScreenChrome(c: Container): ActivityScreenChrome {
 }
 
 /**
+ * **The font an activity menu row's label is drawn in first**, before `activityRowLabel` passes to another where that
+ * one cannot spell the name: the one in effect at the closing bar of the menu's last page, which is its existing
+ * label's. **One font per page** is the compiler's rule, 5 of 5 full pages on the four arch 14 configurations drawing
+ * both labels in one, and the Harmony 700's last page is why it is read off that page and not the first: its lone
+ * label is in a smaller font than the menu's others, section 289. A page with no label has only its title's font in
+ * effect there, so the first label takes the device pages' label font, the first set of the largest label size: the
+ * font of 87 of the 99 labelled activity menu pages on the Harmony 600, 650 and 700 files in the lab; 3 of the rest are
+ * long labels a size smaller and 9 one file of ours, section 379. Asked by the row's composer and by the activity
+ * screen's, which cuts the name for the row too, `fourSlotActivityName`.
+ */
+export function activityRowFont(c: Container, menu: number): number {
+
+  const page = modeRecords(c)?.[menu]?.pages.at(-1);
+  if (page === undefined) throw new ComposeError('the activity menu has no page');
+  const read = menuLayout(c, taggedList(c, page.list)?.entries ?? []);
+  const lastProgram = screenProgram(c, page.program) ?? [];
+  const bar = lastProgram.findLastIndex((one) => one.opcode === SCREEN_DRAW_IMAGE_AT);
+  const preferred = read === undefined || read.used === 0 ? fourSlotTemplate(c, undefined).labelFont
+    : lastProgram.slice(0, bar < 0 ? 0 : bar).findLast((one) => one.opcode === SCREEN_SELECT_FONT)?.operands[0];
+  if (preferred === undefined) throw new ComposeError("the activity menu's last page selects no label font");
+
+  return preferred;
+
+}
+
+/**
  * **An activity's name as its activity menu row's label**: the font it is drawn in, the first that spells it from
- * `preferred`, its codes, and why it cannot be drawn where it is wider than a row. The composer's own conservative
- * limit, the width a corner layout's labels span, 3 to 125. The compiler draws a name too wide for the label font whole
- * in a smaller font, and a centred label reaches 128 on one two row device list, section 289; this refuses instead.
- * The activity menu's builder draws by it, and the family's `nameRefusal` answers `check` with it.
+ * `preferred`, the text drawn and its codes. Whole where it fits a row, and otherwise the longest start of it that
+ * does with `..` after it, `longestCut`. A row's width is the composer's own conservative limit, the width a corner
+ * layout's labels span, 3 to 125. The compiler draws a name too wide for the label font whole in a smaller font, and a
+ * centred label reaches 128 on one two row device list, section 289; this cuts instead. A letter no font spells is
+ * refused by `fontThatSpells`, the one refusal left here. The activity menu's builder draws by it, and the family's
+ * `nameRefusal` answers `check` with it.
+ *
+ * @privateRemarks
+ * Decision 54.
  */
 export function activityRowLabel(c: Container, label: string, preferred: number): {
-  readonly font: number; readonly codes: number[]; readonly refusal: string | undefined;
+  readonly font: number; readonly codes: number[]; readonly text: string;
 } {
+
   const map = characterMap(c);
   if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
   const font = fontThatSpells(c, map, label, preferred);
   const fontSet = (fontSets(c) ?? [])[font];
   if (fontSet === undefined) throw new ComposeError(`the config does not carry font ${font}`);
-  const codes = codesFor(map, c, fontSet, label, font);
-  const wide = textWidth(c, fontSet, codes);
+
   const room = FOUR_SLOT_RIGHT_END - FOUR_SLOT_LEFT_X;
-  return { font, codes, refusal: wide > room ? `'${label}' is ${wide} pixels wide and a row holds ${room}: give it a shorter label` : undefined };
+  const spell = (text: string): number[] => codesFor(map, c, fontSet, text, font);
+  const fits = (text: string): boolean => textWidth(c, fontSet, spell(text)) <= room;
+  const text = fits(label) ? label : longestCut(label, fits);
+  if (text === undefined) throw new ComposeError(`no start of '${label}' fits a row of ${room} pixels`);
+
+  return { font, codes: spell(text), text };
+
 }
 
 /**
@@ -659,15 +694,126 @@ function ourStartupLook(c: Container): { readonly picture: number; readonly font
 /**
  * A start up screen built, as parts: the picture, the font, the title "Starting" and `label` broken
  * greedily at `STARTUP_TITLE_MAX` onto at most two lines at y 5 and 19, each centred, then the three
- * fixed lines, each centred, and the end. A title that does not fit two lines is refused.
+ * fixed lines, each centred, and the end. A name too long for the two lines is cut short, `startupTitleName`.
  */
 function startupParts(c: Container, chrome: ActivityScreenChrome, label: string): MenuPart[] {
-  return fixedLineScreenParts(c, chrome.startupPicture, chrome.startupFont, FOUR_SLOT_WORDS.startupTitle(label));
+  const { name } = startupTitleName(c, chrome.startupFont, label);
+  return fixedLineScreenParts(c, chrome.startupPicture, chrome.startupFont, FOUR_SLOT_WORDS.startupTitle(name));
+}
+
+/**
+ * **An activity's name as its start up screen's title draws it**, in `font`, and the title's lines: whole where
+ * "Starting" and the name break onto the screen's two lines, `startupTitleLines`, and otherwise the longest start of
+ * the name that does with `..` after it, `longestCut`. Where not even that fits, the whole name and no lines, which
+ * `fixedLineScreenParts` then refuses. A letter the font cannot spell is refused by the speller, which is what the
+ * family's `nameRefusal` answers `check` with.
+ *
+ * @privateRemarks
+ * Decision 54.
+ */
+export function startupTitleName(
+  c: Container,
+  font: number,
+  label: string,
+): { readonly name: string; readonly lines: readonly string[] | undefined } {
+
+  const map = characterMap(c);
+  const set = (fontSets(c) ?? [])[font];
+  if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
+  if (set === undefined) throw new ComposeError(`the config does not carry font ${font}`);
+
+  const widthOf = (text: string): number => textWidth(c, set, codesFor(map, c, set, text, font));
+  const linesOf = (name: string): string[] | undefined => startupTitleLines(FOUR_SLOT_WORDS.startupTitle(name), widthOf);
+  const fits = (name: string): boolean => linesOf(name) !== undefined;
+  const name = fits(label) ? label : longestCut(label, fits) ?? label;
+
+  return { name, lines: linesOf(name) };
+
+}
+
+/** What `fourSlotActivityName` judges a name by: the screens' chrome, the device pages' template and the page count. */
+interface ActivityNamePlaces {
+  /** The activity's name, as the document holds it. */
+  readonly label: string;
+  /** The activity screens' chrome, whose start up font the start up title is drawn in. */
+  readonly chrome: ActivityScreenChrome;
+  /** The device pages' template, whose title font the working screen's title is drawn in. */
+  readonly template: FourSlotTemplate;
+  /** How many pages the working screen has: with more than one, the title stops short of the page counter. */
+  readonly pageCount: number;
+}
+
+/**
+ * **An activity's name as the Harmony 600, 650 and 700 draw it**, one text on its start up screen, its working screen's
+ * title and its activity menu row: the name where it fits all three as the builders lay each out, and otherwise the
+ * longest start of it with `..` after it that does, `longestCut`. Where not even a first letter does, the name, which
+ * the builder then refuses.
+ *
+ * **One text and not each place its own longest start**: the three are how a reader names an activity, the menu row's
+ * label being the name its own screens say, `activityNames`, and the check of every start up screen builds it from the
+ * working screen's title, `checkActivityScreens`, so a name drawn otherwise in each would read back as no name. So a
+ * name too wide for the row is drawn cut on its start up screen too, though that screen's two lines would hold it.
+ * The row is judged in the font `activityRowFont` gives, which is the one its composer draws in.
+ *
+ * @privateRemarks
+ * Decision 54.
+ */
+function fourSlotActivityName(c: Container, places: ActivityNamePlaces): string {
+
+  const {
+    label,
+    chrome,
+    template,
+    pageCount,
+  } = places;
+
+  const map = characterMap(c);
+  const titleSet = (fontSets(c) ?? [])[template.titleFont];
+  const startSet = (fontSets(c) ?? [])[chrome.startupFont];
+  if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
+  if (titleSet === undefined) throw new ComposeError(`the config does not carry font ${template.titleFont}`);
+  if (startSet === undefined) throw new ComposeError(`the config does not carry font ${chrome.startupFont}`);
+
+  // The working screen's title stops short of the page counter on a screen of several pages, and of the edge otherwise.
+  const titleRoom = (pageCount > 1 ? fourSlotCounterX(c)[0] : FOUR_SLOT_SCREEN_WIDTH) - FOUR_SLOT_TITLE_XY[0];
+  const titleFits = (name: string): boolean =>
+    textWidth(c, titleSet, codesFor(map, c, titleSet, name, template.titleFont)) <= titleRoom;
+  // The start up screen's "Starting" and the name, on its two lines.
+  const startWidth = (text: string): number => textWidth(c, startSet, codesFor(map, c, startSet, text, chrome.startupFont));
+  const startFits = (name: string): boolean => startupTitleLines(FOUR_SLOT_WORDS.startupTitle(name), startWidth) !== undefined;
+  // The menu row, where the configuration has an activity menu, judged as its composer draws it.
+  const menu = activityMenus(c).menu;
+  const rowFont = menu === undefined ? undefined : activityRowFont(c, menu);
+  const rowFits = (name: string): boolean => rowFont === undefined || activityRowLabel(c, name, rowFont).text === name;
+
+  const fits = (name: string): boolean => rowFits(name) && titleFits(name) && startFits(name);
+
+  return fits(label) ? label : longestCut(label, fits) ?? label;
+
+}
+
+/**
+ * **A start up screen's title broken onto its lines**: greedily at the spaces, as many words to a line as stay within
+ * `STARTUP_TITLE_MAX` by `widthOf`, or undefined where that takes more than two lines or leaves a line wider. The one
+ * break of the builder, `fixedLineScreenParts`, and of the cut of a name too long for it, `startupTitleName`.
+ */
+function startupTitleLines(title: string, widthOf: (text: string) => number): string[] | undefined {
+
+  const lines: string[] = [];
+  for (const word of title.split(' ')) {
+    const last = lines.at(-1);
+    if (last !== undefined && widthOf(`${last} ${word}`) <= STARTUP_TITLE_MAX) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+
+  return lines.length > 2 || lines.some((line) => widthOf(line) > STARTUP_TITLE_MAX) ? undefined : lines;
+
 }
 
 /**
  * **Why an activity's name cannot be drawn on its start up screen**, or undefined where it can: the screen laid out as
- * the builder lays it out, `startupParts`, its refusal the answer, which is a title too wide for two lines. A second
+ * the builder lays it out, `startupParts`, its refusal the answer, which is a letter its font cannot spell, since a
+ * name too long for the title's two lines is cut short, `startupTitleName`. A second
  * line drawing the same letters as a row of the activity menu, its own name or another activity's, is built, the row
  * pointing at the start up screen's copy, so it is no refusal. The family's `nameRefusal` answers `check` with it.
  */
@@ -677,11 +823,12 @@ export function fourSlotStartupRefusal(c: Container, label: string): string | un
     // On a configuration of ours the picture and the font alone, which an empty one holds with no device page yet; on
     // one of Logitech's the chrome the builder reads.
     const startup = inOurLook(c) ? ourStartupLook(c) : activityScreenChrome(c);
+    const font = 'font' in startup ? startup.font : startup.startupFont;
     fixedLineScreenParts(
       c,
       'picture' in startup ? startup.picture : startup.startupPicture,
-      'font' in startup ? startup.font : startup.startupFont,
-      FOUR_SLOT_WORDS.startupTitle(label),
+      font,
+      FOUR_SLOT_WORDS.startupTitle(startupTitleName(c, font, label).name),
     );
 
     return undefined;
@@ -762,13 +909,8 @@ export function fixedLineScreenParts(c: Container, picture: number, font: number
   }
   const codesOf = (text: string): number[] => codesFor(map, c, set, text, font);
   const widthOf = (text: string): number => textWidth(c, set, codesOf(text));
-  const lines: string[] = [];
-  for (const word of title.split(' ')) {
-    const last = lines.at(-1);
-    if (last !== undefined && widthOf(`${last} ${word}`) <= STARTUP_TITLE_MAX) lines[lines.length - 1] = `${last} ${word}`;
-    else lines.push(word);
-  }
-  if (lines.length > 2 || lines.some((line) => widthOf(line) > STARTUP_TITLE_MAX)) {
+  const lines = startupTitleLines(title, widthOf);
+  if (lines === undefined) {
     throw new ComposeError(`'${title}' does not fit a start up screen's two lines of `
       + `${STARTUP_TITLE_MAX} pixels: give the activity a shorter label`);
   }
@@ -953,19 +1095,29 @@ export function composeFourSlotActivityScreen(
     if (set === undefined) throw new ComposeError(`the config does not carry font ${font}`);
     return set;
   };
-  // The start up screen, built here once so that a title too wide is refused before anything moves. A second line
-  // with the letters of a menu row is built: the row points at the start up screen's copy, `labelHomeAbove`.
-  startupParts(c, chrome, label);
-
-  // The working screen's text, refused before anything moves.
   const perPage = FOUR_SLOT_ITEMS.length;
   const pageCount = Math.max(1, Math.ceil(rows.length / perPage));
   if (pageCount > 9) throw new ComposeError('a page counter of two digits is not composed');
-  const titleCodes = codesFor(charMap, c, setOf(device.titleFont), label, device.titleFont);
-  const titleWidth = textWidth(c, setOf(device.titleFont), titleCodes);
+  // The activity's name as its screens and its menu row draw it, one text for all three, cut short where the name does
+  // not fit one of them, `fourSlotActivityName`.
+  const drawnName = fourSlotActivityName(c, {
+    label,
+    chrome,
+    template: device,
+    pageCount,
+  });
+  // The start up screen, built here once so that a title too wide is refused before anything moves. A second line
+  // with the letters of a menu row is built: the row points at the start up screen's copy, `labelHomeAbove`.
+  startupParts(c, chrome, drawnName);
+  const startupTitle = startupTitleName(c, chrome.startupFont, drawnName);
+
+  // The working screen's title, the name as drawn, which stops short of the page counter, or of the screen's edge on a
+  // screen of one page.
   const titleRoom = (pageCount > 1 ? fourSlotCounterX(c)[0] : FOUR_SLOT_SCREEN_WIDTH) - FOUR_SLOT_TITLE_XY[0];
+  const titleCodes = codesFor(charMap, c, setOf(device.titleFont), drawnName, device.titleFont);
+  const titleWidth = textWidth(c, setOf(device.titleFont), titleCodes);
   if (titleWidth > titleRoom) {
-    throw new ComposeError(`'${label}' is ${titleWidth} pixels wide and the working screen's title holds ${titleRoom}`);
+    throw new ComposeError(`'${drawnName}' is ${titleWidth} pixels wide and the working screen's title holds ${titleRoom}`);
   }
   // Each label broken the way the compiler breaks a corner label, section 323: one line or two.
   // A label too wide for its corner goes down a size or is refused, `FourSlotChoices.labelTooWide`.
@@ -987,6 +1139,22 @@ export function composeFourSlotActivityScreen(
     throw new ComposeError(`the configuration holds no working screen background of ${chrome.look} for a page of `
       + `${needs.has(false) && chrome.working.single === undefined ? 'one command or none' : 'several commands'}`);
   }
+  // Every refusal of the texts is behind us, so the name cut is the one built, reported at both screens, decision 54;
+  // its menu row's composer reports the row.
+  if (drawnName !== label) {
+    noteCutName({
+      owner: 'activity',
+      name: label,
+      place: 'start-up-screen',
+      drawn: startupTitle.lines ?? [],
+    });
+    noteCutName({
+      owner: 'activity',
+      name: label,
+      place: 'working-screen-title',
+      drawn: [drawnName],
+    });
+  }
 
   const table = modeTable(c);
   if (table === undefined) throw new ComposeError('base slot 6 states no table');
@@ -1000,7 +1168,7 @@ export function composeFourSlotActivityScreen(
   // text pointing at the compiler's one inline copy of it where the configuration holds one.
   const startupPointed: ReadonlySet<string> = new Set(['title', 'fixed']);
   let current = appendMode(c, startupMode, chrome.startupKeyMap, [fourSlotPageList([])], (now) => {
-    const parts = startupParts(now, activityScreenChrome(now), label);
+    const parts = startupParts(now, activityScreenChrome(now), drawnName);
     const homes = inlineHomes(now);
     return [{
       length: menuPageBytes(parts, homes, startupPointed, (address) => address).length,
@@ -1042,6 +1210,6 @@ export function composeFourSlotActivityScreen(
   return {
     bytes: restamped(current.blob), activity, mode, startupMode, map: maps.working, scans: [],
     startVariable: starts.startVariable, flagVariable: starts.flagVariable, set,
-    maps: keyed, pages: pageCount,
+    maps: keyed, pages: pageCount, drawnName,
   };
 }

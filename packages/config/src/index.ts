@@ -117,7 +117,15 @@ export type { ScreenColourKey, ScreenEntryLook } from './recipe/recipe.ts';
 // **The one build an application makes**: a recipe in, the configuration or the documents a remote is sent out,
 // the family chosen by the recipe's model.
 export { buildFromRecipe, builtDigest, unstatedChoices } from './families/fromrecipe.ts';
-export type { BuildSources, Built, LeftOutActivity, LeftOutReason, TouchAccount } from './families/fromrecipe.ts';
+export type {
+  BuildSources,
+  Built,
+  CutName,
+  CutNamePlace,
+  LeftOutActivity,
+  LeftOutReason,
+  TouchAccount,
+} from './families/fromrecipe.ts';
 // Our record: what a configuration we built says about itself, the document it was built from by its id and its
 // checksum among it, read back off a configuration as `ourRecord(parse(bytes))`; undefined on one that carries none.
 // `matchRecord` holds a document an application keeps against it.

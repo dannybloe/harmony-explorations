@@ -398,6 +398,7 @@ type Built =
   | {
     readonly kind: 'configuration'; readonly model: string; readonly skin: number; readonly bytes: Uint8Array;
     readonly leftOut: readonly LeftOutActivity[];
+    readonly cutNames: readonly CutName[];
     /**
      * Our record as the configuration carries it, read back off the bytes built: what it names the document by, its
      * devices and activities, the FHSDK's version and the record's size. Absent where `BuildSources.record` left it out.
@@ -408,6 +409,7 @@ type Built =
     readonly kind: 'documents'; readonly model: string; readonly skin: number;
     readonly documents: SyncDocuments; readonly pictures: readonly OwnPicture[];
     readonly leftOut: readonly LeftOutActivity[];
+    readonly cutNames: readonly CutName[];
   };
 ```
 
@@ -503,6 +505,15 @@ interface SyncOutcome {
    * `Built.leftOut`, and the journal has a line of it.
    */
   readonly leftOut?: readonly LeftOutActivity[];
+  /**
+   * **The names the build cut short**, each device's or activity's name a place on the remote's screen draws as the
+   * longest start of it that fits with `..` after it, by owner, id, the whole name, the place and the lines drawn. On
+   * every outcome reached after the build, and absent where every name is drawn whole or the sync ended before the
+   * build. Stated on the outcome for the reason `leftOut` is: the document keeps the whole name, so the person sees on
+   * the remote what the document does not say. The build's own result says the same, `Built.cutNames`, and the journal
+   * has a line of each.
+   */
+  readonly cutNames?: readonly CutName[];
   /**
    * **The adoption record to keep from now on**, on every outcome of a sync through a record, `AdoptedKeeper`,
    * `AdoptedFileKeeper` or `AdoptedDocumentKeeper`, and on no other: the record the sync was given, with what the remote was left holding where the sync left it holding a
