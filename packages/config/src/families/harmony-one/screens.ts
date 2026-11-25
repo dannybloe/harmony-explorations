@@ -9,8 +9,8 @@ import { STATE_WRITE_BASE } from '../../container/actions.ts';
 import { u24 } from '../../support/bytes.ts';
 import { Writer } from '../../container/emit.ts';
 import {
-  DEVICE_PAGE_SLOTS, DEVICE_ROW_FONT, MENU_EDGE_SCANS, MENU_ICON_OFFSET, MENU_LABEL_X, MENU_ROW1_BG,
-  MENU_ROW1_LABEL_Y, MENU_ROW_PITCH, paginate, pictureDrawnAt, withHitPage,
+  DEVICE_PAGE_SLOTS, DEVICE_ROW_FONT, MENU_EDGE_SCANS, MENU_ICON_OFFSET, MENU_LABEL_WIDTH, MENU_LABEL_X, MENU_ROW1_BG,
+  MENU_ROW1_LABEL_Y, MENU_ROW_PITCH, MODE_TITLE_WIDTH, MODE_TITLE_X, paginate, pictureDrawnAt, withHitPage,
 } from './menus.ts';
 import { type FontSet, fontSets } from '../../screens/font.ts';
 import { archSlot, Container, type Instruction, parse, SCAN_MASK } from '../../container/gspm.ts';
@@ -35,12 +35,13 @@ import {
   type ComposedActivityRow, type ComposedActivityScreen, type ComposedScreen, type ComposeRow,
   type ComposeScreenOptions, deviceListMenus,
 } from '../../shared/menus.ts';
-import { codesFor, fontThatSpells, headerOf } from '../../shared/spelling.ts';
+import { codesFor, fontThatSpells, headerOf, textWidth } from '../../shared/spelling.ts';
+import { longestCut, noteCutName } from '../../shared/cutnames.ts';
 import { padFontOf, ONE_PAD_WIDTH, type OneLabelLine, oneLabelLength, oneLabelLines } from './labels.ts';
 import { type TouchArea, type TouchPage, touchPages } from '../../container/tables.ts';
 import { characterMap } from '../../screens/text.ts';
 import { EDGE_CODES, LIST_ROW_PITCH, PANEL_LEFT, touchOwner, touchPageOf } from '../../inventory/touch.ts';
-import { buildOneActivityScreens } from './activityscreen.ts';
+import { activityRowFont, buildOneActivityScreens } from './activityscreen.ts';
 import { firstDevicePageFonts, oneDeviceModes, withOneDevicePage } from './devicepages.ts';
 import { oneDeviceLists, withOneDeviceListRow } from './devicelists.ts';
 import { activityPadBox } from './activitypictures.ts';
@@ -777,6 +778,9 @@ export function composeOneActivityScreen(
   if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
   const titleX = chrome[titleAt]?.operands[0] as number;
   const titleY = chrome[titleAt]?.operands[1] as number;
+  // The activity's name as this working screen's title and its menu row draw it, cut short where either cannot hold
+  // it whole, laid out before anything moves, so a refusal leaves the container untouched.
+  const drawnName = copiedActivityName(c, map, label, titleFont, titleX);
 
   // The page program to copy: the call, the footer's font and text, then pads in the pad font.
   const program = screenProgram(c, template.page.program) ?? [];
@@ -886,8 +890,8 @@ export function composeOneActivityScreen(
   if (recordStart === undefined) throw new ComposeError('the template record is out of reach');
   const recordList = current.blob.slice(recordStart, recordStart + moved.length);
   const sets14 = fontSets(current) ?? [];
-  const titleFontUsed = fontThatSpells(current, map, label, titleFont);
-  const titleCodes = codesFor(map, current, sets14[titleFontUsed] as FontSet, label, titleFontUsed);
+  const titleFontUsed = fontThatSpells(current, map, drawnName, titleFont);
+  const titleCodes = codesFor(map, current, sets14[titleFontUsed] as FontSet, drawnName, titleFontUsed);
   const padSet = sets14[padFont];
   if (padSet === undefined) throw new ComposeError('the pad font does not read');
   // Every label laid out now, against the container the font set was read from, section 242.
@@ -980,8 +984,85 @@ export function composeOneActivityScreen(
   if (check?.screens.get(activity) !== undefined && check.screens.get(activity) !== mode) {
     throw new ComposeError('the record names another screen for the activity than the one composed');
   }
+
+  // Every refusal is behind us, so the name cut is the one built. The start up screen is another activity's and draws
+  // no name of this one, so the title is the one place reported here; its menu row's composer reports the row.
+  if (drawnName !== label) {
+    noteCutName({
+      owner: 'activity',
+      name: label,
+      place: 'working-screen-title',
+      drawn: [drawnName],
+    });
+  }
+
   return {
     bytes: restamped(current.blob), activity, mode, startupMode, activeList, map: screens.map,
-    devicesList, scans: scans.slice(0, rows.length),
+    devicesList, scans: scans.slice(0, rows.length), drawnName,
   };
+}
+
+/**
+ * **An activity's name as a working screen copied off a Logitech compile draws it**, `composeOneActivityScreen`'s
+ * copying path: the name where it fits both places that path draws it, the title from `titleX`, which ends where a
+ * title built by the family's template ends, `MODE_TITLE_X` and `MODE_TITLE_WIDTH`, and a line of its menu row,
+ * `MENU_LABEL_WIDTH` in the menu's row font, `activityRowFont`; and otherwise the longest start of it with `..` after
+ * it that fits both, `longestCut`. The start up screen this path shows is another activity's and draws no name of
+ * this one, so it is not asked.
+ *
+ * **Each text is measured in the font that will draw it**: the font the place prefers where that spells it, and
+ * otherwise the nearest in height that does, `fontThatSpells`, which is how the title and the copied row pick theirs.
+ * A Logitech compile carries only the glyphs its own texts drew, so the font a title prefers may lack the full stop
+ * while another of the title's height holds it, as a device page's title cut finds its font, `devicePageTitle`.
+ *
+ * A letter no font of the configuration spells is refused by the speller on the whole name, never cut off: a cut
+ * settles a width and nothing else. Refused too where not even a first letter and the dots fit.
+ *
+ * @privateRemarks
+ * Decision 54.
+ */
+function copiedActivityName(
+  c: Container,
+  map: NonNullable<ReturnType<typeof characterMap>>,
+  label: string,
+  titleFont: number,
+  titleX: number,
+): string {
+
+  const sets = fontSets(c) ?? [];
+  const rowFont = activityRowFont(c);
+  const titleRoom = MODE_TITLE_X + MODE_TITLE_WIDTH - titleX;
+
+  // The whole name spelled where it is drawn, so a letter no font holds is refused here as the drawing refuses it.
+  fontThatSpells(c, map, label, titleFont);
+  fontThatSpells(c, map, label, rowFont);
+
+  // A text fits a place where some font of the place's height spells it and draws it no wider than the place holds.
+  const fitsIn = (preferred: number, room: number) => (text: string): boolean => {
+
+    let font: number;
+    try {
+      font = fontThatSpells(c, map, text, preferred);
+    } catch (error) {
+      if (error instanceof ComposeError) return false;
+      throw error;
+    }
+
+    const set = sets[font] as FontSet;
+
+    return textWidth(c, set, codesFor(map, c, set, text, font)) <= room;
+
+  };
+  const titleFits = fitsIn(titleFont, titleRoom);
+  const rowFits = fitsIn(rowFont, MENU_LABEL_WIDTH);
+  const fits = (text: string): boolean => titleFits(text) && rowFits(text);
+  if (fits(label)) return label;
+
+  const cut = longestCut(label, fits);
+  if (cut === undefined) {
+    throw new ComposeError(`no start of '${label}' fits the working screen's title of ${titleRoom} pixels and a menu row of ${MENU_LABEL_WIDTH}`);
+  }
+
+  return cut;
+
 }

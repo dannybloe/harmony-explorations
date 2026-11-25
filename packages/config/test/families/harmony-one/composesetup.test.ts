@@ -50,6 +50,7 @@ import { ENTER_MODE, activities, activityScreens, caseQueued, deviceListRowMode,
 import { valueMaps } from '../../../src/container/valuemap.ts';
 import { type DonorDeviceRequest, catalogueInfraredBytes, composeDonorDeviceInfrared } from '../../../src/compose/composecatalogue.ts';
 import { archiveAt } from '../../../src/catalogue/catalogue.node.ts';
+import { collectingCutNames } from '../../../src/shared/cutnames.ts';
 import '../../../src/support/resources.node.ts';
 
 const recipe = () => readRecipe(JSON.parse(readFileSync(new URL('../../../../remote/setups/one-test.json', import.meta.url), 'utf8')));
@@ -774,4 +775,32 @@ test('the composed setup\'s font table is 38 sets of 95 codes and 408262 bytes, 
     assert.deepEqual(on(colour), [7, 11], box.fill);
     assert.ok(out.blended.filter((one) => one.background === colour).every((one) => one.weight === ONE_CHOICES.labelWeight));
   }
+});
+
+test('a device\'s and an activity\'s name too wide for their places, composed onto Logitech\'s compile, are cut short with two dots and reported rather than refused, since the donor is lettered in ours and every set of ours holds the full stop',
+     slow(NEEDS), () => {
+
+  // The test setup with its Plasma and its Plasma kijken renamed, names made up, each too wide for a title of 120
+  // pixels. The device's row on a device list takes it on two lines, so only its page's title is cut.
+  const wideDevice = 'Plasma television in the living room';
+  const wideActivity = 'Watch a film on the big plasma tonight';
+  const text = readFileSync(new URL('../../../../remote/setups/one-test.json', import.meta.url), 'utf8')
+    .replaceAll('"Plasma kijken"', JSON.stringify(wideActivity))
+    .replaceAll('"Plasma"', JSON.stringify(wideDevice));
+  const wide = readRecipe(JSON.parse(text));
+
+  const run = collectingCutNames(() => composeSetup(wide, {
+    donor: require_('harvest_one_two_devices'),
+    archive: archiveAt(IR_ARCHIVE_SAMPLE!),
+    builtAt: '2026-10-15T12:00:00',
+  }));
+
+  assert.deepEqual(run.cut.map((one) => [one.owner, one.place, one.drawn.join(' / ')]), [
+    ['device', 'device-page-title', 'Plasma television in the..'],
+    ['activity', 'start-up-screen', 'Starting Watch a film on t..'],
+    ['activity', 'working-screen-title', 'Watch a film on t..'],
+    ['activity', 'activity-menu-row', 'Watch a film on t..'],
+  ]);
+  assert.ok(activities(run.result.container).some((one) => one.name === 'Watch a film on t..'));
+
 });
