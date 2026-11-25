@@ -1435,3 +1435,24 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      may spell; and Logitech's letters, which a build onto their compile draws in, have no ellipsis.
    * **This holds on every model whose screen we draw a name on**, the Harmony One, 600, 650 and 700. A name holding a
      letter our faces lack is still refused, since cutting cannot settle that.
+
+55. <a id="d55"></a>**A device's states may be stated in the document, whole, where the catalogue entry states none or
+    states them otherwise.** *Taken on 25 November 2026*, for requirement R15 and for a takeover of a compile whose
+    device moves through a state its catalogue entry lacks.
+
+   * **A state is something a device keeps and an input or a step sets**, such as which picture source a television
+     is on. The document's `devices[].states` names each state with its values, and per value the steps that reach it;
+     per state the steps around a change and whether a value is sent every time or only when the device is not on it
+     already. Its shape is the catalogue's, so a state copied from an entry and a state a person writes read alike.
+   * **A state stated in the document is stated whole** and stands in place of the entry's state of that name; there
+     is no merge of values between the two. A state the document does not name is the entry's, as before.
+   * **The build reads the document's states where it reads the entry's**, next to the inputs a document already
+     states over the entry's, and the check holds every input and step that sets a state against the states the
+     device then has, so a value no state offers is said.
+   * **A takeover states a device's states where its chosen entry lacks one the compile moves through, or reaches it
+     otherwise**, so the rebuild drives the device as Logitech's compile did, sending only on a change where theirs
+     does. Where the entry agrees, nothing is stated.
+   * **This goes further than Logitech's software allows**, which gives a person no way to state a device's states;
+     what a configuration does with a state is the remote's to run, so the document may say it. Where a model does
+     not build a state, the check says so as it does for any part of a document a model does not build. A field of
+     the document's version 2.

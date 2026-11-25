@@ -117,10 +117,13 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # stands behind it, a colour circle or nothing, as two separate things. The digest before it was 3659aeb5.
 # Repinned for decision 54, a new entry: a device or activity name too wide for its place is cut short with two
 # dots rather than refused, the document keeping the whole name. The digest before it was 39b6bfc5.
-DECISIONS_DIGEST = "4c4eaf72133f407e010af2c80e6c69488d111ec104f18e57db2d2abe56177daa"
+# Repinned for decision 55, a new entry: a device's states may be stated in the document, whole, where the catalogue
+# entry states none or states them otherwise, and a takeover states them so a rebuild sends only on a change where
+# Logitech's compile does. The digest before it was 4c4eaf72.
+DECISIONS_DIGEST = "2f720b2429d30cbdd8161ce5805e556f5d8154bba899a0c26bcb173cfd207c97"
 
 SECTIONS = 436
-DECISIONS = 54
+DECISIONS = 55
 
 
 def anchor_problems(findings, decisions):
