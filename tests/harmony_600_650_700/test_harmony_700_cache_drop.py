@@ -1,6 +1,6 @@
 """
-The cache drop in the Harmony 700's 2.8 application is the 0.2 builds' drop at other addresses, plus
-the one flag section 283 read. Section 299.
+The cache drop in the Harmony 700's 2.8 application, and in the Harmony 665's 0.5, is the 0.2 builds' drop
+at other addresses, plus the one flag section 283 read. Section 299 for 2.8.
 
 `write-config.ts` refuses a commit on a build whose drop and restart nobody has read, because both
 commands are the firmware's. On the Harmony 650's 0.2 build section 282 read `WRITE_MISC` selector 2:
@@ -11,6 +11,15 @@ section 283 found on the boot path. This asserts the rest is the same code: the 
 handler's use of the flag, the store's lookup and write, and the cache walk with its per record leaf,
 instruction for instruction with only data addresses and call targets moved. The restart on 2.8 is
 section 97's and is asserted in `test_harmony_700_status_byte.py`.
+
+**The Harmony 665's 0.5**, cut out of the unit's own internal flash, `test_harmony_665.py`, holds the same
+seven routines over the same windows, compared with 0.2 the same way and mapped one to one; the arm sits at
+2.8's address, and its second flag is `0x0E9`, the one the Harmony 650's 0.4 package sets, whose reader on the
+boot path is asserted for both in `test_arch14_write_target.py`. The four records and their entries are 2.8's
+tables at 2.8's addresses. Equal in shape to 0.2's, the seven routines are equal in shape to 2.8's as well, with
+their data addresses moved: the erase flag is `0x37E` where 2.8's is `0x380`. So the configuration writer may
+name 0.5 for the Harmony 665 on the drop's side, where its list of models gains one; the restart's side is
+`test_harmony_700_status_byte.py`.
 """
 import unittest
 
@@ -19,7 +28,7 @@ from harmony.firmware import parse_header
 from harmony.pic18 import isa
 
 BASE = 0x9000
-SAMPLES = ('h650_bench_code', 'h700_code')
+SAMPLES = ('h650_bench_code', 'h700_code', 'h665_code')
 
 # Per build: the routine starts compared, and the flags. 0.2 is the Harmony 650's bench build.
 BUILDS = {
@@ -29,7 +38,13 @@ BUILDS = {
     '2.8': dict(arm=0x0C3DA, walk=0x1776E, leaf=0x14CBC, erase=0x0C2D6, lookup=0x1155C, write_caller=0x1186E,
                 store_write=0x116B8,
                 flag=0x380, verdict=0x68E, records=0x06E5, entries=0xF03),
+    # The Harmony 665's, read off the unit.
+    '0.5': dict(arm=0x0C3DA, walk=0x17546, leaf=0x14A72, erase=0x0C2D6, lookup=0x101BA, write_caller=0x104CC,
+                store_write=0x10316,
+                flag=0x37E, verdict=0x68E, records=0x06E5, entries=0xF03),
 }
+# The builds compared with 0.2, routine by routine.
+LATER = ('2.8', '0.5')
 MOVED = ('target', 'src', 'dst')          # call targets and MOVFF addresses, which relocate
 
 
@@ -89,7 +104,7 @@ class TheDropIsTheOldDropMoved(unittest.TestCase):
 
     def setUp(self):
         lab.require(*SAMPLES)
-        self.code = {'0.2': lab.load('h650_bench_code'), '2.8': lab.load('h700_code')}
+        self.code = {'0.2': lab.load('h650_bench_code'), '2.8': lab.load('h700_code'), '0.5': lab.load('h665_code')}
 
     def test_the_images_are_the_builds_named(self):
         for build, code in self.code.items():
@@ -106,10 +121,13 @@ class TheDropIsTheOldDropMoved(unittest.TestCase):
                 self.assertEqual([at(code, w['arm'] + d).mnemonic for d in (10, 12)], ['MOVLW', 'MOVWF'])
                 self.assertEqual(banked(code, w['arm'] + 8, w['arm'] + 12), w['flag'])
 
-    def test_2_8_alone_sets_the_second_flag_section_283_read(self):
-        code, w = self.code['2.8'], BUILDS['2.8']
-        self.assertEqual(banked(code, w['arm'] + 14, w['arm'] + 18), 0x1E9)
-        self.assertEqual(at(code, w['arm'] + 16).fields['k'], 1)
+    def test_2_8_and_0_5_set_the_second_flag_section_283_read_and_0_2_does_not(self):
+        # 2.8's at 0x1E9, 0.5's at 0x0E9, the Harmony 650's 0.4 flag, `test_arch14_write_target.py`.
+        for build, flag in (('2.8', 0x1E9), ('0.5', 0x0E9)):
+            with self.subTest(build=build):
+                code, w = self.code[build], BUILDS[build]
+                self.assertEqual(banked(code, w['arm'] + 14, w['arm'] + 18), flag)
+                self.assertEqual(at(code, w['arm'] + 16).fields['k'], 1)
         # And the 0.2 arm goes straight on to test the container select bit instead.
         self.assertEqual(at(self.code['0.2'], BUILDS['0.2']['arm'] + 16).mnemonic, 'BTFSS')
 
@@ -134,36 +152,43 @@ class TheDropIsTheOldDropMoved(unittest.TestCase):
                ('write_caller', 74), ('store_write', 179))
 
     def test_the_routines_are_the_same_instructions_with_only_addresses_moved(self):
-        a, b = BUILDS['0.2'], BUILDS['2.8']
-        for name, count in self.WINDOWS:
-            with self.subTest(routine=name):
-                self.assertEqual(shape(self.code['0.2'], a[name], count), shape(self.code['2.8'], b[name], count))
+        a = BUILDS['0.2']
+        for later in LATER:
+            b = BUILDS[later]
+            for name, count in self.WINDOWS:
+                with self.subTest(build=later, routine=name):
+                    self.assertEqual(shape(self.code['0.2'], a[name], count), shape(self.code[later], b[name], count))
 
     def test_the_moved_addresses_map_one_to_one(self):
         # What `shape` sets aside has to be a relocation and not a difference: across all the routines
         # at once every banked data address and every call or branch target on 0.2 corresponds to
         # exactly one on 2.8, and no two share one. A comparison that hid a real difference behind a
         # moved operand would break this.
-        a, b = BUILDS['0.2'], BUILDS['2.8']
-        data, code = {}, {}
-        for name, count in self.WINDOWS:
-            for (m0, d0, t0), (m1, d1, t1) in zip(moved(self.code['0.2'], a[name], count),
-                                                  moved(self.code['2.8'], b[name], count)):
-                self.assertEqual((m0, len(d0), len(t0)), (m1, len(d1), len(t1)))
-                for old, new in zip(d0, d1):
-                    self.assertEqual(data.setdefault(old, new), new, 'data 0x%X' % old)
-                for old, new in zip(t0, t1):
-                    self.assertEqual(code.setdefault(old, new), new, 'target 0x%X' % old)
-        for mapping in (data, code):
-            self.assertEqual(len(set(mapping.values())), len(mapping), 'no two old addresses share a new one')
-        self.assertEqual((data[0x725], data[0x68B]), (0x380, 0x68E))
+        a = BUILDS['0.2']
+        for later in LATER:
+            b = BUILDS[later]
+            data, code = {}, {}
+            with self.subTest(build=later):
+                for name, count in self.WINDOWS:
+                    for (m0, d0, t0), (m1, d1, t1) in zip(moved(self.code['0.2'], a[name], count),
+                                                          moved(self.code[later], b[name], count)):
+                        self.assertEqual((m0, len(d0), len(t0)), (m1, len(d1), len(t1)))
+                        for old, new in zip(d0, d1):
+                            self.assertEqual(data.setdefault(old, new), new, 'data 0x%X' % old)
+                        for old, new in zip(t0, t1):
+                            self.assertEqual(code.setdefault(old, new), new, 'target 0x%X' % old)
+                for mapping in (data, code):
+                    self.assertEqual(len(set(mapping.values())), len(mapping), 'no two old addresses share a new one')
+                self.assertEqual((data[0x725], data[0x68B]), (b['flag'], b['verdict']))
 
     def test_the_comparison_is_not_empty(self):
         # The control, and all it shows is that the comparison sees instructions: over the whole arm
         # the builds differ, by 2.8's extra flag. What stops it ignoring too much is the address map
         # test above, not this one.
-        a, b = BUILDS['0.2'], BUILDS['2.8']
-        self.assertNotEqual(shape(self.code['0.2'], a['arm'], 12), shape(self.code['2.8'], b['arm'], 12))
+        a = BUILDS['0.2']
+        for later in LATER:
+            with self.subTest(build=later):
+                self.assertNotEqual(shape(self.code['0.2'], a['arm'], 12), shape(self.code[later], BUILDS[later]['arm'], 12))
 
     def test_the_walk_covers_four_five_byte_records_at_each_builds_table(self):
         for build, code in self.code.items():

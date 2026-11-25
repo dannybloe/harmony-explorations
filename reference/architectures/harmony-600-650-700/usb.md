@@ -72,7 +72,7 @@ behind, which is why `packages/usb` refuses it[^s212].
 | restart, the escape's 0x02 | yes | `ARCHITECTURES_WITH_A_RESET_TARGET` |
 | write a byte of data memory, `WRITE_MISC` 0x07 | no | `ARCHITECTURES_WITH_A_RAM_WRITE_TARGET` |
 | append to the settings store | yes, on builds 0.2 | `ARCHITECTURES_WITH_A_SETTINGS_WRITE_TARGET`, `SETTINGS_WRITE_READ_ON` |
-| ask safe mode to install the staged firmware | yes, at most 89088 bytes; from a running application on builds 2.5, 2.8 | `ARCHITECTURES_WITH_A_REINSTALL_TARGET`, `REINSTALL_MAX_IMAGE`, `STATUS_BYTE_READ_ON_APPLICATION` |
+| ask safe mode to install the staged firmware | yes, at most 89088 bytes; from a running application on builds 2.5, 2.8, 0.5 | `ARCHITECTURES_WITH_A_REINSTALL_TARGET`, `REINSTALL_MAX_IMAGE`, `STATUS_BYTE_READ_ON_APPLICATION` |
 
 Every row also needs `HARMONY_ENABLE_WRITES=1`, its own named door where it has one, and the unit check on the identity block. Which **unit** may be written is not in this table and cannot be: an architecture names a kind of remote, and the unit check compares the identity block read off the remote with a record of a permitted unit kept outside this repository.
 
@@ -80,7 +80,9 @@ Generated from `packages/usb/src/rails.ts` by `make remote-reference-write`. Cha
 <!-- /generated -->
 
 **Builds**: the configuration writer refuses a commit on a build whose cache drop and restart have not
-been read: 0.2 on the 600 and 650, 2.8 on the 700, `packages/remote/bin/write-config.ts`[^s282][^s299].
+been read: 0.2 on the 600 and 650, 2.8 on the 700, `packages/remote/bin/write-config.ts`[^s282][^s299]. The
+Harmony 665's 0.5 has both, read in its image as the 2.8 drop and the 2.5 and 2.8 restart at moved
+addresses[^t-cache-drop][^t-status-byte], and the writer names no Harmony 665 yet.
 
 **What a write does here that it does not do on the Harmony One**: the cache drop arms the next erase, and
 an erase at exactly `0x030000` then may update setting `0x80` in the settings store, which on both
@@ -208,3 +210,5 @@ That is one reading of one build and not settled; the Harmony 700's 2.8 is not r
 [^r-client-write-66-68]: Stated by Logitech, in their client. MyHarmony's driver resources, the user configuration template of skin 66, model 66 and architecture 14: each step a command builder with the bytes it sends and the one acknowledgement packet it checks, the start update request answered by a packet whose second byte is `0xA0`.
 [^r-type-nibble]: Read in the firmware. The Harmony 650's 0.2 build: `0x0F35C` clears `0xD36` and, after an empty switch on the stored type, tests it and branches to `0x0F3CA` when it is zero, which by this reading is always; the skipped instructions from `0x0F374` take three bytes off the action queue and call `0x16024`, `0x11CFC`, `0x0E4D4` and `0x14778`, and no jump or call lands inside them.
 [^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)
+[^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
+[^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)

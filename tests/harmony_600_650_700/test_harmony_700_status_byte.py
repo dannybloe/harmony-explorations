@@ -14,12 +14,25 @@ build while it runs, `STATUS_BYTE_READ_ON_APPLICATION`.
 
 The two builds carry the same code at shifted addresses, so one table of addresses per build drives
 every assertion, and a claim that holds on one and not the other fails by name.
+
+**The Harmony 665's 0.5 is a third**, cut out of the unit's own internal flash, `test_harmony_665.py`. The
+selector chain, the arm and the escape handler sit at 2.8's addresses; the store at `0x1AA14`, the restart flag at
+`0x1FF`, 2.5's address, and its reader at `0x160DC`, which puts the top level mode at `0x399` to 3; mode 3's block
+at `0x161BC` waits as 2.8's does and executes `RESET` at `0x161DA`; and the start up routine at `0x1A90C`, called
+once from `0x15E88`, clears the byte only after a start that was not a `RESET` instruction. Every assertion below
+holds on it. That is the restart a configuration write ends with, read in 0.5, beside the cache drop in
+`test_harmony_700_cache_drop.py`, and the status byte a reinstall sets, `STATUS_BYTE_READ_ON_APPLICATION`.
 """
+import pathlib
+import re
 import unittest
 
 import lab
 from harmony.firmware import parse_header
 from harmony.pic18 import chains, isa, trace
+from harmony_600_650_700 import test_harmony_700_cache_drop as cache_drop
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 
 BASE = 0x9000
 
@@ -34,17 +47,23 @@ BUILDS = {
                 escape=0x0BD52, escape_chain=0x0BD70, flag_arm=0x0BD92, flag=0x6FF,
                 flag_reader=0x16336, mode=0x3A5, mode_chain=0x1637E, reset_block=0x1640E,
                 reset=0x1642C, clearing=0x1AA7E, startup=0x1AA76, startup_caller=0x160D2),
+    '0.5': dict(misc_chain=0x0C3AA, arm=0x0C400, store=0x1AA14,
+                escape=0x0BD52, escape_chain=0x0BD70, flag_arm=0x0BD92, flag=0x1FF,
+                flag_reader=0x160DC, mode=0x399, mode_chain=0x1612C, reset_block=0x161BC,
+                reset=0x161DA, clearing=0x1A914, startup=0x1A90C, startup_caller=0x15E88),
 }
 
 
-SAMPLES = ('h700_posthd_internal_fe', 'h700_posthd_internal_ff', 'h700_code')
+SAMPLES = ('h700_posthd_internal_fe', 'h700_posthd_internal_ff', 'h700_code', 'h665_code')
 
 
 def image(build):
-    """The application image from its load address, 2.5 off the unit and 2.8 out of the package."""
+    """The application image from its load address, 2.5 and 0.5 off a unit and 2.8 out of the package."""
     if build == '2.5':
         program = lab.load('h700_posthd_internal_fe') + lab.load('h700_posthd_internal_ff')
         return program[BASE:BASE + 71552]
+    if build == '0.5':
+        return lab.load('h665_code')
     return lab.load('h700_code')
 
 
@@ -147,6 +166,43 @@ class TheApplicationStoresTheStatusByteAndRestarts(unittest.TestCase):
                 self.assertEqual([x.addr for x in callers[w['startup']]], [w['startup_caller']])
                 self.assertEqual(sorted(x.addr for x in callers[w['store']]), sorted([w['arm'] + 8, c + 0x14]),
                                  'the store has two callers, the selector 6 arm and this')
+
+
+def ts_builds(path, pattern):
+    """The quoted builds inside the first match of `pattern` in a TypeScript source, as a set."""
+    text = (ROOT / path).read_text(encoding='utf-8')
+    return set(re.findall(r"'([0-9.]+)'", re.search(pattern, text, re.S).group(1)))
+
+
+# The 0.2 builds' restart is read in `test_arch14_write_target.py`, `TheRestartOnTheZeroPointTwoBuilds`.
+RESTART_READ = set(BUILDS) | {'0.2'}
+
+
+class TheListsNameOnlyTheBuildsReadHere(unittest.TestCase):
+    """
+    The write paths' arch 14 build lists, held to the tables this file and the cache drop's drive their assertions
+    from, so a build cannot be added to the code alone. Read as text, since these tests cannot import TypeScript; no
+    lab is needed.
+    """
+
+    def test_the_configuration_writer_names_only_builds_whose_drop_and_restart_are_read(self):
+        text = (ROOT / 'packages/remote/src/writeconfig.ts').read_text(encoding='utf-8')
+        named = set()
+        for builds in re.findall(r"architecture: 14, sequenceReadOn: \[([^\]]*)\]", text):
+            named |= set(re.findall(r"'([0-9.]+)'", builds))
+        self.assertLessEqual(named, set(cache_drop.BUILDS))
+        self.assertLessEqual(named, RESTART_READ)
+        # The Harmony 665's 0.5 is read for both and named by no model yet: the writer's list is per model, and the
+        # Harmony 665 has no entry in it.
+        self.assertEqual(named, {'0.2', '2.8'})
+        self.assertIn('0.5', set(cache_drop.BUILDS) & RESTART_READ)
+        self.assertNotIn("'Harmony 665'", text)
+
+    def test_the_status_byte_list_is_the_builds_whose_handler_is_read_here(self):
+        listed = ts_builds('packages/usb/src/rails.ts',
+                           r'STATUS_BYTE_READ_ON_APPLICATION[^=]*= \{\s*14: \[([^\]]*)\]')
+        self.assertEqual(listed, set(BUILDS))
+        self.assertEqual(listed, {'2.5', '2.8', '0.5'})
 
 
 if __name__ == '__main__':

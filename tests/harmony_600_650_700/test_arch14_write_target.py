@@ -4,10 +4,11 @@ Two claims, each resting on bytes rather than on a document.
 
 **The rails' two arch 14 numbers are the firmware's.** `WRITABLE_CEILING[14]` is `0x200000` because the
 flash address classifier refuses a top byte of `0x20` or more, section 192, which
-`test_findings.TestTheFlashAddressIsClassifiedBeforeItIsUsed` asserts on four arch 14 images now.
+`test_findings.TestTheFlashAddressIsClassifiedBeforeItIsUsed` asserts on five arch 14 images now.
 `ERASE_BLOCK_SIZE[14]` is 64 KiB because the one routine that erases external flash sends the SPI
 opcode `0xD8`, which on the EON F16 the bench units carry is the 64 KiB block erase. That routine is
-asserted here, in the same four images, by decoding the instruction that loads the opcode.
+asserted here, in the same four images and in the Harmony 665's 0.5, by decoding the instruction that
+loads the opcode.
 
 **The Harmony 650 is not the Harmony 600, and the unit check on the identity block is what refuses the
 600.** Both report product id `0xC122` and architecture 14, so the write list admits both. Their skin
@@ -41,6 +42,8 @@ ERASE_OPCODE_AT = {
     'h650_bench_code': 0x17462,
     'h650_code': 0x18B9E,
     'h700_code': 0x18DC6,
+    # The Harmony 665's 0.5, read off the unit.
+    'h665_code': 0x18F6C,
 }
 BASE = 0x9000
 SPI_BLOCK_ERASE = 0xD8
@@ -527,10 +530,12 @@ class TheSeederReloadsOnlyWhenItsChecksumFailsInTheImage(unittest.TestCase):
 
 class TheLaterBuildsForceAReloadAfterACacheDrop(unittest.TestCase):
     """Section 283: on the 700 2.8 and the 650's 0.4 package the drop sets a flag that the next boot
-    turns into a spoiled sum, and the 0.2 builds this unit runs have no such flag."""
+    turns into a spoiled sum, and the 0.2 builds this unit runs have no such flag. The Harmony 665's 0.5
+    does it at the 0.4 package's addresses."""
 
     SITES = {'h700_code': (0xC3EC, 0x1621E, 0x16228, 0x01, 0xE9, 0xEC),
-             'h650_code': (0xC3EC, 0x15FD4, 0x15FDE, 0x00, 0xE9, 0xEC)}
+             'h650_code': (0xC3EC, 0x15FD4, 0x15FDE, 0x00, 0xE9, 0xEC),
+             'h665_code': (0xC3EC, 0x15FD4, 0x15FDE, 0x00, 0xE9, 0xEC)}
 
     def test_the_drop_writes_the_flag_and_the_boot_clears_it_and_increments_the_sum(self):
         lab.require(*self.SITES)

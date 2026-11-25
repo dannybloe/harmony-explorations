@@ -1060,9 +1060,14 @@ export function assertReinstallAllowed(
  * instructions at `0x1AB96`, and in both builds that store is the only direct write to `0x100`. Both
  * builds' restart is read as well, 2.8's in section 97 and 2.5's in section 298, which is what a
  * reinstall sends after the status byte.
+ *
+ * **0.5**, the Harmony 665's application cut out of the bench unit's own flash: the chain and the arm at 2.8's
+ * addresses, the five instructions at `0x1AA14`, called from the arm and from the start up clearing alone, and the
+ * restart read beside them, `tests/harmony_600_650_700/test_harmony_700_status_byte.py`. Its safe mode image is a
+ * 0.5 build of its own and is not read, which the safe mode branch below already admits for every unit.
  */
 export const STATUS_BYTE_READ_ON_APPLICATION: Readonly<Record<number, readonly string[]>> = {
-  14: ['2.5', '2.8'],
+  14: ['2.5', '2.8', '0.5'],
 };
 
 /**
