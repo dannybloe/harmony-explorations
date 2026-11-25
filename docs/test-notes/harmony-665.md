@@ -87,14 +87,32 @@ erased. It is not among the models written through an adoption record, decision 
 shown on a 665. A sync of a 665's document is built from then on, since the sync takes its models from the same
 list.
 
-**Nothing has been written to it, and nothing can be until the lab holds a read of its configuration region.** Both
-scripts compare against a region read from the configuration's base, `0x030000`, and the unit's lists of them are
-empty: the whole flash reads start at `0x000000`. The read, twice, to the top of the part, as the 600's was:
+Both scripts compare against a region read from the configuration's base, `0x030000`; the whole flash reads start
+at `0x000000` and are not one.
+
+## Its configuration region read, and the first block written back unchanged
+
+The configuration region was read twice to the top of the part, as the 600's was:
 
     node packages/remote/bin/read-region.ts --label h665-config-region --address 0x30000 --count 0x1d0000 --product 0xc122
-    node packages/remote/bin/read-region.ts --label h665-config-region-2 --address 0x30000 --count 0x1d0000 --product 0xc122
 
-The two compared, and each against `h665_flash` from `0x030000`, then registered as `h665_config_region` and
-`h665_config_region_2` in `IMAGES` and `PARSEABLE_EXCLUDED` in `packages/lab/src/index.ts` and in `tests/lab.py`,
-the counts in `packages/lab/test/parity.test.ts` raised, and the name added to `H665_DUMPS` in both scripts. Then the
-order every unit has taken: block `0x030000` written back unchanged by `rehearse-block.ts`, a dry run first.
+and again as `h665-config-region-2`. The two reads were identical, and both equal to `h665_flash` from `0x030000`, so
+nothing on the unit changed between the sessions. They are `h665_config_region` and `h665_config_region_2`, and
+the first is the unit's compare base in both scripts.
+
+Then the order every unit has taken, the first write to a Harmony 665:
+
+    node packages/usb/bin/rehearse-block.ts --dump h665_config_region --block 0x030000
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/usb/bin/rehearse-block.ts --dump h665_config_region --block 0x030000 --commit
+
+| step | outcome |
+|---|---|
+| identity | the identity block matched the record `h665` |
+| the block before | `0x030000` to `0x040000` equal to the compare base byte for byte, so the write changes nothing |
+| neighbours | `0x020000` and `0x040000` read as a baseline, and equal again after the erase: the erase stayed inside its block |
+| erase | the block read back as all ones |
+| write | 21 transfers, 3150 bytes each and 2536 for the last, 1084 reports |
+| read back | byte for byte identical to the compare base |
+
+No cache drop and no restart are sent by the rehearsal. The journal is the lab's
+`reads/20261125-h665-first-block-write.log`. A whole configuration through `write-config.ts` is next.
