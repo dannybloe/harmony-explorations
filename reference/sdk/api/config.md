@@ -4643,12 +4643,20 @@ interface TakeoverDevice {
    * for a device the record names none for, one the document kept on the codes a remote stored.
    */
   readonly catalogue?: FoundDevice;
+  /**
+   * **Its delays as the configuration states them**, in milliseconds by the catalogue's member names, `DeviceTiming`:
+   * the power on delay, the delay between devices, the delay between commands its power steps are sent at and the input
+   * delay its input's own sends are sent at, each where the configuration states one that reads one way,
+   * `deviceTimings`. Absent where it states none. What a takeover holds against what a build would give the device, and
+   * states where the two differ, `finishTakeover`.
+   */
+  readonly timing?: TakeoverTiming;
 }
 ```
 
 One device of a setup being taken over.
 
-Uses [`TakeoverCode`](#takeovercode), [`TakeoverVariable`](#takeovervariable), [`TakeoverKey`](#takeoverkey), [`TakeoverStep`](#takeoverstep), [`TakeoverScreenEntry`](#takeoverscreenentry), [`FoundDevice`](#founddevice).
+Uses [`TakeoverCode`](#takeovercode), [`TakeoverVariable`](#takeovervariable), [`TakeoverKey`](#takeoverkey), [`TakeoverStep`](#takeoverstep), [`TakeoverScreenEntry`](#takeoverscreenentry), [`FoundDevice`](#founddevice), [`TakeoverTiming`](config-types.md#takeovertiming).
 
 ### `TakeoverDeviceChoice`
 

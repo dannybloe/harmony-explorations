@@ -731,7 +731,7 @@ export interface KeyPlaceSummary {
  *
  * **What the document says, not what a build honours.** A value the document states is answered as the person's on
  * every model, also where the model's build does not read that field yet and refuses a document stating it, as every
- * build of a Harmony One does a stated timing, and a command's tuning. Whether this model's build
+ * build of a Harmony One does a stated delay between devices. Whether this model's build
  * reads a stated field is what `check` lists, a problem at the device saying the field is not built; an application
  * shows both, the person's value here and the problem there.
  *

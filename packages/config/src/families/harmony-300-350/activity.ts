@@ -53,9 +53,12 @@
  */
 import type { ComposeLearned } from '../../shared/infrared.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
-import { catalogueDevicePlan, type CommandSending } from '../../compose/composecatalogue.ts';
+import { ArchiveError } from '../../catalogue/archive.ts';
+import type { DeviceTiming } from '../../catalogue/driving.ts';
+import { catalogueDevicePlan, type CommandSending, drivingStated } from '../../compose/composecatalogue.ts';
+import type { BuildRefusal, Recipe } from '../../recipe/recipe.ts';
 import { type Container, type Instruction, parse } from '../../container/gspm.ts';
-import { commandIndex, encodeStateRecord, FROM_ANY } from '../../compose/inputs.ts';
+import { commandIndex, encodeStateRecord, FROM_ANY, inputPlan, type PlannedVariable } from '../../compose/inputs.ts';
 import {
   DEVICE_QUANTITY, DEVICE_QUANTITY_DEFAULT, deviceVariables, devices, INPUT_PROPERTY, POWER_PROPERTY, stateVariables,
 } from '../../inventory/inventory.ts';
@@ -105,6 +108,12 @@ export interface NoScreenActivityDevice {
   readonly sending?: Readonly<Record<string, CommandSending>>;
   /** The device's codes held as pulses, by command name, `CatalogueDeviceRequest.learned`, handed to every plan of its records. */
   readonly learned?: Readonly<Record<string, ComposeLearned>>;
+  /**
+   * The device's delays and repeat count a person states, over the catalogue's, `StatedDriving.timing`, handed to every
+   * plan of its records, so an input's copy carries the count its own record does and its send the key delay stated.
+   * R16; R17.
+   */
+  readonly timing?: Partial<DeviceTiming>;
 }
 
 export interface NoScreenActivityRequest {
@@ -157,19 +166,16 @@ function inputOf(c: Container, archive: CatalogueSource, device: NoScreenActivit
     manufacturer: device.manufacturer, model: device.model, label: device.name, full: true, inputs: true,
     ...(device.sending === undefined ? {} : { sending: device.sending }),
     ...(device.learned === undefined ? {} : { learned: device.learned }),
+    ...(device.timing === undefined ? {} : { stated: { timing: device.timing } }),
   });
   const input = planned.plan?.input;
   if (input === undefined) throw new ComposeError(`${device.manufacturer} ${device.model} has no input to choose`);
   const value = input.values.indexOf(device.input!);
   if (value < 0) throw new ComposeError(`${device.manufacturer} ${device.model} has no input called ${device.input}; it has ${input.values.join(', ')}`);
   const steps = input.transitions.map((one) => one.steps);
-  const direct = input.transitions.length === input.values.length
-    && input.transitions.every((one, k) => one.from === FROM_ANY && one.to === k && one.steps.length === 1 && one.steps[0]!.kind === 'send');
-  if (direct) {
-    if (planned.driving.timing.interKeyDelay !== MEASURED_KEY_DELAY_MS) {
-      throw new ComposeError(`${device.name}'s key delay is ${planned.driving.timing.interKeyDelay} ms, and an input's send is measured `
-        + `only on devices whose key delay is ${MEASURED_KEY_DELAY_MS} ms`);
-    }
+  if (sendsItsInputs(input)) {
+    const unmeasured = keyDelayRefusal(device.name, planned.driving.timing.interKeyDelay);
+    if (unmeasured !== undefined) throw new ComposeError(unmeasured);
     return {
       kind: 'sends', value, values: input.values.length,
       commands: steps.map((one) => (one[0] as { command: string }).command),
@@ -177,6 +183,61 @@ function inputOf(c: Container, archive: CatalogueSource, device: NoScreenActivit
   }
   if (steps.length > 0 && steps.every((one) => one.length > 0 && one.every((step) => step.kind === 'write'))) return { kind: 'states' };
   throw new ComposeError(`${device.manufacturer} ${device.model}'s inputs step or mix codes and states, and no compile of this family shows either`);
+}
+
+/** Whether every input of the device is one code of its own, sent from whatever input it was on: what Watch TV sends. */
+function sendsItsInputs(input: PlannedVariable): boolean {
+  return input.transitions.length === input.values.length
+    && input.transitions.every((one, k) => one.from === FROM_ANY && one.to === k && one.steps.length === 1 && one.steps[0]!.kind === 'send');
+}
+
+/** Why a device whose inputs Watch TV sends cannot be given its key delay, `MEASURED_KEY_DELAY_MS`, or undefined. */
+function keyDelayRefusal(name: string, interKeyDelay: number): string | undefined {
+  return interKeyDelay === MEASURED_KEY_DELAY_MS ? undefined
+    : `${name}'s key delay is ${interKeyDelay} ms, and an input's send is measured only on devices whose key delay is `
+      + `${MEASURED_KEY_DELAY_MS} ms`;
+}
+
+/**
+ * **What a build from `recipe` refuses about a key delay a person states**, R16, in the words the activity's composer
+ * refuses it with: a device Watch TV puts on an input by a code of its own, whose key delay stated is not the one its
+ * input sends are measured at, `keyDelayRefusal`. Judged on `catalogue`'s inputs, and said nothing of where it is not
+ * given or does not hold the device, since the build refuses on the missing source first; nor of a key delay the
+ * catalogue states, which a build of that device refused before any person stated one. Asked by `noScreenBuildRefusals`,
+ * which the build asks before anything is composed.
+ *
+ * @privateRemarks
+ * R16; R78.
+ */
+export function noScreenKeyDelayRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
+
+  if (catalogue === undefined) return [];
+
+  const onInputs = new Set(recipe.activities.flatMap((activity) => activity.devices
+    .filter((one) => one.input !== undefined)
+    .map((one) => one.device)));
+
+  return recipe.devices.flatMap((device): BuildRefusal[] => {
+
+    const stated = device.timing?.interKeyDelay;
+    const at = device.device.indexOf('/');
+    if (stated === undefined || !onInputs.has(device.name) || at <= 0) return [];
+
+    let input: PlannedVariable | undefined;
+    try {
+      const driving = catalogue.driving(device.device.slice(0, at), device.device.slice(at + 1));
+      input = inputPlan(drivingStated(driving, { timing: { interKeyDelay: stated } })).input;
+    } catch (error) {
+      if (error instanceof ComposeError || error instanceof ArchiveError) return [];
+      throw error;
+    }
+
+    const why = input === undefined || !sendsItsInputs(input) ? undefined : keyDelayRefusal(device.name, stated);
+
+    return why === undefined ? [] : [{ owner: { device: device.name }, code: 'not-on-this-model', message: why }];
+
+  });
+
 }
 
 /**
@@ -274,6 +335,7 @@ export function composeNoScreenActivity(c: Container, archive: CatalogueSource, 
       manufacturer: one.device.manufacturer!, model: one.device.model!, label: one.device.name, full: true, inputs: true,
       ...(one.device.sending === undefined ? {} : { sending: one.device.sending }),
       ...(one.device.learned === undefined ? {} : { learned: one.device.learned }),
+      ...(one.device.timing === undefined ? {} : { stated: { timing: one.device.timing } }),
     });
     const commands = one.plan.commands.map((name) => planned.device.commands[commandIndex(planned.commandNames, name)]!);
     const codes: number[] = [];

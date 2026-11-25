@@ -43,8 +43,10 @@
  * and its end are stated** where its remote's family reads them, `withSteps`, and left out whole with a report where a
  * step cannot be stated. **A device's favourite channels are stated** where its remote's family reads them off the
  * device's map, a Harmony 300's or 350's, `withFavourites`, a channel spelled digit by digit with its leading zero among
- * them. Not looked at, and so the build's defaults in the document: the extra steps of a remote whose family does not
- * read them, a device's delays, and the favourites of a remote whose family reads none.
+ * them. **A device's delays are stated** where the configuration holds others than a build would give it and its
+ * remote's family writes them, `statedTiming`. Not looked at, and so the build's defaults in the document: the extra
+ * steps of a remote whose family does not read them, a device's repeat count, and the favourites of a remote whose
+ * family reads none.
  *
  * **What a build of the document then does with it is the build's to say.** A sequence, and a screen entry's label of
  * its own, are stated whatever the document's model, as the toolkit states every choice. The builds of the Harmony One
@@ -64,6 +66,7 @@ import {
   type DeviceInputs,
   type DevicePower,
   type DeviceState,
+  type DeviceTiming,
   type DriveStep,
 } from '../catalogue/driving.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
@@ -72,7 +75,14 @@ import { drivingStated, type StatedDriving } from '../compose/composecatalogue.t
 import { deviceModeLayout } from '../compose/devicemode.ts';
 import { ComposeError } from '../support/refusal.ts';
 import { FROM_ANY, FROM_CHANGED, inputPlan, type PlannedVariable } from '../compose/inputs.ts';
-import { buildsStatedInputs, buildsStatedPower, chooseByModel, NoFamilyError } from '../families/registry.ts';
+import {
+  type AnyFamily,
+  buildsStatedInputs,
+  buildsStatedPower,
+  chooseByModel,
+  NoFamilyError,
+  timingBuilt,
+} from '../families/registry.ts';
 import { keycodeKeys } from '../infrared/stated.ts';
 import { NotBuiltError } from '../support/contract.ts';
 import {
@@ -496,6 +506,14 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
       }
     }
 
+    // Its delays, stated where the configuration holds other values than the build would give it, the catalogue's for a
+    // device chosen and none of its own for one kept on the codes the remote stored.
+    const timing = statedTiming(device, driving, choices.model);
+    if (Object.keys(timing).length > 0) {
+      document = setDevice(document, id, { timing }).document;
+      driving = drivingStated(driving, { timing });
+    }
+
     chosenOf.set(device.index, { id, chosen: carried, numbersOf, keptOf, driving });
     counted.push({
       device: device.index,
@@ -820,7 +838,8 @@ function keptOnBetween(activities: readonly TakeoverActivity[], device: number):
  * * **Its inputs** are stated as the configuration moves it between them, `keptInputs`: the inputs, and the states their
  *   moves set. Where they cannot be stated so, it states no inputs, and an activity putting it on one is
  *   `input-not-named`.
- * * **Its delays are not read**: every one is zero, and the power on delay left to the build.
+ * * **Its delays** in its definition are every one zero, and none after power on; what the configuration holds
+ *   otherwise is stated over them, as for a device chosen, `statedTiming`.
  */
 function keptDevice(device: TakeoverDevice, name: string, names: ReadonlyMap<number, string>): CarriedDevice {
 
@@ -865,7 +884,10 @@ function keptDevice(device: TakeoverDevice, name: string, names: ReadonlyMap<num
 
 }
 
-/** The delays of a device kept on its own codes, which a takeover does not read: every one zero, `keptDevice`. */
+/**
+ * The delays of a device kept on its own codes as its definition states them: every one zero, `keptDevice`, and none
+ * after power on. What the configuration holds otherwise is stated over them, `statedTiming`.
+ */
 const KEPT_TIMING = {
   interKeyDelay: 0,
   interDeviceDelay: 0,
@@ -875,6 +897,79 @@ const KEPT_TIMING = {
   pressMinRepeats: 1,
   isInterKeyDelayOptimized: false,
 } as const;
+
+/** Milliseconds in a tenth of a second, the unit a configuration stores a delay in. */
+const MS_PER_TENTH = 100;
+
+/**
+ * **A device's delays as the configuration holds them, where a build would give it others**, `TakeoverDevice.timing`
+ * held against `driving`, the definition the document carries with what is stated over it so far, by the catalogue's
+ * member names in milliseconds: each member the model's family writes, `timingBuilt`, that the configuration states and
+ * the build would give otherwise, and that the family takes as it stands, `TimingRange`. Nothing where the two agree.
+ *
+ * * **The power on delay** a build gives is the definition's, or on a family that chooses one where it states none, the
+ *   Harmony 600, 650 and 700's, the family's own, `CommonChoices.delays`.
+ * * **The delay between devices and the delay between commands** are the definition's.
+ * * **The input delay** a build sends an input's own codes at is the definition's where it is above 0, and the delay
+ *   between commands otherwise, `inputPlan`; so it is stated only for a device the document moves between inputs, and
+ *   not where the configuration's is below the delay between commands, which no build composes.
+ *
+ * **What cannot be stated is left to the build**: a delay the family keeps no place for, a value past its range, and a
+ * device the configuration waits none for after power on where a build would. Not reported apart, since no list of what a
+ * takeover leaves names a delay yet. A repeat count is not read: how many times a press sends a code is the code's own
+ * record, compared as the code is.
+ *
+ * @privateRemarks
+ * R16; R83.
+ */
+function statedTiming(device: TakeoverDevice, driving: DeviceDriving, model: RecipeModel): Partial<DeviceTiming> {
+
+  const read = device.timing;
+  if (read === undefined) return {};
+
+  let family: AnyFamily;
+  try {
+    family = chooseByModel(model).family;
+  } catch (error) {
+    if (error instanceof NoFamilyError) return {};
+    throw error;
+  }
+
+  // A value the family takes as it stands: a whole number of tenths inside its range.
+  const takes = (member: keyof DeviceTiming, ms: number): boolean => {
+    const range = timingBuilt(family, member);
+    if (range === undefined || ms % MS_PER_TENTH !== 0) return false;
+    const tenths = ms / MS_PER_TENTH;
+    return tenths >= range.least && (range.most === undefined || tenths <= range.most);
+  };
+
+  const own = driving.timing;
+  const chosenDefault = family.kind === 'compiled' ? family.choices.delays?.powerOn : undefined;
+  const builds: Partial<DeviceTiming> = {
+    ...(own.powerOnDelay !== undefined
+      ? { powerOnDelay: own.powerOnDelay }
+      : chosenDefault === undefined ? {} : { powerOnDelay: chosenDefault * MS_PER_TENTH }),
+    interDeviceDelay: own.interDeviceDelay,
+    interKeyDelay: own.interKeyDelay,
+  };
+
+  const out: { -readonly [K in keyof DeviceTiming]?: DeviceTiming[K] } = {};
+  for (const member of ['powerOnDelay', 'interDeviceDelay', 'interKeyDelay'] as const) {
+    const value = read[member];
+    if (value !== undefined && value !== builds[member] && takes(member, value)) out[member] = value;
+  }
+
+  // The input delay against what the build sends an input's codes at, with the delay between commands as it now stands.
+  const key = out.interKeyDelay ?? own.interKeyDelay;
+  const sentAt = own.inputDelay > 0 ? own.inputDelay : key;
+  const input = read.inputDelay;
+  const states = input !== undefined && driving.inputs !== undefined && input !== sentAt
+    && (input === key || input > key) && input > 0 && takes('inputDelay', input);
+  if (states) out.inputDelay = input;
+
+  return out;
+
+}
 
 /** A value of a state a device kept on its own codes keeps, named by its number, the only name a configuration gives it. */
 const valueName = (value: number): string => `${value}`;

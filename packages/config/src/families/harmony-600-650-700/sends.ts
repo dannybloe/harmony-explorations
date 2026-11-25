@@ -11,7 +11,7 @@
  * and its quantity alone, and nothing has matched a send behind this prelude.
  */
 import { STATE_BAND } from '../../container/actions.ts';
-import type { DelayDefaults, DeviceSends, ListBody, SendList, SendShape } from '../family.ts';
+import type { DelayDefaults, DeviceSends, ListBody, SendList, SendShape, TimingBuilt } from '../family.ts';
 import type { RecipeSendingValue } from '../../recipe/recipe.ts';
 import { Writer } from '../../container/emit.ts';
 import { Container, type Instruction, parse } from '../../container/gspm.ts';
@@ -437,6 +437,31 @@ function fourSlotSequenceSendLists(group: number, code: number, quantity: number
  * R89.
  */
 export const FOUR_SLOT_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs'];
+
+/**
+ * **Which of a device's delays and repeat counts this family's build writes where a person states them**,
+ * `Family.buildsTiming`, each in what the configuration stores and where the catalogue's goes:
+ *
+ * * the power on delay, the device's `PowerOnDelay` variable, 0 to 450 tenths, the cases of its table, `composeDelays`;
+ * * the delay between devices, its `InterDeviceDelay` variable, 0 to 20 tenths, the cases of its table;
+ * * the delay between commands, the quantity every power step's send carries and a sequence's or an activity's step
+ *   sends the device at, one byte of tenths, `composeDeviceFor`;
+ * * the input delay, the quantity an input's own sends carry, one byte of tenths, `inputPlan`;
+ * * the repeat count, from 1, how many times a press sends a code whose family states no count, `cataloguePressRepeats`.
+ *
+ * The hold delay between devices, the connected app's power on delay, the second repeat count and the flag for an
+ * optimised delay between keys are read by no composer, so they have no place.
+ *
+ * @privateRemarks
+ * R16; R17.
+ */
+export const FOUR_SLOT_TIMING: TimingBuilt = {
+  powerOnDelay: { least: 0, most: POWER_ON_DELAY_CASES - 1 },
+  interDeviceDelay: { least: 0, most: Math.max(...INTER_DEVICE_DELAY_VALUES) },
+  interKeyDelay: { least: 0, most: 0xff },
+  inputDelay: { least: 0, most: 0xff },
+  pressMinRepeats: { least: 1 },
+};
 
 export const FOUR_SLOT_SENDS: SendShape = {
   listsPerSend: 3,

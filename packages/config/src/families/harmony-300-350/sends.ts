@@ -16,7 +16,7 @@
  * family's inputs are the activity's and are composed by it, `activity.ts`; what the sequence composer asks is
  * refused, since no compile of this family holds a sequence.
  */
-import type { DeviceSends, SendShape } from '../family.ts';
+import type { DeviceSends, SendShape, TimingBuilt } from '../family.ts';
 import type { RecipeSendingValue } from '../../recipe/recipe.ts';
 import type { Container } from '../../container/gspm.ts';
 import { ComposeError } from '../../shared/core.ts';
@@ -75,6 +75,32 @@ const notThis = (what: string) => (): never => {
  * R89.
  */
 export const NO_SCREEN_SENDING: readonly RecipeSendingValue[] = ['copies'];
+
+/**
+ * **Which of a device's delays and repeat counts this family's build writes where a person states them**,
+ * `Family.buildsTiming`, each in what the configuration stores and where the catalogue's goes:
+ *
+ * * the power on delay, the waits at the end of the device's on list, `noScreenDevice`, and Watch TV's one wait after
+ *   a toggle device, `activity.ts`: 1 to 255 tenths, since the activity's copy is one quantity byte and a wait of none
+ *   is no wait;
+ * * the delay between commands, the quantity every power step's send carries, one byte of tenths, `composeDeviceFor`;
+ *   a device Watch TV puts on an input by a code of its own is measured at 100 ms alone, so another value there is
+ *   refused, `noScreenKeyDelayRefusals`;
+ * * the repeat count, from 1, how many times a press sends a code whose family states no count, `cataloguePressRepeats`.
+ *
+ * **The delay between devices and the input delay have no place here**: the device composer keeps no variable for the
+ * one, `noScreenDevice`, and Watch TV's input sends wait a tenth whatever the input delay, `activity.ts`. The hold delay
+ * between devices, the connected app's power on delay, the second repeat count and the flag for an optimised delay
+ * between keys are read by no composer.
+ *
+ * @privateRemarks
+ * R16; R17.
+ */
+export const NO_SCREEN_TIMING: TimingBuilt = {
+  powerOnDelay: { least: 1, most: 0xff },
+  interKeyDelay: { least: 0, most: 0xff },
+  pressMinRepeats: { least: 1 },
+};
 
 /** The no screen family's send, `Family.sends`. */
 export const NO_SCREEN_SENDS: SendShape = {

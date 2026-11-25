@@ -211,9 +211,16 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
       notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, a code of it held as pulses`, 19);
     }
 
+    // Its delays and repeat count, R16 and R17, over the catalogue's in every plan of its records.
+    const timing = device.timing;
+    if (timing !== undefined && kept.includes(name)) {
+      notBuilt(`composeNoScreenSetup for the device ${name} the configuration holds, its delays or repeat count`, 16);
+    }
+
     return {
       ...(sending === undefined ? {} : { sending }),
       ...(learned === undefined ? {} : { learned }),
+      ...(timing === undefined ? {} : { timing }),
     };
 
   };
@@ -463,6 +470,7 @@ function activityOf(recipe: Recipe): { devices: NoScreenActivityDevice[]; channe
         model,
         ...(sending === undefined ? {} : { sending }),
         ...(learned === undefined ? {} : { learned }),
+        ...(device.timing === undefined ? {} : { timing: device.timing }),
       };
     }),
     channel: channel[0]!.device,

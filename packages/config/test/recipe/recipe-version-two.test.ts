@@ -453,7 +453,10 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   },
   // A language other than English, which is the one that waits: English stated waits on nothing.
   'document.language': { on: { top: { language: 'nl' } }, requirements: [94] },
-  'device.timing': { on: { device: { timing: { interKeyDelay: 300, pressMinRepeats: 2 } } }, requirements: [16, 17] },
+  // On the Harmony 350, whose family keeps no place for an input delay and whose build reads no second repeat count: who
+  // reads each member is told by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One most are read by its
+  // compiled build.
+  'device.timing': { on: { top: { model: H350 }, device: { timing: { inputDelay: 300, minRepeats: 2 } } }, requirements: [16, 17] },
   'device.power': { on: { device: { power: { alwaysOn: true } } }, requirements: [14] },
   // On the Harmony 350, whose family composes no person's inputs: who reads them is told by the model's family,
   // `buildsStatedInputs`, and on the Harmony One they are read by its compiled build.
@@ -566,9 +569,10 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   // of a held key on the command by the Harmony One's, whose family builds every value of how a command is sent, and
   // the pauses at the activity's start and end by the Harmony One's, whose family builds an activity's extra steps, and
   // the device's own screen by the Harmony One's, whose family builds it as stated, the activity screen entry's
-  // label by the Harmony One's, whose family draws it, and the device's inputs and states by the Harmony One's, whose
-  // family composes a person's inputs over the catalogue's and the states they set.
-  const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings', 'sequences', 'start', 'end'];
+  // label by the Harmony One's, whose family draws it, the device's inputs and states by the Harmony One's, whose
+  // family composes a person's inputs over the catalogue's and the states they set, and its delay between commands and
+  // repeat count by the Harmony One's, whose family writes both.
+  const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings', 'sequences', 'start', 'end', 'timing'];
   const refusedThere = unbuiltFields(all)
     .map((one) => one.field)
     .filter((one) => passedOver.includes(one));
@@ -578,7 +582,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 35), []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 34), []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 15), []);
-  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 14);
+  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 16);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
   // A person's inputs and a command taken away are named where they are, as the guard of a build names them.
   const named = versionTwoFields(all)

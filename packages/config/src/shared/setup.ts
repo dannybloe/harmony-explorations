@@ -18,7 +18,9 @@ import { roundTrip } from '../container/emit.ts';
 import { ACTION_QUEUE_INSTRUCTIONS, assertQueueFits, QueueError } from '../container/queue.ts';
 import type { BlendedSet } from '../drawing/blending.ts';
 import { assertStateTableConsistent } from '../container/sections.ts';
-import type { ActivityStart, CommonChoices, ComposedDeviceNote, Family, ListBody, ScreenEntriesStated, SendShape } from '../families/family.ts';
+import type {
+  ActivityStart, CommonChoices, ComposedDeviceNote, Family, ListBody, ScreenEntriesStated, SendShape, TimingRange,
+} from '../families/family.ts';
 import { parse, type Container } from '../container/gspm.ts';
 import { layOutContainer, takeApart } from '../assembly/frame.ts';
 import { composedIntoBody, loosen, placePieces } from '../assembly/placer.ts';
@@ -38,13 +40,13 @@ import {
   activityFromRoles, activityKeysFromRoles, activityScreenRows, type ActivityDevice,
 } from '../compose/activityroles.ts';
 import {
-  cataloguePowerRefusal, catalogueSendingRefusal, type CommandSending, composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs,
+  cataloguePowerRefusal, cataloguePressRefusal, catalogueSendingRefusal, type CommandSending, drivingStated, composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs,
   type ComposedCatalogueDevice, type ComposedDonorInfrared, composedCommandList, catalogueCommandsCarried, catalogueScreenCommands, learnedCodesOf,
   type StatedDriving,
 } from '../compose/composecatalogue.ts';
 import type { HardKey } from '../compose/devicemode.ts';
 import { ArchiveError } from '../catalogue/archive.ts';
-import { inputPlan, inputTarget, type ComposedInputs } from '../compose/inputs.ts';
+import { inputDelayRefusal, inputPlan, inputTarget, type ComposedInputs } from '../compose/inputs.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import {
   activityPauseGroups, composeSequence, composeSequenceSends, type ComposedSequence, PAUSE_TENTHS_MAX, sequenceQueuePeak,
@@ -224,10 +226,14 @@ export function composeSetupParts(
     if (wanted.screen !== undefined && labelOf(wanted.name) !== undefined) {
       notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s screen`, 35);
     }
-    // And a person's power, inputs and states, R14 and R15, which are composed with the device: a donor's keeps the
-    // donor's.
-    if (statedDrivingOf(wanted) !== undefined && labelOf(wanted.name) !== undefined) {
+    // And a person's power, inputs and states, R14 and R15, and delays and repeat count, R16 and R17, which are composed
+    // with the device: a donor's keeps the donor's.
+    if (labelOf(wanted.name) !== undefined && (wanted.power !== undefined || wanted.inputs !== undefined || wanted.states !== undefined)) {
       notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s power, inputs or states`, wanted.power === undefined ? 15 : 14);
+    }
+    if (labelOf(wanted.name) !== undefined && wanted.timing !== undefined) {
+      const counts = Object.keys(wanted.timing).every((one) => one === 'pressMinRepeats' || one === 'minRepeats');
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s delays or repeat count`, counts ? 17 : 16);
     }
   }
 
@@ -500,15 +506,18 @@ export function deviceScreenOf(
   if (device === undefined || at <= 0) return undefined;
 
   const learned = learnedCodesOf(device);
+  // A person's driving over the catalogue's, since a repeat count they state decides which codes compose.
+  const stated = statedDrivingOf(device);
   const entry = {
     manufacturer: device.device.slice(0, at),
     model: device.device.slice(at + 1),
     ...(learned === undefined ? {} : { learned }),
+    ...(stated === undefined ? {} : { stated }),
   };
   let read: DeviceScreenRead | undefined;
   try {
     read = {
-      all: new Set(catalogueCommandsCarried(catalogue, entry.manufacturer, entry.model, learned).map((one) => one.name)),
+      all: new Set(catalogueCommandsCarried(catalogue, entry.manufacturer, entry.model, learned, stated).map((one) => one.name)),
       // A screen the person stated, R35, is what the device's pages show, in place of the catalogue's layout.
       screen: new Set(device.screen === undefined
         ? catalogueScreenCommands(catalogue, entry, hardKeys)
@@ -803,28 +812,150 @@ function microsecondsOf(ms: number): number | undefined {
 }
 
 /**
- * **A person's power, inputs and states for a device**, R14 and R15, as the composer of a catalogue device takes them,
- * `StatedDriving`: the document's `power` but for `alwaysOn`, which is no member of the catalogue's, its `inputs` and
- * its `states`. Undefined where it states none of them. Read by the build of a family that states it builds them,
- * `buildsStatedPower` and `buildsStatedInputs`, the states with the inputs, since the one input plan composes both;
- * every other build refuses a document stating them first, `VERSION_TWO`.
+ * **A person's power, inputs, states and timing for a device**, R14 to R17, as the composer of a catalogue device takes
+ * them, `StatedDriving`: the document's `power` but for `alwaysOn`, which is no member of the catalogue's, its `inputs`,
+ * its `states` and its `timing`. Undefined where it states none of them. Read by the build of a family that states it
+ * builds them, `buildsStatedPower` and `buildsStatedInputs`, the states with the inputs, since the one input plan
+ * composes both, and each member of the timing where `timingBuilt`; every other build refuses a document stating them
+ * first, `VERSION_TWO`.
  *
  * @privateRemarks
- * R14; R15; decision 55.
+ * R14; R15; R16; R17; decision 55.
  */
 export function statedDrivingOf(device: RecipeDevice): StatedDriving | undefined {
 
   const { alwaysOn: _alwaysOn, ...power } = device.power ?? {};
   const hasPower = Object.keys(power).length > 0;
 
-  if (!hasPower && device.inputs === undefined && device.states === undefined) return undefined;
+  if (!hasPower && device.inputs === undefined && device.states === undefined && device.timing === undefined) return undefined;
 
   return {
     ...(hasPower ? { power } : {}),
     ...(device.inputs === undefined ? {} : { inputs: device.inputs }),
     ...(device.states === undefined ? {} : { states: device.states }),
+    ...(device.timing === undefined ? {} : { timing: device.timing }),
   };
 
+}
+
+/** The words a refusal names each member of a device's timing a build writes by, `deviceTimingRefusals`. */
+const TIMING_WORDS: Readonly<Record<string, string>> = {
+  powerOnDelay: 'power on delay',
+  interDeviceDelay: 'delay between devices',
+  interKeyDelay: 'delay between commands',
+  inputDelay: 'input delay',
+  pressMinRepeats: 'repeat count',
+};
+
+/** The repeat counts among a device's timing; every other member a build writes is a delay in milliseconds. */
+const TIMING_COUNTS: ReadonlySet<string> = new Set(['pressMinRepeats', 'minRepeats']);
+
+/** Milliseconds in one tenth of a second, the unit every family's configuration stores a delay in. */
+const MS_PER_TENTH = 100;
+
+/**
+ * **What a build from a document refuses about a device's delays and repeat count**, R16 and R17, one refusal per
+ * member, in the words the build refuses it with before anything is composed and `check` lists it with, for the members
+ * `family` writes, `Family.buildsTiming`; a member it does not write is the guard's to refuse, `VERSION_TWO`:
+ *
+ * - a delay that is no whole number of tenths of a second, which is what every family's configuration stores;
+ * - a delay or a count outside the family's range, `TimingRange`;
+ * - an input delay above zero and below the delay between commands, with the catalogue's standing for a member not
+ *   stated, `inputDelayRefusal`, where either is stated: no compile shows which an input's sends wait;
+ * - a repeat count the composer would leave codes out at, `cataloguePressRefusal`: a family of the device's codes states
+ *   another count.
+ *
+ * The last two are judged on `catalogue`'s definitions, and said nothing of where it is not given or does not hold the
+ * device, since the build refuses on the missing source first. Only the person can settle any of them, by another value
+ * or none.
+ *
+ * @privateRemarks
+ * R16; R17; R78.
+ */
+export function deviceTimingRefusals(
+  recipe: Recipe,
+  catalogue: CatalogueSource | undefined,
+  family: Pick<Family, 'buildsTiming'>,
+): BuildRefusal[] {
+
+  const built: Readonly<Record<string, TimingRange | undefined>> = family.buildsTiming ?? {};
+  const refused: BuildRefusal[] = [];
+
+  for (const device of recipe.devices) {
+
+    const timing: Readonly<Record<string, number | boolean | undefined>> = device.timing ?? {};
+    const stated = Object.keys(timing).filter((one) => Object.hasOwn(built, one));
+    if (stated.length === 0) continue;
+
+    const say = (message: string): void => {
+      refused.push({
+        owner: { device: device.name },
+        code: 'not-on-this-model',
+        message,
+      });
+    };
+
+    let inRange = true;
+    for (const member of stated) {
+
+      const range = built[member]!;
+      const value = timing[member] as number;
+      const words = `the device ${device.name}'s ${TIMING_WORDS[member] ?? member}`;
+
+      if (TIMING_COUNTS.has(member)) {
+        if (value < range.least || (range.most !== undefined && value > range.most)) {
+          inRange = false;
+          say(`${words} of ${value} is not ${spanOf(range, '')}, which is what a ${recipe.model.name} takes`);
+        }
+        continue;
+      }
+
+      if (value % MS_PER_TENTH !== 0) {
+        inRange = false;
+        say(`${words} of ${value} ms is not a whole number of tenths of a second, which is what a ${recipe.model.name} stores`);
+        continue;
+      }
+
+      const tenths = value / MS_PER_TENTH;
+      if (tenths < range.least || (range.most !== undefined && tenths > range.most)) {
+        inRange = false;
+        say(`${words} of ${value} ms is not ${spanOf(range, ' ms', MS_PER_TENTH)}, which is what a ${recipe.model.name} takes`);
+      }
+
+    }
+
+    // What is judged on the catalogue's definition, once every value stated is one the family takes.
+    const at = device.device.indexOf('/');
+    if (!inRange || catalogue === undefined || at <= 0) continue;
+    const entry = { manufacturer: device.device.slice(0, at), model: device.device.slice(at + 1) };
+    const own = { timing: Object.fromEntries(stated.map((one) => [one, timing[one]])) };
+
+    if (stated.includes('inputDelay') || stated.includes('interKeyDelay')) {
+      let between: string | undefined;
+      try {
+        between = inputDelayRefusal(drivingStated(catalogue.driving(entry.manufacturer, entry.model), own).timing);
+      } catch (error) {
+        if (!(error instanceof ArchiveError || error instanceof ComposeError)) throw error;
+      }
+      if (between !== undefined) say(`the device ${device.name}'s delays cannot be built as stated: ${between}`);
+    }
+
+    if (stated.includes('pressMinRepeats')) {
+      const why = cataloguePressRefusal(catalogue, entry, own);
+      if (why !== undefined) say(`the device ${device.name}'s repeat count of ${timing['pressMinRepeats']} cannot be built: ${why}`);
+    }
+
+  }
+
+  return refused;
+
+}
+
+/** A range in words, its ends multiplied by `scale` into the unit a person states: `100 to 25500 ms`, `from 1`. */
+function spanOf(range: TimingRange, unit: string, scale = 1): string {
+  return range.most === undefined
+    ? `from ${range.least * scale}${unit}`
+    : `${range.least * scale} to ${range.most * scale}${unit}`;
 }
 
 /**
@@ -965,6 +1096,11 @@ export function devicePowerRefusals(recipe: Recipe, catalogue: CatalogueSource |
 
     const at = device.device.indexOf('/');
     if (at <= 0) return [];
+    // A delay of a person's that is no whole number of tenths is said by the check of the delays, in its own words,
+    // `deviceTimingRefusals`, and not again here as though it were the catalogue's.
+    if (Object.entries(device.timing ?? {}).some(([member, value]) => !TIMING_COUNTS.has(member) && typeof value === 'number' && value % MS_PER_TENTH !== 0)) {
+      return [];
+    }
 
     const learned = learnedCodesOf(device);
     const why = cataloguePowerRefusal(
@@ -1000,8 +1136,14 @@ function sendingOnTheCode(
 
   const composed = commandSendingOf({ ...device, commands: { [name]: { sending: built } } })?.[name];
   if (composed === undefined) return undefined;
+  // With the person's driving over the catalogue's, as the composition builds the command.
+  const stated = statedDrivingOf(device);
   try {
-    return catalogueSendingRefusal(catalogue, { manufacturer: device.device.slice(0, at), model: device.device.slice(at + 1) }, name, composed);
+    return catalogueSendingRefusal(catalogue, {
+      manufacturer: device.device.slice(0, at),
+      model: device.device.slice(at + 1),
+      ...(stated === undefined ? {} : { stated }),
+    }, name, composed);
   } catch (error) {
     if (error instanceof ArchiveError) return undefined;
     throw error;

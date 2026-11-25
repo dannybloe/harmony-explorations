@@ -31,7 +31,7 @@ import { HARMONY_TOUCH_FAMILY } from './harmony-touch/family.ts';
 import type { DocumentFamily } from './document.ts';
 import type { FamilyMaps } from './maps.ts';
 import type { FamilySettings } from './settings.ts';
-import type { ActivityStart, CommonChoices, Family, FamilyTraits, SendShape } from './family.ts';
+import type { ActivityStart, CommonChoices, Family, FamilyTraits, SendShape, TimingRange } from './family.ts';
 import { FOUR_SLOT } from './harmony-600-650-700/index.ts';
 import { NO_SCREEN_FAMILY } from './harmony-300-350/index.ts';
 import { SIDE_KEYS } from './harmony-880-885/index.ts';
@@ -139,6 +139,26 @@ export function buildsStatedPower(family: AnyFamily): boolean {
  */
 export function buildsStatedInputs(family: AnyFamily): boolean {
   return family.kind === 'compiled' && family.buildsStatedInputs === true;
+}
+
+/**
+ * **How far a family's build from a recipe takes one member of a device's timing a person states**, version 2's
+ * `RecipeDevice.timing`, or undefined where it writes none: a compiled family's where it states the member,
+ * `Family.buildsTiming`. A document family's are its own, the Harmony Touch's five members, `VERSION_TWO`. The one
+ * place the question is answered for a compiled family, so the reader's table of who reads what, the check of a
+ * stated value and the takeover that states one cannot come apart.
+ *
+ * @privateRemarks
+ * R16; R17.
+ */
+export function timingBuilt(family: AnyFamily, member: string): TimingRange | undefined {
+
+  if (family.kind !== 'compiled' || family.buildsTiming === undefined) return undefined;
+
+  const built: Readonly<Record<string, TimingRange | undefined>> = family.buildsTiming;
+
+  return Object.hasOwn(built, member) ? built[member] : undefined;
+
 }
 
 /**

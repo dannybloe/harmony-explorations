@@ -20,6 +20,7 @@ import {
   activityStepRefusals,
   commandSendingRefusals,
   devicePowerRefusals,
+  deviceTimingRefusals,
   sequenceRefusals,
 } from '../../shared/setup.ts';
 import { FOUR_SLOT_START } from './start.ts';
@@ -33,7 +34,7 @@ import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { activityRowLabel, fourSlotActivityLabelRefusal, fourSlotStartupRefusal } from './activityscreen.ts';
 import { assembleSetup } from './assemble.ts';
 import { FOUR_SLOT_CHOICES, fourSlotChoices, OUR_FOUR_SLOT_CHOICES, type FourSlotChoicesGiven } from './choices.ts';
-import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS } from './sends.ts';
+import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS, FOUR_SLOT_TIMING } from './sends.ts';
 import { fourSlotRecipeChoices } from './settings.ts';
 import { inOurLook } from './chrome.ts';
 import { HARD_KEYS } from './devicemode.ts';
@@ -101,6 +102,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   if (sending !== undefined) throw new ComposeError(sending.message);
   // A device's power the composer does not take, a device switched neither on nor off among them, in the words `check`
   // lists it with.
+  // A device's delay or repeat count stated past what the family takes, in the words `check` lists it with, R16 and
+  // R17: before its power, whose judgement reads the same delays.
+  const timing = deviceTimingRefusals(recipe, sources.archive, { buildsTiming: FOUR_SLOT_TIMING })[0];
+  if (timing !== undefined) throw new ComposeError(timing.message);
   const power = devicePowerRefusals(recipe, sources.archive)[0];
   if (power !== undefined) throw new ComposeError(power.message);
 

@@ -1335,11 +1335,12 @@ test('Logitech\'s compile of a Harmony One with nine devices, every one kept on 
   // microseconds: the document is over ten times the 65536 bytes a record holds, far past any record a configuration
   // could hold if it carried the document. The size counts each device's own keys and screen, its inputs and the
   // activities' keys left doing nothing too, each stated where a build would give another, and the device with no
-  // power that one activity's keys, screen, start and end send to, listed among that activity's devices with all four.
-  // 749522 since decision 53, 779 bytes more: each colour key drawn as a plain word stated with no circle, and each
-  // symbol key drawn as a word stated with its word, where a build would draw the key's circle or symbol by default.
+  // power that one activity's keys, screen, start and end send to, listed among that activity's devices with all four;
+  // each colour key drawn as a plain word stated with no circle, and each symbol key drawn as a word stated with its
+  // word, where a build would draw the key's circle or symbol by default, decision 53; and each device's delays, 426
+  // bytes, stated where the compile waits otherwise than a build would.
   assert.deepEqual(document.devices.map((one) => one.definition?.source), Array(9).fill('configuration'));
-  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 749522);
+  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 749948);
 
   // The record names the document and lists the devices and activities alone: a device kept on its own codes has no
   // catalogue entry to name, and the id and the checksum are of a fixed length, so the size is the same every run.

@@ -153,11 +153,12 @@ const model = (key: string): BenchModel => BENCH_MODELS.find((one) => one.key ==
 test('a checklist ticks what is proven, says what an open one waits on, marks what is unknown, leaves out the impossible and the FHSDK\'s own', () => {
   const text = checklist(model('harmony-one'), PROOFS, undefined);
   const lines = text.split('\n');
-  // R1 is proven on the One, R17 open, R40 unknown, R29 impossible: the One has no activity keys.
+  // R1 is proven on the One, R36 open, R40 unknown, R29 impossible: the One has no activity keys.
   assert.ok(lines.includes('- [x] R1 Read the configuration off the remote, whole and checked.'));
-  // An open one says whose work is missing: R17, a repeat count nothing sets, waits on the FHSDK alone, R10 on the
-  // FHSDK and the One's family, and R41, whose screens render, only on a run on a unit.
-  assert.ok(lines.some((line) => line.startsWith('- [ ] R17 ') && line.endsWith(' (waits on the FHSDK)')));
+  // An open one says whose work is missing: R36, a screen button opening a page of the user's own commands, which
+  // nothing builds, waits on the FHSDK alone, R10 on the FHSDK and the One's family, and R41, whose screens render,
+  // only on a run on a unit.
+  assert.ok(lines.some((line) => line.startsWith('- [ ] R36 ') && line.endsWith(' (waits on the FHSDK)')));
   assert.ok(lines.some((line) => line.startsWith('- [ ] R10 ') && line.endsWith(' (waits on the FHSDK and its family)')));
   assert.ok(lines.some((line) => line.startsWith('- [ ] R41 ') && line.endsWith(' (waits on a run on a unit)')));
   // The open ones are counted by owner before the list, each once, so the three add up to the open boxes.
@@ -197,7 +198,7 @@ test('the short document is the introduction, two tables and the requirements; t
   // A row per remote: proven, open, unknown, impossible, and proven of possible, as the data counts them.
   assert.ok(text.includes('| Harmony 650 | 14 | 51 | 3 | 9 | 14 of 68 |'));
   // And a row per remote of whose work its open ones are: its own or its family's, the FHSDK's alone, a run alone.
-  assert.ok(text.includes('| Harmony 650 | 51 | 25 | 12 | 14 |'));
+  assert.ok(text.includes('| Harmony 650 | 51 | 25 | 10 | 16 |'));
   // The Harmony 515, which no family serves, waits on the FHSDK alone for one requirement only.
   assert.ok(text.includes('| Harmony 515 | 53 | 52 | 1 | 0 |'));
   // The evidence document names the tests that prove a met, by file and title.

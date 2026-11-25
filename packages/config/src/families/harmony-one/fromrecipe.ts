@@ -23,6 +23,7 @@ import {
   commandSendingRefusals,
   composeSetup,
   devicePowerRefusals,
+  deviceTimingRefusals,
   sequenceRefusals,
 } from '../../shared/setup.ts';
 import { ComposeError } from '../../support/refusal.ts';
@@ -34,7 +35,7 @@ import { oneDeviceNameRefusal } from './devicelists.ts';
 import { firstDevicePageFonts } from './devicepages.ts';
 import { oneLabelLines, padFontOf } from './labels.ts';
 import { buildEmptyOneConfiguration } from './empty.ts';
-import { ONE_SENDING, ONE_SENDS } from './sends.ts';
+import { ONE_SENDING, ONE_SENDS, ONE_TIMING } from './sends.ts';
 import { oneRecipeChoices } from './settings.ts';
 import { unreadLettersRefusal } from '../../shared/spelling.ts';
 import { type DrawnTextSources, devicePageLabelRefusals, drawnLetters, lettersRefusal } from '../../shared/drawntexts.ts';
@@ -95,6 +96,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   if (sending !== undefined) throw new ComposeError(sending.message);
   // A device's power the composer does not take, a device switched neither on nor off among them, in the words `check`
   // lists it with.
+  // A device's delay or repeat count stated past what the family takes, in the words `check` lists it with, R16 and
+  // R17: before its power, whose judgement reads the same delays.
+  const timing = deviceTimingRefusals(recipe, sources.archive, { buildsTiming: ONE_TIMING })[0];
+  if (timing !== undefined) throw new ComposeError(timing.message);
   const power = devicePowerRefusals(recipe, sources.archive)[0];
   if (power !== undefined) throw new ComposeError(power.message);
   // A label a device's own page or an activity's screen cannot draw, in the words `check` lists it with.

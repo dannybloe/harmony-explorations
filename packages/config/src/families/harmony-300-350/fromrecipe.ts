@@ -9,12 +9,13 @@
  */
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { ComposeError } from '../../shared/core.ts';
-import { commandSendingRefusals, devicePowerRefusals } from '../../shared/setup.ts';
+import { commandSendingRefusals, devicePowerRefusals, deviceTimingRefusals } from '../../shared/setup.ts';
 import { recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
 import type { RecipeSources } from '../family.ts';
 import { buildEmptyNoScreenConfiguration } from './empty.ts';
 import { noScreenFavouritesRefusals } from './favourites.ts';
-import { NO_SCREEN_SENDING, NO_SCREEN_SENDS } from './sends.ts';
+import { NO_SCREEN_SENDING, NO_SCREEN_SENDS, NO_SCREEN_TIMING } from './sends.ts';
+import { noScreenKeyDelayRefusals } from './activity.ts';
 import { buildNoScreenSetup, chosenKeyRefusals, devicePlaceRefusals, type DevicePlace, watchTvRefusals } from './setup.ts';
 
 export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
@@ -64,6 +65,8 @@ export function noScreenBuildRefusals(recipe: Recipe, skin: number, catalogue?: 
     ...watchTvRefusals(recipe),
     ...chosenKeyRefusals(recipe, skin),
     ...commandSendingRefusals(recipe, catalogue, { buildsSending: NO_SCREEN_SENDING, sends: NO_SCREEN_SENDS }),
+    ...deviceTimingRefusals(recipe, catalogue, { buildsTiming: NO_SCREEN_TIMING }),
+    ...noScreenKeyDelayRefusals(recipe, catalogue),
     ...devicePowerRefusals(recipe, catalogue),
   ];
 

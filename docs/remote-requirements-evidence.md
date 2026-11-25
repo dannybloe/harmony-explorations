@@ -226,32 +226,32 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R16 Set a device's delays, and put them back to their defaults.
 
-* **Harmony One**, open, waiting on the FHSDK: A power on delay was edited and written to the spare; other delays and a return to defaults are not offered.
-* **Harmony 600**, open, waiting on the FHSDK: A power on delay edit was heard on the 600; per device inter device and input delays, and a return to defaults, are not offered.
-* **Harmony 650**, open, waiting on the FHSDK: A power on delay edit ran on the 650, but nothing sets one device's delay between devices or restores defaults.
-* **Harmony 700**, open, waiting on the FHSDK: One power on delay was raised and put back, both heard; other delays and a return to defaults are not offered.
+* **Harmony One**, open, waiting on its family: A power on delay was edited and written to the spare; a device's power on, key and input delays are built from a document and read back off the file, not run, and a member taken out is the default again, but the One's build has no place for a delay between devices.
+* **Harmony 600**, open, waiting on a run on a unit: A power on delay edit was heard on the 600; every delay of a device, between devices and after an input change too, is built from a document and read back off the file, not run, and a member taken out is the default again.
+* **Harmony 650**, open, waiting on a run on a unit: A power on delay edit ran on the 650; every delay of a device, between devices and after an input change too, is built from a document and read back off the file, not run, and a member taken out is the default again.
+* **Harmony 700**, open, waiting on a run on a unit: One power on delay was raised and put back, both heard; every delay of a device, between devices and after an input change too, is built from a document and read back off the file, not run, and a member taken out is the default again.
 * **Harmony 525**, open, waiting on the FHSDK and its family: Power on delays are read in 525 configurations, but nothing sets or resets them for this model.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing sets or resets a device's delays for the 515.
 * **Harmony 885**, open, waiting on the FHSDK: The catalogue's delays are composed, but nothing sets or resets them, and the silence was not observed on a unit.
 * **Harmony 785**, open, waiting on the FHSDK and its family: Nothing sets or resets a device's delays for the 785.
-* **Harmony 300**, open, waiting on the FHSDK: The power on delay was set and heard on the unit, but no other delay is settable and nothing restores defaults.
-* **Harmony 350**, open, waiting on the FHSDK: The power on delay was changed and heard on the unit; other delays and a return to defaults are not offered.
+* **Harmony 300**, open, waiting on its family: The power on delay was set and heard on the unit; a device's power on and key delays are built from a document and read back off the file, and a member taken out is the default again, but the family's build has no place for a delay between devices or after an input change.
+* **Harmony 350**, open, waiting on its family: The power on delay was changed and heard on the unit; a device's power on and key delays are built from a document and read back off the file, and a member taken out is the default again, but the family's build has no place for a delay between devices or after an input change.
 * **Harmony Touch**, open, waiting on a run on a unit: Delays a setup states are composed and their pauses heard in band, but putting them back to defaults is not shown.
 * **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing sets a device's delays in an Elite's setup.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing sets a device's delays in a hub's setup.
 
 ### R17 Set how many times a device's commands repeat.
 
-* **Harmony One**, open, waiting on the FHSDK: Repeats follow the catalogue's count; nothing lets a repeat count be set.
-* **Harmony 600**, open, waiting on the FHSDK: Repeat counts are composed from the catalogue; nothing lets an application set them.
-* **Harmony 650**, open, waiting on the FHSDK: A device's repeat count is taken from the catalogue, and nothing lets an application set it.
-* **Harmony 700**, open, waiting on the FHSDK: Repeats are composed from the catalogue; nothing lets an application set them.
+* **Harmony One**, open, waiting on a run on a unit: A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the One.
+* **Harmony 600**, open, waiting on a run on a unit: A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the 600.
+* **Harmony 650**, open, waiting on a run on a unit: A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the 650.
+* **Harmony 700**, open, waiting on a run on a unit: A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the 700.
 * **Harmony 525**, open, waiting on the FHSDK and its family: Nothing composes a repeat count for a 525 device.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes a repeat count for a 515 device.
 * **Harmony 885**, open, waiting on the FHSDK: A composed device's sends go at a fixed quantity of 1; nothing lets it be set.
 * **Harmony 785**, open, waiting on the FHSDK and its family: Nothing sets a repeat count for the 785.
-* **Harmony 300**, open, waiting on the FHSDK: Nothing sets how many times a device's commands repeat.
-* **Harmony 350**, open, waiting on the FHSDK: The repeat count follows the catalogue and cannot be set; nothing about it was checked on a remote.
+* **Harmony 300**, open, waiting on a run on a unit: A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the 300.
+* **Harmony 350**, open, waiting on a run on a unit: A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to a remote.
 * **Harmony Touch**, open, waiting on the remote itself: A repeat count is composed, but six taps sent four or five frames where three were predicted, unexplained.
 * **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing sets how often a device's commands repeat in an Elite's setup.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing sets how often a device's commands repeat in a hub's setup.

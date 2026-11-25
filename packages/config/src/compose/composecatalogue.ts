@@ -37,7 +37,7 @@
  */
 import { ArchiveError } from '../catalogue/archive.ts';
 import type { CatalogueCommand, CatalogueDevice, CatalogueSource } from '../catalogue/catalogue.ts';
-import type { DeviceDriving, DeviceInputs, DeviceState } from '../catalogue/driving.ts';
+import type { DeviceDriving, DeviceInputs, DeviceState, DeviceTiming } from '../catalogue/driving.ts';
 import { type Container, parse } from '../container/gspm.ts';
 import type { DelayDefaults } from '../families/family.ts';
 import { choicesOf, familyOf, sendsOf } from '../families/registry.ts';
@@ -135,18 +135,29 @@ export interface CatalogueDeviceRequest {
 }
 
 /**
- * **A person's power, inputs and states for a catalogue device**, the document's `RecipeDevice.power`,
- * `RecipeDevice.inputs` and `RecipeDevice.states`, which stand over the catalogue's, power and inputs member by member,
- * `powerOver` and `inputsOver`, and each state whole, `statesOver`, wherever the composer reads the device's driving:
- * its power steps, its input plan with the states it sets and the judgement of its power before a build. Generic:
- * every family that composes catalogue devices through this module reads the device's driving here.
+ * **A person's power, inputs, states and timing for a catalogue device**, the document's `RecipeDevice.power`,
+ * `RecipeDevice.inputs`, `RecipeDevice.states` and `RecipeDevice.timing`, which stand over the catalogue's, power,
+ * inputs and timing member by member, `powerOver` and `inputsOver`, and each state whole, `statesOver`, wherever the
+ * composer reads the device's driving: its power steps and their delays, its input plan with the states it sets, the
+ * count a press sends and the judgement of its power before a build. Generic: every family that composes catalogue
+ * devices through this module reads the device's driving here.
  *
  * @privateRemarks
- * R14; R15; decision 55.
+ * R14; R15; R16; R17; decision 55.
  */
 export interface StatedDriving {
   readonly power?: RecipeDevicePower;
   readonly inputs?: Partial<DeviceInputs>;
+  /**
+   * **The delays and repeat counts the document states**, each member over the catalogue's of that name, so it lands
+   * wherever the catalogue's would: the power steps' delays, `catalogueDevicePower`, the input plan's waits, `inputPlan`,
+   * and the count a press sends a code whose family states none, `cataloguePressRepeats`. A member the model's family
+   * keeps no place for never gets here, since every build's guard refuses a document stating it first, `VERSION_TWO`.
+   *
+   * @privateRemarks
+   * R16; R17.
+   */
+  readonly timing?: Partial<DeviceTiming>;
   /**
    * The states the document states, each whole in place of the catalogue's state of that name, `statesOver`.
    *
@@ -163,12 +174,18 @@ export interface StatedDriving {
 export function drivingStated(driving: DeviceDriving, stated: StatedDriving | undefined): DeviceDriving {
 
   const nothing = stated === undefined
-    || (stated.power === undefined && stated.inputs === undefined && stated.states === undefined);
+    || (stated.power === undefined && stated.inputs === undefined && stated.states === undefined
+      && stated.timing === undefined);
   if (nothing) return driving;
 
   const power = stated.power === undefined ? driving.power : powerOver(driving.power, stated.power);
   const inputs = stated.inputs === undefined ? driving.inputs : inputsOver(driving.inputs, stated.inputs) as DeviceInputs | undefined;
   const states = stated.states === undefined ? driving.states : statesOver(driving.states, stated.states);
+  // Member by member: a member stated stands over the catalogue's, one left out keeps it.
+  const timing: DeviceTiming = {
+    ...driving.timing,
+    ...stated.timing,
+  };
   const {
     power: _power,
     inputs: _inputs,
@@ -178,6 +195,7 @@ export function drivingStated(driving: DeviceDriving, stated: StatedDriving | un
 
   return {
     ...rest,
+    timing,
     ...(power === undefined ? {} : { power }),
     ...(inputs === undefined ? {} : { inputs }),
     ...(states === undefined ? {} : { states }),
@@ -568,6 +586,42 @@ export function cataloguePowerRefusal(
 }
 
 /**
+ * **Why a catalogue device's repeat count, with a person's over the catalogue's, cannot be built**, in the words the
+ * composer judges it with, `cataloguePressRepeats`, or undefined where it can: a count of 0, or a count the family of
+ * one of the device's codes states otherwise. Where the composer meets either it leaves out every code whose family
+ * states no count, so a person's count is refused before a build rather than lose those commands. Undefined too where
+ * the device cannot be read, which the build refuses on first. Asked by the check of a document before a build,
+ * `deviceTimingRefusals` in `shared/setup.ts`. Generic: the count is a property of the codes on every family that
+ * composes catalogue devices through this module.
+ *
+ * @privateRemarks
+ * R17.
+ */
+export function cataloguePressRefusal(
+  archive: CatalogueSource,
+  device: { readonly manufacturer: string; readonly model: string },
+  stated: StatedDriving,
+): string | undefined {
+
+  let keycodes: string[];
+  let driving: DeviceDriving;
+  try {
+    const entry: CatalogueDevice = archive.device(device.manufacturer, device.model);
+    if (entry.codeset === undefined || entry.codeset === null) return undefined;
+    keycodes = archive.commands(entry.codeset).map((one) => one.keycode);
+    driving = drivingStated(archive.driving(device.manufacturer, device.model), stated);
+  } catch (error) {
+    if (error instanceof ArchiveError || error instanceof ComposeError) return undefined;
+    throw error;
+  }
+
+  const press = cataloguePressRepeats(driving, keycodes, archiveProtocolsByName(archive));
+
+  return 'refusal' in press ? press.refusal : undefined;
+
+}
+
+/**
  * **Why a person's tuning of one command of a catalogue device cannot be built**, in the words a composition of the
  * device refuses it with, or undefined where it can: the command named and composable, its record built with the
  * tuning, and each power step of the catalogue's that sends it built with it too, each by the derivation the composer
@@ -580,14 +634,16 @@ export function cataloguePowerRefusal(
  */
 export function catalogueSendingRefusal(
   archive: CatalogueSource,
-  device: { readonly manufacturer: string; readonly model: string },
+  device: { readonly manufacturer: string; readonly model: string; readonly stated?: StatedDriving },
   name: string,
   sending: CommandSending,
 ): string | undefined {
 
   const where = `${device.manufacturer} ${device.model}`;
   try {
-    const codes = catalogueCodes(archive, device.manufacturer, device.model);
+    // With a person's driving over the catalogue's, as the composition builds the command: a repeat count they state is
+    // the count the command's record is built at where its own tuning states none.
+    const codes = catalogueCodes(archive, device.manufacturer, device.model, undefined, device.stated);
     refuseUntunable(codes, { [name]: sending }, where);
 
     const own = codes.tuned(name, { stated: codes.byName.get(name)! }, sending);
@@ -653,8 +709,10 @@ export function catalogueCommandsCarried(
   manufacturer: string,
   model: string,
   learned?: Readonly<Record<string, ComposeLearned>>,
+  stated?: StatedDriving,
 ): CatalogueCommandCarried[] {
-  const { byName, composable } = catalogueCodes(archive, manufacturer, model, learned);
+  // With a person's driving over the catalogue's, since a repeat count they state decides which codes compose.
+  const { byName, composable } = catalogueCodes(archive, manufacturer, model, learned, stated);
   return [...byName].map(([name, keycode]) => ({ name, carried: composable(keycode) }));
 }
 
@@ -667,11 +725,22 @@ export function catalogueCommandsCarried(
  */
 export function catalogueScreenCommands(
   archive: CatalogueSource,
-  device: { readonly manufacturer: string; readonly model: string; readonly learned?: Readonly<Record<string, ComposeLearned>> },
+  device: {
+    readonly manufacturer: string;
+    readonly model: string;
+    readonly learned?: Readonly<Record<string, ComposeLearned>>;
+    readonly stated?: StatedDriving;
+  },
   hardKeys: readonly HardKey[],
 ): string[] {
 
-  const { byName, composable } = catalogueCodes(archive, device.manufacturer, device.model, device.learned);
+  const { byName, composable } = catalogueCodes(
+    archive,
+    device.manufacturer,
+    device.model,
+    device.learned,
+    device.stated,
+  );
   const wanted = [...byName]
     .filter((entry) => composable(entry[1]))
     .map((entry) => entry[0]);

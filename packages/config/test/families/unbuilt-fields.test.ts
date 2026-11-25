@@ -25,8 +25,12 @@
  * **And so is how a command is sent, value by value**: all five by the Harmony One's and the 650's build, the count,
  * the hold, the lead in, how long a held key waits and how fast it repeats, the count alone by the 350's, and none of
  * them by the Touch's, each family stating what it builds, `Family.buildsSending`.
- * A field the Touch's build does not read, a timing member its composer writes nothing
- * of, a power member beside always on, a command's own code, a command of the definition taken away, a
+ * **And so is a device's timing, member by member**: the members its documents carry by the Touch's build, and by the
+ * build of a model whose compiled family keeps a place for a member, the power on delay, the delay between commands,
+ * the input delay and the repeat count on the Harmony One's, the delay between devices as well on the 650's, and the
+ * power on delay, the delay between commands and the repeat count on the 350's, each family stating what it writes,
+ * `Family.buildsTiming`.
+ * A field the Touch's build does not read, a timing member no composer writes, a power member beside always on, a command's own code, a command of the definition taken away, a
  * person's inputs and states and a device key pressed twice, stops both.
  *
  * **Two fields every build reads**, an activity switched off and its attention mark, decision 44: the one build and every
@@ -92,8 +96,9 @@ const TOUCH = { name: 'Harmony Touch' } as const;
  * shows as a failure. No compiled family's build reads any of them.
  */
 const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number, string, boolean])[] = [
-  ['delays', { device: { timing: { interKeyDelay: 300 } } }, 16, 'the device Television\'s delays', true],
-  ['repeat count', { device: { timing: { pressMinRepeats: 2 } } }, 17, 'the device Television\'s repeat count', true],
+  // A device's delays and its repeat count have no rows here but the two no build reads: the Harmony One's build writes
+  // most of them, so they do not stop the One's build, and who reads each member is told by the model's family, held
+  // apart below, `TIMING`.
   ['hold delay', { device: { timing: { holdInterDeviceDelay: 300 } } }, 16, 'the device Television\'s holdInterDeviceDelay', false],
   ['second repeat count', { device: { timing: { minRepeats: 2 } } }, 17, 'the device Television\'s minRepeats', false],
   ['power', { device: { power: { alwaysOn: true } } }, 14, 'the device Television\'s power', true],
@@ -208,6 +213,26 @@ const H650 = { name: 'Harmony 650', skin: 72 } as const;
 const H350 = { name: 'Harmony 350', skin: 104 } as const;
 
 /**
+ * Every member of a device's timing, held apart from `KINDS` as the settings are, since who reads each member is told by
+ * the model's family, `Family.buildsTiming`, and by the five a Touch's documents carry.
+ */
+const TIMING: Parameters<typeof document>[1] = {
+  device: {
+    timing: {
+      interKeyDelay: 300,
+      interDeviceDelay: 500,
+      holdInterDeviceDelay: 300,
+      powerOnDelay: 2000,
+      inputDelay: 1000,
+      connectedAppPowerOnDelay: 100,
+      pressMinRepeats: 2,
+      minRepeats: 2,
+      isInterKeyDelayOptimized: false,
+    },
+  },
+};
+
+/**
  * A device's own screen, held apart from `KINDS` as the settings are, since who reads it is told by the model's family,
  * `Family.buildsDeviceScreens`: the screen as a whole, and an entry sending another device's command, a part of its
  * own, which only the Touch's build reads.
@@ -292,6 +317,7 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     ['settings', SETTINGS] as const,
     ['sequences', SEQUENCES] as const,
     ['sending', SENDING] as const,
+    ['timing', TIMING] as const,
     ['steps', STEPS] as const,
     ['device screen', DEVICE_SCREEN] as const,
     ['screen label', SCREEN_LABEL] as const,
@@ -527,6 +553,59 @@ test('how a command is sent is read value by value by the build of a model whose
     assert.deepEqual(unbuiltFields(readRecipe(document(model, alone))), [], model.name);
     passesTheGuard(() => buildFromRecipe(document(model, alone), { builtAt: BUILT_AT }), `the built values on the ${model.name}`);
   }
+});
+
+test('a device\'s timing is read member by member by the build of a model whose family keeps a place for the member, and stops every other build on the first it does not', () => {
+  // Per model the members its build reads: the Touch's the five its documents carry, a compiled family's those it
+  // states, `Family.buildsTiming`. The delays among them are one part, the repeat count another, and every other member
+  // is named by itself, read by whichever build reads it.
+  const where = (what: string) => `the device Television's ${what}`;
+  const touchReads = ['interKeyDelay', 'interDeviceDelay', 'powerOnDelay', 'inputDelay', 'pressMinRepeats'];
+  const built: readonly (readonly [typeof ONE | typeof H650 | typeof H350 | typeof TOUCH, readonly string[]])[] = [
+    [ONE, ['interKeyDelay', 'powerOnDelay', 'inputDelay', 'pressMinRepeats']],
+    [H650, ['interKeyDelay', 'interDeviceDelay', 'powerOnDelay', 'inputDelay', 'pressMinRepeats']],
+    [H350, ['interKeyDelay', 'powerOnDelay', 'pressMinRepeats']],
+    [TOUCH, touchReads],
+  ];
+  const members = Object.keys((TIMING.device as { timing: object }).timing);
+  const counts = ['pressMinRepeats', 'minRepeats'];
+  for (const [model, reads] of built) {
+    const kind = model === TOUCH ? 'document' : 'compiled';
+    const readBy = (member: string) => [
+      ...(touchReads.includes(member) ? ['document'] : []),
+      ...(kind === 'compiled' && reads.includes(member) ? ['compiled'] : []),
+    ].sort();
+    const parts = versionTwoFields(readRecipe(document(model, TIMING)))
+      .map((one) => [one.where, one.requirement, [...one.readBy].sort()]);
+    const delays = reads.filter((one) => !counts.includes(one));
+    const grouped = [
+      [where('delays'), 16, kind === 'document' ? ['document'] : ['compiled', 'document']],
+      [where('repeat count'), 17, kind === 'document' ? ['document'] : ['compiled', 'document']],
+    ];
+    const named = members
+      .filter((one) => !reads.includes(one))
+      .map((one) => [where(one), counts.includes(one) ? 17 : 16, readBy(one)]);
+    assert.deepEqual(parts, [...(delays.length > 0 ? grouped : grouped.slice(1)), ...named], model.name);
+    // What the model's build does not read is listed, member by member, and stops the build.
+    const unread = named.map((one) => one[0]);
+    assert.deepEqual(unbuiltFields(readRecipe(document(model, TIMING))).map((one) => one.where), unread, model.name);
+    stopsAsNotBuilt(
+      () => buildFromRecipe(document(model, TIMING), { builtAt: BUILT_AT }),
+      `buildFromRecipe for ${unread[0]}`,
+      counts.includes(members.find((one) => where(one) === unread[0])!) ? 17 : 16,
+      `timing on the ${model.name}`,
+    );
+  }
+  // The control: the members a model's build reads, stated alone, go past the guard on its model and are not listed;
+  // the delay between devices, which the One's build has no place for, is listed there by its own name.
+  for (const [model, reads] of built) {
+    const alone = { device: { timing: Object.fromEntries(reads.map((one) => [one, one === 'pressMinRepeats' ? 2 : 1000])) } };
+    assert.deepEqual(unbuiltFields(readRecipe(document(model, alone))), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, alone), { builtAt: BUILT_AT }), `the read members on the ${model.name}`);
+  }
+  const between = recipe.check(recipe.open(document(ONE, { device: { timing: { interDeviceDelay: 500 } } })))
+    .filter((one) => one.message === `the document states ${where('interDeviceDelay')}, which the Harmony One's build does not read yet`);
+  assert.deepEqual(between.map((one) => one.severity), ['error']);
 });
 
 test('a field of version 2 stops the one build as not built, with its requirement, on the Harmony One always and on the Harmony Touch where its build does not read it', () => {

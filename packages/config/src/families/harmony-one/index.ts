@@ -7,6 +7,7 @@ import {
   activityStepRefusals,
   commandSendingRefusals,
   devicePowerRefusals,
+  deviceTimingRefusals,
   screenFamilyRefusals,
   sequenceRefusals,
 } from '../../shared/setup.ts';
@@ -21,7 +22,7 @@ import { letterOneDonor, oneDonorFaces, withOneLook } from './look.ts';
 import { ONE_STATE_TABLES } from './statetables.ts';
 import { ONE_FONTS } from './fonts.ts';
 import { checkOneWiring } from './wiring.ts';
-import { ONE_SENDING, ONE_SENDS } from './sends.ts';
+import { ONE_SENDING, ONE_SENDS, ONE_TIMING } from './sends.ts';
 import { ONE_START } from './start.ts';
 import { withOneComposedBuilders } from './builders.ts';
 import { oneActivityRowName, withOneActivityMenuRow } from './activitymenu.ts';
@@ -76,6 +77,8 @@ export const ONE: Family<OneChoices> = {
   // the shared composer of a catalogue device, which composes the power and input variables from them.
   buildsStatedPower: true,
   buildsStatedInputs: true,
+  // A device's delays and repeat count a person states, R16 and R17, where the family keeps each, `sends.ts`.
+  buildsTiming: ONE_TIMING,
   // A device's power keys pointed at the long press version a configuration read off a remote holds, R14: its power
   // commands are on its device mode's screen, each key running a send and its quantity, as on this family's compiles.
   longPressPowerKeys: true,
@@ -130,6 +133,8 @@ export const ONE: Family<OneChoices> = {
     // How a command is sent, a value the composer cannot build on the command's code, as `oneFromRecipe` refuses it.
     ...commandSendingRefusals(recipe, catalogue, { buildsSending: ONE_SENDING, sends: ONE_SENDS }),
     // A device's power the composer does not take, as `oneFromRecipe` refuses it.
+    // A device's delay or repeat count past what the family takes, as `oneFromRecipe` refuses it.
+    ...deviceTimingRefusals(recipe, catalogue, { buildsTiming: ONE_TIMING }),
     ...devicePowerRefusals(recipe, catalogue),
   ],
   // The document's choices with the members its settings set. Composing keeps every value a setting takes, since a

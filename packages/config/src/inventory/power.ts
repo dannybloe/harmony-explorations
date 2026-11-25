@@ -688,6 +688,146 @@ export function powerOnInstructions(c: Container): Map<number, PowerOnInstructio
   return out;
 }
 
+/**
+ * **A device's delays as its configuration states them**, in tenths of a second, each where the configuration states one
+ * that reads one way, and absent otherwise, `deviceTimings`. What a build from a document writes where the catalogue's
+ * or a person's delay goes, `Family.buildsTiming`, read back, so a configuration of Logitech's and a build of ours are
+ * read alike.
+ *
+ * @privateRemarks
+ * R16.
+ */
+export interface DeviceTimingRead {
+  /**
+   * The wait after switching the device on: on the Harmony 600, 650 and 700 its `PowerOnDelay` variable,
+   * `deviceDelays`; elsewhere every `0x7C` naming its group at the top level of the list its `Power` variable runs going
+   * from off to on, added up, so a wait split in two reads as the one wait it is.
+   */
+  readonly powerOnDelay?: number;
+  /** The wait in front of the device's commands, its `InterDeviceDelay` variable: the Harmony 600, 650 and 700 alone. */
+  readonly interDeviceDelay?: number;
+  /**
+   * The quantity of every send of the device that its `Power` variable's transitions run, where they all carry one:
+   * what a build gives a power step from the delay between commands, `composeDeviceFor`.
+   */
+  readonly interKeyDelay?: number;
+  /**
+   * The quantity of every send of the device that its `Input` variable's transitions run, where they all carry one:
+   * what a build gives an input's own sends from the input delay, `inputPlan`.
+   */
+  readonly inputDelay?: number;
+}
+
+/**
+ * The quantities of every send of `group` in the lists `starts` run, the calls among them followed, each list once: the
+ * low byte of the `0x7C` naming the group after each `0x7D` that sends one of its records.
+ */
+function sendQuantities(lists: readonly (readonly Instruction[])[], starts: readonly number[], group: number): Set<number> {
+
+  const out = new Set<number>();
+  const seen = new Set<number>();
+  const walk = (list: number, depth: number): void => {
+
+    if (seen.has(list) || depth > MAP_WALK_DEPTH) return;
+    seen.add(list);
+    const body = lists[list] ?? [];
+
+    body.forEach((one, at) => {
+      if (one.opcode === ACTION_LIST_INDEX_OPCODE) walk(one.operand, depth + 1);
+      if (one.opcode !== SEND_INFRARED || one.operand >> INFRARED_GROUP_SHIFT !== group) return;
+      const quantity = body.slice(at + 1).find((next) => next.opcode === DEVICE_QUANTITY);
+      if (quantity !== undefined && quantity.operand >> INFRARED_GROUP_SHIFT === group) out.add(quantity.operand & 0xff);
+    });
+
+  };
+
+  for (const one of starts) walk(one, 0);
+
+  return out;
+
+}
+
+/**
+ * **Each device's delays as its configuration states them**, by infrared group, `DeviceTimingRead`: the power on delay
+ * and the delay between devices where the configuration keeps them, and the quantities its power and its input
+ * transitions send it at, each where every such send carries the same one. A device with no name or group is left out,
+ * as `deviceDelays` leaves it out. Read alike on every architecture a document family builds for, the variables being
+ * the Harmony 600, 650 and 700's alone, so a build of ours and Logitech's compile it was taken over from can be held
+ * side by side and a takeover can state where the two differ.
+ *
+ * @privateRemarks
+ * R16.
+ */
+export function deviceTimings(c: Container): Map<number, DeviceTimingRead> {
+
+  const out = new Map<number, DeviceTimingRead>();
+  const lists = c.actionLists();
+  const records = stateRecords(c);
+  if (lists === undefined || records === undefined) return out;
+
+  // The Harmony 600, 650 and 700's variables: by the screen that joins a device to them where it has one, `deviceDelays`,
+  // and otherwise by its on list's `0x72`, `powerOnDelays`, the route a device composed by this library is read by too,
+  // since its build draws no page putting its delays back. The delay between devices is the variable of the same
+  // identifier.
+  const variables = new Map<number, { powerOn: number; interDevice?: number }>(deviceDelays(c)
+    .filter((one) => one.source === 'variable')
+    .map((one) => [one.group, one]));
+  const named = stateVariables(c);
+  for (const one of powerOnDelays(c)) {
+    if (variables.has(one.group)) continue;
+    const powerOn = records[one.variable]?.first;
+    const id = /^PowerOnDelay_(\d+)$/.exec(named.find((each) => each.index === one.variable)?.label ?? '')?.[1];
+    const between = named.find((each) => each.label === `InterDeviceDelay_${id}`);
+    const interDevice = between === undefined ? undefined : records[between.index]?.first;
+    if (powerOn !== undefined) variables.set(one.group, { powerOn, ...(interDevice === undefined ? {} : { interDevice }) });
+  }
+  const byLabel = new Map(devices(c).flatMap((one) => (one.name === undefined || one.group === undefined ? [] : [[one.name, one.group] as const])));
+
+  // The lists each device's power and input transitions run, by group.
+  const runs = new Map<number, { on: number[]; power: number[]; input: number[] }>();
+  for (const variable of deviceVariables(c)) {
+    if (variable.property !== POWER_PROPERTY && variable.property !== INPUT_PROPERTY) continue;
+    const group = byLabel.get(variable.device);
+    if (group === undefined) continue;
+    const at = runs.get(group) ?? { on: [], power: [], input: [] };
+    for (const value of records[variable.index]?.values ?? []) {
+      if (value.opcode !== ACTION_LIST_INDEX_OPCODE) continue;
+      if (variable.property === INPUT_PROPERTY) {
+        at.input.push(value.operand);
+        continue;
+      }
+      at.power.push(value.operand);
+      if (value.from === POWER_OFF && value.to === POWER_ON) at.on.push(value.operand);
+    }
+    runs.set(group, at);
+  }
+
+  for (const group of new Set([...byLabel.values()])) {
+
+    const run = runs.get(group) ?? { on: [], power: [], input: [] };
+    const held = variables.get(group);
+    // The waits at the top level of the on list, added up; none on the Harmony 600, 650 and 700, whose wait is a variable.
+    const waits = run.on.flatMap((list) => (lists[list] ?? [])
+      .filter((one) => one.opcode === DEVICE_QUANTITY && one.operand >> INFRARED_GROUP_SHIFT === group)
+      .map((one) => one.operand & 0xff));
+    const powerOn = held?.powerOn ?? (run.on.length === 1 && waits.length > 0 ? waits.reduce((sum, one) => sum + one, 0) : undefined);
+    const key = sendQuantities(lists, run.power, group);
+    const input = sendQuantities(lists, run.input, group);
+
+    const read: DeviceTimingRead = {
+      ...(powerOn === undefined ? {} : { powerOnDelay: powerOn }),
+      ...(held?.interDevice === undefined ? {} : { interDeviceDelay: held.interDevice }),
+      ...(key.size === 1 ? { interKeyDelay: [...key][0]! } : {}),
+      ...(input.size === 1 ? { inputDelay: [...input][0]! } : {}),
+    };
+    if (Object.keys(read).length > 0) out.set(group, read);
+
+  }
+
+  return out;
+
+}
+
 /** One activity's power on delay for one device, and whether that activity can ever feel it. */
 export interface DelayReach {
   /** The value written into `CurrentActivityState`, as `activityBindings` reports it. */

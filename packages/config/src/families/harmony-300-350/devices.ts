@@ -45,6 +45,7 @@
  * already there, which Logitech's service would give it, and the test setup's LG television's second stored but
  * unbound record, its Back, is not reproduced, since no rule read says why it is there.
  */
+import type { DeviceTiming } from '../../catalogue/driving.ts';
 import type { ComposeLearned } from '../../shared/infrared.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { stateVariableSite } from '../../container/actions.ts';
@@ -136,6 +137,11 @@ export interface NoScreenDeviceRequest {
   readonly sending?: Readonly<Record<string, CommandSending>>;
   /** The device's codes held as pulses, by command name, `CatalogueDeviceRequest.learned`, handed to every plan of its records. */
   readonly learned?: Readonly<Record<string, ComposeLearned>>;
+  /**
+   * The device's delays and repeat count a person states, over the catalogue's, `StatedDriving.timing`, handed to every
+   * plan of the device's records. R16; R17.
+   */
+  readonly timing?: Partial<DeviceTiming>;
   /**
    * **Commands stored with a send list though no key of the device's map binds them**, by name: those a key a setup
    * chooses otherwise sends, in this device's own map or another device's, which the setup binds once every device is
@@ -588,6 +594,7 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
     manufacturer: request.manufacturer, model: request.model, label, full: true,
     ...(request.sending === undefined ? {} : { sending: request.sending }),
     ...(request.learned === undefined ? {} : { learned: request.learned }),
+    ...(request.timing === undefined ? {} : { stated: { timing: request.timing } }),
   });
   // The device as the copies below plan it again, with the same tuning.
   const digitDevice = {
@@ -596,6 +603,7 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
     model: request.model,
     ...(request.sending === undefined ? {} : { sending: request.sending }),
     ...(request.learned === undefined ? {} : { learned: request.learned }),
+    ...(request.timing === undefined ? {} : { timing: request.timing }),
   };
   const bound = planned.layout?.keys;
   if (bound === undefined) throw new ComposeError('the family states no key table');

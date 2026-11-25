@@ -15,7 +15,7 @@
  * Kept here rather than in `shared/devices.ts`, `inputs.ts`, `sequence.ts` and `composecatalogue.ts`, so that no
  * shared module tests a trait, `sendPrelude`, to build or match this shape itself.
  */
-import type { DeviceSends, ListBody, SendList, SendShape } from '../family.ts';
+import type { DeviceSends, ListBody, SendList, SendShape, TimingBuilt } from '../family.ts';
 import type { RecipeSendingValue } from '../../recipe/recipe.ts';
 import type { Container, Instruction } from '../../container/gspm.ts';
 import { DEVICE_QUANTITY, SEND_INFRARED, stateVariables } from '../../inventory/inventory.ts';
@@ -83,6 +83,32 @@ const pair = (group: number, record: number, amount: number): ListBody =>
  * R89.
  */
 export const ONE_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs'];
+
+/**
+ * **Which of a device's delays and repeat counts this family's build writes where a person states them**,
+ * `Family.buildsTiming`, each in what the configuration stores and where the catalogue's goes:
+ *
+ * * the power on delay, the one wait at the end of the device's on list, `oneDevice`: 1 to 255 tenths, one quantity
+ *   byte, since no compile of a One here shows a longer wait split, and a wait of none is no wait;
+ * * the delay between commands, the quantity every power step's send carries and a sequence's or an activity's step
+ *   sends the device at, one byte of tenths, `composeDeviceFor`;
+ * * the input delay, the quantity an input's own sends carry, one byte of tenths, `inputPlan`;
+ * * the repeat count, from 1, how many times a press sends a code whose family states no count, `cataloguePressRepeats`.
+ *
+ * **The delay between devices has no place in this build**: Logitech's compiles of a One spell it as the silence a
+ * power transition's record opens with, `reference/infrared/sending.md`, and this family's composer opens a power
+ * step's record with none, so a person's would land nowhere. The hold delay between devices, the connected app's power
+ * on delay, the second repeat count and the flag for an optimised delay between keys are read by no composer.
+ *
+ * @privateRemarks
+ * R16; R17.
+ */
+export const ONE_TIMING: TimingBuilt = {
+  powerOnDelay: { least: 1, most: 0xff },
+  interKeyDelay: { least: 0, most: 0xff },
+  inputDelay: { least: 0, most: 0xff },
+  pressMinRepeats: { least: 1 },
+};
 
 export const ONE_SENDS: SendShape = {
   listsPerSend: 1,

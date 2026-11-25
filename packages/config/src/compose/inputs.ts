@@ -166,6 +166,23 @@ function tenths(ms: number, what: string): number {
 }
 
 /**
+ * **Why a device's input delay cannot be built beside its key delay**, or undefined where it can: above zero and below
+ * the key delay the two rules that fit every measured device disagree, so that case is refused rather than chosen
+ * between. The words `inputPlan` refuses it with, and the check of a person's delays lists it with,
+ * `deviceTimingRefusals` in `shared/setup.ts`.
+ */
+export function inputDelayRefusal(timing: Pick<DeviceDriving['timing'], 'inputDelay' | 'interKeyDelay'>): string | undefined {
+
+  if (timing.inputDelay > 0 && timing.inputDelay < timing.interKeyDelay) {
+    return `the input delay ${timing.inputDelay} ms is below the key delay ${timing.interKeyDelay} ms, and no compile `
+      + 'shows which one an input\'s sends wait';
+  }
+
+  return undefined;
+
+}
+
+/**
  * The plan for a device's inputs out of its catalogue rules, pure, refusing every shape no compile in
  * the lab shows. The rules are the module comment's; each refusal names the shape.
  */
@@ -175,12 +192,8 @@ export function inputPlan(driving: DeviceDriving): InputPlan {
 
   // The two waits, measured: an input's own sends wait the input delay, a state's its key delay.
   // A device with no input delay waits its key delay on both, the Sony television of calibration_h600.
-  // Above zero and below the key delay the two rules that fit every measured device disagree, so that
-  // case is refused rather than chosen between.
-  if (timing.inputDelay > 0 && timing.inputDelay < timing.interKeyDelay) {
-    throw new ComposeError(`the input delay ${timing.inputDelay} ms is below the key delay `
-      + `${timing.interKeyDelay} ms, and no compile shows which one an input's sends wait`);
-  }
+  const between = inputDelayRefusal(timing);
+  if (between !== undefined) throw new ComposeError(between);
   const keyAmount = tenths(timing.interKeyDelay, 'the key delay');
   const inputAmount = timing.inputDelay > 0 ? tenths(timing.inputDelay, 'the input delay') : keyAmount;
 

@@ -42,7 +42,9 @@
  * `takeoverkept.test.ts` holds its four compiles by: per activity what its start switches on, off and to which input,
  * what each key sends, what its extra start and end steps send, and what each screen entry sends; per device in device
  * mode what each key and each screen entry sends, and on a Harmony 300 or 350 what each favourite key holding a channel
- * sends, its digit codes in order, counted apart from the keys. A code is compared as the runs its record holds word for word; where
+ * sends, its digit codes in order, counted apart from the keys; and per device its delays as the configuration states
+ * them, `TakeoverDevice.timing`, member by member, `compareDelays`. How many times a press sends a code is compared with
+ * the code, among what codes received alike still differ in. A code is compared as the runs its record holds word for word; where
  * two differ, they are asked again as the durations they send and as the number they spell, so a difference says how
  * far apart the two are. **Two codes that send the same durations send the same thing**, so they count as equal, and
  * how many were stored in other words is counted beside the equal ones. **Two codes a receiver reads as one count as
@@ -423,6 +425,13 @@ interface Totals {
   /** The favourite keys holding a channel, on a remote whose family reads them off a device's map, and those equal. */
   favourites: number;
   favouritesEqual: number;
+  /**
+   * A device's delays, `TakeoverDevice.timing`, each member either side states, by device of the document, and those
+   * equal; `delayMembers` the same by member and outcome.
+   */
+  delays: number;
+  delaysEqual: number;
+  delayMembers: Tally;
   chosen: number;
   choosable: number;
   /** Configurations for which the archive named no device at all, so (b) did not run. */
@@ -468,6 +477,9 @@ const zero = (): Totals => ({
   deviceEntriesEqual: 0,
   favourites: 0,
   favouritesEqual: 0,
+  delays: 0,
+  delaysEqual: 0,
+  delayMembers: new Tally(),
   chosen: 0,
   choosable: 0,
   unchosen: 0,
@@ -735,6 +747,58 @@ function compare(sides: Sides, totals: Totals, where: string): void {
       } else {
         totals.differences.add(`device screen entry: ${outcome}`, example);
       }
+    }
+
+  }
+
+}
+
+/**
+ * **Each device's delays held side by side**, `TakeoverDevice.timing` of the original and of the build taken over again,
+ * by the document's name for the device, every member either side states: equal, or a difference classed by the member
+ * and how, a value on one side only or another value, with the two values in the example. A device the build's takeover
+ * does not find by that name is not compared.
+ */
+function compareDelays(
+  before: Takeover,
+  after: Takeover,
+  renames: Renames,
+  kept: ReadonlySet<string>,
+  totals: Totals,
+  where: string,
+): void {
+
+  const built = new Map(after.devices.flatMap((one) => (one.name === undefined ? [] : [[one.name, one] as const])));
+
+  for (const device of before.devices) {
+
+    const name = device.name === undefined ? undefined : renames.names?.[device.name] ?? device.name;
+    if (name === undefined || !kept.has(name)) continue;
+    const again = built.get(name);
+    if (again === undefined) continue;
+
+    const one = device.timing ?? {};
+    const two = again.timing ?? {};
+    const members = new Set([...Object.keys(one), ...Object.keys(two)]) as Set<keyof typeof one>;
+
+    for (const member of members) {
+
+      totals.delays += 1;
+      const left = one[member];
+      const right = two[member];
+      const ms = (value: number | undefined) => (value === undefined ? 'none' : `${value} ms`);
+      const example = `${where}, ${name}: ${ms(left)} against ${ms(right)}`;
+
+      if (left === right) {
+        totals.delaysEqual += 1;
+        totals.delayMembers.add(`${member}: equal`, example);
+        continue;
+      }
+
+      const how = right === undefined ? 'missing after the build' : left === undefined ? 'added by the build' : 'another value';
+      totals.delayMembers.add(`${member}: ${how}`, example);
+      totals.differences.add(`device delay ${member}: ${how}`, example);
+
     }
 
   }
@@ -1011,6 +1075,7 @@ function measure(member: Member, takeover: Takeover, choices: readonly TakeoverD
     modesBefore: LEVEL_CODES.map((codeOf) => deviceModeOf(member.c, takeover, names, kept, codeOf)),
     modesAfter: LEVEL_CODES.map((codeOf) => deviceModeOf(c, again, {}, kept, codeOf)),
   }, totals, where);
+  compareDelays(takeover, again, names, kept, totals, where);
 
 }
 
@@ -1031,6 +1096,7 @@ function report(totals: Totals, indent: string): void {
     + `${of(totals.entriesEqual, totals.entries)}; start and end steps equal ${of(totals.stepsEqual, totals.steps)}`);
   line(`  device mode: keys equal ${of(totals.deviceKeysEqual, totals.deviceKeys)}; screen entries equal `
     + `${of(totals.deviceEntriesEqual, totals.deviceEntries)}; favourite keys equal ${of(totals.favouritesEqual, totals.favourites)}`);
+  line(`  device delays, each member either side states: equal ${of(totals.delaysEqual, totals.delays)}`);
   // The strict counts beside them: equal less what is equal only as codes received alike, by the kind counted.
   if (totals.received.counts.size > 0) {
     const alike = (kind: string) => [...totals.received.counts].reduce((sum, [key, one]) => sum + (key.startsWith(`${kind}: `) ? one.count : 0), 0);
@@ -1055,6 +1121,7 @@ function report(totals: Totals, indent: string): void {
   section('counted equal, the same durations stored in other words, by what:', totals.reworded);
   section('counted equal, the same characters drawn with the lines broken at other places, by what:', totals.rebroken);
   section(`counted equal, received alike: one family and number, each duration of the first frame within ${RECEIVER_TOLERANCE.duration * 100}% and the carrier within ${RECEIVER_TOLERANCE.carrier * 100}%, by what and what still differs:`, totals.received);
+  section('device delays, by member and outcome:', totals.delayMembers);
   section('differences, by class:', totals.differences);
   section('not compared on the original, by why:', totals.uncompared);
 

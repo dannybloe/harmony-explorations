@@ -107,7 +107,8 @@ import { SCAN_CODE_MASK, SEND_INFRARED } from '../inventory/instructions.ts';
 import { activities, deviceModeMaps, devices, type InfraredCode, infraredCodesPerList } from '../inventory/inventory.ts';
 import { actionListSteps, activityStartWrites } from '../inventory/activities.ts';
 import { ComposeError } from '../support/refusal.ts';
-import { INPUT_PROPERTY, POWER_PROPERTY } from '../inventory/power.ts';
+import { deviceTimings, INPUT_PROPERTY, POWER_PROPERTY } from '../inventory/power.ts';
+import type { DeviceTiming } from '../catalogue/driving.ts';
 import { deviceVariables } from '../inventory/statevariables.ts';
 import { STATE_WRITE_BASE } from '../container/actions.ts';
 import {
@@ -216,7 +217,30 @@ export interface TakeoverDevice {
    * Decision 52; R3.
    */
   readonly catalogue?: FoundDevice;
+  /**
+   * **Its delays as the configuration states them**, in milliseconds by the catalogue's member names, `DeviceTiming`:
+   * the power on delay, the delay between devices, the delay between commands its power steps are sent at and the input
+   * delay its input's own sends are sent at, each where the configuration states one that reads one way,
+   * `deviceTimings`. Absent where it states none. What a takeover holds against what a build would give the device, and
+   * states where the two differ, `finishTakeover`.
+   *
+   * @privateRemarks
+   * R16; R83.
+   */
+  readonly timing?: TakeoverTiming;
 }
+
+/**
+ * **A device's delays as a configuration states them**, `TakeoverDevice.timing`, in milliseconds, each member absent
+ * where the configuration states none that reads one way.
+ *
+ * @privateRemarks
+ * R16.
+ */
+export type TakeoverTiming = Readonly<Partial<Pick<DeviceTiming, 'powerOnDelay' | 'interDeviceDelay' | 'interKeyDelay' | 'inputDelay'>>>;
+
+/** Milliseconds in a tenth of a second, the unit a configuration stores a delay in. */
+const MS_PER_TENTH = 100;
 
 /**
  * **One of a device's own variables as the configuration moves it**, `TakeoverDevice.variables`: its input, `Input`, or a
@@ -477,6 +501,8 @@ export function beginTakeover(c: Container): Takeover {
   // A device's own variables, by what each tracks: its power and its input.
   const propertyOf = new Map(deviceVariables(c).map((one) => [one.index, one.property]));
   const records = stateRecords(c);
+  // Each device's delays, by group, in the tenths the configuration stores.
+  const timings = deviceTimings(c);
 
   // Each device's codes, power and inputs; its own map and screen join it below, once a list can be read as steps.
   const bare: Omit<TakeoverDevice, 'keys' | 'screen'>[] = read.map((one, index) => {
@@ -518,6 +544,8 @@ export function beginTakeover(c: Container): Takeover {
       }
     }
 
+    const timing = one.group === undefined ? undefined : timings.get(one.group);
+
     return {
       index,
       // A configuration writes a space of a device's name as an underscore, which a name of its own cannot hold,
@@ -529,6 +557,11 @@ export function beginTakeover(c: Container): Takeover {
       power,
       inputs,
       variables: movedVariables(c, one.group, one.variables, propertyOf),
+      ...(timing === undefined ? {} : {
+        timing: Object.fromEntries(Object
+          .entries(timing)
+          .map(([member, tenths]) => [member, tenths * MS_PER_TENTH])),
+      }),
     };
 
   });

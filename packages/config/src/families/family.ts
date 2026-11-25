@@ -11,6 +11,7 @@
  * composer takes its family's choices in its options and falls back to these.
  */
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
+import type { DeviceTiming } from '../catalogue/driving.ts';
 import type { HardKey } from '../compose/devicemode.ts';
 import type { BuildRefusal, Recipe, RecipeScreenCommand, RecipeSendingValue } from '../recipe/recipe.ts';
 import type { FamilyMaps } from './maps.ts';
@@ -268,6 +269,26 @@ export interface DelayDefaults {
   readonly powerOn: number;
   readonly interDevice: number;
 }
+
+/**
+ * **How far one of a device's delays or its repeat count may go on a family's remotes**, in what a configuration
+ * stores: a delay in tenths of a second, a repeat count as the count. `most` absent where the family states no
+ * ceiling. A person's value outside it, or a delay that is no whole number of tenths, is refused by the build and
+ * listed by the check in the same words, `deviceTimingRefusals`.
+ *
+ * @privateRemarks
+ * R16; R17.
+ */
+export interface TimingRange {
+  readonly least: number;
+  readonly most?: number;
+}
+
+/**
+ * The members of a device's timing a family's build writes where a person states them, `Family.buildsTiming`, by the
+ * catalogue's member name, `DeviceTiming`.
+ */
+export type TimingBuilt = Readonly<Partial<Record<keyof DeviceTiming, TimingRange>>>;
 
 /**
  * The choices a shared composer asks a family for, which every family's own choices include: a family
@@ -605,6 +626,20 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    * R15.
    */
   readonly buildsStatedInputs?: true;
+  /**
+   * **Which of a device's delays and repeat counts the family's build writes where a person states them**, version 2's
+   * `RecipeDevice.timing`, by the catalogue's member name, each with how far it may go, `TimingRange`. A member stated
+   * stands over the catalogue's wherever the shared composer of a catalogue device reads the catalogue's, through
+   * `CatalogueDeviceRequest.stated`, so it lands in the place the catalogue's would: the power on delay, the delay
+   * between devices, the delay between commands, the input delay and the repeat count each where the family keeps
+   * one. A member the family keeps no place for is absent, and every route refuses a document stating it as not built,
+   * member by member, `VERSION_TWO`; absent whole where the build writes none. The question is the registry's,
+   * `timingBuilt`.
+   *
+   * @privateRemarks
+   * R16; R17.
+   */
+  readonly buildsTiming?: TimingBuilt;
   /**
    * The family's maps, `maps.ts`: the model's places, the commands it carries for a device, and the
    * default maps of a device and of an activity, which `resolveMaps` puts the document's choices over for the build and

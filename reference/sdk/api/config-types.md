@@ -1465,6 +1465,17 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsStatedInputs?: true;
   /**
+   * **Which of a device's delays and repeat counts the family's build writes where a person states them**, version 2's
+   * `RecipeDevice.timing`, by the catalogue's member name, each with how far it may go, `TimingRange`. A member stated
+   * stands over the catalogue's wherever the shared composer of a catalogue device reads the catalogue's, through
+   * `CatalogueDeviceRequest.stated`, so it lands in the place the catalogue's would: the power on delay, the delay
+   * between devices, the delay between commands, the input delay and the repeat count each where the family keeps
+   * one. A member the family keeps no place for is absent, and every route refuses a document stating it as not built,
+   * member by member, `VERSION_TWO`; absent whole where the build writes none. The question is the registry's,
+   * `timingBuilt`.
+   */
+  readonly buildsTiming?: TimingBuilt;
+  /**
    * The family's maps, `maps.ts`: the model's places, the commands it carries for a device, and the
    * default maps of a device and of an activity, which `resolveMaps` puts the document's choices over for the build and
    * the questions alike. The same interface as a document family's, so a key is asked the same way of every model.
@@ -1748,7 +1759,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
 }
 ```
 
-Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](#recipesendingvalue), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`ComposeRow`](#composerow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
+Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](#recipesendingvalue), [`TimingBuilt`](#timingbuilt), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`ComposeRow`](#composerow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
 
 ### `FamilyFonts`
 
@@ -3296,6 +3307,17 @@ interface TaggedEntry {
 }
 ```
 
+### `TakeoverTiming`
+
+```ts
+type TakeoverTiming = Readonly<Partial<Pick<DeviceTiming, 'powerOnDelay' | 'interDeviceDelay' | 'interKeyDelay' | 'inputDelay'>>>;
+```
+
+**A device's delays as a configuration states them**, [`TakeoverDevice.timing`](config.md#takeoverdevice), in milliseconds, each member absent
+where the configuration states none that reads one way.
+
+Uses [`DeviceTiming`](config.md#devicetiming).
+
 ### `TextDrawn`
 
 ```ts
@@ -3333,6 +3355,31 @@ A string as the renderer met it, for a caller that wants to know what a text was
 or `UNDRAWN`, and `covered` whether pictures drawn after it painted over the whole box. The box is the
 string's glyphs side by side, its set's height high, clipped to the screen. A path met twice reports twice,
 and a page's strings are reported once the page is drawn, since only then is `covered` known.
+
+### `TimingBuilt`
+
+```ts
+type TimingBuilt = Readonly<Partial<Record<keyof DeviceTiming, TimingRange>>>;
+```
+
+The members of a device's timing a family's build writes where a person states them, [`Family.buildsTiming`](#family), by the
+catalogue's member name, [`DeviceTiming`](config.md#devicetiming).
+
+Uses [`DeviceTiming`](config.md#devicetiming), [`TimingRange`](#timingrange).
+
+### `TimingRange`
+
+```ts
+interface TimingRange {
+  readonly least: number;
+  readonly most?: number;
+}
+```
+
+**How far one of a device's delays or its repeat count may go on a family's remotes**, in what a configuration
+stores: a delay in tenths of a second, a repeat count as the count. `most` absent where the family states no
+ceiling. A person's value outside it, or a delay that is no whole number of tenths, is refused by the build and
+listed by the check in the same words, `deviceTimingRefusals`.
 
 ### `ToggledCode`
 

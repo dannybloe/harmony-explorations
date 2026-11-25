@@ -10,6 +10,7 @@ import {
   activityStepRefusals,
   commandSendingRefusals,
   devicePowerRefusals,
+  deviceTimingRefusals,
   screenFamilyRefusals,
   sequenceRefusals,
 } from '../../shared/setup.ts';
@@ -24,7 +25,7 @@ import { FOUR_SLOT_CHOICES, OUR_FOUR_SLOT_CHOICES, type FourSlotChoices } from '
 import { FOUR_SLOT_ACTIVITY_KEY_EDITOR } from './activitykeys.ts';
 import { FOUR_SLOT_STATE_TABLES } from './statetables.ts';
 import { FOUR_SLOT_FONTS } from './fonts.ts';
-import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS } from './sends.ts';
+import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS, FOUR_SLOT_TIMING } from './sends.ts';
 import { FOUR_SLOT_START, fourSlotActivityRewiring } from './start.ts';
 import { checkWiring } from './wiring.ts';
 import {
@@ -95,6 +96,8 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // the shared composer of a catalogue device, which composes the power and input variables from them.
   buildsStatedPower: true,
   buildsStatedInputs: true,
+  // A device's delays and repeat count a person states, R16 and R17, where the family keeps each, `sends.ts`.
+  buildsTiming: FOUR_SLOT_TIMING,
   // A device's power keys pointed at the long press version a configuration read off a remote holds, R14: its power
   // commands are on its device mode's screen, each key running a send of three lists, as on this family's compiles.
   longPressPowerKeys: true,
@@ -127,6 +130,8 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
     // would not carry, as `fourSlotFromRecipe` refuses it.
     ...commandSendingRefusals(recipe, catalogue, { buildsSending: FOUR_SLOT_SENDING, sends: FOUR_SLOT_SENDS }),
     // A device's power the composer does not take, as `fourSlotFromRecipe` refuses it.
+    // A device's delay or repeat count past what the family takes, as `fourSlotFromRecipe` refuses it.
+    ...deviceTimingRefusals(recipe, catalogue, { buildsTiming: FOUR_SLOT_TIMING }),
     ...devicePowerRefusals(recipe, catalogue),
   ],
   // The document's choices judged by the reader the build reads them by, over the defaults of a build from a document,

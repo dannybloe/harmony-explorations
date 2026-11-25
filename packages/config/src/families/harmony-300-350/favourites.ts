@@ -39,6 +39,7 @@
  */
 import { ArchiveError } from '../../catalogue/archive.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
+import type { DeviceTiming } from '../../catalogue/driving.ts';
 import { catalogueCommandsCarried, type CommandSending, learnedCodesOf } from '../../compose/composecatalogue.ts';
 import { STATE_BAND } from '../../container/actions.ts';
 import { Writer } from '../../container/emit.ts';
@@ -85,6 +86,11 @@ export interface NoScreenFavouritesRequest {
    * made of a command carries the count its own record does. R89.
    */
   readonly sending?: Readonly<Record<string, CommandSending>>;
+  /**
+   * The device's delays and repeat count a person states, over the catalogue's, `StatedDriving.timing`, handed to every
+   * plan of the device's records. R16; R17.
+   */
+  readonly timing?: Partial<DeviceTiming>;
 }
 
 export interface ComposedNoScreenFavourites {
@@ -327,7 +333,8 @@ function catalogueRefusals(
   let type: number;
   try {
     // The commands whose code the composer carries, the ones it plans a whole device from and finds a digit among.
-    const carried = catalogueCommandsCarried(catalogue, manufacturer, model, learnedCodesOf(device));
+    const stated = device.timing === undefined ? undefined : { timing: device.timing };
+    const carried = catalogueCommandsCarried(catalogue, manufacturer, model, learnedCodesOf(device), stated);
     names = new Set(carried.filter((one) => one.carried).map((one) => one.name));
     type = catalogue.device(manufacturer, model).deviceType;
   } catch (error) {

@@ -58,7 +58,16 @@ export function catalogueDeviceCommands(device: RecipeDevice, catalogue: Catalog
     throw new RecipeError(`${device.name}'s device is not <manufacturer>/<model>`);
   }
 
-  return catalogueCommandsCarried(catalogue, manufacturer, model, learnedCodesOf(device));
+  // A repeat count the person states decides which codes compose, as the build composes them.
+  const stated = device.timing === undefined ? undefined : { timing: device.timing };
+
+  return catalogueCommandsCarried(
+    catalogue,
+    manufacturer,
+    model,
+    learnedCodesOf(device),
+    stated,
+  );
 
 }
 

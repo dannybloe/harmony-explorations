@@ -70,6 +70,7 @@ import {
   buildsStatedPower,
   chooseByModel,
   NoFamilyError,
+  timingBuilt,
   type ModelChoice,
 } from '../families/registry.ts';
 
@@ -599,11 +600,10 @@ export type StatedFieldOwner = { readonly document: true } | { readonly device: 
 /**
  * A kind of family, as a family states it, `Family.kind` and `DocumentFamily.kind`: what `VERSION_TWO` says reads a part.
  * **Per kind, because the kind names the families exactly for every field but one**: every compiled family's build
- * reads the same of version 2, and the Harmony Touch's is the one document family. The two fields compiled families read
- * differently, the remote's settings and an activity's own sequences, say their readers from the model's family,
- * `settingsReadBy` and `sequencesReadBy`. Should another field
- * come to be read by one compiled family and not another, a person's timing on the Harmony One and not on the Harmony
- * 650, this becomes a family's name.
+ * reads the same of version 2, and the Harmony Touch's is the one document family. The fields compiled families read
+ * differently, the remote's settings, an activity's own sequences and a device's timing, say their readers from the
+ * model's family, `settingsReadBy`, `sequencesReadBy` and `timingReadBy`. Should most fields come to be read so, this
+ * becomes a family's name.
  */
 export type BuildKind = Family['kind'] | DocumentFamily['kind'];
 
@@ -753,6 +753,48 @@ function statedPowerReadBy(model: RecipeModel): readonly BuildKind[] {
     if (error instanceof NoFamilyError) return [];
     throw error;
   }
+}
+
+/**
+ * **Who reads one member of a device's timing**, `RecipeDevice.timing`: every document family's build where it is one of
+ * the five a Harmony Touch's composer writes, `TIMING_READ_BY_DOCUMENTS`, whatever the document's model, as before; and
+ * the build of a model whose compiled family writes that member, `timingBuilt`, the Harmony One's, the Harmony 600, 650
+ * and 700's and the Harmony 300 and 350's each for the members it keeps a place for. Told by the family and not by its
+ * kind, as the settings are, so a member is refused where its family keeps no place for it.
+ *
+ * @privateRemarks
+ * R16; R17.
+ */
+function timingReadBy(model: RecipeModel, member: string): readonly BuildKind[] {
+
+  const documents = TIMING_READ_BY_DOCUMENTS.includes(member) ? DOCUMENTS : [];
+
+  try {
+    const { family } = chooseByModel(model);
+
+    return timingBuilt(family, member) === undefined ? documents : [...documents, ...COMPILED];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return documents;
+    throw error;
+  }
+
+}
+
+/**
+ * Whether the build of `model`'s family reads one member of a device's timing, `timingReadBy`; for a model no family
+ * serves, whether a Harmony Touch's does, which is how the parts were grouped before any compiled family read one.
+ */
+function timingReadByOwnFamily(model: RecipeModel, member: string): boolean {
+
+  try {
+    const { family } = chooseByModel(model);
+
+    return timingReadBy(model, member).includes(family.kind);
+  } catch (error) {
+    if (error instanceof NoFamilyError) return TIMING_READ_BY_DOCUMENTS.includes(member);
+    throw error;
+  }
+
 }
 
 /**
@@ -1028,16 +1070,27 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     parts: (value) => (value === DEFAULT_LANGUAGE ? [] : [{ what: 'language', requirement: 94 }]),
   },
   {
+    // The members the build of the document's model reads are its delays and its repeat count, each read by every build
+    // that reads all of those stated; a member that build does not read is named by itself, so a refusal says which.
     owner: 'device', member: 'timing', requirements: [16, 17],
-    parts: (value) => {
+    parts: (value, model) => {
+
       const members = Object.keys(value as object);
-      const read = (one: string): boolean => TIMING_READ_BY_DOCUMENTS.includes(one);
+      const own = members.filter((one) => timingReadByOwnFamily(model, one));
+      const delays = own.filter((one) => !REPEAT_COUNTS.includes(one));
+      const counts = own.filter((one) => REPEAT_COUNTS.includes(one));
+      // The builds reading every one of `group`, so a build reading some of them is told apart by the named ones.
+      const readingAll = (group: readonly string[]): readonly BuildKind[] => EVERY_BUILD
+        .filter((kind) => group.every((one) => timingReadBy(model, one).includes(kind)));
+
       return [
-        ...(members.some((one) => !REPEAT_COUNTS.includes(one) && read(one)) ? [{ what: 'delays', requirement: 16, readBy: DOCUMENTS }] : []),
-        ...(members.some((one) => REPEAT_COUNTS.includes(one) && read(one)) ? [{ what: 'repeat count', requirement: 17, readBy: DOCUMENTS }] : []),
-        // A member no build reads is named by itself, so a refusal says which.
-        ...members.filter((one) => !read(one)).map((one) => ({ what: one, requirement: REPEAT_COUNTS.includes(one) ? 17 : 16 })),
+        ...(delays.length > 0 ? [{ what: 'delays', requirement: 16, readBy: readingAll(delays) }] : []),
+        ...(counts.length > 0 ? [{ what: 'repeat count', requirement: 17, readBy: readingAll(counts) }] : []),
+        ...members
+          .filter((one) => !own.includes(one))
+          .map((one) => ({ what: one, requirement: REPEAT_COUNTS.includes(one) ? 17 : 16, readBy: timingReadBy(model, one) })),
       ];
+
     },
   },
   {
