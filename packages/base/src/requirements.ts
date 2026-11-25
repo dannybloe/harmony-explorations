@@ -693,16 +693,17 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     92: open(BENCH, 'A build from a recipe leaves a switched off activity out, the same configuration as one without it, and a sync says which, but no such build has been sent to the 650.'),
   },
   // The Harmony 665, skin 75, decision 56: the Harmony 700's face on the platform of the 600, 650 and 700, built by
-  // their family with the 650's tables. Its unit has only been read: no write path takes its application 0.5 until that
-  // build's cache drop and restart are read, so nothing has run on it, and no proof of another model is carried over.
+  // their family with the 650's tables. Its unit has only been read: its application 0.5 is read for the cache drop, the
+  // restart and our record, but no write path names the model or its unit, so nothing has run on it, and no proof of
+  // another model is carried over.
   'harmony-665': {
     1: open(MODEL, 'The configuration was read off the unit whole, every container check passing, by the read the 600, 650 and 700 take; no test proves the read on a 665.'),
     2: open(MODEL, 'The family\'s readers read Logitech\'s compile of the 665, its wiring, mode 0 list, firmware screens, devices and activities; no test holds what they understand of a 665 configuration as a whole.'),
-    3: open(MODEL, 'Logitech\'s compile of the 665 is taken over into a document that builds again as a 665, but a build of ours carries no record on a 665, none of its firmware builds being read for one.'),
-    4: open(MODEL, 'A recipe builds for the 665 with our record left out, the empty one being the empty 650 with its own skin; nothing can be written to a 665 until its 0.5 build\'s cache drop and restart are read.'),
-    5: open(MODEL, 'The configuration writer refuses a commit on the 665\'s application 0.5, whose cache drop and restart nobody has read, and no write path names a 665 unit.'),
-    6: open(MODEL, 'Decision 56 permits writing the bench 665, but no write path or adoption takes a 665 until its 0.5 build\'s cache drop, restart and our record\'s section seeker are read.'),
-    8: open(SHARED_MODEL, 'Nothing detects changes made on a remote, and the settings store of the 665\'s 0.5 build has not been read.'),
+    3: open(MODEL, 'Logitech\'s compile of the 665 is taken over into a document that builds again as a 665, our record in it since its application 0.5 was read for one; nothing has been written to a 665.'),
+    4: open(MODEL, 'A recipe builds for the 665 with our record, the empty one being the empty 650 with its own skin; nothing can be written to a 665 yet, since the configuration writer names no 665.'),
+    5: open(MODEL, 'The 665\'s application 0.5 has the cache drop and restart of the builds written on, read in its image, but the configuration writer\'s list of models has no 665 and no write path names a 665 unit.'),
+    6: open(MODEL, 'Decision 56 permits writing the bench 665, and its 0.5 build\'s cache drop, restart and our record\'s section seeker are read, but no write path or adoption takes a 665 yet.'),
+    8: open(SHARED_MODEL, 'Nothing detects changes made on a remote; the 665\'s 0.5 build keeps the settings store routines of the 700\'s 2.8, read in its image.'),
     10: open(SHARED_MODEL, 'Catalogue devices with commands, power and inputs compose for the 665 by the 650\'s and 700\'s composer, none run on a 665; choosing among a device\'s code set versions is not offered.'),
     11: open(FAMILY, 'Learning is not offered on this family, so a device taught from its original remote cannot be built.'),
     13: open(MODEL, 'The toolkit\'s removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it, and the family builds what it leaves; nothing can be written to a 665 yet.'),
@@ -749,8 +750,8 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     55: open(FAMILY, 'How a learned code is stored in this family\'s configuration is not known, so none can be used.'),
     56: open(FAMILY, 'A learned code is recognised by the Harmony Touch\'s reader; nothing keeps one in a 665 configuration.'),
     58: open(MODEL, 'The configuration and the whole flash were read off the unit, the flash twice and identical, and filed in the lab; no test proves the backup on a 665.'),
-    59: open(MODEL, 'A whole backup of the unit is in the lab, but the configuration writer refuses a commit on the 665\'s application 0.5 until its cache drop and restart are read.'),
-    61: open(MODEL, 'The empty 665 builds, the empty 650 with its own skin and our record left out; nothing can be written to a 665 yet.'),
+    59: open(MODEL, 'A whole backup of the unit is in the lab, but the configuration writer names no 665, so nothing is restored to one.'),
+    61: open(MODEL, 'The empty 665 builds, the empty 650 with its own skin and our record; nothing can be written to a 665 yet.'),
     62: open(MODEL, 'The unit was enumerated without being opened, skin 75 in its device release number; no test proves that a listing names a 665, and the read scripts print the product id\'s profile, the Harmony 600 or 700.'),
     63: open(MODEL, 'The unit\'s identity block is recorded, but no write rail checks a 665 against its record yet.'),
     64: open(MODEL, 'The version block was read off the unit, application 0.5 and hardware 1.4, but no test of the FHSDK holds what a 665 reports.'),
@@ -758,7 +759,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     66: open(FAMILY, 'Read progress is reported, but nothing makes the remote show that it is being written.'),
     67: open(MODEL, 'The key watch takes the 600\'s address for this product id; the 665\'s own address in its 0.5 build is not read.'),
     69: open(SHARED_MODEL, 'The version block names a running application 0.5; safe mode was never entered on a 665, and nothing knows whether a newer version exists.'),
-    70: open(MODEL, 'Decision 18 allows staging Logitech\'s own image on a remote of this architecture, but no image of the 665\'s application has been read or found, and its flash holds no staged image.'),
+    70: open(MODEL, 'Decision 18 allows staging Logitech\'s own image on a remote of this architecture, but no package of Logitech\'s for the 665 has been found, the 0.5 application read off the unit is not a package, and its flash holds no staged image.'),
     71: open(MODEL, 'No recovery has been tried on a 665, and its flash holds no staged application to reinstall.'),
     72: open(SHARED, 'Logitech\'s service places skin 75, but our client is tied to the test accounts and is on no public entry.'),
     83: open(SHARED_MODEL, 'Logitech\'s compile of the bench 665 becomes a document, each device kept on its codes or chosen from the catalogue, and builds again as a 665 whose activities and devices send what they did; four of its ten devices hold no code and are left out, and nothing has been synced to a 665.'),

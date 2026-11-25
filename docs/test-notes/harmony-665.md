@@ -8,8 +8,9 @@ this file is our unit only.
 ## The unit
 
 A Harmony 665, our own remote and not a second hand one, the first of that model on the bench. It is a permitted
-write target since decision 56 and nothing has been written to it: its application 0.5 has no read cache drop and
-restart, so the configuration writer refuses a commit on it until they are read. Its identity record is `h665` in the lab's `units/`, and the two GUIDs
+write target since decision 56 and nothing has been written to it. Its application 0.5 is read, below, and its cache
+drop and restart are the builds' already written on; the configuration writer still names no Harmony 665, so it
+refuses a commit on it. Its identity record is `h665` in the lab's `units/`, and the two GUIDs
 live only in `units/h665.txt`.
 
 ## Prediction, written before the first read
@@ -45,10 +46,35 @@ registered as `h665_asfound_config`; the two whole flash reads as `h665_flash` a
 outside the corpus wide totals, as the 555's are. **The two flash reads carry the unit's identity** in their
 first 48 bytes, so nothing reads them out. `tests/harmony_600_650_700/test_harmony_665.py` pins what they show.
 
-**Not read.** The processor's own flash, which holds the application, the safe mode image, the bootloader and the
-settings store, and so the 0.5 image itself; no key has been pressed for a scan code.
+**Not read in this session.** The processor's own flash, which holds the application, the safe mode image, the
+bootloader and the settings store, read in the next section; no key has been pressed for a scan code.
 
 **The face**, by a person comparing the two: the Harmony 700's apart from the logo. So the drawing,
 `packages/silhouettes/src/models/h665.ts`, takes the 700's by reference with only the printed model number changed,
 and carries the 600's scan codes as the 700's does. `PROFILES` in `packages/remote/src/read.ts` labels product id `0xC122` "Harmony 600 or 700", which the
 read scripts printed for this remote too.
+
+## The processor's own flash, read the same day
+
+Read only, after the first session: both 64 KiB pages the internal read window reaches, twice each, through
+`read-region.ts` at `0xFE0000` and `0xFF0000`, filed in the lab's `reads/` as `20261125T1624Z-h665-internal-fe-1`
+and `-2`, `ff-1` and `-2`, and registered as `h665_internal_fe`, `h665_internal_fe_2`, `h665_internal_ff` and
+`h665_internal_ff_2`. The two reads of each page are identical, and each holds all 65536 bytes.
+
+| what | outcome |
+|---|---|
+| the application | cut from program `0x9000` at the length its header states, as the 600's was: 75968 bytes, 0.5, entry `0x1B85E`, its own checksum verifying, the descriptor inside it stating `0x1075` and `Harmony Remote 0-0.5.0`. Filed as `firmware/derived/665-0.5-code-base0x9000.bin` and registered as `h665_code`; its SHA-256 is in `docs/checksums.md` |
+| the safe mode image | 0.5 too, 26688 bytes at `0xFE` `+0x1000`, its checksum verifying |
+| page `0xFF` | the identity block at `+0xF400`, the lab's record, compared without printing; the settings store at `+0xEC00` with seven records, setting `0x80` three times and `0x20` to `0x23` once each, its second block erased |
+| the 19 bytes past the identity copy in external flash | each equal to the byte at the same distance past the identity block in page `0xFF`; the page holds three more there, at `+0xF6C0`, `+0xF6C2` and `+0xF6C3`, that the external copy leaves erased |
+
+**What a write needs, read in the image**: the cache drop is 2.8's at 2.8's address, setting the 0.4 package's
+reload flag as well; the restart is 2.5's and 2.8's; the update status byte's handler is theirs; and the section
+seeker is never called for raw slot 0 or 1. So the record list names 0.5 for skin 75 and the status byte list names
+0.5, and the configuration writer's list of models has no Harmony 665 yet, which is what keeps a commit on it
+refused. The reference holds the facts, `reference/remotes/harmony-665/firmware.md`; the tests that hold the image
+are `tests/harmony_600_650_700/test_harmony_665.py`, `test_harmony_700_cache_drop.py`,
+`test_harmony_700_status_byte.py`, `test_arch14_write_target.py` and `tests/firmware/test_base_slot_0_unread.py`.
+
+**0.5 is closest to the Harmony 650's 0.4 package**, about 97 in 100 instructions alike by shape, and its settings
+store routines are the Harmony 700's 2.8's.

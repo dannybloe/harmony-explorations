@@ -5,19 +5,62 @@ The program a Harmony 665 runs. How the images are laid out and installed is the
 
 | image | version | what is known |
 |---|---|---|
-| application | 0.5 | in the version block and the product string, `Harmony Remote 0-0.5.0`; a build of the platform no image of has been read, where the Harmony 600 and 650 run 0.2[^t-harmony-665] |
+| application | 0.5 | in the version block and the product string, `Harmony Remote 0-0.5.0`; read out of the processor's own flash, 75968 bytes from `0x9000`, entry point `0x1B85E`, its own header checksum verifying over all of it, and the USB descriptor inside it stating skin 75 and that product string[^t-harmony-665] |
+| safe mode image | 0.5 | at internal `0xFE` `+0x1000`, 26688 bytes, its checksum verifying; not read further[^t-harmony-665] |
+| bootloader | | internal `0xFE` `+0x0000` to `+0x1000`, not the Harmony 600's; not read[^t-harmony-665] |
 | status screen library | | at external `0x020000`, 7115 bytes, the Harmony 600's section table byte for byte; it states skin 75, the 665's own, and was built on 2 February 2017, where the 600's states 71 and was built in 2009[^t-harmony-665] |
 
-**0.2 is what Logitech's service names for skin 75**, in the generated table in [the README](README.md), so a remote
-runs a later build than the one Logitech lists.[^t-harmony-665]
+**0.2 is what the forum table in `MODELS_BY_SKIN` names for skin 75**, in the generated table in
+[the README](README.md), so a remote runs a later build than that table lists.[^t-harmony-665] MyHarmony's own
+version list names 0.5 for skin 75, with a download address naming 0.4,
+[the update service page](../../logitech/update-service.md#myharmonys-own-version-list).
+
+## What a configuration write needs from 0.5
+
+**A configuration write ends with the cache drop and the restart, and both are the firmware's**, so the writer
+names the builds each was read in, [the architecture's USB page](../../architectures/harmony-600-650-700/usb.md).
+In 0.5:
+
+* **The cache drop**, `WRITE_MISC` selector `0x02`, is the drop of the 0.2 builds and of the Harmony 700's 2.8,
+  instruction for instruction with only addresses moved: the arm at `0x0C3DA`, 2.8's address, walks the same four
+  five byte cache records, clears the verdict bit at `0x68E` and sets the flag `0x37E` that the next `ERASE_FLASH`
+  at `0x030000` reads to update setting `0x80`.[^t-cache-drop] **It also forces a reload of the state variables at
+  the next start**, through the flag `0x0E9` read at `0x15FD4`, as the Harmony 650's 0.4 package does at the same
+  addresses.[^t-arch14-write]
+* **The restart**, the escape's `0x02`, sets the flag `0x1FF`, whose reader at `0x160DC` puts the top level mode to
+  3, and mode 3 at `0x161BC` waits as 2.5's and 2.8's do and executes `RESET`.[^t-status-byte]
+* **The update status byte**, `WRITE_MISC` selector 6, is 2.5's and 2.8's: the arm at `0x0C400` hands the packet's
+  two bytes to the store at `0x1AA14`, which writes data memory `0x100` when the index is 0, and the start up
+  routine at `0x1A90C` clears it only after a start that was not a `RESET` instruction.[^t-status-byte]
+* **The external flash** is erased in 64 KiB blocks, SPI `0xD8` at `0x18F6C`, and the flash address classifier
+  refuses a top byte of `0x20` or more, as on the other builds.[^t-arch14-write][^t-classifier]
+* **Our record's place**, base slot 0, is read by nothing that names it: the section seeker at `0x18D1C` is called
+  for raw slots 3 to 17 from nineteen sites and never for 0 or 1, and the one routine that addresses the
+  container's header from a constant, `0x18D04`, is called by the seeker and the validator alone, so a build may
+  carry our record on a 665, [our record](../../config-format/header-records.md).[^t-slot-0]
+
+## How 0.5 relates to the other builds
+
+**0.5 is closest to the Harmony 650's 0.4 package**: aligned instruction by instruction with the operands that
+relocate set aside, about 97 in 100 of their instructions agree, and most of the routines read here sit at 0.4's
+addresses; the section seeker is one that moved.[^r-against-04] **The settings store routines are the Harmony 700's 2.8's**, the version request's gate
+with its third range `0xD0` to `0xD6` and the executors of `0x13 0xB2` and `0x14 0xB3` at 2.8's addresses, and the
+store's manager instruction for instruction; against the 0.2 builds the manager differs in three constants of one
+routine past the write, where 2.8 differs the same way.[^r-settings]
 
 ## Not checked
 
-* The application image itself, the safe mode image and the bootloader, which sit in the processor's own
-  flash.[^unchecked]
-* Which routines of the 0.2 builds the 0.5 shares, and whether its configuration validator, cache drop and
-  restart are the 0.2 builds'.[^unchecked]
+* The bootloader, and what the safe mode image does with the status byte.[^unchecked]
+* The regions where 0.5 and 0.4 differ, what they change, and the configuration validator and clock routines of
+  0.5.[^unchecked]
 * Whether Logitech published a 0.5 package.[^unchecked]
 
 [^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)
+[^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
+[^t-arch14-write]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_arch14_write_target.py)
+[^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
+[^t-classifier]: Read in the firmware. [The test](../../../tests/firmware/test_findings.py)
+[^t-slot-0]: Read in the firmware. [The test](../../../tests/firmware/test_base_slot_0_unread.py)
+[^r-against-04]: Read in the firmware. The 0.5 application and the Harmony 650's 0.4 package decoded from `0x9010` to their ends and aligned as sequences of instructions, each with its call target, its `MOVFF` addresses and its banked register set aside: 97.2 percent of the two sequences match. The cache drop, the restart, the status byte's arm and the light levels' fallback sit at the same addresses in both; the section seeker and the header seek, at `0x10B72` and `0x10B5A` in 0.4, are at `0x18D1C` and `0x18D04` in 0.5. The larger differing runs start around `0xD892`, `0x108CA`, `0x18A74` and `0x19FCE` in 0.4.
+[^r-settings]: Read in the firmware. The 0.5 application: the gate at `0x0BCD8` holds 2.8's three ranges, the executors of `0xB2` and `0xB3` are at `0x0CDA6` and `0x0CDC0` calling the lookup at `0x101BA` and the write at `0x104CC`, and the 1306 instructions from `0x0FA2C` equal 2.8's from `0x10DCE` with only addresses moved; against the Harmony 600's 0.2 from `0x0D276` the literals at `0x0DDDA`, `0x0DDE6` and `0x0DDF4`, 24, 44 and 20, read 32, 60 and 28 in 0.5 and in 2.8.
 [^unchecked]: Not checked.

@@ -39,10 +39,9 @@
   "name": "h665-empty",
   "about": "The empty Harmony 665",
   "builtAt": "2026-11-25T12:00:00",
-  "sha256": "97fe111eb4b43930625e8ef61abd0806e1354c3f44bb0054ba2271e5311ea5dc",
-  "size": 380078,
-  "onRemote": "no: nothing has been written to a Harmony 665. The build leaves our record out, since none of the 665's firmware builds is read for one, decision 48",
-  "record": false
+  "sha256": "8a05236be0c31e0b16d73e6ac5899ac99dea5ffbed670ee7a2d2449d39183d5f",
+  "size": 380222,
+  "onRemote": "no: nothing has been written to a Harmony 665. The build carries our record since the 665's application 0.5 was read for one, decision 48"
  },
  {
   "name": "h600-empty",

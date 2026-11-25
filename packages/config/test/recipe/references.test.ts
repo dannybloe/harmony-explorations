@@ -23,8 +23,9 @@
  * after the bench run, each pinned to its commit in `onRemote`; the Harmony Touch's differs by its account, John Doe's
  * here, `john-doe-account.json`, invented.
  *
- * **The Harmony 665's is built with our record left out**, `record` false in `references.json`: none of its firmware builds
- * is read for a record, so a build with one is refused as not built, R3, and nothing has been written to a 665.
+ * **A reference may be built with our record left out**, `record` false in `references.json`, for a model none of whose
+ * firmware builds is read for a record, where a build with one is refused as not built, R3. None is today: the Harmony
+ * 665's, the last, carries it since its application 0.5 was read, and nothing has been written to a 665.
  *
  * **What each recipe must state**: every device carried, so no archive is read, and every choice its family makes,
  * `unstatedChoices` empty, so a default changed later cannot move a reference without its recipe saying so.
@@ -88,8 +89,8 @@ test('the references listed are the recipes there are, twelve on seven models', 
     'Harmony One',
     'Harmony Touch',
   ]);
-  // Our record is left out of the Harmony 665's alone, the one model none of whose firmware builds is read for one.
-  assert.deepEqual(REFERENCES.filter((r) => r.record === false).map((r) => r.name), ['h665-empty']);
+  // Our record is left out of none: every model referenced has a firmware build read for it.
+  assert.deepEqual(REFERENCES.filter((r) => r.record === false).map((r) => r.name), []);
   for (const r of REFERENCES) {
     assert.match(r.builtAt, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/, `${r.name}'s stamp`);
     assert.match(r.sha256, /^[0-9a-f]{64}$/, `${r.name}'s fingerprint`);

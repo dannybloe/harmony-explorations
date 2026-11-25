@@ -123,8 +123,9 @@ service does[^s136]. So the figure was raised between the two editions, and a re
 
 ## Not checked
 
-* The Harmony 665's application, a 0.5 build no image of has been read, and how it differs from the 0.2
-  builds[^unchecked]. Its column above rests on one unit and one compile of Logitech's, read off that unit.
+* Where the Harmony 665's application, a 0.5 build closest to the 650's 0.4, differs from 0.4, beyond the routines
+  a configuration write needs, [its firmware page](../../remotes/harmony-665/firmware.md)[^unchecked]. Its column
+  above rests on one unit and one compile of Logitech's, read off that unit.
 * Whether the remote enforces any device limit at all: each model has run more devices than an edition of
   its manual names, the 600 six, the 650 six and the 700 seven, above[^unchecked].
 * Which light parameter group 3 sets[^s392].

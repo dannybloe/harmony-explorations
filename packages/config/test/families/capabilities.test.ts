@@ -201,8 +201,8 @@ function freshDocumentBuilds(model: BenchModel): boolean {
     throw error;
   }
 
-  // Our record left out: whether a build carries one is a question of its own, R3, refused as not built on the Harmony
-  // 665, none of whose firmware builds is read for one, and the gate asked here is the family's build.
+  // Our record left out: whether a build carries one is a question of its own, R3, refused as not built on a model none
+  // of whose firmware builds is read for one, and the gate asked here is the family's build.
   return getsPastTheGate(document, { ...EMPTY_SOURCES, record: false });
 
 }

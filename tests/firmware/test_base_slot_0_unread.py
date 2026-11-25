@@ -34,7 +34,7 @@ inside that sum like every other byte, which the codec computes over the whole c
 
 **The one constant that does reach a top byte's source, traced.** An address assembled in data memory from constants,
 rather than loaded as one, would escape check 3, so every variable later moved into the table pointer's top byte was
-scanned for a stored literal 2 or 3 on the five arch 14 images. On each the scan finds exactly one: a 3 into `0xD2E`,
+scanned for a stored literal 2 or 3 on the six arch 14 images. On each the scan finds exactly one: a 3 into `0xD2E`,
 followed by 5, 10 and 32 into `0xD2F` to `0xD31`, the light levels' fallback, section 392, which that routine then
 reads back as a level and never as an address. `0xD2E` is a scratch byte many routines share, and it reaches the top
 byte at three places per image, all in the instruction handlers that read an address operand: each first fills
@@ -50,13 +50,15 @@ scanned this way.
 would not be covered, which is the same limit the write paths' own lists have.
 
 **Scope, decision 16.** Read on arch 12 (Harmony One 3.4), arch 14 (Harmony 600 0.2, Harmony 650 0.2 and 0.4,
-Harmony 700 2.5 and 2.8) and arch 16 (the Harmony 350's 1.4 as packaged and as read off a unit, and the Harmony 300's
+Harmony 700 2.5 and 2.8, Harmony 665 0.5) and arch 16 (the Harmony 350's 1.4 as packaged and as read off a unit, and the Harmony 300's
 own 1.4). The Harmony 525's seeker census is section 274's and its header seek is not read here: no family builds a
 configuration for it, so no record is written there. The Harmony 880, 885, 890 and 895 are not read for this.
 
 **Sources checked before the work**: sections 47, 81, 274, 298, 354 and 392 of `docs/findings.md`, the routine table
 of `reference/architectures/harmony-600-650-700/firmware.md`, and `tests/firmware/test_state_seeder.py`, whose census
-this repeats on five more images. Logitech's client was not read: the question is what the remote reads, which only
+this repeats on six more images. The Harmony 665's 0.5 was cut out of the unit's own internal flash,
+`tests/harmony_600_650_700/test_harmony_665.py`; the light level's fallback and its moves sit at the Harmony 650's
+0.4 addresses, and its seeker and header seek at `0x18D1C` and `0x18D04`, where 0.4's are at `0x10B72` and `0x10B5A`. Logitech's client was not read: the question is what the remote reads, which only
 its firmware answers.
 """
 import pathlib
@@ -82,6 +84,7 @@ IMAGES = {
     # verify and equal what was installed, section 298.
     '700 2.5': ('h700_staging_region', 0x9000, 71552, 14, 0x5B),
     '700 2.8': ('h700_code', 0x9000, None, 14, 0x5B),
+    '665 0.5': ('h665_code', 0x9000, None, 14, 0x5B),
     '350 1.4 package': ('h350_code', 0x9000, None, 16, 0x47),
     '350 1.4 unit': ('h350_unit_code', 0x9000, None, 16, 0x47),
     '300 1.4 unit': ('h300_code', 0x9000, None, 16, 0x47),
@@ -97,12 +100,13 @@ BUILDS = {
     (72, '0.4'): ['650 0.4'], (74, '0.4'): ['650 0.4'],
     (66, '2.5'): ['700 2.5'], (69, '2.5'): ['700 2.5'],
     (66, '2.8'): ['700 2.8'], (69, '2.8'): ['700 2.8'],
+    (75, '0.5'): ['665 0.5'],
     (104, '1.4'): ['350 1.4 package', '350 1.4 unit'],
     (78, '1.4'): ['300 1.4 unit', '350 1.4 package'], (79, '1.4'): ['300 1.4 unit', '350 1.4 package'],
 }
 
 # What every image's seeker is called for, as exact sets, and how many call sites: section 81's and 274's counts on
-# the images they read, and the same on the five read here first.
+# the images they read, and the same on the six read here first.
 SEEKED = {
     12: (24, {2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19}),
     14: (19, set(range(3, 18))),
@@ -231,7 +235,7 @@ class TheBuildsTheCodecListsAreTheBuildsReadHere(unittest.TestCase):
     def test_every_build_listed_has_its_images_here_and_nothing_else_is_listed(self):
         # Without a lab this still holds the lists to the table, so a build cannot be added to the code alone.
         self.assertEqual(codec_lists(), set(BUILDS))
-        self.assertEqual(len(BUILDS), 15)
+        self.assertEqual(len(BUILDS), 16)
         self.assertEqual({label for labels in BUILDS.values() for label in labels}, set(IMAGES))
 
 
@@ -302,7 +306,8 @@ class TheCensusWouldSeeASlot0Read(unittest.TestCase):
 # Per arch 14 image: where the light levels' fallback stores its 3 into 0xD2E, and each move of 0xD2E into the table
 # pointer's top byte with the fills before it (a three byte read into 0xD2C onwards, or the table pointer copied
 # there) and the branches landing between the first fill and the move, as (from, to).
-LIGHT_LEVEL_THREE = {'600 0.2': 0x11424, '650 0.2': 0x11424, '650 0.4': 0x13386, '700 2.5': 0xFA74, '700 2.8': 0xFEE8}
+LIGHT_LEVEL_THREE = {'600 0.2': 0x11424, '650 0.2': 0x11424, '650 0.4': 0x13386, '700 2.5': 0xFA74, '700 2.8': 0xFEE8,
+                     '665 0.5': 0x13386}
 TOP_BYTE_MOVES = {
     '600 0.2': {0x16AB8: ([0x16AA0], []), 0x16C24: ([0x16C14], []),
                 0x16C3E: ([0x16C04, 0x16C14], [(0x16BFA, 0x16C0A), (0x16C08, 0x16C2C), (0x16CF4, 0x16C2C)])},
@@ -314,6 +319,8 @@ TOP_BYTE_MOVES = {
                 0x16F12: ([0x16ED8, 0x16EE8], [(0x16ECE, 0x16EDE), (0x16EDC, 0x16F00), (0x16FC8, 0x16F00)])},
     '700 2.8': {0x1841C: ([0x18404], []), 0x18588: ([0x18578], []),
                 0x185A2: ([0x18568, 0x18578], [(0x1855E, 0x1856E), (0x1856C, 0x18590), (0x18658, 0x18590)])},
+    '665 0.5': {0x181F4: ([0x181DC], []), 0x18360: ([0x18350], []),
+                0x1837A: ([0x18340, 0x18350], [(0x18336, 0x18346), (0x18344, 0x18368), (0x18430, 0x18368)])},
 }
 BRANCHES = ('BRA', 'GOTO', 'BZ', 'BNZ', 'BC', 'BNC', 'BN', 'BNN', 'BOV', 'BNOV')
 

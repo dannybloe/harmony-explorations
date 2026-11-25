@@ -35,7 +35,7 @@
  * adjust one, each adjustment counted: a name the build cannot draw or that two devices share is replaced by a short
  * one, a device the build cannot switch is taken out, and the activities' screens are left to the build where the
  * check lists an activity's screen; and our record is left out where the check says the model's family reads none of
- * its firmware builds for one, as on the Harmony 665. A document that still does not build is counted by the build's
+ * its firmware builds for one. A document that still does not build is counted by the build's
  * refusal, its class the same way.
  * A name only too wide for its place is no longer among what the check lists: the build cuts it short with `..`,
  * decision 54, and every name a build cut is counted by whose it is and where, from the build's own report.

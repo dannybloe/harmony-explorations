@@ -509,8 +509,8 @@ that as none. **`matchRecord(record, document)`** says what a document an applic
 `BuildSources.record: false` leaves it out, and the check takes the same switch, `CheckSources.record`. Two refusals
 come with it, in the build and in `recipe.check` alike: a document whose record would pass 8 KiB,
 `OUR_RECORD_MAX_BYTES`, which only very many devices and activities with very long names reach, is over the limit, and
-a record on a model none of whose firmware builds is read for one is not built yet, R3, which today is only the Harmony
-665, whose family does not build it either. The record is padded to a multiple of 16 bytes, so one document built at
+a record on a model none of whose firmware builds is read for one is not built yet, R3, which no model a family builds
+meets today. The record is padded to a multiple of 16 bytes, so one document built at
 two moments still differs in the one erase block its stamps are in. A Harmony Touch's documents carry none: its form
 has no place the libraries may write one to, and its documents already carry tags of ours. The record never says which
 remote holds a configuration, decision 47.

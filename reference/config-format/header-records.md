@@ -95,7 +95,7 @@ start plus an offset held in one variable, and three things hold on every image:
 
 1. **The section seeker is never asked for raw slot 0 or 1.** It computes `0x0B + 4 * slot`, and every call site
    stores a literal slot just before the call: raw slots 2 to 19 but 8 on the Harmony One, 3 to 17 on the
-   Harmony 600, 650 and 700, and 3 to 12 on the Harmony 300 and 350.
+   Harmony 600, 650, 665 and 700, and 3 to 12 on the Harmony 300 and 350.
 2. **The header routine is called by the seeker and the boot validator alone**, six call sites, the validator's
    five with offsets 0, the end marker's, 4, 4 and 0. So the pointers at `0x0B` and `0x0F` are read by nothing
    that names them.
@@ -112,10 +112,11 @@ the start to `end_addr` and interprets none.[^t-slot-0-unread]
 | Harmony 650 0.4 | `0x10B72` | `0x10B5A` |
 | Harmony 700 2.5 | `0x182E8` | `0x182D0` |
 | Harmony 700 2.8 | `0x10B92` | `0x10B7A` |
+| Harmony 665 0.5 | `0x18D1C` | `0x18D04` |
 | Harmony 300 and 350 1.4, as packaged and as read off a remote | `0x10BCE` | `0x10BBA` |
 
 **What it does not show.** An address assembled in data memory from constants would escape the third check, so on
-the five Harmony 600, 650 and 700 builds every variable later moved into the table pointer's top byte was scanned for
+the six Harmony 600, 650, 665 and 700 builds every variable later moved into the table pointer's top byte was scanned for
 a stored constant start. Each build has one, a 3 that is the first of the light levels' fallback, 3, 5, 10 and 32, in
 a scratch byte the handlers that read an address operand share; those handlers fill it with the address the
 configuration states, or the position being read, before it reaches the table pointer, so the 3 never becomes an

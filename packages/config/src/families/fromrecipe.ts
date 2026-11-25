@@ -155,7 +155,7 @@ export type Built =
  *   step of an activity's start or end, and a setting its build does not write yet, such as its vibration; on a
  *   Harmony One, its welcome tour or its Remote Assistant at start switched on; on a Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
  *   a model none of whose firmware builds is read for it, unless `BuildSources.record` leaves it out, which no model
- *   a family builds meets yet: the one model unread, the Harmony 665, its family refuses first;
+ *   a family builds meets today;
  * * `RecipeError`, a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
  *   device the document carries no definition of. The same class refuses a recipe that is not one, before any of this,
  *   a model no family serves, and a skin to state, `BuildSources.skin`, that is no printing of the document's model.
@@ -251,7 +251,7 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
   if (record === undefined) return { kind: 'configuration', model: model.name, skin, bytes, leftOut, cutNames };
   // Written only for a skin whose family lists a firmware build read for it, `recordReadOn`: a model none of whose
   // builds is read gets no record rather than an unchecked one, and is refused as not built unless the caller leaves
-  // the record out, the Harmony 665 among them. Asked after the family's build, so a model the family itself does not
+  // the record out. Asked after the family's build, so a model the family itself does not
   // build is refused for that first, in the family's words. Which build the remote runs is the write's to check.
   if ((family.recordReadOn?.[skin] ?? []).length === 0) notBuilt(`our record in a configuration for the ${model.name}`, 3);
   // The record put in after the tree, and read back off the result, so what the build says it wrote is what an

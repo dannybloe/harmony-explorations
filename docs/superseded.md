@@ -967,3 +967,6 @@ it reachable in the same commit and the test comparing the two tables is what ca
 | `spells only the letters its document holds` | `packages/config/test/recipe/toolkitbuildrefusals.test.ts`, `docs/recipe.md` | as above |
 | `help for a device left on is built only where one has` | `packages/config/test/families/harmony-one/onehelpscreens.test.ts`, `reference/architectures/harmony-one/compiler.md` | a Harmony One setup whose devices are all toggles builds: its power off help has no "If not" question, the attempt screen sends nothing and its three second timer enters the first device's first question, as on the one compile of Logitech's that holds such a chain |
 | `the Dutch compile's shape) is refused` | as above | as above |
+| `a build no image of has been read` | `tests/harmony_600_650_700/test_harmony_665.py`, `reference/remotes/harmony-665/firmware.md` | the Harmony 665's application 0.5 is read out of the processor's own flash, 75968 bytes, its checksum verifying, closest to the Harmony 650's 0.4 |
+| `0.5 no image of has been read` | as above | as above |
+| `none of the 665's firmware builds is read` | `tests/firmware/test_base_slot_0_unread.py`, `packages/config/test/families/ourrecord.test.ts` | the 665's 0.5 is read for our record, and its builds carry it |

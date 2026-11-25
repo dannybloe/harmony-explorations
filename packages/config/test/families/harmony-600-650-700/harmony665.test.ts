@@ -27,9 +27,9 @@
  * version word's low byte and the trailer; a takeover of the 665's compile builds as a 665, skin 75; and the 665 takes
  * ten devices where the 650 and 700 take eight, from the model table, `maxDevices`, through the check and the build.
  *
- * **Our record is left out of every build here.** None of the 665's firmware builds is read for it, application 0.5
- * having no image, so the family's `recordReadOn` lists no skin 75 and a build with the record is refused as not built,
- * R3, `ourrecord.test.ts`.
+ * **Our record is left out of every build here**, since it carries the document whole and what is compared here is the
+ * configuration the document makes. A build of a 665 carries it otherwise: its application 0.5 is read and found never
+ * to reach base slot 0, `tests/firmware/test_base_slot_0_unread.py`, and `ourrecord.test.ts` builds it.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';

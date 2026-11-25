@@ -6,11 +6,13 @@ architecture 14,[^t-harmony-665] whose shared facts are stated once in
 [the architecture folder](../../architectures/harmony-600-650-700/README.md); this folder states what is the
 665's own. How a fact's footnote names its evidence is in [the reference's README](../../README.md#how-to-read-a-footnote).
 
-**What has been measured on a unit is its identity, its configuration and its external flash**: what it reports
-on the cable, the model record of a configuration read off it, and what its 2 MiB of flash hold.[^t-harmony-665]
+**What has been measured on a unit is its identity, its configuration, its external flash and the processor's own
+flash**: what it reports on the cable, the model record of a configuration read off it, what its 2 MiB of flash hold,
+and its application.[^t-harmony-665]
 **Its face is the [Harmony 700's](../harmony-700/README.md)** apart from the logo, by a person's comparison of the
-two,[^t-models] so its drawing is the 700's with its own model number, [keys.md](keys.md). Nothing has been written
-to one, and its application, a 0.5 build, has not been read.
+two,[^t-models] so its drawing is the 700's with its own model number, [keys.md](keys.md). **Its application, a 0.5
+build, is read out of the processor's own flash**, and holds the cache drop, the restart and the section seeker a
+configuration write and our record rest on, [firmware.md](firmware.md). Nothing has been written to one.
 
 ## Skins
 
@@ -33,7 +35,7 @@ twin of it is known.[^unchecked]
 | architecture | 14, in the version block and in the configuration's architecture record[^t-harmony-665][^t-harmony-665-c] |
 | USB product id | `0xC122`, which the Harmony 600, 650 and 700 enumerate too, [usb.md](usb.md)[^t-harmony-665] |
 | `bcdDevice` | `0x1075`: BCD of 1000 plus skin 75[^t-harmony-665] |
-| firmware | application 0.5, a build no image of has been read, [firmware.md](firmware.md)[^t-harmony-665] |
+| firmware | application 0.5, 75968 bytes, closest to the Harmony 650's 0.4, [firmware.md](firmware.md)[^t-harmony-665] |
 | hardware | version 1.4, [hardware.md](hardware.md)[^t-harmony-665] |
 | screen | colour, 128 by 128 pixels, the architecture's raster, [display.md](display.md) |
 | keys | 54 on the drawing, the Harmony 700's face, [keys.md](keys.md)[^t-models] |

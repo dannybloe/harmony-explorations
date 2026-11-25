@@ -1,6 +1,6 @@
 ---
 name: harmony-665
-description: "Everything needed before working on the Harmony 665: where its facts are (read them first), what it shares with the Harmony 600, 650 and 700 and what it does not (an application 0.5 no image of has been read, the 700's face with its own model number, a whole flash read that carries the unit's identity), how the bench unit was read, and why nothing is written to it before its application 0.5 is read, though decision 56 permits writing it. Use before any task on the Harmony 665, before plugging the 665 in, before reading or composing a 665 configuration, before any item of todo/todo-harmony-665.md, and in every agent brief for 665 work."
+description: "Everything needed before working on the Harmony 665: where its facts are (read them first), what it shares with the Harmony 600, 650 and 700 and what it does not (an application 0.5 of its own, read out of its processor's flash and closest to the 650's 0.4, the 700's face with its own model number, a whole flash read and its processor's second page that carry the unit's identity), how the bench unit was read, and why the configuration writer still refuses it though decision 56 permits writing it. Use before any task on the Harmony 665, before plugging the 665 in, before reading or composing a 665 configuration, before any item of todo/todo-harmony-665.md, and in every agent brief for 665 work."
 ---
 
 # Working on the Harmony 665
@@ -8,8 +8,8 @@ description: "Everything needed before working on the Harmony 665: where its fac
 **This skill holds no facts about the remote. It says where they are, and it holds the procedure that has no
 other home.** The facts live in the public reference and are not repeated here.
 
-**The 665 runs on the platform of the Harmony 600, 650 and 700 and is none of them.** Its application is 0.5, a
-build no image here is of, where the 600 and 650 run 0.2 and the 700 2.8; its face is the 700's with its own
+**The 665 runs on the platform of the Harmony 600, 650 and 700 and is none of them.** Its application is 0.5, read
+off the unit into the lab, where the 600 and 650 run 0.2 and the 700 2.8; its face is the 700's with its own
 model number. **Every rail of `CLAUDE.md`'s "Never write to a remote" applies to it**, and every procedure in the
 `harmony-600`, `harmony-650` and `harmony-700` skills was established on those builds: none of it is carried to
 the 665 without reading the 665's own build first.
@@ -31,7 +31,9 @@ clock is not checked**; its clock, like the 600's, 650's and 700's, is checked b
 asking anybody to look at the screen.
 
 **The architecture question, every step**: a reading of the 0.2 builds or the 700's 2.8 holds for those builds;
-the 665's 0.5 is read on its own before anything rests on it.
+the 665's 0.5 is read on its own before anything rests on it. Its image is `h665_code` in the lab, loaded at
+`0x9000` like the others; it is closest to the 650's 0.4 package, and an address of 0.4's is a lead there, never a
+reading.
 
 ## 2. The unit
 
@@ -49,16 +51,20 @@ What the unit has taken, all read only:
 
 the whole flash twice, the second as `h665-flash-2`, and compared. Keep a long read's whole output in a lab file.
 **A whole flash read of a 665 carries the unit's identity** in its first 48 bytes, as a 650's does: never print
-those bytes, and compare them in a test without echoing them. The processor's own flash, which holds the 0.5
-application, has not been read; it is a step of its own and **never an odd count internal read**.
+those bytes, and compare them in a test without echoing them. **The processor's own flash** was read the same way,
+both pages twice through `read-region.ts --anywhere` at `0xfe0000` and `0xff0000`, `0x10000` each, and the
+application cut out of them, `h665_code`; **page `0xFF` carries the identity block** at `+0xF400`, so it is handled
+as the whole flash read is. Never an odd count internal read.
 
 ## 4. Writing
 
-**No decision permits writing the 665**, so it is read only and no rail list names it. A permission is a decision
-of its own in `docs/decisions.md`, never a side effect of other work. The configuration writer refuses a commit on
-a build whose cache drop and restart nobody has read, so a write also waits on reading those two in the 0.5
-build; after that the order every unit has taken: one block of its configuration written back unchanged, then a
-whole configuration, and an adoption record only once a write is permitted.
+**Decision 56 permits writing the bench 665**, and nothing has been written to it. Its 0.5 build's cache drop and
+restart are read, as the builds already written on, and our record may go into a 665 configuration; **the
+configuration writer still names no Harmony 665**: its list of models, `CONFIG_WRITE_MODELS`, has no entry, and
+`CONFIG_WRITE_UNITS` no `h665`. Adding the model also makes `syncIsBuilt` answer yes for a 665, since the sync
+reads the same list, so it is a change of its own, made with the unit's line. After that the order every unit has
+taken: one block of its configuration written back unchanged, then a whole configuration, then the adoption
+route.
 
 ## Where things live
 

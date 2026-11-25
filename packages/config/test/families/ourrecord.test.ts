@@ -15,7 +15,7 @@
  *
  * **Where it may be written** is `Family.recordReadOn`, per skin the firmware builds read and found never to reach
  * base slot 0, `tests/firmware/test_base_slot_0_unread.py`; this file holds that every skin a compiled family builds
- * from a recipe has such a list but the Harmony 665's, whose application 0.5 no image of has been read.
+ * from a recipe has such a list, the Harmony 665's 0.5 the last added, and that a skin without one is refused.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -194,8 +194,9 @@ test('a document whose record would be too large is refused by the build and sai
   assert.deepEqual(recipe.check(recipe.open(setup)), []);
 });
 
-test('every skin a compiled family builds from a recipe has firmware builds read for our record, but the Harmony 665\'s', () => {
+test('every skin a compiled family builds from a recipe has firmware builds read for our record, and one without is refused', () => {
   const unread: string[] = [];
+  const read: string[] = [];
   for (const [skin, model] of Object.entries(MODELS_BY_SKIN)) {
     let family;
     try {
@@ -205,18 +206,36 @@ test('every skin a compiled family builds from a recipe has firmware builds read
     }
     if (family.kind !== 'compiled' || family.fromRecipe === undefined) continue;
     if ((family.recordReadOn?.[Number(skin)] ?? []).length === 0) unread.push(`${skin} ${modelName(model)}`);
+    else read.push(skin);
   }
-  assert.deepEqual(unread, ['75 Harmony 665']);
-  // The Harmony 665 is built by its family, and the record in it is refused as not built, R3; checked, the record is
-  // said not built, since the check judges the record by the same lists. Left out, the build takes the document and
-  // writes no record.
-  assert.throws(() => buildFromRecipe(empty('Harmony 665', 75), { builtAt: BUILT_AT }),
-    (error: unknown) => error instanceof NotBuiltError && error.requirement === 3 && /Harmony 665/.test(error.message));
-  assert.equal(ourRecord(parse(bytesOf(buildFromRecipe(empty('Harmony 665', 75), { builtAt: BUILT_AT, record: false })))), undefined);
-  const said = recipe.check(recipe.open(empty('Harmony 665', 75)));
-  assert.deepEqual(said.map((one) => one.code), ['not-on-this-model']);
-  assert.match(said[0]!.message, /our record, which nothing builds for a Harmony 665 yet, R3/);
-  assert.deepEqual(recipe.check(recipe.open(empty('Harmony 665', 75)), { record: false }), []);
+  assert.deepEqual(unread, []);
+  // The population, so an emptied table cannot pass by listing nothing: the One's two printings, the 600's, 650's and
+  // 700's two each and the 665's one. The model table knows the Harmony 300 and 350 by their product, not by a skin,
+  // so their lists are held in `record-builds.test.ts` in `@freeharmony-sdk/remote`.
+  assert.deepEqual(read, ['54', '59', '66', '69', '71', '72', '73', '74', '75']);
+  // The Harmony 665, read last: its build carries the record, and the check says nothing of it.
+  assert.ok(ourRecord(parse(bytesOf(buildFromRecipe(empty('Harmony 665', 75), { builtAt: BUILT_AT })))) !== undefined);
+  assert.deepEqual(recipe.check(recipe.open(empty('Harmony 665', 75))), []);
+
+  // The control, since no skin is unread: skin 75 taken out of its family's list for the length of this, the record in
+  // a build is refused as not built, R3, and the check says so, since it judges the record by the same lists. Left out,
+  // the build takes the document and writes no record.
+  const { family } = chooseByModel({ name: 'Harmony 665', skin: 75 });
+  if (family.kind !== 'compiled' || family.recordReadOn === undefined) assert.fail('the Harmony 665 builds a record');
+  const lists = family.recordReadOn as Record<number, readonly string[]>;
+  const builds = lists[75]!;
+  delete lists[75];
+  try {
+    assert.throws(() => buildFromRecipe(empty('Harmony 665', 75), { builtAt: BUILT_AT }),
+      (error: unknown) => error instanceof NotBuiltError && error.requirement === 3 && /Harmony 665/.test(error.message));
+    assert.equal(ourRecord(parse(bytesOf(buildFromRecipe(empty('Harmony 665', 75), { builtAt: BUILT_AT, record: false })))), undefined);
+    const said = recipe.check(recipe.open(empty('Harmony 665', 75)));
+    assert.deepEqual(said.map((one) => one.code), ['not-on-this-model']);
+    assert.match(said[0]!.message, /our record, which nothing builds for a Harmony 665 yet, R3/);
+    assert.deepEqual(recipe.check(recipe.open(empty('Harmony 665', 75)), { record: false }), []);
+  } finally {
+    lists[75] = builds;
+  }
 });
 
 test('the record keeps every later byte\'s alignment, so one document built at two moments differs in one erase block', () => {

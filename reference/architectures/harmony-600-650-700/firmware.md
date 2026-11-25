@@ -17,7 +17,7 @@ the model number and USB release number each build reports, 71 and `0x1071` on t
 | 0.4, application 75392 bytes, entry `0x1B658` | Harmony 650 | Logitech's package, from a repair site | [^s30] |
 | 2.5, 71552 bytes | Harmony 700 | read out of a remote's staging region | [^s295], [^s298] |
 | 2.8, application 76672 bytes, entry `0x1BB38` | Harmony 700 | Logitech's package, installed on a remote by staging it | [^s297] |
-| 0.5 | Harmony 665 | named by a remote's version block and product string; no image of it has been read, since it sits in the processor's own flash and the 665's external flash holds no copy | [^t-harmony-665] |
+| 0.5, application 75968 bytes, entry `0x1B85E` | Harmony 665 | read off a remote, out of the processor's own flash, its own header checksum verifying over all of it; closest to the 650's 0.4, [its firmware page](../../remotes/harmony-665/firmware.md) | [^t-harmony-665] |
 
 Every image loads at `0x9000`, its header is `0x00` to `0x0F` so its code starts at `0x9010`, and its own
 checksum verifies[^s5][^s10][^s4]. On the Harmony 600 the 0.2 entry point lies past the first 64 KiB, so
@@ -30,14 +30,14 @@ Read on each build named. Where a build is missing it is not read.
 
 | routine | builds read | evidence |
 |---|---|---|
-| flash address classifier, ceiling `0x200000` | 600 0.2, 650 0.2, 650 0.4, 700 2.8 | [^s192], [^s281c] |
-| external flash eraser, SPI `0xD8`, 64 KiB | the same four | [^s281c] |
-| cache drop, `WRITE_MISC` selector `0x02` | 600 and 650 0.2, 650 0.4, 700 2.8 | [^s282], [^s283], [^s299] |
-| restart, the escape's `0x02` | 600 and 650 0.2, 700 2.5 and 2.8 | [^s97], [^s282], [^s298b] |
-| settings store read and write, `0x13 0xB2` and `0x14 0xB3` | 600 and 650 0.2; 700 2.8 reaches its own append, unread | [^s304], [^s305] |
+| flash address classifier, ceiling `0x200000` | 600 0.2, 650 0.2, 650 0.4, 700 2.8, 665 0.5 | [^s192], [^s281c], [^t-classifier] |
+| external flash eraser, SPI `0xD8`, 64 KiB | the same five | [^s281c], [^t-arch14-write] |
+| cache drop, `WRITE_MISC` selector `0x02` | 600 and 650 0.2, 650 0.4, 700 2.8, 665 0.5 | [^s282], [^s283], [^s299], [^t-cache-drop] |
+| restart, the escape's `0x02` | 600 and 650 0.2, 700 2.5 and 2.8, 665 0.5 | [^s97], [^s282], [^s298b], [^t-status-byte] |
+| settings store read and write, `0x13 0xB2` and `0x14 0xB3` | 600 and 650 0.2; 700 2.8 reaches its own append, unread; 665 0.5 carries 2.8's, [its firmware page](../../remotes/harmony-665/firmware.md) | [^s304], [^s305] |
 | clock routines | 600 and 650 0.2 | [^s310] |
 | state variable seeder | 0.2, 0.4 | [^s283], [^s284] |
-| update status byte, `WRITE_MISC` selector 6 | 700 2.5 and 2.8; the 2.3 safe mode image | [^s295b], [^s297b], [^s298b] |
+| update status byte, `WRITE_MISC` selector 6 | 700 2.5 and 2.8, 665 0.5; the 2.3 safe mode image | [^s295b], [^s297b], [^s298b], [^t-status-byte] |
 | the restart command, `WRITE_MISC` selector `0x0A`: command state `0x0B`, then `3F` with the type and entry point and `07 FFF4` queued, [usb.md](usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration) | 650 0.2 at `0x0C3AC`, 700 2.8 at `0x0C448` | [^s97], [^r-restart-arm] |
 | `0x3F` band `0xB0`, a high byte from `0xB0` to `0xCF`: start leading list entry `operand & 0xff` | 650 0.2 at `0x0EE36`, 700 2.8 through `0x0F782` | [^r-band-b0], [^s286] |
 | `0x07` with low byte `0xF4`: command state `0x0B` to `0x0C`, after which `WRITE_MISC`'s executor answers | 650 0.2 at `0x0D268`, 700 2.8 at `0x0D404` | [^r-restart-ack] |
@@ -51,7 +51,7 @@ Read on each build named. Where a build is missing it is not read.
 | queued screen program: base slot 11 entry `operand & 0xff` | 600 and 650 0.2, 650 0.4, 700 2.8 | [^s369] |
 | picture and page list placement: nothing found reads a position | 600 and 650 0.2, 650 0.4, 700 2.8 | [^s328] |
 | parameter group 3, a light's levels | 600 0.2, 700 2.8 | [^s392] |
-| the section seeker: `0x0B + 4 * slot` at `0x10B92`, its callers loading raw slots 3 to 17 as literals, so one scan of its call sites names every slot's consumer | 700 2.8 | [^s35], [^s81] |
+| the section seeker: `0x0B + 4 * slot` at `0x10B92`, its callers loading raw slots 3 to 17 as literals, so one scan of its call sites names every slot's consumer | 700 2.8; its address on the other builds, the 665's 0.5 among them, is in [the header records page](../../config-format/header-records.md#no-build-read-reaches-base-slot-0) | [^s35], [^s81] |
 | the action dispatcher at `0x12F08`: a switch on a selector routes a pointer into one of four subsystem slots, the infrared one at `0x3BD` and `0x3BE` | 700 2.8 | [^s13] |
 | every configuration byte read: one SPI read primitive at `0x1B9AC`, with its output twin at `0x1B984`, reached through two accessors, so the configuration is read a few bytes at a time and is never mapped | 700 2.8 | [^s13] |
 | a reset key combination: before the keypad scan three key intersections are probed, and one executes the processor's `RESET` while its key is held, at `0x19120`, independent of any configuration; the other two gate whether that check runs | 700 2.8 | [^s13] |
@@ -80,7 +80,8 @@ second call, at `0x0F390`[^s283], sits on a branch of the leading list's starter
   so the configuration's variables are erased rather than reloaded[^s283].
 * **The 700 2.8 and the 650's 0.4 force a reload after a cache drop.** The drop sets a flag, `0x1E9` on the
   700 and `0x0E9` on the 0.4, which the next boot clears while spoiling the sum, at `0x1EC` and `0x0EC`, so
-  the seeder reloads every variable. The 0.2 builds have no such flag[^s283][^s299].
+  the seeder reloads every variable. The 0.2 builds have no such flag[^s283][^s299]. The Harmony 665's 0.5
+  does it as the 0.4 does, at the same addresses[^t-arch14-write].
 
 How the seeder differs on the Harmony One and the Harmony 525 is [state](../../config-format/state.md#a-variables-record).
 
@@ -285,3 +286,7 @@ and `0x0C4C0` on the 600[^s19][^t-usb-firmware].
 [^r-restart-ack]: Read in the firmware. The Harmony 650's 0.2 build: the `0x07` ladder's arm for low byte `0xF4` at `0x0F2E2` calls `0x0D268`, and the main loop's state chain from `0x0C684` sends state `0x0C` to state 9's executor at `0x0CAB0`, which answers `0xF0 0xA0`; on the Harmony 700's 2.8 the arm is at `0x0F738` and calls `0x0D404`, and the state chain from `0x0C720` sends states 9 and `0x0C` to `0x0CB6E`, which sends `0xF0` and `0xA0`.
 [^r-type-nibble]: Read in the firmware. The Harmony 650's 0.2 build: `0x0F35C` clears `0xD36` and, after an empty switch on the stored configuration type, tests it and branches to `0x0F3CA` when it is zero, which by this reading is always, so the instructions from `0x0F374`, the call at `0x0F390` among them, are skipped; no jump or call lands inside them.
 [^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)
+[^t-classifier]: Read in the firmware. [The test](../../../tests/firmware/test_findings.py)
+[^t-arch14-write]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_arch14_write_target.py)
+[^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
+[^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
