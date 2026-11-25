@@ -44,7 +44,8 @@
  * step cannot be stated. **A device's favourite channels are stated** where its remote's family reads them off the
  * device's map, a Harmony 300's or 350's, `withFavourites`, a channel spelled digit by digit with its leading zero among
  * them. **A device's delays are stated** where the configuration holds others than a build would give it and its
- * remote's family writes them, `statedTiming`. Not looked at, and so the build's defaults in the document: the extra
+ * remote's family writes them, `statedTiming`, and left unstated where a build of the whole document would refuse
+ * them, `timingHeldToBuild`. Not looked at, and so the build's defaults in the document: the extra
  * steps of a remote whose family does not read them, a device's repeat count, and the favourites of a remote whose
  * family reads none.
  *
@@ -60,6 +61,7 @@
  */
 import { ArchiveError } from '../catalogue/archive.ts';
 import { DEVICE_TYPE_NAMES } from '../catalogue/catalogue.ts';
+import { carriedCatalogue } from '../catalogue/carried.ts';
 import {
   deviceDriving,
   type DeviceDriving,
@@ -86,8 +88,10 @@ import {
 import { keycodeKeys } from '../infrared/stated.ts';
 import { NotBuiltError } from '../support/contract.ts';
 import {
+  type BuildRefusal,
   CODE_FROM_A_CONFIGURATION,
   deviceEntryLabel,
+  leftOutBecause,
   type Recipe,
   type RecipeDevicePower,
   type RecipeModel,
@@ -569,6 +573,10 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
     document = withSteps(document, one.activity, one.id, chosenOf, left);
   }
 
+  // The delays stated last, held to what a build of the whole document refuses, since a family's judgement of a delay
+  // may read the activities.
+  document = timingHeldToBuild(document);
+
   return { document, left, devices: counted };
 
 }
@@ -914,9 +922,10 @@ const MS_PER_TENTH = 100;
  *   between commands otherwise, `inputPlan`; so it is stated only for a device the document moves between inputs, and
  *   not where the configuration's is below the delay between commands, which no build composes.
  *
- * **What cannot be stated is left to the build**: a delay the family keeps no place for, a value past its range, and a
- * device the configuration waits none for after power on where a build would. Not reported apart, since no list of what a
- * takeover leaves names a delay yet. A repeat count is not read: how many times a press sends a code is the code's own
+ * **What cannot be stated is left to the build**: a delay the family keeps no place for, a value past its range, a
+ * device the configuration waits none for after power on where a build would, and, once the whole document is made, a
+ * member a build of it refuses, `timingHeldToBuild`. Not reported apart, since no list of what a takeover leaves names
+ * a delay yet. A repeat count is not read: how many times a press sends a code is the code's own
  * record, compared as the code is.
  *
  * @privateRemarks
@@ -968,6 +977,114 @@ function statedTiming(device: TakeoverDevice, driving: DeviceDriving, model: Rec
   if (states) out.inputDelay = input;
 
   return out;
+
+}
+
+/** The members of a device's timing a takeover leaves unstated first where a build refuses them, `timingHeldToBuild`. */
+const UNSTATED_FIRST: readonly (keyof DeviceTiming)[] = [
+  'interKeyDelay',
+  'inputDelay',
+  'powerOnDelay',
+  'interDeviceDelay',
+];
+
+/**
+ * **Each device's stated delays held to what a build of the document refuses**, `Family.buildRefusals`, the judgement
+ * `recipe.check` lists a document by, so a takeover never states a delay the check then refuses. `statedTiming` states
+ * each member on its own; a build judges them together and beside the rest of the document, a delay between commands
+ * against the input delay the definition keeps, `inputDelayRefusal`, a delay against the device's power,
+ * `TimingRange.withoutPower`, and a family's own rule against the activities using the device. Where a device's stated
+ * delays add a refusal the document without them does not hold, its members are left unstated one at a time, the first
+ * in `UNSTATED_FIRST` whose leaving out takes a refusal away, until none is added; a member left unstated is the
+ * build's own, and the takeover census counts it as differing. Only a refusal the device owns is held to its delays,
+ * since every rule of a delay is said of its device.
+ */
+function timingHeldToBuild(document: Recipe): Recipe {
+
+  const { family, skin } = chooseByModel(document.model);
+  if (family.kind !== 'compiled' || family.buildRefusals === undefined) return document;
+  const judge = family.buildRefusals;
+
+  // What the build refuses of a document, as `check` asks it: the activities that take no part taken out.
+  const refusals = (one: Recipe): BuildRefusal[] => {
+
+    const taking = {
+      ...one,
+      activities: one.activities.filter((activity) => leftOutBecause(activity) === undefined),
+    };
+
+    return [...judge(taking, skin, carriedCatalogue(one))];
+
+  };
+
+  // The messages of the refusals a device owns, by its name, notes left out.
+  const owned = (all: readonly BuildRefusal[], name: string): Set<string> => new Set(all
+    .filter((one) => one.severity === undefined && typeof one.owner === 'object' && 'device' in one.owner)
+    .filter((one) => (one.owner as { device: string }).device === name)
+    .map((one) => one.message));
+
+  const first = refusals(document);
+  let held = document;
+
+  for (const device of document.devices) {
+
+    if (device.timing === undefined || owned(first, device.name).size === 0) continue;
+
+    // The document with the device's delays stated as given, none where none are.
+    const timed = (timing: Partial<DeviceTiming> | undefined): Recipe => ({
+      ...held,
+      devices: held.devices.map((one) => {
+        if (one.id !== device.id) return one;
+        const { timing: _timing, ...rest } = one;
+        return timing === undefined || Object.keys(timing).length === 0 ? rest : { ...rest, timing };
+      }),
+    });
+
+    // What the document refuses of the device with none of its delays stated, which its delays are not the cause of.
+    const before = owned(refusals(timed(undefined)), device.name);
+    const added = (timing: Partial<DeviceTiming>): number => [...owned(refusals(timed(timing)), device.name)]
+      .filter((one) => !before.has(one))
+      .length;
+
+    let timing: Partial<DeviceTiming> = { ...device.timing };
+    let count = added(timing);
+    while (count > 0) {
+
+      let fewer: { rest: Partial<DeviceTiming>; count: number } | undefined;
+      for (const member of UNSTATED_FIRST) {
+        if (timing[member] === undefined) continue;
+        const { [member]: _member, ...rest } = timing;
+        const left = added(rest);
+        if (left < count) {
+          fewer = {
+            rest,
+            count: left,
+          };
+          break;
+        }
+      }
+
+      // No one member takes a refusal away: every delay of the device is left to the build.
+      if (fewer === undefined) {
+        timing = {};
+        break;
+      }
+
+      timing = fewer.rest;
+      count = fewer.count;
+
+    }
+
+    // Each member left out put back to the build's own, through the toolkit as every other statement of the takeover.
+    const unstated = Object.keys(device.timing).filter((member) => !Object.hasOwn(timing, member));
+    if (unstated.length > 0) {
+      const changes = Object.fromEntries(unstated.map((member) => [member, 'default' as const]));
+      held = setDevice(held, device.id!, { timing: changes }).document;
+    }
+
+  }
+
+  return held;
 
 }
 

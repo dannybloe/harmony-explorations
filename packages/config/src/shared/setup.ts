@@ -46,7 +46,8 @@ import {
 } from '../compose/composecatalogue.ts';
 import type { HardKey } from '../compose/devicemode.ts';
 import { ArchiveError } from '../catalogue/archive.ts';
-import { inputDelayRefusal, inputPlan, inputTarget, type ComposedInputs } from '../compose/inputs.ts';
+import { inputDelayRefusal, inputPlan, inputPlanWaits, inputTarget, type ComposedInputs } from '../compose/inputs.ts';
+import type { DeviceDriving } from '../catalogue/driving.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import {
   activityPauseGroups, composeSequence, composeSequenceSends, type ComposedSequence, PAUSE_TENTHS_MAX, sequenceQueuePeak,
@@ -812,7 +813,7 @@ function microsecondsOf(ms: number): number | undefined {
 }
 
 /**
- * **A person's power, inputs, states and timing for a device**, R14 to R17, as the composer of a catalogue device takes
+ * **A person's power, inputs, states and timing for a device**, as the composer of a catalogue device takes
  * them, `StatedDriving`: the document's `power` but for `alwaysOn`, which is no member of the catalogue's, its `inputs`,
  * its `states` and its `timing`. Undefined where it states none of them. Read by the build of a family that states it
  * builds them, `buildsStatedPower` and `buildsStatedInputs`, the states with the inputs, since the one input plan
@@ -854,18 +855,21 @@ const TIMING_COUNTS: ReadonlySet<string> = new Set(['pressMinRepeats', 'minRepea
 const MS_PER_TENTH = 100;
 
 /**
- * **What a build from a document refuses about a device's delays and repeat count**, R16 and R17, one refusal per
+ * **What a build from a document refuses about a device's delays and repeat count**, one refusal per
  * member, in the words the build refuses it with before anything is composed and `check` lists it with, for the members
  * `family` writes, `Family.buildsTiming`; a member it does not write is the guard's to refuse, `VERSION_TWO`:
  *
  * - a delay that is no whole number of tenths of a second, which is what every family's configuration stores;
  * - a delay or a count outside the family's range, `TimingRange`;
+ * - a member a device with no power to switch keeps no place for, on its definition with the person's power, inputs
+ *   and states over it, `TimingRange.withoutPower`: a build composes such a device with no power variable, so a
+ *   member that goes only where its power goes would be built and never waited;
  * - an input delay above zero and below the delay between commands, with the catalogue's standing for a member not
  *   stated, `inputDelayRefusal`, where either is stated: no compile shows which an input's sends wait;
  * - a repeat count the composer would leave codes out at, `cataloguePressRefusal`: a family of the device's codes states
  *   another count.
  *
- * The last two are judged on `catalogue`'s definitions, and said nothing of where it is not given or does not hold the
+ * The last three are judged on `catalogue`'s definitions, and said nothing of where it is not given or does not hold the
  * device, since the build refuses on the missing source first. Only the person can settle any of them, by another value
  * or none.
  *
@@ -930,6 +934,25 @@ export function deviceTimingRefusals(
     const entry = { manufacturer: device.device.slice(0, at), model: device.device.slice(at + 1) };
     const own = { timing: Object.fromEntries(stated.map((one) => [one, timing[one]])) };
 
+    // A member a device with no power to switch keeps no place for, said alone, since it is the one to take out first.
+    let driving: DeviceDriving | undefined;
+    try {
+      driving = drivingStated(catalogue.driving(entry.manufacturer, entry.model), statedDrivingOf(device));
+    } catch (error) {
+      if (!(error instanceof ArchiveError || error instanceof ComposeError)) throw error;
+    }
+
+    const placeless = driving === undefined ? [] : placelessMembers(driving, stated, built);
+    for (const one of placeless) {
+      const words = `the device ${device.name}'s ${TIMING_WORDS[one.member] ?? one.member}`;
+      const why = one.inputs
+        ? 'the device has no power to switch and no code its inputs or states send waits it'
+        : 'the device has no power to switch';
+      say(`${words} has no place on a ${recipe.model.name}, since ${why}`);
+    }
+
+    if (placeless.length > 0) continue;
+
     if (stated.includes('inputDelay') || stated.includes('interKeyDelay')) {
       let between: string | undefined;
       try {
@@ -948,6 +971,53 @@ export function deviceTimingRefusals(
   }
 
   return refused;
+
+}
+
+/**
+ * **The members stated that a device with no power to switch keeps no place for**, by the catalogue's member name, as
+ * the family's `TimingRange.withoutPower` says of each, or none where the device has power: a power type of none or none stated, which the
+ * composer builds with no power variable, `catalogueDevicePower`. A member that goes only into what the device's inputs
+ * and states send has no place where none of their sends waits it, `inputPlanWaits`, and is said nothing of where the
+ * inputs cannot be planned, since the build refuses on them first. `inputs` says which kind of place was missing.
+ */
+function placelessMembers(
+  driving: DeviceDriving,
+  stated: readonly string[],
+  built: Readonly<Record<string, TimingRange | undefined>>,
+): { readonly member: string; readonly inputs: boolean }[] {
+
+  const powered = driving.power !== undefined && driving.power.type !== 'none';
+  if (powered) return [];
+
+  let waits: { readonly key: boolean; readonly input: boolean } | undefined;
+  const waited = (member: string): boolean | undefined => {
+
+    if (waits === undefined) {
+      try {
+        waits = inputPlanWaits(inputPlan(driving), driving.timing);
+      } catch (error) {
+        if (!(error instanceof ComposeError)) throw error;
+        return undefined;
+      }
+    }
+
+    if (member === 'interKeyDelay') return waits.key;
+    if (member === 'inputDelay') return waits.input;
+
+    return false;
+
+  };
+
+  return stated.flatMap((member): { readonly member: string; readonly inputs: boolean }[] => {
+
+    const where = built[member]?.withoutPower;
+    const nowhere = where === 'nowhere';
+    const inputs = where === 'inputs' && waited(member) === false;
+
+    return nowhere || inputs ? [{ member, inputs }] : [];
+
+  });
 
 }
 

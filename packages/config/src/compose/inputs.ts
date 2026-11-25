@@ -348,6 +348,30 @@ export function inputPlan(driving: DeviceDriving): InputPlan {
 }
 
 /**
+ * **Which of a device's two waits a send of its input plan carries**, by the rule `inputPlan` plans by: the key delay
+ * where a state's moves send a code, or where the inputs' own moves do and the device has no input delay; the input
+ * delay where the inputs' own moves send a code and the device has one. What a device with no power to switch keeps a
+ * place for a member by where it has no power steps, `TimingRange.withoutPower`.
+ */
+export function inputPlanWaits(
+  plan: InputPlan,
+  timing: Pick<DeviceDriving['timing'], 'inputDelay'>,
+): { readonly key: boolean; readonly input: boolean } {
+
+  const sends = (variable: PlannedVariable): boolean => variable.transitions
+    .some((one) => one.steps.some((step) => step.kind === 'send'));
+
+  const states = plan.states.some(sends);
+  const inputs = plan.input !== undefined && sends(plan.input);
+
+  return {
+    key: states || (inputs && timing.inputDelay === 0),
+    input: inputs && timing.inputDelay > 0,
+  };
+
+}
+
+/**
  * Where a driving rule's command name sits among a codeset's names. Exactly first, and otherwise
  * ignoring case, because the catalogue's two halves spell some names differently: the Denon
  * AVR-X4800H's rules say `InputTvAudio`, `InputUSB` and `InputHeos` where its codeset says

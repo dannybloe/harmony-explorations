@@ -111,6 +111,8 @@ export interface NoScreenActivityDevice {
   /**
    * The device's delays and repeat count a person states, over the catalogue's, `StatedDriving.timing`, handed to every
    * plan of its records, so an input's copy carries the count its own record does and its send the key delay stated.
+   *
+   * @privateRemarks
    * R16; R17.
    */
   readonly timing?: Partial<DeviceTiming>;
@@ -199,7 +201,7 @@ function keyDelayRefusal(name: string, interKeyDelay: number): string | undefine
 }
 
 /**
- * **What a build from `recipe` refuses about a key delay a person states**, R16, in the words the activity's composer
+ * **What a build from `recipe` refuses about a key delay a person states**, in the words the activity's composer
  * refuses it with: a device Watch TV puts on an input by a code of its own, whose key delay stated is not the one its
  * input sends are measured at, `keyDelayRefusal`. Judged on `catalogue`'s inputs, and said nothing of where it is not
  * given or does not hold the device, since the build refuses on the missing source first; nor of a key delay the

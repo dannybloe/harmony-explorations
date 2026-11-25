@@ -93,12 +93,23 @@ export const NO_SCREEN_SENDING: readonly RecipeSendingValue[] = ['copies'];
  * between devices, the connected app's power on delay, the second repeat count and the flag for an optimised delay
  * between keys are read by no composer.
  *
+ * **A device with no power to switch keeps a place for neither delay**, `TimingRange.withoutPower`: nothing runs its on
+ * list and it has no power steps, which is where the two go.
+ *
  * @privateRemarks
  * R16; R17.
  */
 export const NO_SCREEN_TIMING: TimingBuilt = {
-  powerOnDelay: { least: 1, most: 0xff },
-  interKeyDelay: { least: 0, most: 0xff },
+  powerOnDelay: {
+    least: 1,
+    most: 0xff,
+    withoutPower: 'nowhere',
+  },
+  interKeyDelay: {
+    least: 0,
+    most: 0xff,
+    withoutPower: 'nowhere',
+  },
   pressMinRepeats: { least: 1 },
 };
 

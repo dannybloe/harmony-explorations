@@ -452,13 +452,21 @@ export const FOUR_SLOT_SENDING: readonly RecipeSendingValue[] = ['copies', 'hold
  * The hold delay between devices, the connected app's power on delay, the second repeat count and the flag for an
  * optimised delay between keys are read by no composer, so they have no place.
  *
+ * **A device with no power to switch**, `TimingRange.withoutPower`, keeps its two delay variables, as Logitech's
+ * compiles of such a device do, so both delays stay; it keeps the delay between commands only in what its inputs and
+ * states send, since it has no power steps.
+ *
  * @privateRemarks
  * R16; R17.
  */
 export const FOUR_SLOT_TIMING: TimingBuilt = {
   powerOnDelay: { least: 0, most: POWER_ON_DELAY_CASES - 1 },
   interDeviceDelay: { least: 0, most: Math.max(...INTER_DEVICE_DELAY_VALUES) },
-  interKeyDelay: { least: 0, most: 0xff },
+  interKeyDelay: {
+    least: 0,
+    most: 0xff,
+    withoutPower: 'inputs',
+  },
   inputDelay: { least: 0, most: 0xff },
   pressMinRepeats: { least: 1 },
 };

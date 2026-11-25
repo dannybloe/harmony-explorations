@@ -19,16 +19,33 @@
  *    a whole number of tenths of a second, a delay past the family's range, a repeat count below one, an input delay
  *    below the key delay, and on the Harmony 350 a key delay other than 100 ms on a device an activity puts on an input
  *    by its own codes. A member a family keeps no place for is not built, held by `unbuilt-fields.test.ts`.
- * 4. **A compile taken over and built again waits the same**, over Logitech's compiles of a Harmony 650 and a Harmony
+ * 4. **A delay a device with no power to switch keeps no place for is listed by the check and refused by the build, in
+ *    the same words**, `TimingRange.withoutPower`: such a device is built with no power variable, so nothing runs its on
+ *    list and it has no power steps. The power on delay on the Harmony One and the Harmony 350, and the delay between
+ *    commands on all three where no code the device's inputs or states send waits it. **A member that still lands is
+ *    listed by nothing**: on the Harmony 650 the power on delay and the delay between devices, its two delay variables
+ *    being kept, and on the Harmony One the delay between commands of a device whose states send codes and the input
+ *    delay of one whose inputs do. The control, independent of the refusal: the definition's own delay between commands
+ *    changed builds the very same bytes for a device with nothing to wait it, on the One and the 650, and other bytes
+ *    for one whose states send.
+ * 5. **A compile taken over and built again waits the same**, over Logitech's compiles of a Harmony 650 and a Harmony
  *    350 in the lab, every device kept on its own codes: the takeover states the delays the compile holds on every
  *    device, the check lists nothing, and the configuration built reads back every member the compile's does, each
  *    the same. The control: with the stated delays taken out of the document, 20 of the 650's 24 members read back
  *    otherwise, and 6 of the 350's 6.
+ * 6. **A takeover states no delay the check then refuses**, on constructed takeovers whose read delays are changed
+ *    before they are finished: a delay between commands above the input delay the definition keeps is left unstated on
+ *    the Harmony One, while the same delay with the input delay read beside it is stated with it; a power on delay of a
+ *    device with no power to switch is left unstated on the One, while the same delay of a device with power is stated;
+ *    and a takeover of the Harmony 650's test setup finished for a Harmony 350 leaves unstated a key delay other than 100
+ *    ms of a device its activity puts on an input by its own codes, while the same delay of a device it does not is
+ *    stated. Each time the check lists no refusal of a delay.
  *
- * **What is not claimed.** What a remote does with any of it: nothing here has been written to a unit. Nor the
- * delays of a device whose power the configuration switches by no code, the takeover's KPN on Logitech's compile of a
- * Harmony One: the compile waits after a power list that sends nothing, and a build composes such a device with no
- * power, so its delays have nowhere to be read back from. A document stating no timing builds what it built before,
+ * **What is not claimed.** What a remote does with any of it: nothing here has been written to a unit. Nor that a
+ * device whose power the configuration switches by no code waits as the compile does, the takeover's KPN on
+ * Logitech's compile of a Harmony One: the compile waits after a power list that sends nothing, and a build composes
+ * such a device with no power, so its power on delay and its delay between commands have no place, claim 4, and the
+ * takeover leaves them unstated, `test/recipe/takeover.test.ts`. A document stating no timing builds what it built before,
  * held by every reference's fingerprint, `test/recipe/references.test.ts`.
  *
  * The builds of a whole setup are in the slow tier; the refusals and the 350's round trip are not.
@@ -45,6 +62,7 @@ import { needing, require_, skipUnless, slow } from '@freeharmony-sdk/lab';
 import '../../src/support/resources.node.ts';
 import {
   beginTakeover, buildFromRecipe, devices, finishTakeover, parse, payloadOf, recipe, type Container, type Recipe,
+  type Takeover, type TakeoverChoices,
 } from '../../src/node.ts';
 import { irGroups, irSendsPerPress } from '../../src/internal.ts';
 
@@ -163,6 +181,203 @@ test('a device\'s timing a family cannot store is listed by the check and refuse
     assert.deepEqual(listed, [words], `${name} ${JSON.stringify(members)}`);
     assert.throws(() => buildFromRecipe(json, { builtAt: builtAt(name), record: false }), { message: words });
   }
+});
+
+/** A document with the named device's definition stating it has no power to switch. */
+function powerless(json: Json, device: string): Json {
+
+  const definition = (json.devices as Json[]).find((one) => one.name === device)!.definition;
+  definition.record = {
+    ...definition.record,
+    power: { type: 'none' },
+  };
+
+  return json;
+
+}
+
+/** A document with the named device's definition stating its own delays otherwise. */
+function definitionTimed(json: Json, device: string, timing: Json): Json {
+
+  const definition = (json.devices as Json[]).find((one) => one.name === device)!.definition;
+  definition.record = {
+    ...definition.record,
+    timing: { ...definition.record.timing, ...timing },
+  };
+
+  return json;
+
+}
+
+/** The refusals the check lists of a document, by their words. */
+function listed(json: Json): string[] {
+
+  const problems = recipe.check(recipe.open(json as Recipe));
+
+  return problems
+    .filter((one) => one.severity === 'error')
+    .map((one) => one.message);
+
+}
+
+test('a delay a device with no power to switch keeps no place for is listed by the check and refused by the build, in the same words', () => {
+
+  const nowhere = (device: string, member: string, model: string): string =>
+    `the device ${device}'s ${member} has no place on a ${model}, since the device has no power to switch`;
+  const waitsNothing = (device: string, member: string, model: string): string =>
+    `${nowhere(device, member, model)} and no code its inputs or states send waits it`;
+
+  const cases: readonly (readonly [string, Json, string])[] = [
+    ['one-test', { powerOnDelay: 3200 }, nowhere('Kodi', 'power on delay', 'Harmony One')],
+    ['one-test', { interKeyDelay: 300 }, waitsNothing('Kodi', 'delay between commands', 'Harmony One')],
+    ['h650-test', { interKeyDelay: 300 }, waitsNothing('Kodi', 'delay between commands', 'Harmony 650')],
+    ['h350-test', { powerOnDelay: 3200 }, nowhere('Kodi', 'power on delay', 'Harmony 350')],
+    ['h350-test', { interKeyDelay: 300 }, nowhere('Kodi', 'delay between commands', 'Harmony 350')],
+  ];
+  for (const [name, members, words] of cases) {
+    const json = powerless(stating(name, { Kodi: members }), 'Kodi');
+    assert.deepEqual(listed(json), [words], `${name} ${JSON.stringify(members)}`);
+    assert.throws(() => buildFromRecipe(json, { builtAt: builtAt(name), record: false }), { message: words });
+  }
+
+  // A member that lands on a device with no power is listed by nothing.
+  const kept: readonly (readonly [string, string, Json])[] = [
+    ['h650-test', 'Kodi', { powerOnDelay: 3200, interDeviceDelay: 1100 }],
+    ['one-test', 'LG TV', { interKeyDelay: 300 }],
+    ['one-test', 'Denon', { inputDelay: 1500 }],
+  ];
+  for (const [name, device, members] of kept) {
+    const json = powerless(stating(name, { [device]: members }), device);
+    assert.deepEqual(listed(json), [], `${name} ${device} ${JSON.stringify(members)}`);
+  }
+
+});
+
+test('the delay between commands of a device with no power to switch reaches the configuration only where its states send a code', slow(), () => {
+
+  // The control, independent of the refusal: the definition's own delay changed, with no person stating one.
+  const bytesOf = (name: string, device: string, interKeyDelay: number): string => {
+    const json = definitionTimed(powerless(stating(name), device), device, { interKeyDelay });
+    return Buffer.from(configuration(json, builtAt(name)).blob).toString('hex');
+  };
+
+  for (const name of ['one-test', 'h650-test']) {
+    assert.equal(bytesOf(name, 'Kodi', 300), bytesOf(name, 'Kodi', 100), `${name}: Kodi`);
+  }
+  assert.notEqual(bytesOf('one-test', 'LG TV', 300), bytesOf('one-test', 'LG TV', 100), 'one-test: LG TV');
+
+});
+
+/** Each reference setup's document and the takeover begun from what it builds to, built once in this file. */
+const TAKEN = new Map<string, { json: Json; takeover: Takeover }>();
+
+function takenOver(name: string, change: (json: Json) => Json = (json) => json): { json: Json; takeover: Takeover } {
+
+  const key = `${name} ${change.toString()}`;
+  let held = TAKEN.get(key);
+  if (held === undefined) {
+    const json = change(stating(name));
+    held = {
+      json,
+      takeover: beginTakeover(configuration(json, builtAt(name))),
+    };
+    TAKEN.set(key, held);
+  }
+
+  return held;
+
+}
+
+/** A takeover with the named devices' delays read otherwise, as a compile holding those would be read. */
+function readAs(takeover: Takeover, timing: Readonly<Record<string, Json>>): Takeover {
+
+  const devices = takeover.devices.map((one) => {
+    const read = timing[one.name ?? ''];
+    return read === undefined ? one : { ...one, timing: { ...one.timing, ...read } };
+  });
+
+  return { ...takeover, devices };
+
+}
+
+/** Every device of a document chosen as itself, as a source hands a device to be chosen. */
+function chosenAsThemselves(json: Json): TakeoverChoices['devices'] {
+  return (json.devices as Json[]).map((one, index) => ({
+    device: index,
+    chosen: {
+      source: 'archive',
+      entry: one.device,
+      definition: one.definition,
+      protocols: [],
+    },
+  }));
+}
+
+/** Each device's timing a finished document states, by name. */
+function statedOf(document: Recipe): Map<string, Json | undefined> {
+  return new Map(document.devices.map((one) => [one.name, one.timing === undefined ? undefined : { ...one.timing }]));
+}
+
+test('a takeover leaves unstated a delay between commands the check would refuse beside the input delay the definition keeps, and states it with the input delay read beside it', slow(), () => {
+
+  const ONE = { name: 'Harmony One', skin: 54 };
+  const { json, takeover } = takenOver('one-test');
+  const finish = (read: Json): Recipe => finishTakeover(readAs(takeover, { Denon: read }), {
+    model: ONE,
+    devices: chosenAsThemselves(json),
+  }).document;
+
+  // The Denon's definition keeps an input delay of 1000 ms: a key delay of 1500 ms beside it is refused.
+  const alone = finish({ interKeyDelay: 1500 });
+  assert.equal(statedOf(alone).get('Denon')?.['interKeyDelay'], undefined);
+  assert.deepEqual(recipe.check(alone).filter((one) => one.severity === 'error'), []);
+
+  const beside = finish({ interKeyDelay: 1500, inputDelay: 1500 });
+  assert.deepEqual(statedOf(beside).get('Denon'), { interKeyDelay: 1500, inputDelay: 1500 });
+  assert.deepEqual(recipe.check(beside).filter((one) => one.severity === 'error'), []);
+
+});
+
+test('a takeover leaves unstated the power on delay of a device with no power to switch, and states that of a device with power', slow(), () => {
+
+  const ONE = { name: 'Harmony One', skin: 54 };
+  const { json, takeover } = takenOver('one-test', (one) => powerless(one, 'Kodi'));
+  const read = { powerOnDelay: 3200 };
+  const finished = finishTakeover(readAs(takeover, { Kodi: read, Plasma: read }), {
+    model: ONE,
+    devices: chosenAsThemselves(json),
+  }).document;
+
+  assert.equal(statedOf(finished).get('Kodi')?.['powerOnDelay'], undefined);
+  assert.equal(statedOf(finished).get('Plasma')?.['powerOnDelay'], 3200);
+  assert.deepEqual(recipe.check(finished).filter((one) => one.severity === 'error'), []);
+
+});
+
+test('a takeover finished for a Harmony 350 leaves unstated a key delay of a device its activity puts on an input by its own codes, and states that of one it does not', slow(), () => {
+
+  const { json, takeover } = takenOver('h650-test');
+  // The Harmony 350 holds one activity: the first, which puts the Denon on an input by its own codes.
+  const one = {
+    ...takeover,
+    activities: takeover.activities.slice(0, 1),
+  };
+  const read = { interKeyDelay: 300 };
+  const finished = finishTakeover(readAs(one, { Denon: read, Plasma: read }), {
+    model: { name: 'Harmony 350', skin: 104 },
+    devices: chosenAsThemselves(json),
+  }).document;
+
+  assert.equal(statedOf(finished).get('Denon')?.['interKeyDelay'], undefined);
+  assert.equal(statedOf(finished).get('Plasma')?.['interKeyDelay'], 300);
+  // What the check still lists is the device keys a Harmony 650's devices never state, and no delay.
+  const errors = recipe
+    .check(finished)
+    .filter((one) => one.severity === 'error')
+    .map((one) => one.message);
+  assert.equal(errors.length, json.devices.length);
+  assert.ok(errors.every((one) => one.endsWith('states no device key, which the Harmony 300 and 350 need for every device')), errors.join('\n'));
+
 });
 
 /**

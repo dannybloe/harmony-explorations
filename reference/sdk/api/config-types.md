@@ -3373,6 +3373,15 @@ Uses [`DeviceTiming`](config.md#devicetiming), [`TimingRange`](#timingrange).
 interface TimingRange {
   readonly least: number;
   readonly most?: number;
+  /**
+   * **Where the member goes on a device with no power to switch**, which the build composes with no power variable,
+   * `ComposeDevice.noPower`, so nothing runs its on list and it has no power steps: absent where it goes where it goes
+   * on any device; `inputs` where it goes only into the sends of the device's inputs and states, so a device whose
+   * input plan sends nothing at it keeps no place for it, `inputPlanWaits`; `nowhere` where such a device keeps no
+   * place for it at all. A person's value stated where it has no place is refused by the build and listed by the check
+   * in the same words, `deviceTimingRefusals`, rather than built and never waited.
+   */
+  readonly withoutPower?: 'inputs' | 'nowhere';
 }
 ```
 

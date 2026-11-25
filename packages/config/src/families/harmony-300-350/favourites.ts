@@ -88,7 +88,10 @@ export interface NoScreenFavouritesRequest {
   readonly sending?: Readonly<Record<string, CommandSending>>;
   /**
    * The device's delays and repeat count a person states, over the catalogue's, `StatedDriving.timing`, handed to every
-   * plan of the device's records. R16; R17.
+   * plan of the device's records.
+   *
+   * @privateRemarks
+   * R16; R17.
    */
   readonly timing?: Partial<DeviceTiming>;
 }

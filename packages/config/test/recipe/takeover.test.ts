@@ -1337,10 +1337,11 @@ test('Logitech\'s compile of a Harmony One with nine devices, every one kept on 
   // activities' keys left doing nothing too, each stated where a build would give another, and the device with no
   // power that one activity's keys, screen, start and end send to, listed among that activity's devices with all four;
   // each colour key drawn as a plain word stated with no circle, and each symbol key drawn as a word stated with its
-  // word, where a build would draw the key's circle or symbol by default, decision 53; and each device's delays, 426
-  // bytes, stated where the compile waits otherwise than a build would.
+  // word, where a build would draw the key's circle or symbol by default, decision 53; and each device's delays, 375
+  // bytes, stated where the compile waits otherwise than a build would and the check takes them, which leaves out the
+  // power on delay and the delay between commands of the device with no power, which it keeps no place for.
   assert.deepEqual(document.devices.map((one) => one.definition?.source), Array(9).fill('configuration'));
-  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 749948);
+  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 749897);
 
   // The record names the document and lists the devices and activities alone: a device kept on its own codes has no
   // catalogue entry to name, and the id and the checksum are of a fixed length, so the size is the same every run.

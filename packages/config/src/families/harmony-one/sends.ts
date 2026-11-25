@@ -100,12 +100,24 @@ export const ONE_SENDING: readonly RecipeSendingValue[] = ['copies', 'holdMs', '
  * step's record with none, so a person's would land nowhere. The hold delay between devices, the connected app's power
  * on delay, the second repeat count and the flag for an optimised delay between keys are read by no composer.
  *
+ * **A device with no power to switch**, `TimingRange.withoutPower`, keeps no place for the power on delay, since
+ * nothing runs its on list, and keeps the delay between commands only in what its inputs and states send, since it has
+ * no power steps.
+ *
  * @privateRemarks
  * R16; R17.
  */
 export const ONE_TIMING: TimingBuilt = {
-  powerOnDelay: { least: 1, most: 0xff },
-  interKeyDelay: { least: 0, most: 0xff },
+  powerOnDelay: {
+    least: 1,
+    most: 0xff,
+    withoutPower: 'nowhere',
+  },
+  interKeyDelay: {
+    least: 0,
+    most: 0xff,
+    withoutPower: 'inputs',
+  },
   inputDelay: { least: 0, most: 0xff },
   pressMinRepeats: { least: 1 },
 };
