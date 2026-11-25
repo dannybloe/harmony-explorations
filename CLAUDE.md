@@ -47,7 +47,8 @@ were learned by getting them wrong in FreeHarmony (`src/shared/buttonmap.ts` the
 
 And three instructions, which hold whatever the reference says:
 
-* **The Harmony 600, 650 and 700 show no clock; there is no time anywhere on their screen.** They keep one
+* **The Harmony 600, 650 and 700 show no clock; there is no time anywhere on their screen.** The Harmony 665's
+  screen is not checked for one; its clock too is read over USB and never by looking. They keep one
   in memory all the same, so anything about that clock is checked by **reading the remote's memory over
   USB**, `READ_MISC` selector 7, and never by asking for a look at the screen; a reply or a todo item must
   never suggest otherwise. Only the Harmony One shows the time. This was said at the bench many times and
@@ -502,7 +503,7 @@ architecture numbers are this project's internal handle and map to nothing on th
 |---|---|---|
 | 9 | Harmony 525, 515 or 555; one of each on the bench, the 555 read only | `reference/architectures/harmony-5xx/` |
 | 12 | Harmony One, or the spare Harmony One | `reference/architectures/harmony-one/` |
-| 14 | Harmony 600, Harmony 650 or Harmony 700. All three are on the bench and they enumerate alike, so name which | `reference/architectures/harmony-600-650-700/` |
+| 14 | Harmony 600, Harmony 650, Harmony 665 or Harmony 700. All four are on the bench and they enumerate alike, so name which; the 665 is read only, on an application 0.5 of its own | `reference/architectures/harmony-600-650-700/` |
 | 8 | Harmony 880, 885 or 785; two 885s are on the bench, permitted write targets by decision 30, one block written back on unit A, two 785s since decision 34, read only so far, and the rest is contributed configurations and images | `reference/architectures/harmony-880-885/` |
 | 10 | Harmony 890 or 895, known from contributed configurations only | `reference/architectures/harmony-890-895/` |
 | 16 | Harmony 300 or Harmony 350, the file based family; never opened by `openHarmony` | `reference/architectures/harmony-300-350/` |
