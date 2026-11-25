@@ -773,6 +773,10 @@ _PUBLISHABLE_BYTE_RUNS = {
     # The one log entry the 785's memory page quotes, the same eight bytes on both bench units, once on one and
     # 118 times on the other, so it identifies neither.
     '02 00 00 00 00 FF FF 05',
+    # The bench Harmony 665's GET_VERSION reply, twelve bytes, in its test notes and its prediction: application
+    # 0.5, hardware 1.4, the flash part, architecture 14 and skin 75. A model's build and a board revision, with no
+    # serial in them, like the 785's replies above.
+    '05 14 1C 15 E0 4B 0C 05 00 00 05 05',
 }
 
 #: What an account id looks like, the same shape `.githooks/pre-commit` refuses in staged content.

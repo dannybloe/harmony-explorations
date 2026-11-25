@@ -1350,6 +1350,15 @@ IMAGES = {
     # The same unit's configuration region, 0x820000 to 0x870000, read twice and identical.
     'h555_region': '20261119T0608Z-h555-region-region.bin',
     'h555_region_2': '20261119T0608Z-h555-region-2-region.bin',
+    # A Harmony 665, our own remote, as it was when it reached the bench: the first unit of that model,
+    # read only. `dumps/danny/harmony-665-asfound/`.
+    'h665_asfound_config': 'h665-asfound-config.bin',
+    # The same unit's whole external flash, 0x000000 to 0x200000, read twice and identical: the
+    # configuration at 0x030000 and erased after it, the status screen library at 0x020000. Its first
+    # 48 bytes copy the identity block's, so a test reads these two and prints nothing of them.
+    # `tests/harmony_600_650_700/test_harmony_665.py`.
+    'h665_flash': '20261125T1537Z-h665-flash-region.bin',
+    'h665_flash_2': '20261125T1539Z-h665-flash-2-region.bin',
     # The spare Harmony One either side of a sync, 7 August 2026. The change was decided and
     # written down before it was made, which no other pair here can say, and the second half was
     # compiled by the live service rather than found. findings.md section 58.
@@ -1828,6 +1837,9 @@ PARSEABLE_EXCLUDED = ('vendor_region_user_config', 'vendor_region_embedded_confi
                       # and its configuration region, which holds the configuration again.
                       'h555_asfound_config', 'h555_application_firmware',
                       'h555_contributed_application', 'h555_region', 'h555_region_2',
+                      # The bench Harmony 665, out for the same reason: its configuration, and its
+                      # whole flash, which holds the configuration again and the status screen library.
+                      'h665_asfound_config', 'h665_flash', 'h665_flash_2',
                       # The two bench Harmony 885s' configurations and regions, out of the corpus
                       # wide totals: each unit's is counted nowhere yet, and whether a bench
                       # configuration joins the corpus is a decision of its own, as for the 650's.

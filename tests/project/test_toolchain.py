@@ -427,8 +427,8 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # `tests/firmware/test_base_slot_0_unread.py`, which holds the codec's lists of firmware builds our record is
         # written for to the images in which base slot 0 was found never read.
         # 116 with `tests/harmony_5xx/test_harmony_555.py`, the first Harmony 555's reads.
-        # 117 with both, merged.
-        self.assertEqual(len(files), 117, 'the Python test files')
+        # 117 with both, merged. 118 with `tests/harmony_600_650_700/test_harmony_665.py`, the first Harmony 665's reads.
+        self.assertEqual(len(files), 118, 'the Python test files')
         with_block = 0
         for path in files:
             with open(path, encoding='utf-8') as handle:
@@ -500,8 +500,8 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, which carries one. 114 with
         # `tests/firmware/test_base_slot_0_unread.py`, which carries one.
         # `tests/harmony_5xx/test_harmony_555.py`, which carries one.
-        # 115 with both, merged.
-        self.assertEqual(with_block, 115,
+        # 115 with both, merged. 116 with `tests/harmony_600_650_700/test_harmony_665.py`, which carries one.
+        self.assertEqual(with_block, 116,
                          'files carrying a __main__ block, of %d' % len(files))
 
 
@@ -1023,8 +1023,8 @@ class APythonBoundOnACorpusTotalIsExact(unittest.TestCase):
         # `tests/firmware/test_base_slot_0_unread.py`, which holds the codec's lists of firmware builds our record is
         # written for to the images in which base slot 0 was found never read.
         # 116 with `tests/harmony_5xx/test_harmony_555.py`, the first Harmony 555's reads.
-        # 117 with both, merged.
-        self.assertEqual(len(scanned), 117, 'Python test files, which moves when one is added')
+        # 117 with both, merged. 118 with `tests/harmony_600_650_700/test_harmony_665.py`, the first Harmony 665's reads.
+        self.assertEqual(len(scanned), 118, 'Python test files, which moves when one is added')
         self.assertIn(self.CONTROL, found, 'the pattern matches nothing it should match')
 
     def test_every_remaining_bound_says_why_it_is_not_a_measurement(self):
@@ -1734,7 +1734,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 205 with `work/adoption-600/`, the Harmony 600 adopted and written through its record.
         # 206 with `work/adoption-350/`, the Harmony 350 adopted and synced through its record.
         # 207 with `work/adoption-300/`, the Harmony 300's adoption run.
-        self.assertEqual(len(named), 210, "lab paths the register names")
+        # 211 with `dumps/danny/harmony-665-asfound/`, the bench Harmony 665's configuration as it was found.
+        self.assertEqual(len(named), 211, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1861,8 +1862,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 173 with `dumps/danny/harmony-555-asfound/`, the bench Harmony 555's configuration as it arrived.
         # 176 with both, merged, and with `adopted/` and `work/adoption-one/`.
         # 177 with `work/adoption-650/`, 178 with `work/adoption-touch/`, 179 with `work/adoption-700/`, 180 with `work/adoption-600/`, 181 with `work/adoption-350/`, 182 with `work/adoption-300/`.
-        self.assertEqual(len(rows), 185)
-        self.assertEqual(len(dict(rows)), 185, 'a duplicated path would make a query ambiguous')
+        # 186 with `dumps/danny/harmony-665-asfound/`, the bench Harmony 665's configuration as it was found.
+        self.assertEqual(len(rows), 186)
+        self.assertEqual(len(dict(rows)), 186, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):

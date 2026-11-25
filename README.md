@@ -31,12 +31,14 @@ why mistakes are corrected in the open rather than quietly.
 
 ## Where we are
 
-These remotes are on the bench: the Harmony One, 300, 350, 515, 525, 555, 600, 650, 700, 785, 885 and Touch, and a
-Harmony Elite with its Harmony Hub.
+These remotes are on the bench: the Harmony One, 300, 350, 515, 525, 555, 600, 650, 665, 700, 785, 885 and Touch,
+and a Harmony Elite with its Harmony Hub.
 
 * On the Harmony One, 600, 650 and 700 we can read the configuration and account for every byte of it, and
   each of them has run a configuration we built ourselves from scratch, without copying anything from a
   Logitech file.
+  The Harmony 665 runs on the same platform as the 600, 650 and 700, with a firmware version of its own, 0.5;
+  we have read its configuration and its memory and not written it.
 * The Harmony 525 can be read completely, and we have written its own configuration back to it. Logitech
   no longer builds configurations for this model at all. The Harmony 515 and 555 run on the same platform, each
   with firmware of its own; we have read their configurations and firmware and written neither yet.

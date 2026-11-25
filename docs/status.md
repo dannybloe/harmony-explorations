@@ -142,7 +142,7 @@ described on arrival.
 | 9 | 510, 515, 520, 525, 550, 555 | 6<!--fact:corpus_arch9_dumps--> | 6<!--fact:corpus_arch9_configs--> | 525, 515 and 555, application and safe mode, three different builds; a 550's image has arrived and is not read yet | a 510 or 520 |
 | 10 | 890, 895, 890 Pro | 2<!--fact:corpus_arch10_dumps--> | 12<!--fact:corpus_arch10_configs--> | **none** | **firmware**, which is the single hardest blocker here |
 | 12 | One | 2<!--fact:corpus_arch12_dumps--> | 2<!--fact:corpus_arch12_configs--> | One 3.4, plus safe mode and both internal pages | nothing: this one is covered |
-| 14 | 600, 650, 665, 700 | 6<!--fact:corpus_arch14_dumps--> | 7<!--fact:corpus_arch14_configs--> | 600, 650 and 700 | a 665 config |
+| 14 | 600, 650, 665, 700 | 6<!--fact:corpus_arch14_dumps--> | 7<!--fact:corpus_arch14_configs--> | 600, 650 and 700; not the 665's 0.5, whose application sits in its processor's flash, unread | a 665 configuration in the corpus: the bench 665's reads are counted in no total. This said "a 665 config" until one was read off a bench unit |
 | 15 | 900, 1000, 1000i, 1100, 1100i | 0 | 0 | none | out of reach by construction: a network class device, not HID, so this library cannot address one. One contributed 900 configuration sits in the lab, a file system of XML and settings files that `make corpus` does not count |
 
 **Arch 10 is read from configurations alone**: what reads there, the slot mapping and the read defect
@@ -187,7 +187,8 @@ take a whole configuration as a file, `/cfg/usercfg`, and each has been given it
 the generator that wrote it, with firmware event 0xFF bound so it serves both models (decision 28), sent 33 of 33
 expected codes on the bench 350 and the same file 33 of 33 on the bench 300, `packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts`.
 Two Harmony 885s are on the bench as well, one of which has taken whole configurations, and two Harmony 785s, which may
-be written by decision 34 and have only been read.
+be written by decision 34 and have only been read. A Harmony 665, on the platform of the 600, 650 and 700 with a
+firmware 0.5 of its own, has been read and is not a write target.
 
 **The Harmony Touch is described from its own reading, thirty five syncs of ours have run on it, thirty three committed, twenty of them changing what it does and one more delivering a set built from a recipe that nobody has heard it play, its first full bench test has run, a device, an activity and favourites with a logo composed by us have each been delivered to it and heard, a Settings of ours has been delivered and seen, an activity and a device of Logitech's have been taken out and the rest heard without them, a whole setup composed by us has run its full bench test, the empty configuration has been delivered, started on and put back, and a configuration built by us from nothing has been delivered, run and put back, the track's finish line, and delivered again from its recipe through the function an application calls.** Its configuration
 is Logitech's documents rather than a file, fetched by the remote through the computer during a sync, and both

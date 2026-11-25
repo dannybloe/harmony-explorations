@@ -54,7 +54,8 @@ slot number, without the values:
 
 User configurations of this architecture held in the lab: the Harmony 600's, the Harmony 650's reads,
 and two of a contributor's Harmony 700 plus the bench 700's, with Logitech compiled calibration and power
-hold compiles beside them.
+hold compiles beside them. A Harmony 665 unit, the first of that model, its configuration and its whole external
+flash read twice, is outside the corpus wide totals as the 555's reads are, [the 665's notes](harmony-665.md).
 
 ### The published pair of a Harmony 700
 

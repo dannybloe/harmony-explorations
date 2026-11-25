@@ -180,8 +180,8 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // sync of eight request lists with the replies to its kept write and its picture list's write. 1112 with the bench
   // Harmony 555's seven: its configuration, its region read twice, its two firmware images and the two kkong42 posted.
   // 1114 with Logitech's compiles of a Harmony 650's and a Harmony One's record once an activity held start and end
-  // steps.
-  assert.equal(Object.keys(pythonImages()).length, 1114, 'every fixture tests/lab.py names');
+  // steps. 1117 with the bench Harmony 665's three: its configuration and its whole flash read twice.
+  assert.equal(Object.keys(pythonImages()).length, 1117, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {
@@ -278,7 +278,8 @@ test('the two sides exclude the same fixtures from the parseable population', ()
   // Harmony 515's configuration region read twice, 178 with the spare Harmony One's region before a document was
   // first synced to it and after. 183 with the bench Harmony 555's configuration, its region read twice and the two
   // copies of its application image, out of the totals like the 515's. 185 with Logitech's compiles of a 650's and a
-  // One's record once an activity held start and end steps.
-  assert.equal(names.length, 185,'each one a container already counted, that container plus a known '
+  // One's record once an activity held start and end steps. 188 with the bench Harmony 665's configuration and its
+  // whole flash twice, out of the totals like the 555's.
+  assert.equal(names.length, 188,'each one a container already counted, that container plus a known '
     + 'edit, or a compare base whose remote is not yet in the corpus');
 });
