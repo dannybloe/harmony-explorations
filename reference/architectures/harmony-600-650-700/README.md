@@ -103,7 +103,7 @@ timer's unit and whether the repeat keeps firing while the key is held are not r
 | parameter group 3, a light's four levels, in Logitech's compiles | 1, 3, 5, 32 | 10, 20, 8, 32 | 10, 20, 8, 32, as the 650's[^t-harmony-665-compile] | 3, 5, 10, 32[^s392] |
 | external `0x000000` | a stored copy of the application[^s281b] | erased but for a copy of the identity block's first bytes[^s281b] | erased but for a copy of the identity block's first bytes[^t-harmony-665] | the staging region an update installs from[^s297] |
 | hardware version reported | 1.1[^s302] | 1.2, read with no archive section to hold it[^unchecked] | 1.4[^t-harmony-665] | not read[^unchecked] |
-| mode 0, the empty activity key's screen | "add an Activity" | "add an Activity" | "add an Activity", the 650's list byte for byte[^t-harmony-665-compile] | a charging battery; the placeholder is mode 4[^s311] |
+| mode 0, the empty activity key's screen | "add an Activity" | "add an Activity" | the 650's key list byte for byte, its text not read[^t-harmony-665-compile] | a charging battery; the placeholder is mode 4[^s311] |
 | picture look in Logitech's compiles | monochrome | colour, 2026 | colour, 2026[^t-harmony-665-compile] | colour, 2021 to 2026[^s330] |
 
 **The Harmony 700's device count, settled**: Logitech's manual says 6 in its 2009 English edition, "up to 6

@@ -19,13 +19,13 @@ Generated from `packages/config`, `packages/usb` and the drawing by `make remote
 
 ## What its configuration draws
 
-**Logitech's configuration for a 665 is the Harmony 650's in everything that ties it to the firmware**, read in the one
-compile of a 665 here, the configuration a unit held:[^t-harmony-665-compile]
+**Logitech's configuration for a 665 holds the Harmony 650's tables in the four places read**, in the one compile of
+a 665 here, the configuration a unit held; the state variables' addresses are not read:[^t-harmony-665-compile]
 
 * the firmware's own fourteen screens at the front of the screens, as on the 650, and **none of the Harmony 700's
   charging frames**, nor its "Please charge your remote";
-* the 650's mode 0, the "add an Activity" placeholder an empty activity key opens, whose key list is the 650's byte for
-  byte;
+* the 650's mode 0, the screen an empty activity key opens, whose key list is the 650's byte for byte; its text is
+  not read, since the compile is in Dutch;
 * the 650's wiring, the event map, the timers, the start up lists and the parameter block, byte for byte;
 * the 650's colour look of 2026 on its device pages, menus and activity screens, all eleven of its pictures.
 

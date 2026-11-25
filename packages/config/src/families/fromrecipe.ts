@@ -155,7 +155,7 @@ export type Built =
  *   step of an activity's start or end, and a setting its build does not write yet, such as its vibration; on a
  *   Harmony One, its welcome tour or its Remote Assistant at start switched on; on a Harmony 600, 650 or 700, its Remote Assistant switched on; and our record on
  *   a model none of whose firmware builds is read for it, unless `BuildSources.record` leaves it out, which no model
- *   a family builds meets today;
+ *   a family builds meets, every model's firmware being read for it;
  * * `RecipeError`, a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
  *   device the document carries no definition of. The same class refuses a recipe that is not one, before any of this,
  *   a model no family serves, and a skin to state, `BuildSources.skin`, that is no printing of the document's model.
