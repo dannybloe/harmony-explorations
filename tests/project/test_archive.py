@@ -115,10 +115,12 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # document stays on the person's computer. The digest before it was e1c32501.
 # Repinned for decision 53, a new entry: a screen entry states what it shows, a text, an icon or nothing, and what
 # stands behind it, a colour circle or nothing, as two separate things. The digest before it was 3659aeb5.
-DECISIONS_DIGEST = "39b6bfc56ce114605c64ec95c9cf9768bc75cbe2e1c949a7e797cac7ede88ad9"
+# Repinned for decision 54, a new entry: a device or activity name too wide for its place is cut short with two
+# dots rather than refused, the document keeping the whole name. The digest before it was 39b6bfc5.
+DECISIONS_DIGEST = "4c4eaf72133f407e010af2c80e6c69488d111ec104f18e57db2d2abe56177daa"
 
 SECTIONS = 436
-DECISIONS = 53
+DECISIONS = 54
 
 
 def anchor_problems(findings, decisions):

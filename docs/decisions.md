@@ -1420,3 +1420,18 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    * **The Harmony 600, 650 and 700 show a text only.** An icon or a circle stated for an entry on one of them is not
      built there and the check says so. The Harmony One builds both; the Harmony Touch's own screens are its
      documents' matter and are not changed by this.
+
+54. <a id="d54"></a>**A device or activity name too wide for its place on a screen is cut short with `..`, not refused.**
+    *Taken on 25 November 2026*, for a takeover of names Logitech's compiles draw and our letters do not fit, and for
+    any name a person types.
+
+   * **Where a name does not fit even the smallest size a place may go down to, the build draws the longest start of it
+     that fits with `..` after it**, as a device's own page already cuts a label too wide for its corner. A name that
+     fits, whole, on two lines or a size down, is drawn as before.
+   * **The document keeps the whole name.** The cut is the build's and is never written back; a build reports each name
+     it cut and where, so an application can tell the person and offer a shorter one.
+   * **Two dots and not the ellipsis character**: in every face of ours `..` is narrower than the ellipsis, by 2 to 5
+     pixels, so it leaves more of the name; it is ASCII, so it takes none of the 32 letters beyond ASCII a configuration
+     may spell; and Logitech's letters, which a build onto their compile draws in, have no ellipsis.
+   * **This holds on every model whose screen we draw a name on**, the Harmony One, 600, 650 and 700. A name holding a
+     letter our faces lack is still refused, since cutting cannot settle that.
