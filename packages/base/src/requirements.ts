@@ -350,8 +350,8 @@ export function requirement(number: number): Requirement | undefined {
  * `reference/remotes/`, so a key also finds the model's facts.
  */
 export type BenchModelKey =
-  | 'harmony-one' | 'harmony-600' | 'harmony-650' | 'harmony-700' | 'harmony-525' | 'harmony-515' | 'harmony-885'
-  | 'harmony-785' | 'harmony-300' | 'harmony-350' | 'harmony-touch' | 'harmony-elite' | 'harmony-hub';
+  | 'harmony-one' | 'harmony-600' | 'harmony-650' | 'harmony-665' | 'harmony-700' | 'harmony-525' | 'harmony-515'
+  | 'harmony-885' | 'harmony-785' | 'harmony-300' | 'harmony-350' | 'harmony-touch' | 'harmony-elite' | 'harmony-hub';
 
 export interface BenchModel {
   readonly key: BenchModelKey;
@@ -366,7 +366,7 @@ export interface BenchModel {
 }
 
 /**
- * The thirteen models the SDK proves its abilities on, with a remote of each to run on, in the order the list of
+ * The fourteen models the SDK proves its abilities on, with a remote of each to run on, in the order the list of
  * requirements lists them: the models with a screen first, then the two without, then the Harmony Touch and the two of
  * its generation that work as a set, the Harmony Elite and the Harmony Hub. Each with the skins the library tells
  * apart as that model; a regional twin whose keypad differs is left out.
@@ -381,7 +381,7 @@ export interface BenchModel {
  * table, and whether the 510's face is the 515's is not checked. The Harmony 885 is skin 17 alone for the same reason, the 880, skin 15, carrying a pair of chevrons
  * where the 885 has the colour keys. The Harmony 785 is skin 45 alone: the model table names skin 44, the Harmony 720, its
  * regional twin, but the 785's face carries keys the 720's does not, `reference/remotes/harmony-785/README.md`. The
- * Harmony 300 is skin 79, the European one a unit of which is on the bench;
+ * Harmony 665 is skin 75, with no regional twin known, a bench model by decision 56. The Harmony 300 is skin 79, the European one a unit of which is on the bench;
  * skin 78 is its American printing, which the registry does not choose a family for, so it is left out rather than
  * answered with statuses measured on the other printing. The Harmony 350 is skin 104 and the Harmony Touch skin 99,
  * `reference/remotes/harmony-touch/README.md`. The Harmony Elite is skin 111, Logitech's `HarmonyElitePlus`, the
@@ -396,6 +396,7 @@ export const BENCH_MODELS: readonly BenchModel[] = [
   { key: 'harmony-one', name: 'Harmony One', skins: [54, 59] },
   { key: 'harmony-600', name: 'Harmony 600', skins: [71, 73] },
   { key: 'harmony-650', name: 'Harmony 650', skins: [72, 74] },
+  { key: 'harmony-665', name: 'Harmony 665', skins: [75] },
   { key: 'harmony-700', name: 'Harmony 700', skins: [66, 69] },
   { key: 'harmony-525', name: 'Harmony 525', skins: [22] },
   { key: 'harmony-515', name: 'Harmony 515', skins: [67] },
@@ -690,6 +691,87 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     90: open(SHARED_FAMILY, 'The start switches the devices on in the order the activity\'s device list puts them, a rule of the build; nothing lets a person choose that order or the order off.'),
     91: unknown('Logitech\'s configurations open every activity on its working screen; whether one of ours could open on another is not checked.', ['reference/remotes/harmony-650/behaviour.md#starting-and-switching-activities']),
     92: open(BENCH, 'A build from a recipe leaves a switched off activity out, the same configuration as one without it, and a sync says which, but no such build has been sent to the 650.'),
+  },
+  // The Harmony 665, skin 75, decision 56: the Harmony 700's face on the platform of the 600, 650 and 700, built by
+  // their family with the 650's tables. Its unit has only been read: no write path takes its application 0.5 until that
+  // build's cache drop and restart are read, so nothing has run on it, and no proof of another model is carried over.
+  'harmony-665': {
+    1: open(MODEL, 'The configuration was read off the unit whole, every container check passing, by the read the 600, 650 and 700 take; no test proves the read on a 665.'),
+    2: open(MODEL, 'The family\'s readers read Logitech\'s compile of the 665, its wiring, mode 0 list, firmware screens, devices and activities; no test holds what they understand of a 665 configuration as a whole.'),
+    3: open(MODEL, 'Logitech\'s compile of the 665 is taken over into a document that builds again as a 665, but a build of ours carries no record on a 665, none of its firmware builds being read for one.'),
+    4: open(MODEL, 'A recipe builds for the 665 with our record left out, the empty one being the empty 650 with its own skin; nothing can be written to a 665 until its 0.5 build\'s cache drop and restart are read.'),
+    5: open(MODEL, 'The configuration writer refuses a commit on the 665\'s application 0.5, whose cache drop and restart nobody has read, and no write path names a 665 unit.'),
+    6: open(MODEL, 'Decision 56 permits writing the bench 665, but no write path or adoption takes a 665 until its 0.5 build\'s cache drop, restart and our record\'s section seeker are read.'),
+    8: open(SHARED_MODEL, 'Nothing detects changes made on a remote, and the settings store of the 665\'s 0.5 build has not been read.'),
+    10: open(SHARED_MODEL, 'Catalogue devices with commands, power and inputs compose for the 665 by the 650\'s and 700\'s composer, none run on a 665; choosing among a device\'s code set versions is not offered.'),
+    11: open(FAMILY, 'Learning is not offered on this family, so a device taught from its original remote cannot be built.'),
+    13: open(MODEL, 'The toolkit\'s removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it, and the family builds what it leaves; nothing can be written to a 665 yet.'),
+    14: open(SHARED_MODEL, 'One key, two keys, kept on and a held power code compose for the 665 as for the 650 and 700, and a person\'s power type and steps in a recipe are built and read back off the file; no power and always on were not shown on any model, and nothing has run on a 665.'),
+    15: open(SHARED_FAMILY, 'Direct and stepped inputs compose for the 665 as for the 650 and 700, but inputs chosen through a menu are refused by the composer. A person\'s inputs in a recipe are built over the catalogue\'s, read back off the file and not run.'),
+    16: open(MODEL, 'Every delay of a device is built from a document and read back off the file by the family\'s build; nothing can be written to a 665 yet.'),
+    17: open(MODEL, 'A device\'s repeat count is built from a document into every code of the device and read back off the file; nothing can be written to a 665 yet.'),
+    18: open(SHARED_FAMILY, 'Channel tuning is taken from the catalogue record; nothing lets an application set it.'),
+    19: open(SHARED, 'The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command\'s own code or a command taken away yet.'),
+    21: open(MODEL, 'Activities of a kind with their devices compose for the 665 by the composer that ran on the 650, 600 and 700; nothing can be written to a 665 yet.'),
+    22: open(FAMILY, 'Keys from roles compose for the 665 as for the 700; learned commands cannot exist to land.'),
+    23: open(MODEL, 'Inputs set per activity compose for the 665 as for the 700; nothing can be written to a 665 yet.'),
+    24: open(MODEL, 'A pass through device composes as Logitech\'s does on this family; nothing can be written to a 665 yet.'),
+    26: open(MODEL, 'The toolkit removes an activity from any document and the family builds what it leaves; nothing can be written to a 665 yet.'),
+    27: unknown('No page says whether a 665\'s activity menu can show an icon per activity.'),
+    28: open(FAMILY, 'The menu follows the recipe\'s order; an activity\'s device list order is fixed by the build, not chosen.'),
+    29: open(MODEL, 'A composed activity goes on the activity key it is given, by the family\'s build that ran on the 700; nothing can be written to a 665 yet.'),
+    30: open(MODEL, 'This family\'s build puts commands and pauses at an activity\'s start and end where Logitech\'s compile of a 650 puts them, and a sequence as a call of its list, each read back off the file; nothing can be written to a 665 yet.'),
+    31: open(MODEL, 'A document gives an activity\'s key a command of any of its devices, a sequence of the activity\'s or nothing, and the family\'s build binds it; nothing can be written to a 665 yet.'),
+    32: open(MODEL, 'A document gives a device\'s own key another device\'s command or nothing, and the family\'s build binds it; nothing can be written to a 665 yet.'),
+    33: open(MODEL, 'A catalogue device\'s device mode map composes as the compiler\'s on this family, and a takeover of the 665\'s compile builds its devices\' keys and screens back equal; nothing can be written to a 665 yet.'),
+    34: open(FAMILY_MODEL, 'Labelled, ordered activity screen items compose, a label of the person\'s own among them, read back off the file, and nothing has run on a 665. An icon or a colour circle an entry states is not built, since the family draws text only.'),
+    35: open(MODEL, 'Device mode pages follow the catalogue, or the document where it states them, by the family\'s build; nothing can be written to a 665 yet.'),
+    36: open(SHARED, 'Nothing builds a screen button that opens a page of the user\'s own commands.'),
+    37: open(MODEL, 'A named sequence with pauses composes on a key or the screen within the action queue\'s bound, by the family\'s build that ran on the 650 and 700; nothing can be written to a 665 yet.'),
+    38: impossible(['reference/remotes/harmony-665/features.md#capabilities'], 'The 665 has no long press, by Logitech\'s service.'),
+    39: impossible(['reference/remotes/harmony-665/keys.md#every-key-on-the-drawing'], 'The 665 has the 700\'s face, with no device keys, and no long press.'),
+    40: impossible(['reference/remotes/harmony-665/display.md#the-panel'], 'The 665\'s screen has no touch panel, so there are no gestures.'),
+    41: open(MODEL, 'The renderer draws this family\'s pages, but nothing has been shown on a 665 to compare a preview with.'),
+    42: open(FAMILY_MODEL, 'Our letters, icons and chosen state colours are built for the 665 as for the 650 and 700, none seen on a 665; designed backgrounds and Logitech\'s letters are refused on it.'),
+    43: open(MODEL, 'The face is the 700\'s, drawn, but 13 keys carry no scan code and the rest are the 600\'s, unmeasured on a 665.'),
+    44: open(FAMILY, 'Nothing builds help; activities composed for the 665 bind no Help key.'),
+    45: open(SHARED_FAMILY, 'The toolkit\'s change of favourite channels is not built for the 665, and every composer of this family refuses a recipe that states any.'),
+    46: unknown('No page says a 665 draws a favourite\'s icon.'),
+    47: open(FAMILY, 'The glow time, the tilt sensor and the Remote Assistant are the document\'s settings, answered and changed by the toolkit; nothing reads them back, and the tutorial and defaults are not offered.'),
+    48: open(MODEL, 'The lit time is the setting GlowTime, built as on the 650; nothing has run on a 665, and a brightness setting is not known.'),
+    49: open(MODEL, 'The tilt sensor is the setting TiltSensor, built as on the 650; nothing has run on a 665.'),
+    50: open(FAMILY, 'The family builds the Assistant off; the setting switched on answers not built, and the starting message is not built.'),
+    51: unknown('No page says whether a 665 offers a choice between Smart and Full help.'),
+    52: open(FAMILY_MODEL, 'Whether a 665 shows a clock is not checked, its clock has not been read over USB, and nothing sets it or reads it as a time.'),
+    53: unknown('No page says whether a 665 can show a slideshow; only the Harmony One\'s page describes one.'),
+    94: open(SHARED_FAMILY, 'A document states a language and the 665\'s list holds English alone: the build takes its fixed words from the family\'s English file, the one language file.'),
+    54: open(FAMILY_MODEL, 'Nothing here sends the learning commands, and whether a 665 learns is not checked.'),
+    55: open(FAMILY, 'How a learned code is stored in this family\'s configuration is not known, so none can be used.'),
+    56: open(FAMILY, 'A learned code is recognised by the Harmony Touch\'s reader; nothing keeps one in a 665 configuration.'),
+    58: open(MODEL, 'The configuration and the whole flash were read off the unit, the flash twice and identical, and filed in the lab; no test proves the backup on a 665.'),
+    59: open(MODEL, 'A whole backup of the unit is in the lab, but the configuration writer refuses a commit on the 665\'s application 0.5 until its cache drop and restart are read.'),
+    61: open(MODEL, 'The empty 665 builds, the empty 650 with its own skin and our record left out; nothing can be written to a 665 yet.'),
+    62: open(MODEL, 'The unit was enumerated without being opened, skin 75 in its device release number; no test proves that a listing names a 665, and the read scripts print the product id\'s profile, the Harmony 600 or 700.'),
+    63: open(MODEL, 'The unit\'s identity block is recorded, but no write rail checks a 665 against its record yet.'),
+    64: open(MODEL, 'The version block was read off the unit, application 0.5 and hardware 1.4, but no test of the FHSDK holds what a 665 reports.'),
+    65: open(SHARED_MODEL, 'Where the 665\'s 0.5 build keeps the battery voltage is not read, and no threshold exists.'),
+    66: open(FAMILY, 'Read progress is reported, but nothing makes the remote show that it is being written.'),
+    67: open(MODEL, 'The key watch takes the 600\'s address for this product id; the 665\'s own address in its 0.5 build is not read.'),
+    69: open(SHARED_MODEL, 'The version block names a running application 0.5; safe mode was never entered on a 665, and nothing knows whether a newer version exists.'),
+    70: open(MODEL, 'Decision 18 allows staging Logitech\'s own image on a remote of this architecture, but no image of the 665\'s application has been read or found, and its flash holds no staged image.'),
+    71: open(MODEL, 'No recovery has been tried on a 665, and its flash holds no staged application to reinstall.'),
+    72: open(SHARED, 'Logitech\'s service places skin 75, but our client is tied to the test accounts and is on no public entry.'),
+    83: open(SHARED_MODEL, 'Logitech\'s compile of the bench 665 becomes a document, each device kept on its codes or chosen from the catalogue, and builds again as a 665 whose activities and devices send what they did; four of its ten devices hold no code and are left out, and nothing has been synced to a 665.'),
+    84: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: this model is not a hub, and the FHSDK reaches it over its cable.'),
+    85: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: this model is not a hub, and the FHSDK sets no network for it.'),
+    86: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: this model is not a hub; writing a remote of one\'s own is R6.'),
+    87: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: this model is not a hub and is driven by its keys.'),
+    88: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: this model is not a hub and finds no smart home devices.'),
+    89: open(SHARED_MODEL, 'A document\'s count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file; nothing tuned has run on a 665.'),
+    90: open(SHARED_FAMILY, 'The start switches the devices on in the order the activity\'s device list puts them, a rule of the build; nothing lets a person choose that order or the order off.'),
+    91: unknown('Logitech\'s configurations open every activity on its working screen; whether one of ours could open on another is not checked.'),
+    92: open(MODEL, 'A build from a recipe leaves a switched off activity out, the same configuration as one without it; nothing can be written to a 665 yet.'),
+    93: open(MODEL, 'A removal marks every activity that used the device and names its keys from the family\'s maps, the same call as on the 650 and 700; no test proves it on a 665 document.'),
   },
   // The Harmony 700.
   'harmony-700': {
@@ -1412,7 +1494,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
 const WHOLE_STATUSES: Readonly<Record<number, RequirementState>> = {
   9: open(SHARED, 'The catalogue lists manufacturers and each one\'s models; findDevices searches the sources it is handed and forgives a typing error, but the archive, read from a folder or over the network, is the only source there is, and it wants a manufacturer named.'),
   57: open(SHARED, 'Code numbers are ranked against the catalogue\'s codesets, but no test identifies a device from a few taught commands.'),
-  68: open(SHARED, 'The probe builds a publishable report from a configuration and from a remote on the cable, but no run of it on a remote outside the thirteen bench models is recorded.'),
+  68: open(SHARED, 'The probe builds a publishable report from a configuration and from a remote on the cable, but no run of it on a remote outside the fourteen bench models is recorded.'),
   75: open(SHARED, 'Every package is private and unpublished, and an application links the folder beside it.'),
   76: open(SHARED, 'Every change is a function that returns a new recipe sharing nothing with the one given, the same call for every model; a key is set on the Harmony One, the Harmony 600, 650 and 700 and the Harmony Touch, whose families state their maps, every other model answering not built, as every change needing the family does on the Harmony 525, 515, Elite and Hub, which no family serves. Still not built on any model: favourite channels, the look of the screens, and an activity\'s icon and its activity key. A removal can leave a document the build refuses, which only the person can settle and which the check lists: on the Harmony 300 and 350 a long press device on a key with no short one, or Watch TV with no device changing channels. Removing the device an activity shows the favourites of takes them and the activity\'s mark with it and opens the activity on its default screen, and switching off or removing that activity gives them to no other, decision 46.'),
   77: open(SHARED, 'Which devices an activity uses, the sequences an activity holds and what is not filled in can be asked of any document; on the Harmony One, the Harmony 600, 650 and 700 and the Harmony Touch so can what every key of a device or an activity does, with how its command is sent or the steps of the sequence it runs, and what its screen shows, from the maps their builds bind by. Every other model answers not built, since its family has no maps yet or, on the Harmony 525, 515, Elite and Hub, no family serves it, and a document\'s favourite channels cannot be asked on any model.'),

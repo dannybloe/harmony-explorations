@@ -11,6 +11,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/remote/test/read/read.test.ts`, "an undamaged read passes both closures". Shown on a unit in `docs/test-notes/harmony-one.md#every-bench-remote-checked-against-its-own-backups`.
 * **Harmony 600**, proven by `packages/remote/test/read/read.test.ts`, "a config whose end marker is missing is not filed"; `tests/harmony_600_650_700/test_arch14_write_target.py`, "TheHarmony600sFirstBlockWentBackUnchanged.test_the_block_written_was_configuration_and_its_container_is_h600_config". Shown on a unit in `docs/test-notes/harmony-600.md#the-bench-600s-memory-as-read`.
 * **Harmony 650**, proven by `packages/remote/test/read/read.test.ts`, "a config whose trailer checksum does not recompute is not filed". Shown on a unit in `docs/test-notes/harmony-650.md#memory-as-read`.
+* **Harmony 665**, open, waiting on the remote itself: The configuration was read off the unit whole, every container check passing, by the read the 600, 650 and 700 take; no test proves the read on a 665.
 * **Harmony 700**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives the record of the document it was built from". Shown on a unit in `docs/test-notes/harmony-700.md#adopted-and-written-through-its-record`.
 * **Harmony 525**, proven by `packages/remote/test/read/read.test.ts`, "the 525 reads at 0x820000 and its container counts from 0x020000". Shown on a unit in `docs/test-notes/harmony-525.md#the-first-session-8-august-2026`.
 * **Harmony 515**, proven by `tests/harmony_5xx/test_harmony_515.py`, "TheConfigurationRegion.test_it_holds_the_configuration_read_earlier_whole_and_nothing_after_it". Shown on a unit in `docs/test-notes/harmony-515.md#the-first-session-3-november-2026`, `docs/test-notes/harmony-515.md#the-second-session-13-november-2026`.
@@ -27,6 +28,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/config/test/families/harmony-one/composecompare.test.ts`, "each view runs exactly the lists listsReached counts and holds every mode, timer, value map and state variable, so nothing either file can run goes uncompared"; `packages/config/test/inventory/inventory.test.ts`, "the composed inventory says the same as the readers it composes".
 * **Harmony 600**, proven by `packages/config/test/families/harmony-600-650-700/empty.test.ts`, "the five device test setup assembles on the Harmony 600's empty configuration with every page in its one grey, smaller than the 650's by exactly its two further looks, and the setup comparison finds nothing different from the 650's in 515 slots, nor in the activity keys and the drawn device lists, smoothed letters or not"; `packages/config/test/inventory/inventory.test.ts`, "the composed inventory says the same as the readers it composes".
 * **Harmony 650**, proven by `packages/config/test/families/harmony-600-650-700/compare.test.ts`, "a file compared with itself differs nowhere, and the view reaches every part of the 650 test setup"; `packages/config/test/inventory/inventory.test.ts`, "the composed inventory says the same as the readers it composes".
+* **Harmony 665**, open, waiting on the remote itself: The family's readers read Logitech's compile of the 665, its wiring, mode 0 list, firmware screens, devices and activities; no test holds what they understand of a 665 configuration as a whole.
 * **Harmony 700**, open, waiting on its family: The reader handles the 700's compiles, but deviceModeMaps still picks a help screen for their A/V switch, pinned as a fault.
 * **Harmony 525**, proven by `packages/config/test/inventory/inventory.test.ts`, "the composed inventory says the same as the readers it composes".
 * **Harmony 515**, open, waiting on its family: Devices, activities and screens are read in 515 configurations through the 525's readers, and the key readers run on the 525's configurations of this platform, but no test reads a 515 configuration's keys.
@@ -43,6 +45,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives the record of the document it was built from".
 * **Harmony 600**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives the record of the document it was built from".
 * **Harmony 650**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives the record of the document it was built from".
+* **Harmony 665**, open, waiting on the remote itself: Logitech's compile of the 665 is taken over into a document that builds again as a 665, but a build of ours carries no record on a 665, none of its firmware builds being read for one.
 * **Harmony 700**, proven by `packages/remote/test/read/read.test.ts`, "a configuration of ours read off a remote gives the record of the document it was built from".
 * **Harmony 525**, open, waiting on the FHSDK and its family: Nothing turns a compiled configuration back into a recipe, and nothing builds for the 525 that could carry a record of ours.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing turns a compiled configuration back into a recipe, and nothing builds for the 515.
@@ -59,6 +62,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/config/test/families/fromrecipe.test.ts`, "a recipe's choices reach the Harmony One, and a reference recipe can say it states them all"; `packages/config/test/recipe/references.test.ts`, "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them". Shown on a unit in `docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it`.
 * **Harmony 600**, proven by `packages/config/test/families/harmony-600-650-700/empty.test.ts`, "the five device test setup assembles on the Harmony 600's empty configuration with every page in its one grey, smaller than the 650's by exactly its two further looks, and the setup comparison finds nothing different from the 650's in 515 slots, nor in the activity keys and the drawn device lists, smoothed letters or not"; `packages/config/test/recipe/references.test.ts`, "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them". Shown on a unit in `docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit`.
 * **Harmony 650**, open, waiting on a run on a unit: The 650 test setup builds to its fingerprint, but no test note records a recipe build running, and the build the remote ran differs.
+* **Harmony 665**, open, waiting on the remote itself: A recipe builds for the 665 with our record left out, the empty one being the empty 650 with its own skin; nothing can be written to a 665 until its 0.5 build's cache drop and restart are read.
 * **Harmony 700**, proven by `packages/config/test/recipe/references.test.ts`, "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them". Shown on a unit in `docs/test-notes/harmony-700.md#the-configurations-run-on-it`.
 * **Harmony 525**, open, waiting on its family: No codec family serves the 525, so nothing builds a configuration for it from a recipe.
 * **Harmony 515**, open, waiting on its family: No codec family serves the 515, so nothing builds a configuration for it from a recipe.
@@ -75,6 +79,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/remote/test/write/write-config-run.test.ts`, "a Harmony One: the stamp saved, the drop, each block written and read back, the whole read back, the restart". Shown on a unit in `docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it`.
 * **Harmony 600**, proven by `packages/remote/test/write/write-config-run.test.ts`, "a Harmony 650: the arch 14 drop, each block written and read back, the restart, and no install status read"; `tests/harmony_600_650_700/test_arch14_write_target.py`, "TheHarmony600sDelayWriteWasOverriddenByItsSettingsStore.test_both_writes_ran_the_whole_sequence". Shown on a unit in `docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit`.
 * **Harmony 650**, proven by `packages/remote/test/write/write-config-run.test.ts`, "a Harmony 650: the arch 14 drop, each block written and read back, the restart, and no install status read". Shown on a unit in `docs/test-notes/harmony-650.md#what-has-been-sent-to-this-unit`.
+* **Harmony 665**, open, waiting on the remote itself: The configuration writer refuses a commit on the 665's application 0.5, whose cache drop and restart nobody has read, and no write path names a 665 unit.
 * **Harmony 700**, proven by `packages/remote/test/write/write-config-run.test.ts`, "a Harmony 650: the arch 14 drop, each block written and read back, the restart, and no install status read"; `tests/harmony_600_650_700/test_arch14_write_target.py`, "TheHarmony700sDelayWriteWasHeardAndWentBack.test_both_writes_ran_the_whole_sequence_and_the_stopped_one_ended_after_an_erase". Shown on a unit in `docs/test-notes/harmony-700.md#what-was-sent-to-the-unit`.
 * **Harmony 525**, open, waiting on the remote itself: Only one block of the unit's own bytes was written back; the whole configuration writer refuses a 525.
 * **Harmony 515**, open, waiting on the remote itself: No write path names the 515; its write end has not been read in its application 3.4.
@@ -91,6 +96,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/remote/test/write/sync-adopted.test.ts`, "a committed sync through a record writes each built model and ends with the record of what the remote holds". Shown on a unit in `docs/test-notes/harmony-one.md#the-spare-adopted-and-written-through-its-record`.
 * **Harmony 600**, proven by `packages/remote/test/write/sync-adopted.test.ts`, "a committed sync through a record writes each built model and ends with the record of what the remote holds". Shown on a unit in `docs/test-notes/harmony-600.md#adopted-and-written-through-its-record`.
 * **Harmony 650**, proven by `packages/remote/test/write/sync-adopted.test.ts`, "a committed sync through a record writes each built model and ends with the record of what the remote holds". Shown on a unit in `docs/test-notes/harmony-650.md#adopted-and-written-through-its-record`.
+* **Harmony 665**, open, waiting on the remote itself: Decision 56 permits writing the bench 665, but no write path or adoption takes a 665 until its 0.5 build's cache drop, restart and our record's section seeker are read.
 * **Harmony 700**, proven by `packages/remote/test/write/sync-adopted.test.ts`, "a committed sync through a record writes each built model and ends with the record of what the remote holds". Shown on a unit in `docs/test-notes/harmony-700.md#adopted-and-written-through-its-record`.
 * **Harmony 525**, open, waiting on the FHSDK and the remote itself: Writes are limited to the bench unit's record, and nothing takes in an unseen 525 as a write target.
 * **Harmony 515**, open, waiting on the FHSDK and the remote itself: The bench unit's identity and configuration region are recorded, but no write path takes a 515 or adopts one never seen.
@@ -107,6 +113,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/config/test/container/queue.test.ts`, "the rail refuses a container whose lists overflow, and says which one"; `packages/config/test/families/fromrecipe.test.ts`, "what an application is refused, each naming what is wrong".
 * **Harmony 600**, proven by `packages/config/test/container/queue.test.ts`, "the rail refuses a container whose lists overflow, and says which one"; `packages/config/test/families/harmony-600-650-700/empty.test.ts`, "Logitech's two Harmony 600 compiles do not read as our look, the assembly refuses one as a donor, and the seven device setup is refused at the 600's five"; `packages/remote/test/read/compatibility.test.ts`, "the wrong remote is refused for every config in the corpus".
 * **Harmony 650**, proven by `packages/config/test/compose/composecatalogue.test.ts`, "several devices are refused past the model's device count, under a label already taken, and as an empty list"; `packages/config/test/compose/sequence.test.ts`, "the composer refuses a sequence the action queue cannot hold, at the exact boundary"; `packages/remote/test/read/compatibility.test.ts`, "the wrong remote is refused for every config in the corpus".
+* **Harmony 665**, proven by `packages/config/test/families/harmony-600-650-700/harmony665.test.ts`, "the Harmony 665 takes ten devices and refuses an eleventh, where the 650 and the 700 refuse a ninth".
 * **Harmony 700**, proven by `packages/config/test/compose/composecatalogue.test.ts`, "several devices are refused past the model's device count, under a label already taken, and as an empty list"; `packages/config/test/container/queue.test.ts`, "the rail refuses a container whose lists overflow, and says which one"; `packages/usb/test/transport/compatible.test.ts`, "the calibration case: a wrong remote is refused, and on the fields that differ".
 * **Harmony 525**, open, waiting on its family and the remote itself: A wrong remote's configuration and an overflowing sequence are refused, but nothing refuses too many devices, and the 525's limit is unknown.
 * **Harmony 515**, open, waiting on its family and the remote itself: Nothing checks a configuration against the 515's own limits before a write, and its device limit is the forum table's.
@@ -123,6 +130,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK and its family: Nothing reads back what was changed on the One itself, such as its Options settings, so no change is detected or kept.
 * **Harmony 600**, open, waiting on the FHSDK: Saved delays are read and cleared on the 600, but nothing compares with the last write or keeps them in a new build.
 * **Harmony 650**, open, waiting on the FHSDK: The settings store was read once inside a read of the internal pages, but the settings read was never sent to a 650, and nothing detects changes made on the remote or offers keeping or discarding them.
+* **Harmony 665**, open, waiting on the FHSDK and the remote itself: Nothing detects changes made on a remote, and the settings store of the 665's 0.5 build has not been read.
 * **Harmony 700**, open, waiting on the FHSDK: The settings store reader exists, but the store read was never sent to a 700 and nothing detects changes.
 * **Harmony 525**, open, waiting on the FHSDK and its family: Nothing compares a 525's configuration with the one last written, and no configuration of ours has been written to it.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing compares a 515's configuration with the one last written.
@@ -145,6 +153,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK and its family: Catalogue devices compose and were heard, but no code set version can be chosen and inputs chosen through a menu are refused.
 * **Harmony 600**, open, waiting on the FHSDK: Catalogue devices with commands, power and inputs ran on the 600; choosing a code set version is not offered.
 * **Harmony 650**, open, waiting on the FHSDK: Catalogue devices compose and ran on the 650, but nothing lets the user choose between a device's code sets.
+* **Harmony 665**, open, waiting on the FHSDK and the remote itself: Catalogue devices with commands, power and inputs compose for the 665 by the 650's and 700's composer, none run on a 665; choosing among a device's code set versions is not offered.
 * **Harmony 700**, open, waiting on the FHSDK: Catalogue devices with commands, power and inputs ran on the 700; choosing among a device's code set versions is not offered.
 * **Harmony 525**, open, waiting on the FHSDK and its family: Nothing composes a catalogue device for the 525.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes a catalogue device for the 515.
@@ -161,6 +170,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: Nothing learns on a One, so a device the catalogue lacks cannot be built from taught commands.
 * **Harmony 600**, open, waiting on its family: Learning is not built for this family, so a device taught from its original remote cannot be made.
 * **Harmony 650**, open, waiting on its family: Teaching commands from an original remote needs learning, and nothing in the FHSDK learns through a 650.
+* **Harmony 665**, open, waiting on its family: Learning is not offered on this family, so a device taught from its original remote cannot be built.
 * **Harmony 700**, open, waiting on its family: Learning is not offered on this model, so a device taught from its original remote cannot be built.
 * **Harmony 525**, open, waiting on its family: Nothing composes a learned device for the 525, and learning on it has not been done.
 * **Harmony 515**, open, waiting on its family: Nothing composes a learned device for the 515, and learning on it has not been done.
@@ -181,6 +191,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/config/test/recipe/toolkitremovalbuilds.test.ts`, "the Harmony One's test setup with the Switch and the activity Plasma kijken removed builds without either, the document synced to the spare". Shown on a unit in `docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit`.
 * **Harmony 600**, open, waiting on a run on a unit: The toolkit's removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it; no document it returned has been built and sent to the 600.
 * **Harmony 650**, open, waiting on a run on a unit: The toolkit removes a device, settles everything that used it and marks each activity that used it, tested on the 650's reference document; no document a removal returned has been built and sent to the 650.
+* **Harmony 665**, open, waiting on the remote itself: The toolkit's removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it, and the family builds what it leaves; nothing can be written to a 665 yet.
 * **Harmony 700**, open, waiting on a run on a unit: The toolkit's removal, the same call for every model, takes the device out and settles every activity, key, screen entry, step and sequence that used it; no document it returned has been built and sent to the 700.
 * **Harmony 525**, open, waiting on its family: The toolkit's removal is the same call for every model, but no family serves the 525, so no document of it is made or built.
 * **Harmony 515**, open, waiting on its family: The toolkit's removal is the same call for every model, but no family serves the 515, so no document of it is made or built.
@@ -197,6 +208,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK and its family: Catalogue power composes, a power code that must be held included, and device mode's power keys send that held code too; a person's power type and steps in a recipe are built over the catalogue's, read back off the file. None of it has been heard on the One.
 * **Harmony 600**, open, waiting on the FHSDK: Keeping a device on ran on the 600, and a device with no power is built with no power variable, read back off the file and not run, as are a person's power type and steps in a recipe; always on, extra power steps and a held power code are not offered.
 * **Harmony 650**, open, waiting on the FHSDK: The held power code ran on the 650, and a device with no power is built with no power variable, read back off the file, as are a person's power type and steps in a recipe; keep on, always on and no power have no test note.
+* **Harmony 665**, open, waiting on the FHSDK and the remote itself: One key, two keys, kept on and a held power code compose for the 665 as for the 650 and 700, and a person's power type and steps in a recipe are built and read back off the file; no power and always on were not shown on any model, and nothing has run on a 665.
 * **Harmony 700**, open, waiting on the FHSDK: One key, two keys, kept on and a held power code ran on the 700, and a device with no power is built with no power variable, read back off the file, as are a person's power type and steps in a recipe; no power and always on were not shown.
 * **Harmony 525**, open, waiting on the FHSDK and its family: No part of device power is composed for the 525, since no family serves it.
 * **Harmony 515**, open, waiting on the FHSDK and its family: No part of device power is composed for the 515, since no family serves it.
@@ -213,6 +225,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK and its family: Direct inputs come from the catalogue, and a person's inputs in a recipe are built over them, read back off the file and not run; inputs through a menu are refused.
 * **Harmony 600**, open, waiting on the FHSDK and its family: Direct inputs ran on the 600, and inputs chosen through a menu are refused. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.
 * **Harmony 650**, open, waiting on the FHSDK and its family: Direct and stepped inputs compose, inputs chosen through a menu are refused, and no test note shows an input on the 650. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.
+* **Harmony 665**, open, waiting on the FHSDK and its family: Direct and stepped inputs compose for the 665 as for the 650 and 700, but inputs chosen through a menu are refused by the composer. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.
 * **Harmony 700**, open, waiting on the FHSDK and its family: Direct and stepped inputs ran on the 700, but inputs chosen through a menu are refused by the composer. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.
 * **Harmony 525**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 525. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes a device's inputs for the 515. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.
@@ -229,6 +242,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: A power on delay was edited and written to the spare; a device's power on, key and input delays are built from a document and read back off the file, not run, and a member taken out is the default again, but the One's build has no place for a delay between devices.
 * **Harmony 600**, open, waiting on a run on a unit: A power on delay edit was heard on the 600; every delay of a device, between devices and after an input change too, is built from a document and read back off the file, not run, and a member taken out is the default again.
 * **Harmony 650**, open, waiting on a run on a unit: A power on delay edit ran on the 650; every delay of a device, between devices and after an input change too, is built from a document and read back off the file, not run, and a member taken out is the default again.
+* **Harmony 665**, open, waiting on the remote itself: Every delay of a device is built from a document and read back off the file by the family's build; nothing can be written to a 665 yet.
 * **Harmony 700**, open, waiting on a run on a unit: One power on delay was raised and put back, both heard; every delay of a device, between devices and after an input change too, is built from a document and read back off the file, not run, and a member taken out is the default again.
 * **Harmony 525**, open, waiting on the FHSDK and its family: Power on delays are read in 525 configurations, but nothing sets or resets them for this model.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing sets or resets a device's delays for the 515.
@@ -245,6 +259,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on a run on a unit: A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the One.
 * **Harmony 600**, open, waiting on a run on a unit: A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the 600.
 * **Harmony 650**, open, waiting on a run on a unit: A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the 650.
+* **Harmony 665**, open, waiting on the remote itself: A device's repeat count is built from a document into every code of the device and read back off the file; nothing can be written to a 665 yet.
 * **Harmony 700**, open, waiting on a run on a unit: A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the 700.
 * **Harmony 525**, open, waiting on the FHSDK and its family: Nothing composes a repeat count for a 525 device.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes a repeat count for a 515 device.
@@ -261,6 +276,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK and its family: Nothing sets how a device tunes a channel number.
 * **Harmony 600**, open, waiting on the FHSDK and its family: Channel tuning comes from the catalogue entry; nothing lets an application set it.
 * **Harmony 650**, open, waiting on the FHSDK and its family: Channel tuning is composed for the Harmony 300, 350 and Touch, not for the 650's family.
+* **Harmony 665**, open, waiting on the FHSDK and its family: Channel tuning is taken from the catalogue record; nothing lets an application set it.
 * **Harmony 700**, open, waiting on the FHSDK and its family: Channel tuning is taken from the catalogue record; nothing lets an application set it.
 * **Harmony 525**, open, waiting on the FHSDK and its family: Nothing composes channel tuning for a 525 device.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes channel tuning for a 515 device.
@@ -277,6 +293,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
 * **Harmony 600**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
 * **Harmony 650**, open, waiting on the FHSDK: Commands can be chosen when composing a device; the toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
+* **Harmony 665**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
 * **Harmony 700**, open, waiting on the FHSDK: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
 * **Harmony 525**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
 * **Harmony 515**, open, waiting on the FHSDK and its family: The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.
@@ -297,6 +314,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK: A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file; nothing tuned has been heard on the spare.
 * **Harmony 600**, open, waiting on the FHSDK: A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file, a lead in refused on a command a sequence sends, whose copy carries none; nothing tuned has been heard on the 600.
 * **Harmony 650**, open, waiting on the FHSDK: A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file, a lead in refused on a command a sequence sends, whose copy carries none; nothing tuned has been heard on the 650.
+* **Harmony 665**, open, waiting on the FHSDK and the remote itself: A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file; nothing tuned has run on a 665.
 * **Harmony 700**, open, waiting on the FHSDK: A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file, a lead in refused on a command a sequence sends, whose copy carries none; nothing tuned has been heard on the 700.
 * **Harmony 525**, open, waiting on the FHSDK and its family: Nothing composes a device for a 525, so no command of one can be tuned.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes a device for a 515, so no command of one can be tuned.
@@ -315,6 +333,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/config/test/families/harmony-one/oneactivity.test.ts`, "an activity our builder composes onto each Logitech One compile walked, the pair on a step and all nineteen and their tally in the slow tier, takes a case in the four records every activity of theirs has one in, the unread copy of the Devices record among them, and base slot 11's table then names its cases as their compiler names every case, the case programs' builder rebuilding the file with the table it generates"; `packages/config/test/recipe/references.test.ts`, "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them". Shown on a unit in `docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it`.
 * **Harmony 600**, proven by `packages/config/test/compose/compose.test.ts`, "an activity composed on a Harmony 650, 600 and 700 opens on a start up screen of its own and ends on a working screen of its own". Shown on a unit in `docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit`.
 * **Harmony 650**, open, waiting on a run on a unit: Composed activities started and All Off ran on the 650, but its test notes record no switching between activities.
+* **Harmony 665**, open, waiting on the remote itself: Activities of a kind with their devices compose for the 665 by the composer that ran on the 650, 600 and 700; nothing can be written to a 665 yet.
 * **Harmony 700**, proven by `packages/config/test/compose/compose.test.ts`, "an activity composed on a Harmony 650, 600 and 700 opens on a start up screen of its own and ends on a working screen of its own". Shown on a unit in `docs/test-notes/harmony-700.md#the-configurations-run-on-it`.
 * **Harmony 525**, open, waiting on its family: Nothing composes an activity for the 525.
 * **Harmony 515**, open, waiting on its family: Nothing composes an activity for the 515.
@@ -331,6 +350,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: Keys are mapped from roles and the Denon's volume was heard; the learned command part does not exist for the One.
 * **Harmony 600**, open, waiting on its family: Keys mapped from roles ran on the 600; a learned command landing on its usual key is not built, since learning is not.
 * **Harmony 650**, open, waiting on its family: The key map built from roles ran on the 650, but the learned command half needs learning, which does not exist.
+* **Harmony 665**, open, waiting on its family: Keys from roles compose for the 665 as for the 700; learned commands cannot exist to land.
 * **Harmony 700**, open, waiting on its family: Keys from roles ran on the 700, volume to the receiver and channels to the box; learned commands cannot exist to land.
 * **Harmony 525**, open, waiting on its family: No activity key map from device roles is built for the 525.
 * **Harmony 515**, open, waiting on its family: No activity key map from device roles is built for the 515.
@@ -347,6 +367,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/config/test/compose/inputs.test.ts`, "on the Harmony One, three devices Logitech compiled, composed again from the catalogue, agree transition for transition but for the connected app"; `packages/config/test/families/harmony-one/composecompare.test.ts`, "the donor's Denon and LG put on an input send the input meant, and the two compositions agree on every entry of those two devices' input variables". Shown on a unit in `docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it`.
 * **Harmony 600**, proven by `packages/config/test/compose/inputs.test.ts`, "an arch 14 activity starts its devices, then sets their inputs in the order they were switched on, before switching any off". Shown on a unit in `docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit`.
 * **Harmony 650**, open, waiting on a run on a unit: An activity's device inputs compose, but no test note shows one being set on the 650.
+* **Harmony 665**, open, waiting on the remote itself: Inputs set per activity compose for the 665 as for the 700; nothing can be written to a 665 yet.
 * **Harmony 700**, open, waiting on a run on a unit: Inputs set per activity ran on the 700; no device with inputs was left alone in any activity run.
 * **Harmony 525**, open, waiting on its family: No activity input setting is built for the 525.
 * **Harmony 515**, open, waiting on its family: No activity input setting is built for the 515.
@@ -363,6 +384,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: The pass through test covers the Harmony 650 only, and no One test note records the switch being driven.
 * **Harmony 600**, open, waiting on a run on a unit: A pass through device ran on the 600 only in a six device build, made by raising the library's refused limit.
 * **Harmony 650**, open, waiting on a run on a unit: A pass through device composes as Logitech's does, but the test notes do not record it on the 650.
+* **Harmony 665**, open, waiting on the remote itself: A pass through device composes as Logitech's does on this family; nothing can be written to a 665 yet.
 * **Harmony 700**, open, waiting on a run on a unit: The one activity with a pass through device was built but never started on the 700.
 * **Harmony 525**, open, waiting on its family: The 525 manual offers a passthrough device, and nothing builds activities for it.
 * **Harmony 515**, open, waiting on its family: Nothing builds activities for the 515, so no pass through device either.
@@ -383,6 +405,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/config/test/recipe/toolkitremovalbuilds.test.ts`, "the Harmony One's test setup with the Switch and the activity Plasma kijken removed builds without either, the document synced to the spare". Shown on a unit in `docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit`.
 * **Harmony 600**, open, waiting on a run on a unit: The toolkit removes an activity with its sequences, the same call for every model, and a document without its last activity builds, held by the tests of an activity switched off; no such build has been sent to the 600.
 * **Harmony 650**, open, waiting on a run on a unit: The toolkit removes an activity with its sequences, and a 650 document without its last activity builds, held by the tests of an activity switched off; no such build was shown on the 650.
+* **Harmony 665**, open, waiting on the remote itself: The toolkit removes an activity from any document and the family builds what it leaves; nothing can be written to a 665 yet.
 * **Harmony 700**, open, waiting on a run on a unit: The toolkit removes an activity from any document, and a setup lacking one activity ran on the 700, but no document a removal returned has been built and sent to it.
 * **Harmony 525**, open, waiting on its family: The toolkit's removal is the same call for every model, but no family serves the 525, so no document of it is made or built.
 * **Harmony 515**, open, waiting on its family: The toolkit's removal is the same call for every model, but no family serves the 515, so no document of it is made or built.
@@ -399,6 +422,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: A document states an activity's own icon by name and the check holds it to the icon set, but the One's build draws the icon of the activity's type and refuses a document stating one.
 * **Harmony 600**, unknown: No reference page says whether the 600's monochrome screen can show an activity icon.
 * **Harmony 650**, impossible: The 650 draws no device or activity icons. `reference/remotes/harmony-650/display.md#what-the-screen-does-not-show`.
+* **Harmony 665**, unknown: No page says whether a 665's activity menu can show an icon per activity.
 * **Harmony 700**, unknown: No page says whether a 700's activity menu can show an icon per activity.
 * **Harmony 525**, unknown: No page says whether a 525 activity can carry an icon on its monochrome screen.
 * **Harmony 515**, unknown: No page says whether a 515 activity can carry an icon on its monochrome screen.
@@ -415,6 +439,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: The menu follows the recipe's order, but an activity's device list always puts its started devices first and cannot be ordered.
 * **Harmony 600**, open, waiting on its family: The menu follows the recipe's order, but no 600 run records the order shown, nor an activity's device list order.
 * **Harmony 650**, open, waiting on its family: The menu follows the recipe's order and the toolkit moves an activity's devices, but the build fixes an activity's device list order, and neither has a test note.
+* **Harmony 665**, open, waiting on its family: The menu follows the recipe's order; an activity's device list order is fixed by the build, not chosen.
 * **Harmony 700**, open, waiting on its family: The menu follows the recipe's order on the 700; an activity's device list order is fixed by the build, not chosen.
 * **Harmony 525**, open, waiting on its family: The 525 manual lets activities be reordered, and nothing builds the 525's activity menu.
 * **Harmony 515**, open, waiting on its family: Nothing builds the 515's activity menu.
@@ -431,6 +456,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, impossible: The One has one Activities key that opens the list and no keys that start an activity. `reference/remotes/harmony-one/keys.md#every-key-on-the-drawing`.
 * **Harmony 600**, proven by `packages/config/test/families/harmony-600-650-700/activitykeys.test.ts`, "a composed activity goes on the key it is given, and on no key without one". Shown on a unit in `docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit`.
 * **Harmony 650**, open, waiting on the FHSDK: Activity keys can be set and emptied, but a recipe chooses only by type and no test note shows it.
+* **Harmony 665**, open, waiting on the remote itself: A composed activity goes on the activity key it is given, by the family's build that ran on the 700; nothing can be written to a 665 yet.
 * **Harmony 700**, proven by `packages/config/test/families/harmony-600-650-700/activitykeys.test.ts`, "a composed activity goes on the key it is given, and on no key without one". Shown on a unit in `docs/test-notes/harmony-700.md#the-configurations-run-on-it`.
 * **Harmony 525**, impossible: None of the 525's fifty keys is an activity key; activities start from a list opened by the Activities key. `reference/remotes/harmony-525/keys.md#every-key-on-the-drawing`.
 * **Harmony 515**, impossible: The 515 has the 525's face, and none of its keys is an activity key. `reference/remotes/harmony-515/keys.md#every-key-on-the-drawing`.
@@ -447,6 +473,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on a run on a unit: The One's build puts commands and pauses at an activity's start and end where Logitech's compile of a One puts them, and a sequence as a call of its list, which their software does not offer; each is read back off the file, and none has been sent to a unit.
 * **Harmony 600**, open, waiting on a run on a unit: This family's build puts commands and pauses at an activity's start and end where Logitech's compile of a 650 puts them, and a sequence as a call of its list, which their software does not offer; each is read back off the file, and none has been sent to a unit.
 * **Harmony 650**, open, waiting on a run on a unit: This family's build puts commands and pauses at an activity's start and end where Logitech's compile of a 650 puts them, and a sequence as a call of its list, which their software does not offer; each is read back off the file, and none has been sent to a unit.
+* **Harmony 665**, open, waiting on the remote itself: This family's build puts commands and pauses at an activity's start and end where Logitech's compile of a 650 puts them, and a sequence as a call of its list, each read back off the file; nothing can be written to a 665 yet.
 * **Harmony 700**, open, waiting on a run on a unit: This family's build puts commands and pauses at an activity's start and end where Logitech's compile of a 650 puts them, and a sequence as a call of its list, which their software does not offer; each is read back off the file, and none has been sent to a unit.
 * **Harmony 525**, open, waiting on its family: No family serves the 525, so nothing builds an activity's start or end steps for it.
 * **Harmony 515**, open, waiting on its family: No family serves the 515, so nothing builds an activity's start or end steps for it.
@@ -463,6 +490,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK and its family: The start switches the devices on in the order the activity's device list puts them, a rule of the build; nothing lets a person choose that order or the order off.
 * **Harmony 600**, open, waiting on the FHSDK and its family: The start switches the devices on in the order the activity's device list puts them, a rule of the build; nothing lets a person choose that order or the order off.
 * **Harmony 650**, open, waiting on the FHSDK and its family: The start switches the devices on in the order the activity's device list puts them, a rule of the build; nothing lets a person choose that order or the order off.
+* **Harmony 665**, open, waiting on the FHSDK and its family: The start switches the devices on in the order the activity's device list puts them, a rule of the build; nothing lets a person choose that order or the order off.
 * **Harmony 700**, open, waiting on the FHSDK and its family: The start switches the devices on in the order the activity's device list puts them, a rule of the build; nothing lets a person choose that order or the order off.
 * **Harmony 525**, open, waiting on the FHSDK and its family: Nothing composes an activity for the 525, so no order can be chosen.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes an activity for the 515, so no order can be chosen.
@@ -479,6 +507,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, unknown: Logitech's configurations open every activity on its working screen after the start up screen; whether one of ours could open on another is not checked. `reference/remotes/harmony-one/display.md#what-a-person-sees`.
 * **Harmony 600**, unknown: Logitech's configurations open every activity on its working screen; whether one of ours could open on another is not checked. `reference/remotes/harmony-600/behaviour.md#starting-switching-and-ending-activities`.
 * **Harmony 650**, unknown: Logitech's configurations open every activity on its working screen; whether one of ours could open on another is not checked. `reference/remotes/harmony-650/behaviour.md#starting-and-switching-activities`.
+* **Harmony 665**, unknown: Logitech's configurations open every activity on its working screen; whether one of ours could open on another is not checked.
 * **Harmony 700**, unknown: Logitech's configurations open every activity on its working screen; whether one of ours could open on another is not checked. `reference/remotes/harmony-700/behaviour.md#starting-switching-and-ending-activities`.
 * **Harmony 525**, unknown: Which screen a 525 activity opens on, and whether a configuration could choose another, is not checked.
 * **Harmony 515**, unknown: Which screen a 515 activity opens on, and whether a configuration could choose another, is not checked.
@@ -495,6 +524,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on a run on a unit: A build from a recipe leaves a switched off activity out, the same configuration as one without it, and a sync says which it left out, but no such build has been sent to the unit.
 * **Harmony 600**, open, waiting on a run on a unit: A build from a recipe leaves a switched off activity out, the same configuration as one without it, and a sync says which, but no such build has been sent to the 600.
 * **Harmony 650**, open, waiting on a run on a unit: A build from a recipe leaves a switched off activity out, the same configuration as one without it, and a sync says which, but no such build has been sent to the 650.
+* **Harmony 665**, open, waiting on the remote itself: A build from a recipe leaves a switched off activity out, the same configuration as one without it; nothing can be written to a 665 yet.
 * **Harmony 700**, open, waiting on a run on a unit: A build from a recipe leaves a switched off activity out, the same configuration as one without it, and a sync says which, but no such build has been sent to the 700.
 * **Harmony 525**, open, waiting on the FHSDK and its family: No family serves the 525, so nothing builds one from a recipe or leaves an activity out.
 * **Harmony 515**, open, waiting on the FHSDK and its family: No family serves the 515, so nothing builds one from a recipe or leaves an activity out.
@@ -511,6 +541,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/config/test/recipe/toolkitattention.test.ts`, "on the Harmony One and the Harmony Touch removing a device marks every activity that used it, with every press whose answer changed".
 * **Harmony 600**, proven by `packages/config/test/recipe/toolkitattention.test.ts`, "on a Harmony 600, 650 and 700 removing a device marks every activity that used it, with every press whose answer changed".
 * **Harmony 650**, proven by `packages/config/test/recipe/toolkitattention.test.ts`, "on a Harmony 600, 650 and 700 removing a device marks every activity that used it, with every press whose answer changed".
+* **Harmony 665**, open, waiting on the remote itself: A removal marks every activity that used the device and names its keys from the family's maps, the same call as on the 650 and 700; no test proves it on a 665 document.
 * **Harmony 700**, proven by `packages/config/test/recipe/toolkitattention.test.ts`, "on a Harmony 600, 650 and 700 removing a device marks every activity that used it, with every press whose answer changed".
 * **Harmony 525**, open, waiting on the FHSDK and its family: No family serves the 525, so no document of one is changed or marked.
 * **Harmony 515**, open, waiting on the FHSDK and its family: No family serves the 515, so no document of one is changed or marked.
@@ -529,6 +560,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on a run on a unit: A recipe gives an activity's key a command of one of its devices or nothing, built and heard on the spare; a sequence of the activity's on a key is built too and read back off the file as stated, and has not been heard on the spare.
 * **Harmony 600**, open, waiting on a run on a unit: A document gives an activity's key a command of any of its devices, a sequence of the activity's or nothing, and the build binds it, read back as chosen on the 650's reference with every other key unchanged; no key chosen otherwise has been heard on a 600.
 * **Harmony 650**, open, waiting on a run on a unit: A document gives an activity's key a command of any of its devices, a sequence of the activity's or nothing, and the build binds it, read back as chosen on the 650's reference with every other key unchanged; no key chosen otherwise has been heard on a 650.
+* **Harmony 665**, open, waiting on the remote itself: A document gives an activity's key a command of any of its devices, a sequence of the activity's or nothing, and the family's build binds it; nothing can be written to a 665 yet.
 * **Harmony 700**, open, waiting on a run on a unit: A document gives an activity's key a command of any of its devices, a sequence of the activity's or nothing, and the build binds it, read back as chosen on the 650's reference with every other key unchanged; no key chosen otherwise has been heard on a 700.
 * **Harmony 525**, open, waiting on its family: No family serves the 525, so nothing changes an activity's key binding in a configuration of it.
 * **Harmony 515**, open, waiting on its family: No family serves the 515, so nothing changes an activity's key binding in a configuration of it.
@@ -545,6 +577,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/config/test/families/harmony-one/onerecipekeys.test.ts`, "three keys chosen, two activity keys and the television's volume up in device mode, are the only keys of every map that change, each sending the command named". Shown on a unit in `packages/bench/test/harmony-one/one-key-choices-runs.test.ts`, `docs/test-notes/harmony-one.md#four-keys-chosen-in-a-document`.
 * **Harmony 600**, open, waiting on a run on a unit: A document gives a device's own key another device's command or nothing, and the build binds it, read back as chosen on the 650's reference with every other key unchanged; no device mode key chosen otherwise has been sent to a 600.
 * **Harmony 650**, open, waiting on a run on a unit: A document gives a device's own key another device's command or nothing, and the build binds it, read back as chosen on the 650's reference with every other key unchanged; no device mode key chosen otherwise has been sent to a 650.
+* **Harmony 665**, open, waiting on the remote itself: A document gives a device's own key another device's command or nothing, and the family's build binds it; nothing can be written to a 665 yet.
 * **Harmony 700**, open, waiting on a run on a unit: A document gives a device's own key another device's command or nothing, and the build binds it, read back as chosen on the 650's reference with every other key unchanged; no device mode key chosen otherwise has been sent to a 700.
 * **Harmony 525**, open, waiting on its family: Device mode maps are read on the 525, but no family serves it, so nothing changes one.
 * **Harmony 515**, open, waiting on its family: No family serves the 515, so nothing changes a device mode map in a configuration of it.
@@ -561,6 +594,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on a run on a unit: Device mode maps compose as Logitech's and a page command was heard, but no keypad key in device mode was pressed at the bench.
 * **Harmony 600**, open, waiting on its family: Device pages were visited on the 600, but its device mode keypad was not exercised, and the rules differ from Logitech's on some devices.
 * **Harmony 650**, open, waiting on a run on a unit: Device mode maps compose and composed pages sent on the 650, but no test note shows every key and page.
+* **Harmony 665**, open, waiting on the remote itself: A catalogue device's device mode map composes as the compiler's on this family, and a takeover of the 665's compile builds its devices' keys and screens back equal; nothing can be written to a 665 yet.
 * **Harmony 700**, proven by `packages/config/test/families/harmony-600-650-700/devicemode.test.ts`, "section 325: a catalogue device composed whole reads back as the compiler's device mode". Shown on a unit in `docs/test-notes/harmony-700.md#the-configurations-run-on-it`.
 * **Harmony 525**, open, waiting on its family: No device mode map is composed from the catalogue for the 525.
 * **Harmony 515**, open, waiting on its family: No device mode map is composed from the catalogue for the 515.
@@ -577,6 +611,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: Screen commands are placed in order and were heard, and the One's build draws a label of the person's own, an icon or nothing in its place, a colour circle behind it and a command its device's own screen does not show, read back off the file; none has been seen on the spare, and no run showed several pages.
 * **Harmony 600**, open, waiting on its family: Screen commands ran on the 600, and the build draws a label of the person's own and a command its device's own screen does not show, read back off the file; neither ran on the 600, and no activity there held more than one page. An icon or a colour circle an entry states is not built, since the family draws text only.
 * **Harmony 650**, open, waiting on its family: An activity's screen items come from the recipe, a label of the person's own and a command its device's own screen does not show among them, read back off the file, but no test note shows a composed activity screen on the 650. An icon or a colour circle an entry states is not built, since the family draws text only.
+* **Harmony 665**, open, waiting on its family and the remote itself: Labelled, ordered activity screen items compose, a label of the person's own among them, read back off the file, and nothing has run on a 665. An icon or a colour circle an entry states is not built, since the family draws text only.
 * **Harmony 700**, open, waiting on its family: Labelled, ordered activity screen items ran on the 700, and the build draws a label of the person's own and a command its device's own screen does not show, read back off the file; neither ran on the 700, and never more than one page of them ran. An icon or a colour circle an entry states is not built, since the family draws text only.
 * **Harmony 525**, open, waiting on its family: Nothing composes an activity's screen pages for the 525.
 * **Harmony 515**, open, waiting on its family: Nothing composes an activity's screen pages for the 515.
@@ -593,6 +628,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on a run on a unit: A device's screen pages are laid out from the catalogue, or as the document states them, an entry's icon and colour circle included, which the One's build reads for the device's own commands; no page of a stated screen has been seen on the spare.
 * **Harmony 600**, open, waiting on a run on a unit: Device pages come from the catalogue, or as the document states them, which this family's build reads for the device's own commands, an entry's icon and colour circle not built; no page of a stated screen has been seen on the 600.
 * **Harmony 650**, proven by `packages/config/test/compose/composecatalogue.test.ts`, "a whole composed device draws no corner label in a font its pages use for the title, the counter or the bottom bar". Shown on a unit in `docs/test-notes/harmony-650.md#bench-runs`.
+* **Harmony 665**, open, waiting on the remote itself: Device mode pages follow the catalogue, or the document where it states them, by the family's build; nothing can be written to a 665 yet.
 * **Harmony 700**, open, waiting on a run on a unit: Device mode pages follow the catalogue, or the document where it states them, which this family's build reads for the device's own commands, an entry's icon and colour circle not built; no page of a stated screen has been sent to a 700.
 * **Harmony 525**, open, waiting on its family: No family serves the 525, so nothing composes a device's screen pages for it.
 * **Harmony 515**, open, waiting on its family: No family serves the 515, so nothing composes a device's screen pages for it.
@@ -609,6 +645,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK: Nothing builds a screen button that opens a page of the user's own commands.
 * **Harmony 600**, open, waiting on the FHSDK: A screen button opening a page of the user's own commands is not built.
 * **Harmony 650**, open, waiting on the FHSDK: No screen button that opens a page of the user's own commands is built.
+* **Harmony 665**, open, waiting on the FHSDK: Nothing builds a screen button that opens a page of the user's own commands.
 * **Harmony 700**, open, waiting on the FHSDK: Nothing builds a screen button that opens a page of the user's own commands.
 * **Harmony 525**, open, waiting on the FHSDK and its family: The 525 pages by soft key bindings, and nothing builds such pages for it.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing builds soft key pages for the 515.
@@ -625,6 +662,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on a run on a unit: The One's build composes a sequence the toolkit adds to an activity, on a screen entry and on a key, read back off the file as stated; a named sequence was heard on the spare only in a run composed onto Logitech's file, and none of our build's has been.
 * **Harmony 600**, proven by `packages/config/test/compose/sequence.test.ts`, "the Radio sequence composed again as our file of the Harmony 650's test setup composed it now stores what Logitech's compile of the test setup stores"; `packages/config/test/container/queue.test.ts`, "a list that fits is accepted and one that does not is refused". Shown on a unit in `docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit`.
 * **Harmony 650**, proven by `packages/config/test/compose/sequence.test.ts`, "the sequence heard on the Harmony 650: three of the KPN box's own sends and two pauses naming TV kijken's three devices". Shown on a unit in `docs/test-notes/harmony-650.md#bench-runs`.
+* **Harmony 665**, open, waiting on the remote itself: A named sequence with pauses composes on a key or the screen within the action queue's bound, by the family's build that ran on the 650 and 700; nothing can be written to a 665 yet.
 * **Harmony 700**, proven by `packages/config/test/compose/sequence.test.ts`, "the Radio sequence composed again as our file of the Harmony 650's test setup composed it now stores what Logitech's compile of the test setup stores"; `packages/config/test/recipe/references.test.ts`, "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them". Shown on a unit in `docs/test-notes/harmony-700.md#the-configurations-run-on-it`.
 * **Harmony 525**, open, waiting on its family: The queue limit is read in the 525's firmware, but nothing composes a sequence for it.
 * **Harmony 515**, open, waiting on its family: Nothing composes a sequence for the 515.
@@ -641,6 +679,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, impossible: The One has no long press; a held key repeats its command. `reference/remotes/harmony-one/keys.md#what-pressing-or-holding-does`.
 * **Harmony 600**, impossible: The firmware tells no long press from a short one, and Logitech declares none for the 600. `reference/remotes/harmony-600/features.md#the-capability-fields`, `reference/architectures/harmony-600-650-700/README.md#keys`.
 * **Harmony 650**, impossible: The firmware raises press, repeat and release only, so no key has a held action. `reference/remotes/harmony-650/keys.md#what-pressing-a-key-raises`.
+* **Harmony 665**, impossible: The 665 has no long press, by Logitech's service. `reference/remotes/harmony-665/features.md#capabilities`.
 * **Harmony 700**, impossible: The 700 has no long press, by Logitech's service. `reference/remotes/harmony-700/README.md#key-numbers`.
 * **Harmony 525**, unknown: Logitech's service gives the 525 no long press, which was not the firmware's limit on the 300, and holding a key is not checked. `reference/remotes/harmony-525/keys.md#holding-a-key`.
 * **Harmony 515**, unknown: What a held key does on a 515 is not checked. `reference/remotes/harmony-515/keys.md#not-checked`.
@@ -657,6 +696,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, impossible: The One has no device keys; a device is picked from the list the Devices key opens. `reference/remotes/harmony-one/keys.md#every-key-on-the-drawing`.
 * **Harmony 600**, impossible: The 600 has no device keys; a device is chosen from a list under the centre key. `reference/remotes/harmony-600/behaviour.md#device-mode-in-and-out`.
 * **Harmony 650**, impossible: The 650 has no device keys and no long press. `reference/remotes/harmony-650/keys.md#what-pressing-a-key-raises`.
+* **Harmony 665**, impossible: The 665 has the 700's face, with no device keys, and no long press. `reference/remotes/harmony-665/keys.md#every-key-on-the-drawing`.
 * **Harmony 700**, impossible: The 700 has no device keys; device mode is a list opened by the centre key below the screen. `reference/remotes/harmony-700/behaviour.md#device-mode-in-and-out`.
 * **Harmony 525**, impossible: The 525 has no device keys; its Devices key opens a list. `reference/remotes/harmony-525/keys.md#every-key-on-the-drawing`.
 * **Harmony 515**, impossible: The 515 has the 525's face, with no device keys; its Devices key opens a list. `reference/remotes/harmony-515/keys.md#every-key-on-the-drawing`.
@@ -673,6 +713,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, unknown: It is not known whether the One's touch panel reads any gesture beyond a touch on a rectangle.
 * **Harmony 600**, impossible: The 600 has no touch panel. `reference/remotes/harmony-600/display.md#the-panel`.
 * **Harmony 650**, impossible: The 650's screen has no touch, so there are no gestures. `reference/remotes/harmony-650/display.md#the-panel`.
+* **Harmony 665**, impossible: The 665's screen has no touch panel, so there are no gestures. `reference/remotes/harmony-665/display.md#the-panel`.
 * **Harmony 700**, impossible: The 700's screen has no touch panel, so there are no gestures. `reference/remotes/harmony-700/display.md#the-panel`.
 * **Harmony 525**, impossible: The 525's screen is not a touch screen. `reference/remotes/harmony-525/display.md#the-panel`.
 * **Harmony 515**, unknown: The model table says the 515's screen is not a touch screen, which no 515 has been checked against. `reference/remotes/harmony-515/display.md#the-panel`.
@@ -689,6 +730,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on a run on a unit: One screens render, but no test note compares a rendered screen with what the spare drew.
 * **Harmony 600**, open, waiting on the remote itself: Pages render as stored, but what the monochrome panel makes of each colour is not measured.
 * **Harmony 650**, open, waiting on a run on a unit: Every screen renders, but no test note compares a render with what the 650 drew.
+* **Harmony 665**, open, waiting on the remote itself: The renderer draws this family's pages, but nothing has been shown on a 665 to compare a preview with.
 * **Harmony 700**, open, waiting on a run on a unit: The renderer draws the 700's pages, but no run compares a preview with what the remote drew.
 * **Harmony 525**, open, waiting on its family: Every page of a 525 configuration renders, but no rendering was compared with the unit, and nothing is built to write.
 * **Harmony 515**, open, waiting on its family: No 515 screen was rendered and compared with the unit, and nothing is built to write.
@@ -705,6 +747,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: Letters, inks, box colours, the colour keys' shades and icons are choices; a background picture of the user's own and a theme are not.
 * **Harmony 600**, open, waiting on its family: Letters, blending and the one grey were seen on the 600; state colours are refused and other looks were never written to it.
 * **Harmony 650**, open, waiting on its family: Our letters ran on the 650, but colours, icons and backgrounds have no test note, and nothing is chosen per screen.
+* **Harmony 665**, open, waiting on its family and the remote itself: Our letters, icons and chosen state colours are built for the 665 as for the 650 and 700, none seen on a 665; designed backgrounds and Logitech's letters are refused on it.
 * **Harmony 700**, open, waiting on its family: Our letters, icons and chosen state colours ran on the 700; designed backgrounds and Logitech's letters are refused on it.
 * **Harmony 525**, open, waiting on its family: Nothing builds 525 screens, so no typeface, picture or theme can be chosen.
 * **Harmony 515**, open, waiting on its family: Nothing builds 515 screens, so no typeface, picture or theme can be chosen.
@@ -721,6 +764,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the remote itself: The One is drawn with every key named, but six keys, among them Activities, Help and Off, have no measured scan code.
 * **Harmony 600**, proven by `packages/silhouettes/test/models.test.ts`, "a name identifies one key, and every key has one"; `tests/harmony_600_650_700/test_keypad.py`, "TestTheHarmony600Keypad.test_the_census_matches_the_config_read_off_the_same_unit".
 * **Harmony 650**, open, waiting on the remote itself: The face is drawn, but 13 keys have no scan code and the rest are the 600's, never measured on a 650.
+* **Harmony 665**, open, waiting on the remote itself: The face is the 700's, drawn, but 13 keys carry no scan code and the rest are the 600's, unmeasured on a 665.
 * **Harmony 700**, open, waiting on the remote itself: The face is drawn, but 13 keys carry no scan code and the rest are the 600's, unmeasured on a 700.
 * **Harmony 525**, open, waiting on the remote itself: The face is drawn with fifty keys, but no key's scan code is known.
 * **Harmony 515**, open, waiting on the remote itself: The face is drawn, the 525's, but no key's scan code has been measured on a 515.
@@ -737,6 +781,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: Only the power off help with nothing running is built; an activity's help and the advanced help with delay fixing are not.
 * **Harmony 600**, open, waiting on its family: Help is left out of every build of this family; advanced help and its delay fixing are not built.
 * **Harmony 650**, open, waiting on its family: Help, advanced help and delay fixing are not built; a composed 650 configuration carries no Help.
+* **Harmony 665**, open, waiting on its family: Nothing builds help; activities composed for the 665 bind no Help key.
 * **Harmony 700**, open, waiting on its family: Nothing builds help; activities composed on the 700 bind no Help key.
 * **Harmony 525**, open, waiting on its family: The 525 has on remote help by its manual, and nothing builds it.
 * **Harmony 515**, open, waiting on its family: Nothing builds the remote's help for the 515.
@@ -755,6 +800,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built for the One, and nothing of ours writes one for it: its builder refuses a recipe that states any.
 * **Harmony 600**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built for the 600, and every composer of this family refuses a recipe that states any; the 600 shows them on Watch TV's screen by its manual.
 * **Harmony 650**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built for the 650, and every composer of this family refuses a recipe that states any; only Logitech's service compiles them for a 650.
+* **Harmony 665**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built for the 665, and every composer of this family refuses a recipe that states any.
 * **Harmony 700**, open, waiting on the FHSDK and its family: The toolkit's change of favourite channels is not built for the 700, and favourites reach a 700 only through Logitech's service; every composer here refuses a recipe that states any.
 * **Harmony 525**, unknown: Whether the 525 has favourite channels at all is not checked; its manual describes none. `reference/remotes/harmony-525/features.md#favourite-channels`.
 * **Harmony 515**, unknown: Whether the 515 has favourite channels at all is not checked.
@@ -771,6 +817,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: No favourite channel is built for the One, so none can carry an icon.
 * **Harmony 600**, open, waiting on its family: No favourite is built for the 600, so no favourite icon either.
 * **Harmony 650**, open, waiting on its family: The manual shows a favourite beside its number or icon, and nothing of ours builds a favourite or its icon.
+* **Harmony 665**, unknown: No page says a 665 draws a favourite's icon.
 * **Harmony 700**, unknown: No page says a 700 draws a favourite's icon; the service lists an image scaling capability only. `reference/remotes/harmony-700/features.md#what-logitechs-service-states`.
 * **Harmony 525**, unknown: Favourites themselves are not known on the 525, so a favourite with an icon is not known either. `reference/remotes/harmony-525/features.md#favourite-channels`.
 * **Harmony 515**, unknown: Favourites themselves are not known on the 515, so a favourite with an icon is not known either.
@@ -789,6 +836,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: The screen light, the Assistant at start and the tour are the document's settings, answered and changed by the toolkit and built; the tour switched on is not built, and nothing reads the remote's settings, sets screen sounds or restores defaults.
 * **Harmony 600**, open, waiting on its family: The glow time, the tilt sensor and the Remote Assistant are the document's settings, answered and changed by the toolkit; they are not read back, and the tutorial choice was never shown on the 600; it has no touch sound.
 * **Harmony 650**, open, waiting on its family: The glow time, the tilt sensor and the Remote Assistant are the document's settings, answered and changed by the toolkit, never read back or reset; the 650 has no touch sound.
+* **Harmony 665**, open, waiting on its family: The glow time, the tilt sensor and the Remote Assistant are the document's settings, answered and changed by the toolkit; nothing reads them back, and the tutorial and defaults are not offered.
 * **Harmony 700**, open, waiting on its family: The glow time, the tilt sensor and the Remote Assistant are the document's settings, answered and changed by the toolkit; nothing reads them back, and the tutorial and defaults are not offered.
 * **Harmony 525**, open, waiting on its family: The manual offers settings such as backlight timing and help, and nothing reads or changes a 525's settings.
 * **Harmony 515**, open, waiting on its family: Nothing reads or changes a 515's settings.
@@ -805,6 +853,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: How long the screen stays lit is the setting GlowTime and was timed on the spare; brightness cannot be set.
 * **Harmony 600**, open, waiting on the remote itself: The stated 20 s screen light was seen on the 600; no other value was written, and a brightness setting is not known.
 * **Harmony 650**, open, waiting on the remote itself: The lit time is the setting GlowTime with no test note of ours, and no brightness setting is known.
+* **Harmony 665**, open, waiting on the remote itself: The lit time is the setting GlowTime, built as on the 650; nothing has run on a 665, and a brightness setting is not known.
 * **Harmony 700**, open, waiting on the remote itself: The screen went dark at the 20 second default; no other timeout ran, and a brightness setting is not known.
 * **Harmony 525**, open, waiting on its family and the remote itself: The manual sets backlight timing and nothing composes it for the 525; brightness is not stated.
 * **Harmony 515**, open, waiting on its family and the remote itself: Nothing composes the 515's backlight timing; brightness is not known.
@@ -821,6 +870,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, unknown: The One lights when picked up, but whether that sensing can be switched off is not known.
 * **Harmony 600**, open, waiting on a run on a unit: The tilt sensor is the setting TiltSensor, but no build with it off ran on the 600.
 * **Harmony 650**, open, waiting on a run on a unit: The tilt sensor is the setting TiltSensor, but no test note shows our setting acting on the 650.
+* **Harmony 665**, open, waiting on the remote itself: The tilt sensor is the setting TiltSensor, built as on the 650; nothing has run on a 665.
 * **Harmony 700**, open, waiting on a run on a unit: The tilt sensor is the setting TiltSensor, but no 700 build with it off was made or run.
 * **Harmony 525**, unknown: Motion wakes it from Deep Sleep, and whether that can be switched off is not stated. `reference/remotes/harmony-525/hardware.md#light-motion-and-infrared`.
 * **Harmony 515**, unknown: Whether the 515 wakes on motion, and whether that can be switched off, is not checked.
@@ -837,6 +887,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: The assistant at start is a setting that answers not built when switched on, since a build of ours holds no Assistant; the assistant after an activity starts and the Starting screen cannot be switched.
 * **Harmony 600**, open, waiting on its family: The Remote Assistant is left out of every build; the setting switched on answers not built, and a start message is not offered.
 * **Harmony 650**, open, waiting on its family: The Remote Assistant is left out of every build; the setting switched on answers not built, and a switch for the start message is not known.
+* **Harmony 665**, open, waiting on its family: The family builds the Assistant off; the setting switched on answers not built, and the starting message is not built.
 * **Harmony 700**, open, waiting on its family: The 700 is built with the Assistant off, unobserved on the unit; the setting switched on answers not built, and the starting message is not built.
 * **Harmony 525**, open, waiting on its family: The manual offers the Remote Assistant switch on the 525, and nothing composes it.
 * **Harmony 515**, open, waiting on its family: Nothing composes the 515's Remote Assistant switch.
@@ -853,6 +904,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: Nothing chooses between Smart and Full help on the One.
 * **Harmony 600**, unknown: No reference page says whether the 600 offers Smart or Full help.
 * **Harmony 650**, unknown: No page says whether a 650 can have Smart or Full help; MyHarmony offers it only three settings.
+* **Harmony 665**, unknown: No page says whether a 665 offers a choice between Smart and Full help.
 * **Harmony 700**, unknown: No page says whether a 700 offers a choice between Smart and Full help.
 * **Harmony 525**, open, waiting on its family: The manual offers Smart or Full help on the 525, and nothing composes it.
 * **Harmony 515**, open, waiting on its family: Nothing composes Smart or Full help for the 515.
@@ -869,6 +921,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: A write stamps the time and the clock reads over USB, but its format is no choice and the time after a write is unchecked.
 * **Harmony 600**, open, waiting on its family: The 600 shows no clock; its clock is read only as raw memory, and setting it over USB is deliberately not built.
 * **Harmony 650**, open, waiting on its family: A write sets the clock, as seen in memory; the 650 cannot show it, and nothing reads it back as a time.
+* **Harmony 665**, open, waiting on its family and the remote itself: Whether a 665 shows a clock is not checked, its clock has not been read over USB, and nothing sets it or reads it as a time.
 * **Harmony 700**, open, waiting on its family: The 700 shows no clock; its clock was read once over USB, but nothing sets it or reads it as a time.
 * **Harmony 525**, unknown: Whether the screen shows a clock is not checked, and no read of the running clock is known. `reference/remotes/harmony-525/behaviour.md#the-clock`.
 * **Harmony 515**, unknown: Whether the 515 shows a clock is not checked, and no read of its running clock is known.
@@ -885,6 +938,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: Nothing builds a slideshow of the user's pictures for the One.
 * **Harmony 600**, unknown: No reference page says whether the 600 can show a slideshow.
 * **Harmony 650**, unknown: No page says whether a 650 can show a slideshow; only the Harmony One's is described.
+* **Harmony 665**, unknown: No page says whether a 665 can show a slideshow; only the Harmony One's page describes one.
 * **Harmony 700**, unknown: No page says whether a 700 can show a slideshow; only the Harmony One's page describes one.
 * **Harmony 525**, unknown: No page says whether the 96 by 64 monochrome 525 could show a slideshow.
 * **Harmony 515**, unknown: No page says whether the 96 by 64 monochrome 515 could show a slideshow.
@@ -901,6 +955,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK and its family: A document states a language and the One's list holds English alone: the build takes its fixed words from the family's English file, the one language file, and the words a reader finds screens by stay English beside it.
 * **Harmony 600**, open, waiting on the FHSDK and its family: A document states a language and the 600's list holds English alone: the build takes its fixed words from the family's English file, the one language file.
 * **Harmony 650**, open, waiting on the FHSDK and its family: A document states a language and the 650's list holds English alone: the build takes its fixed words from the family's English file, the one language file.
+* **Harmony 665**, open, waiting on the FHSDK and its family: A document states a language and the 665's list holds English alone: the build takes its fixed words from the family's English file, the one language file.
 * **Harmony 700**, open, waiting on the FHSDK and its family: A document states a language and the 700's list holds English alone: the build takes its fixed words from the family's English file, the one language file.
 * **Harmony 525**, open, waiting on the FHSDK and its family: No family serves the 525, so nothing writes its fixed words in any language.
 * **Harmony 515**, open, waiting on the FHSDK and its family: No family serves the 515, so nothing writes its fixed words in any language.
@@ -919,6 +974,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: Nothing sends the learning commands to a One.
 * **Harmony 600**, open, waiting on its family: The 600 learns by its manual, but nothing in the FHSDK sends the learning command.
 * **Harmony 650**, open, waiting on its family: The manual says the 650 learns up to 200 kHz, and nothing in the FHSDK drives its receiver.
+* **Harmony 665**, open, waiting on its family and the remote itself: Nothing here sends the learning commands, and whether a 665 learns is not checked.
 * **Harmony 700**, open, waiting on its family: The manual gives the 700 learning, but nothing here sends the learning commands.
 * **Harmony 525**, open, waiting on its family: The firmware implements the capture, but nothing sends it, and learning on a 525 is not checked.
 * **Harmony 515**, open, waiting on its family: Nothing sends the 515 the learning request, and learning on a 515 is not checked.
@@ -935,6 +991,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: How a learned code is stored in a One configuration is not known, so none can be used.
 * **Harmony 600**, open, waiting on its family: How a learned code is stored on this family is not read, so none can be used.
 * **Harmony 650**, open, waiting on its family: How a compiled remote stores a learned code is not read, so nothing puts one into a 650 device.
+* **Harmony 665**, open, waiting on its family: How a learned code is stored in this family's configuration is not known, so none can be used.
 * **Harmony 700**, open, waiting on its family: How a learned code is stored in this family's configuration is not known, so none can be used.
 * **Harmony 525**, open, waiting on its family: Nothing puts a learned code into a 525 device.
 * **Harmony 515**, open, waiting on its family: Nothing puts a learned code into a 515 device.
@@ -951,6 +1008,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a Harmony One configuration.
 * **Harmony 600**, open, waiting on its family: A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 600 configuration.
 * **Harmony 650**, open, waiting on its family: A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 650 configuration.
+* **Harmony 665**, open, waiting on its family: A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 665 configuration.
 * **Harmony 700**, open, waiting on its family: A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 700 configuration.
 * **Harmony 525**, open, waiting on its family: A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 525 configuration.
 * **Harmony 515**, open, waiting on its family: Nothing keeps a learned code in a 515 configuration.
@@ -973,6 +1031,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/remote/test/read/file.test.ts`, "a read lands as two files and refuses to overwrite an earlier one"; `packages/remote/test/read/read.test.ts`, "the read is bounded by the config, not by the config region". Shown on a unit in `docs/test-notes/harmony-one.md#every-bench-remote-checked-against-its-own-backups`.
 * **Harmony 600**, proven by `packages/remote/test/read/file.test.ts`, "a region read is filed under its own suffix so nothing mistakes it for a config"; `tests/harmony_600_650_700/test_arch14_write_target.py`, "TheHarmony600sFirstBlockWentBackUnchanged.test_the_backup_holds_the_0_2_application_and_the_safe_mode_configuration". Shown on a unit in `docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit`.
 * **Harmony 650**, proven by `packages/remote/test/read/file.test.ts`, "a read lands as two files and refuses to overwrite an earlier one"; `packages/remote/test/read/read.test.ts`, "the read is bounded by the config, not by the config region". Shown on a unit in `docs/test-notes/harmony-650.md#memory-as-read`.
+* **Harmony 665**, open, waiting on the remote itself: The configuration and the whole flash were read off the unit, the flash twice and identical, and filed in the lab; no test proves the backup on a 665.
 * **Harmony 700**, proven by `packages/remote/test/read/file.test.ts`, "a region read is filed under its own suffix so nothing mistakes it for a config". Shown on a unit in `docs/test-notes/harmony-700.md#arrival-and-repair`.
 * **Harmony 525**, proven by `packages/remote/test/read/file.test.ts`, "the 525 region read agrees with the config read taken a month earlier"; `tests/harmony_5xx/test_harmony_525_region.py`, "TheRegionIsFiveBlocksAndAllFiveAreInHand.test_the_five_blocks_span_the_region_the_rails_state". Shown on a unit in `docs/test-notes/harmony-525.md#what-has-been-done-over-usb-in-sum`.
 * **Harmony 515**, proven by `tests/harmony_5xx/test_harmony_515.py`, "TheConfigurationRegion.test_the_two_reads_are_identical_and_five_blocks_long". Shown on a unit in `docs/test-notes/harmony-515.md#the-second-session-13-november-2026`.
@@ -989,6 +1048,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on a run on a unit: A whole backup has never been put back on a One; only one block of its own was written back unchanged.
 * **Harmony 600**, proven by `tests/harmony_600_650_700/test_arch14_write_target.py`, "TheHarmony600sDelayWriteWasOverriddenByItsSettingsStore.test_the_raise_moved_the_delay_and_the_trailer_and_the_revert_put_the_region_back". Shown on a unit in `docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit`.
 * **Harmony 650**, proven by `packages/remote/test/write/write-config-run.test.ts`, "a Harmony 650: the arch 14 drop, each block written and read back, the restart, and no install status read". Shown on a unit in `docs/test-notes/harmony-650.md#what-has-been-sent-to-this-unit`.
+* **Harmony 665**, open, waiting on the remote itself: A whole backup of the unit is in the lab, but the configuration writer refuses a commit on the 665's application 0.5 until its cache drop and restart are read.
 * **Harmony 700**, proven by `packages/remote/test/write/write-config-run.test.ts`, "a Harmony 650: the arch 14 drop, each block written and read back, the restart, and no install status read". Shown on a unit in `docs/test-notes/harmony-700.md#the-configurations-run-on-it`.
 * **Harmony 525**, open, waiting on the remote itself: One block was put back through a script; nothing restores a whole backup to a 525.
 * **Harmony 515**, open, waiting on the remote itself: The configuration region is in the lab, but no write path puts a backup back on a 515.
@@ -1009,6 +1069,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/config/test/families/fromrecipe.test.ts`, "an empty recipe gives each compiled family's own empty configuration, byte for byte"; `packages/config/test/recipe/references.test.ts`, "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them". Shown on a unit in `docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it`.
 * **Harmony 600**, proven by `packages/config/test/families/harmony-600-650-700/empty.test.ts`, "the Harmony 600 built from nothing, skins 73 and 71, rebuilds by every checker with every byte attributed, and differs from the Harmony 650's only in its skin, its settings block and the checksum"; `packages/config/test/recipe/references.test.ts`, "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them". Shown on a unit in `docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit`.
 * **Harmony 650**, open, waiting on a run on a unit: The empty 650 builds to its fingerprint, but no test note records it running, and the build written differs.
+* **Harmony 665**, open, waiting on the remote itself: The empty 665 builds, the empty 650 with its own skin and our record left out; nothing can be written to a 665 yet.
 * **Harmony 700**, proven by `packages/config/test/recipe/references.test.ts`, "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them". Shown on a unit in `docs/test-notes/harmony-700.md#the-configurations-run-on-it`.
 * **Harmony 525**, open, waiting on its family: Nothing builds an empty configuration for the 525.
 * **Harmony 515**, open, waiting on its family: Nothing builds an empty configuration for the 515.
@@ -1027,6 +1088,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/remote/test/write/sync-adopted.test.ts`, "a remote found on the cable is named from its listing alone, before anything is opened"; `packages/usb/test/transport/hardware.test.ts`, "an attached Harmony is recognised by vendor and product range"; `packages/usb/test/transport/remote.test.ts`, "device matching is the Logitech vendor and the Harmony product range". Shown on a unit in `docs/test-notes/harmony-one.md#the-spare-listed-by-the-libraries`, `docs/test-notes/harmony-one.md#telling-the-two-ones-apart`.
 * **Harmony 600**, proven by `packages/remote/test/write/sync-adopted.test.ts`, "a remote found on the cable is named from its listing alone, before anything is opened". Shown on a unit in `docs/test-notes/harmony-600.md#listed-by-the-libraries`.
 * **Harmony 650**, proven by `packages/remote/test/write/sync-adopted.test.ts`, "a remote found on the cable is named from its listing alone, before anything is opened". Shown on a unit in `docs/test-notes/harmony-650.md#listed-by-the-libraries`.
+* **Harmony 665**, open, waiting on the remote itself: The unit was enumerated without being opened, skin 75 in its device release number; no test proves that a listing names a 665, and the read scripts print the product id's profile, the Harmony 600 or 700.
 * **Harmony 700**, proven by `packages/remote/test/write/sync-adopted.test.ts`, "a remote found on the cable is named from its listing alone, before anything is opened". Shown on a unit in `docs/test-notes/harmony-700.md#listed-by-the-libraries`.
 * **Harmony 525**, proven by `packages/base/test/models.test.ts`, "the six confirmed skins name the models they were confirmed as"; `packages/usb/test/transport/remote.test.ts`, "the skin comes out of bcdDevice, and its encoding is per firmware generation". Shown on a unit in `docs/test-notes/harmony-525.md#the-first-session-8-august-2026`.
 * **Harmony 515**, proven by `tests/harmony_5xx/test_harmony_515.py`, "TheFirmwareAndTheConfigurationBothStateSkin67.test_the_measured_descriptor_reads_as_skin_67_under_the_plain_rule". Shown on a unit in `docs/test-notes/harmony-515.md#the-first-session-3-november-2026`.
@@ -1043,6 +1105,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/remote/test/write/write-config-run.test.ts`, "refuses another unit on the cable at its identity block, before any block is read"; `packages/usb/test/transport/identity.test.ts`, "the discriminator is the two GUIDs and nothing else". Shown on a unit in `docs/test-notes/harmony-one.md#telling-the-two-ones-apart`.
 * **Harmony 600**, proven by `packages/usb/test/transport/identity.test.ts`, "the discriminator is the two GUIDs and nothing else"; `tests/harmony_600_650_700/test_arch14_write_target.py`, "TheHarmony650IsToldFromTheHarmony600ByItsIdentityAlone.test_the_two_units_differ". Shown on a unit in `docs/test-notes/harmony-600.md#the-bench-600s-memory-as-read`.
 * **Harmony 650**, proven by `packages/remote/test/write/write-config-run.test.ts`, "refuses another unit on the cable at its identity block, before any block is read"; `packages/usb/test/transport/identity.test.ts`, "the discriminator is the two GUIDs and nothing else". Shown on a unit in `docs/test-notes/harmony-650.md#the-unit`.
+* **Harmony 665**, open, waiting on the remote itself: The unit's identity block is recorded, but no write rail checks a 665 against its record yet.
 * **Harmony 700**, proven by `packages/remote/test/write/write-config-run.test.ts`, "refuses another unit on the cable at its identity block, before any block is read"; `packages/usb/test/transport/identity.test.ts`, "the discriminator is the two GUIDs and nothing else"; `tests/harmony_600_650_700/test_arch14_write_target.py`, "TheHarmony700sFirstBlockWentBackUnchanged.test_the_run_erased_checked_both_neighbours_and_read_the_block_back". Shown on a unit in `docs/test-notes/harmony-700.md#what-was-sent-to-the-unit`.
 * **Harmony 525**, proven by `packages/usb/test/transport/identity.test.ts`, "the identity block is in a different kind of memory on the Harmony 525". Shown on a unit in `docs/test-notes/harmony-525.md#what-has-been-done-over-usb-in-sum`.
 * **Harmony 515**, open, waiting on the remote itself: The unit's identity is recorded in the lab, but no write rail checks a 515 against its record yet.
@@ -1059,6 +1122,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, proven by `packages/usb/test/transport/hardware.test.ts`, "the version block is twelve bytes and the flash id in it matches concordance"; `packages/usb/test/transport/remote.test.ts`, "a version block is twelve bytes". Shown on a unit in `docs/test-notes/harmony-one.md#every-bench-remote-checked-against-its-own-backups`.
 * **Harmony 600**, proven by `packages/bench/test/instrument/bench.test.ts`, "the version block is named where a name has been earned and numbered where it has not"; `packages/usb/test/transport/protocol.test.ts`, "the whole block reads back as the three bench remotes reported it". Shown on a unit in `docs/test-notes/harmony-600.md#measured-against-two-bench-remotes`.
 * **Harmony 650**, proven by `packages/usb/test/transport/protocol.test.ts`, "the whole block reads back as the three bench remotes reported it"; `packages/usb/test/transport/remote.test.ts`, "a version block is twelve bytes". Shown on a unit in `docs/test-notes/harmony-650.md#the-unit`.
+* **Harmony 665**, open, waiting on the remote itself: The version block was read off the unit, application 0.5 and hardware 1.4, but no test of the FHSDK holds what a 665 reports.
 * **Harmony 700**, open, waiting on the remote itself: Firmware, flash, architecture and skin were read off the unit; the hardware version a 700 reports is not recorded.
 * **Harmony 525**, proven by `packages/usb/test/transport/protocol.test.ts`, "a Harmony 525 answers 0x27 and seven fields, which used to decode as anonymous data"; `packages/usb/test/transport/remote.test.ts`, "a version block is twelve bytes". Shown on a unit in `docs/test-notes/harmony-525.md#the-first-session-8-august-2026`.
 * **Harmony 515**, proven by `tests/harmony_5xx/test_harmony_515.py`, "TheFirmwareAndTheConfigurationBothStateSkin67.test_the_version_fields_state_the_same_skin_and_firmware_3_4". Shown on a unit in `docs/test-notes/harmony-515.md#the-first-session-3-november-2026`.
@@ -1075,6 +1139,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK and the remote itself: The One's battery reading has not been checked, and nothing warns or refuses a write when it is low.
 * **Harmony 600**, open, waiting on the FHSDK and the remote itself: The battery read exists but was never sent to a 600, and no low battery warning or refusal is built.
 * **Harmony 650**, open, waiting on the FHSDK: The battery voltage is read on the 650, but there is no level, no threshold and no warning or refusal.
+* **Harmony 665**, open, waiting on the FHSDK and the remote itself: Where the 665's 0.5 build keeps the battery voltage is not read, and no threshold exists.
 * **Harmony 700**, open, waiting on the FHSDK and the remote itself: The battery voltage read exists in the 700's firmware but was never asked of the unit, and no threshold exists.
 * **Harmony 525**, unknown: No battery reading over USB is known on the 525, and whether one exists is not settled. `reference/remotes/harmony-525/hardware.md#power`.
 * **Harmony 515**, unknown: No battery reading over USB is known on this platform, and whether one exists is not settled. `reference/remotes/harmony-525/hardware.md#power`.
@@ -1091,6 +1156,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK and its family: A read and a write report progress, a write block by block, but nothing makes the One show it is being written.
 * **Harmony 600**, open, waiting on its family: Read progress is reported, but nothing makes the remote show it is being written.
 * **Harmony 650**, open, waiting on its family: A read reports progress, but nothing makes the 650 show that it is being written.
+* **Harmony 665**, open, waiting on its family: Read progress is reported, but nothing makes the remote show that it is being written.
 * **Harmony 700**, open, waiting on its family: Read progress is reported, but nothing makes the remote show that it is being written.
 * **Harmony 525**, open, waiting on its family: Read progress is tested only on another model's sample, and nothing shows a write on the 525's screen.
 * **Harmony 515**, open, waiting on its family: Read progress is shown, but nothing makes a 515 show it is being written.
@@ -1107,6 +1173,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, impossible: On the cable the One's keypad handler stops, so a key press cannot be watched live. `reference/remotes/harmony-one/behaviour.md#on-the-cable`.
 * **Harmony 600**, open, waiting on a run on a unit: A watch address exists for the 600, but no run names a pressed key live; on the cable only matrix columns were read.
 * **Harmony 650**, open, waiting on the remote itself: The key watch uses the Harmony 600's memory address for every remote of its product id, and the 650's is not read.
+* **Harmony 665**, open, waiting on the remote itself: The key watch takes the 600's address for this product id; the 665's own address in its 0.5 build is not read.
 * **Harmony 700**, open, waiting on the remote itself: The key watch takes the 600's address for this product id; the 700's own address is not chosen.
 * **Harmony 525**, unknown: The scan code's address is read in the firmware, but no live memory read of a running 525 is known. `reference/remotes/harmony-525/keys.md#fifty-keys-and-every-one-is-bound`.
 * **Harmony 515**, unknown: No live memory read of a running 515 is known.
@@ -1120,7 +1187,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R68 A report about a remote this project does not support, which its owner can publish.
 
-* **Every remote**, open, waiting on the FHSDK: The probe builds a publishable report from a configuration and from a remote on the cable, but no run of it on a remote outside the thirteen bench models is recorded.
+* **Every remote**, open, waiting on the FHSDK: The probe builds a publishable report from a configuration and from a remote on the cable, but no run of it on a remote outside the fourteen bench models is recorded.
 
 ## Firmware
 
@@ -1129,6 +1196,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK: The version block shows running or safe mode, but nothing knows whether a newer firmware exists.
 * **Harmony 600**, open, waiting on the FHSDK and the remote itself: Safe mode and the bootloader are not checked on a 600, and Logitech's version list is not in the libraries.
 * **Harmony 650**, open, waiting on the FHSDK and the remote itself: The version is read, but safe mode was never entered on a 650 and nothing knows whether a newer version exists.
+* **Harmony 665**, open, waiting on the FHSDK and the remote itself: The version block names a running application 0.5; safe mode was never entered on a 665, and nothing knows whether a newer version exists.
 * **Harmony 700**, open, waiting on the FHSDK: Safe mode was recognised on this unit, but nothing tells whether a newer firmware exists.
 * **Harmony 525**, open, waiting on the FHSDK: Safe mode is told apart by the version block measured on the unit, but nothing says whether newer firmware exists.
 * **Harmony 515**, open, waiting on the FHSDK and the remote itself: Nothing tells a 515 in safe mode from a running one by its own measurement, and safe mode must not be entered to find out.
@@ -1145,6 +1213,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, impossible: Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here. `docs/decisions.md#d18`.
 * **Harmony 600**, open, waiting on the remote itself: Staging and reinstall exist for this family but were never sent to a 600, and its newer image is not obtainable.
 * **Harmony 650**, open, waiting on the remote itself: The staging write and reinstall were never sent to a 650, and Logitech's update service does not serve it.
+* **Harmony 665**, open, waiting on the remote itself: Decision 18 allows staging Logitech's own image on a remote of this architecture, but no image of the 665's application has been read or found, and its flash holds no staged image.
 * **Harmony 700**, proven by `packages/usb/test/write/firmware.test.ts`, "after staging and installing 2.8, the application is the 2.8 image and nothing else in internal flash or the staging region changed". Shown on a unit in `docs/test-notes/harmony-700.md#arrival-and-repair`.
 * **Harmony 525**, impossible: Logitech publishes no firmware package for the 525, and decision 18 allows the install on the 600, 650 and 700 only. `reference/remotes/harmony-525/firmware.md#harmony-525-firmware`.
 * **Harmony 515**, impossible: Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here. `docs/decisions.md#d18`.
@@ -1161,6 +1230,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on its family: Nothing in the FHSDK brings a stuck One back; the recovery paths built are other models'.
 * **Harmony 600**, open, waiting on the remote itself: The reinstall request was never sent to a 600, and its safe mode is not checked.
 * **Harmony 650**, open, waiting on the remote itself: No recovery has been tried on a 650, and it has no staged application to reinstall.
+* **Harmony 665**, open, waiting on the remote itself: No recovery has been tried on a 665, and its flash holds no staged application to reinstall.
 * **Harmony 700**, proven by `packages/usb/test/write/firmware.test.ts`, "after the reinstall the application is the staged image, and only the damaged page changed". Shown on a unit in `docs/test-notes/harmony-700.md#arrival-and-repair`.
 * **Harmony 525**, open, waiting on its family: The unit left safe mode once, by hand, from a lab script; no library function does it.
 * **Harmony 515**, open, waiting on its family: Nothing in the libraries brings a stuck 515 back.
@@ -1179,6 +1249,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK: Logitech's service serves the One, but its client is tied to test accounts and is on no public entry.
 * **Harmony 600**, open, waiting on the FHSDK: Logitech's service serves the 600, but the FHSDK's account client is on no public entry.
 * **Harmony 650**, open, waiting on the FHSDK: Logitech's service still serves the 650, but our client is tied to the test accounts and is on no public entry.
+* **Harmony 665**, open, waiting on the FHSDK: Logitech's service places skin 75, but our client is tied to the test accounts and is on no public entry.
 * **Harmony 700**, open, waiting on the FHSDK: Logitech's service still answers for the 700, but its client is bound to test accounts and on no public entry.
 * **Harmony 525**, impossible: Logitech's service has the 525 switched off and compiles nothing for it. `reference/remotes/harmony-525/features.md#logitechs-service-has-the-product-switched-off`.
 * **Harmony 515**, unknown: Whether Logitech's service still serves the 515's skin is not checked.
@@ -1241,6 +1312,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on the FHSDK: A configuration's devices and activities become a document, each device chosen or kept on the codes the remote stored, tested on our own One build and on Logitech's One compiles. Keys and screen entries chosen otherwise are taken over, a key or entry sending several codes as a sequence, which the build of this model takes, a key left doing nothing, a device's own keys and screen, its inputs and its being kept on between activities, and an activity's extra steps where their codes read as numbers, as on Logitech's One compile holding steps; a device's delays and a device not found are not, and no taken over setup was synced.
 * **Harmony 600**, open, waiting on the FHSDK: A 600 configuration Logitech's software built becomes a document, each device chosen or kept on the codes the remote stored, tested on Logitech's 600 compiles. Keys and screen entries chosen otherwise are taken over, a key or entry sending several codes as a sequence, which the build of this model takes, a key left doing nothing, a device's own keys and screen, its inputs and its being kept on between activities, and an activity's extra steps; a device's delays and a device not found are not, and no taken over setup was synced.
 * **Harmony 650**, open, waiting on the FHSDK: A configuration's devices and activities become a document once a person chooses each device, tested on our own 650 build and on Logitech's compile of the same setup. Keys and screen entries chosen otherwise are taken over, a key or entry sending several codes as a sequence, which the build of this model takes, a key left doing nothing, a device's own keys and screen, its inputs and its being kept on between activities, and an activity's extra steps; a device's delays and a device not found are not, and no taken over setup was synced.
+* **Harmony 665**, open, waiting on the FHSDK and the remote itself: Logitech's compile of the bench 665 becomes a document, each device kept on its codes or chosen from the catalogue, and builds again as a 665 whose activities and devices send what they did; four of its ten devices hold no code and are left out, and nothing has been synced to a 665.
 * **Harmony 700**, open, waiting on the FHSDK: A 700 configuration Logitech's software built becomes a document, each device chosen or kept on the codes the remote stored, tested on Logitech's 700 compile. Keys and screen entries chosen otherwise are taken over, a key or entry sending several codes as a sequence, which the build of this model takes, a key left doing nothing, a device's own keys and screen, its inputs and its being kept on between activities, and an activity's extra steps; a device's delays and a device not found are not, and no taken over setup was synced.
 * **Harmony 525**, open, waiting on the FHSDK: Nothing turns a configuration Logitech's software built into a recipe; a setup is entered again.
 * **Harmony 515**, open, waiting on the FHSDK: Nothing turns a configuration Logitech's software built into a recipe; a setup is entered again.
@@ -1259,6 +1331,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK reaches it over its cable. `docs/decisions.md#d40`.
 * **Harmony 600**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK reaches it over its cable. `docs/decisions.md#d40`.
 * **Harmony 650**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK reaches it over its cable. `docs/decisions.md#d40`.
+* **Harmony 665**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK reaches it over its cable. `docs/decisions.md#d40`.
 * **Harmony 700**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK reaches it over its cable. `docs/decisions.md#d40`.
 * **Harmony 525**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK reaches it over its cable. `docs/decisions.md#d40`.
 * **Harmony 515**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK reaches it over its cable. `docs/decisions.md#d40`.
@@ -1275,6 +1348,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK sets no network for it. `docs/decisions.md#d40`.
 * **Harmony 600**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK sets no network for it. `docs/decisions.md#d40`.
 * **Harmony 650**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK sets no network for it. `docs/decisions.md#d40`.
+* **Harmony 665**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK sets no network for it. `docs/decisions.md#d40`.
 * **Harmony 700**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK sets no network for it. `docs/decisions.md#d40`.
 * **Harmony 525**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK sets no network for it. `docs/decisions.md#d40`.
 * **Harmony 515**, impossible: A hub's own ability by decision 40: this model is not a hub, and the FHSDK sets no network for it. `docs/decisions.md#d40`.
@@ -1291,6 +1365,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, impossible: A hub's own ability by decision 40: this model is not a hub; writing a remote of one's own is R6. `docs/decisions.md#d40`.
 * **Harmony 600**, impossible: A hub's own ability by decision 40: this model is not a hub; writing a remote of one's own is R6. `docs/decisions.md#d40`.
 * **Harmony 650**, impossible: A hub's own ability by decision 40: this model is not a hub; writing a remote of one's own is R6. `docs/decisions.md#d40`.
+* **Harmony 665**, impossible: A hub's own ability by decision 40: this model is not a hub; writing a remote of one's own is R6. `docs/decisions.md#d40`.
 * **Harmony 700**, impossible: A hub's own ability by decision 40: this model is not a hub; writing a remote of one's own is R6. `docs/decisions.md#d40`.
 * **Harmony 525**, impossible: A hub's own ability by decision 40: this model is not a hub; writing a remote of one's own is R6. `docs/decisions.md#d40`.
 * **Harmony 515**, impossible: A hub's own ability by decision 40: this model is not a hub; writing a remote of one's own is R6. `docs/decisions.md#d40`.
@@ -1307,6 +1382,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, impossible: A hub's own ability by decision 40: this model is not a hub and is driven by its keys. `docs/decisions.md#d40`.
 * **Harmony 600**, impossible: A hub's own ability by decision 40: this model is not a hub and is driven by its keys. `docs/decisions.md#d40`.
 * **Harmony 650**, impossible: A hub's own ability by decision 40: this model is not a hub and is driven by its keys. `docs/decisions.md#d40`.
+* **Harmony 665**, impossible: A hub's own ability by decision 40: this model is not a hub and is driven by its keys. `docs/decisions.md#d40`.
 * **Harmony 700**, impossible: A hub's own ability by decision 40: this model is not a hub and is driven by its keys. `docs/decisions.md#d40`.
 * **Harmony 525**, impossible: A hub's own ability by decision 40: this model is not a hub and is driven by its keys. `docs/decisions.md#d40`.
 * **Harmony 515**, impossible: A hub's own ability by decision 40: this model is not a hub and is driven by its keys. `docs/decisions.md#d40`.
@@ -1323,6 +1399,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, impossible: A hub's own ability by decision 40: this model is not a hub and finds no smart home devices. `docs/decisions.md#d40`.
 * **Harmony 600**, impossible: A hub's own ability by decision 40: this model is not a hub and finds no smart home devices. `docs/decisions.md#d40`.
 * **Harmony 650**, impossible: A hub's own ability by decision 40: this model is not a hub and finds no smart home devices. `docs/decisions.md#d40`.
+* **Harmony 665**, impossible: A hub's own ability by decision 40: this model is not a hub and finds no smart home devices. `docs/decisions.md#d40`.
 * **Harmony 700**, impossible: A hub's own ability by decision 40: this model is not a hub and finds no smart home devices. `docs/decisions.md#d40`.
 * **Harmony 525**, impossible: A hub's own ability by decision 40: this model is not a hub and finds no smart home devices. `docs/decisions.md#d40`.
 * **Harmony 515**, impossible: A hub's own ability by decision 40: this model is not a hub and finds no smart home devices. `docs/decisions.md#d40`.

@@ -20,7 +20,7 @@ what the 650 adds.
 | | value | evidence |
 |---|---|---|
 | cells | AA alkaline batteries, "Battery type AA Alkaline"; the manual does not give the count | [^x-manual] |
-| charging | none: the manual names batteries and no charger, where the Harmony 700 charges its cells, [the architecture's README](../../architectures/harmony-600-650-700/README.md#how-the-three-differ) | [^x-manual] |
+| charging | none: the manual names batteries and no charger, where the Harmony 700 charges its cells, [the architecture's README](../../architectures/harmony-600-650-700/README.md#how-the-models-differ) | [^x-manual] |
 | battery level in the firmware | none found. Four pictures drawn only by programs switching on state variable 17 were once read as a battery gauge; they are the infrared sending indicator, since the variable's writers are on the send path | [^s317], [^s369] |
 
 ## Infrared, light and case
@@ -30,7 +30,7 @@ what the 650 adds.
 | infrared transmitters | 2 | [^x-manual] |
 | range | up to 50 ft | [^x-manual] |
 | learning | yes, "Up to 200 KHz" | [^x-manual] |
-| keypad backlight | yes, **yellow**, where the Harmony 600's and 700's are white, [the architecture's README](../../architectures/harmony-600-650-700/README.md#how-the-three-differ) | [^x-manual] |
+| keypad backlight | yes, **yellow**, where the Harmony 600's and 700's are white, [the architecture's README](../../architectures/harmony-600-650-700/README.md#how-the-models-differ) | [^x-manual] |
 | size and weight | 8.75 x 2.3 x 1.3 inch, 6 oz with batteries, the same as the Harmony 600 and 700 | [^x-manual] |
 | face | the Harmony 600's, key for key, [keys.md](keys.md) | [^unchecked] |
 

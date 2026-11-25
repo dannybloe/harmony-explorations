@@ -94,7 +94,7 @@ What the FHSDK must do for an application, numbered for good, and each model's s
 const BENCH_MODELS: readonly BenchModel[]
 ```
 
-The thirteen models the SDK proves its abilities on, with a remote of each to run on, in the order the list of
+The fourteen models the SDK proves its abilities on, with a remote of each to run on, in the order the list of
 requirements lists them: the models with a screen first, then the two without, then the Harmony Touch and the two of
 its generation that work as a set, the Harmony Elite and the Harmony Hub. Each with the skins the library tells
 apart as that model; a regional twin whose keypad differs is left out.
@@ -133,8 +133,8 @@ Uses [`BenchModelKey`](#benchmodelkey), [`BenchModel`](#benchmodel-type).
 
 ```ts
 type BenchModelKey =
-  | 'harmony-one' | 'harmony-600' | 'harmony-650' | 'harmony-700' | 'harmony-525' | 'harmony-515' | 'harmony-885'
-  | 'harmony-785' | 'harmony-300' | 'harmony-350' | 'harmony-touch' | 'harmony-elite' | 'harmony-hub';
+  | 'harmony-one' | 'harmony-600' | 'harmony-650' | 'harmony-665' | 'harmony-700' | 'harmony-525' | 'harmony-515'
+  | 'harmony-885' | 'harmony-785' | 'harmony-300' | 'harmony-350' | 'harmony-touch' | 'harmony-elite' | 'harmony-hub';
 ```
 
 The models of [`BENCH_MODELS`](#bench_models) by a stable key an application can store: the name of the model's folder under

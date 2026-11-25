@@ -2,7 +2,7 @@
  * `capabilitiesOf`, the one answer an application gets per bench model: its properties and the status of every
  * requirement, decision 33.
  *
- * The properties are asserted whole and exactly for all thirteen models, so a value that changes, appears or disappears is
+ * The properties are asserted whole and exactly for all fourteen models, so a value that changes, appears or disappears is
  * a line in this file's diff and gets asked whether it belongs. Each comes from the model table, the model's family, or
  * a reference page the answer names; the last test holds that every page named exists, and that the family and the
  * skins agree with the registry, the other place that turns a model into a family.
@@ -43,6 +43,11 @@ const PROPERTIES: Readonly<Record<string, ModelProperties>> = {
   },
   'harmony-650': {
     architecture: 14, maxDevices: 8, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
+    touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], references: [],
+  },
+  // The Harmony 665 takes ten devices, two more than the 650 and 700, by the model table's row for skin 75.
+  'harmony-665': {
+    architecture: 14, maxDevices: 10, family: FOUR_SLOT, favourites: 23, panel: 'colour', screen: { width: 128, height: 128 },
     touch: false, longPress: false, activityKeys: ACTIVITY_KEYS, languages: ['en'], references: [],
   },
   'harmony-700': {
@@ -196,7 +201,9 @@ function freshDocumentBuilds(model: BenchModel): boolean {
     throw error;
   }
 
-  return getsPastTheGate(document);
+  // Our record left out: whether a build carries one is a question of its own, R3, refused as not built on the Harmony
+  // 665, none of whose firmware builds is read for one, and the gate asked here is the family's build.
+  return getsPastTheGate(document, { ...EMPTY_SOURCES, record: false });
 
 }
 
@@ -214,6 +221,7 @@ test('a model builds exactly where a fresh document of it gets past the build\'s
     'harmony-one',
     'harmony-600',
     'harmony-650',
+    'harmony-665',
     'harmony-700',
     'harmony-300',
     'harmony-350',

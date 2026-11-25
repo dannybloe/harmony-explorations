@@ -267,11 +267,13 @@ test('a sync is built for a model exactly where a sync of its document to a pret
 
   // The control: every way a sync can not be there occurs among the models, so the answer is held against each. The
   // Harmony 885 is the one the build half of the answer exists for: its document is taken by a write path and
-  // nothing builds it.
+  // nothing builds it. The Harmony 665's document builds and no write path takes it, its application's cache drop and
+  // restart not being read.
   assert.deepEqual(kinds, {
     'harmony-one': 'written',
     'harmony-600': 'written',
     'harmony-650': 'written',
+    'harmony-665': 'not built',
     'harmony-700': 'written',
     'harmony-525': 'no family',
     'harmony-515': 'no family',

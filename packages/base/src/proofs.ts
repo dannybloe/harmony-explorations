@@ -381,6 +381,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 7, models: ["harmony-665"],
+    test: "packages/config/test/families/harmony-600-650-700/harmony665.test.ts",
+    title: "the Harmony 665 takes ten devices and refuses an eleventh, where the 650 and the 700 refuse a ninth",
+    bench: [],
+  },
+  {
     requirement: 7, models: ["harmony-600", "harmony-650"],
     test: "packages/remote/test/read/compatibility.test.ts",
     title: "the wrong remote is refused for every config in the corpus",

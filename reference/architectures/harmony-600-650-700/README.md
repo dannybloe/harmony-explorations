@@ -86,25 +86,25 @@ waits five times longer before its repeat[^s340]. Read on the Harmony 650's 0.2 
 0.2 build is the same program[^s392], and the Harmony 700's builds are not read for this[^unchecked]. The
 timer's unit and whether the repeat keeps firing while the key is held are not read[^unchecked].
 
-## How the three differ
+## How the models differ
 
-| | Harmony 600 | Harmony 650 | Harmony 700 |
-|---|---|---|---|
-| panel | monochrome[^x-manual-600] | colour[^x-manual-650] | colour[^x-manual-700-2010] |
-| power | AA cells[^x-manual-600] | AA alkaline[^x-manual-650] | rechargeable NiMH AA, charged over USB with an AC adaptor[^x-manual-700-2010] |
-| keypad backlight | white[^x-manual-600] | yellow[^x-manual-650] | white[^x-manual-700-2010] |
-| devices, Logitech's manual | 5[^x-manual-600] | 5[^x-manual-650] | 6 in the 2009 edition[^x-manual-700-2009], 8 in the 2010 edition[^x-manual-700-2010] |
-| devices, Logitech's service | 5 | 8 | 8[^s136] |
-| most devices a remote has run | 6[^s390] | 6[^s305], and more in runs no archive section holds[^unchecked] | 7[^s386] |
-| firmware builds known | 0.2[^s23] | 0.2[^s281], and 0.4 in Logitech's package[^s30] | 2.5[^s295] and 2.8[^s297] |
-| model number in the build's version reply | 71[^s392] | 72[^s392] | not read[^unchecked] |
-| the firmware's own screens in a configuration | 14 | 14 | 19, the charging frames added[^s347][^s357] |
-| state variables in data memory | from `0xE10`, build 0.2[^s303][^s387] | from `0xE10`, build 0.2[^s283] | from `0x900`, build 2.8[^s384][^s386] |
-| parameter group 3, a light's four levels, in Logitech's compiles | 1, 3, 5, 32 | 10, 20, 8, 32 | 3, 5, 10, 32[^s392] |
-| external `0x000000` | a stored copy of the application[^s281b] | erased but for a copy of the identity block's first bytes[^s281b] | the staging region an update installs from[^s297] |
-| hardware version reported | 1.1[^s302] | 1.2, read with no archive section to hold it[^unchecked] | not read[^unchecked] |
-| mode 0, the empty activity key's screen | "add an Activity" | "add an Activity" | a charging battery; the placeholder is mode 4[^s311] |
-| picture look in Logitech's compiles | monochrome | colour, 2026 | colour, 2021 to 2026[^s330] |
+| | Harmony 600 | Harmony 650 | Harmony 665 | Harmony 700 |
+|---|---|---|---|---|
+| panel | monochrome[^x-manual-600] | colour[^x-manual-650] | not checked[^unchecked] | colour[^x-manual-700-2010] |
+| power | AA cells[^x-manual-600] | AA alkaline[^x-manual-650] | not checked[^unchecked] | rechargeable NiMH AA, charged over USB with an AC adaptor[^x-manual-700-2010] |
+| keypad backlight | white[^x-manual-600] | yellow[^x-manual-650] | not checked[^unchecked] | white[^x-manual-700-2010] |
+| devices, Logitech's manual | 5[^x-manual-600] | 5[^x-manual-650] | not checked[^unchecked] | 6 in the 2009 edition[^x-manual-700-2009], 8 in the 2010 edition[^x-manual-700-2010] |
+| devices, Logitech's service | 5 | 8 | 10[^s136] | 8[^s136] |
+| most devices a remote has run | 6[^s390] | 6[^s305], and more in runs no archive section holds[^unchecked] | none: nothing has been written to one[^unchecked] | 7[^s386] |
+| firmware builds known | 0.2[^s23] | 0.2[^s281], and 0.4 in Logitech's package[^s30] | 0.5[^t-harmony-665] | 2.5[^s295] and 2.8[^s297] |
+| model number in the build's version reply | 71[^s392] | 72[^s392] | not read[^unchecked] | not read[^unchecked] |
+| the firmware's own screens in a configuration | 14 | 14 | 14, as the 650's[^t-harmony-665-compile] | 19, the charging frames added[^s347][^s357] |
+| state variables in data memory | from `0xE10`, build 0.2[^s303][^s387] | from `0xE10`, build 0.2[^s283] | not read[^unchecked] | from `0x900`, build 2.8[^s384][^s386] |
+| parameter group 3, a light's four levels, in Logitech's compiles | 1, 3, 5, 32 | 10, 20, 8, 32 | 10, 20, 8, 32, as the 650's[^t-harmony-665-compile] | 3, 5, 10, 32[^s392] |
+| external `0x000000` | a stored copy of the application[^s281b] | erased but for a copy of the identity block's first bytes[^s281b] | erased but for a copy of the identity block's first bytes[^t-harmony-665] | the staging region an update installs from[^s297] |
+| hardware version reported | 1.1[^s302] | 1.2, read with no archive section to hold it[^unchecked] | 1.4[^t-harmony-665] | not read[^unchecked] |
+| mode 0, the empty activity key's screen | "add an Activity" | "add an Activity" | "add an Activity", the 650's list byte for byte[^t-harmony-665-compile] | a charging battery; the placeholder is mode 4[^s311] |
+| picture look in Logitech's compiles | monochrome | colour, 2026 | colour, 2026[^t-harmony-665-compile] | colour, 2021 to 2026[^s330] |
 
 **The Harmony 700's device count, settled**: Logitech's manual says 6 in its 2009 English edition, "up to 6
 devices" and "Maximum number of devices per account 6"[^x-manual-700-2009], and 8 in its 2010 edition, in
@@ -124,7 +124,7 @@ service does[^s136]. So the figure was raised between the two editions, and a re
 ## Not checked
 
 * The Harmony 665's application, a 0.5 build no image of has been read, and how it differs from the 0.2
-  builds[^unchecked]. The 665 is left out of the table above until something of its own fills a column.
+  builds[^unchecked]. Its column above rests on one unit and one compile of Logitech's, read off that unit.
 * Whether the remote enforces any device limit at all: each model has run more devices than an edition of
   its manual names, the 600 six, the 650 six and the 700 seven, above[^unchecked].
 * Which light parameter group 3 sets[^s392].
@@ -158,6 +158,7 @@ service does[^s136]. So the figure was raised between the two editions, and a re
 [^s392]: Read in the firmware. [Section 392](../../../docs/findings.md#s392)
 [^unchecked]: Not checked.
 [^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)
+[^t-harmony-665-compile]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/harmony665.test.ts)
 [^x-manual-700-2009]: Stated by Logitech, in the manual. [The Harmony 700 user manual, 2009 edition](https://www.manualslib.com/manual/96454/Logitech-Harmony-700.html)
 [^s390]: Measured on a unit. [Section 390](../../../docs/findings.md#s390)
 [^s305]: Measured on a unit. [Section 305](../../../docs/findings.md#s305)

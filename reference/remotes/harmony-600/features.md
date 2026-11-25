@@ -45,7 +45,7 @@ The display row is Logitech's word for what the remote shows: a monochrome scree
 devices" and its Product Specification "Maximum number of devices per account 5"[^x-manual], and the
 service's `MaxDevicesPerAccount` is 5[^t-product-table]. This is the one model of the three on this
 architecture where manual and service agree; the 650's manual says 5 against the service's 8, and the
-700's 6 against 8, [the architecture's README](../../architectures/harmony-600-650-700/README.md#how-the-three-differ).
+700's 6 against 8, [the architecture's README](../../architectures/harmony-600-650-700/README.md#how-the-models-differ).
 
 **The remote does not hold to five.** A configuration of six devices ran on a 600, and the sixth device's
 codes were sent from an activity's start, from All Off and from its own device page, which the Devices
