@@ -326,7 +326,7 @@ private transfer, so a description gets recorded on arrival, while the contribut
 
 ## Never write to a remote
 
-Read paths only, except on **fifteen units**, deliberately and behind two flags. These devices are
+Read paths only, except on **sixteen units**, deliberately and behind two flags. These devices are
 irreplaceable. One line each here; what was written to each, block by block, is its file in
 `docs/test-notes/`, and `docs/test-notes/README.md` lists every unit on the bench.
 
@@ -336,6 +336,7 @@ irreplaceable. One line each here; what was written to each, block by block, is 
 | a **Harmony 525** | permitted 5 September 2026; one block written back unchanged, section 269, the first write to arch 9 (Harmony 525) |
 | a **Harmony 650**, second hand | permitted 27 September 2026 and may be reprogrammed as the work needs; the first write to arch 14, section 281 |
 | a **Harmony 700** | permitted 29 September 2026; repaired out of safe mode, its firmware staged from 2.5 to 2.8, and configurations written, sections 295, 297 and 300 onwards |
+| a **Harmony 665** | permitted 25 November 2026, decision 56; nothing written. Its identity and whole flash, twice and identical, are in the lab. It runs application 0.5, whose cache drop and restart are not read, so the configuration writer refuses a commit on it until an image of 0.5 read off the unit is read for them |
 | a **Harmony 600** | permitted 29 September 2026; configurations written since section 302, and its settings store appended to once, section 305, behind its own rail, `assertSettingsWriteAllowed` and `HARMONY_SETTINGS_WRITE=1` |
 | the **friend's Harmony One** (dead display) and the **friend's Harmony 525** | given to the project and its own, decision 21; permitted, not yet among `write-config.ts`'s targets, nothing written |
 | a **Harmony 350** and a **Harmony 300** | permitted 27 October 2026, decision 26; nothing written. The file protocol's write path exists behind its own rail since `todo/done/todo-compile-350.md` 1.6: `assertFileWriteAllowed` and `HARMONY_FILE_WRITE=1`, `/cfg/usercfg` only, `/sys/guid` checked against `units/h350.txt` or `units/h300.txt`, `packages/usb/bin/write-file-config.ts` |
@@ -503,7 +504,7 @@ architecture numbers are this project's internal handle and map to nothing on th
 |---|---|---|
 | 9 | Harmony 525, 515 or 555; one of each on the bench, the 555 read only | `reference/architectures/harmony-5xx/` |
 | 12 | Harmony One, or the spare Harmony One | `reference/architectures/harmony-one/` |
-| 14 | Harmony 600, Harmony 650, Harmony 665 or Harmony 700. All four are on the bench and they enumerate alike, so name which; the 665 is read only, on an application 0.5 of its own | `reference/architectures/harmony-600-650-700/` |
+| 14 | Harmony 600, Harmony 650, Harmony 665 or Harmony 700. All four are on the bench and they enumerate alike, so name which; the 665 runs an application 0.5 of its own and nothing has been written to it | `reference/architectures/harmony-600-650-700/` |
 | 8 | Harmony 880, 885 or 785; two 885s are on the bench, permitted write targets by decision 30, one block written back on unit A, two 785s since decision 34, read only so far, and the rest is contributed configurations and images | `reference/architectures/harmony-880-885/` |
 | 10 | Harmony 890 or 895, known from contributed configurations only | `reference/architectures/harmony-890-895/` |
 | 16 | Harmony 300 or Harmony 350, the file based family; never opened by `openHarmony` | `reference/architectures/harmony-300-350/` |
