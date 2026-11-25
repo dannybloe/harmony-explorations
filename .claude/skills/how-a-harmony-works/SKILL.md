@@ -37,7 +37,7 @@ The argument for each is on the page above; these are the conclusions a design t
   not a conflict. Getting this backwards cost three attempts in FreeHarmony.
 * **A device page reads the device's own map, which the file states**, base slot 9's middle layer, the
   device's own screen record. It never reconstructs one from what the activities agree on: that
-  reconstruction is wrong on 136 of the 1032 pairs where they agree and blind to 568 keys no activity
+  reconstruction is wrong on 136 of the 1032 pairs where they agree and blind to 566 keys no activity
   binds, `reference/config-format/modes-and-keys.md`. This skill called where a device's map lives
   an open question<!--superseded--> long after section 271 had read it, until `todo/done/todo-reference.md` 6.2.
 * **The buttons other devices hold are the activity editor's constraint**, never the device editor's.

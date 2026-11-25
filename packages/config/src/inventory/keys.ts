@@ -5,7 +5,8 @@
  */
 import { Container } from '../container/gspm.ts';
 import {
-  ACTION_LIST_INDEX_OPCODE, handlerSets, type ModePage, modePages, type ModeRecord, modeRecords, taggedList,
+  ACTION_LIST_INDEX_OPCODE, handlerSets, MODE_TAG_ENTER, MODE_TAG_LEAVE, type ModePage, modePages, type ModeRecord,
+  modeRecords, taggedList,
 } from '../container/sections.ts';
 import type { TouchArea } from '../container/tables.ts';
 import { irGroups } from '../infrared/ir.ts';
@@ -150,8 +151,17 @@ export interface DeviceModeMap {
  * enters, `devices`, which is read off the row and the pages it reaches and never off a keypad map. A map of ours can
  * send another device's command, R32's receiver volume in the television's device mode, and then the pick fails on
  * the television, whose largest mode sends two devices, and on the receiver where the television's mode is the
- * larger. The pick finds a mode for every group of the corpus that has codes, as above, so this reads none of
- * Logitech's configurations otherwise; `test/families/harmony-one/onerecipekeys.test.ts` holds the case it is for.
+ * larger. `test/families/harmony-one/onerecipekeys.test.ts` holds the case it is for.
+ *
+ * **A mode's handlers are not keys.** Tag 6 runs when the mode is entered and tag 7 when it is left,
+ * `MODE_TAG_ENTER` and `MODE_TAG_LEAVE`, so neither is part of the keypad, even where a handler sends a code. And
+ * **a device whose own map binds every key to nothing still has a device mode**: its screen is the whole of it. The
+ * one such device the lab's compiles hold is an A/V switch on the contributed Harmony 700 pair, whose own mode binds
+ * all 45 keys to nothing and whose two pages send its power and its four inputs. Counting the enter handler as a key
+ * made the pick choose a Help screen there instead, a question whose enter handler and whose "No" send the switch's
+ * Input 2 and whose "Yes" sends nothing, so the device's mode was read as that screen. With the handlers left out no
+ * mode with a keypad sends the switch, the pick finds nothing, and the device list's mode is taken, which is why the
+ * device list's mode is accepted where it sends the device on its keypad or on its screen.
  */
 export function deviceModeMaps(c: Container): DeviceModeMap[] {
   const codes = infraredCodesPerList(c);
@@ -164,6 +174,11 @@ export function deviceModeMaps(c: Container): DeviceModeMap[] {
     const out: KeyCode[] = [];
     for (const entry of taggedList(c, list)?.entries ?? []) {
       if (entry.opcode !== ACTION_LIST_INDEX_OPCODE) continue;
+
+      // A mode's enter and leave handlers sit in its own list beside the keys and are run by the firmware, not
+      // pressed, so they are no part of the keypad.
+      if (where === 'set' && (entry.tag === MODE_TAG_ENTER || entry.tag === MODE_TAG_LEAVE)) continue;
+
       const sent = codes.get(entry.operand);
       if (sent === undefined) continue;
       out.push({
@@ -189,23 +204,24 @@ export function deviceModeMaps(c: Container): DeviceModeMap[] {
     return { mode, keypad, screen, groups: groupsOf([...keypad, ...screen]) };
   });
 
-  // The device list's mode per group, read only where the pick fails, since it decodes the list's rows.
+  // The device list's mode per group, read only where the pick fails, since it decodes the list's rows. The list
+  // names the mode by a route that never looks at a keypad, so the mode is taken wherever it sends the device at all,
+  // on its keypad or on its screen: a device whose own map binds every key to nothing is all screen.
   let listed: Map<number, number> | undefined;
   const listedMode = (group: number): (typeof surveyed)[number] | undefined => {
     listed ??= new Map(devices(c).flatMap((one) => (one.group === undefined || one.mode === undefined ? [] : [[one.group, one.mode] as const])));
     const mode = listed.get(group);
     const one = mode === undefined ? undefined : surveyed[mode];
-    return one !== undefined && one.keypad.length > 0 && one.groups.has(group) ? one : undefined;
+    return one !== undefined && one.groups.has(group) ? one : undefined;
   };
 
   const out: DeviceModeMap[] = [];
   for (const group of irGroups(c)?.map((_, index) => index) ?? []) {
-    // Only the modes that carry a keypad map are candidates. A screen only mode addressing this
+    // Only the modes that carry a keypad map are candidates for the pick. A screen only mode addressing this
     // device is an activity's page, which serves several devices at once and would win on size.
     const mine = surveyed.filter((one) => one.keypad.length > 0 && one.groups.has(group));
-    if (mine.length === 0) continue;
     const size = (one: (typeof surveyed)[number]): number => one.keypad.length + one.screen.length;
-    const largest = Math.max(...mine.map(size));
+    const largest = mine.length === 0 ? 0 : Math.max(...mine.map(size));
     const top = mine.filter((one) => size(one) === largest);
     const picked = top.length === 1 && (top[0] as (typeof surveyed)[number]).groups.size === 1 ? top[0] : undefined;
     const found = picked ?? listedMode(group);

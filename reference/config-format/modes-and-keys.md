@@ -112,28 +112,36 @@ carries exactly one of each, 379 of 379[^s52]. The other tags are key codes.
 ### A device's mode is device mode's keypad map
 
 **Those key codes are device mode's keypad map**[^s271]. The record's own list is the keypad and its
-pages are the screen. For every infrared group in the corpus, the mode whose two maps are largest for
-that group is unique, exists, and sends **only** that device:
+pages are the screen. The mode's two handlers, tag 6 and tag 7, sit in the same list and are not keys.
+For every infrared group in the corpus whose device mode binds a key, the mode whose two maps are
+largest for that group is unique, exists, and sends **only** that device:
 
 | | count |
 |---|---|
 | device groups with at least one infrared code | 62 |
-| such a mode exists, uniquely | 62 |
-| it addresses exactly one device, on keypad and pages alike | 62 |
-| keypad bindings across the 62 | 1609 |
-| screen bindings across the 62 | 1818 |
+| a device mode found for it, sending only that device | 62 |
+| keypad bindings across the 62 | 1607 |
+| screen bindings across the 62 | 1826 |
 
-Measured over the fifteen user configurations on four architectures[^s271]. The two halves are
-comparable in size and **which is larger varies**: the screen half is larger in 8 of the fifteen and the
-keypad half in 7, so the corpus total is not a statement that device mode is mostly screen[^s271]. They
+Measured over the fifteen user configurations on four architectures[^s271][^t-device-mode-screen-only].
+Two of the 62 are one device on two configurations of one Harmony 700, an A/V switch whose own map binds
+every key to **nothing** and whose screen is the whole of its device mode: no mode's keypad sends it, so
+its mode is the one the device list's row enters[^t-device-mode-screen-only]. The two halves are
+comparable in size and **which is larger varies**: the screen half is larger in 10 of the fifteen and the
+keypad half in 5, so the corpus total is not a statement that device mode is mostly screen[^s271]. They
 are disjoint populations: no scan code appears in both halves in any of the fifteen[^s271].
+
+This table said 1609 and 1818, and 8 against 7, until the reader stopped counting a mode's enter handler
+as a key. Counted that way the A/V switch's only "keypad" was a Help screen elsewhere in the same
+configuration, whose enter handler sends the switch's Input 2 and whose two answers are "No", sending it
+again, and "Yes", sending no code, so the switch's device mode was read as that question. The other 60
+groups read the same either way[^t-device-mode-screen-only].
 
 **On the Harmony One the drawn device list's own row enters exactly this mode**, 8 of 8 over four
 configurations, which is the closure, since that route reads the screen and never an infrared
-group[^s271]. **On the Harmony 600, 650 and 700 the same closure holds for 21 of the 23 rows it can
-compare**, over four user configurations and a calibration configuration; the two that do not are one
-device's, an A/V switch on two configurations of one Harmony 700, whose mode binds no key[^s285]. There
-the reader is wrong and not the list, below.
+group[^s271]. **On the Harmony 600, 650 and 700 the same closure holds for all 23 rows it can
+compare**, over four user configurations and a calibration configuration[^s285][^t-device-mode-screen-only].
+It stood at 21 of 23 while the A/V switch was read as the Help screen above.
 
 **On those three models a device's mode binds every key**: on all 21 device modes of the four user
 configurations the mode's own list holds 47 entries, the mode's two navigation entries, a `0x72` and a
@@ -341,7 +349,7 @@ drives a device would take most of that receiver's buttons off another device, w
 **Reconstructing a device's map from that agreement is not sound and is not needed**, since a device's
 own map is stated. Scored against it: of 1123 pairs of a device and a key that some activity binds, the
 device's own map holds the same command on 896 and a different one on 136 where every activity agrees,
-and it binds a further 568 keys no activity binds at all[^s271]. So the reconstruction is wrong on 13% of
+and it binds a further 566 keys no activity binds at all[^s271][^t-device-mode-screen-only]. So the reconstruction is wrong on 13% of
 what it can see and blind to a third again as much.
 
 ### The pool of lists, and the copies
@@ -644,10 +652,6 @@ its keys and says where each name came from.
 * Whether entries 2 and 3's press bindings on the Harmony 600, 650 and 700 consume a press[^unchecked].
 * The order of the key lookup on the Harmony One, 880 and 885 and 525, which is read in the firmware on
   the Harmony 600, 650 and 700 only[^unchecked].
-* The device mode closure on the Harmony 600, 650 and 700 for the Harmony 700's A/V switch:
-  `deviceModeMaps` considers only modes with a keypad binding and counts a mode's enter handler, tag 6,
-  as one, so for a mode that binds no key it picks a help screen. Until the reader is fixed the closure
-  stands at 21 of 23[^unchecked].
 * What base slot 9 entry 1's `0x0f` instructions on the page turn keys do[^unchecked].
 * The Harmony One's scan code arithmetic, and the position of a key on any model from its code
   alone[^unchecked].
@@ -663,6 +667,7 @@ its keys and says where each name came from.
 [^s66]: Read in the firmware. [Section 66](../../docs/findings.md#s66)
 [^s271]: Measured in configurations. [Section 271](../../docs/findings.md#s271)
 [^s285]: Measured in configurations. [Section 285](../../docs/findings.md#s285)
+[^t-device-mode-screen-only]: Measured in configurations. [`inventory.test.ts`](../../packages/config/test/inventory/inventory.test.ts), a device mode whose own map binds every key to nothing is read as its screen alone, with the corpus counts in the tests beside it.
 [^s84]: Measured in configurations. [Section 84](../../docs/findings.md#s84)
 [^s311]: Read in the firmware. [Section 311](../../docs/findings.md#s311)
 [^s311b]: Measured in configurations. [Section 311](../../docs/findings.md#s311)

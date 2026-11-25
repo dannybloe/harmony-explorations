@@ -1641,12 +1641,17 @@ test('a device mode map addresses exactly one device, and every device with code
   // it. The exclusion is the population's rather than the reader's.
   assert.equal(mapped, 62);
   assert.equal(impure, 0);
-  assert.equal(keypad, 1609);
-  assert.equal(screen, 1818);
+  // 1609 and 1818 while the reader counted a mode's enter handler as a key: the Harmony 700 pair's A/V switch
+  // was read as a Help screen of one handler binding and one entry, where its own mode binds no key and its
+  // screen sends five, so the keypad lost two bindings and the screen gained eight.
+  assert.equal(keypad, 1607);
+  assert.equal(screen, 1826);
   // **The two totals are not a claim that device mode is mostly screen**, and they were written up as
-  // one for an afternoon. Per configuration the larger half is the screen on 8 and the keypad on 7, so
+  // one for an afternoon. Per configuration the larger half is the screen on 10 and the keypad on 5, so
   // the corpus figures are close by coincidence rather than because one half dominates. Asserted here
-  // beside them so the totals cannot be quoted as the stronger claim again.
+  // beside them so the totals cannot be quoted as the stronger claim again. It was 8 and 7 while the
+  // Harmony 700 pair's A/V switch was read as a Help screen: each of the two holds 136 keypad bindings and
+  // 140 screen entries, where the misreading gave 137 and 136.
   let screenLarger = 0;
   let keypadLarger = 0;
   for (const name of USER_CONFIGS) {
@@ -1656,8 +1661,8 @@ test('a device mode map addresses exactly one device, and every device with code
     if (there > here) screenLarger += 1;
     else keypadLarger += 1;
   }
-  assert.equal(screenLarger, 8);
-  assert.equal(keypadLarger, 7);
+  assert.equal(screenLarger, 10);
+  assert.equal(keypadLarger, 5);
 });
 
 test('an arch 14 device list is read, and its labels pair with their corners',
@@ -1706,13 +1711,14 @@ test('the drawn device list enters the same mode the infrared groups pick', skip
   assert.equal(agreeing, 8);
 });
 
-test('on arch 14 the drawn device list enters the mode the infrared groups pick, but for one device',
+test('on arch 14 the drawn device list enters the mode the infrared groups pick, for every device',
      skipUnless('h650_config_region', 'h600_config', 'h700_config', 'h700_config_2', 'calibration_h600'), () => {
-  // Section 285, section 271's closure run where it could not be before. The two disagreements are
-  // `deviceModeMaps` being wrong, not the list: the Harmony 700's A/V switch has a device mode that
-  // binds no key, so the reader, which considers only modes with a keypad binding and counts a mode's
-  // enter handler as one, picks a help screen instead. Named here so that fixing the reader has to
-  // change this test.
+  // Section 285, section 271's closure run where it could not be before. It stood at 21 of 23 while the
+  // reader counted a mode's enter handler, tag 6, as a key: the Harmony 700 pair's A/V switch has a device
+  // mode whose own map binds every key to nothing, so the only mode with a "keypad" sending the switch was a
+  // Help screen whose enter handler sends its Input 2, and the reader took that. With the handlers left out
+  // of the keypad, and the device list's mode taken where it sends the device on its screen alone, the
+  // reader and the list agree on every row.
   let rows = 0;
   let agreeing = 0;
   const disagreeing: string[] = [];
@@ -1727,8 +1733,30 @@ test('on arch 14 the drawn device list enters the mode the infrared groups pick,
     }
   }
   assert.equal(rows, 23);
-  assert.equal(agreeing, 21);
-  assert.deepEqual(disagreeing, ['h700_config A/V_Switch 267 324', 'h700_config_2 A/V_Switch 267 324']);
+  assert.equal(agreeing, 23);
+  assert.deepEqual(disagreeing, []);
+});
+
+test('a device mode whose own map binds every key to nothing is read as its screen alone',
+     skipUnless('h700_config', 'h700_config_2'), () => {
+  // The Harmony 700 pair's fifth group, the A/V switch: its own mode's list binds all 45 keys to nothing
+  // and its two pages send its power and its four inputs, five entries. A Help screen elsewhere in the
+  // same configuration sends the switch's Input 2 from its enter handler and from one of its two answers,
+  // which is what the reader took for the device mode while it counted the handler as a key.
+  for (const name of ['h700_config', 'h700_config_2']) {
+    const c = parse(require_(name));
+    const map = deviceModeMaps(c).find((one) => one.group === 4);
+    assert.ok(map !== undefined, `${name}: the switch has a device mode`);
+    assert.equal(map.mode, 267, name);
+    assert.equal(map.keypad.length, 0, name);
+    assert.equal(map.screen.length, 5, name);
+    assert.equal(map.pages, 2, name);
+
+    // No keypad anywhere holds a mode's enter or leave handler.
+    for (const one of deviceModeMaps(c)) {
+      assert.deepEqual(one.keypad.filter((key) => key.tag === 6 || key.tag === 7), [], `${name} group ${one.group}`);
+    }
+  }
 });
 
 test('the factory config\'s one activity agrees with its one device\'s stated map',
@@ -1840,9 +1868,10 @@ test('reconstructing a device map from the activity maps is wrong and blind',
   assert.equal(same, 896);
   // **The assertion that carries the claim.** The reconstruction is wrong on 136 of the 1032 pairs
   // where every activity agrees, so "where the activities agree, that is the device's answer" is not a
-  // rule; and it never sees the 568.
+  // rule; and it never sees the 566. That was 568 while a mode's enter handler counted as a key, the two
+  // being the Harmony 700 pair's Help screen read as its A/V switch's map.
   assert.equal(differing, 136);
-  assert.equal(statedOnly, 568);
+  assert.equal(statedOnly, 566);
   assert.equal(unbound, 82);
   // Section 151's own nine, over a population counted differently, which is what says the two
   // measurements are of the same thing.
