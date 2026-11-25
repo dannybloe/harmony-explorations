@@ -222,14 +222,14 @@ test('the Harmony 650\'s test setup with every device but one removed builds, it
 });
 
 for (const [model, reference, refusedAtTheLast] of [
-  ['Harmony One', 'one-test', 1],
+  ['Harmony One', 'one-test', 0],
   ['Harmony 650', 'h650-test', 0],
   ['Harmony 700', 'h700-test-bright', 0],
   ['Harmony 600', 'h600-five', 0],
 ] as const) {
   // The last device stays, so the last step leaves one device and the activities using it. On the Harmony One that
-  // device, the Sony HT, has one code for on and off, and its build refuses a setup with no device of separate on and
-  // off codes, which the check lists in the same words.
+  // device, the Sony HT, has one code for on and off, and a setup with no device of separate on and off codes is
+  // built, its help asking about each device after a screen that sends nothing.
   test(`the ${model}'s test setup with each device but the last and then each activity removed in turn: built or refused as the check says at every step`, slow(), () => {
     const document = opened(reference);
     const order = document.devices.slice(0, -1).map((one) => one.name);
