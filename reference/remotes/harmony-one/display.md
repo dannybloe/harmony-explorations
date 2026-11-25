@@ -214,6 +214,9 @@ What Logitech's compiler puts on every configuration whatever the setup, 78 scre
   no device page draws a disc or a symbol[^t-pad-looks].
 * **An activity's working screen draws its title in the activity menu's title font**, not a device
   page's[^s399c].
+* **A device's name too wide for its page's title is cut short with `..`**: the title starts at x 6 on row 4,
+  the widest drawn is 120 pixels and the narrowest start one letter longer than a cut title 123[^t-one-title-width],
+  so every title ends left of the sending mark the strip along the top draws at x 128[^s414].
 * **A start up screen's title is one line**, "Starting" and the activity's name, joined by a blank of the
   title font's own rather than the space, a pixel wider than the space[^s406]. A text is stored once and every
   later copy of the same codes points at it, on this model as on the 600 family[^s406].
@@ -226,6 +229,7 @@ What Logitech's compiler puts on every configuration whatever the setup, 78 scre
 * What the slideshow and the infrared indicator look like on a remote[^unchecked].
 * Whether the One runs a configuration that leaves out the screens nothing enters[^unchecked].
 
+[^t-one-title-width]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onedevicepages.test.ts)
 [^t-pad-looks]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/padlooks.test.ts)
 [^x-one-manual]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
 [^s54]: Measured in configurations. [Section 54](../../../docs/findings.md#s54)

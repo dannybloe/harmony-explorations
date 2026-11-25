@@ -99,7 +99,7 @@ import {
   type HitPart, hitPageAreasOf, hitPageRunOf, namedHitPages, oneHitPagesPlace, whole, withOneHitPages, withoutHitPages,
 } from './hitpages.ts';
 import { oneValueMapRoles } from './caseprograms.ts';
-import { pagingStyle, oneMenuMarkerWriter, withHitPage } from './menus.ts';
+import { MENU_LABEL_WIDTH, pagingStyle, oneMenuMarkerWriter, withHitPage } from './menus.ts';
 import { pageKeysOn } from './activitymenu.ts';
 import { CHROME_AND_END, type StandIn, grownList, withMenuPage } from './menupages.ts';
 import {
@@ -588,13 +588,10 @@ export function deviceListNumbers(shape: DeviceListShape, roles: ReadonlyMap<str
 // The composed path: a row on every list, and an activity's own list, section 424.
 
 /**
- * The widest a line of a row's name is drawn, in pixels of the row font: all 659 rows of the eighteen English
- * compiles' 99 lists, 37 distinct names, are their names broken by `wrapLines` at any width from 101 to 103, section
- * 424, 101 being the widest line drawn ("JVC AV Receiver") and 104 the narrowest a next piece would have made. The
- * band is set by three names in two compiles; the other names wrap alike over a wider band. Three lines on one row,
- * `harvest_one_families_1`'s "Samsung Samsung Test Device 3".
+ * The widest a line of a row's name is drawn, in pixels of the row font: a menu row's line, `MENU_LABEL_WIDTH`, which
+ * says where it was measured, on these lists, section 424.
  */
-export const DEVICE_LIST_NAME_WIDTH = 101;
+export const DEVICE_LIST_NAME_WIDTH = MENU_LABEL_WIDTH;
 
 /**
  * A device's name as the lines a list row draws it in, in `font` of `c`: `wrapLines` at `DEVICE_LIST_NAME_WIDTH`. A

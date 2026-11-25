@@ -77,12 +77,13 @@ import {
 import { modeRecords } from '../../container/sections.ts';
 import { appendActionLists, ComposeError } from '../../shared/core.ts';
 import { appendMode } from '../../shared/modes.ts';
-import { type ValueReader, blobReader, fontThatSpells, textGlyphs } from '../../shared/spelling.ts';
+import { type ValueReader, blobReader, codesFor, fontThatSpells, textGlyphs, textWidth } from '../../shared/spelling.ts';
+import { CUT_MARK, longestCut, noteCutName } from '../../shared/cutnames.ts';
 import { TOUCH_AREA_LENGTH, touchPages } from '../../container/tables.ts';
 import { characterMap, decode } from '../../screens/text.ts';
 import { type HitPart, hitPageAreasOf, hitPageRunOf, oneHitPagesPlace, withOneHitPages } from './hitpages.ts';
 import { ONE_PAD_HEIGHT, ONE_PAD_WIDTH, padLineY } from './labels.ts';
-import { DEVICE_PAGE_SLOTS, pagingStyle, withHitPage } from './menus.ts';
+import { DEVICE_PAGE_SLOTS, MODE_TITLE_WIDTH, pagingStyle, withHitPage } from './menus.ts';
 import { describeOneActivityMenu, pageKeysOn } from './activitymenu.ts';
 import { STATE_WRITE_BASE } from '../../container/actions.ts';
 import { fontSets } from '../../screens/font.ts';
@@ -543,8 +544,9 @@ const STAND_IN_PAGE = 4 + 12 + 1 + 4 + 4;
  *    role, `sharedRoles`: the timer, the light lists, the value maps the keys below the screen map through, the
  *    variable the switch reads, the header and chrome programs. A mode of several pages where none is held calls
  *    the wiring's list lighting the page keys, `pageKeysOn`, and draws its counter in the paging font.
- * 2. **The device described**: its name, its pads six to a page, each a click and a call of its command (section
- *    404), the hard keys `keys` binds (section 271's map), our select before every pad, `selectEach`; its pictures
+ * 2. **The device described**: its name as its title draws it, cut short with `..` where it is wider than the
+ *    title's place, `devicePageTitle`, which the build reports; its pads six to a page, each a click and a call of its
+ *    command (section 404), the hard keys `keys` binds (section 271's map), our select before every pad, `selectEach`; its pictures
  *    the configuration's own, the background its device pages' chrome draws and each pad place's picture, which
  *    the look then points at our boxes; its fonts the device pages'.
  * 3. **Numbered**: the shared roles' values, the keys' and the pads' commands, and every list of the device's own
@@ -582,7 +584,22 @@ export function withOneDevicePage(
   if (pages.length === 0) throw new ComposeError('a device page has at least one pad');
   const unknown = [...keys.keys()].filter((scan) => !DEVICE_MODE_SCANS.includes(scan));
   if (unknown.length > 0) throw new ComposeError(`a device mode binds no key of scan ${unknown.join(', ')}`);
-  const device: DevicePageDevice = { name: label, pages, keys: [...keys.keys()].sort((a, b) => a - b), selectEach: true };
+  // The title in the device pages' title font where it spells the name, and otherwise in another of its height
+  // that does, `fontThatSpells`: a Logitech compile's title font holds only the letters of its own devices' names.
+  // A name wider than the title's place is drawn cut short, `devicePageTitle`, and the device is described by the
+  // title it draws, as a description reads a device off its pages.
+  const map = characterMap(start);
+  const heldDevice = held?.spec.devices[0];
+  const heldTitle = opening?.title ?? (heldDevice === undefined ? undefined : fonts[titleRole(heldDevice.name)]);
+  if (map === undefined || heldTitle === undefined) throw new ComposeError('no device page shows which font a title is drawn in');
+  const title = devicePageTitle(start, map, label, fonts[titleRole(label)] ?? fontThatSpells(start, map, label, heldTitle), heldTitle);
+  fonts[titleRole(title.text)] ??= title.font;
+  const device: DevicePageDevice = {
+    name: title.text,
+    pages,
+    keys: [...keys.keys()].sort((a, b) => a - b),
+    selectEach: true,
+  };
   if (pages.length > 1 && !roles.has('page keys on')) {
     const variable = roles.get('page keys variable');
     if (variable === undefined) throw new ComposeError('no device page says which variable the page keys\' lights write');
@@ -593,13 +610,6 @@ export function withOneDevicePage(
     if (style.counterFont !== style.totalFont) throw new ComposeError('the configuration draws its page numbers and its page totals in two fonts, and a device page draws both in one');
     fonts.count = style.counterFont;
   }
-  // The title in the device pages' title font where it spells the name, and otherwise in another of its height
-  // that does, `fontThatSpells`: a Logitech compile's title font holds only the letters of its own devices' names.
-  const map = characterMap(start);
-  const heldDevice = held?.spec.devices[0];
-  const heldTitle = opening?.title ?? (heldDevice === undefined ? undefined : fonts[titleRole(heldDevice.name)]);
-  if (map === undefined || heldTitle === undefined) throw new ComposeError('no device page shows which font a title is drawn in');
-  fonts[titleRole(label)] ??= fontThatSpells(start, map, label, heldTitle);
   const screen = devicePageScreen(device);
 
   // 3. Numbered.
@@ -743,7 +753,56 @@ export function withOneDevicePage(
     lengths: new Map([...again.place.screens.lengths, ...reading.lengths]),
     inline: new Map([...again.place.screens.inline, ...reading.inline]),
   };
-  return layOutContainer(withModeRecords(layout, built, place)).container;
+  const out = layOutContainer(withModeRecords(layout, built, place)).container;
+
+  // Every refusal is behind us, so the title cut short is the one built, and the build reports it, decision 54.
+  if (title.text !== label) {
+    noteCutName({
+      owner: 'device',
+      name: label,
+      place: 'device-page-title',
+      drawn: [title.text],
+    });
+  }
+
+  return out;
+
+}
+
+/**
+ * **A device's name as the title of its own pages draws it**, one line at the title's place in the title font: the
+ * name whole in `font` where it is no wider than the place holds, `MODE_TITLE_WIDTH`, and otherwise the longest start
+ * of it that is with `..` after it, `longestCut`, in a font of the title's height that spells the name and the dots,
+ * `fontThatSpells` from `preferred`. The text drawn and its font. A name that fits is drawn exactly as before, in
+ * `font`; the title is never broken onto two lines nor drawn a size down, since Logitech's compiles cut theirs too,
+ * `MODE_TITLE_WIDTH`. A letter no font of the configuration spells is refused by the speller.
+ *
+ * @privateRemarks
+ * Decision 54.
+ */
+export function devicePageTitle(
+  c: Container,
+  map: NonNullable<ReturnType<typeof characterMap>>,
+  name: string,
+  font: number,
+  preferred: number,
+): { readonly text: string; readonly font: number } {
+
+  const sets = fontSets(c) ?? [];
+  const widthIn = (one: number, text: string): number => {
+    const set = sets[one];
+    if (set === undefined) throw new ComposeError(`the config does not carry font ${one}`);
+    return textWidth(c, set, codesFor(map, c, set, text, one));
+  };
+  if (widthIn(font, name) <= MODE_TITLE_WIDTH) return { text: name, font };
+
+  // Cut: every candidate is a start of the name and the two dots, so a font spelling both spells each of them.
+  const cutFont = fontThatSpells(c, map, `${name}${CUT_MARK}`, preferred);
+  const text = longestCut(name, (candidate) => widthIn(cutFont, candidate) <= MODE_TITLE_WIDTH);
+  if (text === undefined) throw new ComposeError(`no start of '${name}' fits a device page's title of ${MODE_TITLE_WIDTH} pixels`);
+
+  return { text, font: cutFont };
+
 }
 
 /**

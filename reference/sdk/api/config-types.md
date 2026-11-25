@@ -1699,7 +1699,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
   /**
    * **Why the build from `recipe` refuses a name it draws**, in the builder's own sentence, or undefined where it draws
    * it: a device's on its row or label, an activity's on its start up screen. **A letter and never a width**: a name
-   * too wide for its place is cut short with `..` by the build, which reports the cut, decision 54, so a judgement
+   * too wide for its place is cut short with `..` by the build, which reports the cut, so a judgement
    * refuses only what cutting cannot settle, a letter no font spells. Asked by the toolkit's `check`, so a
    * document a build refuses for a name is listed before the build, `name-not-drawable`; answered by the family's own
    * judgement on the configuration a build of `recipe` starts from, never by a copy of its rule. `catalogue` is the

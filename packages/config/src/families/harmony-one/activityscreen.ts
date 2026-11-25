@@ -64,7 +64,7 @@ import { characterMap, decode } from '../../screens/text.ts';
 import { valueMaps } from '../../container/valuemap.ts';
 import type { WithChoices } from '../family.ts';
 import {
-  activityIconOf, activityPadBox, colourBehind, colourUnder, STARTUP_ICON_AT, STARTUP_ICON_SIZE, startupIcon,
+  ACTIVITY_ROW_FACE, activityIconOf, activityPadBox, colourBehind, colourUnder, STARTUP_ICON_AT, STARTUP_ICON_SIZE, startupIcon,
 } from './activitypictures.ts';
 import { type ExtraFontSet, fontSetOn, measureSet } from '../../drawing/fonttable.ts';
 import { ONE_ADDED_SETS } from './fontsets.ts';
@@ -76,7 +76,18 @@ import {
   fontOfFace, fontsOfFace, padFontOf, ONE_PAD_HEIGHT, ONE_PAD_WIDTH, type OneLabelLine, oneLabelLength, oneLabelLines,
   oneDevicePageModes,
 } from './labels.ts';
-import { DEVICE_PAGE_SLOTS, MENU_COUNTER_XY, MENU_EDGE_SCANS, MODE_TITLE_X, MODE_TITLE_Y, pagingStyle, withHitPage } from './menus.ts';
+import {
+  DEVICE_PAGE_SLOTS,
+  MENU_COUNTER_XY,
+  MENU_EDGE_SCANS,
+  MENU_LABEL_WIDTH,
+  MENU_LABEL_X,
+  MODE_TITLE_WIDTH,
+  MODE_TITLE_X,
+  MODE_TITLE_Y,
+  pagingStyle,
+  withHitPage,
+} from './menus.ts';
 import {
   DEVICES_WORD, KEY_WORD_Y as DEVICES_Y, SIGNAL_AT, STARTUP_LINES, STARTUP_TAGS, STARTUP_TITLE_WORD, STARTUP_TITLE_Y,
   withOneActivityScreensRebuilt,
@@ -561,16 +572,20 @@ export function buildOneActivityScreens(
 
   // The texts, all laid out now, against the fonts as they are: nothing below changes a glyph.
   // The activity's name as its screens and its menu row draw it, one text for all of them: the name where "Starting"
-  // and it fit the start up screen, `oneStartTitle`, and it fits the working screen's title from the title's place to
-  // the screen's edge, and otherwise the longest start of it that fits both with `..` after it. One text, since a
-  // reader names an activity by the text its menu row and its own screens agree on, `activityNames`.
+  // and it fit the start up screen, `oneStartTitle`, it fits the working screen's title, `MODE_TITLE_WIDTH` from the
+  // title's place, where the strip along the top begins, and it fits a line of its menu row, `MENU_LABEL_WIDTH` in the
+  // menu's row font, `activityRowFont`; and otherwise the longest start of it that fits all three with `..` after it.
+  // One text, since a reader names an activity by the text its menu row and its own screens agree on, `activityNames`.
   const tooWide = oneStartTitleRefusal(c, label, choices);
   if (tooWide !== undefined) throw new ComposeError(tooWide);
-  const titleRoom = SCREEN_WIDTH - MODE_TITLE_X;
-  const titleFits = (text: string): boolean => width(fonts.title, spelled(fonts.title, text)) <= titleRoom;
-  const bothFit = (text: string): boolean => oneStartTitle(c, text, choices).name === text && titleFits(text);
-  const drawnName = bothFit(label) ? label : longestCut(label, bothFit);
-  if (drawnName === undefined) throw new ComposeError(`no start of '${label}' fits the working screen's title of ${titleRoom} pixels`);
+  const titleFits = (text: string): boolean => width(fonts.title, spelled(fonts.title, text)) <= MODE_TITLE_WIDTH;
+  const rowFont = activityRowFont(c);
+  const rowFits = (text: string): boolean => width(rowFont, spelled(rowFont, text)) <= MENU_LABEL_WIDTH;
+  const allFit = (text: string): boolean => oneStartTitle(c, text, choices).name === text && titleFits(text) && rowFits(text);
+  const drawnName = allFit(label) ? label : longestCut(label, allFit);
+  if (drawnName === undefined) {
+    throw new ComposeError(`no start of '${label}' fits the working screen's title of ${MODE_TITLE_WIDTH} pixels and a menu row of ${MENU_LABEL_WIDTH}`);
+  }
   const started = oneStartTitle(c, drawnName, choices);
   const startTitle = spelled(fonts.startTitle, started.title);
   const startTitleWidth = width(fonts.startTitle, startTitle);
@@ -889,6 +904,25 @@ export function activityTitleFont(c: Container): number {
     : drawnTexts(c, first.program).find((one) => one.x === MODE_TITLE_X && one.y === MODE_TITLE_Y);
   if (title === undefined) throw new ComposeError('the activity menu draws no title to take the activity title\'s font from');
   return title.font;
+}
+
+/**
+ * **The font an activity's name is drawn in on its menu row**: the font the activity menu's rows are drawn in, read off
+ * its pages at the row name's place, `MENU_LABEL_X`, and on a menu with no row yet the face every activity row of the
+ * compiles is drawn in, `ACTIVITY_ROW_FACE`, which is the font `withOneActivityMenuRow` then draws the first row in. So
+ * the activity's screens measure its name in the font the row will draw it in.
+ */
+export function activityRowFont(c: Container): number {
+
+  const menu = oneActivityMenu(c);
+  const fonts = new Set<number>();
+  for (const page of (menu === undefined ? undefined : modeRecords(c)?.[menu]?.pages) ?? []) {
+    for (const one of drawnTexts(c, page.program)) if (one.x === MENU_LABEL_X) fonts.add(one.font);
+  }
+  if (fonts.size > 1) throw new ComposeError(`the activity menu draws its rows in ${fonts.size} fonts, not one`);
+
+  return [...fonts][0] ?? fontOfFace(c, ACTIVITY_ROW_FACE);
+
 }
 
 /**

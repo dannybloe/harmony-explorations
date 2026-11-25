@@ -318,6 +318,13 @@ test('a name too wide for its place is drawn cut short with two dots and reporte
     const c = parse(bytes);
     return screenStrings(c, characterMap(c)).map((one) => one.text);
   };
+  // What a Harmony One draws at a screen's title place, (6, 4): the device page's, the working screen's and the menus'.
+  const titles = (bytes: Uint8Array): string[] => {
+    const c = parse(bytes);
+    return screenStrings(c, characterMap(c))
+      .filter((one) => one.x === 6 && one.y === 4)
+      .map((one) => one.text);
+  };
 
   // The Harmony 650: Television is 71 pixels in the label font, wider than a corner's 59, and a device list's row is one
   // line in one font, so the row draws the longest start of it that fits, `Televis..`, on the idle list and on every
@@ -337,16 +344,20 @@ test('a name too wide for its place is drawn cut short with two dots and reporte
   assert.equal(television.devices[0]!.name, 'Television');
   assert.equal(four.record?.devices[0]?.name, 'Television');
 
-  // The Harmony One: twenty A's are a device's name wider than its device list row and than a line of its help's
-  // questions, and an activity's name wider than its start up screen with "Starting" before it. The activity's name is
-  // drawn as one text on its start up screen, its working screen's title and its menu row, cut where any of them cuts
-  // it, so a reader still finds the activity by the text its screens agree on.
+  // The Harmony One: twenty A's are a device's name wider than its device list row, than its device page's title and
+  // than a line of its help's questions, and an activity's name wider than its start up screen with "Starting" before
+  // it, its working screen's title and its menu row. The device page's title holds 120 pixels from its place, where the
+  // strip along the top begins, so it draws fourteen A's and the dots. The activity's name is drawn as one text on its
+  // start up screen, its working screen's title and its menu row, cut where any of them cuts it, here the menu row's
+  // line of 101 pixels, so a reader still finds the activity by the text its screens agree on.
   const long = 'A'.repeat(20);
   const one = buildFromRecipe(named('one-test', long, long), { builtAt: BUILT_AT });
   assert.equal(one.kind, 'configuration');
   if (one.kind !== 'configuration') return;
-  const activity = 'A'.repeat(16) + '..';
+  const title = 'A'.repeat(14) + '..';
+  const activity = 'A'.repeat(10) + '..';
   assert.deepEqual(one.cutNames, [
+    { owner: 'device', id: 'd1', name: long, place: 'device-page-title', drawn: [title] },
     { owner: 'device', id: 'd1', name: long, place: 'device-list-row', drawn: ['A'.repeat(10) + '..'] },
     { owner: 'activity', id: 'a1', name: long, place: 'start-up-screen', drawn: [`Starting ${activity}`] },
     { owner: 'activity', id: 'a1', name: long, place: 'working-screen-title', drawn: [activity] },
@@ -354,10 +365,28 @@ test('a name too wide for its place is drawn cut short with two dots and reporte
     { owner: 'device', id: 'd1', name: long, place: 'help-question', drawn: ['Is the', 'A'.repeat(18) + '..', 'off?'] },
   ]);
   const oneTexts = drawn(one.bytes);
-  for (const text of ['A'.repeat(10) + '..', `Starting ${activity}`, activity, 'A'.repeat(18) + '..']) {
+  for (const text of [title, 'A'.repeat(10) + '..', `Starting ${activity}`, activity, 'A'.repeat(18) + '..']) {
     assert.ok(oneTexts.includes(text), text);
   }
+  assert.ok(!oneTexts.includes(long), 'no place draws the twenty A\'s whole');
+  assert.ok(titles(one.bytes).includes(title), 'the device page\'s title draws them cut short');
   assert.deepEqual(one.record?.activities.map((each) => each.name).slice(0, 1), [long]);
+
+  // The Harmony One's control: thirteen A's fit the device page's title, 120 pixels, and the activity's start up screen
+  // and working screen's title, and are wider than a menu row's line of 101. So the device's title draws them whole
+  // and only its device list row is reported, and the activity is cut by its menu row alone, which cuts the one text
+  // its screens draw too.
+  const middle = 'A'.repeat(13);
+  const row = buildFromRecipe(named('one-test', middle, middle), { builtAt: BUILT_AT });
+  assert.equal(row.kind, 'configuration');
+  if (row.kind !== 'configuration') return;
+  assert.deepEqual(row.cutNames, [
+    { owner: 'device', id: 'd1', name: middle, place: 'device-list-row', drawn: ['A'.repeat(10) + '..'] },
+    { owner: 'activity', id: 'a1', name: middle, place: 'start-up-screen', drawn: [`Starting ${activity}`] },
+    { owner: 'activity', id: 'a1', name: middle, place: 'working-screen-title', drawn: [activity] },
+    { owner: 'activity', id: 'a1', name: middle, place: 'activity-menu-row', drawn: [activity] },
+  ]);
+  assert.ok(titles(row.bytes).includes(middle), 'the device page\'s title draws the thirteen A\'s whole');
 
   // The control: a name that fits every place is drawn whole and reported nowhere, on the reference itself.
   const fits = buildFromRecipe(recipe.open(reference('h650-test')), { builtAt: BUILT_AT });

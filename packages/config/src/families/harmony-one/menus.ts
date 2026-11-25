@@ -53,6 +53,24 @@ export const MODE_TITLE_X = 0x06;
 export const MODE_TITLE_Y = 0x04;
 
 /**
+ * **The widest a mode's title is drawn from `MODE_TITLE_X`, in pixels of its font**: 120, the widest title Logitech's
+ * compiles draw there. Measured on the eighteen English Harmony One compiles in the lab, every text their screen
+ * programs draw at the title's place, the device pages', the activities' and the menus' alike: the widest is
+ * `Pioneer Laserdisc Pl..`, 120 pixels, and ten device page titles of six names are cut short with `..` by the
+ * compiler, where the narrowest start one letter longer would have made is 123 pixels (`Panasonic Blu-ray Pla..`,
+ * `Microsoft Media Play..`, `Rosen Aviation 0602-..`, `Samsung Samsung T..`). So the compiler's limit lies between 120
+ * and 122, and the widest drawn is taken, so no title of ours ends further right than one of theirs. The device page
+ * titles are held by `onedevicepages.test.ts`: `devicePageTitle` at this width draws 88 of the 89 as the compiler did,
+ * the eight cut ones among them.
+ *
+ * Why there is a limit at all: the strip along the top draws the sending mark, a picture 22 pixels wide, at x 128 and
+ * the battery gauge at x 153 on the title's rows, `clockheader.ts`, so a title ending past x 126 runs into them. The
+ * same place on every screen the chrome titles, a device's own pages and an activity's working screen alike, which
+ * is why it is here and not with either.
+ */
+export const MODE_TITLE_WIDTH = 120;
+
+/**
  * The fonts, as base slot 7 indices: a device page's rows in font 9 and a menu's in font 7, as the
  * corpus draws them. A composed device page's title is a choice, `OneChoices.deviceTitleFont`.
  */
@@ -62,6 +80,20 @@ export const MENU_ROW_FONT = 7;
 
 /** A menu row's label is left aligned at this x; the third row's label and background y. */
 export const MENU_LABEL_X = 0x3f;
+
+/**
+ * **The widest a line of a name is drawn on a menu row, in pixels of the row font**, the name starting at
+ * `MENU_LABEL_X` on the row picture 164 pixels wide from x 6. Measured on the device lists, section 424: all 659 rows
+ * of the eighteen English compiles' 99 lists, 37 distinct names, are their names broken by `wrapLines` at any width
+ * from 101 to 103, 101 being the widest line drawn ("JVC AV Receiver") and 104 the narrowest a next piece would have
+ * made. The band is set by three names in two compiles; the other names wrap alike over a wider band. Three lines on
+ * one row, `harvest_one_families_1`'s "Samsung Samsung Test Device 3".
+ *
+ * **The activity menu's row is the same row**, the same picture with its name at the same place, and draws one line:
+ * none of the 63 activity rows of those compiles is wider than 88 pixels or cut, so they say nothing about where the
+ * line ends, and the device lists' measured line is taken for it.
+ */
+export const MENU_LABEL_WIDTH = 101;
 
 export const MENU_ROW3_LABEL_Y = 0xa5;
 

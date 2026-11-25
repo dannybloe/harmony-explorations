@@ -74,13 +74,12 @@ import { TOUCH_AREA_LENGTH, touchPages } from '../../container/tables.ts';
 import { characterMap, decode } from '../../screens/text.ts';
 import { SCREEN_ROW_PITCH } from '../../inventory/touch.ts';
 import type { WithChoices } from '../family.ts';
-import { oneActivityMenu } from './activityscreen.ts';
+import { activityRowFont, oneActivityMenu } from './activityscreen.ts';
 import {
-  ACTIVITY_ROW_FACE, ACTIVITY_ROW_SIZE, activityIconOf, activityRowBox, activityRowIcon, colourBehind,
+  ACTIVITY_ROW_SIZE, activityIconOf, activityRowBox, activityRowIcon, colourBehind,
 } from './activitypictures.ts';
 import { ONE_CHOICES, type OneChoices } from './choices.ts';
 import { type HitPart, hitPageAreasOf, hitPageRunOf, oneHitPagesPlace, whole, withOneHitPages } from './hitpages.ts';
-import { fontOfFace } from './labels.ts';
 import { pagingStyle, withHitPage } from './menus.ts';
 import { grownList, withMenuPage } from './menupages.ts';
 import {
@@ -474,7 +473,8 @@ function hitShape(areas: readonly { x: number; width: number; y: number; height:
 /**
  * **The name an activity's menu row draws**: the name as the activity's screens draw it where their composer says,
  * `activityRowName`, reported as cut where it is a start of the name cut short, decision 54. The Harmony One's row
- * draws it as it is given, since a row is drawn from its place to the screen's edge and nothing of ours measures it.
+ * draws it as it is given: the activity's screens already cut the one text to a line of the row, `MENU_LABEL_WIDTH`
+ * in the row's font, `activityRowFont`, so a name too wide for the row is cut on its screens too.
  */
 export function oneActivityRowName(name: string, drawnName: string | undefined): string {
 
@@ -548,7 +548,9 @@ export function withOneActivityMenuRow(
     if (style.counterFont !== style.totalFont) throw new ComposeError('the configuration draws its page numbers and its page totals in two fonts, and the menu draws both in one');
     fonts.count = style.counterFont;
   }
-  if (fonts.row === undefined) fonts.row = fontOfFace(start, ACTIVITY_ROW_FACE);
+  // With no row before, the face every activity row of the compiles is drawn in, the font the activity's screens
+  // measured its name in, `activityRowFont`.
+  if (fonts.row === undefined) fonts.row = activityRowFont(start);
   // Our pictures for the row, against the colour the menu's chrome paints behind its rows.
   const chromeAt = screenProgram(start, modeRecords(start)?.[menu]?.pages[0]?.program ?? 0)?.find((one) => one.opcode === SCREEN_CALL)?.targets[0];
   const raster = chromeAt === undefined ? undefined : renderProgram(start, chromeAt)?.raster;

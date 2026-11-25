@@ -32,8 +32,13 @@ import { ONE_CHOICES } from '../../../src/families/harmony-one/choices.ts';
 import { letterOneDonor } from '../../../src/families/harmony-one/look.ts';
 import {
   DEVICE_PAGE_PADS, buildOneDevicePages, checkOneDevicePages, describeOneDevicePages, devicePageSlotRoles,
-  oneDeviceModes, withOneDevicePages,
+  devicePageTitle, oneDeviceModes, titleRole, withOneDevicePages,
 } from '../../../src/families/harmony-one/devicepages.ts';
+import { MODE_TITLE_WIDTH } from '../../../src/families/harmony-one/menus.ts';
+import { devices } from '../../../src/inventory/inventory.ts';
+import { characterMap } from '../../../src/screens/text.ts';
+import { fontSets } from '../../../src/screens/font.ts';
+import { codesFor, textWidth } from '../../../src/shared/spelling.ts';
 import '../../../src/support/resources.node.ts';
 
 /** The first offset two files differ at, or undefined where they are the same. */
@@ -125,6 +130,58 @@ test('harvest_one_families_1\'s mode 73 is a device page by shape that the devic
   const pads = device.pages.reduce((sum, page) => sum + page.length, 0);
   assert.deepEqual([d.spec.devices.length, device.pages.length, pads, built.screens.lists.size, d.structure.size],
                    [1, 44, 263, 4 * 1 + 2 * 44 + 2 * 263 + 3, 15848]);
+});
+
+/**
+ * The title of a device's pages is its name whole where it is no wider than `MODE_TITLE_WIDTH`, 120 pixels, and
+ * otherwise the longest start of it that is with `..` after it, as `devicePageTitle` draws one of ours. Over the 89
+ * device modes the device reader names, every title Logitech's compiler drew is the device's name, as the inventory
+ * reads it with its underscores as spaces, put through `devicePageTitle` in the title's own font, but one: the Rosen
+ * Aviation 0602-2XX-8, whose title font holds no glyph for the part of its name the compiler cut off, so the whole name
+ * cannot be measured in it. The band: the widest title drawn is 120 pixels, and the narrowest start one letter longer
+ * than a cut title would have made is 123, so a limit from 120 to 122 draws the same titles.
+ */
+test('every device page title of the eighteen English compiles is the device\'s name drawn whole up to 120 pixels and cut short with two dots past it, 88 of 89 and the one other unmeasurable in its font',
+     skipUnless(...ENGLISH), () => {
+  let modes = 0;
+  let cut = 0;
+  let widest = 0;
+  let narrowestLonger = Infinity;
+  const unmeasured: string[] = [];
+  for (const name of ENGLISH) {
+    const c = parse(require_(name));
+    const map = characterMap(c);
+    assert.ok(map !== undefined, name);
+    const sets = fontSets(c) ?? [];
+    const d = describeOneDevicePages(c, takeApart(c));
+    const named = devices(c);
+    d.spec.devices.forEach((device, k) => {
+      modes += 1;
+      const mode = d.spec.screen.screens[k]!.mode;
+      const whole = named.find((one) => one.mode === mode)?.name?.replaceAll('_', ' ');
+      assert.ok(whole !== undefined, `${name}: mode ${mode} names no device`);
+      const font = d.spec.screen.fonts[titleRole(device.name)]!;
+      const set = sets[font]!;
+      const width = (text: string): number => textWidth(c, set, codesFor(map, c, set, text, font));
+      widest = Math.max(widest, width(device.name));
+      if (device.name.endsWith('..')) {
+        const start = device.name.slice(0, -2);
+        narrowestLonger = Math.min(narrowestLonger, width(`${whole.slice(0, start.length + 1)}..`));
+      }
+      let drawn: string;
+      try {
+        drawn = devicePageTitle(c, map, whole, font, font).text;
+      } catch {
+        unmeasured.push(`${name}: ${whole}`);
+        return;
+      }
+      assert.equal(drawn, device.name, `${name}: mode ${mode}`);
+      if (drawn !== whole) cut += 1;
+    });
+  }
+  assert.equal(MODE_TITLE_WIDTH, 120);
+  assert.deepEqual([modes, cut, widest, narrowestLonger], [89, 8, 120, 123]);
+  assert.deepEqual(unmeasured, ['harvest_one_families_3: Rosen Aviation 0602-2XX-8']);
 });
 
 test('a blinded input rebuilds the device pages of all eighteen: no byte of them outside the description reaches the build',
