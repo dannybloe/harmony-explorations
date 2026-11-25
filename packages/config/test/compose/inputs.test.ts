@@ -42,6 +42,7 @@ import {
 import {
   commandIndex,
   composeActivity,
+  drivingStated,
   composeDevice,
   composeDeviceInputs,
   deviceStateMachines,
@@ -296,6 +297,56 @@ test('an input selected by its own commands waits the input delay, and a state i
   const sony = inputPlan(made({ inputs: { type: 0, list: [{ name: 'A', commands: ['A'] }, { name: 'B', commands: ['B'] }] } },
     { inputDelay: 0 }));
   assert.deepEqual(lines(sony), { Input: ['-2>0: A/1', '-2>1: B/1'] });
+});
+
+test('a state the document states stands whole in place of the catalogue\'s of its name, no value merged, and one the catalogue lacks is planned as stated', () => {
+
+  // The catalogue's television: TV reaches its aerial through a state of two values, HDMI 1 sends its own command.
+  const catalogue = made({
+    inputs: { type: 0, list: [
+      { name: 'TV', commands: [{ set: 'Screen', to: 'Tuner' }] },
+      { name: 'HDMI 1', commands: ['InputHdmi1'] },
+    ] },
+    states: { Screen: { values: [
+      { name: 'Tuner', select: [{ setType: 1, commands: ['InputTv'] }] },
+      { name: 'Game', select: [{ setType: 2, commands: ['InputGame'] }] },
+    ] } },
+  });
+
+  // The document's Screen: three values, each set only where it changes, none of them the catalogue's Game.
+  const screen = {
+    values: [
+      { name: 'Tuner', select: [{ setType: 2, steps: [{ kind: 'send' as const, command: 'InputTv' }, { kind: 'wait' as const, ms: 2000 }] }] },
+      { name: 'Box', select: [{ setType: 2, steps: [{ kind: 'send' as const, command: 'InputHdmi1' }] }] },
+      { name: 'Apps', select: [{ setType: 2, steps: [{ kind: 'send' as const, command: 'Home' }] }] },
+    ],
+  };
+  const stated = inputPlan(drivingStated(catalogue, { states: { Screen: screen } }));
+
+  assert.deepEqual(lines(stated), {
+    Screen: ['-3>0: InputTv/1 wait 20', '-3>1: InputHdmi1/1', '-3>2: Home/1'],
+    Input: ['-2>0: Screen=0', '-2>1: InputHdmi1/10'],
+  });
+
+  // The control: the catalogue's own plan, which the statement replaced whole.
+  assert.deepEqual(lines(inputPlan(catalogue)).Screen, ['-2>0: InputTv/1', '-3>1: InputGame/1']);
+
+  // A state the catalogue lacks, reached through the document's inputs, is planned as the document states it.
+  const picture = { values: [{ name: 'Aerial', select: [{ setType: 2, steps: [{ kind: 'send' as const, command: 'InputTv' }] }] }, { name: 'Box' }] };
+  const lacking = inputPlan(drivingStated(made({ inputs: { type: 0, list: [{ name: 'A', commands: ['A'] }] } }), {
+    inputs: { list: [{ name: 'TV', commands: [{ kind: 'state', state: 'Picture', value: 'Aerial' }] }, { name: 'B', commands: [{ kind: 'send', command: 'B' }] }] },
+    states: { Picture: picture },
+  }));
+
+  assert.deepEqual(lines(lacking), {
+    Picture: ['-3>0: InputTv/1'],
+    Input: ['-2>0: Picture=0', '-2>1: B/10'],
+  });
+
+  // An input setting a value the stated state does not offer is refused, as one the catalogue does not declare is.
+  assert.throws(() => inputPlan(drivingStated(catalogue, { states: { Screen: { values: [{ name: 'Box' }] } } })),
+    /sets Screen to Tuner, which the device does not declare/);
+
 });
 
 test('stepping goes forward from every value to every other, as many steps as it takes, and wraps', () => {

@@ -224,9 +224,10 @@ export function composeSetupParts(
     if (wanted.screen !== undefined && labelOf(wanted.name) !== undefined) {
       notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s screen`, 35);
     }
-    // And a person's power and inputs, R14 and R15, which are composed with the device: a donor's keeps the donor's.
+    // And a person's power, inputs and states, R14 and R15, which are composed with the device: a donor's keeps the
+    // donor's.
     if (statedDrivingOf(wanted) !== undefined && labelOf(wanted.name) !== undefined) {
-      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s power or inputs`, wanted.power === undefined ? 15 : 14);
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s power, inputs or states`, wanted.power === undefined ? 15 : 14);
     }
   }
 
@@ -272,7 +273,7 @@ export function composeSetupParts(
       // Its own screen as the person stated it, R35, each entry a command of its own: one of another device's is
       // refused before anything is built, `VERSION_TWO`.
       const screen = one.screen?.map((entry) => ({ command: entry.command, ...(entry.label === undefined ? {} : { label: entry.label }) }));
-      // How the person states it is switched and moved between its inputs, R14 and R15, over the catalogue's.
+      // How the person states it is switched and moved between its inputs and states, R14 and R15, over the catalogue's.
       const stated = statedDrivingOf(one);
       return {
         manufacturer,
@@ -802,24 +803,26 @@ function microsecondsOf(ms: number): number | undefined {
 }
 
 /**
- * **A person's power and inputs for a device**, R14 and R15, as the composer of a catalogue device takes them,
- * `StatedDriving`: the document's `power` but for `alwaysOn`, which is no member of the catalogue's, and its `inputs`.
- * Undefined where it states neither. Read by the build of a family that states it builds them, `buildsStatedPower` and
- * `buildsStatedInputs`; every other build refuses a document stating them first, `VERSION_TWO`.
+ * **A person's power, inputs and states for a device**, R14 and R15, as the composer of a catalogue device takes them,
+ * `StatedDriving`: the document's `power` but for `alwaysOn`, which is no member of the catalogue's, its `inputs` and
+ * its `states`. Undefined where it states none of them. Read by the build of a family that states it builds them,
+ * `buildsStatedPower` and `buildsStatedInputs`, the states with the inputs, since the one input plan composes both;
+ * every other build refuses a document stating them first, `VERSION_TWO`.
  *
  * @privateRemarks
- * R14; R15.
+ * R14; R15; decision 55.
  */
 export function statedDrivingOf(device: RecipeDevice): StatedDriving | undefined {
 
   const { alwaysOn: _alwaysOn, ...power } = device.power ?? {};
   const hasPower = Object.keys(power).length > 0;
 
-  if (!hasPower && device.inputs === undefined) return undefined;
+  if (!hasPower && device.inputs === undefined && device.states === undefined) return undefined;
 
   return {
     ...(hasPower ? { power } : {}),
     ...(device.inputs === undefined ? {} : { inputs: device.inputs }),
+    ...(device.states === undefined ? {} : { states: device.states }),
   };
 
 }

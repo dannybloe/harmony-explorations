@@ -59,7 +59,16 @@
  */
 import { BENCH_MODELS } from '@freeharmony-sdk/base/requirements';
 
-import type { DeviceChannelTuning, DeviceInput, DeviceInputs, DeviceTiming, DriveStep } from '../catalogue/driving.ts';
+import type {
+  DeviceChannelTuning,
+  DeviceInput,
+  DeviceInputs,
+  DeviceState,
+  DeviceStateSelect,
+  DeviceStateValue,
+  DeviceTiming,
+  DriveStep,
+} from '../catalogue/driving.ts';
 import type { ArchiveProtocol } from '../catalogue/archive.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
@@ -83,7 +92,7 @@ import { ResourceError } from '../support/resources.ts';
 import { activityNameRefusal, deviceNameRefusal, nameNotDrawnMessage } from '../shared/core.ts';
 import { colourChannels } from '../support/colour.ts';
 import {
-  changesChannels, favouritesShownBy, inputsOver, isLanguageCode, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, unbuiltFields, type BuildRefusal,
+  changesChannels, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, unbuiltFields, type BuildRefusal,
   type LeftOutReason, SCREEN_COLOUR_KEYS, screenEntryLookRefusal,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
   type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
@@ -192,8 +201,9 @@ export interface Change {
  * list grows with the libraries, and a new code arrives with a new version, never silently.
  */
 export const PROBLEM_CODES = [
-  // The document names something it does not hold, or its definition does not.
-  'unknown-device', 'unknown-command', 'unknown-input', 'unknown-key', 'unknown-sequence',
+  // The document names something it does not hold, or its definition does not: a state's value among them, which an
+  // input or a step sets and no state of the device offers.
+  'unknown-device', 'unknown-command', 'unknown-input', 'unknown-key', 'unknown-sequence', 'unknown-state',
   // A device with no definition carried, so nothing can be built for it without a source.
   'no-definition',
   // Two things a remote lists side by side under one name, or a name its screen cannot draw; and the note that names
@@ -327,6 +337,16 @@ export interface DeviceChanges {
    * R15.
    */
   readonly inputs?: MemberChanges<DeviceInputs> | 'default';
+  /**
+   * The states it keeps, which an input or a step sets, by state name, each in the catalogue's own shape,
+   * `DeviceState`, and **each stated whole**: a state given stands in place of the definition's state of that name,
+   * `'default'` on one gives the definition's back, and `'default'` for the whole gives every one back. Each step names
+   * a command of the device.
+   *
+   * @privateRemarks
+   * R15; decision 55.
+   */
+  readonly states?: MemberChanges<Readonly<Record<string, DeviceState>>> | 'default';
   /**
    * The delays and the repeat counts, in the catalogue's own member names, `DeviceTiming`.
    *
@@ -1624,13 +1644,50 @@ const sequencePlace = (activity: RecipeActivity, sequence: RecipeSequence, step?
   : step === undefined ? { kind: 'sequence', sequence: sequence.id } : { kind: 'sequence-step', sequence: sequence.id, step });
 
 /**
- * The lists of steps a device's power, channel tuning and inputs state, each by its name for a sentence: the steps an
- * input is reached by are named by the input. A list of inputs that is not one, as a caller may pass before the reader
- * has held it to its shape, names no steps here and is refused by the reader.
+ * The lists of steps one state states, each by its name for a sentence: `state Picture next`, and the steps a value is
+ * reached by named by the value, with the way's number where the value is reached more than one way. A state that is
+ * not one, as a caller may pass before the reader has held it to its shape, names no steps here.
+ */
+function stateListsOf(name: string, state: unknown): [string, readonly DriveStep[] | undefined][] {
+
+  if (state === null || typeof state !== 'object') return [];
+
+  // An object a caller passed, read for the members a sentence and a step need; the reader holds the rest.
+  const one = state as Partial<DeviceState>;
+  const values: readonly unknown[] = Array.isArray(one.values) ? one.values : [];
+  const reached = values.flatMap((entry): [string, readonly DriveStep[] | undefined][] => {
+    if (entry === null || typeof entry !== 'object') return [];
+
+    const value = entry as Partial<DeviceStateValue>;
+    const ways: readonly unknown[] = Array.isArray(value.select) ? value.select : [];
+
+    return ways.flatMap((way, w): [string, readonly DriveStep[] | undefined][] => {
+      if (way === null || typeof way !== 'object') return [];
+
+      const which = ways.length > 1 ? `, way ${w + 1}` : '';
+
+      return [[`state ${name} value ${String(value.name)}${which}`, (way as Partial<DeviceStateSelect>).steps]];
+    });
+  });
+
+  return [
+    ...(['next', 'previous', 'start', 'finish'] as const)
+      .map((member): [string, readonly DriveStep[] | undefined] => [`state ${name} ${member}`, one[member]]),
+    ...reached,
+  ];
+
+}
+
+/**
+ * The lists of steps a device's power, channel tuning, inputs and states state, each by its name for a sentence: the
+ * steps an input is reached by are named by the input, a state's as `stateListsOf` names them. A list of inputs that is
+ * not one, as a caller may pass before the reader has held it to its shape, names no steps here and is refused by the
+ * reader.
  */
 function driveListsOf(device: RecipeDevice): [string, readonly DriveStep[] | undefined][] {
 
   const listed: readonly unknown[] = Array.isArray(device.inputs?.list) ? device.inputs.list : [];
+  const states: object = device.states !== null && typeof device.states === 'object' ? device.states : {};
   const reached = listed.flatMap((one): [string, readonly DriveStep[] | undefined][] => {
     if (one === null || typeof one !== 'object') return [];
 
@@ -1647,6 +1704,7 @@ function driveListsOf(device: RecipeDevice): [string, readonly DriveStep[] | und
     ...(['next', 'previous', 'start', 'finish'] as const)
       .map((member): [string, readonly DriveStep[] | undefined] => [`inputs ${member}`, device.inputs?.[member]]),
     ...reached,
+    ...Object.entries(states).flatMap(([name, state]) => stateListsOf(name, state)),
   ];
 
 }
@@ -2441,10 +2499,10 @@ export function refreshDevice(document: Recipe, device: DeviceId, carried: Carri
 /**
  * Change a device, member by member: its name, which follows the device everywhere the document names it, since
  * underneath the recipe names a device by its name, and that is the toolkit keeping the whole consistent and not an
- * effect to report; whether it stays on between activities and its device key; and its power, timing, inputs and
- * channel tuning, each a person's member standing over the catalogue's, `DeviceChanges`. **This writes the document**:
- * whether the model's build reads a stated timing, power, inputs or tuning is what `check` lists, so a person's choice
- * is kept while the build for their model catches up.
+ * effect to report; whether it stays on between activities and its device key; and its power, timing, inputs, states
+ * and channel tuning, each a person's member standing over the catalogue's, a state whole, `DeviceChanges`. **This
+ * writes the document**: whether the model's build reads a stated timing, power, inputs, states or tuning is what
+ * `check` lists, so a person's choice is kept while the build for their model catches up.
  *
  * **Its inputs** are kept apart from its definition, so a definition fetched again replaces none of them. A step of
  * them names a command of the device, as a step of its power does. Every activity the change leaves switching the
@@ -2455,7 +2513,7 @@ export function refreshDevice(document: Recipe, device: DeviceId, carried: Carri
  * `properties.family`.
  *
  * @privateRemarks
- * R12; R14; R15; R16 and R17; R18.
+ * R12; R14; R15; R16 and R17; R18; decision 55.
  */
 export function setDevice(document: Recipe, device: DeviceId, changes: DeviceChanges): Change {
   changeable(document);
@@ -2483,7 +2541,7 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
     }
   }
   // Rebuilt member by member, so a field given back to its default leaves nothing behind.
-  const rest = without(now, 'name', 'poweredOnBetweenActivities', 'key', 'timing', 'inputs', 'power', 'channelTuning');
+  const rest = without(now, 'name', 'poweredOnBetweenActivities', 'key', 'timing', 'inputs', 'states', 'power', 'channelTuning');
   const kept = changes.keptOnBetweenActivities ?? now.poweredOnBetweenActivities === true;
   const key = changes.deviceKey === undefined ? now.key : changes.deviceKey === 'none' ? undefined : changes.deviceKey;
   const changed: RecipeDevice = {
@@ -2492,11 +2550,12 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
     ...stated('key', key),
     ...stated('timing', members(now.timing, changes.timing, place, `${name}'s timing`)),
     ...stated('inputs', members(now.inputs, changes.inputs, place, `${name}'s inputs`)),
+    ...stated('states', members(now.states, changes.states, place, `${name}'s states`)),
     ...stated('power', members(now.power, changes.power, place, `${name}'s power`)),
     ...stated('channelTuning', members(now.channelTuning, changes.channelTuning, place, `${name}'s channel tuning`)),
   };
-  // A step of its power or its channel tuning that this change writes names a command of the device, held to its
-  // commands as every other change holds a command; a list the change leaves as it was is not judged again, so a
+  // A step of its power, channel tuning, inputs or states that this change writes names a command of the device, held
+  // to its commands as every other change holds a command; a list the change leaves as it was is not judged again, so a
   // document that holds an unknown one can still have its other members changed, and `check` lists that one.
   const before = new Map(driveListsOf(now).map(([list, steps]) => [list, JSON.stringify(steps)]));
   for (const [list, steps] of driveListsOf(changed)) {
@@ -2612,7 +2671,8 @@ const sendsCommand = (step: object, device: string, command: string): boolean =>
   sendsTo(step, device) && 'command' in step && (step as { command: unknown }).command === command;
 
 /**
- * A device's own lists of steps, its power, channel tuning and inputs, without the steps that send or hold `command`.
+ * A device's own lists of steps, its power, channel tuning, inputs and states, without the steps that send or hold
+ * `command`.
  * **A list left empty stays**, as a person's list of none, since what it says, that nothing is sent there, is now true;
  * leaving it out would hand the list back to the definition, whose steps may send the very command taken away.
  */
@@ -2643,12 +2703,26 @@ function withoutCommandSteps(device: RecipeDevice, command: string): RecipeDevic
     ...stated('start', drop(device.inputs.start)),
     ...stated('finish', drop(device.inputs.finish)),
   };
+  // Each state stays whole, as it is stated, with the command taken out of every list of it.
+  const states = device.states === undefined ? undefined : Object.fromEntries(Object.entries(device.states)
+    .map(([name, state]): [string, DeviceState] => [name, {
+      ...state,
+      values: state.values.map((value) => ({
+        ...value,
+        ...stated('select', value.select?.map((way) => ({ ...way, steps: drop(way.steps)! }))),
+      })),
+      ...stated('next', drop(state.next)),
+      ...stated('previous', drop(state.previous)),
+      ...stated('start', drop(state.start)),
+      ...stated('finish', drop(state.finish)),
+    }]));
 
   return {
     ...device,
     ...stated('power', power),
     ...stated('channelTuning', channelTuning),
     ...stated('inputs', inputs),
+    ...stated('states', states),
   };
 
 }
@@ -2675,10 +2749,11 @@ function definitionRecord(device: RecipeDevice, archive?: CatalogueSource): unkn
 
 /**
  * **The lists of a device's definition that still send or hold `command`**, by the words `driveListsOf` names them,
- * `power on` or `input HDMI 1`: its power, channel tuning and inputs as the catalogue states them, each list counted
- * only where the person states none over it, since a list the person states is theirs and the definition's is then not
- * sent. The definition is left as it came, so a command taken away that one of these lists sends is still in it: the
- * one derivation `setDeviceCommand` reports such a list from and `check` lists it by, so the two cannot disagree.
+ * `power on` or `input HDMI 1`: its power, channel tuning, inputs and states as the catalogue states them, each list
+ * counted only where the person states none over it, a state's only where the person states none of its name, since
+ * a list the person states is theirs and the definition's is then not sent. The definition is left as it came, so a
+ * command taken away that one of these lists sends is still in it: the one derivation `setDeviceCommand` reports such a
+ * list from and `check` lists it by, so the two cannot disagree.
  * None where nothing says what the definition holds, or its record states no driving the catalogue reads.
  */
 function definitionListsSending(
@@ -2701,9 +2776,13 @@ function definitionListsSending(
   const theirs = new Set(driveListsOf(device)
     .filter((one) => one[1] !== undefined)
     .map((one) => one[0]));
-  // A person's input list is stated whole, so with one stated no input of the definition's is reached at all.
+  // A person's input list is stated whole, so with one stated no input of the definition's is reached at all; and a
+  // state is stated whole, so the definition's state of a name the person states is not sent at all.
+  const ownStates = [...(driving.states ?? new Map<string, DeviceState>())]
+    .filter(([name]) => device.states?.[name] === undefined);
   const definition: RecipeDevice = {
-    ...device,
+    ...without(device, 'states'),
+    ...(ownStates.length === 0 ? {} : { states: Object.fromEntries(ownStates) }),
     ...(driving.power === undefined ? {} : { power: driving.power }),
     ...(driving.channelTuning === undefined ? {} : { channelTuning: driving.channelTuning }),
     ...(driving.inputs === undefined ? {} : {
@@ -4240,6 +4319,65 @@ function recordProblem(
 }
 
 /**
+ * **The state steps a device's inputs and states take that set a state no state of the device offers**, each as the
+ * sentence `check` says it: the device's inputs and states as a build drives them, the person's over its
+ * definition's, `inputsOver` and `statesOver`, the definition read from the carried record or `archive`. A step is
+ * judged where the person wrote it, in an input list, an inputs' list or a state the document states, or where it sets
+ * a state the document states, since a state stated whole may offer fewer values than the definition's steps set; a
+ * step the definition alone states and that sets the definition's own state is the catalogue's and is not judged here.
+ * A state no state of the device names is said only where the definition is known, since otherwise it may be the
+ * definition's. None where the device states neither inputs nor states.
+ *
+ * @privateRemarks
+ * R15; decision 55.
+ */
+function unknownStateSteps(device: RecipeDevice, archive?: CatalogueSource): string[] {
+
+  if (device.inputs === undefined && device.states === undefined) return [];
+
+  const record = definitionRecord(device, archive);
+  let driving: ReturnType<typeof deviceDriving> | undefined;
+  try {
+    driving = record === undefined ? undefined : deviceDriving(record);
+  } catch {
+    driving = undefined;
+  }
+
+  const states = statesOver(driving?.states, device.states) ?? new Map<string, DeviceState>();
+  const inputs = inputsOver(driving?.inputs, device.inputs) ?? {};
+  const ownInputs = new Set(Object.keys(device.inputs ?? {}));
+  const ownStates = new Set(Object.keys(device.states ?? {}));
+
+  // Every list of steps with whose it is: the person's where they state the member or the state it belongs to.
+  const lists: { readonly name: string; readonly steps: readonly DriveStep[]; readonly own: boolean }[] = [
+    ...(inputs.list ?? []).map((one) => ({ name: `input ${one.name}`, steps: one.commands ?? [], own: ownInputs.has('list') })),
+    ...(['next', 'previous', 'start', 'finish'] as const)
+      .map((member) => ({ name: `inputs ${member}`, steps: inputs[member] ?? [], own: ownInputs.has(member) })),
+    ...[...states].flatMap(([name, state]) => stateListsOf(name, state)
+      .map(([list, steps]) => ({ name: list, steps: steps ?? [], own: ownStates.has(name) }))),
+  ];
+
+  const out: string[] = [];
+  for (const list of lists) {
+    for (const step of list.steps) {
+      if (step.kind !== 'state' || !(list.own || ownStates.has(step.state))) continue;
+
+      const state = states.get(step.state);
+      if (state === undefined) {
+        if (driving !== undefined) {
+          out.push(`${device.name}'s ${list.name} sets ${step.state} to ${step.value}, and ${device.name} keeps no state ${step.state}`);
+        }
+      } else if (!state.values.some((value) => value.name === step.value)) {
+        out.push(`${device.name}'s ${list.name} sets ${step.state} to ${step.value}, which no value of its state ${step.state} is`);
+      }
+    }
+  }
+
+  return out;
+
+}
+
+/**
  * Every problem of a document as a list, without building it. Empty is a document a build takes; a build and a
  * sync refuse while the list holds an error, and say the same problems. Each problem is a sentence a person reads,
  * with the place it concerns.
@@ -4255,6 +4393,10 @@ function recordProblem(
  * a step of a sequence or at a start or an end, a step of a device's power or channel tuning, and a tuning of one
  * command, each naming a command its device does not have, is a problem at its place. Where nothing says which
  * commands a device has, nothing is said of them: the device's own note says it carries no definition.
+ *
+ * **Held to each device's states**, where the document states its inputs or states: a step of an input or of a state
+ * that sets a value no state of the device offers, the person's states standing whole over the definition's, is
+ * `unknown-state` at the device, `unknownStateSteps`.
  *
  * **Held to the model's capabilities** as the changes are: a key word another model has and this one lacks, an opening
  * screen the model does not have, and a device key on a model without device keys, each not on this model. A field of
@@ -4278,7 +4420,7 @@ function recordProblem(
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * @privateRemarks
- * decision 43; decisions 48 and 52; R78.
+ * decision 43; decisions 48 and 52; decision 55; R78.
  */
 export function check(document: Recipe, sources?: CheckSources): Problem[] {
   opened(document);
@@ -4627,6 +4769,14 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
       } else if (one.code === undefined && commandsOf(device.name)?.has(name) === false) {
         say('error', 'unknown-command', place, `${device.name}'s ${name} is tuned, and ${device.name} has no command of that name`);
       }
+    }
+  }
+
+  // A step of a device's inputs or states that sets a value no state of the device offers, the person's states standing
+  // whole over the definition's, `unknownStateSteps`: the build refuses such a step where it plans it, `inputPlan`.
+  for (const device of document.devices) {
+    for (const message of unknownStateSteps(device, sources?.archive)) {
+      say('error', 'unknown-state', { kind: 'device', device: device.id! }, message);
     }
   }
 

@@ -37,7 +37,7 @@
  */
 import { ArchiveError } from '../catalogue/archive.ts';
 import type { CatalogueCommand, CatalogueDevice, CatalogueSource } from '../catalogue/catalogue.ts';
-import type { DeviceDriving, DeviceInputs } from '../catalogue/driving.ts';
+import type { DeviceDriving, DeviceInputs, DeviceState } from '../catalogue/driving.ts';
 import { type Container, parse } from '../container/gspm.ts';
 import type { DelayDefaults } from '../families/family.ts';
 import { choicesOf, familyOf, sendsOf } from '../families/registry.ts';
@@ -48,7 +48,7 @@ import { type ComposeDevice, deviceRecords } from '../shared/devices.ts';
 import { commandRecordRefusal, type ComposeLearned } from '../shared/infrared.ts';
 import type { Pulse } from '../infrared/irframe.ts';
 import {
-  CODE_FROM_A_CONFIGURATION, inputsOver, powerOver, pulsesOfRun, type RecipeDevice, type RecipeDevicePower,
+  CODE_FROM_A_CONFIGURATION, inputsOver, powerOver, statesOver, pulsesOfRun, type RecipeDevice, type RecipeDevicePower,
 } from '../recipe/recipe.ts';
 import {
   archiveProtocolsByName, catalogueCode, catalogueCommandBlocks, cataloguePressRepeats, catalogueToggledCode,
@@ -124,9 +124,9 @@ export interface CatalogueDeviceRequest {
    */
   readonly screen?: readonly { readonly command: string; readonly label?: string }[];
   /**
-   * **How a person states the device is switched and moved between its inputs**, each member over the catalogue's,
-   * `StatedDriving`: the power variable and the input variable are composed from the two together as from the
-   * catalogue's alone, a device with no power among them.
+   * **How a person states the device is switched and moved between its inputs and states**, over the catalogue's,
+   * `StatedDriving`: the power variable, the input variable and the state variables are composed from the two together
+   * as from the catalogue's alone, a device with no power among them.
    *
    * @privateRemarks
    * R14; R15.
@@ -135,35 +135,52 @@ export interface CatalogueDeviceRequest {
 }
 
 /**
- * **A person's power and inputs for a catalogue device**, the document's `RecipeDevice.power` and `RecipeDevice.inputs`,
- * which stand over the catalogue's member by member, `powerOver` and `inputsOver`, wherever the composer reads the
- * device's driving: its power steps, its input plan and the judgement of its power before a build. Generic: every
- * family that composes catalogue devices through this module reads the device's driving here.
+ * **A person's power, inputs and states for a catalogue device**, the document's `RecipeDevice.power`,
+ * `RecipeDevice.inputs` and `RecipeDevice.states`, which stand over the catalogue's, power and inputs member by member,
+ * `powerOver` and `inputsOver`, and each state whole, `statesOver`, wherever the composer reads the device's driving:
+ * its power steps, its input plan with the states it sets and the judgement of its power before a build. Generic:
+ * every family that composes catalogue devices through this module reads the device's driving here.
  *
  * @privateRemarks
- * R14; R15.
+ * R14; R15; decision 55.
  */
 export interface StatedDriving {
   readonly power?: RecipeDevicePower;
   readonly inputs?: Partial<DeviceInputs>;
+  /**
+   * The states the document states, each whole in place of the catalogue's state of that name, `statesOver`.
+   *
+   * @privateRemarks
+   * R15; decision 55.
+   */
+  readonly states?: Readonly<Record<string, DeviceState>>;
 }
 
 /**
- * The catalogue's driving of a device with a person's power and inputs over it, `StatedDriving`: the one reading of the
- * two together, which a takeover asks too when it judges what to state.
+ * The catalogue's driving of a device with a person's power, inputs and states over it, `StatedDriving`: the one
+ * reading of the three together, which a takeover asks too when it judges what to state.
  */
 export function drivingStated(driving: DeviceDriving, stated: StatedDriving | undefined): DeviceDriving {
 
-  if (stated === undefined || (stated.power === undefined && stated.inputs === undefined)) return driving;
+  const nothing = stated === undefined
+    || (stated.power === undefined && stated.inputs === undefined && stated.states === undefined);
+  if (nothing) return driving;
 
   const power = stated.power === undefined ? driving.power : powerOver(driving.power, stated.power);
   const inputs = stated.inputs === undefined ? driving.inputs : inputsOver(driving.inputs, stated.inputs) as DeviceInputs | undefined;
-  const { power: _power, inputs: _inputs, ...rest } = driving;
+  const states = stated.states === undefined ? driving.states : statesOver(driving.states, stated.states);
+  const {
+    power: _power,
+    inputs: _inputs,
+    states: _states,
+    ...rest
+  } = driving;
 
   return {
     ...rest,
     ...(power === undefined ? {} : { power }),
     ...(inputs === undefined ? {} : { inputs }),
+    ...(states === undefined ? {} : { states }),
   };
 
 }

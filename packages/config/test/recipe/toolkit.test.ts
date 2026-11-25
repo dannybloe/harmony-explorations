@@ -776,6 +776,64 @@ test('a device\'s inputs are the person\'s over the definition\'s, member by mem
   assert.deepEqual(recipe.inputs(bare, 'd1'), ['AV']);
 });
 
+test('a device\'s states are stated whole by name, given back, held to its commands, and a value no state offers is listed by the check where an input or a state sets it', () => {
+
+  const document = small();
+  const screen = {
+    values: [
+      { name: 'Aerial', select: [{ setType: 2, steps: [{ kind: 'send', command: 'VolumeUp' }] }] },
+      { name: 'Box', select: [{ setType: 2, steps: [{ kind: 'send', command: 'InputHdmi1' }] }] },
+    ],
+  } as const;
+  const unknownStates = (d: Recipe): string[] => recipe
+    .check(d)
+    .filter((one) => one.code === 'unknown-state')
+    .map((one) => one.message);
+
+  // Stated whole and given back by name, the whole given back the document before.
+  const stated = recipe.setDevice(document, 'd1', { states: { Screen: screen } });
+  assert.deepEqual(stated.document.devices[0]!.states, { Screen: screen });
+  assert.deepEqual(readRecipe(JSON.parse(JSON.stringify(stated.document))), stated.document);
+  assert.deepEqual(recipe.setDevice(stated.document, 'd1', { states: { Screen: 'default' } }).document, document);
+  assert.deepEqual(recipe.setDevice(stated.document, 'd1', { states: 'default' }).document, document);
+
+  // A step naming a command the device lacks is refused where named, as an input's is.
+  const dance = refused(() => recipe.setDevice(document, 'd1', {
+    states: { Screen: { values: [{ name: 'Aerial', select: [{ setType: 1, steps: [{ kind: 'send', command: 'Dance' }] }] }] } },
+  }));
+  assert.deepEqual(dance, ['unknown', { kind: 'command', device: 'd1', command: 'Dance' }]);
+
+  // An input setting a value the state offers is nothing to list; the control: one it does not offer, and one of a state
+  // the device keeps none of, each listed at the device in words.
+  const onScreen = (value: string, state = 'Screen') => recipe.setDevice(stated.document, 'd1', {
+    inputs: { list: [{ name: 'HDMI 1', commands: [{ kind: 'state', state, value }] }] },
+  }).document;
+  assert.deepEqual(unknownStates(onScreen('Box')), []);
+  assert.deepEqual(unknownStates(onScreen('Game')), [
+    'Television\'s input HDMI 1 sets Screen to Game, which no value of its state Screen is',
+  ]);
+  assert.deepEqual(unknownStates(onScreen('Box', 'Picture')), [
+    'Television\'s input HDMI 1 sets Picture to Box, and Television keeps no state Picture',
+  ]);
+  assert.deepEqual(
+    recipe.check(onScreen('Game')).filter((one) => one.code === 'unknown-state').map((one) => [one.severity, one.place]),
+    [['error', { kind: 'device', device: 'd1' }]],
+  );
+
+  // A state setting another to a value it does not offer is listed too, from the state's own steps.
+  const chained = recipe.setDevice(stated.document, 'd1', {
+    states: { Sound: { values: [{ name: 'Loud', select: [{ setType: 1, steps: [{ kind: 'state', state: 'Screen', value: 'Off' }] }] }] } },
+  }).document;
+  assert.deepEqual(unknownStates(chained), [
+    'Television\'s state Sound value Loud sets Screen to Off, which no value of its state Screen is',
+  ]);
+
+  // A command taken away goes from the steps of a stated state, which stays whole.
+  const away = recipe.setDeviceCommand(stated.document, 'd1', 'VolumeUp', 'removed').document;
+  assert.deepEqual(away.devices[0]!.states?.['Screen']?.values.map((one) => one.select?.[0]?.steps), [[], [{ kind: 'send', command: 'InputHdmi1' }]]);
+
+});
+
 test('a definition fetched again without an input an activity chose reports it missing, as the check lists it, and the same definition reports nothing', () => {
   const document = small();
   const fewer = carried('Made/TV');

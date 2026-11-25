@@ -189,7 +189,7 @@ Uses [`recipe.ProblemCode`](#recipeproblemcode), [`recipe.Place`](#recipeplace).
 
 ```ts
 const PROBLEM_CODES = [
-  'unknown-device', 'unknown-command', 'unknown-input', 'unknown-key', 'unknown-sequence',
+  'unknown-device', 'unknown-command', 'unknown-input', 'unknown-key', 'unknown-sequence', 'unknown-state',
   'no-definition',
   'name-taken', 'name-not-drawable', 'names-not-judged',
   'unknown-icon', 'icons-not-judged',
@@ -420,10 +420,10 @@ function setDevice(document: Recipe, device: DeviceId, changes: DeviceChanges): 
 
 Change a device, member by member: its name, which follows the device everywhere the document names it, since
 underneath the recipe names a device by its name, and that is the toolkit keeping the whole consistent and not an
-effect to report; whether it stays on between activities and its device key; and its power, timing, inputs and
-channel tuning, each a person's member standing over the catalogue's, [`DeviceChanges`](#recipedevicechanges). **This writes the document**:
-whether the model's build reads a stated timing, power, inputs or tuning is what [`check`](#recipecheck) lists, so a person's choice
-is kept while the build for their model catches up.
+effect to report; whether it stays on between activities and its device key; and its power, timing, inputs, states
+and channel tuning, each a person's member standing over the catalogue's, a state whole, [`DeviceChanges`](#recipedevicechanges). **This
+writes the document**: whether the model's build reads a stated timing, power, inputs, states or tuning is what
+[`check`](#recipecheck) lists, so a person's choice is kept while the build for their model catches up.
 
 **Its inputs** are kept apart from its definition, so a definition fetched again replaces none of them. A step of
 them names a command of the device, as a step of its power does. Every activity the change leaves switching the
@@ -654,6 +654,10 @@ archive for a device carrying none, and the commands the document adds. A key's 
 a step of a sequence or at a start or an end, a step of a device's power or channel tuning, and a tuning of one
 command, each naming a command its device does not have, is a problem at its place. Where nothing says which
 commands a device has, nothing is said of them: the device's own note says it carries no definition.
+
+**Held to each device's states**, where the document states its inputs or states: a step of an input or of a state
+that sets a value no state of the device offers, the person's states standing whole over the definition's, is
+`unknown-state` at the device, `unknownStateSteps`.
 
 **Held to the model's capabilities** as the changes are: a key word another model has and this one lacks, an opening
 screen the model does not have, and a device key on a model without device keys, each not on this model. A field of
@@ -983,6 +987,13 @@ interface DeviceChanges {
    * `start`, `finish`, `type` and `canSkip`. Each step names a command of the device.
    */
   readonly inputs?: MemberChanges<DeviceInputs> | 'default';
+  /**
+   * The states it keeps, which an input or a step sets, by state name, each in the catalogue's own shape,
+   * `DeviceState`, and **each stated whole**: a state given stands in place of the definition's state of that name,
+   * `'default'` on one gives the definition's back, and `'default'` for the whole gives every one back. Each step names
+   * a command of the device.
+   */
+  readonly states?: MemberChanges<Readonly<Record<string, DeviceState>>> | 'default';
   /** The delays and the repeat counts, in the catalogue's own member names, `DeviceTiming`. */
   readonly timing?: MemberChanges<DeviceTiming> | 'default';
   /** How a channel number is entered, its steps naming the device's commands by name. */
@@ -998,7 +1009,7 @@ catalogue's statement, **member by member**: a member given is the person's, `'d
 back, and `'default'` for the whole gives every one back. The document keeps only what a person chose,
 so a definition fetched again replaces none of it, [`refreshDevice`](#reciperefreshdevice).
 
-Uses [`recipe.MemberChanges`](#recipememberchanges), [`RecipeDevicePower`](config.md#recipedevicepower), [`DeviceInputs`](config.md#deviceinputs), [`DeviceTiming`](config.md#devicetiming), [`DeviceChannelTuning`](config.md#devicechanneltuning), [`RecipeDeviceKey`](config.md#recipedevicekey).
+Uses [`recipe.MemberChanges`](#recipememberchanges), [`RecipeDevicePower`](config.md#recipedevicepower), [`DeviceInputs`](config.md#deviceinputs), [`DeviceState`](config.md#devicestate), [`DeviceTiming`](config.md#devicetiming), [`DeviceChannelTuning`](config.md#devicechanneltuning), [`RecipeDeviceKey`](config.md#recipedevicekey).
 
 ### `recipe.Favourite`
 

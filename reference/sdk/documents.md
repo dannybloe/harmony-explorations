@@ -117,6 +117,15 @@ interface RecipeDevice {
    */
   readonly inputs?: Partial<DeviceInputs>;
   /**
+   * A statement of the states the device keeps, which an input or a step sets, such as which picture source a
+   * television is on, by state name, each in the catalogue's own shape, `DeviceState`: its values, per value the ways
+   * that reach it, each a set type and its steps, set type 1 sent on every write and 2 only where the device is not on
+   * that value already; and the steps around a change. **Each state stated is stated whole** and stands in place of the
+   * definition's state of that name, with no merge of values between the two; a state left out is the definition's.
+   * Kept apart from `definition` so that fetching the definition again replaces nothing stated here. Version 2.
+   */
+  readonly states?: Readonly<Record<string, DeviceState>>;
+  /**
    * A person's choice of how the device is powered: the catalogue's own members, `DevicePower`, each given
    * standing over the catalogue's, and `alwaysOn`, a device that is never switched off, which the catalogue does not
    * state. Kept on between activities is `poweredOnBetweenActivities`, the field version 1 has. Version 2.
@@ -235,7 +244,7 @@ From [`recipe.Problem`](api/config-recipe.md#recipeproblem).
 <!-- shape:@freeharmony-sdk/config#recipe.PROBLEM_CODES -->
 ```ts
 const PROBLEM_CODES = [
-  'unknown-device', 'unknown-command', 'unknown-input', 'unknown-key', 'unknown-sequence',
+  'unknown-device', 'unknown-command', 'unknown-input', 'unknown-key', 'unknown-sequence', 'unknown-state',
   'no-definition',
   'name-taken', 'name-not-drawable', 'names-not-judged',
   'unknown-icon', 'icons-not-judged',

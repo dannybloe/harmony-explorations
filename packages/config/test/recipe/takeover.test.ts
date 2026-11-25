@@ -78,6 +78,11 @@
  *   takeover finds the record's entry the drawn name is a cut of and gives the activity the whole name and the type the
  *   record states, since the cut is the build's and never the document's. Before, the record was matched by the drawn
  *   name exactly, so such an activity came back under its cut name and with no type.
+ * * **A device's state its chosen entry lacks or moves otherwise**, decision 55, on the Harmony One: our build of the
+ *   test setup with the LG television's picture source moved only on a change, as Logitech's compiles of a Harmony One
+ *   move it, taken over with its own entry chosen, states that state whole and nothing else; with an entry keeping no
+ *   such state, the state is stated with its values by their numbers and the inputs that set it. Built and taken over
+ *   again, the same. **The control**: the setup as it is states no device's states.
  * * **A sequence a person put on a key and on a screen entry of our own build**, on the Harmony 650 and the Harmony One:
  *   built and taken over, both come back as one sequence of the activity's with the same steps, each command by its
  *   name and each pause by its length, run by the key and by the entry, and nothing is left.
@@ -862,6 +867,110 @@ test('an input is named by its place in the chosen device, and said to be uncert
     'TV', 'DTV', 'Radio', 'HDMI 1', 'HDMI 2', 'Input 6', 'Input 7', 'Input 8', 'Input 9', 'Input 10',
   ]);
   assert.deepEqual([0, 3].map((at) => stated.document.activities[at]!.devices[0]!.input), ['HDMI 1', 'Input 6']);
+
+});
+
+/**
+ * The one-test setup with the LG television's `Screen` moved only where its value changes, as Logitech's compiles of a
+ * Harmony One move a picture source, where its catalogue entry moves it on every write; and the finish of a takeover
+ * of a configuration with each device's own definition chosen, the LG's as `chosenLg` gives it.
+ */
+function screenOnAChange(chosenLg: (lg: CarriedDevice) => CarriedDevice = (lg) => lg) {
+
+  const { document } = taken('one-test');
+  const lg = document.devices[0]!;
+  const record = lg.definition!.record as { states: { Screen: { values: { name: string; select: { commands: unknown[] }[] }[] } } };
+  // The catalogue's Screen as the document states it, each value set only where it changes.
+  const screen = {
+    values: record.states.Screen.values.map((value) => ({
+      name: value.name,
+      select: [{
+        setType: 2,
+        steps: value.select[0]!.commands.map((step) => (typeof step === 'string'
+          ? { kind: 'send' as const, command: step }
+          : { kind: 'wait' as const, ms: (step as { delayMs: number }).delayMs })),
+      }],
+    })),
+  };
+  const stated = recipe.setDevice(document, lg.id!, { states: { Screen: screen } }).document;
+
+  const finish = (bytes: Uint8Array) => {
+    const takeover = beginTakeover(parse(bytes));
+    return finishTakeover(takeover, {
+      model: document.model,
+      devices: takeover.devices.map((device) => ({
+        device: device.index,
+        chosen: device.index === 0 ? chosenLg(asChoice(document.devices[0]!)) : asChoice(document.devices[device.index]!),
+      })),
+      activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
+    });
+  };
+  const built = buildFromRecipe(stated, { builtAt: '2026-11-20T09:00:00' });
+  assert.equal(built.kind, 'configuration');
+
+  return { screen, finish, bytes: (built as { bytes: Uint8Array }).bytes };
+
+}
+
+test('a takeover states a device\'s state whole where its chosen entry moves it otherwise, and nothing where the entry agrees; built and taken over again it states the same', slow(), () => {
+
+  // The control: our build of the setup as it is, each device's own definition chosen, states no device's states.
+  const { document } = taken('one-test');
+  const plain = finishTakeover(beginTakeover(parse(builtReference('one-test', document))), {
+    model: document.model,
+    devices: document.devices.map((device, index) => ({ device: index, chosen: asChoice(device) })),
+    activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
+  });
+  assert.deepEqual(plain.document.devices.map((one) => one.states), document.devices.map(() => undefined));
+
+  // The LG's Screen moved only on a change: its entry moves it on every write, so the document states that state
+  // whole, by the entry's names of its values, and neither its inputs, which the entry moves alike, nor its TVInput.
+  const { screen, finish, bytes } = screenOnAChange();
+  const finished = finish(bytes);
+  assert.deepEqual(finished.left.filter((one) => one.left === 'inputs-not-stated'), []);
+  assert.deepEqual(finished.document.devices.map((one) => one.states), [{ Screen: screen }, ...document.devices.slice(1).map(() => undefined)]);
+  assert.equal(finished.document.devices[0]!.inputs, undefined);
+  assert.deepEqual(recipe.check(finished.document), []);
+
+  // Built and taken over again, the same state and nothing more.
+  const again = buildFromRecipe(finished.document, { builtAt: '2026-11-20T09:00:00' });
+  const refinished = finish((again as { bytes: Uint8Array }).bytes);
+  assert.deepEqual(refinished.left.filter((one) => one.left === 'inputs-not-stated'), []);
+  assert.deepEqual(refinished.document.devices[0]!.states, { Screen: screen });
+
+});
+
+test('a takeover states a state its chosen entry lacks whole, its values by their numbers, with the inputs that set it; built and taken over again it states the same', slow(), () => {
+
+  // The LG chosen as an entry that keeps no Screen: its inputs set a state the entry does not declare, so they and the
+  // state are stated, Screen's eight values by their numbers since nothing names them.
+  const noScreen = (lg: CarriedDevice): CarriedDevice => {
+    const { Screen: _screen, ...states } = (lg.definition.record as { states: Record<string, unknown> }).states;
+    return { ...lg, definition: { ...lg.definition, record: { ...lg.definition.record as object, states } } };
+  };
+  const { screen, finish, bytes } = screenOnAChange(noScreen);
+  const finished = finish(bytes);
+  const lg = finished.document.devices[0]!;
+  assert.deepEqual(finished.left.filter((one) => one.left === 'inputs-not-stated'), []);
+  assert.deepEqual(Object.keys(lg.states ?? {}), ['Screen']);
+  assert.deepEqual(lg.states?.['Screen'], {
+    values: screen.values.map((value, at) => ({ ...value, name: `${at}` })),
+  });
+  // Each input that sets it, by the number of the value; TVInput is the entry's, as it states it.
+  assert.deepEqual(lg.inputs?.list?.slice(0, 4).map((one) => one.commands), [
+    [{ kind: 'state', state: 'Screen', value: '0' }, { kind: 'state', state: 'TVInput', value: 'TV' }],
+    [{ kind: 'state', state: 'Screen', value: '0' }, { kind: 'state', state: 'TVInput', value: 'DTV' }],
+    [{ kind: 'state', state: 'Screen', value: '0' }, { kind: 'state', state: 'TVInput', value: 'Radio' }],
+    [{ kind: 'state', state: 'Screen', value: '1' }],
+  ]);
+  assert.deepEqual(recipe.check(finished.document), []);
+
+  // Built and taken over again with the same entry chosen, the same statement.
+  const again = buildFromRecipe(finished.document, { builtAt: '2026-11-20T09:00:00' });
+  const refinished = finish((again as { bytes: Uint8Array }).bytes);
+  assert.deepEqual(refinished.left.filter((one) => one.left === 'inputs-not-stated'), []);
+  assert.deepEqual(refinished.document.devices[0]!.states, lg.states);
+  assert.deepEqual(refinished.document.devices[0]!.inputs, lg.inputs);
 
 });
 

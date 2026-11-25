@@ -44,6 +44,8 @@ import type {
   DeviceInput,
   DeviceInputs,
   DevicePower,
+  DeviceState,
+  DeviceStateValue,
   DeviceTiming,
   DriveStep,
 } from '../catalogue/driving.ts';
@@ -168,6 +170,18 @@ export interface RecipeDevice {
    * R15; decision 43.
    */
   readonly inputs?: Partial<DeviceInputs>;
+  /**
+   * A statement of the states the device keeps, which an input or a step sets, such as which picture source a
+   * television is on, by state name, each in the catalogue's own shape, `DeviceState`: its values, per value the ways
+   * that reach it, each a set type and its steps, set type 1 sent on every write and 2 only where the device is not on
+   * that value already; and the steps around a change. **Each state stated is stated whole** and stands in place of the
+   * definition's state of that name, with no merge of values between the two; a state left out is the definition's.
+   * Kept apart from `definition` so that fetching the definition again replaces nothing stated here. Version 2.
+   *
+   * @privateRemarks
+   * R15; decision 55.
+   */
+  readonly states?: Readonly<Record<string, DeviceState>>;
   /**
    * A person's choice of how the device is powered: the catalogue's own members, `DevicePower`, each given
    * standing over the catalogue's, and `alwaysOn`, a device that is never switched off, which the catalogue does not
@@ -442,6 +456,29 @@ export function inputsOver(
   if (catalogue === undefined && stated === undefined) return undefined;
 
   return { ...catalogue, ...stated };
+
+}
+
+/**
+ * **A device's states as a build would drive them**: the definition's, `catalogue`, with each state stated in
+ * `RecipeDevice.states` standing whole in place of the definition's state of that name, and no merge of values between
+ * the two. In the definition's order, a state only the document states after them in the document's order. Undefined
+ * where neither states any. The one reading of the two together, which the composer, the takeover and the check ask.
+ *
+ * @privateRemarks
+ * R15; decision 55.
+ */
+export function statesOver(
+  catalogue: ReadonlyMap<string, DeviceState> | undefined,
+  stated: Readonly<Record<string, DeviceState>> | undefined,
+): ReadonlyMap<string, DeviceState> | undefined {
+
+  if (catalogue === undefined && stated === undefined) return undefined;
+
+  const out = new Map(catalogue);
+  for (const [name, state] of Object.entries(stated ?? {})) out.set(name, state);
+
+  return out;
 
 }
 
@@ -929,9 +966,9 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * the settings; a device's timing in the members its composer writes, `TIMING_READ_BY_DOCUMENTS`, its being
  * always on, its channel tuning and its screen; an activity's opening screen, favourites, power order, extra steps but
  * one running a sequence, sequences, a screen entry's label and a sequence named on its screen, and a double press,
- * which its gestures have. **What it does not**: the rest of a device's timing and power, a person's inputs, a
- * command's code, how it is sent and a command taken away, which its composer writes nothing of, and a device key's
- * double press, which no key of a device's map has. A definition's source is read by no build and refused by none,
+ * which its gestures have. **What it does not**: the rest of a device's timing and power, a person's inputs and
+ * states, a command's code, how it is sent and a command taken away, which its composer writes nothing of, and a
+ * device key's double press, which no key of a device's map has. A definition's source is read by no build and refused by none,
  * since it changes no byte a remote receives.
  * The compiled families' builds read none of it yet, but for the two every build reads, decision 44: an activity
  * switched off, R92, which `takingPart` reads before any family builds, and an activity's mark of needing attention,
@@ -1017,6 +1054,10 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   // every other build, the Harmony Touch's among them, reads the definition's inputs from the catalogue, so it refuses a
   // document stating them rather than build the definition's in their place.
   { owner: 'device', member: 'inputs', requirements: [15], parts: (_value, model) => [{ what: 'inputs', requirement: 15, readBy: statedInputsReadBy(model) }] },
+  // A device's states: read by the same builds, since the composer that takes a person's inputs plans the states they
+  // set beside them, `inputPlan`; every other build, the Harmony Touch's among them, reads the definition's states, so
+  // it refuses a document stating them rather than build the definition's in their place.
+  { owner: 'device', member: 'states', requirements: [15], parts: (_value, model) => [{ what: 'states', requirement: 15, readBy: statedInputsReadBy(model) }] },
   { owner: 'device', member: 'channelTuning', requirements: [18], parts: entire('channel tuning', 18, DOCUMENTS) },
   { owner: 'device', member: 'screen', requirements: [35], parts: deviceScreen },
   {
@@ -2371,6 +2412,69 @@ function inputsOf(value: unknown, what: string): Partial<DeviceInputs> {
 
 }
 
+/**
+ * The members of `DeviceState`, which a stated state may hold. The type check below holds the list to the catalogue's
+ * type, as `INPUTS_MEMBERS` is held, so a member added there is a member this reader takes.
+ */
+const STATE_MEMBERS = ['values', 'next', 'previous', 'start', 'finish', 'valueDelay'] as const satisfies readonly (keyof DeviceState)[];
+const STATE_COVERS_THE_CATALOGUE: [Exclude<keyof DeviceState, typeof STATE_MEMBERS[number]>] extends [never] ? true : false = true;
+void STATE_COVERS_THE_CATALOGUE;
+
+/**
+ * A device's states, `RecipeDevice.states`, each in the catalogue's shape, `DeviceState`, and each read whole: its
+ * values, at least one, each a name given once with the ways that reach it, each a set type, a whole number from 0, and
+ * its steps; the four lists of steps around a change; and the pause between steps through the values, in milliseconds.
+ * A record stating no state is refused, as `something` refuses any field stating nothing.
+ *
+ * @privateRemarks
+ * R15; decision 55.
+ */
+function statesOf(value: unknown, device: string): Record<string, DeviceState> {
+
+  const what = `${device}'s states`;
+  const all = something(object(value, what), what);
+  const out: Record<string, DeviceState> = {};
+
+  for (const [name, one] of Object.entries(all)) {
+    keyName(name, what);
+    const at = `${device}'s state ${name}`;
+    const s = fields(one, at, ['values'], STATE_MEMBERS.filter((member) => member !== 'values'));
+    const steps = (member: 'next' | 'previous' | 'start' | 'finish'): Partial<DeviceState> =>
+      (s[member] === undefined ? {} : { [member]: driveStepsOf(s[member], `${at}'s ${member}`) });
+
+    const values = some(s.values, `${at}'s values`).map((entry, k): DeviceStateValue => {
+      const here = `${at}'s value ${k + 1}`;
+      const v = fields(entry, here, ['name'], ['select']);
+      const select = v.select === undefined ? undefined : list(v.select, `${here}'s select`).map((way, w) => {
+        const there = `${here}'s way ${w + 1}`;
+        const sel = fields(way, there, ['setType', 'steps']);
+
+        return { setType: whole(sel.setType, `${there}'s setType`), steps: driveStepsOf(sel.steps, `${there}'s steps`) };
+      });
+
+      return {
+        name: text(v.name, `${here}'s name`),
+        ...(select === undefined ? {} : { select }),
+      };
+    });
+
+    const names = values.map((entry) => entry.name);
+    if (new Set(names).size !== names.length) throw new RecipeError(`${at} names one value twice`);
+
+    out[name] = {
+      values,
+      ...steps('next'),
+      ...steps('previous'),
+      ...steps('start'),
+      ...steps('finish'),
+      ...(s.valueDelay === undefined ? {} : { valueDelay: whole(s.valueDelay, `${at}'s valueDelay`) }),
+    };
+  }
+
+  return out;
+
+}
+
 /** The remote's settings, `Recipe.settings`: a name each, and a text, a number or true or false. */
 function settingsOf(value: unknown): Record<string, RecipeSetting> {
   const all = something(object(value, 'the settings'), 'the settings');
@@ -2462,6 +2566,7 @@ export function readRecipe(json: unknown): Recipe {
       ...(d.definition === undefined ? {} : { definition: definitionOf(d.definition, `${what}'s definition`, version) }),
       ...(d.timing === undefined ? {} : { timing: timingOf(d.timing, `${what}'s timing`) }),
       ...(d.inputs === undefined ? {} : { inputs: inputsOf(d.inputs, `${what}'s inputs`) }),
+      ...(d.states === undefined ? {} : { states: statesOf(d.states, what) }),
       ...(d.power === undefined ? {} : { power: powerOf(d.power, `${what}'s power`) }),
       ...(d.channelTuning === undefined ? {} : { channelTuning: channelTuningOf(d.channelTuning, `${what}'s channel tuning`) }),
       // A screen list stated whole may be empty: a device whose screen shows nothing is a choice.

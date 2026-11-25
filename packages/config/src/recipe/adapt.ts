@@ -12,9 +12,9 @@
  * the model has no place for, a press it lacks, a screen on a model without one, an activity past its limit or a
  * setting it does not have is left out in the toolkit's words, and nothing here holds a second copy of a rule.
  *
- * **What a change writes whatever the model is carried**, as the toolkit carries it: a device's timing, power, inputs
- * and channel tuning, a command's code and tuning, an activity's power order, extra steps, sequences and its mark on
- * the favourites, and a setting of a model whose family states none. A document may state what the model's build does
+ * **What a change writes whatever the model is carried**, as the toolkit carries it: a device's timing, power, inputs,
+ * states and channel tuning, a command's code and tuning, an activity's power order, extra steps, sequences and its mark
+ * on the favourites, and a setting of a model whose family states none. A document may state what the model's build does
  * not read yet; `recipe.check` lists it, as it lists it for any document, and the build refuses it by name.
  *
  * **Where no toolkit change writes a field, the field is carried as the source states it**, and each says why:
@@ -114,6 +114,7 @@ export type AdaptedDevicePart =
   | 'timing'
   | 'power'
   | 'inputs'
+  | 'states'
   | 'channelTuning';
 
 /** A member of an activity a change writes on its own, `ActivityChanges`, as `AdaptedLeft` names one left out. */
@@ -520,6 +521,7 @@ class Adapter {
       ['timing', device.timing === undefined ? undefined : { timing: device.timing }],
       ['power', device.power === undefined ? undefined : { power: device.power }],
       ['inputs', device.inputs === undefined ? undefined : { inputs: device.inputs }],
+      ['states', device.states === undefined ? undefined : { states: device.states }],
       ['channelTuning', device.channelTuning === undefined ? undefined : { channelTuning: device.channelTuning }],
     ];
 

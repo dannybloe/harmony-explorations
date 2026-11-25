@@ -196,6 +196,38 @@ test('a device\'s inputs take the catalogue\'s shape member by member, each inpu
   ]);
 });
 
+test('a device\'s states take the catalogue\'s shape by state name, each state whole and each value named once', () => {
+
+  const states = {
+    Picture: {
+      values: [
+        { name: 'Aerial', select: [{ setType: 2, steps: [{ kind: 'send', command: 'InputTv' }, { kind: 'wait', ms: 2000 }] }] },
+        { name: 'Box', select: [{ setType: 1, steps: [{ kind: 'send', command: 'InputHdmi1' }] }] },
+        { name: 'Other' },
+      ],
+      previous: [{ kind: 'send', command: 'Back' }],
+      valueDelay: 500,
+    },
+    Tuner: { values: [{ name: 'DTV' }, { name: 'Radio' }], next: [{ kind: 'send', command: 'InputTv' }] },
+  };
+
+  assert.deepEqual(readBack(document({ device: { states } })).devices[0]!.states, states);
+  refuses('device', 'states', [
+    [{ Picture: {} }, /state Picture has no values/],
+    [{ Picture: { values: [] } }, /state Picture's values is empty/],
+    [{ Picture: { values: [{ name: 'Box' }, { name: 'Box' }] } }, /state Picture names one value twice/],
+    [{ Picture: { values: [{ select: [] }] } }, /state Picture's value 1 has no name/],
+    [{ Picture: { values: [{ name: 'Box', select: [{ setType: -1, steps: [] }] }] } }, /way 1's setType is not a whole number from 0/],
+    [{ Picture: { values: [{ name: 'Box', select: [{ setType: 1, commands: [] }] }] } }, /way 1 has a field commands no recipe has/],
+    [{ Picture: { values: [{ name: 'Box', select: [{ setType: 1, steps: [{ kind: 'blink' }] }] }] } }, /steps's step 1 is of no kind a step has/],
+    [{ Picture: { values: [{ name: 'Box' }], cycle: true } }, /has a field cycle no recipe has/],
+    [{ Picture: { values: [{ name: 'Box' }], valueDelay: 1.5 } }, /valueDelay is not a whole number from 0/],
+    [{ Picture: [] }, /state Picture is not an object/],
+    [{}, /states states nothing/],
+  ]);
+
+});
+
 test('a carried definition says where it came from by a name, and a definition without one reads as not known', () => {
   const definition = {
     record: { codeset: 'codesets/aa/bb.json' },
@@ -418,6 +450,9 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // On the Harmony 350, whose family composes no person's inputs: who reads them is told by the model's family,
   // `buildsStatedInputs`, and on the Harmony One they are read by its compiled build.
   'device.inputs': { on: { top: { model: H350 }, device: { inputs: { list: [{ name: 'HDMI 1' }] } } }, requirements: [15] },
+  // A device's states, decision 55, on the Harmony 350 for the same reason: the builds that read a person's inputs read
+  // the states they set beside them.
+  'device.states': { on: { top: { model: H350 }, device: { states: { Picture: { values: [{ name: 'Aerial' }] } } } }, requirements: [15] },
   'device.channelTuning': { on: { device: { channelTuning: { fixedDigits: 2 } } }, requirements: [18] },
   // On the Harmony 350, whose remotes show no screen: who reads a device's own screen is told by the model's family,
   // `buildsDeviceScreens`, and on the Harmony One it is read by its compiled build.
@@ -496,6 +531,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     top: { settings: { Brightness: 20 }, highestIds: { device: 2 } },
     device: {
       timing: { interKeyDelay: 300, pressMinRepeats: 2 }, power: { alwaysOn: true }, inputs: { list: [] },
+      states: { Picture: { values: [{ name: 'Aerial' }] } },
       channelTuning: { fixedDigits: 2 }, screen: [],
       commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { heldPaceMs: 110 } }, Guide: { removed: true } },
       keys: [{ key: 'Play', press: 'double', action: { nothing: true } }],
@@ -510,7 +546,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   }));
   assert.deepEqual(versionTwoFields(all).map((one) => [one.field, one.requirement]), [
     ['settings', 47], ['highestIds', undefined],
-    ['timing', 16], ['timing', 17], ['power', 14], ['inputs', 15], ['channelTuning', 18], ['screen', 35],
+    ['timing', 16], ['timing', 17], ['power', 14], ['inputs', 15], ['states', 15], ['channelTuning', 18], ['screen', 35],
     ['commands', 19], ['commands', 89],
     ['commands', 19], ['keys', 40], ['definition', undefined],
     ['opensOn', 91], ['favourites', 45], ['powerOrder', 90], ['start', 30], ['end', 30], ['sequences', 37], ['screen', 34], ['screen', 37], ['keys', 40],
@@ -522,8 +558,8 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   // of a held key on the command by the Harmony One's, whose family builds every value of how a command is sent, and
   // the pauses at the activity's start and end by the Harmony One's, whose family builds an activity's extra steps, and
   // the device's own screen by the Harmony One's, whose family builds it as stated, the activity screen entry's
-  // label by the Harmony One's, whose family draws it, and the device's inputs by the Harmony One's, whose family
-  // composes a person's inputs over the catalogue's.
+  // label by the Harmony One's, whose family draws it, and the device's inputs and states by the Harmony One's, whose
+  // family composes a person's inputs over the catalogue's and the states they set.
   const passedOver = ['highestIds', 'definition', 'enabled', 'attention', 'settings', 'sequences', 'start', 'end'];
   const refusedThere = unbuiltFields(all)
     .map((one) => one.field)
@@ -534,7 +570,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 35), []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 34), []);
   assert.deepEqual(unbuiltFields(all).filter((one) => one.requirement === 15), []);
-  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 13);
+  assert.equal(unbuiltFields(all).length, versionTwoFields(all).length - 14);
   assert.equal(versionTwoFields(all)[2]!.where, 'the device Television\'s delays');
   // A person's inputs and a command taken away are named where they are, as the guard of a build names them.
   const named = versionTwoFields(all)

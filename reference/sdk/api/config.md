@@ -3325,6 +3325,15 @@ interface RecipeDevice {
    */
   readonly inputs?: Partial<DeviceInputs>;
   /**
+   * A statement of the states the device keeps, which an input or a step sets, such as which picture source a
+   * television is on, by state name, each in the catalogue's own shape, `DeviceState`: its values, per value the ways
+   * that reach it, each a set type and its steps, set type 1 sent on every write and 2 only where the device is not on
+   * that value already; and the steps around a change. **Each state stated is stated whole** and stands in place of the
+   * definition's state of that name, with no merge of values between the two; a state left out is the definition's.
+   * Kept apart from `definition` so that fetching the definition again replaces nothing stated here. Version 2.
+   */
+  readonly states?: Readonly<Record<string, DeviceState>>;
+  /**
    * A person's choice of how the device is powered: the catalogue's own members, `DevicePower`, each given
    * standing over the catalogue's, and `alwaysOn`, a device that is never switched off, which the catalogue does not
    * state. Kept on between activities is `poweredOnBetweenActivities`, the field version 1 has. Version 2.
@@ -3354,7 +3363,7 @@ interface RecipeDevice {
 One device: what the remote calls it, its catalogue entry as `<manufacturer>/<file>`, and MyHarmony's
 "I want to keep this device on when switching Activities", absent meaning off.
 
-Uses [`RecipeDeviceKey`](#recipedevicekey), [`RecipeKey`](#recipekey), [`RecipeDefinition`](config-types.md#recipedefinition), [`DeviceTiming`](#devicetiming), [`DeviceInputs`](#deviceinputs), [`RecipeDevicePower`](#recipedevicepower), [`DeviceChannelTuning`](#devicechanneltuning), [`RecipeScreenCommand`](#recipescreencommand), [`RecipeCommand`](#recipecommand).
+Uses [`RecipeDeviceKey`](#recipedevicekey), [`RecipeKey`](#recipekey), [`RecipeDefinition`](config-types.md#recipedefinition), [`DeviceTiming`](#devicetiming), [`DeviceInputs`](#deviceinputs), [`DeviceState`](#devicestate), [`RecipeDevicePower`](#recipedevicepower), [`DeviceChannelTuning`](#devicechanneltuning), [`RecipeScreenCommand`](#recipescreencommand), [`RecipeCommand`](#recipecommand).
 
 ### `RecipeDeviceKey`
 
@@ -4157,6 +4166,7 @@ type AdaptedDevicePart =
   | 'timing'
   | 'power'
   | 'inputs'
+  | 'states'
   | 'channelTuning';
 ```
 
@@ -4804,10 +4814,10 @@ One thing a takeover did not carry into the document, or carried on an assumptio
   catalogue states;
 * `inputs-not-stated`: the configuration moves the device between its inputs otherwise than the device chosen states,
   and the document does not state the configuration's way: a move cannot be read or stated, a code it sends is no
-  command of the device, it sets a state the device chosen does not declare with as many values, what the device
-  chosen states beside the inputs would still move it otherwise, so the document's device is moved as the catalogue
-  states; held only on a model whose build takes a person's inputs, `buildsStatedInputs`, since what is compared is
-  how that build moves a device;
+  command of the device, or what the device chosen states beside the inputs and states, its lists around a change,
+  would still move it otherwise, so the document's device is moved as the catalogue states; a state the device chosen
+  lacks or moves otherwise is stated whole; held only on a model whose build takes a person's inputs,
+  `buildsStatedInputs`, since what is compared is how that build moves a device;
 * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
 * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
   than the configuration keeps for the device;
