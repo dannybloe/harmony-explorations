@@ -771,7 +771,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     89: open(SHARED_MODEL, 'A document\'s count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file; nothing tuned has run on a 665.'),
     90: open(SHARED_FAMILY, 'The start switches the devices on in the order the activity\'s device list puts them, a rule of the build; nothing lets a person choose that order or the order off.'),
     91: unknown('Logitech\'s configurations open every activity on its working screen; whether one of ours could open on another is not checked.'),
-    92: open(MODEL, 'A build from a recipe leaves a switched off activity out, the same configuration as one without it; nothing can be written to a 665 yet.'),
+    92: open(MODEL, 'A build from a recipe leaves a switched off activity out, the same configuration as one without it; nothing has been written to a 665 yet.'),
     93: open(MODEL, 'A removal marks every activity that used the device and names its keys from the family\'s maps, the same call as on the 650 and 700; no test proves it on a 665 document.'),
   },
   // The Harmony 700.

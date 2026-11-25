@@ -524,7 +524,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony One**, open, waiting on a run on a unit: A build from a recipe leaves a switched off activity out, the same configuration as one without it, and a sync says which it left out, but no such build has been sent to the unit.
 * **Harmony 600**, open, waiting on a run on a unit: A build from a recipe leaves a switched off activity out, the same configuration as one without it, and a sync says which, but no such build has been sent to the 600.
 * **Harmony 650**, open, waiting on a run on a unit: A build from a recipe leaves a switched off activity out, the same configuration as one without it, and a sync says which, but no such build has been sent to the 650.
-* **Harmony 665**, open, waiting on the remote itself: A build from a recipe leaves a switched off activity out, the same configuration as one without it; nothing can be written to a 665 yet.
+* **Harmony 665**, open, waiting on the remote itself: A build from a recipe leaves a switched off activity out, the same configuration as one without it; nothing has been written to a 665 yet.
 * **Harmony 700**, open, waiting on a run on a unit: A build from a recipe leaves a switched off activity out, the same configuration as one without it, and a sync says which, but no such build has been sent to the 700.
 * **Harmony 525**, open, waiting on the FHSDK and its family: No family serves the 525, so nothing builds one from a recipe or leaves an activity out.
 * **Harmony 515**, open, waiting on the FHSDK and its family: No family serves the 515, so nothing builds one from a recipe or leaves an activity out.
