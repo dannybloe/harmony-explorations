@@ -83,7 +83,7 @@ Over the 77 requirements that have a status per model. Possible is every one but
 |---|---|---|---|---|---|---|
 | Harmony One | 18 | 46 | 3 | 10 | 18 of 67 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
 | Harmony 600 | 19 | 46 | 4 | 8 | 19 of 69 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
-| Harmony 650 | 15 | 50 | 3 | 9 | 15 of 68 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
+| Harmony 650 | 16 | 49 | 3 | 9 | 16 of 68 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
 | Harmony 665 | 20 | 44 | 5 | 8 | 20 of 69 | [todo-harmony-665.md](../todo/todo-harmony-665.md) |
 | Harmony 700 | 18 | 46 | 5 | 8 | 18 of 69 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
 | Harmony 525 | 6 | 51 | 10 | 10 | 6 of 67 | [todo-harmony-525.md](../todo/todo-harmony-525.md) |
@@ -104,7 +104,7 @@ Each remote's open requirements by whose work is missing, every one counted once
 |---|---|---|---|---|
 | Harmony One | 46 | 31 | 6 | 9 |
 | Harmony 600 | 46 | 26 | 8 | 12 |
-| Harmony 650 | 50 | 25 | 9 | 16 |
+| Harmony 650 | 49 | 25 | 9 | 15 |
 | Harmony 665 | 44 | 27 | 6 | 11 |
 | Harmony 700 | 46 | 24 | 9 | 13 |
 | Harmony 525 | 51 | 49 | 2 | 0 |

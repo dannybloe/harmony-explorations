@@ -477,6 +477,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-350.md", "packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts"],
   },
   {
+    requirement: 21, models: ["harmony-650"],
+    test: "packages/config/test/families/harmony-600-650-700/statedactivitykeys.test.ts",
+    title: "the ${model.name} reference built puts each activity on its type's key, and with the bench run's swap stated on the key the document states",
+    bench: ["docs/test-notes/harmony-650.md#the-activity-keys-a-person-chose", "docs/test-notes/harmony-650.md#bench-runs"],
+  },
+  {
     requirement: 21, models: ["harmony-one"],
     test: "packages/config/test/families/harmony-one/oneactivity.test.ts",
     title: "an activity our builder composes onto each Logitech One compile walked, the pair on a step and all nineteen and their tally in the slow tier, takes a case in the four records every activity of theirs has one in, the unread copy of the Devices record among them, and base slot 11's table then names its cases as their compiler names every case, the case programs' builder rebuilding the file with the table it generates",
