@@ -317,6 +317,11 @@ CONTAINERS = (
     # Logitech's compiles of a Harmony 650 record and a Harmony One record once an activity held start and end steps
     # as MyHarmony saves them. Containers like every other compile here.
     'h650_steps_config', 'one_steps_config',
+    # The bench Harmony 665's configuration as it came, its configuration region read twice and its whole flash read
+    # twice, which parses as the configuration at 0x030000. All parse, so each gets a vector; excluded from the corpus
+    # wide totals as the 555's reads are. The whole flash reads carry the unit's identity in their first 48 bytes,
+    # which no vector states.
+    'h665_asfound_config', 'h665_config_region', 'h665_config_region_2', 'h665_flash', 'h665_flash_2',
 )
 
 
