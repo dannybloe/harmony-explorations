@@ -22,9 +22,9 @@
  * * **The order the devices are composed in**: the setup's, each device held back only until what it needs is there,
  *   its key's short press device for a long press and the device whose volume it sends. Until now every short press
  *   went first; on the test setup the two orders are the same, and on a setup listing a long press or a borrower
- *   first they differ, the fourth test. It matters because the composer appends each device to the metadata archive as
- *   it goes, the archive's order is the account's in every Logitech compile, and the activity switches its devices in
- *   the archive's order.
+ *   first they differ, the fourth test. The composer appends each device to the metadata archive as it goes, so there
+ *   the archive's order departs from the account's, which it is in every Logitech compile; the activity, which on a
+ *   Logitech compile switches its devices in the archive's order, is given the setup's order here and keeps it.
  * * **Nothing in the state tables.** The variables the composers append, each at `narrow` as its device or the
  *   activity goes in, come out numbered exactly as the family's allocator numbers a setup, `noScreenStateVariables`:
  *   power variables in the setup's order, then the inputs, then the flag. The second test holds this byte for byte, so
@@ -85,7 +85,9 @@
  * **Controls**, each run and reverted by string replacement in the source unless it is a test of its own:
  * taking out the timer placement of an empty configuration refuses the first device ("raw slot 8 holds no timer");
  * composing every short press before every long press again composes the test setup the same, and the reordered setup
- * of the fourth test is refused, the KPN composed before the Denon whose volume it sends; leaving the activity
+ * of the fourth test is refused, the KPN composed before the Denon whose volume it sends; the activity composer
+ * ordering by the archive where it is given the setup's order switches the LG TV, the Denon and the KPN, and fails the
+ * fourth test; leaving the activity
  * uncomposed fails every test, the comparison at the key table; the comparison run against Logitech's first compile,
  * without the favourites, fails on the KPN's map, the lists and the number sender, the fifth test; the allocator's
  * tables with two devices' power lists swapped are not the file's, the second test; taking `Back` out of
@@ -343,9 +345,12 @@ test('the setup\'s order holds a device back only until what it needs is there: 
     const recipe: Recipe = { ...RECIPE, devices: order.map((name) => RECIPE.devices.find((one) => one.name === name)!) };
     const out = buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe, keys: KEYS, builtAt: MOMENT });
     assert.deepEqual(out.composed.map((one) => one.name), ['LG TV', 'Plasma', 'Denon', 'Knoll', 'KPN', 'Kodi', 'Switch', 'Sony HT']);
-    // The archive lists them as composed, and the activity switches its devices in that order.
+    // The archive lists them as composed, and the activity switches its devices in the setup's order, the account's,
+    // which is the order Logitech's list switches them in: the KPN first, though it was composed after the two whose
+    // volume and key it waited for. Ordered by the archive, as the activity composer orders a compile of Logitech's, it
+    // switched the LG TV, the Denon and then the KPN.
     assert.deepEqual(metadataArchive(parse(out.bytes))!.devices.map((one) => one.name), out.composed.map((one) => one.name));
-    assert.deepEqual(out.activity!.power.map((one) => one.device), ['LG TV', 'Denon', 'KPN']);
+    assert.deepEqual(out.activity!.power.map((one) => one.device), ['KPN', 'LG TV', 'Denon']);
     // Watch TV with no device changing channels ends in its display's map, the LG TV's, and builds.
     const activity = RECIPE.activities[0]!;
     const untuned = {

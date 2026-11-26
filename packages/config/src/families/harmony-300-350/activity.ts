@@ -7,7 +7,8 @@
  *
  * **What the list does, in the order Logitech's compiler writes it**, each step measured on its compiles:
  *
- * 1. **Each device's power, flipped**, in the order the metadata archive lists the devices, which is the account's.
+ * 1. **Each device's power, flipped**, in the order the metadata archive lists the devices, which is the account's,
+ *    or in the order a request gives them, `NoScreenActivityRequest.inGivenOrder`, where it knows the account's better.
  *    A device switched on and off by one toggle code sends that code's list and then waits its power on delay as
  *    one `0x7C`; any other device has its power variable flipped, through two lists of the activity's own: the byte
  *    register loaded with 0, then a two armed compare of the register with the variable writing 1 where they are
@@ -123,8 +124,15 @@ export interface NoScreenActivityDevice {
 }
 
 export interface NoScreenActivityRequest {
-  /** The activity's devices, in any order: the list puts them in the metadata archive's. */
+  /** The activity's devices, in any order: the list puts them in the metadata archive's, unless `inGivenOrder`. */
   readonly devices: readonly NoScreenActivityDevice[];
+  /**
+   * **The list takes `devices` in the order given**, the account's as the caller knows it, rather than the metadata
+   * archive's. A build from a setup gives it: there the archive lists the devices in the order they were composed in,
+   * which departs from the setup's where a device waits for the one whose volume it sends, so a television chosen from
+   * the catalogue that a box takes its volume from was switched first though the setup lists the box first.
+   */
+  readonly inGivenOrder?: true;
   /** The device whose map the activity ends in, the setup's `ChannelChanging` role; one of `devices`. */
   readonly channel: string;
 }
@@ -313,7 +321,9 @@ export function composeNoScreenActivity(c: Container, archive: CatalogueSource, 
     if (found === undefined) throw new ComposeError(`the metadata archive does not name ${name}, so its place in the activity is not known`);
     return found.index;
   };
-  const ordered = [...request.devices].sort((a, b) => indexOf(a.name) - indexOf(b.name));
+  const ordered = request.inGivenOrder === true
+    ? [...request.devices]
+    : [...request.devices].sort((a, b) => indexOf(a.name) - indexOf(b.name));
 
   // Watch TV's binding now, and the flag, both read before anything moves.
   const bound = keyMaps(c)[0]!.entries.find((one) => one.tag === (PRESS | WATCH_TV_SCAN));

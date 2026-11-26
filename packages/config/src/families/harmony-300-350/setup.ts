@@ -19,7 +19,8 @@
  *    after, which is the same order on the test setup and was not the account's on another.
  * 2. **The activity, where the configuration holds none**, `composeNoScreenActivity`: Watch TV unbound in the key
  *    table, as on the empty configuration. Its devices, their inputs and the device it ends in, the `ChannelChanging`
- *    role, are the setup's, and the composer creates the flag and every input variable it writes, since a
+ *    role, are the setup's, switched in the setup's order whatever order the archive lists them in after step 1, and
+ *    the composer creates the flag and every input variable it writes, since a
  *    configuration of ours has none to reuse. Where the configuration holds an activity already it is kept, as
  *    before, and the refusals below say when that is not the setup's.
  * 3. **The favourite channels**, `composeNoScreenFavourites`, per device, since a channel is a binding in its
@@ -469,15 +470,21 @@ function compositionOrder(missing: readonly string[], kept: readonly string[], k
 /**
  * The setup's one activity as the activity composer takes it: its devices, each put on the input the setup names
  * with the catalogue entry that input is read from, and the device it ends in, `watchTvEnd`; an activity with no
- * device to end in is refused in its words.
+ * device to end in is refused in its words. The devices go in the setup's order, which the list keeps.
  */
-function activityOf(recipe: Recipe): { devices: NoScreenActivityDevice[]; channel: string } {
+function activityOf(recipe: Recipe): { devices: NoScreenActivityDevice[]; channel: string; inGivenOrder: true } {
   const activity = recipe.activities[0]!;
   const end = watchTvEnd(activity);
   if ('refusal' in end) throw new ComposeError(end.refusal);
 
+  // The setup's device order is the account's, the order Logitech's list switches the devices in; the archive of a
+  // build lists them in the order they were composed, which a device waiting for its volume's source departs from.
+  const place = (name: string) => recipe.devices.findIndex((each) => each.name === name);
+  const inOrder = [...activity.devices].sort((a, b) => place(a.device) - place(b.device));
+
   return {
-    devices: activity.devices.map((one) => {
+    inGivenOrder: true,
+    devices: inOrder.map((one) => {
       if (one.input === undefined) return { name: one.device };
       const device = recipe.devices.find((each) => each.name === one.device)!;
       const { manufacturer, model } = entryOf(device.device);
