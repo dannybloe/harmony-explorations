@@ -373,3 +373,32 @@ Why the TV and DVD long presses did not take in the first 4.3 run, by the person
 ## todo-compile-350 5.3: the Harmony 350's final build on this unit
 
 The same file as the bench 350's 5.3 run, the lab's `work/setups/h350-test/from-nothing-5.4.bin`, 124170 bytes, built from nothing with firmware event 0xFF bound, was written to the unit over its own configuration (`harmony-300-programmed-config.bin`, the backup the writer checked), read back identical, 124166 bytes less the end marker, and the remote restarted; the first attempt got no reply to its first request and the second went through. Then `packages/bench/irtests/done/300-5-3-final.json`, the 350's fifteen steps worded for the European printing, the lab's `reads/20261102T064721Z-ir-test-harmony-300-the-final-test-setup-with-event-0xff-bound.json`: 33 of 33 expected codes heard, every step passing, the four long presses (groups 4 to 7) included, and no battery pull. Every long press took on the first try in this run. The unit keeps that file.
+
+## Its own configuration taken over, built by us and heard, 26 November 2026
+
+Logitech's compile for this unit, `h300_programmed_config` (the Panasonic TV, the KPN box, the Panasonic DVD and the
+Sony VCR, four favourite channels and Watch TV), taken over as a document with nothing chosen, every device kept on
+the codes the remote stored, `beginTakeover` and `finishTakeover`; the document is the lab's
+`work/takeover-300/h300-takeover.json`, built by us and synced through the adoption record:
+
+    node packages/remote/bin/file-family-sync.ts --document ../lab/work/takeover-300/h300-takeover.json --adopted h300
+    HARMONY_ENABLE_WRITES=1 HARMONY_FILE_WRITE=1 node packages/remote/bin/file-family-sync.ts \
+      --document ../lab/work/takeover-300/h300-takeover.json --adopted h300 --commit
+
+| step | outcome |
+|---|---|
+| the takeover | every code kept, 50, 44, 25 and 35 on the four devices, the favourites and Watch TV, nothing reported as left out |
+| dry run | the first try got no reply to its first request; the second identified the unit by `/sys/guid` against the record, the remote holding what its record says, 87257 bytes to write |
+| the committed sync | the configuration erased by the open, 29 writes, the check answered, flushed and closed, 87253 bytes read back identical less the end marker, the reboot sent |
+| each device key, then a volume key and keys of its own | the television's volume on every device, and each device's own codes |
+| the television's and the KPN's Power | one toggle each |
+| the four favourite keys | the KPN's digits for channels 1, 3, 2 and 666, the last as three codes half a second apart |
+| the DVD's key, a long press of the television's, Info, Play | the DVD's Play alone: our build selects a device as its key is let go, where Logitech's file selects as it goes down, so held past the hold time the remote stayed on the DVD, as predicted |
+| the DVD's key, Watch TV, Channel Up, Play | the KPN's power, the television's toggle half a second later, then the KPN's Channel Up and Play: Watch TV ended in the KPN's map |
+| Watch TV again | the KPN's power and the television's toggle again |
+
+The infrared test `300-takeover`, run `20261126T152959Z-ir-test-harmony-300-its-own-configuration-taken-over.json` in
+the lab's `reads/`, judged 23 of 23, every send predicted from the built file and, but for the long press, the code
+Logitech's compile sends for the same key, `packages/bench/test/harmony-300-350/takeover300.test.ts`. One code before
+the first judged step, the television's toggle, was a press outside the test. The monitor names the television's
+codes by another configuration's device that shares them. The unit keeps this configuration.
