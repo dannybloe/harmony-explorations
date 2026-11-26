@@ -631,7 +631,7 @@ test('every version 2 field stated at once is listed in the table\'s order, the 
     }
 
     assert.equal(read.version, 2, file);
-    const sequenced = ['one-test.json', 'h650-test.json', 'h600-five.json', 'h700-test-bright.json'].includes(file);
+    const sequenced = ['one-test.json', 'h650-test.json', 'h665-test.json', 'h600-five.json', 'h700-test-bright.json'].includes(file);
     assert.deepEqual(versionTwoFields(read).map((one) => [one.field, one.where, one.readBy]), [
       ['settings', 'the remote\'s settings', ['compiled']],
       ...(sequenced ? [

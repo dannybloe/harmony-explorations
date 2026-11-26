@@ -74,11 +74,11 @@ const build = (recipe: unknown, builtAt: string, record?: false): Built => build
   ...(record === false ? { record } : {}),
 });
 
-test('the references listed are the recipes there are, twelve on seven models', () => {
+test('the references listed are the recipes there are, thirteen on seven models', () => {
   const recipes = readdirSync(FOLDER).filter((f) => f.endsWith('.json') && f !== 'references.json' && f !== 'john-doe-account.json')
     .map((f) => f.slice(0, -5)).sort();
   assert.deepEqual(REFERENCES.map((r) => r.name).sort(), recipes);
-  assert.equal(REFERENCES.length, 12);
+  assert.equal(REFERENCES.length, 13);
   const models = new Set(REFERENCES.map((r) => (recipeOf(r.name)['model'] as { name: string }).name));
   assert.deepEqual([...models].sort(), [
     'Harmony 350',
@@ -102,7 +102,7 @@ test('the references listed are the recipes there are, twelve on seven models', 
  * The full setups of the screen families take seconds each to build, most of this file's time, so they run in the slow
  * tier, `make ts-test-all`; the empty ones, the file family's setup and the Touch's run on every `make ts-test`.
  */
-const SLOW: ReadonlySet<string> = new Set(['one-test', 'h650-test', 'h600-five', 'h700-test-bright']);
+const SLOW: ReadonlySet<string> = new Set(['one-test', 'h650-test', 'h665-test', 'h600-five', 'h700-test-bright']);
 
 for (const reference of REFERENCES) {
   test(`${reference.name}: ${reference.about}, every choice stated and every device carried, built to its fingerprint`, SLOW.has(reference.name) ? slow() : {}, () => {

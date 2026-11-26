@@ -44,6 +44,14 @@
   "onRemote": "no: nothing has been written to a Harmony 665. The build carries our record since the 665's application 0.5 was read for one, decision 48"
  },
  {
+  "name": "h665-test",
+  "about": "The Harmony 650's test setup on the Harmony 665",
+  "builtAt": "2026-11-26T12:00:00",
+  "sha256": "25b7ef9c010b8867cbfc4550d2026b0a098fefb78c9d30d9758c72f925bba299",
+  "size": 852179,
+  "onRemote": "no: nothing of ours has been written to a Harmony 665 whole; one block of its own configuration was written back unchanged"
+ },
+ {
   "name": "h600-empty",
   "about": "The empty Harmony 600, in its one grey",
   "builtAt": "2026-10-14T12:00:00",
