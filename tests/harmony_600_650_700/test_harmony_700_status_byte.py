@@ -22,6 +22,17 @@ at `0x161BC` waits as 2.8's does and executes `RESET` at `0x161DA`; and the star
 once from `0x15E88`, clears the byte only after a start that was not a `RESET` instruction. Every assertion below
 holds on it. That is the restart a configuration write ends with, read in 0.5, beside the cache drop in
 `test_harmony_700_cache_drop.py`, and the status byte a reinstall sets, `STATUS_BYTE_READ_ON_APPLICATION`.
+
+**The Harmony 650's 0.4 package is a fourth**, `h650_code`, and every assertion below holds on it too. Its addresses
+were followed in its own image rather than taken from 0.5: the selector chain at `0x0C3AA` sends 6 to the arm at
+`0x0C400`, whose call names the store, `0x1A864`; the escape chain sends 2 and 3 to the arm at `0x0BD92`, which sets
+`0x1FF`; the one reader of that flag followed by a `BZ` is `0x160DC`, putting mode `0x399` to 3; the mode chain at
+`0x1612C` sends 3 to `0x161BC`, and its `RESET` is at `0x161DA`; and the store's second caller, `0x1A778`, is the
+clearing path of the start up routine at `0x1A75C`, called once from `0x15E88`. So the entry points and the restart
+sit at 0.5's addresses, and the store and the start up routine 0x1B0 bytes lower than 0.5's; with 0.5's store or
+clearing address put in 0.4's table, three assertions fail and one errors, which is what shows the table is 0.4's
+own. That is the restart a configuration write ends with, read in 0.4. 0.4 is not in
+`STATUS_BYTE_READ_ON_APPLICATION`, which admits a build to the reinstall rail and is decided at the bench.
 """
 import pathlib
 import re
@@ -51,19 +62,27 @@ BUILDS = {
                 escape=0x0BD52, escape_chain=0x0BD70, flag_arm=0x0BD92, flag=0x1FF,
                 flag_reader=0x160DC, mode=0x399, mode_chain=0x1612C, reset_block=0x161BC,
                 reset=0x161DA, clearing=0x1A914, startup=0x1A90C, startup_caller=0x15E88),
+    # The Harmony 650's 0.4 package, each address followed in its own image: the store from the arm's call, the
+    # flag from the escape arm, its reader by its bank and `BZ`, the clearing path from the store's other caller.
+    '0.4': dict(misc_chain=0x0C3AA, arm=0x0C400, store=0x1A864,
+                escape=0x0BD52, escape_chain=0x0BD70, flag_arm=0x0BD92, flag=0x1FF,
+                flag_reader=0x160DC, mode=0x399, mode_chain=0x1612C, reset_block=0x161BC,
+                reset=0x161DA, clearing=0x1A764, startup=0x1A75C, startup_caller=0x15E88),
 }
 
 
-SAMPLES = ('h700_posthd_internal_fe', 'h700_posthd_internal_ff', 'h700_code', 'h665_code')
+SAMPLES = ('h700_posthd_internal_fe', 'h700_posthd_internal_ff', 'h700_code', 'h665_code', 'h650_code')
 
 
 def image(build):
-    """The application image from its load address, 2.5 and 0.5 off a unit and 2.8 out of the package."""
+    """The application image from its load address, 2.5 and 0.5 off a unit, 2.8 and 0.4 out of a package."""
     if build == '2.5':
         program = lab.load('h700_posthd_internal_fe') + lab.load('h700_posthd_internal_ff')
         return program[BASE:BASE + 71552]
     if build == '0.5':
         return lab.load('h665_code')
+    if build == '0.4':
+        return lab.load('h650_code')
     return lab.load('h700_code')
 
 
@@ -200,8 +219,11 @@ class TheListsNameOnlyTheBuildsReadHere(unittest.TestCase):
     def test_the_status_byte_list_is_the_builds_whose_handler_is_read_here(self):
         listed = ts_builds('packages/usb/src/rails.ts',
                            r'STATUS_BYTE_READ_ON_APPLICATION[^=]*= \{\s*14: \[([^\]]*)\]')
-        self.assertEqual(listed, set(BUILDS))
+        self.assertLessEqual(listed, set(BUILDS))
         self.assertEqual(listed, {'2.5', '2.8', '0.5'})
+        # The Harmony 650's 0.4 is read here and not listed: admitting a build to the reinstall and staging rails
+        # is a decision taken at the bench, and reading it only makes it possible.
+        self.assertEqual(set(BUILDS) - listed, {'0.4'})
 
 
 if __name__ == '__main__':

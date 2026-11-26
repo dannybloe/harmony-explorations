@@ -38,6 +38,29 @@ Which routines are read on the 650's 0.2, and which of them were compared with t
 architecture's
 [table of routines](../../architectures/harmony-600-650-700/firmware.md#routines-read-and-where).
 
+## The end of a configuration write in 0.4
+
+**A configuration write ends with two commands the firmware owns, the cache drop and the restart, and 0.4 has
+both as the builds the configuration writer names have them**, so what the writer reads a build for is read in
+0.4. Which builds the writer names is
+[the architecture's USB page](../../architectures/harmony-600-650-700/usb.md#write-standing).
+
+* **The cache drop**, `WRITE_MISC` selector `0x02`, is the 0.2 builds' drop instruction for instruction with only
+  addresses moved, as on the Harmony 700's 2.8 and the Harmony 665's 0.5: the arm at `0x0C3DA` walks the four five
+  byte cache records from `0x17546`, clears the verdict bit at `0x68E` and sets the flag `0x37E` that the next
+  `ERASE_FLASH` at `0x030000` reads, at `0x0C2D6`, to update setting `0x80` through the settings store's lookup at
+  `0x0FFA4` and its write at `0x10100`. It also sets the flag `0x0E9`, which forces a reload of the state variables
+  at the next start.[^t-cache-drop][^t-arch14-write]
+* **The restart**, the escape's `0x02`, sets the flag `0x1FF`, whose reader at `0x160DC` puts the top level mode at
+  `0x399` to 3, and mode 3 at `0x161BC` waits and executes `RESET` at `0x161DA`.[^t-status-byte]
+* **The update status byte**, `WRITE_MISC` selector 6, is the Harmony 700's: the arm at `0x0C400` hands the
+  packet's two bytes to the store at `0x1A864`, which writes data memory `0x100` when the index is 0, and the start
+  up routine at `0x1A75C` clears it only after a start that was not a `RESET` instruction.[^t-status-byte]
+
+The entry points and the restart sit at the Harmony 665's 0.5 addresses; the settings store's routines sit
+`0x216` bytes and the status byte's store and start up routine `0x1B0` bytes lower than 0.5's, each followed in
+0.4's own image.[^t-cache-drop][^t-status-byte]
+
 ## Safe mode and recovery
 
 * The 650's 0.2 safe mode image carries part of the reinstall routine the Harmony 700 uses: the status
@@ -69,6 +92,9 @@ architecture's
 [^s295b]: Read in the firmware. [Section 295](../../../docs/findings.md#s295)
 [^s295]: Measured on a unit. [Section 295](../../../docs/findings.md#s295)
 [^unchecked]: Not checked.
+[^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
+[^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
+[^t-arch14-write]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_arch14_write_target.py)
 [^s332]: Read in the firmware. [Section 332](../../../docs/findings.md#s332)
 [^s365]: Read in the firmware. [Section 365](../../../docs/findings.md#s365)
 [^s367]: Read in the firmware. [Section 367](../../../docs/findings.md#s367)

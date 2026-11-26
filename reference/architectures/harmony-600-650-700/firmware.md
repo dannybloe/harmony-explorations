@@ -33,11 +33,11 @@ Read on each build named. Where a build is missing it is not read.
 | flash address classifier, ceiling `0x200000` | 600 0.2, 650 0.2, 650 0.4, 700 2.8, 665 0.5 | [^s192], [^s281c], [^t-classifier] |
 | external flash eraser, SPI `0xD8`, 64 KiB | the same five | [^s281c], [^t-arch14-write] |
 | cache drop, `WRITE_MISC` selector `0x02` | 600 and 650 0.2, 650 0.4, 700 2.8, 665 0.5 | [^s282], [^s283], [^s299], [^t-cache-drop] |
-| restart, the escape's `0x02` | 600 and 650 0.2, 700 2.5 and 2.8, 665 0.5 | [^s97], [^s282], [^s298b], [^t-status-byte] |
+| restart, the escape's `0x02` | 600 and 650 0.2, 650 0.4, 700 2.5 and 2.8, 665 0.5 | [^s97], [^s282], [^s298b], [^t-status-byte] |
 | settings store read and write, `0x13 0xB2` and `0x14 0xB3` | 600 and 650 0.2; 700 2.8 reaches its own append, unread; 665 0.5 carries 2.8's, [its firmware page](../../remotes/harmony-665/firmware.md) | [^s304], [^s305] |
 | clock routines | 600 and 650 0.2 | [^s310] |
 | state variable seeder | 0.2, 0.4 | [^s283], [^s284] |
-| update status byte, `WRITE_MISC` selector 6 | 700 2.5 and 2.8, 665 0.5; the 2.3 safe mode image | [^s295b], [^s297b], [^s298b], [^t-status-byte] |
+| update status byte, `WRITE_MISC` selector 6 | 650 0.4, 700 2.5 and 2.8, 665 0.5; the 2.3 safe mode image | [^s295b], [^s297b], [^s298b], [^t-status-byte] |
 | the restart command, `WRITE_MISC` selector `0x0A`: command state `0x0B`, then `3F` with the type and entry point and `07 FFF4` queued, [usb.md](usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration) | 650 0.2 at `0x0C3AC`, 700 2.8 at `0x0C448` | [^s97], [^r-restart-arm] |
 | `0x3F` band `0xB0`, a high byte from `0xB0` to `0xCF`: start leading list entry `operand & 0xff` | 650 0.2 at `0x0EE36`, 700 2.8 through `0x0F782` | [^r-band-b0], [^s286] |
 | `0x07` with low byte `0xF4`: command state `0x0B` to `0x0C`, after which `WRITE_MISC`'s executor answers | 650 0.2 at `0x0D268`, 700 2.8 at `0x0D404` | [^r-restart-ack] |

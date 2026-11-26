@@ -82,7 +82,8 @@ Generated from `packages/usb/src/rails.ts` by `make remote-reference-write`. Cha
 **Builds**: the configuration writer refuses a commit on a build whose cache drop and restart have not
 been read: 0.2 on the 600 and 650, 2.8 on the 700 and 0.5 on the 665, `packages/remote/src/writeconfig.ts`[^s282][^s299].
 The Harmony 665's 0.5 has both, read in its image as the 2.8 drop and the 2.5 and 2.8 restart at moved
-addresses[^t-cache-drop][^t-status-byte].
+addresses[^t-cache-drop][^t-status-byte]. So does the Harmony 650's 0.4 package, at its own addresses, and the
+writer does not name it[^t-cache-drop][^t-status-byte].
 
 **What a write does here that it does not do on the Harmony One**: the cache drop arms the next erase, and
 an erase at exactly `0x030000` then may update setting `0x80` in the settings store, which on both

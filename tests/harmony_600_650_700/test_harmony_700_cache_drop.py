@@ -19,6 +19,16 @@ boot path is asserted for both in `test_arch14_write_target.py`. The four record
 tables at 2.8's addresses. Equal in shape to 0.2's, the seven routines are equal in shape to 2.8's as well, with
 their data addresses moved: the erase flag is `0x37E` where 2.8's is `0x380`. So the configuration writer names
 0.5 for the Harmony 665 on the drop's side; the restart's side is `test_harmony_700_status_byte.py`.
+
+**The Harmony 650's 0.4 package**, `h650_code`, holds the same seven routines over the same windows too, compared
+with 0.2 and mapped one to one, and sets the second flag `0x0E9` as 0.5 does. Its addresses were followed in its own
+image: the arm at `0x0C3DA` from selector 2 of the chain at `0x0C3AA`, the walk at `0x17546` from the arm's call and
+the leaf at `0x14A72` from the walk's, the erase at `0x0C2D6` from the one read the tracer finds of the flag `0x37E`,
+at `0x0C302` (the arm sets it at `0x0C3E6`, and `0x0BCD4` and `0x0C308` clear it), the lookup at `0x0FFA4` and the
+write's caller at `0x102B6` from the erase's calls, and the store's write at `0x10100` from the caller's. The arm, walk, leaf and erase sit at 0.5's
+addresses, the records and entries are 2.8's tables, and the three settings store routines sit 0x216 bytes lower
+than 0.5's; with 0.5's lookup or store write put in 0.4's table, three and two assertions fail. So the drop a
+configuration write sends is read in 0.4, as it is in the builds the writer names.
 """
 import unittest
 
@@ -27,7 +37,7 @@ from harmony.firmware import parse_header
 from harmony.pic18 import isa
 
 BASE = 0x9000
-SAMPLES = ('h650_bench_code', 'h700_code', 'h665_code')
+SAMPLES = ('h650_bench_code', 'h700_code', 'h665_code', 'h650_code')
 
 # Per build: the routine starts compared, and the flags. 0.2 is the Harmony 650's bench build.
 BUILDS = {
@@ -41,9 +51,15 @@ BUILDS = {
     '0.5': dict(arm=0x0C3DA, walk=0x17546, leaf=0x14A72, erase=0x0C2D6, lookup=0x101BA, write_caller=0x104CC,
                 store_write=0x10316,
                 flag=0x37E, verdict=0x68E, records=0x06E5, entries=0xF03),
+    # The Harmony 650's 0.4 package, each address followed in its own image: the walk from the arm's call, the
+    # erase from the one reader of the flag, the lookup and the write's caller from the erase's calls, and the
+    # store's write from the caller's.
+    '0.4': dict(arm=0x0C3DA, walk=0x17546, leaf=0x14A72, erase=0x0C2D6, lookup=0x0FFA4, write_caller=0x102B6,
+                store_write=0x10100,
+                flag=0x37E, verdict=0x68E, records=0x06E5, entries=0xF03),
 }
 # The builds compared with 0.2, routine by routine.
-LATER = ('2.8', '0.5')
+LATER = ('2.8', '0.5', '0.4')
 MOVED = ('target', 'src', 'dst')          # call targets and MOVFF addresses, which relocate
 
 
@@ -103,7 +119,8 @@ class TheDropIsTheOldDropMoved(unittest.TestCase):
 
     def setUp(self):
         lab.require(*SAMPLES)
-        self.code = {'0.2': lab.load('h650_bench_code'), '2.8': lab.load('h700_code'), '0.5': lab.load('h665_code')}
+        self.code = {'0.2': lab.load('h650_bench_code'), '2.8': lab.load('h700_code'), '0.5': lab.load('h665_code'),
+                     '0.4': lab.load('h650_code')}
 
     def test_the_images_are_the_builds_named(self):
         for build, code in self.code.items():
@@ -120,9 +137,9 @@ class TheDropIsTheOldDropMoved(unittest.TestCase):
                 self.assertEqual([at(code, w['arm'] + d).mnemonic for d in (10, 12)], ['MOVLW', 'MOVWF'])
                 self.assertEqual(banked(code, w['arm'] + 8, w['arm'] + 12), w['flag'])
 
-    def test_2_8_and_0_5_set_the_second_flag_section_283_read_and_0_2_does_not(self):
-        # 2.8's at 0x1E9, 0.5's at 0x0E9, the Harmony 650's 0.4 flag, `test_arch14_write_target.py`.
-        for build, flag in (('2.8', 0x1E9), ('0.5', 0x0E9)):
+    def test_the_later_builds_set_the_second_flag_section_283_read_and_0_2_does_not(self):
+        # 2.8's at 0x1E9, 0.5's and 0.4's at 0x0E9, whose reader is in `test_arch14_write_target.py`.
+        for build, flag in (('2.8', 0x1E9), ('0.5', 0x0E9), ('0.4', 0x0E9)):
             with self.subTest(build=build):
                 code, w = self.code[build], BUILDS[build]
                 self.assertEqual(banked(code, w['arm'] + 14, w['arm'] + 18), flag)
