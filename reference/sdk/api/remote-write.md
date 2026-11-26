@@ -1298,7 +1298,7 @@ const CONFIG_WRITE_MODELS = {
     architecture: 8, sequenceReadOn: ['4.4'], dropRequired: ARCH8_DROP_REQUIRED, installStatusAt: ARCH8_INSTALL_STATUS,
   },
   'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'] },
-  'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2'] },
+  'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'] },
   'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'] },
   'Harmony 700': { architecture: 14, sequenceReadOn: ['2.8'] },
   'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] },

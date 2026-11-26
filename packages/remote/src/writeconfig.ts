@@ -209,7 +209,10 @@ export const CONFIG_WRITE_MODELS = {
     architecture: 8, sequenceReadOn: ['4.4'], dropRequired: ARCH8_DROP_REQUIRED, installStatusAt: ARCH8_INSTALL_STATUS,
   },
   'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'] },
-  'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2'] },
+  // 0.2, the bench unit's, and 0.4, Logitech's later package for the 650, whose drop and restart are 0.2's and 0.5's
+  // with only addresses moved, `test_harmony_700_cache_drop.py` and `test_harmony_700_status_byte.py`; no 0.4 unit has
+  // been written.
+  'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'] },
   // The same build as the 650, read off a Harmony 600.
   'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'] },
   // 2.8, the build the drop was read in, section 299, and the restart, section 97. Its first configuration change,
