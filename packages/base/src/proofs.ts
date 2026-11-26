@@ -579,18 +579,6 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit"],
   },
   {
-    requirement: 29, models: ["harmony-600"],
-    test: "packages/config/test/families/harmony-600-650-700/activitykeys.test.ts",
-    title: "a composed activity goes on the key it is given, and on no key without one",
-    bench: ["docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit"],
-  },
-  {
-    requirement: 29, models: ["harmony-700"],
-    test: "packages/config/test/families/harmony-600-650-700/activitykeys.test.ts",
-    title: "a composed activity goes on the key it is given, and on no key without one",
-    bench: ["docs/test-notes/harmony-700.md#the-configurations-run-on-it"],
-  },
-  {
     requirement: 30, models: ["harmony-touch"],
     test: "packages/config/test/families/harmony-touch/touch-activity-add.test.ts",
     title: "an activity described by its devices composes and reads back: devices in order with their input, steps, its map by the engine's identifier, no finding",

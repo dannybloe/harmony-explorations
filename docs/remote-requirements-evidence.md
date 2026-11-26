@@ -454,10 +454,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 ### R29 Choose which activities the activity keys start.
 
 * **Harmony One**, impossible: The One has one Activities key that opens the list and no keys that start an activity. `reference/remotes/harmony-one/keys.md#every-key-on-the-drawing`.
-* **Harmony 600**, proven by `packages/config/test/families/harmony-600-650-700/activitykeys.test.ts`, "a composed activity goes on the key it is given, and on no key without one". Shown on a unit in `docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit`.
+* **Harmony 600**, open, waiting on the FHSDK: The test setup's activity types put its activities on the Watch TV, Listen to Music and Watch a Movie keys, and each key started its activity on the 600; the toolkit does not let a document choose another activity for a key.
 * **Harmony 650**, open, waiting on the FHSDK: Activity keys can be set and emptied, but a recipe chooses only by type and no test note shows it.
 * **Harmony 665**, open, waiting on the FHSDK: The test setup's activity types put three of its activities on the Watch TV, Listen to Music and Watch a Movie keys, and each key started its activity on the 665; the toolkit does not let a document choose another activity for a key.
-* **Harmony 700**, proven by `packages/config/test/families/harmony-600-650-700/activitykeys.test.ts`, "a composed activity goes on the key it is given, and on no key without one". Shown on a unit in `docs/test-notes/harmony-700.md#the-configurations-run-on-it`.
+* **Harmony 700**, open, waiting on the FHSDK: The test setup's activity types put its activities on the Watch TV, Listen to Music and Watch a Movie keys, and each key started its activity on the 700; the toolkit does not let a document choose another activity for a key.
 * **Harmony 525**, impossible: None of the 525's fifty keys is an activity key; activities start from a list opened by the Activities key. `reference/remotes/harmony-525/keys.md#every-key-on-the-drawing`.
 * **Harmony 515**, impossible: The 515 has the 525's face, and none of its keys is an activity key. `reference/remotes/harmony-515/keys.md#every-key-on-the-drawing`.
 * **Harmony 885**, impossible: The 885's 55 keys have one Activities key and no activity keys; activities start from its menu. `reference/remotes/harmony-885/keys.md#harmony-885-skin-17`.
