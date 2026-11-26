@@ -63,13 +63,13 @@ assert.deepEqual(documents.leftOut, []);
 assert.throws(() => buildFromRecipe(touch, { builtAt }), RecipeError);
 
 // 2. What the document asks for is not built yet for its model,
-// `NotBuiltError`, naming the requirement it waits on: here a device's own
-// timing, which a Harmony One's build does not write yet.
+// `NotBuiltError`, naming the requirement it waits on: here a device's delay
+// between devices, which a Harmony One's build does not write yet.
 const [television] = recipe.devices(one);
 
 const timed = recipe.setDevice(one, television!.id, {
   timing: {
-    interKeyDelay: 250,
+    interDeviceDelay: 300,
   },
 });
 

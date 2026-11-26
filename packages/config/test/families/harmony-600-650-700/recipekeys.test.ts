@@ -76,15 +76,15 @@ const BUILT_AT = REFERENCE.builtAt as string;
 
 /**
  * The test setup with keys chosen: per device or activity by name, the keys its map is given; and per activity by name,
- * items added to the end of its screen, where a sequence a key runs is written so the reader finds it the activity's.
+ * sequences added to its own, so a key may run one by its name.
  */
-function withKeys(chosen: { devices?: Record<string, Json[]>; activities?: Record<string, Json[]>; screens?: Record<string, Json[]> }): Json {
+function withKeys(chosen: { devices?: Record<string, Json[]>; activities?: Record<string, Json[]>; sequences?: Record<string, Json[]> }): Json {
 
   const json = structuredClone(recipeJson('h650-test'));
   for (const device of json.devices as Json[]) if (chosen.devices?.[device.name] !== undefined) device.keys = chosen.devices[device.name];
   for (const activity of json.activities as Json[]) {
     if (chosen.activities?.[activity.name] !== undefined) activity.keys = chosen.activities[activity.name];
-    if (chosen.screens?.[activity.name] !== undefined) activity.screen = [...(activity.screen ?? []), ...chosen.screens[activity.name]!];
+    if (chosen.sequences?.[activity.name] !== undefined) activity.sequences = [...(activity.sequences ?? []), ...chosen.sequences[activity.name]!];
   }
 
   return json;
@@ -267,10 +267,11 @@ const familyRoute = (chosen: Parameters<typeof withKeys>[0]): (() => unknown) =>
 };
 
 /**
- * A sequence Sleep of Muziek's, written on its screen with one pause of fifty seconds, so a key may name it: longer than
- * the 25.5 seconds one pause instruction carries, so composing it is refused.
+ * A sequence Sleep of Muziek's own, so a key may name it: a pause of fifty seconds and then Kodi's Sleep, since a
+ * sequence sends something. The pause is longer than the 25.5 seconds one pause instruction carries, so composing it
+ * is refused.
  */
-const MUZIEK_SLEEP = { Muziek: [{ sequence: 'Sleep', steps: [{ pause: 500 }] }] };
+const MUZIEK_SLEEP = { Muziek: [{ name: 'Sleep', steps: [{ pause: 500 }, { device: 'Kodi', command: 'Sleep' }] }] };
 
 /** The refusal of Sleep's pause, in the words the check lists it with, before anything is composed. */
 const SLEEP_REFUSED = /sequence Sleep pauses for 500 tenths of a second at step 1, and one pause on a Harmony 650 waits at most 255 tenths/;
@@ -310,7 +311,7 @@ test('on the Harmony 650 a held press answers not built, a sequence on a key who
   assert.throws(familyRoute({ activities: { 'TV kijken': [{ key: 'Info', press: 'held', action: { device: 'KPN', command: 'Info' } }] } }),
     (error: unknown) => error instanceof NotBuiltError && error.requirement === 38
       && error.contract === 'composeSetupParts for the activity TV kijken\'s Info key, held');
-  assert.throws(familyRoute({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, screens: MUZIEK_SLEEP }),
+  assert.throws(familyRoute({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, sequences: MUZIEK_SLEEP }),
     (error: unknown) => error instanceof ComposeError && SLEEP_REFUSED.test(error.message));
   // A screen key, an activity key and Help: on the face, and bound by no map this family's build writes.
   for (const key of ['ScreenUpperLeft', 'WatchTV', 'Help']) {
@@ -319,6 +320,6 @@ test('on the Harmony 650 a held press answers not built, a sequence on a key who
         && error.message === `the device KPN's ${key} key: ${key} is no key the Harmony 600, 650 and 700's maps bind`, key);
   }
   // The one build answers the same, a build's refusal.
-  assert.throws(() => buildFromRecipe(withKeys({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, screens: MUZIEK_SLEEP }), { builtAt: BUILT_AT }),
+  assert.throws(() => buildFromRecipe(withKeys({ activities: { Muziek: [{ key: 'Info', action: { sequence: 'Sleep' } }] }, sequences: MUZIEK_SLEEP }), { builtAt: BUILT_AT }),
     (error: unknown) => error instanceof ComposeError && SLEEP_REFUSED.test(error.message));
 });

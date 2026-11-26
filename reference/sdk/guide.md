@@ -782,11 +782,12 @@ const later = recipe.addActivity(document, {
 document = later.document;
 
 // A change writes the document whether or not the model's build reads that
-// field yet. A Harmony One's build does not read a device's own timing, so
-// the check says so as an error, and a build refuses until it is given back.
+// field yet. A Harmony One's build does not read a device's delay between
+// devices, so the check says so as an error, and a build refuses until it is
+// given back.
 const timed = recipe.setDevice(document, television!.id, {
   timing: {
-    interKeyDelay: 250,
+    interDeviceDelay: 300,
   },
 });
 
@@ -898,13 +899,13 @@ assert.deepEqual(documents.leftOut, []);
 assert.throws(() => buildFromRecipe(touch, { builtAt }), RecipeError);
 
 // 2. What the document asks for is not built yet for its model,
-// `NotBuiltError`, naming the requirement it waits on: here a device's own
-// timing, which a Harmony One's build does not write yet.
+// `NotBuiltError`, naming the requirement it waits on: here a device's delay
+// between devices, which a Harmony One's build does not write yet.
 const [television] = recipe.devices(one);
 
 const timed = recipe.setDevice(one, television!.id, {
   timing: {
-    interKeyDelay: 250,
+    interDeviceDelay: 300,
   },
 });
 

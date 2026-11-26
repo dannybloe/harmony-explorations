@@ -223,14 +223,15 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
   [keyOf('packages/config/src/shared/setup.ts', 'composeSetupParts')]: {
     names: ['buildFromRecipe'],
     why: 'how a command is sent, or a code held as pulses, on a device the setup keeps from the configuration it is '
-      + 'composed onto, whose records are carried over rather than built; that device\'s own screen, whose pages are '
+      + 'composed onto, whose records are carried over rather than built; that device\'s power, inputs, states, delays '
+      + 'and repeat count, which are composed with a device; that device\'s own screen, whose pages are '
       + 'carried over rather than laid out; and an activity\'s extra steps on a family '
       + 'whose start places none, or a step tuning a channel, or running a sequence on a family that builds none',
   },
   [keyOf('packages/config/src/families/harmony-300-350/setup.ts', 'sendingOf')]: {
     names: ['buildFromRecipe'],
-    why: 'how a command is sent, or a code held as pulses, on a Harmony 300 or 350 device the setup keeps rather than '
-      + 'composes, whose records are carried over rather than built',
+    why: 'how a command is sent, a code held as pulses, or the delays and repeat count, on a Harmony 300 or 350 device '
+      + 'the setup keeps rather than composes, whose records are carried over rather than built',
   },
   [keyOf('packages/config/src/families/harmony-touch/recipemaps.ts', 'stepOf')]: {
     names: ['buildFromRecipe'],
@@ -390,15 +391,16 @@ test('the sites, the names they reach and the table are exactly these, so a chan
     .map((one) => one.shown)
     .sort();
 
-  // 36: the build's three sites among them, the third our record on a model none of whose firmware builds is read
+  // 39: the build's three sites among them, the third our record on a model none of whose firmware builds is read
   // for one, the four that refuse how a command is sent or a code held as pulses on a device kept rather than
-  // composed, two per way a setup keeps one, the one that refuses a device's own screen stated on a device the setup
-  // keeps from the configuration it is composed onto, the one that refuses a person's power or inputs on such a
+  // composed, two per way a setup keeps one, the two that refuse a person's delays or repeat count on such a device,
+  // one per way a setup keeps one, the one that refuses a device's own screen stated on a device the setup
+  // keeps from the configuration it is composed onto, the one that refuses a person's power, inputs or states on such a
   // device, the one that refuses a key chosen in such a device's map or sending to it on the Harmony 300 and 350, and
   // the composer's of an activity's extra steps on a family that places none, or a step tuning a channel or running a
   // sequence it cannot, the two of a device's favourite channels, on a model whose build writes none and for an icon,
   // and the one of a Harmony 300 or 350 device of a type no compile shows the digit copies of.
-  assert.equal(sites.length, 37);
+  assert.equal(sites.length, 39);
   assert.deepEqual(direct, [
     'recipe.setActivity', 'recipe.setFavourites', 'recipe.setKey',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',

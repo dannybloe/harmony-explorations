@@ -537,25 +537,26 @@ test('a device with no definition stops every answer with the error commands giv
 
 test('on the Harmony One a stated timing and a command\'s tuning answer as the person\'s, and check lists each the model\'s build does not read', () => {
   const json = copy(oneTest()) as Json;
-  json.devices[0].timing = { interKeyDelay: 250 };
+  json.devices[0].timing = { interDeviceDelay: 300 };
   json.devices[0].commands = { VolumeUp: { sending: { copies: 2, heldPaceMs: 110 } } };
   const press = recipe.key(recipe.open(json), { owner: { device: 'd1' }, key: 'VolumeUp' }).presses[0]!;
   assert.ok('sending' in press);
-  assert.deepEqual(press.sending.settings.interKeyDelay, { value: 250, isDefault: false });
+  assert.deepEqual(press.sending.settings.interDeviceDelay, { value: 300, isDefault: false });
   assert.deepEqual(press.sending.command, { copies: { value: 2, isDefault: false }, heldPaceMs: { value: 110, isDefault: false } });
   // The questions answer the document; whether the One's build reads each field is what the check says, at the
   // device, one problem per field, so an application shows the person's value and that it is not built side by side.
-  // The count and the pace of a held key are both built on the One, so of these only the delays are listed.
+  // The count and the pace of a held key are both built on the One, and so are its power on delay, its delay between
+  // commands and its input delay; its delay between devices has no place in the One's build, so it alone is listed.
   const listed = added(oneTest(), (planted) => {
-    planted.devices[0].timing = { interKeyDelay: 250 };
+    planted.devices[0].timing = { interDeviceDelay: 300 };
     planted.devices[0].commands = { VolumeUp: { sending: { copies: 2, heldPaceMs: 110 } } };
   });
   assert.deepEqual(listed.map((one) => [one[0], one[1], one[2]]), [['error', 'not-on-this-model', { kind: 'device', device: 'd1' }]]);
-  assert.match(listed[0]![3], /LG TV's delays, which the Harmony One's build does not read yet/);
+  assert.match(listed[0]![3], /LG TV's interDeviceDelay, which the Harmony One's build does not read yet/);
   // The control: without the two fields the same key answers the catalogue's delay and no tuning, and nothing is listed.
   const plain = recipe.key(oneTest(), { owner: { device: 'd1' }, key: 'VolumeUp' }).presses[0]!;
   assert.ok('sending' in plain);
-  assert.equal(plain.sending.settings.interKeyDelay.isDefault, true);
+  assert.equal(plain.sending.settings.interDeviceDelay.isDefault, true);
   assert.equal(plain.sending.command, undefined);
   assert.deepEqual(added(oneTest(), () => undefined), []);
 });

@@ -88,6 +88,14 @@
  * rebuild equalling the remote's bytes is then also the evidence that a key named by word builds what the same key
  * named by scan built.
  *
+ * **It writes its one sequence out on the screen entry that runs it, which no document does since decision 51.**
+ * Plasma kijken's Radio is on file as steps on its screen entry, each a key of the KPN by its scan; a document states a
+ * sequence as one of the activity's own, each step a device's command, and the entry names it. A step by scan was built
+ * as the list the device's own map runs on that key, so this file turns each scan into the family's word and asks the
+ * KPN's own map which command it sends there: its 1 and its 2, the steps the reference setups state for the same Radio.
+ * The rebuild equalling the remote's bytes is then also the evidence that the sequence by its commands builds what the
+ * sequence by its keys built.
+ *
  * **It also states its colour keys' look as one choice, which no family makes since decision 53.** The file says
  * `colourButtonLabels` false, every colour key's screen entry drawn as its circle alone with no word; a document says
  * that per entry today, a colour key's entry showing nothing with its circle left to its default, where the default
@@ -165,6 +173,36 @@ const documentByWord = (): Recipe => {
     welcomeTour,
   };
 
+  // The record also writes a sequence out on the activity screen entry that runs it, each step a device's key by its
+  // scan, a form no document has since decision 51: a sequence is one of the activity's own, its steps a device's
+  // command, and the entry names it. A step by scan was built as the list that device's own map runs on that key, so
+  // each scan is turned into the family's word and the word into the command the device's own map answers for it,
+  // asked of the document with the written sequences set aside, and the entry keeps the sequence's name alone.
+  const written = (json.activities as Json[]).flatMap((activity) => ((activity.screen ?? []) as Json[])
+    .filter((item) => item.steps !== undefined)
+    .map((item) => ({ activity, item })));
+  const aside = structuredClone(json);
+  for (const activity of aside.activities as Json[]) {
+    if (activity.screen !== undefined) activity.screen = (activity.screen as Json[]).filter((item) => item.steps === undefined);
+  }
+
+  const lookup = readRecipe(aside);
+  const commandOf = (device: string, scan: number): string => {
+    const id = lookup.devices.find((one) => one.name === device)?.id;
+    assert.ok(id !== undefined, device);
+    const short = recipe
+      .key(lookup, { owner: { device: id }, key: wordOf(scan) })
+      .presses
+      .find((press) => press.press === 'short');
+    assert.ok(short !== undefined && 'device' in short.action && short.action.device === id, `${device}'s own map sends one of its commands on scan ${scan}`);
+    return short.action.command;
+  };
+  for (const { activity, item } of written) {
+    const steps = (item.steps as Json[]).map((step) => ('scan' in step ? { device: step.device, command: commandOf(step.device as string, step.scan as number) } : step));
+    activity.sequences = [...((activity.sequences ?? []) as Json[]), { name: item.sequence, steps }];
+    delete item.steps;
+  }
+
   return readRecipe(json);
 };
 
@@ -176,7 +214,8 @@ const documentByWord = (): Recipe => {
  * entries, on every device and activity screen that holds one.
  */
 const documentAsSynced = (): { document: Recipe; blank: number } => {
-  let document = documentByWord();
+  // Opened, since the toolkit asks a sequence for its id and the record's Radio, stated above, has none.
+  let document = recipe.open(documentByWord());
   const colourKeys = new Set<string>(SCREEN_COLOUR_KEYS);
   const isColourKey = (item: recipe.ScreenEntryAnswer): boolean => 'device' in item && colourKeys.has(item.command.toLowerCase());
   const owners: recipe.Owner[] = [
@@ -288,6 +327,23 @@ test('the document states four key choices by scan, two that send a command of t
     { device: 'Denon', key: 'VolumeMute', action: { nothing: true } },
     { activity: 'TV kijken', key: 'Info', action: { device: 'Denon', command: 'Info' } },
     { activity: 'TV kijken', key: 'VolumeMute', action: { nothing: true } },
+  ]);
+  // The one sequence written out on a screen entry, by scan on file, is Plasma kijken's own by its commands: the KPN's
+  // 1, a pause of two seconds and its 2, the steps the four reference setups state for the same Radio.
+  const onScreen = (raw.activities as Json[]).flatMap((one) => ((one.screen ?? []) as Json[]).filter((item) => item.steps !== undefined).map((item) => ({ activity: one.name, ...item })));
+  assert.deepEqual(onScreen, [
+    {
+      activity: 'Plasma kijken',
+      sequence: 'Radio',
+      steps: [{ device: 'KPN', scan: 8 }, { pause: 20 }, { device: 'KPN', scan: 32 }],
+    },
+  ]);
+  assert.deepEqual(document.activities.flatMap((one) => (one.sequences ?? []).map((sequence) => ({ activity: one.name, ...sequence }))), [
+    {
+      activity: 'Plasma kijken',
+      name: 'Radio',
+      steps: [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }],
+    },
   ]);
   // The control: the file as written is no recipe now, refused at its first key's scan rather than read as some key.
   assert.throws(() => readRecipe(documentOnFile()), /key 1 has a field scan no recipe has/);
