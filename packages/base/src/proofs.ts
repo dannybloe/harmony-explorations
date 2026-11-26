@@ -579,6 +579,30 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit"],
   },
   {
+    requirement: 29, models: ["harmony-600"],
+    test: "packages/config/test/families/harmony-600-650-700/statedactivitykeys.test.ts",
+    title: "the ${model.name} reference built puts each activity on its type's key, and with the bench run's swap stated on the key the document states",
+    bench: ["docs/test-notes/harmony-600.md#the-activity-keys-a-person-chose"],
+  },
+  {
+    requirement: 29, models: ["harmony-650"],
+    test: "packages/config/test/families/harmony-600-650-700/statedactivitykeys.test.ts",
+    title: "the ${model.name} reference built puts each activity on its type's key, and with the bench run's swap stated on the key the document states",
+    bench: ["docs/test-notes/harmony-650.md#the-activity-keys-a-person-chose"],
+  },
+  {
+    requirement: 29, models: ["harmony-665"],
+    test: "packages/config/test/families/harmony-600-650-700/statedactivitykeys.test.ts",
+    title: "the ${model.name} reference built puts each activity on its type's key, and with the bench run's swap stated on the key the document states",
+    bench: ["docs/test-notes/harmony-665.md#the-activity-keys-a-person-chose-26-november-2026"],
+  },
+  {
+    requirement: 29, models: ["harmony-700"],
+    test: "packages/config/test/families/harmony-600-650-700/statedactivitykeys.test.ts",
+    title: "the ${model.name} reference built puts each activity on its type's key, and with the bench run's swap stated on the key the document states",
+    bench: ["docs/test-notes/harmony-700.md#the-activity-keys-a-person-chose"],
+  },
+  {
     requirement: 30, models: ["harmony-touch"],
     test: "packages/config/test/families/harmony-touch/touch-activity-add.test.ts",
     title: "an activity described by its devices composes and reads back: devices in order with their input, steps, its map by the engine's identifier, no finding",

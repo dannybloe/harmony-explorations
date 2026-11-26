@@ -17,7 +17,8 @@
  *    goes on it, which no choice by type can give.
  * 3. **A place past the keys is refused** before anything is built, in the words the toolkit's check lists it with.
  *
- * **Scope.** Built and read in configurations; the remote is the bench run's. Built for each of the four models the
+ * **Scope.** Built and read in configurations; on the remote, each model's swapped document was synced to its bench
+ * unit and every key heard starting the activity it states, linked from the proof. Built for each of the four models the
  * family serves, the 600 at the skin its unit reports.
  */
 import test from 'node:test';
@@ -29,6 +30,7 @@ import '../../../src/support/resources.node.ts';
 import { activities, buildFromRecipe, type Container, parse, recipe, type Recipe } from '../../../src/node.ts';
 import { activityKeys } from '../../../src/families/harmony-600-650-700/activitykeys.ts';
 import { ComposeError } from '../../../src/support/refusal.ts';
+import { proves } from '@freeharmony-sdk/testkit/proof';
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 type Json = Record<string, any>;
@@ -100,6 +102,12 @@ for (const model of MODELS) {
 
     assert.deepEqual(keysOf(built(document, builtAt)), model.before);
     assert.deepEqual(keysOf(built(puttingOn(document, model.swap), builtAt)), model.after);
+
+    // The same document, synced to the bench unit, started on each key the activity it states, heard 7 of 7.
+    if (model.name === 'h650-test') proves(29, ['harmony-650'], ['docs/test-notes/harmony-650.md#the-activity-keys-a-person-chose']);
+    if (model.name === 'h665-test') proves(29, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-activity-keys-a-person-chose-26-november-2026']);
+    if (model.name === 'h700-test-bright') proves(29, ['harmony-700'], ['docs/test-notes/harmony-700.md#the-activity-keys-a-person-chose']);
+    if (model.name === 'h600-five') proves(29, ['harmony-600'], ['docs/test-notes/harmony-600.md#the-activity-keys-a-person-chose']);
 
   });
 

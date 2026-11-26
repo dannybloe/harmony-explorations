@@ -183,6 +183,31 @@ The build now finds each activity by the value it was composed with, and the che
 reader names the shorter activity too since: a string every activity of a menu page draws is one activity's name
 where it is that activity's only candidate, and the same test reads both names back.
 
+### The activity keys a person chose
+
+The repository's reference `h650-test`, with two activities moved between the activity keys by the toolkit,
+`recipe.setActivity` with an `activityKey`: Muziek put on Watch TV and TV kijken on Listen to Music. The document is
+the lab's `work/activity-keys-650/h650-activity-keys.json`, synced through the adoption record:
+
+    node packages/remote/bin/write-config.ts --document ../lab/work/activity-keys-650/h650-activity-keys.json --adopted h650
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document ../lab/work/activity-keys-650/h650-activity-keys.json --adopted h650 --commit
+
+| step | outcome |
+|---|---|
+| dry run | a configuration of 852179 bytes for skin 72; 14 blocks to write, each read off the remote first and equal to the record's copy |
+| the committed sync | the cache drop, the 14 blocks erased, written and read back; the whole configuration read back byte for byte identical; the restart sent |
+| Watch TV, off the cable | Kodi's power, the Sony's power, then three frames of one code the monitor does not name, the Sony's Function (Muziek) |
+| Listen to Music | the LG's power on, the KPN box's power, the Denon's power on, Kodi's and the Sony's power off, the Denon's CBL/SAT, the LG's HDMI 1 after its power on delay (TV kijken) |
+
+The infrared test `650-activity-keys`, run `20261126T115913Z-ir-test-harmony-650-activities-on-the-activity-keys-a-person-chose.json` in the lab's `reads/`, judged 7 of 7. **Each key started the
+activity the document put on it**: Watch TV Muziek and Listen to Music TV kijken, where the test setup's types put
+TV kijken and Muziek on them. The build and the journals are beside the document.
+
+**Where a power off falls against the Denon's input differs between runs**: on the 650 Kodi's and the Sony's power off
+came before the Denon's CBL/SAT, on the 700 and the 665 after it. The test judges order, so the power offs are heard
+and listed but not judged; the codes that name the activity kept their order on every unit.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

@@ -96,6 +96,27 @@ configuration of ours.
 **That the remote reports 71 while its compiles state 73** is what this unit shows and no more: which skin a
 European 600 reports, and why Logitech's service compiled 73 for this one, are not checked.
 
+## The activity keys a person chose
+
+The repository's reference `h600-five` at skin 71, with two activities moved between the activity keys by the toolkit,
+`recipe.setActivity` with an `activityKey`: Kodi kijken put on Watch TV and TV kijken on Listen to Music. The document is
+the lab's `work/activity-keys-600/h600-activity-keys.json`, synced through the adoption record:
+
+    node packages/remote/bin/write-config.ts --document ../lab/work/activity-keys-600/h600-activity-keys.json --adopted h600
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document ../lab/work/activity-keys-600/h600-activity-keys.json --adopted h600 --commit
+
+| step | outcome |
+|---|---|
+| dry run | a configuration of 692985 bytes for skin 71; 9 blocks to write, each read off the remote first and equal to the record's copy |
+| the committed sync | the cache drop, the 9 blocks erased, written and read back; the whole configuration read back byte for byte identical; the restart sent |
+| Watch TV, off the cable | the LG's power on, Kodi's power, the LG's HDMI 3 after its power on delay (Kodi kijken) |
+| Listen to Music | the KPN box's power, the Denon's power on, the LG's HDMI 1 at once, Kodi's power off, the Denon's CBL/SAT (TV kijken) |
+
+The infrared test `600-activity-keys`, run `20261126T124311Z-ir-test-harmony-600-activities-on-the-activity-keys-a-person-chose.json` in the lab's `reads/`, judged 7 of 7. **Each key started the
+activity the document put on it**: Watch TV Kodi kijken and Listen to Music TV kijken, where the test setup's types put
+TV kijken and nothing, since its five devices leave Muziek out, on them. The build and the journals are beside the document.
+
 ## Enumeration, read only
 
 ### Listed by the libraries

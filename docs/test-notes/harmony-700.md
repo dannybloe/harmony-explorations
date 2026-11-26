@@ -125,6 +125,31 @@ cable, cleared it**: the identity read answered and the dry run above ran whole.
 Harmony One's strandings, `docs/test-notes/harmony-one.md`, are the nearest record, and there a battery pull cleared
 it.
 
+## The activity keys a person chose
+
+The repository's reference `h700-test-bright`, with two activities moved between the activity keys by the toolkit,
+`recipe.setActivity` with an `activityKey`: Muziek put on Watch TV and TV kijken on Listen to Music. The document is
+the lab's `work/activity-keys-700/h700-activity-keys.json`, synced through the adoption record:
+
+    node packages/remote/bin/write-config.ts --document ../lab/work/activity-keys-700/h700-activity-keys.json --adopted h700
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document ../lab/work/activity-keys-700/h700-activity-keys.json --adopted h700 --commit
+
+| step | outcome |
+|---|---|
+| dry run | a configuration of 1020107 bytes for skin 66; 14 blocks to write, each read off the remote first and equal to the record's copy |
+| the committed sync | the cache drop, the 14 blocks erased, written and read back; the whole configuration read back byte for byte identical; the restart sent |
+| Watch TV, off the cable | Kodi's power, the Sony's power, then three frames of one code the monitor does not name, the Sony's Function (Muziek) |
+| Listen to Music | the LG's power on, the KPN box's power, the Denon's power on and its CBL/SAT, Kodi's and the Sony's power off, the LG's HDMI 1 after its power on delay (TV kijken) |
+
+The infrared test `700-activity-keys`, run `20261126T123400Z-ir-test-harmony-600-activities-on-the-activity-keys-a-person-chose.json` in the lab's `reads/`, judged 7 of 7. **Each key started the
+activity the document put on it**: Watch TV Muziek and Listen to Music TV kijken, where the test setup's types put
+TV kijken and Muziek on them. The build and the journals are beside the document.
+
+**The run is filed under the 600's test name**: the test was started by that name on the 700, and judged against the
+700's own test it is 7 of 7. Two runs before it, `20261126T123304Z` and `20261126T123332Z`, are false starts stopped
+before Listen to Music.
+
 ## Other records
 
 * **Firmware images**: the 2.8 package and the two files decoded from it are in the lab's `firmware/`, with

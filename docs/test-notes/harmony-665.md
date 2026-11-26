@@ -306,3 +306,25 @@ byte, so everything from `0x030000` to the top of the part is what it was before
 sync and states that document's region, `h665_combined_on` byte for byte, and this write went around it: its copy
 differs from what the remote holds in the 14 blocks this write changed. The unit is to be adopted again, `adopt-remote.ts --unit h665 --force`, before the
 next write through the door.
+
+## The activity keys a person chose, 26 November 2026
+
+The repository's reference `h665-test`, with two activities moved between the activity keys by the toolkit,
+`recipe.setActivity` with an `activityKey`: Muziek put on Watch TV and TV kijken on Listen to Music. The document is
+the lab's `work/activity-keys-665/h665-activity-keys.json`, synced through the adoption record:
+
+    node packages/remote/bin/write-config.ts --document ../lab/work/activity-keys-665/h665-activity-keys.json --adopted h665
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document ../lab/work/activity-keys-665/h665-activity-keys.json --adopted h665 --commit
+
+| step | outcome |
+|---|---|
+| adoption again | `adopt-remote.ts --unit h665 --force`, since its own configuration had been put back around the record; the region read twice and identical, the record replaced |
+| dry run | a configuration of 852179 bytes for skin 75; 14 blocks to write, each read off the remote first and equal to the record's copy |
+| the committed sync | the cache drop, the 14 blocks erased, written and read back; the whole configuration read back byte for byte identical; the restart sent |
+| Watch TV, off the cable | Kodi's power, the Sony's power, then three frames of one code the monitor does not name, the Sony's Function (Muziek) |
+| Listen to Music | the LG's power on, the KPN box's power, the Denon's power on and its CBL/SAT, Kodi's and the Sony's power off, the LG's HDMI 1 after its power on delay (TV kijken) |
+
+The infrared test `665-activity-keys`, run `20261126T125549Z-ir-test-harmony-665-activities-on-the-activity-keys-a-person-chose.json` in the lab's `reads/`, judged 7 of 7. **Each key started the
+activity the document put on it**: Watch TV Muziek and Listen to Music TV kijken, where the test setup's types put
+TV kijken and Muziek on them. The build and the journals are beside the document.
