@@ -130,20 +130,31 @@ test('a removal on a Harmony 350 the build refuses is one the check lists, the f
   const json = written('h350-test');
   const document = recipe.open(json);
   const refused: string[] = [];
-  // Each short press device leaves the long press device of its key alone, and KPN also leaves Watch TV with no
-  // device changing channels, two errors; removing a long press device leaves nothing to settle.
-  const expected: Readonly<Record<string, number>> = { KPN: 2 };
+  // Each short press device leaves the long press device of its key alone, one error; KPN leaves Watch TV with no
+  // device changing channels too, which ends in the LG TV's map and is no error; removing a long press device leaves
+  // nothing to settle.
   for (const device of document.devices) {
     const removed = recipe.remove(document, { device: device.id! }).document;
     const found = verdicts(removed);
-    assert.ok(agree(found, expected[device.name] ?? 1), `removing ${device.name}: ${JSON.stringify(found)}`);
+    assert.ok(agree(found), `removing ${device.name}: ${JSON.stringify(found)}`);
     if (found.refusal !== undefined) refused.push(device.name);
   }
   assert.deepEqual(refused, ['LG TV', 'Plasma', 'Denon', 'KPN']);
-  const kpn = verdicts(recipe.remove(document, { device: document.devices[3]!.id! }).document);
-  assert.ok(kpn.errors.some((one) => one.includes('ChannelChanging role')), JSON.stringify(kpn.errors));
-  // An error the check lists beyond the build's is a disagreement: the comparison fails on KPN's two where one is said.
-  assert.equal(agree(kpn), false);
+
+  // An error the check lists beyond the build's is a disagreement: KPN removed and the LG TV no display in Watch TV
+  // either is two errors where the build says one.
+  const withoutKpn = recipe.remove(document, { device: document.devices[3]!.id! }).document;
+  const undisplayed: Recipe = {
+    ...withoutKpn,
+    activities: withoutKpn.activities.map((one) => ({
+      ...one,
+      devices: one.devices.map((used) => ({ ...used, roles: used.roles.filter((role) => role !== 'Display') })),
+    })),
+  };
+  const two = verdicts(undisplayed);
+  assert.ok(two.errors.some((one) => one.includes('ChannelChanging role')), JSON.stringify(two.errors));
+  assert.equal(two.errors.length, 2, JSON.stringify(two.errors));
+  assert.equal(agree(two), false);
 
   // The control: without the rule of a long press alone on its key the check passes what the build refuses.
   const lgTv = recipe.remove(document, { device: document.devices[0]!.id! }).document;
@@ -219,20 +230,27 @@ test('a Harmony Touch document with an activity changing channels and none marke
   assert.equal(said(untuned), 0);
 });
 
-test('Watch TV on a Harmony 350 with no device changing channels is listed and refused alike', () => {
+test('Watch TV on a Harmony 350 with no device changing channels builds, ending in its display, and with no display either is listed and refused alike', () => {
   const json = written('h350-test');
   const watchTv = json.activities[0]!;
-  const changed: Recipe = {
+  const without = (roles: readonly string[]): Recipe => ({
     ...json,
     activities: [{
       ...watchTv,
-      devices: watchTv.devices.map((one) => ({ ...one, roles: one.roles.filter((role) => role !== 'ChannelChanging') })),
+      devices: watchTv.devices.map((one) => ({ ...one, roles: one.roles.filter((role) => !roles.includes(role)) })),
     }],
-  };
+  });
 
+  // No device changing channels: the check and the build both take it, Watch TV ending in the LG TV's map.
+  const untuned = verdicts(without(['ChannelChanging']));
+  assert.equal(untuned.refusal, undefined, JSON.stringify(untuned));
+  assert.deepEqual(untuned.errors, []);
+
+  // Nor a display: nothing says whose map it ends in.
+  const changed = without(['ChannelChanging', 'Display']);
   const found = verdicts(changed);
   assert.ok(agree(found), JSON.stringify(found));
-  assert.match(found.refusal ?? '', /gives 0 devices the ChannelChanging role/);
+  assert.match(found.refusal ?? '', /gives no device the ChannelChanging role and 0 the Display role/);
   assert.ok(agree(verdicts(json)), 'the reference as it is');
 
   withoutRule('Harmony 350', /ChannelChanging role/, () => {

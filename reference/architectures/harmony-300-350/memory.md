@@ -88,7 +88,7 @@ two keys; a map may also send another device's codes. This said each map is sele
 until a configuration was read with a device on two keys[^t-long-press-c]. Where one device has no infrared commands, exactly one map is empty. **The activity has
 no map of its own on this family**: it is one binding in entry 0 that sends codes or sets the devices' state variables and then
 selects one device's map, which matches the Harmony 300's `PartiallySetupActivities` and the description
-of it as a shortcut[^t-slots-c][^s265]. Its tag is a press of code 6, which is Watch TV, the only key the
+of it as a shortcut[^t-slots-c][^s265]. The map it selects is the one of the device that changes channels; where the activity holds a television alone, the television's, two compiles holding such an activity, a Harmony 300's and a Harmony 350's, the volume keys then sending the television's own codes[^r-watch-tv-television]. Its tag is a press of code 6, which is Watch TV, the only key the
 face gives an activity, [the Harmony 350's keys](../../remotes/harmony-350/keys.md#scan-codes)[^t-harmony-350-keys-c].
 
 So **device mode lives in base slot 9 here**, where on the models with a screen it is the device's own
@@ -588,6 +588,7 @@ variable walk, the order of the device key maps, the order of the timers, and th
 [^t-firmware]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_firmware.py)
 [^t-harmony-350-file-write]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_file_write.py)
 [^unchecked]: Not checked.
+[^r-watch-tv-television]: Measured in configurations. Two compiles of Logitech's whose Watch TV holds one device, a television on an input: one for a Harmony 300 and one for a Harmony 350. Each ends in the map the television's device key selects, which sends the television's codes for the digits, channels, arrows and volume. Which role the account gave the television is not recorded, so neither says whether it was the channel device.
 [^r-client-channel-changing]: Stated by Logitech, in their client. MyHarmony's device record: its device type enumeration numbers a DVD recorder 34, and the property `IsChannelChanging` switches over the device type, true outright for a television, a VCR, a satellite receiver, a DVD recorder and a media center PC among others, and otherwise by the device's channel changing capability; the Harmony 300's devices page shows its favourite channels link only for a device where that property is true.
 [^s194b]: Measured on a unit. [Section 194](../../../docs/findings.md#s194)
 [^s194]: Measured in configurations. [Section 194](../../../docs/findings.md#s194)

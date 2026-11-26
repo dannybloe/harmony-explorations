@@ -1,0 +1,33 @@
+{
+  "name": "Harmony 350, Watch TV with no device changing channels",
+  "description": "The remote holds the test setup with the KPN box taken out of Watch TV by the toolkit, lab work/watch-tv-no-channel/h350-watch-tv-no-channel.json, synced through the adoption record: Watch TV keeps the LG TV, its display, and the Denon, its volume, and no device changes channels, so the build ends it in the display's map, the LG TV's, where it used to end in the KPN's. Predicted from the built file by the bench's file model, every send below. Step 2, Watch TV from everything off: the LG TV's PowerOn, the Denon's power on (code 6, which the catalogue does not name) and then its CBL/SAT input, held back by the Denon's 2 s power on delay, and no KPN code; wait about fifteen seconds before the next step. Step 3: the LG TV's VolumeUp, ChannelUp, Info, 1 and DirectionUp, every key on the LG TV's own map, the volume included, since this remote has no map of an activity's own and the television's map keeps its own volume; with the KPN still changing channels the same keys would send the Denon's VolumeUp and the KPN's ChannelUp, Info, 1 and DirectionUp. Step 4: Menu, which the LG TV's map leaves unbound, so nothing is predicted; a KPN code there means the remote ended in the KPN's map. Step 5, Watch TV again: the LG TV's PowerOff and the Denon's power off (code 12), no KPN code and no input.",
+  "steps": [
+    { "instruction": "Off the cable, point at the Flirc" },
+    {
+      "instruction": "Watch TV",
+      "expect": [
+        { "device": "LG_TV", "command": "PowerOn" },
+        { "device": "Denon", "code": 6, "config": "work/setups/h350-test/compile-Result.EzHex" },
+        { "device": "Denon", "command": "InputCbl/Sat" }
+      ]
+    },
+    {
+      "instruction": "Volume Up → Channel Up → Info → 1 → Up",
+      "expect": [
+        { "device": "LG_TV", "command": "VolumeUp" },
+        { "device": "LG_TV", "command": "ChannelUp" },
+        { "device": "LG_TV", "command": "Info" },
+        { "device": "LG_TV", "command": "1" },
+        { "device": "LG_TV", "command": "DirectionUp" }
+      ]
+    },
+    { "instruction": "Menu" },
+    {
+      "instruction": "Watch TV",
+      "expect": [
+        { "device": "LG_TV", "command": "PowerOff" },
+        { "device": "Denon", "code": 12, "config": "work/setups/h350-test/compile-Result.EzHex" }
+      ]
+    }
+  ]
+}

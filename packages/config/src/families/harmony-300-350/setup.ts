@@ -383,10 +383,37 @@ export function chosenKeyRefusals(recipe: Recipe, skin: number): BuildRefusal[] 
 }
 
 /**
- * **Watch TV with no device or two to end in**, in the words the build refuses with before anything is composed: the
- * activity ends in the map of the device its `ChannelChanging` role names, which is what Logitech's compiles select at
- * its end, `activity.ts`, and no compile of the family shows which map it would end in with none or with two. Only the
- * person can settle it, by giving one device the role, since which device's channels Watch TV changes is theirs.
+ * **The device Watch TV ends in**, whose map the activity selects at its end, `activity.ts`: the device its
+ * `ChannelChanging` role names, which is what Logitech's compiles select, and where no device has that role, the device
+ * its `Display` role names. Two of Logitech's compiles hold a Watch TV whose one device is a television, a Harmony 300's
+ * and a Harmony 350's, and both end in that television's map, channels, menus and volume keys on it; which role their
+ * accounts gave it is not recorded, so the second rule rests on those two and on a run on a Harmony 350 of a Watch TV
+ * with a television and a receiver and no device changing channels. Whatever the activity sends the volume to, its
+ * start says nothing about the map it ends in.
+ *
+ * Undefined, with the words the build refuses in, where neither rule names one device: two devices changing channels,
+ * which no compile shows, or none and not one display. Only the person can settle that, by giving one device the role.
+ */
+function watchTvEnd(activity: Recipe['activities'][number]): { device: string } | { refusal: string } {
+  const holding = (role: 'ChannelChanging' | 'Display') => activity.devices.filter((one) => one.roles.includes(role));
+
+  const channel = holding('ChannelChanging');
+  if (channel.length === 1) return { device: channel[0]!.device };
+  if (channel.length > 1) {
+    return { refusal: `${activity.name} gives ${channel.length} devices the ChannelChanging role, and Watch TV ends in the map of one` };
+  }
+
+  const display = holding('Display');
+  if (display.length === 1) return { device: display[0]!.device };
+  return {
+    refusal: `${activity.name} gives no device the ChannelChanging role and ${display.length} the Display role, `
+      + 'and Watch TV ends in the map of one',
+  };
+}
+
+/**
+ * **Watch TV with no device to end in**, in the words the build refuses with before anything is composed,
+ * `watchTvEnd`.
  *
  * @privateRemarks
  * decision 44; R78.
@@ -395,14 +422,10 @@ export function watchTvRefusals(recipe: Recipe): BuildRefusal[] {
   const activity = recipe.activities[0];
   if (activity === undefined) return [];
 
-  const channel = activity.devices.filter((one) => one.roles.includes('ChannelChanging'));
-  if (channel.length === 1) return [];
+  const end = watchTvEnd(activity);
+  if ('device' in end) return [];
 
-  return [{
-    owner: { activity: activity.name },
-    code: 'invalid',
-    message: `${activity.name} gives ${channel.length} devices the ChannelChanging role, and Watch TV ends in the map of one`,
-  }];
+  return [{ owner: { activity: activity.name }, code: 'invalid', message: end.refusal }];
 
 }
 
@@ -445,16 +468,14 @@ function compositionOrder(missing: readonly string[], kept: readonly string[], k
 
 /**
  * The setup's one activity as the activity composer takes it: its devices, each put on the input the setup names
- * with the catalogue entry that input is read from, and the device it ends in, its `ChannelChanging` role, which is
- * the device whose map Logitech's compiles select at the end of Watch TV, `activity.ts`. An activity with no such
- * device, or with two, is refused: no compile of the family shows which map either would end in.
+ * with the catalogue entry that input is read from, and the device it ends in, `watchTvEnd`; an activity with no
+ * device to end in is refused in its words.
  */
 function activityOf(recipe: Recipe): { devices: NoScreenActivityDevice[]; channel: string } {
   const activity = recipe.activities[0]!;
-  const refused = watchTvRefusals(recipe)[0];
-  if (refused !== undefined) throw new ComposeError(refused.message);
+  const end = watchTvEnd(activity);
+  if ('refusal' in end) throw new ComposeError(end.refusal);
 
-  const channel = activity.devices.filter((one) => one.roles.includes('ChannelChanging'));
   return {
     devices: activity.devices.map((one) => {
       if (one.input === undefined) return { name: one.device };
@@ -473,7 +494,7 @@ function activityOf(recipe: Recipe): { devices: NoScreenActivityDevice[]; channe
         ...(device.timing === undefined ? {} : { timing: device.timing }),
       };
     }),
-    channel: channel[0]!.device,
+    channel: end.device,
   };
 }
 

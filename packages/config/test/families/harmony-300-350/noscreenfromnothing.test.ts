@@ -346,13 +346,21 @@ test('the setup\'s order holds a device back only until what it needs is there: 
     // The archive lists them as composed, and the activity switches its devices in that order.
     assert.deepEqual(metadataArchive(parse(out.bytes))!.devices.map((one) => one.name), out.composed.map((one) => one.name));
     assert.deepEqual(out.activity!.power.map((one) => one.device), ['LG TV', 'Denon', 'KPN']);
+    // Watch TV with no device changing channels ends in its display's map, the LG TV's, and builds.
+    const activity = RECIPE.activities[0]!;
+    const untuned = {
+      ...RECIPE,
+      activities: [{ ...activity, devices: activity.devices.map((one) => ({ ...one, roles: one.roles.filter((role) => role !== 'ChannelChanging') })) }],
+    };
+    const ended = buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: untuned, keys: KEYS, builtAt: MOMENT });
+    assert.equal(ended.activity!.map, ended.composed.find((one) => one.name === 'LG TV')!.map);
+    assert.notEqual(out.activity!.map, ended.activity!.map, 'with the KPN changing channels it ends in the KPN\'s map');
     // Refused before anything is composed: a setup with no skin, an activity ending in no device's map, and a long
     // press on a key that holds no short press device.
     assert.throws(() => buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: { ...RECIPE, model: { name: 'Harmony 350' } }, keys: KEYS, builtAt: MOMENT }),
       (error: unknown) => error instanceof ComposeError && /states no skin/.test(error.message));
-    const activity = RECIPE.activities[0]!;
     const noChannel = { ...RECIPE, activities: [{ ...activity, devices: activity.devices.map((one) => ({ ...one, roles: [] })) }] };
-    assert.throws(() => buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: noChannel, keys: KEYS, builtAt: MOMENT }), /gives 0 devices the ChannelChanging role/);
+    assert.throws(() => buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: noChannel, keys: KEYS, builtAt: MOMENT }), /gives no device the ChannelChanging role and 0 the Display role/);
     const { 'LG TV': _, ...noTv } = KEYS;
     const withoutTv: Recipe = { ...RECIPE, devices: RECIPE.devices.filter((one) => one.name !== 'LG TV'), activities: [], favourites: [] };
     assert.throws(() => buildNoScreenSetup(archiveAt(IR_ARCHIVE_SAMPLE!), { recipe: withoutTv, keys: noTv, builtAt: MOMENT }),

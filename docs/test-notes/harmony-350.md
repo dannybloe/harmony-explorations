@@ -309,3 +309,32 @@ The lab's `work/setups/h350-test/from-nothing-5.1.6.bin`, 123780 bytes from `bui
 ## todo-compile-350 5.3: the final build, event 0xFF bound
 
 The lab's `work/setups/h350-test/from-nothing-5.4.bin`, 124170 bytes, the test setup built from nothing with firmware event 0xFF bound to the acknowledging list (5.4), was written to the unit over the 5.1.6 file, read back identical, 124166 bytes less the end marker, and the remote restarted; the first attempt again got no reply to its first request and the second went through. Then `packages/bench/irtests/done/350-5-3-final.json`, 15 steps, the lab's `reads/20261102T063358Z-ir-test-harmony-350-the-final-test-setup-with-event-0xff-bound.json`: 33 of 33 expected codes heard, every step passing, the four long press devices (Knoll, Kodi, Switch, Sony HT, groups 4 to 7) and Watch TV on and off included. The entry changes nothing a person hears on this build, as predicted: the 350's application never raises 0xFF. The unit keeps that file.
+
+## Watch TV with no device changing channels, 26 November 2026
+
+The repository's reference `h350-test` with the KPN taken out of Watch TV through the toolkit, `recipe.setActivity`,
+so Watch TV keeps the LG TV, its display, and the Denon, its volume, and no device changes channels. The build ends
+such a Watch TV in its display's map, where it used to refuse it. The document is the lab's
+`work/watch-tv-no-channel/h350-watch-tv-no-channel.json`, synced through the adoption record:
+
+    node packages/remote/bin/file-family-sync.ts --document ../lab/work/watch-tv-no-channel/h350-watch-tv-no-channel.json --adopted h350
+    HARMONY_ENABLE_WRITES=1 HARMONY_FILE_WRITE=1 node packages/remote/bin/file-family-sync.ts \
+      --document ../lab/work/watch-tv-no-channel/h350-watch-tv-no-channel.json --adopted h350 --commit
+
+| step | outcome |
+|---|---|
+| dry run | the first try got no reply to its first request, as this family's first request after a while often does; the second identified the unit by `/sys/guid` against the record, the remote holding what its record says, 125140 bytes to write |
+| the committed sync | the configuration erased by the open, 41 writes, the check answered, flushed and closed, 125136 bytes read back identical less the end marker, the reboot sent |
+| Watch TV, off the cable | the LG TV's PowerOn, the Denon's power on and, 2.5 s later, its CBL/SAT; no KPN code |
+| Volume Up, Channel Up, Info, 1, Up | the LG TV's VolumeUp, ChannelUp, Info, 1 and DirectionUp: Watch TV ended in the LG TV's map, the volume included |
+| Menu | nothing, as the LG TV's map leaves it unbound; nothing from the KPN |
+| Watch TV again | the LG TV's PowerOff and the Denon's power off |
+
+The infrared test `350-watch-tv-no-channel`, run `20261126T141253Z-ir-test-harmony-350-watch-tv-with-no-device-changing-channels.json`
+in the lab's `reads/`, judged 10 of 10, every send the bench's file model predicted from the built file. The keys
+were hard to press, by the word of the person at the bench. The unit keeps this configuration.
+
+**What it settles**: a Watch TV with no device changing channels, built to end in its display's map, runs on the
+350 as built, and the volume then goes to the television, since this family has no map of an activity's own; with the
+KPN changing channels the same keys send the Denon's volume and the KPN's codes. What Logitech's software would build
+for such an activity is not settled by it.
