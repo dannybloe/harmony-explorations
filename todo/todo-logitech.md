@@ -56,6 +56,7 @@ write completely, 10 write except for 231 commands, and 631 write nothing. Those
 ### G4. Everything else only the services hold
 
 - [ ] G4.1 The latest firmware for every bench model, filed in the lab where it is missing: MyHarmony's own version list, `files.myharmony.com/Assets/Firmware/VersionDbDefaults2.xml`, still served and filed in the lab's `firmware/packages/versiondb/`, names the One 3.4, the 700 2.8, the 650 0.4, the 300 and 350 1.4.0, all held, and **the 600 0.3**, newer than any 600 image in the lab; every image it names answers 404 on that server while the list and the other assets still answer, so 0.3 is not obtainable this way
+  - [ ] G4.1.1 The Harmony 665: the version list names no firmware for skin 75; whether the update service answers a package for it, which staging a firmware on the 665 needs (R70, R71)
 
 ### G5. What lands in this repository
 

@@ -123,7 +123,8 @@ Work for the Harmony 665 that no requirement names. Decision 56 permits writing 
 taken; its application 0.5's cache drop and restart are read and the configuration writer names the model and the unit.
 One block of its own configuration was written back unchanged, the test setup of ours synced to it and heard, then the
 empty configuration and a combined bench document written through its adoption record, its keys pressed for their
-column, and its own configuration as found put back, which leaves the adoption record stale,
+column, and its own configuration as found put back; adopted again after that, and the activity keys of a person's
+choice synced through the new record and heard,
 `docs/test-notes/harmony-665.md`. Load the
 `harmony-665` skill first, and the `harmony-600`, `harmony-650` and `harmony-700` skills for the platform.
 
@@ -142,7 +143,8 @@ column, and its own configuration as found put back, which leaves the adoption r
 
 - [x] The drawing in `packages/silhouettes`, `h665.ts`, the 700's taken by reference with the model number changed.
 - [x] Whether the 665's configuration lists the 600's key events in the 600's order, as the 700's does: yes, Logitech's compile of the unit's configuration holds the 650's mode 0 list byte for byte, `harmony665.test.ts`.
-- [ ] The 0.5 build's configuration validator, cache drop and restart read, once its image is in the lab, before any write path names a 665.
+- [x] The 0.5 build's configuration validator, cache drop and restart read, once its image is in the lab, before any write path names a 665.
+- [ ] What 0.5 changes against the 650's 0.4: the four larger stretches where the two differ, read in both images; nothing a write needs depends on it.
 
 ### 4. Read only, with the remote
 
