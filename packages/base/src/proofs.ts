@@ -987,6 +987,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-650.md#listed-by-the-libraries"],
   },
   {
+    requirement: 62, models: ["harmony-665"],
+    test: "packages/remote/test/write/sync-adopted.test.ts",
+    title: "a remote found on the cable is named from its listing alone, before anything is opened",
+    bench: ["docs/test-notes/harmony-665.md#listed-by-the-libraries"],
+  },
+  {
     requirement: 62, models: ["harmony-700"],
     test: "packages/remote/test/write/sync-adopted.test.ts",
     title: "a remote found on the cable is named from its listing alone, before anything is opened",
@@ -1347,9 +1353,9 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-touch.md#an-activity-switched-off-and-on-again"],
   },
   {
-    requirement: 93, models: ["harmony-600", "harmony-650", "harmony-700"],
+    requirement: 93, models: ["harmony-600", "harmony-650", "harmony-665", "harmony-700"],
     test: "packages/config/test/recipe/toolkitattention.test.ts",
-    title: "on a Harmony 600, 650 and 700 removing a device marks every activity that used it, with every press whose answer changed",
+    title: "on a Harmony 600, 650, 665 and 700 removing a device marks every activity that used it, with every press whose answer changed",
     bench: [],
   },
   {

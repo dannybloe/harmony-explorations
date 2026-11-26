@@ -89,7 +89,7 @@ export const PROFILES: readonly RemoteProfile[] = [
   // declaring a length between the real ceiling and the imagined one passed, and the read then
   // walked into addresses the remote refuses. A clean "that length is impossible" became a
   // confusing failure partway through a read.
-  { productId: 0xc122, model: 'Harmony 600 or 700', architecture: 14, configBase: 0x030000, configEnd: 0x200000 },
+  { productId: 0xc122, model: 'Harmony 600, 650, 665 or 700', architecture: 14, configBase: 0x030000, configEnd: 0x200000 },
   // **The 525's read base is `0x820000`, and this entry said `0x020000` until a remote was
   // connected on 8 August 2026.** Both numbers are real and they are not the same number: the
   // container's own pointers are `0x02xxxx`, which is the base its `end_addr` recovers and what

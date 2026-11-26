@@ -365,6 +365,7 @@ const LISTED_ON_THE_BENCH = [
   { product: 0xc121, release: 0x1054, fileBased: false, model: 'Harmony One' },
   { product: 0xc122, release: 0x1071, fileBased: false, model: 'Harmony 600' },
   { product: 0xc122, release: 0x1072, fileBased: false, model: 'Harmony 650' },
+  { product: 0xc122, release: 0x1075, fileBased: false, model: 'Harmony 665' },
   { product: 0xc122, release: 0x1066, fileBased: false, model: 'Harmony 700' },
   { product: 0xc124, release: 0x1104, fileBased: true, model: 'Harmony 350' },
   { product: 0xc12b, release: 0x1099, fileBased: true, model: 'Harmony Touch' },
@@ -374,6 +375,7 @@ test('a remote found on the cable is named from its listing alone, before anythi
   proves(62, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-spare-listed-by-the-libraries']);
   proves(62, ['harmony-600'], ['docs/test-notes/harmony-600.md#listed-by-the-libraries']);
   proves(62, ['harmony-650'], ['docs/test-notes/harmony-650.md#listed-by-the-libraries']);
+  proves(62, ['harmony-665'], ['docs/test-notes/harmony-665.md#listed-by-the-libraries']);
   proves(62, ['harmony-700'], ['docs/test-notes/harmony-700.md#listed-by-the-libraries']);
   proves(62, ['harmony-350'], ['docs/test-notes/harmony-350.md#listed-by-the-libraries']);
   proves(62, ['harmony-touch'], ['docs/test-notes/harmony-touch.md#listed-by-the-libraries']);
@@ -386,9 +388,9 @@ test('a remote found on the cable is named from its listing alone, before anythi
     assert.equal(adoptionAnswer({ skin: skinId(listed.release) }).model, listed.model);
   }
 
-  // The 600, 650 and 700 share a product id, so the release word alone tells them apart, and a word that is no
+  // The 600, 650, 665 and 700 share a product id, so the release word alone tells them apart, and a word that is no
   // release names none.
-  assert.equal(new Set(LISTED_ON_THE_BENCH.filter((listed) => listed.product === 0xc122).map((listed) => listed.model)).size, 3);
+  assert.equal(new Set(LISTED_ON_THE_BENCH.filter((listed) => listed.product === 0xc122).map((listed) => listed.model)).size, 4);
   assert.equal(adoptionAnswer({ skin: skinId(0x10a1) }).model, undefined);
 });
 

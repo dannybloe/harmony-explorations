@@ -20,6 +20,17 @@ In its own file, [the 665's predictions](../predictions/harmony-665.md), committ
 remote, with the outcomes beside them. Enumeration had already shown product id `0xC122`, the platform's,
 `bcdDevice` `0x1075` and the product string `Harmony Remote 0-0.5.0`, so skin 75 and an application 0.5.
 
+## Listed by the libraries
+
+The unit was found on the cable by the libraries' own listing, `listHarmony`, which opens nothing and sends nothing,
+each time a sync or the adoption below began, rather than in a listing run of its own. Before the predictions it had enumerated with product id `0xC122`, the Harmony 600's, 650's and 700's too, and release word
+`0x1075`. On 26 November 2026 `adopt-remote.ts` listed it, read skin 75 out of that word with `skinId` and asked the
+answer about that skin whether it is adopted before anything was opened, and the record it kept names a Harmony 665,
+skin 75. Each `write-config.ts` run then listed it again, and the sync's first step, identify, compared the skin out of
+the release word with the document's, a Harmony 665, skin 75, before the remote was opened; every journal of those
+runs, beside the documents in the lab's `work/h665-sync/` and `work/adoption-665/`, passes that step. Only skin 75 is
+a Harmony 665, so the listing named it. `packages/remote/test/write/sync-adopted.test.ts` walks the same values.
+
 ## The first session, 25 November 2026
 
 Read only throughout: enumeration, `GET_VERSION`, the identity block and `READ_FLASH`.
@@ -52,8 +63,9 @@ bootloader and the settings store, read in the next section; no key has been pre
 
 **The face**, by a person comparing the two: the Harmony 700's apart from the logo. So the drawing,
 `packages/silhouettes/src/models/h665.ts`, takes the 700's by reference with only the printed model number changed,
-and carries the 600's scan codes as the 700's does. `PROFILES` in `packages/remote/src/read.ts` labels product id `0xC122` "Harmony 600 or 700", which the
-read scripts printed for this remote too.
+and carries the 600's scan codes as the 700's does. `PROFILES` in `packages/remote/src/read.ts` labelled product id
+`0xC122` "Harmony 600 or 700", which the read scripts printed for this remote too; it names all four models of the
+product id since.
 
 ## The processor's own flash, read the same day
 

@@ -39,7 +39,8 @@ reading.
 
 `h665`, our own remote, recorded in the lab's `units/`. It enumerates with the product id of the 600, 650 and
 700, so which model is on the cable is read off its skin in `bcdDevice` or its version block, and which unit off
-its identity. `PROFILES` in `packages/remote/src/read.ts` prints "Harmony 600 or 700" for it.
+its identity. `PROFILES` in `packages/remote/src/read.ts` prints "Harmony 600, 650, 665 or 700" for it, the product
+id's four models.
 
 ## 3. Reads
 

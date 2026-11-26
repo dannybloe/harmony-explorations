@@ -436,8 +436,8 @@ test('on the Harmony One and the Harmony Touch removing a device marks every act
   assert.deepEqual(twice.activities[0]!.attention!.map((one) => [one.happened, one.device]), [['device-removed', 'Denon AV Receiver'], ['device-removed', 'LG TV']]);
 });
 
-test('on a Harmony 600, 650 and 700 removing a device marks every activity that used it, with every press whose answer changed', () => {
-  proves(93, ['harmony-600', 'harmony-650', 'harmony-700']);
+test('on a Harmony 600, 650, 665 and 700 removing a device marks every activity that used it, with every press whose answer changed', () => {
+  proves(93, ['harmony-600', 'harmony-650', 'harmony-665', 'harmony-700']);
   // The plasma screen, in each model's reference: the activity watching a film used it and none of its keys changed, so
   // it is marked with an empty list; the activity watching the plasma took its volume from it, and with no other device
   // of that activity holding volume, those three send nothing.
@@ -454,10 +454,11 @@ test('on a Harmony 600, 650 and 700 removing a device marks every activity that 
     keys: volume,
     message: 'Plasma was removed; of the activity\'s keys, VolumeUp, VolumeDown and VolumeMute send nothing now',
   }];
-  // The Harmony 600's reference has four activities, Muziek left out; the 650's and the 700's five.
+  // The Harmony 600's reference has four activities, Muziek left out; the 650's, the 665's and the 700's five.
   for (const [name, expected] of [
     ['h600-five', [undefined, quiet, undefined, loud]],
     ['h650-test', [undefined, quiet, undefined, undefined, loud]],
+    ['h665-test', [undefined, quiet, undefined, undefined, loud]],
     ['h700-test-bright', [undefined, quiet, undefined, undefined, loud]],
   ] as const) {
     const document = reference(name);

@@ -25,6 +25,8 @@ import { load, skipUnless } from '@freeharmony-sdk/lab';
 import { PROFILES, profileFor, ReadError, readConfig, type ConfigReader, type RemoteProfile } from '../../src/index.ts';
 import { DEFAULT_CHUNK_BYTES, HEADER_PROBE, MAX_WINDOW_RETRIES, parseHeader } from '../../src/read.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
+import { modelForSkin } from '@freeharmony-sdk/base/models';
+import { BENCH_MODELS } from '@freeharmony-sdk/base/requirements';
 
 const ONE = 0xc121;
 const H600 = 0xc122;
@@ -96,6 +98,17 @@ test('the 525 reads at 0x820000 and its container counts from 0x020000', () => {
   // The two bench architectures have one space, not two, and must not grow a second by accident.
   assert.equal(profileFor(ONE).containerBase, undefined);
   assert.equal(profileFor(H600).containerBase, undefined);
+});
+
+test('the profile of product id 0xC122 names every bench model that enumerates with it', () => {
+  // The Harmony 600, 650, 665 and 700 share the product id, so the profile a read prints is the product id's and
+  // names all four; which one is on the cable is the skin's answer, read off the release word or the version block.
+  const label = profileFor(H600).model;
+  const sharing = BENCH_MODELS
+    .filter((model) => modelForSkin(model.skins[0])?.architecture === 14)
+    .map((model) => model.name.replace('Harmony ', ''));
+  assert.deepEqual(sharing, ['600', '650', '665', '700']);
+  for (const number of sharing) assert.match(label, new RegExp(`\\b${number}\\b`), number);
 });
 
 const H885 = 0xc110;

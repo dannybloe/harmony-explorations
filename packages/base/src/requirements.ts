@@ -697,7 +697,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   // written through the sync, read back identical and heard on the infrared monitor; no proof of another model is
   // carried over.
   'harmony-665': {
-    2: open(MODEL, 'The family\'s readers read Logitech\'s compile of the 665, its wiring, mode 0 list, firmware screens, devices and activities; no test holds what they understand of a 665 configuration as a whole.'),
+    2: open(MODEL, 'The family\'s readers read Logitech\'s compile of the 665, its wiring, mode 0 list, firmware screens and activities, but its device list draws eight devices and the device reader returns ten: two game consoles that hold no code are read once as unnamed empty infrared groups and once as rows of the list.'),
     8: open(SHARED_MODEL, 'Nothing detects changes made on a remote; the 665\'s 0.5 build keeps the settings store routines of the 700\'s 2.8, read in its image.'),
     10: open(SHARED, 'Catalogue devices with commands, power and inputs ran on the 665; choosing among a device\'s code set versions is not offered.'),
     11: open(FAMILY, 'Learning is not offered on this family, so a device taught from its original remote cannot be built.'),
@@ -744,7 +744,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     56: open(FAMILY, 'A learned code is recognised by the Harmony Touch\'s reader; nothing keeps one in a 665 configuration.'),
     59: open(BENCH, 'One block of the unit\'s own configuration was written back unchanged and read back identical; no whole backup has been put back on a 665.'),
     61: open(BENCH, 'The empty 665 builds, the empty 650 with its own skin and our record; it has not been written to the 665, which took the test setup.'),
-    62: open(MODEL, 'The unit was enumerated without being opened, skin 75 in its device release number; no test proves that a listing names a 665, and the read scripts print the product id\'s profile, the Harmony 600 or 700.'),
     65: open(SHARED_MODEL, 'Where the 665\'s 0.5 build keeps the battery voltage is not read, and no threshold exists.'),
     66: open(FAMILY, 'Read progress is reported, but nothing makes the remote show that it is being written.'),
     67: open(MODEL, 'The key watch takes the 600\'s address for this product id; the 665\'s own address in its 0.5 build is not read.'),
@@ -762,7 +761,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     90: open(SHARED_FAMILY, 'The start switches the devices on in the order the activity\'s device list puts them, a rule of the build; nothing lets a person choose that order or the order off.'),
     91: unknown('Logitech\'s configurations open every activity on its working screen; whether one of ours could open on another is not checked.'),
     92: open(BENCH, 'A build from a recipe leaves a switched off activity out, the same configuration as one without it, and a sync says which, but no such build has been sent to the 665.'),
-    93: open(MODEL, 'A removal marks every activity that used the device and names its keys from the family\'s maps, the same call as on the 650 and 700; no test proves it on a 665 document.'),
   },
   // The Harmony 700.
   'harmony-700': {
