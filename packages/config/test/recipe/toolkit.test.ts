@@ -897,7 +897,7 @@ test('an activity\'s name, kind and devices are changed, the devices whole and i
   assert.deepEqual(recipe.setActivity(document, 'a1', {}).document, document);
 });
 
-test('an activity\'s change is refused for an activity or a device the document does not hold, a name taken, a device twice and a role no activity has; its activity key refuses as not built', () => {
+test('an activity\'s change is refused for an activity or a device the document does not hold, a name taken, a device twice and a role no activity has; an activity key is not on a Harmony One', () => {
   const document = everywhere();
   assert.deepEqual(refused(() => recipe.setActivity(document, 'a9', { name: 'Films' })), ['unknown', { kind: 'activity', activity: 'a9' }]);
   assert.deepEqual(refused(() => recipe.setActivity(document, 'a1', { name: 'Listen' })), ['invalid', { kind: 'activity', activity: 'a1' }]);
@@ -907,12 +907,10 @@ test('an activity\'s change is refused for an activity or a device the document 
     ['invalid', { kind: 'device', device: 'd2' }]);
   assert.deepEqual(refused(() => recipe.setActivity(document, 'a1', { devices: [{ device: 'd2', roles: ['Dancing' as 'Volume'] }] })),
     ['invalid', { kind: 'device', device: 'd2' }]);
-  const waits: [Parameters<typeof recipe.setActivity>[2], string, number][] = [
-    [{ activityKey: 'none' }, 'its activity key', 29],
-  ];
-  for (const [changes, what, requirement] of waits) {
-    assert.throws(() => recipe.setActivity(document, 'a1', changes),
-      (error: unknown) => error instanceof NotBuiltError && error.contract === `recipe.setActivity for ${what}` && error.requirement === requirement);
+  // The One has no activity keys, so no key is chosen for an activity on it, a place or none alike: not on this model,
+  // which `activitykey.test.ts` holds beside the models that have them.
+  for (const activityKey of [0, 'none'] as const) {
+    assert.deepEqual(refused(() => recipe.setActivity(document, 'a1', { activityKey })), ['not-on-this-model', { kind: 'activity', activity: 'a1' }]);
   }
 });
 

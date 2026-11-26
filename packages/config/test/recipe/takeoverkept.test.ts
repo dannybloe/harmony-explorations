@@ -27,6 +27,10 @@
  *   87 of 104 keys and 38 of 106 entries the same.
  * * **A key the remote leaves doing nothing that a build binds is stated as doing nothing**, on the same compile: 38
  *   keys of two activities, and every activity key sends the same, where without them the build binds those 38.
+ * * **Each activity is stated on the activity key the remote put it on**, where the type a takeover assumes would put
+ *   it on another: on the 650's compile four of five, and built and taken over again every activity key starts the
+ *   same activity, on the 650's, a 600's and a 700's; without them the 650's build puts the first activity of the
+ *   assumed type on Listen to Music and leaves the other two keys empty.
  * * **A Harmony 350's devices are kept on their keys and their own maps come back**, on Logitech's compile of one: each
  *   device on the key it was on, and each code its own map sends named by the command the family's map lays on that
  *   key, so a build lays it there again; 102 of 110 keys send the same, the other eight of three kinds a document
@@ -359,6 +363,71 @@ test('Logitech\'s compile of a Harmony 600 taken over: a key it leaves doing not
     }),
   });
   assert.deepEqual(activityKeysSame(control.before, control.after), { keys: 112, same: 74 });
+
+});
+
+/**
+ * Which activity each activity key starts, side by side: `[key, before, after]` for every key either takeover puts an
+ * activity on, `-` for none.
+ */
+function activityKeysSide(before: Behaviour, after: Behaviour): [string, string, string][] {
+  return [...new Set([...before.activityKeys.keys(), ...after.activityKeys.keys()])]
+    .sort()
+    .map((key) => [key, before.activityKeys.get(key) ?? '-', after.activityKeys.get(key) ?? '-']);
+}
+
+test('Logitech\'s compile of a Harmony 650 taken over: each activity stated on the activity key the remote put it on where the type the takeover assumes would put it elsewhere, and built and taken over again every activity key starts the same activity', needing(skipUnless('h650_steps_config'), slow()), () => {
+
+  const { document, before, after } = keptAndBuilt('h650_steps_config', { name: 'Harmony 650' });
+
+  // With no device chosen every type is assumed as Listen to Music, so an activity the remote put on another key, or
+  // on none ahead of the one on Listen to Music, is stated; the one the remote put there, and one behind it on none,
+  // are not.
+  assert.deepEqual(document.activities.map((one) => [one.name, one.type, one.activityKey]), [
+    ['Kodi kijken', 'ListenToMusic', 'none'],
+    ['Film kijken', 'ListenToMusic', 1],
+    ['Plasma kijken', 'ListenToMusic', undefined],
+    ['Muziek', 'ListenToMusic', 2],
+    ['TV kijken', 'ListenToMusic', 0],
+  ]);
+  assert.deepEqual(activityKeysSide(before, after), [
+    ['Listen to Music', 'Muziek', 'Muziek'],
+    ['Watch TV', 'TV kijken', 'TV kijken'],
+    ['Watch a Movie', 'Film kijken', 'Film kijken'],
+  ]);
+
+  // The control: without the keys stated, the first activity of the assumed type takes Listen to Music and the other
+  // two keys start nothing.
+  const control = keptAndBuilt('h650_steps_config', { name: 'Harmony 650' }, {
+    without: (taken) => recipe.open({ ...taken, activities: taken.activities.map(({ activityKey: _, ...rest }) => rest) }),
+  });
+  assert.deepEqual(activityKeysSide(control.before, control.after), [
+    ['Listen to Music', 'Muziek', 'Kodi kijken'],
+    ['Watch TV', 'TV kijken', '-'],
+    ['Watch a Movie', 'Film kijken', '-'],
+  ]);
+
+});
+
+test('Logitech\'s compiles of a Harmony 600 and a 700 taken over: built and taken over again every activity key starts the same activity', needing(skipUnless('h600_config', 'h700_config'), slow()), () => {
+
+  const h600 = keptAndBuilt('h600_config', { name: 'Harmony 600' }, { screensToBuild: true });
+  assert.deepEqual(activityKeysSide(h600.before, h600.after), [
+    ['Listen to Music', 'PS3', 'PS3'],
+    ['Watch TV', 'TV kijken', 'TV kijken'],
+    ['Watch a Movie', 'Chromecast', 'Chromecast'],
+  ]);
+
+  const h700 = keptAndBuilt('h700_config', { name: 'Harmony 700' }, {
+    names: { 'A/V Switch': 'AV', Receiver: 'Amp' },
+    activityNames: { 'Play Audio Cassette': 'Cassette' },
+    screensToBuild: true,
+  });
+  assert.deepEqual(activityKeysSide(h700.before, h700.after), [
+    ['Listen to Music', 'Cassette', 'Cassette'],
+    ['Watch TV', 'Watch TV', 'Watch TV'],
+    ['Watch a Movie', 'Watch Bluray', 'Watch Bluray'],
+  ]);
 
 });
 

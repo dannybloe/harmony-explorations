@@ -190,6 +190,21 @@ export function buildsActivityScreenLabels(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe puts an activity on the activity key a document states for it, version 2's
+ * `RecipeActivity.activityKey`: a compiled family's whose remotes have activity keys a composer knows,
+ * `Family.activityKeyEditor`, since the shared composer that builds an activity puts it on the key through that editor
+ * and nothing else does. The Harmony 600, 650, 665 and 700's. No document family's, the Harmony Touch having no activity
+ * keys. The one place the question is answered, so the reader's table of who reads what and the toolkit's change cannot
+ * come apart.
+ *
+ * @privateRemarks
+ * R29.
+ */
+export function buildsActivityKeys(family: AnyFamily): boolean {
+  return family.kind === 'compiled' && family.activityKeyEditor !== undefined;
+}
+
+/**
  * Whether a family's build from a recipe draws a screen entry showing an icon, or nothing, in place of its text, version
  * 2's `RecipeScreenCommand.icon` and `blank`: a compiled family's where it states so, `Family.buildsScreenIcons`, the
  * Harmony One's, and no document family's, since a Harmony Touch's screens are its documents' matter, decision 53. The

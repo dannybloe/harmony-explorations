@@ -82,7 +82,7 @@ import {
   binds, resolveMaps, type MapBinder, type MapPlace, type MapScreenEntry, type MapSurface, type ResolvedKey, type ResolvedMaps, type ResolvedOwner,
 } from '../families/maps.ts';
 import {
-  buildsFavourites, buildsSequences, chooseByModel, mapsOfModel, NoFamilyError, settingsOfModel, type ModelChoice, type ModelMaps,
+  buildsActivityKeys, buildsFavourites, buildsSequences, chooseByModel, mapsOfModel, NoFamilyError, settingsOfModel, type ModelChoice, type ModelMaps,
 } from '../families/registry.ts';
 import { settingValue, settingVerdict, type FamilySettings, type SettingKind } from '../families/settings.ts';
 import { encodeOurRecord, OurRecordError } from '../container/ourrecord.ts';
@@ -92,7 +92,7 @@ import { ResourceError } from '../support/resources.ts';
 import { activityNameRefusal, deviceNameRefusal, nameNotDrawnMessage } from '../shared/core.ts';
 import { colourChannels } from '../support/colour.ts';
 import {
-  changesChannels, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, unbuiltFields, type BuildRefusal,
+  activityKeyHolders, changesChannels, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, unbuiltFields, type BuildRefusal,
   type LeftOutReason, SCREEN_COLOUR_KEYS, screenEntryLookRefusal,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
   type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
@@ -448,12 +448,14 @@ export interface ActivityChanges {
   readonly start?: readonly ActivityStep[] | 'default';
   readonly end?: readonly ActivityStep[] | 'default';
   /**
-   * Which activity key starts it, counted from 0, on a model with activity keys.
+   * Which activity key starts it, by the key's place counted from 0 in the order the model's capabilities list its
+   * activity keys, `ModelProperties.activityKeys`; `'none'` puts it on none, and `'default'` gives back the key of its
+   * type. An activity on the key given before is taken off it, `RecipeActivity.activityKey`.
    *
    * @privateRemarks
    * R29.
    */
-  readonly activityKey?: number | 'none';
+  readonly activityKey?: number | 'none' | 'default';
   /**
    * The screen it opens on, by the word the model's family names it by; `'default'` is the family's.
    *
@@ -3087,22 +3089,26 @@ function openingScreen(model: RecipeModel, screen: string, place: Place, asked: 
  * shows none, as a removal of that device leaves it: its mark goes, and an opening on the screen of the favourites gives
  * way to its default screen, each an effect at the activity, unless the change states the mark or the opening screen
  * itself.
+ * **Its activity key**, the key that starts it, by its place counted from 0 or none: put on a key another activity holds,
+ * that one is taken off it and put on none, and every other activity whose key the change made otherwise is an effect
+ * at that activity, saying the key it is started by now or that it is on none. Refused as not on this model where the
+ * model has no activity keys, and as over its keys for a place past them.
  * **This writes the document**: whether the model's build reads a stated member is what `check` lists.
  *
- * Not built yet: its activity key, on every model; the screen it opens on, for a model whose family does
- * not name its screens yet; and, for a model no family builds for, which `capabilitiesOf` shows by leaving out its
+ * Not built yet: its activity key, on a model whose family puts no activity on a key a document states; the screen
+ * it opens on, for a model whose family does not name its screens yet; and, for a model no family builds for, which `capabilitiesOf` shows by leaving out its
  * `properties.family`, a screen to open on and a change that makes the activity take part again.
  *
  * @privateRemarks
  * Its devices are R22 to R24 and R28.
- * R25; R45; R30; R91; R90; decision 44; R92; decision 44; decision 46.
+ * R25; R45; R30; R91; R90; decision 44; R92; decision 44; decision 46; R29.
  */
 export function setActivity(document: Recipe, activity: ActivityId, changes: ActivityChanges, sources?: QuestionSources): Change {
   changeable(document);
   const now = activityOf(document, activity);
   given(changes, `activity ${now.name}'s changes`, { kind: 'activity', activity });
-  if (changes.activityKey !== undefined) return notBuilt('recipe.setActivity for its activity key', 29);
   const place: Place = { kind: 'activity', activity };
+  const onKey = changes.activityKey === undefined ? undefined : activityKeyGiven(document, changes.activityKey, place);
   let name = now.name;
   if (changes.name !== undefined) {
     name = named(changes.name, 'the activity', place);
@@ -3179,9 +3185,10 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
     : changes.icon === 'none' ? undefined
     : named(changes.icon, `activity ${name}'s icon`, place);
   const changed: RecipeActivity = {
-    ...without(now, 'name', 'type', 'devices', 'opensOn', 'icon', 'favourites', 'powerOrder', 'start', 'end', 'enabled'),
+    ...without(now, 'name', 'type', 'devices', 'opensOn', 'activityKey', 'icon', 'favourites', 'powerOrder', 'start', 'end', 'enabled'),
     name, type: changes.type ?? now.type, devices: used,
     ...stated('opensOn', opensOn),
+    ...stated('activityKey', onKey === undefined ? now.activityKey : onKey === 'default' ? undefined : onKey),
     ...stated('icon', icon),
     ...stated('favourites', holds),
     ...stated('powerOrder', order),
@@ -3201,6 +3208,17 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
     }
   }
   let next = withActivity(document, changed);
+  // One activity per activity key: put on a key, the activity that held it is taken off and put on none, whether it
+  // stated the key or held it by its type, so it does not take the key back once this one leaves it.
+  if (typeof onKey === 'number') {
+    next = withKeyTaken(
+      document,
+      next,
+      activity,
+      onKey,
+    );
+  }
+
   // A role a device had that no device of the activity has after the change, a device dropped or its roles changed, is
   // told to a person at the role, as a removal of the device tells it: the activity is kept, only the role has no device.
   const effects: Effect[] = changes.devices === undefined ? [] : rolesLeft(now.devices, used).map(({ role, device }): Effect => ({
@@ -3255,7 +3273,165 @@ export function setActivity(document: Recipe, activity: ActivityId, changes: Act
       message: `activity ${name} showed the favourite channels, and ${whileOut} no activity shows them`,
     });
   }
+  // Every other activity whose activity key the change made otherwise, whichever member it changed, is told at that
+  // activity: the one taken off the key, and one taking its type's key back or losing it as this one comes or goes.
+  effects.push(...activityKeyEffects(document, next, activity));
   return { document: finished(next, place), effects };
+}
+
+/**
+ * **The activity keys of a document's model and the key each type of activity takes**, where the model's build puts an
+ * activity on a key a document states, `buildsActivityKeys`: the keys by their printed names in the family's order, the
+ * order a document counts them in, and the family's choice by type with the document's own choices over it, as the
+ * build reads them. Undefined on every other model.
+ *
+ * @privateRemarks
+ * R29.
+ */
+function activityKeysOfModel(document: Recipe): { keys: readonly string[]; byType: Readonly<Record<string, string | undefined>> } | undefined {
+
+  let family: ModelChoice['family'];
+  try {
+    family = chooseByModel(document.model).family;
+  } catch (error) {
+    if (error instanceof NoFamilyError) return undefined;
+    throw error;
+  }
+  if (!buildsActivityKeys(family) || family.kind !== 'compiled') return undefined;
+
+  // A type a document's choices give no key is written `null` there, plan 014, and takes none.
+  const own = (document.choices?.activityKeys ?? {}) as Readonly<Record<string, string | null>>;
+  const byType = {
+    ...family.choices.activityKeys,
+    ...Object.fromEntries(Object.entries(own).map(([type, key]) => [type, key ?? undefined])),
+  };
+
+  return { keys: family.activityKeyEditor!.keys, byType };
+
+}
+
+/**
+ * The activity key a change gives, held to the model, or the answer why not: **not on this model** where the model has
+ * no activity key to choose, as its capabilities say, the Harmony One, 300, 350 and 885 and the Harmony
+ * Touch; **not built** where its family's build puts no activity on a key a document states; a place that is no whole
+ * number from 0 **invalid**, and one past the model's keys **not on this model**, naming the keys there are.
+ *
+ * @privateRemarks
+ * R29.
+ */
+function activityKeyGiven(document: Recipe, given: unknown, place: Place): number | 'none' | 'default' {
+
+  const { model } = document;
+  const asked: Asked = ['recipe.setActivity', 29];
+
+  if (impossibleOn(model, 29, asked)) {
+    throw new ChangeRefused(
+      'not-on-this-model',
+      place,
+      `a ${model.name} has no activity keys to choose an activity for`,
+    );
+  }
+
+  const ours = activityKeysOfModel(document);
+  if (ours === undefined) return notBuilt(`recipe.setActivity for its activity key on the ${model.name}`, 29);
+  if (given === 'none' || given === 'default') return given;
+  if (!Number.isSafeInteger(given) || (given as number) < 0) {
+    throw new ChangeRefused(
+      'invalid',
+      place,
+      'an activity key is a place counted from 0, or none',
+    );
+  }
+
+  if ((given as number) >= ours.keys.length) {
+    const named = ours.keys.map((key, at) => `${at} ${key}`).join(', ');
+    throw new ChangeRefused(
+      'not-on-this-model',
+      place,
+      `a ${model.name} has ${ours.keys.length} activity keys, counted from 0: ${named}, and no key ${given as number}`,
+    );
+  }
+
+  return given as number;
+
+}
+
+/**
+ * `next` with activity key `onKey` taken off every activity but `activity`: one stating it, and the one that held it by
+ * its type in `before`, the document as it was before the change, each put on none.
+ */
+function withKeyTaken(before: Recipe, next: Recipe, activity: ActivityId, onKey: number): Recipe {
+
+  const ours = activityKeysOfModel(before);
+  const holders = ours === undefined ? [] : activityKeyHolders(
+    before,
+    ours.keys,
+    ours.byType,
+  );
+  const heldByType = before.activities
+    .find((one) => one.id !== activity && one.name === holders[onKey] && one.activityKey === undefined)
+    ?.id;
+
+  return {
+    ...next,
+    activities: next.activities.map((one) => {
+      if (one.id === activity) return one;
+      if (one.activityKey === onKey || one.id === heldByType) return { ...one, activityKey: 'none' as const };
+      return one;
+    }),
+  };
+
+}
+
+/**
+ * **What a change did to the activity keys of every activity but `activity`**, one effect at each activity whose key
+ * differs between `before` and `after`, as the build reads them, `activityKeyHolders`: none on a model whose build puts
+ * no activity on a key.
+ *
+ * @privateRemarks
+ * R29.
+ */
+function activityKeyEffects(before: Recipe, after: Recipe, activity: ActivityId): Effect[] {
+
+  const ours = activityKeysOfModel(after);
+  if (ours === undefined) return [];
+
+  const keyOf = (document: Recipe): Map<string, string> => {
+
+    const holders = activityKeyHolders(
+      document,
+      ours.keys,
+      ours.byType,
+    );
+
+    return new Map(holders.flatMap((name, at) => (name === undefined ? [] : [[name, ours.keys[at]!] as const])));
+
+  };
+  const [was, is] = [keyOf(before), keyOf(after)];
+
+  return after.activities.flatMap((one): Effect[] => {
+
+    if (one.id === activity) return [];
+
+    const old = before.activities.find((other) => other.id === one.id);
+    const [then, now] = [old === undefined ? undefined : was.get(old.name), is.get(one.name)];
+    if (then === now) return [];
+
+    const message = now === undefined
+      ? `activity ${one.name} was started by the ${then!} key, and is on no activity key now`
+      : `activity ${one.name} is started by the ${now} key now`;
+
+    return [{
+      place: {
+        kind: 'activity',
+        activity: one.id!,
+      },
+      effect: 'changed',
+      message,
+    }];
+
+  });
+
 }
 
 /**
@@ -4668,6 +4844,16 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
     // field its build does not read.
     const opens = activity.opensOn === undefined ? undefined : openingScreenRefusal(document.model, activity.opensOn, asked);
     if (opens !== undefined) say('error', 'not-on-this-model', place, `activity ${activity.name} opens on ${activity.opensOn}, and ${opens}`);
+    // An activity key on a model that has none to choose; a place past the model's keys is the build's refusal, listed
+    // below in its words, and a model whose build puts no activity on a stated key lists it as a field not read.
+    if (activity.activityKey !== undefined && impossibleOn(document.model, 29, asked)) {
+      say(
+        'error',
+        'not-on-this-model',
+        place,
+        `activity ${activity.name} is put on an activity key, and a ${model} has no activity keys to choose an activity for`,
+      );
+    }
     for (const used of activity.devices) {
       const device = byName.get(used.device);
       if (device === undefined) {

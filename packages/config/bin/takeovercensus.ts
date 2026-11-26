@@ -42,7 +42,8 @@
  *
  * **What is held side by side**, `behaviourOf` and `deviceModeOf` in `takeoverbehaviour.ts`, the reading
  * `takeoverkept.test.ts` holds its four compiles by: per activity what its start switches on, off and to which input,
- * what each key sends, what its extra start and end steps send, and what each screen entry sends; per device in device
+ * what each key sends, what its extra start and end steps send, and what each screen entry sends; per activity key the
+ * activity it starts; per device in device
  * mode what each key and each screen entry sends, and on a Harmony 300 or 350 what each favourite key holding a channel
  * sends, its digit codes in order, counted apart from the keys; and per device its delays as the configuration states
  * them, `TakeoverDevice.timing`, member by member, `compareDelays`. How many times a press sends a code is compared with
@@ -420,6 +421,9 @@ interface Totals {
   startsEqual: number;
   steps: number;
   stepsEqual: number;
+  /** The activity keys either side puts an activity on, and those starting the same activity on both. */
+  activityKeys: number;
+  activityKeysEqual: number;
   deviceKeys: number;
   deviceKeysEqual: number;
   deviceEntries: number;
@@ -473,6 +477,8 @@ const zero = (): Totals => ({
   startsEqual: 0,
   steps: 0,
   stepsEqual: 0,
+  activityKeys: 0,
+  activityKeysEqual: 0,
   deviceKeys: 0,
   deviceKeysEqual: 0,
   deviceEntries: 0,
@@ -698,6 +704,14 @@ function compare(sides: Sides, totals: Totals, where: string): void {
     if (equal) totals.activitiesEqual += 1;
     if (equal && strict) totals.activitiesStrict += 1;
 
+  }
+
+  // The activity keys, each by the activity it starts, a key either side puts an activity on.
+  for (const key of new Set([...before.activityKeys.keys(), ...after.activityKeys.keys()])) {
+    totals.activityKeys += 1;
+    const [was, is] = [before.activityKeys.get(key), after.activityKeys.get(key)];
+    if (was === is) totals.activityKeysEqual += 1;
+    else totals.differences.add(`activity key: ${was === undefined ? 'put on by the build' : is === undefined ? 'left empty by the build' : 'another activity'}`, `${where}, ${key}`);
   }
 
   // Device mode, device by device.
@@ -1102,7 +1116,8 @@ function report(totals: Totals, indent: string): void {
   }
   line(`of those built: activities equal ${of(totals.activitiesEqual, totals.activities)}; starts equal `
     + `${of(totals.startsEqual, totals.starts)}; keys equal ${of(totals.keysEqual, totals.keys)}; screen entries equal `
-    + `${of(totals.entriesEqual, totals.entries)}; start and end steps equal ${of(totals.stepsEqual, totals.steps)}`);
+    + `${of(totals.entriesEqual, totals.entries)}; start and end steps equal ${of(totals.stepsEqual, totals.steps)}; `
+    + `activity keys equal ${of(totals.activityKeysEqual, totals.activityKeys)}`);
   line(`  device mode: keys equal ${of(totals.deviceKeysEqual, totals.deviceKeys)}; screen entries equal `
     + `${of(totals.deviceEntriesEqual, totals.deviceEntries)}; favourite keys equal ${of(totals.favouritesEqual, totals.favourites)}`);
   line(`  device delays, each member either side states: equal ${of(totals.delaysEqual, totals.delays)}`);
@@ -1171,7 +1186,8 @@ for (const group of groups) {
       measure(member, takeover, choices, one);
       merge(own[run], one);
       line.push(`(${run}) ${one.built === 1 ? `keys ${one.keysEqual}/${one.keys}, entries ${one.entriesEqual}/${one.entries}, `
-        + `starts ${one.startsEqual}/${one.starts}, device keys ${one.deviceKeysEqual}/${one.deviceKeys}, favourite keys `
+        + `starts ${one.startsEqual}/${one.starts}, activity keys ${one.activityKeysEqual}/${one.activityKeys}, `
+        + `device keys ${one.deviceKeysEqual}/${one.deviceKeys}, favourite keys `
         + `${one.favouritesEqual}/${one.favourites}` : 'not built'}`);
     }
 

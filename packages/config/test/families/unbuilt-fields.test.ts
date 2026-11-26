@@ -122,6 +122,9 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
   ['device double press', { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 40, 'the device Television\'s Play key, pressed twice', false],
   ['opening screen', { activity: { opensOn: 'Favorites' } }, 91, 'the activity Watch TV\'s opening screen', true],
   ['icon', { activity: { icon: 'television-play' } }, 27, 'the activity Watch TV\'s icon', false],
+  // An activity key stops the Harmony One's build, which has none, and the Touch's: it is read by the build of a model
+  // whose family puts an activity on a stated key, the Harmony 600, 650 and 700's, `statedactivitykeys.test.ts`.
+  ['activity key', { activity: { activityKey: 0 } }, 29, 'the activity Watch TV\'s activity key', false],
   ['language', { top: { language: 'nl' } }, 94, 'the remote\'s language', false],
   ['favourites', { activity: { favourites: true } }, 45, 'the activity Watch TV\'s hold on the favourites', true],
   ['power order', { activity: { powerOrder: ['Receiver', 'Television'] } }, 90, 'the activity Watch TV\'s power order', true],

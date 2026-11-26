@@ -216,6 +216,8 @@ export interface Behaviour {
   readonly screens: Map<string, string>;
   /** Per activity, what its start switches: on in order, off, and each device's input value, as JSON. */
   readonly starts: Map<string, string>;
+  /** Per activity key, by its printed name, the activity it starts; a key starting none is not in it. */
+  readonly activityKeys: Map<string, string>;
   /** What was not read into the maps above, one line each, `<activity> <what>: <why>`. */
   readonly uncompared: { readonly where: string; readonly why: Uncompared }[];
 }
@@ -272,10 +274,12 @@ export function behaviourOf(
   const steps = new Map<string, string>();
   const screens = new Map<string, string>();
   const starts = new Map<string, string>();
+  const activityKeys = new Map<string, string>();
 
   for (const one of takeover.activities) {
 
     const named = activity(one.name);
+    for (const key of one.activityKeys ?? []) activityKeys.set(key, named);
     const words = new Map<string, string>();
 
     for (const key of one.keys) {
@@ -323,6 +327,7 @@ export function behaviourOf(
     steps,
     screens,
     starts,
+    activityKeys,
     uncompared,
   };
 

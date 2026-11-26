@@ -404,10 +404,14 @@ no activity shows them while it is out: nothing gives them to another.
 shows none, as a removal of that device leaves it: its mark goes, and an opening on the screen of the favourites gives
 way to its default screen, each an effect at the activity, unless the change states the mark or the opening screen
 itself.
+**Its activity key**, the key that starts it, by its place counted from 0 or none: put on a key another activity holds,
+that one is taken off it and put on none, and every other activity whose key the change made otherwise is an effect
+at that activity, saying the key it is started by now or that it is on none. Refused as not on this model where the
+model has no activity keys, and as over its keys for a place past them.
 **This writes the document**: whether the model's build reads a stated member is what [`check`](#recipecheck) lists.
 
-Not built yet: its activity key, on every model; the screen it opens on, for a model whose family does
-not name its screens yet; and, for a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its
+Not built yet: its activity key, on a model whose family puts no activity on a key a document states; the screen
+it opens on, for a model whose family does not name its screens yet; and, for a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its
 `properties.family`, a screen to open on and a change that makes the activity take part again.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.ActivityId`](#recipeactivityid), [`recipe.ActivityChanges`](#recipeactivitychanges), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.Change`](#recipechange).
@@ -890,8 +894,12 @@ interface ActivityChanges {
   /** Extra steps at its start and its end, each list whole; `'default'` is none. */
   readonly start?: readonly ActivityStep[] | 'default';
   readonly end?: readonly ActivityStep[] | 'default';
-  /** Which activity key starts it, counted from 0, on a model with activity keys. */
-  readonly activityKey?: number | 'none';
+  /**
+   * Which activity key starts it, by the key's place counted from 0 in the order the model's capabilities list its
+   * activity keys, `ModelProperties.activityKeys`; `'none'` puts it on none, and `'default'` gives back the key of its
+   * type. An activity on the key given before is taken off it, `RecipeActivity.activityKey`.
+   */
+  readonly activityKey?: number | 'none' | 'default';
   /** The screen it opens on, by the word the model's family names it by; `'default'` is the family's. */
   readonly opensOn?: string | 'default';
   /**

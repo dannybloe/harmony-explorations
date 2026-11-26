@@ -276,6 +276,32 @@ test('an activity\'s hold on the favourites is true or false, and two activities
   assert.throws(() => readRecipe(two), /two activities hold the favourites/);
 });
 
+test('an activity\'s activity key is a place counted from 0 or none, and two activities stating one key are refused', () => {
+
+  assert.equal(readBack(document({ activity: { activityKey: 0 } })).activities[0]!.activityKey, 0);
+  assert.equal(readBack(document({ activity: { activityKey: 'none' } })).activities[0]!.activityKey, 'none');
+  // Which places a model has is the model's to say, so a place past every model's keys still reads.
+  assert.equal(readBack(document({ activity: { activityKey: 9 } })).activities[0]!.activityKey, 9);
+  refuses('activity', 'activityKey', [
+    [-1, /activity key is neither a place counted from 0 nor none/],
+    [1.5, /activity key is neither a place counted from 0 nor none/],
+    ['Watch TV', /activity key is neither a place counted from 0 nor none/],
+    [null, /activity key is neither a place counted from 0 nor none/],
+  ]);
+
+  const two = document({ activity: { activityKey: 2 } });
+  const activity = (two['activities'] as Json[])[0]!;
+  two['activities'] = [activity, { ...activity, name: 'Watch a film' }];
+  assert.throws(() => readRecipe(two), /activities Watch TV and Watch a film are both on activity key 2/);
+
+  // The control: two activities on no key, and two on two keys, are read.
+  two['activities'] = [{ ...activity, activityKey: 'none' }, { ...activity, name: 'Watch a film', activityKey: 'none' }];
+  assert.equal(readRecipe(two).activities.length, 2);
+  two['activities'] = [activity, { ...activity, name: 'Watch a film', activityKey: 1 }];
+  assert.deepEqual(readRecipe(two).activities.map((one) => one.activityKey), [2, 1]);
+
+});
+
 test('an activity\'s power order names each of its devices once, by name, and nothing else', () => {
   assert.deepEqual(readBack(document({ activity: { powerOrder: ['Receiver', 'Television'] } })).activities[0]!.powerOrder, ['Receiver', 'Television']);
   refuses('activity', 'powerOrder', [
@@ -487,6 +513,9 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
     requirements: [undefined],
   },
   'activity.opensOn': { on: { activity: { opensOn: 'Favorites' } }, requirements: [91] },
+  // On the Harmony One, which has no activity keys, so its build reads none: who reads it is told by the model's family,
+  // `buildsActivityKeys`, and on the Harmony 600, 650 and 700 it is read by their compiled build, `statedactivitykeys.test.ts`.
+  'activity.activityKey': { on: { activity: { activityKey: 1 } }, requirements: [29] },
   'activity.icon': { on: { activity: { icon: 'television-play' } }, requirements: [27] },
   'activity.favourites': { on: { activity: { favourites: true } }, requirements: [45] },
   'activity.powerOrder': { on: { activity: { powerOrder: ['Television', 'Receiver'] } }, requirements: [90] },

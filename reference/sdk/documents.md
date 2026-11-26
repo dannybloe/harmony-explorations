@@ -176,6 +176,16 @@ interface RecipeActivity {
    */
   readonly opensOn?: string;
   /**
+   * **The activity key that starts it**, on a model with activity keys: the key's place among the model's activity
+   * keys, counted from 0 in the order its capabilities list them by their printed names, `ModelProperties.activityKeys`,
+   * as a device key's place is counted, `RecipeDeviceKey.place`; or `'none'`, on no activity key, started from the list
+   * alone. **Absent is the default of its type**: the key the model's family puts an activity of that type on,
+   * `CommonChoices.activityKeys`, unless an activity taking part states that key, `activityKeyHolders`. One activity per
+   * key: the reader refuses two activities stating the same key, and the toolkit takes a key off the activity that held
+   * it. Version 2.
+   */
+  readonly activityKey?: number | 'none';
+  /**
    * The activity's own icon, by its name in Material Design Icons, the set the builds draw from, `television-play`:
    * it wins over the icon of the activity's type. Absent is the type's. The name is held to the set by the toolkit's
    * check, where the set was supplied, and not by this reader, which loads with no icon list. Version 2.

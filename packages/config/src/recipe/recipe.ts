@@ -58,6 +58,7 @@ import { colourChannels } from '../support/colour.ts';
 import type { DocumentFamily } from '../families/document.ts';
 import type { Family } from '../families/family.ts';
 import {
+  buildsActivityKeys,
   buildsActivityScreenLabels,
   buildsActivitySteps,
   buildsDeviceScreens,
@@ -931,6 +932,25 @@ function activityStepsReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **Who reads the activity key an activity states**: the build of a model whose compiled family puts an activity on a
+ * given key, `buildsActivityKeys`, the Harmony 600, 650, 665 and 700's; no other, and none where no family serves the
+ * model. Told by the family and not by its kind, as the settings are.
+ *
+ * @privateRemarks
+ * R29.
+ */
+function activityKeysReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsActivityKeys(family) ? COMPILED : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
  * **Who reads an activity's screen entry's label of its own**: every document family's build, the Harmony Touch's,
  * and the build of a model whose compiled family draws it, the Harmony One's and the Harmony 600, 650 and 700's,
  * `buildsActivityScreenLabels`; only the document families where no family serves the model. Told by the family and not
@@ -1144,6 +1164,14 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     parts: (value) => ((value as RecipeDefinition).source === undefined ? [] : [{ what: 'definition\'s source', requirement: 'none' }]),
   },
   { owner: 'activity', member: 'opensOn', requirements: [91], parts: entire('opening screen', 91, DOCUMENTS) },
+  // The activity key an activity states, a place or none: read by the build of a model whose family puts an activity on
+  // a given key, `activityKeysReadBy`.
+  {
+    owner: 'activity',
+    member: 'activityKey',
+    requirements: [29],
+    parts: (_value, model) => [{ what: 'activity key', requirement: 29, readBy: activityKeysReadBy(model) }],
+  },
   // An activity's own icon: no build draws one yet, so every build refuses a document stating it rather than draw the
   // icon of its type in its place.
   { owner: 'activity', member: 'icon', requirements: [27], parts: entire('icon', 27) },
@@ -1502,6 +1530,19 @@ export interface RecipeActivity {
    * R91.
    */
   readonly opensOn?: string;
+  /**
+   * **The activity key that starts it**, on a model with activity keys: the key's place among the model's activity
+   * keys, counted from 0 in the order its capabilities list them by their printed names, `ModelProperties.activityKeys`,
+   * as a device key's place is counted, `RecipeDeviceKey.place`; or `'none'`, on no activity key, started from the list
+   * alone. **Absent is the default of its type**: the key the model's family puts an activity of that type on,
+   * `CommonChoices.activityKeys`, unless an activity taking part states that key, `activityKeyHolders`. One activity per
+   * key: the reader refuses two activities stating the same key, and the toolkit takes a key off the activity that held
+   * it. Version 2.
+   *
+   * @privateRemarks
+   * R29.
+   */
+  readonly activityKey?: number | 'none';
   /**
    * The activity's own icon, by its name in Material Design Icons, the set the builds draw from, `television-play`:
    * it wins over the icon of the activity's type. Absent is the type's. The name is held to the set by the toolkit's
@@ -1962,6 +2003,60 @@ function formOfVersionTwo(version: number, owner: VersionTwoField['owner'], memb
 function whole(value: unknown, what: string, least = 0): number {
   if (!Number.isSafeInteger(value) || (value as number) < least) throw new RecipeError(`${what} is not a whole number from ${least}`);
   return value as number;
+}
+
+/**
+ * An activity's activity key as a document states it, `RecipeActivity.activityKey`: a place counted from 0, or `'none'`.
+ * Whether the model has a key at that place is the model's to say, which the toolkit's check and the build ask.
+ */
+function activityKeyOf(value: unknown, what: string): number | 'none' {
+  if (value === 'none') return value;
+  if (!Number.isSafeInteger(value) || (value as number) < 0) throw new RecipeError(`${what} is neither a place counted from 0 nor none`);
+  return value as number;
+}
+
+/**
+ * **Which activity each activity key starts**, by the activity's name, one place per key of `keys`, the model's
+ * activity keys by their printed names in its family's order; undefined for a key that starts none. The one reading of a
+ * document every build and the toolkit share, so a key a person chose and the key the remote is given cannot come apart:
+ *
+ * * only the activities taking part are on a key, `leftOutBecause`, since a build gives the remote no other;
+ * * **a key an activity states is its**, `RecipeActivity.activityKey`, and `'none'` is no key at all;
+ * * **an activity stating nothing takes its type's key**, `byType`, the family's choice by MyHarmony's type, unless an
+ *   activity taking part states that key; where several take one key by their type, the first in the document's order
+ *   has it, so an activity added later never takes a key from one already on it.
+ *
+ * A place past the model's keys is on no key here; the check lists it and the build refuses it, `activityKeyRefusals`.
+ *
+ * @privateRemarks
+ * R29.
+ */
+export function activityKeyHolders(
+  recipe: Recipe,
+  keys: readonly string[],
+  byType: Readonly<Record<string, string | undefined>>,
+): (string | undefined)[] {
+
+  const holders: (string | undefined)[] = keys.map(() => undefined);
+  const taking = recipe.activities.filter((one) => leftOutBecause(one) === undefined);
+  const stated = new Set<number>();
+
+  for (const activity of taking) {
+    const place = activity.activityKey;
+    if (typeof place !== 'number' || place >= keys.length) continue;
+    holders[place] = activity.name;
+    stated.add(place);
+  }
+
+  for (const activity of taking) {
+    if (activity.activityKey !== undefined) continue;
+    const word = byType[activity.type];
+    const place = word === undefined ? -1 : keys.indexOf(word);
+    if (place >= 0 && !stated.has(place) && holders[place] === undefined) holders[place] = activity.name;
+  }
+
+  return holders;
+
 }
 
 /**
@@ -2666,6 +2761,7 @@ export function readRecipe(json: unknown): Recipe {
       name: a.name as string, type: text(a.type, `${what}'s type`), devices: used, ...(screen === undefined ? {} : { screen }),
       ...(keys === undefined ? {} : { keys }),
       ...(a.opensOn === undefined ? {} : { opensOn: text(a.opensOn, `${what}'s opensOn`) }),
+      ...(a.activityKey === undefined ? {} : { activityKey: activityKeyOf(a.activityKey, `${what}'s activity key`) }),
       ...(a.icon === undefined ? {} : { icon: text(a.icon, `${what}'s icon`) }),
       ...(a.favourites === undefined ? {} : { favourites: truth(a.favourites, `${what}'s favourites`) }),
       ...(powerOrder === undefined ? {} : { powerOrder }),
@@ -2680,6 +2776,16 @@ export function readRecipe(json: unknown): Recipe {
   // The favourite channels belong to one activity: two holding them would leave which one the remote shows to a
   // builder's own order.
   if (activities.filter((one) => one.favourites === true).length > 1) throw new RecipeError('two activities hold the favourites');
+  // One activity per activity key: two stating one key would leave which of them the key starts to a builder's order.
+  const onKeys = new Map<number, string>();
+  for (const activity of activities) {
+    if (activity.activityKey === undefined || activity.activityKey === 'none') continue;
+    const holder = onKeys.get(activity.activityKey);
+    if (holder !== undefined) {
+      throw new RecipeError(`activities ${holder} and ${activity.name} are both on activity key ${activity.activityKey}`);
+    }
+    onKeys.set(activity.activityKey, activity.name);
+  }
   const favourites = top.favourites === undefined ? undefined
     : list(top.favourites, 'the favourites').map((value, k): RecipeFavourites => {
       const what = `favourites ${k + 1}`;

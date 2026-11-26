@@ -3152,6 +3152,16 @@ interface RecipeActivity {
    */
   readonly opensOn?: string;
   /**
+   * **The activity key that starts it**, on a model with activity keys: the key's place among the model's activity
+   * keys, counted from 0 in the order its capabilities list them by their printed names, `ModelProperties.activityKeys`,
+   * as a device key's place is counted, `RecipeDeviceKey.place`; or `'none'`, on no activity key, started from the list
+   * alone. **Absent is the default of its type**: the key the model's family puts an activity of that type on,
+   * `CommonChoices.activityKeys`, unless an activity taking part states that key, `activityKeyHolders`. One activity per
+   * key: the reader refuses two activities stating the same key, and the toolkit takes a key off the activity that held
+   * it. Version 2.
+   */
+  readonly activityKey?: number | 'none';
+  /**
    * The activity's own icon, by its name in Material Design Icons, the set the builds draw from, `television-play`:
    * it wins over the icon of the activity's type. Absent is the type's. The name is held to the set by the toolkit's
    * check, where the set was supplied, and not by this reader, which loads with no icon list. Version 2.
@@ -4141,6 +4151,7 @@ type AdaptedActivityPart =
   | 'start'
   | 'end'
   | 'opensOn'
+  | 'activityKey'
   | 'icon'
   | 'favourites';
 ```
@@ -4497,6 +4508,14 @@ interface TakeoverActivity {
   /** The extra steps its end runs, read off its leave list as `start` is off its start. */
   readonly end: readonly TakeoverStep[] | 'not-read';
   /**
+   * **The activity keys that start it**, by the names printed on them, in its remote's family's order, read through the
+   * family, `Family.activityKeyEditor`: what a takeover states as the activity's key where a build would put it on
+   * another, `RecipeActivity.activityKey`. Empty where no key starts it; absent where the remote's family has no
+   * activity keys, the Harmony One's, 300's and 350's among them, or where no family serves the remote or its keys could
+   * not be read.
+   */
+  readonly activityKeys?: readonly string[];
+  /**
    * **Its type as our record states it**, Logitech's word, `WatchTV`, where the configuration is a build of ours: the
    * type to give it, `TakeoverActivityChoice.type`, unless a person chooses another. Absent where the configuration
    * carries no record this build reads, or the record names no activity of this name.
@@ -4759,7 +4778,8 @@ type TakeoverLeft =
   | { readonly left: 'inputs-not-stated'; readonly device: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
-  | { readonly left: 'type-assumed'; readonly activity: number };
+  | { readonly left: 'type-assumed'; readonly activity: number }
+  | { readonly left: 'second-activity-key'; readonly activity: number; readonly key: string };
 ```
 
 One thing a takeover did not carry into the document, or carried on an assumption, a closed list:
@@ -4819,7 +4839,10 @@ One thing a takeover did not carry into the document, or carried on an assumptio
 * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
 * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
   than the configuration keeps for the device;
-* `type-assumed`: the activity's kind was assumed from its devices' roles.
+* `type-assumed`: the activity's kind was assumed from its devices' roles;
+* `second-activity-key`: an activity key, by its printed name, that starts the activity besides the first in its
+  family's order: a document puts an activity on one key, [`RecipeActivity.activityKey`](#recipeactivity), so the build puts this key on
+  no activity.
 
 ### `TakeoverOpen`
 

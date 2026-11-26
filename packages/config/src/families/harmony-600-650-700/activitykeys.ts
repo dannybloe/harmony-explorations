@@ -296,6 +296,7 @@ export function clearActivityKey(c: Container, key: ActivityKey): Edit[] {
  * the functions do not check themselves.
  */
 export const FOUR_SLOT_ACTIVITY_KEY_EDITOR: ActivityKeyEditor = {
+  keys: Object.keys(ACTIVITY_KEYS),
   check: (c, key) => { activityKeyEntry(c, key as ActivityKey); },
   read: activityKeys,
   set: (c, key, set) => setActivityKey(c, key as ActivityKey, set),

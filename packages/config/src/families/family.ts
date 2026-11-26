@@ -337,6 +337,11 @@ export interface ActivityKeyState {
  * section 314.
  */
 export interface ActivityKeyEditor {
+  /**
+   * The family's activity keys by the names printed on them, in the family's order: the order a document counts them
+   * in from 0, `RecipeActivity.activityKey`, and the order `read` answers in.
+   */
+  readonly keys: readonly string[];
   /** Refuses, with the reason, a key this configuration cannot take an activity on; asked before anything is built. */
   check(c: Container, key: string): void;
   /** What each of the family's activity keys does, in the family's order. */

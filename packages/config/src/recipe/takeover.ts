@@ -81,6 +81,8 @@ import { EVENT_MASK, EVENT_PRESS, type Container } from '../container/gspm.ts';
 import { ourRecord, OurRecordError } from '../container/ourrecord.ts';
 import { deviceScreenItems, type DeviceScreenItem } from '../compose/activityroles.ts';
 import { familyOf } from '../families/registry.ts';
+import type { ActivityKeyState } from '../families/family.ts';
+import { EditError } from '../edit/edit.ts';
 import {
   IR_CLASS_STREAM,
   IR_POINTERS_PER_GROUP,
@@ -341,6 +343,17 @@ export interface TakeoverActivity {
   readonly start: readonly TakeoverStep[] | 'not-read';
   /** The extra steps its end runs, read off its leave list as `start` is off its start. */
   readonly end: readonly TakeoverStep[] | 'not-read';
+  /**
+   * **The activity keys that start it**, by the names printed on them, in its remote's family's order, read through the
+   * family, `Family.activityKeyEditor`: what a takeover states as the activity's key where a build would put it on
+   * another, `RecipeActivity.activityKey`. Empty where no key starts it; absent where the remote's family has no
+   * activity keys, the Harmony One's, 300's and 350's among them, or where no family serves the remote or its keys could
+   * not be read.
+   *
+   * @privateRemarks
+   * R29.
+   */
+  readonly activityKeys?: readonly string[];
   /**
    * **Its type as our record states it**, Logitech's word, `WatchTV`, where the configuration is a build of ours: the
    * type to give it, `TakeoverActivityChoice.type`, unless a person chooses another. Absent where the configuration
@@ -737,6 +750,10 @@ export function beginTakeover(c: Container): Takeover {
   const deviceOfVariable = new Map<number, number>();
   read.forEach((one, index) => one.variables.forEach((variable) => deviceOfVariable.set(variable, index)));
 
+  // Which activity key starts which activity, by the key map each key selects; none where the family has no activity
+  // keys, or where they cannot be read off this configuration, which the editor refuses rather than guesses.
+  const onKeys = activityKeysOfConfiguration(c);
+
   const made: TakeoverActivity[] = activities(c).map((one, index) => {
 
     const switchesOn: number[] = [];
@@ -805,6 +822,7 @@ export function beginTakeover(c: Container): Takeover {
       screen,
       start: stepsOfHandler(one.set, HANDLER_TAG_ENTER),
       end: stepsOfHandler(one.set, HANDLER_TAG_LEAVE),
+      ...(onKeys === undefined ? {} : { activityKeys: onKeys.filter((key) => key.set === one.set).map((key) => key.key) }),
     };
 
   });
@@ -820,6 +838,25 @@ export function beginTakeover(c: Container): Takeover {
   ];
 
   return withRecordOffer(c, { devices: found, activities: made, open });
+
+}
+
+/**
+ * What each activity key of `c` does, as its family's editor reads it, `Family.activityKeyEditor`: undefined where the
+ * family has none, no family serves the configuration, or the editor refuses it, as a configuration with no press entry
+ * for a key, since then which activity a key starts is not read.
+ */
+function activityKeysOfConfiguration(c: Container): readonly ActivityKeyState[] | undefined {
+
+  const editor = familyOf(c)?.activityKeyEditor;
+  if (editor === undefined) return undefined;
+
+  try {
+    return editor.read(c);
+  } catch (error) {
+    if (error instanceof EditError) return undefined;
+    throw error;
+  }
 
 }
 

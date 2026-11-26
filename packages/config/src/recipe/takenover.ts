@@ -39,7 +39,8 @@
  * build would bind is stated as doing nothing**, `withNothingWhereUnbound`. **A device's own map and its own screen are
  * taken over the same way**, `withDeviceKeys` and `withDeviceScreen`: held against what a build gives the device in
  * device mode, and only a difference stated. **A device no start switches off, which a start leaves as it is, is kept on
- * between activities**, `keptOnBetween`. **An activity's extra steps at its start
+ * between activities**, `keptOnBetween`. **The activity key that starts each activity is stated** where a build of the
+ * document would put the activity on another, `withActivityKeys`. **An activity's extra steps at its start
  * and its end are stated** where its remote's family reads them, `withSteps`, and left out whole with a report where a
  * step cannot be stated. **A device's favourite channels are stated** where its remote's family reads them off the
  * device's map, a Harmony 300's or 350's, `withFavourites`, a channel spelled digit by digit with its leading zero among
@@ -79,6 +80,7 @@ import { ComposeError } from '../support/refusal.ts';
 import { FROM_ANY, FROM_CHANGED, inputPlan, type PlannedVariable } from '../compose/inputs.ts';
 import {
   type AnyFamily,
+  buildsActivityKeys,
   buildsStatedInputs,
   buildsStatedPower,
   chooseByModel,
@@ -88,6 +90,7 @@ import {
 import { keycodeKeys } from '../infrared/stated.ts';
 import { NotBuiltError } from '../support/contract.ts';
 import {
+  activityKeyHolders,
   type BuildRefusal,
   CODE_FROM_A_CONFIGURATION,
   deviceEntryLabel,
@@ -222,7 +225,10 @@ export interface TakeoverChoices {
  * * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
  * * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
  *   than the configuration keeps for the device;
- * * `type-assumed`: the activity's kind was assumed from its devices' roles.
+ * * `type-assumed`: the activity's kind was assumed from its devices' roles;
+ * * `second-activity-key`: an activity key, by its printed name, that starts the activity besides the first in its
+ *   family's order: a document puts an activity on one key, `RecipeActivity.activityKey`, so the build puts this key on
+ *   no activity.
  */
 export type TakeoverLeft =
   | { readonly left: 'device-left-out'; readonly device: number }
@@ -246,7 +252,8 @@ export type TakeoverLeft =
   | { readonly left: 'inputs-not-stated'; readonly device: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
-  | { readonly left: 'type-assumed'; readonly activity: number };
+  | { readonly left: 'type-assumed'; readonly activity: number }
+  | { readonly left: 'second-activity-key'; readonly activity: number; readonly key: string };
 
 /** A takeover finished: the document made, and what it does not carry or carries on an assumption. */
 export interface TakenOver {
@@ -550,6 +557,10 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
 
   }
 
+  // Which activity key starts each activity, stated where a build would put it on another, now that every activity is
+  // in place, since which key an activity takes by its type depends on the others, R29.
+  document = withActivityKeys(document, taken, left);
+
   // Each device's own map and screen in device mode, which no activity's says anything of: read as the remote held them
   // and held against what a build gives the device, as an activity's are. Before the activities' keys and screens, since
   // an activity's screen entry runs the entry of its device's own screen under the same label, and an activity's key is
@@ -578,6 +589,82 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
   document = timingHeldToBuild(document);
 
   return { document, left, devices: counted };
+
+}
+
+/**
+ * **Each activity on the activity key the remote put it on**, `TakeoverActivity.activityKeys`, or on none: stated,
+ * `RecipeActivity.activityKey`, on each activity a build of the document would put on another key, and again on those
+ * that stating the others moves, until a build puts every activity where the remote had it, `activityKeyHolders`. An
+ * activity the remote started from two keys is put on the first in its family's order, and the second is reported,
+ * `second-activity-key`. Nothing is stated on a model whose build puts no activity on a key a document states, nor where
+ * the remote's keys were not read.
+ *
+ * @privateRemarks
+ * R29.
+ */
+function withActivityKeys(
+  document: Recipe,
+  taken: readonly { readonly activity: TakeoverActivity; readonly id: ActivityId }[],
+  left: TakeoverLeft[],
+): Recipe {
+
+  const { family } = chooseByModel(document.model);
+  if (family.kind !== 'compiled' || !buildsActivityKeys(family)) return document;
+  if (taken.some((one) => one.activity.activityKeys === undefined)) return document;
+
+  const keys = family.activityKeyEditor!.keys;
+  // A type a document's choices give no key is written `null` there, plan 014.
+  const own = (document.choices?.activityKeys ?? {}) as Readonly<Record<string, string | null>>;
+  const byType = {
+    ...family.choices.activityKeys,
+    ...Object.fromEntries(Object.entries(own).map(([type, key]) => [type, key ?? undefined])),
+  };
+
+  // Where the remote put each activity: the first of its keys the family knows, or none.
+  const wanted = new Map<ActivityId, number | 'none'>();
+  for (const one of taken) {
+    const places = one.activity.activityKeys!.map((key) => keys.indexOf(key)).filter((place) => place >= 0);
+    wanted.set(one.id, places[0] ?? 'none');
+    for (const place of places.slice(1)) {
+      left.push({
+        left: 'second-activity-key',
+        activity: one.activity.index,
+        key: keys[place]!,
+      });
+    }
+  }
+
+  // Each round states the activities a build puts elsewhere; stating one can move another that takes its type's key, so
+  // the rounds go on until none differs, at most once per activity since a stated activity stays where it is put.
+  let out = document;
+  for (let round = 0; round <= taken.length; round += 1) {
+
+    const holders = activityKeyHolders(
+      out,
+      keys,
+      byType,
+    );
+    const differs = new Set(taken
+      .filter((one) => {
+        const name = out.activities.find((activity) => activity.id === one.id)!.name;
+        const place = holders.indexOf(name);
+        return (place < 0 ? 'none' : place) !== wanted.get(one.id);
+      })
+      .map((one) => one.id));
+
+    if (differs.size === 0) break;
+
+    out = {
+      ...out,
+      activities: out.activities.map((activity) => (differs.has(activity.id!)
+        ? { ...activity, activityKey: wanted.get(activity.id!)! }
+        : activity)),
+    };
+
+  }
+
+  return out;
 
 }
 

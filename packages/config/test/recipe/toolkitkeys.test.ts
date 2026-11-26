@@ -408,10 +408,12 @@ const ALLOWED_IMPORTS: readonly [string, readonly string[]][] = [
   ['../families/capabilities.ts', ['capabilitiesOf']],
   ['../families/maps.ts', ['binds', 'resolveMaps']],
   // Whether a model's build takes a sequence on a key, the registry's one answer, which the reader's table asks too;
-  // and whether it builds a device's favourite channels, the registry's answer of the same kind off a family's flag.
+  // whether it builds a device's favourite channels, the registry's answer of the same kind off a family's flag; and
+  // whether it puts an activity on a key a document states, the same kind of answer off the family's key editor.
   [
     '../families/registry.ts',
     [
+      'buildsActivityKeys',
       'buildsFavourites',
       'buildsSequences',
       'chooseByModel',

@@ -7,7 +7,7 @@
  * activity keys and the delays.
  */
 import {
-  activityEntryLabel, type BuildRefusal, deviceEntryLabel, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeScreenCommand, type RecipeSending,
+  activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeScreenCommand, type RecipeSending,
   type RecipeTarget, recipeTarget, recipeToBuild, SENDING_VALUES, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
 import { buildsActivitySteps, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
@@ -19,7 +19,7 @@ import { ACTION_QUEUE_INSTRUCTIONS, assertQueueFits, QueueError } from '../conta
 import type { BlendedSet } from '../drawing/blending.ts';
 import { assertStateTableConsistent } from '../container/sections.ts';
 import type {
-  ActivityStart, CommonChoices, ComposedDeviceNote, Family, ListBody, ScreenEntriesStated, SendShape, TimingRange,
+  ActivityKeyEditor, ActivityStart, CommonChoices, ComposedDeviceNote, Family, ListBody, ScreenEntriesStated, SendShape, TimingRange,
 } from '../families/family.ts';
 import { parse, type Container } from '../container/gspm.ts';
 import { layOutContainer, takeApart } from '../assembly/frame.ts';
@@ -406,6 +406,10 @@ export function composeSetupParts(
   for (const activity of setup.activities) {
     const held = donorActivities.get(activity.name);
     if (held !== undefined) {
+      // The donor's activity keeps the donor's key: nothing here composes it, so nothing moves it onto another.
+      if (activity.activityKey !== undefined) {
+        throw new AssemblyError(`activity ${activity.name} is the donor's, which keeps the donor's activity key, and this route moves none`);
+      }
       activityValues.push(held);
       continue;
     }
@@ -657,6 +661,60 @@ const STAND_IN_SCREEN = {
   flagVariable: 0,
   set: 0,
 } as const;
+
+/**
+ * **An activity key a document states that the model does not have**: a place past the family's activity keys,
+ * counted from 0, `RecipeActivity.activityKey`. Asked by the build of a family that puts an activity on a given key and by
+ * the toolkit's check through `Family.buildRefusals`, in the same words. Two activities stating one key never get here,
+ * since the reader refuses them.
+ *
+ * @privateRemarks
+ * R29; R78.
+ */
+export function activityKeyRefusals(recipe: Recipe, editor: Pick<ActivityKeyEditor, 'keys'>): BuildRefusal[] {
+
+  const { keys } = editor;
+  const named = keys.map((key, place) => `${place} ${key}`).join(', ');
+
+  return recipe.activities.flatMap((activity): BuildRefusal[] => {
+    const place = activity.activityKey;
+    if (typeof place !== 'number' || place < keys.length) return [];
+    return [{
+      owner: { activity: activity.name },
+      code: 'not-on-this-model',
+      message: `activity ${activity.name} is on activity key ${place}, and a ${recipe.model.name} has ${keys.length}, `
+        + `counted from 0: ${named}`,
+    }];
+  });
+
+}
+
+/**
+ * **The activity key the build puts `activity` on**, by the name printed on it, or undefined for none: the one reading of
+ * the document every build and the toolkit share, `activityKeyHolders`, over the family's keys and its choice by type.
+ * Undefined on a family with no activity keys, whatever the choices say.
+ *
+ * @privateRemarks
+ * R29.
+ */
+function activityKeyOfActivity(setup: Recipe, activity: RecipeActivity, parts: SetupParts): string | undefined {
+
+  const editor = parts.family.activityKeyEditor;
+  if (editor === undefined) return undefined;
+
+  const refused = activityKeyRefusals(setup, editor)[0];
+  if (refused !== undefined) throw new AssemblyError(refused.message);
+
+  const holders = activityKeyHolders(
+    setup,
+    editor.keys,
+    parts.choices.activityKeys ?? {},
+  );
+  const place = holders.indexOf(activity.name);
+
+  return place < 0 ? undefined : editor.keys[place];
+
+}
 
 /**
  * **What a build from a document refuses about an activity's extra steps**, one refusal per start or end, in the words
@@ -1341,7 +1399,7 @@ function sequenceNamed(activity: RecipeActivity, name: string): readonly RecipeC
  * Logitech's compiler numbers its own, section 321; the devices the setup keeps on between activities get
  * no write of 0, section 340; the working screen from the recipe, a sequence composed first as
  * `composeSequence` composes one; a sequence each of its keys runs composed after the screen's; then the menu row,
- * the activity's own device list, and its activity key by its type, section 314. Returns the configuration with the
+ * the activity's own device list, and its activity key, the one the document states or its type's, section 314. Returns the configuration with the
  * activity in it, and the activity's value, the number the remote keeps for the running activity, which identifies it
  * everywhere else in the configuration.
  */
@@ -1580,7 +1638,8 @@ function composeSetupActivity(
 
   const screen = parts.family.composeActivityScreen(c, nextActivityValue(c), activity.name, rows,
     { choices: parts.choices, type: activity.type });
-  const key = parts.choices.activityKeys?.[activity.type];
+  // The key the document puts it on, its own or its type's where it states none, R29.
+  const key = activityKeyOfActivity(setup, activity, parts);
   // The keys the screens need bound, which take the place of a role's on the same key.
   const screenKeys = screen.keys ?? [];
   const derived = [...keys.filter((one) => !screenKeys.some((other) => other.scan === one.scan)), ...screenKeys];

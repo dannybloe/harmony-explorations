@@ -17,6 +17,7 @@ import { parse, type Container } from '../../container/gspm.ts';
 import { activityEntryLabel, recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
 import type { RecipeSources } from '../family.ts';
 import {
+  activityKeyRefusals,
   activityStepRefusals,
   commandSendingRefusals,
   devicePowerRefusals,
@@ -24,6 +25,7 @@ import {
   sequenceRefusals,
 } from '../../shared/setup.ts';
 import { FOUR_SLOT_START } from './start.ts';
+import { FOUR_SLOT_ACTIVITY_KEY_EDITOR } from './activitykeys.ts';
 import { ComposeError, drawnNameRefusal } from '../../shared/core.ts';
 import { asLaidOut, laidOutAs } from '../../shared/printing.ts';
 import { ResourceError } from '../../support/resources.ts';
@@ -108,6 +110,9 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   if (timing !== undefined) throw new ComposeError(timing.message);
   const power = devicePowerRefusals(recipe, sources.archive)[0];
   if (power !== undefined) throw new ComposeError(power.message);
+  // An activity key past the family's three, R29, in the words `check` lists it with.
+  const key = activityKeyRefusals(recipe, FOUR_SLOT_ACTIVITY_KEY_EDITOR)[0];
+  if (key !== undefined) throw new ComposeError(key.message);
 
   // The donor's font table spells the letters beyond ASCII of the texts the screens draw, so every composer finds them.
   const donor = buildEmptyFourSlotConfiguration({

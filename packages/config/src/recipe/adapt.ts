@@ -118,6 +118,7 @@ export type AdaptedActivityPart =
   | 'start'
   | 'end'
   | 'opensOn'
+  | 'activityKey'
   | 'icon'
   | 'favourites';
 
@@ -609,6 +610,10 @@ class Adapter {
     const sequences = this.carrySequences(activity, id);
 
     for (const [part, changes] of this.activityParts(activity, sequences)) {
+      if (part === 'activityKey' && this.copying) {
+        this.copyActivityKey(from, id, changes);
+        continue;
+      }
       this.change(
         () => setActivity(this.document, id, changes),
         (why) => ({ left: 'activity-part', activity: from, part, ...why }),
@@ -625,6 +630,33 @@ class Adapter {
 
     this.carryKeys({ activity: from }, { activity: id }, activity.keys, sequences);
     this.carryScreen({ activity: from }, { activity: id }, activity.screen, sequences);
+
+  }
+
+  /**
+   * On a copy, the activity key of the activity copied as `id`, unless it takes the key off an activity the target
+   * held, which a copy changes nothing of: then it is kept off, said as refused `invalid` in the words of what it would
+   * have done to that activity. Taking it off an activity copied before it is what the source said, and goes ahead.
+   *
+   * @privateRemarks
+   * R29.
+   */
+  private copyActivityKey(from: ActivityId, id: ActivityId, changes: ActivityChanges): void {
+
+    const made = attempt(() => setActivity(this.document, id, changes));
+    if (!('done' in made)) {
+      this.left.push({ left: 'activity-part', activity: from, part: 'activityKey', ...made.why });
+      return;
+    }
+
+    const copied = new Set(Object.values(this.activityIds));
+    const held = made.done.effects.find((one) => one.place.kind === 'activity' && !copied.has(one.place.activity));
+    if (held === undefined) {
+      this.document = made.done.document;
+      return;
+    }
+
+    this.left.push({ left: 'activity-part', activity: from, part: 'activityKey', reason: 'invalid', message: held.message });
 
   }
 
@@ -701,6 +733,7 @@ class Adapter {
     }
 
     if (activity.opensOn !== undefined) out.push(['opensOn', { opensOn: activity.opensOn }]);
+    if (activity.activityKey !== undefined) out.push(['activityKey', { activityKey: activity.activityKey }]);
     if (activity.icon !== undefined) out.push(['icon', { icon: activity.icon }]);
 
     if (activity.favourites !== undefined) {

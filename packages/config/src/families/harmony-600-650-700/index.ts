@@ -7,6 +7,7 @@
  */
 import type { Family } from '../family.ts';
 import {
+  activityKeyRefusals,
   activityStepRefusals,
   commandSendingRefusals,
   devicePowerRefusals,
@@ -135,6 +136,8 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
     // A device's delay or repeat count past what the family takes, as `fourSlotFromRecipe` refuses it.
     ...deviceTimingRefusals(recipe, catalogue, { buildsTiming: FOUR_SLOT_TIMING }),
     ...devicePowerRefusals(recipe, catalogue),
+    // An activity key past the family's three, as the shared composer refuses it.
+    ...activityKeyRefusals(recipe, FOUR_SLOT_ACTIVITY_KEY_EDITOR),
   ],
   // The document's choices judged by the reader the build reads them by, over the defaults of a build from a document,
   // so the check lists what the build refuses.
