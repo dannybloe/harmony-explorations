@@ -1,0 +1,30 @@
+{
+  "name": "Harmony 665, activities on the activity keys a person chose",
+  "summary": "One write through the record: Watch TV starts Muziek and Listen to Music starts TV kijken",
+  "description": "One sync through the adoption record of lab/work/activity-keys-665/h665-activity-keys.json: the repository's reference h665-test with two activities moved between activity keys by the toolkit, Muziek put on Watch TV and TV kijken on Listen to Music, each taken off the key it held; Watch a Movie still starts Film kijken. The question is whether the remote starts the activity the document puts on each key (R29). Predicted from the built file, read with the codec from the state the restart leaves, everything off, and named as the monitor names each code. Watch TV starts Muziek: Kodi's power, the Sony's power and the Sony's Function three times (Tuner to Audio 2), and nothing to the LG, the KPN box or the Denon. Listen to Music from there starts TV kijken: the LG's power on, the KPN box's power, the Denon's power on, the Denon's CBL/SAT, Kodi's and the Sony's power to switch them off, and last the LG's HDMI 1, which waits out the LG's ten second power on delay. The built file lists the LG's input before the Denon's and both before the two power offs; the order written here is the one this platform sent in the Harmony 665's runs, an activity's inputs before the power off of a device it leaves, and a device's input held back by its own power on delay while the others go first. Where Kodi's and the Sony's power fall against the Denon's input is not measured. The monitor does not name the Sony's Function and only guesses it, so that verdict can read as not heard while three frames of one Sony code are heard: three such frames after the Sony's power are the pass. The screen names the activity each key started, Muziek after Watch TV and TV kijken after Listen to Music. The Denon's power codes are named by the Harmony Touch's sets, under Denon AV Receiver.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Watch TV",
+      "expect": [
+        { "device": ["Kodi", "Plex"], "command": "PowerToggle" },
+        { "device": ["Sony HT", "Sony_HT", "Sony"], "command": "PowerToggle" },
+        { "device": ["Sony HT", "Sony_HT", "Sony"], "command": "Function", "times": 3 }
+      ]
+    },
+    {
+      "instruction": "Listen to Music",
+      "expect": [
+        { "device": ["LG TV", "LG_TV", "LG", "TV"], "command": "PowerOn" },
+        { "device": "KPN", "command": "PowerToggle" },
+        { "device": ["Denon", "Denon AV Receiver"], "command": "PowerOn" },
+        { "device": ["Denon", "Denon AV Receiver"], "command": "InputCbl/Sat" },
+        { "device": ["Kodi", "Plex"], "command": "PowerToggle" },
+        { "device": ["Sony HT", "Sony_HT", "Sony"], "command": "PowerToggle" },
+        { "device": ["LG TV", "LG_TV", "LG", "TV"], "command": "InputHdmi1" }
+      ]
+    }
+  ]
+}

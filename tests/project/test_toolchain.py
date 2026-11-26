@@ -1740,7 +1740,9 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 214 with `work/h665-sync/`, the first configuration of ours for the Harmony 665.
         # 215 with `work/h650-04-write-end/`, the brief for reading the 650's 0.4 write end.
         # 216 with `work/adoption-665/`, the Harmony 665 written through its adoption record.
-        self.assertEqual(len(named), 216, "lab paths the register names")
+        # 220 with `work/activity-keys-600/`, `-650/`, `-665/` and `-700/`, the documents choosing which activity
+        # each activity key starts.
+        self.assertEqual(len(named), 220, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
