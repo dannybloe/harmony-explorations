@@ -240,8 +240,9 @@ test('the config writer refuses a commit on a firmware build whose drop and rest
   assert.match(library, /h700: \{ name: 'the Harmony 700', model: 'Harmony 700' \}/);
   assert.match(library, /h665: \{ name: 'the Harmony 665', model: 'Harmony 665' \}/);
   assert.match(script, /one_spare: SPARE_DUMPS,\s*h650: H650_DUMPS,\s*h600: H600_DUMPS,\s*h700: H700_DUMPS,\s*h665: H665_DUMPS,/);
-  // The Harmony 665's compare base is its configuration region as read before anything was written to it.
-  assert.match(script, /const H665_DUMPS = new Set<string>\(\['h665_config_region'\]\);/);
+  // The Harmony 665's compare bases are its configuration region as read before anything was written to it, then the
+  // region read under our combined bench document, which putting its own configuration back is compared against.
+  assert.match(script, /const H665_DUMPS = new Set<string>\(\['h665_config_region', 'h665_combined_on'\]\);/);
   // What each may be written against starts with the read taken straight after its first block went
   // back unchanged, sections 302 and 300, then the read after its delay write. Every later write appends
   // the read it leaves behind, so the list is asserted from its start and not to its end, which is what

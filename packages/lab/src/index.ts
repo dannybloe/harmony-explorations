@@ -1447,6 +1447,10 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // whole flash read from 0x030000: the compare base a write to the unit is checked against and restores from.
   h665_config_region: '20261125T1819Z-h665-config-region-region.bin',
   h665_config_region_2: '20261125T1820Z-h665-config-region-2-region.bin',
+  // The same region read twice again while the unit held our combined bench document, the compare base for putting its
+  // own configuration back. Filed under these names, without the read's stamp, so they could be named before the read.
+  h665_combined_on: 'h665-combined-on-region.bin',
+  h665_combined_on_2: 'h665-combined-on-2-region.bin',
   // The spare Harmony One either side of a sync, 7 August 2026. findings.md section 58.
   one_spare_before_sync: 'one-spare-before-sync-config.bin',
   one_spare_after_sync: 'one-spare-after-sync-config.bin',
@@ -1949,6 +1953,7 @@ export const PARSEABLE_EXCLUDED: readonly string[] =
     // The bench Harmony 665, out for the same reason: its configuration, and its whole flash, which holds the
     // configuration again and the status screen library.
     'h665_asfound_config', 'h665_flash', 'h665_flash_2', 'h665_config_region', 'h665_config_region_2',
+    'h665_combined_on', 'h665_combined_on_2',
     // The two bench Harmony 885s' configurations and regions, out of the corpus wide totals: each unit's is
     // counted nowhere yet, and whether a bench configuration joins the corpus is a decision of its own.
     'h885_a_config', 'h885_a_config_2', 'h885_a_region', 'h885_a_region_2',

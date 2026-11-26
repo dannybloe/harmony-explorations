@@ -316,8 +316,10 @@ const H700_DUMPS = new Set<string>([
 /**
  * The Harmony 665's region reads, decision 56: its configuration region from `0x030000`, the compare base a write
  * needs and the bytes it would restore from. The whole flash reads start at `0x000000`, so they are not one.
+ * `h665_combined_on` is the region while the unit held our combined bench document, the compare base for putting the
+ * unit's own configuration back.
  */
-const H665_DUMPS = new Set<string>(['h665_config_region']);
+const H665_DUMPS = new Set<string>(['h665_config_region', 'h665_combined_on']);
 
 /**
  * The two bench Harmony 885s' region reads, arch 8. The same rule as every list

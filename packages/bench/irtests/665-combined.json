@@ -1,0 +1,90 @@
+{
+  "name": "Harmony 665, an input left alone, a stated device screen and a whole device mode",
+  "summary": "One write through the record, then every step from everything off",
+  "description": "One sync through the adoption record of lab/work/adoption-665/h665-combined.json: the repository's reference h665-test with two changes, Film kijken keeping the Denon for its volume and stating no input for it, and the KPN's device screen stated as eight entries, Guide labelled Gids, Info, Menu, Exit, Record, Stop, Play and Pause, two pages of four. Everything else is the test setup that ran on this remote. Predicted from the built file, read with the codec from the state the restart leaves, everything off, and named as the monitor names each code. Watch TV sends the LG's power on, the KPN box's power, the Denon's power on, then the Denon's CBL/SAT and the LG's HDMI 1: that order is the one the remote sent in its first run, where the LG's input came about six seconds after the Denon's, and the built file lists the LG's input first. Watch a Movie from TV kijken sends the Plasma's power on (a long press version, several frames), Kodi's power, the Plasma's HDMI 2 and the LG's power off, and nothing at all to the Denon: it stays on and its input stays CBL/SAT, since the activity states none for it (R23). Nothing to the KPN box either, kept on. Volume Up in Film kijken goes to the Denon, which still holds the volume. Devices opens the device list, LG TV upper left, Plasma upper right, Denon lower left, KPN lower right; the KPN's own pages show Gids, Info, Menu and Exit on 1/2 and Record, Stop, Play and Pause on 2/2, corners upper left, upper right, lower left, lower right, and each sends that KPN command (R35, a stated screen). Back returns to the device list; its second page holds Kodi upper left, Switch upper right and Sony HT lower left. The Switch's device mode is the catalogue's, every key and page of it (R33): page 1/2 Power On, Power Off, Input1 and Input2, page 2/2 Input3, Input Next and Input Prev, each sending that Switch command; on the keypad only 1, 2 and 3 are bound, to Input1, Input2 and Input3, and every other key is bound to nothing, five of which are pressed and send nothing. The monitor names the Switch's power off as PowerToggle or PowerOff and its inputs under several codesets; the names below are among them. All Off from Film kijken sends, in the order of the device list, the Plasma's power off, the Denon's power off, the KPN box's power and Kodi's power. The Denon's power codes are named by the Harmony Touch's sets, under Denon AV Receiver; the Sony's Function is not used here.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Watch TV",
+      "expect": [
+        { "device": ["LG TV", "LG_TV", "LG", "TV"], "command": "PowerOn" },
+        { "device": "KPN", "command": "PowerToggle" },
+        { "device": ["Denon", "Denon AV Receiver"], "command": "PowerOn" },
+        { "device": ["Denon", "Denon AV Receiver"], "command": "InputCbl/Sat" },
+        { "device": ["LG TV", "LG_TV", "LG", "TV"], "command": "InputHdmi1" }
+      ]
+    },
+    {
+      "instruction": "Watch a Movie",
+      "expect": [
+        { "device": "Plasma", "command": "PowerOn" },
+        { "device": ["Kodi", "Plex"], "command": "PowerToggle" },
+        { "device": "Plasma", "command": "InputHdmi2" },
+        { "device": ["LG TV", "LG_TV", "LG", "TV"], "command": "PowerOff" }
+      ]
+    },
+    {
+      "instruction": "Volume Up",
+      "expect": [
+        { "device": ["Denon", "Denon AV Receiver", "Denon_AV_Receiver"], "command": "VolumeUp" }
+      ]
+    },
+    {
+      "instruction": "Devices (centre) → KPN (lower right) → upper left → upper right → lower left → lower right",
+      "expect": [
+        { "device": "KPN", "command": "Guide" },
+        { "device": "KPN", "command": "Info" },
+        { "device": "KPN", "command": "Menu" },
+        { "device": "KPN", "command": "Exit" }
+      ]
+    },
+    {
+      "instruction": "Right arrow → upper left → upper right → lower left → lower right",
+      "expect": [
+        { "device": "KPN", "command": "Record" },
+        { "device": "KPN", "command": "Stop" },
+        { "device": "KPN", "command": "Play" },
+        { "device": "KPN", "command": "Pause" }
+      ]
+    },
+    {
+      "instruction": "Back (centre) → right arrow → Switch (upper right) → upper left → upper right → lower left → lower right",
+      "expect": [
+        { "device": "Switch", "command": "PowerOn" },
+        { "device": "Switch", "command": "PowerOff" },
+        { "device": "Switch", "command": "Input1" },
+        { "device": "Switch", "command": "Input2" }
+      ]
+    },
+    {
+      "instruction": "Right arrow → upper left → upper right → lower left",
+      "expect": [
+        { "device": "Switch", "command": "Input3" },
+        { "device": "Switch", "command": "InputNext" },
+        { "device": "Switch", "command": "InputPrev" }
+      ]
+    },
+    {
+      "instruction": "1 → 2 → 3",
+      "expect": [
+        { "device": "Switch", "command": "Input1" },
+        { "device": "Switch", "command": "Input2" },
+        { "device": "Switch", "command": "Input3" }
+      ]
+    },
+    {
+      "instruction": "Volume Up → Channel Up → Play → OK → Menu"
+    },
+    {
+      "instruction": "All Off",
+      "expect": [
+        { "device": "Plasma", "command": "PowerOff" },
+        { "device": ["Denon", "Denon AV Receiver"], "command": "PowerOff" },
+        { "device": "KPN", "command": "PowerToggle" },
+        { "device": ["Kodi", "Plex"], "command": "PowerToggle" }
+      ]
+    }
+  ]
+}
