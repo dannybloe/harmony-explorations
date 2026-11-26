@@ -50,6 +50,11 @@ interface Reference {
   readonly stampedAt?: string;
   /** False where the build leaves our record out, for a model none of whose firmware builds is read for one. */
   readonly record?: false;
+  /**
+   * True where the bench file is the build a sync made, from the document as the toolkit opens it; the fingerprint is
+   * of the file's own build all the same, and `references.test.ts` compares the bench file.
+   */
+  readonly synced?: true;
 }
 
 const references = (): Reference[] => JSON.parse(readFileSync(INDEX, 'utf8')) as Reference[];

@@ -170,6 +170,7 @@ test('end_addr in the header gives the exact length, on both architectures', ski
 test('the read is bounded by the config, not by the config region', skipUnless('one_config'), async () => {
   proves(58, ['harmony-one'], ['docs/test-notes/harmony-one.md#every-bench-remote-checked-against-its-own-backups']);
   proves(58, ['harmony-650'], ['docs/test-notes/harmony-650.md#memory-as-read']);
+  proves(58, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-first-session-25-november-2026']);
   const config = configOf('one_config');
   const profile = profileFor(ONE);
   const { reader, asked, total } = fakeRemote(config, profile);
@@ -241,6 +242,7 @@ test('a config whose end marker is missing is not filed', skipUnless('h600_confi
 
 test('a config whose trailer checksum does not recompute is not filed', skipUnless('h600_config'), async () => {
   proves(1, ['harmony-650'], ['docs/test-notes/harmony-650.md#memory-as-read']);
+  proves(1, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-first-session-25-november-2026']);
   const config = Uint8Array.from(configOf('h600_config'));
   const profile = profileFor(H600);
   // Two transposed words would be invisible, so damage one word instead. The point of this check is
@@ -414,16 +416,17 @@ test('a window that never answers fails the read rather than being retried forev
  * a version this build does not read is answered as one, and a record marked as ours that does not read is said beside
  * a read that is otherwise good, never read as none. The fake serves each model's build as the one build gives it, at
  * the address the remote maps it at, so the read finds the record by the same route it would on the cable: the Harmony
- * One by its own product id, the 600, 650 and 700 by the one they share.
+ * One by its own product id, the 600, 650, 665 and 700 by the one they share.
  */
 test('a configuration of ours read off a remote gives the record of the document it was built from', async () => {
-  proves(3, ['harmony-one', 'harmony-600', 'harmony-650', 'harmony-700']);
+  proves(3, ['harmony-one', 'harmony-600', 'harmony-650', 'harmony-665', 'harmony-700']);
   // The read here is the one an adoption makes of a 700 on the cable, whole and checked, twice.
   proves(1, ['harmony-700'], ['docs/test-notes/harmony-700.md#adopted-and-written-through-its-record']);
   const models = [
     ['Harmony One', 54, ONE],
     ['Harmony 600', 71, H600],
     ['Harmony 650', 72, H600],
+    ['Harmony 665', 75, H600],
     ['Harmony 700', 66, H600],
   ] as const;
   for (const [name, skin, product] of models) {

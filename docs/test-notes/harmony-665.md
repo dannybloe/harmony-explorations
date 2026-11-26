@@ -137,11 +137,18 @@ went through `syncDocument`, the function an application calls, from the lab's `
 | the restart | sent, the first cache drop and restart a 665 received; the remote left the bus and came back on its own |
 | on the remote | the test setup's activities there, by the word of the person at the bench |
 
-The journals of the dry run and the write are beside the document in the lab.
+The journals of the dry run and the write are beside the document in the lab, and so is the file written,
+`h665-test.json.built.bin`. **It is the reference's build**: `h665-test` built from the document as the toolkit opens it,
+as the sync built it, and stamped as the write stamped it, `2026-11-26T07:26:12`, is that file byte for byte,
+`packages/config/test/recipe/references.test.ts`. Built from the file as read, without the toolkit opening it, the
+record of the document differs and with it the trailer, in 63 bytes.
 
 **Heard on the infrared monitor**, `packages/bench/irtests/done/665-test-setup.json`, the run filed as the lab's
-`reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json`: ten steps from everything off, every activity
-started, volume and channels in TV kijken and on the Denon's device page, the Radio sequence and All Off. **Every
+`reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json`: ten steps from everything off, four of the five
+activities started, TV kijken, Muziek and Film kijken by their activity keys and Plasma kijken from the third page of
+the activity menu, the last three each switched to from the one before, volume and channels in TV kijken and on the Denon's device page,
+the Radio sequence and All Off. This said every activity started; Kodi kijken, the one holding the pass through Switch,
+was not. **Every
 code the test listed was heard, from the device it names**, and nothing else was sent. The monitor's verdicts are
 17 of 26, and the nine others are the test's and the monitor's, not the remote's:
 

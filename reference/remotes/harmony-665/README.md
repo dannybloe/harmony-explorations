@@ -12,7 +12,7 @@ and its application.[^t-harmony-665]
 **Its face is the [Harmony 700's](../harmony-700/README.md)** apart from the logo, by a person's comparison of the
 two,[^t-models] so its drawing is the 700's with its own model number, [keys.md](keys.md). **Its application, a 0.5
 build, is read out of the processor's own flash**, and holds the cache drop, the restart and the section seeker a
-configuration write and our record rest on, [firmware.md](firmware.md). Nothing has been written to one.
+configuration write and our record rest on, [firmware.md](firmware.md).
 
 ## Skins
 

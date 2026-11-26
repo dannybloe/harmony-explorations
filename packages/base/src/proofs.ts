@@ -45,6 +45,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-650.md#memory-as-read"],
   },
   {
+    requirement: 1, models: ["harmony-665"],
+    test: "packages/remote/test/read/read.test.ts",
+    title: "a config whose trailer checksum does not recompute is not filed",
+    bench: ["docs/test-notes/harmony-665.md#the-first-session-25-november-2026"],
+  },
+  {
     requirement: 1, models: ["harmony-700"],
     test: "packages/remote/test/read/read.test.ts",
     title: "a configuration of ours read off a remote gives the record of the document it was built from",
@@ -171,7 +177,7 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
-    requirement: 3, models: ["harmony-one", "harmony-600", "harmony-650", "harmony-700"],
+    requirement: 3, models: ["harmony-one", "harmony-600", "harmony-650", "harmony-665", "harmony-700"],
     test: "packages/remote/test/read/read.test.ts",
     title: "a configuration of ours read off a remote gives the record of the document it was built from",
     bench: [],
@@ -219,6 +225,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit"],
   },
   {
+    requirement: 4, models: ["harmony-665"],
+    test: "packages/config/test/recipe/references.test.ts",
+    title: "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them",
+    bench: ["docs/test-notes/harmony-665.md#the-test-setup-written-and-heard-26-november-2026"],
+  },
+  {
     requirement: 4, models: ["harmony-700"],
     test: "packages/config/test/recipe/references.test.ts",
     title: "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them",
@@ -247,6 +259,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/remote/test/write/write-config-run.test.ts",
     title: "a Harmony 650: the arch 14 drop, each block written and read back, the restart, and no install status read",
     bench: ["docs/test-notes/harmony-700.md#what-was-sent-to-the-unit"],
+  },
+  {
+    requirement: 5, models: ["harmony-665"],
+    test: "packages/remote/test/write/write-config-run.test.ts",
+    title: "a Harmony 665 on its 0.5: the arch 14 drop, each block written and read back, the restart, and a commit on another build refused",
+    bench: ["docs/test-notes/harmony-665.md#the-test-setup-written-and-heard-26-november-2026"],
   },
   {
     requirement: 5, models: ["harmony-885"],
@@ -471,6 +489,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-350.md", "packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts"],
   },
   {
+    requirement: 21, models: ["harmony-665"],
+    test: "packages/config/test/recipe/references.test.ts",
+    title: "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them",
+    bench: ["docs/test-notes/harmony-665.md#the-test-setup-written-and-heard-26-november-2026"],
+  },
+  {
     requirement: 21, models: ["harmony-one"],
     test: "packages/config/test/recipe/references.test.ts",
     title: "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them",
@@ -639,6 +663,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/bench/test/harmony-touch/touch-setup-runs.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
+    requirement: 37, models: ["harmony-665"],
+    test: "packages/config/test/recipe/references.test.ts",
+    title: "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them",
+    bench: ["docs/test-notes/harmony-665.md#the-test-setup-written-and-heard-26-november-2026"],
+  },
+  {
     requirement: 37, models: ["harmony-700"],
     test: "packages/config/test/recipe/references.test.ts",
     title: "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them",
@@ -757,6 +787,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/remote/test/read/read.test.ts",
     title: "the read is bounded by the config, not by the config region",
     bench: ["docs/test-notes/harmony-650.md#memory-as-read"],
+  },
+  {
+    requirement: 58, models: ["harmony-665"],
+    test: "packages/remote/test/read/read.test.ts",
+    title: "the read is bounded by the config, not by the config region",
+    bench: ["docs/test-notes/harmony-665.md#the-first-session-25-november-2026"],
   },
   {
     requirement: 58, models: ["harmony-one"],
@@ -1017,6 +1053,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-650.md#the-unit"],
   },
   {
+    requirement: 63, models: ["harmony-665"],
+    test: "packages/remote/test/write/write-config-run.test.ts",
+    title: "refuses another unit on the cable at its identity block, before any block is read",
+    bench: ["docs/test-notes/harmony-665.md#its-configuration-region-read-and-the-first-block-written-back-unchanged"],
+  },
+  {
     requirement: 63, models: ["harmony-700"],
     test: "packages/remote/test/write/write-config-run.test.ts",
     title: "refuses another unit on the cable at its identity block, before any block is read",
@@ -1151,14 +1193,20 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 64, models: ["harmony-600"],
     test: "packages/usb/test/transport/protocol.test.ts",
-    title: "the whole block reads back as the three bench remotes reported it",
+    title: "the whole block reads back as four bench remotes reported it",
     bench: ["docs/test-notes/harmony-600.md#measured-against-two-bench-remotes"],
   },
   {
     requirement: 64, models: ["harmony-650"],
     test: "packages/usb/test/transport/protocol.test.ts",
-    title: "the whole block reads back as the three bench remotes reported it",
+    title: "the whole block reads back as four bench remotes reported it",
     bench: ["docs/test-notes/harmony-650.md#the-unit"],
+  },
+  {
+    requirement: 64, models: ["harmony-665"],
+    test: "packages/usb/test/transport/protocol.test.ts",
+    title: "the whole block reads back as four bench remotes reported it",
+    bench: ["docs/test-notes/harmony-665.md#the-first-session-25-november-2026"],
   },
   {
     requirement: 64, models: ["harmony-525"],

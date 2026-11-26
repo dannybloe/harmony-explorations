@@ -429,24 +429,28 @@ test('the version fields we derived are the ones the client reads, in order', ()
   assert.equal(readVersion(one).skin, 0x36, 'skin 54, which the client calls SKIN54');
 });
 
-test('the whole block reads back as the three bench remotes reported it', () => {
+test('the whole block reads back as four bench remotes reported it', () => {
   proves(64, ['harmony-600'], ['docs/test-notes/harmony-600.md#measured-against-two-bench-remotes']);
   proves(64, ['harmony-650'], ['docs/test-notes/harmony-650.md#the-unit']);
+  proves(64, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-first-session-25-november-2026']);
   /**
    * The reading of `reference/usb-protocol/version-block.md`, as one assertion per architecture.
    *
-   * Three literals, and each is a **measurement**: the Harmony 600 was read live, the Harmony One's
+   * Four literals, and each is a **measurement**: the Harmony 600 was read live, the Harmony One's
    * first six bytes were written down as a prediction from it and then confirmed, and the Harmony 525
    * was read on the bench on 8 August 2026 with seven fields where the other two have twelve. So this
    * spans three architectures and two block lengths, which is what the verification standard asks of a
-   * derivation before it is believed.
+   * derivation before it is believed. The Harmony 665 was read on the bench too, on the 600's
+   * architecture with a firmware, hardware and skin of its own.
    *
-   * Every value asserted here is stated in that document's own table, so a change to `readVersion`
-   * that happens to be self consistent still fails.
+   * Every value asserted for the first three is stated in that document's own table, and the 665's in
+   * its model's pages, `reference/remotes/harmony-665/`, so a change to `readVersion` that happens to be
+   * self consistent still fails.
    */
   const h600 = Uint8Array.from([0x02, 0x11, 0x1c, 0x15, 0xe0, 0x47, 0x0c, 0x02, 0x00, 0x00, 0x02, 0x02]);
   const one = Uint8Array.from([0x34, 0x05, 0xc8, 0x1f, 0xc0, 0x36, 0x0c, 0x34, 0x34, 0x16, 0x34, 0x34]);
   const h525 = Uint8Array.from([0x30, 0x25, 0x12, 0xff, 0x90, 0x16, 0x09]);
+  const h665 = Uint8Array.from([0x05, 0x14, 0x1c, 0x15, 0xe0, 0x4b, 0x0c, 0x05, 0x00, 0x00, 0x05, 0x05]);
 
   assert.deepEqual(
     { ...readVersion(h600), fields: h600.length },
@@ -462,6 +466,11 @@ test('the whole block reads back as the three bench remotes reported it', () => 
     { ...readVersion(h525), fields: h525.length },
     { fields: 7, firmware: '3.0', hardware: '2.5', flash: 'FF:12', architecture: 9,
       softwareType: 0, softwareTypeName: 'application', skin: 22, platform: 0x09 },
+  );
+  assert.deepEqual(
+    { ...readVersion(h665), fields: h665.length },
+    { fields: 12, firmware: '0.5', hardware: '1.4', flash: '15:1C', architecture: 14,
+      softwareType: 0, softwareTypeName: 'application', skin: 75, platform: 0x0c },
   );
 
   // Safe mode, measured on two architectures, and the contrast is the finding. Section 190.

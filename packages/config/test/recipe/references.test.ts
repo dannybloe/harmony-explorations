@@ -10,22 +10,26 @@
  * and shows where the two differ.
  *
  * **Which of them a remote ran.** `onRemote` says, per reference, and where a bench file is named the last test holds
- * it, when the lab is there: the build stamped as its write stamped it is that file byte for byte. Every one ran before
- * a build carried our record, decision 48, so that test builds with the record left out, and the fingerprints of the
- * compiled families' references are of the build with it, which no remote has run. The Harmony Touch's documents carry
- * none, so its fingerprint did not move. The Harmony One's test setup ran before decision 53 too, when a colour key's
+ * it, when the lab is there: the build stamped as its write stamped it is that file byte for byte. All but one ran
+ * before a build carried our record, decision 48, so that test builds them with the record left out, and the
+ * fingerprints of the compiled families' references are of the build with it, which none of those remotes ran. The
+ * Harmony Touch's documents carry none, so its fingerprint did not move. **The Harmony 665's test setup ran with our
+ * record**, written through the sync, which builds the document as the toolkit opens it, so the record's checksum is
+ * of that document and not of the file as read: built from the file itself, the record and the trailer differ from
+ * the bench file, in 63 bytes. `synced` marks such a reference, and the test builds it as the sync did. The Harmony One's test setup ran before decision 53 too, when a colour key's
  * entry was drawn as its circle alone, where the build now puts the key's word on it by default; so that test states
  * the setup's sixteen colour key entries as showing nothing, `COLOUR_KEYS_AS_RUN`, the look the remote ran, and the
  * build is the bench file again. Measured on
  * 9 November 2026: the Harmony One's empty and test setup, the Harmony 600's empty and five devices, the Harmony 700's
- * test setup in the bench test colours, and the Harmony 350's test setup, which the Harmony 300 ran too. The Harmony
+ * test setup in the bench test colours, and the Harmony 350's test setup, which the Harmony 300 ran too; and on
+ * 26 November 2026 the Harmony 665's test setup. The Harmony
  * 650's two, the Harmony 700's empty and the Harmony 350's empty differ from what their remotes ran only by fixes made
  * after the bench run, each pinned to its commit in `onRemote`; the Harmony Touch's differs by its account, John Doe's
  * here, `john-doe-account.json`, invented.
  *
  * **A reference may be built with our record left out**, `record` false in `references.json`, for a model none of whose
- * firmware builds is read for a record, where a build with one is refused as not built, R3. None is today: the Harmony
- * 665's, the last, carries it since its application 0.5 was read, and nothing has been written to a 665.
+ * firmware builds is read for a record, where a build with one is refused as not built, R3. None is today: every model
+ * referenced has a firmware build read for one.
  *
  * **What each recipe must state**: every device carried, so no archive is read, and every choice its family makes,
  * `unstatedChoices` empty, so a default changed later cannot move a reference without its recipe saying so.
@@ -62,6 +66,11 @@ interface Reference {
   readonly stampedAt?: string;
   /** False where the build leaves our record out, for a model none of whose firmware builds is read for one. */
   readonly record?: false;
+  /**
+   * True where the remote ran the build a sync made: the document as the toolkit opens it, built with our record, whose
+   * checksum is of that document.
+   */
+  readonly synced?: true;
 }
 
 const REFERENCES = JSON.parse(readFileSync(join(FOLDER, 'references.json'), 'utf8')) as readonly Reference[];
@@ -164,14 +173,21 @@ test('the references a remote ran are its bench files byte for byte, stamped as 
   proves(21, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it']);
   proves(21, ['harmony-350'], ['docs/test-notes/harmony-350.md', 'packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts']);
   proves(37, ['harmony-700'], ['docs/test-notes/harmony-700.md#the-configurations-run-on-it']);
+  // The Harmony 665's test setup: four of its five activities started from the keys and the menu, switched between
+  // and ended by All Off, every code the run listed heard from its device, and the Radio sequence's pause of 20 tenths
+  // heard as 2.23 s.
+  proves(4, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-test-setup-written-and-heard-26-november-2026']);
+  proves(21, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-test-setup-written-and-heard-26-november-2026']);
+  proves(37, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-test-setup-written-and-heard-26-november-2026']);
   proves(39, ['harmony-350'], ['docs/test-notes/harmony-350.md', 'packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts']);
   proves(61, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it']);
   proves(61, ['harmony-600'], ['docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit']);
   proves(61, ['harmony-700'], ['docs/test-notes/harmony-700.md#the-configurations-run-on-it']);
   const ran = REFERENCES.filter((r) => r.benchFile !== undefined);
-  assert.deepEqual(ran.map((r) => r.name), ['one-empty', 'one-test', 'h600-empty', 'h600-five', 'h700-test-bright', 'h350-test']);
+  assert.deepEqual(ran.map((r) => r.name), ['one-empty', 'one-test', 'h665-test', 'h600-empty', 'h600-five', 'h700-test-bright', 'h350-test']);
+  assert.deepEqual(ran.filter((r) => r.synced === true).map((r) => r.name), ['h665-test']);
   for (const r of ran) {
-    // Our record left out, decision 48: every one of these ran before a build carried one. That the build with the
+    // Our record left out, decision 48, for every one that ran before a build carried one. That the build with the
     // record is this build and the record and nothing else is `withOurRecord`'s claim, held in `ourrecord.test.ts`
     // beside the build's own tests, and the fingerprint above is of the build with it.
     let document: unknown = recipeOf(r.name);
@@ -181,7 +197,10 @@ test('the references a remote ran are its bench files byte for byte, stamped as 
       assert.equal(stated.blank, asRun, `${r.name}'s colour key entries`);
       document = stated.document;
     }
-    const built = buildFromRecipe(document, { builtAt: r.builtAt, account: ACCOUNT as never, record: false });
+    // A synced one is built as the sync built it: from the document as the toolkit opens it, with our record.
+    const built = r.synced === true
+      ? buildFromRecipe(recipe.open(document), { builtAt: r.builtAt, account: ACCOUNT as never })
+      : buildFromRecipe(document, { builtAt: r.builtAt, account: ACCOUNT as never, record: false });
     assert.equal(built.kind, 'configuration');
     const bytes = (built as { bytes: Uint8Array }).bytes;
     // The configuration writer stamps the moment of the write; the file family's writes nothing over the build.

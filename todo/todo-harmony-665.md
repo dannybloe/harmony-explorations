@@ -9,59 +9,59 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 63, of which 60 its own or its family's work, 3 the FHSDK's work alone and 0 a run on a unit alone.
+Open: 54, of which 32 its own or its family's work, 7 the FHSDK's work alone and 15 a run on a unit alone.
 
 ## The whole configuration
 
-- [ ] R1 Read the configuration off the remote, whole and checked. (waits on the remote itself)
+- [x] R1 Read the configuration off the remote, whole and checked.
 - [ ] R2 Understand a configuration: its devices, activities, keys, screens, delays and codes, and what each key will send. (waits on the remote itself)
-- [ ] R3 Read a configuration back into a recipe, so a setup can be edited and rebuilt; from any configuration by a takeover, a build of ours naming in its record the document it was built from and the catalogue devices and activity types it chose. (waits on the remote itself)
-- [ ] R4 Build a whole configuration from a recipe. (waits on the remote itself)
-- [ ] R5 Write a configuration to the remote, verified by reading it back, and the remote runs it. (waits on the remote itself)
+- [x] R3 Read a configuration back into a recipe, so a setup can be edited and rebuilt; from any configuration by a takeover, a build of ours naming in its record the document it was built from and the catalogue devices and activity types it chose.
+- [x] R4 Build a whole configuration from a recipe.
+- [x] R5 Write a configuration to the remote, verified by reading it back, and the remote runs it.
 - [ ] R6 Write the user's own remote: take a remote never seen, record its identity and a full backup, and from then on write to that unit only. (waits on the remote itself)
 - [x] R7 Refuse a configuration that does not fit the model or would be mishandled, and say what is over.
 - [ ] R8 Detect changes made on the remote since the app last wrote it, the help's own delay fixes among them, and keep or discard them. (waits on the FHSDK and the remote itself)
 
 ## Devices and codes
 
-- [ ] R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. (waits on the FHSDK and the remote itself)
+- [ ] R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. (waits on the FHSDK)
 - [ ] R11 Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. (waits on its family)
-- [ ] R13 Remove a device, and say and settle what happens to the activities and favourites that used it. (waits on the remote itself)
-- [ ] R14 Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. (waits on the FHSDK and the remote itself)
+- [ ] R13 Remove a device, and say and settle what happens to the activities and favourites that used it. (waits on a run on a unit)
+- [ ] R14 Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. (waits on the FHSDK)
 - [ ] R15 Set how a device changes inputs and which inputs it has. (waits on the FHSDK and its family)
-- [ ] R16 Set a device's delays, and put them back to their defaults. (waits on the remote itself)
-- [ ] R17 Set how many times a device's commands repeat. (waits on the remote itself)
+- [ ] R16 Set a device's delays, and put them back to their defaults. (waits on a run on a unit)
+- [ ] R17 Set how many times a device's commands repeat. (waits on a run on a unit)
 - [ ] R18 Set how a device tunes a channel number. (waits on the FHSDK and its family)
 - [ ] R19 Add, fix and remove a device's command, and put a fixed one back to its original code. (waits on the FHSDK)
-- [ ] R89 Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. (waits on the FHSDK and the remote itself)
+- [ ] R89 Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. (waits on the FHSDK)
 
 ## Activities
 
-- [ ] R21 Create an activity of a kind with its devices; starting, switching and Off behave as the manuals describe. (waits on the remote itself)
+- [x] R21 Create an activity of a kind with its devices; starting, switching and Off behave as the manuals describe.
 - [ ] R22 Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. (waits on its family)
-- [ ] R23 Set each device's input in an activity, or leave it alone. (waits on the remote itself)
-- [ ] R24 Include a pass through device in an activity. (waits on the remote itself)
-- [ ] R26 Remove an activity. (waits on the remote itself)
+- [ ] R23 Set each device's input in an activity, or leave it alone. (waits on a run on a unit)
+- [ ] R24 Include a pass through device in an activity. (waits on a run on a unit)
+- [ ] R26 Remove an activity. (waits on a run on a unit)
 - [ ] R27 Give an activity an icon. (find out first)
 - [ ] R28 Order the activity menu and an activity's device list. (waits on its family)
-- [ ] R29 Choose which activities the activity keys start. (waits on the remote itself)
-- [ ] R30 Add steps to an activity's start and end: commands, pauses, a sequence. (waits on the remote itself)
+- [ ] R29 Choose which activities the activity keys start. (waits on the FHSDK)
+- [ ] R30 Add steps to an activity's start and end: commands, pauses, a sequence. (waits on a run on a unit)
 - [ ] R90 Choose the order in which an activity switches its devices on and off. (waits on the FHSDK and its family)
 - [ ] R91 Choose the screen an activity opens on, where the remote has more than one. (find out first)
-- [ ] R92 Switch an activity off, so the remote is given everything but it and is told which was left out, and on again as it was. (waits on the remote itself)
+- [ ] R92 Switch an activity off, so the remote is given everything but it and is told which was left out, and on again as it was. (waits on a run on a unit)
 - [ ] R93 Mark every activity that used a device removed from the document as needing attention, saying which of its keys now do otherwise and how, keep building and syncing it, and clear the mark. (waits on the remote itself)
 
 ## Keys and screens
 
-- [ ] R31 Change what a key does in an activity: any command of its devices, a sequence, or nothing. (waits on the remote itself)
-- [ ] R32 Change what a key does for a device in device mode, any device's command included, such as the receiver's volume in TV mode. (waits on the remote itself)
+- [ ] R31 Change what a key does in an activity: any command of its devices, a sequence, or nothing. (waits on a run on a unit)
+- [ ] R32 Change what a key does for a device in device mode, any device's command included, such as the receiver's volume in TV mode. (waits on a run on a unit)
 - [ ] R33 Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. (waits on the remote itself)
-- [ ] R34 Put commands on an activity's screen, labelled and ordered, across pages. (waits on its family and the remote itself)
-- [ ] R35 Put commands on a device's screen pages in device mode. (waits on the remote itself)
+- [ ] R34 Put commands on an activity's screen, labelled and ordered, across pages. (waits on its family)
+- [ ] R35 Put commands on a device's screen pages in device mode. (waits on a run on a unit)
 - [ ] R36 A screen button that opens a page of the user's own commands, and a button back. (waits on the FHSDK)
-- [ ] R37 Make a named sequence with pauses and put it on a key or the screen, within what the remote survives. (waits on the remote itself)
-- [ ] R41 Show every screen as the remote will draw it, before writing. (waits on the remote itself)
-- [ ] R42 Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. (waits on its family and the remote itself)
+- [x] R37 Make a named sequence with pauses and put it on a key or the screen, within what the remote survives.
+- [ ] R41 Show every screen as the remote will draw it, before writing. (waits on a run on a unit)
+- [ ] R42 Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. (waits on its family)
 - [ ] R43 Draw the remote's face and know which key is which. (waits on the remote itself)
 - [ ] R44 Give every activity the remote's own help, the advanced help and its delay fixing included. (waits on its family)
 
@@ -74,7 +74,7 @@ Open: 63, of which 60 its own or its family's work, 3 the FHSDK's work alone and
 
 - [ ] R47 Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. (waits on its family)
 - [ ] R48 How long the screen stays lit, and its brightness. (waits on the remote itself)
-- [ ] R49 The motion sensor on or off. (waits on the remote itself)
+- [ ] R49 The motion sensor on or off. (waits on a run on a unit)
 - [ ] R50 The Remote Assistant and the "Starting Activity" message on or off. (waits on its family)
 - [ ] R51 The kind of help, Smart or Full. (find out first)
 - [ ] R52 The clock: the right time, how it is shown, and read back. (waits on its family and the remote itself)
@@ -89,15 +89,15 @@ Open: 63, of which 60 its own or its family's work, 3 the FHSDK's work alone and
 
 ## Backup and restore
 
-- [ ] R58 Back up a remote whole and keep it on the computer. (waits on the remote itself)
-- [ ] R59 Put a backup back on the same remote. (waits on the remote itself)
-- [ ] R61 Clear a remote's setup so it starts fresh, by writing an empty configuration, never through the firmware's own reset. (waits on the remote itself)
+- [x] R58 Back up a remote whole and keep it on the computer.
+- [ ] R59 Put a backup back on the same remote. (waits on a run on a unit)
+- [ ] R61 Clear a remote's setup so it starts fresh, by writing an empty configuration, never through the firmware's own reset. (waits on a run on a unit)
 
 ## Status and identity
 
 - [ ] R62 Find the attached remotes and their models without claiming them. (waits on the remote itself)
-- [ ] R63 Tell one unit from another, and say when the wrong one is connected. (waits on the remote itself)
-- [ ] R64 The firmware version and hardware details. (waits on the remote itself)
+- [x] R63 Tell one unit from another, and say when the wrong one is connected.
+- [x] R64 The firmware version and hardware details.
 - [ ] R65 The battery level, and a warning or refusal before a write when it is low. (waits on the FHSDK and the remote itself)
 - [ ] R66 Progress during a read or a write, and the remote showing it is being written. (waits on its family)
 - [ ] R67 Show live which key is pressed on a connected remote. (waits on the remote itself)
@@ -120,8 +120,9 @@ Open: 63, of which 60 its own or its family's work, 3 the FHSDK's work alone and
 ## The remote's own work
 
 Work for the Harmony 665 that no requirement names. Decision 56 permits writing the unit, in the order every unit has
-taken; its application 0.5's cache drop and restart are read and the configuration writer names the model and the unit,
-and the first write waits on a read of its configuration region from `0x030000`. Load the
+taken; its application 0.5's cache drop and restart are read and the configuration writer names the model and the unit.
+One block of its own configuration was written back unchanged and then the test setup of ours synced to it and heard,
+`docs/test-notes/harmony-665.md`. Load the
 `harmony-665` skill first, and the `harmony-600`, `harmony-650` and `harmony-700` skills for the platform.
 
 ### 1. Decisions to take
@@ -142,4 +143,4 @@ and the first write waits on a read of its configuration region from `0x030000`.
 
 ### 4. Read only, with the remote
 
-- [ ] The processor's internal flash into the lab, both pages, so the 0.5 application, its safe mode image and bootloader can be read; never an odd count read.
+- [x] The processor's internal flash into the lab, both pages, so the 0.5 application, its safe mode image and bootloader can be read; never an odd count read.

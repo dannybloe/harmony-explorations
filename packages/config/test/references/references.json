@@ -41,7 +41,7 @@
   "builtAt": "2026-11-25T12:00:00",
   "sha256": "8a05236be0c31e0b16d73e6ac5899ac99dea5ffbed670ee7a2d2449d39183d5f",
   "size": 380222,
-  "onRemote": "no: nothing has been written to a Harmony 665. The build carries our record since the 665's application 0.5 was read for one, decision 48"
+  "onRemote": "no: the Harmony 665 took the test setup, h665-test, and not this. The build carries our record, decision 48"
  },
  {
   "name": "h665-test",
@@ -49,7 +49,10 @@
   "builtAt": "2026-11-26T12:00:00",
   "sha256": "25b7ef9c010b8867cbfc4550d2026b0a098fefb78c9d30d9758c72f925bba299",
   "size": 852179,
-  "onRemote": "written to the Harmony 665 through syncDocument, built at the moment of the write, its whole configuration read back identical and heard on the infrared monitor, docs/test-notes/harmony-665.md. The build carries our record, decision 48"
+  "onRemote": "written to the Harmony 665 through syncDocument, built at the moment of the write, its whole configuration read back identical and heard on the infrared monitor, docs/test-notes/harmony-665.md. The build carries our record, decision 48; built from the document as the toolkit opens it, as the sync built it, and stamped as the write stamped it, it is the bench file byte for byte",
+  "benchFile": "work/h665-sync/h665-test.json.built.bin",
+  "stampedAt": "2026-11-26T07:26:12",
+  "synced": true
  },
  {
   "name": "h600-empty",

@@ -14,9 +14,10 @@
  * the fake and nothing else, `write-config-run.ts`.
  *
  * **Width.** The Harmony One, arch 12, and the Harmony 885, arch 8, the two whose write ends differ most: the
- * 885's drop is required and its install status is read on either side of the erase. The 600, 650 and 700 run the
- * same sequence with the arch 14 lines, which no test here drives. The configurations are lab samples, so these
- * skip without the lab; none of this has met a remote, and the bench procedures stay the script's.
+ * 885's drop is required and its install status is read on either side of the erase. The arch 14 lines are driven
+ * as a Harmony 650 on its 0.2 and as a Harmony 665 on its own 0.5, the one build of the 665's the writer names; the
+ * 600 and 700 run the 650's sequence. The configurations are lab samples, so these skip without the lab; none of
+ * this has met a remote, and the bench procedures stay the script's.
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -33,6 +34,7 @@ import { proves } from '@freeharmony-sdk/testkit/proof';
 const ONE = 'one_spare_20260830';
 const H885 = 'h885_a_config';
 const H650 = 'h650_panasonic_config';
+const H665 = 'h665_asfound_config';
 
 /** The fake's calls that change a remote, which a run in the shipped state must never reach. */
 const CHANGES = /^(eraseFlash|writeFlash|invalidateCachedRegions|resetDevice|saveStamped)/;
@@ -161,6 +163,7 @@ describe('the shipped state, the flags unset', () => {
     proves(63, ['harmony-one'], ['docs/test-notes/harmony-one.md#telling-the-two-ones-apart']);
     proves(63, ['harmony-650'], ['docs/test-notes/harmony-650.md#the-unit']);
     proves(63, ['harmony-700'], ['docs/test-notes/harmony-700.md#what-was-sent-to-the-unit']);
+    proves(63, ['harmony-665'], ['docs/test-notes/harmony-665.md#its-configuration-region-read-and-the-first-block-written-back-unchanged']);
     proves(63, ['harmony-885'], ['docs/test-notes/harmony-885.md#7-november-2026-unit-as-whole-flash-and-the-first-write-to-a-harmony-885']);
     const run = await runWrite({ sample: ONE, architecture: 12, onCable: 2 });
     assert.equal(run.error?.name, 'RailError');
@@ -279,6 +282,33 @@ describe('the writes, each in a process with the two flags set and the fake as t
       'resetDevice',
     ]);
     assert.ok(!run.calls.some((c) => c.startsWith('readRam')), 'the install status is the 885\'s alone');
+  });
+
+  it('a Harmony 665 on its 0.5: the arch 14 drop, each block written and read back, the restart, and a commit on another build refused', skipUnless(H665), async () => {
+    proves(5, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-test-setup-written-and-heard-26-november-2026']);
+    // The 665's own configuration, as read off the bench unit, written as the unit `h665` reporting 0.5.
+    const run = withFlags({ sample: H665, architecture: 14, firmware: 0x05, label: 'h665', commit: true });
+    assert.equal(run.error, undefined, run.error?.message);
+    assert.equal(run.outcome?.outcome, 'written');
+    assert.equal(run.outcome?.unit, 'the Harmony 665');
+    assert.equal(run.outcome?.firmware, '0.5');
+    assert.ok(run.holdsTheConfig);
+    assert.ok(run.lines.some((l) => l.startsWith('arch 14: the first erase is ')), 'the arch 14 account of the drop');
+    const order = run.calls.filter((c) => CHANGES.test(c)).map((c) => c.split(' ')[0]);
+    const erases = order.filter((c) => c === 'eraseFlash').length;
+    assert.equal(erases, run.outcome?.blocks.length);
+    assert.deepEqual(order, [
+      'saveStamped', 'invalidateCachedRegions',
+      ...Array.from({ length: erases }, () => ['eraseFlash', 'writeFlash']).flat(),
+      'resetDevice',
+    ]);
+    assert.ok(run.lines.includes('the whole configuration reads back byte for byte identical to the file. A config we produced is on the remote.'));
+    // The control: the same unit reporting the 0.2 the 600 and 650 run is refused before its identity is read, since
+    // the drop and the restart the writer names for a 665 are those read in its 0.5.
+    const other = await runWrite({ sample: H665, architecture: 14, firmware: 0x02, label: 'h665', commit: true });
+    assert.match(other.error?.message ?? '', /^the Harmony 665 reports firmware 0\.2, and the cache drop and the restart this sends have been read in build 0\.5 only/);
+    assert.ok(!other.calls.includes('readUnitIdentity'));
+    assert.deepEqual(changes(other), []);
   });
 
   it('a Harmony 885: the status read before the first erase and before the restart, the drop and the restart its own', skipUnless(H885), () => {
