@@ -1739,7 +1739,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 213 with `firmware/derived/665-0.5-code-base0x9000.bin`, the application cut out of its two internal pages.
         # 214 with `work/h665-sync/`, the first configuration of ours for the Harmony 665.
         # 215 with `work/h650-04-write-end/`, the brief for reading the 650's 0.4 write end.
-        self.assertEqual(len(named), 215, "lab paths the register names")
+        # 216 with `work/adoption-665/`, the Harmony 665 written through its adoption record.
+        self.assertEqual(len(named), 216, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1867,9 +1868,10 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 176 with both, merged, and with `adopted/` and `work/adoption-one/`.
         # 177 with `work/adoption-650/`, 178 with `work/adoption-touch/`, 179 with `work/adoption-700/`, 180 with `work/adoption-600/`, 181 with `work/adoption-350/`, 182 with `work/adoption-300/`.
         # 186 with `dumps/danny/harmony-665-asfound/`, the bench Harmony 665's configuration as it was found.
-        # 187 with `work/h665-firmware/`, 188 with `work/h665-sync/`, 189 with `work/h650-04-write-end/`.
-        self.assertEqual(len(rows), 189)
-        self.assertEqual(len(dict(rows)), 189, 'a duplicated path would make a query ambiguous')
+        # 187 with `work/h665-firmware/`, 188 with `work/h665-sync/`, 189 with `work/h650-04-write-end/`,
+        # 190 with `work/adoption-665/`.
+        self.assertEqual(len(rows), 190)
+        self.assertEqual(len(dict(rows)), 190, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):
