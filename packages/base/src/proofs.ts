@@ -333,6 +333,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-650.md#adopted-and-written-through-its-record"],
   },
   {
+    requirement: 6, models: ["harmony-665"],
+    test: "packages/remote/test/write/sync-adopted.test.ts",
+    title: "a committed sync through a record writes each built model and ends with the record of what the remote holds",
+    bench: ["docs/test-notes/harmony-665.md#adopted-and-written-through-its-record-26-november-2026"],
+  },
+  {
     requirement: 6, models: ["harmony-700"],
     test: "packages/remote/test/write/sync-adopted.test.ts",
     title: "a committed sync through a record writes each built model and ends with the record of what the remote holds",

@@ -81,7 +81,7 @@ export interface AdoptedScenario {
 }
 
 /** The other printing of each model's remote, as the model table names them: Logitech's name and the skin. */
-const TWIN_SKINS: Readonly<Record<keyof typeof SYNC_MODELS, { readonly name: string; readonly skin: number }>> = {
+const TWIN_SKINS: Readonly<Partial<Record<keyof typeof SYNC_MODELS, { readonly name: string; readonly skin: number }>>> = {
   'Harmony One': { name: 'Harmony One EMEA', skin: 59 },
   'Harmony 600': { name: 'Harmony 600 EMEA', skin: 73 },
   'Harmony 650': { name: 'Harmony 650 EMEA', skin: 74 },
@@ -202,9 +202,14 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     ? { vendorId: 0x046d, productId: 0xc12b, path: undefined, product: 'Harmony Remote', manufacturer: 'Logitech', release: 0x1099 }
     : { vendorId: 0x046d, productId: on.product, path: undefined, product: 'Harmony Remote', manufacturer: 'Logitech', release: on.release };
   const touch = recipe.create({ name: 'Harmony Touch' });
-  const twin = recipe.create(TWIN_SKINS[scenario.model ?? 'Harmony One']);
+  // The Harmony 665 has no other printing, so no scenario asks for its twin.
+  const twinOf = (): Recipe => {
+    const skin = TWIN_SKINS[scenario.model ?? 'Harmony One'];
+    if (skin === undefined) throw new Error(`${scenario.model} has no other printing`);
+    return recipe.create(skin);
+  };
   const firstDocument = scenario.touchDocument === true ? touch
-    : scenario.twinDocument === true ? twin : documentOf(scenario.firstDocument);
+    : scenario.twinDocument === true ? twinOf() : documentOf(scenario.firstDocument);
   const secondDocument = scenario.secondDocument === undefined ? firstDocument : documentOf(scenario.secondDocument);
   // The nth flash write of the first sync fails, as a pulled cable would; the second sync's writes go through.
   let writes = 0;

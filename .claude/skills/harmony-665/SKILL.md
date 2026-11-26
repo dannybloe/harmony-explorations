@@ -61,9 +61,9 @@ as the whole flash read is. Never an odd count internal read.
 **Decision 56 permits writing the bench 665.** Its 0.5 build's cache drop and restart are read, and our record may go
 into a 665 configuration. **The configuration writer names it**: `CONFIG_WRITE_MODELS` holds the Harmony 665 on 0.5 and
 `CONFIG_WRITE_UNITS` the unit as `h665`, and `write-config.ts` and `rehearse-block.ts` take the label, each checking the
-identity block read off the remote against the lab's `units/h665.txt`. **It is not one of
-`ADOPTED_CONFIG_WRITE_MODELS`**, the adoption door of decision 47, until a write through an adoption record has been
-shown on the unit.
+identity block read off the remote against the lab's `units/h665.txt`. **It is one of `ADOPTABLE_MODELS` and
+`ADOPTED_CONFIG_WRITE_MODELS`**, the adoption door of decision 47, on 0.5, since the unit was adopted and written
+through its record.
 
 The compare base is its configuration region, read twice from `0x030000` and registered as `h665_config_region`:
 
@@ -83,9 +83,15 @@ of its own under the lab's `work/`, since the built file and the journals land b
       --document ../lab/work/h665-sync/h665-test.json --dump h665_config_region --commit
 
 Run the commit with `run_in_background` and watch its output with a separate monitor. After the restart the remote
-leaves the bus and comes back on its own. The adoption route is next, as the `harmony-650` skill's section 2 gives it,
-with `--unit h665`. **The compare base is the region before the test setup**: the remote no longer matches it, so a later write
-of another document needs a fresh region read registered as its base, or the adoption record.
+leaves the bus and comes back on its own. **The compare base is the region before the test setup**: the remote no
+longer matches it, so a later write goes through the adoption record, the lab's `adopted/h665.json`, which each sync
+moves on to what it wrote:
+
+    node packages/remote/bin/write-config.ts --document <document.json> --adopted h665
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document <document.json> --adopted h665 --commit
+
+with the document in a folder of its own under the lab's `work/`, as `work/adoption-665/` is.
 
 A bench test is a file in `packages/bench/irtests/` run on the infrared monitor, as the `harmony-650` skill's section 3
 gives it, named `665-`. **Take the order of an expectation from the remote, not from another model's prediction**: on

@@ -162,3 +162,21 @@ code the test listed was heard, from the device it names**, and nothing else was
   predictions for the Harmony 700 and 650 and was not checked against the built file.
 
 The Radio sequence's second code came 2.23 s after the first, for a pause of 20 tenths.
+
+## Adopted and written through its record, 26 November 2026
+
+The fourth unit of the platform written through the adoption door of decision 47, after the Harmony 650, 600 and 700,
+on 0.5. Before it the Harmony 665 joined the door's models, `ADOPTABLE_MODELS` and `ADOPTED_CONFIG_WRITE_MODELS`, on
+the whole write above.
+
+    node packages/remote/bin/adopt-remote.ts --unit h665
+    node packages/remote/bin/write-config.ts --document ../lab/work/adoption-665/h665-test.json --adopted h665
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document ../lab/work/adoption-665/h665-test.json --adopted h665 --commit
+
+| step | outcome |
+|---|---|
+| adoption | the identity matched `units/h665.txt`; the whole configuration region read twice and identical, the record kept in the lab as `adopted/h665.json` |
+| the document | the test setup again, the repository's reference `h665-test` copied into the lab's `work/adoption-665/` |
+| dry run | 852179 bytes built with our record in it; 6 bytes differing from the record's copy, in 2 blocks, `0x030000` and `0x060000`, the build's moment and our record; every block compared with the record's copy first and matching |
+| the committed sync | both blocks erased, written and read back, each erase inside its own block; the whole configuration read back byte for byte; the cache drop and the restart sent; the record returned by the sync kept in place of the first, the first beside it as `.before` |

@@ -698,7 +698,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   // carried over.
   'harmony-665': {
     2: open(MODEL, 'The family\'s readers read Logitech\'s compile of the 665, its wiring, mode 0 list, firmware screens, devices and activities; no test holds what they understand of a 665 configuration as a whole.'),
-    6: open(MODEL, 'The bench unit took a configuration of ours through the sync, checked against its region read and its identity record; no adoption record has been taken of a 665, and the adoption door does not name the model, since no write through a record has been shown on one.'),
     8: open(SHARED_MODEL, 'Nothing detects changes made on a remote; the 665\'s 0.5 build keeps the settings store routines of the 700\'s 2.8, read in its image.'),
     10: open(SHARED, 'Catalogue devices with commands, power and inputs ran on the 665; choosing among a device\'s code set versions is not offered.'),
     11: open(FAMILY, 'Learning is not offered on this family, so a device taught from its original remote cannot be built.'),

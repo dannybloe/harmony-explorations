@@ -70,13 +70,15 @@ test('a committed sync through a record writes each built model and ends with th
   proves(6, ['harmony-600'], ['docs/test-notes/harmony-600.md#adopted-and-written-through-its-record']);
   proves(6, ['harmony-650'], ['docs/test-notes/harmony-650.md#adopted-and-written-through-its-record']);
   proves(6, ['harmony-700'], ['docs/test-notes/harmony-700.md#adopted-and-written-through-its-record']);
+  proves(6, ['harmony-665'], ['docs/test-notes/harmony-665.md#adopted-and-written-through-its-record-26-november-2026']);
   const runs = runAdoptedCommitted([
     { commit: true, then: 'same' },
     { commit: true, model: 'Harmony 600', then: 'later' },
     { commit: true, model: 'Harmony 650' },
     { commit: true, model: 'Harmony 700', then: 'stale' },
+    { commit: true, model: 'Harmony 665' },
   ]);
-  const [same, later, , stale] = runs as [AdoptedRun, AdoptedRun, AdoptedRun, AdoptedRun];
+  const [same, later, , stale] = runs as [AdoptedRun, AdoptedRun, AdoptedRun, AdoptedRun, AdoptedRun];
   for (const run of runs) {
     assert.equal(run.outcome.result, 'written', run.outcome.message);
     // The first sync's configuration, but where a later one wrote over it.

@@ -40,6 +40,7 @@ export const SYNC_MODELS = {
   'Harmony 600': { model: { name: 'Harmony 600', skin: 71 }, architecture: 14, product: 0xc122, firmware: 0x02, release: 0x1071, label: 'h600' },
   'Harmony 650': { model: { name: 'Harmony 650', skin: 72 }, architecture: 14, product: 0xc122, firmware: 0x02, release: 0x1072, label: 'h650' },
   'Harmony 700': { model: { name: 'Harmony 700', skin: 66 }, architecture: 14, product: 0xc122, firmware: 0x28, release: 0x1066, label: 'h700' },
+  'Harmony 665': { model: { name: 'Harmony 665', skin: 75 }, architecture: 14, product: 0xc122, firmware: 0x05, release: 0x1075, label: 'h665' },
 } as const;
 /**
  * **A model's empty setup, always the same document.** `recipe.create` gives every document an id of its own, which
