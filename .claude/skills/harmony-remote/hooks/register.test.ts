@@ -75,6 +75,18 @@ test('the configuration is found from the writer command line, relative to its w
   expect(configOf(run, '/bench/harmony-explorations')).toBe('/bench/harmony-explorations/../lab/work/x/650.bin')
   expect(configOf(run.replace('../lab', '/bench/lab'), '/elsewhere')).toBe('/bench/lab/work/x/650.bin')
   expect(configOf('node packages/remote/bin/write-config.ts --help', '/bench')).toBe(undefined)
+  // A document synced through an adoption record is followed by the same journal, beside the document.
+  const sync = 'node packages/remote/bin/write-config.ts --document ../lab/work/a/665.json --adopted h665 --commit'
+  expect(configOf(sync, '/bench/harmony-explorations')).toBe('/bench/harmony-explorations/../lab/work/a/665.json')
+})
+
+test('a sync through an adoption record names the model it found, and shows its blocks', () => {
+  const sync = [
+    'sync: the remote on the cable is the adopted Harmony 665',
+    '368557 byte(s) differ from the adoption record\'s copy of what the remote holds, in 6 block(s): 0x30000, 0x40000',
+    'erasing 0x30000',
+  ].join('\n')
+  expect(writeLine(writeProgress(sync), true)).toBe('Writing to Harmony 665: [░░░░░░░░░░░░░░░░░░░░] 0%')
 })
 
 test('the band is blue on a light theme and the theme orange on a dark or automatic one', () => {

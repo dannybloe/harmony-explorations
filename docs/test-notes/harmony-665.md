@@ -192,3 +192,21 @@ the whole write above.
 | the document | the test setup again, the repository's reference `h665-test` copied into the lab's `work/adoption-665/` |
 | dry run | 852179 bytes built with our record in it; 6 bytes differing from the record's copy, in 2 blocks, `0x030000` and `0x060000`, the build's moment and our record; every block compared with the record's copy first and matching |
 | the committed sync | both blocks erased, written and read back, each erase inside its own block; the whole configuration read back byte for byte; the cache drop and the restart sent; the record returned by the sync kept in place of the first, the first beside it as `.before` |
+
+## The empty configuration, 26 November 2026
+
+The repository's reference `h665-empty`, the empty Harmony 650 with the 665's own skin and our record, no device and no
+activity, synced through the adoption record from the lab's `work/adoption-665/`:
+
+    node packages/remote/bin/write-config.ts --document ../lab/work/adoption-665/h665-empty.json --adopted h665
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document ../lab/work/adoption-665/h665-empty.json --adopted h665 --commit
+
+The first dry run got no answer to the version request with the remote enumerated; a key pressed on the remote cleared
+it, and the second ran whole.
+
+| step | outcome |
+|---|---|
+| dry run | 380222 bytes built; 6 blocks differing from the record's copy, `0x030000` to `0x080000`, each compared with it first and matching |
+| the committed sync | the 6 blocks erased, written and read back, each erase inside its own block; the whole configuration read back byte for byte; the cache drop and the restart sent; the record moved on |
+| on the remote | off the cable, no activity and no device in its lists, by the word of the person at the bench |

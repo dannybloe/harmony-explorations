@@ -62,6 +62,8 @@ process.on('SIGINT', () => {
 const started = Date.now();
 let presses = 0;
 try {
+  // Which byte of a misc reply carries the value depends on the architecture, which the version reply states.
+  await remote.getVersion();
   let previous = (await remote.readRam(PORTB)) & COLUMN_MASK;
   process.stderr.write(
     `watching PORTB on product 0x${found.productId.toString(16)}, ` +

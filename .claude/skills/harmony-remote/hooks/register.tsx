@@ -237,7 +237,9 @@ export type WriteProgress = {
 /** How far a config write's journal says it got. */
 export function writeProgress(journal: string): WriteProgress {
   return {
-    unit: /matches the recorded (\S+)/.exec(journal)?.[1] ?? 'remote',
+    // A write against a unit of the list names its label; one through an adoption record names the model.
+    unit: /matches the recorded (\S+)/.exec(journal)?.[1]
+      ?? /the remote on the cable is the adopted (Harmony \S+)/.exec(journal)?.[1] ?? 'remote',
     total: Number(/in (\d+) block\(s\)/.exec(journal)?.[1] ?? 0),
     erased: (journal.match(/^erasing 0x/gm) ?? []).length,
     isDryRun: /^dry run:/m.test(journal),
@@ -292,7 +294,8 @@ export function fileWriteLine(output: string, isRunning: boolean): string | unde
  * working directory, or undefined when the command line names none.
  */
 export function configOf(args: string, cwd: string): string | undefined {
-  const config = /--config[ =](\S+)/.exec(args)?.[1]
+  // A configuration written as it is, `--config`, or a document synced, `--document`; the journal sits beside either.
+  const config = /--(?:config|document)[ =](\S+)/.exec(args)?.[1]
   if (config === undefined) return undefined
   return config.startsWith('/') ? config : `${cwd.replace(/\/$/, '')}/${config}`
 }
@@ -534,7 +537,8 @@ export const register: Register = (on) => {
           if (FILE_WRITER.test(args!)) {
             if (output !== undefined && output.startsWith('/')) journal = { kind: 'output', path: output }
           } else {
-            const newest = (await sh(`ls -t ${quote(config)}.write-*.log 2>/dev/null | head -1`)).trim()
+            // `.write-*.log` beside a configuration, `.sync-*.log` beside a document a sync built from.
+            const newest = (await sh(`ls -t ${quote(config)}.write-*.log ${quote(config)}.sync-*.log 2>/dev/null | head -1`)).trim()
             if (newest !== '') journal = { kind: 'journal', path: newest }
           }
           stoppedPolls = 0
