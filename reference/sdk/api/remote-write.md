@@ -1227,7 +1227,7 @@ To a remote of the compiled families, the Harmony One, 600, 650, 700 and 885, a 
 
 ```ts
 const ADOPTED_CONFIG_WRITE_MODELS = [
-  'Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 700',
+  'Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 665', 'Harmony 700',
 ] as const satisfies readonly ConfigWriteModelName[]
 ```
 

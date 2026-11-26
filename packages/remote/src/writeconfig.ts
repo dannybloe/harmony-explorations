@@ -217,8 +217,7 @@ export const CONFIG_WRITE_MODELS = {
   'Harmony 700': { architecture: 14, sequenceReadOn: ['2.8'] },
   // 0.5, the application cut out of the bench unit's own processor flash: its cache drop is 2.8's at 2.8's address,
   // `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, and its restart 2.5's and 2.8's,
-  // `test_harmony_700_status_byte.py`, `reference/remotes/harmony-665/firmware.md`. Not one of
-  // `ADOPTED_CONFIG_WRITE_MODELS`: no whole write has been demonstrated on a 665.
+  // `test_harmony_700_status_byte.py`, `reference/remotes/harmony-665/firmware.md`.
   'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] },
 } as const satisfies Readonly<Record<string, ConfigWriteModel>>;
 
@@ -238,7 +237,7 @@ export type ConfigWriteModelName = keyof typeof CONFIG_WRITE_MODELS;
  * A model added here is a line beside the demonstration that earns it, as a unit is a line in `CONFIG_WRITE_UNITS`.
  */
 export const ADOPTED_CONFIG_WRITE_MODELS = [
-  'Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 700',
+  'Harmony One', 'Harmony 600', 'Harmony 650', 'Harmony 665', 'Harmony 700',
 ] as const satisfies readonly ConfigWriteModelName[];
 
 /** A model whose configuration is written into a user's own remote, one of `ADOPTED_CONFIG_WRITE_MODELS`. */

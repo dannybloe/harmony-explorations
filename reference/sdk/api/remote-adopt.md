@@ -19,6 +19,7 @@ const ADOPTABLE_MODELS = {
   'Harmony One': { read: 'region', architecture: 12 },
   'Harmony 600': { read: 'region', architecture: 14 },
   'Harmony 650': { read: 'region', architecture: 14 },
+  'Harmony 665': { read: 'region', architecture: 14 },
   'Harmony 700': { read: 'region', architecture: 14 },
   'Harmony 300': { read: 'file', architecture: 16 },
   'Harmony 350': { read: 'file', architecture: 16 },

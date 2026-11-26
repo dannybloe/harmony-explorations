@@ -293,22 +293,21 @@ test('a keeper or a model the path does not take is refused before anything is o
   assert.equal(opened, 1);
 });
 
-test('a Harmony 665 is written as a bench unit and never through an adoption record: its sync is built, and a record for one is refused before anything is opened', async () => {
-  // Decision 56 puts the bench 665 on the writer's lists, and a sync of a 665's document is built because the sync takes
-  // its models from the same list. A user's own remote is written through its record only on a model whose whole write
-  // was demonstrated on a unit, decision 47, and none has been on a 665, so it is not among the door's models.
+test('a Harmony 665 is written through an adoption record on the build its write end was read in, and refused on another before anything is opened', async () => {
+  // Decision 56 puts the bench 665 on the writer's lists. A user's own remote is written through its record on a model
+  // whose whole write was demonstrated on a unit, decision 47: the bench 665 took a document synced whole, the cache
+  // drop to the restart, `docs/test-notes/harmony-665.md`, so the 665 is among the door's models, on 0.5 alone.
   assert.deepEqual(CONFIG_WRITE_MODELS['Harmony 665'], { architecture: 14, sequenceReadOn: ['0.5'] });
   assert.deepEqual(CONFIG_WRITE_UNITS.h665, { name: 'the Harmony 665', model: 'Harmony 665' });
   assert.equal(syncIsBuilt({ name: 'Harmony 665', skin: 75 }), true);
-  assert.ok(!(ADOPTED_CONFIG_WRITE_MODELS as readonly string[]).includes('Harmony 665'));
-  assert.ok(!(ADOPTED_WRITE_MODELS as readonly string[]).includes('Harmony 665'));
+  assert.ok((ADOPTED_CONFIG_WRITE_MODELS as readonly string[]).includes('Harmony 665'));
+  assert.ok((ADOPTED_WRITE_MODELS as readonly string[]).includes('Harmony 665'));
 
-  // Asked before trying, a 665 on the build its write end was read in is neither adopted nor written.
+  // Asked before trying, a 665 on 0.5 is adopted and written.
   const answer = adoptionAnswer({ skin: 75, firmware: '0.5' });
-  assert.deepEqual([answer.model, answer.adopt, answer.write, answer.reason], ['Harmony 665', false, false, 'model-not-built']);
+  assert.deepEqual([answer.model, answer.adopt, answer.write], ['Harmony 665', true, true]);
 
-  // The write's own door, given a record for a 665 on that build and a 665's own configuration: refused by its model,
-  // before anything is opened.
+  // The write's own door, given a record for a 665 and a 665's own configuration.
   const bytes = (buildFromRecipe(recipe.create({ name: 'Harmony 665', skin: 75 }), { builtAt: BUILT_AT }) as { bytes: Uint8Array }).bytes;
   const region = new Uint8Array(Math.ceil(bytes.length / 0x10000) * 0x10000).fill(0xff);
   region.set(bytes, 0);
@@ -316,7 +315,7 @@ test('a Harmony 665 is written as a bench unit and never through an adoption rec
   const request: AdoptedConfigWrite = {
     config: { name: 'a configuration', bytes },
     region: { name: 'a record', bytes: region },
-    adopted: { model: 'Harmony 665', identity: identityFor(1), firmware: '0.5' },
+    adopted: { model: 'Harmony 665', identity: identityFor(1), firmware: '0.4' },
     stamp: { kind: 'as-is' },
     commit: false,
     invalidate: true,
@@ -328,11 +327,11 @@ test('a Harmony 665 is written as a bench unit and never through an adoption rec
     saveStamped: () => undefined,
     say: () => undefined,
   };
-  await assert.rejects(writeConfiguration(request), (error) => error instanceof ConfigWriteRefusal
-    && /^a Harmony 665 is not a model whose configuration this writes into a user's own remote/.test(error.message));
+  // On a build whose write end nobody read for a 665: refused before anything is opened.
+  await assert.rejects(writeConfiguration(request), ConfigWriteRefusal);
   assert.equal(opened, 0);
-  // The control: the same request for a Harmony 700 on its build gets as far as the open.
-  await assert.rejects(writeConfiguration({ ...request, adopted: { ...request.adopted, model: 'Harmony 700', firmware: '2.8' } }), /never opened/);
+  // The control: the same request on 0.5 gets as far as the open.
+  await assert.rejects(writeConfiguration({ ...request, adopted: { ...request.adopted, firmware: '0.5' } }), /never opened/);
   assert.equal(opened, 1);
 });
 
