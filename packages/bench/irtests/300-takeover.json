@@ -1,0 +1,142 @@
+{
+  "name": "Harmony 300, its own configuration taken over",
+  "description": "On the Harmony 300, the European printing. The remote holds lab work/takeover-300/h300-takeover.json, built by this project and synced through the unit's adoption record: the configuration Logitech's service compiled for this unit, lab h300_programmed_config (the Panasonic TV on TV, the KPN box on Cable/Sat, the Panasonic DVD on DVD, the Sony VCR on VCR/Aux, and the KPN's favourite channels 1, 3, 2 and 666 on the keys printed 1, 2, 3 and 4), taken over the way an application takes one over, with nothing chosen, so every device keeps the codes the remote stored. packages/bench/test/harmony-300-350/takeover300.test.ts derives every expectation below from a build of that document, walked on the bench's file model, and walks Logitech's compile the same way: steps 2 to 9 send the same codes as Logitech's compile, by their bytes, and steps 10 to 12 do not, chosen to show where ours differs. Every code is expected as the monitor names it from Logitech's compile, which is on the bench's list; a code the catalogue does not name, or names for two codes of the device, by its number there. Predicted per step: 2 the TV's VolumeUp and Info; 3 the KPN's Channel Up and 1 (codes 35 and 43); 4 the TV's VolumeUp, then the DVD's Play and Stop; 5 the TV's VolumeUp, then the VCR's Play (code 10, which the catalogue calls OK) and Stop (which the catalogue calls DirectionDown); 6 the TV's PowerToggle; 7 the KPN's power (code 29), which leaves the remote in the KPN's mode, where the favourites are; 8 channels 1, 3 and 2, one KPN digit each (codes 36, 25 and 40); 9 channel 666, the KPN's 6 (code 17) three times, which the monitor may show as one press with repeats. 10, where ours differs: DVD, then TV held about two seconds, past where a long press registers, then Info and Play. Logitech's compile selects a device as its key goes down, so it would send the TV's Info and Play. Ours selects a device on the key's release, as a build for the Harmony 350 does, and a key held past the hold time ends in a held event and no release, which nothing binds here, so the remote is predicted to stay on the DVD: nothing for Info, which the DVD's map leaves unbound, and the DVD's Play. 11, where ours differs: DVD, Watch TV, Channel Up and Play. Logitech's compile sends the KPN's power and, 1.5 s later, the TV's PowerToggle, and leaves the remote in the KPN's mode, so Channel Up and Play would send the KPN's. The takeover reads no activity off this configuration, and says nothing about it, so the document holds no Watch TV and the build binds nothing to the key: predicted nothing for Watch TV, nothing for Channel Up on the DVD, and the DVD's Play. 12, where ours differs: Watch TV again. Logitech's compile sends the same two toggles again; ours is predicted to send nothing. A code heard in a step beyond those listed is a finding. No battery pull is needed before the run: every power key here sends a toggle, so no step depends on what the remote remembers.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "TV → Volume Up → Info",
+      "expect": [
+        {
+          "device": "Panasonic_TV",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Panasonic_TV",
+          "command": "Info"
+        }
+      ]
+    },
+    {
+      "instruction": "Cable/Sat → Channel Up → 1",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 35,
+          "config": "h300_programmed_config"
+        },
+        {
+          "device": "KPN",
+          "code": 43,
+          "config": "h300_programmed_config"
+        }
+      ]
+    },
+    {
+      "instruction": "DVD → Volume Up → Play → Stop",
+      "expect": [
+        {
+          "device": "Panasonic_TV",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Panasonic_DVD",
+          "command": "Play"
+        },
+        {
+          "device": "Panasonic_DVD",
+          "command": "Stop"
+        }
+      ]
+    },
+    {
+      "instruction": "VCR/Aux → Volume Up → Play → Stop",
+      "expect": [
+        {
+          "device": "Panasonic_TV",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Sony_VCR",
+          "code": 10,
+          "config": "h300_programmed_config"
+        },
+        {
+          "device": "Sony_VCR",
+          "command": "DirectionDown"
+        }
+      ]
+    },
+    {
+      "instruction": "TV → Power",
+      "expect": [
+        {
+          "device": "Panasonic_TV",
+          "command": "PowerToggle"
+        }
+      ]
+    },
+    {
+      "instruction": "Cable/Sat → Power",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 29,
+          "config": "h300_programmed_config"
+        }
+      ]
+    },
+    {
+      "instruction": "Favourite 1 → Favourite 2 → Favourite 3",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 36,
+          "config": "h300_programmed_config"
+        },
+        {
+          "device": "KPN",
+          "code": 25,
+          "config": "h300_programmed_config"
+        },
+        {
+          "device": "KPN",
+          "code": 40,
+          "config": "h300_programmed_config"
+        }
+      ]
+    },
+    {
+      "instruction": "Favourite 4",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 17,
+          "config": "h300_programmed_config"
+        }
+      ]
+    },
+    {
+      "instruction": "DVD → Long press TV → Info → Play",
+      "expect": [
+        {
+          "device": "Panasonic_DVD",
+          "command": "Play"
+        }
+      ]
+    },
+    {
+      "instruction": "DVD → Watch TV → Channel Up → Play",
+      "expect": [
+        {
+          "device": "Panasonic_DVD",
+          "command": "Play"
+        }
+      ]
+    },
+    {
+      "instruction": "Watch TV"
+    }
+  ]
+}
