@@ -58,29 +58,39 @@ as the whole flash read is. Never an odd count internal read.
 
 ## 4. Writing
 
-**Decision 56 permits writing the bench 665**, and nothing has been written to it. Its 0.5 build's cache drop and
-restart are read, as the builds already written on, and our record may go into a 665 configuration. **The
-configuration writer names it**: `CONFIG_WRITE_MODELS` holds the Harmony 665 on 0.5 and `CONFIG_WRITE_UNITS` the
-unit as `h665`, and `write-config.ts` and `rehearse-block.ts` take the label, each checking the identity block read
-off the remote against the lab's `units/h665.txt`. So `syncIsBuilt` answers yes for a 665. **It is not one of
-`ADOPTED_CONFIG_WRITE_MODELS`**, the adoption door of decision 47, until a whole write has been shown on the unit.
+**Decision 56 permits writing the bench 665.** Its 0.5 build's cache drop and restart are read, and our record may go
+into a 665 configuration. **The configuration writer names it**: `CONFIG_WRITE_MODELS` holds the Harmony 665 on 0.5 and
+`CONFIG_WRITE_UNITS` the unit as `h665`, and `write-config.ts` and `rehearse-block.ts` take the label, each checking the
+identity block read off the remote against the lab's `units/h665.txt`. **It is not one of
+`ADOPTED_CONFIG_WRITE_MODELS`**, the adoption door of decision 47, until a write through an adoption record has been
+shown on the unit.
 
-**Neither script has a compare base for it yet**: both compare against a region read from the configuration's base,
-`0x030000`, and the whole flash reads start at `0x000000`. So the first step is that read, twice, then registered,
-as the 650 skill's step 2 describes (`IMAGES` and `PARSEABLE_EXCLUDED` in `packages/lab` and `tests/lab.py`, the
-counts in `packages/lab/test/parity.test.ts`, and the name in `H665_DUMPS` in both scripts):
+The compare base is its configuration region, read twice from `0x030000` and registered as `h665_config_region`:
 
     node packages/remote/bin/read-region.ts --label h665-config-region --address 0x30000 --count 0x1d0000 --product 0xc122
-    node packages/remote/bin/read-region.ts --label h665-config-region-2 --address 0x30000 --count 0x1d0000 --product 0xc122
 
-Then the order every unit has taken: one block written back unchanged, a dry run first,
+What it has taken, in order, `docs/test-notes/harmony-665.md`: one block written back unchanged,
 
     node packages/usb/bin/rehearse-block.ts --dump h665_config_region --block 0x030000
     HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/usb/bin/rehearse-block.ts \
       --dump h665_config_region --block 0x030000 --commit
 
-then a whole configuration through `write-config.ts`, as the `harmony-650` skill's section 2 does it, then the
-adoption route.
+then the test setup of ours, the reference `h665-test`, synced as an application does, a dry run first, from a folder
+of its own under the lab's `work/`, since the built file and the journals land beside the document:
+
+    node packages/remote/bin/write-config.ts --document ../lab/work/h665-sync/h665-test.json --dump h665_config_region
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document ../lab/work/h665-sync/h665-test.json --dump h665_config_region --commit
+
+Run the commit with `run_in_background` and watch its output with a separate monitor. After the restart the remote
+leaves the bus and comes back on its own. The adoption route is next, as the `harmony-650` skill's section 2 gives it,
+with `--unit h665`. **The compare base is the region before the test setup**: the remote no longer matches it, so a later write
+of another document needs a fresh region read registered as its base, or the adoption record.
+
+A bench test is a file in `packages/bench/irtests/` run on the infrared monitor, as the `harmony-650` skill's section 3
+gives it, named `665-`. **Take the order of an expectation from the remote, not from another model's prediction**: on
+the 665 an activity's inputs went out before the power off of a device it leaves, and the monitor names neither the
+Denon's power codes nor the Sony's Function.
 
 ## Where things live
 

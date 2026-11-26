@@ -98,6 +98,8 @@ R75, decision 39. FreeHarmony takes the FHSDK by version through its `package.js
     - [x] 3.2.3.3 Its application 0.5 read off the unit, read only (both pages of the processor's own flash, as on the 600), and the cache drop, the restart and our record's section seeker found in it, so the writer and `FOUR_SLOT_RECORD_READ_ON` name 0.5: done, the writer names the Harmony 665 on 0.5 and the unit `h665`, not the adoption door; the first write waits on a region read from `0x030000`, `docs/test-notes/harmony-665.md`
     - [ ] 3.2.3.4 At the bench: one block written back unchanged, then a configuration of ours written and heard, then the adoption route
       - [x] 3.2.3.4.1 Its configuration region read twice, identical and equal to the whole flash read, and block `0x030000` written back unchanged and read back identical, the first write to a Harmony 665 (`docs/test-notes/harmony-665.md`)
+      - [x] 3.2.3.4.2 The Harmony 650's test setup written through `syncDocument` as the reference `h665-test`, read back identical, the cache drop and restart taken, and heard on the infrared monitor: every listed code from its device, 17 of 26 verdicts, the rest unnamed codes and an order the test got wrong (`docs/test-notes/harmony-665.md`)
+      - [ ] 3.2.3.4.3 Adopted and written through its record, decision 47, then the Harmony 665 on `ADOPTED_CONFIG_WRITE_MODELS`
 - [x] 3.3 The whole API documented for somebody building on it, published as the website's own section, `reference/sdk/`: a page per entry generated from the sources, the documents' shapes, and a guide whose examples run as tests, held by `make api-reference`, the pre-commit hook and the site workflow
 
 ## 4. The document toolkit

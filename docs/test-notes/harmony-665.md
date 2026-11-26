@@ -8,9 +8,10 @@ this file is our unit only.
 ## The unit
 
 A Harmony 665, our own remote and not a second hand one, the first of that model on the bench. It is a permitted
-write target since decision 56 and nothing has been written to it. Its application 0.5 is read, below, and its cache
+write target since decision 56; one block of its own configuration was written back unchanged and then the test
+setup of ours written whole, below. Its application 0.5 is read, below, and its cache
 drop and restart are the builds' already written on, so the configuration writer names the Harmony 665 on 0.5 and the
-unit as `h665`, and the block rehearsal names it too; neither has a region read of it to compare against yet, below.
+unit as `h665`, and the block rehearsal names it too, both comparing against its configuration region read, below.
 Its identity record is `h665` in the lab's `units/`, and the two GUIDs live only in `units/h665.txt`.
 
 ## Prediction, written before the first read
@@ -116,3 +117,41 @@ Then the order every unit has taken, the first write to a Harmony 665:
 
 No cache drop and no restart are sent by the rehearsal. The journal is the lab's
 `reads/20261125-h665-first-block-write.log`. A whole configuration through `write-config.ts` is next.
+
+## The test setup written and heard, 26 November 2026
+
+The first configuration of ours on a Harmony 665: the Harmony 650's test setup with only the model changed, the
+repository's reference `h665-test`, seven devices and five activities built from nothing with our record inside. It
+went through `syncDocument`, the function an application calls, from the lab's `work/h665-sync/`:
+
+    node packages/remote/bin/write-config.ts --document ../lab/work/h665-sync/h665-test.json --dump h665_config_region
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document ../lab/work/h665-sync/h665-test.json --dump h665_config_region --commit
+
+| step | outcome |
+|---|---|
+| identity | matched the record `h665` |
+| the build | 852179 bytes, its trailer checksum recomputing; 14 blocks differing from the compare base |
+| backup check | every one of the 14 blocks read off the remote first and equal to `h665_config_region`, so what the erase destroyed was known |
+| the write | the cache drop sent before the first erase, then 14 blocks erased, written and read back, each erase inside its own block; the whole configuration read back byte for byte identical to the build |
+| the restart | sent, the first cache drop and restart a 665 received; the remote left the bus and came back on its own |
+| on the remote | the test setup's activities there, by the word of the person at the bench |
+
+The journals of the dry run and the write are beside the document in the lab.
+
+**Heard on the infrared monitor**, `packages/bench/irtests/done/665-test-setup.json`, the run filed as the lab's
+`reads/20261126T071421Z-ir-test-harmony-665-the-test-setup.json`: ten steps from everything off, every activity
+started, volume and channels in TV kijken and on the Denon's device page, the Radio sequence and All Off. **Every
+code the test listed was heard, from the device it names**, and nothing else was sent. The monitor's verdicts are
+17 of 26, and the nine others are the test's and the monitor's, not the remote's:
+
+* **Five codes the monitor cannot name.** The Denon's power on (number 2278) and off (2178), heard where the test
+  expected them in TV kijken, Muziek, Film kijken and Plasma kijken; the monitor knows both as the Denon's but holds no
+  command name for either. And the Sony's three frames of one code in Muziek (number 966), which it guesses as
+  Function and names no further.
+* **Four expectations written in another order than the remote sends.** TV kijken sent the Denon's CBL/SAT before
+  the LG's HDMI 1; Film kijken sent the Plasma's HDMI 2 and the Denon's Media Player before the Sony's power;
+  Plasma kijken sent the Plasma's HDMI 1 first, then the Denon's and Kodi's power. The test's order was taken from the
+  predictions for the Harmony 700 and 650 and was not checked against the built file.
+
+The Radio sequence's second code came 2.23 s after the first, for a pause of 20 tenths.

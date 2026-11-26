@@ -1,0 +1,81 @@
+{
+  "name": "Harmony 665, the test setup",
+  "summary": "The Harmony 650's test setup on the 665: every activity started, a few keys, a sequence and All Off",
+  "description": "One sync of lab/work/h665-sync/h665-test.json, the repository's reference h665-test: the Harmony 650's test setup, seven devices and five activities, built from nothing for the Harmony 665 with only the model changed, the first configuration of ours on a 665. The 665's wiring, mode 0 list, firmware screens and look are the 650's, so it is predicted to behave as the same setup did on the Harmony 700 and the 650, from everything off after the write's restart. TV kijken sends the LG's, the KPN box's and the Denon's power, then the LG's HDMI 1 and the Denon's CBL/SAT; its volume goes to the Denon and its channels to the KPN box, also after a visit to the Denon's device page, where volume goes to the Denon. Muziek sends Kodi's and the Sony's power, the Sony's Function three times (Tuner to Audio 2), the LG's and the Denon's power, and nothing to the KPN box, kept on. Film kijken sends the Plasma's power on, the Denon's and the Sony's power, then the Plasma's HDMI 2 and the Denon's Media Player, and nothing to Kodi or the KPN box. Plasma kijken, on the activity menu's third page, sends Kodi's and the Denon's power and the Plasma's HDMI 1, and nothing to the KPN box. Its Radio sequence sends KPN 1 and about 2 s later KPN 2. All Off sends the Plasma's power off and the KPN box's power. The Plasma's power on is a long press version and shows as several frames; a press nobody listed is not a failure here.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Watch TV",
+      "expect": [
+        { "device": ["LG TV", "LG_TV", "LG", "TV"], "command": "PowerOn" },
+        { "device": "KPN", "command": "PowerToggle" },
+        { "device": "Denon", "command": "PowerOn" },
+        { "device": ["LG TV", "LG_TV", "LG", "TV"], "command": "InputHdmi1" },
+        { "device": "Denon", "command": "InputCbl/Sat" }
+      ]
+    },
+    {
+      "instruction": "Volume Up → Channel Up",
+      "expect": [
+        { "device": "Denon", "command": "VolumeUp" },
+        { "device": "KPN", "command": "ChannelUp" }
+      ]
+    },
+    {
+      "instruction": "Devices (centre, below the screen) → Denon (lower left) → Volume Up",
+      "expect": [
+        { "device": "Denon", "command": "VolumeUp" }
+      ]
+    },
+    {
+      "instruction": "Back (centre) → Activity (centre) → Channel Up",
+      "expect": [
+        { "device": "KPN", "command": "ChannelUp" }
+      ]
+    },
+    {
+      "instruction": "Listen to Music",
+      "expect": [
+        { "device": "Kodi", "command": "PowerToggle" },
+        { "device": ["Sony HT", "Sony_HT", "Sony"], "command": "PowerToggle" },
+        { "device": ["Sony HT", "Sony_HT", "Sony"], "command": "Function", "times": 3 },
+        { "device": ["LG TV", "LG_TV", "LG", "TV"], "command": "PowerOff" },
+        { "device": "Denon", "command": "PowerOff" }
+      ]
+    },
+    {
+      "instruction": "Watch a Movie",
+      "expect": [
+        { "device": "Plasma", "command": "PowerOn" },
+        { "device": "Denon", "command": "PowerOn" },
+        { "device": ["Sony HT", "Sony_HT", "Sony"], "command": "PowerToggle" },
+        { "device": "Plasma", "command": "InputHdmi2" },
+        { "device": "Denon", "command": "InputMediaPlayer" }
+      ]
+    },
+    {
+      "instruction": "More Activities → right arrow → right arrow → Plasma kijken (upper left)",
+      "expect": [
+        { "device": "Kodi", "command": "PowerToggle" },
+        { "device": "Denon", "command": "PowerOff" },
+        { "device": "Plasma", "command": "InputHdmi1" }
+      ]
+    },
+    {
+      "instruction": "Radio (lower right), then wait 10 s",
+      "expect": [
+        { "device": "KPN", "command": "1" },
+        { "device": "KPN", "command": "2", "pauseMs": [1500, 4000] }
+      ]
+    },
+    {
+      "instruction": "All Off",
+      "expect": [
+        { "device": "Plasma", "command": "PowerOff" },
+        { "device": "KPN", "command": "PowerToggle" }
+      ]
+    }
+  ]
+}

@@ -49,7 +49,7 @@
   "builtAt": "2026-11-26T12:00:00",
   "sha256": "25b7ef9c010b8867cbfc4550d2026b0a098fefb78c9d30d9758c72f925bba299",
   "size": 852179,
-  "onRemote": "no: nothing of ours has been written to a Harmony 665 whole; one block of its own configuration was written back unchanged"
+  "onRemote": "written to the Harmony 665 through syncDocument, built at the moment of the write, its whole configuration read back identical and heard on the infrared monitor, docs/test-notes/harmony-665.md. The build carries our record, decision 48"
  },
  {
   "name": "h600-empty",
