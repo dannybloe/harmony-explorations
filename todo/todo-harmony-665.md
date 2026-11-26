@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 51, of which 29 its own or its family's work, 7 the FHSDK's work alone and 15 a run on a unit alone.
+Open: 45, of which 27 its own or its family's work, 7 the FHSDK's work alone and 11 a run on a unit alone.
 
 ## The whole configuration
 
@@ -39,7 +39,7 @@ Open: 51, of which 29 its own or its family's work, 7 the FHSDK's work alone and
 
 - [x] R21 Create an activity of a kind with its devices; starting, switching and Off behave as the manuals describe.
 - [ ] R22 Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. (waits on its family)
-- [ ] R23 Set each device's input in an activity, or leave it alone. (waits on a run on a unit)
+- [x] R23 Set each device's input in an activity, or leave it alone.
 - [ ] R24 Include a pass through device in an activity. (waits on a run on a unit)
 - [ ] R26 Remove an activity. (waits on a run on a unit)
 - [ ] R27 Give an activity an icon. (find out first)
@@ -55,14 +55,14 @@ Open: 51, of which 29 its own or its family's work, 7 the FHSDK's work alone and
 
 - [ ] R31 Change what a key does in an activity: any command of its devices, a sequence, or nothing. (waits on a run on a unit)
 - [ ] R32 Change what a key does for a device in device mode, any device's command included, such as the receiver's volume in TV mode. (waits on a run on a unit)
-- [ ] R33 Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. (waits on the remote itself)
+- [x] R33 Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would.
 - [ ] R34 Put commands on an activity's screen, labelled and ordered, across pages. (waits on its family)
-- [ ] R35 Put commands on a device's screen pages in device mode. (waits on a run on a unit)
+- [x] R35 Put commands on a device's screen pages in device mode.
 - [ ] R36 A screen button that opens a page of the user's own commands, and a button back. (waits on the FHSDK)
 - [x] R37 Make a named sequence with pauses and put it on a key or the screen, within what the remote survives.
 - [ ] R41 Show every screen as the remote will draw it, before writing. (waits on a run on a unit)
 - [ ] R42 Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. (waits on its family)
-- [ ] R43 Draw the remote's face and know which key is which. (waits on the remote itself)
+- [x] R43 Draw the remote's face and know which key is which.
 - [ ] R44 Give every activity the remote's own help, the advanced help and its delay fixing included. (waits on its family)
 
 ## Favourites
@@ -90,8 +90,8 @@ Open: 51, of which 29 its own or its family's work, 7 the FHSDK's work alone and
 ## Backup and restore
 
 - [x] R58 Back up a remote whole and keep it on the computer.
-- [ ] R59 Put a backup back on the same remote. (waits on a run on a unit)
-- [ ] R61 Clear a remote's setup so it starts fresh, by writing an empty configuration, never through the firmware's own reset. (waits on a run on a unit)
+- [x] R59 Put a backup back on the same remote.
+- [x] R61 Clear a remote's setup so it starts fresh, by writing an empty configuration, never through the firmware's own reset.
 
 ## Status and identity
 
@@ -121,7 +121,9 @@ Open: 51, of which 29 its own or its family's work, 7 the FHSDK's work alone and
 
 Work for the Harmony 665 that no requirement names. Decision 56 permits writing the unit, in the order every unit has
 taken; its application 0.5's cache drop and restart are read and the configuration writer names the model and the unit.
-One block of its own configuration was written back unchanged and then the test setup of ours synced to it and heard,
+One block of its own configuration was written back unchanged, the test setup of ours synced to it and heard, then the
+empty configuration and a combined bench document written through its adoption record, its keys pressed for their
+column, and its own configuration as found put back, which leaves the adoption record stale,
 `docs/test-notes/harmony-665.md`. Load the
 `harmony-665` skill first, and the `harmony-600`, `harmony-650` and `harmony-700` skills for the platform.
 
@@ -133,6 +135,7 @@ One block of its own configuration was written back unchanged and then the test 
 ### 2. What needs a person at the bench
 
 - [x] Whether the 665's face is a sibling's: the 700's apart from the logo, by a person's comparison, so the drawing takes the 700's with its own number (R43).
+- [x] Every key pressed on the cable for its column: each in the 600's column, the census the unit's own compile binds, and each of the drawing's 41 codes in its key's column (R43).
 - [ ] Each key's scan code measured with the key page, every key pressed once, against the 600's codes the drawing carries (R43).
 
 ### 3. With no remote

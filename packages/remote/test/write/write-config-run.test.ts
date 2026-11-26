@@ -286,6 +286,9 @@ describe('the writes, each in a process with the two flags set and the fake as t
 
   it('a Harmony 665 on its 0.5: the arch 14 drop, each block written and read back, the restart, and a commit on another build refused', skipUnless(H665), async () => {
     proves(5, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-test-setup-written-and-heard-26-november-2026']);
+    // Its own configuration as found was put back this way on the bench unit, over our combined bench document: 14
+    // blocks erased, written and read back, the whole configuration read back identical, and the restart sent.
+    proves(59, ['harmony-665'], ['docs/test-notes/harmony-665.md#its-own-configuration-put-back-26-november-2026']);
     // The 665's own configuration, as read off the bench unit, written as the unit `h665` reporting 0.5.
     const run = withFlags({ sample: H665, architecture: 14, firmware: 0x05, label: 'h665', commit: true });
     assert.equal(run.error, undefined, run.error?.message);

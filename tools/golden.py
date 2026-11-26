@@ -322,6 +322,9 @@ CONTAINERS = (
     # wide totals as the 555's reads are. The whole flash reads carry the unit's identity in their first 48 bytes,
     # which no vector states.
     'h665_asfound_config', 'h665_config_region', 'h665_config_region_2', 'h665_flash', 'h665_flash_2',
+    # The same region read twice while the unit held our combined bench document, which parses as that document's
+    # configuration at 0x030000.
+    'h665_combined_on', 'h665_combined_on_2',
 )
 
 

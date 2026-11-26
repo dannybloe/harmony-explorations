@@ -8,8 +8,9 @@ this file is our unit only.
 ## The unit
 
 A Harmony 665, our own remote and not a second hand one, the first of that model on the bench. It is a permitted
-write target since decision 56; one block of its own configuration was written back unchanged and then the test
-setup of ours written whole, below. Its application 0.5 is read, below, and its cache
+write target since decision 56; one block of its own configuration was written back unchanged, then configurations of
+ours written whole, and last its own configuration as found put back, below. **It holds that configuration now, and
+its adoption record in the lab no longer matches it**, the last section. Its application 0.5 is read, below, and its cache
 drop and restart are the builds' already written on, so the configuration writer names the Harmony 665 on 0.5 and the
 unit as `h665`, and the block rehearsal names it too, both comparing against its configuration region read, below.
 Its identity record is `h665` in the lab's `units/`, and the two GUIDs live only in `units/h665.txt`.
@@ -210,3 +211,98 @@ it, and the second ran whole.
 | dry run | 380222 bytes built; 6 blocks differing from the record's copy, `0x030000` to `0x080000`, each compared with it first and matching |
 | the committed sync | the 6 blocks erased, written and read back, each erase inside its own block; the whole configuration read back byte for byte; the cache drop and the restart sent; the record moved on |
 | on the remote | off the cable, no activity and no device in its lists, by the word of the person at the bench |
+
+## The combined bench document, 26 November 2026
+
+One document for three abilities, written through the adoption record from the lab's `work/adoption-665/`: the
+repository's reference `h665-test` with Film kijken keeping the Denon on for its volume and stating no input for it,
+and the KPN box's device screen stated as eight entries on two pages, Guide labelled Gids, Info, Menu and Exit, then
+Record, Stop, Play and Pause. The Switch keeps the device mode the catalogue gives it.
+
+    node packages/remote/bin/write-config.ts --document ../lab/work/adoption-665/h665-combined.json --adopted h665
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document ../lab/work/adoption-665/h665-combined.json --adopted h665 --commit
+
+| step | outcome |
+|---|---|
+| dry run | 852209 bytes built; 14 blocks differing from the record's copy, `0x030000` to `0x100000`, each compared with it first and matching |
+| the committed sync | the 14 blocks erased, written and read back, each erase inside its own block; the whole configuration read back byte for byte; the cache drop and the restart sent; the record moved on |
+
+**Heard on the infrared monitor**, `packages/bench/irtests/done/665-combined.json`, the run filed as the lab's
+`reads/20261126T100049Z-ir-test-harmony-665-an-input-left-alone-a-stated-device-screen-and-a-whole-device-mode.json`,
+from everything off after the restart. 31 of 32 verdicts held, and every code heard came from the device the test
+names:
+
+* **An input left alone.** Watch TV set the Denon's CBL/SAT; Watch a Movie then sent the Plasma's power on, Kodi's
+  power, the LG's power off and the Plasma's HDMI 2, and **nothing to the Denon**, which stayed on with its input as
+  TV kijken left it. Volume Up in Film kijken went to the Denon.
+* **A stated device screen.** From Devices, the KPN box's two pages sent Guide, Info, Menu and Exit, then Record,
+  Stop, Play and Pause, the eight in the order pressed, each from the corner the document put it in.
+* **A whole device mode.** The Switch's two pages sent Power On, Power Off, Input1 and Input2, then Input3, Input
+  Next and Input Prev; its keys 1, 2 and 3 sent Input1, Input2 and Input3; Volume Up, Channel Up, Play, OK and Menu,
+  bound to nothing on the Switch, sent nothing.
+* **All Off** sent the Plasma's power off, the Denon's power off, the KPN box's power and Kodi's power.
+
+**The one failed verdict is the test's order**, not the remote's: the test expected the Plasma's HDMI 2 before the
+LG's power off, and the remote sent the LG's power off at 31.1 s and the Plasma's HDMI 2 at 35.1 s. The Plasma waits
+out its power on delay before its input, and the remote switches the other devices off meanwhile. The test file was
+corrected after the run and says so in its description.
+
+**The configuration region read twice under it**, after the run, from `0x030000` to the top of the part:
+
+    node packages/remote/bin/read-region.ts --label h665-combined-on --address 0x30000 --count 0x1d0000 --product 0xc122
+
+and again as `h665-combined-on-2`, then renamed in the lab's `reads/` to names without the read's stamp, the names
+they were registered under before the read, `h665_combined_on` and `h665_combined_on_2`. The two are identical; they begin with the built file of the sync,
+`h665-combined.json.built.bin`, byte for byte, and past its end they hold what `h665_config_region` holds there. The
+first is the compare base for putting the unit's own configuration back, below. Both have golden vectors.
+
+## The keypad pressed, 26 November 2026
+
+Read only. Every one of the 54 buttons pressed in turn while the host watched the keypad's column port, the way the
+600's census was taken, since a remote on its cable runs no keypad handler and so gives up a key's column and not its
+scan code:
+
+    node packages/usb/bin/watch-columns.ts --product 0xc122
+
+The log is the lab's `reads/20261126T1112Z-h665-watch-columns.log`, ended with Ctrl-C and so with no closing line.
+It holds 59 presses for the 54 buttons, in the order of the 600's census: Menu once as a check first, the four colour
+keys left out in their place and pressed at the end, and the two page keys pressed again at the end after one of
+their presses in place read two columns at once. **Every button reported the column it has on the 600**, 14, 14, 13
+and 13 across the four columns; that is the census of the 54 scan codes, 1 to 54, that Logitech's compile read off
+the same unit binds; and each of the 41 codes the 665's drawing carries, the 600's, sits in the column its key
+reported here. `tests/harmony_600_650_700/test_keypad.py` holds the table and all three. A column is a quarter of a
+code, so the 13 keys the drawing leaves without a code stay without one.
+
+Before it, `watch-keys.ts --address 0x396,0x398` watched two variables of the 0.5 build that might hold a pressed
+key, its log `reads/20261126T1105Z-h665-watch-keys.log`: both rested, 0 and 6, and stayed there when Menu was pressed.
+That is what a remote on the cable gives, since it runs no keypad handler there, so the run says nothing about whether
+either address holds a pressed key, and neither is written anywhere as the 665's. An earlier run of the column watcher,
+`reads/20261126T1110Z-h665-watch-columns.log`, stopped before any press, because it read data memory before the
+version that says which byte of the reply carries the value; the script reads the version first since.
+
+## Its own configuration put back, 26 November 2026
+
+The unit's configuration as found, `h665_asfound_config` byte for byte, copied to the lab's
+`work/adoption-665/h665-asfound-restore.bin`, written back over the combined bench document with its own stamp and
+against the region read under that document, not through the adoption record:
+
+    node packages/remote/bin/write-config.ts --config ../lab/work/adoption-665/h665-asfound-restore.bin --as-is --dump h665_combined_on
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --config ../lab/work/adoption-665/h665-asfound-restore.bin --as-is --dump h665_combined_on --commit
+
+| step | outcome |
+|---|---|
+| the file | 958031 bytes, its trailer checksum recomputing |
+| dry run | 14 blocks differing from `h665_combined_on`, `0x030000` to `0x100000`, each read off the remote first and equal to it |
+| the committed write | the cache drop, then the 14 blocks erased, written and read back, each erase inside its own block; the whole configuration read back byte for byte identical to the file; the restart sent |
+| on the remote | the original setup back, by the word of the person at the bench |
+
+The journals are beside the file, the dry run's and the commit's. **The whole region is the one found**: the file
+written over `h665_combined_on`, with the region past the file's end left as it was, is `h665_config_region` byte for
+byte, so everything from `0x030000` to the top of the part is what it was before the first write to the unit.
+
+**The adoption record no longer matches the remote.** The lab's `adopted/h665.json` was moved on by the combined
+sync and states that document's region, `h665_combined_on` byte for byte, and this write went around it: its copy
+differs from what the remote holds in the 14 blocks this write changed. The unit is to be adopted again, `adopt-remote.ts --unit h665 --force`, before the
+next write through the door.

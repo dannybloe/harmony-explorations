@@ -708,6 +708,9 @@ const CONTROL: readonly string[] = ['Sony_TV', 'Panasonic_TV', 'Sony_KE-50MR1E']
 test('section 325: a catalogue device composed whole reads back as the compiler\'s device mode',
   slow(needing(skipWithoutIrArchiveSample(), skipUnless(...FIXTURES))), () => {
     proves(33, ['harmony-700'], ['docs/test-notes/harmony-700.md#the-configurations-run-on-it']);
+    // The Harmony 665 ran the Switch's device mode as the catalogue gives it: both screen pages, seven entries each
+    // sending its command, the three keys it binds sending theirs, and five unbound keys sending nothing.
+    proves(33, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-combined-bench-document-26-november-2026']);
     const s = score();
     const control = score();
     const notWhole: string[] = [];

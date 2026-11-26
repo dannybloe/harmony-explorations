@@ -152,12 +152,15 @@ const EXPECTED: Readonly<Record<string, {
     why: "the Harmony 600's drawing and measurements, the same face per a statement made holding both",
   },
   // The 700's face with another model number, per a person's comparison of the two; `h665.ts` takes `H700`
-  // whole, so the counts and their grounds are the 600's again.
+  // whole, so the codes and their grounds are the 600's again. The count is the 665's own as well: its 54 buttons
+  // pressed for their column gave the 600's census, and each code here sits in the column the 665 reported for its
+  // key, `tests/harmony_600_650_700/test_keypad.py`.
   h665: {
     buttons: 54,
     scans: { 133: 36, 323: 4, 333: 1 },
     decided: { 26: 'UpArrow', 27: 'DownArrow', 50: 'DirectionUp', 42: 'DirectionDown', 3: 'Help' },
-    why: "the Harmony 700's drawing, so the 600's, and its measurements, the same face per a person's comparison",
+    why: "the Harmony 700's drawing, so the 600's, the same face per a person's comparison, and a bench census "
+      + 'on the 665 of 14 14 13 13 per column, button for button the 600\'s',
   },
   /**
    * Its own face, `h720.ts`, measured off its product photograph and checked against the picture in Logitech's
@@ -310,7 +313,7 @@ test('every drawn model states its button count and where that number comes from
 });
 
 test('a name identifies one key, and every key has one', () => {
-  proves(43, ['harmony-600', 'harmony-885', 'harmony-touch']);
+  proves(43, ['harmony-600', 'harmony-665', 'harmony-885', 'harmony-touch']);
   for (const [id, model] of drawn) {
     const names = model.keys.map((k) => k.name);
     assert.equal(new Set(names).size, names.length, `${id}: a name is claimed twice`);

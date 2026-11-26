@@ -41,7 +41,10 @@
   "builtAt": "2026-11-25T12:00:00",
   "sha256": "8a05236be0c31e0b16d73e6ac5899ac99dea5ffbed670ee7a2d2449d39183d5f",
   "size": 380222,
-  "onRemote": "no: the Harmony 665 took the test setup, h665-test, and not this. The build carries our record, decision 48"
+  "onRemote": "written to the Harmony 665 through syncDocument and its adoption record, built at the moment of the write, its whole configuration read back identical, and off the cable no activity and no device, docs/test-notes/harmony-665.md. The build carries our record, decision 48; built from the document as the toolkit opens it, as the sync built it, and stamped as the write stamped it, it is the bench file byte for byte",
+  "benchFile": "work/adoption-665/h665-empty.json.built.bin",
+  "stampedAt": "2026-11-26T10:45:48",
+  "synced": true
  },
  {
   "name": "h665-test",

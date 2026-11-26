@@ -448,6 +448,9 @@ test('devices composed several at a time are where Logitech\'s compile of the sa
 test('a whole composed device draws no corner label in a font its pages use for the title, the counter or the bottom bar',
   needing(skipWithoutIrArchiveSample(), skipUnless('h650_panasonic_config')), () => {
     proves(35, ['harmony-650'], ['docs/test-notes/harmony-650.md#bench-runs']);
+    // The Harmony 665 drew the KPN box's device screen as the document states it, eight entries on two pages, and each
+    // corner sent its KPN command in order.
+    proves(35, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-combined-bench-document-26-november-2026']);
     // On the Harmony 650 a font set carries its colour in its glyphs, and the title's font has a label's
     // size: the TX-P42GT30E's 'Direct TVRecord' fitted no white font of that size and was drawn in the
     // green title font, which the remote showed as the label's shadow alone, at the bench

@@ -190,6 +190,9 @@ test('every arch 14 input variable is reached by value or by stepping, and every
 test('an arch 14 activity starts its devices, then sets their inputs in the order they were switched on, before switching any off',
      skipUnless(...ARCH14), () => {
   proves(23, ['harmony-600'], ['docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit']);
+  // The Harmony 665 set the Denon's CBL/SAT in TV kijken and, switched to Film kijken, which keeps the Denon on and
+  // states no input for it, sent the Denon nothing at all.
+  proves(23, ['harmony-665'], ['docs/test-notes/harmony-665.md#the-combined-bench-document-26-november-2026']);
   // Read off the enter list, tag 1 of every activity's handler set, following its calls: each write
   // of a device's Power or Input variable, and of the activity counter, in the order they run. A
   // write behind the silent flag is skipped, since it records a value without running a transition.

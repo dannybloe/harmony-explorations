@@ -519,6 +519,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit"],
   },
   {
+    requirement: 23, models: ["harmony-665"],
+    test: "packages/config/test/compose/inputs.test.ts",
+    title: "an arch 14 activity starts its devices, then sets their inputs in the order they were switched on, before switching any off",
+    bench: ["docs/test-notes/harmony-665.md#the-combined-bench-document-26-november-2026"],
+  },
+  {
     requirement: 23, models: ["harmony-one"],
     test: "packages/config/test/compose/inputs.test.ts",
     title: "on the Harmony One, three devices Logitech compiled, composed again from the catalogue, agree transition for transition but for the connected app",
@@ -609,6 +615,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/bench/test/harmony-one/one-key-choices-runs.test.ts", "docs/test-notes/harmony-one.md#four-keys-chosen-in-a-document"],
   },
   {
+    requirement: 33, models: ["harmony-665"],
+    test: "packages/config/test/families/harmony-600-650-700/devicemode.test.ts",
+    title: "section 325: a catalogue device composed whole reads back as the compiler's device mode",
+    bench: ["docs/test-notes/harmony-665.md#the-combined-bench-document-26-november-2026"],
+  },
+  {
     requirement: 33, models: ["harmony-700"],
     test: "packages/config/test/families/harmony-600-650-700/devicemode.test.ts",
     title: "section 325: a catalogue device composed whole reads back as the compiler's device mode",
@@ -625,6 +637,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/config/test/compose/composecatalogue.test.ts",
     title: "a whole composed device draws no corner label in a font its pages use for the title, the counter or the bottom bar",
     bench: ["docs/test-notes/harmony-650.md#bench-runs"],
+  },
+  {
+    requirement: 35, models: ["harmony-665"],
+    test: "packages/config/test/compose/composecatalogue.test.ts",
+    title: "a whole composed device draws no corner label in a font its pages use for the title, the counter or the bottom bar",
+    bench: ["docs/test-notes/harmony-665.md#the-combined-bench-document-26-november-2026"],
   },
   {
     requirement: 35, models: ["harmony-touch"],
@@ -711,7 +729,7 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-350.md", "packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts"],
   },
   {
-    requirement: 43, models: ["harmony-600", "harmony-885", "harmony-touch"],
+    requirement: 43, models: ["harmony-600", "harmony-665", "harmony-885", "harmony-touch"],
     test: "packages/silhouettes/test/models.test.ts",
     title: "a name identifies one key, and every key has one",
     bench: [],
@@ -733,6 +751,12 @@ export const PROOFS: readonly Proof[] = [
     test: "tests/harmony_600_650_700/test_keypad.py",
     title: "TestTheHarmony600Keypad.test_the_census_matches_the_config_read_off_the_same_unit",
     bench: [],
+  },
+  {
+    requirement: 43, models: ["harmony-665"],
+    test: "tests/harmony_600_650_700/test_keypad.py",
+    title: "TestTheHarmony665Keypad.test_the_census_matches_the_config_read_off_the_same_unit",
+    bench: ["docs/test-notes/harmony-665.md#the-keypad-pressed-26-november-2026"],
   },
   {
     requirement: 46, models: ["harmony-touch"],
@@ -885,6 +909,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-700.md#the-configurations-run-on-it"],
   },
   {
+    requirement: 59, models: ["harmony-665"],
+    test: "packages/remote/test/write/write-config-run.test.ts",
+    title: "a Harmony 665 on its 0.5: the arch 14 drop, each block written and read back, the restart, and a commit on another build refused",
+    bench: ["docs/test-notes/harmony-665.md#its-own-configuration-put-back-26-november-2026"],
+  },
+  {
     requirement: 59, models: ["harmony-885"],
     test: "packages/remote/test/write/write-config-run.test.ts",
     title: "a Harmony 885: the status read before the first erase and before the restart, the drop and the restart its own",
@@ -949,6 +979,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/config/test/recipe/references.test.ts",
     title: "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them",
     bench: ["docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit"],
+  },
+  {
+    requirement: 61, models: ["harmony-665"],
+    test: "packages/config/test/recipe/references.test.ts",
+    title: "the references a remote ran are its bench files byte for byte, stamped as their writes stamped them",
+    bench: ["docs/test-notes/harmony-665.md#the-empty-configuration-26-november-2026"],
   },
   {
     requirement: 61, models: ["harmony-700"],

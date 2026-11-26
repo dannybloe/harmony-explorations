@@ -94,6 +94,19 @@ moves on to what it wrote:
 
 with the document in a folder of its own under the lab's `work/`, as `work/adoption-665/` is.
 
+**Where the unit stands now.** Through the record it took the test setup, the empty configuration and the combined
+bench document; then its own configuration as found was put back around the record, against the region read under the
+combined document, `h665_combined_on`:
+
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --config ../lab/work/adoption-665/h665-asfound-restore.bin --as-is --dump h665_combined_on --commit
+
+So the unit holds its own configuration again, the whole region from `0x030000` equal to `h665_config_region`, and
+**the adoption record `adopted/h665.json` is stale**: it states the combined document's region, which differs from the
+remote in 14 blocks. Adopt the unit again, `adopt-remote.ts --unit h665 --force`, since the script keeps an existing record otherwise, before the next write through the door. Its
+keys were pressed for their column, `watch-columns.ts`, the 600's census button for button; which variable of 0.5
+holds a pressed key is not established, since a remote on the cable runs no keypad handler.
+
 A bench test is a file in `packages/bench/irtests/` run on the infrared monitor, as the `harmony-650` skill's section 3
 gives it, named `665-`. **Take the order of an expectation from the remote, not from another model's prediction**: on
 the 665 an activity's inputs went out before the power off of a device it leaves, and the monitor names neither the

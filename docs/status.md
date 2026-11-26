@@ -190,7 +190,9 @@ Two Harmony 885s are on the bench as well, one of which has taken whole configur
 be written by decision 34 and have only been read. A Harmony 665, on the platform of the 600, 650 and 700 with a
 firmware 0.5 of its own, may be written by decision 56: one block of its own configuration was written back unchanged,
 and then the Harmony 650's test setup, with only the model changed, was synced to it through the function an
-application calls, read back identical and heard on the infrared monitor, `docs/test-notes/harmony-665.md`.
+application calls, read back identical and heard on the infrared monitor; through its adoption record it then took the
+empty configuration and a bench document that left an input alone and stated a device screen, heard as well, and last
+its own configuration as found was put back, `docs/test-notes/harmony-665.md`.
 
 **The Harmony Touch is described from its own reading, thirty five syncs of ours have run on it, thirty three committed, twenty of them changing what it does and one more delivering a set built from a recipe that nobody has heard it play, its first full bench test has run, a device, an activity and favourites with a logo composed by us have each been delivered to it and heard, a Settings of ours has been delivered and seen, an activity and a device of Logitech's have been taken out and the rest heard without them, a whole setup composed by us has run its full bench test, the empty configuration has been delivered, started on and put back, and a configuration built by us from nothing has been delivered, run and put back, the track's finish line, and delivered again from its recipe through the function an application calls.** Its configuration
 is Logitech's documents rather than a file, fetched by the remote through the computer during a sync, and both

@@ -298,6 +298,8 @@ const CONTAINERS = [
   'h650_steps_config', 'one_steps_config',
   // The bench Harmony 665's configuration, its configuration region read twice and its whole flash read twice.
   'h665_asfound_config', 'h665_config_region', 'h665_config_region_2', 'h665_flash', 'h665_flash_2',
+  // The same region read twice while the unit held our combined bench document.
+  'h665_combined_on', 'h665_combined_on_2',
 ];
 
 for (const name of CONTAINERS) {
@@ -415,8 +417,8 @@ test('the vectors carry the fields worth comparing, rather than being nearly emp
   // 223 with the two Harmony 785s' six reads and the Harmony 515's two region reads, 225 with the spare Harmony
   // One's region before a document was synced to it and after.
   // 230 with the Harmony 555's five reads and images, 232 with the two compiles of an activity's start and end steps.
-  // 237 with the Harmony 665's five reads.
-  assert.equal(present.length, 237, 'every vector, which is what `make golden` compares');
+  // 237 with the Harmony 665's five reads, 239 with its region read twice under our combined bench document.
+  assert.equal(present.length, 239, 'every vector, which is what `make golden` compares');
   // 38 since the Harmony 895 landed: its key table reads with the existing reader even though
   // every other arch 10 reader is gated, which is what made section 177's keypad closure possible
   // without any arch 10 progress at all.
@@ -472,8 +474,9 @@ test('the vectors carry the fields worth comparing, rather than being nearly emp
   // document was synced to it and after, both with a key table.
   // 216 with the two compiles of an activity's start and end steps, both with one; the Harmony 555's five have
   // none, arch 9 containers like the Harmony 525's.
-  // 221 with the Harmony 665's five reads, every one with a key table.
-  assert.equal(complete, 221, 'the vectors whose container has a key table at all');
+  // 221 with the Harmony 665's five reads, every one with a key table, 223 with its two region reads under our
+  // combined bench document, both with one.
+  assert.equal(complete, 223, 'the vectors whose container has a key table at all');
 
   // **The number sender field, and why it needs its own guard.** It is an empty array on 30 vectors
   // and null on 8, with eight carrying a record since 30 August 2026, and this comment said 25 and 9
@@ -539,8 +542,9 @@ test('the vectors carry the fields worth comparing, rather than being nearly emp
   // 168 with the spare Harmony One's region before a document was synced to it and after, which declare none.
   // 174 with the Harmony 555's five and the Harmony 650's compile of an activity's start and end steps, which
   // declare none.
-  // 179 with the Harmony 665's five reads, which declare none.
-  assert.equal(senders.filter((one) => Array.isArray(one) && one.length === 0).length, 179);
+  // 179 with the Harmony 665's five reads, which declare none, 181 with its two region reads under our combined
+  // bench document, which declare none either.
+  assert.equal(senders.filter((one) => Array.isArray(one) && one.length === 0).length, 181);
   // **Four since the second compiled sample**, and the reason is the account rather than the request:
   // every configuration compiled from the account that carries favourite channels carries the sender
   // record too, whichever appliances are on it that day. Three of them were made deliberately for base
@@ -635,8 +639,8 @@ test('the list above covers exactly what the Python side writes a vector for', (
   // 223 with the two Harmony 785s' six reads and the Harmony 515's two region reads, 225 with the spare Harmony
   // One's region before a document was synced to it and after.
   // 230 with the Harmony 555's five reads and images, 232 with the two compiles of an activity's start and end steps.
-  // 237 with the Harmony 665's five reads.
-  assert.equal(python.length, 237, 'the golden vectors, which is what `make golden` prints');
+  // 237 with the Harmony 665's five reads, 239 with its region read twice under our combined bench document.
+  assert.equal(python.length, 239, 'the golden vectors, which is what `make golden` prints');
   assert.deepEqual([...CONTAINERS].sort(), python.sort());
 });
 
