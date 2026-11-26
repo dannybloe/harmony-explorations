@@ -55,7 +55,7 @@ test('every firmware build the configuration write accepts is one our record is 
     }
   }
   // The population, so a list emptied or a model dropped cannot pass by checking nothing.
-  assert.deepEqual(held.sort(), ['54 3.4', '59 3.4', '66 2.8', '69 2.8', '71 0.2', '72 0.2', '73 0.2', '74 0.2', '75 0.5']);
+  assert.deepEqual(held.sort(), ['54 3.4', '59 3.4', '66 2.8', '69 2.8', '71 0.2', '72 0.2,0.4', '73 0.2', '74 0.2,0.4', '75 0.5']);
   assert.deepEqual([...new Set(unlisted)], ['Harmony 885']);
 });
 

@@ -149,13 +149,13 @@ test('a model the libraries take no record of is refused, by its profile before 
   const { remote } = aOne();
   await assert.rejects(adoptRemote(remote, profileFor(0xc110)), (error) => reasonOf(error) === 'model-not-built');
   assert.deepEqual(remote.calls, []);
-  // A remote on the 600's architecture that reports the 665's skin, 75, which no record is taken of.
+  // A remote on the 600's architecture that reports the Harmony 555's skin, 48, a model no record is taken of.
   const h600 = profileFor(0xc122);
   const flash = new Uint8Array(NOMINAL_FLASH_SIZE[14]!).fill(0x3c);
   const held = (buildFromRecipe(recipe.create({ name: 'Harmony 600', skin: 71 }), { builtAt: '2026-11-01T08:00:00' }) as { bytes: Uint8Array }).bytes;
   flash.set(held, CONFIG_REGION_BASE[14]!);
-  const as665 = new FakeClassicRemote({ architecture: 14, firmware: 0x02, flash, identity: identityFor(1), skin: 75 });
-  await assert.rejects(adoptRemote(as665, h600), (error) => reasonOf(error) === 'model-not-built');
+  const asUnknown = new FakeClassicRemote({ architecture: 14, firmware: 0x02, flash, identity: identityFor(1), skin: 48 });
+  await assert.rejects(adoptRemote(asUnknown, h600), (error) => reasonOf(error) === 'model-not-built');
   // The control: the same flash reporting the 600's skin is adopted as a Harmony 600.
   const as600 = new FakeClassicRemote({ architecture: 14, firmware: 0x02, flash, identity: identityFor(1), skin: 71 });
   assert.equal((await adoptRemote(as600, h600)).model, 'Harmony 600');

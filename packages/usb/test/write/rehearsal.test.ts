@@ -230,7 +230,7 @@ test('the config writer refuses a commit on a firmware build whose drop and rest
   const script = readFileSync(fileURLToPath(new URL('../../../remote/bin/write-config.ts', import.meta.url)), 'utf8');
   const library = readFileSync(fileURLToPath(new URL('../../../remote/src/writeconfig.ts', import.meta.url)), 'utf8');
   assert.match(library, /'Harmony One': \{ architecture: 12, sequenceReadOn: \['3\.4'\] \}/);
-  assert.match(library, /'Harmony 650': \{ architecture: 14, sequenceReadOn: \['0\.2'\] \}/);
+  assert.match(library, /'Harmony 650': \{ architecture: 14, sequenceReadOn: \['0\.2', '0\.4'\] \}/);
   assert.match(library, /'Harmony 600': \{ architecture: 14, sequenceReadOn: \['0\.2'\] \}/);
   assert.match(library, /'Harmony 700': \{ architecture: 14, sequenceReadOn: \['2\.8'\] \}/);
   assert.match(library, /'Harmony 665': \{ architecture: 14, sequenceReadOn: \['0\.5'\] \}/);
