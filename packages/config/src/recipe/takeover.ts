@@ -44,7 +44,10 @@
  * build of a setup whose document is known, the keys left out a device that is switched on and put on an input and
  * sent no key in three of five activities, and a start says nothing of a device that is left on between activities.
  * An input is given as the value the configuration writes and the numbers of the codes that switch to it, since the
- * configuration states no input's name; the name comes with the device chosen.
+ * configuration states no input's name; the name comes with the device chosen. **An activity no record holds** is
+ * read by its remote's family, `Family.ownActivities`: the Harmony 300's and 350's Watch TV, one list on its key, read
+ * into the devices it switches in order, the inputs it writes and the device whose map it ends in, and what of it was
+ * not read is said with it, `TakeoverActivity.readByFamily`.
  *
  * **What a key and a screen entry run is read as steps**, `TakeoverStep`: each code it sends and each wait of its own
  * between them, so a key or an entry that runs several codes, a sequence a person made, comes with its pauses. A wait
@@ -81,7 +84,7 @@ import { EVENT_MASK, EVENT_PRESS, type Container } from '../container/gspm.ts';
 import { ourRecord, OurRecordError } from '../container/ourrecord.ts';
 import { deviceScreenItems, type DeviceScreenItem } from '../compose/activityroles.ts';
 import { familyOf } from '../families/registry.ts';
-import type { ActivityKeyState } from '../families/family.ts';
+import type { ActivityKeyState, OwnActivity } from '../families/family.ts';
 import { EditError } from '../edit/edit.ts';
 import {
   IR_CLASS_STREAM,
@@ -363,6 +366,31 @@ export interface TakeoverActivity {
    * Decision 52; R3.
    */
   readonly type?: string;
+  /**
+   * **What its remote's family reads of an activity the configuration keeps no record of**, `Family.ownActivities`:
+   * the Harmony 300's and 350's Watch TV, one list on the key printed with its name. Its `type` is the key's, Logitech's
+   * word for its kind, stated and not assumed. `endsIn` is the device whose own map it selects at its end, by its
+   * `TakeoverDevice.index`, which is the map its keys then send from, since such an activity has no map of its own;
+   * absent where that map is no device's. `unread` is what of it was not read, a closed list: `list`, nothing, since its
+   * key runs no list of a shape the family reads; `step`, a step of that list by its place counted from 0, of no shape
+   * the family reads or switching no device the takeover found; `end`, no map selected at its end that is a device's;
+   * `wait`, a device it switches by a toggle keeping a wait of the activity's own after it that is not the device's
+   * own power on delay, `TakeoverDevice.timing`, where a build writes the one delay in both places. Absent on an
+   * activity read off a record.
+   *
+   * @privateRemarks
+   * R83.
+   */
+  readonly readByFamily?: {
+    readonly type: string;
+    readonly endsIn?: number;
+    readonly unread: readonly (
+      | { readonly part: 'list' }
+      | { readonly part: 'step'; readonly step: number }
+      | { readonly part: 'end' }
+      | { readonly part: 'wait'; readonly device: number }
+    )[];
+  };
 }
 
 /**
@@ -827,6 +855,64 @@ export function beginTakeover(c: Container): Takeover {
 
   });
 
+  // An activity its family reads itself, as one of a record is read: its devices by their places among the takeover's,
+  // each input with the codes that reach it. It has no map, no screen and no steps of its own beyond switching its
+  // devices: its keys are the map it ends in, `readByFamily.endsIn`.
+  const ownActivity = (one: OwnActivity, index: number): TakeoverActivity => {
+
+    const unread: NonNullable<TakeoverActivity['readByFamily']>['unread'][number][] = [...one.unread];
+
+    const switchesOn: number[] = [];
+    for (const step of one.switches) {
+      const device = indexOfGroup.get(step.group);
+      if (device === undefined) {
+        unread.push({ part: 'step', step: step.step });
+        continue;
+      }
+      switchesOn.push(device);
+      // The wait the activity keeps after a toggle, against the device's own, which a build writes in both places.
+      const own = timings.get(step.group)?.powerOnDelay;
+      if (step.wait !== undefined && step.wait !== own) unread.push({ part: 'wait', device });
+    }
+
+    const inputs = one.inputs.flatMap((input): TakeoverInput[] => {
+      const device = indexOfGroup.get(input.group);
+      if (device === undefined) return [];
+      return [{
+        device,
+        value: input.value,
+        of: (records?.[input.variable]?.second ?? input.value) + 1,
+        numbers: switchNumbers(c, input.variable, input.value),
+      }];
+    });
+
+    const endsIn = one.endsIn === undefined ? undefined : indexOfGroup.get(one.endsIn);
+    if (one.endsIn !== undefined && endsIn === undefined) unread.push({ part: 'end' });
+
+    return {
+      index,
+      name: one.name,
+      devices: [...new Set([...switchesOn, ...inputs.map((input) => input.device)])],
+      switchesOn,
+      switchesOff: [],
+      inputs,
+      sends: [],
+      keys: [],
+      screen: 'none',
+      start: 'not-read',
+      end: 'not-read',
+      readByFamily: {
+        type: one.type,
+        ...(endsIn === undefined ? {} : { endsIn }),
+        unread,
+      },
+    };
+
+  };
+
+  // The activities its family reads itself, where the configuration keeps no record of one, after those of records.
+  for (const one of family?.ownActivities?.(c) ?? []) made.push(ownActivity(one, made.length));
+
   const open: TakeoverOpen[] = [
     ...found.map((one) => ({ need: 'choose-device', device: one.index }) as const),
     ...found
@@ -893,17 +979,18 @@ function withRecordOffer(c: Container, takeover: Takeover): Takeover {
   // Each entry is taken once, so two devices of one name take the record's two entries in order. The name itself is
   // looked for first, so a name a person wrote ending in two dots is never taken for a cut of another entry's; then a
   // name the drawn one is a cut of, the first in the record's order, so two names cut to the same start take the
-  // record's entries in the order it lists them.
+  // record's entries in the order it lists them. A name the remote never shows, `unshown`, takes the next entry left.
   const pick = <T extends { readonly name: string }>(entries: readonly T[]) => {
 
     const left = [...entries];
 
-    return (name: string | undefined): T | undefined => {
+    return (name: string | undefined, unshown = false): T | undefined => {
 
       if (name === undefined) return undefined;
 
       let at = left.findIndex((one) => one.name === name);
       if (at < 0) at = left.findIndex((one) => isCutOf(name, one.name));
+      if (at < 0 && unshown) at = 0;
 
       return at < 0 ? undefined : left.splice(at, 1)[0];
 
@@ -936,10 +1023,12 @@ function withRecordOffer(c: Container, takeover: Takeover): Takeover {
 
   });
 
-  // The record's name, whole where the remote draws it cut short, and its type.
+  // The record's name, whole where the remote draws it cut short, and its type. An activity its family reads itself is
+  // named by the words printed on its key, a remote with no screen drawing no name, so it takes the record's next
+  // entry, the one activity of a Harmony 300's or 350's.
   const activities = takeover.activities.map((activity): TakeoverActivity => {
 
-    const entry = activityOf(activity.name);
+    const entry = activityOf(activity.name, activity.readByFamily !== undefined);
 
     return entry === undefined ? activity : {
       ...activity,

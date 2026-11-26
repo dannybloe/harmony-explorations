@@ -10,15 +10,17 @@
  * sync does, so it holds what the remote will be given, whatever moment the sync stamps.
  *
  * **What this holds.** Every step is walked on both files with the family's model of the remote, `filemodel.ts`, and
- * the two are compared by each code's bytes. The device keys, the keys in each device's mode, the power keys and the
- * four favourites send the same; three steps do not, and are in the run to show it:
+ * the two are compared by each code's bytes. The device keys, the keys in each device's mode, the power keys, the
+ * four favourites and Watch TV, twice, send the same; one step does not, and is in the run to show it: a device key
+ * held past the hold time. Logitech's compile for a 300 selects the device as the key goes down, ours on its release,
+ * as a build for a 350 does, and a held key ends in a held event and no release,
+ * `reference/architectures/harmony-300-350/memory.md` "A device key and its long press", which nothing binds here,
+ * so the remote stays on the device before.
  *
- * * a device key held past the hold time: Logitech's compile for a 300 selects the device as the key goes down, ours
- *   on its release, as a build for a 350 does, and a held key ends in a held event and no release,
- *   `reference/architectures/harmony-300-350/memory.md` "A device key and its long press", which nothing binds here,
- *   so the remote stays on the device before;
- * * Watch TV, twice: Logitech's compile sends two power toggles and selects the KPN box's mode, and the takeover reads
- *   no activity off this configuration, so the document holds none and the build binds nothing to the key.
+ * **Watch TV** is read off the list its key runs, `readWatchTv`, and the document states it: the KPN box and the
+ * Panasonic TV, each switched by its one toggle, the KPN first as the compile does, and the KPN's map at the end. Both
+ * files' lists are read back by the same reader, so the order the devices are switched in, the wait the activity
+ * keeps after each and the map it ends in are compared too, beside the codes the model hears.
  *
  * Every code our build sends is a code Logitech's compile stores with the same bytes, so each expectation is named
  * from the compile, which `BENCH_CONFIGS` lists: by its catalogue command where the catalogue gives that name to one
@@ -35,6 +37,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { buildFromRecipe, devices, irGroups, parse, type Container } from '@freeharmony-sdk/config/node';
+import { readWatchTv } from '@freeharmony-sdk/config/build';
 import { irBlockWords, irHeaderPointers, taggedList } from '@freeharmony-sdk/config/internal';
 import {
   IR_ARCHIVE_SAMPLE,
@@ -98,7 +101,7 @@ const STEPS: readonly (readonly Action[])[] = [
 ];
 
 /** The steps where ours is meant to differ from Logitech's compile, by their place in `STEPS`. */
-const DIFFERING_STEPS: readonly number[] = [8, 9, 10];
+const DIFFERING_STEPS: readonly number[] = [8];
 
 function definition(): TestDefinition {
 
@@ -188,7 +191,7 @@ test('the build binds firmware event 0xFF to the list event 0x30 runs, which a H
 
   });
 
-test('the build sends what Logitech\'s compile sends, by the bytes, but for a long press on a device key and Watch TV',
+test('the build sends what Logitech\'s compile sends, by the bytes, Watch TV included, but for a long press on a device key',
   needing(skipWithoutLab()), () => {
 
     const mine = ours();
@@ -200,31 +203,55 @@ test('the build sends what Logitech\'s compile sends, by the bytes, but for a lo
       assert.deepEqual(a[at], b[at], `step ${at + 2}`);
     });
 
-    // What each side sends in the three steps that differ, by device and the name the file's own order gives it.
+    // What each side sends in the step that differs, by device and the name the file's own order gives it.
     const named = (c: Container): string[][] => {
       const names = new Map(devices(c).map((one) => [one.group, one.name]));
       const sends = derived(c);
       return DIFFERING_STEPS.map((at) => sends[at]!.map((one) => `${names.get(one.group)} ${one.code}`));
     };
 
-    // Logitech's: the TV selected as its key went down, so its Info and Play; Watch TV the KPN's power and the TV's
-    // toggle, then the KPN's Channel Up and Play in the mode Watch TV selected; and the two toggles again.
-    assert.deepEqual(named(theirs), [
-      ['Panasonic_TV 47', 'Panasonic_TV 30'],
+    // Logitech's: the TV selected as its key went down, so its Info and Play. Ours: the held TV key selects nothing,
+    // so the DVD's Play, which is the code Logitech's compile sends for it.
+    assert.deepEqual(named(theirs), [['Panasonic_TV 47', 'Panasonic_TV 30']]);
+    assert.deepEqual(named(mine), [['Panasonic_DVD 17']]);
+    assert.deepEqual(read(mine)[8], [b[2]![1]]);
+
+    // Watch TV, the codes the model hears: the KPN's toggle and the TV's, then the KPN's Channel Up and Play in the
+    // KPN's map it ends in; and pressed again the two toggles once more, by the bytes on both sides.
+    const names = new Map(devices(theirs).map((one) => [one.group, one.name]));
+    assert.deepEqual(derived(theirs).slice(9).map((sends) => sends.map((one) => `${names.get(one.group)} ${one.code}`)), [
       ['KPN 29', 'Panasonic_TV 5', 'KPN 35', 'KPN 31'],
       ['KPN 29', 'Panasonic_TV 5'],
     ]);
+    assert.deepEqual(a.slice(9), b.slice(9));
 
-    // Ours: the held TV key selects nothing, so the DVD's Play; Watch TV sends nothing and selects nothing, so the
-    // DVD's map, which binds no Channel Up, and its Play; and Watch TV nothing again.
-    assert.deepEqual(named(mine), [
-      ['Panasonic_DVD 17'],
-      ['Panasonic_DVD 17'],
-      [],
-    ]);
+  });
 
-    // And the DVD's Play is the code Logitech's compile sends for it.
-    assert.deepEqual(read(mine)[8], [b[2]![1]]);
+test('Watch TV switches the same devices in the same order with the same waits after them and ends in the same map, read back off both files',
+  needing(skipWithoutLab()), () => {
+
+    // Each file's Watch TV as the family reads it, its devices by name, so the two files' groups need not agree.
+    const watchTv = (c: Container) => {
+      const names = new Map(devices(c).map((one) => [one.group, one.name]));
+      return readWatchTv(c).map((one) => ({
+        switches: one.switches.map((step) => [names.get(step.group), step.wait]),
+        inputs: one.inputs.map((input) => [names.get(input.group), input.value]),
+        endsIn: names.get(one.endsIn!),
+        unread: one.unread,
+      }));
+    };
+
+    const theirs = watchTv(parse(require_(COMPILE)));
+
+    // Both by a toggle and a wait of the activity's own, 1.5 s after the KPN's and 5 s after the TV's; no input; the
+    // KPN's map at the end.
+    assert.deepEqual(theirs, [{
+      switches: [['KPN', 15], ['Panasonic_TV', 50]],
+      inputs: [],
+      endsIn: 'KPN',
+      unread: [],
+    }]);
+    assert.deepEqual(watchTv(ours()), theirs);
 
   });
 
@@ -278,6 +305,6 @@ test('every expectation in the bench test is what the monitor will name the code
       .map(expectation));
 
     assert.deepEqual(definition().steps.slice(1).map((step) => step.expect ?? []), expected);
-    assert.equal(expected.flat().length, 18);
+    assert.equal(expected.flat().length, 23);
 
   });

@@ -35,7 +35,9 @@
  * compile shows a write of another value; the composer writes the place, which on the test setup is 0 as well. A device whose every input sets
  * catalogue states and sends nothing itself, the LG OLED of the test setup, gets a variable of one value and no
  * transitions, and the activity writes 0 to it: **nothing is sent for that input**, which is what Logitech's compile
- * does. Every other shape is refused, since no compile shows it.
+ * does; so does a device with one input reached by sending nothing, the television of the factory Harmony 350's
+ * compile. A device kept on the codes a remote stored holds an input's copy as its code, a record with no held block,
+ * which is carried as it stands rather than copied again. Every other shape is refused, since no compile shows it.
  *
  * **Replacing what is there.** Every compile of the family holds an activity, the factory's included, so the
  * composer replaces one: Watch TV's binding is pointed at the new list in place, the flag is reused, and the old
@@ -60,18 +62,20 @@ import type { BuildRefusal, Recipe } from '../../recipe/recipe.ts';
 import { type Container, type Instruction, parse } from '../../container/gspm.ts';
 import { commandIndex, encodeStateRecord, FROM_ANY, inputPlan, type PlannedVariable } from '../../compose/inputs.ts';
 import {
-  DEVICE_QUANTITY, DEVICE_QUANTITY_DEFAULT, deviceVariables, devices, INPUT_PROPERTY, POWER_PROPERTY, stateVariables,
+  DEVICE_QUANTITY, DEVICE_QUANTITY_DEFAULT, deviceVariables, devices, infraredCodesPerList, INPUT_PROPERTY, POWER_PROPERTY,
+  SELECT_BINDING_SET, SELECT_BINDING_SET_MASK, stateVariables,
 } from '../../inventory/inventory.ts';
 import { metadataArchive } from '../../container/metadata.ts';
 import { ACTION_LIST_INDEX_OPCODE, stateRecords, taggedListExtent } from '../../container/sections.ts';
 import { appendActionLists, appendNarrowStateVariable, ComposeError, nameOfLabel, restamped } from '../../shared/core.ts';
 import { irGroups } from '../../infrared/ir.ts';
-import { appendCopyRecord, oneBlockCopy } from '../../compose/sequence.ts';
+import { appendCopyRecord, copyIndex, oneBlockCopy, recordAsCopy } from '../../compose/sequence.ts';
 import { composeIrGroup } from '../../shared/infrared.ts';
 import {
   type ActivityStepWrite, activityList, type Body, bodyOf, type ConditionArm, conditionList, flipList, gateList,
-  sendList, writesList,
+  type ListKind, NO_SCREEN_LIST_KINDS, sendList, writesList,
 } from './lists.ts';
+import type { OwnActivity, OwnActivityUnread } from '../family.ts';
 import {
   arraysStart, assertNoVariablesOutsideLists, highestEnd, keyMaps, listExtents, mapOfGroup, PRESS, withMapEntries,
 } from './devices.ts';
@@ -171,6 +175,15 @@ function inputOf(c: Container, archive: CatalogueSource, device: NoScreenActivit
     ...(device.timing === undefined ? {} : { stated: { timing: device.timing } }),
   });
   const input = planned.plan?.input;
+  // One input reached by sending nothing: the plan keeps no variable for it, where Logitech's compile gives a device
+  // the activity puts on it one value and no transitions, as it gives a device whose inputs set states alone, and
+  // writes 0 to it. Measured on a television of the factory Harmony 350's compile, `h350_config`.
+  const listed = planned.driving.inputs?.list ?? [];
+  const reachedByNothing = listed.length === 1
+    && listed[0]!.name === device.input
+    && (listed[0]!.commands ?? []).length === 0
+    && planned.driving.inputs?.next === undefined;
+  if (input === undefined && reachedByNothing) return { kind: 'states' };
   if (input === undefined) throw new ComposeError(`${device.manufacturer} ${device.model} has no input to choose`);
   const value = input.values.indexOf(device.input!);
   if (value < 0) throw new ComposeError(`${device.manufacturer} ${device.model} has no input called ${device.input}; it has ${input.values.join(', ')}`);
@@ -344,9 +357,17 @@ export function composeNoScreenActivity(c: Container, archive: CatalogueSource, 
     for (const command of commands) {
       const scratch = parse(composeIrGroup(current, [command]).bytes);
       const own = irGroups(scratch)![one.group]!.addresses;
-      const found = oneBlockCopy(scratch, [...own, ...irGroups(scratch)!.at(-1)!.addresses], own.length);
+      const composed = irGroups(scratch)!.at(-1)!.addresses;
+      let found = oneBlockCopy(scratch, [...own, ...composed], own.length);
+      // A command whose record has no held block is a copy already: the code a device kept on the codes the remote
+      // stored holds for an input, since the compile it came from sent the input as a copy. It is the group's where
+      // the group holds it, and appended as it stands otherwise, so it sends what the remote sent.
+      if ('code' in found && found.code >= own.length) {
+        const copy = recordAsCopy(scratch, composed[found.code - own.length]!);
+        const held = copyIndex(scratch, own, copy);
+        found = held >= 0 ? { code: held } : { copy };
+      }
       if ('code' in found) {
-        if (found.code >= own.length) throw new ComposeError(`${one.device.name}'s input command has no held block, so it would be its own copy, which no compile here shows`);
         codes.push(found.code);
         continue;
       }
@@ -453,4 +474,159 @@ export function composeNoScreenActivity(c: Container, archive: CatalogueSource, 
     listsAdded: bodies.length,
     recordsAdded,
   };
+}
+
+/** The activity's name, the words printed on its key, and its kind in Logitech's word. */
+const WATCH_TV_NAME = 'Watch TV';
+const WATCH_TV_TYPE = 'WatchTV';
+
+/** One of the family's list readers by its name, `NO_SCREEN_LIST_KINDS`, which the writers of the activity's lists sit beside. */
+function readerOf(name: string): ListKind {
+
+  const kind = NO_SCREEN_LIST_KINDS.find((one) => one.name === name);
+  if (kind === undefined) throw new Error(`no list kind called ${name}`);
+
+  return kind;
+
+}
+
+/**
+ * **Watch TV read off a configuration**, `Family.ownActivities`: the list its press runs in entry 0, read back step by
+ * step into what the composer above writes, so that a takeover can state it in a document. Empty where nothing is bound
+ * to the key, and one activity otherwise, with whatever of it was not read said, `OwnActivityUnread`.
+ *
+ * **What it reads**, each step of the list as `composeNoScreenActivity` writes it and as Logitech's compiles hold it,
+ * `reference/architectures/harmony-300-350/memory.md` "The activity":
+ *
+ * * **a toggle**, a call of a list sending one code and then one `0x7C` on that code's device: the device switched by
+ *   its one power code, and the activity's own wait after it;
+ * * **a flip of a power variable**, the register loaded with 0 and a call of the two armed compare: the device whose
+ *   variable it is, switched through its own lists;
+ * * **the flag's flip**, the same shape on `ActivityPowerState_2`, which switches no device;
+ * * **the input gate**, the register loaded with 1 and a call of the one armed compare of the flag, whose arm is
+ *   nothing, one input write or a list of them: each write the device whose input variable it is, and the value;
+ * * **the map selected at the end**, the device whose key selects that map, `mapOfGroup`.
+ *
+ * **An older generation of Logitech's compiler** writes a toggle's list as the send and its quantity with no cancel,
+ * and no flag and no gate, `h300_config`: read the same way, since a toggle is read by the code its list sends and not
+ * by the list's shape. A step of any other shape, or one naming a variable that is no device's, is `step`; a list
+ * ending in no select, or a select of a map no device key selects, is `end`; a key bound to no list is `list`.
+ */
+export function readWatchTv(c: Container): OwnActivity[] {
+
+  const bound = keyMaps(c)[0]?.entries.find((one) => one.tag === (PRESS | WATCH_TV_SCAN));
+  if (bound === undefined) return [];
+
+  const none = {
+    name: WATCH_TV_NAME,
+    type: WATCH_TV_TYPE,
+    switches: [],
+    inputs: [],
+  };
+
+  const lists = c.actionLists() ?? [];
+  const main = bound.opcode === ACTION_LIST_INDEX_OPCODE ? lists[bound.operand] : undefined;
+  if (main === undefined) return [{ ...none, unread: [{ part: 'list' }] }];
+
+  // A device's variables by what each tracks, and a device's group by its label.
+  const groupOfLabel = new Map(devices(c).flatMap((one) => (one.name === undefined || one.group === undefined
+    ? []
+    : [[one.name, one.group] as const])));
+  const groupOfVariable = (variable: number, property: string): number | undefined => {
+    const found = deviceVariables(c).find((one) => one.index === variable && one.property === property);
+    return found === undefined ? undefined : groupOfLabel.get(found.device);
+  };
+  const flag = stateVariables(c).find((one) => one.name === ACTIVITY_FLAG)?.index;
+  const codesOf = infraredCodesPerList(c);
+
+  const [gate, flip, condition, writes] = ['gate lists', 'flip lists', 'condition lists', 'input write lists'].map(readerOf);
+  const read = (kind: ListKind, list: number): number[] | undefined => {
+    const body = lists[list];
+    return body === undefined ? undefined : kind.read(body);
+  };
+
+  const switches: { group: number; step: number; wait?: number }[] = [];
+  const inputs: { group: number; variable: number; value: number }[] = [];
+  const unread: OwnActivityUnread[] = [];
+
+  // The end: the last instruction selecting a map, and the device whose key selects it.
+  const last = main.at(-1);
+  const selects = last?.opcode === SELECT_BINDING_SET && (last.operand & SELECT_BINDING_SET_MASK) === SELECT_BINDING_SET_MASK;
+  const steps = selects ? main.slice(0, -1) : main;
+  let endsIn: number | undefined;
+  if (selects) {
+    endsIn = [...groupOfLabel.values()].find((group) => {
+      try {
+        return mapOfGroup(c, group) === (last!.operand & 0xff);
+      } catch (error) {
+        if (error instanceof ComposeError) return false;
+        throw error;
+      }
+    });
+  }
+  if (endsIn === undefined) unread.push({ part: 'end' });
+
+  for (let step = 0; step < steps.length; step += 1) {
+
+    const one = steps[step]!;
+    const next = steps[step + 1];
+
+    if (one.opcode !== ACTION_LIST_INDEX_OPCODE) {
+      unread.push({ part: 'step', step });
+      continue;
+    }
+
+    // A toggle: one code sent, then the activity's own wait on that code's device.
+    if (next?.opcode === DEVICE_QUANTITY) {
+      const sent = codesOf.get(one.operand) ?? [];
+      const group = next.operand >> 8;
+      if (sent.length === 1 && sent[0]!.group === group) {
+        switches.push({ group, step, wait: next.operand & 0xff });
+      } else {
+        unread.push({ part: 'step', step });
+      }
+      step += 1;
+      continue;
+    }
+
+    // A gate: the register loaded, then a flip of a variable or the activity's condition.
+    const [value, called] = read(gate!, one.operand) ?? [];
+    if (value === 0 && called !== undefined) {
+      const [variable] = read(flip!, called) ?? [];
+      const group = variable === undefined ? undefined : groupOfVariable(variable, POWER_PROPERTY);
+      if (group !== undefined) switches.push({ group, step });
+      else if (variable === undefined || variable !== flag) unread.push({ part: 'step', step });
+      continue;
+    }
+
+    if (value === 1 && called !== undefined) {
+      const [tested, kind, a, b] = read(condition!, called) ?? [];
+      const written = kind === 0 ? [] : kind === 1 ? [a!, b!] : kind === 2 ? read(writes!, a!) : undefined;
+      if (tested !== flag || written === undefined) {
+        unread.push({ part: 'step', step });
+        continue;
+      }
+      for (let k = 0; k < written.length; k += 2) {
+        const group = groupOfVariable(written[k]!, INPUT_PROPERTY);
+        if (group === undefined) unread.push({ part: 'step', step });
+        else inputs.push({ group, variable: written[k]!, value: written[k + 1]! });
+      }
+      continue;
+    }
+
+    unread.push({ part: 'step', step });
+
+  }
+
+  // A step with two writes that name no device is one step not read, said once.
+  const said = new Set<string>();
+
+  return [{
+    ...none,
+    switches,
+    inputs,
+    ...(endsIn === undefined ? {} : { endsIn }),
+    unread: unread.filter((one) => !said.has(JSON.stringify(one)) && said.add(JSON.stringify(one)) !== undefined),
+  }];
+
 }

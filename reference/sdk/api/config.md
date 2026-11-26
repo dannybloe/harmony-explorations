@@ -4521,6 +4521,28 @@ interface TakeoverActivity {
    * carries no record this build reads, or the record names no activity of this name.
    */
   readonly type?: string;
+  /**
+   * **What its remote's family reads of an activity the configuration keeps no record of**, `Family.ownActivities`:
+   * the Harmony 300's and 350's Watch TV, one list on the key printed with its name. Its `type` is the key's, Logitech's
+   * word for its kind, stated and not assumed. `endsIn` is the device whose own map it selects at its end, by its
+   * `TakeoverDevice.index`, which is the map its keys then send from, since such an activity has no map of its own;
+   * absent where that map is no device's. `unread` is what of it was not read, a closed list: `list`, nothing, since its
+   * key runs no list of a shape the family reads; `step`, a step of that list by its place counted from 0, of no shape
+   * the family reads or switching no device the takeover found; `end`, no map selected at its end that is a device's;
+   * `wait`, a device it switches by a toggle keeping a wait of the activity's own after it that is not the device's
+   * own power on delay, `TakeoverDevice.timing`, where a build writes the one delay in both places. Absent on an
+   * activity read off a record.
+   */
+  readonly readByFamily?: {
+    readonly type: string;
+    readonly endsIn?: number;
+    readonly unread: readonly (
+      | { readonly part: 'list' }
+      | { readonly part: 'step'; readonly step: number }
+      | { readonly part: 'end' }
+      | { readonly part: 'wait'; readonly device: number }
+    )[];
+  };
 }
 ```
 
@@ -4761,6 +4783,10 @@ type TakeoverLeft =
   | { readonly left: 'code-not-kept'; readonly device: number; readonly code: number }
   | { readonly left: 'activity-device-left-out'; readonly activity: number; readonly device: number }
   | { readonly left: 'activity-left-out'; readonly activity: number }
+  | { readonly left: 'activity-not-read'; readonly activity: number }
+  | { readonly left: 'activity-step-not-read'; readonly activity: number; readonly step: number }
+  | { readonly left: 'activity-end-not-read'; readonly activity: number }
+  | { readonly left: 'activity-wait-not-stated'; readonly activity: number; readonly device: number }
   | { readonly left: 'activity-keys-left-out'; readonly activity: number; readonly device: number }
   | { readonly left: 'key-left-out'; readonly activity: number; readonly scan: number; readonly key?: string }
   | { readonly left: 'keys-not-compared'; readonly activity: number }
@@ -4790,6 +4816,15 @@ One thing a takeover did not carry into the document, or carried on an assumptio
   send and that could not be kept as the remote had it, [`TakeoverCode.kept`](#takeovercode), so the document's device lacks it;
 * `activity-device-left-out`: the activity uses a device that was left out, and the document's activity does not;
 * `activity-left-out`: no name was read for the activity and none given, so the document does not hold it;
+* `activity-not-read`: the activity is one its remote's family reads itself and none of it was read,
+  [`TakeoverActivity.readByFamily`](#takeoveractivity), so the document does not hold it;
+* `activity-step-not-read`: a step of such an activity's list, by its place counted from 0, that was not read, so
+  what it does is not in the document's activity;
+* `activity-end-not-read`: the map such an activity selects at its end was not read as a device's, so no device is
+  given the part that map would give it, and a build ends the activity where the roles stated say;
+* `activity-wait-not-stated`: such an activity switches the device by a toggle and keeps a wait of its own after
+  it other than the device's power on delay; the document states the device's own, which a build writes in both
+  places;
 * `activity-keys-left-out`: a key of the activity sends a command of a device the activity neither switches on
   nor puts on an input and that plays no part in it, a key a person chose, and the document's activity does not
   hold that device or that key;

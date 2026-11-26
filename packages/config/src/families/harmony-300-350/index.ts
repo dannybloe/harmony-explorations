@@ -40,6 +40,7 @@ import { placeOfGroup } from './setup.ts';
 import { deviceModeScans, deviceOwnKeys } from './devices.ts';
 import { deviceFavourites } from './favourites.ts';
 import { NO_SCREEN_RECIPE_KEYS } from './recipekeys.ts';
+import { readWatchTv } from './activity.ts';
 
 /** The models this family serves, as a person names them, for a refusal. */
 const NAME = 'the Harmony 300 and 350';
@@ -111,6 +112,10 @@ export const NO_SCREEN_FAMILY: Family = {
   drawsName: refuses(NO_SCREEN),
   // No `activityScreenItems`: these remotes show an activity no screen, so there is none to read back and none to
   // refuse, which is what leaving the member out says, `Family.activityScreenItems`.
+  // Watch TV, which no record holds, read off the list its key runs.
+  ownActivities: readWatchTv,
+  // Watch TV switches its devices in the metadata archive's order, which a build writes in the document's.
+  switchesInDeviceOrder: true,
   // A device's key, read off its infrared group.
   deviceKeyOf: placeOfGroup,
   // A device's own map, the one its key selects, which is its device mode, and the keys a build binds in it by itself.
@@ -137,7 +142,7 @@ export const NO_SCREEN_FAMILY: Family = {
 
 export {
   ACTIVITY_FLAG, type ActivityPowerStep, composeNoScreenActivity, type ComposedNoScreenActivity, type NoScreenActivityDevice,
-  type NoScreenActivityRequest, WATCH_TV_SCAN,
+  type NoScreenActivityRequest, readWatchTv, WATCH_TV_SCAN,
 } from './activity.ts';
 export { composeNoScreenDevice, type ComposedNoScreenDevice, inCompilerOrder, mapOfGroup, type NoScreenDeviceRequest } from './devices.ts';
 export {

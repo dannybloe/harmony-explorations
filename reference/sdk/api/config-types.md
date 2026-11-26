@@ -1470,6 +1470,15 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsStatedInputs?: true;
   /**
+   * **Whether the family's build switches an activity's devices in the order the document lists its devices**, rather
+   * than in the order the activity lists them: the Harmony 300 and 350's, whose activity composer switches them in the
+   * order of the metadata archive, `composeNoScreenActivity`, which a build from a document writes in the document's
+   * device order. A takeover of such a model lists the devices an activity switches in the order it switched them,
+   * `finishTakeover`, so a build switches them as the remote did. Absent where the activity's own order is the one
+   * built.
+   */
+  readonly switchesInDeviceOrder?: true;
+  /**
    * **Which of a device's delays and repeat counts the family's build writes where a person states them**, version 2's
    * `RecipeDevice.timing`, by the catalogue's member name, each with how far it may go, `TimingRange`. A member stated
    * stands over the catalogue's wherever the shared composer of a catalogue device reads the catalogue's, through
@@ -1560,6 +1569,13 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * activity no screen**, the Harmony 300 and 350's; the Harmony 880 and 885's refuses, not read yet.
    */
   activityScreenItems?(c: Container): ReadonlyMap<number, readonly DeviceScreenItem[]>;
+  /**
+   * **The activities a family reads itself, where its configurations keep no record of one**, which the inventory's
+   * reader, `activities`, finds none of: the Harmony 300 and 350's Watch TV, one list bound to the key's press,
+   * `readWatchTv`. Empty where the configuration binds no such activity. **Absent on a family whose activities are
+   * records**, which the inventory reads.
+   */
+  ownActivities?(c: Container): readonly OwnActivity[];
   /**
    * **The device key a device of the configuration is on**, by the device's infrared group, on a family whose remotes
    * have a key per device and no screen, the Harmony 300 and 350's: the key's place and press as a document states
@@ -1764,7 +1780,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
 }
 ```
 
-Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](#recipesendingvalue), [`TimingBuilt`](#timingbuilt), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`ComposeRow`](#composerow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
+Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](#recipesendingvalue), [`TimingBuilt`](#timingbuilt), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`OwnActivity`](#ownactivity-type), [`ComposeRow`](#composerow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
 
 ### `FamilyFonts`
 
@@ -2354,6 +2370,33 @@ documents name it, so the composer can find each and refuse what it cannot.
 
 Uses [`ActivityTypeName`](#activitytypename), [`ACTIVITY_START_SCREENS`](#activity_start_screens), [`OwnActivityDevice`](#ownactivitydevice), [`OwnActivityStep`](#ownactivitystep), [`TouchButtonKey`](#touchbuttonkey), [`OwnActivityKey`](#ownactivitykey), [`OwnActivityEntry`](#ownactivityentry), [`OwnButton`](#ownbutton), [`OwnSequence`](#ownsequence).
 
+### `OwnActivity` (type)
+
+```ts
+interface OwnActivity {
+  /** Its name, the words printed on the key that starts it, `Watch TV`. */
+  readonly name: string;
+  /** Its kind in Logitech's word, `WatchTV`, which the key states and nothing has to assume. */
+  readonly type: string;
+  /**
+   * The devices it switches, in the order it switches them: each by its group, the step that switches it, and the wait
+   * the activity keeps of its own after it, in tenths of a second, where it keeps one.
+   */
+  readonly switches: readonly { readonly group: number; readonly step: number; readonly wait?: number }[];
+  /** Each input it writes on the way on: the device's group, its input variable and the value written. */
+  readonly inputs: readonly { readonly group: number; readonly variable: number; readonly value: number }[];
+  /** The device whose map it selects at its end, by group; undefined where that map is no device's. */
+  readonly endsIn?: number;
+  /** What of it was not read, `OwnActivityUnread`; empty where all of it was. */
+  readonly unread: readonly OwnActivityUnread[];
+}
+```
+
+**One activity a family reads itself**, [`Family.ownActivities`](#family), its devices by their infrared groups and each part by
+its place among the steps of the list the activity's key runs, counted from 0.
+
+Uses [`OwnActivityUnread`](#ownactivityunread).
+
 ### `OwnActivityCommand`
 
 ```ts
@@ -2421,6 +2464,19 @@ The engine sorts the steps by it, `orderTableItems`, so only the order matters, 
 them in a way of its own, Switch Box's start from 4, which a description may keep.
 
 Uses [`OwnActivityCommand`](#ownactivitycommand).
+
+### `OwnActivityUnread`
+
+```ts
+type OwnActivityUnread =
+  | { readonly part: 'list' }
+  | { readonly part: 'step'; readonly step: number }
+  | { readonly part: 'end' };
+```
+
+What of an activity a family reads itself was not read, a closed list: `list`, its key runs nothing of a shape the
+family reads, so none of it is; `step`, one step of its list, by its place, that is no step of a shape the family
+reads or names no device; `end`, it selects no map at its end, or one that is no device's.
 
 ### `OwnButton`
 

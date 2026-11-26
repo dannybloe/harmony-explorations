@@ -35,6 +35,11 @@
  *   device on the key it was on, and each code its own map sends named by the command the family's map lays on that
  *   key, so a build lays it there again; 102 of 110 keys send the same, the other eight of three kinds a document
  *   cannot state on that family, and without the names the build has no command for the power key and refuses.
+ * * **Watch TV, the Harmony 300's and 350's one activity, which no record holds, is read off the list its key runs and
+ *   stated**, on Logitech's five compiles for the two models: built and taken over again it switches the same devices in
+ *   the same order with the same waits, puts them on the same inputs and ends in the same map, where without the
+ *   family's reader the document holds no activity, and without the document listing the devices in the order Watch
+ *   TV switches them a build switches them otherwise on three of the five.
  * * **A device kept on its own codes is moved between its inputs as the remote moved it**, on the same compile: its
  *   inputs and the states their moves set, so every start puts its devices on the same inputs, where without them none
  *   of the three does.
@@ -56,7 +61,8 @@
  * Harmony 300 and 350's codes no key binds: that family stores a code only where a key binds it, so a build holds those
  * its maps send and no other.
  *
- * **Which models**: the Harmony One, 600, 650 and 700 built and read; the Harmony Touch built.
+ * **Which models**: the Harmony One, 600, 650 and 700, and the Harmony 300 and 350, built and read; the Harmony Touch
+ * built.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -70,6 +76,7 @@ import {
   recipe, type CarriedDevice, type Recipe, type RecipeModel,
 } from '../../src/node.ts';
 import { learnedRawOf } from '../../src/families/harmony-touch/archivedevice.ts';
+import { readWatchTv } from '../../src/families/harmony-300-350/activity.ts';
 import { irGroups } from '../../src/infrared/ir.ts';
 import { EVENT_PRESS } from '../../src/container/gspm.ts';
 import type { Family } from '../../src/families/family.ts';
@@ -143,6 +150,8 @@ function keptAndBuilt(image: string, model: RecipeModel, before: Before = {}) {
     finished,
     listed,
     document,
+    original,
+    rebuilt,
     before: behaviourOf(takeover, before, kept),
     after: behaviourOf(again, {}, kept),
     // Device mode by the number each code spells, since a power command on a device page of ours sends the power step's
@@ -444,16 +453,18 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on
   ]);
   const groups = irGroups(parse(payloadOf(require_('h350_programmed_config')))) ?? [];
   assert.deepEqual(finished.devices.map((one) => one.kept), [0, 1, 2].map((group) => groups[group]?.addresses.length));
-  assert.deepEqual(document.devices.map((one) => one.key), [
-    { place: 0, press: 'short' }, { place: 1, press: 'short' }, { place: 2, press: 'short' },
+  // The document lists the box before the television, the order Watch TV switches them in, so a build switches them so.
+  assert.deepEqual(document.devices.map((one) => [one.name, one.key]), [
+    ['KPN', { place: 1, press: 'short' }], ['TV', { place: 0, press: 'short' }], ['PS', { place: 2, press: 'short' }],
   ]);
   // The family stores a code only where a key binds it, so of each device's distinct codes the build holds those its map
-  // sends and no other: the television's fifth favourite key among them, which the document states, and the box's
-  // favourite channels, which the document states too and which send the one block copies of its digits.
+  // sends and no other: the television's fifth favourite key among them, which the document states, the box's
+  // favourite channels, which the document states too and which send the one block copies of its digits, and the box's
+  // two input codes, which Watch TV's input variable sends.
   assert.deepEqual([...before.codes].map(([name, codes]) => {
     const again = after.codes.get(name) ?? new Set<string>();
     return [codes.size, again.size, [...again].every((one) => codes.has(one))];
-  }), [[51, 40, true], [45, 42, true], [45, 35, true]]);
+  }), [[51, 40, true], [45, 44, true], [45, 35, true]]);
   // The box's five favourite channels are stated, and none is said to be left out.
   assert.deepEqual(document.favourites?.map((one) => [one.device, one.channels.length]), [['KPN', 5]]);
   assert.deepEqual(finished.left.filter((one) => one.left === 'favourites-left-out'), []);
@@ -474,8 +485,8 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on
   const volume = (device: string) => ['VolumeMute', 'VolumeUp', 'VolumeDown'].map((key) => [key, { device, command: key }]);
   const stated = document.devices.map((one) => (one.keys ?? []).map((key) => [key.key, key.action]));
   assert.deepEqual(stated, [
-    [volume('TV')[0], ['Favorite5', { device: 'TV', command: 'Favorite5' }], volume('TV')[1], volume('TV')[2]],
     [volume('TV')[0], ['Play', { device: 'KPN', command: 'Pause' }], volume('TV')[1], volume('TV')[2]],
+    [volume('TV')[0], ['Favorite5', { device: 'TV', command: 'Favorite5' }], volume('TV')[1], volume('TV')[2]],
     volume('TV'),
   ]);
 
@@ -502,8 +513,124 @@ test('Logitech\'s compile of a Harmony 350 kept on its own codes: each device on
       }
     },
   });
-  assert.deepEqual(control.document.devices.map((one) => one.keys?.length ?? 0), [38, 35, 36]);
+  assert.deepEqual(control.document.devices.map((one) => one.keys?.length ?? 0), [35, 38, 36]);
   assert.deepEqual(deviceModeSame(control.deviceMode), { keys: 110, keysSame: 110, entries: 0, entriesSame: 0 });
+
+});
+
+/**
+ * **Watch TV taken over on the Harmony 300 and 350**, the family's one activity, which no record holds: one list bound to
+ * the key's press, read back by the family, `readWatchTv`, into the devices it switches in order, the input it puts each
+ * on, the wait it keeps after a toggle and the device whose map it ends in, `TakeoverActivity.readByFamily`. Over every
+ * compile of Logitech's the lab holds for the two models with a device, two for a Harmony 300, one of them of an older
+ * generation of Logitech's compiler, and three for a Harmony 350, each kept on its own codes: the document states the
+ * activity under the key's name and its kind, the end device changing the channels and the device the end map's
+ * volume keys send to changing the volume; built and taken over again, Watch TV switches the same devices in the same
+ * order with the same waits after them, puts them on the same inputs and ends in the same device's map.
+ *
+ * **What the build needed for it**, each measured here: a device kept on its own codes whose input the compile sent as a
+ * copy holds the copy as its code, which the activity composer now carries as it stands, `recordAsCopy`, on the 350's
+ * KPN of two compiles; and a television with one input reached by sending nothing, which the composer gives a variable
+ * of one value as Logitech's compile does, on the factory 350's.
+ *
+ * **The controls**: the family's reader taken away, the takeover reads no activity and the document holds none, so
+ * built and taken over again no start is compared at all; and the document's devices left in the remote's order, the
+ * build switches them in that order, which on three of the five is not the order the compile switches them in.
+ */
+const WATCH_TV_COMPILES: readonly (readonly [string, RecipeModel])[] = [
+  ['h300_programmed_config', { name: 'Harmony 300', skin: 79 }],
+  ['h300_config', { name: 'Harmony 300', skin: 79 }],
+  ['h350_programmed_config', H350],
+  ['h350_three_devices_config', H350],
+  ['h350_config', H350],
+];
+
+/** Watch TV as the family reads it off `c`, its devices by name, so that two files' groups need not agree. */
+function watchTvOf(c: ReturnType<typeof parse>) {
+
+  const names = new Map(devices(c).map((one) => [one.group, one.name]));
+
+  return readWatchTv(c).map((one) => ({
+    switches: one.switches.map((step) => [names.get(step.group), step.wait ?? null]),
+    inputs: one.inputs.map((input) => [names.get(input.group), input.value]),
+    endsIn: one.endsIn === undefined ? undefined : names.get(one.endsIn),
+    unread: one.unread,
+  }));
+
+}
+
+test('Logitech\'s compiles of a Harmony 300 and 350 kept on their own codes: Watch TV read off the list its key runs and stated, and built and taken over again it switches the same devices in the same order with the same waits, puts them on the same inputs and ends in the same map', skipUnless(...WATCH_TV_COMPILES.map(([image]) => image)), () => {
+
+  const read: unknown[] = [];
+  const stated: unknown[] = [];
+
+  for (const [image, model] of WATCH_TV_COMPILES) {
+
+    const { finished, document, original, rebuilt, before, after } = keptAndBuilt(image, model);
+
+    // Nothing of it left out or assumed, and its start the same before and after, by the census's own reading.
+    assert.deepEqual(finished.left.filter((one) => 'activity' in one), [], image);
+    assert.deepEqual(startsSame(before, after), [1, 1], image);
+    assert.deepEqual(watchTvOf(rebuilt), watchTvOf(original), image);
+
+    read.push(watchTvOf(original).map((one) => [one.switches, one.inputs, one.endsIn]));
+    stated.push(document.activities.map((one) => [one.name, one.type, one.devices.map((device) => [device.device, device.input, device.roles])]));
+
+  }
+
+  // What the compiles hold: each device switched by a toggle and a wait of the activity's own, or by its power
+  // variable, which keeps its wait in the device's own list; the input each is put on, value 0 on every one; the map.
+  assert.deepEqual(read, [
+    [[[['KPN', 15], ['Panasonic_TV', 50]], [], 'KPN']],
+    [[[['Panasonic_TX-29PS11P', 50], ['Sagem_ITAD-83_SD', 15]], [], 'Sagem_ITAD-83_SD']],
+    [[[['KPN', 15], ['TV', null]], [['KPN', 0]], 'KPN']],
+    [[[['KPN', 15], ['TV', null]], [['KPN', 0]], 'KPN']],
+    [[[['TV', 170], ['Delta', 15]], [['TV', 0]], 'Delta']],
+  ]);
+
+  // What the document states: the activity by the key's name and kind, its devices in the order it switches them,
+  // each kept device's input by its place, the end device changing the channels and the device the end map's volume
+  // keys send to changing the volume, where that map sends the volume anywhere.
+  assert.deepEqual(stated, [
+    [['Watch TV', 'WatchTV', [['KPN', undefined, ['ChannelChanging']], ['Panasonic TV', undefined, []]]]],
+    [['Watch TV', 'WatchTV', [['Panasonic TX-29PS11P', undefined, ['Volume']], ['Sagem ITAD-83 SD', undefined, ['ChannelChanging']]]]],
+    [['Watch TV', 'WatchTV', [['KPN', 'Input 1', ['ChannelChanging']], ['TV', undefined, ['Volume']]]]],
+    [['Watch TV', 'WatchTV', [['KPN', 'Input 1', ['ChannelChanging']], ['TV', undefined, ['Volume']]]]],
+    [['Watch TV', 'WatchTV', [['TV', 'Input 1', ['Volume']], ['Delta', undefined, ['ChannelChanging']]]]],
+  ]);
+
+  // The control on the reading: the family's reader taken away, no activity is read, the document holds none and the
+  // build binds nothing to Watch TV, so no start is there to compare.
+  const family = chooseByModel(H350).family;
+  const control = keptAndBuilt('h300_programmed_config', { name: 'Harmony 300', skin: 79 }, {
+    takenOverIn: (run) => {
+      const own = Reflect.get(family, 'ownActivities');
+      assert.ok(Reflect.deleteProperty(family, 'ownActivities'), 'the family lets its activity reader be taken away');
+      try {
+        return run();
+      } finally {
+        Reflect.set(family, 'ownActivities', own);
+      }
+    },
+  });
+  assert.deepEqual(control.document.activities, []);
+  assert.deepEqual(startsSame(control.before, control.after), [0, 0]);
+  assert.deepEqual(watchTvOf(control.rebuilt), []);
+
+  // The control on the order: the document's devices left in the remote's order, by their keys, the build switches the
+  // television first on three of the five, where the compile switches it after the box.
+  let reordered = 0;
+  for (const [image, model] of WATCH_TV_COMPILES) {
+    const flag = Reflect.get(family, 'switchesInDeviceOrder');
+    assert.ok(Reflect.deleteProperty(family, 'switchesInDeviceOrder'), 'the family lets its order be taken away');
+    try {
+      const { before, after } = keptAndBuilt(image, model);
+      if (startsSame(before, after)[0] === 0) reordered += 1;
+    } finally {
+      Reflect.set(family, 'switchesInDeviceOrder', flag);
+    }
+  }
+  assert.equal(reordered, 3);
 
 });
 

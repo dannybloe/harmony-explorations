@@ -267,18 +267,66 @@ export function oneBlockCopy(
   const spare = start === undefined ? undefined : c.blob[c.blobOffsetOf(start) ?? -1];
   if (spare === undefined) throw new ComposeError(`code ${code}'s record has no header`);
   // The group's own copy, the lowest where there were several: none of the KPN box's has two.
-  const found = records.findIndex((other) => {
-    if (irGroupCount(c, other) !== groups) return false;
+  const copy = { blocks, periodNs: carrier.periodNs, spare };
+  const found = copyIndex(c, records, copy);
+  if (found >= 0) return { code: found };
+  return { copy };
+}
+
+/**
+ * **The first of `records` that is `copy`**: in each of its pointer groups a first block of the same bytes and no held
+ * block and no tail, at the same carrier; -1 where none is. The search `oneBlockCopy` makes for a group's own copy.
+ */
+export function copyIndex(c: Container, records: readonly number[], copy: CopyRecord): number {
+
+  return records.findIndex((other) => {
+    if (irGroupCount(c, other) !== copy.blocks.length) return false;
     const its = irHeaderPointers(c, other);
-    return blocks.every((block, g) => {
+    return copy.blocks.every((block, g) => {
       const [o = 0, h = 0, t = 0] = its.slice(3 * g, 3 * g + 3);
       if (h !== 0 || t !== 0 || o === 0) return false;
       const bytes = blockBytes(c, o);
       return bytes !== undefined && sameBytes(bytes, block);
-    }) && irCarrier(c, other)?.periodNs === carrier.periodNs;
+    }) && irCarrier(c, other)?.periodNs === copy.periodNs;
   });
-  if (found >= 0) return { code: found };
-  return { copy: { blocks, periodNs: carrier.periodNs, spare } };
+
+}
+
+/**
+ * **A record with no held block as the copy it already is**, each pointer group's first block as it stands, its carrier
+ * and its header's spare byte, so that it can be appended to a group, `appendCopyRecord`, and sends what it sent. Where
+ * `oneBlockCopy` makes a copy of a record that has a held block, this carries one that has none, which a device kept on
+ * the codes a remote stored holds for every command its compile sent as a copy: the Harmony 350's inputs, whose stored
+ * code is the copy, `composeNoScreenActivity`. Refused, as there, for a record with a tail or more than two groups, and a
+ * carrier this cannot copy.
+ */
+export function recordAsCopy(c: Container, address: number): CopyRecord {
+
+  const pointers = irHeaderPointers(c, address);
+  const groups = irGroupCount(c, address);
+  const firsts = Array.from({ length: groups }, (_, g) => pointers.slice(3 * g, 3 * g + 3));
+
+  if (groups > 2 || firsts.some(([once = 0, held = 0, tail = 0]) => once === 0 || held !== 0 || tail !== 0)) {
+    throw new ComposeError('a record carried as a copy is one or two groups of a first block alone');
+  }
+
+  const blocks = firsts.map(([once = 0]) => {
+    const block = blockBytes(c, once);
+    if (block === undefined) throw new ComposeError('a record carried as a copy has a first block that does not close');
+    return block;
+  });
+
+  const carrier = irCarrier(c, address);
+  if (carrier === undefined || carrier.onNs !== carrier.periodNs >> 1) {
+    throw new ComposeError('a record carried as a copy has a carrier this cannot copy');
+  }
+
+  const start = irRecordStart(c, address);
+  const spare = start === undefined ? undefined : c.blob[c.blobOffsetOf(start) ?? -1];
+  if (spare === undefined) throw new ComposeError('a record carried as a copy has no header');
+
+  return { blocks, periodNs: carrier.periodNs, spare };
+
 }
 
 /**

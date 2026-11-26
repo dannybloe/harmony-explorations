@@ -94,14 +94,19 @@
  * reads: no label of an entry's own is read at all. Nor what a remote does with a sequence of our build: none has been
  * sent to one.
  *
- * **Which models**: built and read for the Harmony 650 and the Harmony One.
+ * * **Watch TV on the Harmony 350**, which no record holds, read off the list its key runs: on our build of the test
+ *   setup and on Logitech's compile of it, its devices' roles are the setup's, and built and taken over again it starts
+ *   the same.
+ *
+ * **Which models**: built and read for the Harmony 650 and the Harmony One, and the Harmony 350's Watch TV.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import {
-  IR_ARCHIVE_SAMPLE, needing, require_, skipUnless, skipWithoutIrArchiveSample, slow,
+  IR_ARCHIVE_SAMPLE, LAB, needing, require_, skipUnless, skipWithoutIrArchiveSample, skipWithoutLab, slow,
 } from '@freeharmony-sdk/lab';
 
 import '../../src/support/resources.node.ts';
@@ -455,7 +460,7 @@ for (const name of ['h650-test', 'one-test']) {
   });
 }
 
-test('h350-test: our own Harmony 350 build taken over with the choices its record offers gives its eight devices in the remote\'s order and the KPN\'s five favourite channels, 07 with its zero, which build again with every key of their maps and every channel, and no activity, which the takeover reads none of there', async () => {
+test('h350-test: our own Harmony 350 build taken over with the choices its record offers gives its eight devices in the remote\'s order and the KPN\'s five favourite channels, 07 with its zero, which build again with every key of their maps and every channel, and its Watch TV read off the list its key runs, its devices\' roles the document\'s', async () => {
 
   const { document, takeover } = taken('h350-test');
 
@@ -496,7 +501,10 @@ test('h350-test: our own Harmony 350 build taken over with the choices its recor
     ['Switch', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
     ['Sony HT', ['VolumeMute', 'Input', 'VolumeUp', 'VolumeDown']],
   ]);
-  assert.deepEqual(finished.left, []);
+  // The one thing said: the LG TV's input. Its inputs set the television's own states and send nothing, so the build
+  // gives it a variable of one value, as Logitech's compile does, and the value says nothing of which input it is; the
+  // takeover names the first input of the device chosen and says the name is uncertain.
+  assert.deepEqual(finished.left, [{ left: 'input-uncertain', activity: 0, device: 0 }]);
 
   // The favourite channels: the KPN's five, read off its map in the order of the favourite keys, four sent as a number
   // and 07 spelled digit by digit, each a press of the KPN's digit codes; and stated in the document as its own recipe
@@ -524,11 +532,71 @@ test('h350-test: our own Harmony 350 build taken over with the choices its recor
   const channelsOf = (devices: Takeover['devices']) => devices.map((one) => (one.favourites ?? []).map((held) => [held.scan, held.channel, stepsOf(held.steps)]));
   assert.deepEqual(channelsOf(retaken.devices), channelsOf(takeover.devices));
 
-  // The record names the one activity and its type; the takeover reads no activity off this family's configuration,
-  // so there is none to give it to.
-  assert.deepEqual(takeover.activities, []);
+  // The one activity, Watch TV, read off the list its key runs, under the name and type the record gives it: the LG TV,
+  // the Denon and the KPN switched in that order, the LG TV and the Denon each put on an input, and the KPN's map at its
+  // end. Stated with the devices in the order it switches them, each with the roles the document gives it, the Denon on
+  // its input, and the LG TV on the first of its inputs, which is said to be uncertain above.
+  assert.deepEqual(takeover.activities.map((one) => [one.name, one.type, one.switchesOn, one.readByFamily]), [
+    ['TV kijken', 'WatchTV', [0, 2, 3], { type: 'WatchTV', endsIn: 3, unread: [] }],
+  ]);
+  assert.deepEqual(takeover.activities[0]!.inputs.map((one) => [one.device, one.value, one.of]), [[0, 0, 1], [2, 0, 19]]);
   assert.deepEqual(document.activities.map((one) => [one.name, one.type]), [['TV kijken', 'WatchTV']]);
-  assert.deepEqual(finished.document.activities, []);
+  const roles = (activities: Recipe['activities']) => activities.map((one) => one.devices
+    .map((device) => [device.device, device.roles])
+    .sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
+  const named = (activities: Recipe['activities']) => activities.map((one) => one.devices.map((device) => [device.device, device.input]));
+  assert.deepEqual(roles(finished.document.activities), roles(document.activities));
+  assert.deepEqual(named(finished.document.activities), [[['LG TV', 'TV'], ['Denon', 'CBL/SAT'], ['KPN', undefined]]]);
+  assert.deepEqual(named(document.activities), [[['LG TV', 'HDMI 1'], ['KPN', undefined], ['Denon', 'CBL/SAT']]]);
+
+});
+
+/**
+ * **Logitech's compile of the Harmony 350 test setup**, the lab's `work/setups/h350-test/compile-Result.EzHex`, taken over
+ * with the setup's devices chosen by name: its one activity, Watch TV, which no record holds, read off the list its key
+ * runs. The setup's activity is the LG TV on HDMI 1 showing the picture, the KPN box changing the channels and the
+ * Denon on CBL/SAT changing the volume, `packages/remote/setups/h350-test.json`. The compile switches the LG TV, the
+ * Denon and the box in that order, puts the LG TV and the Denon on an input and ends in the box's map; the document
+ * gives every device the setup's roles and the Denon the setup's input, and the LG TV, whose inputs set the
+ * television's own states and send nothing, the first input of its catalogue device, said to be uncertain, since the
+ * compile writes a variable of one value for it whatever input was chosen. Built and taken over again, Watch TV switches
+ * the same devices in the same order, puts them on the same inputs and ends in the same map. The activity's name is the
+ * key's, since the remote shows none: the setup's own name, TV kijken, is nowhere in the compile.
+ */
+test('Logitech\'s compile of the Harmony 350 test setup, taken over with the setup\'s devices chosen: Watch TV\'s devices, order, roles and the Denon\'s input are the setup\'s, and built and taken over again it starts the same', needing(skipWithoutLab()), () => {
+
+  const path = join(LAB!, 'work/setups/h350-test/compile-Result.EzHex');
+  // The lab is there, so a missing compile fails rather than skips: the claim is about this one file.
+  assert.ok(existsSync(path), 'the compile of the Harmony 350 test setup is in the lab');
+
+  const { document } = taken('h350-test');
+  const takeover = beginTakeover(parse(new Uint8Array(readFileSync(path))));
+  const choices = takeover.devices.flatMap((device) => {
+    const own = document.devices.find((one) => one.name === device.name);
+    return own === undefined ? [] : [{ device: device.index, chosen: asChoice(own) }];
+  });
+  const finished = finishTakeover(takeover, { model: document.model, devices: choices });
+
+  const roles = (activities: Recipe['activities']) => activities.map((one) => one.devices
+    .map((device) => [device.device, device.roles])
+    .sort((a, b) => String(a[0]).localeCompare(String(b[0]))));
+  assert.deepEqual(roles(finished.document.activities), roles(document.activities));
+  assert.deepEqual(
+    finished.document.activities.map((one) => [one.name, one.type, one.devices.map((device) => [device.device, device.input])]),
+    [['Watch TV', 'WatchTV', [['LG TV', 'TV'], ['Denon', 'CBL/SAT'], ['KPN', undefined]]]],
+  );
+  assert.deepEqual(finished.left.filter((one) => 'activity' in one), [{ left: 'input-uncertain', activity: 0, device: 0 }]);
+  assert.deepEqual(recipe.check(finished.document), []);
+
+  // Built and taken over again: the same devices switched in the same order, the same inputs and the same end.
+  const start = (one: Takeover) => one.activities.map((activity) => [
+    activity.switchesOn.map((index) => one.devices[index]!.name),
+    activity.inputs.map((input) => [one.devices[input.device]!.name, input.value, input.of]),
+    one.devices[activity.readByFamily!.endsIn!]!.name,
+  ]);
+  const again = beginTakeover(parse((buildFromRecipe(finished.document, { builtAt: '2026-11-20T09:00:00' }) as { bytes: Uint8Array }).bytes));
+  assert.deepEqual(start(takeover), [[['LG TV', 'Denon', 'KPN'], [['LG TV', 0, 1], ['Denon', 0, 19]], 'KPN']]);
+  assert.deepEqual(start(again), start(takeover));
 
 });
 

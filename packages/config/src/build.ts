@@ -55,6 +55,7 @@ export * from './assembly/attribution.ts';
 // which generator writes each byte, with the list writers it reads every list back through.
 export {
   ACTIVITY_FLAG, composeNoScreenActivity, type ComposedNoScreenActivity, type NoScreenActivityRequest, WATCH_TV_SCAN, mapOfGroup,
+  readWatchTv,
   composeNoScreenDevice, composeNoScreenFavourites, type ComposedNoScreenDevice, type ComposedNoScreenFavourites,
   DEVICE_KEYS, FAVOURITE_SCANS, inCompilerOrder, LONG_PRESS_GROUP_BASE, NO_SCREEN_FAMILY, NO_SCREEN_HARD_KEYS,
   NO_SCREEN_SENDS, NUMBER_SENDER_BAND, type NoScreenDeviceRequest, type NoScreenFavouritesRequest, powerOnWaits,
