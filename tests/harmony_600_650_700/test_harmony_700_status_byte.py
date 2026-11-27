@@ -211,8 +211,10 @@ class TheListsNameOnlyTheBuildsReadHere(unittest.TestCase):
             named |= set(re.findall(r"'([0-9.]+)'", builds))
         self.assertLessEqual(named, set(cache_drop.BUILDS))
         self.assertLessEqual(named, RESTART_READ)
-        # Every arch 14 build the writer names, the Harmony 665's 0.5 among them, read for both here.
-        self.assertEqual(named, {'0.2', '2.8', '0.5', '0.4'})
+        # Every arch 14 build the writer names, the Harmony 665's 0.5 and the Harmony 700's 2.5 among them, read for
+        # both here.
+        self.assertEqual(named, {'0.2', '2.8', '0.5', '0.4', '2.5'})
+        self.assertIn('2.5', set(cache_drop.BUILDS) & RESTART_READ)
         self.assertIn('0.5', set(cache_drop.BUILDS) & RESTART_READ)
         self.assertIn("'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] }", text)
 

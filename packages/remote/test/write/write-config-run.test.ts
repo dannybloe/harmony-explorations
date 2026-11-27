@@ -77,7 +77,7 @@ describe('the units and models are the library\'s, and hold what the script\'s t
       'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'] },
       'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'] },
       'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'] },
-      'Harmony 700': { architecture: 14, sequenceReadOn: ['2.8'] },
+      'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'] },
       'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] },
     });
   });

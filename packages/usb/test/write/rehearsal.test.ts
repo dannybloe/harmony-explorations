@@ -232,7 +232,7 @@ test('the config writer refuses a commit on a firmware build whose drop and rest
   assert.match(library, /'Harmony One': \{ architecture: 12, sequenceReadOn: \['3\.4'\] \}/);
   assert.match(library, /'Harmony 650': \{ architecture: 14, sequenceReadOn: \['0\.2', '0\.4'\] \}/);
   assert.match(library, /'Harmony 600': \{ architecture: 14, sequenceReadOn: \['0\.2'\] \}/);
-  assert.match(library, /'Harmony 700': \{ architecture: 14, sequenceReadOn: \['2\.8'\] \}/);
+  assert.match(library, /'Harmony 700': \{ architecture: 14, sequenceReadOn: \['2\.5', '2\.8'\] \}/);
   assert.match(library, /'Harmony 665': \{ architecture: 14, sequenceReadOn: \['0\.5'\] \}/);
   assert.match(library, /one_spare: \{ name: 'the spare Harmony One', model: 'Harmony One' \}/);
   assert.match(library, /h650: \{ name: 'the Harmony 650', model: 'Harmony 650' \}/);

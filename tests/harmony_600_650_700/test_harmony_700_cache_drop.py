@@ -29,6 +29,16 @@ write's caller at `0x102B6` from the erase's calls, and the store's write at `0x
 addresses, the records and entries are 2.8's tables, and the three settings store routines sit 0x216 bytes lower
 than 0.5's; with 0.5's lookup or store write put in 0.4's table, three and two assertions fail. So the drop a
 configuration write sends is read in 0.4, as it is in the builds the writer names.
+
+**The Harmony 700's 2.5 application**, read off a unit's own internal flash while it ran it, holds the seven
+routines too, and it is the 0.2 arrangement, not 2.8's: the arm at `0x0C344`, 0.2's address, reached from selector
+2 of the chain at `0x0C314`, with no second flag, going straight on to the container select bit as 0.2 does. Each
+of the seven windows of 2.8 matches at exactly one address of the 2.5 image, and those are the addresses below:
+the walk at `0x160F2` from the arm's call, the leaf at `0x1457C` from the walk's, the erase at `0x0C240`, 0.2's
+address, the lookup at `0x0DA16` and the write's caller at `0x0DD28` from the erase's calls, and the store's write
+at `0x0DB72`. The records and entries are 0.2's tables, `0x0EE6` and `0x063`, and the erase flag is `0x72F` where
+0.2's is `0x725`. So the drop is read in 2.5, and a 700 still running it forces no reload after a drop, as the 0.2
+builds do not.
 """
 import unittest
 
@@ -37,7 +47,9 @@ from harmony.firmware import parse_header
 from harmony.pic18 import isa
 
 BASE = 0x9000
-SAMPLES = ('h650_bench_code', 'h700_code', 'h665_code', 'h650_code')
+SAMPLES = ('h650_bench_code', 'h700_code', 'h665_code', 'h650_code', 'h700_posthd_internal_fe', 'h700_posthd_internal_ff')
+# The Harmony 700's 2.5 application, in the two internal pages read off a unit that ran it.
+LENGTH_2_5 = 71552
 
 # Per build: the routine starts compared, and the flags. 0.2 is the Harmony 650's bench build.
 BUILDS = {
@@ -57,9 +69,16 @@ BUILDS = {
     '0.4': dict(arm=0x0C3DA, walk=0x17546, leaf=0x14A72, erase=0x0C2D6, lookup=0x0FFA4, write_caller=0x102B6,
                 store_write=0x10100,
                 flag=0x37E, verdict=0x68E, records=0x06E5, entries=0xF03),
+    # The Harmony 700's 2.5, off a unit: each the one address of its image where 2.8's window matches, and
+    # followed from the arm, which selector 2 of the chain at 0x0C314 reaches.
+    '2.5': dict(arm=0x0C344, walk=0x160F2, leaf=0x1457C, erase=0x0C240, lookup=0x0DA16, write_caller=0x0DD28,
+                store_write=0x0DB72,
+                flag=0x72F, verdict=0x68B, records=0x0EE6, entries=0x063),
 }
 # The builds compared with 0.2, routine by routine.
-LATER = ('2.8', '0.5', '0.4')
+LATER = ('2.8', '0.5', '0.4', '2.5')
+# The builds whose arm sets a second flag; 0.2 and 2.5 set none.
+SECOND_FLAG = ('2.8', '0.5', '0.4')
 MOVED = ('target', 'src', 'dst')          # call targets and MOVFF addresses, which relocate
 
 
@@ -121,6 +140,8 @@ class TheDropIsTheOldDropMoved(unittest.TestCase):
         lab.require(*SAMPLES)
         self.code = {'0.2': lab.load('h650_bench_code'), '2.8': lab.load('h700_code'), '0.5': lab.load('h665_code'),
                      '0.4': lab.load('h650_code')}
+        program = lab.load('h700_posthd_internal_fe') + lab.load('h700_posthd_internal_ff')
+        self.code['2.5'] = program[BASE:BASE + LENGTH_2_5]
 
     def test_the_images_are_the_builds_named(self):
         for build, code in self.code.items():
@@ -144,8 +165,24 @@ class TheDropIsTheOldDropMoved(unittest.TestCase):
                 code, w = self.code[build], BUILDS[build]
                 self.assertEqual(banked(code, w['arm'] + 14, w['arm'] + 18), flag)
                 self.assertEqual(at(code, w['arm'] + 16).fields['k'], 1)
-        # And the 0.2 arm goes straight on to test the container select bit instead.
-        self.assertEqual(at(self.code['0.2'], BUILDS['0.2']['arm'] + 16).mnemonic, 'BTFSS')
+        # And the 0.2 arm goes straight on to test the container select bit instead, as 2.5's does.
+        for build in ('0.2', '2.5'):
+            with self.subTest(build=build):
+                self.assertEqual(at(self.code[build], BUILDS[build]['arm'] + 16).mnemonic, 'BTFSS')
+
+    def test_selector_2_of_the_2_5_chain_reaches_its_arm(self):
+        # The case values of the chain are the running XOR of its literals, and the one that is 2 branches to
+        # the arm; selector 6, the status byte's, is the case before it.
+        code, address, value, cases = self.code['2.5'], 0x0C314, 0, {}
+        while at(code, address).mnemonic == 'XORLW':
+            value ^= at(code, address).fields['k']
+            branch = at(code, address + 2)
+            # The first case branches around a long jump; the rest branch straight to their arm.
+            cases[value] = branch.fields['target'] if branch.mnemonic == 'BZ' else at(code, address + 4).fields['target']
+            address += 4 if branch.mnemonic == 'BZ' else 6
+        self.assertEqual(cases[2], BUILDS['2.5']['arm'])
+        self.assertEqual(cases[6], 0x0C364)
+        self.assertEqual(sorted(cases), [1, 2, 5, 6, 7, 8, 9, 10, 11])
 
     def test_the_erase_reads_the_flag_after_the_address_and_updates_setting_0x80_at_0x030000(self):
         for build, code in self.code.items():
@@ -202,7 +239,7 @@ class TheDropIsTheOldDropMoved(unittest.TestCase):
         # the builds differ, by 2.8's extra flag. What stops it ignoring too much is the address map
         # test above, not this one.
         a = BUILDS['0.2']
-        for later in LATER:
+        for later in SECOND_FLAG:
             with self.subTest(build=later):
                 self.assertNotEqual(shape(self.code['0.2'], a['arm'], 12), shape(self.code[later], BUILDS[later]['arm'], 12))
 

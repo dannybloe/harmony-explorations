@@ -398,11 +398,13 @@ test('asked before trying: whether a remote can be adopted and written, and why 
   assert.deepEqual(adoptionAnswer({ skin: 54 }), { model: 'Harmony One', adopt: true, write: true, builds: ['3.4'] });
   assert.deepEqual(adoptionAnswer({ skin: 59, firmware: '3.4' }), { model: 'Harmony One', adopt: true, write: true, builds: ['3.4'] });
   // A build nobody has read: adopted, and not written, and the words say both.
-  const unread = adoptionAnswer({ skin: 66, firmware: '2.5' });
+  const unread = adoptionAnswer({ skin: 66, firmware: '2.7' });
   assert.deepEqual([unread.adopt, unread.write, unread.reason], [true, false, 'build-not-read']);
   assert.match(unread.message ?? '', /can be adopted/);
   assert.match(unread.message ?? '', /not written/);
   assert.equal(adoptionAnswer({ skin: 66, firmware: '2.8' }).write, true);
+  // And the build a Harmony 700 ran before Logitech's last update is read too.
+  assert.equal(adoptionAnswer({ skin: 66, firmware: '2.5' }).write, true);
   // A Harmony Touch is adopted and written on the build whose request names were read, and on no other build is it
   // adopted either, since adopting one is a sync.
   assert.deepEqual(adoptionAnswer({ skin: 99 }), { model: 'Harmony Touch', adopt: true, write: true, builds: ['4.15.330'] });

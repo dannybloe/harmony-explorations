@@ -32,7 +32,7 @@ Read on each build named. Where a build is missing it is not read.
 |---|---|---|
 | flash address classifier, ceiling `0x200000` | 600 0.2, 650 0.2, 650 0.4, 700 2.8, 665 0.5 | [^s192], [^s281c], [^t-classifier] |
 | external flash eraser, SPI `0xD8`, 64 KiB | the same five | [^s281c], [^t-arch14-write] |
-| cache drop, `WRITE_MISC` selector `0x02` | 600 and 650 0.2, 650 0.4, 700 2.8, 665 0.5 | [^s282], [^s283], [^s299], [^t-cache-drop] |
+| cache drop, `WRITE_MISC` selector `0x02` | 600 and 650 0.2, 650 0.4, 700 2.5 and 2.8, 665 0.5 | [^s282], [^s283], [^s299], [^t-cache-drop] |
 | restart, the escape's `0x02` | 600 and 650 0.2, 650 0.4, 700 2.5 and 2.8, 665 0.5 | [^s97], [^s282], [^s298b], [^t-status-byte] |
 | settings store read and write, `0x13 0xB2` and `0x14 0xB3` | 600 and 650 0.2; 700 2.8 reaches its own append, unread; 665 0.5 carries 2.8's, [its firmware page](../../remotes/harmony-665/firmware.md) | [^s304], [^s305] |
 | clock routines | 600 and 650 0.2 | [^s310] |
@@ -80,7 +80,8 @@ second call, at `0x0F390`[^s283], sits on a branch of the leading list's starter
   so the configuration's variables are erased rather than reloaded[^s283].
 * **The 700 2.8 and the 650's 0.4 force a reload after a cache drop.** The drop sets a flag, `0x1E9` on the
   700 and `0x0E9` on the 0.4, which the next boot clears while spoiling the sum, at `0x1EC` and `0x0EC`, so
-  the seeder reloads every variable. The 0.2 builds have no such flag[^s283][^s299]. The Harmony 665's 0.5
+  the seeder reloads every variable. The 0.2 builds have no such flag[^s283][^s299], and neither has the 700's
+  2.5[^t-cache-drop]. The Harmony 665's 0.5
   does it as the 0.4 does, at the same addresses[^t-arch14-write].
 
 How the seeder differs on the Harmony One and the Harmony 525 is [state](../../config-format/state.md#a-variables-record).

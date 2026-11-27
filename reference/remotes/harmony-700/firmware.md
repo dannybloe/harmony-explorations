@@ -21,6 +21,10 @@ its cache drop is the 0.2 drop relocated plus one flag[^s299]; its update status
 2.5's[^s298]; its restart is read[^s97]. The 2.8 image is also where this project's first firmware pass
 and the action list interpreter were read[^s13][^s34].
 
+**The 2.5 build's cache drop is the 0.2 builds' too, without that flag**: the same seven routines at its own
+addresses, the arm and the erase handler where 0.2 has them, so a 700 still on 2.5 forces no reload after a
+drop[^t-cache-drop]. Its restart is 2.8's[^s298].
+
 **Read on the 2.8 build since**, all read in the firmware:
 
 * **The clock and the boot**: the boot read of the configuration's build stamp fills the counter of time
@@ -80,6 +84,7 @@ an install copies is the architecture's, [its firmware.md](../../architectures/h
 [^x-forum]: Stated by a third party. [The forum comparison table](https://harmony-remote-forum.de/harmony_compare.php)
 [^x-versiondb]: Stated by Logitech, in their client. [MyHarmony's version list](https://files.myharmony.com/Assets/Firmware/VersionDbDefaults2.xml)
 [^s299]: Read in the firmware. [Section 299](../../../docs/findings.md#s299)
+[^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
 [^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)
 [^s34]: Read in the firmware. [Section 34](../../../docs/findings.md#s34)
 [^s310]: Read in the firmware. [Section 310](../../../docs/findings.md#s310)

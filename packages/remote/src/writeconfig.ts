@@ -216,8 +216,10 @@ export const CONFIG_WRITE_MODELS = {
   // The same build as the 650, read off a Harmony 600.
   'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'] },
   // 2.8, the build the drop was read in, section 299, and the restart, section 97. Its first configuration change,
-  // a power on delay raised and put back, is section 301.
-  'Harmony 700': { architecture: 14, sequenceReadOn: ['2.8'] },
+  // a power on delay raised and put back, is section 301. 2.5, the build a 700 ran before Logitech's last update:
+  // its drop is the 0.2 builds' at its own addresses, `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, and
+  // its restart is read beside 2.8's, `test_harmony_700_status_byte.py`; no 700 on 2.5 has been written.
+  'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'] },
   // 0.5, the application cut out of the bench unit's own processor flash: its cache drop is 2.8's at 2.8's address,
   // `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, and its restart 2.5's and 2.8's,
   // `test_harmony_700_status_byte.py`, `reference/remotes/harmony-665/firmware.md`.
