@@ -70,10 +70,14 @@ export const ADOPTION_RECORD_KIND = 'harmony adoption record';
 /** The version of the record's shape, `AdoptionRecord.version`. A record of another version is refused. */
 export const ADOPTION_RECORD_VERSION = 1;
 
-/** How an adoptable model's configuration is read, and the architecture every remote of it states. */
+/**
+ * How an adoptable model's configuration is read, the architecture every remote of it states, and what of the remote
+ * its backup does not hold, by kind, `leftOutOfBackup`. Stated for every model, so a model added here has to say.
+ */
 interface Adoptable {
   readonly read: 'region' | 'file' | 'documents';
   readonly architecture: number;
+  readonly leavesOut: readonly LeftOutOfBackup['kind'][];
 }
 
 /**
@@ -84,21 +88,67 @@ interface Adoptable {
  * `adoptTouch` on `@freeharmony-sdk/remote/write`, since both are writes, and the architecture is the one its firmware
  * reports.
  * Which of them a sync writes through the record is the write's own list, `ADOPTED_WRITE_MODELS` there, and
- * `adoptionAnswer` there says it of a found remote.
+ * `adoptionAnswer` there says it of a found remote. `leavesOut` is what the backup an adoption takes does not hold,
+ * by kind, which `leftOutOfBackup` gives with its words.
  */
 export const ADOPTABLE_MODELS = {
-  'Harmony One': { read: 'region', architecture: 12 },
-  'Harmony 600': { read: 'region', architecture: 14 },
-  'Harmony 650': { read: 'region', architecture: 14 },
-  'Harmony 665': { read: 'region', architecture: 14 },
-  'Harmony 700': { read: 'region', architecture: 14 },
-  'Harmony 300': { read: 'file', architecture: 16 },
-  'Harmony 350': { read: 'file', architecture: 16 },
-  'Harmony Touch': { read: 'documents', architecture: 17 },
+  'Harmony One': { read: 'region', architecture: 12, leavesOut: [] },
+  'Harmony 600': { read: 'region', architecture: 14, leavesOut: [] },
+  'Harmony 650': { read: 'region', architecture: 14, leavesOut: [] },
+  'Harmony 665': { read: 'region', architecture: 14, leavesOut: [] },
+  'Harmony 700': { read: 'region', architecture: 14, leavesOut: [] },
+  'Harmony 300': { read: 'file', architecture: 16, leavesOut: [] },
+  'Harmony 350': { read: 'file', architecture: 16, leavesOut: [] },
+  'Harmony Touch': { read: 'documents', architecture: 17, leavesOut: ['pictures'] },
 } as const satisfies Readonly<Record<string, Adoptable>>;
 
 /** A model of `ADOPTABLE_MODELS`, by the libraries' name. */
 type AdoptableModel = keyof typeof ADOPTABLE_MODELS;
+
+/**
+ * **Something a remote stores that the backup its adoption takes does not hold**, `leftOutOfBackup`: a short kind an
+ * application tells apart by, and words naming it for the person whose remote it is, a phrase the application puts in
+ * its own sentence. The one kind there is:
+ *
+ * * `pictures`: a Harmony Touch's stored pictures, its background, its activity pictures and its channel logos. Its
+ *   six configuration documents and its favourites documents are read back into the record; a picture is handed back
+ *   by no route, the store handing over its path rather than its bytes, so the record lists each picture the
+ *   adoption's sync asked for by address and tag, `AdoptionRecord.pictures`, and holds none of them.
+ *
+ * @privateRemarks
+ * Decision 57, its last bullet: the application tells the person at the adoption and asks whether that is acceptable.
+ */
+export interface LeftOutOfBackup {
+  readonly kind: 'pictures';
+  readonly message: string;
+}
+
+/** The words of each kind `LeftOutOfBackup` names, a phrase for a person. */
+const LEFT_OUT_WORDS: Readonly<Record<LeftOutOfBackup['kind'], string>> = {
+  pictures: 'the pictures the remote stores: its background, its activity pictures and its channel logos',
+};
+
+/**
+ * **What the backup an adoption takes of a model does not hold**, by the libraries' name for the model, answered with
+ * no remote opened, so an application can tell the person before it adopts: an empty list where the backup holds
+ * everything the remote stores, which is every adoptable model but the Harmony Touch; for the Touch its pictures,
+ * `LeftOutOfBackup`. Undefined for a model no record is taken of, `ADOPTABLE_MODELS`, since no backup of it is taken.
+ *
+ * @privateRemarks
+ * Decision 57; R6 and R58.
+ */
+export function leftOutOfBackup(model: string | undefined): readonly LeftOutOfBackup[] | undefined {
+
+  const adoptable = adoptableModel(model);
+
+  if (adoptable === undefined) return undefined;
+
+  // Widened from the table's own tuple types, one per model, to the one list every model's is.
+  const kinds: readonly LeftOutOfBackup['kind'][] = ADOPTABLE_MODELS[adoptable].leavesOut;
+
+  return kinds.map((kind) => ({ kind, message: LEFT_OUT_WORDS[kind] }));
+
+}
 
 /**
  * **The models the decision names and that a read does not adopt, each in its own words**, for the person whose

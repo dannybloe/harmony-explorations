@@ -10,20 +10,22 @@
 
 One whose configuration is read out of flash, or one of the file based family.
 
+What the backup an adoption takes of a model does not hold, asked before adopting, with no remote opened.
+
 The record an application keeps, and reading a stored one back.
 
 ### `ADOPTABLE_MODELS`
 
 ```ts
 const ADOPTABLE_MODELS = {
-  'Harmony One': { read: 'region', architecture: 12 },
-  'Harmony 600': { read: 'region', architecture: 14 },
-  'Harmony 650': { read: 'region', architecture: 14 },
-  'Harmony 665': { read: 'region', architecture: 14 },
-  'Harmony 700': { read: 'region', architecture: 14 },
-  'Harmony 300': { read: 'file', architecture: 16 },
-  'Harmony 350': { read: 'file', architecture: 16 },
-  'Harmony Touch': { read: 'documents', architecture: 17 },
+  'Harmony One': { read: 'region', architecture: 12, leavesOut: [] },
+  'Harmony 600': { read: 'region', architecture: 14, leavesOut: [] },
+  'Harmony 650': { read: 'region', architecture: 14, leavesOut: [] },
+  'Harmony 665': { read: 'region', architecture: 14, leavesOut: [] },
+  'Harmony 700': { read: 'region', architecture: 14, leavesOut: [] },
+  'Harmony 300': { read: 'file', architecture: 16, leavesOut: [] },
+  'Harmony 350': { read: 'file', architecture: 16, leavesOut: [] },
+  'Harmony Touch': { read: 'documents', architecture: 17, leavesOut: ['pictures'] },
 } as const satisfies Readonly<Record<string, Adoptable>>
 ```
 
@@ -34,7 +36,8 @@ documents no read hands back, so it is adopted by a sync that changes nothing an
 [`adoptTouch`](remote-write.md#adopttouch) on `@freeharmony-sdk/remote/write`, since both are writes, and the architecture is the one its firmware
 reports.
 Which of them a sync writes through the record is the write's own list, [`ADOPTED_WRITE_MODELS`](remote-write.md#adopted_write_models) there, and
-[`adoptionAnswer`](remote-write.md#adoptionanswer) there says it of a found remote.
+[`adoptionAnswer`](remote-write.md#adoptionanswer) there says it of a found remote. `leavesOut` is what the backup an adoption takes does not hold,
+by kind, which [`leftOutOfBackup`](#leftoutofbackup) gives with its words.
 
 ### `AdoptedContent`
 
@@ -234,6 +237,37 @@ the profile before anything is read); a skin whose model's architecture differs 
 and the record says which build it ran; the sync refuses to write it, and [`adoptionAnswer`](remote-write.md#adoptionanswer) says so up front.
 
 Uses [`AdoptionReader`](#adoptionreader), [`RemoteProfile`](remote.md#remoteprofile), [`ReadOptions`](remote.md#readoptions), [`AdoptionRecord`](#adoptionrecord).
+
+### `LeftOutOfBackup` (type)
+
+```ts
+interface LeftOutOfBackup {
+  readonly kind: 'pictures';
+  readonly message: string;
+}
+```
+
+**Something a remote stores that the backup its adoption takes does not hold**, [`leftOutOfBackup`](#leftoutofbackup): a short kind an
+application tells apart by, and words naming it for the person whose remote it is, a phrase the application puts in
+its own sentence. The one kind there is:
+
+* `pictures`: a Harmony Touch's stored pictures, its background, its activity pictures and its channel logos. Its
+  six configuration documents and its favourites documents are read back into the record; a picture is handed back
+  by no route, the store handing over its path rather than its bytes, so the record lists each picture the
+  adoption's sync asked for by address and tag, [`AdoptionRecord.pictures`](#adoptionrecord), and holds none of them.
+
+### `leftOutOfBackup`
+
+```ts
+function leftOutOfBackup(model: string | undefined): readonly LeftOutOfBackup[] | undefined
+```
+
+**What the backup an adoption takes of a model does not hold**, by the libraries' name for the model, answered with
+no remote opened, so an application can tell the person before it adopts: an empty list where the backup holds
+everything the remote stores, which is every adoptable model but the Harmony Touch; for the Touch its pictures,
+[`LeftOutOfBackup`](#leftoutofbackup-type). Undefined for a model no record is taken of, [`ADOPTABLE_MODELS`](#adoptable_models), since no backup of it is taken.
+
+Uses [`LeftOutOfBackup`](#leftoutofbackup-type).
 
 ### `readAdoptionRecord`
 

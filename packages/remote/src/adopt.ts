@@ -15,6 +15,10 @@
 export { ADOPTABLE_MODELS, adoptFileBasedRemote, adoptRemote } from './adoption.ts';
 export type { AdoptionReader } from './adoption.ts';
 
+// What the backup an adoption takes of a model does not hold, asked before adopting, with no remote opened.
+export { leftOutOfBackup } from './adoption.ts';
+export type { LeftOutOfBackup } from './adoption.ts';
+
 // The record an application keeps, and reading a stored one back.
 export { ADOPTION_RECORD_KIND, ADOPTION_RECORD_VERSION, readAdoptionRecord } from './adoption.ts';
 export type { AdoptedContent, AdoptedDocument, AdoptionRecord } from './adoption.ts';

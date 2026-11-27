@@ -15,6 +15,8 @@
  * * **A record round trips through JSON** and is read back as itself; a stored record that is damaged, of another
  *   kind or version, or whose identity tells no unit apart is refused by `readAdoptionRecord`, the undamaged one read.
  * * **A pretend remote is adopted as a remote on the cable is**, each one a unit of its own.
+ * * **What a backup does not hold is stated per model before any adoption**, with nothing opened: nothing for every
+ *   adoptable model but the Harmony Touch, whose pictures are left out; no answer for a model no record is taken of.
  *
  * **What is not claimed.** Anything about a remote: the stand ins serve bytes from arrays, and whether a unit's two
  * reads come back identical is the bench's to show.
@@ -31,7 +33,13 @@ import { CONFIG_REGION_BASE, ERASE_BLOCK_SIZE, WRITABLE_CEILING } from '@freehar
 import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
 
 import {
-  ADOPTION_RECORD_KIND, AdoptionError, adoptRemote, readAdoptionRecord, type AdoptionRecord,
+  ADOPTABLE_MODELS,
+  ADOPTION_RECORD_KIND,
+  AdoptionError,
+  adoptRemote,
+  leftOutOfBackup,
+  readAdoptionRecord,
+  type AdoptionRecord,
 } from '../../src/adopt.ts';
 import { adoptFiles, bytesOfContent, documentsContent } from '../../src/adoption.ts';
 import { profileFor } from '../../src/index.ts';
@@ -285,4 +293,25 @@ test('a Harmony 350 whose two reads differ, or whose identity is filler, is refu
   await assert.rejects(adoptFiles(changing), (error) => reasonOf(error) === 'reads-differ');
   await assert.rejects(adoptFiles(a350({ guid: new Uint8Array(64).fill(0xee) }).read), (error) => reasonOf(error) === 'identity-not-readable');
   assert.equal((await adoptFiles(a350().read)).model, 'Harmony 350');
+});
+
+test('what a backup leaves out is stated per model with nothing opened: nothing but a Harmony Touch\'s pictures', () => {
+
+  const others = Object
+    .keys(ADOPTABLE_MODELS)
+    .filter((model) => model !== 'Harmony Touch');
+
+  // Every other adoptable model's backup holds all the remote stores: the region a write may reach, or the file.
+  for (const model of others) assert.deepEqual(leftOutOfBackup(model), [], model);
+
+  const touch = leftOutOfBackup('Harmony Touch');
+
+  assert.deepEqual(touch?.map((one) => one.kind), ['pictures']);
+  assert.match(touch?.[0]?.message ?? '', /background.*activity pictures.*channel logos/);
+
+  // The control: a model no record is taken of has no backup to leave anything out of, and is not told nothing.
+  assert.equal(leftOutOfBackup('Harmony 885'), undefined);
+  assert.equal(leftOutOfBackup(undefined), undefined);
+  assert.equal(leftOutOfBackup('toString'), undefined);
+
 });

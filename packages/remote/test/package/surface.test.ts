@@ -30,9 +30,11 @@ const TYPES = [
 const ADOPT = new URL('../../src/adopt.ts', import.meta.url);
 const ADOPT_VALUES = [
   'ADOPTABLE_MODELS', 'ADOPTION_RECORD_KIND', 'ADOPTION_RECORD_VERSION', 'AdoptionError', 'adoptFileBasedRemote',
-  'adoptRemote', 'readAdoptionRecord',
+  'adoptRemote', 'leftOutOfBackup', 'readAdoptionRecord',
 ];
-const ADOPT_TYPES = ['AdoptedContent', 'AdoptedDocument', 'AdoptionReader', 'AdoptionReason', 'AdoptionRecord'];
+const ADOPT_TYPES = [
+  'AdoptedContent', 'AdoptedDocument', 'AdoptionReader', 'AdoptionReason', 'AdoptionRecord', 'LeftOutOfBackup',
+];
 
 /**
  * Every subpath `package.json` exports, `.` the main entry. `./adopt`: adopting a user's own remote, held to its list
