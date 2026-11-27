@@ -1146,6 +1146,19 @@ readable, every stored picture by name, tag and type, and no picture's bytes are
 whether the remote behaved otherwise while the switch was on, which nobody watched; a JPEG, of which the unit holds
 none; and any other name behind the test switch, none of which was sent.
 
+## The pictures listed in the record and the favourites put back from it, 27 November 2026
+
+| step | outcome |
+|---|---|
+| the adoption again, `touch-sync.ts --adopt --force --commit` | the six read back, the device's and the user's favourites read back, 10 pictures listed in the record by address and tag with no bytes; the read back of the line up stopped after its put, the answer ending at 55986 of the 55992 bytes it stated, 904 data packets, the last one the terminator, `reads/20261127T1500Z-touch-adopt` |
+| the adoption taken up, `--adopt --take-up --commit` | the line up read back whole, 34051 characters, `reads/20261127T1503Z-touch-adopt-take-up` |
+| a sync through the record with `--restore-favourites` | the six answered 304, the three favourites documents 200 with the record's copies, the pictures 304, committed, `reads/20261127T1503Z-touch-sync-document` |
+
+**What it does not show**: why the line up's answer ended six bytes short once and came whole the next time, the
+same document on the same unit, which is measured and not explained; a favourites document put back that differs
+from the one the remote held, since the record's copies were the remote's own; and the pictures' bytes, which no
+route gives.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been
