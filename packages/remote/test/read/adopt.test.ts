@@ -198,8 +198,9 @@ test('a stored record that is damaged, of another kind or version, or of no unit
   refused({ ...record, builtAt: '' });
   assert.equal(readAdoptionRecord({ ...record, builtAt: '2026-11-15T09:00:00' }).builtAt, '2026-11-15T09:00:00');
   refused(JSON.parse(JSON.stringify({ ...record, backup: undefined })) as unknown);
-  // Favourites documents are a Harmony Touch's alone.
+  // Favourites documents are a Harmony Touch's alone, and so is a list of pictures.
   refused({ ...record, favourites: documentsContent([]) });
+  refused({ ...record, pictures: [] });
   // A backup a block short of the whole region, its digest made to match: undamaged bytes, and still refused, since a
   // write could erase a block it holds no copy of.
   const short = bytesOfContent(record.backup).subarray(0, -BLOCK);

@@ -22,6 +22,11 @@
  * same sync without the restore, and the restore refused where the set's own documents never make the remote ask for a
  * favourites document, which `touchSetWithFavourites` is held to directly.
  *
+ * **And the pictures**, listed and not held: an adoption's record lists each picture its sync asked for, by address and
+ * the tag it asked with, untagged and tagged, the result and the outcome giving the same list; a take up carries it, a
+ * sync through the record carries it unchanged, and a stored record reads it back, refusing one that is not a list of
+ * addresses and tags. **The control**: a record without the list reads as not listed.
+ *
  * Everything that acts runs in a child with the two request flags and no other switch, refusing `node-hid`. Nothing
  * reaches a remote on the cable: every remote here is a stand in with a made up serial.
  */
@@ -36,7 +41,7 @@ import { unitIdentityFromSerial, unitIdentityText } from '@freeharmony-sdk/usb';
 
 import { readAdoptionRecord, type AdoptionRecord } from '../../src/adopt.ts';
 import { documentsOf, favouritesOf, type AdoptedDocument } from '../../src/adoption.ts';
-import { touchSetOf, touchSetWithFavourites } from '../../src/touchsync.ts';
+import { picturesAskedIn, touchSetOf, touchSetWithFavourites } from '../../src/touchsync.ts';
 import { syncDocument } from '../../src/write.ts';
 import { SERIAL } from '../touch/touch-sync-run.ts';
 import { ACCOUNT, ADDRESSES } from './sync-attached-touch-run.ts';
@@ -44,8 +49,10 @@ import {
   FAVOURITES,
   FAVOURITES_ACCOUNT,
   FIRST_TAGS,
+  PICTURE_TAGS,
   childEnvironment,
   favouritesAddresses,
+  pictureAddresses,
   runChain,
   runChainsCommitted,
   type StepRun,
@@ -113,6 +120,8 @@ const chains = runChainsCommitted([
   ],
   // 15: a remote that asks for no favourites, adopted, and a sync through its record asked to put them back.
   [{ action: 'adopt' }, { action: 'sync', restoreFavourites: true }],
+  // 16: a remote holding its pictures under tags, adopted.
+  [{ action: 'adopt', pictureTags: true }],
 ]);
 
 /** What a read back asks of the remote, in order: the hash, the provisioning, the queue, the put, the list, the clearing answer and its announcement, and the hash. */
@@ -500,4 +509,80 @@ test('the restore is refused for a record holding no favourites, no body of one,
   // A user's favourites at another household's address: the set's Context never makes the remote ask there.
   const elsewhere = { ...three[0]!, uri: `${harmonyTouch.CONTENT_USER}example.invalid/someone-else/household` };
   assert.match(refusals([elsewhere]), /ContentUser sits at an address the set's own documents never make the remote ask for/);
+});
+
+test('an adoption lists each picture its sync asked for by address and tag, holding none, and a sync through the record carries the list', () => {
+
+  const addresses = pictureAddresses();
+  const untagged = addresses.map((uri) => ({ uri }));
+  const [adopt, first, second] = chains[0]!;
+
+  // Asked for with no tag: listed by address alone, in the order asked, the outcome, the record and the result agreeing.
+  assert.deepEqual(adopt!.touch?.picturesAsked, untagged);
+  assert.deepEqual(adopt!.record!.pictures, untagged);
+  assert.deepEqual(adopt!.pictures, untagged);
+
+  // Two syncs through the record later, each delivering a set, the list is still the adoption's.
+  assert.deepEqual([first!.record!.pictures, second!.record!.pictures], [untagged, untagged]);
+
+  // Asked for under tags: each listed with the tag it was asked with, and answered 304 against it.
+  const [tagged] = chains[16]!;
+  const withTags = addresses.map((uri, i) => ({ uri, etag: PICTURE_TAGS[i] }));
+
+  assert.deepEqual(tagged!.record!.pictures, withTags);
+  assert.deepEqual(tagged!.pictures, withTags);
+
+  const answered = tagged!.answers
+    .filter((a) => addresses.includes(a.uri))
+    .map((a) => [a.statusCode, a.etag]);
+
+  assert.deepEqual(answered, withTags.map((p) => ['304', p.etag]));
+
+  // A take up carries the list of the record it completes.
+  const [stopped, , takeUp] = chains[9]!;
+
+  assert.deepEqual([stopped!.record!.pictures, takeUp!.pictures], [untagged, untagged]);
+
+  // Stored as JSON and read back, the list is itself; a list that is not addresses and tags is refused.
+  const record = tagged!.record!;
+
+  assert.deepEqual(readAdoptionRecord(JSON.parse(JSON.stringify(record))).pictures, withTags);
+
+  for (const pictures of ['a list', [{ uri: 1 }], [{ uri: addresses[0], etag: 2 }], [null]]) {
+    assert.throws(
+      () => readAdoptionRecord({ ...record, pictures }),
+      (error) => error instanceof Error && /lists pictures that are not each an address and a tag/.test(error.message),
+    );
+  }
+
+  // The control: a record without the list reads as not listed, and an empty list as none asked for.
+  const { pictures: _, ...unlisted } = record;
+
+  assert.equal('pictures' in readAdoptionRecord(JSON.parse(JSON.stringify(unlisted))), false);
+  assert.deepEqual(readAdoptionRecord({ ...record, pictures: [] }).pictures, []);
+
+});
+
+test('the pictures a request list asks for: each get at a picture address once, with the tag it carried, and nothing else', () => {
+
+  const [picture, twin] = pictureAddresses();
+
+  const requests = [
+    { verb: 'GET', uri: ADDRESSES['Settings']!, etag: 'a-document' },
+    { verb: 'GET', uri: picture!, etag: 'first' },
+    { verb: 'GET', uri: picture!, etag: 'second' },
+    { verb: 'GET', uri: twin!, etag: '' },
+    { verb: 'PUT', uri: 'content-image://made-up/put', resource: '' },
+    { verb: 'GET', uri: 'https://example.invalid/logo.png' },
+    { verb: 'GET', uri: harmonyTouch.CONTENT_USER },
+  ];
+
+  // The first asking of an address is kept, an empty tag is none, and a put or a document is not a picture asked for.
+  assert.deepEqual(picturesAskedIn(requests), [
+    { uri: picture, etag: 'first' },
+    { uri: twin },
+    { uri: 'https://example.invalid/logo.png' },
+  ]);
+  assert.deepEqual(picturesAskedIn([]), []);
+
 });

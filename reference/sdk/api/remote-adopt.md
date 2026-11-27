@@ -91,6 +91,19 @@ of the six, its address, the tag the remote holds it under, absent where the rem
 its body where the sync had it in hand. A favourites document, [`AdoptionRecord.favourites`](#adoptionrecord), is held in the same
 shape, its key the kind the read back's rail names it by.
 
+### `AdoptedPicture`
+
+```ts
+interface AdoptedPicture {
+  readonly uri: string;
+  readonly etag?: string;
+}
+```
+
+**A picture a Harmony Touch's adoption sync asked for**, which a record lists and holds no bytes of: its address,
+and the tag the remote asked with, absent where it asked with none. The tag is what the remote holds the picture
+under, so it tells an application which picture of an address the remote had when it was adopted.
+
 ### `adoptFileBasedRemote`
 
 ```ts
@@ -198,6 +211,15 @@ interface AdoptionRecord {
    * `AdoptedDocumentKeeper.restoreFavourites`. Only a Touch's record states it.
    */
   readonly favourites?: AdoptedContent;
+  /**
+   * **A Harmony Touch's stored pictures, listed and not held**: each picture the adoption's own sync asked for, its
+   * background, an activity's picture or a channel logo, by address and the tag it asked with, `AdoptedPicture`, in the
+   * order asked and each once; empty where it asked for none. **No bytes**: no route hands a picture back, so the backup
+   * leaves the pictures out, `leftOutOfBackup`, and this list is what says which the remote held, for an application to
+   * show what is not kept. Absent, the record does not say. Like the backup, never changed by a sync. Only a Touch's
+   * record states it.
+   */
+  readonly pictures?: readonly AdoptedPicture[];
 }
 ```
 
@@ -206,7 +228,7 @@ sync in place of a label of the libraries' list. Made by [`adoptRemote`](#adoptr
 storage by [`readAdoptionRecord`](#readadoptionrecord), and returned updated by every sync through it, [`SyncOutcome.record`](remote-write.md#syncoutcome), which is the
 one the application keeps from then on.
 
-Uses [`ADOPTION_RECORD_KIND`](#adoption_record_kind), [`ADOPTION_RECORD_VERSION`](#adoption_record_version), [`AdoptedContent`](#adoptedcontent).
+Uses [`ADOPTION_RECORD_KIND`](#adoption_record_kind), [`ADOPTION_RECORD_VERSION`](#adoption_record_version), [`AdoptedContent`](#adoptedcontent), [`AdoptedPicture`](#adoptedpicture).
 
 ### `adoptRemote`
 

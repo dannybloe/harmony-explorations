@@ -30,6 +30,9 @@
  * down then asks for each with no tag, one list each after the pictures, as the bench unit's syncs ask for them; a
  * favourites document answered 200 is committed into the engine at the finish as a document is.
  *
+ * **The two pictures it holds are our background and its twin**, asked for in a list after the six with no tag, or, in a
+ * chain whose first step says `pictureTags`, under invented tags, so an adoption's list of pictures is held both ways.
+ *
  * **Nothing here touches a device**: the remote is `FakeTouchRemote` behind the guard `openFileBasedRemote` returns,
  * handed in through `open`, with a made up serial; the tags it starts with are invented in the shape of Logitech's,
  * and the account is John Doe's, invented, as the other Touch runners use.
@@ -50,7 +53,7 @@ import { guardFileProtocol } from '@freeharmony-sdk/usb/internal';
 import { touchReadBackDocumentOf } from '@freeharmony-sdk/usb/rails';
 import { FakeTouchRemote, PretendTouchEngine } from '@freeharmony-sdk/testkit/fake-touch-remote';
 
-import { AdoptionError, type AdoptionRecord } from '../../src/adopt.ts';
+import { AdoptionError, type AdoptedPicture, type AdoptionRecord } from '../../src/adopt.ts';
 import { HAND_OVER, PROVISIONING, READ_LIST, SYNC, WRITE_ANSWERS, type RemoteRequest } from '../../src/touchsync.ts';
 import { adoptTouch, syncDocument, type RemoteKeeper, type SyncOutcome, type TouchSyncOutcome } from '../../src/write.ts';
 import { SERIAL } from '../touch/touch-sync-run.ts';
@@ -69,6 +72,21 @@ export const FIRST_TAGS: Readonly<Record<string, string>> = {
   Settings: 'first-settings',
   ProtocolList: 'first-protocollist',
 };
+
+/**
+ * The addresses of the two pictures the pretend Touch holds, in the order its sync down asks for them: our background
+ * and its twin, as a set of ours delivers them.
+ */
+export function pictureAddresses(): readonly string[] {
+
+  const background = harmonyTouch.ourBackground();
+
+  return [background.addresses.picture, background.addresses.twin];
+
+}
+
+/** The tags the two pictures are held under in a chain whose first step says `pictureTags`: invented, one each. */
+export const PICTURE_TAGS: readonly string[] = ['first-picture', 'first-twin'];
 
 /** A tag that no step ever answers with, for a document changed by another computer. */
 const ANOTHER_TAG = 'changed-elsewhere';
@@ -132,6 +150,8 @@ export interface Step {
   readonly document?: 'touch' | 'switched-off';
   /** On a chain's first step: the remote holds favourites documents and its sync down asks for them, the header. */
   readonly favourites?: boolean;
+  /** On a chain's first step: the remote holds its two pictures under `PICTURE_TAGS`, and is asked for them so. */
+  readonly pictureTags?: boolean;
   /** A sync through the record puts the favourites documents it holds back, `AdoptedDocumentKeeper.restoreFavourites`. */
   readonly restoreFavourites?: boolean;
   /** Which record a sync goes through: the chain's last, the default; its first; or the last, changed as named. */
@@ -151,6 +171,8 @@ export interface StepRun {
   readonly reason?: string;
   /** The documents an adoption's record holds no body of. */
   readonly unread?: readonly string[];
+  /** The pictures an adoption's result lists, `TouchAdoptionResult.pictures`. */
+  readonly pictures?: readonly AdoptedPicture[];
   /** What the step threw: the error's name, its reason where it has one, and its words. */
   readonly error?: { readonly name: string; readonly reason?: string; readonly message: string };
   /** Every line written into `/sys/hlapi` but the announcements, by its request's name. */
@@ -255,11 +277,11 @@ function caught(error: unknown): NonNullable<StepRun['error']> {
 export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
 
   // What the pretend Touch holds: each document's tag by address, and what a handed up document says.
-  const background = harmonyTouch.ourBackground();
-  const pictures = [background.addresses.picture, background.addresses.twin];
+  const pictures = pictureAddresses();
+  const pictureTags = steps[0]?.pictureTags === true ? PICTURE_TAGS : [];
   const held = new Map<string, string | undefined>([
     ...harmonyTouch.CONFIGURATION_DOCUMENTS.map((d) => [ADDRESSES[d]!, FIRST_TAGS[d]] as const),
-    ...pictures.map((p) => [p, undefined] as const),
+    ...pictures.map((p, i) => [p, pictureTags[i]] as const),
   ]);
 
   // The engine a read back reaches, holding the six under the tags held and the reference recipe's documents, and in a
@@ -398,6 +420,7 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
           ...(adopted.record === undefined ? {} : { record: adopted.record }),
           ...(adopted.reason === undefined ? {} : { reason: adopted.reason }),
           ...(adopted.unread === undefined ? {} : { unread: adopted.unread }),
+          ...(adopted.pictures === undefined ? {} : { pictures: adopted.pictures }),
         });
         if (adopted.record !== undefined) records.push(adopted.record);
       } else {

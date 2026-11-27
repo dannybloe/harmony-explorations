@@ -13,7 +13,8 @@
  * was left holding.
  *
  * **What a record holds**, `AdoptionRecord`: the model, its skin and architecture, the firmware build the remote
- * ran, the unit's identity as hex, the backup, and what the last sync through it wrote where one has. Bytes are
+ * ran, the unit's identity as hex, the backup, and what the last sync through it wrote where one has; a Harmony
+ * Touch's beside them its favourites documents and a list of its pictures, which no backup holds. Bytes are
  * base64, each with the SHA-256 of its bytes beside it, so a record damaged in storage is refused by
  * `readAdoptionRecord` rather than compared with a remote. JSON round trips it unchanged.
  *
@@ -215,6 +216,16 @@ export interface AdoptedDocument {
   readonly resource?: unknown;
 }
 
+/**
+ * **A picture a Harmony Touch's adoption sync asked for**, which a record lists and holds no bytes of: its address,
+ * and the tag the remote asked with, absent where it asked with none. The tag is what the remote holds the picture
+ * under, so it tells an application which picture of an address the remote had when it was adopted.
+ */
+export interface AdoptedPicture {
+  readonly uri: string;
+  readonly etag?: string;
+}
+
 /** Where a content is, without its bytes: what `contentOf` is told to put them at. */
 type ContentPlace =
   | { readonly kind: 'region'; readonly address: number }
@@ -293,6 +304,18 @@ export interface AdoptionRecord {
    * Decision 51; R6 and R58.
    */
   readonly favourites?: AdoptedContent;
+  /**
+   * **A Harmony Touch's stored pictures, listed and not held**: each picture the adoption's own sync asked for, its
+   * background, an activity's picture or a channel logo, by address and the tag it asked with, `AdoptedPicture`, in the
+   * order asked and each once; empty where it asked for none. **No bytes**: no route hands a picture back, so the backup
+   * leaves the pictures out, `leftOutOfBackup`, and this list is what says which the remote held, for an application to
+   * show what is not kept. Absent, the record does not say. Like the backup, never changed by a sync. Only a Touch's
+   * record states it.
+   *
+   * @privateRemarks
+   * Decision 57; R6 and R58.
+   */
+  readonly pictures?: readonly AdoptedPicture[];
 }
 
 /**
@@ -1008,6 +1031,7 @@ export function readAdoptionRecord(value: unknown): AdoptionRecord {
   }
 
   const readBackQueued = queuedReadBackOf(stored['readBackQueued'], backup, favourites);
+  const pictures = picturesOf(stored['pictures'], adoptable);
 
   return {
     kind: ADOPTION_RECORD_KIND,
@@ -1022,7 +1046,41 @@ export function readAdoptionRecord(value: unknown): AdoptionRecord {
     ...(builtAt === undefined ? {} : { builtAt }),
     ...(readBackQueued === undefined ? {} : { readBackQueued }),
     ...(favourites === undefined ? {} : { favourites }),
+    ...(pictures === undefined ? {} : { pictures }),
   };
+
+}
+
+/** Whether a value read back is a picture as `AdoptedPicture` lists one: an address, and a tag where there is one. */
+function isAdoptedPicture(value: unknown): value is AdoptedPicture {
+
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+
+  // Asked field by field below; a value from JSON is anything until then.
+  const picture = value as Record<string, unknown>;
+  const etag = picture['etag'];
+
+  return typeof picture['uri'] === 'string' && (etag === undefined || typeof etag === 'string');
+
+}
+
+/**
+ * A stored record's list of pictures, checked: absent, which reads as not listed, or a list of addresses each with the
+ * tag it was asked with, on a Harmony Touch's record only. Each is given back with those two fields alone.
+ */
+function picturesOf(value: unknown, model: AdoptableModel): readonly AdoptedPicture[] | undefined {
+
+  if (value === undefined) return undefined;
+
+  if (ADOPTABLE_MODELS[model].read !== 'documents') {
+    throw damaged('lists pictures, which only a Harmony Touch\'s record has');
+  }
+
+  if (!Array.isArray(value) || !value.every(isAdoptedPicture)) {
+    throw damaged('lists pictures that are not each an address and a tag');
+  }
+
+  return value.map((p) => ({ uri: p.uri, ...(p.etag === undefined ? {} : { etag: p.etag }) }));
 
 }
 

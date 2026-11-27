@@ -21,7 +21,7 @@ export type { LeftOutOfBackup } from './adoption.ts';
 
 // The record an application keeps, and reading a stored one back.
 export { ADOPTION_RECORD_KIND, ADOPTION_RECORD_VERSION, readAdoptionRecord } from './adoption.ts';
-export type { AdoptedContent, AdoptedDocument, AdoptionRecord } from './adoption.ts';
+export type { AdoptedContent, AdoptedDocument, AdoptedPicture, AdoptionRecord } from './adoption.ts';
 
 // Why a remote is not adopted, as data.
 export { AdoptionError } from './adoption.ts';

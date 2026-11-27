@@ -147,7 +147,7 @@ import {
 } from '@freeharmony-sdk/usb/rails';
 import { openTouchRequestSession, type TouchRequestSession } from '@freeharmony-sdk/usb/touchsession';
 
-import type { AdoptedDocument } from './adoption.ts';
+import type { AdoptedDocument, AdoptedPicture } from './adoption.ts';
 
 // ---------------------------------------------------------------------------------------------------
 // The requests, by the rail's own lists
@@ -542,6 +542,30 @@ export function favouritesAskedIn(requests: readonly RemoteRequest[]): string[] 
 
 }
 
+/**
+ * **The pictures a request list asks for**, by address and the tag each was asked with, in the order it asks and each
+ * address once, the first asking kept: the entries of verb `get` at a picture's address, the user image store's or
+ * the channel logos'. A sync asks for them in a list after the six documents. No route hands a picture's bytes back,
+ * so an adoption keeps this list in its record in their place, `AdoptionRecord.pictures`.
+ */
+export function picturesAskedIn(requests: readonly RemoteRequest[]): AdoptedPicture[] {
+
+  const out: AdoptedPicture[] = [];
+
+  for (const r of requests) {
+
+    if (r.verb.toLowerCase() !== 'get' || !isPicture(r.uri) || out.some((p) => p.uri === r.uri)) continue;
+
+    // A tag is one the remote sent, so an empty one is none, as `answerOf` reads it.
+    const tag = typeof r.etag === 'string' && r.etag.length > 0 ? r.etag : undefined;
+
+    out.push({ uri: r.uri, ...(tag === undefined ? {} : { etag: tag }) });
+  }
+
+  return out;
+
+}
+
 // ---------------------------------------------------------------------------------------------------
 // Answering one request
 // ---------------------------------------------------------------------------------------------------
@@ -749,6 +773,11 @@ export interface TouchSyncOutcome {
    */
   readonly favouritesAsked?: readonly string[];
   /**
+   * Every picture the sync down asked for, by address and the tag it asked with, in the order asked and each once,
+   * `picturesAskedIn`; on an ending of `finished` only, and empty where the remote asked for none.
+   */
+  readonly picturesAsked?: readonly AdoptedPicture[];
+  /**
    * Set where `TouchSyncOptions.holding` found the remote changed: the run delivered nothing and the remote holds what
    * it held, its own changes committed under a tag of ours. The ending is `refused`, `reason` saying what differed,
    * and no recovery is owed, since no sync is left running.
@@ -870,6 +899,8 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
   const held = new Map<string, AdoptedDocument>();
   /** The favourites documents the sync down asked for, by address, each once, `favouritesAskedIn`. */
   const favouritesAsked: string[] = [];
+  /** The pictures the sync down asked for, by address and tag, each once, `picturesAskedIn`. */
+  const picturesAsked: AdoptedPicture[] = [];
   /** Why the remote is not what `holding` expects, once a comparison found it; and whether a 200 was written. */
   let notHeld: string | undefined;
   let delivered = false;
@@ -978,7 +1009,9 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
   const costOfAnAbort = (): string => abortCost(stage, handedUp);
 
   const end = (outcome: Omit<TouchSyncOutcome, 'acted' | 'stage' | 'lists' | 'answered' | 'handedUp'>): TouchSyncOutcome => {
-    const finished = outcome.ending === 'finished' ? { held: [...held.values()], favouritesAsked: [...favouritesAsked] } : {};
+    const finished = outcome.ending === 'finished'
+      ? { held: [...held.values()], favouritesAsked: [...favouritesAsked], picturesAsked: [...picturesAsked] }
+      : {};
     const whole = { ...outcome, acted, stage, lists, answered, handedUp, ...finished };
     if (outcome.ending === 'refused') {
       report(`sync: refused, ${outcome.reason ?? 'no reason given'}`);
@@ -1155,13 +1188,15 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
     report('sync: started');
     // Through a record, each list compared before it is answered; once the remote is found changed, the rest of the
     // sync is answered as `unchanged` answers it, so it commits what the remote held and nothing of the set.
-    // Each list is also read for the favourites documents it asks for, which an adoption reads back afterwards.
+    // Each list is also read for the favourites documents it asks for, which an adoption reads back afterwards, and
+    // for the pictures, which an adoption lists in their place, since no route hands one back.
     const ending = await phase('sync', async (r) => {
       const a = answerOf(r, notHeld === undefined ? mode : { kind: 'unchanged' });
       if (!('refuse' in a)) heldAfter(r, a);
       return a;
     }, (requests) => {
       for (const uri of favouritesAskedIn(requests)) if (!favouritesAsked.includes(uri)) favouritesAsked.push(uri);
+      for (const p of picturesAskedIn(requests)) if (!picturesAsked.some((q) => q.uri === p.uri)) picturesAsked.push(p);
       compareWithTheRecord(requests);
     });
     if (notHeld !== undefined) {

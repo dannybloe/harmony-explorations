@@ -33,7 +33,7 @@ const ADOPT_VALUES = [
   'adoptRemote', 'leftOutOfBackup', 'readAdoptionRecord',
 ];
 const ADOPT_TYPES = [
-  'AdoptedContent', 'AdoptedDocument', 'AdoptionReader', 'AdoptionReason', 'AdoptionRecord', 'LeftOutOfBackup',
+  'AdoptedContent', 'AdoptedDocument', 'AdoptedPicture', 'AdoptionReader', 'AdoptionReason', 'AdoptionRecord', 'LeftOutOfBackup',
 ];
 
 /**

@@ -21,7 +21,9 @@
  * record keeps it however the put ends; the remote's index entry takes it and no later request reads it, `api/proxy.md` "Can a stored
  * document be read back". A remote that asked for none, which a set with no favourites activity makes it do, has none,
  * and the record says so with an empty list. **What it does not hold**: the pictures, which have no route back at all,
- * the store handing over a picture's path rather than its bytes.
+ * the store handing over a picture's path rather than its bytes. **It lists them instead**, `AdoptionRecord.pictures`:
+ * each picture the adoption's sync asked for, by address and the tag it asked with, so an application can show the
+ * person what the backup does not keep, `leftOutOfBackup` having said so before the adoption.
  *
  * **When a read back does not finish**, the record is still made, since the sync has run and the record is what says
  * what the remote holds, with a body for each document read and none for the rest, `TouchAdoptionResult.unread` naming
@@ -69,6 +71,7 @@ import {
   favouritesOf,
   notAdoptedBecause,
   type AdoptedDocument,
+  type AdoptedPicture,
   type AdoptionRecord,
 } from './adoption.ts';
 import { TouchReadBackRefusal, TouchReadBackStopped, readBackOnSession } from './touchreadback.ts';
@@ -102,7 +105,8 @@ export interface TouchAdoption extends Pick<
  * configuration document. A sync that did not finish leaves no record, and its outcome says what it left the remote
  * in, as an answered sync's does; one that finished without asking for all six leaves none either, `reason` saying so,
  * since a record without an address of each says nothing of where a later sync answers it. A record whose read back
- * did not finish names the documents it holds no body of, `unread`, and `reason` says why.
+ * did not finish names the documents it holds no body of, `unread`, and `reason` says why. With a record, the
+ * pictures it lists and holds no bytes of, `pictures`.
  */
 export interface TouchAdoptionResult {
   /** The adoption's sync; absent for a take up, which runs none. */
@@ -115,6 +119,12 @@ export interface TouchAdoptionResult {
    * documents by the kind the rail names them; absent when none.
    */
   readonly unread?: readonly string[];
+  /**
+   * The pictures the record lists, `AdoptionRecord.pictures`: each one the adoption's sync asked for, by address and
+   * the tag it asked with, none of whose bytes the record holds; empty where the remote asked for none. Given with the
+   * record, so an application shows what the backup does not keep without reading the record's fields.
+   */
+  readonly pictures?: readonly AdoptedPicture[];
 }
 
 /** What reading the documents back gave: the six and the favourites, each with a body where one was read, and how it ended. */
@@ -304,14 +314,23 @@ function withReadBack(record: AdoptionRecord, read: ReadBackResult): AdoptionRec
 
 }
 
-/** The result of a record read back into: the record, and the documents it holds no body of with why. */
+/**
+ * The result of a record read back into: the record, the documents it holds no body of with why, and the pictures it
+ * lists, which a take up carries over from the record it completes.
+ */
 function resultOf(record: AdoptionRecord, read: ReadBackResult, outcome?: TouchSyncOutcome): TouchAdoptionResult {
+
+  const completed = withReadBack(record, read);
+  const { pictures } = completed;
+
   return {
     ...(outcome === undefined ? {} : { outcome }),
-    record: withReadBack(record, read),
+    record: completed,
     ...(read.unread.length === 0 ? {} : { unread: read.unread }),
     ...(read.reason === undefined ? {} : { reason: read.reason }),
+    ...(pictures === undefined ? {} : { pictures }),
   };
+
 }
 
 /**
@@ -442,6 +461,8 @@ export async function adoptTouch(run: TouchAdoption): Promise<TouchAdoptionResul
       firmware,
       unit: unitIdentityText(identity),
       backup: documentsContent(outcome.held),
+      // Listed and not held: no route hands a picture's bytes back, so this list is what says which the remote held.
+      pictures: outcome.picturesAsked ?? [],
     };
 
     // Each favourites document the sync asked for, by the kind the rail names it, with no tag and no body yet: the sync

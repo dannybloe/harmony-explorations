@@ -73,6 +73,12 @@ interface TouchAdoptionResult {
    * documents by the kind the rail names them; absent when none.
    */
   readonly unread?: readonly string[];
+  /**
+   * The pictures the record lists, `AdoptionRecord.pictures`: each one the adoption's sync asked for, by address and
+   * the tag it asked with, none of whose bytes the record holds; empty where the remote asked for none. Given with the
+   * record, so an application shows what the backup does not keep without reading the record's fields.
+   */
+  readonly pictures?: readonly AdoptedPicture[];
 }
 ```
 
@@ -80,9 +86,10 @@ How an adoption of a Touch ended: the sync's outcome, and the record where the s
 configuration document. A sync that did not finish leaves no record, and its outcome says what it left the remote
 in, as an answered sync's does; one that finished without asking for all six leaves none either, `reason` saying so,
 since a record without an address of each says nothing of where a later sync answers it. A record whose read back
-did not finish names the documents it holds no body of, `unread`, and `reason` says why.
+did not finish names the documents it holds no body of, `unread`, and `reason` says why. With a record, the
+pictures it lists and holds no bytes of, `pictures`.
 
-Uses [`TouchSyncOutcome`](#touchsyncoutcome), [`AdoptionRecord`](remote-adopt.md#adoptionrecord).
+Uses [`TouchSyncOutcome`](#touchsyncoutcome), [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`AdoptedPicture`](remote-adopt.md#adoptedpicture).
 
 ## Answering a Harmony Touch's sync
 
@@ -244,6 +251,11 @@ interface TouchSyncOutcome {
    */
   readonly favouritesAsked?: readonly string[];
   /**
+   * Every picture the sync down asked for, by address and the tag it asked with, in the order asked and each once,
+   * `picturesAskedIn`; on an ending of `finished` only, and empty where the remote asked for none.
+   */
+  readonly picturesAsked?: readonly AdoptedPicture[];
+  /**
    * Set where `TouchSyncOptions.holding` found the remote changed: the run delivered nothing and the remote holds what
    * it held, its own changes committed under a tag of ours. The ending is `refused`, `reason` saying what differed,
    * and no recovery is owed, since no sync is left running.
@@ -254,7 +266,7 @@ interface TouchSyncOutcome {
 
 How a Touch's sync ended, why where it was refused, and what was sent.
 
-Uses [`AdoptedDocument`](remote-adopt.md#adopteddocument).
+Uses [`AdoptedDocument`](remote-adopt.md#adopteddocument), [`AdoptedPicture`](remote-adopt.md#adoptedpicture).
 
 ### `TouchSyncRun`
 
@@ -846,6 +858,12 @@ interface HeldDocuments {
    * them, since its commit keeps only the favourites documents it asked for, or one holding favourites documents.
    */
   readonly favourites?: readonly AdoptedDocument[];
+  /**
+   * **The pictures the adoption's sync asked for, listed and not held**, `AdoptionRecord.pictures`: each by address and
+   * the tag it was asked with, no bytes, since no route hands a picture back. Empty where the remote asked for none;
+   * absent for a record that does not list them.
+   */
+  readonly pictures?: readonly AdoptedPicture[];
 }
 ```
 
@@ -854,9 +872,10 @@ six configuration documents by its key, `ActivityList`, `DeviceList`, `MapList`,
 `ProtocolList`, as parsed JSON, what the last sync through the record left on the remote or, before any, what the
 adoption read back. The form the takeover is begun from, [`beginTakeover`](config.md#begintakeover), as a configuration's bytes are once parsed.
 **And beside them, in a field of their own, the favourites documents** the adoption read back, `favourites`, so the
-takeover's input is the six alone as before. **Not held**: the pictures, which no route hands back.
+takeover's input is the six alone as before. **Not held**: the pictures, which no route hands back; listed in a field
+of their own, `pictures`, by address and tag, so an application can show what is not kept.
 
-Uses [`AdoptedDocument`](remote-adopt.md#adopteddocument).
+Uses [`AdoptedDocument`](remote-adopt.md#adopteddocument), [`AdoptedPicture`](remote-adopt.md#adoptedpicture).
 
 ### `HeldReadOptions`
 

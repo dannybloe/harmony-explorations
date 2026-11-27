@@ -53,6 +53,7 @@ import {
   readConfigurationFile,
   readFileModel,
   type AdoptedDocument,
+  type AdoptedPicture,
   type AdoptionRecord,
 } from './adoption.ts';
 import {
@@ -113,7 +114,8 @@ export interface HeldConfiguration {
  * `ProtocolList`, as parsed JSON, what the last sync through the record left on the remote or, before any, what the
  * adoption read back. The form the takeover is begun from, `beginTakeover`, as a configuration's bytes are once parsed.
  * **And beside them, in a field of their own, the favourites documents** the adoption read back, `favourites`, so the
- * takeover's input is the six alone as before. **Not held**: the pictures, which no route hands back.
+ * takeover's input is the six alone as before. **Not held**: the pictures, which no route hands back; listed in a field
+ * of their own, `pictures`, by address and tag, so an application can show what is not kept.
  *
  * @privateRemarks
  * R1; R58; R83; decision 51.
@@ -136,6 +138,12 @@ export interface HeldDocuments {
    * them, since its commit keeps only the favourites documents it asked for, or one holding favourites documents.
    */
   readonly favourites?: readonly AdoptedDocument[];
+  /**
+   * **The pictures the adoption's sync asked for, listed and not held**, `AdoptionRecord.pictures`: each by address and
+   * the tag it was asked with, no bytes, since no route hands a picture back. Empty where the remote asked for none;
+   * absent for a record that does not list them.
+   */
+  readonly pictures?: readonly AdoptedPicture[];
 }
 
 /** What `readHeld` gives: a configuration whole, or a remote's documents. */
@@ -196,6 +204,7 @@ function heldOfRecord(model: string, record: AdoptionRecord): HeldDocuments {
   }
 
   const favourites = favouritesOf(record);
+  const { pictures } = record;
 
   return {
     kind: 'documents',
@@ -204,6 +213,7 @@ function heldOfRecord(model: string, record: AdoptionRecord): HeldDocuments {
     architecture: record.architecture,
     documents,
     ...(favourites === undefined ? {} : { favourites }),
+    ...(pictures === undefined ? {} : { pictures }),
   };
 
 }

@@ -247,6 +247,23 @@ test('a Touch\'s record gives its favourites documents beside the six, as it hol
   assert.equal('favourites' in (await read(without)), false);
 });
 
+test('a Touch\'s record gives the pictures it lists beside the six, by address and tag, and a record listing none gives none', async () => {
+  const pictures = [{ uri: 'content-image://made-up/background', etag: 'picture-tag' }, { uri: 'content-image://made-up/twin' }];
+  const without = touchRecord(SERIAL, sixDocuments());
+  const read = async (record: AdoptionRecord): Promise<Extract<Awaited<ReturnType<typeof readHeld>>, { kind: 'documents' }>> => {
+    const held = await readHeld(pretendRemote({ model: TOUCH }), { record });
+    assert.equal(held.kind, 'documents');
+    return held as Extract<typeof held, { kind: 'documents' }>;
+  };
+
+  const held = await read({ ...without, pictures });
+  assert.deepEqual(held.pictures, pictures);
+  assert.deepEqual(held.documents, (await read(without)).documents);
+  assert.deepEqual((await read({ ...without, pictures: [] })).pictures, []);
+  // The control: a record that does not list them gives no list, rather than an empty one.
+  assert.equal('pictures' in (await read(without)), false);
+});
+
 test('a Touch\'s record holding no body of a document, or of another model, is refused saying what is missing and how to get it', async () => {
   const lacking = touchRecord(SERIAL, sixDocuments(['MapList']));
   await assert.rejects(readHeld(pretendRemote({ model: TOUCH }), { record: lacking }), (error) => error instanceof DocumentsNotReadError

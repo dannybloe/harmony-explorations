@@ -51,8 +51,9 @@
  *   a tag of ours and the rest answered 304, and then each of the six the sync did not have in hand read back, a put
  *   naming it with the tag held, the request list handing it over and the put cleared, decision 51, so the record holds
  *   a body of each; **then each favourites document the sync asked for**, the same way under a tag made for its read
- *   back, kept beside the six in the record's own field, an empty list where the remote asked for none. The record it
- *   returns goes to the lab's `adopted/touch.json`, never
+ *   back, kept beside the six in the record's own field, an empty list where the remote asked for none; **and a list of
+ *   the pictures the sync asked for**, by address and tag with no bytes, of which it prints the count alone. The record
+ *   it returns goes to the lab's `adopted/touch.json`, never
  *   overwritten without `--force`, since a sync through it compares the remote against it. **A read back that stopped
  *   after its put** leaves the record saying which document is still queued, and `--adopt --take-up` takes it up: no
  *   sync, the queued document read back without a put of its own and every other the record holds no body of, the
@@ -444,6 +445,9 @@ async function adoptTheTouch(): Promise<void> {
   const favourites = favouritesOf(kept) ?? [];
   const favouriteSizes = favourites.map((d) => `${d.key} ${d.resource === undefined ? 'no body' : `${JSON.stringify(d.resource).length} characters`}`);
   console.log(`favourites: ${favourites.length === 0 ? 'none asked for' : favouriteSizes.join(', ')}`);
+  // The pictures by count alone, never their addresses or tags: listed in the record, no bytes kept of any.
+  const pictures = kept.pictures === undefined ? 'not listed' : `${kept.pictures.length} listed, no bytes kept`;
+  console.log(`pictures: ${pictures}`);
   if (result.unread !== undefined) {
     console.error(`NOT BACKED UP: ${result.unread.join(', ')}: ${result.reason ?? ''}`);
     if (kept.readBackQueued !== undefined) {
