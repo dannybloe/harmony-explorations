@@ -184,7 +184,8 @@ none of them, so the way to find out what a device in a config **is** is to look
 sends. That works because a number is specific, the archive holding about one distinct number for every twenty
 commands on the release measured in [`reference/infrared/families.md`](../../infrared/families.md), "Naming the commands a configuration sends". A
 code stated in several fields is indexed by its fields together, as `keycodeNumbers` writes them, so the index
-holds more keys than a count of single numbers did.
+holds more keys than a count of single numbers did, and a code stated as two frames under both as well,
+`keycodeFrameKey`, the key its record reads as.
 
 The keycodes are matched with a regular expression rather than parsed, deliberately. Parsing means
 materialising the rendered waveforms, which are 95% of the bytes and which nothing here wants, and the

@@ -55,6 +55,7 @@ import {
   composeCatalogueDevice,
   composeCatalogueDevices,
   composeDonorDeviceInputs,
+  composedCommandList,
   composedNameTreeOrder,
   inputPlan,
 } from '../../src/build.ts';
@@ -695,6 +696,35 @@ test('a catalogue device composed onto a Harmony One switches on with its power 
   // And a delay the request states wins over the catalogue's, as on the 600 family.
   const stated = parse(composeCatalogueDevice(base, archiveAt(IR_ARCHIVE_SAMPLE!), { ...request, powerOnDelay: 45 }).bytes);
   assert.equal(onList(stated, 'Test').list.at(-1)!.operand & 0xff, 45);
+});
+
+test('a pad of a power command runs the power action only where that action is the command alone: the Samsung BD-D5100 switches off with Play and then PowerToggle, so its PowerToggle pad sends PowerToggle, as Logitech\'s compile does, and its Play pad switches it on',
+     needing(skipWithoutIrArchiveSample(), skipUnless('one_spare_myharmony')), () => {
+  const base = open('one_spare_myharmony');
+  const compose = (model: string, commands: string[]) => composeCatalogueDevice(base, archiveAt(IR_ARCHIVE_SAMPLE!), {
+    manufacturer: 'Samsung',
+    model,
+    label: 'Test',
+    commands,
+    labels: commands,
+  });
+
+  // The catalogue's power for the player, read rather than assumed: Play switches it on, and Play then PowerToggle
+  // switches it off, so the off action is a toggle made safe by a command that wakes it first.
+  const player = compose('BD-D5100', ['Play', 'PowerToggle']);
+  assert.deepEqual(player.power?.onCommands, ['Play']);
+  assert.deepEqual(player.power?.offCommands, ['Play', 'PowerToggle']);
+  assert.notEqual(player.device.powerSteps?.off, undefined, 'the player has a power off action to run');
+  // PowerToggle is one step of the off action, so its pad sends its own list and toggles, where running the action
+  // would send Play first and could only ever switch the player off.
+  assert.equal(composedCommandList(player, 'PowerToggle'), player.device.lists[1]);
+  // Play is the whole of the on action, so its pad runs that action.
+  assert.equal(composedCommandList(player, 'Play'), player.device.powerSteps?.on);
+  // The control: a player whose power is PowerToggle alone both ways runs the action on that pad.
+  const toggled = compose('BDC8000', ['PowerToggle']);
+  assert.deepEqual(toggled.power?.onCommands, ['PowerToggle']);
+  assert.equal(composedCommandList(toggled, 'PowerToggle'), toggled.device.powerSteps?.on);
+  assert.notEqual(toggled.device.powerSteps?.on, toggled.device.lists[0]);
 });
 
 test('a Logitech compile\'s own device gets its inputs composed, each transition sending one command alone sending the device\'s own record for the catalogue\'s code',

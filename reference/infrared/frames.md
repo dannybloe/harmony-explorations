@@ -220,10 +220,13 @@ number, so a chosen device cannot be held against them. So a block is read frame
 frame's width, and one that repeats two distinct frames reads as both; a keycode is rendered through its
 family's block and read back the same way. On a Pioneer DVD player in a Harmony One compile of Logitech's,
 40 codes whose first frame is one number read as 39 keys, every one a key of the Pioneer DV-37's code
-set.[^t-recordnumber] Three blocks keep their first frame alone as the key: a second frame that is the
-first with its low bits inverted, the Sharp families' copy, whose keycode's first number is the
-command;[^t-recordnumber] two frames sent once each, which do not show that they are one command; and more
-than two distinct frames.
+set.[^t-recordnumber] **However many times the second frame goes**: `Roku 32 Bit 1` states its code as a start
+frame and a repeat frame, the shape `Pioneer 32 Bit 2` states, and Logitech's compiles of a Roku for the Harmony 700
+send each frame once, a press at a count of 1, where the catalogue's Roku LT states 3, so a build of it sends the
+repeat frame three times. Both send the same two frames, so both key as the pair, and a keycode stating two frames
+keys as the pair too, so a device can be chosen for them.[^t-recordnumber] Two blocks keep their first frame alone as
+the key: a second frame that is the first with its low bits inverted, the Sharp families' copy, whose keycode's first
+number is the command;[^t-recordnumber] and more than two distinct frames.
 
 **A code whose bit is a pause's length is read through its family's row where the frame reader reads it no
 way.**[^t-recordnumber] Two kinds of code reach that route. A code whose bits are all one value has one pause

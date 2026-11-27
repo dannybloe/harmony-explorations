@@ -258,6 +258,37 @@ export function keycodeNumbers(keycode: string): string[] {
 }
 
 /**
+ * **The key a code stated as two frames is read as off a configuration**, or `undefined`: a keycode stating exactly two
+ * values, in two slots, the start's and the repeat's, `(0x574308F7)(0x574309F6)`, or as a pair,
+ * `(0xC53A9966_0xF50A5DA2)`, the two as `fieldsKey` writes them. A block sending two distinct frames of one width that
+ * the frame reader reads reads as both, whether the second goes once or repeats, `codeReadings` in `infrared/stated.ts`,
+ * so this is the key such a record is held against, and an index of the archive holds the code under it beside its
+ * numbers; a biphase code reads by its first frame, so for one of those the key is spare. Read off the keycode's text
+ * alone, so it says nothing of the family. Undefined where the two are one value, and where the second is the first
+ * with its low bits inverted, the Sharp families' copy, whose record reads as the first.
+ */
+export function keycodeFrameKey(keycode: string): string | undefined {
+
+  const slots = [...keycode.matchAll(/\(([^()]*)\)/g)]
+    .map((slot) => slot[1]!)
+    .filter((slot) => slot !== '');
+  const pair = slots.length === 1 ? /^0x([0-9A-Fa-f]+)_0x([0-9A-Fa-f]+)$/.exec(slots[0]!) : null;
+  const twoSlots = slots.length === 2 ? slots.map((slot) => /^0x([0-9A-Fa-f]+)$/.exec(slot)?.[1]) : [];
+
+  const values = pair !== null ? [pair[1]!, pair[2]!]
+    : twoSlots.length === 2 && twoSlots.every((one) => one !== undefined) ? twoSlots as string[]
+      : undefined;
+  if (values === undefined) return undefined;
+
+  const [one, two] = values.map((hex) => BigInt(`0x${hex}`)) as [bigint, bigint];
+  const differ = one ^ two;
+  if (differ === 0n || (differ & (differ + 1n)) === 0n) return undefined;
+
+  return fieldsKey(values);
+
+}
+
+/**
  * **The key of a code stated in several fields**: each field as `codeKey` writes it, in the order they are stated,
  * joined by an underscore. The one spelling both sides of a comparison use, the keycode's in `keycodeNumbers` and a
  * read record's in `codeReadings`, so the two cannot drift apart.

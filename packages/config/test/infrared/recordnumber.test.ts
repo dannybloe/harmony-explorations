@@ -113,8 +113,10 @@ import assert from 'node:assert/strict';
 
 import { IR_ARCHIVE_SAMPLE, needing, require_, skipUnless, skipWithoutIrArchiveSample } from '@freeharmony-sdk/lab';
 
-import { keycodeNumbers } from '../../src/catalogue/catalogue.ts';
-import { catalogueCommands, catalogueDevice } from '../../src/catalogue/catalogue.node.ts';
+import { keycodeFrameKey, keycodeNumbers } from '../../src/catalogue/catalogue.ts';
+import { archiveAt, catalogueCommands, catalogueDevice, codeIndex } from '../../src/catalogue/catalogue.node.ts';
+import { waveformOfArchiveCommand } from '../../src/catalogue/archive.ts';
+import { archiveProtocolsByName } from '../../src/compose/cataloguecodes.ts';
 import { payloadOf } from '../../src/container/ezhex.ts';
 import { parse, type Container } from '../../src/container/gspm.ts';
 import { irBlockWords, irCarrier, irGroups, irHeaderPointers, irSentWords } from '../../src/infrared/ir.ts';
@@ -384,7 +386,7 @@ test('a code sent as two frames keys as both, as its keycode does, where its fir
 
 });
 
-test('a block keeps its first frame\'s reading where its second is the first inverted, where each frame goes once, or where it holds more than two', () => {
+test('a block keeps its first frame\'s reading where its second is the first inverted or where it holds more than two, and reads as both where each of two goes once', () => {
 
   // Sharp's copy is its first frame with the low bits inverted, and Logitech writes it as the pair whose first number is
   // the command.
@@ -405,7 +407,7 @@ test('a block keeps its first frame\'s reading where its second is the first inv
   const eachOnce = [lead, ...frame(0xa55a7a85n), ...frame(0xa55a10efn)];
   const three = [0xa55a7a85n, 0xa55a10efn, 0xa55ae01fn].flatMap((one) => [...frame(one), ...frame(one)]);
 
-  assert.deepEqual(codeReadings(eachOnce, 25000), [{ values: [0xa55a7a85n] }]);
+  assert.deepEqual(codeReadings(eachOnce, 25000), [{ values: [0xa55a7a85n, 0xa55a10efn] }]);
   assert.deepEqual(codeReadings([lead, ...three], 25000), [{ values: [0xa55a7a85n] }]);
 
   // And a pair that repeats reads as both.
@@ -414,6 +416,38 @@ test('a block keeps its first frame\'s reading where its second is the first inv
   assert.deepEqual(codeReadings(pair, 25000), [{ values: [0xa55a7a85n, 0xa55a10efn] }]);
 
 });
+
+// `Roku 32 Bit 1` states its code as a start frame and a repeat frame, as `Pioneer 32 Bit 2` does. Logitech's compiles
+// of a Roku for the Harmony 700 send each frame once, a press at a count of 1, and the catalogue's Roku LT states 3, so
+// a build of it sends the repeat frame three times. The two send the same two frames, so they key alike, and as the
+// keycode does, and the archive's index holds the code under that key, so a takeover can still choose the device.
+test('a Roku code keys as both its frames whether its repeat frame goes once, as Logitech\'s compiles send it, or three times, as its keycode does and the index holds it',
+  skipWithoutIrArchiveSample(), () => {
+
+    const keycode = 'G:Roku 32 Bit 1:(0x574308F7)(0x574309F6)():3';
+    const protocol = archiveProtocolsByName(archiveAt(IR_ARCHIVE_SAMPLE!)).get('Roku 32 Bit 1')!;
+    const lead = { mark: false, us: 32767 };
+    const pressed = (repeats: number): string | undefined => {
+
+      const built = waveformOfArchiveCommand(protocol, keycode, { repeats, asStored: true });
+      assert.ok(!('refusal' in built), `a press at ${repeats}`);
+
+      return readingKey(codeReadings([lead, ...built.once], Math.round(1e9 / protocol.carrierHz)));
+
+    };
+
+    assert.equal(pressed(1), '574308f7_574309f6');
+    assert.equal(pressed(3), '574308f7_574309f6');
+    assert.equal(keycodeFrameKey(keycode), '574308f7_574309f6');
+    assert.ok(keycodeKeys(keycode).includes('574308f7_574309f6'));
+    assert.ok(codeIndex(IR_ARCHIVE_SAMPLE!).get('574308f7_574309f6')?.includes('codesets/5a/5a02215818c89cb0.json'));
+
+    // The control: Sharp's inverted copy, a single number and a code of fields state no two frames.
+    assert.equal(keycodeFrameKey('G:Sharp 15 Bit 2:()(0x2178_0x2287)():3'), undefined);
+    assert.equal(keycodeFrameKey('G:NEC1 32 Bit:(0x20DF10EF)():1'), undefined);
+    assert.equal(keycodeFrameKey('G:Philips RC5Ex:(0x10_1x5C4):1'), undefined);
+    assert.equal(keycodeFrameKey('G:Pioneer 32 Bit Dual:()(0xC53A9966_0xF50A5DA2)():3'), 'c53a9966_f50a5da2');
+  });
 
 test('compiled_protocols: the Pioneer DVD player\'s codes sent as two frames read as both, 39 keys where their first frames are one number, every one a key of the Pioneer DV-37\'s code set', needing(skipUnless('compiled_protocols'), skipWithoutIrArchiveSample()), () => {
 

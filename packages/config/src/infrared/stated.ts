@@ -21,7 +21,7 @@
  * code's number through the same rows and the same encoders a build of the code goes through: one derivation for the
  * reading and the building. `keycodeKeys` writes a catalogue keycode in the same keys.
  */
-import { fieldsKey, keycodeNumbers } from '../catalogue/catalogue.ts';
+import { fieldsKey, keycodeFrameKey, keycodeNumbers } from '../catalogue/catalogue.ts';
 import type { Container } from '../container/gspm.ts';
 import { irCarrier, irHeaderPointers, irSentWords } from './ir.ts';
 import { pulsesOfWords } from './irda.ts';
@@ -815,10 +815,16 @@ const MIN_ROW_BITS = 8;
  * frame's width and with the same half of a pair carrying the bit, and a block holding exactly two such frames reads as
  * both.
  *
- * **Three blocks keep the first frame's reading alone**, each measured over the lab's images:
+ * **However many times the second frame goes.** `Pioneer 32 Bit 2` and `Roku 32 Bit 1` state the same shape in
+ * Logitech's definitions, the first frame as the start and the second as the repeat, so a press at a count of 1 sends
+ * each once and one at 3 sends the second three times, and both are the one code. Logitech's compiles of a Roku for the
+ * Harmony 700 send its codes so, each frame once, where a build at the catalogue device's count of 3 sends the second
+ * three times; keyed by the first frame where the second went once, the two keyed apart while sending the same two
+ * frames. A block that sends each frame once kept the first frame's reading alone until then, on the reading that a
+ * pair which does not repeat does not show itself to be one command; the definitions say it is one.
  *
- * * a block that sends each frame once, which holds two frames without repeating either, as some codes of a Harmony
- *   700's compile do: that a two frame code is one command is shown by its pair repeating, and those blocks do not;
+ * **Two blocks keep the first frame's reading alone**, each measured over the lab's images:
+ *
  * * a block whose second frame is the first with its low bits inverted, the Sharp families' copy, which states nothing
  *   the first does not, and whose keycode Logitech writes as the pair whose first number is the command,
  *   `keycodeNumbers`;
@@ -841,7 +847,7 @@ function blockFrameValues(train: readonly Pulse[], first: IrFrame): bigint[] {
   const distinct = [...new Set(sent)];
   const [one, two] = distinct;
 
-  if (distinct.length !== 2 || sent.length === 2 || one !== first.value || two === undefined) return [first.value];
+  if (distinct.length !== 2 || one !== first.value || two === undefined) return [first.value];
 
   // The second frame is the first with its low bits inverted where the two differ in a run of ones from bit 0.
   const differ = one ^ two;
@@ -912,7 +918,9 @@ export function biphaseNumber(train: readonly Pulse[], periodNs: number): bigint
  *
  * **A code sent as two frames keys as both, and as nothing else**: the block its family's row sends, `blockOfStatedCode`,
  * read back by `codeReadings`, where it reads as two frames, `blockFrameValues`. Its numbers alone would key it by the
- * first frame, which many commands of a Pioneer device share, so they are left out.
+ * first frame, which many commands of a Pioneer device share, so they are left out. Where no row of its family sends
+ * a block, as `Roku 32 Bit 1`'s does not, a keycode stating two frames the frame reader reads keys as both besides its
+ * numbers, `keycodeFrameKey`, the key its record reads as.
  */
 export function keycodeKeys(keycode: string): string[] {
 
@@ -923,6 +931,10 @@ export function keycodeKeys(keycode: string): string[] {
 
   const twoFrames = twoFrameKey(read);
   if (twoFrames !== undefined) return [twoFrames];
+
+  // Only for a code the frame reader reads: a biphase code is read through its family's row, by its first frame.
+  const pair = keycodeFrameKey(keycode);
+  if (pair !== undefined && keycodeReadingKinds(keycode)?.has(FRAME_READING) === true) out.add(pair);
 
   for (const row of PROTOCOLS) {
 

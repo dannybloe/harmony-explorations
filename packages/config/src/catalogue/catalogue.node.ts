@@ -14,7 +14,7 @@ import { join } from 'node:path';
 import { ArchiveError } from './archive.ts';
 import { archiveManifest, archiveProtocols } from './archive.node.ts';
 import {
-  commandsOfCodeset, keycodeNumbers, deviceOfRecord, manufacturersOfIndex, modelsOfIndex, type CatalogueCommand,
+  commandsOfCodeset, keycodeFrameKey, keycodeNumbers, deviceOfRecord, manufacturersOfIndex, modelsOfIndex, type CatalogueCommand,
   type CatalogueDevice, type CatalogueManufacturer, type CatalogueModel, type CatalogueSource,
 } from './catalogue.ts';
 import { catalogueDriving } from './driving.node.ts';
@@ -74,7 +74,8 @@ export function catalogueCommands(
  * sends. That works because a number is specific, the archive holding about one distinct number for every twenty
  * commands on the release measured in `reference/infrared/families.md`, "Naming the commands a configuration sends". A
  * code stated in several fields is indexed by its fields together, as `keycodeNumbers` writes them, so the index
- * holds more keys than a count of single numbers did.
+ * holds more keys than a count of single numbers did, and a code stated as two frames under both as well,
+ * `keycodeFrameKey`, the key its record reads as.
  *
  * The keycodes are matched with a regular expression rather than parsed, deliberately. Parsing means
  * materialising the rendered waveforms, which are 95% of the bytes and which nothing here wants, and the
@@ -90,7 +91,9 @@ export function codeIndex(root: string): Map<string, string[]> {
       const at = `codesets/${bucket}/${file}`;
       const text = readFileSync(join(directory, bucket, file), 'utf8');
       for (const match of text.matchAll(/"keycode":\s*"([^"]*)"/g)) {
-        for (const key of keycodeNumbers(match[1]!)) {
+        const pair = keycodeFrameKey(match[1]!);
+        const keys = pair === undefined ? keycodeNumbers(match[1]!) : [...keycodeNumbers(match[1]!), pair];
+        for (const key of keys) {
           const list = out.get(key);
           if (list === undefined) out.set(key, [at]);
           else if (list[list.length - 1] !== at) list.push(at);

@@ -912,8 +912,8 @@ export function composeCatalogueDevice(
   const joined = request.powerOff === false || device.variable === undefined ? undefined : joinPowerOff(current, device.variable);
   if (joined !== undefined) current = parse(joined.bytes);
 
-  // A pad for a power command performs the power action where there is one, rather than the ordinary
-  // press: the reason a long press version exists is that the press is not enough for this device.
+  // A pad for a power command performs the power action where that action is the command alone, rather than the
+  // ordinary press: the reason a long press version exists is that the press is not enough for this device.
   // **Logitech's device mode does not**: it sends the plain press and none of the power transition's
   // records, on all thirteen devices section 331 compared. Kept as a choice of ours and named there, for the
   // catalogue's power alone, `padPower`.
@@ -965,15 +965,25 @@ export function composeCatalogueDevice(
 }
 
 /**
- * The list a composed command's pad and key run: the power action where the command is one of the catalogue's power
- * commands and the device has one, and the command's own list otherwise, `k` being its place among the commands
- * composed, which is its list's among the device's, `composeDevice`. One rule for the device's own map and screen,
- * and for whatever else names the command, `composedCommandList`.
+ * The list a composed command's pad and key run: the power action where that action is this command alone and the
+ * device has one, and the command's own list otherwise, `k` being its place among the commands composed, which is its
+ * list's among the device's, `composeDevice`. One rule for the device's own map and screen, and for whatever else
+ * names the command, `composedCommandList`.
+ *
+ * **Alone, because an action of several commands is not what the pad is named for.** The Samsung BD-D5100 switches
+ * off with Play and then PowerToggle: running that action from the PowerToggle pad would send Play first, so the pad
+ * could switch the player off and never on, where Logitech's compile sends PowerToggle alone. The action is kept where
+ * it holds nothing but this command, which is where its long press version or its repeats are what the pad needs.
  */
 function commandList(name: string, k: number, power: CataloguePower | undefined, device: ComposedDevice): number {
-  if (power?.onCommands.includes(name) && device.powerSteps?.on !== undefined) return device.powerSteps.on;
-  if (power?.offCommands.includes(name) && device.powerSteps?.off !== undefined) return device.powerSteps.off;
+
+  const alone = (commands: readonly string[]) => commands.length > 0 && commands.every((one) => one === name);
+
+  if (power !== undefined && alone(power.onCommands) && device.powerSteps?.on !== undefined) return device.powerSteps.on;
+  if (power !== undefined && alone(power.offCommands) && device.powerSteps?.off !== undefined) return device.powerSteps.off;
+
   return device.lists[k] as number;
+
 }
 
 /**
