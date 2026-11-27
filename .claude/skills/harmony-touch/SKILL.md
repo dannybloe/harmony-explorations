@@ -149,7 +149,12 @@ and land the answer in the reference afterwards with its source.
   under a tag made for it, an empty list where the remote asked for none. A sync through the record answers the
   favourites 304, and puts the record's back with 200 only with `--restore-favourites`. A read back that stops after
   its put leaves the record saying so, `readBackQueued`, a sync through it refuses, and `touch-sync.ts --adopt
-  --take-up` takes it up. No picture comes back by any route: the store hands over its path.
+  --take-up` takes it up. No picture comes back by any route: the store hands over its path. **So the record lists the
+  pictures and holds none**, decision 57: `pictures` beside `favourites`, each picture the adoption's sync asked for by
+  address and the tag it asked with, `picturesAskedIn` in `touchsync.ts`, given by `TouchAdoptionResult` and `readHeld`'s
+  `HeldDocuments` and carried unchanged by a sync through the record; and before an adoption `leftOutOfBackup` on
+  `@freeharmony-sdk/remote/adopt` says per model what the backup leaves out, the Touch's pictures and nothing for every
+  other model, for the application to tell the person and ask. `--adopt` prints how many pictures the record lists.
 * **The only route onto it is `openFileBasedRemote`, read only, and it has been taken**: the two files on
   `INERT_PATHS` that a Touch answers are read, and the reference holds what they gave; and **one name of the
   Touch's own, its power source `/tde/powerstate`**, may be opened for reading on the Touch's product id alone,
