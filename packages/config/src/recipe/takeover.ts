@@ -597,7 +597,7 @@ export interface TakeoverDocuments {
  * family serves.
  *
  * Not built yet: the takeover of a document family that takes nothing over, `NotBuiltError`. The one family given
- * documents today, the Harmony Touch's, takes its documents over, so no model meets it.
+ * documents, the Harmony Touch's, takes its documents over, so no model meets it.
  *
  * @privateRemarks
  * R83; decision 50.
