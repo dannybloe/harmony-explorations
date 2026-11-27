@@ -132,9 +132,12 @@ and land the answer in the reference afterwards with its source.
   flags, each a dry run without `--commit`; **run a commit with `run_in_background` and watch its output with a
   separate monitor**, since a monitor that is stopped takes the run with it. What the record holds is each of the six
   documents by address and tag, each with its body: what the remote handed up, and every other read back after the
-  sync by the read back route, `readBackOnSession` in `packages/remote/src/touchreadback.ts`, decisions 47 and 51. A
-  read back that stops after its put leaves the record saying so, `readBackQueued`, a sync through it refuses, and
-  `touch-sync.ts --adopt --take-up` takes it up.
+  sync by the read back route, `readBackOnSession` in `packages/remote/src/touchreadback.ts`, decisions 47 and 51;
+  and beside the six, `favourites`, each favourites document the adoption's sync asked for, read back the same way
+  under a tag made for it, an empty list where the remote asked for none. A sync through the record answers the
+  favourites 304, and puts the record's back with 200 only with `--restore-favourites`. A read back that stops after
+  its put leaves the record saying so, `readBackQueued`, a sync through it refuses, and `touch-sync.ts --adopt
+  --take-up` takes it up. No picture comes back by any route: the store hands over its path.
 * **The only route onto it is `openFileBasedRemote`, read only, and it has been taken**: the two files on
   `INERT_PATHS` that a Touch answers are read, and the reference holds what they gave; and **one name of the
   Touch's own, its power source `/tde/powerstate`**, may be opened for reading on the Touch's product id alone,

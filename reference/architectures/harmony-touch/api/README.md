@@ -192,7 +192,7 @@ documents (`setup.sync?deleteresources`) are named on [setup](setup.md#firmware-
 the engine's three pages does any of those[^t-touch-api-setup][^t-touch-api-engine].
 
 **A stored document can be read back by one route, measured on a unit for the six configuration
-documents**[^t-touch-read-back-runs]: a resource put that names a document's address and carries no document,
+documents**[^t-touch-read-back-runs] **and the three favourites documents**[^t-touch-favourites-read-back-runs]: a resource put that names a document's address and carries no document,
 after which the remote hands that document over in its next request list as if it were going up to the account,
 [proxy](proxy.md#can-a-stored-document-be-read-back)[^t-touch-api-setup]. It goes through `/sys/hlapi` and
 needs no test switch on the remote; the library's request rail takes the resource put in that one form alone, and
@@ -228,5 +228,6 @@ stored documents' entity tags, [the engine](engine.md#harmonyenginegetconfighash
 [^t-touch-first-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-first-sync.test.ts)
 [^t-touch-second-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-second-sync.test.ts)
 [^t-touch-read-back-runs]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-read-back-runs.test.ts)
+[^t-touch-favourites-read-back-runs]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-favourites-read-back-runs.test.ts)
 [^d29]: Chosen by this project. [Decision 29](../../../../docs/decisions.md#d29)
 [^unchecked]: Not checked.

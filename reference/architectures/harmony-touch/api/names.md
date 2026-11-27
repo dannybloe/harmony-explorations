@@ -195,7 +195,7 @@ nothing on a Touch drives this name. It changes nothing on the remote either way
 
 **So a configuration is not read back off a Touch by this name.** The one route that hands a stored document
 back is the engine's resource put followed by `proxy.request`, measured on a unit for the six configuration
-documents[^t-touch-read-back-runs],
+documents[^t-touch-read-back-runs] and the three favourites documents[^t-touch-favourites-read-back-runs],
 [proxy](proxy.md#can-a-stored-document-be-read-back). `/data/resource` stays off the library's list of inert
 paths and behind the named door `HARMONY_FILE_PATH_EXPERIMENT` all the same,
 [the Touch's usb.md](../../../remotes/harmony-touch/usb.md), since the door stands in front of every path that
@@ -295,6 +295,7 @@ library takes. Whether the write verifies or bounds the package is not read, onl
 
 [^t-touch-api-names]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_api_names.py)
 [^t-touch-read-back-runs]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-read-back-runs.test.ts)
+[^t-touch-favourites-read-back-runs]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-favourites-read-back-runs.test.ts)
 [^unchecked]: Not checked.
 [^t-touch-power-unit]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-power-read.test.ts)
 [^t-touch-power-read]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_api_names.py)

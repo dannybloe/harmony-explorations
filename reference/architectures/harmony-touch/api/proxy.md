@@ -205,8 +205,18 @@ as a `put` under that tag, equal in content to what the last sync had delivered 
 order rather than the delivered one; the clearing answer was taken; and `getconfighash` answered 200 with the same
 tags before and after every read. A put whose read stopped after it stayed queued through a second read that stopped
 too, and a third request list handed it over and the clearing answer took it off, as the queue is read to keep it.
-This page said none of it had been sent to a remote<!--superseded--> until then. A favourites document and a
-picture have not been asked for this way, and the screens were not watched while a list reloaded[^unchecked].
+This page said none of it had been sent to a remote<!--superseded--> until then.
+
+**And for the three favourites documents**[^t-touch-favourites-read-back-runs], the user's, the tuning device's and
+a line up's, each put at the address the remote's own sync had asked for it at: the remote asks for a favourites
+document with no tag in every sync and no request reports the tag its index holds, so each put carried a tag made for
+the read back. Each answered 204 on an empty queue in mode 0; the next request list handed the document over as a
+`put` under that tag, equal in content to what was last delivered at that address and with its keys in the encoder's
+order; the clearing answer was taken; and `getconfighash` answered the same tags before and after all three, so a
+favourites put changed no configuration document's tag, as the engine is read to reload nothing for an address that
+is not a configuration's. This page said that a favourites document and a picture have not been asked for this
+way<!--superseded--> until then. A picture has not been asked for this way, and the screens were not watched while a
+list reloaded[^unchecked].
 
 **How the request is written, and what else the reading found**, read off the engine's cable listener,
 parameter decoder, dispatcher and the handlers above[^t-touch-read-back-rail], and sent in that form on a
@@ -242,8 +252,7 @@ unit[^t-touch-read-back-runs]:
 ## Not checked
 
 * What the engine's reload does between the read back's put and the request list, and what the screens show
-  meanwhile; a favourites document read back; a read back on a remote with a change of its own
-  queued[^unchecked].
+  meanwhile; a read back on a remote with a change of its own queued[^unchecked].
 * What a Touch does in mode 3 after a provisioning stores it[^unchecked].
 * What sends `proxy.error`, and what the screens do on it[^unchecked].
 * The hubs' and mode 4's branches, read only[^unchecked].
@@ -254,4 +263,5 @@ unit[^t-touch-read-back-runs]:
 [^t-touch-second-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-second-sync.test.ts)
 [^t-touch-read-back-rail]: Read in the firmware. [The test](../../../../packages/usb/test/touch/touchsession.test.ts)
 [^t-touch-read-back-runs]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-read-back-runs.test.ts)
+[^t-touch-favourites-read-back-runs]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-favourites-read-back-runs.test.ts)
 [^unchecked]: Not checked.

@@ -1057,9 +1057,9 @@ the records before it beside it.
 **What it shows**: an adoption that leaves a record holding every one of the remote's six documents, the sync and
 the six read backs on one session with no pause needed between them on this unit; and a build through that record
 with no description of the account given, the seven values taken from the Context the record holds. **What it does
-not show**: a favourites document or a picture in the record, which come back by no route run; an adoption that
-stops after a put and is taken up, run on a stand in only; and the remote in use afterwards, which nobody looked at
-or heard.
+not show**: a favourites document or a picture in the record, which no route had brought back at the time (the
+favourites have since, "The three favourites documents read back" below); an adoption that stops after a put and is
+taken up, run on a stand in only; and the remote in use afterwards, which nobody looked at or heard.
 
 ## A set of Logitech's taken over from the record and synced, 27 November 2026
 
@@ -1089,6 +1089,37 @@ The infrared test `touch-7-1-1-starts`, run
 38 of 38. **What it does not show**: a key or a screen entry of the taken over set pressed, which the engine model
 holds against the original and no run heard; and why the remote left the cable after the read timeout, which nobody
 watched.
+
+## The three favourites documents read back, 27 November 2026
+
+On the bench unit, on the cable, no person at the bench, after the section above, the remote holding the set of
+Logitech's it took there and its own favourites documents. Each of the three asked back by the route the six came
+back by, `packages/remote/bin/touch-read-back.ts --asked <kept list> --commit`: the address taken from a kept request
+list answer of a sync in which the remote asked for that document, and the tag one made for the run, since the remote
+asks for a favourites document with no tag in every sync and no host knows the tag its index holds. Every exchange is
+kept in the lab's `reads/`, a folder per run.
+
+| document | run | result |
+|---|---|---|
+| the user's favourites | `20261127T1341Z-touch-read-back-user-favourites` | the list empty before; the put answered 204; the next list handed it over, a list of 1114 characters, one put under the tag sent; four fields, one profile of preferences; the put cleared; the configuration hash as before |
+| the tuning device's favourites | `20261127T1341Z-touch-read-back-device-favourites` | the same; a list of 1380 characters, three fields, one service |
+| the line up | `20261127T1341Z-touch-read-back-line-up` | the same; a list of 55992 characters, eight fields, 319 channels |
+
+**Each is, in content, the document the last put back delivered at that address**, the lab's
+`work/no-favourites-touch/back/set.json`, the set that gave the remote its favourites back after "No activity showing
+the favourites" above, compared as JSON with the keys in one order: the remote's encoder writes them in its own, and
+none of the three came back in the delivered order. The configuration hash answered 200 with one and the same text
+before and after all three runs, so a favourites document's put changed no tag of the six. **The adoption's own sync,
+`reads/20261127T1040Z-touch-adopt`, had asked for exactly these three addresses**, one untagged request each.
+
+**What it shows**: the read back route works for the favourites documents on a unit as read in the firmware, and the
+addresses an adoption's sync asks for are the ones to read back. The adoption now reads each favourites document its
+sync asked for back after the six and keeps them beside the six in its record, and a sync through the record puts
+them back only when asked, `--restore-favourites`; that code is held against a stand in, and the runs are replayed
+through the library's function and held to their kept exchanges, the put back set, the hash reads and the adoption's
+lists by `packages/remote/test/touch/touch-favourites-read-back-runs.test.ts`. **What it does not show**: an adoption
+on this unit with the favourites read back into its record, and a sync putting them back from it, neither run; a
+picture read back, which no route hands over; and anything on the screen while the runs went.
 
 ## Not done
 
