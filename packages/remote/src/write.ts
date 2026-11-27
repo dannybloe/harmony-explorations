@@ -53,6 +53,18 @@ export type { SetAnswer, TouchSet, TouchSyncMode, TouchSyncOutcome, TouchSyncRun
 export { adoptTouch } from './adopttouch.ts';
 export type { TouchAdoption, TouchAdoptionResult } from './adopttouch.ts';
 
+// Reading one stored document back off a Harmony Touch: a resource put that names the document and
+// carries none, the document taken from the next request list and the put cleared. A write on the cable, since the
+// put gives the document's index entry the tag it carries and queues itself, so it is here and not on `./read`; and
+// the clearing answer alone, for a read back that stopped after its put.
+export {
+  TouchReadBackRefusal,
+  TouchReadBackStopped,
+  clearTouchReadBack,
+  readBackTouchDocument,
+} from './touchreadback.ts';
+export type { TouchReadBack, TouchReadBackExchange, TouchReadBackOptions, TouchReadBackRun } from './touchreadback.ts';
+
 // Syncing a document: the one function an application writes a remote through, for every model, reporting as
 // events, and a pretend remote to run it against, which a read of a configuration, `readConfig` on the main entry,
 // reads through `pretendReader`. Built to a pretend remote and to an attached remote of the same models: a Harmony

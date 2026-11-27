@@ -254,6 +254,145 @@ What [`answerTouchSync`](#answertouchsync) needs: what `syncTouch` takes but the
 
 Uses [`TouchSyncOptions`](remote-types.md#touchsyncoptions), [`Transport`](usb.md#transport).
 
+## Reading one stored document back off a Harmony Touch
+
+A resource put that names the document and carries none, the document taken from the next request list and the put cleared. A write on the cable, since the put gives the document's index entry the tag it carries and queues itself, so it is here and not on `./read`; and the clearing answer alone, for a read back that stopped after its put.
+
+### `clearTouchReadBack`
+
+```ts
+async function clearTouchReadBack(
+  run: Omit<TouchReadBackRun, 'tag' | 'keep' | 'report'> & Pick<TouchReadBackOptions, 'keep'>,
+): Promise<string>
+```
+
+**The clearing answer alone**, for a read back that stopped after its put: 200 for the address through the answer
+write, behind the same switches and unit. An answer finds a queued put by its address, handed over or not, and runs
+nothing for one queued this way; for an address with nothing queued it finds nothing and does nothing. The address
+is held to the read back's forms, so this clears nothing but a read back's put.
+
+Uses [`TouchReadBackRun`](#touchreadbackrun), [`TouchReadBackOptions`](#touchreadbackoptions).
+
+### `readBackTouchDocument`
+
+```ts
+async function readBackTouchDocument(run: TouchReadBackRun): Promise<TouchReadBack>
+```
+
+**Read one stored document back off a Harmony Touch, from the switches to the closed transport.** The switches and
+the label first, [`assertTouchSyncAllowed`](#asserttouchsyncallowed) and [`TOUCH_SYNC_UNITS`](#touch_sync_units), so a read back needs exactly what a sync needs
+and no flag of its own; the line judged before anything is opened; then the Touch opened, its power source read
+through the read only route, a session over the unit, `readBackOnSession`, and the transport closed whatever
+happened.
+
+Uses [`TouchReadBackRun`](#touchreadbackrun), [`TouchReadBack`](#touchreadback).
+
+### `TouchReadBack`
+
+```ts
+interface TouchReadBack {
+  readonly address: string;
+  /** Which document the address names, as the rail names it. */
+  readonly document: string;
+  readonly tag: string;
+  /** The document as the request list handed it over, JSON and then URL encoded, as the remote's encoder wrote it. */
+  readonly handedOver: string;
+  /** The same, decoded and parsed. */
+  readonly resource: unknown;
+  /** `getconfighash`'s tags before and after, which are the same. */
+  readonly configHash: string;
+}
+```
+
+What a read back gives: the document as the remote stores it, and the tag it holds it under.
+
+### `TouchReadBackExchange`
+
+```ts
+interface TouchReadBackExchange {
+  readonly n: number;
+  readonly what: string;
+  readonly line: string;
+  readonly answer: string;
+  readonly announcement?: string;
+}
+```
+
+One request of a read back and its answer, as `keep` is handed them.
+
+### `TouchReadBackOptions`
+
+```ts
+interface TouchReadBackOptions {
+  /** A session on the Touch, `openTouchRequestSession`, which has read the identity file and checked the unit. */
+  readonly session: TouchRequestSession;
+  /** The power source, read before the session opened, `readTouchPowerSource`. */
+  readonly powerSource: TouchPowerSource;
+  /** The stored document's address, in the form the remote asks for it. */
+  readonly address: string;
+  /** The tag the remote holds it under, which the put gives it again. */
+  readonly tag: string;
+  /**
+   * The tags the remote is held to hold, by document, as an adoption record states them. **When it names the four
+   * `getconfighash` reports, the answer has to be exactly theirs joined in its order**, which pins the tag of each:
+   * without it the check is only that the tag is among the four, so another of the four documents' tags would pass
+   * for this one. When it names this document, its tag has to be `tag`.
+   */
+  readonly held?: Readonly<Record<string, string | undefined>>;
+  /** One line per step, as it happens. */
+  readonly report?: (line: string) => void;
+  /**
+   * Every exchange as it happens, before anything is made of it: its number, what it was, the line sent and the
+   * answer. The script keeps each in the run's folder.
+   */
+  readonly keep?: (exchange: TouchReadBackExchange) => void;
+}
+```
+
+What `readBackOnSession` takes.
+
+Uses [`TouchRequestSession`](usb-types.md#touchrequestsession), [`TouchPowerSource`](usb.md#touchpowersource), [`TouchReadBackExchange`](#touchreadbackexchange).
+
+### `TouchReadBackRefusal`
+
+```ts
+class TouchReadBackRefusal extends Error {}
+```
+
+A refusal before anything that acts was sent: the remote is as it was.
+
+### `TouchReadBackRun`
+
+```ts
+interface TouchReadBackRun extends Omit<TouchReadBackOptions, 'session' | 'powerSource'> {
+  /** The label of the unit's record; refused unless it is one of `TOUCH_SYNC_UNITS`. */
+  readonly label: string;
+  /** That record: the identity the session compares the Touch on the cable with. */
+  readonly permittedUnit: Uint8Array;
+  /** Open the Touch, `openFileBasedRemote` for the script; called once the switches have passed. */
+  open(): Promise<Transport>;
+  /** The session's own lines. */
+  readonly log?: (line: string) => void;
+}
+```
+
+What [`readBackTouchDocument`](#readbacktouchdocument) needs: what `readBackOnSession` takes but the session and the power source.
+
+Uses [`TouchReadBackOptions`](#touchreadbackoptions), [`Transport`](usb.md#transport).
+
+### `TouchReadBackStopped`
+
+```ts
+class TouchReadBackStopped extends Error {
+  /** What clears the queued put. */
+  readonly recovery: string;
+  constructor(message: string, recovery: string);
+}
+```
+
+A stop after the put was sent: the put may still be queued on the remote, which the message says, with the step
+that clears it, `recovery`.
+
 ## Syncing a document
 
 The one function an application writes a remote through, for every model, reporting as events, and a pretend remote to run it against, which a read of a configuration, [`readConfig`](remote.md#readconfig) on the main entry, reads through [`pretendReader`](#pretendreader). Built to a pretend remote and to an attached remote of the same models: a Harmony One, 600, 650 or 700, over [`writeConfiguration`](#writeconfiguration), a Harmony 300 or 350, over `writeFileFamilyConfiguration` on `@freeharmony-sdk/usb/write`, and a Harmony Touch, over [`answerTouchSync`](#answertouchsync); for a document of any other model it refuses by name, as not built yet. The keeper is one kind per way the configuration reaches the remote: [`CompiledKeeper`](#compiledkeeper) for a write into flash, [`FileKeeper`](#filekeeper) for a file put on the remote, [`DocumentKeeper`](#documentkeeper) for an answered sync. What a remote holds is read by one function whatever the model, [`readHeld`](#readheld), of a remote on the cable and of a pretend one; it reads only, and stands here beside the pretend remote it reads, whose own module the sync is. What a failed sync leaves a remote needing is a state of a closed list, [`SYNC_STATES`](#sync_states), with what is true of the remote, whether it may be unplugged and what puts it right, so an application acts on data rather than on a sentence. Whether that sync is there for a document's model is [`syncIsBuilt`](#syncisbuilt), asked before a sync is offered. A user's own remote is synced through its adoption record, [`AdoptedKeeper`](#adoptedkeeper), for a Harmony 300 or 350 [`AdoptedFileKeeper`](#adoptedfilekeeper), or for a Harmony Touch [`AdoptedDocumentKeeper`](#adopteddocumentkeeper), and every such sync ends with the record to keep; which models are written that way is [`ADOPTED_WRITE_MODELS`](#adopted_write_models), and whether a remote can be adopted and written, and why not, is [`adoptionAnswer`](#adoptionanswer), asked before trying.
@@ -1300,7 +1439,7 @@ const CONFIG_WRITE_MODELS = {
   'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'] },
   'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'] },
   'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'] },
-  'Harmony 700': { architecture: 14, sequenceReadOn: ['2.8'] },
+  'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'] },
   'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] },
 } as const satisfies Readonly<Record<string, ConfigWriteModel>>
 ```

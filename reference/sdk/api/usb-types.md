@@ -55,7 +55,12 @@ Uses [`TouchAnswer`](#touchanswer).
 ### `TouchRequestTier`
 
 ```ts
-type TouchRequestTier = 'read' | 'sync' | 'recovery' | 'announcement';
+type TouchRequestTier =
+  | 'read'
+  | 'sync'
+  | 'read back'
+  | 'recovery'
+  | 'announcement';
 ```
 
 Which list a request line's name is on.

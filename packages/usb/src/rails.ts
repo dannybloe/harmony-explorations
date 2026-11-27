@@ -1707,8 +1707,9 @@ export const TOUCH_RECOVERY_DOOR: boolean = process.env['HARMONY_TOUCH_RECOVERY'
  * **What stays refused with this door open**: every other `setup.firmware?` verb, the firmware update and the
  * package install among them; every other `setup.sync?` verb, `?begin` among them; `proxy.finished`, which
  * commits whatever set was gathered without loading it first, so one sent after a failed reload commits the
- * set it failed on; and `proxy.resource?put`, which writes content and belongs to the answerer,
- * `syncTouch` in `packages/remote/src/touchsync.ts`. **What still needs the remote's own factory reset**: a remote whose system does not
+ * set it failed on; and `proxy.resource?put` carrying a document, which writes content straight into the store:
+ * the one shape of it this rail sends, a put that names a stored document and carries none, is a tier of its own,
+ * `TOUCH_READ_BACK_REQUESTS`, behind the two request flags and never this one. **What still needs the remote's own factory reset**: a remote whose system does not
  * start, which nothing over USB reaches, and one whose provisioning is gone, which only
  * `setup.account?provision` would restore and which no tier carries.
  */
@@ -1717,6 +1718,227 @@ export const TOUCH_RECOVERY_REQUESTS: readonly string[] = [
   'vnd.logitech.setup/vnd.logitech.sync?deleteresources',
   'vnd.logitech.setup/vnd.logitech.firmware?reboot',
 ];
+
+/**
+ * **The read back tier**: the one request that gives a stored document back, a list of its own and never added to
+ * another. It is `proxy.resource?put`, and **only in the read back shape** `touchReadBackOfLine` holds the whole
+ * line to: one entry naming one stored document's address and the tag the remote holds it under, and no document.
+ * The same name with a document writes that document straight into the live store and reloads the engine, which is
+ * why the line is judged whole, by the rail before anything is sent and by the transport on the bytes.
+ *
+ * **What the request does on a Touch**, read in the production build 4.15.330, `api/proxy.md` "Can a stored
+ * document be read back" and "proxy.resource?put": it queues a `put` of that address, persisted so it survives a
+ * restart; writes no document, since the store writes a file only when it is given one; replaces the document's
+ * index entry with the tag the entry carries, which is why the rail refuses an entry without one and the session
+ * sends the tag held; reloads that document from the unchanged store when it is a `harmony://` one; and resets the
+ * store's sync state, which is why the session refuses unless `getconfighash` answers 200 first. The next request
+ * list hands the document over as stored, and an answer of 200 for its address through the answer write clears the
+ * queued put without touching any document. **Nothing of it has been sent to a remote.**
+ *
+ * It needs no flag of its own: it opens behind the two request flags, for the unit the session is for. A Harmony
+ * Elite's channel refuses it with every tier but the reads.
+ *
+ * @privateRemarks
+ * Decision 51 opens this tier; decision 36 keeps a Harmony Elite's channel to the reads.
+ */
+export const TOUCH_READ_BACK_REQUESTS: readonly string[] = [
+  'vnd.logitech.proxy/vnd.logitech.resource?put',
+];
+
+/** The one name of the read back tier. */
+export const TOUCH_READ_BACK = 'vnd.logitech.proxy/vnd.logitech.resource?put';
+
+/**
+ * **The addresses a read back may name**: the remote's own configuration documents, in the form its sync asks for
+ * them, and the three kinds of favourites document, in the form its screens ask for them. Each is what the engine's
+ * `getResourceName` turns into a stored document's name; any address outside these is taken by the engine as a
+ * picture's, and a put of one would replace a picture's index entry, so it is refused.
+ *
+ * The six carry the account and the remote numbers the remote states in its provisioning read, which the session
+ * compares; the rail holds the form. A device's favourites address has to carry the device's id after a `/` and
+ * before a `-`, which is how the engine finds the device's profile key without a `deviceId`, and the rail refuses a
+ * `deviceId`. The addresses are `reference/architectures/harmony-touch/favourites-and-settings.md` "Where each is
+ * kept"; the six's exact spelling, the map list's query included, is what every recorded sync asked by.
+ */
+export const TOUCH_READ_BACK_ADDRESSES: readonly { readonly document: string; readonly form: RegExp }[] = [
+  { document: 'ActivityList', form: /^harmony:\/\/Account\/[0-9]{1,12}\/ActivityList$/ },
+  { document: 'DeviceList', form: /^harmony:\/\/Account\/[0-9]{1,12}\/DeviceList$/ },
+  { document: 'MapList', form: /^harmony:\/\/Account\/[0-9]{1,12}\/MapList\?excludeFunctionMaps=true$/ },
+  { document: 'Context', form: /^harmony:\/\/Remote\/[0-9]{1,12}\/Context$/ },
+  { document: 'Settings', form: /^harmony:\/\/Account\/[0-9]{1,12}\/Remote\/[0-9]{1,12}\/Settings$/ },
+  { document: 'ProtocolList', form: /^harmony:\/\/Account\/[0-9]{1,12}\/ProtocolList$/ },
+  { document: 'user favourites', form: /^content:\/\/1\.0\/user;[A-Za-z0-9./=+_-]{1,200}$/ },
+  { document: 'device favourites', form: /^content:\/\/1\.0\/device;[A-Za-z0-9./=+_-]{1,200}$/ },
+  { document: 'line up', form: /^content:\/\/1\.0\/service\/[A-Za-z0-9-]{1,64}$/ },
+];
+
+/**
+ * The form of a tag a read back may carry: what every tag a Touch was handed has been, Logitech's five groups of
+ * hexadecimal digits and this project's version 8 identifiers alike, `answering-a-sync.md` "The entity tag an
+ * answerer sends". Narrower than what the remote would store, so a tag with a quote or a space is refused rather
+ * than encoded.
+ */
+export const TOUCH_READ_BACK_TAG = /^[A-Za-z0-9-]{1,64}$/;
+
+/** What a read back line names, once `touchReadBackOfLine` has judged it. */
+export interface TouchReadBackEntry {
+  /** The stored document's address. */
+  readonly uri: string;
+  /** The tag the entry carries, which the remote's index entry for that document takes. */
+  readonly etag: string;
+  /** Which document the address names, one of `TOUCH_READ_BACK_ADDRESSES`. */
+  readonly document: string;
+}
+
+/** The names an entry of a read back must not carry, each with what it would do. */
+const READ_BACK_FORBIDDEN: readonly (readonly [string, string])[] = [
+  ['resource', 'a document, which the remote would save into its live store: that is a write, not a read back'],
+  ['deviceId', 'a deviceId, which the remote folds into the queued put and a read back never needs'],
+  ['parameters', 'parameters, which the remote keeps on the queued put and a read back never needs'],
+  ['resourceName', 'a resourceName, which names a stored file directly'],
+  ['hetag', 'a hub tag, which only a hub\'s branch reads'],
+  ['forceUpdate', 'forceUpdate, which only a hub\'s branch reads'],
+];
+
+/** The text a read back line opens with: the name and its one argument's name. */
+const READ_BACK_PREFIX = `${TOUCH_READ_BACK}&requests=`;
+
+/** The characters `encodeURIComponent` writes, and so the only ones a read back's argument holds. */
+const URI_COMPONENT = /^[A-Za-z0-9\-_.!~*'()%]*$/;
+
+const isPlainObject = (x: unknown): x is Record<string, unknown> =>
+  typeof x === 'object' && x !== null && !Array.isArray(x);
+
+/**
+ * The document an address names, one of `TOUCH_READ_BACK_ADDRESSES`, or undefined.
+ *
+ * A device's favourites address also has to give the engine the device's id: the engine takes the digits after the
+ * first `/` that is followed by digits and a `-`, and an empty run of digits there would name no device.
+ */
+export function touchReadBackDocumentOf(uri: string): string | undefined {
+  const match = TOUCH_READ_BACK_ADDRESSES.find((a) => a.form.test(uri));
+  if (match === undefined) return undefined;
+  if (match.document === 'device favourites') {
+    const id = /\/([0-9]*)-/.exec(uri);
+    if (id === null || (id[1] as string).length === 0) return undefined;
+  }
+  return match.document;
+}
+
+/**
+ * The read back line for one stored document: the name and one argument, `requests`, holding
+ * `{"requests":[{"uri":...,"etag":...}]}` as `encodeURIComponent` writes it, the encoding every answer write
+ * of the sync tier carries its `responses` in. Judged by `touchReadBackOfLine` before it is returned, so a line this
+ * gives is a line the rail takes.
+ */
+export function touchReadBackLine(uri: string, etag: string): string {
+  const line = READ_BACK_PREFIX + encodeURIComponent(JSON.stringify({ requests: [{ uri, etag }] }));
+  touchReadBackOfLine(line);
+  return line;
+}
+
+/**
+ * **The read back shape, held on the whole line**, or a refusal naming why. Exactly
+ * `vnd.logitech.proxy/vnd.logitech.resource?put&requests=` and the URL encoded JSON
+ * `{"requests":[{"uri":<address>,"etag":<tag>}]}`, written in the one spelling `touchReadBackLine` writes it and
+ * nothing else. Refused:
+ *
+ * * **any other argument, or `requests` twice**: the engine keeps the last of two arguments of one name, and reads
+ *   nothing but `requests`, so the rail carries nothing else. The argument's characters are `encodeURIComponent`'s,
+ *   which holds no `&`, so one argument is all a line in this shape can hold
+ * * **a spelling other than `encodeURIComponent`'s**: a `+`, which the remote's decoder may read as a space, a
+ *   lower case escape, or a character left unescaped
+ * * **text that is not JSON, JSON that is not an object holding `requests`, or a list of any length but one**: one
+ *   document per request, so a refusal or a failure is about one document
+ * * **an entry carrying `resource`, `deviceId`, `parameters`, `resourceName`, `hetag` or `forceUpdate`**, each by
+ *   name, and an entry with any field but `uri` and `etag`
+ * * **an address outside `TOUCH_READ_BACK_ADDRESSES`**, which the engine would take as a picture's
+ * * **an entry without a tag, an empty one or one outside `TOUCH_READ_BACK_TAG`**: the document's index entry takes
+ *   the tag the entry carries, so one without would erase the tag the remote holds
+ */
+export function touchReadBackOfLine(line: string): TouchReadBackEntry {
+  const refuse = (why: string): never => {
+    throw new RailError(`refusing the read back: ${why}`);
+  };
+
+  if (!line.startsWith(READ_BACK_PREFIX)) {
+    refuse('its line is the name, then one argument, requests, and nothing else');
+  }
+
+  const value = line.slice(READ_BACK_PREFIX.length);
+
+  if (!URI_COMPONENT.test(value)) {
+    refuse('its argument is written as encodeURIComponent writes it, which holds no "&", "=" or "+"');
+  }
+
+  let text = '';
+  try {
+    text = decodeURIComponent(value);
+  } catch {
+    refuse('its argument does not decode');
+  }
+  if (encodeURIComponent(text) !== value) {
+    refuse('its argument is not in the one spelling encodeURIComponent gives it');
+  }
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    refuse('its argument is not JSON');
+  }
+  if (!isPlainObject(parsed) || Object.keys(parsed).join(',') !== 'requests' || !Array.isArray(parsed['requests'])) {
+    refuse('its argument is an object holding requests and nothing else');
+  }
+
+  const requests = (parsed as { requests: unknown[] }).requests;
+
+  if (requests.length !== 1) {
+    refuse(`it names ${requests.length} entries, and a read back names one document`);
+  }
+
+  const entry = requests[0];
+
+  if (!isPlainObject(entry)) refuse('its entry is not an object');
+
+  const fields = entry as Record<string, unknown>;
+
+  for (const [name, why] of READ_BACK_FORBIDDEN) {
+    if (name in fields) refuse(`its entry carries ${why}`);
+  }
+
+  const { uri, etag } = fields;
+
+  if (typeof etag !== 'string' || etag.length === 0) {
+    refuse('its entry carries no tag, and the remote would store the document\'s index entry without one');
+  }
+  if (Object.keys(fields).join(',') !== 'uri,etag') {
+    refuse('its entry carries uri and etag, in that order, and nothing else');
+  }
+  if (typeof uri !== 'string') refuse('its address is not text');
+  if (!TOUCH_READ_BACK_TAG.test(etag as string)) {
+    refuse('its tag is not letters, digits and dashes, of at most 64');
+  }
+
+  const document = touchReadBackDocumentOf(uri as string);
+
+  if (document === undefined) {
+    refuse(
+      'its address is not one of the remote\'s own configuration documents or favourites documents in the form '
+        + 'the remote asks for them, and any other address the remote would take as a picture\'s',
+    );
+  }
+  if (JSON.stringify({ requests: [{ uri, etag }] }) !== text) {
+    refuse('its argument is not in the one spelling the read back line is written in');
+  }
+
+  return {
+    uri: uri as string,
+    etag: etag as string,
+    document: document as string,
+  };
+
+}
 
 /** The request that carries answers, which the session announces with its length first. */
 export const TOUCH_ANSWER_WRITE = 'vnd.logitech.proxy/vnd.logitech.response?write';
@@ -1759,12 +1981,18 @@ export function touchArgumentsAfter(rest: string): 'pending' | 'started' | 'refu
 }
 
 /** Which list a request line's name is on. */
-export type TouchRequestTier = 'read' | 'sync' | 'recovery' | 'announcement';
+export type TouchRequestTier =
+  | 'read'
+  | 'sync'
+  | 'read back'
+  | 'recovery'
+  | 'announcement';
 
-/** The tier of a name on one of the three lists, or undefined: the one place the lists are consulted. */
+/** The tier of a name on one of the four lists, or undefined: the one place the lists are consulted. */
 function tierOfName(name: string): Exclude<TouchRequestTier, 'announcement'> | undefined {
   if (TOUCH_READ_REQUESTS.includes(name)) return 'read';
   if (TOUCH_SYNC_REQUESTS.includes(name)) return 'sync';
+  if (TOUCH_READ_BACK_REQUESTS.includes(name)) return 'read back';
   if (TOUCH_RECOVERY_REQUESTS.includes(name)) return 'recovery';
   return undefined;
 }
@@ -1798,8 +2026,10 @@ function printable(bytes: Uint8Array): boolean {
  * * a byte outside printable text, since a line feed would end the line where the remote reads it and
  *   start a second request that nothing here has decoded. Every recorded line is printable, arguments
  *   URL encoded
- * * a name that is not exactly one on `TOUCH_READ_REQUESTS`, `TOUCH_SYNC_REQUESTS` or
- *   `TOUCH_RECOVERY_REQUESTS`, byte for byte
+ * * a name that is not exactly one on `TOUCH_READ_REQUESTS`, `TOUCH_SYNC_REQUESTS`, `TOUCH_READ_BACK_REQUESTS` or
+ *   `TOUCH_RECOVERY_REQUESTS`, byte for byte. A name of the read back tier passes here on its name alone: the
+ *   guard holds every packet of that line back until the line is whole and judges it with `touchRequestOfLine`,
+ *   so none of it reaches the remote before the read back shape is checked
  * * **a name on `TOUCH_RECOVERY_REQUESTS` while `HARMONY_TOUCH_RECOVERY` is unset**: the transport holds the
  *   recovery door on the bytes as `assertTouchRequestAllowed` holds it on the line, so a caller that goes
  *   around the rail with the two request flags set still cannot send one
@@ -1837,9 +2067,11 @@ export function touchRequestOfLineStart(payload: Uint8Array): TouchRequestStart 
  *   so a line of Logitech's client never carries the literal
  * * **no arguments starting with `=`**, `touchArgumentsAfter`
  * * **no announcement from a caller**: the session writes those itself
+ * * **a read back in its one shape**, `touchReadBackOfLine`: the read back's name is the resource put's, which
+ *   with a document is a write, so the whole line is held to one entry naming one stored document and no document
  *
  * The guard holds the first two on the bytes too, in the first packet and, carried, in every later one,
- * `carryTouchLine` in `filepipe.ts`.
+ * `carryTouchLine` in `filepipe.ts`, and the last on the whole line before any of its packets goes out.
  */
 export function touchRequestOfLine(line: string): TouchRequestStart {
   const bytes = Uint8Array.from(line, (c) => c.charCodeAt(0));
@@ -1864,13 +2096,15 @@ export function touchRequestOfLine(line: string): TouchRequestStart {
     );
   }
   const tier = tierOfName(name);
+  // The read back's name is the resource put's, so its whole line is held to the read back shape here.
+  if (tier === 'read back') touchReadBackOfLine(line);
   if (tier !== undefined) return { name, tier, endsHere: amp < 0 };
   throw new RailError(
     `refusing the request ${JSON.stringify(name.slice(0, 80))}: the Touch's request channel carries the `
-      + 'provisioning read, getconfighash, the four requests of a sync and, behind a flag of their own, the '
-      + 'abort, the delete of the stored documents and the restart, and nothing else. A request line is an '
-      + 'action on this remote: the resource put, the commit of a sync, a provisioning, marking the '
-      + 'configuration changed and every other firmware request are among the names it refuses',
+      + 'provisioning read, getconfighash, the four requests of a sync, the read back of one stored document and, '
+      + 'behind a flag of their own, the abort, the delete of the stored documents and the restart, and nothing '
+      + 'else. A request line is an action on this remote: the resource get, the commit of a sync, a provisioning, '
+      + 'marking the configuration changed and every other firmware request are among the names it refuses',
   );
 }
 

@@ -46,8 +46,9 @@
  *
  * Whether the remote cares about any of these is not read; matching the client costs nothing and the bytes
  * it sent are the bytes the remote is known to take. `harmony.engine?getconfighash` has no template,
- * since Logitech's client never sends it, and goes in the provisioning read's shape, and so do the three
- * requests of the recovery tier, behind `HARMONY_TOUCH_RECOVERY`, for the same reason.
+ * since Logitech's client never sends it, and goes in the provisioning read's shape, and so do the read back,
+ * `TOUCH_READ_BACK` in `rails.ts`, and the three requests of the recovery tier, behind `HARMONY_TOUCH_RECOVERY`,
+ * for the same reason.
  *
  * This said "Nothing in this file has been sent to a remote" until the provisioning read and `getconfighash`
  * went to the bench Touch; every request here has been sent since, through thirty five syncs and the recovery
@@ -181,7 +182,7 @@ const ANSWERS: TouchRequestShape = {
 
 /**
  * The shape of every request the rail allows, by name, and of the announcement. A test holds the keys
- * equal to the three allow lists and the announcement, so a name added to a list without a shape fails.
+ * equal to the four allow lists and the announcement, so a name added to a list without a shape fails.
  *
  * **The three recovery requests borrow the provisioning read's shape**, as `getconfighash` does: Logitech's
  * client never sends any of them over the cable, the abort being the remote's own screens' request, so no
@@ -194,6 +195,8 @@ export const TOUCH_REQUEST_SHAPES: Readonly<Record<string, TouchRequestShape>> =
   'vnd.logitech.setup/vnd.logitech.sync': SYNC,
   'vnd.logitech.proxy/vnd.logitech.request?read': REQUEST_LIST,
   'vnd.logitech.proxy/vnd.logitech.response?write': ANSWERS,
+  // The read back: never sent by Logitech's client over the cable, so no template; one short line, one chunk.
+  'vnd.logitech.proxy/vnd.logitech.resource?put': PROVISIONING,
   'vnd.logitech.proxy/vnd.logitech.abort': PROVISIONING,
   'vnd.logitech.setup/vnd.logitech.sync?deleteresources': PROVISIONING,
   'vnd.logitech.setup/vnd.logitech.firmware?reboot': PROVISIONING,

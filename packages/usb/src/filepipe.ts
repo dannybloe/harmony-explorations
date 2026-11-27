@@ -38,7 +38,9 @@
  * conditions with that route's own flag, and on a fourth the file write route does not need: the name
  * a request line opens with is decoded off its first data packet and checked against the allow list,
  * `onTheTouchRequestRoute`, a name of the recovery tier only while `HARMONY_TOUCH_RECOVERY` is set as well,
- * `touchRequestOfLineStart` in `rails.ts`. And a short list of paths is refused at any open whatever the flags,
+ * `touchRequestOfLineStart` in `rails.ts`. **A line of the read back tier is held back whole**: its name is the
+ * resource put's, which carrying a document is a write, so none of its packets goes out until the whole line, one
+ * chunk, has passed `touchReadBackOfLine`. And a short list of paths is refused at any open whatever the flags,
  * `NEVER_OPENED_PATHS`, since their handlers are read and they act; a path not spelled as the remote's
  * names are is refused before any list is consulted, `isCanonicalPath`, so an exact comparison cannot be
  * walked round by a variant spelling.
@@ -54,6 +56,7 @@ import {
   TOUCH_PRODUCT_ID,
   WRITES_ENABLED,
   touchArgumentsAfter,
+  touchRequestOfLine,
   touchRequestOfLineStart,
 } from './rails.ts';
 import { TransportError, type Transport, isFileBasedRemote, listFileBasedRemotes } from './transport.ts';
@@ -943,6 +946,45 @@ export function carryTouchLine(report: Uint8Array, phase: TouchRoutePhase, carry
 }
 
 /**
+ * The data packets of a read back line the guard holds back, `guardFileProtocol`, and how many the write command
+ * before them said its chunk holds.
+ */
+interface HeldReadBack {
+  readonly expected: number;
+  readonly packets: Uint8Array[];
+}
+
+/**
+ * **The read back's whole line, judged off the held packets**, `touchRequestOfLine` and so `touchReadBackOfLine` in
+ * `rails.ts`, or a refusal. The read back's name is the resource put's, and the same name carrying a document is a
+ * write into the live store, so what a packet holds is not enough: the line's shape is a property of all of it.
+ */
+function judgeReadBackLine(packets: readonly Uint8Array[]): void {
+  const text = packets
+    .map((p) => String.fromCharCode(...p.subarray(2, 2 + (p[1] as number))))
+    .join('');
+  try {
+    const start = touchRequestOfLine(text);
+    if (start.tier !== 'read back') throw new TransportError(`a held line names ${start.name}, not the read back`);
+  } catch (error: unknown) {
+    throw new TransportError(
+      `refusing a read back line, none of which was sent: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
+/**
+ * The number of data packets a write command on the Touch's route says its chunk holds: its count, a byte or a
+ * word as `onTheTouchRequestRoute` accepts either, less the command itself.
+ */
+function packetsOfChunk(report: Uint8Array): number {
+  const count = report[6] === 1
+    ? report[7] as number
+    : ((report[7] as number) << 8) | (report[8] as number);
+  return count - 1;
+}
+
+/**
  * A transport for a remote of this family, refusing everything that is not one of the four reads,
  * unless the write path authorised it.
  *
@@ -970,6 +1012,21 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
   let phase: TouchRoutePhase = 'idle';
   // And what the line written so far leaves to judge in the next packet, `carryTouchLine`.
   let line: TouchLineCarry = TOUCH_LINE_START;
+  // **A read back line is held back whole.** The data packets the last write command on the route said its chunk
+  // holds, `chunkPackets`, and while a read back line is being written, the packets of it not yet sent. Its packets
+  // go out together once the last of them has arrived and the whole line has passed `judgeReadBackLine`, or none
+  // does: the remote takes a write command's text as it completes, so judging packet by packet would let a line that
+  // fails on its last packet reach the remote cut short.
+  let chunkPackets: number | undefined;
+  let held: HeldReadBack | undefined;
+  // **And a refused read back line ends the line**: once one is refused, nothing but the close passes, so no packet
+  // after it can reach the remote as the rest of a line whose start it never got.
+  let readBackRefused = false;
+  const refuseReadBack = (why: string): never => {
+    held = undefined;
+    readBackRefused = true;
+    throw new TransportError(why);
+  };
   const guarded: Transport = {
     async write(report: Uint8Array): Promise<void> {
       const pending = takeAuthorisation(guarded);
@@ -996,13 +1053,53 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
         }
       }
 
+      if (readBackRefused && !(service === FILE_SERVICE && command === FILE_CLOSE)) {
+        throw new TransportError('refusing a report after a refused read back line: only the close may follow');
+      }
+
+      // While a read back line is held, its data packets and nothing else: anything else drops what is held,
+      // none of which was sent, and is refused.
+      if (held !== undefined && !((report[0] as number) < SEQUENCE_MODULUS && authorised)) {
+        refuseReadBack('refusing a report in the middle of a read back line, none of which was sent');
+      }
+
       // The Touch's request channel: authorised for exactly these bytes, on the route given where the
       // channel stands, and both of its flags set.
       if (authorised && WRITES_ENABLED && TOUCH_REQUEST_DOOR) {
         const next = onTheTouchRequestRoute(report, phase);
         if (next !== undefined) {
+          const data = (report[0] as number) < SEQUENCE_MODULUS;
+          const startsReadBack = data && phase === 'open'
+            && touchRequestOfLineStart(report.subarray(2, 2 + (report[1] as number)))?.tier === 'read back';
+          if (startsReadBack || (data && held !== undefined)) {
+            if (held === undefined) {
+              if (chunkPackets === undefined || chunkPackets < 1) {
+                refuseReadBack('refusing a read back line whose write command states no packets');
+              }
+              held = { expected: chunkPackets as number, packets: [] };
+            }
+            held.packets.push(Uint8Array.from(report));
+            phase = 'line';
+            if (held.packets.length < held.expected) return;
+            const whole = held.packets;
+            held = undefined;
+            try {
+              judgeReadBackLine(whole);
+            } catch (error: unknown) {
+              refuseReadBack(error instanceof Error ? error.message : String(error));
+            }
+            for (const packet of whole) await inner.write(packet);
+            // The line was one chunk and is whole: no data packet may follow it.
+            phase = 'ended';
+            line = TOUCH_LINE_START;
+            return;
+          }
+          // A write command says how many packets its chunk holds, which a read back line is held to. A read back
+          // in two chunks is refused by the judge on the first, which holds part of the line, and a chunk after a
+          // whole one carries no data packet, since the line has ended.
+          if (!data && report[OFFSET_COMMAND] === FILE_WRITE) chunkPackets = packetsOfChunk(report);
           let carried = line;
-          if ((report[0] as number) < SEQUENCE_MODULUS) {
+          if (data) {
             const after = carryTouchLine(report, phase, line);
             if (after === undefined) {
               throw new TransportError(
@@ -1016,8 +1113,14 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
           await inner.write(report);
           phase = next;
           line = next === 'idle' ? TOUCH_LINE_START : carried;
+          if (next === 'idle') chunkPackets = undefined;
           return;
         }
+      }
+
+      // A held read back line whose next packet is off the route goes nowhere.
+      if (held !== undefined) {
+        refuseReadBack('refusing a packet of a read back line that is not printable text, and the line with it');
       }
 
       // **While a request line is open for writing, the close is the only other thing that goes out.** In
@@ -1041,6 +1144,8 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
         if (service === FILE_SERVICE && command === FILE_CLOSE) {
           phase = 'idle';
           line = TOUCH_LINE_START;
+          chunkPackets = undefined;
+          readBackRefused = false;
         }
         return;
       }
@@ -1086,6 +1191,8 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
       if (command === FILE_CLOSE) {
         phase = 'idle';
         line = TOUCH_LINE_START;
+        chunkPackets = undefined;
+        readBackRefused = false;
       }
     },
     read(timeoutMs: number): Promise<Uint8Array | undefined> {

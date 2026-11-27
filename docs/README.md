@@ -476,7 +476,8 @@ packages/testkit/               TS: what the tests of several packages share, to
                                 recorded Touch sync read out of the lab by name with the readers of
                                 a run of the answerer, over packages/usb's decoder;
                                 `./fake-touch-remote`, the pretend Touch the request session's and
-                                the answerer's tests drive; `./surface`, the names an entry
+                                the answerer's tests drive, with `PretendTouchEngine`, the engine's
+                                store and queue a read back reaches; `./surface`, the names an entry
                                 exports read off its source, for each package's
                                 surface.test.ts. Both moved out of packages/usb/test, which
                                 exported them through its package.json. And `./proof`, `proves`,
@@ -629,6 +630,11 @@ packages/remote/                TS: read a config off a remote and file it, read
                                 down through the request session, for the same kind of reason: it
                                 calls the codec's reader and check of a Touch's documents itself
                                 before anything is sent, and packages/usb cannot import the codec.
+                                Beside it `src/touchreadback.ts`, `readBackTouchDocument` on
+                                `./write`: one stored document of a Touch read back by a resource
+                                put that names it and carries none, decision 51, with the checks
+                                before the put, the clearing answer after it and the recovery a stop
+                                after it names; its rail is the read back tier in packages/usb.
                                 The Touch's experiments, the set builders of its numbered bench
                                 steps, live in `experiments/` beside the scripts in `bin/` that run
                                 them and outside `src/`, since `todo/done/todo-sequence.md` 7.3.1 and plan 013
@@ -1455,6 +1461,18 @@ node packages/usb/bin/touch-recover.ts --step abort|delete|reboot [--backup <lab
                        **and** HARMONY_TOUCH_RECOVERY=1 and the lab's `units/touch.txt`; `delete`
                        also needs `--backup`, a lab folder holding a file, checked before anything
                        else. Keeps the answer in the lab's `reads/`. Unrun on a remote.
+node packages/remote/bin/touch-read-back.ts [--clear] --document <name or address> [--commit]
+                       read one stored document back off the bench Harmony Touch, decision 51, through
+                       `readBackTouchDocument` in `src/touchreadback.ts`: a resource put that names one
+                       of the six documents the lab's `adopted/touch.json` holds, with the tag it holds,
+                       and carries no document, the document taken from the next request list and the
+                       put cleared, the rail `touchReadBackOfLine` and the transport holding the line
+                       until it is whole. `--clear` sends the clearing answer alone, the recovery a
+                       read back that stopped after its put names. Without `--commit` it opens nothing
+                       and prints the document, the steps and the flags, never the line or a tag.
+                       `--commit` needs HARMONY_ENABLE_WRITES=1 **and** HARMONY_TOUCH_REQUESTS=1 and the
+                       lab's `units/touch.txt`, and keeps every exchange and the document in the lab's
+                       `reads/`. Unrun on a remote.
 node packages/remote/bin/touch-sync.ts --unchanged | --set <lab folder> [--commit]
 node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> [--archive <checkout>] [--commit]
                        drive a Harmony Touch's sync down end to end through the answerer,

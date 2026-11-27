@@ -10,7 +10,7 @@
  * 1. **The allow list, and every refusal by a test of its own.** Two reads (the provisioning information,
  *    `getconfighash`) and the four requests of a sync (hand the remote's changes up, sync from the
  *    account, the next request list, write the answers), each the exact name the line opens with. Refused
- *    by name: the resource put, a provisioning in both spellings, marking the configuration changed,
+ *    by name: the resource get, a provisioning in both spellings, marking the configuration changed,
  *    every firmware request of `api/setup.md` but the restart, every `setup.sync?` verb but the delete,
  *    the commit of a sync, a name the engine forwards to the native program, a case variant, a verb added,
  *    the short form, the stringified array the client wrote, a line feed starting a second request, a
@@ -56,6 +56,27 @@
  *    step, an unknown step, and a delete commit without a backup that is a folder in the lab holding a
  *    file, refused before the flags are asked; a commit without the three flags. The commit itself is
  *    never run by a test.
+ * 10. **The read back tier**, decision 51: the resource put, in the one shape that names a stored document and
+ *    carries none. The rail takes the line `touchReadBackLine` writes for each of the nine address forms and refuses
+ *    every other shape by a case of its own, each a variant of a line it takes, so a check removed fails its case:
+ *    a document, `deviceId`, `parameters`, `resourceName`, `hetag` and `forceUpdate` carried, two entries and none,
+ *    a field added or the two swapped, no tag, an empty one and one with a quote, an address of a picture, of
+ *    another document, of another form or of a device with no id, a second argument before or after, `requests`
+ *    twice, a `+` or a lower case escape, a bare list and text that is not JSON. **The transport holds every packet
+ *    of a read back line until the chunk is whole** and judges the line: a document in the last packet is refused
+ *    with nothing of the line sent, and so are a line cut short by a close, a line in two chunks and an
+ *    unauthorised packet in the middle; a line it takes goes out whole on its last packet. The session sends it
+ *    behind the two request flags and no other, and refuses it to a Harmony Elite.
+ *    **The argument**, read in the decompiled engine of 4.15.330 and never sent: the cable listener's
+ *    `processUri` cuts the name at the first `&`; `decodeParams` splits the rest on `&`, URL decodes each value
+ *    and keeps the last of two of one name, and takes text starting with `{` as a hub's data;
+ *    `processPutResource`, in modes 0 and 1, decodes `requests` as JSON and walks the list under its
+ *    `requests`, queues a put per entry first (`pushBack`, persisted), names the stored file by
+ *    `getResourceName`, which takes any address outside the document forms as a picture's, and
+ *    `saveResource` writes a file only when given one and replaces the index entry with the entry's tag either
+ *    way; `proxy.request` hands a queued put over with the stored document; `proxy.response` removes a queued
+ *    put by its address on a status under 400 and runs nothing for it. So the shape this tier allows is the
+ *    one that queues and retags and writes nothing, and every field refused is one the handler would act on.
  *
  * **Sources checked first.** `reference/architectures/harmony-touch/answering-a-sync.md` "Which request
  * names act", `api/names.md`, `api/README.md` "How a name finds its handler", `api/setup.md` and
@@ -66,6 +87,8 @@
  * form of `getconfighash` reaches its handler; and the remote's cable listener,
  * `tasks/connectserver/transport/halhttpserverconnector.lua`, for the announcement being matched anywhere in
  * a line. Stated by Logitech, in their client, for the shapes; the names' effects are read in the firmware.
+ * For the read back, `api/proxy.md` "Can a stored document be read back", read off the engine's put, request
+ * list and answer handlers and its parameter decoder.
  *
  * **Width.** One build, 4.15.330, which the rail requires; one model, the Harmony Touch. The recordings are
  * one unit synced by one client, Harmony Desktop. Serials here are made up.
@@ -94,6 +117,7 @@ import { dataPacket } from '../../src/filewrite.ts';
 import { UnitIdentityError, identifiesAUnit, sameUnit, unitIdentityFromSerial, unitIdentityText } from '../../src/identity.ts';
 import {
   RailError,
+  TOUCH_READ_BACK_REQUESTS,
   TOUCH_READ_REQUESTS,
   TOUCH_RECOVERY_DOOR,
   TOUCH_RECOVERY_REQUESTS,
@@ -101,6 +125,9 @@ import {
   WRITES_ENABLED,
   assertTouchRequestAllowed,
   assertTouchRequestTarget,
+  touchReadBackDocumentOf,
+  touchReadBackLine,
+  touchReadBackOfLine,
   touchRequestOfLine,
   touchRequestOfLineStart,
 } from '../../src/rails.ts';
@@ -146,7 +173,6 @@ const VARIANT_SPELLINGS: readonly string[] = [
  * the variants are the dispatcher's rules turned against the list.
  */
 const REFUSED: readonly [string, string][] = [
-  ['vnd.logitech.proxy/vnd.logitech.resource?put', 'the resource put, api/proxy.md'],
   ['vnd.logitech.proxy/vnd.logitech.resource?get', 'the resource get, api/proxy.md'],
   ['vnd.logitech.setup/vnd.logitech.account?provision', 'a provisioning, api/setup.md'],
   ['setup.account?provision', 'a provisioning in the short form, api/setup.md'],
@@ -204,10 +230,17 @@ describe('the allow list', () => {
       'vnd.logitech.setup/vnd.logitech.sync?deleteresources',
       'vnd.logitech.setup/vnd.logitech.firmware?reboot',
     ]);
-    assert.deepEqual(Object.keys(TOUCH_REQUEST_SHAPES).sort(),
-      [...TOUCH_READ_REQUESTS, ...TOUCH_SYNC_REQUESTS, ...TOUCH_RECOVERY_REQUESTS, 'Content-Length'].sort());
+    // The read back tier, a list of its own: the resource put, in the read back shape only.
+    assert.deepEqual(TOUCH_READ_BACK_REQUESTS, ['vnd.logitech.proxy/vnd.logitech.resource?put']);
+    assert.deepEqual(Object.keys(TOUCH_REQUEST_SHAPES).sort(), [
+      ...TOUCH_READ_REQUESTS,
+      ...TOUCH_SYNC_REQUESTS,
+      ...TOUCH_READ_BACK_REQUESTS,
+      ...TOUCH_RECOVERY_REQUESTS,
+      'Content-Length',
+    ].sort());
     // The longest name has to fit in one packet whole, or the transport could not decode it.
-    for (const name of [...TOUCH_READ_REQUESTS, ...TOUCH_SYNC_REQUESTS, ...TOUCH_RECOVERY_REQUESTS]) {
+    for (const name of [...TOUCH_READ_REQUESTS, ...TOUCH_SYNC_REQUESTS, ...TOUCH_READ_BACK_REQUESTS, ...TOUCH_RECOVERY_REQUESTS]) {
       assert.ok(name.length <= 62, name);
     }
   });
@@ -1072,5 +1105,222 @@ describe('the bytes, against the three recorded syncs', () => {
     for (const fixture of RECORDINGS) {
       assert.equal(results[fixture]!.reports, results[fixture]!.recordedReports, `${fixture}: as many reports as the client sent`);
     }
+  });
+});
+
+describe('the read back tier', () => {
+  /** Made up numbers and tags, of the forms the remote uses. */
+  const TAG = 'test-tag-of-a-read-back-000000000001';
+  const ADDRESSES: readonly [string, string][] = [
+    ['harmony://Account/12345678/ActivityList', 'ActivityList'],
+    ['harmony://Account/12345678/DeviceList', 'DeviceList'],
+    ['harmony://Account/12345678/MapList?excludeFunctionMaps=true', 'MapList'],
+    ['harmony://Remote/87654321/Context', 'Context'],
+    ['harmony://Account/12345678/Remote/87654321/Settings', 'Settings'],
+    ['harmony://Account/12345678/ProtocolList', 'ProtocolList'],
+    ['content://1.0/user;svcs.example.com/res//household/12345678-Abc+def9/xyz=/user/default', 'user favourites'],
+    ['content://1.0/device;svcs.example.com/res/device/23456789-Ab+Cd9/Ef9=', 'device favourites'],
+    ['content://1.0/service/line-up-of-the-test-0001', 'line up'],
+  ];
+  const ADDRESS = ADDRESSES[4]![0];
+  const PREFIX = 'vnd.logitech.proxy/vnd.logitech.resource?put&requests=';
+  const lineOf = (value: unknown): string => PREFIX + encodeURIComponent(JSON.stringify(value));
+  const entry = (fields: Record<string, unknown>): string => lineOf({ requests: [fields] });
+
+  it('takes the line it writes for each of the nine address forms, as the read back tier', () => {
+    for (const [address, document] of ADDRESSES) {
+      const line = touchReadBackLine(address, TAG);
+      assert.equal(line, entry({ uri: address, etag: TAG }), address);
+      assert.deepEqual(touchReadBackOfLine(line), { uri: address, etag: TAG, document }, address);
+      assert.equal(touchRequestOfLine(line).tier, 'read back', address);
+    }
+    // The transport decodes the name off its first packet alone, as the tier it holds back for a judgement.
+    assert.equal(touchRequestOfLineStart(Buffer.from(touchReadBackLine(ADDRESS, TAG).slice(0, 62), 'ascii'))?.tier, 'read back');
+  });
+
+  /**
+   * Every shape refused, each a variant of a line the rail takes, with the words it is refused in: a case fails when
+   * its check is removed, since the line around it is one the control takes.
+   */
+  const REFUSED_SHAPES: readonly [string, string, RegExp][] = [
+    ['a document', entry({ uri: ADDRESS, etag: TAG, resource: { RemoteName: 'x' } }), /carries a document/],
+    ['an empty document', entry({ uri: ADDRESS, etag: TAG, resource: '' }), /carries a document/],
+    ['a deviceId', entry({ uri: ADDRESS, etag: TAG, deviceId: '1' }), /carries a deviceId/],
+    ['parameters', entry({ uri: ADDRESS, etag: TAG, parameters: {} }), /carries parameters/],
+    ['a resourceName', entry({ uri: ADDRESS, etag: TAG, resourceName: '../x' }), /carries a resourceName/],
+    ['a hub tag', entry({ uri: ADDRESS, etag: TAG, hetag: TAG }), /carries a hub tag/],
+    ['forceUpdate', entry({ uri: ADDRESS, etag: TAG, forceUpdate: true }), /carries forceUpdate/],
+    ['a field of its own', entry({ uri: ADDRESS, etag: TAG, x: 1 }), /uri and etag, in that order, and nothing else/],
+    ['the two fields swapped', entry({ etag: TAG, uri: ADDRESS }), /uri and etag, in that order/],
+    ['two entries', lineOf({ requests: [{ uri: ADDRESS, etag: TAG }, { uri: ADDRESSES[0]![0], etag: TAG }] }), /names 2 entries/],
+    ['no entry', lineOf({ requests: [] }), /names 0 entries/],
+    ['no tag', entry({ uri: ADDRESS }), /carries no tag/],
+    ['an empty tag', entry({ uri: ADDRESS, etag: '' }), /carries no tag/],
+    ['a tag with a quote', entry({ uri: ADDRESS, etag: `"${TAG}"` }), /letters, digits and dashes/],
+    ['a tag that is a number', entry({ uri: ADDRESS, etag: 5 }), /carries no tag/],
+    ['a picture\'s address', entry({ uri: 'content-image://1.0/image/x.png;maxX=54;maxY=54', etag: TAG }), /take as a picture/],
+    ['a web address', entry({ uri: 'https://example.com/x.png', etag: TAG }), /take as a picture/],
+    ['another document', entry({ uri: 'harmony://Account/12345678/FunctionList', etag: TAG }), /take as a picture/],
+    ['the map list without its query', entry({ uri: 'harmony://Account/12345678/MapList', etag: TAG }), /take as a picture/],
+    ['a settings address with no remote', entry({ uri: 'harmony://Account/12345678/Settings', etag: TAG }), /take as a picture/],
+    ['an account that is not a number', entry({ uri: 'harmony://Account/x/DeviceList', etag: TAG }), /take as a picture/],
+    ['a user favourites address of the hand over form', entry({ uri: 'content://1.0/user/12345678', etag: TAG }), /take as a picture/],
+    ['a device address with no id', entry({ uri: 'content://1.0/device;svcs.example.com/res/device/-Ab', etag: TAG }), /take as a picture/],
+    ['a line up with a slash', entry({ uri: 'content://1.0/service/../x', etag: TAG }), /take as a picture/],
+    ['an address that is not text', entry({ uri: 5, etag: TAG }), /address is not text/],
+    ['a second argument after', `${touchReadBackLine(ADDRESS, TAG)}&sessionId=1`, /encodeURIComponent writes it/],
+    ['a second argument before', touchReadBackLine(ADDRESS, TAG).replace('&requests=', '&sessionId=1&requests='), /the name, then one argument/],
+    ['requests twice', `${touchReadBackLine(ADDRESS, TAG)}&requests=${encodeURIComponent('{"requests":[]}')}`, /encodeURIComponent writes it/],
+    ['a plus', touchReadBackLine(ADDRESS, TAG).replace('%3A', '+'), /encodeURIComponent writes it/],
+    ['a lower case escape', touchReadBackLine(ADDRESS, TAG).replace('%3A', '%3a'), /one spelling encodeURIComponent gives it/],
+    ['a character left unescaped', touchReadBackLine(ADDRESS, TAG).replace('%3A', ':'), /encodeURIComponent writes it/],
+    ['a bare list', lineOf([{ uri: ADDRESS, etag: TAG }]), /an object holding requests and nothing else/],
+    ['a second key', lineOf({ requests: [{ uri: ADDRESS, etag: TAG }], id: 1 }), /an object holding requests and nothing else/],
+    ['text that is not JSON', PREFIX + encodeURIComponent('{requests'), /not JSON/],
+    ['an escape that does not decode', `${PREFIX}%E0%A4%A`, /does not decode/],
+    ['no argument at all', 'vnd.logitech.proxy/vnd.logitech.resource?put', /the name, then one argument/],
+    ['a session id alone', 'vnd.logitech.proxy/vnd.logitech.resource?put&sessionId=1', /the name, then one argument/],
+  ];
+
+  for (const [what, line, words] of REFUSED_SHAPES) {
+    it(`refuses a read back with ${what}`, () => {
+      assert.throws(() => touchReadBackOfLine(line), (e: unknown) => e instanceof RailError && words.test(e.message));
+      // The whole line check holds it too, which is what the session and the transport ask.
+      assert.throws(() => touchRequestOfLine(line), RailError);
+    });
+  }
+
+  it('refuses to write a line for an address or a tag it would refuse', () => {
+    assert.throws(() => touchReadBackLine('harmony://Account/1/FunctionList', TAG), /take as a picture/);
+    assert.throws(() => touchReadBackLine(ADDRESS, ''), /carries no tag/);
+    assert.equal(touchReadBackDocumentOf('content://1.0/device;a/b/-c'), undefined);
+    assert.equal(touchReadBackDocumentOf('content://1.0/device;a/b/7-c'), 'device favourites');
+  });
+});
+
+describe('the read back on the transport and through the session, with the flags set', () => {
+  const TAG = 'test-tag-of-a-read-back-000000000001';
+  const ADDRESS = 'harmony://Account/12345678/Remote/87654321/Settings';
+
+  /** The script's helpers: a line cut into packets, and sending a line with a write command that says `count`. */
+  const HELPERS = `
+    const shape = session.TOUCH_REQUEST_SHAPES['vnd.logitech.proxy/vnd.logitech.resource?put'];
+    const packetsOf = (text) => {
+      const out = [];
+      for (let at = 0; at < text.length; at += 62) out.push(Buffer.from(text.slice(at, at + 62), 'ascii'));
+      return out;
+    };
+    const run = async (chunks, extra = []) => {
+      const remote = new FakeTouchRemote({ sysinfo: SYSINFO });
+      const guarded = pipe.guardFileProtocol(remote);
+      const send = async (report, authorise = true) => {
+        if (authorise) authoriseReport(guarded, report);
+        return outcome(() => guarded.write(report));
+      };
+      const steps = [await send(session.requestOpenForWritingReport(shape, chunks.flat().join('').length))];
+      const sentAfter = [];
+      let seq = 2;
+      for (const chunk of chunks) {
+        const packets = chunk.flatMap(packetsOf);
+        steps.push(await send(session.requestWriteChunkReport(shape, 1, 1 + packets.length, seq++)));
+        for (const p of packets) {
+          steps.push(await send(write.dataPacket(seq++, p)));
+          sentAfter.push(remote.sent.length);
+        }
+      }
+      for (const [report, authorise] of extra) steps.push(await send(report, authorise));
+      const data = remote.sent.filter((r) => r[0] < 64).map((r) => Buffer.from(r.subarray(2, 2 + r[1])).toString('latin1')).join('');
+      return { steps: steps.join(','), sentAfter, data };
+    };
+  `;
+
+  it('holds a read back line until its chunk is whole, then sends it whole; refuses one carrying a document with nothing of it sent', () => {
+    const good = touchReadBackLine(ADDRESS, TAG);
+    // A document in the last packet: the first packets are the read back's, and only the whole line shows it is not.
+    const bad = `${good.slice(0, -'%22%7D%5D%7D'.length)}%22%2C%22resource%22%3A%7B%7D%7D%5D%7D`;
+    const output = withEnv(REQUEST_FLAGS, `${HELPERS}
+      process.stdout.write(JSON.stringify({
+        good: await run([[${JSON.stringify(good)}]]),
+        bad: await run([[${JSON.stringify(bad)}]]),
+      }));
+    `);
+    const result = JSON.parse(output) as Record<string, { steps: string; sentAfter: number[]; data: string }>;
+    const packets = Math.ceil(good.length / 62);
+    // Four packets, so holding the first three back is what is tested.
+    assert.equal(packets, 4);
+    assert.equal(result['good']!.steps, Array(2 + packets).fill('sent').join(','));
+    // Nothing of the line reached the remote before its last packet; then all of it, in order.
+    assert.deepEqual(result['good']!.sentAfter.slice(0, -1), Array(packets - 1).fill(2));
+    assert.equal(result['good']!.sentAfter.at(-1), 2 + packets);
+    assert.equal(result['good']!.data, good);
+    const badPackets = Math.ceil(bad.length / 62);
+    assert.equal(result['bad']!.steps, [...Array(1 + badPackets).fill('sent'), 'TransportError'].join(','));
+    assert.equal(result['bad']!.data, '', 'no packet of the refused line reached the remote');
+  });
+
+  it('refuses a read back line cut short by a close, one in two chunks, and one with an unauthorised packet in the middle, sending none of it', () => {
+    const good = touchReadBackLine(ADDRESS, TAG);
+    const output = withEnv(REQUEST_FLAGS, `${HELPERS}
+      const line = ${JSON.stringify(good)};
+      const packets = packetsOf(line);
+      // A write command that says one packet more than is sent, then a close.
+      const short = await (async () => {
+        const remote = new FakeTouchRemote({ sysinfo: SYSINFO });
+        const guarded = pipe.guardFileProtocol(remote);
+        const send = async (report, authorise = true) => { if (authorise) authoriseReport(guarded, report); return outcome(() => guarded.write(report)); };
+        const steps = [await send(session.requestOpenForWritingReport(shape, line.length))];
+        steps.push(await send(session.requestWriteChunkReport(shape, 1, 2 + packets.length, 2)));
+        for (const [i, p] of packets.entries()) steps.push(await send(write.dataPacket(3 + i, p)));
+        steps.push(await send(write.closeReport(1, 3 + packets.length)));
+        return { steps: steps.join(','), data: remote.sent.filter((r) => r[0] < 64).length };
+      })();
+      // The line in two chunks: the first is judged alone and is not a whole read back.
+      const half = Math.floor(line.length / 124) * 62;
+      const twoChunks = await run([[line.slice(0, half)], [line.slice(half)]]);
+      // An unauthorised packet in the middle of the line.
+      const middle = await (async () => {
+        const remote = new FakeTouchRemote({ sysinfo: SYSINFO });
+        const guarded = pipe.guardFileProtocol(remote);
+        const send = async (report, authorise = true) => { if (authorise) authoriseReport(guarded, report); return outcome(() => guarded.write(report)); };
+        const steps = [await send(session.requestOpenForWritingReport(shape, line.length))];
+        steps.push(await send(session.requestWriteChunkReport(shape, 1, 1 + packets.length, 2)));
+        steps.push(await send(write.dataPacket(3, packets[0])));
+        steps.push(await send(write.dataPacket(4, packets[1]), false));
+        return { steps: steps.join(','), data: remote.sent.filter((r) => r[0] < 64).length };
+      })();
+      process.stdout.write(JSON.stringify({ short, twoChunks, middle, packets: packets.length }));
+    `);
+    const result = JSON.parse(output) as {
+      short: { steps: string; data: number };
+      twoChunks: { steps: string; data: string };
+      middle: { steps: string; data: number };
+      packets: number;
+    };
+    assert.equal(result.short.steps, [...Array(2 + result.packets).fill('sent'), 'TransportError'].join(','));
+    assert.equal(result.short.data, 0);
+    assert.match(result.twoChunks.steps, /TransportError/);
+    assert.equal(result.twoChunks.data, '');
+    assert.equal(result.middle.steps, 'sent,sent,sent,TransportError');
+    assert.equal(result.middle.data, 0);
+  });
+
+  it('sends a read back through the session behind the two request flags alone, and refuses it to a Harmony Elite', () => {
+    const line = touchReadBackLine(ADDRESS, TAG);
+    const script = (sysinfo: string): string => `
+      const remote = new FakeTouchRemote({ sysinfo: ${JSON.stringify(sysinfo)}, answer: () => 'Response,{"errorCode":"204"}' });
+      const s = await session.openTouchRequestSession(pipe.guardFileProtocol(remote), { permittedUnit: UNIT });
+      let message = 'sent';
+      try { await s.request(${JSON.stringify(line)}); } catch (e) { message = e.constructor.name + ': ' + e.message; }
+      process.stdout.write(JSON.stringify({ message, lines: remote.lines }));
+    `;
+    const touch = JSON.parse(withEnv(REQUEST_FLAGS, script(sysinfoText()))) as { message: string; lines: string[] };
+    assert.equal(touch.message, 'sent');
+    assert.deepEqual(touch.lines, [line]);
+    const elite = JSON.parse(withEnv(REQUEST_FLAGS, script(sysinfoText({ skin: '0x6f' })))) as { message: string; lines: string[] };
+    assert.match(elite.message, /^RailError: refusing vnd\.logitech\.proxy\/vnd\.logitech\.resource\?put to skin 0x6f/);
+    assert.deepEqual(elite.lines, []);
+    const oneFlag = JSON.parse(withEnv({ HARMONY_ENABLE_WRITES: '1' }, script(sysinfoText()))) as { message: string; lines: string[] };
+    assert.match(oneFlag.message, /HARMONY_TOUCH_REQUESTS=1/);
+    assert.deepEqual(oneFlag.lines, []);
   });
 });

@@ -22,6 +22,10 @@
  * remote's native program hands each command's text on as it arrives is read and not tried, so this models
  * the reading, not a remote.
  *
+ * **And `PretendTouchEngine`**, the engine's store and queue behind `/sys/hlapi`, for a read back: what a put, a
+ * request list and an answer do to them as the production build is read to, so a test reads the remote's state after a
+ * run rather than a function's account of it. Hand its `answer` to this class.
+ *
  * `operationsOf` turns a recording into what the replay needs. Not a test file itself, so the runner does
  * not pick it up; it is imported by `packages/usb/test/touch/touchsession.test.ts`, including from its
  * subprocesses, and by the answerer's tests in `packages/remote`. It lived in `packages/usb/test/` and was
@@ -298,4 +302,241 @@ export function operationsOf(fixture: string): RecordedOperation[] {
   return out
     .map((o) => ({ line: Buffer.from(o.line).toString('latin1'), commands: o.commands }))
     .filter((o) => TOUCH_ANNOUNCEMENT.test(o.line) || allowed.has(o.line.split('&')[0]!));
+}
+
+/** One entry of the pretend engine's queue, as the engine's queue holds one. */
+export interface PretendQueued {
+  readonly uri: string;
+  readonly verb: string;
+  readonly etag?: string;
+  readonly resource?: string;
+  pending: boolean;
+}
+
+/** One stored document of the pretend engine: its index entry's tag, and the document where the store holds a file. */
+export interface PretendStored {
+  etag?: string;
+  document?: unknown;
+}
+
+export interface PretendTouchEngineOptions {
+  /** The provisioning mode, 0 when absent. */
+  readonly mode?: number;
+  /** The account and remote numbers the provisioning read states. */
+  readonly accountId?: string;
+  readonly activeRemoteId?: number;
+  /** The stored documents by the name the engine keeps them under: `ActivityList`, `ContentUser`, `CD_<key>`. */
+  readonly stored?: Readonly<Record<string, PretendStored>>;
+  /** What the queue holds to begin with. */
+  readonly queued?: readonly Omit<PretendQueued, 'pending'>[];
+  /** Whether a sync or a hand over is marked running. */
+  readonly syncRunning?: boolean;
+  /** The device list's devices, by id, and their profile keys, for a device favourites address. */
+  readonly profileKeys?: Readonly<Record<string, string>>;
+  /**
+   * An answer to put in place of the engine's for a request, by the request's kind and how many of that kind came
+   * before it: `put`, `request-list`, `response`, `confighash`, `provisioning`. A test of a failure point uses it.
+   */
+  readonly override?: (kind: string, nth: number, line: string) => string | undefined;
+}
+
+const PUT = 'vnd.logitech.proxy/vnd.logitech.resource?put';
+const LIST = 'vnd.logitech.proxy/vnd.logitech.request?read';
+const ANSWERS = 'vnd.logitech.proxy/vnd.logitech.response?write';
+const HASH = 'vnd.logitech.harmony/vnd.logitech.harmony.engine?getconfighash';
+const PROVISION = 'vnd.logitech.setup/vnd.logitech.account?getprovisioninfo';
+
+/** An answer in the long form's shape. */
+function response(mime: string, code: string, result: unknown = null, message = 'OK'): string {
+  return `Response,${JSON.stringify({ errorMessage: message, mime, result, errorCode: code })}`;
+}
+
+/** The remote's URL encoder as its hand overs show it: a space as `+`, everything else as `encodeURIComponent`. */
+function remoteUrlEncode(text: string): string {
+  return encodeURIComponent(text).replace(/%20/g, '+');
+}
+
+/**
+ * **A pretend Touch engine's store and queue**, the parts the read back reaches, answering as the production build
+ * 4.15.330 is read to, `reference/architectures/harmony-touch/api/proxy.md`; hand its `answer` to `FakeTouchRemote`.
+ * Each behaviour is the engine's function it stands for:
+ *
+ * * the parameters, `decodeParams`: split on `&`, the key the leading word, the value URL decoded, a key seen twice
+ *   keeping the last value
+ * * `getconfighash`, `createConfigHash`: 202 while a sync is marked running, else 200 with `result=` and the tags of
+ *   the activity, device and protocol lists and the context, each where its file and tag exist, joined
+ * * the provisioning read: the mode and the two numbers
+ * * `proxy.resource?put` in modes 0 and 1, `processPutResource`: `requests` required, else 504; text decoded as JSON
+ *   holding `requests`; each entry queued as a put first, replacing an entry of the same address; the stored name
+ *   from the address as `getResourceName` gives it; the index entry given the entry's tag, a document saved only
+ *   when the entry carries one; a configuration list's name kept in `reloads`; then the sync state reset; 204
+ * * `proxy.request`, `processCommand`: a new session id unmarks every entry; every unmarked entry is marked and
+ *   listed, a put with the stored document, JSON and then URL encoded as the remote's encoder writes it
+ * * `proxy.response`: the answers walked from the last; a status of 400 to 599 but a user favourites 404 empties
+ *   the queue; any other takes the entry of that address out of the queue and runs nothing for a put
+ *
+ * In modes 3 and 4 the put is a hub's and is not modelled: it answers 500.
+ */
+export class PretendTouchEngine {
+
+  readonly stored: Map<string, PretendStored>;
+  readonly queue: PretendQueued[];
+  /** Every name a put reloaded, in order. */
+  readonly reloads: string[] = [];
+  /** Every request's kind, in order, for a test to read what was asked. */
+  readonly asked: string[] = [];
+  syncRunning: boolean;
+
+  private readonly options: PretendTouchEngineOptions;
+  private lastSessionId: string | undefined;
+  private readonly counts = new Map<string, number>();
+
+  constructor(options: PretendTouchEngineOptions = {}) {
+    this.options = options;
+    this.stored = new Map(Object.entries(options.stored ?? {}).map(([k, v]) => [k, { ...v }]));
+    this.queue = (options.queued ?? []).map((q) => ({ ...q, pending: false }));
+    this.syncRunning = options.syncRunning ?? false;
+  }
+
+  /** The engine's parameters of a line, `decodeParams`. */
+  static params(line: string): Map<string, string> {
+    const amp = line.indexOf('&');
+    const out = new Map<string, string>();
+    if (amp < 0) return out;
+    for (const pair of line.slice(amp + 1).split('&').filter((p) => p.length > 0)) {
+      const key = /^[A-Za-z0-9.]+/.exec(pair)?.[0];
+      if (key !== undefined) out.set(key, decodeURIComponent(pair.slice(key.length + 1).replace(/\+/g, ' ')));
+    }
+    return out;
+  }
+
+  /** The stored name of an address, `getResourceName`, or the picture branch's for any other address. */
+  nameOf(uri: string): string {
+    if (uri.startsWith('harmony://')) return /.*\/([A-Za-z0-9]+)\?*.*/.exec(uri)?.[1] ?? '';
+    if (uri.startsWith('content://1.0/user')) return 'ContentUser';
+    if (uri.startsWith('content://1.0/device')) {
+      const id = /\/([0-9]*)-/.exec(uri)?.[1] ?? '';
+      return `CD_${this.options.profileKeys?.[id] ?? id}`;
+    }
+    if (uri.startsWith('content://1.0/service')) return `CS_${/service\/(.*)/.exec(uri)?.[1] ?? 'nil'}`;
+    return `picture:${uri}`;
+  }
+
+  /** The answer to one line written into `/sys/hlapi`; hand it to `FakeTouchRemote`'s `answer`. */
+  readonly answer = (line: string): string => {
+    const name = line.split('&')[0] ?? '';
+    const kind = name === PUT ? 'put'
+      : name === LIST ? 'request-list'
+        : name === ANSWERS ? 'response'
+          : name === HASH ? 'confighash'
+            : name === PROVISION ? 'provisioning'
+              : line.startsWith('Content-Length: ') ? 'announcement' : 'other';
+    const nth = this.counts.get(kind) ?? 0;
+    this.counts.set(kind, nth + 1);
+    this.asked.push(kind);
+    const replaced = this.options.override?.(kind, nth, line);
+    if (replaced !== undefined) return replaced;
+    switch (kind) {
+      case 'announcement':
+        return 'Response,{"result":null,"errorCode":200}';
+      case 'confighash':
+        return this.syncRunning ? response(name, '202', null, 'sync in progress') : response(name, '200', `result=${this.hash()}`);
+      case 'provisioning':
+        return response(name, '200', {
+          accountId: this.options.accountId ?? '1',
+          activeRemoteId: this.options.activeRemoteId ?? 2,
+          mode: this.options.mode ?? 0,
+        });
+      case 'put':
+        return this.put(name, line);
+      case 'request-list':
+        return this.list(name, line);
+      case 'response':
+        return this.respond(name, line);
+      default:
+        return response(name, '500', null, 'Invalid command no handler');
+    }
+  };
+
+  /** The tags `getconfighash` joins. */
+  hash(): string {
+    return ['ActivityList', 'DeviceList', 'ProtocolList', 'Context']
+      .map((n) => this.stored.get(n))
+      .filter((s) => s !== undefined && s.document !== undefined && s.etag !== undefined)
+      .map((s) => (s!.etag as string).replace(/"/g, ''))
+      .join('');
+  }
+
+  private put(name: string, line: string): string {
+    const mode = this.options.mode ?? 0;
+    if (mode === 3 || mode === 4) return response(name, '500', null, 'a hub\'s put, not modelled');
+    const requests = PretendTouchEngine.params(line).get('requests');
+    if (requests === undefined) return response(name, '504', null, 'Insufficient arguments');
+    let entries: unknown;
+    try {
+      entries = (JSON.parse(requests) as { requests?: unknown }).requests;
+    } catch {
+      return response(name, '500', null, 'Server error: handler failed');
+    }
+    if (!Array.isArray(entries)) return response(name, '500', null, 'Server error: handler failed');
+    for (const entry of entries as { uri: string; etag?: string; resource?: unknown }[]) {
+      const at = this.queue.findIndex((q) => q.uri === entry.uri);
+      if (at >= 0) this.queue.splice(at, 1);
+      this.queue.push({ uri: entry.uri, verb: 'put', ...(entry.etag === undefined ? {} : { etag: entry.etag }), pending: false });
+      const stored = this.nameOf(entry.uri);
+      const held = this.stored.get(stored) ?? {};
+      const next: PretendStored = { ...(entry.etag === undefined ? {} : { etag: entry.etag }) };
+      if (entry.resource !== undefined) next.document = entry.resource;
+      else if (held.document !== undefined) next.document = held.document;
+      this.stored.set(stored, next);
+      if (entry.uri.startsWith('harmony://')) this.reloads.push(stored);
+    }
+    this.syncRunning = false;
+    return response(name, '204', null);
+  }
+
+  private list(name: string, line: string): string {
+    const sessionId = PretendTouchEngine.params(line).get('sessionId');
+    if (sessionId !== this.lastSessionId) {
+      for (const q of this.queue) q.pending = false;
+      this.lastSessionId = sessionId;
+    }
+    const requests = [];
+    for (const q of this.queue) {
+      if (q.pending) continue;
+      q.pending = true;
+      const resource = q.verb === 'put'
+        ? remoteUrlEncode(JSON.stringify(this.stored.get(this.nameOf(q.uri))?.document ?? null))
+        : q.resource;
+      requests.push({
+        uri: q.uri,
+        verb: q.verb,
+        ...(q.etag === undefined ? {} : { etag: q.etag }),
+        ...(resource === undefined ? {} : { resource }),
+      });
+    }
+    return response(name, '200', JSON.stringify({ requests }));
+  }
+
+  private respond(name: string, line: string): string {
+    const text = PretendTouchEngine.params(line).get('responses');
+    let answers: { uri: string; statusCode?: unknown }[];
+    try {
+      answers = (JSON.parse(text ?? '') as { responses: { uri: string; statusCode?: unknown }[] }).responses;
+    } catch {
+      return response(name, '598', null, 'Failed to decode json');
+    }
+    for (const answer of [...answers].reverse()) {
+      const status = String(answer.statusCode);
+      const refused = status >= '400' && status < '600' && !(status === '404' && answer.uri.includes('content://1.0/user'));
+      if (refused) {
+        this.queue.splice(0, this.queue.length);
+        return response(name, '200', null);
+      }
+      const at = this.queue.findIndex((q) => q.uri === answer.uri);
+      if (at >= 0) this.queue.splice(at, 1);
+    }
+    return response(name, '200', null);
+  }
+
 }

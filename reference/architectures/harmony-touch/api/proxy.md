@@ -197,6 +197,36 @@ its address through `proxy.response` does without touching the document, since a
 carries no handling. A picture cannot come back this way: for a picture the store gives a file path, and
 the path is what would be handed over. **None of this has been sent to a remote**[^unchecked].
 
+**How the request is written, and what else the reading found**, read off the engine's cable listener,
+parameter decoder, dispatcher and the handlers above, and not run[^t-touch-read-back-rail]:
+
+* **The line is the long name and one argument**: `vnd.logitech.proxy/vnd.logitech.resource?put&requests=`
+  and the URL encoded JSON `{"requests":[{"uri":...,"etag":...}]}`. The decoder splits the arguments on `&`,
+  URL decodes each value and keeps the last of two arguments of one name; the handler decodes `requests` as
+  JSON and takes the list under its `requests`, so a bare list raises before anything is queued. That is the
+  route the answer write's `responses` takes, so the encoding is the one every answered sync uses. Text
+  starting with `{` is taken as a hub's data instead, which an encoded argument never is. Logitech's client
+  never sends the request over the cable; the screens call it inside the engine.
+* **Only the address forms the remote's own requests use name a stored document**: the six configuration
+  documents as a sync asks for them, and the user's, a device's and a line up's favourites, [where each is
+  kept](../favourites-and-settings.md#where-each-is-kept). Any other address is taken as a picture's, so a
+  put of one would replace a picture's index entry. A device's favourites address names its device by the
+  digits after the first `/` that is followed by digits and a `-`, which the handler looks up as a device's
+  id in the stored device list; without them it falls back to a `deviceId` the entry carries.
+* **The put also clears the index entry's age**, which a Touch reads nowhere, only a hub's branch of the get.
+* **An address the store holds no document at** still gets an index entry with the tag sent, naming a file
+  that does not exist. The store's read of a tag checks the file first, so no sync is asked with that tag,
+  and the request list then hands over the encoder's rendering of nothing for it, which is not
+  read[^unchecked].
+* **The queue removes a replaced entry from its persisted list by its place in the queue**, and the queue
+  holds requests the persisted list does not, so a put for an address already queued, with anything queued
+  before it, can drop another queued change from the file it survives a restart in. With an empty queue
+  nothing is replaced. A change made on the remote's screens waits in the queue as a `put` with no tag, and
+  a read back of the same address would replace it, so the read back is run on an empty queue.
+* **The clearing answer is a status of 200 for the address and nothing else**: the answer handler finds the
+  queued put by its address whether it was handed over or not, runs nothing for it and removes it. A status
+  of 400 or more instead empties the whole queue and announces a sync error to the screens.
+
 ## Not checked
 
 * That a resource put with no `resource`, followed by `proxy.request`, hands a stored document back on a
@@ -209,4 +239,5 @@ the path is what would be handed over. **None of this has been sent to a remote*
 [^t-touch-api-engine]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_api_engine.py)
 [^t-touch-first-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-first-sync.test.ts)
 [^t-touch-second-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-second-sync.test.ts)
+[^t-touch-read-back-rail]: Read in the firmware. [The test](../../../../packages/usb/test/touch/touchsession.test.ts)
 [^unchecked]: Not checked.
