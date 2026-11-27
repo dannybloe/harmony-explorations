@@ -16,6 +16,11 @@
  * key for and a key a favourite channel of the same device is on; and as the setup is composed, a sequence, which a
  * device's map does not run, and a command the device does not have.
  *
+ * **The European Harmony 300's two arrows**, scans 25 and 26, are words of that printing though no press decided them:
+ * Logitech's compile of a skin 79 remote binds a receiver's PageUp and PageDown there, as the family's build binds a
+ * device's, so a document has to be able to state the keys, and a takeover states them doing nothing where a device's
+ * map leaves them unbound.
+ *
  * **Why it was built**: Logitech's compiles of the family hold 26 device mode keys a document could not state, a key
  * sending another device's volume, the Harmony 350's fifth favourite key and the Harmony 300's Teletext key, found by
  * taking each compile over and building it again, `make takeover-census`. That census holds the build against those
@@ -28,9 +33,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+import { require_, skipUnless } from '@freeharmony-sdk/lab';
+
 // Our letters and pictures are drawn from the font and icon files the Node resources supply.
 import '../../../src/support/resources.node.ts';
-import { buildFromRecipe, ComposeError, type Container, devices, parse } from '../../../src/node.ts';
+import { beginTakeover, buildFromRecipe, ComposeError, type Container, devices, parse, payloadOf } from '../../../src/node.ts';
 import { deviceOwnKeys } from '../../../src/families/harmony-300-350/devices.ts';
 
 const BUILT_AT = '2026-11-09T12:00:00';
@@ -138,6 +145,45 @@ test('a word is turned into its scan on the printing the model states: the Europ
   // The Harmony 350 has no Teletext key: scan 11 is its third favourite there.
   assert.throws(() => built(setup({ 'LG TV': [{ key: 'Teletext', action: { nothing: true } }] })),
     (error: unknown) => error instanceof ComposeError && /has no Teletext key its maps bind/.test(error.message));
+
+});
+
+/**
+ * **The European Harmony 300's arrow keys, scans 25 and 26**, on which the build lays a device's PageUp and PageDown as
+ * Logitech's compile of a Harmony 300 binds a receiver's: no press decided those scans on that printing, but a document
+ * has to be able to state the keys as the build would otherwise lay them, so that a takeover of a remote whose device
+ * has those commands and whose map leaves the keys unbound states them doing nothing.
+ */
+test('the European Harmony 300\'s arrow keys, where the build lays a device\'s PageUp and PageDown, are words a document states: chosen to do nothing, the keys lose their entries', () => {
+
+  const h300 = { name: 'Harmony 300', skin: 79 };
+  const plain = built(setup({}, h300));
+  const chosen = built(setup({
+    Denon: [{ key: 'UpArrow', action: { nothing: true } }, { key: 'DownArrow', action: { nothing: true } }],
+  }, h300));
+
+  assert.deepEqual([mapOf(plain, 'Denon').has(25), mapOf(plain, 'Denon').has(26)], [true, true]);
+  assert.deepEqual([mapOf(chosen, 'Denon').has(25), mapOf(chosen, 'Denon').has(26)], [false, false]);
+  assert.equal(mapOf(chosen, 'Denon').size, mapOf(plain, 'Denon').size - 2);
+
+});
+
+test('Logitech\'s compile of a European Harmony 300 binds its receiver\'s PageUp and PageDown on scans 25 and 26, the scans the family gives the arrow keys of that printing', skipUnless('h300_dvdr_config'), () => {
+
+  const takeover = beginTakeover(parse(payloadOf(require_('h300_dvdr_config'))));
+  const receiver = takeover.devices.find((one) => one.name === 'Denon AV Receiver');
+  assert.ok(receiver !== undefined && receiver.keys !== 'not-read');
+  const keys = receiver.keys;
+
+  const at = (scan: number) => keys.find((key) => key.scan === scan);
+  // Each key's word on the printing, and the command the family's map takes there, each sending one code of the
+  // receiver's own, two codes apart.
+  assert.deepEqual([at(25)?.key, at(26)?.key], ['UpArrow', 'DownArrow']);
+  assert.deepEqual([at(25)?.command, at(26)?.command], ['PageUp', 'PageDown']);
+  const sent = [at(25)!, at(26)!].map((key) => key.steps.map((step) => ('pause' in step ? 'pause' : `${step.device}:${step.code}`)));
+  assert.deepEqual(sent.map((steps) => steps.length), [1, 1]);
+  assert.ok(sent.flat().every((step) => step.startsWith(`${receiver.index}:`)), JSON.stringify(sent));
+  assert.notEqual(sent[0]![0], sent[1]![0]);
 
 });
 

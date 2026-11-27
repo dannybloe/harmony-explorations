@@ -194,7 +194,11 @@ each is the code of the 350 key in the same place**, the device keys, Watch TV, 
 Teletext among them[^t-harmony-300-keys-u]. The six left are Clear, Enter, TV Input, Live and the two
 arrows between Menu, Info, Exit and Guide: on the configuration of four devices nothing is bound to them in
 either mode and they sent nothing, and on the copy binding every key each sent the command Info sends,
-which that copy gives twelve codes besides Info's, so neither pass tells them apart[^t-harmony-300-keys-u].
+which that copy gives twelve codes besides Info's, so neither pass tells them apart[^t-harmony-300-keys-u]. **A
+configuration does for the two arrows**: Logitech's compile of a skin 79 remote binds a receiver's `PageUp` and
+`PageDown` on codes 25 and 26, the Harmony 350's up and down arrows, as its compiles of that model
+do[^t-noscreen-recipekeys]; so a builder takes them for this printing's arrows, which a press has still not
+decided[^unchecked].
 
 The device keys are codes 5, 1, 7 and 4, TV, Cable/Sat, DVD and VCR/Aux, which this model's configurations
 select **on the press**, where the Harmony 350 waits for the release[^t-harmony-350-keys-c]. Before the keys
@@ -245,6 +249,7 @@ candidate codes for Live.
   and the drawings follow the 350's single part with two halves, since the moulding is the
   350's[^t-moulding].
 
+[^t-noscreen-recipekeys]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenrecipekeys.test.ts)
 [^t-moulding]: Measured on a unit. [The test](../../../packages/silhouettes/test/models.test.ts)
 [^t-printing]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
 [^t-printing-eu]: Measured on a unit. [The test](../../../tests/firmware/test_silhouettes.py)

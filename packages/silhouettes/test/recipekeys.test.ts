@@ -26,8 +26,9 @@
  * a configuration states, so each drawing is compared with the words the family gives its skin. The Harmony 350, skin
  * 104: of 49 words, 48 name the key the drawing carries at the same scan, and the 49th, `Dvr`, is a key the drawing
  * names and carries no scan for, since no press has decided it; its scan, 16, rests on configurations and is argued in
- * the family's table, `families/harmony-300-350/recipekeys.ts`. The European Harmony 300, skin 79: all 44 words at the
- * drawing's own scan. On both, the keypad keys the drawing gives a scan and the family offers no word for are the four
+ * the family's table, `families/harmony-300-350/recipekeys.ts`. The European Harmony 300, skin 79: of 46 words, 44 at
+ * the drawing's own scan, and `UpArrow` and `DownArrow` keys the drawing names and carries no scan for, their scans,
+ * 25 and 26, resting on configurations as DVR's does. On both, the keypad keys the drawing gives a scan and the family offers no word for are the four
  * device keys and Watch TV, which the key table binds and no device's map. The US Harmony 300, skin 78, has no word.
  *
  * **Control**: the same comparison over the family's words with two scans swapped, and with one word misspelt, finds
@@ -147,7 +148,7 @@ function printingKeys(
 
 }
 
-test('the Harmony 300 and 350 family\'s words are each printing\'s drawing\'s: 48 of 49 at the Harmony 350\'s own scans with DVR on a key it carries no scan for, all 44 at the European Harmony 300\'s', () => {
+test('the Harmony 300 and 350 family\'s words are each printing\'s drawing\'s: 48 of 49 at the Harmony 350\'s own scans with DVR on a key it carries no scan for, 44 of 46 at the European Harmony 300\'s with its two arrows on keys it carries no scan for', () => {
 
   const deviceKeys = (model: Model): string[] => model.keys
     .filter((key) => key.kind === 'keypad' && key.scan !== undefined && [1, 4, 5, 6, 7].includes(key.scan))
@@ -166,10 +167,11 @@ test('the Harmony 300 and 350 family\'s words are each printing\'s drawing\'s: 4
   assert.equal(keyOfScan(H350, 16), undefined);
 
   const h300 = printingKeys('Harmony 300', 79);
-  assert.equal(h300.words.length, 44);
+  assert.equal(h300.words.length, 46);
   const on300 = compare(H300EU, h300.words, h300.scanOf);
   assert.equal(on300.sameScan.length, 44);
-  assert.deepEqual(on300.drawnWithoutScan, []);
+  assert.deepEqual(on300.drawnWithoutScan, ['UpArrow', 'DownArrow']);
+  assert.deepEqual([h300.scanOf('UpArrow'), h300.scanOf('DownArrow')], [25, 26]);
   assert.deepEqual(on300.notDrawn, []);
   assert.deepEqual(on300.differs, []);
   assert.deepEqual([...on300.notOffered].sort(), deviceKeys(H300EU).sort());

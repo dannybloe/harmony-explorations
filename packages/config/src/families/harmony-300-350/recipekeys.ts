@@ -16,9 +16,13 @@
  * Harmony 350, DVR**, which no press has decided and the drawing carries no scan for: scan 16 rests on configurations,
  * `reference/remotes/harmony-350/keys.md`, and it is the scan the family's build binds a device's DVR or List on,
  * `NO_SCREEN_HARD_KEYS`, as Logitech's compiles of the 350 bind a television's List there, so a document has to be able
- * to state that key as a build would otherwise lay it. The other keys whose code nothing measured are left out, the
- * 350's Live and the 300's Clear, Enter, Input, Live and the two arrows, which no build of the family binds, and so is
- * every key of the US Harmony 300, skin 78, which no one has pressed. `packages/silhouettes/test/recipekeys.test.ts`
+ * to state that key as a build would otherwise lay it. **Two more on the European Harmony 300, the arrows**, for the
+ * same reason: no press decided them, `reference/remotes/harmony-300/keys.md`, and scans 25 and 26 rest on
+ * configurations, the 350's own and Logitech's compile of a Harmony 300 binding a receiver's PageUp and PageDown there,
+ * as the family's build binds a device's, `NO_SCREEN_HARD_KEYS`, so a takeover states them doing nothing where the
+ * remote leaves them unbound. The other keys whose code nothing measured are left out, the 350's Live and the 300's
+ * Clear, Enter, Input and Live, which no build of the family binds, and so is every key of the US Harmony 300, skin 78,
+ * which no one has pressed. `packages/silhouettes/test/recipekeys.test.ts`
  * holds each table to its drawing.
  *
  * **How a device's map is rebound.** These maps state only the keys a device binds, so a choice puts the key's entry in,
@@ -64,8 +68,8 @@ const H300_EUROPEAN_KEYS: readonly PrintedKey[] = [
   { scan: 10, key: 'Menu' }, { scan: 11, key: 'Teletext' }, { scan: 12, key: 'Exit' }, { scan: 13, key: 'Red' },
   { scan: 14, key: 'DirectionLeft' }, { scan: 15, key: 'VolumeMute' }, { scan: 16, key: 'List' },
   { scan: 17, key: 'Number4' }, { scan: 18, key: 'Number7' }, { scan: 20, key: 'Number0' }, { scan: 21, key: 'SkipBack' },
-  { scan: 22, key: 'Rewind' }, { scan: 23, key: 'Record' }, { scan: 24, key: 'Number1' }, { scan: 27, key: 'Green' },
-  { scan: 28, key: 'Yellow' }, { scan: 29, key: 'Blue' }, { scan: 30, key: 'FastForward' },
+  { scan: 22, key: 'Rewind' }, { scan: 23, key: 'Record' }, { scan: 24, key: 'Number1' }, { scan: 25, key: 'UpArrow' },
+  { scan: 26, key: 'DownArrow' }, { scan: 27, key: 'Green' }, { scan: 28, key: 'Yellow' }, { scan: 29, key: 'Blue' }, { scan: 30, key: 'FastForward' },
   { scan: 31, key: 'DirectionRight' }, { scan: 32, key: 'PrevChannel' }, { scan: 33, key: 'Guide' },
   { scan: 34, key: 'Favorite4' }, { scan: 36, key: 'Info' }, { scan: 37, key: 'Number6' }, { scan: 38, key: 'SkipForward' },
   { scan: 39, key: 'Number3' }, { scan: 40, key: 'Stop' }, { scan: 41, key: 'ChannelDown' },
