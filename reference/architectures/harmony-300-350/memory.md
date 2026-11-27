@@ -387,13 +387,23 @@ value 0, so a write of another value is in no configuration[^t-noscreen-activity
 television whose every input sets internal states of the catalogue's rather than sending a code of its own
 gets a variable of one value and no transitions**, which the activity writes 0, so nothing is sent for its
 input: measured on one LG television[^t-noscreen-activity]. How an input of several codes, one holding a key, a
-cycling one or one mixing codes and states compiles here is not read[^unchecked].
+cycling one or one mixing codes and states compiles here is not read[^unchecked]: the one compile asked for an input
+that holds a key held no activity at all, [below](#a-compile-with-no-activity).
 
 **Seven configurations of the current generation hold this shape**, six for a Harmony 350 and one for a
 Harmony 300, and composed again from their own devices each gives Logitech's power steps and flag, and six
 whose channel device is known give its map[^t-noscreen-activity]. A Harmony
 300 configuration of an older generation of Logitech's compiler holds an older one, two power codes
 with waits and the map, with no flag and no register[^t-noscreen-activity].
+
+### A compile with no activity
+
+**A configuration Logitech's service compiles can hold no activity although the account it was compiled from holds
+one.** A compile for a Harmony 350 of an account whose one Watch TV gave a television a display role and no other role,
+putting it on an input, binds nothing to Watch TV's press and holds no flag, and the television has no input variable,
+as a device no activity puts on an input has none[^t-noscreen-activity]. Why the service left it out is not read:
+the one other activity of this family whose roles were read has a channel changing device and ends in its map, and
+this one names none; it rests on one compile[^unchecked].
 
 ## The state variables
 
@@ -574,7 +584,8 @@ variable walk, the order of the device key maps, the order of the timers, and th
   configuration and took when repeated[^unchecked].
 * What a person meets pressing Watch TV with one of its devices already on, which the configurations say
   switches it off, and how an input that steps through its values, or mixes codes and states, compiles
-  here, [the activity](#the-activity)[^unchecked].
+  here, [the activity](#the-activity)[^unchecked]; and why a compile left out an activity that named no channel
+  changing device, [a compile with no activity](#a-compile-with-no-activity)[^unchecked].
 * Whether the clock's unit is a second: the firmware counts from a timer and from watchdog wakes whose
   rates are not read, and only a read of the running remote would say[^unchecked].
 * Whether a restart after a configuration is written seeds the new configuration's values or keeps the

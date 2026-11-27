@@ -12,8 +12,9 @@
  * input, each sending a record of the Denon's that nothing else sends. The lab's `chapter4-reading.md` section 1 is
  * an independent reading of the same compile and agrees on every fact used here.
  *
- * **The calibration.** No compile of this family holds devices and no activity, so the test setup's activity is
- * composed onto one that holds another: `h350_three_devices_config`, Logitech's compile for the bench Harmony 350
+ * **The calibration.** The test setup's activity is composed onto a compile that holds another, as a composition
+ * replaces one; the one compile of this family that holds devices and no activity, below, is of a record that held
+ * one, and is not the donor. The donor is `h350_three_devices_config`, Logitech's compile for the bench Harmony 350
  * with the KPN box of that account, a Panasonic plasma called TV and a Chromecast, whose activity is the KPN and the
  * TV. The LG TV and the Denon are composed onto its free bottom left key, short press and long, by the family's
  * device composer, and then the activity replaces the donor's. What came out, part by part, in the tests below:
@@ -26,6 +27,13 @@
  *   is the catalogue's input order; the LG's is Logitech's one value with no transitions;
  * * the composer adds 29 lists and 19 records, where Logitech's activity owns 29 lists and the Denon's input 19
  *   records.
+ *
+ * **A compile with no activity.** Logitech's compile of the Harmony 350's test record once it held the catalogue's
+ * Philips 55POS9002 and one Watch TV giving it a display role and no other, putting it on its Satellite input, an
+ * input that holds a key: the service listed the activity back before the compile, and the file holds no Watch TV
+ * binding, no flag and no input variable for the Philips, so it shows nothing of that input. Why the service left the
+ * activity out is not read: the one other activity whose roles were read, the test setup's, has a channel changing
+ * device and ends in its map, and this one names none. One compile.
  *
  * **Second samples**, seven compiles of the current generation, six for a Harmony 350 and one for a Harmony 300,
  * every one holding an activity: each given its own activity's devices again, read off its Watch TV list, and its
@@ -67,6 +75,7 @@ import { inflateRawSync } from 'node:zlib';
 import { IR_ARCHIVE_SAMPLE, LAB, needing, require_, skipUnless, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
 
 import {
+  beginTakeover,
   buildFromRecipe,
   catalogueDriving,
   ComposeError,
@@ -80,7 +89,7 @@ import {
   type Recipe,
 } from '../../../src/node.ts';
 import { bytes, irBlockWords, irHeaderPointers, stateRecords, stateVariables, taggedList } from '../../../src/internal.ts';
-import { composeNoScreenActivity, inputPlan, composeNoScreenDevice, mapOfGroup } from '../../../src/build.ts';
+import { composeNoScreenActivity, inputPlan, composeNoScreenDevice, mapOfGroup, readWatchTv } from '../../../src/build.ts';
 import { recordKey } from './noscreenparts.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 
@@ -385,6 +394,28 @@ test('the Harmony 300\'s compile of an older generation holds an older activity,
       '(send Sagem_ITAD-83_SD wait Sagem_ITAD-83_SD 3)', 'wait Sagem_ITAD-83_SD 15', 'select the map of Sagem_ITAD-83_SD',
     ]);
     assert.equal(stateVariables(c).some((one) => one.name === 'ActivityPowerState_2'), false);
+  });
+
+test('Logitech\'s compile of a record whose one activity gave its television a display role alone holds no activity, and the takeover reads none',
+  needing(skipWithoutLab(), skipUnless('h350_stepped_config')), () => {
+
+    // The record held eight devices and one Watch TV, the Philips 55POS9002 on Satellite in a display role and no
+    // other; the service listed it back so before compiling. The file binds nothing to Watch TV's press and holds no
+    // flag, where every other compile of this generation holds both, and the Philips has no input variable, which a
+    // device has only where an activity puts it on an input.
+    const c = parse(require_('h350_stepped_config'));
+    const entries = taggedList(c, c.pointerArray(6)![0]!)!.entries;
+    const names = stateVariables(c).map((one) => one.name);
+
+    assert.equal(devices(c).length, 8);
+    assert.equal(entries.some((one) => one.tag === 0x86), false);
+    assert.equal(names.includes('ActivityPowerState_2'), false);
+    assert.deepEqual(names.filter((one) => one.startsWith('Philips_TV_')), ['Philips_TV_Power_2']);
+
+    // So the reader of Watch TV finds nothing, and a takeover states no activity.
+    assert.deepEqual(readWatchTv(c), []);
+    assert.equal(beginTakeover(c).activities.length, 0);
+
   });
 
 test('every input value of five compiles runs a list of its own sending a record of one block that nothing else sends, and waits a tenth',

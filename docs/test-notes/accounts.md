@@ -172,15 +172,22 @@ the service's own device list names a DVD recorder of device type 34. It was put
 show whether Logitech stores the digits' one block copies for a device of that type. **What was sent**: one
 `UpdateMultiple` adding the device, and two compiles. **The first compile was dropped**: it answered `Compiling` to
 every poll and then the service's internal error, `ErrorCode` 3 from `DeEncrypt`, the failure the `myharmony-service`
-skill describes. The second compile gave the file; it holds the four devices and no activity, and is registered as
-`h300_dvdr_config`. Every reply and the compile are in the lab's `work/setups/h300-dvdr/`. Nothing was synced to a
+skill describes. The second compile gave the file; it holds the four devices and is registered as `h300_dvdr_config`. This said
+the file held no activity until that was read off it: its Watch TV switches the television and the receiver, and
+"no activity" was the compile's own check, which counts none on every compile of this family, since none names its
+activity. Every reply and the compile are in the lab's `work/setups/h300-dvdr/`. Nothing was synced to a
 unit.
 
-**Record 16321262, the Harmony 350's, is full**, read on 27 November 2026 by a dry run of `build-setup.ts --stage
-devices`: it holds the eight devices of `packages/remote/setups/h350-test.json`, the 350's most. The dry run reads no
-activity; the setup puts one on it, TV kijken, and a 350 holds one. So a setup of another device and another Watch TV
-cannot go on it until a device, and that activity if it is still there, leave it, which `build-setup.ts` does not do; the lab's `work/setups/h350-stepped.setup.json`, a television whose input holds a key,
-waits on that. The dry run's replies are in the lab's `work/setups/h350-stepped/`.
+**Record 16321262, the Harmony 350's, holds eight devices and one activity, Watch TV**, since 27 November 2026. It
+held the eight devices of `packages/remote/setups/h350-test.json`, the 350's most, and that setup's one activity, TV
+kijken, until the lab's `work/setups/h350-stepped.setup.json` was put on it: the catalogue's Philips 55POS9002 as
+`Philips TV` and a Watch TV giving it a display role and no other, on its Satellite input, an input that holds a key.
+**What was sent**: one `DeleteActivities` taking TV kijken off and one `DeleteDevices` taking the Knoll off, then
+one `UpdateMultiple` adding the Philips, one `SaveActivities` saving Watch TV, which the activity list read back with
+its one role, and one compile. The record now holds the seven devices it kept and the Philips. **The compile holds no
+activity**: nothing is bound to Watch TV's press, there is no flag, and the Philips has no input variable, so it shows
+nothing of the held input it was asked for; it is registered as `h350_stepped_config`. Every reply, the removal's
+body and the compile are in the lab's `work/setups/h350-stepped/`. Nothing was synced to a unit.
 
 ## The per model capability answers
 

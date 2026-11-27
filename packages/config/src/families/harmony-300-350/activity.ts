@@ -40,8 +40,9 @@
  * compile. A device kept on the codes a remote stored holds an input's copy as its code, a record with no held block,
  * which is carried as it stands rather than copied again. Every other shape is refused, since no compile shows it.
  *
- * **Replacing what is there.** Every compile of the family holds an activity, the factory's included, so the
- * composer replaces one: Watch TV's binding is pointed at the new list in place, the flag is reused, and the old
+ * **Replacing what is there.** Every compile of the family holds an activity, the factory's included, but one whose
+ * record's one activity named no channel changing device and which holds none, `noscreenactivity.test.ts`, so the
+ * composer replaces one where it is there: Watch TV's binding is pointed at the new list in place, the flag is reused, and the old
  * lists are left unreferenced, as Logitech's compile of the test setup leaves fifty of its own. A device the activity puts on an input and
  * which holds an input variable already is refused, since replacing a variable is a removal step nobody has built;
  * an old input variable the new activity does not write stays, and nothing writes it. **On a configuration with no
