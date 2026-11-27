@@ -195,6 +195,10 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
     names: ['recipe.key', 'recipe.keyNames', 'recipe.keys', 'recipe.screen'],
     why: 'a model whose family has no key maps yet, which the questions about keys and screens answer from',
   },
+  [keyOf(TOOLKIT, 'activityKeyGiven')]: {
+    names: ['recipe.setActivity'],
+    why: 'an activity key, on a model whose family\'s build puts no activity on a key a document states',
+  },
   [keyOf(TOOLKIT, 'openingScreen')]: {
     names: ['recipe.setActivity'],
     why: 'the screen an activity opens on, for a model whose family names no screens yet',
@@ -232,6 +236,12 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
     names: ['buildFromRecipe'],
     why: 'how a command is sent, a code held as pulses, or the delays and repeat count, on a Harmony 300 or 350 device '
       + 'the setup keeps rather than composes, whose records are carried over rather than built',
+  },
+  [keyOf('packages/config/src/recipe/takeover.ts', 'notBuiltTakeover')]: {
+    // finishTakeover reaches it too, but only for a takeover begun from documents, which beginTakeover refused first.
+    names: ['beginTakeover'],
+    why: 'the takeover of a document family that takes nothing over, which no model meets while the Harmony Touch\'s '
+      + 'is the one family given documents and takes them over',
   },
   [keyOf('packages/config/src/families/harmony-touch/recipemaps.ts', 'stepOf')]: {
     names: ['buildFromRecipe'],
@@ -391,26 +401,28 @@ test('the sites, the names they reach and the table are exactly these, so a chan
     .map((one) => one.shown)
     .sort();
 
-  // 39: the build's three sites among them, the third our record on a model none of whose firmware builds is read
+  // 40: the build's three sites among them, the third our record on a model none of whose firmware builds is read
   // for one, the four that refuse how a command is sent or a code held as pulses on a device kept rather than
   // composed, two per way a setup keeps one, the two that refuse a person's delays or repeat count on such a device,
   // one per way a setup keeps one, the one that refuses a device's own screen stated on a device the setup
   // keeps from the configuration it is composed onto, the one that refuses a person's power, inputs or states on such a
-  // device, the one that refuses a key chosen in such a device's map or sending to it on the Harmony 300 and 350, and
+  // device, the one that refuses a key chosen in such a device's map or sending to it on the Harmony 300 and 350,
   // the composer's of an activity's extra steps on a family that places none, or a step tuning a channel or running a
   // sequence it cannot, the two of a device's favourite channels, on a model whose build writes none and for an icon,
-  // and the one of a Harmony 300 or 350 device of a type no compile shows the digit copies of.
-  assert.equal(sites.length, 39);
+  // the one of a Harmony 300 or 350 device of a type no compile shows the digit copies of, the one of an activity key
+  // on a model whose family builds none, in the check of the key a change gives, and the one of a document family that takes nothing over, reached from beginTakeover.
+  assert.equal(sites.length, 40);
   assert.deepEqual(direct, [
-    'recipe.setActivity', 'recipe.setFavourites', 'recipe.setKey',
+    'recipe.setFavourites', 'recipe.setKey',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
   ]);
   assert.deepEqual([...internal].sort(), Object.keys(BENEATH).sort());
-  assert.equal(Object.keys(BENEATH).length, 13);
-  // Every name a stranger reads "Not built yet" under: the eight with a site of their own and the eleven more only a
-  // row reaches, the build and ten of the toolkit's.
+  assert.equal(Object.keys(BENEATH).length, 15);
+  // Every name a stranger reads "Not built yet" under: the seven with a site of their own and the thirteen more only a
+  // row reaches, the build, the takeover's beginning and eleven of the toolkit's, setActivity among them since each of
+  // its refusals sits in a function it calls.
   assert.deepEqual(claiming, [
-    'buildFromRecipe', 'recipe.addActivity', 'recipe.addDevice', 'recipe.check',
+    'beginTakeover', 'buildFromRecipe', 'recipe.addActivity', 'recipe.addDevice', 'recipe.check',
     'recipe.create', 'recipe.key', 'recipe.keyNames', 'recipe.keys', 'recipe.screen',
     'recipe.setActivity', 'recipe.setDevice', 'recipe.setFavourites', 'recipe.setKey', 'recipe.setLanguage',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
