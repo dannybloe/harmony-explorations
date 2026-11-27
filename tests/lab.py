@@ -939,7 +939,7 @@ IMAGES = {
     # runs, one per document, the activity list's stopped run and its two resumptions among them, numbered as the run
     # kept them, with the document each finished run decoded. Read by
     # `packages/remote/test/touch/touch-read-back-runs.test.ts`.
-    'touch_read_back_set': 'work/off-and-on-touch/on/touch-activity-on.json.built-set.json',
+    'touch_read_back_set': 'work/touch-read-back/delivered-set.json',
     'touch_read_back_confighash_between': 'reads/20261127T0946Z-touch-confighash/answer.txt',
     'touch_read_back_settings_1_answer': 'reads/20261127T0943Z-touch-read-back-Settings/001-confighash-answer.txt',
     'touch_read_back_settings_1_request': 'reads/20261127T0943Z-touch-read-back-Settings/001-confighash-request.txt',
