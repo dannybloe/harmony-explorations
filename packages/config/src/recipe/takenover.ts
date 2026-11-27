@@ -11,7 +11,10 @@
  *   configuration listed them, `TakeoverInput.value`. The device chosen lists its inputs too, and the input's name is
  *   the one at that place. Where the chosen device lists as many inputs as the configuration keeps, the two lists are
  *   taken to be one; where the counts differ the name at the place is still given, and reported as uncertain, since
- *   a person may have added or dropped an input in the software the setup was made with.
+ *   a person may have added or dropped an input in the software the setup was made with. **A device the configuration
+ *   keeps one input for, which it reaches by sending nothing, is put on no input** where the device chosen lists others
+ *   and reaches the one at that place by a command: the remote had no input to switch, and a build would send that
+ *   command where the remote sends nothing.
  * * **A device's part in an activity**, its roles, is stated nowhere. It is read from where the activity's keys go:
  *   the device sent a volume command changes the volume, and a television that is put on an input shows the
  *   picture. **The device the channel keys go to is sent the play keys too, whatever it is**, a box with a tuner and
@@ -656,8 +659,8 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
     // roles are read once to assume the kind where none is given, and then for the document with the kind known. A
     // kind the remote states, our record's or the key's of an activity with no record, is not assumed, Custom included.
     const stated = said?.type ?? activity.type ?? activity.readByFamily?.type;
-    const type = stated ?? assumedType(devicesOf(activity, chosenOf, undefined, [], ends));
-    const devices = devicesOf(activity, chosenOf, type, left, ends);
+    const type = stated ?? assumedType(devicesOf(activity, takeover.devices, chosenOf, undefined, [], ends));
+    const devices = devicesOf(activity, takeover.devices, chosenOf, type, left, ends);
 
     if (stated === undefined) left.push({ left: 'type-assumed', activity: activity.index });
 
@@ -2817,6 +2820,7 @@ function displaysOf(
  */
 function devicesOf(
   activity: TakeoverActivity,
+  remote: readonly TakeoverDevice[],
   chosenOf: ReadonlyMap<number, Chosen>,
   kind: string | undefined,
   left: TakeoverLeft[],
@@ -2838,9 +2842,26 @@ function devicesOf(
       continue;
     }
 
-    const put = activity.inputs.find((one) => one.device === index);
     const { driving } = device;
     const listed = driving.inputs?.list ?? [];
+
+    // **An input the remote reaches by sending nothing, on a device it keeps one input for, is no input to name** where
+    // the device's list has others and reaching the one at that place sends a command of the device: a command among
+    // its own steps, or a step to the next input where it has none. The configuration's device has no input to switch,
+    // and naming that input would have a build send what reaches it, where the remote sends nothing. Such a device is
+    // put on no input, and a build sends nothing for one, as the remote did. An input reached by setting the device's
+    // states alone is still named at its place, as before, since what a build sends for a state is its family's.
+    const found = activity.inputs.find((one) => one.device === index);
+    const reached = found === undefined ? undefined : listed[found.value];
+    const sendsCommand = reached?.commands === undefined
+      ? driving.inputs?.next !== undefined
+      : reached.commands.some((step) => step.kind === 'send' || step.kind === 'hold');
+    const silent = found !== undefined
+      && found.of === 1
+      && listed.length > 1
+      && sendsCommand
+      && (remote[index]?.inputs[found.value] ?? []).length === 0;
+    const put = silent ? undefined : found;
     const input = put === undefined ? undefined : listed[put.value]?.name;
 
     if (put !== undefined && input === undefined) {
@@ -2861,7 +2882,7 @@ function devicesOf(
     // devices, first on the activity's device list with those it switches, and only a device of the activity is one a
     // sequence of its keys or its screen may send to.
     const unswitched = driving.power === undefined || driving.power.type === 'none';
-    if (!activity.switchesOn.includes(index) && put === undefined && roles.length === 0 && !unswitched) {
+    if (!activity.switchesOn.includes(index) && found === undefined && roles.length === 0 && !unswitched) {
       left.push({ left: 'activity-keys-left-out', activity: activity.index, device: index });
       continue;
     }

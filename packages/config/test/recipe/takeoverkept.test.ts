@@ -154,6 +154,9 @@ function keptAndBuilt(image: string, model: RecipeModel, before: Before = {}) {
     rebuilt,
     before: behaviourOf(takeover, before, kept),
     after: behaviourOf(again, {}, kept),
+    // Both read by the number each code spells, for a device chosen from the catalogue, whose codes a build sends as
+    // the catalogue words them: a start's inputs are read by what reaching them sends.
+    byNumber: [behaviourOf(takeover, before, kept, asNumber), behaviourOf(again, {}, kept, asNumber)] as const,
     // Device mode by the number each code spells, since a power command on a device page of ours sends the power step's
     // copy of its code, which Logitech's sends as a key press does, with other durations.
     deviceMode: [deviceModeOf(original, takeover, before, kept, asNumber), deviceModeOf(rebuilt, again, {}, kept, asNumber)] as const,
@@ -729,7 +732,7 @@ function withoutDriving(document: Recipe, name: string): Recipe {
 test('Logitech\'s compile of a Harmony 600 taken over with its television chosen as its catalogue device, whose inputs the compile numbers in another order: the document states the inputs as the remote moves them, each named by the catalogue input reached the same way where one is, and built and taken over again every start puts its devices on the same inputs', needing(skipUnless('h600_before_empty'), skipWithoutIrArchiveSample()), async () => {
 
   const chosen = { TV: await sampleDevice('Panasonic/TX-P42GT30E') };
-  const { finished, document, before, after } = keptAndBuilt('h600_before_empty', H600, { screensToBuild: true, chosen });
+  const { finished, document, byNumber } = keptAndBuilt('h600_before_empty', H600, { screensToBuild: true, chosen });
 
   const tv = document.devices.find((one) => one.name === 'TV')!;
   assert.deepEqual(tv.power, undefined);
@@ -739,11 +742,11 @@ test('Logitech\'s compile of a Harmony 600 taken over with its television chosen
     'AV 1', 'AV 2', 'Component', 'HDMI 1', 'HDMI 2', 'HDMI 3', 'HDMI 4', 'Input 8', 'Input 9', 'Input 10', 'Input 11', 'SD Card/USB',
   ]);
   assert.deepEqual(finished.left.filter((one) => one.left.endsWith('-stated')), []);
-  assert.deepEqual(startsSame(before, after), [3, 3]);
+  assert.deepEqual(startsSame(...byNumber), [3, 3]);
 
   // The control: with the catalogue's inputs alone, the starts put the television on other inputs.
   const control = keptAndBuilt('h600_before_empty', H600, { screensToBuild: true, chosen, without: (taken) => withoutDriving(taken, 'TV') });
-  assert.deepEqual(startsSame(control.before, control.after), [0, 3]);
+  assert.deepEqual(startsSame(...control.byNumber), [0, 3]);
 
 });
 
@@ -761,6 +764,40 @@ test('Logitech\'s compile of a Harmony 600 taken over with a device the compile 
     chosen,
     without: (taken) => withoutDriving(taken, 'PS'),
   }), /the inputs state a start list, which no compile shows/);
+
+});
+
+/**
+ * **A device the configuration keeps one input for, reached by sending nothing, is put on no input of a device chosen
+ * that lists others**: the factory compile of a Harmony 350 keeps one input value for its television, which Watch TV
+ * writes and nothing sends; the Philips 55POS9002 lists twelve, the first, Satellite, reached by five steps. Named at
+ * its place, a build would send those five steps where the remote sends nothing. Named none, the build sends nothing,
+ * and the start, held by what reaching each input sends, is the remote's.
+ */
+test('Logitech\'s factory compile of a Harmony 350 taken over with its television chosen as a catalogue device listing twelve inputs, where the compile keeps one that sends nothing: the document puts the television on no input, and built and taken over again Watch TV sends what the compile does, where the input at that place would send five steps', needing(skipUnless('h350_config'), skipWithoutIrArchiveSample()), async () => {
+
+  const chosen = { TV: await sampleDevice('Philips/55POS9002') };
+  const { finished, document, before, after } = keptAndBuilt('h350_config', H350, { chosen });
+
+  // An activity names its devices by their names.
+  const watch = document.activities.find((one) => one.name === 'Watch TV')!;
+  assert.deepEqual(watch.devices.map((one) => [one.device, one.input]), [['TV', undefined], ['Delta', undefined]]);
+  assert.deepEqual(finished.left.filter((one) => one.left.startsWith('input-')), []);
+  assert.deepEqual(startsSame(before, after), [1, 1]);
+
+  // The control: on the input at the compile's place, the catalogue's first, the build sends its five steps, and the
+  // start held by what it sends differs from the remote's.
+  const control = keptAndBuilt('h350_config', H350, {
+    chosen,
+    without: (taken) => recipe.open({
+      ...taken,
+      activities: taken.activities.map((one) => ({
+        ...one,
+        devices: one.devices.map((device) => (device.device === 'TV' ? { ...device, input: 'Satellite' } : device)),
+      })),
+    }),
+  });
+  assert.deepEqual(startsSame(control.before, control.after), [0, 1]);
 
 });
 

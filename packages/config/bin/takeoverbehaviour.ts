@@ -11,7 +11,8 @@
  * * **the extra steps of its start and its end**, the same way;
  * * **its screen**, each entry's label and what it sends, in the order the screen shows them;
  * * **what its start switches**: the devices it switches on in order, those it switches off, and the input each is put
- *   on, by the value the configuration writes;
+ *   on, by the value the configuration writes and the codes putting the device on it sends, so an input reached by
+ *   other codes, or by codes where the other side sends none, is another start whatever the input is named;
  * * **per device in device mode**, `deviceModeOf`: what each key of its own map sends, by the key's scan code, and what
  *   each entry of its own screen sends, by the label drawn.
  *
@@ -214,7 +215,10 @@ export interface Behaviour {
   readonly keys: Map<string, Map<string, string>>;
   readonly steps: Map<string, string>;
   readonly screens: Map<string, string>;
-  /** Per activity, what its start switches: on in order, off, and each device's input value, as JSON. */
+  /**
+   * Per activity, what its start switches: on in order, off, and each device's input value with the codes putting it
+   * there sends, as JSON.
+   */
   readonly starts: Map<string, string>;
   /** Per activity key, by its printed name, the activity it starts; a key starting none is not in it. */
   readonly activityKeys: Map<string, string>;
@@ -312,8 +316,16 @@ export function behaviourOf(
       const name = device(index);
       return name !== undefined && kept.has(name) ? [name] : [];
     };
+    // Each input by its place and by what putting the device on it sends, the codes of its moves each once, so a start
+    // that sends something to reach an input differs from one that sends nothing, whatever the input is called. An
+    // input of a device the configuration keeps one input for that sends nothing is no input on the air: the remote
+    // sends nothing and has no other input to remember, so it is left out.
     const inputs = one.inputs
-      .flatMap((input) => keptName(input.device).map((name) => [name, input.value] as const))
+      .flatMap((input) => keptName(input.device).flatMap((name) => {
+        const moved = takeover.devices[input.device]!;
+        const sends = (moved.inputs[input.value] ?? []).map((code) => codeOf(moved.stored[code]!));
+        return input.of <= 1 && sends.length === 0 ? [] : [[name, input.value, sends] as const];
+      }))
       .sort((a, b) => a[0].localeCompare(b[0]));
 
     starts.set(named, JSON.stringify({

@@ -28,7 +28,10 @@
  * * **(b) a catalogue device chosen** for every device the archive can name one for: the code set that holds most of
  *   the numbers the device sends, `identifyCodeset` over the checkout's code index, read once for the whole run, where
  *   it holds at least half of them, and a device of the archive whose record names that code set. Its fit, `choiceFit`,
- *   is counted. Without the checkout this run is left out and said to be.
+ *   is counted. **Where code sets tie**, the first by its name is taken and the first device naming it, and the choice
+ *   is counted as made on a tie: the numbers the remote stored do not tell those code sets apart, so the model chosen
+ *   is one of a range, and may not be the one a person had, which a person choosing in an application settles. Without
+ *   the checkout this run is left out and said to be.
  *
  * **Then the document is checked, built and taken over again.** What `recipe.check` lists is counted by class, a
  * message with its names taken out. Where it lists something, the document is adjusted the way the round trip tests
@@ -439,6 +442,12 @@ interface Totals {
   delaysEqual: number;
   delayMembers: Tally;
   chosen: number;
+  /**
+   * Of `chosen`, those whose code set another code set ties with, holding as many of the device's numbers: the numbers
+   * the remote stored do not tell the two apart, so the code set is the first by its name and the device the first
+   * naming it, and what differs between the tied code sets is what the remote never sent.
+   */
+  chosenOnTie: number;
   choosable: number;
   /** Configurations for which the archive named no device at all, so (b) did not run. */
   unchosen: number;
@@ -489,6 +498,7 @@ const zero = (): Totals => ({
   delaysEqual: 0,
   delayMembers: new Tally(),
   chosen: 0,
+  chosenOnTie: 0,
   choosable: 0,
   unchosen: 0,
   refused: new Tally(),
@@ -615,7 +625,8 @@ function compare(sides: Sides, totals: Totals, where: string): void {
     // Its start: what it switches on, off and to which input.
     totals.starts += 1;
     const start = pairs((one) => one.starts.get(activity));
-    const startOutcome = start[0]![0] === start[0]![1] ? 'equal' : startDifference(start[0]![0], start[0]![1]);
+    // Where the same devices are switched and put on the same inputs by other codes, as far apart as those codes are.
+    const startOutcome = start[0]![0] === start[0]![1] ? 'equal' : startDifference(start[0]![0], start[0]![1]) || howFar(start);
     if (count('start', startOutcome, activity)) totals.startsEqual += 1;
 
     // Its keys, every key either side binds.
@@ -829,20 +840,40 @@ function compareDelays(
  */
 const sameWords = (label: string): string => label.replaceAll(' ', '');
 
-/** What differs between two starts, as a class. */
+/** One input of a start as `behaviourOf` writes it: the device, the input's place and the codes reaching it sends. */
+type StartInput = readonly [string, number, readonly unknown[]];
+
+/** A start as `behaviourOf` writes it. */
+interface StartRead {
+  readonly on: readonly string[];
+  readonly off: readonly string[];
+  readonly inputs: readonly StartInput[];
+}
+
+/**
+ * What differs between two starts, as a class: the devices switched, the inputs they are put on, and an input one side
+ * reaches by sending something and the other by sending nothing. Empty where they differ in the codes sent alone.
+ */
 function startDifference(before: string | undefined, after: string | undefined): string {
 
   if (after === undefined) return 'missing after the build';
   if (before === undefined) return 'added by the build';
 
-  const [one, two] = [JSON.parse(before), JSON.parse(after)];
+  const [one, two] = [JSON.parse(before) as StartRead, JSON.parse(after) as StartRead];
   const parts = [];
   if (JSON.stringify(one.on) !== JSON.stringify(two.on)) {
     const sameSet = JSON.stringify([...one.on].sort()) === JSON.stringify([...two.on].sort());
     parts.push(sameSet ? 'switches on in another order' : 'switches on other devices');
   }
   if (JSON.stringify(one.off) !== JSON.stringify(two.off)) parts.push('switches off other devices');
-  if (JSON.stringify(one.inputs) !== JSON.stringify(two.inputs)) parts.push('puts devices on other inputs');
+
+  // The inputs by device and place, and then by whether reaching each sends anything; inputs differing in their codes
+  // alone are no class here, and are held as codes by the caller.
+  const places = (inputs: readonly StartInput[]) => JSON.stringify(inputs.map((input) => input.slice(0, 2)));
+  const silent = (inputs: readonly StartInput[]) => JSON.stringify(inputs.map((input) => input[2].length === 0));
+
+  if (places(one.inputs) !== places(two.inputs)) parts.push('puts devices on other inputs');
+  else if (silent(one.inputs) !== silent(two.inputs)) parts.push('sends to put a device on an input where the other sends nothing');
 
   return parts.join(', ');
 
@@ -949,6 +980,7 @@ async function catalogueChoices(takeover: Takeover, totals: Totals): Promise<Tak
     if (fit === 'not-checked' || 2 * fit.held < fit.of) continue;
 
     totals.chosen += 1;
+    if (found.runnerUp === found.hits) totals.chosenOnTie += 1;
     out.push({ device: device.index, chosen });
 
   }
@@ -1111,8 +1143,9 @@ function report(totals: Totals, indent: string): void {
   line(`configurations: ${totals.configurations}; taken over: ${totals.finished}; checked clean as taken over: `
     + `${totals.cleanAsTaken}; built: ${totals.built}`);
   if (totals.choosable > 0) {
-    line(`devices with a number: ${totals.choosable}; a catalogue device chosen: ${totals.chosen}; configurations with `
-      + `none chosen, so not run: ${totals.unchosen}`);
+    line(`devices with a number: ${totals.choosable}; a catalogue device chosen: ${totals.chosen}, of them on a code set `
+      + `another holds as many of its numbers as: ${totals.chosenOnTie}; configurations with none chosen, so not run: `
+      + `${totals.unchosen}`);
   }
   line(`of those built: activities equal ${of(totals.activitiesEqual, totals.activities)}; starts equal `
     + `${of(totals.startsEqual, totals.starts)}; keys equal ${of(totals.keysEqual, totals.keys)}; screen entries equal `
