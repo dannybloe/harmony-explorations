@@ -49,7 +49,7 @@ import {
   type Container,
   type Takeover,
   type TakeoverDevice,
-  type TakeoverStep,
+  type TakeoverActivityStep, type TakeoverStep,
 } from '@freeharmony-sdk/config/node';
 import {
   actionListSteps,
@@ -191,7 +191,7 @@ export class TakeoverRemote {
       this.powerOff(device, queue);
     }
 
-    if (activity.start !== 'not-read') this.steps(activity.start, queue);
+    if (activity.start !== 'not-read') this.steps(inOrder(activity.start), queue);
 
     this.running = at;
 
@@ -213,7 +213,7 @@ export class TakeoverRemote {
   private ending(queue: PressQueue): void {
 
     const before = this.running === undefined ? undefined : this.takeover.activities[this.running]!;
-    if (before !== undefined && before.end !== 'not-read') this.steps(before.end, queue);
+    if (before !== undefined && before.end !== 'not-read') this.steps(inOrder(before.end), queue);
 
   }
 
@@ -426,5 +426,15 @@ export function heardOrder(sent: readonly Sent[], judged: (one: Sent) => boolean
   }
 
   return kept;
+
+}
+
+/**
+ * An activity's steps as the remote sends them: a step running a sequence is that sequence's commands and pauses in
+ * their order, since a sequence sends nothing of its own.
+ */
+function inOrder(steps: readonly TakeoverActivityStep[]): TakeoverStep[] {
+
+  return steps.flatMap((one) => ('runs' in one ? one.runs : [one]));
 
 }
