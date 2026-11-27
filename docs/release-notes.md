@@ -94,7 +94,7 @@ Not there yet: 46. Not known to be possible: 3.
 
 ### An existing setup
 
-* **R83** Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again. *A configuration's devices and activities become a document, each device chosen or kept on the codes the remote stored, tested on our own One build and on Logitech's One compiles. Keys and screen entries chosen otherwise are taken over, a key or entry sending several codes as a sequence, which the build of this model takes, a key left doing nothing, a device's own keys and screen, its inputs and its being kept on between activities, and an activity's extra steps where their codes read as numbers, as on Logitech's One compile holding steps; a device's delays and a device not found are not, and no taken over setup was synced.*
+* **R83** Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again. *A configuration's devices and activities become a document, each device chosen or kept on the codes the remote stored, tested on our own One build and on Logitech's One compiles. Keys and screen entries chosen otherwise are taken over, a key or entry sending several codes as a sequence, which the build of this model takes, a key left doing nothing, a device's own keys and screen, its inputs and its being kept on between activities, and an activity's extra steps where their codes read as numbers, as on Logitech's One compile holding steps; a device's delays and a device not found are not. A One configuration of Logitech's, taken over with nothing chosen and synced to the spare One, was heard starting, using and ending its eight activities and sending a device's own keys as predicted from the built file.*
 
 ### Not known to be possible
 
@@ -183,7 +183,7 @@ Not there yet: 46. Not known to be possible: 4.
 
 ### An existing setup
 
-* **R83** Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again. *A 600 configuration Logitech's software built becomes a document, each device chosen or kept on the codes the remote stored, tested on Logitech's 600 compiles. Keys and screen entries chosen otherwise are taken over, a key or entry sending several codes as a sequence, which the build of this model takes, a key left doing nothing, a device's own keys and screen, its inputs and its being kept on between activities, and an activity's extra steps; a device's delays and a device not found are not, and no taken over setup was synced.*
+* **R83** Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again. *A 600 configuration Logitech's software built becomes a document, each device chosen or kept on the codes the remote stored, tested on Logitech's 600 compiles. Keys and screen entries chosen otherwise are taken over, a key or entry sending several codes as a sequence, which the build of this model takes, a key left doing nothing, a device's own keys and screen, its inputs and its being kept on between activities, and an activity's extra steps; a device's delays and a device not found are not. Logitech's compile of the 650's test setup, taken over and synced to the bench 650, whose build this model shares, was heard starting, using and ending its five activities as predicted from the built file; none was synced to this model.*
 
 ### Not known to be possible
 
@@ -365,7 +365,7 @@ Not there yet: 44. Not known to be possible: 5.
 
 ### An existing setup
 
-* **R83** Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again. *Logitech's compile of the bench 665 becomes a document, each device kept on its codes or chosen from the catalogue, and builds again as a 665, checked clean, the census measuring what its activities and devices send against the compile's and no test holding it; four of its ten devices hold no code and are left out, and no taken over setup was synced to a 665.*
+* **R83** Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again. *Logitech's compile of the bench 665 becomes a document, each device kept on its codes or chosen from the catalogue, and builds again as a 665, checked clean, the census measuring what its activities and devices send against the compile's and no test holding it; four of its ten devices hold no code and are left out. Logitech's compile of the 650's test setup, taken over and synced to the bench 650, whose build this model shares, was heard starting, using and ending its five activities as predicted from the built file; none was synced to this model.*
 
 ### Not known to be possible
 
@@ -456,7 +456,7 @@ Not there yet: 46. Not known to be possible: 5.
 
 ### An existing setup
 
-* **R83** Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again. *A 700 configuration Logitech's software built becomes a document, each device chosen or kept on the codes the remote stored, tested on Logitech's 700 compile. Keys and screen entries chosen otherwise are taken over, a key or entry sending several codes as a sequence, which the build of this model takes, a key left doing nothing, a device's own keys and screen, its inputs and its being kept on between activities, and an activity's extra steps; a device's delays and a device not found are not, and no taken over setup was synced.*
+* **R83** Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again. *A 700 configuration Logitech's software built becomes a document, each device chosen or kept on the codes the remote stored, tested on Logitech's 700 compile. Keys and screen entries chosen otherwise are taken over, a key or entry sending several codes as a sequence, which the build of this model takes, a key left doing nothing, a device's own keys and screen, its inputs and its being kept on between activities, and an activity's extra steps; a device's delays and a device not found are not. Logitech's compile of the 650's test setup, taken over and synced to the bench 650, whose build this model shares, was heard starting, using and ending its five activities as predicted from the built file; none was synced to this model.*
 
 ### Not known to be possible
 

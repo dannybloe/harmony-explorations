@@ -420,3 +420,27 @@ journals are the lab's `work/removal-one/`.
 The run is the lab's `reads/20261120T155933Z-ir-test-spare-harmony-one-a-device-and-an-activity-removed-through-the-toolkit.json`.
 `packages/config/test/recipe/toolkitremovalbuilds.test.ts` makes the same two removals and holds what the build then
 holds. **Not shown**: the keys of Kodi kijken beyond volume, and the other three activities, which were not started.
+
+### A configuration of Logitech's taken over, built by us and heard, 27 November 2026
+
+A Harmony One configuration as Logitech's software compiled it, `one_config` (the Denon, the PS3, the television, Kodi
+and the KPN box, eight activities), taken over as a document with nothing chosen, every device kept on the codes the
+remote stored, `beginTakeover` and `finishTakeover`; the document is the lab's `work/takeover-one/one-takeover.json`,
+built by us and synced to the spare through its adoption record:
+
+    node packages/remote/bin/write-config.ts --document ../lab/work/takeover-one/one-takeover.json --adopted one_spare
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document ../lab/work/takeover-one/one-takeover.json --adopted one_spare --commit
+
+| step | outcome |
+|---|---|
+| dry run | a configuration of 881757 bytes for skin 54; 14 blocks to write, each read off the remote first and equal to the record's copy |
+| the committed sync | the cache drop, the 14 blocks erased, written and read back, one read asked for again after a chunk out of sequence; the whole configuration read back identical; the restart sent |
+| TV kijken, then Volume Up, Channel Up, Info | the KPN box's and the television's power on, the Denon's power, the television's HDMI 2 and the Denon's CBL/SAT; then the Denon's volume and two codes of the KPN box |
+| the Denon's device mode, Volume Up, Info | the Denon's volume and the Denon's Info |
+| PlayStation 3, Kodi kijken, Bluetooth, LG WebOS, HDMI Extra, Chromecast, Heos/Spotify, each with Play, Volume Up, Off | each started with its devices' power and inputs, Play went to the activity's player, Volume Up to the Denon, and Off switched its devices off |
+
+The infrared test `one-takeover`, run
+`20261127T130445Z-ir-test-spare-harmony-one-a-configuration-of-logitech-s-taken-over.json` in the lab's `reads/`,
+judged 61 of 61, every send predicted from the built file, `packages/bench/test/takeover/takeoverone.test.ts`. The
+monitor names several of the KPN box's and the PS3's codes by device alone. The spare keeps this configuration.
