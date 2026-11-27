@@ -462,7 +462,8 @@ remote-reference-write:
 # The FHSDK's requirements and every bench model's status on each, decision 33. A met is proven by a test, which
 # carries a call of `proves` naming the requirement, the models and the bench record; the generator reads those off
 # every test source statically and writes `packages/base/src/proofs.ts`, which an application reads, then
-# `docs/remote-requirements.md` but for its introduction, `docs/remote-requirements-evidence.md` and each bench
+# `docs/remote-requirements.md` but for its introduction, `docs/remote-requirements-evidence.md`,
+# `docs/release-notes.md` and each bench
 # remote's checklist in the todo folder, from the proofs and the statuses written in `packages/base/src/requirements.ts`.
 # The check fails naming each file that differs, and runs in `make ts` too, packages/config/test/package/requirements.test.ts.
 # No lab, no network, no remote.

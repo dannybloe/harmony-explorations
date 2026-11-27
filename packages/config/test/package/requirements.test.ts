@@ -25,11 +25,12 @@ import {
 
 const committed = (path: string): string => readFileSync(join(ROOT, path), 'utf8');
 
-test('every committed file is what the sources generate: the proofs, both documents and the fourteen checklists', () => {
+test('every committed file is what the sources generate: the proofs, both documents, the release notes and the fourteen checklists', () => {
   assert.deepEqual(run(false), []);
   // Exactly these files, so one added or dropped shows in this diff.
   assert.deepEqual([...generatedFiles(PROOFS).keys()], [
-    PROOFS_MODULE, 'docs/remote-requirements.md', 'docs/remote-requirements-evidence.md', ...BENCH_MODELS.map(checklistPath),
+    PROOFS_MODULE, 'docs/remote-requirements.md', 'docs/remote-requirements-evidence.md', 'docs/release-notes.md',
+    ...BENCH_MODELS.map(checklistPath),
   ]);
 });
 
@@ -183,7 +184,7 @@ test('a checklist keeps its header and the remote\'s own work as written, and re
   assert.ok(again.startsWith('# My own title\n'));
   assert.ok(again.includes('- [ ] fix the 650 thing'));
   // The control: a box ticked by hand inside the markers is put back.
-  const ticked = generated.replace('- [ ] R4 ', '- [x] R4 ');
+  const ticked = generated.replace('- [ ] R8 ', '- [x] R8 ');
   assert.notEqual(ticked, generated);
   assert.equal(checklist(model('harmony-650'), PROOFS, ticked), generated);
   assert.throws(() => checklist(model('harmony-650'), PROOFS, '# no markers\n'), /no <!-- checklist -->/);
@@ -196,9 +197,9 @@ test('the short document is the introduction, two tables and the requirements; t
   const headings = text.split('\n').filter((line) => /^##? /.test(line));
   assert.deepEqual(headings, ['# The FHSDK\'s requirements, per remote', '## Where each remote stands', '## What the open ones wait on', '## The requirements']);
   // A row per remote: proven, open, unknown, impossible, and proven of possible, as the data counts them.
-  assert.ok(text.includes('| Harmony 650 | 14 | 51 | 3 | 9 | 14 of 68 |'));
+  assert.ok(text.includes('| Harmony 650 | 17 | 48 | 3 | 9 | 17 of 68 |'));
   // And a row per remote of whose work its open ones are: its own or its family's, the FHSDK's alone, a run alone.
-  assert.ok(text.includes('| Harmony 650 | 51 | 25 | 10 | 16 |'));
+  assert.ok(text.includes('| Harmony 650 | 48 | 25 | 9 | 14 |'));
   // The Harmony 515, which no family serves, waits on the FHSDK alone for one requirement only.
   assert.ok(text.includes('| Harmony 515 | 53 | 52 | 1 | 0 |'));
   // The evidence document names the tests that prove a met, by file and title.
@@ -212,7 +213,7 @@ test('the control: a document whose generated part was edited by hand differs, a
   const document = readFileSync(DOCUMENT, 'utf8');
   const introduction = introductionOf(document);
   assert.ok(introduction.length > 0, 'the introduction is found');
-  const edited = document.replace('| Harmony 650 | 14 |', '| Harmony 650 | 15 |');
+  const edited = document.replace('| Harmony 650 | 17 |', '| Harmony 650 | 18 |');
   assert.notEqual(edited, document, 'the document holds the row to edit');
   assert.notEqual(requirementsDocument(introductionOf(edited), PROOFS), edited);
   assert.equal(requirementsDocument(introductionOf(edited), PROOFS), document);

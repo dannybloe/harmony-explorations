@@ -50,6 +50,10 @@ docs/remote-requirements-evidence.md
                                 generated whole beside it: every status on every bench model with
                                 what it rests on, the proving tests by file and title and the
                                 bench records for a met, the reason for the rest
+docs/release-notes.md           generated whole beside them: for each model a release covers, what
+                                is not there yet, by subject, each line the requirement and why it
+                                is open, then what is not known to be possible; the models are
+                                RELEASE_MODELS in packages/config/bin/requirements.ts
 docs/plans/                     one worked out plan per planning session, NNN-slug.md, each opening
                                 with a status line of open, done or superseded. The number is the
                                 order it was written and the date lives inside the document, since
@@ -1314,8 +1318,8 @@ make sdk-diagrams  check the SDK overview's drawings, reference/sdk/diagrams/, a
                    source changed, which needs graphviz. No lab, no network, no remote
 make requirements  read every test's proofs and check what they and the statuses written in
                    packages/base/src/requirements.ts generate: packages/base/src/proofs.ts,
-                   docs/remote-requirements.md but its introduction, docs/remote-requirements-evidence.md
-                   and the fourteen bench checklists in todo/; requirements-write rewrites them. No lab,
+                   docs/remote-requirements.md but its introduction, docs/remote-requirements-evidence.md,
+                   docs/release-notes.md and the fourteen bench checklists in todo/; requirements-write rewrites them. No lab,
                    no network, no remote
 make page          drive the bench page in the Chrome already installed, which is what checks the
                    page rather than the routes. Gated on HARMONY_PAGE_TESTS=1 and skips with no
