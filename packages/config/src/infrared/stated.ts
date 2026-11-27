@@ -560,9 +560,10 @@ function recordReadings(c: Container, record: number): CodeReading[] {
 /**
  * **Every way a block's first frame reads**: as a frame whose bit is the length of a flash or a pause,
  * `framesOfPulses`, where it reads exactly one way, and otherwise as every row of the rhythm table at `periodNs`
- * whose own encoder gives the frame back word for word, `rowReading`. No record reads both ways,
- * `reference/infrared/frames.md`, so the order decides nothing. A block whose first frame is one of two it sends
- * reads as both, `blockFrameValues`.
+ * whose own encoder gives the frame back word for word, `rowReading` and `pulseRowReading`. No record reads both ways,
+ * `reference/infrared/frames.md`, so the order decides nothing, but for one case: a code its family sends as fields of
+ * other widths, which the frame reader reads as one frame through the separator, reads as its fields where a row reads
+ * it so, `fieldReadings`. A block whose first frame is one of two it sends reads as both, `blockFrameValues`.
  *
  * `train` is a block's words as pulses, unmerged, since a biphase frame stores each half cell as a word of its own and
  * the encoders write them that way; a leading gap is skipped.
@@ -570,8 +571,15 @@ function recordReadings(c: Container, record: number): CodeReading[] {
 export function codeReadings(train: readonly Pulse[], periodNs: number | undefined): CodeReading[] {
 
   const frames = framesOfPulses(train);
+  const first = frames.length === 1 ? frames[0]! : undefined;
 
-  if (frames.length === 1) return [{ values: blockFrameValues(train, frames[0]!) }];
+  // A frame the frame reader reads past the first field a row of fields reads is a separator read as a bit.
+  if (first !== undefined && periodNs !== undefined) {
+    const fielded = fieldReadings(train, periodNs).filter((one) => first.bits > one.widths[0]!);
+    if (fielded.length > 0) return fielded.map((one) => ({ family: one.family, values: one.values }));
+  }
+
+  if (first !== undefined) return [{ values: blockFrameValues(train, first) }];
   if (periodNs === undefined) return [];
 
   const frame = firstFrameRegion(train);
@@ -614,9 +622,11 @@ function pulseRowReading(row: StatedProtocol, train: readonly Pulse[]): bigint[]
 
   const t = timingsOf(row);
 
-  if (t === undefined || t.carries !== 'space' || t.sections !== undefined || t.carriedFirst === true) {
-    return undefined;
-  }
+  if (t === undefined || t.carries !== 'space' || t.carriedFirst === true) return undefined;
+
+  // A row whose frame is several fields reads them all or nothing, never its first alone.
+  if (FIELD_ROWS.has(row)) return pulseFieldsReading(row, train)?.values;
+  if (t.sections !== undefined) return undefined;
 
   const d = fromFirstMark(mergedIntervals(train));
   const lead = [t.header[0], -t.header[1]].filter((word) => word !== 0).length;
@@ -649,6 +659,142 @@ function pulseRowReading(row: StatedProtocol, train: readonly Pulse[]): bigint[]
   return closed && sameIntervals(rendered, d.slice(0, rendered.length)) ? [value] : undefined;
 
 }
+
+/**
+ * **A code whose bit is a pause's length and which its family sends in several fields of other widths**, read as its
+ * fields by every such row at `periodNs`, each with the widths it read. Logitech's catalogue states such a code as its
+ * fields, `(0x0400_1xE24DB)`, which is how `keycodeNumbers` keys it, and none is the command alone:
+ *
+ * * **two frames of their own widths** with a separator between, `Samsung 16 and 20 Bit`: a frame of 16 bits with its
+ *   lead in, a flash and a pause of 4495 microseconds, and a frame of 20 bits with none, the row's block up to its
+ *   first gap, `firstFrameItems`;
+ * * **one value sent in sections**, `Samsung 38 Bit`: 17 and 21 bits, the last bit of each carried by the pause after
+ *   it, a section's pause of 4470 microseconds and the closing silence, so each always set, `pulsesOfSections`.
+ *
+ * The frame reader, which reads up to a gap, reads either as one frame running through the separator, the separator's
+ * pause its one set bit and the set bits read as clear: every code of such a device came out as one number, `100000`
+ * at 37 bits. So `codeReadings` takes these readings where the frame reader's frame runs past the first field.
+ */
+function fieldReadings(
+  train: readonly Pulse[],
+  periodNs: number,
+): { family: string; values: bigint[]; widths: number[] }[] {
+
+  const out: { family: string; values: bigint[]; widths: number[] }[] = [];
+
+  for (const row of FIELD_ROWS) {
+    const read = row.periodNs === periodNs ? pulseFieldsReading(row, train) : undefined;
+    if (read !== undefined) out.push({ family: row.family, ...read });
+  }
+
+  return out;
+
+}
+
+/**
+ * One row's reading of a code sent in several fields, `fieldReadings`: each field's value and width, held to the
+ * row's own encoder giving the train back interval for interval, `pulsesOfFrame` for sections and `pulsesOfBlock` for
+ * frames, the last field closed by the row's flash and then a silence or the end. Undefined where it does not.
+ */
+function pulseFieldsReading(row: StatedProtocol, train: readonly Pulse[]): { values: bigint[]; widths: number[] } | undefined {
+
+  const t = timingsOf(row);
+  if (t === undefined) return undefined;
+
+  const d = fromFirstMark(mergedIntervals(train));
+  const lead = [t.header[0], -t.header[1]].filter((word) => word !== 0).length;
+
+  // Cells from `at`, each a flash and one of the row's two pauses, as many as there are.
+  const cellsFrom = (at: number): { bits: number; value: bigint; end: number } => {
+    let bits = 0;
+    let value = 0n;
+    let end = at;
+    while (end + 1 < d.length && d[end]!.mark && !d[end + 1]!.mark
+      && (d[end + 1]!.us === t.zero || d[end + 1]!.us === t.one)) {
+      value = (value << 1n) | (d[end + 1]!.us === t.one ? 1n : 0n);
+      bits += 1;
+      end += 2;
+    }
+    return { bits, value, end };
+  };
+
+  let rendered: Pulse[];
+  let fields: { bits: number; value: bigint }[];
+
+  try {
+
+    if (t.sections !== undefined) {
+
+      // Each section's cells but its last, whose set bit the pause after the section's flash carries.
+      fields = [];
+      let at = lead;
+      for (const width of t.sections) {
+        const read = cellsFrom(at);
+        if (read.bits !== width - 1) return undefined;
+        fields.push({ bits: width, value: (read.value << 1n) | 1n });
+        at = read.end + 2;
+      }
+      const whole = fields.reduce((sum, one) => (sum << BigInt(one.bits)) | one.value, 0n);
+      rendered = pulsesOfFrame(t, t.sections.reduce((a, b) => a + b, 0), whole);
+      // The section's own closing silence is the frame's, so the frame ends there.
+      return sameIntervals(rendered, d.slice(0, rendered.length))
+        ? { values: fields.map((one) => one.value), widths: fields.map((one) => one.bits) }
+        : undefined;
+
+    }
+
+    const items = firstFrameItems(row)!;
+    const found = new Map<number, { bits: number; value: bigint }>();
+    let at = 0;
+    for (const item of items) {
+      if ('copy' in item) {
+        if (item.copy === 'full') at += lead;
+        const read = cellsFrom(at);
+        const before = found.get(item.at ?? 0);
+        if (read.bits === 0) return undefined;
+        if (before !== undefined && (before.bits !== read.bits || before.value !== read.value)) return undefined;
+        found.set(item.at ?? 0, { bits: read.bits, value: read.value });
+        at = read.end;
+        continue;
+      }
+      for (const word of item.words) {
+        const got = d[at];
+        if (got === undefined || got.mark !== word > 0 || got.us !== Math.abs(word)) return undefined;
+        at += 1;
+      }
+    }
+    if ([...found.keys()].some((index) => index >= found.size)) return undefined;
+    fields = [...found.keys()]
+      .sort((a, b) => a - b)
+      .map((index) => found.get(index)!);
+    rendered = pulsesOfBlock({ timings: t }, fields, { items });
+
+  } catch {
+    return undefined;
+  }
+
+  const closing = d[rendered.length];
+  const after = d[rendered.length + 1];
+  const closed = closing !== undefined && closing.mark && closing.us === t.flat
+    && (after === undefined || (!after.mark && after.us > Math.max(t.zero, t.one)));
+
+  return closed && sameIntervals(rendered, d.slice(0, rendered.length))
+    ? { values: fields.map((one) => one.value), widths: fields.map((one) => one.bits) }
+    : undefined;
+
+}
+
+/**
+ * The rows whose frame is a code's several fields, each a pause's length per bit: a frame sent in sections, or a block
+ * whose first frame is copies of two or more fields, `fieldReadings`.
+ */
+const FIELD_ROWS: ReadonlySet<StatedProtocol> = new Set(PROTOCOLS.filter((row) => {
+  const t = timingsOf(row);
+  if (t === undefined || t.carries !== 'space' || t.carriedFirst === true) return false;
+  if (t.sections !== undefined) return true;
+  const items = row.also === undefined ? firstFrameItems(row) : undefined;
+  return items !== undefined && items.some((item) => 'copy' in item && (item.at ?? 0) > 0);
+}));
 
 /**
  * The fewest bits a row reads a frame whose bit is a pause's length as. The narrowest such family a record holds is
@@ -825,7 +971,8 @@ export function readingKinds(readings: readonly CodeReading[]): Set<string> {
 /**
  * **What kinds of code a keycode states**, read as a code read off a configuration is: the code rendered by each row of
  * its family, a biphase or long toggle row through the rendering `keycodeKeys` reads back and any other through the
- * row's own encoder, `pulsesOfStatedRow`, and each rendering read by `codeReadings`, `readingKinds`. A keycode of a
+ * row's own encoder, `pulsesOfStatedRow`, a row whose frame is several fields whole, `fieldsOfRow`, and each rendering
+ * read by `codeReadings`, `readingKinds`. A keycode of a
  * biphase family whose rhythm another shares at the other polarity is both families, as its record reads; one of a
  * family whose bit is a flash's or a pause's length is `FRAME_READING`. Undefined where the keycode does not read or no
  * rendering reads, which says nothing either way.
@@ -848,9 +995,9 @@ export function keycodeReadingKinds(keycode: string): ReadonlySet<string> | unde
 
     let frame: Pulse[] | undefined;
     try {
-      frame = row.longToggle !== undefined || biphaseOf(row) !== undefined
-        ? firstFrameOfRow(row, read.frames)
-        : first === undefined ? undefined : pulsesOfStatedRow(row, first.bits, first.value);
+      if (FIELD_ROWS.has(row)) frame = fieldsOfRow(row, read);
+      else if (row.longToggle !== undefined || biphaseOf(row) !== undefined) frame = firstFrameOfRow(row, read.frames);
+      else frame = first === undefined ? undefined : pulsesOfStatedRow(row, first.bits, first.value);
     } catch {
       frame = undefined;
     }
@@ -861,6 +1008,26 @@ export function keycodeReadingKinds(keycode: string): ReadonlySet<string> | unde
   }
 
   return kinds.size === 0 ? undefined : kinds;
+
+}
+
+/**
+ * A code of a row whose frame is several fields, `FIELD_ROWS`, as the row sends it: a frame in sections whole, its
+ * fields joined most significant first, and a block of field copies as `blockOfStatedCode` renders it. A single field's
+ * rendering is the wrong train for such a row, since the reader holds the separators and the closing to the row.
+ */
+function fieldsOfRow(row: StatedProtocol, read: StatedCode): Pulse[] | undefined {
+
+  const t = timingsOf(row);
+  const sections = t?.sections;
+
+  if (t === undefined) return undefined;
+  if (sections === undefined) return blockOfStatedCode(read, row.periodNs, 'once');
+  if (read.frames.length !== sections.length) return undefined;
+
+  const whole = read.frames.reduce((sum, one, at) => (sum << BigInt(sections[at]!)) | one.value, 0n);
+
+  return pulsesOfFrame(t, sections.reduce((a, b) => a + b, 0), whole);
 
 }
 

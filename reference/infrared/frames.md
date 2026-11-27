@@ -241,6 +241,18 @@ A row states no width, so a family of the same rhythm at another width reads suc
 number: `Logitech 32 Bit` beside `Logitech 24 Bit`.[^t-recordnumber] The frame reader's own reading of a
 family that counts the other way up stays the complement, as above.
 
+**A code sent as fields of other widths reads as its fields, through its family's row.**[^t-recordnumber]
+`Samsung 16 and 20 Bit` sends a frame of 16 bits, a flash and a pause of 4495 microseconds, and a frame of 20
+bits with no lead in; `Samsung 38 Bit` one value in sections of 17 and 21 bits, the last bit of each carried by
+the pause after it, the sections shape above. Logitech's catalogue states either as its two fields,
+`(0x0400_1xE24DB)`. A reader of pauses that closes a frame only on a gap reads either as one frame of 37 bits
+running through the separator: the separator's pause is then the one long pause, so it reads as the one set bit
+and every real set bit as clear, and every code of the device reads as one number. So where such a row reads the
+train as its fields, each field's cells at the row's two lengths and the whole given back by the row's own
+encoder, and the frame reader's frame runs past the first of them, the fields are the reading. Two Samsung DVD
+players in a Harmony One compile of Logitech's read their 46 and 35 codes as the 39 and 33 keys of the
+BD-D5100's and the BDC8000's code sets, where every code had read as one number.[^t-recordnumber]
+
 **A biphase reading must reach the end of the frame region**, which is what stops the reader answering
 for a code that is not biphase.[^s163] A `Sony 12 Bit` frame's durations are 600, 1200 and 2400, all whole
 multiples of 600, so it passes the half cell test and can yield a run of eight or more valid pairs by

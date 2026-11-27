@@ -65,7 +65,7 @@
  * **Measured outside the suite**, since the lab moves, by `bin/infraredcensus.ts`, `make infrared-census`, over the
  * lab's registered image table, `IMAGES` in `packages/lab`, every image present whose payload parses as a container
  * and holds an infrared table, each container once by the SHA-256 of its payload. On 27 November 2026 that was 169
- * containers and 70000 records, of which 69939 read: 67422 as one number, 1075 as fields, 1072 as two frames and 370
+ * containers and 70000 records, of which 69939 read: 67005 as one number, 1492 as fields, 1072 as two frames and 370
  * as both readings of the two 13 bit families. The 1072 read as 795 keys, counted once per container, whose first
  * frames are 77 numbers; read by the first frame alone they were 1072 more codes as one number. Every one of the 1618
  * records of the Harmony 525, 515 and 555 configurations reads.
@@ -83,6 +83,16 @@
  * read as the 26 numbers of their code set, none as a complement; the Videocrypt television's 32 as the 19 of the
  * Thomson 28DG57H's; the 885's 50 as 50 numbers one code set of `Intertechno 24 Bit` holds, measured against the whole
  * archive outside the suite. The all clear codes read as 0, the number Logitech's analyser states for the television's.
+ *
+ * **A code sent as fields of other widths reads as its fields.** `Samsung 16 and 20 Bit` sends a frame of 16 bits, a
+ * separator of 495 and 4495 microseconds and a frame of 20 bits; `Samsung 38 Bit` one value in sections of 17 and 21
+ * bits, each section's last bit carried by the pause after it, 4470 microseconds and the closing silence. The frame
+ * reader, reading up to a gap, read either as one frame of 37 bits through the separator, whose pause was its one set
+ * bit and every set bit read as clear, so every code of such a device read as one number, `100000`: 417 records of the
+ * lab measurement, two Samsung DVD players on a Harmony One compile, 46 and 35, and a PVR on Harmony 885 and 785
+ * configurations, 42 each. The rows read them as their two fields, each held to the row's own encoder, and the catalogue
+ * states such a code as its fields, `(0x0400_1xE24DB)`; the frame reader's reading gives way where it runs past the
+ * first field a row reads. The two players read as the 39 and 33 keys of the BD-D5100's and the BDC8000's code sets.
  *
  * **What still reads no way**, measured the same way after it: 61 records, 47 on four Harmony 880 configurations, 8 on
  * four Harmony 890 ones and 6 on two Harmony 700 compiles, none on a Harmony One, 600, 650, 665, 300 or 350. The 700's are
@@ -109,14 +119,16 @@ import { payloadOf } from '../../src/container/ezhex.ts';
 import { parse, type Container } from '../../src/container/gspm.ts';
 import { irBlockWords, irCarrier, irGroups, irHeaderPointers, irSentWords } from '../../src/infrared/ir.ts';
 import { pulsesOfWords } from '../../src/infrared/irda.ts';
-import { irFrame, type Pulse } from '../../src/infrared/irframe.ts';
+import { framesOfPulses, irFrame, type Pulse } from '../../src/infrared/irframe.ts';
 import {
   biphaseNumber,
   blockOfStatedCode,
   codeReadings,
   keycodeKeys,
+  keycodeReadingKinds,
   pulsesOfStatedCode,
   readingKey,
+  readingKinds,
   recordKey,
   recordNumber,
   statedCode,
@@ -554,6 +566,62 @@ test('h700_config: three codes still read no way, a Roku\'s Netflix sent at 39.3
 
 });
 
+test('a code whose bit is a pause\'s length sent as fields of other widths reads as its fields, keyed as its keycode is: two frames of 16 and 20 bits, and one value in sections of 17 and 21', () => {
+
+  // `Samsung 16 and 20 Bit`: a frame of 16 bits, a separator, a frame of 20; its block as the row sends it.
+  const twoFrames = [
+    { mark: false, us: 32767 },
+    ...blockOfStatedCode(statedCode('G:Samsung 16 and 20 Bit:()(0x0400_1xE24DB)():3', { widths: [16, 20] })!, 26315, 'once')!,
+  ];
+  // `Samsung 38 Bit`: one value of 38 bits in sections of 17 and 21, each section's last set bit carried by its pause.
+  const sections = [
+    { mark: false, us: 32767 },
+    ...pulsesOfStatedCode('Samsung 38 Bit', 38, (0x00801n << 21n) | 0x1c8ab5n, 26315)!,
+  ];
+
+  // The frame reader reads each as one frame through the separator, its pause the one set bit: 37 bits, `100000`.
+  for (const train of [twoFrames, sections]) {
+    assert.deepEqual(framesOfPulses(train).map((one) => [one.bits, one.value.toString(16)]), [[37, '100000']]);
+  }
+
+  assert.equal(readingKey(codeReadings(twoFrames, 26315)), '400_e24db');
+  assert.deepEqual(keycodeKeys('G:Samsung 16 and 20 Bit:()(0x0400_1xE24DB)():3'), ['400_e24db']);
+  assert.equal(readingKey(codeReadings(sections, 26315)), '801_1c8ab5');
+  assert.deepEqual(keycodeKeys('G:Samsung 38 Bit:()(0x00801_1x1C8AB5)():3'), ['801_1c8ab5']);
+
+  // And each keycode is of the kind its code reads as, so a takeover matching codes by kind finds it.
+  assert.deepEqual([...readingKinds(codeReadings(twoFrames, 26315))], ['Samsung 16 and 20 Bit']);
+  assert.deepEqual([...keycodeReadingKinds('G:Samsung 16 and 20 Bit:()(0x0400_1xE24DB)():3')!], ['Samsung 16 and 20 Bit']);
+  assert.deepEqual([...readingKinds(codeReadings(sections, 26315))], ['Samsung 38 Bit']);
+  assert.deepEqual([...keycodeReadingKinds('G:Samsung 38 Bit:()(0x00801_1x1C8AB5)():3')!], ['Samsung 38 Bit']);
+
+  // The control: at another carrier no row reads them, and the frame reader's reading stands.
+  assert.equal(readingKey(codeReadings(sections, 27777)), '100000');
+
+});
+
+test('compiled_protocols_2: two Samsung DVD players, of Samsung 16 and 20 Bit and of Samsung 38 Bit, read every code as its two fields, 39 and 33 keys, exactly those of the BD-D5100\'s and the BDC8000\'s code sets, where every code read as one number', needing(skipUnless('compiled_protocols_2'), skipWithoutIrArchiveSample()), () => {
+
+  const c = parse(payloadOf(require_('compiled_protocols_2')));
+  const cases = [
+    ['Samsung_DVD', 'BD-D5100', 46, 39],
+    ['Samsung_DVD_(2)', 'BDC8000', 35, 33],
+  ] as const;
+
+  for (const [name, model, records, keys] of cases) {
+
+    const group = devices(c).find((one) => one.name === name)!.group!;
+    const read = irGroups(c)![group]!.addresses.map((address) => recordKey(c, address));
+    const codeset = catalogueDevice(IR_ARCHIVE_SAMPLE!, 'Samsung', model).codeset!;
+    const held = new Set(catalogueCommands(IR_ARCHIVE_SAMPLE!, codeset).flatMap((one) => keycodeKeys(one.keycode)));
+
+    assert.deepEqual([read.length, new Set(read).size], [records, keys], name);
+    assert.deepEqual([...new Set(read)].sort(), [...held].sort(), name);
+
+  }
+
+});
+
 /**
  * How the records of each named device read: by the frame reader as one frame or two, by one row, in fields, both ways,
  * or not at all.
@@ -638,6 +706,8 @@ const CENSUS = [
   ['compiled_protocols_2', {
     Yamaha_DVD: { frame: 0, frames: 0, row: 0, fields: 46, both: 0, none: 0 },
     'Thomson_TV_(3)': { frame: 0, frames: 0, row: 42, fields: 0, both: 0, none: 0 },
+    Samsung_DVD: { frame: 0, frames: 0, row: 0, fields: 46, both: 0, none: 0 },
+    'Samsung_DVD_(2)': { frame: 0, frames: 0, row: 0, fields: 35, both: 0, none: 0 },
   }],
   ['one_steps_config', {
     'Thomson_TV_(2)': { frame: 0, frames: 0, row: 32, fields: 0, both: 0, none: 0 },
@@ -654,6 +724,7 @@ const CENSUS = [
   }],
   ['h885_a_config', {
     'AV-ontvanger-Woonkamer': { frame: 1, frames: 0, row: 18, fields: 73, both: 0, none: 0 },
+    PVR: { frame: 0, frames: 0, row: 0, fields: 42, both: 0, none: 0 },
   }],
   ['h885_b_config', {
     Tv: { frame: 74, frames: 0, row: 0, fields: 1, both: 0, none: 0 },
