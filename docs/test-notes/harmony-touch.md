@@ -1121,6 +1121,11 @@ lists by `packages/remote/test/touch/touch-favourites-read-back-runs.test.ts`. *
 on this unit with the favourites read back into its record, and a sync putting them back from it, neither run; a
 picture read back, which no route hands over; and anything on the screen while the runs went.
 
+**The adoption with the favourites read back ran on this unit afterwards**, the same day, `touch-sync.ts --adopt
+--force --commit`: the sync that changes nothing, then the six and the three favourites documents read back into
+the record, the device's favourites of 692 characters, the line up of 34051 and the user's of 497, in the lab's
+`reads/20261127T1414Z-touch-adopt`. A sync putting them back from the record has not run.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been
