@@ -208,6 +208,36 @@ TV kijken and Muziek on them. The build and the journals are beside the document
 came before the Denon's CBL/SAT, on the 700 and the 665 after it. The test judges order, so the power offs are heard
 and listed but not judged; the codes that name the activity kept their order on every unit.
 
+## Logitech's compile of the test setup taken over, built by us and heard, 27 November 2026
+
+Logitech's compile of the test setup for this unit, `h650_test_config` (seven devices, five activities), taken over
+as a document, `beginTakeover` and `finishTakeover`, each device chosen as the setup's catalogue device and each
+activity given the setup's type; the document is the lab's `work/takeover-650/h650-takeover.json`, built by us and
+synced through the adoption record:
+
+    node packages/remote/bin/write-config.ts --document ../lab/work/takeover-650/h650-takeover.json --adopted h650
+    HARMONY_ENABLE_WRITES=1 HARMONY_FIRST_WRITE=1 node packages/remote/bin/write-config.ts \
+      --document ../lab/work/takeover-650/h650-takeover.json --adopted h650 --commit
+
+| step | outcome |
+|---|---|
+| dry run | a configuration of 852524 bytes for skin 72; 14 blocks to write, each read off the remote first and equal to the record's copy |
+| the committed sync | the cache drop, the 14 blocks erased, written and read back; the whole configuration read back identical; the restart sent |
+| Watch TV, then Volume Up, Channel Up, Info | the LG's power on, the KPN box's power, the Denon's power on, the Denon's CBL/SAT, the LG's HDMI 1; then the Denon's volume and the KPN box's Channel Up and Info |
+| Watch a Movie, Play, Volume Up, All Off | the plasma's power on, Kodi's power, the Denon's media player input, the LG's power off, the plasma's HDMI 2; Kodi's Play, the Denon's volume; the plasma, the KPN box, the Denon and Kodi off |
+| Listen to Music, Play, Volume Up, All Off | Kodi's and the Sony's power, the Sony's Function three times; Kodi's Play, the Sony's volume; Kodi and the Sony off |
+| Kodi kijken, Play, Volume Up, All Off | the LG's power on, Kodi's power, the switch's ARC and its output A to input 2, the LG's HDMI 3; Kodi's Play, the LG's volume; Kodi, the LG and the switch off |
+| Plasma kijken, Channel Up, Volume Up, All Off | the plasma's power on, the KPN box's power, the plasma's HDMI 1; the KPN box's Channel Up, the plasma's volume; the plasma and the KPN box off |
+| the Denon's device mode, Volume Up, Info | in the run the Denon's volume, then the KPN box's Info three times, which is what Watch TV sends; pressed again outside the run, Devices, the Denon and Info sent the Denon's Info |
+
+The infrared test `650-takeover`, run
+`20261127T124702Z-ir-test-harmony-650-logitech-s-compile-of-the-test-setup-taken-over.json` in the lab's `reads/`,
+judged 45 of 46, every send predicted from the built file, `packages/bench/test/takeover/takeover650.test.ts`. **The
+one miss is not the build's**: the Denon's Info in device mode, where the run heard Watch TV's Info, so the remote was
+not in the Denon's device mode then; the same three keys pressed again afterwards sent the Denon's Info, heard on the
+live monitor and in no run file. Each All Off switched the devices off in the order of the document's devices, where
+Logitech's build keeps another order, as predicted. The unit keeps this configuration.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

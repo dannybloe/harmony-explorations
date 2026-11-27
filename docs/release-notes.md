@@ -278,7 +278,7 @@ Not there yet: 48. Not known to be possible: 3.
 
 ### An existing setup
 
-* **R83** Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again. *A configuration's devices and activities become a document once a person chooses each device, tested on our own 650 build and on Logitech's compile of the same setup. Keys and screen entries chosen otherwise are taken over, a key or entry sending several codes as a sequence, which the build of this model takes, a key left doing nothing, a device's own keys and screen, its inputs and its being kept on between activities, and an activity's extra steps; a device's delays and a device not found are not, and no taken over setup was synced.*
+* **R83** Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again. *A configuration's devices and activities become a document once a person chooses each device, tested on our own 650 build and on Logitech's compile of the same setup. Keys and screen entries chosen otherwise are taken over, a key or entry sending several codes as a sequence, which the build of this model takes, a key left doing nothing, a device's own keys and screen, its inputs and its being kept on between activities, and an activity's extra steps; a device's delays and a device not found are not. Logitech's compile of the test setup, taken over and synced to the bench 650, was heard starting, using and ending its five activities as predicted from the built file, its All Off order the document's.*
 
 ### Not known to be possible
 
