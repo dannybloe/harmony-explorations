@@ -1097,8 +1097,7 @@ export function assertTouchSyncAllowed(): void {
 /**
  * **The Harmony Touches that may be synced, and no others**, each by the label of its record. `answerTouchSync` refuses
  * any other label before it opens anything, so the list is the library's and not a caller's. A user's own Touch is
- * not synced: the adoption record a user's own remote is written through needs a whole backup, and a Touch's
- * configuration cannot be read off it, `adoptFileBasedRemote`.
+ * not on it: it is synced through its adoption record instead, `adoptTouch` and `answerAdoptedTouchSync`.
  *
  * @privateRemarks
  * Decision 29: the one bench unit. The script's label is this one.

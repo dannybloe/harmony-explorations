@@ -30,8 +30,9 @@ const ADOPTABLE_MODELS = {
 **The models a remote can be adopted of**, by the libraries' name, with how its configuration is read and the
 architecture every remote of it states. `region` is a configuration read out of flash, [`adoptRemote`](#adoptremote); `file` is
 the Harmony 300 and 350's configuration file, [`adoptFileBasedRemote`](#adoptfilebasedremote); `documents` is the Harmony Touch's, whose
-documents cannot be read off it, so it is adopted by a sync that changes nothing, [`adoptTouch`](remote-write.md#adopttouch) on
-`@freeharmony-sdk/remote/write`, since that sync is a write, and the architecture is the one its firmware reports.
+documents no read hands back, so it is adopted by a sync that changes nothing and a read back of each document,
+[`adoptTouch`](remote-write.md#adopttouch) on `@freeharmony-sdk/remote/write`, since both are writes, and the architecture is the one its firmware
+reports.
 Which of them a sync writes through the record is the write's own list, [`ADOPTED_WRITE_MODELS`](remote-write.md#adopted_write_models) there, and
 [`adoptionAnswer`](remote-write.md#adoptionanswer) there says it of a found remote.
 
@@ -65,10 +66,11 @@ remote.
 * `region`: the configuration region read out of flash, from `address`, the configuration's base, to the
   writable ceiling.
 * `file`: a configuration file, `path`, whole, its end marker included.
-* `documents`: a Harmony Touch's configuration documents as a sync saw them, [`AdoptedDocument`](#adopteddocument), as JSON: each
-  document's address and the tag the remote holds it under, and its body where the sync had it in hand. Only a
-  document the remote handed up, or one a sync delivered, has a body: a Touch's documents cannot be read off it,
-  so the tags are what says what it holds, and a put back of a document without a body is not possible.
+* `documents`: a Harmony Touch's configuration documents, [`AdoptedDocument`](#adopteddocument), as JSON: each document's address and
+  the tag the remote holds it under, and its body. An adoption gives each of the six a body: what the remote
+  handed up in its sync, and every other read back off it after that sync, [`adoptTouch`](remote-write.md#adopttouch). A document whose read back
+  did not finish has none, and the tags are then what says what the remote holds of it; a put back of a document
+  without a body is not possible.
 
 ### `AdoptedDocument`
 
@@ -97,7 +99,7 @@ and the configuration file twice; returns the record, its backup the file whole 
 **Reads only**, every path on the file protocol's list of paths that may be opened.
 
 Refuses with [`AdoptionError`](#adoptionerror): a remote that states another architecture or a skin of neither model
-(`model-not-built`), the Harmony Touch among them, whose configuration cannot be read off it; an identity of
+(`model-not-built`), the Harmony Touch among them, which no read adopts, [`adoptTouch`](remote-write.md#adopttouch); an identity of
 filler (`identity-not-readable`); two reads that differ (`reads-differ`). A configuration file that is empty or is
 not a whole configuration once its end marker is put back is a [`ReadError`](remote.md#readerror).
 
@@ -170,6 +172,14 @@ interface AdoptionRecord {
    * it holds, and a Harmony Touch's documents take nothing from the moment.
    */
   readonly builtAt?: string;
+  /**
+   * **A Harmony Touch's read back that stopped after its put**, still queued on the remote: the document, by its key
+   * and address. The put stays queued, across a restart too, until a request list hands it over and an answer clears
+   * it, and a sync's hand over would hand it up as a change made on the remote; so a sync through the record refuses
+   * while this is here, and the adoption is taken up instead, `adoptTouch` with `takeUp`, which reads that document
+   * back with the put already queued and every other the record holds no body of, and returns the record without it.
+   */
+  readonly readBackQueued?: { readonly key: string; readonly uri: string };
 }
 ```
 
@@ -264,7 +274,7 @@ Why a remote is not adopted, or not written through its record; the same words f
 * `reads-differ`: the two reads of its configuration, or of its identity, were not identical, so neither is a
   backup.
 * `not-the-model`: the remote states an architecture or a skin that is not the model's.
-* `adopted-by-a-sync`: a Harmony Touch, which a read does not adopt, since its documents cannot be read off it;
-  [`adoptTouch`](remote-write.md#adopttouch) adopts it by a sync that changes nothing.
+* `adopted-by-a-sync`: a Harmony Touch, which a read does not adopt, since no read hands its documents back;
+  [`adoptTouch`](remote-write.md#adopttouch) adopts it by a sync that changes nothing and a read back of each document.
 * `record-damaged`: a stored record is not one this reads: another kind or version, a missing field, or bytes
   that do not match their digest.

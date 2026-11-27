@@ -48,8 +48,13 @@
  *   power and no data charges the remote while the computer never sees it.
  * * `--adopt`: **the bench's way to try the door an application adopts a user's own Touch through**, `adoptTouch`,
  *   decision 47. It is a write: the sync that changes nothing, every document the remote hands up given back under
- *   a tag of ours and the rest answered 304. The record it returns goes to the lab's `adopted/touch.json`, never
- *   overwritten without `--force`, since a sync through it compares the remote against it. **The bench's own rail
+ *   a tag of ours and the rest answered 304, and then each of the six the sync did not have in hand read back, a put
+ *   naming it with the tag held, the request list handing it over and the put cleared, decision 51, so the record holds
+ *   a body of each. The record it returns goes to the lab's `adopted/touch.json`, never
+ *   overwritten without `--force`, since a sync through it compares the remote against it. **A read back that stopped
+ *   after its put** leaves the record saying which document is still queued, and `--adopt --take-up` takes it up: no
+ *   sync, the queued document read back without a put of its own and every other the record holds no body of, the
+ *   record replaced by the one completed and the one before kept beside it as `.before`. **The bench's own rail
  *   on top of the library's**: the library adopts any Touch, which is the point of the door, so before anything acts
  *   this reads the identity file through the read only route and refuses a unit that is not the lab's
  *   `units/touch.txt`. Without `--commit` it enumerates and prints the plan, and opens nothing.
@@ -134,6 +139,7 @@ import type { TouchAccountFile } from '../experiments/touchnothingset.ts';
 import { RECOVERY, SYNC_LINES, TOUCH_NOT_FOUND, prepareSet, type TouchSet, type TouchSyncMode } from '../src/touchsync.ts';
 import { SYNC_STATES, TOUCH_SYNC_UNITS, adoptTouch, answerTouchSync, assertTouchSyncAllowed, syncDocument } from '../src/write.ts';
 import { readAdoptionRecord, type AdoptionRecord } from '../src/adopt.ts';
+import { documentsOf } from '../src/adoption.ts';
 import type { RemoteKeeper } from '../src/sync.ts';
 import { SWITCHED_OFF } from '../src/sync.ts';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
@@ -145,10 +151,11 @@ const cli = commandLine({
     '         node packages/remote/bin/touch-sync.ts --unchanged | --set <lab folder> --commit',
     '       node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> [--archive <checkout>] [--commit]',
     '       node packages/remote/bin/touch-sync.ts --adopt [--force] [--commit]',
+    '       node packages/remote/bin/touch-sync.ts --adopt --take-up [--commit]',
     '       node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> --adopted touch [--commit]',
   ].join('\n'),
   values: ['set', 'document', 'account', 'archive', 'adopted'],
-  flags: ['unchanged', 'commit', 'adopt', 'force'],
+  flags: ['unchanged', 'commit', 'adopt', 'force', 'take-up'],
 });
 
 /** The lab record the request channel compares against: the library's one Touch, `TOUCH_SYNC_UNITS`. */
@@ -342,18 +349,27 @@ async function adoptTheTouch(): Promise<void> {
       + `read-file-identity.ts --product 0xc12b --record ${UNIT}`);
   }
   const recordPath = adoptedRecordPath(UNIT);
-  if (existsSync(recordPath) && !cli.flag('force')) {
+  // A take up completes the record the lab holds; an adoption makes a new one.
+  const takeUp = cli.flag('take-up');
+  if (takeUp && !existsSync(recordPath)) fail(`--take-up completes the adoption record at ${recordPath}, and there is none`);
+  if (!takeUp && existsSync(recordPath) && !cli.flag('force')) {
     fail(`${recordPath} exists; a sync through it compares the remote against it, so it is replaced only with --force`);
   }
+  const before = takeUp ? readAdoptionRecord(JSON.parse(readFileSync(recordPath, 'utf8'))) : undefined;
 
   // Enumerated, not opened.
   const touches = (await listFileBasedRemotes()).filter((found) => found.productId === TOUCH_PRODUCT_ID);
   if (touches.length === 0) fail(TOUCH_NOT_FOUND);
   if (touches.length > 1) fail(`${touches.length} remotes of the Touch's product id are attached; this writes, so it refuses to guess`);
 
-  console.log('mode: adopt, the sync that changes nothing, through adoptTouch; the record goes to '
-    + `${recordPath}`);
+  console.log(takeUp
+    ? `mode: take up the adoption, through adoptTouch with takeUp: no sync, ${before?.readBackQueued === undefined ? 'no put queued' : `the put of ${before.readBackQueued.key} still queued`}; the record goes to ${recordPath}`
+    : 'mode: adopt, the sync that changes nothing and a read back of each document, through adoptTouch; the record goes to '
+      + `${recordPath}`);
   printPlan(record);
+  console.log('read back: after the sync, each of the six the sync did not have in hand: getconfighash 200 with the tags held; '
+    + 'the provisioning read, mode 0 or 1; the request list empty; the put, 204; the next request list handing it over; '
+    + 'the clearing answer; getconfighash again, the same tags');
   if (!commit) {
     console.log('\ndry run: nothing was opened. --commit needs the unit record, HARMONY_ENABLE_WRITES=1 and HARMONY_TOUCH_REQUESTS=1.');
     return;
@@ -375,18 +391,19 @@ async function adoptTheTouch(): Promise<void> {
     }
   };
 
-  const folder = newReadFolder(lab, 'touch-adopt');
+  const folder = newReadFolder(lab, takeUp ? 'touch-adopt-take-up' : 'touch-adopt');
   const result = await adoptTouch({
     open,
     folder,
     log: (text) => console.log(text),
     report: (line) => console.log(line),
+    ...(before === undefined ? {} : { takeUp: before }),
   });
   console.log(`\nkept in ${folder}`);
 
   if (result.record === undefined) {
-    console.error(`no record: ${result.reason ?? `the sync ended ${result.outcome.ending}`}`);
-    if (result.outcome.ending === 'refused' && result.outcome.acted) {
+    console.error(`no record: ${result.reason ?? `the sync ended ${result.outcome?.ending}`}`);
+    if (result.outcome?.ending === 'refused' && result.outcome.acted) {
       console.error(`recovery: ${RECOVERY}`);
       console.error('do not unplug the remote before that read has answered');
     }
@@ -394,10 +411,22 @@ async function adoptTheTouch(): Promise<void> {
   }
 
   mkdirSync(join(lab, 'adopted'), { recursive: true });
+  if (existsSync(recordPath)) copyFileSync(recordPath, `${recordPath}.${new Date().toISOString().replace(/[:.]/g, '')}.before`);
   writeFileSync(recordPath, `${JSON.stringify(result.record, null, 2)}\n`);
   const kept: AdoptionRecord = result.record;
   console.log(`${kept.model}, firmware ${kept.firmware}, unit ${kept.unit.slice(0, 8)}...`);
   console.log(`backup of ${kept.backup.kind} kept in ${recordPath}`);
+
+  // What the record holds a body of, by name and size only: the documents carry the account's values.
+  const sizes = documentsOf(kept.backup).map((d) => `${d.key} ${d.resource === undefined ? 'no body' : `${JSON.stringify(d.resource).length} characters`}`);
+  console.log(`documents: ${sizes.join(', ')}`);
+  if (result.unread !== undefined) {
+    console.error(`NOT BACKED UP: ${result.unread.join(', ')}: ${result.reason ?? ''}`);
+    if (kept.readBackQueued !== undefined) {
+      console.error(`the put of ${kept.readBackQueued.key} is still queued on the remote; take it up with --adopt --take-up --commit before any sync`);
+    }
+    process.exit(1);
+  }
 }
 
 async function main(): Promise<void> {

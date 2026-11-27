@@ -1,10 +1,13 @@
 /**
- * **A user's own Harmony Touch, adopted by a sync that changes nothing and synced through its record**, decision 47,
- * against the pretend Touch of `adopt-touch-run.ts`, which keeps what it holds from one step to the next.
+ * **A user's own Harmony Touch, adopted by a sync that changes nothing and a read back of each document, and synced
+ * through its record**, decisions 47 and 51, against the pretend Touch of `adopt-touch-run.ts`, which keeps what it
+ * holds from one step to the next, its store and queue the test kit's pretend engine.
  *
  * What is held here, each with its control: an adoption answers every document the remote asks for 304 against its own
- * tag and writes its hand over back unchanged under a tag of ours, so the record is the six documents by address and
- * tag, with a body only for what was handed up; an adoption refuses a remote that is not a Touch, a build nobody read
+ * tag and writes its hand over back unchanged under a tag of ours, then reads back each document it did not have in
+ * hand, so the record is the six documents by address and tag, each with its body, and the remote holds the tags it
+ * held; a read back that stops after its put leaves a record saying which document is still queued, which a sync
+ * refuses and a take up completes; an adoption refuses a remote that is not a Touch, a build nobody read
  * and a serial that tells no unit apart, before anything acts, and nothing without the request switches; a sync
  * through the record delivers the set and returns a record of what the remote now holds, which the next sync goes
  * through; the remote has to be the record's unit, by its serial, and still hold what the record says, by the tags it
@@ -16,7 +19,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { recipe } from '@freeharmony-sdk/config/node';
+import { readFileSync } from 'node:fs';
+
+import { buildFromRecipe, recipe } from '@freeharmony-sdk/config/node';
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import { unitIdentityFromSerial, unitIdentityText } from '@freeharmony-sdk/usb';
 
@@ -24,7 +29,7 @@ import { readAdoptionRecord, type AdoptionRecord } from '../../src/adopt.ts';
 import { documentsOf } from '../../src/adoption.ts';
 import { syncDocument } from '../../src/write.ts';
 import { SERIAL } from '../touch/touch-sync-run.ts';
-import { ADDRESSES } from './sync-attached-touch-run.ts';
+import { ACCOUNT, ADDRESSES } from './sync-attached-touch-run.ts';
 import { FIRST_TAGS, childEnvironment, runChain, runChainsCommitted, type StepRun } from './adopt-touch-run.ts';
 import { TOUCH_FLAGS } from './no-hardware.ts';
 
@@ -57,6 +62,7 @@ const chains = runChainsCommitted([
   [{ action: 'adopt' }, { action: 'sync', retagged: 'ActivityList' }],
   [{ action: 'adopt' }, { action: 'sync', handsUp: 'Settings' }],
   // 8: records refused before anything is opened, and a dry run through the record.
+  // (chain 9 below: a read back that stops after its put, a sync refused, the take up, and a sync after it.)
   [
     { action: 'adopt' },
     { action: 'sync', record: 'firmware-not-read' },
@@ -65,7 +71,23 @@ const chains = runChainsCommitted([
     { action: 'sync', keeper: 'adopted' },
     { action: 'sync', commit: false },
   ],
+  // 9: the read back of DeviceList stops after its put; a sync through that record; the take up; a sync after it.
+  [{ action: 'adopt', readBackStops: 'DeviceList' }, { action: 'sync' }, { action: 'take-up' }, { action: 'sync' }],
+  // 10: a take up of a record a sync has written through since.
+  [{ action: 'adopt' }, { action: 'sync' }, { action: 'take-up' }],
 ]);
+
+/** What a read back asks of the remote, in order: the hash, the provisioning, the queue, the put, the list, the clearing answer and its announcement, and the hash. */
+const ONE_READ_BACK = ['confighash', 'provisioning', 'request-list', 'put', 'request-list', 'announcement', 'response', 'confighash'];
+
+/** The reference recipe's documents, which the pretend Touch holds as the bodies of the six. */
+const REFERENCE = (() => {
+  const built = buildFromRecipe(
+    recipe.open(JSON.parse(readFileSync(new URL('../../../config/test/references/touch-test.json', import.meta.url), 'utf8'))),
+    { builtAt: '2026-11-14T10:00:00', account: ACCOUNT as never },
+  );
+  return built.kind === 'documents' ? (built.documents as Readonly<Record<string, unknown>>) : {};
+})();
 
 test('a child that adopts a Touch gets the two request flags and no other switch, and refuses the cable', () => {
   const child = childEnvironment();
@@ -74,7 +96,7 @@ test('a child that adopts a Touch gets the two request flags and no other switch
   assert.equal(child.asked, 1);
 });
 
-test('a Touch is adopted by a sync that changes nothing: every document answered 304 against its own tag, and the record holds the six by address and tag', () => {
+test('a Touch is adopted by a sync that changes nothing and a read back of each document: the record holds the six by address, tag and body, and the remote its tags', () => {
   const [adopt] = chains[0]!;
   assert.equal(adopt!.touch?.ending, 'finished');
   assert.ok(acted(adopt!));
@@ -90,12 +112,17 @@ test('a Touch is adopted by a sync that changes nothing: every document answered
   );
   assert.equal(record.unit, unitIdentityText(unitIdentityFromSerial(SERIAL)));
   assert.equal(record.backup.kind, 'documents');
-  // Each of the six by its address and tag, and no body: nothing crossed the cable to give one.
+  // Each of the six by its address and tag, and its body as the remote stores it, read back after the sync.
   const documents = documentsOf(record.backup);
   assert.deepEqual(documents.map((d) => d.key).sort(), [...SIX].sort());
   for (const d of documents) {
-    assert.deepEqual([d.uri, d.etag, d.resource], [ADDRESSES[d.key], FIRST_TAGS[d.key], undefined], d.key);
+    assert.deepEqual([d.uri, d.etag, d.resource], [ADDRESSES[d.key], FIRST_TAGS[d.key], REFERENCE[d.key]], d.key);
   }
+  assert.deepEqual([adopt!.unread, adopt!.reason, record.readBackQueued], [undefined, undefined, undefined]);
+  // One read back a document, in the order a sync asks for them, each put naming its address; nothing left queued.
+  assert.deepEqual(adopt!.readBack.puts, SIX.map((d) => ADDRESSES[d]));
+  assert.deepEqual(adopt!.readBack.asked, SIX.flatMap(() => ONE_READ_BACK));
+  assert.deepEqual(adopt!.queued, []);
   // Stored as JSON and read back, it is itself.
   assert.deepEqual(readAdoptionRecord(JSON.parse(JSON.stringify(record))), record);
 });
@@ -109,8 +136,52 @@ test('a document changed on the remote\'s screens is handed up, written back und
   const settings = documents.find((d) => d.key === 'Settings')!;
   assert.equal(settings.etag, adopt!.tags['Settings']);
   assert.notEqual(settings.resource, undefined);
-  // The control: the documents it did not hand up have no body.
-  assert.deepEqual(documents.filter((d) => d.resource !== undefined).map((d) => d.key), ['Settings']);
+  // The others were read back, and the one handed up was not: its body crossed the cable in the hand over.
+  assert.ok(documents.every((d) => d.resource !== undefined));
+  assert.deepEqual(adopt!.readBack.puts, SIX.filter((d) => d !== 'Settings').map((d) => ADDRESSES[d]));
+});
+
+test('a read back that stops after its put leaves a record saying which document is queued; a sync through it is refused, and the take up completes it', () => {
+  const [adopt, refused, takeUp, after] = chains[9]!;
+
+  // The adoption: the activity list read back, the device list's put queued, the rest not reached.
+  assert.equal(adopt!.touch?.ending, 'finished');
+  const record = adopt!.record!;
+  assert.deepEqual(record.readBackQueued, { key: 'DeviceList', uri: ADDRESSES['DeviceList'] });
+  assert.deepEqual(adopt!.unread, SIX.filter((d) => d !== 'ActivityList'));
+  assert.match(adopt!.reason ?? '', /read back of DeviceList stopped after its put/);
+  assert.deepEqual(adopt!.queued, [ADDRESSES['DeviceList']]);
+  assert.deepEqual(documentsOf(record.backup).filter((d) => d.resource !== undefined).map((d) => d.key), ['ActivityList']);
+  // Stored as JSON and read back, the queued read back is still said.
+  assert.deepEqual(readAdoptionRecord(JSON.parse(JSON.stringify(record))), record);
+
+  // A sync through it is refused before anything is opened, and the put stays queued.
+  assert.deepEqual([refused!.sync?.result, refused!.sync?.remote, refused!.opened], ['refused', 'as-before', 0]);
+  assert.match(refused!.sync?.message ?? '', /read back of DeviceList stopped after its put.*adoptTouch with takeUp/);
+  assert.deepEqual(refused!.queued, [ADDRESSES['DeviceList']]);
+
+  // The take up: no sync, the queued put handed over without a put of its own, then the four not reached.
+  assert.equal(takeUp!.touch, undefined);
+  assert.equal(acted(takeUp!), false);
+  assert.deepEqual(takeUp!.readBack.puts, ['MapList', 'Context', 'Settings', 'ProtocolList'].map((d) => ADDRESSES[d]));
+  const resumed = ['confighash', 'provisioning', 'request-list', 'announcement', 'response', 'confighash'];
+  assert.deepEqual(takeUp!.readBack.asked, [...resumed, ...[1, 2, 3, 4].flatMap(() => ONE_READ_BACK)]);
+  const completed = takeUp!.record!;
+  assert.deepEqual([completed.readBackQueued, takeUp!.unread, takeUp!.queued], [undefined, undefined, []]);
+  for (const d of documentsOf(completed.backup)) {
+    assert.deepEqual([d.etag, d.resource], [FIRST_TAGS[d.key], REFERENCE[d.key]], d.key);
+  }
+  assert.deepEqual(takeUp!.tags, FIRST_TAGS);
+
+  // The control: a sync through the completed record is not refused.
+  assert.equal(after!.sync?.result, 'written');
+});
+
+test('a take up of a record a sync has written through since is refused before anything is opened', () => {
+  const [, synced, takeUp] = chains[10]!;
+  assert.equal(synced!.sync?.result, 'written');
+  assert.deepEqual([takeUp!.error?.name, takeUp!.error?.reason, takeUp!.opened], ['AdoptionError', 'record-damaged', 0]);
+  assert.match(takeUp!.error?.message ?? '', /a sync has written through this record since/);
 });
 
 test('an adoption refuses before anything acts: a remote that is not a Touch, a build nobody read, a serial that tells no unit apart', () => {

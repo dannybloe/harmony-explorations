@@ -1606,17 +1606,26 @@ export function adoptedRemote(
 ```
 <!-- /example -->
 
-**A Harmony Touch is adopted by a sync that changes nothing.** Its documents cannot be read off it over the cable,
-so there is nothing to read twice: `adoptTouch`, on `@freeharmony-sdk/remote/write` since it is a write, runs the sync
-a Touch is given when nothing is to change. Whatever was changed on the remote's own screens it hands up, and is
-given back unchanged under a tag of ours; every document it then asks for is answered as unchanged, against the tag
-it holds it under. It needs the Touch's switches, `HARMONY_ENABLE_WRITES=1` and `HARMONY_TOUCH_REQUESTS=1`, refuses
-a remote that is not a Touch, a build whose requests nobody has read and a serial that tells no unit apart before
-anything acts, and gives a record of the same shape as any other: the unit is the Touch's serial, as a digest, and
-the backup is of kind `documents`, each of the six configuration documents by its address and the tag the remote
-holds it under, with a body only for a document it handed up. **That is all the record can hold**: a document the
-remote did not hand up never crossed the cable, so a record of a Touch is a statement of what it holds and not a
-copy of it, and putting back a document it holds no body of is not possible.
+**A Harmony Touch is adopted by a sync that changes nothing, and then each document is read back.** No read hands
+its documents back over the cable, so there is nothing to read twice: `adoptTouch`, on `@freeharmony-sdk/remote/write`
+since it is a write, runs the sync a Touch is given when nothing is to change. Whatever was changed on the remote's
+own screens it hands up, and is given back unchanged under a tag of ours; every document it then asks for is answered
+as unchanged, against the tag it holds it under. Then each document that sync did not have in hand is read back on
+the same session: a request that names its address with the tag the remote holds, after which the remote hands the
+document over as it stores it and the request is cleared. That gives the document its own tag again and reloads the
+remote's engine, so it is a write too. It needs the Touch's switches, `HARMONY_ENABLE_WRITES=1` and
+`HARMONY_TOUCH_REQUESTS=1`, refuses a remote that is not a Touch, a build whose requests nobody has read and a serial
+that tells no unit apart before anything acts, and gives a record of the same shape as any other: the unit is the
+Touch's serial, as a digest, and the backup is of kind `documents`, each of the six configuration documents by its
+address, the tag the remote holds it under and its body, so any of them can be put back. **What it does not hold**:
+the remote's favourites documents and its pictures, which no request hands back with a tag known to ask by.
+
+**A read back that does not finish** still gives the record, since the sync has run and the record is what says what
+the remote holds; `unread` names the documents it holds no body of, and `reason` says why. Where a read stopped
+after its request was taken, that request stays queued on the remote, across a restart too, and the record says so,
+`readBackQueued`: a sync through it is refused, since the remote would hand the queued request up as a change made on
+it, and the adoption is taken up with `adoptTouch({ open, folder, takeUp: record })`, which runs no sync, reads that
+document back and every other the record holds no body of, and returns the record completed.
 
 A sync is handed that record as `keeper: { kind: 'adopted-document', record, folder, keep }`, and on top of the
 checks of any sync of a Touch it refuses unless the Touch on the cable is the record's unit, by its serial, before
@@ -1641,9 +1650,10 @@ sync that stopped part way is finished by any later sync, at any moment, and a s
 
 <!-- example:packages/remote/examples/adopt-touch.ts -->
 ```ts
-// Adopting a Harmony Touch: its documents cannot be read off it, so it is
-// adopted by a sync that changes nothing, and the record that sync gives is
-// what a later sync goes through. A module and not a program, since running it
+// Adopting a Harmony Touch: no read hands its documents back, so it is
+// adopted by a sync that changes nothing and then each document is read back
+// by a put on the request rail, and the record that gives is what a later
+// sync goes through. A module and not a program, since running it
 // would act on a remote: the examples' test calls both functions without the
 // switches and with no remote, and the adoption is refused before it opens one.
 import {
@@ -1671,8 +1681,9 @@ function openTheTouch(): Promise<Transport> {
 
 /**
  * Adopt the Touch on the cable. **This is a write**: the remote hands up what
- * was changed on its own screens and is given it back unchanged, and every
- * other document is answered as unchanged, so it needs the Touch's switches,
+ * was changed on its own screens and is given it back unchanged, every other
+ * document is answered as unchanged and then read back, which gives it its own
+ * tag again and reloads its engine, so it needs the Touch's switches,
  * `HARMONY_ENABLE_WRITES=1` and `HARMONY_TOUCH_REQUESTS=1`, and refuses
  * without them before anything is opened. `folder` is new or empty: the sync
  * keeps every request and answer in it.
@@ -1686,16 +1697,24 @@ export async function adoptTheTouch(
 
   if (adopted.record === undefined) {
 
-    const ending = `the adoption sync ended ${adopted.outcome.ending}, `
-      + (adopted.outcome.reason ?? 'no reason given');
+    const ending = `the adoption sync ended ${adopted.outcome?.ending}, `
+      + (adopted.outcome?.reason ?? 'no reason given');
 
     throw new Error(adopted.reason ?? ending);
   }
 
   const record = adopted.record;
 
-  // Plain data, as any record: the documents by address and tag, and the
-  // body of each the remote handed up, with a SHA-256 over them.
+  // A record whose read back did not finish is kept all the same, since it
+  // says what the remote holds; `unread` names the documents it holds no body
+  // of, and where a put is still queued the record says so, and the adoption
+  // is taken up with `takeUp` before any sync through it.
+  if (adopted.unread !== undefined) {
+    console.warn(`not backed up: ${adopted.unread.join(', ')}: ${adopted.reason}`);
+  }
+
+  // Plain data, as any record: the documents by address and tag with the
+  // body of each, and a SHA-256 over them.
   return JSON.stringify(record);
 
 }

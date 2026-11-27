@@ -629,7 +629,7 @@ Not there yet: 37. Not known to be possible: 6.
 
 * **R1** Read the configuration off the remote, whole and checked. *Each of the six stored documents was read back off the bench unit, one request a document, and came back as delivered, docs/test-notes/harmony-touch.md; readHeld does not give a Touch's documents yet, and a favourites document and a picture are not read back.*
 * **R5** Write a configuration to the remote, verified by reading it back, and the remote runs it. *answerTouchSync delivers and the remote commits and runs it, but no library step verifies afterwards; the hash check is a script's.*
-* **R6** Write the user's own remote: take a remote never seen, record its identity and a full backup, and from then on write to that unit only. *A Touch never seen is adopted by a sync that changes nothing and synced through that record only, refused where it reports another tag or hands up a change, on a stand in and twice on the bench unit, docs/test-notes/harmony-touch.md; the record is no full backup, since it holds no copy of a document the remote did not hand up: the six can be read back one at a time, shown on the bench unit, and the adoption does not read them yet.*
+* **R6** Write the user's own remote: take a remote never seen, record its identity and a full backup, and from then on write to that unit only. *A Touch never seen is adopted by a sync that changes nothing and a read back of each of the six into its record, and synced through that record only, refused where it reports another tag or hands up a change; the adoption by a sync ran twice on the bench unit and the read back of the six once, docs/test-notes/harmony-touch.md, but the adoption with its read back has run on a stand in only, and the record holds no favourites document and no picture.*
 * **R7** Refuse a configuration that does not fit the model or would be mishandled, and say what is over. *The gate refuses sets the remote would mishandle and names each, but nothing refuses more than the 15 devices Logitech states.*
 * **R8** Detect changes made on the remote since the app last wrote it, the help's own delay fixes among them, and keep or discard them. *The hand over keeps what the remote hands up and stops on a clash, but offers no keep or discard choice.*
 
@@ -679,7 +679,7 @@ Not there yet: 37. Not known to be possible: 6.
 
 ### Backup and restore
 
-* **R58** Back up a remote whole and keep it on the computer. *The six stored documents were read back off the bench unit one at a time; no backup is made of them yet, and favourites documents and pictures come back by no route run.*
+* **R58** Back up a remote whole and keep it on the computer. *The six stored documents were read back off the bench unit one at a time, and the adoption reads them into its record as a backup, run on a stand in only; favourites documents and pictures come back by no route run.*
 
 ### Status and identity
 

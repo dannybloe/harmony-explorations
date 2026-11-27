@@ -16,6 +16,13 @@
  * the next hand over, or a document given another tag, as a sync from Logitech's software leaves it. Each step makes a
  * new `FakeTouchRemote` over that state, so a step can also give it another serial or identity file.
  *
+ * **What an adoption reads back after its sync is the pretend engine's**, `PretendTouchEngine` of the test kit, the
+ * engine's store and queue as the production build is read to keep them: one per chain, holding the six under the tags
+ * the pretend Touch holds and the reference recipe's documents as their bodies, given what each sync commits, so a put
+ * still queued at the end of one step is there in the next. Every line a step sends once its sync has finished, and
+ * every line of a take up, goes to it; and `getconfighash` and the put whenever they come. A step can make the request
+ * list after the put of one document fail, as a read that stopped there would.
+ *
  * **Nothing here touches a device**: the remote is `FakeTouchRemote` behind the guard `openFileBasedRemote` returns,
  * handed in through `open`, with a made up serial; the tags it starts with are invented in the shape of Logitech's,
  * and the account is John Doe's, invented, as the other Touch runners use.
@@ -33,7 +40,7 @@ import { buildFromRecipe, recipe, type Recipe } from '@freeharmony-sdk/config/no
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import { type FoundRemote } from '@freeharmony-sdk/usb';
 import { guardFileProtocol } from '@freeharmony-sdk/usb/internal';
-import { FakeTouchRemote } from '@freeharmony-sdk/testkit/fake-touch-remote';
+import { FakeTouchRemote, PretendTouchEngine } from '@freeharmony-sdk/testkit/fake-touch-remote';
 
 import { AdoptionError, type AdoptionRecord } from '../../src/adopt.ts';
 import { HAND_OVER, PROVISIONING, READ_LIST, SYNC, WRITE_ANSWERS, type RemoteRequest } from '../../src/touchsync.ts';
@@ -58,9 +65,13 @@ export const FIRST_TAGS: Readonly<Record<string, string>> = {
 /** A tag that no step ever answers with, for a document changed by another computer. */
 const ANOTHER_TAG = 'changed-elsewhere';
 
-/** One step of a chain: an adoption, or a sync through the record the chain holds. */
+/** One step of a chain: an adoption, a take up of the chain's last record, or a sync through it. */
 export interface Step {
-  readonly action: 'adopt' | 'sync';
+  readonly action: 'adopt' | 'take-up' | 'sync';
+  /** The document whose read back stops after its put: the request list that would hand it over fails. */
+  readonly readBackStops?: string;
+  /** A sync's build takes the account from the record rather than being handed one. */
+  readonly accountFromRecord?: boolean;
   /** A sync's commit; true when absent. */
   readonly commit?: boolean;
   /** Before this step, the person changes the Settings on the remote's screens, so the hand over hands them up. */
@@ -75,7 +86,7 @@ export interface Step {
   /** The document a sync delivers: the Touch's reference recipe, or the same with its third activity switched off. */
   readonly document?: 'touch' | 'switched-off';
   /** Which record a sync goes through: the chain's last, the default; its first; or the last, changed as named. */
-  readonly record?: 'last' | 'first' | 'firmware-not-read' | 'damaged' | 'without-settings';
+  readonly record?: 'last' | 'first' | 'firmware-not-read' | 'damaged' | 'without-settings' | 'without-bodies';
   /** The keeper the record is handed in: the Touch's own, the default, or the keeper of a write into flash. */
   readonly keeper?: 'adopted-document' | 'adopted';
 }
@@ -87,14 +98,20 @@ export interface StepRun {
   readonly sync?: SyncOutcome;
   /** The record an adoption made, or the one the sync's outcome carries. */
   readonly record?: AdoptionRecord;
-  /** Why an adoption that finished made no record. */
+  /** Why an adoption that finished made no record, or why its record holds no body of `unread`. */
   readonly reason?: string;
+  /** The documents an adoption's record holds no body of. */
+  readonly unread?: readonly string[];
   /** What the step threw: the error's name, its reason where it has one, and its words. */
   readonly error?: { readonly name: string; readonly reason?: string; readonly message: string };
   /** Every line written into `/sys/hlapi` but the announcements, by its request's name. */
   readonly written: string[];
-  /** Every answer written, in order, by address, status and tag. */
+  /** Every answer a sync wrote, in order, by address, status and tag. */
   readonly answers: { readonly uri: string; readonly statusCode: string; readonly etag?: string }[];
+  /** What the engine was asked after the sync, by kind, and the addresses each put named, in order. */
+  readonly readBack: { readonly asked: string[]; readonly puts: string[] };
+  /** The addresses a put is still queued for once the step is over. */
+  readonly queued: string[];
   /** How often the remote was opened. */
   readonly opened: number;
   /** The tags the pretend Touch holds once the step is over, by document. */
@@ -142,6 +159,19 @@ function recordFor(step: Step, records: readonly AdoptionRecord[]): AdoptionReco
   if (step.record === 'firmware-not-read') return { ...last, firmware: '4.15.329' };
   if (step.record === 'damaged') return { ...last, backup: { ...last.backup, sha256: '0'.repeat(64) } };
 
+  if (step.record === 'without-bodies') {
+    // The record as an adoption before the read back made it: each document by address and tag, and no body.
+    const content = last.backup;
+    if (content.kind !== 'documents') return last;
+    const documents = (JSON.parse(Buffer.from(content.base64, 'base64').toString('utf8')) as { key: string; uri: string; etag?: string }[])
+      .map((d) => ({ key: d.key, uri: d.uri, ...(d.etag === undefined ? {} : { etag: d.etag }) }));
+    const bytes = Buffer.from(JSON.stringify(documents), 'utf8');
+    return {
+      ...last,
+      backup: { kind: 'documents', base64: bytes.toString('base64'), sha256: createHash('sha256').update(bytes).digest('hex') },
+    };
+  }
+
   if (step.record === 'without-settings') {
     // The record with its Settings left out of the documents, stated again with a digest that matches, so only the
     // missing address can refuse it.
@@ -181,6 +211,14 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
     ...pictures.map((p) => [p, undefined] as const),
   ]);
 
+  // The engine a read back reaches, holding the six under the tags held and the reference recipe's documents.
+  const built = buildFromRecipe(documentOf('touch'), { builtAt: '2026-11-14T10:00:00', account: ACCOUNT as never });
+  const bodies: Readonly<Record<string, unknown>> = built.kind === 'documents' ? built.documents : {};
+  const engine = new PretendTouchEngine({
+    stored: Object.fromEntries(harmonyTouch.CONFIGURATION_DOCUMENTS.map((d) => [d, { etag: FIRST_TAGS[d]!, document: bodies[d] }])),
+  });
+  const engineName = (uri: string): string => engine.nameOf(uri);
+
   const records: AdoptionRecord[] = [];
   const runs: StepRun[] = [];
   let serial = SERIAL;
@@ -206,11 +244,36 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
       return tag === undefined ? { verb: 'GET', uri } : { verb: 'GET', uri, etag: tag };
     };
     // What a write of answers states, committed when the run reaches the finish.
-    let pending: { uri: string; etag?: string }[] = [];
+    let pending: { uri: string; etag?: string; resource?: unknown }[] = [];
+    // Once the sync has finished, and through a whole take up, what is sent is the read back's.
+    let readingBack = step.action === 'take-up';
+    const askedBefore = engine.asked.length;
+    const puts: string[] = [];
+    let lastPut: string | undefined;
+    let stopped = false;
+    const toEngine = (line: string): string => {
+      if (line.startsWith('vnd.logitech.proxy/vnd.logitech.resource?put&')) {
+        const requests = PretendTouchEngine.params(line).get('requests') ?? '';
+        lastPut = (JSON.parse(requests) as { requests: { uri: string }[] }).requests[0]?.uri;
+        puts.push(lastPut ?? '');
+      }
+      if (line.startsWith(READ_LIST) && !stopped && lastPut !== undefined && engineName(lastPut) === step.readBackStops) {
+        stopped = true;
+        return 'Response,{"errorMessage":"Server error","mime":"vnd.logitech.proxy/vnd.logitech.request?read","result":null,"errorCode":"500"}';
+      }
+      const answer = engine.answer(line);
+      // A put gives the document's index entry the tag it carries, which is the one held.
+      for (const d of harmonyTouch.CONFIGURATION_DOCUMENTS) held.set(ADDRESSES[d]!, engine.stored.get(d)?.etag);
+      return answer;
+    };
 
     const remote = new FakeTouchRemote({
       sysinfo: sysinfoOf(serial, skin, firmware),
       answer: (line: string): string => {
+        if (readingBack || line.startsWith('vnd.logitech.harmony/vnd.logitech.harmony.engine?getconfighash')
+          || line.startsWith('vnd.logitech.proxy/vnd.logitech.resource?put&')) {
+          return toEngine(line);
+        }
         if (line.startsWith('Content-Length: ')) return GATHERING;
         if (line === PROVISIONING) return OK(PROVISIONING, { accountId: '1', activeRemoteId: 2, mode: 0, se: true });
         if (line === HAND_OVER) return OK(HAND_OVER);
@@ -228,13 +291,23 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
           return syncLists.shift() ?? listAnswer([]);
         }
         if (line.startsWith(WRITE_ANSWERS)) {
-          const responses = (JSON.parse(decodeURIComponent(line.split('&responses=')[1]!)) as { responses: { uri: string; statusCode?: string; etag?: string }[] }).responses;
+          const responses = (JSON.parse(decodeURIComponent(line.split('&responses=')[1]!)) as { responses: { uri: string; statusCode?: string; etag?: string; resource?: unknown }[] }).responses;
           for (const a of responses) {
             if (a.uri === 'proxy://Finished') {
-              for (const p of pending) held.set(p.uri, p.etag);
+              for (const p of pending) {
+                held.set(p.uri, p.etag);
+                // The engine holds what was committed, under the tag answered, for a read back after the sync.
+                const name = engineName(p.uri);
+                if ((harmonyTouch.CONFIGURATION_DOCUMENTS as readonly string[]).includes(name)) {
+                  const was = engine.stored.get(name);
+                  engine.stored.set(name, { ...(p.etag === undefined ? {} : { etag: p.etag }), document: p.resource ?? was?.document });
+                }
+              }
               pending = [];
+              // The sync's own finish, not the hand over's, ends what the sync sends.
+              if (started) readingBack = true;
             } else if (a.statusCode === '200' && held.has(a.uri)) {
-              pending.push({ uri: a.uri, ...(a.etag === undefined ? {} : { etag: a.etag }) });
+              pending.push({ uri: a.uri, ...(a.etag === undefined ? {} : { etag: a.etag }), ...(a.resource === undefined ? {} : { resource: a.resource }) });
             }
           }
           return OK(WRITE_ANSWERS);
@@ -253,12 +326,19 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
 
     try {
 
-      if (step.action === 'adopt') {
-        const adopted = await adoptTouch({ open, folder: join(base, 'run'), pollMs: 0, maxEmptyLists: 5 });
+      if (step.action === 'adopt' || step.action === 'take-up') {
+        const adopted = await adoptTouch({
+          open,
+          folder: join(base, 'run'),
+          pollMs: 0,
+          maxEmptyLists: 5,
+          ...(step.action === 'take-up' ? { takeUp: records[records.length - 1]! } : {}),
+        });
         Object.assign(run, {
-          touch: adopted.outcome,
+          ...(adopted.outcome === undefined ? {} : { touch: adopted.outcome }),
           ...(adopted.record === undefined ? {} : { record: adopted.record }),
           ...(adopted.reason === undefined ? {} : { reason: adopted.reason }),
+          ...(adopted.unread === undefined ? {} : { unread: adopted.unread }),
         });
         if (adopted.record !== undefined) records.push(adopted.record);
       } else {
@@ -272,7 +352,9 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
         const outcome = await syncDocument({
           document: documentOf(step.document),
           remote: { kind: 'attached', found, keeper },
-          sources: { builtAt: '2026-11-14T10:00:00', account: ACCOUNT as never },
+          sources: step.accountFromRecord === true
+            ? { builtAt: '2026-11-14T10:00:00' }
+            : { builtAt: '2026-11-14T10:00:00', account: ACCOUNT as never },
           commit: step.commit ?? true,
           onEvent: () => undefined,
           journal: () => undefined,
@@ -288,11 +370,15 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
     }
 
     const written = remote.lines.filter((line) => !line.startsWith('Content-Length: ')).map((line) => line.split('&')[0]!);
-    const answers = remote.lines.filter((line) => line.startsWith(WRITE_ANSWERS))
+    // The sync's answers: every write of answers but the read back's clearing answers, each naming an address it put.
+    const clearing = (line: string): boolean => puts.some((uri) => line.includes(encodeURIComponent(JSON.stringify({ responses: [{ uri, statusCode: '200' }] }))));
+    const answers = remote.lines.filter((line) => line.startsWith(WRITE_ANSWERS) && !clearing(line))
       .flatMap((line) => (JSON.parse(decodeURIComponent(line.split('&responses=')[1]!)) as { responses: StepRun['answers'] }).responses)
       .map((a) => ({ uri: a.uri, statusCode: a.statusCode, ...(a.etag === undefined ? {} : { etag: a.etag }) }));
     const tags = Object.fromEntries(harmonyTouch.CONFIGURATION_DOCUMENTS.map((d) => [d, held.get(ADDRESSES[d]!)]));
-    runs.push({ ...run, written, answers, opened, tags });
+    const readBack = { asked: engine.asked.slice(askedBefore), puts };
+    const queued = engine.queue.map((q) => q.uri);
+    runs.push({ ...run, written, answers, readBack, queued, opened, tags });
 
   }
 

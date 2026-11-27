@@ -23,8 +23,10 @@ async function adoptTouch(run: TouchAdoption): Promise<TouchAdoptionResult>
 identity file read, through the read only route, before anything acts; the model held to the Touch by its skin
 and architecture, its firmware build to one whose request names are read, and its serial to one that tells it
 apart; its power source read; a session over the unit just read, which reads the identity file again and refuses
-any other; and the sync that changes nothing, `syncTouch` with `unchanged`. Resolves with the sync's outcome and,
-where it finished, the record. The transport is closed whatever happens.
+any other; the sync that changes nothing, `syncTouch` with `unchanged`; and, where it finished, each document it
+did not have in hand read back. Resolves with the sync's outcome and, where it finished, the record. With `takeUp`,
+the session is over the record's unit, no sync is run and the read back is taken up. The transport is closed
+whatever happens.
 
 Throws before anything that acts was sent: [`RailError`](usb.md#railerror) for the switches, the session's checks or a power read
 refused; [`AdoptionError`](remote-adopt.md#adoptionerror) with `model-not-built` for a remote that is not a Harmony Touch, `build-not-read` for a
@@ -43,28 +45,39 @@ interface TouchAdoption extends Pick<
   open(): Promise<Transport>;
   /** The session's own lines, one per request and the identity read, which do not start with `sync:`. */
   readonly log?: (line: string) => void;
+  /**
+   * **Take up an adoption whose read back did not finish**: the record it returned. No sync is run: the Touch has to
+   * be the record's unit, and each document the record holds no body of is read back, the one whose put is still
+   * queued first, `AdoptionRecord.readBackQueued`, taken up without a put of its own. Refused before anything acts
+   * for a record that is not a Harmony Touch's, and for one a sync has written through since.
+   */
+  readonly takeUp?: AdoptionRecord;
 }
 ```
 
 What [`adoptTouch`](#adopttouch) takes: how to open the Touch, the folder its sync is kept in, and the sync's own settings.
 
-Uses [`TouchSyncOptions`](remote-types.md#touchsyncoptions), [`Transport`](usb.md#transport).
+Uses [`TouchSyncOptions`](remote-types.md#touchsyncoptions), [`Transport`](usb.md#transport), [`AdoptionRecord`](remote-adopt.md#adoptionrecord).
 
 ### `TouchAdoptionResult`
 
 ```ts
 interface TouchAdoptionResult {
-  readonly outcome: TouchSyncOutcome;
+  /** The adoption's sync; absent for a take up, which runs none. */
+  readonly outcome?: TouchSyncOutcome;
   readonly record?: AdoptionRecord;
-  /** Why a sync that finished left no record. */
+  /** Why a sync that finished left no record, or why the record holds no body of the documents `unread` names. */
   readonly reason?: string;
+  /** The configuration documents the record holds no body of, where a read back did not finish; absent when none. */
+  readonly unread?: readonly string[];
 }
 ```
 
 How an adoption of a Touch ended: the sync's outcome, and the record where the sync finished and asked for every
 configuration document. A sync that did not finish leaves no record, and its outcome says what it left the remote
 in, as an answered sync's does; one that finished without asking for all six leaves none either, `reason` saying so,
-since a record without an address of each says nothing of where a later sync answers it.
+since a record without an address of each says nothing of where a later sync answers it. A record whose read back
+did not finish names the documents it holds no body of, `unread`, and `reason` says why.
 
 Uses [`TouchSyncOutcome`](#touchsyncoutcome), [`AdoptionRecord`](remote-adopt.md#adoptionrecord).
 
@@ -165,8 +178,7 @@ const TOUCH_SYNC_UNITS: readonly ['touch']
 
 **The Harmony Touches that may be synced, and no others**, each by the label of its record. [`answerTouchSync`](#answertouchsync) refuses
 any other label before it opens anything, so the list is the library's and not a caller's. A user's own Touch is
-not synced: the adoption record a user's own remote is written through needs a whole backup, and a Touch's
-configuration cannot be read off it, [`adoptFileBasedRemote`](remote-adopt.md#adoptfilebasedremote).
+not on it: it is synced through its adoption record instead, [`adoptTouch`](#adopttouch) and `answerAdoptedTouchSync`.
 
 ### `TouchSet`
 

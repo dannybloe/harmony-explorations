@@ -2558,6 +2558,14 @@ async function syncAttachedTouch(request: SyncRequest, remote: AttachedRemote): 
       return r.refused(judged.refusal);
     }
     r.record(judged.record);
+    // A read back the adoption left queued would be handed up by the sync's hand over as a change made on the remote,
+    // so the adoption is taken up first, `TouchAdoption.takeUp`.
+    const queued = judged.record.readBackQueued;
+    if (queued !== undefined) {
+      return r.refused(`the adoption record says the read back of ${queued.key} stopped after its put, which is still `
+        + 'queued on the remote, and a sync would hand it up as a change made on the remote: the adoption is taken up '
+        + 'first, adoptTouch with takeUp');
+    }
     // Documents, since the judgement refused a record holding anything else for this path, and read back already.
     adopted = { record: judged.record, documents: documentsOf(heldBy(judged.record)) };
   }

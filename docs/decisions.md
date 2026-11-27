@@ -1234,7 +1234,11 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    Touch was put back by. *Corrected on 19 November 2026*, when it was built: a Touch hands up only the documents
    changed on its own screens and every other document it asks for is answered unchanged, so its body never crosses
    the cable. The backup is each of the six documents by address and tag, with a body only for what was handed up,
-   and a document it holds no body of cannot be put back from it.
+   and a document it holds no body of cannot be put back from it. *Corrected again on 27 November 2026*, under
+   [decision 51](#d51): once the read back of one stored document was measured on a unit, the adoption reads each of
+   the six it did not have in hand back after that sync, so the backup holds a body of each; a read back that stops
+   after its put leaves the record saying which document is still queued, a sync through it refuses, and the adoption
+   is taken up.
 
    **A sync to a user's remote takes that record in place of a label of the library's list**, and every rail of a write
    stays as it is. On top of them the write refuses unless the unit on the cable is the record's unit, by the same

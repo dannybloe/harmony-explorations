@@ -130,7 +130,10 @@ and land the answer in the reference afterwards with its source.
   the record it returns in place of the old one, the old one beside it as `.before`. Both are writes behind the two
   flags, each a dry run without `--commit`; **run a commit with `run_in_background` and watch its output with a
   separate monitor**, since a monitor that is stopped takes the run with it. What the record holds is each of the six
-  documents by address and tag, with a body only for what the remote handed up, `docs/decisions.md` decision 47.
+  documents by address and tag, each with its body: what the remote handed up, and every other read back after the
+  sync by the read back route, `readBackOnSession` in `packages/remote/src/touchreadback.ts`, decisions 47 and 51. A
+  read back that stops after its put leaves the record saying so, `readBackQueued`, a sync through it refuses, and
+  `touch-sync.ts --adopt --take-up` takes it up.
 * **The only route onto it is `openFileBasedRemote`, read only, and it has been taken**: the two files on
   `INERT_PATHS` that a Touch answers are read, and the reference holds what they gave; and **one name of the
   Touch's own, its power source `/tde/powerstate`**, may be opened for reading on the Touch's product id alone,

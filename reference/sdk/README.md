@@ -57,6 +57,7 @@ since the packages name each other by version and no registry holds them. They n
 Nothing in these libraries changes a remote unless the process was started with the switches that allow it, so an
 application stays read only until it is deliberately given them. Which remotes may be written is the libraries' own
 list, or a user's own remote adopted first: a record of which unit it is and what it held, which a sync compares
-with the remote before it writes anything. A Harmony Touch is adopted by a sync that changes nothing, since its
-documents cannot be read off it, so its record says what it holds by tag rather than holding a copy of it. [The guide's last section](guide.md#writing-to-a-remote) says
+with the remote before it writes anything. A Harmony Touch is adopted by a sync that changes nothing, since no read
+hands its documents back, and then each of its six documents is read back by a request on the same session, so its
+record holds a copy of each, by tag and body. [The guide's last section](guide.md#writing-to-a-remote) says
 what that means for an application and what is still not possible.

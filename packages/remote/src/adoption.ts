@@ -23,10 +23,11 @@
  * only blocks the record holds a copy of, and the remote is never adopted again only because its configuration grew.
  * For the Harmony 300 and 350, the configuration file whole, its end marker put back, the form their write takes.
  *
- * **What is not adopted**: every other model, `ADOPTABLE_MODELS`. **The Harmony Touch** is the one the decision
- * names that is refused here, because its configuration cannot be read off it over the cable: its documents are
- * answered to it in a sync and nothing on the request channel's read tier hands them back, so no whole backup can be
- * taken of it. The Harmony 885 waits for a build from a document, as the decision says. Both say so in their own
+ * **What is not adopted here**: every other model, `ADOPTABLE_MODELS`. **The Harmony Touch** is the one the
+ * decision names that is refused here, because no read hands its configuration back: its documents are answered to it
+ * in a sync, and the one request that hands a stored document back is a put on the request rail, which rewrites the
+ * document's tag and reloads its engine, so it is a write and not a read. `adoptTouch` on the write subpath adopts it
+ * by a sync that changes nothing and then reads each document back that way. The Harmony 885 waits for a build from a document, as the decision says. Both say so in their own
  * words, `NOT_ADOPTED_BECAUSE`.
  *
  * @privateRemarks
@@ -79,8 +80,9 @@ interface Adoptable {
  * **The models a remote can be adopted of**, by the libraries' name, with how its configuration is read and the
  * architecture every remote of it states. `region` is a configuration read out of flash, `adoptRemote`; `file` is
  * the Harmony 300 and 350's configuration file, `adoptFileBasedRemote`; `documents` is the Harmony Touch's, whose
- * documents cannot be read off it, so it is adopted by a sync that changes nothing, `adoptTouch` on
- * `@freeharmony-sdk/remote/write`, since that sync is a write, and the architecture is the one its firmware reports.
+ * documents no read hands back, so it is adopted by a sync that changes nothing and a read back of each document,
+ * `adoptTouch` on `@freeharmony-sdk/remote/write`, since both are writes, and the architecture is the one its firmware
+ * reports.
  * Which of them a sync writes through the record is the write's own list, `ADOPTED_WRITE_MODELS` there, and
  * `adoptionAnswer` there says it of a found remote.
  */
@@ -100,13 +102,13 @@ type AdoptableModel = keyof typeof ADOPTABLE_MODELS;
 
 /**
  * **The models the decision names and that a read does not adopt, each in its own words**, for the person whose
- * remote it is. The Harmony Touch is adopted by a sync and not by a read, since its documents cannot be read off it;
+ * remote it is. The Harmony Touch is adopted by a sync and not by a read, since no read hands its documents back;
  * the Harmony 885 is named as waiting, so its words say what it waits for. Every other model gets the general words,
  * `notAdoptedBecause`.
  */
 const NOT_ADOPTED_BECAUSE: Readonly<Record<string, string>> = {
-  'Harmony Touch': 'a Harmony Touch\'s documents cannot be read off it over the cable, so it is adopted by a sync '
-    + 'that changes nothing, adoptTouch, and not by a read',
+  'Harmony Touch': 'no read hands a Harmony Touch\'s documents back over the cable, so it is adopted by a sync '
+    + 'that changes nothing and a read back of each document, adoptTouch, and not by a read',
   'Harmony 885': 'a Harmony 885 is not adopted yet: nothing builds its configuration from a document, so there is '
     + 'nothing to write it with',
 };
@@ -125,10 +127,11 @@ export const FILE_END_MARKER = new Uint8Array([0x50, 0x54, 0x59, 0x59]);
  * * `region`: the configuration region read out of flash, from `address`, the configuration's base, to the
  *   writable ceiling.
  * * `file`: a configuration file, `path`, whole, its end marker included.
- * * `documents`: a Harmony Touch's configuration documents as a sync saw them, `AdoptedDocument`, as JSON: each
- *   document's address and the tag the remote holds it under, and its body where the sync had it in hand. Only a
- *   document the remote handed up, or one a sync delivered, has a body: a Touch's documents cannot be read off it,
- *   so the tags are what says what it holds, and a put back of a document without a body is not possible.
+ * * `documents`: a Harmony Touch's configuration documents, `AdoptedDocument`, as JSON: each document's address and
+ *   the tag the remote holds it under, and its body. An adoption gives each of the six a body: what the remote
+ *   handed up in its sync, and every other read back off it after that sync, `adoptTouch`. A document whose read back
+ *   did not finish has none, and the tags are then what says what the remote holds of it; a put back of a document
+ *   without a body is not possible.
  */
 export type AdoptedContent =
   | {
@@ -211,6 +214,17 @@ export interface AdoptionRecord {
    * Decision 49.
    */
   readonly builtAt?: string;
+  /**
+   * **A Harmony Touch's read back that stopped after its put**, still queued on the remote: the document, by its key
+   * and address. The put stays queued, across a restart too, until a request list hands it over and an answer clears
+   * it, and a sync's hand over would hand it up as a change made on the remote; so a sync through the record refuses
+   * while this is here, and the adoption is taken up instead, `adoptTouch` with `takeUp`, which reads that document
+   * back with the put already queued and every other the record holds no body of, and returns the record without it.
+   *
+   * @privateRemarks
+   * Decision 51.
+   */
+  readonly readBackQueued?: { readonly key: string; readonly uri: string };
 }
 
 /**
@@ -226,8 +240,8 @@ export interface AdoptionRecord {
  * * `reads-differ`: the two reads of its configuration, or of its identity, were not identical, so neither is a
  *   backup.
  * * `not-the-model`: the remote states an architecture or a skin that is not the model's.
- * * `adopted-by-a-sync`: a Harmony Touch, which a read does not adopt, since its documents cannot be read off it;
- *   `adoptTouch` adopts it by a sync that changes nothing.
+ * * `adopted-by-a-sync`: a Harmony Touch, which a read does not adopt, since no read hands its documents back;
+ *   `adoptTouch` adopts it by a sync that changes nothing and a read back of each document.
  * * `record-damaged`: a stored record is not one this reads: another kind or version, a missing field, or bytes
  *   that do not match their digest.
  */
@@ -664,7 +678,7 @@ export async function adoptRemote(
  * **Reads only**, every path on the file protocol's list of paths that may be opened.
  *
  * Refuses with `AdoptionError`: a remote that states another architecture or a skin of neither model
- * (`model-not-built`), the Harmony Touch among them, whose configuration cannot be read off it; an identity of
+ * (`model-not-built`), the Harmony Touch among them, which no read adopts, `adoptTouch`; an identity of
  * filler (`identity-not-readable`); two reads that differ (`reads-differ`). A configuration file that is empty or is
  * not a whole configuration once its end marker is put back is a `ReadError`.
  */
@@ -909,6 +923,8 @@ export function readAdoptionRecord(value: unknown): AdoptionRecord {
     throw damaged('states the moment of an unfinished build that is no text');
   }
 
+  const readBackQueued = queuedReadBackOf(stored['readBackQueued'], backup);
+
   return {
     kind: ADOPTION_RECORD_KIND,
     version: ADOPTION_RECORD_VERSION,
@@ -920,6 +936,31 @@ export function readAdoptionRecord(value: unknown): AdoptionRecord {
     backup,
     ...(written === undefined ? {} : { written }),
     ...(builtAt === undefined ? {} : { builtAt }),
+    ...(readBackQueued === undefined ? {} : { readBackQueued }),
   };
+
+}
+
+/**
+ * A stored record's queued read back, checked: absent, or a key and an address that are one of the documents the
+ * record's backup holds, so a take up reads back a document the record names.
+ */
+function queuedReadBackOf(value: unknown, backup: AdoptedContent): AdoptionRecord['readBackQueued'] {
+
+  if (value === undefined) return undefined;
+
+  if (backup.kind !== 'documents') throw damaged('states a queued read back, which only a Harmony Touch\'s record has');
+
+  // A stored value is anything JSON gave; each field is asked for below.
+  const queued = value as Record<string, unknown>;
+  const key = queued['key'];
+  const uri = queued['uri'];
+  const named = documentsOf(backup).some((d) => d.key === key && d.uri === uri);
+
+  if (typeof key !== 'string' || typeof uri !== 'string' || !named) {
+    throw damaged('states a queued read back of a document its backup does not hold');
+  }
+
+  return { key, uri };
 
 }

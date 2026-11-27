@@ -41,7 +41,8 @@ export const ADDRESSES: Readonly<Record<string, string>> = {
   ActivityList: 'harmony://Account/1/ActivityList',
   DeviceList: 'harmony://Account/1/DeviceList',
   MapList: 'harmony://Account/1/MapList?excludeFunctionMaps=true',
-  Context: 'harmony://Account/1/Remote/2/Context',
+  // In the form the remote asks for its Context by, which the read back's rail holds an address to.
+  Context: 'harmony://Remote/2/Context',
   Settings: 'harmony://Account/1/Remote/2/Settings',
   ProtocolList: 'harmony://Account/1/ProtocolList',
 };
