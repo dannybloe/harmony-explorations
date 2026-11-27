@@ -57,7 +57,7 @@
 import type { ComposeLearned } from '../../shared/infrared.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import { ArchiveError } from '../../catalogue/archive.ts';
-import type { DeviceTiming } from '../../catalogue/driving.ts';
+import type { DeviceDriving, DeviceTiming } from '../../catalogue/driving.ts';
 import { catalogueDevicePlan, type CommandSending, drivingStated } from '../../compose/composecatalogue.ts';
 import type { BuildRefusal, Recipe } from '../../recipe/recipe.ts';
 import { type Container, type Instruction, parse } from '../../container/gspm.ts';
@@ -182,30 +182,109 @@ function inputOf(c: Container, archive: CatalogueSource, device: NoScreenActivit
     ...(device.learned === undefined ? {} : { learned: device.learned }),
     ...(device.timing === undefined ? {} : { stated: { timing: device.timing } }),
   });
-  const input = planned.plan?.input;
+  const shape = inputShape(`${device.manufacturer} ${device.model}`, device.input!, planned.driving, planned.plan?.input);
+  if (shape.kind === 'sends') {
+    const unmeasured = keyDelayRefusal(device.name, planned.driving.timing.interKeyDelay);
+    if (unmeasured !== undefined) throw new ComposeError(unmeasured);
+  }
+  return shape;
+}
+
+/**
+ * **Which of the two shapes this family compiles a device's input in**, judged on what its definition drives,
+ * `driving`, and the catalogue's reading of its inputs, `input`, `inputPlan`: every input one code of its own, or every
+ * input setting states alone, one input reached by sending nothing among them. Any other shape is refused, a ComposeError
+ * naming `entry`: an input that steps, one that mixes codes and states, one of several codes, and one holding a key,
+ * since how this family compiles them is not read, `reference/architectures/harmony-300-350/memory.md`, "The
+ * activity". The one judgement of it, which the composer asks, `inputOf`, and the check before it, `noScreenInputRefusals`.
+ */
+function inputShape(
+  entry: string,
+  chosen: string,
+  driving: DeviceDriving,
+  input: PlannedVariable | undefined,
+): InputPlan {
+
   // One input reached by sending nothing: the plan keeps no variable for it, where Logitech's compile gives a device
   // the activity puts on it one value and no transitions, as it gives a device whose inputs set states alone, and
   // writes 0 to it. Measured on a television of the factory Harmony 350's compile, `h350_config`.
-  const listed = planned.driving.inputs?.list ?? [];
+  const listed = driving.inputs?.list ?? [];
   const reachedByNothing = listed.length === 1
-    && listed[0]!.name === device.input
+    && listed[0]!.name === chosen
     && (listed[0]!.commands ?? []).length === 0
-    && planned.driving.inputs?.next === undefined;
+    && driving.inputs?.next === undefined;
+
   if (input === undefined && reachedByNothing) return { kind: 'states' };
-  if (input === undefined) throw new ComposeError(`${device.manufacturer} ${device.model} has no input to choose`);
-  const value = input.values.indexOf(device.input!);
-  if (value < 0) throw new ComposeError(`${device.manufacturer} ${device.model} has no input called ${device.input}; it has ${input.values.join(', ')}`);
+  if (input === undefined) throw new ComposeError(`${entry} has no input to choose`);
+
+  const value = input.values.indexOf(chosen);
+  if (value < 0) throw new ComposeError(`${entry} has no input called ${chosen}; it has ${input.values.join(', ')}`);
+
   const steps = input.transitions.map((one) => one.steps);
+
   if (sendsItsInputs(input)) {
-    const unmeasured = keyDelayRefusal(device.name, planned.driving.timing.interKeyDelay);
-    if (unmeasured !== undefined) throw new ComposeError(unmeasured);
     return {
       kind: 'sends', value, values: input.values.length,
       commands: steps.map((one) => (one[0] as { command: string }).command),
     };
   }
+
   if (steps.length > 0 && steps.every((one) => one.length > 0 && one.every((step) => step.kind === 'write'))) return { kind: 'states' };
-  throw new ComposeError(`${device.manufacturer} ${device.model}'s inputs step or mix codes and states, and no compile of this family shows either`);
+
+  throw new ComposeError(`${entry}'s inputs step or mix codes and states, and no compile of this family shows either`);
+
+}
+
+/**
+ * **What a build from `recipe` refuses about a device an activity puts on an input**, in the words the activity's
+ * composer refuses it with: inputs whose shape this family compiles in neither way, `inputShape`, or that the
+ * catalogue's reading of inputs refuses itself, `inputPlan`, such as an input holding a key for a time. Judged on
+ * `catalogue`'s definitions with the delays a person states over them, as the composer judges them, and said nothing
+ * of where it is not given or does not hold the device, since the build refuses on the missing source first; nor of
+ * an input the device does not list, which the check lists as an input unknown. Asked by `noScreenBuildRefusals`, which
+ * the build asks before anything is composed, so such a document is refused by the check with the reason, and never
+ * part way through the build.
+ *
+ * @privateRemarks
+ * R15; R78.
+ */
+export function noScreenInputRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
+
+  if (catalogue === undefined) return [];
+
+  const byName = new Map(recipe.devices.map((device) => [device.name, device]));
+
+  return recipe.activities.flatMap((activity) => activity.devices.flatMap((used): BuildRefusal[] => {
+
+    const device = byName.get(used.device);
+    const at = device?.device.indexOf('/') ?? -1;
+    if (used.input === undefined || device === undefined || at <= 0) return [];
+
+    const manufacturer = device.device.slice(0, at);
+    const model = device.device.slice(at + 1);
+
+    let why: string | undefined;
+    try {
+      const stated = device.timing === undefined ? undefined : { timing: device.timing };
+      const driving = drivingStated(catalogue.driving(manufacturer, model), stated);
+      if (!(driving.inputs?.list ?? []).some((one) => one.name === used.input)) return [];
+      inputShape(`${manufacturer} ${model}`, used.input, driving, inputPlan(driving).input);
+    } catch (error) {
+      if (error instanceof ArchiveError) return [];
+      if (!(error instanceof ComposeError)) throw error;
+      why = error.message;
+    }
+
+    if (why === undefined) return [];
+
+    return [{
+      owner: { activity: activity.name },
+      code: 'not-on-this-model',
+      message: `activity ${activity.name} puts ${device.name} on an input, and a Harmony 300 or 350 cannot be given its inputs: ${why}`,
+    }];
+
+  }));
+
 }
 
 /** Whether every input of the device is one code of its own, sent from whatever input it was on: what Watch TV sends. */

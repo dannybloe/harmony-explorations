@@ -44,7 +44,10 @@
  * device its activity's map belongs to and is not otherwise known, so that compile is not a sample of the map rule.
  *
  * **What was not measured**, and so is refused: an input that steps or mixes codes and states, a device whose key
- * delay is not a tenth given an input, a toggle with no power on delay, replacing a device's input variable. And
+ * delay is not a tenth given an input, a toggle with no power on delay, replacing a device's input variable. An input
+ * that steps, mixes codes and states or holds a key for a time is listed by the check, `recipe.check`, in the words the
+ * build refuses it with, and the build refuses it before anything is composed: on the test setup's document, with the
+ * Denon's input made to hold its code and with the Sony home theatre, which steps, put on an input. And
  * what is reproduced without a judgement: the activity flips every device's power whatever its real state, as
  * Logitech's does, so a device already on is switched off, `reference/architectures/harmony-300-350/memory.md`.
  *
@@ -64,6 +67,7 @@ import { inflateRawSync } from 'node:zlib';
 import { IR_ARCHIVE_SAMPLE, LAB, needing, require_, skipUnless, skipWithoutIrArchiveSample, skipWithoutLab } from '@freeharmony-sdk/lab';
 
 import {
+  buildFromRecipe,
   catalogueDriving,
   ComposeError,
   type Container,
@@ -72,6 +76,8 @@ import {
   metadataArchive,
   parse,
   archiveAt,
+  recipe,
+  type Recipe,
 } from '../../../src/node.ts';
 import { bytes, irBlockWords, irHeaderPointers, stateRecords, stateVariables, taggedList } from '../../../src/internal.ts';
 import { composeNoScreenActivity, inputPlan, composeNoScreenDevice, mapOfGroup } from '../../../src/build.ts';
@@ -468,4 +474,58 @@ test('what no compile shows is refused: an input that steps, an input on a devic
   }), /key delay is 500 ms/);
   // Composing again over a composed activity's inputs is the replacement nobody has built.
   assert.throws(() => composeNoScreenActivity(ours, archiveAt(IR_ARCHIVE_SAMPLE!), ACTIVITY), /holds an input variable already/);
+});
+
+/** The test setup's document for the Harmony 350, as it is held, each device carrying its definition. */
+function h350Setup(): Recipe {
+  return JSON.parse(readFileSync(new URL('../../references/h350-test.json', import.meta.url), 'utf8')) as Recipe;
+}
+
+/** A moment to build at, which a build refused before anything is composed never stamps. */
+const SETUP_BUILT_AT = '2026-11-20T09:00:00';
+
+/** What the check lists against a document, by its words, the errors alone. */
+function checked(document: Recipe): string[] {
+  return recipe
+    .check(recipe.open(document))
+    .filter((one) => one.severity === 'error')
+    .map((one) => one.message);
+}
+
+test('a device Watch TV puts on an input whose inputs this family does not compile is listed by the check and refused by the build in the same words, before anything is composed: an input holding a key for a time, and inputs that step', () => {
+
+  // The control: the setup as it is, its LG television and its Denon on an input each, is listed nothing.
+  assert.deepEqual(checked(h350Setup()), []);
+
+  // The Denon's input the activity chooses holds its code for two seconds, the shape of an input Logitech's catalogue
+  // gives a Philips television, the 55POS9002's Satellite holding DirectionUp. No compile of this family shows one.
+  const held = h350Setup();
+  const denon = held.devices.find((device) => device.name === 'Denon')!;
+  const record = denon.definition!.record as { inputs: { list: { name: string; commands?: unknown[] }[] } };
+  record.inputs.list.find((one) => one.name === 'CBL/SAT')!.commands = [{ command: 'InputCbl/Sat', durationMs: 2000 }];
+
+  const heldWords = 'activity TV kijken puts Denon on an input, and a Harmony 300 or 350 cannot be given its inputs: '
+    + 'input CBL/SAT holds InputCbl/Sat for a time, which no compile shows';
+
+  assert.deepEqual(checked(held), [heldWords]);
+  assert.throws(() => buildFromRecipe(held, { builtAt: SETUP_BUILT_AT, record: false }), { message: heldWords });
+
+  // The Sony home theatre steps through its inputs with one Function code, which no compile of this family shows
+  // either: put on its DVD input by the activity, it is listed and refused the same way.
+  const setup = h350Setup();
+  const [activity] = setup.activities;
+  const stepped: Recipe = {
+    ...setup,
+    activities: [{
+      ...activity!,
+      devices: [...activity!.devices, { device: 'Sony HT', input: 'DVD', roles: [] }],
+    }],
+  };
+
+  const steppedWords = 'activity TV kijken puts Sony HT on an input, and a Harmony 300 or 350 cannot be given its inputs: '
+    + 'Sony DAV-C540\'s inputs step or mix codes and states, and no compile of this family shows either';
+
+  assert.deepEqual(checked(stepped), [steppedWords]);
+  assert.throws(() => buildFromRecipe(stepped, { builtAt: SETUP_BUILT_AT, record: false }), { message: steppedWords });
+
 });

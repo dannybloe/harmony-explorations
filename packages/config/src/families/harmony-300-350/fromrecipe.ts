@@ -15,7 +15,7 @@ import type { RecipeSources } from '../family.ts';
 import { buildEmptyNoScreenConfiguration } from './empty.ts';
 import { noScreenFavouritesRefusals } from './favourites.ts';
 import { NO_SCREEN_SENDING, NO_SCREEN_SENDS, NO_SCREEN_TIMING } from './sends.ts';
-import { noScreenKeyDelayRefusals } from './activity.ts';
+import { noScreenInputRefusals, noScreenKeyDelayRefusals } from './activity.ts';
 import { buildNoScreenSetup, chosenKeyRefusals, devicePlaceRefusals, type DevicePlace, watchTvRefusals } from './setup.ts';
 
 export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources): Uint8Array {
@@ -41,8 +41,9 @@ export function noScreenFromRecipe(recipe: Recipe, skin: number, sources: Recipe
  * second device, `noScreenFavouritesRefusals`, Watch TV with no device or two to
  * end in, `watchTvRefusals`, and a key chosen in a device's own map that the printing lacks or a favourite channel
  * takes, `chosenKeyRefusals`; and a person's count for a command that the composer cannot build on its code,
- * `commandSendingRefusals`, R89, and a device's power the composer does not take, `devicePowerRefusals`, both judged on
- * `catalogue`'s definitions where given. `recipe` is the one the build reads,
+ * `commandSendingRefusals`, R89, a device's power the composer does not take, `devicePowerRefusals`, and a device Watch
+ * TV puts on an input whose inputs the composer does not take, `noScreenInputRefusals`, each judged on `catalogue`'s
+ * definitions where given. `recipe` is the one the build reads,
  * the activities that take no part taken out.
  *
  * @privateRemarks
@@ -67,6 +68,7 @@ export function noScreenBuildRefusals(recipe: Recipe, skin: number, catalogue?: 
     ...commandSendingRefusals(recipe, catalogue, { buildsSending: NO_SCREEN_SENDING, sends: NO_SCREEN_SENDS }),
     ...deviceTimingRefusals(recipe, catalogue, { buildsTiming: NO_SCREEN_TIMING }),
     ...noScreenKeyDelayRefusals(recipe, catalogue),
+    ...noScreenInputRefusals(recipe, catalogue),
     ...devicePowerRefusals(recipe, catalogue),
   ];
 
