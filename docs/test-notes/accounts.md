@@ -149,6 +149,17 @@ the 40 activities measured, and the other 20 are those nine copies and 11 activi
 customised configurations. The reference counts the activities without saying that nine are copies on a
 test account; this paragraph sat in the architecture's compiler page until plan 009's step 4.1.
 
+**Record 16326458, the Harmony 650's, was compiled twice around one save** on 27 November 2026, to read which
+order a compile switches an activity's devices on in, [the service](../../reference/logitech/service.md#compiling).
+**What was sent**: one compile of the record as it was; one `SaveActivities` saving Film kijken again exactly as the
+activity list returned it, `build-setup.ts --stage resave --activity 'Film kijken'`, read back with one difference, its
+date modified; and one compile after it. No step was added and no other activity touched, so the record holds what it
+held before but for that date. Film kijken switched on the Plasma, Kodi and the Denon in the first compile, the order
+its roles are listed in, and the Plasma, the Denon and Kodi in the second, the order they are stored in; the other
+four activities switched on alike in both. Both compiles, the save's body, its difference and every reply are in the
+lab's `work/setups/h650-power-order/`, the first compile in `1-as-it-is/` and the second in `3-after-resave/` and
+beside them. Nothing was synced to a unit.
+
 ## The Harmony Touch's record on selector 1, filled out
 
 **Record 16319183 is the bench Touch's**, the one its syncs read, `todo-touch.md` 2.2.1. It held two devices,

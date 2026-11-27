@@ -118,6 +118,20 @@ its address arrives only in a compile's answer[^s132].
 nothing changed differ in two thirds of their bytes[^s132]; two compiles that share a build stamp are
 identical[^s154].
 
+**A compile does not always switch an activity's devices on in the stored power on order.** Each role of a stored
+activity holds its place in that order, `PowerOnOrder`, [the data model](data-model/model.md#the-roles-say-what-each-device-is-for).
+An activity as it was first saved compiled in the order its roles are listed; saved again with nothing changed, its
+roles carrying the orders the service had listed back, the next compile switched the same devices on in the stored
+order, and nothing else moved. In a Harmony 650 compile, an activity listing a display, a film player and a volume
+device, stored as 1, 3 and 2, switched on the display, the player and the volume device, and after the save the
+display, the volume device and the player. The other four activities of the same two compiles kept their order, and
+the one among them listed otherwise than stored, which had been saved again to add steps, switched on in the stored
+order in both[^r-power-order]. On a Harmony One compile the activity saved again to add steps switches on in the
+stored order as well, and three activities listed otherwise than stored, each changed after it was made by something
+the account does not record, switch on as listed[^r-power-order]. So a save that carries the orders is what was
+measured to bring in the stored order; whether every later change of an activity does is not
+checked[^unchecked].
+
 **MyHarmony picks a route per product, from the product's declared capabilities.** A product declaring
 `LocaleEnabled`, a Harmony One or a Harmony 600, takes the compile route, the call above. A product
 declaring provisioning support, a Harmony Touch, takes a provisioning route that marks the
@@ -301,6 +315,7 @@ accounts[^unchecked].
 [^s305]: Stated by Logitech, by their service. [Section 305](../../docs/findings.md#s305)
 [^unchecked]: Not checked.
 [^s154]: Stated by Logitech, by their service. [Section 154](../../docs/findings.md#s154)
+[^r-power-order]: Measured in configurations. Two compiles of one Harmony 650 account, one before and one after a single activity was saved again unchanged through `SaveActivities`, with the account's activity list read before each, and every activity's devices as each compile switches them on, read off its start lists; and one Harmony One compile, with its account's activity list read just before it. An activity counts as listed otherwise than stored where the order of its roles and their `PowerOnOrder` put two devices it switches on the other way round.
 [^s202]: Stated by Logitech, in their client. [Section 202](../../docs/findings.md#s202)
 [^s145]: Stated by Logitech, by their service. [Section 145](../../docs/findings.md#s145)
 [^t-host-client-service]: Stated by Logitech, by their service. [The test](../../tests/logitech/test_host_client.py)

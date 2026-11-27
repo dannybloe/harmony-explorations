@@ -259,7 +259,9 @@ An activity holds a list of roles, one per device it drives. Every role extends
 
 So one role says: this device, in this position in the power on order and this position in the power
 off order, waits this long before the next device is switched on, and switches to this input. That is an
-activity's start described in words rather than in bytes.
+activity's start described in words rather than in bytes. A compile does not always follow the stored power on order:
+an activity as first saved has been compiled in the order its roles are listed,
+[which order a compile follows](../service.md#compiling).
 
 **The 22 role types carry almost nothing of their own.** 21 of them declare no field at all, so the class
 name is the entire value; the exception is `PowerInputActivityRole`, which adds
