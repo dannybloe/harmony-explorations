@@ -40,6 +40,10 @@
  *   the setup's on five of five, devices, order, inputs and roles, and so are their screens; a key a person put a
  *   sequence on comes with its pauses, and the one thing left is a key of one activity that sends a command of a device
  *   the activity does not use.
+ * * **What a device's power sends when switched on is what the remote sends**: on that compile and on our build of the
+ *   setup, switching the Plasma on sends its power code and records its input type by a silent write, which fires no
+ *   transition, so the input type's code is not counted among its power's. The control: the same input type written
+ *   by an input's own move, not silently, is read sending that code.
  * * **The document a takeover makes of that compile builds as it is**: the sequences it states, the red key's and the
  *   radio entry's, are built by the Harmony 650's build, `recipe.check` lists nothing, and built and taken over again
  *   the document states the same keys, screens and sequences, and leaves nothing.
@@ -1137,6 +1141,28 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
   assert.deepEqual(sequencesOf(refinished.document), sequencesOf(given));
   // The control on those comparisons: the two sequences are there to compare, the red key's and the radio's.
   assert.deepEqual([...sequencesOf(given).values()].flat().map(([name]) => name).sort(), ['Radio', 'Red']);
+
+});
+
+test('Logitech\'s own compile of the test setup and our build of it: the Plasma\'s power sends one code each way, the input type its power on list records silently sending none', skipUnless('h650_test_config'), () => {
+
+  // Switching the Plasma on sends its power code, then records the input it starts on: the silent flag and a write of
+  // its input type. A silent write stores the value and fires no transition, so the input type's own move, which
+  // sends an input's code, does not run, and that code is no code its power sends.
+  const logitech = beginTakeover(parse(payloadOf(require_('h650_test_config'))));
+  const theirs = logitech.devices.find((device) => device.name === 'Plasma')!;
+
+  assert.deepEqual(theirs.power, { on: [33], off: [47] });
+
+  // The control: the same input type written by the input's own move, a write that is not silent, sends that code, so
+  // the reading follows a write into the variable it writes and passes over the silent one alone.
+  assert.deepEqual(theirs.inputs[7], [83]);
+
+  // Our build of the setup records the input type the same way, at its own places.
+  const ours = taken('h650-test').takeover.devices.find((device) => device.name === 'Plasma')!;
+
+  assert.equal(ours.power.on.length, 1);
+  assert.equal(ours.power.off.length, 1);
 
 });
 

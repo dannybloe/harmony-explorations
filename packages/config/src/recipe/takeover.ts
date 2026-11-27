@@ -128,7 +128,7 @@ import type { DocumentFamily } from '../families/document.ts';
 import { deviceTimings, INPUT_PROPERTY, POWER_PROPERTY } from '../inventory/power.ts';
 import type { DeviceTiming } from '../catalogue/driving.ts';
 import { deviceVariables } from '../inventory/statevariables.ts';
-import { STATE_WRITE_BASE } from '../container/actions.ts';
+import { SILENT_WRITE, STATE_WRITE_BASE } from '../container/actions.ts';
 import {
   ACTION_LIST_INDEX_OPCODE, HANDLER_TAG_ENTER, HANDLER_TAG_LEAVE, handlerSets, modeRecords, stateRecords, taggedList,
 } from '../container/sections.ts';
@@ -1153,6 +1153,11 @@ function switchNumbers(c: Container, variable: number, value: number): string[] 
  * value it moves from, nested lists followed, and a write to another variable followed into that variable's own
  * transitions, since a device with an input per code keeps a second variable between the input and its codes. Bounded
  * in depth and by the writes already followed, since two variables may write each other.
+ *
+ * **A silent write is not followed**: the silent flag, `SILENT_WRITE`, makes the next state write store its value and
+ * fire no transition, `reference/config-format/state.md`, "Which transitions a write fires". A device's power on list
+ * that records the input it starts on that way, as Logitech's compiles of the Harmony 650 write a television's input
+ * type, sends no input code, so the input's code is not one its power sends.
  */
 function switchSends(c: Container, variable: number, value: number): InfraredCode[] {
 
@@ -1163,12 +1168,18 @@ function switchSends(c: Container, variable: number, value: number): InfraredCod
 
   if (lists === undefined || records === undefined) return [];
 
+  // Set by the silent flag and spent by the next state write, wherever in the lists it comes.
+  let silent = false;
+
   const run = (opcode: number, operand: number, seen: Set<number>, depth: number): void => {
 
     if (depth > SWITCH_DEPTH) return;
 
-    if (opcode >= STATE_WRITE_BASE) {
-      write(opcode - STATE_WRITE_BASE, operand, depth + 1);
+    if (opcode === SILENT_WRITE.opcode && operand === SILENT_WRITE.operand) {
+      silent = true;
+    } else if (opcode >= STATE_WRITE_BASE) {
+      if (silent) silent = false;
+      else write(opcode - STATE_WRITE_BASE, operand, depth + 1);
     } else if (opcode === ACTION_LIST_INDEX_OPCODE) {
       if (seen.has(operand)) return;
       seen.add(operand);
