@@ -185,8 +185,10 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // read twice, the compare base for a write. 1126 with that region read twice again under our combined bench
   // document, the compare base for putting its own configuration back. 1238 with the 112 files of the six stored
   // documents read back off the bench Touch: the set the last sync delivered, a config hash read between runs, and
-  // every exchange of the eight runs with the document each finished run decoded.
-  assert.equal(Object.keys(pythonImages()).length, 1238, 'every fixture tests/lab.py names');
+  // every exchange of the eight runs with the document each finished run decoded. 1293 with the 55 of the three
+  // favourites documents read back off it: the put back set that last delivered them, the three request lists of the
+  // adoption's sync that asked for them, and every exchange of the three runs with the document each decoded.
+  assert.equal(Object.keys(pythonImages()).length, 1293, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {
