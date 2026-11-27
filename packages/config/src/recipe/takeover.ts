@@ -165,6 +165,17 @@ export interface TakeoverDevice {
    */
   readonly power: { readonly on: readonly number[]; readonly off: readonly number[] };
   /**
+   * **What switching it on puts back without sending anything**: each of its own variables its power on list writes
+   * behind the silent flag, by the name the configuration gives the variable, as `TakeoverVariable.name`, and the value
+   * written, in the order written. Logitech's compiles write so the input a device comes on at, the catalogue's
+   * `power.onReset`, so the remote's remembered input is where the device is after it comes on: a Plasma's input type
+   * on the Harmony 650, a television's input and input type on the Harmony One. Absent where its power on writes none.
+   *
+   * @privateRemarks
+   * R14; R15.
+   */
+  readonly resets?: readonly { readonly variable: string; readonly value: number }[];
+  /**
    * The codes that put it on each of its inputs, by their places among `stored`, one list per input value the
    * configuration keeps for it, counted from 0; an input reached by no code has an empty list. Empty where the
    * configuration keeps no input for it.
@@ -643,11 +654,18 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
       .filter((send) => send.group === one.group)
       .map((send) => send.code))];
     const power = { on: [] as number[], off: [] as number[] };
+    const resets: { variable: string; value: number }[] = [];
     const inputs: number[][] = [];
     for (const variable of one.variables) {
       if (propertyOf.get(variable) === POWER_PROPERTY) {
         power.on.push(...sent(variable, 1).filter((code) => !power.on.includes(code)));
         power.off.push(...sent(variable, 0).filter((code) => !power.off.includes(code)));
+        // What its power on puts back silently, into a variable of its own other than its power.
+        for (const write of silentWrites(c, variable, 1)) {
+          const name = propertyOf.get(write.variable);
+          if (!one.variables.includes(write.variable) || name === undefined || name === POWER_PROPERTY) continue;
+          if (!resets.some((reset) => reset.variable === name)) resets.push({ variable: name, value: write.value });
+        }
       }
       if (propertyOf.get(variable) === INPUT_PROPERTY && inputs.length === 0) {
         const values = (records?.[variable]?.second ?? 0) + 1;
@@ -666,6 +684,7 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
       numbers: [...numbers],
       stored,
       power,
+      ...(resets.length === 0 ? {} : { resets }),
       inputs,
       variables: movedVariables(c, one.group, one.variables, propertyOf),
       ...(timing === undefined ? {} : {
@@ -1251,6 +1270,52 @@ function switchSends(c: Container, variable: number, value: number): InfraredCod
   write(variable, value, 0);
 
   return sends;
+
+}
+
+/**
+ * **The writes a variable's move to `value` makes behind the silent flag**, in the order made: each variable and the value
+ * it is set to, which fires none of its transitions, `reference/config-format/state.md`, "Which transitions a write
+ * fires". The lists the move runs are followed, each once; a write that is not silent is not, since what it sends is
+ * `switchSends`'s and what it sets is a move of its own.
+ */
+function silentWrites(c: Container, variable: number, value: number): { variable: number; value: number }[] {
+
+  const lists = c.actionLists();
+  const records = stateRecords(c);
+  const out: { variable: number; value: number }[] = [];
+
+  if (lists === undefined || records === undefined) return out;
+
+  // Set by the silent flag and spent by the next state write, wherever in the lists it comes.
+  let silent = false;
+
+  const run = (
+    opcode: number,
+    operand: number,
+    seen: Set<number>,
+    depth: number,
+  ): void => {
+
+    if (depth > SWITCH_DEPTH) return;
+
+    if (opcode === SILENT_WRITE.opcode && operand === SILENT_WRITE.operand) {
+      silent = true;
+    } else if (opcode >= STATE_WRITE_BASE) {
+      if (silent) out.push({ variable: opcode - STATE_WRITE_BASE, value: operand });
+      silent = false;
+    } else if (opcode === ACTION_LIST_INDEX_OPCODE && !seen.has(operand)) {
+      seen.add(operand);
+      for (const instruction of lists[operand] ?? []) run(instruction.opcode, instruction.operand, seen, depth + 1);
+    }
+
+  };
+
+  for (const transition of records[variable]?.values ?? []) {
+    if (transition.to === value) run(transition.opcode, transition.operand, new Set(), 0);
+  }
+
+  return out;
 
 }
 

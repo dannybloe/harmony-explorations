@@ -482,7 +482,7 @@ export function encodeStateRecord(values: number, encoded: readonly { from: numb
 /**
  * Compose a device's inputs into a configuration that already holds the device: one variable per
  * catalogue state and one for its inputs, every transition the plan states, and the action lists they
- * run. Arch 14 and arch 12, without the power on resets on arch 12.
+ * run, and the power on resets. Arch 14 and arch 12.
  *
  * **The layout follows Logitech's where the bytes say so.** A transition whose whole body is one
  * state write carries that write itself, opcode `0x80 | variable`; one whose body is one send runs
@@ -535,10 +535,10 @@ export function composeDeviceInputs(c: Container, inputs: ComposeInputs): Compos
   // arch 14 device `composeDevice` builds has one, ending in the power on delay.
   // The list the power variable runs to switch the device on, which the resets are appended to after its
   // power on delay. On the Harmony 600, 650 and 700 that delay is a call to the device's delay list. On
-  // the Harmony One it is a bare `0x7C` wait at the end of the on list, and **no Logitech compile of a
-  // One read here holds a reset**, 25 power on lists over eleven compiles, so its place there is ours:
-  // after the wait, the 600 family's rule, which section 332 found leaves the same value in place either
-  // side of the delay. Whether the input then goes out is the remote's to show, so a bench run is what hears it.
+  // the Harmony One it is a bare `0x7C` wait at the end of the on list, and the resets come after it in
+  // Logitech's compiles of the One that hold any, 3 of 19, in the same shape,
+  // `reference/architectures/harmony-one/compiler.md`, a Thomson television's and a Samsung's among them.
+  // Whether the input then goes out is the remote's to show, so a bench run is what hears it.
   const switchOn = shape.switchOnList(c, inputs.device);
   if (resetPlan.length > 0 && switchOn === undefined) {
     throw new ComposeError('the catalogue resets a state after a power on, and the device has no power on list');

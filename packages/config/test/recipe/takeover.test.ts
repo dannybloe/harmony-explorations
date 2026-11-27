@@ -1267,6 +1267,48 @@ test('Logitech\'s own compile of the test setup and our build of it: the Plasma\
 
 });
 
+test('a device kept on its own codes comes back from a build putting back, on coming on, what Logitech\'s compile puts back silently: the Plasma\'s input type on the Harmony 650, a Thomson television\'s input type and input on the Harmony One', needing(skipUnless('h650_test_config', 'one_steps_config'), slow()), () => {
+
+  // A power on list may write the input a device comes on at behind the silent flag, which stores the value and sends
+  // nothing, the catalogue's `power.onReset`. The remote then remembers the input the device is really on, so a start
+  // asking for another sends that input's code, and one asking for this one sends none. A build that left the write out
+  // would remember the input from before the device went off: a start asking for it would send nothing while the device
+  // came on elsewhere.
+  const cases = [
+    ['h650_test_config', { name: 'Harmony 650', skin: 72 }, 'Plasma', [{ variable: 'InputType', value: 7 }]],
+    [
+      'one_steps_config',
+      { name: 'Harmony One' },
+      'Thomson TV',
+      [{ variable: 'InputType', value: 0 }, { variable: 'Input', value: 0 }],
+    ],
+  ] as const;
+
+  for (const [name, model, device, resets] of cases) {
+
+    const takeover = beginTakeover(parse(payloadOf(require_(name))));
+    assert.deepEqual(takeover.devices.find((one) => one.name === device)!.resets, resets, name);
+
+    // Every device kept on the codes the remote stored, built, and taken over again.
+    const { document } = finishTakeover(takeover, { model, devices: [] });
+    const built = buildFromRecipe(document, { builtAt: '2026-11-20T09:00:00' });
+    const again = beginTakeover(parse((built as { bytes: Uint8Array }).bytes));
+
+    assert.deepEqual(again.devices.find((one) => one.name === device)!.resets, resets, name);
+
+    // The control: the devices built whose power on puts nothing back are the same before and after, so a build adds
+    // none; a device with no code, left out of the document, is not built.
+    const names = new Set(again.devices.map((one) => one.name));
+    const without = (from: Takeover) => from.devices
+      .filter((one) => one.resets === undefined && names.has(one.name))
+      .map((one) => one.name);
+    assert.deepEqual(without(again), without(takeover), name);
+    assert.ok(without(takeover).length > 0, name);
+
+  }
+
+});
+
 test('Logitech\'s own compile of the test setup, the box chosen as a catalogue device whose volume commands are the codes of its arrows: the volume goes to the device the activity\'s volume keys send to, so the roles are the setup\'s', skipUnless('h650_test_config'), () => {
 
   // Some code sets of the catalogue hold one code under two names, a set top box's arrow and its volume. Chosen for the
@@ -1534,9 +1576,10 @@ test('Logitech\'s compile of a Harmony One with nine devices, every one kept on 
   // each colour key drawn as a plain word stated with no circle, and each symbol key drawn as a word stated with its
   // word, where a build would draw the key's circle or symbol by default, decision 53; and each device's delays, 375
   // bytes, stated where the compile waits otherwise than a build would and the check takes them, which leaves out the
-  // power on delay and the delay between commands of the device with no power, which it keeps no place for.
+  // power on delay and the delay between commands of the device with no power, which it keeps no place for; and the
+  // Thomson television's input type and input its power on puts back, 72 bytes.
   assert.deepEqual(document.devices.map((one) => one.definition?.source), Array(9).fill('configuration'));
-  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 749897);
+  assert.equal(new TextEncoder().encode(JSON.stringify(document)).length, 749969);
 
   // The record names the document and lists the devices and activities alone: a device kept on its own codes has no
   // catalogue entry to name, and the id and the checksum are of a fixed length, so the size is the same every run.

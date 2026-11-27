@@ -1088,11 +1088,13 @@ function keptDevice(device: TakeoverDevice, name: string, names: ReadonlyMap<num
 
   const on = ownOf(device.power.on);
   const off = ownOf(device.power.off);
-  const power = on.length === 0 && off.length === 0 ? { type: 'none' }
+  const switched = on.length === 0 && off.length === 0 ? { type: 'none' }
     : on.join('\n') === off.join('\n') ? { type: 'toggle', toggle: on }
       : { type: 'discrete', ...(on.length === 0 ? {} : { on }), ...(off.length === 0 ? {} : { off }) };
 
   const driven = keptInputs(device, names);
+  const onReset = keptResets(device, driven);
+  const power = onReset.length === 0 ? switched : { ...switched, onReset };
 
   const codeset = `${KEPT_ENTRY} ${device.index}`;
 
@@ -1428,6 +1430,32 @@ function keptInputs(device: TakeoverDevice, names: ReadonlyMap<number, string>):
   }
 
   return { inputs, ...(Object.keys(kept).length === 0 ? {} : { states: kept }) };
+
+}
+
+/**
+ * **What a device kept on its own codes puts back when it comes on**, `TakeoverDevice.resets`, as the catalogue's
+ * `power.onReset` states it, `{ set, to }`, so a build writes it silently after the power on delay as Logitech's compiles
+ * do: its input by the name `keptInputs` gives the input, and a state it keeps by the number of the value. Without it a
+ * build leaves the remembered value where the device was before it went off, and a start that asks for that value
+ * after switching it on sends nothing while the device has come on elsewhere. A variable `keptInputs` states nothing of
+ * is left out, since a build composes no variable for it.
+ *
+ * @privateRemarks
+ * R14; R15.
+ */
+function keptResets(device: TakeoverDevice, driven: { inputs?: object; states?: object }): object[] {
+
+  const states = new Set(Object.keys(driven.states ?? {}));
+  const input = driven.inputs === undefined ? undefined : device.variables[0]?.name;
+  const out: object[] = [];
+
+  for (const reset of device.resets ?? []) {
+    if (reset.variable === input) out.push({ set: INPUT_WORD, to: `${INPUT_WORD} ${reset.value + 1}` });
+    else if (states.has(reset.variable)) out.push({ set: reset.variable, to: valueName(reset.value) });
+  }
+
+  return out;
 
 }
 

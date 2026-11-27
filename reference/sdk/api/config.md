@@ -4680,6 +4680,14 @@ interface TakeoverDevice {
    */
   readonly power: { readonly on: readonly number[]; readonly off: readonly number[] };
   /**
+   * **What switching it on puts back without sending anything**: each of its own variables its power on list writes
+   * behind the silent flag, by the name the configuration gives the variable, as `TakeoverVariable.name`, and the value
+   * written, in the order written. Logitech's compiles write so the input a device comes on at, the catalogue's
+   * `power.onReset`, so the remote's remembered input is where the device is after it comes on: a Plasma's input type
+   * on the Harmony 650, a television's input and input type on the Harmony One. Absent where its power on writes none.
+   */
+  readonly resets?: readonly { readonly variable: string; readonly value: number }[];
+  /**
    * The codes that put it on each of its inputs, by their places among `stored`, one list per input value the
    * configuration keeps for it, counted from 0; an input reached by no code has an empty list. Empty where the
    * configuration keeps no input for it.
