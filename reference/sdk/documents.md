@@ -132,6 +132,17 @@ interface RecipeDevice {
    */
   readonly power?: RecipeDevicePower;
   /**
+   * **Send the device's input every time an activity puts it on one**, whatever the remote remembers of where the
+   * device is: true sends it, absent or false leaves the remote to send it only where it believes the device is
+   * elsewhere, as Logitech's software always does. A person who changes a television's input with its own remote
+   * otherwise starts the next activity on the wrong one. An input of a code of its own goes out on every start on every
+   * family already; what changes is a state an input sets, which the remote sends only on a change, and what a family
+   * builds for it is `compose/alwayssend.ts`. An input reached by stepping, by holding a key, or the device's only input,
+   * cannot be sent so, and the check lists each one an activity puts the device on. Not in Logitech's software, and so
+   * never stated by a takeover of a configuration it built. Version 2.
+   */
+  readonly alwaysSendInput?: boolean;
+  /**
    * A person's choice of how a channel number is entered, in the catalogue's shape, `DeviceChannelTuning`, whose
    * steps name the device's commands by name. **Member by member, as `timing` is**: each member stated, the digits or
    * one of the four lists, stands over the catalogue's, and each one left out keeps the catalogue's. Version 2.

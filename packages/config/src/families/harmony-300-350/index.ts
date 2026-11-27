@@ -107,6 +107,9 @@ export const NO_SCREEN_FAMILY: Family = {
   // A device's delays and repeat count a person states, R16 and R17, where the family keeps each, `sends.ts`.
   buildsTiming: NO_SCREEN_TIMING,
   buildsLearnedCodes: true,
+  // A device's input sent every time, R95: Watch TV sends an input of a code of its own on every start already, and an
+  // input that sets states, which this family sends nothing for, is not built, `composeNoScreenActivity`.
+  buildsAlwaysSentInput: true,
   activityStart: refusing<ActivityStart>(`${NAME}'s activity has no start sequence of the screen families' shape; it is composeNoScreenActivity`),
   screenItems: refuses(NO_SCREEN),
   drawsName: refuses(NO_SCREEN),

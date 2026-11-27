@@ -22,6 +22,7 @@ import {
   activityStepRefusals,
   commandSendingRefusals,
   composeSetup,
+  alwaysSentInputRefusals,
   devicePowerRefusals,
   deviceTimingRefusals,
   sequenceRefusals,
@@ -102,6 +103,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   if (timing !== undefined) throw new ComposeError(timing.message);
   const power = devicePowerRefusals(recipe, sources.archive)[0];
   if (power !== undefined) throw new ComposeError(power.message);
+  // An input sent every time that cannot be, one reached by stepping or by holding a key, or a device's only input, in
+  // the words `check` lists it with, R95.
+  const always = alwaysSentInputRefusals(recipe, sources.archive)[0];
+  if (always !== undefined) throw new ComposeError(always.message);
   // A label a device's own page or an activity's screen cannot draw, in the words `check` lists it with.
   const label = oneScreenLabelRefusals(recipe, skin, sources.archive)[0];
   if (label !== undefined) throw new ComposeError(label.message);

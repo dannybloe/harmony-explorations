@@ -77,24 +77,24 @@ is [the evidence](remote-requirements-evidence.md), and each bench remote's requ
 
 ## Where each remote stands
 
-Over the 77 requirements that have a status per model. Possible is every one but the impossible ones; the evidence behind each status is [the evidence](remote-requirements-evidence.md), and each remote's list of them its checklist.
+Over the 78 requirements that have a status per model. Possible is every one but the impossible ones; the evidence behind each status is [the evidence](remote-requirements-evidence.md), and each remote's list of them its checklist.
 
 | remote | proven | open | unknown | impossible | proven of possible | checklist |
 |---|---|---|---|---|---|---|
-| Harmony One | 18 | 46 | 3 | 10 | 18 of 67 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
-| Harmony 600 | 19 | 46 | 4 | 8 | 19 of 69 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
-| Harmony 650 | 17 | 48 | 3 | 9 | 17 of 68 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
-| Harmony 665 | 20 | 44 | 5 | 8 | 20 of 69 | [todo-harmony-665.md](../todo/todo-harmony-665.md) |
-| Harmony 700 | 18 | 46 | 5 | 8 | 18 of 69 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
-| Harmony 525 | 6 | 51 | 10 | 10 | 6 of 67 | [todo-harmony-525.md](../todo/todo-harmony-525.md) |
-| Harmony 515 | 4 | 53 | 12 | 8 | 4 of 69 | [todo-harmony-515.md](../todo/todo-harmony-515.md) |
-| Harmony 885 | 10 | 53 | 4 | 10 | 10 of 67 | [todo-harmony-885.md](../todo/todo-harmony-885.md) |
-| Harmony 785 | 3 | 60 | 8 | 6 | 3 of 71 | [todo-harmony-785.md](../todo/todo-harmony-785.md) |
-| Harmony 300 | 14 | 32 | 7 | 24 | 14 of 53 | [todo-harmony-300.md](../todo/todo-harmony-300.md) |
-| Harmony 350 | 15 | 33 | 6 | 23 | 15 of 54 | [todo-harmony-350.md](../todo/todo-harmony-350.md) |
-| Harmony Touch | 26 | 37 | 6 | 8 | 26 of 69 | [todo-harmony-touch.md](../todo/todo-harmony-touch.md) |
-| Harmony Elite | 0 | 61 | 10 | 6 | 0 of 71 | [todo-harmony-elite.md](../todo/todo-harmony-elite.md) |
-| Harmony Hub | 0 | 54 | 14 | 9 | 0 of 68 | [todo-harmony-hub.md](../todo/todo-harmony-hub.md) |
+| Harmony One | 18 | 47 | 3 | 10 | 18 of 68 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
+| Harmony 600 | 19 | 47 | 4 | 8 | 19 of 70 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
+| Harmony 650 | 17 | 49 | 3 | 9 | 17 of 69 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
+| Harmony 665 | 20 | 45 | 5 | 8 | 20 of 70 | [todo-harmony-665.md](../todo/todo-harmony-665.md) |
+| Harmony 700 | 18 | 47 | 5 | 8 | 18 of 70 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
+| Harmony 525 | 6 | 52 | 10 | 10 | 6 of 68 | [todo-harmony-525.md](../todo/todo-harmony-525.md) |
+| Harmony 515 | 4 | 54 | 12 | 8 | 4 of 70 | [todo-harmony-515.md](../todo/todo-harmony-515.md) |
+| Harmony 885 | 10 | 54 | 4 | 10 | 10 of 68 | [todo-harmony-885.md](../todo/todo-harmony-885.md) |
+| Harmony 785 | 3 | 61 | 8 | 6 | 3 of 72 | [todo-harmony-785.md](../todo/todo-harmony-785.md) |
+| Harmony 300 | 14 | 33 | 7 | 24 | 14 of 54 | [todo-harmony-300.md](../todo/todo-harmony-300.md) |
+| Harmony 350 | 15 | 34 | 6 | 23 | 15 of 55 | [todo-harmony-350.md](../todo/todo-harmony-350.md) |
+| Harmony Touch | 26 | 38 | 6 | 8 | 26 of 70 | [todo-harmony-touch.md](../todo/todo-harmony-touch.md) |
+| Harmony Elite | 0 | 62 | 10 | 6 | 0 of 72 | [todo-harmony-elite.md](../todo/todo-harmony-elite.md) |
+| Harmony Hub | 0 | 55 | 14 | 9 | 0 of 69 | [todo-harmony-hub.md](../todo/todo-harmony-hub.md) |
 
 ## What the open ones wait on
 
@@ -102,20 +102,20 @@ Each remote's open requirements by whose work is missing, every one counted once
 
 | remote | open | its own or its family's work | the FHSDK's work alone | a run on a unit alone |
 |---|---|---|---|---|
-| Harmony One | 46 | 31 | 6 | 9 |
-| Harmony 600 | 46 | 26 | 8 | 12 |
-| Harmony 650 | 48 | 25 | 9 | 14 |
-| Harmony 665 | 44 | 27 | 6 | 11 |
-| Harmony 700 | 46 | 24 | 9 | 13 |
-| Harmony 525 | 51 | 49 | 2 | 0 |
-| Harmony 515 | 53 | 52 | 1 | 0 |
-| Harmony 885 | 53 | 48 | 4 | 1 |
-| Harmony 785 | 60 | 58 | 1 | 1 |
-| Harmony 300 | 32 | 19 | 6 | 7 |
-| Harmony 350 | 33 | 20 | 7 | 6 |
-| Harmony Touch | 37 | 19 | 9 | 9 |
-| Harmony Elite | 61 | 59 | 1 | 1 |
-| Harmony Hub | 54 | 51 | 2 | 1 |
+| Harmony One | 47 | 31 | 6 | 10 |
+| Harmony 600 | 47 | 26 | 8 | 13 |
+| Harmony 650 | 49 | 25 | 9 | 15 |
+| Harmony 665 | 45 | 27 | 6 | 12 |
+| Harmony 700 | 47 | 24 | 9 | 14 |
+| Harmony 525 | 52 | 50 | 2 | 0 |
+| Harmony 515 | 54 | 53 | 1 | 0 |
+| Harmony 885 | 54 | 49 | 4 | 1 |
+| Harmony 785 | 61 | 59 | 1 | 1 |
+| Harmony 300 | 33 | 20 | 6 | 7 |
+| Harmony 350 | 34 | 21 | 7 | 6 |
+| Harmony Touch | 38 | 19 | 9 | 10 |
+| Harmony Elite | 62 | 60 | 1 | 1 |
+| Harmony Hub | 55 | 52 | 2 | 1 |
 
 The 17 requirements of the FHSDK as a whole carry one status each, for every remote: R9 open, R12 proven, R20 proven, R25 proven, R57 open, R60 proven, R68 open, R73 proven, R74 proven, R75 open, R76 open, R77 open, R78 open, R79 open, R80 proven, R81 proven, R82 open.
 
@@ -147,6 +147,7 @@ The 17 requirements of the FHSDK as a whole carry one status each, for every rem
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code.
 * **R20** Export and import codes as Pronto Hex.
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value.
+* **R95** Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input.
 
 ### Activities
 

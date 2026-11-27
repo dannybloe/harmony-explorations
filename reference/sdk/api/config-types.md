@@ -1487,6 +1487,15 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsStatedInputs?: true;
   /**
+   * **Whether the family's build from a recipe sends a device's input every time an activity puts it on one**, version
+   * 2's `RecipeDevice.alwaysSendInput`, `compose/alwayssend.ts`. True on the Harmony One's and the Harmony 600, 650 and
+   * 700's, whose builds compose every state an input sets to be sent on every write, and on the Harmony 300 and 350's,
+   * whose Watch TV sends an input of a code of its own on every start already and refuses one that sets states as not
+   * built. Absent where the build does not, and then every route refuses a document stating it as not built. The
+   * question is the registry's, `buildsAlwaysSentInput`.
+   */
+  readonly buildsAlwaysSentInput?: true;
+  /**
    * **Whether the family's build switches an activity's devices in the order the document lists its devices**, rather
    * than in the order the activity lists them: the Harmony 300 and 350's, whose activity composer switches them in the
    * order of the metadata archive, `composeNoScreenActivity`, which a build from a document writes in the document's

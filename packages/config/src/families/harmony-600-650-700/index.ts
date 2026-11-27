@@ -10,6 +10,7 @@ import {
   activityKeyRefusals,
   activityStepRefusals,
   commandSendingRefusals,
+  alwaysSentInputRefusals,
   devicePowerRefusals,
   deviceTimingRefusals,
   screenFamilyRefusals,
@@ -99,6 +100,9 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // the shared composer of a catalogue device, which composes the power and input variables from them.
   buildsStatedPower: true,
   buildsStatedInputs: true,
+  // A device's input sent every time, R95: every state an input sets written to be sent on every write, over the
+  // catalogue's and the person's, `drivingSendingInputsEveryTime`.
+  buildsAlwaysSentInput: true,
   // A device's delays and repeat count a person states, R16 and R17, where the family keeps each, `sends.ts`.
   buildsTiming: FOUR_SLOT_TIMING,
   // A device's power keys pointed at the long press version a configuration read off a remote holds, R14: its power
@@ -136,6 +140,8 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
     // A device's delay or repeat count past what the family takes, as `fourSlotFromRecipe` refuses it.
     ...deviceTimingRefusals(recipe, catalogue, { buildsTiming: FOUR_SLOT_TIMING }),
     ...devicePowerRefusals(recipe, catalogue),
+    // An input sent every time that cannot be, as `fourSlotFromRecipe` refuses it.
+    ...alwaysSentInputRefusals(recipe, catalogue),
     // An activity key past the family's three, as the shared composer refuses it.
     ...activityKeyRefusals(recipe, FOUR_SLOT_ACTIVITY_KEY_EDITOR),
   ],

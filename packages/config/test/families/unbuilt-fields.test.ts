@@ -215,6 +215,14 @@ const SENDING_PARTS = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInM
   .map((value) => `the device Television's command VolumeUp's ${value}`);
 const H650 = { name: 'Harmony 650', skin: 72 } as const;
 const H350 = { name: 'Harmony 350', skin: 104 } as const;
+const H885 = { name: 'Harmony 885', skin: 17 } as const;
+
+/**
+ * A device's input sent every time, held apart from `KINDS` as the settings are, since who reads it is told by the
+ * model's family, `buildsAlwaysSentInput`.
+ */
+const ALWAYS_SEND: Parameters<typeof document>[1] = { device: { alwaysSendInput: true } };
+const ALWAYS_SEND_PART = 'the device Television\'s input sent every time';
 
 /**
  * Every member of a device's timing, held apart from `KINDS` as the settings are, since who reads each member is told by
@@ -326,6 +334,7 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     ['device screen', DEVICE_SCREEN] as const,
     ['screen label', SCREEN_LABEL] as const,
     ['power type, inputs and states', STATED_DRIVING] as const,
+    ['input sent every time', ALWAYS_SEND] as const,
   ];
   const sampled = new Set(samples.flatMap(([, on]) => versionTwoFields(readRecipe(document(TOUCH, on))).map((one) => one.field)));
   const waitingOnNothing = (row: typeof VERSION_TWO[number]): boolean =>
@@ -397,6 +406,26 @@ test('a device\'s power type, its inputs and its states are read by the build of
     const unread = STATED_DRIVING_PARTS.filter(([where]) => !reads.has(where));
     assert.deepEqual(listed.map((one) => one.message), unread.map(([where]) => `the document states ${where}, which the ${model.name}'s build does not read yet`), model.name);
   }
+});
+
+test('a device\'s input sent every time is read by the build of a model whose family builds it, the Harmony One\'s, 650\'s, 350\'s and Touch\'s, and stops the build of one whose family builds nothing from a document', () => {
+  for (const [model, readBy] of [[ONE, ['compiled']], [H650, ['compiled']], [H350, ['compiled']], [TOUCH, ['document']]] as const) {
+    const read = readRecipe(document(model, ALWAYS_SEND));
+    const part = versionTwoFields(read).filter((one) => one.where === ALWAYS_SEND_PART);
+    assert.deepEqual(part.map((one) => [one.requirement, one.readBy]), [[95, readBy]], model.name);
+    assert.deepEqual(unbuiltFields(read), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, ALWAYS_SEND), { builtAt: BUILT_AT }), `an input sent every time on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, ALWAYS_SEND))).filter((one) => one.message.includes(ALWAYS_SEND_PART));
+    assert.deepEqual(listed, [], model.name);
+  }
+  // Stated false it is what every build does already, so no build has anything to read in it.
+  assert.deepEqual(versionTwoFields(readRecipe(document(ONE, { device: { alwaysSendInput: false } }))), []);
+  // The control: the Harmony 885's family builds nothing from a document yet, so its check lists the field.
+  const read = readRecipe(document(H885, ALWAYS_SEND));
+  assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[ALWAYS_SEND_PART, 95, []]]);
+  const listed = recipe.check(recipe.open(document(H885, ALWAYS_SEND)))
+    .filter((one) => one.message === `the document states ${ALWAYS_SEND_PART}, which the Harmony 885's build does not read yet`);
+  assert.deepEqual(listed.map((one) => one.severity), ['error']);
 });
 
 test('the remote\'s settings are read by the build of a model whose family states them, and stop the build of one whose family states none', () => {

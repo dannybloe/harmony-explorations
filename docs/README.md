@@ -331,7 +331,7 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 src/edit/, a configuration changed in place (edit, relocate,
                                 growth); src/compose/, the composers outside a family (compose,
                                 composecatalogue with donorinfrared and cataloguecodes,
-                                devicepower, inputs, sequence, activityroles,
+                                devicepower, inputs, alwayssend, sequence, activityroles,
                                 devicemode, screenrecords, screenparts); src/assembly/, a
                                 container built from nothing (frame, placer, assemble,
                                 statetables, firmwaresections, ourrecord, wiringparts,

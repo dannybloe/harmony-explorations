@@ -58,6 +58,7 @@ import {
   type ComposePowerStep, type ComposeRow, type JoinedPowerOff, joinPowerOff,
 } from './compose.ts';
 import { carriedLayout, deviceModeLayout, type DeviceModeLayout, type HardKey } from './devicemode.ts';
+import { drivingSendingInputsEveryTime } from './alwayssend.ts';
 import { catalogueDevicePower, type CataloguePower } from './devicepower.ts';
 import { commandIndex, composeDeviceInputs, type ComposedInputs, inputPlan } from './inputs.ts';
 export * from './donorinfrared.ts';
@@ -165,17 +166,26 @@ export interface StatedDriving {
    * R15; decision 55.
    */
   readonly states?: Readonly<Record<string, DeviceState>>;
+  /**
+   * **Every input sent every time an activity puts the device on one**, `RecipeDevice.alwaysSendInput`: every state an
+   * input sets, the catalogue's or the person's, written to be sent on every write, `drivingSendingInputsEveryTime`.
+   *
+   * @privateRemarks
+   * R95.
+   */
+  readonly alwaysSendInput?: true;
 }
 
 /**
  * The catalogue's driving of a device with a person's power, inputs and states over it, `StatedDriving`: the one
- * reading of the three together, which a takeover asks too when it judges what to state.
+ * reading of the three together, which a takeover asks too when it judges what to state. Every input sent every time
+ * where the person says so, after the rest is put together, so it reaches the person's states as the catalogue's.
  */
 export function drivingStated(driving: DeviceDriving, stated: StatedDriving | undefined): DeviceDriving {
 
   const nothing = stated === undefined
     || (stated.power === undefined && stated.inputs === undefined && stated.states === undefined
-      && stated.timing === undefined);
+      && stated.timing === undefined && stated.alwaysSendInput === undefined);
   if (nothing) return driving;
 
   const power = stated.power === undefined ? driving.power : powerOver(driving.power, stated.power);
@@ -193,13 +203,15 @@ export function drivingStated(driving: DeviceDriving, stated: StatedDriving | un
     ...rest
   } = driving;
 
-  return {
+  const together: DeviceDriving = {
     ...rest,
     timing,
     ...(power === undefined ? {} : { power }),
     ...(inputs === undefined ? {} : { inputs }),
     ...(states === undefined ? {} : { states }),
   };
+
+  return stated.alwaysSendInput === true ? drivingSendingInputsEveryTime(together) : together;
 
 }
 

@@ -424,8 +424,9 @@ function setDevice(document: Recipe, device: DeviceId, changes: DeviceChanges): 
 
 Change a device, member by member: its name, which follows the device everywhere the document names it, since
 underneath the recipe names a device by its name, and that is the toolkit keeping the whole consistent and not an
-effect to report; whether it stays on between activities and its device key; and its power, timing, inputs, states
-and channel tuning, each a person's member standing over the catalogue's, a state whole, [`DeviceChanges`](#recipedevicechanges). **This
+effect to report; whether it stays on between activities, whether its input is sent every time, and its device key;
+and its power, timing, inputs, states and channel tuning, each a person's member standing over the catalogue's, a
+state whole, [`DeviceChanges`](#recipedevicechanges). **This
 writes the document**: whether the model's build reads a stated timing, power, inputs, states or tuning is what
 [`check`](#recipecheck) lists, so a person's choice is kept while the build for their model catches up.
 
@@ -1001,6 +1002,12 @@ interface DeviceChanges {
    * a command of the device.
    */
   readonly states?: MemberChanges<Readonly<Record<string, DeviceState>>> | 'default';
+  /**
+   * Its input sent every time an activity puts it on one, whatever the remote remembers of where it is; false gives back
+   * the remote's way of sending it only where it believes the device is elsewhere. An input that cannot be sent so, one
+   * reached by stepping or by holding a key or its only input, is listed by `check`.
+   */
+  readonly alwaysSendInput?: boolean;
   /** The delays and the repeat counts, in the catalogue's own member names, `DeviceTiming`. */
   readonly timing?: MemberChanges<DeviceTiming> | 'default';
   /** How a channel number is entered, its steps naming the device's commands by name. */

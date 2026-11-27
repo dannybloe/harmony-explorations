@@ -56,7 +56,15 @@ import type { CatalogueDevice, CatalogueSource } from '../../catalogue/catalogue
 import type { DeviceDriving, DeviceState, DriveStep } from '../../catalogue/driving.ts';
 import { fromFirstMark } from '../../infrared/irframe.ts';
 import { statedCode, statedProtocol } from '../../infrared/stated.ts';
-import { pulsesOfRun, statesOver, type BuildRefusal, type Recipe, type RecipeLearnedCode } from '../../recipe/recipe.ts';
+import {
+  pulsesOfRun,
+  statesOver,
+  type BuildRefusal,
+  type Recipe,
+  type RecipeDevice,
+  type RecipeLearnedCode,
+} from '../../recipe/recipe.ts';
+import { alwaysSendRefusals, statesAnInputSets } from '../../compose/alwayssend.ts';
 import { rawOfLearned } from './learned.ts';
 import { ComposeRefusal, isOwnId, OWN_IDS } from './compose.ts';
 import { definitionOfRow, isDefinitionRefusal, keyCodeText } from './definition.ts';
@@ -96,6 +104,14 @@ export interface ArchiveDeviceRequest {
    * R15; decision 55.
    */
   readonly states?: Readonly<Record<string, DeviceState>>;
+  /**
+   * **Every input sent every time an activity puts the device on one**, `RecipeDevice.alwaysSendInput`: each state an
+   * input sets is forced to another of its values at the head of the input's actions, `withInputsForced`.
+   *
+   * @privateRemarks
+   * R95.
+   */
+  readonly alwaysSendInput?: true;
 }
 
 /**
@@ -157,6 +173,97 @@ export function touchHeldNameRefusals(recipe: Recipe): BuildRefusal[] {
   }
 
   return refused;
+
+}
+
+/**
+ * **What the Harmony Touch's build refuses about a device whose input is sent every time**, `alwaysSendRefusals`, judged
+ * on the catalogue's entry with the states the document states over it, `statesOver`, as the device's record is written:
+ * an input reached by stepping or by holding a key, the device's only input, and, since the engine is made to forget a
+ * state by forcing another of its values there, one setting a state of one value sent only on a change. Said nothing of
+ * a device the catalogue does not hold, which the build refuses on first, nor of anything where no catalogue is given.
+ *
+ * @privateRemarks
+ * R95; R78.
+ */
+export function touchAlwaysSendRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
+
+  if (catalogue === undefined) return [];
+
+  const drivingOf = (device: RecipeDevice): DeviceDriving | undefined => {
+
+    const slash = device.device.indexOf('/');
+    if (slash <= 0) return undefined;
+
+    try {
+      const catalogued = catalogue.driving(device.device.slice(0, slash), device.device.slice(slash + 1));
+      const states = statesOver(catalogued.states, device.states);
+
+      return states === undefined ? catalogued : { ...catalogued, states };
+    } catch (error) {
+      if (error instanceof ArchiveError) return undefined;
+      throw error;
+    }
+
+  };
+
+  return alwaysSendRefusals(recipe, drivingOf, { byAnotherValue: true });
+
+}
+
+/**
+ * **A device's features with every input sent every time**, the Harmony Touch's way: at the head of each input's actions,
+ * an action forcing each state the input sets, `statesAnInputSets`, to another of its values, the first the state lists
+ * that the input does not set it to, `DevActionType` 1, which the engine reads as a value put in place without sending
+ * anything, `engine.ts`. The input's own actions follow, renumbered after them, so its sets find each state elsewhere
+ * and send. Only a state whose value is reached on a change is forced, Logitech's set type 2: one reached on every set
+ * goes out anyway, and a stepping one was refused before, `touchAlwaysSendRefusals`. An input sends its actions on
+ * every choice, its `ActionSetTypeId` being 1 wherever it states any, `featuresOfDriving`.
+ *
+ * **Refuses** a state of one value to force, which the check lists first.
+ *
+ * @privateRemarks
+ * R95.
+ */
+function withInputsForced(features: readonly DeviceFeature[], driving: DeviceDriving): DeviceFeature[] {
+
+  return features.map((feature): DeviceFeature => {
+
+    if (feature.__type !== 'InputFeature' || feature.Inputs === undefined || feature.Inputs === null) return feature;
+
+    const inputs = feature.Inputs.map((input) => {
+
+      if (input.Actions === undefined || input.Actions === null) return input;
+
+      const forces = statesAnInputSets(driving, input.InputName).flatMap((set): FeatureAction[] => {
+
+        const state = driving.states?.get(set.state);
+        const ways = state?.values.find((one) => one.name === set.value)?.select ?? [];
+        if (state === undefined || state.next !== undefined || !ways.some((way) => way.setType === 2)) return [];
+
+        const setHere = new Set(statesAnInputSets(driving, input.InputName)
+          .filter((one) => one.state === set.state)
+          .map((one) => one.value));
+        const other = state.values.find((one) => !setHere.has(one.name));
+        if (other === undefined) {
+          throw new ComposeRefusal(`input ${input.InputName} sets ${set.state}, a state of one value the remote sends only on a change, which cannot be forced elsewhere`);
+        }
+
+        return [{ __type: 'IRDevAction', DevActionType: 1, StateName: set.state, StateValue: other.name } as FeatureAction];
+
+      });
+
+      if (forces.length === 0) return input;
+
+      const actions = [...forces, ...input.Actions].map((action, order) => ({ ...action, Order: order }));
+
+      return { ...input, Actions: actions };
+
+    });
+
+    return { ...feature, Inputs: inputs };
+
+  });
 
 }
 
@@ -382,7 +489,9 @@ export function deviceRecordOfArchive(archive: CatalogueSource, request: Archive
       IsMultiCode: false,
       IsScartCableSupported: false,
     },
-    DeviceFeatures: featuresOfDriving(driving, id, spell),
+    DeviceFeatures: request.alwaysSendInput === true
+      ? withInputsForced(featuresOfDriving(driving, id, spell), driving)
+      : featuresOfDriving(driving, id, spell),
     Commands: commands,
   };
   return { record, protocols: [...definitions.values()] };

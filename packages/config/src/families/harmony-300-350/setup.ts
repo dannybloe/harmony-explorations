@@ -499,6 +499,7 @@ function activityOf(recipe: Recipe): { devices: NoScreenActivityDevice[]; channe
         ...(sending === undefined ? {} : { sending }),
         ...(learned === undefined ? {} : { learned }),
         ...(device.timing === undefined ? {} : { timing: device.timing }),
+        ...(device.alwaysSendInput === true ? { alwaysSendInput: true as const } : {}),
       };
     }),
     channel: end.device,

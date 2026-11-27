@@ -18,6 +18,7 @@ export * from './shared/setup.ts';
 export * from './compose/composecatalogue.ts';
 export * from './compose/devicepower.ts';
 export * from './compose/inputs.ts';
+export * from './compose/alwayssend.ts';
 export * from './compose/devicemode.ts';
 export * from './compose/sequence.ts';
 export * from './compose/activityroles.ts';

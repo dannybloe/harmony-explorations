@@ -70,6 +70,7 @@ import { metadataArchive } from '../../container/metadata.ts';
 import { ACTION_LIST_INDEX_OPCODE, stateRecords, taggedListExtent } from '../../container/sections.ts';
 import { appendActionLists, appendNarrowStateVariable, ComposeError, nameOfLabel, restamped } from '../../shared/core.ts';
 import { irGroups } from '../../infrared/ir.ts';
+import { notBuilt } from '../../support/contract.ts';
 import { appendCopyRecord, copyIndex, oneBlockCopy, recordAsCopy } from '../../compose/sequence.ts';
 import { composeIrGroup } from '../../shared/infrared.ts';
 import {
@@ -121,6 +122,15 @@ export interface NoScreenActivityDevice {
    * R16; R17.
    */
   readonly timing?: Partial<DeviceTiming>;
+  /**
+   * **Its input sent on every start**, `RecipeDevice.alwaysSendInput`: what Watch TV does already for an input of a code
+   * of its own, every value going from any value to its own, so nothing changes; an input that sets the device's states,
+   * which this family sends nothing for, is not built.
+   *
+   * @privateRemarks
+   * R95.
+   */
+  readonly alwaysSendInput?: true;
 }
 
 export interface NoScreenActivityRequest {
@@ -183,6 +193,11 @@ function inputOf(c: Container, archive: CatalogueSource, device: NoScreenActivit
     ...(device.timing === undefined ? {} : { stated: { timing: device.timing } }),
   });
   const shape = inputShape(`${device.manufacturer} ${device.model}`, device.input!, planned.driving, planned.plan?.input);
+  // An input that sets the device's states sends nothing on this family, so it cannot be sent every time; one of a code
+  // of its own needs nothing more, Watch TV sending it on every start already.
+  if (shape.kind === 'states' && device.alwaysSendInput === true) {
+    notBuilt(`composeNoScreenActivity for ${device.name}'s input ${device.input!} sent every time, which sets the device's states`, 95);
+  }
   if (shape.kind === 'sends') {
     const unmeasured = keyDelayRefusal(device.name, planned.driving.timing.interKeyDelay);
     if (unmeasured !== undefined) throw new ComposeError(unmeasured);

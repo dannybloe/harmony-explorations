@@ -6,6 +6,7 @@ import type { Family } from '../family.ts';
 import {
   activityStepRefusals,
   commandSendingRefusals,
+  alwaysSentInputRefusals,
   devicePowerRefusals,
   deviceTimingRefusals,
   screenFamilyRefusals,
@@ -77,6 +78,9 @@ export const ONE: Family<OneChoices> = {
   // the shared composer of a catalogue device, which composes the power and input variables from them.
   buildsStatedPower: true,
   buildsStatedInputs: true,
+  // A device's input sent every time, R95: every state an input sets written to be sent on every write, over the
+  // catalogue's and the person's, `drivingSendingInputsEveryTime`.
+  buildsAlwaysSentInput: true,
   // A device's delays and repeat count a person states, R16 and R17, where the family keeps each, `sends.ts`.
   buildsTiming: ONE_TIMING,
   // A device's power keys pointed at the long press version a configuration read off a remote holds, R14: its power
@@ -136,6 +140,8 @@ export const ONE: Family<OneChoices> = {
     // A device's delay or repeat count past what the family takes, as `oneFromRecipe` refuses it.
     ...deviceTimingRefusals(recipe, catalogue, { buildsTiming: ONE_TIMING }),
     ...devicePowerRefusals(recipe, catalogue),
+    // An input sent every time that cannot be, as `oneFromRecipe` refuses it.
+    ...alwaysSentInputRefusals(recipe, catalogue),
   ],
   // The document's choices with the members its settings set. Composing keeps every value a setting takes, since a
   // donor of Logitech's carries the tour and the Assistant; the build from a document judges first, `oneFromRecipe`.

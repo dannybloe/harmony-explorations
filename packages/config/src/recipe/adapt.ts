@@ -105,6 +105,7 @@ export interface AdaptedWhy {
 /** A member of a device a change writes on its own, `DeviceChanges`, as `AdaptedLeft` names one left out. */
 export type AdaptedDevicePart =
   | 'keptOnBetweenActivities'
+  | 'alwaysSendInput'
   | 'deviceKey'
   | 'timing'
   | 'power'
@@ -513,6 +514,7 @@ class Adapter {
 
     const parts: readonly [AdaptedDevicePart, DeviceChanges | undefined][] = [
       ['keptOnBetweenActivities', device.poweredOnBetweenActivities === true ? { keptOnBetweenActivities: true } : undefined],
+      ['alwaysSendInput', device.alwaysSendInput === true ? { alwaysSendInput: true } : undefined],
       ['deviceKey', device.key === undefined ? undefined : { deviceKey: device.key }],
       ['timing', device.timing === undefined ? undefined : { timing: device.timing }],
       ['power', device.power === undefined ? undefined : { power: device.power }],

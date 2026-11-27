@@ -142,6 +142,20 @@ export function buildsStatedInputs(family: AnyFamily): boolean {
 }
 
 /**
+ * **Whether a family's build from a recipe sends a device's input every time an activity puts it on one**, version 2's
+ * `RecipeDevice.alwaysSendInput`: a compiled family's where it states so, `Family.buildsAlwaysSentInput`, the Harmony
+ * One's, the Harmony 600, 650 and 700's and the Harmony 300 and 350's, and every document family's, the Harmony Touch's
+ * forcing each state an input sets before setting it, `compose/alwayssend.ts`. The one place the question is answered,
+ * so the reader's table of who reads what and the builds cannot come apart.
+ *
+ * @privateRemarks
+ * R95.
+ */
+export function buildsAlwaysSentInput(family: AnyFamily): boolean {
+  return family.kind === 'document' || family.buildsAlwaysSentInput === true;
+}
+
+/**
  * Whether a family's build from a recipe drives a device by the states a person states, version 2's
  * `RecipeDevice.states`, each whole over the catalogue's state of its name, `statesOver`: a compiled family's where it
  * builds a person's inputs, `buildsStatedInputs`, since the one input plan composes both, and every document family's,

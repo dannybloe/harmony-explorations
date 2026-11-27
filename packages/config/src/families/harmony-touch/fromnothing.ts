@@ -115,6 +115,8 @@ export interface CatalogueDevice {
   readonly learned?: Readonly<Record<string, RecipeLearnedCode>>;
   /** The states the document states for the device, `ArchiveDeviceRequest.states`. */
   readonly states?: Readonly<Record<string, DeviceState>>;
+  /** Whether its input is sent every time, `ArchiveDeviceRequest.alwaysSendInput`. */
+  readonly alwaysSendInput?: true;
 }
 
 /**
@@ -133,6 +135,7 @@ export function catalogueOfDevices(devices: readonly CatalogueDevice[], protocol
       protocolIds,
       ...(one.learned === undefined ? {} : { learned: one.learned }),
       ...(one.states === undefined ? {} : { states: one.states }),
+      ...(one.alwaysSendInput === undefined ? {} : { alwaysSendInput: one.alwaysSendInput }),
     });
     records.push(written.record);
     for (const d of written.protocols) if (!protocols.some((x) => x['Id-'] === d['Id-'])) protocols.push(d);
@@ -414,6 +417,7 @@ export function buildTouchDocuments(document: Recipe, options: { readonly archiv
       id: parts.setup.devices[k]!.id,
       ...learnedOfDevice(d),
       ...(d.states === undefined ? {} : { states: d.states }),
+      ...(d.alwaysSendInput === true ? { alwaysSendInput: true as const } : {}),
     })),
     parts.protocols,
     options.archive,

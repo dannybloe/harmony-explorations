@@ -200,6 +200,11 @@ R10 to R19 devices, R21 to R30 activities, R31 to R44 keys and screens, R45 and 
   - [ ] 7.7.3 The Harmony Touch: drawn into the activity's own picture and delivered in the sync; which size and form the remote wants, and a run on the unit
 - [ ] 7.8 A Harmony Touch's favourite channels stated in the document, each with its name, built into the three favourites documents and given back by a sync that restores the activity showing them (R45, decision 49); its picture waits on 7.9
 - [ ] 7.9 Pictures of the person's own, inside the document as base64: a favourite's logo first; not built now (decision 49)
+- [ ] 7.10 A device's input sent every time an activity puts it on one, whatever the remote remembers, `RecipeDevice.alwaysSendInput`, off by default and never stated by a takeover; a device that steps through its inputs, one reached by a held key, or one whose input sets a state that steps, is refused by the check (R95)
+  - [x] 7.10.1 The Harmony One and the 600, 650, 665 and 700: each state the inputs set written to be sent on every write, `from -2` where it was `from -3`, same length; off builds byte for byte as before
+  - [x] 7.10.2 The Harmony 300 and 350: an input of a code of its own is sent on every start already, so the build is unchanged; an input that sets the device's states is not built, since the family's activity sends nothing for one
+  - [x] 7.10.3 The Harmony Touch: each change-only state an input sets is forced to another of its values at the head of the input's actions, so the set that follows sends; the engine model sends HDMI 1 again on a switch that keeps it there
+  - [ ] 7.10.4 Heard on the infrared monitor: on the 650 the Plasma's HDMI 1 again when the running Plasma kijken's key is pressed again, where it sends nothing today, and on the Touch the LG television's HDMI 1 again on a switch between two activities that both put it there; and on the 650's 0.4, the 665's 0.5 and the 700's 2.8 the firmware that fires a write from any value compared, located there and read only on the 0.2 builds and the One
 
 ## 8. Learning codes
 

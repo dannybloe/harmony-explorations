@@ -80,6 +80,12 @@ test('a device\'s power takes the catalogue\'s members as steps, and always on, 
   ]);
 });
 
+test('a device\'s input sent every time is true or false, and refuses anything else', () => {
+  assert.equal(readBack(document({ device: { alwaysSendInput: true } })).devices[0]!.alwaysSendInput, true);
+  assert.equal(readBack(document({ device: { alwaysSendInput: false } })).devices[0]!.alwaysSendInput, false);
+  refuses('device', 'alwaysSendInput', [['yes', /alwaysSendInput is not true or false/], [1, /alwaysSendInput is not true or false/]]);
+});
+
 test('a device\'s channel tuning takes the catalogue\'s shape, its steps naming commands, and refuses digits below one', () => {
   const channelTuning = { fixedDigits: 2, start: [{ kind: 'wait', ms: 200 }], finish: [{ kind: 'send', command: 'Enter' }], greaterTen: [{ kind: 'hold', command: 'Dash' }] };
   assert.deepEqual(readBack(document({ device: { channelTuning } })).devices[0]!.channelTuning, channelTuning);
@@ -464,6 +470,8 @@ test('the steps, screens and keys of version 2 name what the document holds: the
 const FILMS = [{ name: 'Films', steps: [{ device: 'Television', command: 'Netflix' }] }];
 /** A model whose family's build reads neither the remote's settings nor an activity's own sequences. */
 const H350 = { name: 'Harmony 350', skin: 104 } as const;
+/** A model whose family builds nothing from a document yet, so its build reads no device's input sent every time. */
+const H885 = { name: 'Harmony 885', skin: 17 } as const;
 const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document>[0]; readonly requirements: readonly (number | undefined)[]; readonly alone?: Parameters<typeof document>[0]; readonly everyBuild?: true }>> = {
   // On the Harmony 350, whose family states no settings, so its build reads none: who reads the settings is told by the
   // model's family, `unbuilt-fields.test.ts`, and on the Harmony One they are read by its compiled build.
@@ -490,6 +498,9 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // A device's states, decision 55, on the Harmony 350 for the same reason: the builds that read a person's inputs read
   // the states they set beside them.
   'device.states': { on: { top: { model: H350 }, device: { states: { Picture: { values: [{ name: 'Aerial' }] } } } }, requirements: [15] },
+  // On the Harmony 885, whose family builds nothing from a document yet: who reads it is told by the model's family,
+  // `buildsAlwaysSentInput`, and on the Harmony One it is read by its compiled build.
+  'device.alwaysSendInput': { on: { top: { model: H885 }, device: { alwaysSendInput: true } }, requirements: [95] },
   'device.channelTuning': { on: { device: { channelTuning: { fixedDigits: 2 } } }, requirements: [18] },
   // On the Harmony 350, whose remotes show no screen: who reads a device's own screen is told by the model's family,
   // `buildsDeviceScreens`, and on the Harmony One it is read by its compiled build.

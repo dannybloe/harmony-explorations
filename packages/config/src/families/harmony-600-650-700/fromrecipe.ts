@@ -20,6 +20,7 @@ import {
   activityKeyRefusals,
   activityStepRefusals,
   commandSendingRefusals,
+  alwaysSentInputRefusals,
   devicePowerRefusals,
   deviceTimingRefusals,
   sequenceRefusals,
@@ -110,6 +111,10 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   if (timing !== undefined) throw new ComposeError(timing.message);
   const power = devicePowerRefusals(recipe, sources.archive)[0];
   if (power !== undefined) throw new ComposeError(power.message);
+  // An input sent every time that cannot be, one reached by stepping or by holding a key, or a device's only input, in
+  // the words `check` lists it with, R95.
+  const always = alwaysSentInputRefusals(recipe, sources.archive)[0];
+  if (always !== undefined) throw new ComposeError(always.message);
   // An activity key past the family's three, R29, in the words `check` lists it with.
   const key = activityKeyRefusals(recipe, FOUR_SLOT_ACTIVITY_KEY_EDITOR)[0];
   if (key !== undefined) throw new ComposeError(key.message);

@@ -348,6 +348,15 @@ export interface DeviceChanges {
    */
   readonly states?: MemberChanges<Readonly<Record<string, DeviceState>>> | 'default';
   /**
+   * Its input sent every time an activity puts it on one, whatever the remote remembers of where it is; false gives back
+   * the remote's way of sending it only where it believes the device is elsewhere. An input that cannot be sent so, one
+   * reached by stepping or by holding a key or its only input, is listed by `check`.
+   *
+   * @privateRemarks
+   * R95.
+   */
+  readonly alwaysSendInput?: boolean;
+  /**
    * The delays and the repeat counts, in the catalogue's own member names, `DeviceTiming`.
    *
    * @privateRemarks
@@ -2476,8 +2485,9 @@ export function refreshDevice(document: Recipe, device: DeviceId, carried: Carri
 /**
  * Change a device, member by member: its name, which follows the device everywhere the document names it, since
  * underneath the recipe names a device by its name, and that is the toolkit keeping the whole consistent and not an
- * effect to report; whether it stays on between activities and its device key; and its power, timing, inputs, states
- * and channel tuning, each a person's member standing over the catalogue's, a state whole, `DeviceChanges`. **This
+ * effect to report; whether it stays on between activities, whether its input is sent every time, and its device key;
+ * and its power, timing, inputs, states and channel tuning, each a person's member standing over the catalogue's, a
+ * state whole, `DeviceChanges`. **This
  * writes the document**: whether the model's build reads a stated timing, power, inputs, states or tuning is what
  * `check` lists, so a person's choice is kept while the build for their model catches up.
  *
@@ -2490,7 +2500,7 @@ export function refreshDevice(document: Recipe, device: DeviceId, carried: Carri
  * `properties.family`.
  *
  * @privateRemarks
- * R12; R14; R15; R16 and R17; R18; decision 55.
+ * R12; R14; R15; R16 and R17; R18; R95; decision 55.
  */
 export function setDevice(document: Recipe, device: DeviceId, changes: DeviceChanges): Change {
   changeable(document);
@@ -2507,6 +2517,9 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
   if (changes.keptOnBetweenActivities !== undefined && typeof changes.keptOnBetweenActivities !== 'boolean') {
     throw new ChangeRefused('invalid', place, `whether ${name} is kept on between activities is neither true nor false`);
   }
+  if (changes.alwaysSendInput !== undefined && typeof changes.alwaysSendInput !== 'boolean') {
+    throw new ChangeRefused('invalid', place, `whether ${name}'s input is sent every time is neither true nor false`);
+  }
   if (changes.deviceKey !== undefined && changes.deviceKey !== 'none') {
     // A key per device is a Harmony 300's and 350's, R39; a model whose capabilities say it has none has no place for one.
     if (impossibleOn(document.model, 39, ['recipe.setDevice', 76])) {
@@ -2518,8 +2531,10 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
     }
   }
   // Rebuilt member by member, so a field given back to its default leaves nothing behind.
-  const rest = without(now, 'name', 'poweredOnBetweenActivities', 'key', 'timing', 'inputs', 'states', 'power', 'channelTuning');
+  const rest = without(now, 'name', 'poweredOnBetweenActivities', 'key', 'timing', 'inputs', 'states', 'power', 'channelTuning', 'alwaysSendInput');
   const kept = changes.keptOnBetweenActivities ?? now.poweredOnBetweenActivities === true;
+  // Stated only while true, so a device given the remote's way back is the document it was before.
+  const always = changes.alwaysSendInput ?? now.alwaysSendInput === true;
   const key = changes.deviceKey === undefined ? now.key : changes.deviceKey === 'none' ? undefined : changes.deviceKey;
   const changed: RecipeDevice = {
     ...rest, name,
@@ -2529,6 +2544,7 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
     ...stated('inputs', members(now.inputs, changes.inputs, place, `${name}'s inputs`)),
     ...stated('states', members(now.states, changes.states, place, `${name}'s states`)),
     ...stated('power', members(now.power, changes.power, place, `${name}'s power`)),
+    ...(always ? { alwaysSendInput: true } : {}),
     ...stated('channelTuning', members(now.channelTuning, changes.channelTuning, place, `${name}'s channel tuning`)),
   };
   // A step of its power, channel tuning, inputs or states that this change writes names a command of the device, held

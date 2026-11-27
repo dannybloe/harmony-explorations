@@ -12,7 +12,7 @@ Outside the release: the Harmony 525, the Harmony 515, the Harmony 885, the Harm
 
 ## Harmony One
 
-Not there yet: 46. Not known to be possible: 3.
+Not there yet: 47. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -29,6 +29,7 @@ Not there yet: 46. Not known to be possible: 3.
 * **R18** Set how a device tunes a channel number. *Nothing sets how a device tunes a channel number.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file; nothing tuned has been heard on the spare.*
+* **R95** Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input. *A device's input sent every time is built: each state its inputs set, which the remote sends only when it changes, is written to be sent on every write, and read back off the file; a device that steps through its inputs, or reaches one by holding a key, is refused; nothing has been heard on the spare.*
 
 ### Activities
 
@@ -104,7 +105,7 @@ Not there yet: 46. Not known to be possible: 3.
 
 ## Harmony 600
 
-Not there yet: 46. Not known to be possible: 4.
+Not there yet: 47. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -122,6 +123,7 @@ Not there yet: 46. Not known to be possible: 4.
 * **R18** Set how a device tunes a channel number. *Channel tuning comes from the catalogue entry; nothing lets an application set it.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file, a lead in refused on a command a sequence sends, whose copy carries none; nothing tuned has been heard on the 600.*
+* **R95** Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input. *A device's input sent every time is built: each state its inputs set, which the remote sends only when it changes, is written to be sent on every write, and read back off the file; a device that steps through its inputs, or reaches one by holding a key, is refused; nothing has been heard on the 600.*
 
 ### Activities
 
@@ -194,7 +196,7 @@ Not there yet: 46. Not known to be possible: 4.
 
 ## Harmony 650
 
-Not there yet: 48. Not known to be possible: 3.
+Not there yet: 49. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -212,6 +214,7 @@ Not there yet: 48. Not known to be possible: 3.
 * **R18** Set how a device tunes a channel number. *Channel tuning is composed for the Harmony 300, 350 and Touch, not for the 650's family.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *Commands can be chosen when composing a device; the toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file, a lead in refused on a command a sequence sends, whose copy carries none; nothing tuned has been heard on the 650.*
+* **R95** Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input. *A device's input sent every time is built: each state its inputs set, which the remote sends only when it changes, is written to be sent on every write, and read back off the file; a device that steps through its inputs, or reaches one by holding a key, is refused, and the firmware that fires those writes is located on the 0.4 build and not compared; nothing has been heard on the 650.*
 
 ### Activities
 
@@ -288,7 +291,7 @@ Not there yet: 48. Not known to be possible: 3.
 
 ## Harmony 665
 
-Not there yet: 44. Not known to be possible: 5.
+Not there yet: 45. Not known to be possible: 5.
 
 ### The whole configuration
 
@@ -307,6 +310,7 @@ Not there yet: 44. Not known to be possible: 5.
 * **R18** Set how a device tunes a channel number. *Channel tuning is taken from the catalogue record; nothing lets an application set it.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file, a lead in refused on a command a sequence sends, whose copy carries none; nothing tuned has been heard on the 665.*
+* **R95** Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input. *A device's input sent every time is built: each state its inputs set, which the remote sends only when it changes, is written to be sent on every write, and read back off the file; a device that steps through its inputs, or reaches one by holding a key, is refused, and the firmware that fires those writes is located on the 0.5 build and not compared; nothing has been heard on the 665.*
 
 ### Activities
 
@@ -377,7 +381,7 @@ Not there yet: 44. Not known to be possible: 5.
 
 ## Harmony 700
 
-Not there yet: 46. Not known to be possible: 5.
+Not there yet: 47. Not known to be possible: 5.
 
 ### The whole configuration
 
@@ -396,6 +400,7 @@ Not there yet: 46. Not known to be possible: 5.
 * **R18** Set how a device tunes a channel number. *Channel tuning is taken from the catalogue record; nothing lets an application set it.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file, a lead in refused on a command a sequence sends, whose copy carries none; nothing tuned has been heard on the 700.*
+* **R95** Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input. *A device's input sent every time is built: each state its inputs set, which the remote sends only when it changes, is written to be sent on every write, and read back off the file; a device that steps through its inputs, or reaches one by holding a key, is refused, and the firmware that fires those writes is located on the 2.8 build and not compared; nothing has been heard on the 700.*
 
 ### Activities
 
@@ -468,7 +473,7 @@ Not there yet: 46. Not known to be possible: 5.
 
 ## Harmony 300
 
-Not there yet: 32. Not known to be possible: 7.
+Not there yet: 33. Not known to be possible: 7.
 
 ### The whole configuration
 
@@ -485,6 +490,7 @@ Not there yet: 32. Not known to be possible: 7.
 * **R18** Set how a device tunes a channel number. *Channel digits and the tuning finish follow the catalogue; how a device tunes a number cannot be chosen.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A document's count of a press on a command is built into its records and read back off the file; a hold and a lead in are not built, since the family sends digits and inputs as copies that carry neither, how long a held key waits and how fast it repeats are not built, since how these remotes step from a code's first block to its held one has not been read, and nothing tuned has been heard on the 300.*
+* **R95** Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input. *An input of a code of its own is sent on every start already, so the setting changes nothing for it; an input that sets the device's states is not built, since this family's activity sends nothing for one; nothing has been heard on the 300.*
 
 ### Activities
 
@@ -547,7 +553,7 @@ Not there yet: 32. Not known to be possible: 7.
 
 ## Harmony 350
 
-Not there yet: 33. Not known to be possible: 6.
+Not there yet: 34. Not known to be possible: 6.
 
 ### The whole configuration
 
@@ -566,6 +572,7 @@ Not there yet: 33. Not known to be possible: 6.
 * **R18** Set how a device tunes a channel number. *Channel tuning comes from the catalogue entry as it is; nothing lets it be set.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A document's count of a press on a command is built into its records and read back off the file; a hold and a lead in are not built, since the family sends digits and inputs as copies that carry neither, how long a held key waits and how fast it repeats are not built, since how these remotes step from a code's first block to its held one has not been read, and nothing tuned has been heard on the 350.*
+* **R95** Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input. *An input of a code of its own is sent on every start already, so the setting changes nothing for it; an input that sets the device's states is not built, since this family's activity sends nothing for one; nothing has been heard on the 350.*
 
 ### Activities
 
@@ -623,7 +630,7 @@ Not there yet: 33. Not known to be possible: 6.
 
 ## Harmony Touch
 
-Not there yet: 37. Not known to be possible: 6.
+Not there yet: 38. Not known to be possible: 6.
 
 ### The whole configuration
 
@@ -644,6 +651,7 @@ Not there yet: 37. Not known to be possible: 6.
 * **R18** Set how a device tunes a channel number. *A channel tuning setting composes, but no composed tuning was heard; the favourites heard ran on Logitech's carried tuning.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A command has no timing field in the documents, and how the remote plays a held code has not been read, so nothing tunes one command.*
+* **R95** Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input. *Each state an input sets that the remote sends only when it changes is first forced to another of its values, which sends nothing, at the head of the input's actions, so the set that follows sends; read back off the documents and predicted by our model of the remote's engine, and not heard on the Touch.*
 
 ### Activities
 

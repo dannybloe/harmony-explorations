@@ -326,6 +326,23 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony Elite**, open, waiting on the FHSDK and its family: No library step tunes one command of a device in an Elite's setup.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: No library step tunes one command of a device in a hub's setup.
 
+### R95 Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input.
+
+* **Harmony One**, open, waiting on a run on a unit: A device's input sent every time is built: each state its inputs set, which the remote sends only when it changes, is written to be sent on every write, and read back off the file; a device that steps through its inputs, or reaches one by holding a key, is refused; nothing has been heard on the spare.
+* **Harmony 600**, open, waiting on a run on a unit: A device's input sent every time is built: each state its inputs set, which the remote sends only when it changes, is written to be sent on every write, and read back off the file; a device that steps through its inputs, or reaches one by holding a key, is refused; nothing has been heard on the 600.
+* **Harmony 650**, open, waiting on a run on a unit: A device's input sent every time is built: each state its inputs set, which the remote sends only when it changes, is written to be sent on every write, and read back off the file; a device that steps through its inputs, or reaches one by holding a key, is refused, and the firmware that fires those writes is located on the 0.4 build and not compared; nothing has been heard on the 650.
+* **Harmony 665**, open, waiting on a run on a unit: A device's input sent every time is built: each state its inputs set, which the remote sends only when it changes, is written to be sent on every write, and read back off the file; a device that steps through its inputs, or reaches one by holding a key, is refused, and the firmware that fires those writes is located on the 0.5 build and not compared; nothing has been heard on the 665.
+* **Harmony 700**, open, waiting on a run on a unit: A device's input sent every time is built: each state its inputs set, which the remote sends only when it changes, is written to be sent on every write, and read back off the file; a device that steps through its inputs, or reaches one by holding a key, is refused, and the firmware that fires those writes is located on the 2.8 build and not compared; nothing has been heard on the 700.
+* **Harmony 525**, open, waiting on the FHSDK and its family: No family serves the 525, so no device of one is built to send its input every time.
+* **Harmony 515**, open, waiting on the FHSDK and its family: No family serves the 515, so no device of one is built to send its input every time.
+* **Harmony 885**, open, waiting on the FHSDK and its family: Nothing builds an 885 from a document yet, so no input of one is sent every time.
+* **Harmony 785**, open, waiting on the FHSDK and its family: Nothing builds a 785 from a document yet, so no input of one is sent every time.
+* **Harmony 300**, open, waiting on its family: An input of a code of its own is sent on every start already, so the setting changes nothing for it; an input that sets the device's states is not built, since this family's activity sends nothing for one; nothing has been heard on the 300.
+* **Harmony 350**, open, waiting on its family: An input of a code of its own is sent on every start already, so the setting changes nothing for it; an input that sets the device's states is not built, since this family's activity sends nothing for one; nothing has been heard on the 350.
+* **Harmony Touch**, open, waiting on a run on a unit: Each state an input sets that the remote sends only when it changes is first forced to another of its values, which sends nothing, at the head of the input's actions, so the set that follows sends; read back off the documents and predicted by our model of the remote's engine, and not heard on the Touch.
+* **Harmony Elite**, open, waiting on the FHSDK and its family: No library step sends a device's input every time in an Elite's setup.
+* **Harmony Hub**, open, waiting on the FHSDK and its family: No library step sends a device's input every time in a hub's setup.
+
 ## Activities
 
 ### R21 Create an activity of a kind with its devices; starting, switching and Off behave as the manuals describe.

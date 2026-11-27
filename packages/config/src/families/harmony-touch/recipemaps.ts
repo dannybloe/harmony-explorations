@@ -62,7 +62,7 @@ import {
   LEFT_LABEL, LEFT_SLOT, LIST_GROUP, PAD_GROUP, PAD_KEYS, PAD_OPENER_GROUP, PAD_OPENER_LABEL, RIGHT_LABEL, RIGHT_SLOT,
   type DefaultActivityButton, type DefaultDeviceKeys, type DefaultEntry, type DeviceMapView,
 } from './defaultmaps.ts';
-import { touchCommandKey } from './archivedevice.ts';
+import { touchAlwaysSendRefusals, touchCommandKey } from './archivedevice.ts';
 import { definitionOfRow, isDefinitionRefusal, keyCodeText } from './definition.ts';
 import type { IrProtocol } from './documents.ts';
 import { catalogueOfEarlierSetupFile, setupOfEarlierSetupFile, type EarlierTouchSetupFile } from './earlierform.ts';
@@ -807,6 +807,9 @@ export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSourc
   if (statedFavourites !== undefined) refuse(statedFavourites.message);
   if (document.choices !== undefined) refuse('the document states choices, and the Harmony Touch\'s family makes none');
   for (const device of document.devices) refuseDeviceKey(device);
+  // An input sent every time that the engine cannot be made to send so, in the words the check lists it with, R95.
+  const always = touchAlwaysSendRefusals(document, catalogue)[0];
+  if (always !== undefined) refuse(always.message);
   refuseUnplaced(document);
   const resolved = resolveMaps(TOUCH_MAPS, document.model.skin ?? TOUCH_SKIN, document, catalogue);
   // Each device's commands by their name folded to lower case, as the engine finds a command, for the checks below.

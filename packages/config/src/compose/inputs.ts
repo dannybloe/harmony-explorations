@@ -107,6 +107,7 @@ import {
   STATE_WRITE_LIMIT, activityPowerTargets, appendNarrowStateVariable, appendTableEntries, restamped,
 } from './compose.ts';
 import type { DeviceDriving, DeviceState, DriveStep } from '../catalogue/driving.ts';
+import { statesInputsReach } from './alwayssend.ts';
 
 // The property word an input variable's name carries, `<label>_Input_<n>`, is `INPUT_PROPERTY` in
 // `inventory.ts`, which the tag 5 reader of section 313 declared first: one copy, not two.
@@ -286,17 +287,8 @@ export function inputPlan(driving: DeviceDriving): InputPlan {
   // **A state no input reaches is left out**, measured on the Quasar SP2717T: its catalogue entry
   // states six states and one input that steps with `InputNext`, so nothing ever writes a state, and
   // Logitech's compile holds its power and input variables and none of the six. Reached means
-  // written by an input's commands or by a reached state's own commands, followed to the end.
-  const reached = new Set<string>();
-  const pending = [...written];
-  while (pending.length > 0) {
-    const name = pending.pop()!;
-    if (reached.has(name)) continue;
-    reached.add(name);
-    const state = states.get(name);
-    if (state === undefined) continue;
-    pending.push(...writes(state.next), ...state.values.flatMap((v) => (v.select ?? []).flatMap((way) => writes(way.steps))));
-  }
+  // written by an input's commands or by a reached state's own commands, followed to the end, `statesInputsReach`.
+  const reached = statesInputsReach(driving);
 
   const planned: PlannedVariable[] = stateNames.filter((name) => reached.has(name)).map((name) => {
     const state = states.get(name)!;

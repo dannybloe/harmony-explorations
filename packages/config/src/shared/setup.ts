@@ -47,6 +47,7 @@ import {
 import type { HardKey } from '../compose/devicemode.ts';
 import { ArchiveError } from '../catalogue/archive.ts';
 import { inputDelayRefusal, inputPlan, inputPlanWaits, inputTarget, type ComposedInputs } from '../compose/inputs.ts';
+import { alwaysSendRefusals } from '../compose/alwayssend.ts';
 import type { DeviceDriving } from '../catalogue/driving.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import {
@@ -228,9 +229,13 @@ export function composeSetupParts(
       notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s screen`, 35);
     }
     // And a person's power, inputs and states, R14 and R15, and delays and repeat count, R16 and R17, which are composed
-    // with the device: a donor's keeps the donor's.
+    // with the device: a donor's keeps the donor's. So does its input sent every time, R95, which is its states composed
+    // otherwise.
     if (labelOf(wanted.name) !== undefined && (wanted.power !== undefined || wanted.inputs !== undefined || wanted.states !== undefined)) {
       notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s power, inputs or states`, wanted.power === undefined ? 15 : 14);
+    }
+    if (labelOf(wanted.name) !== undefined && wanted.alwaysSendInput === true) {
+      notBuilt(`composeSetupParts for the donor's device ${wanted.name}'s input sent every time`, 95);
     }
     if (labelOf(wanted.name) !== undefined && wanted.timing !== undefined) {
       const counts = Object.keys(wanted.timing).every((one) => one === 'pressMinRepeats' || one === 'minRepeats');
@@ -873,26 +878,32 @@ function microsecondsOf(ms: number): number | undefined {
 /**
  * **A person's power, inputs, states and timing for a device**, as the composer of a catalogue device takes
  * them, `StatedDriving`: the document's `power` but for `alwaysOn`, which is no member of the catalogue's, its `inputs`,
- * its `states` and its `timing`. Undefined where it states none of them. Read by the build of a family that states it
- * builds them, `buildsStatedPower` and `buildsStatedInputs`, the states with the inputs, since the one input plan
- * composes both, and each member of the timing where `timingBuilt`; every other build refuses a document stating them
- * first, `VERSION_TWO`.
+ * its `states`, its `timing`, and whether its input is sent every time, `alwaysSendInput`, stated only where true.
+ * Undefined where it states none of them. Read by the build of a family that states it builds them, `buildsStatedPower`
+ * and `buildsStatedInputs`, the states with the inputs, since the one input plan composes both, each member of the
+ * timing where `timingBuilt`, and the input sent every time where `buildsAlwaysSentInput`; every other build refuses a
+ * document stating them first, `VERSION_TWO`.
  *
  * @privateRemarks
- * R14; R15; R16; R17; decision 55.
+ * R14; R15; R16; R17; R95; decision 55.
  */
 export function statedDrivingOf(device: RecipeDevice): StatedDriving | undefined {
 
   const { alwaysOn: _alwaysOn, ...power } = device.power ?? {};
   const hasPower = Object.keys(power).length > 0;
 
-  if (!hasPower && device.inputs === undefined && device.states === undefined && device.timing === undefined) return undefined;
+  const always = device.alwaysSendInput === true;
+
+  if (!hasPower && device.inputs === undefined && device.states === undefined && device.timing === undefined && !always) {
+    return undefined;
+  }
 
   return {
     ...(hasPower ? { power } : {}),
     ...(device.inputs === undefined ? {} : { inputs: device.inputs }),
     ...(device.states === undefined ? {} : { states: device.states }),
     ...(device.timing === undefined ? {} : { timing: device.timing }),
+    ...(always ? { alwaysSendInput: true } : {}),
   };
 
 }
@@ -1245,6 +1256,40 @@ export function devicePowerRefusals(recipe: Recipe, catalogue: CatalogueSource |
     }];
 
   });
+
+}
+
+/**
+ * **What a build from a document refuses about a device whose input is sent every time**, `RecipeDevice.alwaysSendInput`,
+ * one refusal per input an activity puts it on that cannot be sent so, `alwaysSendRefusals`: one reached by stepping or
+ * by holding a key, and the device's only input. Judged on `catalogue`'s definition with the person's power, inputs and
+ * states over it, as the composer reads it, and said nothing of a device it cannot read, which the build refuses on the
+ * missing source first. The Harmony One's, the 600, 650 and 700's and the 300 and 350's, whose builds read the setting,
+ * `buildsAlwaysSentInput`; each asks it before anything is composed, so a document refused here is one their build
+ * refuses, and `check` lists it first.
+ *
+ * @privateRemarks
+ * R95; R78.
+ */
+export function alwaysSentInputRefusals(recipe: Recipe, catalogue: CatalogueSource | undefined): BuildRefusal[] {
+
+  if (catalogue === undefined) return [];
+
+  const drivingOf = (device: RecipeDevice): DeviceDriving | undefined => {
+
+    const at = device.device.indexOf('/');
+    if (at <= 0) return undefined;
+
+    try {
+      return drivingStated(catalogue.driving(device.device.slice(0, at), device.device.slice(at + 1)), statedDrivingOf(device));
+    } catch (error) {
+      if (error instanceof ArchiveError) return undefined;
+      throw error;
+    }
+
+  };
+
+  return alwaysSendRefusals(recipe, drivingOf);
 
 }
 

@@ -60,6 +60,7 @@ import type { Family } from '../families/family.ts';
 import {
   buildsActivityKeys,
   buildsActivityScreenLabels,
+  buildsAlwaysSentInput,
   buildsActivitySteps,
   buildsDeviceScreens,
   buildsLearnedCodes,
@@ -197,6 +198,20 @@ export interface RecipeDevice {
    * R14.
    */
   readonly power?: RecipeDevicePower;
+  /**
+   * **Send the device's input every time an activity puts it on one**, whatever the remote remembers of where the
+   * device is: true sends it, absent or false leaves the remote to send it only where it believes the device is
+   * elsewhere, as Logitech's software always does. A person who changes a television's input with its own remote
+   * otherwise starts the next activity on the wrong one. An input of a code of its own goes out on every start on every
+   * family already; what changes is a state an input sets, which the remote sends only on a change, and what a family
+   * builds for it is `compose/alwayssend.ts`. An input reached by stepping, by holding a key, or the device's only input,
+   * cannot be sent so, and the check lists each one an activity puts the device on. Not in Logitech's software, and so
+   * never stated by a takeover of a configuration it built. Version 2.
+   *
+   * @privateRemarks
+   * R95.
+   */
+  readonly alwaysSendInput?: boolean;
   /**
    * A person's choice of how a channel number is entered, in the catalogue's shape, `DeviceChannelTuning`, whose
    * steps name the device's commands by name. **Member by member, as `timing` is**: each member stated, the digits or
@@ -818,6 +833,25 @@ function statedInputsReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **Who reads a device's input sent every time**, `RecipeDevice.alwaysSendInput`: the build of a model whose family
+ * builds it, `buildsAlwaysSentInput`, the Harmony One's, the Harmony 600, 650 and 700's, the Harmony 300 and 350's and
+ * the Harmony Touch's, and no other. Told by the family and not by its kind, as the settings are.
+ *
+ * @privateRemarks
+ * R95.
+ */
+function alwaysSentInputReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsAlwaysSentInput(family) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
  * **Who reads a person's states**, `RecipeDevice.states`: the build of a model whose family drives a device by them,
  * `buildsStatedStates`, a compiled family's with the inputs and the Harmony Touch's, and no other.
  *
@@ -1066,7 +1100,9 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * own, which the same two families' builds read, `screenLabelsReadBy`; each value of how a command is sent, read
  * by the build of a model whose family states it builds that value, `sendingReadBy`; and what a screen entry shows in
  * place of a text and the circle behind it, read by the build of a model whose family draws them, the Harmony One's
- * alone, `entryLookReadBy`, decision 53, a circle stated `false` read by every build.
+ * alone, `entryLookReadBy`, decision 53, a circle stated `false` read by every build; and a device's input sent every
+ * time, read by the build of a model whose family builds it, the Harmony One's, the 600, 650 and 700's, the 300 and
+ * 350's and the Touch's, `alwaysSentInputReadBy`.
  */
 /**
  * **The language a document is in where it states none**, English: the language every build writes the remote's fixed
@@ -1154,6 +1190,16 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   // every other build reads the definition's states, so it refuses a document stating them rather than build the
   // definition's in their place.
   { owner: 'device', member: 'states', requirements: [15], parts: (_value, model) => [{ what: 'states', requirement: 15, readBy: statedStatesReadBy(model) }] },
+  // A device's input sent every time: read by the build of a model whose family builds it, `buildsAlwaysSentInput`;
+  // stated false it is what every build does already, so it waits on nothing.
+  {
+    owner: 'device',
+    member: 'alwaysSendInput',
+    requirements: [95],
+    parts: (value, model) => (value === true
+      ? [{ what: 'input sent every time', requirement: 95, readBy: alwaysSentInputReadBy(model) }]
+      : []),
+  },
   { owner: 'device', member: 'channelTuning', requirements: [18], parts: entire('channel tuning', 18, DOCUMENTS) },
   { owner: 'device', member: 'screen', requirements: [35], parts: deviceScreen },
   {
@@ -2717,6 +2763,7 @@ export function readRecipe(json: unknown): Recipe {
       ...(d.inputs === undefined ? {} : { inputs: inputsOf(d.inputs, `${what}'s inputs`) }),
       ...(d.states === undefined ? {} : { states: statesOf(d.states, what) }),
       ...(d.power === undefined ? {} : { power: powerOf(d.power, `${what}'s power`) }),
+      ...(d.alwaysSendInput === undefined ? {} : { alwaysSendInput: truth(d.alwaysSendInput, `${what}'s alwaysSendInput`) }),
       ...(d.channelTuning === undefined ? {} : { channelTuning: channelTuningOf(d.channelTuning, `${what}'s channel tuning`) }),
       // A screen list stated whole may be empty: a device whose screen shows nothing is a choice.
       ...(d.screen === undefined ? {} : {

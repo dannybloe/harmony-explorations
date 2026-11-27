@@ -220,6 +220,11 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
     names: ['buildFromRecipe'],
     why: 'a key\'s choice on the Harmony 300 and 350, whose composer builds none',
   },
+  [keyOf('packages/config/src/families/harmony-300-350/activity.ts', 'inputOf')]: {
+    names: ['buildFromRecipe'],
+    why: 'a Harmony 300 or 350 device whose input sent every time sets the device\'s states, which that family\'s '
+      + 'activity sends nothing for',
+  },
   [keyOf('packages/config/src/families/harmony-300-350/devices.ts', 'composeNoScreenDevice')]: {
     names: ['buildFromRecipe'],
     why: 'a Harmony 300 or 350 device of a type no compile shows the digit copies of',
@@ -230,7 +235,8 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
       + 'composed onto, whose records are carried over rather than built; that device\'s power, inputs, states, delays '
       + 'and repeat count, which are composed with a device; that device\'s own screen, whose pages are '
       + 'carried over rather than laid out; and an activity\'s extra steps on a family '
-      + 'whose start places none, or a step tuning a channel, or running a sequence on a family that builds none',
+      + 'whose start places none, or a step tuning a channel, or running a sequence on a family that builds none; and '
+      + 'that device\'s input sent every time, which is built with a composed device\'s states',
   },
   [keyOf('packages/config/src/families/harmony-300-350/setup.ts', 'sendingOf')]: {
     names: ['buildFromRecipe'],
@@ -401,7 +407,7 @@ test('the sites, the names they reach and the table are exactly these, so a chan
     .map((one) => one.shown)
     .sort();
 
-  // 40: the build's three sites among them, the third our record on a model none of whose firmware builds is read
+  // 42: the build's three sites among them, the third our record on a model none of whose firmware builds is read
   // for one, the four that refuse how a command is sent or a code held as pulses on a device kept rather than
   // composed, two per way a setup keeps one, the two that refuse a person's delays or repeat count on such a device,
   // one per way a setup keeps one, the one that refuses a device's own screen stated on a device the setup
@@ -410,14 +416,16 @@ test('the sites, the names they reach and the table are exactly these, so a chan
   // the composer's of an activity's extra steps on a family that places none, or a step tuning a channel or running a
   // sequence it cannot, the two of a device's favourite channels, on a model whose build writes none and for an icon,
   // the one of a Harmony 300 or 350 device of a type no compile shows the digit copies of, the one of an activity key
-  // on a model whose family builds none, in the check of the key a change gives, and the one of a document family that takes nothing over, reached from beginTakeover.
-  assert.equal(sites.length, 40);
+  // on a model whose family builds none, in the check of the key a change gives, the one of a document family that takes nothing over, reached from beginTakeover,
+  // the one of an input sent every time on a device the setup keeps rather than composes, and the one of an input
+  // sent every time on a Harmony 300 or 350 device whose input sets its states.
+  assert.equal(sites.length, 42);
   assert.deepEqual(direct, [
     'recipe.setFavourites', 'recipe.setKey',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
   ]);
   assert.deepEqual([...internal].sort(), Object.keys(BENEATH).sort());
-  assert.equal(Object.keys(BENEATH).length, 15);
+  assert.equal(Object.keys(BENEATH).length, 16);
   // Every name a stranger reads "Not built yet" under: the seven with a site of their own and the thirteen more only a
   // row reaches, the build, the takeover's beginning and eleven of the toolkit's, setActivity among them since each of
   // its refusals sits in a function it calls.
