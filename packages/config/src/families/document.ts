@@ -18,6 +18,26 @@
 
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { BuildRefusal, Recipe } from '../recipe/recipe.ts';
+import type { Takeover, TakeoverDocuments } from '../recipe/takeover.ts';
+import type { TakeoverChoices, TakenOver } from '../recipe/takenover.ts';
+import type {
+  addActivity,
+  addDevice,
+  ChangeRefused,
+  create,
+  inputs,
+  setDevice,
+} from '../recipe/toolkit.ts';
+
+/** The toolkit's functions a document family's takeover makes its document with, `DocumentFamily.takeover`. */
+export interface DocumentTakeoverTools {
+  readonly create: typeof create;
+  readonly addDevice: typeof addDevice;
+  readonly setDevice: typeof setDevice;
+  readonly addActivity: typeof addActivity;
+  readonly inputs: typeof inputs;
+  readonly ChangeRefused: typeof ChangeRefused;
+}
 import type { FamilyMaps } from './maps.ts';
 import type { FamilySettings } from './settings.ts';
 
@@ -117,4 +137,26 @@ export interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
     skin: number,
     catalogue: CatalogueSource | undefined,
   ) => readonly BuildRefusal[];
+  /**
+   * **A setup made with other software, taken over from the documents a remote holds**: what `beginTakeover` and
+   * `finishTakeover` ask where they are given documents, so an application calls the same two functions for every model.
+   * `begin` reads the documents into a takeover that keeps them, `Takeover.documents`; `finish` makes the document of
+   * version 2 from them and the person's choices, with what it could not carry. Absent where the family takes nothing
+   * over yet.
+   *
+   * **`finish` is handed the toolkit it makes the document with**, `DocumentTakeoverTools`, rather than importing it:
+   * the toolkit stands on the recipe's reader, which stands on the registry, which holds the family, so a family
+   * module that loaded the toolkit itself would close that circle and find the recipe's classes not yet made.
+   *
+   * @privateRemarks
+   * R83; decision 50.
+   */
+  readonly takeover?: {
+    begin(documents: TakeoverDocuments): Takeover;
+    finish(
+      takeover: Takeover,
+      choices: TakeoverChoices,
+      tools: DocumentTakeoverTools,
+    ): TakenOver;
+  };
 }

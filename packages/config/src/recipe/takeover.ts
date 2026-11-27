@@ -73,17 +73,29 @@
  * **A device's key**, on a remote with a key per device and no screen, a Harmony 300's or 350's, is read off its group
  * by its remote's family, `TakeoverDevice.key`, since a document for those remotes states it for every device.
  *
+ * **A remote given documents rather than a configuration**, a Harmony Touch, is taken over through the same two calls:
+ * `beginTakeover` is handed its documents, `TakeoverDocuments`, as `readHeld` gives them from its adoption record, and
+ * asks the family that serves its model, `DocumentFamily.takeover`, which reads them and keeps them on the takeover,
+ * `Takeover.documents`, for `finishTakeover` to finish from. So an application calls the same two functions whatever
+ * the model, and what differs lives behind the family. **What such a takeover states**: the documents name each device's
+ * maker and model, `TakeoverDevice.named`, the search a person's choice starts from, and each activity's
+ * type; its devices' codes, power and inputs as here. Its maps, screens and steps it does not read into this form,
+ * since its family takes them over from the documents themselves: a device's `keys` and `screen` and an activity's
+ * `screen`, `start` and `end` are `not-read`, and an activity's `keys` empty.
+ *
  * **Which models**: the configurations whose devices and codes the readers read, a Harmony One, 600, 650 and 700's
- * among them; what each reader covers is its own to say. Nothing here builds, and nothing reads the disk.
+ * among them, and the documents of a Harmony Touch; what each reader covers is its own to say. Nothing here builds,
+ * and nothing reads the disk.
  *
  * @privateRemarks
  * R83; decision 50.
  */
 import { ARCHIVE_SOURCE_NAME, type CarriedDevice, type FoundDevice } from '../catalogue/search.ts';
-import { EVENT_MASK, EVENT_PRESS, type Container } from '../container/gspm.ts';
+import { Container, EVENT_MASK, EVENT_PRESS } from '../container/gspm.ts';
 import { ourRecord, OurRecordError } from '../container/ourrecord.ts';
 import { deviceScreenItems, type DeviceScreenItem } from '../compose/activityroles.ts';
-import { familyOf } from '../families/registry.ts';
+import { familyOf, familyOfModel } from '../families/registry.ts';
+import { NotBuiltError } from '../support/contract.ts';
 import type { ActivityKeyState, OwnActivity } from '../families/family.ts';
 import { EditError } from '../edit/edit.ts';
 import {
@@ -112,6 +124,7 @@ import { SCAN_CODE_MASK, SEND_INFRARED } from '../inventory/instructions.ts';
 import { activities, deviceModeMaps, devices, type InfraredCode, infraredCodesPerList } from '../inventory/inventory.ts';
 import { actionListSteps, activityStartWrites } from '../inventory/activities.ts';
 import { ComposeError } from '../support/refusal.ts';
+import type { DocumentFamily } from '../families/document.ts';
 import { deviceTimings, INPUT_PROPERTY, POWER_PROPERTY } from '../inventory/power.ts';
 import type { DeviceTiming } from '../catalogue/driving.ts';
 import { deviceVariables } from '../inventory/statevariables.ts';
@@ -233,6 +246,16 @@ export interface TakeoverDevice {
    * R16; R83.
    */
   readonly timing?: TakeoverTiming;
+  /**
+   * **The maker, model and kind of device the remote names it as**, where its configuration states them, the documents of
+   * a Harmony Touch: what a search for the device starts from, `findDevices`, a query of the catalogue's own words, so
+   * that a person is offered first the device the remote was set up with and still chooses. Absent where
+   * the configuration names no maker and model, a compiled configuration's, whose devices are named by a person.
+   *
+   * @privateRemarks
+   * Decision 50; R83.
+   */
+  readonly named?: { readonly manufacturer: string; readonly model: string; readonly type?: string };
 }
 
 /**
@@ -358,9 +381,10 @@ export interface TakeoverActivity {
    */
   readonly activityKeys?: readonly string[];
   /**
-   * **Its type as our record states it**, Logitech's word, `WatchTV`, where the configuration is a build of ours: the
-   * type to give it, `TakeoverActivityChoice.type`, unless a person chooses another. Absent where the configuration
-   * carries no record this build reads, or the record names no activity of this name.
+   * **Its type as our record states it**, Logitech's word, `WatchTV`, where the configuration is a build of ours, or as
+   * the documents state it, a Harmony Touch's: the type to give it, `TakeoverActivityChoice.type`, unless a person
+   * chooses another. Absent where the configuration carries no record this build reads, or the record names no activity
+   * of this name.
    *
    * @privateRemarks
    * Decision 52; R3.
@@ -510,6 +534,29 @@ export interface Takeover {
   readonly activities: readonly TakeoverActivity[];
   /** What is still needed of a person, the devices first, in the configuration's order. */
   readonly open: readonly TakeoverOpen[];
+  /**
+   * **The documents the takeover was begun from**, on a remote given documents, a Harmony Touch: what its family
+   * finishes it from, `finishTakeover`, which an application passes back unread. Absent on a takeover of a configuration.
+   *
+   * @privateRemarks
+   * R83.
+   */
+  readonly documents?: TakeoverDocuments;
+}
+
+/**
+ * **A remote's configuration as documents**, a Harmony Touch's, as `readHeld` gives them from its adoption record,
+ * `HeldDocuments`, which is this shape: the model by the libraries' name, its skin where known, and the documents by
+ * their key, as parsed JSON. What `beginTakeover` takes in place of a parsed configuration.
+ *
+ * @privateRemarks
+ * R83.
+ */
+export interface TakeoverDocuments {
+  readonly kind: 'documents';
+  readonly model: string;
+  readonly skin?: number;
+  readonly documents: unknown;
 }
 
 /**
@@ -518,8 +565,17 @@ export interface Takeover {
  * not be read is to be named besides. **On a build of ours the choices come offered**, from our record: each device's
  * catalogue device, `TakeoverDevice.catalogue`, and each activity's type, `TakeoverActivity.type`, so that a document
  * lost is taken over again without a person looking every device up; still open, since the person may choose otherwise.
+ *
+ * **Given documents**, a Harmony Touch's, `TakeoverDocuments`, the family that serves the model begins it,
+ * `DocumentFamily.takeover`, and the takeover keeps them, `Takeover.documents`. Refused as `NoFamilyError` for a model no
+ * family serves, and as `NotBuiltError` for a document family that takes nothing over yet.
+ *
+ * @privateRemarks
+ * R83; decision 50.
  */
-export function beginTakeover(c: Container): Takeover {
+export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
+
+  if (!(c instanceof Container)) return documentTakeoverOf(c).begin(c);
 
   const groups = irGroups(c) ?? [];
   const read = devices(c);
@@ -1437,4 +1493,29 @@ export function choiceFit(device: TakeoverDevice, chosen: CarriedDevice): Choice
     missing,
   };
 
+}
+
+/**
+ * **The takeover of the family that serves a model given documents**, `DocumentFamily.takeover`: refused as the
+ * registry refuses a model no family serves, as not built for a document family that takes nothing over, and for a
+ * model whose family builds a configuration, which is never given documents.
+ *
+ * @privateRemarks
+ * R83.
+ */
+export function documentTakeoverOf(given: { readonly model: string; readonly skin?: number }): NonNullable<DocumentFamily['takeover']> {
+
+  const family = familyOfModel({ name: given.model, ...(given.skin === undefined ? {} : { skin: given.skin }) });
+
+  if (family.kind !== 'document') {
+    throw new ComposeError(`a ${given.model} keeps a configuration, which is taken over from its bytes and not from documents`);
+  }
+
+  return family.takeover ?? notBuiltTakeover();
+
+}
+
+/** A document family that takes nothing over yet, refused by name. */
+function notBuiltTakeover(): never {
+  throw new NotBuiltError('beginTakeover', 83);
 }

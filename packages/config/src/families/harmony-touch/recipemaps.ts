@@ -1027,7 +1027,7 @@ function tuningChoicesOf(tuning: SetupChannelTuning | undefined, device: RecipeD
 }
 
 /** A setting's text as a document states it: a yes or no row true or false, a number row a number. */
-function typedSetting(name: string, value: string): RecipeSetting {
+export function typedSetting(name: string, value: string): RecipeSetting {
   const row = SETTING_ROWS[name];
   if (row?.kind === 'yes or no' && (value === 'true' || value === 'false')) return value === 'true';
   if (row?.kind === 'whole number' && /^(0|[1-9][0-9]*)$/.test(value)) return Number(value);
@@ -1073,6 +1073,32 @@ export function describeTouchDocument(old: EarlierTouchSetupFile, catalogue: Cat
     ...(old.protocols === undefined ? {} : { protocols: old.protocols }),
     settings: Object.fromEntries(Object.entries(old.touch.settings).map(([name, value]) => [name, typedSetting(name, value)])),
   };
+  return touchDocumentOfSetup(base, given, catalogue);
+}
+
+/**
+ * **Where the ids of ours a described setup is numbered from**, `describeTouchSetup`'s `ids`, so that every id of it is
+ * one a document's toolkit id gives back: the toolkit's `d1`, `a1` and `s1`. What `touchDocumentOfSetup` reads of a
+ * setup described from documents.
+ */
+export const TOUCH_DOCUMENT_IDS = {
+  device: ID_BASES.device + 1,
+  activity: ID_BASES.activity + 1,
+  sequence: ID_BASES.sequence + 1,
+} as const;
+
+/**
+ * **A Touch's setup as the smallest document of version 2 that says the same**, over `base`: the document stating only
+ * the devices, the activities and the settings, whose devices are `given`'s in the same order and whose activities are
+ * named as `given`'s. The setup the family derives from `base` is compared with `given`, and every field of version 2
+ * is stated where the two differ and left out where they agree. The ids come from `base`, but a sequence's, which comes
+ * from `given` and has to be one a document's id gives back, `TOUCH_DOCUMENT_IDS`. What it cannot state is
+ * `describeTouchDocument`'s list, and its refusals are those below it.
+ *
+ * Asked by `describeTouchDocument`, with the setup an old document's block states, and by the takeover of a Touch's
+ * documents, with the setup `describeTouchSetup` reads off them.
+ */
+export function touchDocumentOfSetup(base: Recipe, given: TouchSetup, catalogue: CatalogueSource): Recipe {
   const derived = touchSetupOfDocument(base, catalogue).setup;
 
   const devices = base.devices.map((device, k): RecipeDevice => {

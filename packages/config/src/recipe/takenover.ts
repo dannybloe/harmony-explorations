@@ -104,6 +104,7 @@ import {
   screenEntryLook,
 } from './recipe.ts';
 import {
+  documentTakeoverOf,
   keycodeSends,
   type Takeover,
   type TakeoverActivity,
@@ -119,6 +120,7 @@ import {
   addDevice,
   addSequence,
   create,
+  inputs,
   keys,
   screen,
   sequences,
@@ -175,11 +177,12 @@ export interface TakeoverChoices {
  * One thing a takeover did not carry into the document, or carried on an assumption, a closed list:
  *
  * * `device-left-out`: no device was chosen for the device and none of its codes could be kept, or no name was read for
- *   it and none given, so the document does not hold it;
+ *   it and none given, or, on a remote given documents, its family could not read it, so the document does not hold it;
  * * `code-not-kept`: a code of the device, by its place among `TakeoverDevice.stored`, that the device chosen does not
  *   send and that could not be kept as the remote had it, `TakeoverCode.kept`, so the document's device lacks it;
  * * `activity-device-left-out`: the activity uses a device that was left out, and the document's activity does not;
- * * `activity-left-out`: no name was read for the activity and none given, so the document does not hold it;
+ * * `activity-left-out`: no name was read for the activity and none given, or, on a remote given documents, its family
+ *   could not read it, or it uses a device left out, so the document does not hold it;
  * * `activity-not-read`: the activity is one its remote's family reads itself and none of it was read,
  *   `TakeoverActivity.readByFamily`, so the document does not hold it;
  * * `activity-step-not-read`: a step of such an activity's list, by its place counted from 0, that was not read, so
@@ -241,7 +244,12 @@ export interface TakeoverChoices {
  * * `type-assumed`: the activity's kind was assumed from its devices' roles;
  * * `second-activity-key`: an activity key, by its printed name, that starts the activity besides the first in its
  *   family's order: a document puts an activity on one key, `RecipeActivity.activityKey`, so the build puts this key on
- *   no activity.
+ *   no activity;
+ * * `field-not-stated`, on a remote given documents: a field of the device, of the activity or, with neither, of the
+ *   documents as a whole, by the documents' own name for it, `ControlPort`, `PowerOffOrder`, a button by its key,
+ *   gesture or label, a setting by its row, that the document cannot state and a build of it gives otherwise;
+ * * `pictures-left-out`, on a remote given documents: the pictures they name, a background of the person's and the
+ *   favourite channels' logos, which the record they were read from does not hold; a build names its own background.
  */
 export type TakeoverLeft =
   | { readonly left: 'device-left-out'; readonly device: number }
@@ -270,7 +278,9 @@ export type TakeoverLeft =
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number }
-  | { readonly left: 'second-activity-key'; readonly activity: number; readonly key: string };
+  | { readonly left: 'second-activity-key'; readonly activity: number; readonly key: string }
+  | { readonly left: 'field-not-stated'; readonly device?: number; readonly activity?: number; readonly field: string }
+  | { readonly left: 'pictures-left-out' };
 
 /** A takeover finished: the document made, and what it does not carry or carries on an assumption. */
 export interface TakenOver {
@@ -451,9 +461,27 @@ function assumedType(devices: readonly ActivityDeviceChoice[]): string {
  * person looks over: `recipe.check` says what a build would refuse, as for any document.
  *
  * Refused as the toolkit refuses a change: a model no family builds for, two devices under one name, a device chosen
- * twice, and more devices or activities than the model holds.
+ * twice, and more devices or activities than the model holds. **A takeover begun from documents**, `Takeover.documents`,
+ * is finished by the family that began it, `DocumentFamily.takeover`, whose refusals are its own.
  */
 export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): TakenOver {
+
+  // A takeover begun from documents is finished by the family that began it, from the documents it kept.
+  if (takeover.documents !== undefined) {
+    const tools = {
+      addActivity,
+      addDevice,
+      ChangeRefused,
+      create,
+      inputs,
+      setDevice,
+    };
+    return documentTakeoverOf(takeover.documents).finish(
+      takeover,
+      choices,
+      tools,
+    );
+  }
 
   const left: TakeoverLeft[] = [];
   const choiceOf = new Map(choices.devices.map((one) => [one.device, one]));

@@ -696,7 +696,7 @@ Not there yet: 37. Not known to be possible: 6.
 
 ### An existing setup
 
-* **R83** Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again. *Nothing turns the documents of a setup made with Logitech's software into a recipe; a setup is entered again.*
+* **R83** Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again. *The six documents a Touch holds, read back into its adoption record, become a document through the same takeover as every other model, each device kept on the documents' codes or chosen from the catalogue, and the document builds: built and held against the original in the engine model, every activity start, end and switch, key and screen entry the same on the bench unit's own set and all but two screen entries on Logitech's sets. The favourites and the pictures are left out, with a control port, an activity's power off order and a few entries the document has no field for; no taken over setup was synced to a Touch.*
 
 ### Not known to be possible
 

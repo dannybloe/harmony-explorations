@@ -179,8 +179,11 @@ function buttonsOf(d: SetupDevice): OwnButton[] {
 // Composing
 // ---------------------------------------------------------------------------------------------------
 
-/** One device composed from its description and its catalogue record: the device list's entry. */
-function composeSetupDevice(d: SetupDevice, record: DeviceWithFeatures): DeviceWithFeatures {
+/**
+ * One device composed from its description and its catalogue record: the device list's entry. The takeover of a
+ * Touch's documents asks it too, to hold the documents' record to the one a build writes.
+ */
+export function composeSetupDevice(d: SetupDevice, record: DeviceWithFeatures): DeviceWithFeatures {
   const device: Json = {
     ...record.Device,
     'Id-': d.id,
@@ -316,6 +319,27 @@ export interface SetupIds {
  * device by an id the documents do not list.
  */
 export function describeTouchSetup(documents: SyncDocuments, ids: SetupIds): TouchSetup {
+  const items = describeTouchSetupItems(documents, ids);
+  const refused = [...items.devices, ...items.activities].find((one) => one instanceof ComposeRefusal);
+  if (refused !== undefined) throw refused;
+  return { devices: items.devices as SetupDevice[], activities: items.activities as OwnActivity[] };
+}
+
+/** A setup described item by item, `describeTouchSetupItems`: each device and activity, or why it is not described. */
+export interface TouchSetupItems {
+  /** In the documents' order: the device described, or the refusal it met. */
+  readonly devices: readonly (SetupDevice | ComposeRefusal)[];
+  /** In the documents' order: the activity described, or the refusal it met. */
+  readonly activities: readonly (OwnActivity | ComposeRefusal)[];
+}
+
+/**
+ * **`describeTouchSetup` item by item**, so a device or an activity it refuses leaves the others described: each
+ * device and each activity of the documents, in their order, as `describeTouchSetup` describes it, or the refusal it
+ * met there, which is the refusal `describeTouchSetup` throws for the first of them. Read by the takeover of a Touch's
+ * documents, which says per item what it could not take over.
+ */
+export function describeTouchSetupItems(documents: SyncDocuments, ids: SetupIds): TouchSetupItems {
   const c = readConfiguration(documents);
   const deviceIds = new Map(c.devices.map((d, i) => [d.id, { ours: ids.device + i, name: d.name ?? '' }]));
   const nameOfDevice = (id: Id | undefined): string => {
@@ -373,7 +397,17 @@ export function describeTouchSetup(documents: SyncDocuments, ids: SetupIds): Tou
     return { buttons, sequences };
   };
 
-  const devices: SetupDevice[] = c.devices.map((d) => {
+  // Each item described on its own, its refusal kept in its place.
+  const each = <T>(describe: () => T): T | ComposeRefusal => {
+    try {
+      return describe();
+    } catch (error) {
+      if (error instanceof ComposeRefusal) return error;
+      throw error;
+    }
+  };
+
+  const devices = c.devices.map((d) => each((): SetupDevice => {
     const power = d.power;
     const map = mapOf(d.map?.source as Json | undefined, d.name);
     return {
@@ -390,9 +424,9 @@ export function describeTouchSetup(documents: SyncDocuments, ids: SetupIds): Tou
       buttons: map.buttons,
       ...(map.sequences.length === 0 ? {} : { sequences: map.sequences }),
     };
-  });
+  }));
 
-  const activities: OwnActivity[] = c.activities.map((a, i) => {
+  const activities = c.activities.map((a, i) => each((): OwnActivity => {
     const type = ACTIVITY_TYPES[a.type ?? -1] as ActivityTypeName | undefined;
     if (type === undefined) throw new ComposeRefusal(`activity "${a.name ?? ''}" is of no type of Logitech's`);
     // The roles grouped by device, in the order each device is first named, as the composer writes them.
@@ -434,6 +468,6 @@ export function describeTouchSetup(documents: SyncDocuments, ids: SetupIds): Tou
       buttons: map.buttons as OwnButton[],
       ...(map.sequences.length === 0 ? {} : { sequences: map.sequences }),
     };
-  });
+  }));
   return { devices, activities };
 }

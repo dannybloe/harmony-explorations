@@ -1288,7 +1288,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     69: open(SHARED_FAMILY, 'The firmware version is read, but its running or recovery state and whether a newer version exists are not.'),
     70: impossible(['docs/decisions.md#d18'], 'Decision 18 allows the firmware install on the Harmony 600, 650 and 700 alone, so the FHSDK never installs firmware here.'),
     72: open(SHARED, 'Logitech\'s service serves the Touch, but the service client is on no public entry, so no import is offered.'),
-    83: open(SHARED, 'Nothing turns the documents of a setup made with Logitech\'s software into a recipe; a setup is entered again.'),
+    83: open(SHARED, 'The six documents a Touch holds, read back into its adoption record, become a document through the same takeover as every other model, each device kept on the documents\' codes or chosen from the catalogue, and the document builds: built and held against the original in the engine model, every activity start, end and switch, key and screen entry the same on the bench unit\'s own set and all but two screen entries on Logitech\'s sets. The favourites and the pictures are left out, with a control port, an activity\'s power off order and a few entries the document has no field for; no taken over setup was synced to a Touch.'),
     84: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: this model is not a hub, and the FHSDK reaches it over its cable.'),
     85: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: this model is not a hub, and the FHSDK sets no network for it.'),
     86: impossible(['docs/decisions.md#d40'], 'A hub\'s own ability by decision 40: this model is not a hub; writing a remote of one\'s own is R6.'),

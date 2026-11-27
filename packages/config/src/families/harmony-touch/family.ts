@@ -25,6 +25,7 @@ import { buildTouchDocuments, ourBackground, readTouchDocument, type TouchAccoun
 import { readConfiguration, type Configuration } from './read.ts';
 import { withoutTouchEntries, type TouchRemoval } from './remove.ts';
 import { composeTouchSettings, TOUCH_SETTINGS, type OwnSettings } from './settings.ts';
+import { TOUCH_TAKEOVER } from './takeover.ts';
 import {
   backgroundColourOf,
   TOUCH_MAPS,
@@ -110,5 +111,10 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
   // `settings.ts`; read when asked, as the maps are, so the order modules load in cannot meet it unset.
   get settings() {
     return TOUCH_SETTINGS;
+  },
+  // A setup made with Logitech's software taken over from the documents the remote holds, `takeover.ts`; read when
+  // asked, as the maps are, since that module reaches the toolkit and through it the registry.
+  get takeover() {
+    return TOUCH_TAKEOVER;
   },
 };

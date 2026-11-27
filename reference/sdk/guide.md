@@ -1341,7 +1341,10 @@ screens with nothing attached. A Harmony Touch keeps documents rather than a con
 back: they are read back into its adoption record by `adoptTouch`, which is a write, and `readHeld` given that record,
 `{ record }`, answers with the six documents, `HeldDocuments`, a Touch on the cable first held to the record's unit by
 a read of its identity file. A sync through that record takes the account's identifiers its build needs from the
-documents the record holds.
+documents the record holds. Those documents are taken over into a document as a configuration is, through the same
+two calls: `beginTakeover` given `{ kind: 'documents', model, documents }`, `TakeoverDocuments`, lists each device by
+the maker and model the documents name, for a person to choose or keep on the codes the documents hold, and
+`finishTakeover` makes the document and says what it left, the favourites and the pictures always among it.
 
 <!-- example:packages/remote/examples/read.ts -->
 ```ts

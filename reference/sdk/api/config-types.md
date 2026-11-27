@@ -1234,6 +1234,23 @@ interface DeviceStateValue {
 
 Uses [`DeviceStateSelect`](#devicestateselect).
 
+### `DocumentTakeoverTools`
+
+```ts
+interface DocumentTakeoverTools {
+  readonly create: typeof create;
+  readonly addDevice: typeof addDevice;
+  readonly setDevice: typeof setDevice;
+  readonly addActivity: typeof addActivity;
+  readonly inputs: typeof inputs;
+  readonly ChangeRefused: typeof ChangeRefused;
+}
+```
+
+The toolkit's functions a document family's takeover makes its document with, [`DocumentFamily.takeover`](config.md#documentfamily).
+
+Uses [`recipe.create`](config-recipe.md#recipecreate), [`recipe.addDevice`](config-recipe.md#recipeadddevice), [`recipe.setDevice`](config-recipe.md#recipesetdevice), [`recipe.addActivity`](config-recipe.md#recipeaddactivity), [`recipe.inputs`](config-recipe.md#recipeinputs), [`recipe.ChangeRefused`](config-recipe.md#recipechangerefused).
+
 ### `DriveStep`
 
 ```ts

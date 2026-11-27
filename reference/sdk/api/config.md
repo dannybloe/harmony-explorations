@@ -1027,6 +1027,25 @@ interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
     skin: number,
     catalogue: CatalogueSource | undefined,
   ) => readonly BuildRefusal[];
+  /**
+   * **A setup made with other software, taken over from the documents a remote holds**: what `beginTakeover` and
+   * `finishTakeover` ask where they are given documents, so an application calls the same two functions for every model.
+   * `begin` reads the documents into a takeover that keeps them, `Takeover.documents`; `finish` makes the document of
+   * version 2 from them and the person's choices, with what it could not carry. Absent where the family takes nothing
+   * over yet.
+   *
+   * **`finish` is handed the toolkit it makes the document with**, `DocumentTakeoverTools`, rather than importing it:
+   * the toolkit stands on the recipe's reader, which stands on the registry, which holds the family, so a family
+   * module that loaded the toolkit itself would close that circle and find the recipe's classes not yet made.
+   */
+  readonly takeover?: {
+    begin(documents: TakeoverDocuments): Takeover;
+    finish(
+      takeover: Takeover,
+      choices: TakeoverChoices,
+      tools: DocumentTakeoverTools,
+    ): TakenOver;
+  };
 }
 ```
 
@@ -1034,7 +1053,7 @@ A family whose remotes are given documents. Every change returns the whole set, 
 documents it changed in place of the ones it was given and every other as given, so a caller never merges.
 Each member refuses what the family's composer or reader refuses, with that refusal.
 
-Uses [`DocumentTypes`](#documenttypes), [`FamilyMaps`](config-types.md#familymaps), [`FamilySettings`](config-types.md#familysettings), [`Recipe`](#recipe), [`CatalogueSource`](#cataloguesource), [`BuildRefusal`](config-types.md#buildrefusal).
+Uses [`DocumentTypes`](#documenttypes), [`FamilyMaps`](config-types.md#familymaps), [`FamilySettings`](config-types.md#familysettings), [`Recipe`](#recipe), [`CatalogueSource`](#cataloguesource), [`BuildRefusal`](config-types.md#buildrefusal), [`TakeoverDocuments`](#takeoverdocuments), [`Takeover`](#takeover), [`TakeoverChoices`](#takeoverchoices), [`DocumentTakeoverTools`](config-types.md#documenttakeovertools), [`TakenOver`](#takenover).
 
 ### `DocumentTypes`
 
@@ -4123,7 +4142,7 @@ Uses [`CodecResources`](#codecresources).
 
 ## Taking over a setup made with other software
 
-What a configuration read says of its devices and activities, what it leaves for a person to say, and a chosen device held against the codes the remote sends for it.
+What a configuration read, or the documents a Harmony Touch was given, says of its devices and activities, what it leaves for a person to say, and a chosen device held against the codes the remote sends for it.
 
 A setup moved to another model, or devices and activities copied from one document into another, each adapted to what the target holds, with what was left out or carried otherwise as data an application words itself.
 
@@ -4263,7 +4282,7 @@ Uses [`recipe.RefusalReason`](config-recipe.md#reciperefusalreason).
 ### `beginTakeover`
 
 ```ts
-function beginTakeover(c: Container): Takeover
+function beginTakeover(c: Container | TakeoverDocuments): Takeover
 ```
 
 **Begin the takeover of a configuration**: its devices with the numbers their codes spell, its activities with the
@@ -4272,7 +4291,11 @@ not be read is to be named besides. **On a build of ours the choices come offere
 catalogue device, [`TakeoverDevice.catalogue`](#takeoverdevice), and each activity's type, [`TakeoverActivity.type`](#takeoveractivity), so that a document
 lost is taken over again without a person looking every device up; still open, since the person may choose otherwise.
 
-Uses [`Container`](#container), [`Takeover`](#takeover).
+**Given documents**, a Harmony Touch's, [`TakeoverDocuments`](#takeoverdocuments), the family that serves the model begins it,
+[`DocumentFamily.takeover`](#documentfamily), and the takeover keeps them, [`Takeover.documents`](#takeover). Refused as [`NoFamilyError`](#nofamilyerror) for a model no
+family serves, and as [`NotBuiltError`](#notbuilterror) for a document family that takes nothing over yet.
+
+Uses [`Container`](#container), [`TakeoverDocuments`](#takeoverdocuments), [`Takeover`](#takeover).
 
 ### `carriesWhiteText`
 
@@ -4381,7 +4404,8 @@ activities in the remote's, each activity's devices in the order it switched the
 person looks over: `recipe.check` says what a build would refuse, as for any document.
 
 Refused as the toolkit refuses a change: a model no family builds for, two devices under one name, a device chosen
-twice, and more devices or activities than the model holds.
+twice, and more devices or activities than the model holds. **A takeover begun from documents**, [`Takeover.documents`](#takeover),
+is finished by the family that began it, [`DocumentFamily.takeover`](#documentfamily), whose refusals are its own.
 
 Uses [`Takeover`](#takeover), [`TakeoverChoices`](#takeoverchoices), [`TakenOver`](#takenover).
 
@@ -4450,12 +4474,17 @@ interface Takeover {
   readonly activities: readonly TakeoverActivity[];
   /** What is still needed of a person, the devices first, in the configuration's order. */
   readonly open: readonly TakeoverOpen[];
+  /**
+   * **The documents the takeover was begun from**, on a remote given documents, a Harmony Touch: what its family
+   * finishes it from, `finishTakeover`, which an application passes back unread. Absent on a takeover of a configuration.
+   */
+  readonly documents?: TakeoverDocuments;
 }
 ```
 
 A takeover begun: what was found in the configuration, and what is still open.
 
-Uses [`TakeoverDevice`](#takeoverdevice), [`TakeoverActivity`](#takeoveractivity), [`TakeoverOpen`](#takeoveropen).
+Uses [`TakeoverDevice`](#takeoverdevice), [`TakeoverActivity`](#takeoveractivity), [`TakeoverOpen`](#takeoveropen), [`TakeoverDocuments`](#takeoverdocuments).
 
 ### `TakeoverActivity`
 
@@ -4516,9 +4545,10 @@ interface TakeoverActivity {
    */
   readonly activityKeys?: readonly string[];
   /**
-   * **Its type as our record states it**, Logitech's word, `WatchTV`, where the configuration is a build of ours: the
-   * type to give it, `TakeoverActivityChoice.type`, unless a person chooses another. Absent where the configuration
-   * carries no record this build reads, or the record names no activity of this name.
+   * **Its type as our record states it**, Logitech's word, `WatchTV`, where the configuration is a build of ours, or as
+   * the documents state it, a Harmony Touch's: the type to give it, `TakeoverActivityChoice.type`, unless a person
+   * chooses another. Absent where the configuration carries no record this build reads, or the record names no activity
+   * of this name.
    */
   readonly type?: string;
   /**
@@ -4692,6 +4722,13 @@ interface TakeoverDevice {
    * states where the two differ, `finishTakeover`.
    */
   readonly timing?: TakeoverTiming;
+  /**
+   * **The maker, model and kind of device the remote names it as**, where its configuration states them, the documents of
+   * a Harmony Touch: what a search for the device starts from, `findDevices`, a query of the catalogue's own words, so
+   * that a person is offered first the device the remote was set up with and still chooses. Absent where
+   * the configuration names no maker and model, a compiled configuration's, whose devices are named by a person.
+   */
+  readonly named?: { readonly manufacturer: string; readonly model: string; readonly type?: string };
 }
 ```
 
@@ -4716,6 +4753,21 @@ The device a person chose for one device of the remote, and the name to give it 
 choice with no device chosen keeps the remote's device on its own codes, as a device with no choice at all is kept.
 
 Uses [`CarriedDevice`](#carrieddevice).
+
+### `TakeoverDocuments`
+
+```ts
+interface TakeoverDocuments {
+  readonly kind: 'documents';
+  readonly model: string;
+  readonly skin?: number;
+  readonly documents: unknown;
+}
+```
+
+**A remote's configuration as documents**, a Harmony Touch's, as [`readHeld`](remote-write.md#readheld) gives them from its adoption record,
+[`HeldDocuments`](remote-write.md#helddocuments), which is this shape: the model by the libraries' name, its skin where known, and the documents by
+their key, as parsed JSON. What [`beginTakeover`](#begintakeover) takes in place of a parsed configuration.
 
 ### `TakeoverInput`
 
@@ -4805,17 +4857,20 @@ type TakeoverLeft =
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'type-assumed'; readonly activity: number }
-  | { readonly left: 'second-activity-key'; readonly activity: number; readonly key: string };
+  | { readonly left: 'second-activity-key'; readonly activity: number; readonly key: string }
+  | { readonly left: 'field-not-stated'; readonly device?: number; readonly activity?: number; readonly field: string }
+  | { readonly left: 'pictures-left-out' };
 ```
 
 One thing a takeover did not carry into the document, or carried on an assumption, a closed list:
 
 * `device-left-out`: no device was chosen for the device and none of its codes could be kept, or no name was read for
-  it and none given, so the document does not hold it;
+  it and none given, or, on a remote given documents, its family could not read it, so the document does not hold it;
 * `code-not-kept`: a code of the device, by its place among [`TakeoverDevice.stored`](#takeoverdevice), that the device chosen does not
   send and that could not be kept as the remote had it, [`TakeoverCode.kept`](#takeovercode), so the document's device lacks it;
 * `activity-device-left-out`: the activity uses a device that was left out, and the document's activity does not;
-* `activity-left-out`: no name was read for the activity and none given, so the document does not hold it;
+* `activity-left-out`: no name was read for the activity and none given, or, on a remote given documents, its family
+  could not read it, or it uses a device left out, so the document does not hold it;
 * `activity-not-read`: the activity is one its remote's family reads itself and none of it was read,
   [`TakeoverActivity.readByFamily`](#takeoveractivity), so the document does not hold it;
 * `activity-step-not-read`: a step of such an activity's list, by its place counted from 0, that was not read, so
@@ -4877,7 +4932,12 @@ One thing a takeover did not carry into the document, or carried on an assumptio
 * `type-assumed`: the activity's kind was assumed from its devices' roles;
 * `second-activity-key`: an activity key, by its printed name, that starts the activity besides the first in its
   family's order: a document puts an activity on one key, [`RecipeActivity.activityKey`](#recipeactivity), so the build puts this key on
-  no activity.
+  no activity;
+* `field-not-stated`, on a remote given documents: a field of the device, of the activity or, with neither, of the
+  documents as a whole, by the documents' own name for it, `ControlPort`, `PowerOffOrder`, a button by its key,
+  gesture or label, a setting by its row, that the document cannot state and a build of it gives otherwise;
+* `pictures-left-out`, on a remote given documents: the pictures they name, a background of the person's and the
+  favourite channels' logos, which the record they were read from does not hold; a build names its own background.
 
 ### `TakeoverOpen`
 
