@@ -7,13 +7,17 @@
  *   HARMONY_ENABLE_WRITES=1 HARMONY_TOUCH_REQUESTS=1 node packages/remote/bin/touch-read-back.ts \
  *     --clear --document <name or address> --commit
  *
- * **The document is one of the six the lab's adoption record holds**, `adopted/touch.json`, by its name
+ * **The document is one the lab's adoption record holds**, `adopted/touch.json`: one of the six by its name
  * (`ActivityList`, `DeviceList`, `MapList`, `Context`, `Settings`, `ProtocolList`) or by its address as the record
- * states it; the tag sent is the one the record holds for it, and the record's tags of all six go with it, so the
- * session pins the four `getconfighash` reports to the record's, `TouchReadBackOptions.held`. A favourites document
- * is named by `--asked <lab file>` instead, a kept request list answer of a sync in which the remote asked for it:
- * the one `content://1.0/` address that list names is read back, under a tag made for the run, since the remote
- * holds a favourites document under no tag a host knows and asks for it untagged whatever its index says.
+ * states it, or one of the favourites documents the adoption read back beside them by its address, or by its kind
+ * (`user favourites`, `device favourites`, `line up`) where the record holds one of that kind. The tag sent is the one
+ * the record holds for it, for a favourites document the one its adoption's read back made, and the record's tags of
+ * all six go with it, so the session pins the four `getconfighash` reports to the record's,
+ * `TouchReadBackOptions.held`. **A favourites document no record holds** is named by `--asked <lab file>` instead, a
+ * kept request list answer of a sync in which the remote asked for it: the one `content://1.0/` address that list names
+ * is read back, under a tag made for the run, since the remote holds a favourites document under no tag a host knows
+ * and asks for it untagged whatever its index says. The adoption reads every favourites document its own sync asked
+ * for back the same way, `adoptTouch`, so this is for one document, or for clearing or taking up one put.
  *
  * **Without `--commit` it opens nothing.** It reads the record and the unit record and prints what a commit would do:
  * the document, the length of the line the rail took, the steps in their order and which flags a commit needs. The
@@ -31,12 +35,15 @@
  * stopped after its put names: an answer of 200 for the address, which takes a queued put of it off the remote's
  * queue and touches no stored document.
  *
- * It has read each of the six back off the bench Touch, `packages/remote/test/touch/touch-read-back-runs.test.ts`.
+ * It has read each of the six back off the bench Touch, `packages/remote/test/touch/touch-read-back-runs.test.ts`, and
+ * by `--asked` the user's, the tuning device's and the line up's favourites,
+ * `packages/remote/test/touch/touch-favourites-read-back-runs.test.ts`.
  */
 import { randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import { LAB, newReadFolder, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 import { openFileBasedRemote, unitIdentityFromText } from '@freeharmony-sdk/usb';
@@ -48,7 +55,7 @@ import {
   touchReadBackLine,
 } from '@freeharmony-sdk/usb/rails';
 
-import { documentsOf, heldBy, readAdoptionRecord } from '../src/adoption.ts';
+import { documentsOf, favouritesOf, heldBy, readAdoptionRecord } from '../src/adoption.ts';
 import {
   TOUCH_SYNC_UNITS,
   TouchReadBackStopped,
@@ -96,7 +103,7 @@ function outline(value: unknown): string {
     .join(', ');
 }
 
-/** The adoption record's six documents, from the lab. */
+/** The adoption record's six documents, and the favourites documents it holds beside them, from the lab. */
 function recordDocuments(): ReturnType<typeof documentsOf> {
   if (LAB === undefined) fail('there is no lab directory, and the adoption record is kept in it');
   const path = join(LAB, 'adopted', `${UNIT}.json`);
@@ -106,8 +113,9 @@ function recordDocuments(): ReturnType<typeof documentsOf> {
   } catch (error: unknown) {
     fail(`no adoption record of the bench Touch to read at ${path}: ${error instanceof Error ? error.message : String(error)}`);
   }
-  // What the record says the remote holds now: what the last sync through it wrote, or what it was adopted with.
-  return documentsOf(heldBy(record));
+  // What the record says the remote holds now: what the last sync through it wrote, or what it was adopted with; and the
+  // favourites as the adoption read them back, which no sync through the record changes.
+  return [...documentsOf(heldBy(record)), ...(favouritesOf(record) ?? [])];
 }
 
 /**
@@ -132,7 +140,7 @@ async function main(): Promise<void> {
   const asked = cli.value('asked');
 
   if ((which === undefined) === (asked === undefined)) {
-    fail('give --document, one of the six by name or address, or --asked, a kept request list answer naming a favourites document');
+    fail('give --document, a document the adoption record holds by name or address, or --asked, a kept request list answer naming a favourites document');
   }
 
   const commit = cli.flag('commit');
@@ -153,7 +161,9 @@ async function main(): Promise<void> {
     fail(`the adoption record holds no tag for ${document.key}, and a read back sends the tag the remote holds`);
   }
 
-  const held = Object.fromEntries(documents.map((d) => [d.key, d.etag]));
+  // The six's tags alone: `getconfighash` reports four of them, and a favourites document's tag is reported by nothing.
+  const six: readonly string[] = harmonyTouch.CONFIGURATION_DOCUMENTS;
+  const held = Object.fromEntries(documents.filter((d) => six.includes(d.key)).map((d) => [d.key, d.etag]));
   const record = unitIdentity(UNIT);
   // The rail judges the line here as well, before anything opens, so a dry run says what a commit would refuse.
   const line = touchReadBackLine(document.uri, document.etag ?? '0');

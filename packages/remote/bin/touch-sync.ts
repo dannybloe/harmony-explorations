@@ -7,7 +7,7 @@
  *     node packages/remote/bin/touch-sync.ts --unchanged | --set <lab folder> --commit
  *   node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> [--archive <checkout>] [--commit]
  *   node packages/remote/bin/touch-sync.ts --adopt [--force] [--commit]
- *   node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> --adopted touch [--commit]
+ *   node packages/remote/bin/touch-sync.ts --document <lab file> [--account <lab file>] --adopted touch [--restore-favourites] [--commit]
  *
  * **Four modes, and a way through a record.**
  *
@@ -50,7 +50,9 @@
  *   decision 47. It is a write: the sync that changes nothing, every document the remote hands up given back under
  *   a tag of ours and the rest answered 304, and then each of the six the sync did not have in hand read back, a put
  *   naming it with the tag held, the request list handing it over and the put cleared, decision 51, so the record holds
- *   a body of each. The record it returns goes to the lab's `adopted/touch.json`, never
+ *   a body of each; **then each favourites document the sync asked for**, the same way under a tag made for its read
+ *   back, kept beside the six in the record's own field, an empty list where the remote asked for none. The record it
+ *   returns goes to the lab's `adopted/touch.json`, never
  *   overwritten without `--force`, since a sync through it compares the remote against it. **A read back that stopped
  *   after its put** leaves the record saying which document is still queued, and `--adopt --take-up` takes it up: no
  *   sync, the queued document read back without a put of its own and every other the record holds no body of, the
@@ -63,7 +65,11 @@
  *   delivered, and after a written result the record it returns kept in place of the old one, which goes beside it
  *   with the moment as `.before`. **The account is the record's**: the build takes the identifiers the documents carry
  *   from the Context and the device list the record holds, so `--account` is left out; given, its file is taken
- *   instead, the route the bench used before the adoption read the documents back.
+ *   instead, the route the bench used before the adoption read the documents back. **`--restore-favourites`** puts
+ *   the favourites documents the record holds back onto the remote, each answered 200 with the record's copy in place
+ *   of the 304 that keeps the remote's own, `AdoptedDocumentKeeper.restoreFavourites`; without it the remote keeps its
+ *   favourites as they are. Refused before anything is opened where the record holds none, or the document's set
+ *   never makes the remote ask for one.
  *
  * **Without `--commit`, `--unchanged` and `--set` open nothing.** They print the mode, and for a set the gate's verdict, which a commit
  * would meet first, the answers by kind and how many tags are stated; whether the lab holds the unit record and
@@ -140,7 +146,7 @@ import type { TouchAccountFile } from '../experiments/touchnothingset.ts';
 import { RECOVERY, SYNC_LINES, TOUCH_NOT_FOUND, prepareSet, type TouchSet, type TouchSyncMode } from '../src/touchsync.ts';
 import { SYNC_STATES, TOUCH_SYNC_UNITS, adoptTouch, answerTouchSync, assertTouchSyncAllowed, syncDocument } from '../src/write.ts';
 import { readAdoptionRecord, type AdoptionRecord } from '../src/adopt.ts';
-import { documentsOf } from '../src/adoption.ts';
+import { documentsOf, favouritesOf } from '../src/adoption.ts';
 import type { RemoteKeeper } from '../src/sync.ts';
 import { SWITCHED_OFF } from '../src/sync.ts';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
@@ -153,10 +159,10 @@ const cli = commandLine({
     '       node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> [--archive <checkout>] [--commit]',
     '       node packages/remote/bin/touch-sync.ts --adopt [--force] [--commit]',
     '       node packages/remote/bin/touch-sync.ts --adopt --take-up [--commit]',
-    '       node packages/remote/bin/touch-sync.ts --document <lab file> [--account <lab file>] --adopted touch [--commit]',
+    '       node packages/remote/bin/touch-sync.ts --document <lab file> [--account <lab file>] --adopted touch [--restore-favourites] [--commit]',
   ].join('\n'),
   values: ['set', 'document', 'account', 'archive', 'adopted'],
-  flags: ['unchanged', 'commit', 'adopt', 'force', 'take-up'],
+  flags: ['unchanged', 'commit', 'adopt', 'force', 'take-up', 'restore-favourites'],
 });
 
 /** The lab record the request channel compares against: the library's one Touch, `TOUCH_SYNC_UNITS`. */
@@ -270,10 +276,14 @@ async function syncTheDocument(documentFile: string): Promise<void> {
     record: readAdoptionRecord(JSON.parse(readFileSync(recordPath, 'utf8'))),
     folder: makeFolder,
     keep: keepSet,
+    ...(cli.flag('restore-favourites') ? { restoreFavourites: true } : {}),
   };
 
   if (recordPath !== undefined) {
     console.log(`through the adoption record ${recordPath}, the account ${account === undefined ? 'the record\'s' : 'from the file given'}`);
+    console.log(cli.flag('restore-favourites')
+      ? 'favourites: the record\'s put back, each answered 200'
+      : 'favourites: the remote keeps its own, each answered 304');
   }
   // Narrowed for the unit record's keeper, which the refusal above gives an account file whenever no record is named.
   if (adoptedKeeper === undefined && account === undefined) fail('--document needs --account <lab file> without --adopted');
@@ -376,9 +386,10 @@ async function adoptTheTouch(): Promise<void> {
     : 'mode: adopt, the sync that changes nothing and a read back of each document, through adoptTouch; the record goes to '
       + `${recordPath}`);
   printPlan(record);
-  console.log('read back: after the sync, each of the six the sync did not have in hand: getconfighash 200 with the tags held; '
-    + 'the provisioning read, mode 0 or 1; the request list empty; the put, 204; the next request list handing it over; '
-    + 'the clearing answer; getconfighash again, the same tags');
+  console.log('read back: after the sync, each of the six the sync did not have in hand, then each favourites document it '
+    + 'asked for under a tag made for it: getconfighash 200 with the tags held; the provisioning read, mode 0 or 1; the '
+    + 'request list empty; the put, 204; the next request list handing it over; the clearing answer; getconfighash again, '
+    + 'the same tags');
   if (!commit) {
     console.log('\ndry run: nothing was opened. --commit needs the unit record, HARMONY_ENABLE_WRITES=1 and HARMONY_TOUCH_REQUESTS=1.');
     return;
@@ -429,6 +440,10 @@ async function adoptTheTouch(): Promise<void> {
   // What the record holds a body of, by name and size only: the documents carry the account's values.
   const sizes = documentsOf(kept.backup).map((d) => `${d.key} ${d.resource === undefined ? 'no body' : `${JSON.stringify(d.resource).length} characters`}`);
   console.log(`documents: ${sizes.join(', ')}`);
+  // The favourites by kind and size, never their addresses, which carry the account's numbers.
+  const favourites = favouritesOf(kept) ?? [];
+  const favouriteSizes = favourites.map((d) => `${d.key} ${d.resource === undefined ? 'no body' : `${JSON.stringify(d.resource).length} characters`}`);
+  console.log(`favourites: ${favourites.length === 0 ? 'none asked for' : favouriteSizes.join(', ')}`);
   if (result.unread !== undefined) {
     console.error(`NOT BACKED UP: ${result.unread.join(', ')}: ${result.reason ?? ''}`);
     if (kept.readBackQueued !== undefined) {
@@ -447,6 +462,9 @@ async function main(): Promise<void> {
     fail('one of --unchanged, --set <lab folder>, --document <lab file> or --adopt, not two and not none');
   }
   if (cli.value('adopted') !== undefined && documentFile === undefined) fail('--adopted goes with --document');
+  if (cli.flag('restore-favourites') && cli.value('adopted') === undefined) {
+    fail('--restore-favourites puts back the favourites an adoption record holds, so it goes with --document and --adopted');
+  }
   if (adopt) {
     await adoptTheTouch();
     return;
