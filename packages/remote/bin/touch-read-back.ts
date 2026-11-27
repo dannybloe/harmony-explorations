@@ -11,7 +11,9 @@
  * (`ActivityList`, `DeviceList`, `MapList`, `Context`, `Settings`, `ProtocolList`) or by its address as the record
  * states it; the tag sent is the one the record holds for it, and the record's tags of all six go with it, so the
  * session pins the four `getconfighash` reports to the record's, `TouchReadBackOptions.held`. A favourites document
- * is not offered: the record holds no tag for one, and a read back sends the tag it is given.
+ * is named by `--asked <lab file>` instead, a kept request list answer of a sync in which the remote asked for it:
+ * the one `content://1.0/` address that list names is read back, under a tag made for the run, since the remote
+ * holds a favourites document under no tag a host knows and asks for it untagged whatever its index says.
  *
  * **Without `--commit` it opens nothing.** It reads the record and the unit record and prints what a commit would do:
  * the document, the length of the line the rail took, the steps in their order and which flags a commit needs. The
@@ -31,13 +33,20 @@
  *
  * It has read each of the six back off the bench Touch, `packages/remote/test/touch/touch-read-back-runs.test.ts`.
  */
+import { randomUUID } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { LAB, newReadFolder, unitIdentity, unitIdentityPath } from '@freeharmony-sdk/lab';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 import { openFileBasedRemote, unitIdentityFromText } from '@freeharmony-sdk/usb';
-import { TOUCH_PRODUCT_ID, TOUCH_REQUEST_DOOR, WRITES_ENABLED, touchReadBackLine } from '@freeharmony-sdk/usb/rails';
+import {
+  TOUCH_PRODUCT_ID,
+  TOUCH_REQUEST_DOOR,
+  WRITES_ENABLED,
+  touchReadBackDocumentOf,
+  touchReadBackLine,
+} from '@freeharmony-sdk/usb/rails';
 
 import { documentsOf, heldBy, readAdoptionRecord } from '../src/adoption.ts';
 import {
@@ -57,8 +66,9 @@ const cli = commandLine({
     '         --clear --document <name or address> --commit',
     '       HARMONY_ENABLE_WRITES=1 HARMONY_TOUCH_REQUESTS=1 node packages/remote/bin/touch-read-back.ts \\',
     '         --resume --document <name or address> --commit',
+    '       node packages/remote/bin/touch-read-back.ts --asked <lab file> [--clear|--resume] [--commit]',
   ].join('\n'),
-  values: ['document'],
+  values: ['document', 'asked'],
   flags: ['commit', 'clear', 'resume'],
 });
 
@@ -100,11 +110,30 @@ function recordDocuments(): ReturnType<typeof documentsOf> {
   return documentsOf(heldBy(record));
 }
 
+/**
+ * The one favourites document a kept request list answer names, with a tag made for this run. The list is the
+ * remote's own, so the address is in the form its screens ask by; it has to be inside the lab, since it carries the
+ * account's addresses.
+ */
+function favouritesAsked(path: string): { key: string; uri: string; etag: string } {
+  // The list is JSON inside JSON, so a slash arrives escaped once or twice; no address holds a backslash.
+  const text = decodeURIComponent(readFileSync(path, 'utf8')).replaceAll('\\', '');
+  const found = [...new Set([...text.matchAll(/content:\/\/1\.0\/[^"\s]+/g)].map((m) => m[0]))];
+  if (found.length !== 1) fail(`${path} names ${found.length} favourites addresses, and one is read back a run`);
+  const uri = found[0] as string;
+  const key = touchReadBackDocumentOf(uri);
+  if (key === undefined) fail('the address the list names is none of the forms a read back may name');
+  return { key, uri, etag: randomUUID() };
+}
+
 async function main(): Promise<void> {
 
   const which = cli.value('document');
+  const asked = cli.value('asked');
 
-  if (which === undefined) fail('--document names the document to read back, by name or address');
+  if ((which === undefined) === (asked === undefined)) {
+    fail('give --document, one of the six by name or address, or --asked, a kept request list answer naming a favourites document');
+  }
 
   const commit = cli.flag('commit');
   const clear = cli.flag('clear');
@@ -113,7 +142,9 @@ async function main(): Promise<void> {
 
   if (clear && resume) fail('--clear and --resume are two ways on from a stop: give one');
   const documents = recordDocuments();
-  const document = documents.find((d) => d.key === which || d.uri === which);
+  const document = asked === undefined
+    ? documents.find((d) => d.key === which || d.uri === which)
+    : favouritesAsked(asked);
 
   if (document === undefined) {
     fail(`the adoption record holds no document by that name or address; it holds ${documents.map((d) => d.key).join(', ')}`);
@@ -144,7 +175,7 @@ async function main(): Promise<void> {
   }
   if (LAB === undefined) fail('no lab directory, so there is nowhere to keep the answers');
 
-  const folder = newReadFolder(LAB, `touch-read-back-${clear ? 'clear-' : ''}${document.key}`);
+  const folder = newReadFolder(LAB, `touch-read-back-${clear ? 'clear-' : ''}${document.key.replaceAll(' ', '-')}`);
   const keep = (exchange: TouchReadBackExchange): void => {
     const name = `${String(exchange.n).padStart(3, '0')}-${exchange.what}`;
     writeFileSync(join(folder, `${name}-request.txt`), exchange.line);
