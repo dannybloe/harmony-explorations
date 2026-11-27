@@ -4534,9 +4534,9 @@ interface TakeoverActivity {
    * compiles keep them there, `Family.readsActivitySteps`, which the Harmony One's and the Harmony 600, 650 and
    * 700's say.
    */
-  readonly start: readonly TakeoverStep[] | 'not-read';
+  readonly start: readonly TakeoverActivityStep[] | 'not-read';
   /** The extra steps its end runs, read off its leave list as `start` is off its start. */
-  readonly end: readonly TakeoverStep[] | 'not-read';
+  readonly end: readonly TakeoverActivityStep[] | 'not-read';
   /**
    * **The activity keys that start it**, by the names printed on them, in its remote's family's order, read through the
    * family, `Family.activityKeyEditor`: what a takeover states as the activity's key where a build would put it on
@@ -4579,7 +4579,7 @@ interface TakeoverActivity {
 
 One activity of a setup being taken over.
 
-Uses [`TakeoverInput`](#takeoverinput), [`TakeoverSends`](#takeoversends), [`TakeoverKey`](#takeoverkey), [`TakeoverScreenEntry`](#takeoverscreenentry), [`TakeoverStep`](#takeoverstep).
+Uses [`TakeoverInput`](#takeoverinput), [`TakeoverSends`](#takeoversends), [`TakeoverKey`](#takeoverkey), [`TakeoverScreenEntry`](#takeoverscreenentry), [`TakeoverActivityStep`](#takeoveractivitystep).
 
 ### `TakeoverActivityChoice`
 
@@ -4598,6 +4598,21 @@ interface TakeoverActivityChoice {
 ```
 
 What a person says of one activity of the remote; every member may be left out.
+
+### `TakeoverActivityStep`
+
+```ts
+type TakeoverActivityStep = TakeoverStep | { readonly runs: readonly TakeoverStep[] };
+```
+
+**One extra step of an activity's start or end**, [`TakeoverActivity.start`](#takeoveractivity): a step as a key's are, [`TakeoverStep`](#takeoverstep), or
+a run of a sequence, `runs`, the steps of a list the step calls that runs more than one code, or a pause: what a step
+running one of the activity's sequences builds to on the Harmony One and the 600, 650 and 700, a call of a copy of the
+sequence's list. The sequence's name is in no configuration; a takeover gives the run the name of the activity's
+sequence of the same steps where its keys or screen run one, and a name of its own otherwise, which it says it made
+up, `sequence-name-made-up`. A sequence of one command and no pause runs what a command step runs, and reads as one.
+
+Uses [`TakeoverStep`](#takeoverstep).
 
 ### `TakeoverChoices`
 
@@ -4861,6 +4876,7 @@ type TakeoverLeft =
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'display-uncertain'; readonly activity: number; readonly devices: readonly number[] }
+  | { readonly left: 'sequence-name-made-up'; readonly activity: number; readonly sequence: string }
   | { readonly left: 'type-assumed'; readonly activity: number }
   | { readonly left: 'second-activity-key'; readonly activity: number; readonly key: string }
   | { readonly left: 'field-not-stated'; readonly device?: number; readonly activity?: number; readonly field: string }
@@ -4937,6 +4953,9 @@ One thing a takeover did not carry into the document, or carried on an assumptio
 * `display-uncertain`: more than one of the activity's devices could show its picture, [`devices`](#devices) by their
   [`TakeoverDevice.index`](#takeoverdevice), and the configuration does not say which does; the document gives the part to those of the
   kind Logitech's client puts forward first, a television before a projector;
+* `sequence-name-made-up`: a step of the activity's start or end runs a sequence that none of its keys and none of its
+  screen's entries runs, so nothing in the configuration names it, and the document names it `sequence`, a name of
+  the takeover's own;
 * `type-assumed`: the activity's kind was assumed from its devices' roles, since neither a person nor the
   configuration stated it, [`TakeoverActivity.type`](#takeoveractivity);
 * `second-activity-key`: an activity key, by its printed name, that starts the activity besides the first in its

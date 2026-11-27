@@ -951,6 +951,12 @@ export interface QueuedStep {
    * send lists. Absent on a send and on a delay of its own.
    */
   followsSend?: boolean;
+  /**
+   * With `ListStepsOptions.through`, which call at that depth the step came through: one number per call, counted from
+   * 0 in the order the walk enters them, so two calls of one list in a row are two. Absent on a step the walk reached
+   * above that depth.
+   */
+  through?: number;
 }
 
 /** What `actionListSteps` follows besides the lists a list calls. */
@@ -960,6 +966,11 @@ export interface ListStepsOptions {
    * `activityStartSteps`; false by default, as a press is read, whose codes `infraredCodesPerList` reads the same way.
    */
   transitions?: boolean;
+  /**
+   * The depth of the calls each step is marked with, `QueuedStep.through`: 1 for the lists the first list calls, 2 for
+   * the lists those call. A transition a state write runs is no call and marks nothing. Absent marks no step.
+   */
+  through?: number;
 }
 
 /**
@@ -973,14 +984,20 @@ export interface ListStepsOptions {
  */
 export function actionListSteps(c: Container, list: number, options: ListStepsOptions = {}): QueuedStep[] {
 
-  const { transitions = false } = options;
+  const { transitions = false, through } = options;
   const lists = c.actionLists();
   const records = transitions ? stateRecords(c) : undefined;
 
   if (lists === undefined) return [];
 
   const steps: QueuedStep[] = [];
-  walkSteps(lists, records, list, steps);
+  walkSteps(
+    lists,
+    records,
+    list,
+    steps,
+    through,
+  );
 
   return steps;
 
@@ -988,16 +1005,21 @@ export function actionListSteps(c: Container, list: number, options: ListStepsOp
 
 /**
  * The walk behind `actionListSteps`, over lists and records read once, pushing onto `steps`: one function, so an
- * activity's start with several start entries reads each through the same walk.
+ * activity's start with several start entries reads each through the same walk. `through` marks each step with the
+ * call it came through at that depth, `QueuedStep.through`.
  */
 function walkSteps(
   lists: readonly (readonly Instruction[] | undefined)[],
   records: ReturnType<typeof stateRecords>,
   first: number,
   steps: QueuedStep[],
+  through?: number,
 ): void {
 
-  const walk = (index: number, seen: Set<number>, depth: number): void => {
+  // How many calls at the depth `through` names the walk has entered.
+  let entered = 0;
+
+  const walk = (index: number, seen: Set<number>, depth: number, via?: number): void => {
 
     const list = lists[index];
 
@@ -1020,11 +1042,16 @@ function walkSteps(
         for (const value of records[variable]?.values ?? []) {
           if (value.opcode !== ACTION_LIST_INDEX_OPCODE) continue;
           if (value.to !== instruction.operand) continue;
-          walk(value.operand, new Set(), depth + 1);
+          walk(value.operand, new Set(), depth + 1, via);
         }
       } else if (instruction.opcode === SEND_INFRARED) {
         sent = instruction.operand >>> 8;
-        steps.push({ kind: 'send', group: sent, value: instruction.operand & 0xff });
+        steps.push({
+          kind: 'send',
+          group: sent,
+          value: instruction.operand & 0xff,
+          ...(via === undefined ? {} : { through: via }),
+        });
       } else if (instruction.opcode === IR_QUANTITY_OPCODE) {
         const group = instruction.operand >>> 8;
         steps.push({
@@ -1032,9 +1059,16 @@ function walkSteps(
           group,
           value: instruction.operand & 0xff,
           ...(after === group ? { followsSend: true } : {}),
+          ...(via === undefined ? {} : { through: via }),
         });
       } else if (instruction.opcode === ACTION_LIST_INDEX_OPCODE) {
-        walk(instruction.operand, branch, depth + 1);
+        const marks = depth + 1 === through && lists[instruction.operand] !== undefined;
+        walk(
+          instruction.operand,
+          branch,
+          depth + 1,
+          marks ? entered++ : via,
+        );
       }
     }
 

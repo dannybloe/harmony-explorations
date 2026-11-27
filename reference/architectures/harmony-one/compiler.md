@@ -647,8 +647,10 @@ cancel[^t-one-activity-steps].
 only, and no step running a sequence. A pause after the end's command is a wait per device in the leave list
 after the call. A step running one of the activity's own sequences is a call of a copy of the sequence's list,
 made as a key's copy is; the queue's model before the build follows the call into the copy, and the start then
-holds the copy's instructions under its own remaining ones. A takeover reads such a step as the commands and
-pauses the sequence runs[^t-one-activity-steps].
+holds the copy's instructions under its own remaining ones. A takeover reads such a step as a run of the commands and
+pauses the sequence runs, a call of a list that runs more than one code or a pause, since the configuration does not
+name the sequence: the copy is the step's own, and the label a screen entry draws for the same sequence sits on
+another copy[^t-one-activity-steps].
 
 Not checked: what the remote does with a configuration holding steps, since none has been written to one; what
 the compile's quantity of 2 on its copy is[^unchecked].

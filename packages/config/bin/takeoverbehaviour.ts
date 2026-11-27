@@ -293,8 +293,11 @@ export function behaviourOf(
 
     keys.set(named, words);
 
+    // A run of a sequence sends what its steps send, so its steps stand in its place.
     const [start, end] = [one.start, one.end].map((read, at) => {
-      return read === 'not-read' ? read : sent(read, `${named} ${at === 0 ? 'start' : 'end'} steps`);
+      if (read === 'not-read') return read;
+      const flat = read.flatMap((step) => ('runs' in step ? step.runs : [step]));
+      return sent(flat, `${named} ${at === 0 ? 'start' : 'end'} steps`);
     });
 
     steps.set(named, JSON.stringify([start, end]));

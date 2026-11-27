@@ -117,7 +117,7 @@ import '../../src/support/resources.node.ts';
 import {
   activities, archiveSourceAt, beginTakeover, buildFromRecipe, choiceFit, codeKey, fetchDevice, finishTakeover,
   ourRecord, parse, payloadOf, recipe,
-  type CarriedDevice, type ChoiceFit, type Container, type DeviceSource, type Recipe, type RecipeDevice, type RecipeModel,
+  type CarriedDevice, type ChoiceFit, type Container, type DeviceSource, type Recipe, type RecipeActivity, type RecipeDevice, type RecipeModel,
   type Takeover, type TakeoverChoices,
 } from '../../src/node.ts';
 import type { SequenceStepAnswer } from '../../src/recipe/toolkit.ts';
@@ -1708,6 +1708,79 @@ for (const name of ['h650-test', 'one-test']) {
     assert.deepEqual(back.keys, [{ key: 'Info', action: { sequence: 'Films' } }]);
     assert.deepEqual(back.screen, chosen.activities[0]!.screen);
     assert.deepEqual(statedScreens(finished.document), statedScreens(chosen));
+
+  });
+}
+
+/**
+ * **A step running a sequence keeps the sequence**, on the Harmony 650 and the Harmony One: the first activity of the
+ * test setup given a sequence the screen runs under the label Films and its start a step running it and a pause, and a
+ * second sequence its end runs and nothing else does. Built and taken over, the start runs the activity's sequence of
+ * the same steps, Films, by the label the screen draws for it; the end's runs a sequence under a name of the takeover's
+ * own, `Sequence`, which it says it made up, since nothing in a configuration names it. Built and taken over again, the
+ * same document. Before, both steps came back as the commands and pauses they run and the end's sequence was gone.
+ */
+for (const name of ['h650-test', 'one-test']) {
+  test(`${name}: a step running a sequence comes back as running it, under the label an entry draws for it or a name said to be made up`, () => {
+
+    const { document } = taken(name);
+    const activity = document.activities[0]!;
+    const kpn = document.devices.find((one) => one.name === 'KPN')!.id!;
+
+    const films = [
+      { device: kpn, command: '1' },
+      { pause: 20 },
+      { device: kpn, command: '2' },
+    ];
+    const zap = [
+      { device: kpn, command: '7' },
+      { pause: 5 },
+      { device: kpn, command: '3' },
+    ];
+
+    let chosen = recipe.addSequence(document, activity.id!, { name: 'Films', steps: films }).document;
+    chosen = recipe.addSequence(chosen, activity.id!, { name: 'Zap', steps: zap }).document;
+    const idOf = (sequence: string) => recipe.sequences(chosen).find((one) => one.name === sequence)!.id;
+    const shown = recipe
+      .screen(chosen, { activity: activity.id! })
+      .items
+      .flatMap((one) => ('device' in one ? [{ device: one.device, command: one.command }] : []));
+    chosen = recipe.setScreen(chosen, { activity: activity.id! }, [...shown, { sequence: idOf('Films') }]).document;
+    chosen = recipe.setActivity(chosen, activity.id!, {
+      start: [{ sequence: idOf('Films') }, { pause: 10 }],
+      end: [{ sequence: idOf('Zap') }],
+    }).document;
+
+    assert.deepEqual(recipe.check(chosen), []);
+
+    const takenOver = (from: Recipe) => {
+
+      const built = buildFromRecipe(from, { builtAt: '2026-11-20T09:00:00' });
+      const takeover = beginTakeover(parse((built as { bytes: Uint8Array }).bytes));
+
+      return finishTakeover(takeover, {
+        model: from.model,
+        devices: from.devices.map((one, index) => ({ device: index, chosen: asChoice(one) })),
+      });
+
+    };
+
+    const finished = takenOver(chosen);
+    const back = finished.document.activities[0]!;
+
+    assert.deepEqual(finished.left, [{ left: 'sequence-name-made-up', activity: 0, sequence: 'Sequence' }]);
+    assert.deepEqual(back.start, [{ sequence: 'Films' }, { pause: 10 }]);
+    assert.deepEqual(back.end, [{ sequence: 'Sequence' }]);
+    assert.deepEqual(back.sequences?.map((one) => [one.name, one.steps]), [
+      ['Films', [{ device: 'KPN', command: '1' }, { pause: 20 }, { device: 'KPN', command: '2' }]],
+      ['Sequence', [{ device: 'KPN', command: '7' }, { pause: 5 }, { device: 'KPN', command: '3' }]],
+    ]);
+
+    // Built and taken over again, the same, the sequence's name now the document's and so the one stated.
+    const again = takenOver(finished.document);
+    const stepsOf = (one: RecipeActivity) => [one.start, one.end, one.sequences?.map((each) => [each.name, each.steps])];
+
+    assert.deepEqual(stepsOf(again.document.activities[0]!), stepsOf(back));
 
   });
 }

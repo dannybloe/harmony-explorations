@@ -134,6 +134,7 @@ import {
   setScreen,
   type ActivityDeviceChoice,
   type ActivityId,
+  type ActivityStep,
   type DeviceId,
   type KeyAnswer,
   type Owner,
@@ -249,6 +250,9 @@ export interface TakeoverChoices {
  * * `display-uncertain`: more than one of the activity's devices could show its picture, `devices` by their
  *   `TakeoverDevice.index`, and the configuration does not say which does; the document gives the part to those of the
  *   kind Logitech's client puts forward first, a television before a projector;
+ * * `sequence-name-made-up`: a step of the activity's start or end runs a sequence that none of its keys and none of its
+ *   screen's entries runs, so nothing in the configuration names it, and the document names it `sequence`, a name of
+ *   the takeover's own;
  * * `type-assumed`: the activity's kind was assumed from its devices' roles, since neither a person nor the
  *   configuration stated it, `TakeoverActivity.type`;
  * * `second-activity-key`: an activity key, by its printed name, that starts the activity besides the first in its
@@ -287,6 +291,7 @@ export type TakeoverLeft =
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'display-uncertain'; readonly activity: number; readonly devices: readonly number[] }
+  | { readonly left: 'sequence-name-made-up'; readonly activity: number; readonly sequence: string }
   | { readonly left: 'type-assumed'; readonly activity: number }
   | { readonly left: 'second-activity-key'; readonly activity: number; readonly key: string }
   | { readonly left: 'field-not-stated'; readonly device?: number; readonly activity?: number; readonly field: string }
@@ -1851,9 +1856,11 @@ function variableMovesAsConfigured(
  * already, with the device. Steps not read, on a remote whose family does not say where its compiles keep them, are
  * not looked at and the document states none.
  *
- * **A step running one of the activity's sequences is stated as the commands and pauses it runs**: the reader follows
- * the call into the sequence's list as into any list, and nothing in the configuration names which steps came from a
- * sequence. A build of what is stated sends the same codes and waits as long.
+ * **A step running one of the activity's sequences is stated as running a sequence**, read as a run of the steps it
+ * runs, `TakeoverActivityStep`: the activity's sequence of the same steps where its keys or its screen run one, named
+ * as they name it, the label an entry draws among them; and otherwise a sequence added under a name of the takeover's
+ * own, `Sequence`, which it says it made up, `sequence-name-made-up`, since no configuration names a sequence a step
+ * runs. A build of what is stated sends the same codes and waits as long.
  */
 function withSteps(
   document: Recipe,
@@ -1874,28 +1881,68 @@ function withSteps(
       left.push({ left: 'steps-left-out', activity: activity.index, when });
     };
 
-    const steps = statedSteps(read, chosenOf);
+    const flat = read.flatMap((step) => ('runs' in step ? step.runs : [step]));
+    const stated = statedSteps(flat, chosenOf);
 
     // Steps sending to a device that was left out are said once already, with the device.
-    if (steps === 'device-left-out') continue;
+    if (stated === 'device-left-out') continue;
 
-    if (steps === undefined) {
+    if (stated === undefined) {
       leftOut();
       continue;
     }
 
+    // Each run of a sequence the activity's sequence of its steps, on a copy of the document that is kept only once the
+    // steps are stated, so steps left out add no sequence.
+    let work = out;
+    const steps: ActivityStep[] = [];
+    const madeUp: string[] = [];
+    let at = 0;
+
     try {
-      out = setActivity(out, id, { [when]: steps }).document;
+
+      for (const step of read) {
+
+        if (!('runs' in step)) {
+          steps.push(stated[at]!);
+          at += 1;
+          continue;
+        }
+
+        const run = stated.slice(at, at + step.runs.length);
+        at += step.runs.length;
+
+        const held = new Set(sequences(work).map((one) => one.id));
+        const found = sequenceOfSteps(work, id, MADE_UP_SEQUENCE, run);
+
+        if (!held.has(found.sequence)) {
+          madeUp.push(sequences(found.document).find((one) => one.id === found.sequence)!.name);
+        }
+
+        work = found.document;
+        steps.push({ sequence: found.sequence });
+
+      }
+
+      work = setActivity(work, id, { [when]: steps }).document;
+
     } catch (error) {
       if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
       leftOut();
+      continue;
     }
+
+    out = work;
+    for (const sequence of madeUp) left.push({ left: 'sequence-name-made-up', activity: activity.index, sequence });
 
   }
 
   return out;
 
 }
+
+/** The name a takeover gives a sequence a step runs where nothing names it, `sequence-name-made-up`. */
+const MADE_UP_SEQUENCE = 'Sequence';
 
 /**
  * **The keys of an activity a person chose otherwise, stated in the document.** Each key of the remote's map is held

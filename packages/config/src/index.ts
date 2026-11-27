@@ -172,6 +172,7 @@ export type {
   ChoiceFit,
   Takeover,
   TakeoverActivity,
+  TakeoverActivityStep,
   TakeoverCode,
   TakeoverDevice,
   TakeoverDocuments,

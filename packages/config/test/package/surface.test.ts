@@ -54,7 +54,7 @@ const TYPES = [
   'RecipeFavourites', 'RecipeIds', 'RecipeKey', 'RecipeKeyAction', 'RecipeLearnedCode', 'RecipeModel', 'RecipePress', 'RecipeScreenCommand', 'RecipeScreenItem',
   'RecipeSending', 'RecipeSequence', 'RecipeSetting', 'RecipeTarget',
   'RenderedPage', 'Requirement', 'RequirementAnswer', 'RequirementState', 'RequirementStatus', 'RequirementWait', 'ScreenChoice', 'ScreenColourKey', 'ScreenEntryLook', 'ScreenVariant', 'StatedCode', 'StatedProtocol',
-  'TakenOver', 'TakenOverDevice', 'Takeover', 'TakeoverActivity', 'TakeoverActivityChoice', 'TakeoverChoices', 'TakeoverCode', 'TakeoverDevice', 'TakeoverDeviceChoice', 'TakeoverDocuments',
+  'TakenOver', 'TakenOverDevice', 'Takeover', 'TakeoverActivity', 'TakeoverActivityChoice', 'TakeoverActivityStep', 'TakeoverChoices', 'TakeoverCode', 'TakeoverDevice', 'TakeoverDeviceChoice', 'TakeoverDocuments',
   'TakeoverInput', 'TakeoverKey', 'TakeoverLeft', 'TakeoverOpen', 'TakeoverScreenEntry', 'TakeoverSends', 'TakeoverStep', 'TakeoverVariable', 'TouchAccount',
 ];
 

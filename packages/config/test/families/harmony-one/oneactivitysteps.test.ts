@@ -26,7 +26,8 @@
  *    pauses at the end, after the leave list's cancel, are 40 and pass; fourteen, 43, are refused.
  * 5. **Beyond what Logitech's software offers**, which no compile shows and no unit has run: a pause after the end's
  *    command, a wait per device in the leave list after the call; and a step running one of the activity's sequences, a
- *    call of a copy of the sequence's list, read back as the commands and pauses the sequence runs. The queue's model
+ *    call of a copy of the sequence's list, read back as a run of the commands and pauses the sequence runs, apart from the
+ *    steps around it. The queue's model
  *    follows that call: a sequence of ten pauses and a command run from the start is 38 in both the model and the built
  *    start, and one of eleven is 41 in the model and refused.
  *
@@ -220,7 +221,7 @@ test('the action queue\'s model before the build gives the start\'s steps what t
 
 });
 
-test('beyond what Logitech\'s software offers: a pause after the end\'s command, and a step running one of the activity\'s sequences, a call of a copy of its list, read back as what it runs', slow(), () => {
+test('beyond what Logitech\'s software offers: a pause after the end\'s command, and a step running one of the activity\'s sequences, a call of a copy of its list, read back as a run of what it runs', slow(), () => {
 
   // A pause after the end's command: a wait per device in the leave list after the call, read back as a pause.
   const paused = configuration(withSteps(undefined, [...END, { pause: 20 }]));
@@ -230,7 +231,8 @@ test('beyond what Logitech\'s software offers: a pause after the end\'s command,
   assert.deepEqual(readBack(paused), [[], [{ code: 3, device: 3, number: '20ffc837' }, { pause: 20 }]]);
 
   // A sequence run at the start and at the end: each a call of a copy of the sequence's list of its own, which sends and
-  // pauses as the sequence's key copy does, and is read back as the commands and the pause it runs.
+  // pauses as the sequence's key copy does, and is read back as a run of the commands and the pause it runs, apart
+  // from the start's own pause.
   const zap = { name: 'Zap', steps: [{ device: 'KPN', command: '7' }, { pause: 5 }, { device: 'KPN', command: '3' }] };
   const json = withSteps([{ sequence: 'Zap' }, { pause: 10 }], [{ sequence: 'Zap' }], { sequences: [zap] });
   assert.deepEqual(overLimit(json), []);
@@ -249,7 +251,7 @@ test('beyond what Logitech\'s software offers: a pause after the end\'s command,
   const sent = [atStart, atEnd].map((copy) => [sentCode(c, called(c, copy, 0)), sentCode(c, called(c, copy, 4))]);
   assert.deepEqual(sent, [[7, 3], [7, 3]]);
   const zapped = [{ code: 7, device: 3, number: '20ffe817' }, { pause: 5 }, { code: 3, device: 3, number: '20ffc837' }];
-  assert.deepEqual(readBack(c), [[...zapped, { pause: 10 }], zapped]);
+  assert.deepEqual(readBack(c), [[{ runs: zapped }, { pause: 10 }], [{ runs: zapped }]]);
 
   // The queue's model follows the call into the copy: eleven pauses and then a command, run from the start, are 41 in
   // the model, the start's seven under the copy's 34, and refused; ten are 38, and the built start demands the same.

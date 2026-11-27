@@ -56,7 +56,8 @@
  * the same way, off the lists its start and its leave handler call, where its remote's family says its compiles keep
  * them, `Family.readsActivitySteps`: the Harmony One's and the Harmony 600, 650 and 700's, read on one Harmony One
  * compile and one Harmony 650 compile holding them. Elsewhere they are `'not-read'`. A step running a sequence, which
- * our builds call as a list of its own, is read as the commands and pauses it runs.
+ * our builds call as a copy of the sequence's list, is read as a run of the commands and pauses it runs,
+ * `TakeoverActivityStep`, since no configuration names the sequence.
  *
  * **An activity's screen is read through its remote's family**, `Family.activityScreenItems`: the entries of the screen
  * the activity shows while it runs, each with the label drawn and what it runs. Read on the Harmony One and the
@@ -122,7 +123,7 @@ import {
 } from '../infrared/stated.ts';
 import { SCAN_CODE_MASK, SEND_INFRARED } from '../inventory/instructions.ts';
 import { activities, deviceModeMaps, devices, type InfraredCode, infraredCodesPerList } from '../inventory/inventory.ts';
-import { actionListSteps, activityStartWrites } from '../inventory/activities.ts';
+import { actionListSteps, activityStartWrites, type QueuedStep } from '../inventory/activities.ts';
 import { ComposeError } from '../support/refusal.ts';
 import type { DocumentFamily } from '../families/document.ts';
 import { deviceTimings, INPUT_PROPERTY, POWER_PROPERTY } from '../inventory/power.ts';
@@ -366,9 +367,9 @@ export interface TakeoverActivity {
    * @privateRemarks
    * R30.
    */
-  readonly start: readonly TakeoverStep[] | 'not-read';
+  readonly start: readonly TakeoverActivityStep[] | 'not-read';
   /** The extra steps its end runs, read off its leave list as `start` is off its start. */
-  readonly end: readonly TakeoverStep[] | 'not-read';
+  readonly end: readonly TakeoverActivityStep[] | 'not-read';
   /**
    * **The activity keys that start it**, by the names printed on them, in its remote's family's order, read through the
    * family, `Family.activityKeyEditor`: what a takeover states as the activity's key where a build would put it on
@@ -430,6 +431,19 @@ export interface TakeoverActivity {
 export type TakeoverStep =
   | { readonly device?: number; readonly number?: string; readonly code?: number }
   | { readonly pause: number };
+
+/**
+ * **One extra step of an activity's start or end**, `TakeoverActivity.start`: a step as a key's are, `TakeoverStep`, or
+ * a run of a sequence, `runs`, the steps of a list the step calls that runs more than one code, or a pause: what a step
+ * running one of the activity's sequences builds to on the Harmony One and the 600, 650 and 700, a call of a copy of the
+ * sequence's list. The sequence's name is in no configuration; a takeover gives the run the name of the activity's
+ * sequence of the same steps where its keys or screen run one, and a name of its own otherwise, which it says it made
+ * up, `sequence-name-made-up`. A sequence of one command and no pause runs what a command step runs, and reads as one.
+ *
+ * @privateRemarks
+ * R30; R37.
+ */
+export type TakeoverActivityStep = TakeoverStep | { readonly runs: readonly TakeoverStep[] };
 
 /** One entry of an activity's screen, `TakeoverActivity.screen`. */
 export interface TakeoverScreenEntry {
@@ -677,12 +691,12 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
 
   // What a list runs, as steps: each send a code, a wait that follows its send dropped, and every other wait a pause,
   // a run of one wait over several devices one pause, `TakeoverStep`.
-  const stepsOf = (list: number): TakeoverStep[] => {
+  const stepsOfQueued = (queued: readonly QueuedStep[]): TakeoverStep[] => {
 
     const out: TakeoverStep[] = [];
     let run: Set<number> | undefined;
 
-    for (const step of actionListSteps(c, list)) {
+    for (const step of queued) {
       if (step.kind === 'send') {
         run = undefined;
         out.push(codeStep({ group: step.group, code: step.value }));
@@ -706,20 +720,51 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
     return out;
 
   };
+  const stepsOf = (list: number): TakeoverStep[] => stepsOfQueued(actionListSteps(c, list));
+
+  // An activity's extra steps, off the list that holds them as its own, reached `depth` calls below `list`: each call
+  // there of a list running more than one code, or a pause, is a step running a sequence, a call of a copy of its list,
+  // and reads as that run; every other call, of a command's list, reads as the code it sends.
+  const activityStepsOf = (list: number, depth: number): TakeoverActivityStep[] => {
+
+    const queued = actionListSteps(c, list, { through: depth });
+    const out: TakeoverActivityStep[] = [];
+
+    for (let at = 0; at < queued.length;) {
+
+      const { through } = queued[at]!;
+      let end = at + 1;
+      while (end < queued.length && queued[end]!.through === through) end += 1;
+
+      const steps = stepsOfQueued(queued.slice(at, end));
+      const runs = through !== undefined && (steps.length > 1 || steps.some((step) => 'pause' in step));
+
+      if (runs) out.push({ runs: steps });
+      else out.push(...steps);
+
+      at = end;
+
+    }
+
+    return out;
+
+  };
 
   const screens = screenItems(c);
 
   // An activity's extra steps, where its family says its compiles keep them: what the list a handler of the activity's
-  // map calls runs of its own, the start's tag 1 and the end's tag 2. A handler that calls no list runs no step.
+  // map calls runs of its own, the start's tag 1 and the end's tag 2. A handler that calls no list runs no step. The
+  // start's steps are a list of their own the start calls and the end's are the leave list's, on the Harmony One and the
+  // 600, 650 and 700 alike, so a sequence's copy is called two lists below the start and one below the leave list.
   const readsSteps = familyOf(c)?.readsActivitySteps === true;
   const sets = handlerSets(c);
-  const stepsOfHandler = (set: number, tag: number): readonly TakeoverStep[] | 'not-read' => {
+  const stepsOfHandler = (set: number, tag: number): readonly TakeoverActivityStep[] | 'not-read' => {
     if (!readsSteps) return 'not-read';
     const address = sets?.addresses[set];
     const entry = address === undefined
       ? undefined
       : taggedList(c, address)?.entries.find((one) => one.tag === tag && one.opcode === ACTION_LIST_INDEX_OPCODE);
-    return entry === undefined ? [] : stepsOf(entry.operand);
+    return entry === undefined ? [] : activityStepsOf(entry.operand, tag === HANDLER_TAG_ENTER ? 2 : 1);
   };
 
   // A device's own screen items, read once per device, by its group; none where its family does not read them, which
