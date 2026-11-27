@@ -1142,10 +1142,11 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
     chosen: asChoice(document.devices.find((one) => one.name === device.name)!),
   }));
 
-  // Each device's own definition holds every number the compile sends for it.
+  // Each device's own definition holds every number the compile sends for it, but one of the LG TV's: a
+  // `Logitech 24 Bit` code of 24 clear bits, which reads as 0 through its row and which the LG's code set does not hold.
   assert.deepEqual(
     takeover.devices.map((device, at) => [device.name, checked(choiceFit(device, choices[at]!.chosen)).held, device.numbers.length]),
-    [['Plasma', 63, 63], ['KPN', 35, 35], ['Denon', 110, 110], ['Kodi', 59, 59], ['Sony HT', 54, 54], ['LG TV', 60, 60], ['Switch', 7, 7]],
+    [['Plasma', 63, 63], ['KPN', 35, 35], ['Denon', 110, 110], ['Kodi', 59, 59], ['Sony HT', 54, 54], ['LG TV', 60, 61], ['Switch', 7, 7]],
   );
 
   const finished = finishTakeover(takeover, {

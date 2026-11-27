@@ -29,6 +29,7 @@ import {
   GAP_US,
   frameSegments,
   framesOfPulses,
+  fromFirstMark,
   mergedIntervals,
   pulsesOfBiphaseFrame,
   pulsesOfBlock,
@@ -577,13 +578,84 @@ export function codeReadings(train: readonly Pulse[], periodNs: number | undefin
   const out: CodeReading[] = [];
 
   for (const row of PROTOCOLS) {
-    const values = row.periodNs === periodNs ? rowReading(row, frame) : undefined;
+
+    const values = row.periodNs !== periodNs
+      ? undefined
+      : rowReading(row, frame) ?? pulseRowReading(row, train);
+
     if (values !== undefined) out.push({ family: row.family, values });
+
   }
 
   return out;
 
 }
+
+/**
+ * **A frame whose bit is a pause's length read by one row of the rhythm table**, where the frame reader reads it no
+ * way: its lead in, then each flash and pause whose pause is the row's clear or set length, then the closing flash
+ * and a silence or the end. Undefined where the row is not of that kind, or its own encoder, `pulsesOfFrame`, does not
+ * give the frame back interval for interval.
+ *
+ * **Two kinds of code reach it, each measured over the lab's images.** A code whose bits are all one value has one
+ * pause length, so the frame reader, which needs two to tell a set bit from a clear one, refuses it for a right
+ * reason: `Logitech 24 Bit`'s 24 clear bits, a television's code in Logitech's compiles, and `JerroldO1 16 Bit`'s 16, a
+ * set top box's. And a family whose pauses are longer than the gap the frame reader closes a frame on, read whole only
+ * here: `Videocrypt 11 Bit Toggle` at 33 kHz and `Short 11 Bit 2` at 44 kHz, pauses of 5282 to 8310 microseconds.
+ *
+ * **The row's polarity is the reading's**, as on a biphase row: `Logitech 24 Bit` and `Short 11 Bit 2` send a set bit
+ * as the shorter pause, so a code of either reads as the number Logitech's catalogue states, where the frame reader,
+ * which takes the longer pause for a set bit, reads the complement, `reference/infrared/frames.md`.
+ *
+ * A row whose frame is sent in sections, or whose cell states its pause before its flash, is not read here; no record
+ * the frame reader leaves unread is of either.
+ */
+function pulseRowReading(row: StatedProtocol, train: readonly Pulse[]): bigint[] | undefined {
+
+  const t = timingsOf(row);
+
+  if (t === undefined || t.carries !== 'space' || t.sections !== undefined || t.carriedFirst === true) {
+    return undefined;
+  }
+
+  const d = fromFirstMark(mergedIntervals(train));
+  const lead = [t.header[0], -t.header[1]].filter((word) => word !== 0).length;
+
+  let bits = 0;
+  let value = 0n;
+
+  for (let at = lead; at + 1 < d.length; at += 2) {
+
+    const mark = d[at]!;
+    const space = d[at + 1]!;
+
+    if (!mark.mark || space.mark || (space.us !== t.zero && space.us !== t.one)) break;
+
+    value = (value << 1n) | (space.us === t.one ? 1n : 0n);
+    bits += 1;
+
+  }
+
+  if (bits < MIN_ROW_BITS) return undefined;
+
+  const rendered = pulsesOfFrame(t, bits, value);
+  const closing = d[rendered.length];
+  const after = d[rendered.length + 1];
+
+  // The closing flash, then a silence no bit could be, or the end of the block.
+  const closed = closing !== undefined && closing.mark && closing.us === t.flat
+    && (after === undefined || (!after.mark && after.us > Math.max(t.zero, t.one)));
+
+  return closed && sameIntervals(rendered, d.slice(0, rendered.length)) ? [value] : undefined;
+
+}
+
+/**
+ * The fewest bits a row reads a frame whose bit is a pause's length as. The narrowest such family a record holds is
+ * `Videocrypt 11 Bit Toggle`'s eleven, and the frame reader's own floor is eight, so a short run of cells that happens
+ * to match a row's lengths is not read as a code.
+ */
+const MIN_ROW_BITS = 8;
 
 /**
  * **The values a block states whose first frame the frame reader reads**: that frame's alone, or, where the block sends

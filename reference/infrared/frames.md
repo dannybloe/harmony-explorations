@@ -225,6 +225,22 @@ first with its low bits inverted, the Sharp families' copy, whose keycode's firs
 command;[^t-recordnumber] two frames sent once each, which do not show that they are one command; and more
 than two distinct frames.
 
+**A code whose bit is a pause's length is read through its family's row where the frame reader reads it no
+way.**[^t-recordnumber] Two kinds of code reach that route. A code whose bits are all one value has one pause
+length, and a reader that does not know the family needs two to tell a set bit from a clear one: `Logitech
+24 Bit`'s 24 clear bits, a television's code in Logitech's compiles for the Harmony 600, 650, 665 and 700,
+and `JerroldO1 16 Bit`'s 16, a set top box's on the Harmony One. And a family whose pauses run past the 8000
+microseconds that close a frame above: `Videocrypt 11 Bit Toggle` at 33 kHz and `Short 11 Bit 2` at 44 kHz,
+televisions in Harmony One compiles, whose pauses are 5282 to 8310 microseconds. The row reads the frame's
+cells at its own two pause lengths, its own encoder has to give the frame back interval for interval, and
+the frame has to end on the row's closing flash. The row's polarity is the reading's, so a family that sends
+a set bit as the shorter pause reads as the number Logitech's catalogue states rather than its complement:
+a Thomson television's 42 `Short 11 Bit 2` codes read as the 26 numbers of its code set and none as a
+complement, and another's 32 `Videocrypt 11 Bit Toggle` codes as the 19 of the Thomson 28DG57H's.[^t-recordnumber]
+A row states no width, so a family of the same rhythm at another width reads such a code too, at the same
+number: `Logitech 32 Bit` beside `Logitech 24 Bit`.[^t-recordnumber] The frame reader's own reading of a
+family that counts the other way up stays the complement, as above.
+
 **A biphase reading must reach the end of the frame region**, which is what stops the reader answering
 for a code that is not biphase.[^s163] A `Sony 12 Bit` frame's durations are 600, 1200 and 2400, all whole
 multiples of 600, so it passes the half cell test and can yield a run of eight or more valid pairs by

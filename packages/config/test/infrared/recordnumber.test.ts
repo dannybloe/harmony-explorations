@@ -65,14 +65,30 @@
  * **Measured outside the suite**, since the lab moves, by `bin/infraredcensus.ts`, `make infrared-census`, over the
  * lab's registered image table, `IMAGES` in `packages/lab`, every image present whose payload parses as a container
  * and holds an infrared table, each container once by the SHA-256 of its payload. On 27 November 2026 that was 169
- * containers and 70000 records, of which 69519 read: 67002 as one number, 1075 as fields, 1072 as two frames and 370
+ * containers and 70000 records, of which 69939 read: 67422 as one number, 1075 as fields, 1072 as two frames and 370
  * as both readings of the two 13 bit families. The 1072 read as 795 keys, counted once per container, whose first
  * frames are 77 numbers; read by the first frame alone they were 1072 more codes as one number. Every one of the 1618
  * records of the Harmony 525, 515 and 555 configurations reads.
  *
- * **What still reads no way**, measured the same way: 481 records, of rhythms no row reads, among them a pulse width
- * code of 388 and 1165 microseconds on a Harmony 885 and a code of 4000 and 4500 microseconds on the Harmony 650.
- * The figures are of that moment; the script gives today's, and this test asserts the configurations below.
+ * **A code whose bit is a pause's length reads through its family's row where the frame reader reads it no way.** Two
+ * kinds of code reached no reading before that route, 420 records of the lab measurement: a code whose bits are all
+ * one value, which has one pause length where the frame reader needs two to tell a set bit from a clear one, a
+ * television's `Logitech 24 Bit` code of 24 clear bits in compiles for the Harmony 600, 650, 665 and 700 and a set top
+ * box's two `JerroldO1 16 Bit` codes of 16 on a Harmony One; and a family whose pauses run past the 8000 microseconds
+ * the frame reader closes a frame on, a Thomson television's `Short 11 Bit 2` at 44 kHz and another's
+ * `Videocrypt 11 Bit Toggle` at 33 kHz, in Harmony One compiles of Logitech's, and a lighting controller's
+ * `Intertechno 24 Bit` on a Harmony 885, whose flash rides with its bit. The row reads the cells at its two pause
+ * lengths and its own encoder, `pulsesOfFrame`, has to give the frame back interval for interval, closed by the row's
+ * flash. The row's polarity is the reading's: `Short 11 Bit 2` sends a set bit as the shorter pause, and its 42 codes
+ * read as the 26 numbers of their code set, none as a complement; the Videocrypt television's 32 as the 19 of the
+ * Thomson 28DG57H's; the 885's 50 as 50 numbers one code set of `Intertechno 24 Bit` holds, measured against the whole
+ * archive outside the suite. The all clear codes read as 0, the number Logitech's analyser states for the television's.
+ *
+ * **What still reads no way**, measured the same way after it: 61 records, 47 on four Harmony 880 configurations, 8 on
+ * four Harmony 890 ones and 6 on two Harmony 700 compiles, none on a Harmony One, 600, 650, 665, 300 or 350. The 700's are
+ * a Roku's Netflix, sent at 39.3 kHz as eight cells and a pause before the frame `Roku 32 Bit 1` states for it, and a
+ * television's two codes of repeat frames alone, asserted below. The figures are of that moment; the script gives
+ * today's, and this test asserts the configurations below.
  *
  * **Sources**: `reference/infrared/frames.md`, `sending.md` and `reference/config-format/infrared-records.md`, the
  * archive's protocol definitions of the families named above, and the archive sections on biphase reading, 162 and 266.
@@ -80,7 +96,7 @@
  * code, since their service compiles; so nothing of theirs answers this.
  *
  * **Which models**: the readings take no model. The configurations named below are of the Harmony One, 525, 515, 555,
- * 700, 350 and 885; the lab measurement found the same families on Harmony 600, 650, 300 and 785 configurations.
+ * 650, 700, 350 and 885; the lab measurement found the same families on Harmony 600, 665, 300 and 785 configurations.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -104,6 +120,7 @@ import {
   recordKey,
   recordNumber,
   statedCode,
+  statedProtocol,
 } from '../../src/infrared/stated.ts';
 import { devices } from '../../src/inventory/inventory.ts';
 
@@ -417,6 +434,127 @@ test('compiled_protocols: the Pioneer DVD player\'s codes sent as two frames rea
 });
 
 /**
+ * A code of a family whose bit is a pause's length, rendered by the table and closed by its row's flash, behind a
+ * leading gap and followed by one, as a record stores it.
+ */
+function storedFrame(family: string, bits: number, value: bigint, periodNs: number): Pulse[] {
+
+  const frame = pulsesOfStatedCode(
+    family,
+    bits,
+    value,
+    periodNs,
+  )!;
+
+  return [
+    { mark: false, us: 32767 },
+    ...frame,
+    { mark: true, us: statedProtocol(family, periodNs)!.flat! },
+    { mark: false, us: 50001 },
+  ];
+
+}
+
+test('a code whose bit is a pause\'s length reads through its row where the frame reader reads it no way: all its bits one value, or pauses past the frame reader\'s gap, each as the number Logitech states', () => {
+
+  // 24 clear bits have one pause length, which the frame reader needs two of; `Logitech 32 Bit` has the same rhythm
+  // and states no other width, so it reads the code at the same number.
+  const logitech = codeReadings(storedFrame('Logitech 24 Bit', 24, 0n, 26315), 26315);
+  assert.deepEqual(logitech.map((one) => one.family), ['Logitech 24 Bit', 'Logitech 32 Bit']);
+  assert.equal(readingKey(logitech), '0');
+
+  const jerrold = codeReadings(storedFrame('JerroldO1 16 Bit', 16, 0n, 26315), 26315);
+  assert.deepEqual(jerrold.map((one) => one.family), ['JerroldO1 16 Bit']);
+  assert.equal(readingKey(jerrold), '0');
+
+  // Pauses of 5282 to 8310 microseconds, past the 8000 the frame reader closes a frame on. `Short 11 Bit 2` sends a
+  // set bit as the shorter pause, so the reading is its number and not the frame reader's complement of it.
+  assert.equal(readingKey(codeReadings(storedFrame('Short 11 Bit 2', 11, 0x2a5n, 22727), 22727)), '2a5');
+  assert.equal(readingKey(codeReadings(storedFrame('Videocrypt 11 Bit Toggle', 11, 0x2a5n, 30303), 30303)), '2a5');
+
+});
+
+test('a code whose bit is a pause\'s length reads as nothing through a row at another carrier, with a duration off by one, or with no closing flash', () => {
+
+  const code = storedFrame('Logitech 24 Bit', 24, 0n, 26315);
+
+  // No row of this rhythm sits at 36 kHz.
+  assert.deepEqual(codeReadings(code, 27777), []);
+
+  // One pause a microsecond long is not the row's.
+  const off = code.map((one, at) => (at === 10 ? { mark: false, us: one.us + 1 } : one));
+  assert.deepEqual(codeReadings(off, 26315), []);
+
+  // A block that ends on the last pause, with no flash to close the frame, holds no whole frame of the row.
+  assert.deepEqual(codeReadings(code.slice(0, -2), 26315), []);
+
+});
+
+/** How every record of a device reads through `recordNumber`, each once, and how many records read none. */
+function rowNumbers(c: Container, name: string) {
+
+  const group = devices(c).find((one) => one.name === name)!.group!;
+  const addresses = irGroups(c)![group]!.addresses;
+  const numbers = new Set(addresses.map((address) => recordNumber(c, address)));
+
+  return {
+    records: addresses.length,
+    numbers: new Set([...numbers].filter((one) => one !== undefined).map((one) => one.toString(16))),
+    unread: numbers.has(undefined),
+  };
+
+}
+
+test('compiled_protocols_2 and one_steps_config: a Thomson television of Short 11 Bit 2 at 44 kHz and one of Videocrypt 11 Bit Toggle at 33 kHz read every code as the numbers of their code sets, and none as the complement', needing(skipUnless('compiled_protocols_2', 'one_steps_config'), skipWithoutIrArchiveSample()), () => {
+
+  const cases = [
+    ['compiled_protocols_2', 'Thomson_TV_(3)', 'codesets/56/5683a36c1fce7284.json', 42, 26],
+    [
+      'one_steps_config',
+      'Thomson_TV_(2)',
+      catalogueDevice(IR_ARCHIVE_SAMPLE!, 'Thomson', '28DG57H').codeset!,
+      32,
+      19,
+    ],
+  ] as const;
+
+  for (const [name, device, codeset, records, numbers] of cases) {
+
+    const read = rowNumbers(parse(payloadOf(require_(name))), device);
+    const stated = new Set(catalogueCommands(IR_ARCHIVE_SAMPLE!, codeset).flatMap((one) => keycodeNumbers(one.keycode)));
+    const complements = [...read.numbers].map((one) => (~BigInt(`0x${one}`) & 0x7ffn).toString(16));
+
+    assert.deepEqual([read.records, read.numbers.size, read.unread], [records, numbers, false], name);
+    assert.deepEqual([...read.numbers].sort(), [...stated].sort(), name);
+    assert.deepEqual(complements.filter((one) => stated.has(one)), [], name);
+
+  }
+
+});
+
+test('h700_config: three codes still read no way, a Roku\'s Netflix sent at 39.3 kHz as eight cells and a pause before the frame its family states, and a television\'s two codes of repeat frames alone', skipUnless('h700_config'), () => {
+
+  const c = parse(payloadOf(require_('h700_config')));
+  const unread = (name: string): number[] => {
+    const group = devices(c).find((one) => one.name === name)!.group!;
+    return irGroups(c)![group]!.addresses.filter((address) => recordKey(c, address) === undefined);
+  };
+
+  const [netflix] = unread('Roku');
+  const repeats = unread('TV');
+
+  assert.equal(irCarrier(c, netflix!)?.periodNs, 25429);
+  assert.equal(repeats.length, 2);
+
+  for (const address of repeats) {
+    const words = irSentWords(c, address, irHeaderPointers(c, address)[0]!)!;
+    const marks = pulsesOfWords(words).filter((one) => one.mark).map((one) => one.us);
+    assert.deepEqual(marks, [9011, 570, 9011, 570, 9010, 569]);
+  }
+
+});
+
+/**
  * How the records of each named device read: by the frame reader as one frame or two, by one row, in fields, both ways,
  * or not at all.
  */
@@ -499,6 +637,16 @@ const CENSUS = [
   }],
   ['compiled_protocols_2', {
     Yamaha_DVD: { frame: 0, frames: 0, row: 0, fields: 46, both: 0, none: 0 },
+    'Thomson_TV_(3)': { frame: 0, frames: 0, row: 42, fields: 0, both: 0, none: 0 },
+  }],
+  ['one_steps_config', {
+    'Thomson_TV_(2)': { frame: 0, frames: 0, row: 32, fields: 0, both: 0, none: 0 },
+  }],
+  ['h650_test_config', {
+    LG_TV: { frame: 84, frames: 0, row: 1, fields: 0, both: 0, none: 0 },
+  }],
+  ['one_spare_20260830', {
+    Motorola_STB: { frame: 47, frames: 0, row: 2, fields: 0, both: 0, none: 0 },
   }],
   ['h350_config', {
     TV: { frame: 0, frames: 0, row: 0, fields: 52, both: 0, none: 0 },
