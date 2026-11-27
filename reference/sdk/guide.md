@@ -1337,9 +1337,11 @@ export async function readRemote(
 
 What the configuration holds is then read with the config package. The pretend remote is on the write subpath,
 `@freeharmony-sdk/remote/write`, so an application that only reads still imports that subpath to try its reading
-screens with nothing attached. A Harmony Touch keeps documents rather than a configuration, and `readHeld` does not
-give them: they are read back into its adoption record by `adoptTouch`, which is a write, and a sync through that
-record takes the account's identifiers its build needs from the documents the record holds.
+screens with nothing attached. A Harmony Touch keeps documents rather than a configuration, which no read gives
+back: they are read back into its adoption record by `adoptTouch`, which is a write, and `readHeld` given that record,
+`{ record }`, answers with the six documents, `HeldDocuments`, a Touch on the cable first held to the record's unit by
+a read of its identity file. A sync through that record takes the account's identifiers its build needs from the
+documents the record holds.
 
 <!-- example:packages/remote/examples/read.ts -->
 ```ts

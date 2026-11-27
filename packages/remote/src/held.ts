@@ -9,18 +9,21 @@
  * says it is and our record where the configuration carries one. **Reads only**: nothing here sends a command that is
  * not a read, and no switch is asked.
  *
- * **A Harmony Touch is not read, and says why**, `DocumentsNotReadError`. Its configuration is six documents the
- * remote keeps to itself: no read gives one back, and what a Touch holds is known from the syncs that delivered it,
- * which its adoption record keeps, `heldBy` of the record. One request hands a stored document over, measured on a
- * unit, `reference/architectures/harmony-touch/api/README.md`; it rewrites the document's tag and reloads the remote's
- * engine, so it is no read: it goes through the request rail behind the Touch's switches.
+ * **A Harmony Touch's documents are given from its adoption record**, `HeldDocuments`. Its configuration is six
+ * documents the remote keeps to itself: no read gives one back. One request hands a stored document over, measured on
+ * a unit, `reference/architectures/harmony-touch/api/README.md`; it rewrites the document's tag and reloads the
+ * remote's engine, so it is no read, and the adoption runs it behind the Touch's switches, `adoptTouch`, which keeps
+ * all six in the record. So the record is what is read: handed in, `HeldReadOptions.record`, it gives the documents
+ * the remote holds, `heldBy`, the remote on the cable held to the record's unit by its identity file, a read. **Without
+ * a record a Touch is refused, and says why**, `DocumentsNotReadError`, as it is for a record that holds no body of a
+ * document, saying which and how to get it.
  *
  * **A pretend remote reads as one on the cable does**, through `pretendReader` and `pretendFileReader`, so a screen
  * that shows a read is built and tried with nothing attached.
  *
  * **Which models**: the Harmony One, 600, 650 and 700 by a profile of `PROFILES`, and with them the Harmony 525, 880
- * and 885, whose configuration reads the same way; the Harmony 300 and 350. Every other model is refused in the words
- * of the read that would have served it.
+ * and 885, whose configuration reads the same way; the Harmony 300 and 350; the Harmony Touch from its record. Every
+ * other model is refused in the words of the read that would have served it.
  *
  * @privateRemarks
  * R2, R83.
@@ -31,13 +34,25 @@ import {
   isFileBasedRemote,
   openFileBasedRemote,
   openHarmony,
+  parseSysInfo,
   readFile,
   readVersion,
+  unitIdentityText,
   type FoundRemote,
   type Transport,
 } from '@freeharmony-sdk/usb';
+import { RailError, touchUnitIdentity } from '@freeharmony-sdk/usb/rails';
 
-import { AdoptionError, modelNameOfSkin, readConfigurationFile, readFileModel } from './adoption.ts';
+import {
+  ADOPTABLE_MODELS,
+  AdoptionError,
+  documentsOf,
+  heldBy,
+  modelNameOfSkin,
+  readConfigurationFile,
+  readFileModel,
+  type AdoptionRecord,
+} from './adoption.ts';
 import {
   profileFor,
   readConfig,
@@ -91,16 +106,92 @@ export interface HeldConfiguration {
 }
 
 /**
- * The refusal of a remote whose configuration is documents it does not give back, a Harmony Touch: a `ReadError`, so
- * a caller that handles a read that cannot go on handles this one, and a class of its own, so a caller that offers
- * the adoption record's contents in its place can tell it apart.
+ * **The documents a remote holds**, a Harmony Touch's, as `readHeld` gives them from its adoption record: each of the
+ * six configuration documents by its key, `ActivityList`, `DeviceList`, `MapList`, `Context`, `Settings` and
+ * `ProtocolList`, as parsed JSON, what the last sync through the record left on the remote or, before any, what the
+ * adoption read back. The form the takeover is begun from, `beginTakeover`, as a configuration's bytes are once parsed.
+ * **Not held**: the favourites documents and the pictures, which no adoption reads back.
+ *
+ * @privateRemarks
+ * R1; R83; decision 51.
+ */
+export interface HeldDocuments {
+  readonly kind: 'documents';
+  /** The model by the libraries' name, the record's: "Harmony Touch". */
+  readonly model: string;
+  /** The skin the remote stated when it was adopted. */
+  readonly skin: number;
+  /** The architecture the remote stated when it was adopted. */
+  readonly architecture: number;
+  /** The six documents by their key, each as parsed JSON. */
+  readonly documents: Readonly<Record<string, unknown>>;
+}
+
+/** What `readHeld` gives: a configuration whole, or a remote's documents. */
+export type Held = HeldConfiguration | HeldDocuments;
+
+/**
+ * A read's options, `ReadOptions`, and the adoption record of a remote whose configuration is documents, a Harmony
+ * Touch's, which `readHeld` gives the documents from. A record is read only for such a remote: a configuration is read
+ * off the remote whatever record is given.
+ */
+export interface HeldReadOptions extends ReadOptions {
+  readonly record?: AdoptionRecord;
+}
+
+/**
+ * The refusal of a remote whose configuration is documents it does not give back, a Harmony Touch, where no record
+ * that holds them was given: a `ReadError`, so a caller that handles a read that cannot go on handles this one, and a
+ * class of its own, so a caller that offers the adoption in its place can tell it apart. The message says what is
+ * missing and how to get it.
  */
 export class DocumentsNotReadError extends ReadError {
-  constructor(model: string) {
-    super(`a ${model} keeps its configuration as documents it does not give back over the cable, so it is not read: `
-      + 'what it holds is known from the syncs that delivered it, which its adoption record keeps');
+  constructor(model: string, why?: string) {
+    super(why ?? `a ${model} keeps its configuration as documents it does not give back over the cable, so it is not `
+      + 'read: what it holds is given from its adoption record, `HeldReadOptions.record`, which its adoption keeps');
     this.name = 'DocumentsNotReadError';
   }
+}
+
+/**
+ * **The documents an adoption record says its remote holds**, as `HeldDocuments`: the six with a body each, from what
+ * the last sync left or the adoption read back, `heldBy`. Refused with `DocumentsNotReadError` for a record of another
+ * model, one that holds no documents, and one without a body of each of the six, naming them: a read back that stopped
+ * after its put is taken up, `adoptTouch` with `takeUp`, and any other is got by adopting the remote again.
+ */
+function heldOfRecord(model: string, record: AdoptionRecord): HeldDocuments {
+
+  if (record.model !== model || ADOPTABLE_MODELS[model as keyof typeof ADOPTABLE_MODELS]?.read !== 'documents') {
+    throw new DocumentsNotReadError(model, `the adoption record given is a ${record.model}'s, and this remote is a ${model}`);
+  }
+
+  const held = documentsOf(heldBy(record));
+  const documents: Record<string, unknown> = Object.create(null);
+
+  for (const one of held) {
+    if (one.resource !== undefined) documents[one.key] = one.resource;
+  }
+
+  const missing = held.filter((one) => one.resource === undefined).map((one) => one.key);
+
+  if (held.length === 0 || missing.length > 0) {
+
+    const how = record.readBackQueued === undefined
+      ? 'adopt it again, which reads each document back'
+      : `take the adoption up, \`adoptTouch\` with \`takeUp\`, since the read back of ${record.readBackQueued.key} is still queued`;
+
+    throw new DocumentsNotReadError(model, `the adoption record holds no body of ${missing.length === 0 ? 'any document' : missing.join(', ')}, `
+      + `so it does not say what the ${model} holds: ${how}`);
+  }
+
+  return {
+    kind: 'documents',
+    model,
+    skin: record.skin,
+    architecture: record.architecture,
+    documents,
+  };
+
 }
 
 /** A configuration read out of flash, as `HeldConfiguration`. */
@@ -127,13 +218,43 @@ async function heldInFlash(
 }
 
 /**
- * A Harmony 300 or 350's configuration file, as `HeldConfiguration`. A remote of the file based family that is
- * neither is refused: a Harmony Touch with `DocumentsNotReadError`, any other in the adoption's own words.
+ * **A Harmony Touch on the cable, given from its record**: the identity file read again, a read, and the unit it names
+ * held to the record's, so a record of another Touch never stands in for this one; then the record's documents,
+ * `heldOfRecord`. No record is `DocumentsNotReadError`, and a record of another unit a `ReadError` saying so.
+ */
+async function heldOfTouch(
+  read: (path: string) => Promise<Uint8Array>,
+  record: AdoptionRecord | undefined,
+): Promise<HeldDocuments> {
+
+  const model = 'Harmony Touch';
+
+  if (record === undefined) throw new DocumentsNotReadError(model);
+
+  const sysinfo = parseSysInfo(new TextDecoder('ascii').decode(await read('/sys/sysinfo')));
+  let unit: string;
+
+  try {
+    unit = unitIdentityText(touchUnitIdentity(sysinfo));
+  } catch (error) {
+    if (!(error instanceof RailError)) throw error;
+    throw new ReadError(`${error.message}, so it is not held to the adoption record`);
+  }
+
+  if (unit !== record.unit) throw new ReadError(`the ${model} on the cable is not the unit the adoption record was taken of`);
+
+  return heldOfRecord(model, record);
+
+}
+
+/**
+ * A Harmony 300 or 350's configuration file, as `HeldConfiguration`, or a Harmony Touch's documents from its record,
+ * `heldOfTouch`. A remote of the file based family that is neither is refused in the adoption's own words.
  */
 async function heldAsFile(
   read: (path: string) => Promise<Uint8Array>,
-  options: ReadOptions,
-): Promise<HeldConfiguration> {
+  options: HeldReadOptions,
+): Promise<Held> {
 
   let stated: Awaited<ReturnType<typeof readFileModel>>;
 
@@ -141,7 +262,7 @@ async function heldAsFile(
     stated = await readFileModel(read);
   } catch (error) {
     if (error instanceof AdoptionError && error.reason === 'adopted-by-a-sync') {
-      throw new DocumentsNotReadError('Harmony Touch');
+      return heldOfTouch(read, options.record);
     }
     throw error;
   }
@@ -164,19 +285,33 @@ async function heldAsFile(
 }
 
 /**
- * **Read what a remote holds**: its configuration whole, checked, with the model it says it is. A remote on the cable
- * is opened, read and closed; a pretend one is read from what it holds. `options` are a read's, `ReadOptions`: the
- * progress and the retries of a read out of flash, and for a file one progress report once it is in hand.
+ * **Read what a remote holds**: its configuration whole, checked, with the model it says it is, or a Harmony Touch's
+ * documents from its adoption record, `HeldDocuments`. A remote on the cable is opened, read and closed; a pretend one
+ * is read from what it holds. `options` are a read's, `ReadOptions`: the progress and the retries of a read out of
+ * flash, and for a file one progress report once it is in hand; and the adoption record of a remote whose
+ * configuration is documents, `HeldReadOptions.record`. Given no record, the answer is a configuration, as before.
  *
- * Throws `ReadError` for a remote the read does not know, one that holds no configuration, and a configuration whose
- * own checks fail; `DocumentsNotReadError`, a `ReadError`, for a Harmony Touch; and `AdoptionError` with
- * `model-not-built` for a remote of the file based family that is neither a Harmony 300 nor a 350.
+ * Throws `ReadError` for a remote the read does not know, one that holds no configuration, a configuration whose own
+ * checks fail, and a Touch that is not the record's unit; `DocumentsNotReadError`, a `ReadError`, for a Harmony Touch
+ * given no record, or one that holds no body of each document; and `AdoptionError` with `model-not-built` for a
+ * remote of the file based family that is neither a Harmony 300 nor a 350.
+ *
+ * @privateRemarks
+ * R1; R83.
  */
-export async function readHeld(remote: ReadableRemote, options: ReadOptions = {}): Promise<HeldConfiguration> {
+export async function readHeld(
+  remote: ReadableRemote,
+  options?: ReadOptions & { readonly record?: never },
+): Promise<HeldConfiguration>;
+export async function readHeld(remote: ReadableRemote, options: HeldReadOptions): Promise<Held>;
+export async function readHeld(remote: ReadableRemote, options: HeldReadOptions = {}): Promise<Held> {
 
   if (remote.kind === 'pretend') {
 
-    if (remote.model.name === 'Harmony Touch') throw new DocumentsNotReadError(remote.model.name);
+    if (remote.model.name === 'Harmony Touch') {
+      if (options.record === undefined) throw new DocumentsNotReadError(remote.model.name);
+      return heldOfRecord(remote.model.name, options.record);
+    }
 
     // A pretend remote of a model whose configuration is a file is asked as a file; `pretendFileReader` refuses any
     // other, which is then read out of flash or refused in that read's own words.

@@ -13,8 +13,14 @@
  * * A pretend Harmony 350 is adopted through its files, as one on the cable is, which nothing offered before a
  *   pretend remote gave its files.
  * * A remote on the cable is opened, read and closed, by either way, and closed when the read fails too.
- * * A Harmony Touch, pretend or on the cable, is refused with `DocumentsNotReadError`, on the cable after its
- *   identity file alone; a remote that holds nothing and a read that stops are a `ReadError` that is not that one.
+ * * A Harmony Touch, pretend or on the cable, is refused with `DocumentsNotReadError` where no adoption record is
+ *   given, on the cable after its identity file alone; a remote that holds nothing and a read that stops are a
+ *   `ReadError` that is not that one.
+ * * **Given its adoption record**, a Harmony Touch reads as the six documents the record holds, from what the last
+ *   sync left over what the adoption read back; on the cable only after its identity file names the record's unit.
+ *   **The controls**: the record of another unit is refused as a `ReadError` that is no `DocumentsNotReadError`, a
+ *   record of another model and one holding no body of a document are refused naming what is missing and how to get
+ *   it, and a record whose read back is still queued says to take the adoption up.
  *
  * **What is not claimed.** Anything a remote does: that is the bench's to show.
  */
@@ -26,7 +32,17 @@ import { FakeFileRemote } from '@freeharmony-sdk/testkit/fake-file-remote';
 import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
 import { CONFIG_REGION_BASE } from '@freeharmony-sdk/usb/rails';
 
-import { adoptFiles, bytesOfContent } from '../../src/adoption.ts';
+import { unitIdentityFromSerial, unitIdentityText } from '@freeharmony-sdk/usb';
+
+import {
+  ADOPTION_RECORD_KIND,
+  ADOPTION_RECORD_VERSION,
+  adoptFiles,
+  bytesOfContent,
+  documentsContent,
+  type AdoptedDocument,
+  type AdoptionRecord,
+} from '../../src/adoption.ts';
 import { ReadError } from '../../src/index.ts';
 import { DocumentsNotReadError, pretendFileReader, pretendRemote, readHeld } from '../../src/write.ts';
 import { FakeClassicRemote, identityFor } from '../write/fake-classic-remote.ts';
@@ -142,4 +158,94 @@ test('a Harmony 350 on the cable is read as its file, and a Harmony Touch is ref
 test('a pretend Harmony Touch is refused by name, with nothing read', async () => {
   await assert.rejects(readHeld(pretendRemote({ model: TOUCH })), (error) => error instanceof DocumentsNotReadError
     && /adoption record/.test((error as Error).message));
+});
+
+/** The six documents' keys, in the order the remote asks for them. */
+const SIX = ['ActivityList', 'DeviceList', 'MapList', 'Context', 'Settings', 'ProtocolList'];
+
+/** A made up serial of a Touch, and a second one. */
+const SERIAL = 'TOUCH-READ-HELD-1';
+const OTHER_SERIAL = 'TOUCH-READ-HELD-2';
+
+/** Each of the six as a record holds it: a made up address and tag, and a small body naming the document. */
+function sixDocuments(without: readonly string[] = []): AdoptedDocument[] {
+  return SIX.map((key) => ({
+    key,
+    uri: `harmony://made-up/${key}`,
+    etag: `tag-${key}`,
+    ...(without.includes(key) ? {} : { resource: { made: key } }),
+  }));
+}
+
+/** A Touch's adoption record of the unit `serial` holding `documents`, and `written` over them where given. */
+function touchRecord(
+  serial: string,
+  documents: readonly AdoptedDocument[],
+  more: Partial<AdoptionRecord> = {},
+): AdoptionRecord {
+  return {
+    kind: ADOPTION_RECORD_KIND,
+    version: ADOPTION_RECORD_VERSION,
+    model: 'Harmony Touch',
+    skin: 0x63,
+    architecture: 17,
+    firmware: '4.15.330',
+    unit: unitIdentityText(unitIdentityFromSerial(serial)),
+    backup: documentsContent(documents),
+    ...more,
+  };
+}
+
+/** A Touch on the cable whose identity file states `serial`. */
+function touchOnTheCable(serial: string): FakeFileRemote {
+  return new FakeFileRemote({
+    sysinfo: `arch 11\nskin 63\nfw_ver 4.15.330\nserial_number ${serial}\n`,
+    guid: identityFor(5),
+    usercfg: new Uint8Array(0),
+  });
+}
+
+test('a pretend Harmony Touch given its record reads as the six documents the record holds, the last sync\'s over the backup', async () => {
+  const record = touchRecord(SERIAL, sixDocuments());
+  const held = await readHeld(pretendRemote({ model: TOUCH }), { record });
+  assert.equal(held.kind, 'documents');
+  const documents = held as Extract<typeof held, { kind: 'documents' }>;
+  assert.deepEqual([documents.model, documents.skin, documents.architecture], ['Harmony Touch', 0x63, 17]);
+  assert.deepEqual(Object.keys(documents.documents).sort(), [...SIX].sort());
+  assert.deepEqual(documents.documents['Settings'], { made: 'Settings' });
+
+  // What the last sync wrote is what the remote holds, so it is read in place of the backup.
+  const written = sixDocuments().map((one) => (one.key === 'Settings' ? { ...one, resource: { made: 'written' } } : one));
+  const after = await readHeld(pretendRemote({ model: TOUCH }), { record: { ...record, written: documentsContent(written) } });
+  assert.deepEqual((after as typeof documents).documents['Settings'], { made: 'written' });
+});
+
+test('a Touch\'s record holding no body of a document, or of another model, is refused saying what is missing and how to get it', async () => {
+  const lacking = touchRecord(SERIAL, sixDocuments(['MapList']));
+  await assert.rejects(readHeld(pretendRemote({ model: TOUCH }), { record: lacking }), (error) => error instanceof DocumentsNotReadError
+    && /no body of MapList/.test((error as Error).message) && /adopt it again/.test((error as Error).message));
+  const queued = { ...lacking, readBackQueued: { key: 'MapList', uri: 'harmony://made-up/MapList' } };
+  await assert.rejects(readHeld(pretendRemote({ model: TOUCH }), { record: queued }), (error) => error instanceof DocumentsNotReadError
+    && /take the adoption up/.test((error as Error).message));
+  const another = { ...touchRecord(SERIAL, sixDocuments()), model: 'Harmony 350' };
+  await assert.rejects(readHeld(pretendRemote({ model: TOUCH }), { record: another }), (error) => error instanceof DocumentsNotReadError
+    && /Harmony 350's/.test((error as Error).message));
+});
+
+test('a Harmony Touch on the cable given its record reads as the record\'s documents, and the record of another unit is refused', async () => {
+  const record = touchRecord(SERIAL, sixDocuments());
+  const held = await readHeld({ kind: 'attached', found: found(0xc12b), openFile: async () => touchOnTheCable(SERIAL) }, { record });
+  assert.equal(held.kind, 'documents');
+  assert.deepEqual(Object.keys((held as Extract<typeof held, { kind: 'documents' }>).documents).sort(), [...SIX].sort());
+
+  // The control: the same record against another unit is refused, and not as documents not read.
+  const other = touchOnTheCable(OTHER_SERIAL);
+  await assert.rejects(readHeld({ kind: 'attached', found: found(0xc12b), openFile: async () => other }, { record }), (error) => error instanceof ReadError
+    && !(error instanceof DocumentsNotReadError) && /not the unit/.test((error as Error).message));
+});
+
+test('a remote whose configuration is read is read whatever record is given', async () => {
+  const document = recipe.create(H350);
+  const held = await readHeld(pretendRemote({ model: H350, holds: document }), { record: touchRecord(SERIAL, sixDocuments()) });
+  assert.equal(held.kind, 'configuration');
 });

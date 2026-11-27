@@ -94,7 +94,14 @@ export {
   syncIsBuilt,
 } from './sync.ts';
 export { DocumentsNotReadError, readHeld } from './held.ts';
-export type { AttachedToRead, HeldConfiguration, ReadableRemote } from './held.ts';
+export type {
+  AttachedToRead,
+  Held,
+  HeldConfiguration,
+  HeldDocuments,
+  HeldReadOptions,
+  ReadableRemote,
+} from './held.ts';
 export type {
   AdoptedDocumentKeeper, AdoptedFileKeeper, AdoptedKeeper, AdoptedWriteModelName, AdoptionAnswer, AttachedRemote,
   CompiledKeeper, DocumentKeeper, FileKeeper, PretendFailure, PretendOptions, PretendRead, PretendRemote, RemoteKeeper,

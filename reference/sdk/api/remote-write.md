@@ -723,13 +723,14 @@ Uses [`TouchSet`](#touchset), [`Transport`](usb.md#transport).
 
 ```ts
 class DocumentsNotReadError extends ReadError {
-  constructor(model: string);
+  constructor(model: string, why?: string);
 }
 ```
 
-The refusal of a remote whose configuration is documents it does not give back, a Harmony Touch: a [`ReadError`](remote.md#readerror), so
-a caller that handles a read that cannot go on handles this one, and a class of its own, so a caller that offers
-the adoption record's contents in its place can tell it apart.
+The refusal of a remote whose configuration is documents it does not give back, a Harmony Touch, where no record
+that holds them was given: a [`ReadError`](remote.md#readerror), so a caller that handles a read that cannot go on handles this one, and a
+class of its own, so a caller that offers the adoption in its place can tell it apart. The message says what is
+missing and how to get it.
 
 Uses [`ReadError`](remote.md#readerror).
 
@@ -763,6 +764,16 @@ compared with before the open for writing erases it, `judgeCurrentContent`.
 
 Uses [`FileFamilyUnit`](usb-types.md#filefamilyunit), [`Transport`](usb.md#transport).
 
+### `Held`
+
+```ts
+type Held = HeldConfiguration | HeldDocuments;
+```
+
+What [`readHeld`](#readheld) gives: a configuration whole, or a remote's documents.
+
+Uses [`HeldConfiguration`](#heldconfiguration), [`HeldDocuments`](#helddocuments).
+
 ### `HeldConfiguration`
 
 ```ts
@@ -791,6 +802,42 @@ interface HeldConfiguration {
 A whole configuration a remote holds, as [`readHeld`](#readheld) gives it.
 
 Uses [`OurRecord`](config.md#ourrecord-type), [`OurRecordOfAnotherVersion`](config.md#ourrecordofanotherversion).
+
+### `HeldDocuments`
+
+```ts
+interface HeldDocuments {
+  readonly kind: 'documents';
+  /** The model by the libraries' name, the record's: "Harmony Touch". */
+  readonly model: string;
+  /** The skin the remote stated when it was adopted. */
+  readonly skin: number;
+  /** The architecture the remote stated when it was adopted. */
+  readonly architecture: number;
+  /** The six documents by their key, each as parsed JSON. */
+  readonly documents: Readonly<Record<string, unknown>>;
+}
+```
+
+**The documents a remote holds**, a Harmony Touch's, as [`readHeld`](#readheld) gives them from its adoption record: each of the
+six configuration documents by its key, `ActivityList`, `DeviceList`, `MapList`, `Context`, `Settings` and
+`ProtocolList`, as parsed JSON, what the last sync through the record left on the remote or, before any, what the
+adoption read back. The form the takeover is begun from, [`beginTakeover`](config.md#begintakeover), as a configuration's bytes are once parsed.
+**Not held**: the favourites documents and the pictures, which no adoption reads back.
+
+### `HeldReadOptions`
+
+```ts
+interface HeldReadOptions extends ReadOptions {
+  readonly record?: AdoptionRecord;
+}
+```
+
+A read's options, [`ReadOptions`](remote.md#readoptions), and the adoption record of a remote whose configuration is documents, a Harmony
+Touch's, which [`readHeld`](#readheld) gives the documents from. A record is read only for such a remote: a configuration is read
+off the remote whatever record is given.
+
+Uses [`ReadOptions`](remote.md#readoptions), [`AdoptionRecord`](remote-adopt.md#adoptionrecord).
 
 ### `PretendFailure`
 
@@ -978,18 +1025,26 @@ Uses [`AttachedToRead`](#attachedtoread), [`PretendRemote`](#pretendremote-type)
 ### `readHeld`
 
 ```ts
-async function readHeld(remote: ReadableRemote, options: ReadOptions = {}): Promise<HeldConfiguration>
+async function readHeld(
+  remote: ReadableRemote,
+  options?: ReadOptions & { readonly record?: never },
+): Promise<HeldConfiguration>
+
+async function readHeld(remote: ReadableRemote, options: HeldReadOptions): Promise<Held>
 ```
 
-**Read what a remote holds**: its configuration whole, checked, with the model it says it is. A remote on the cable
-is opened, read and closed; a pretend one is read from what it holds. `options` are a read's, [`ReadOptions`](remote.md#readoptions): the
-progress and the retries of a read out of flash, and for a file one progress report once it is in hand.
+**Read what a remote holds**: its configuration whole, checked, with the model it says it is, or a Harmony Touch's
+documents from its adoption record, [`HeldDocuments`](#helddocuments). A remote on the cable is opened, read and closed; a pretend one
+is read from what it holds. `options` are a read's, [`ReadOptions`](remote.md#readoptions): the progress and the retries of a read out of
+flash, and for a file one progress report once it is in hand; and the adoption record of a remote whose
+configuration is documents, [`HeldReadOptions.record`](#heldreadoptions). Given no record, the answer is a configuration, as before.
 
-Throws [`ReadError`](remote.md#readerror) for a remote the read does not know, one that holds no configuration, and a configuration whose
-own checks fail; [`DocumentsNotReadError`](#documentsnotreaderror), a [`ReadError`](remote.md#readerror), for a Harmony Touch; and [`AdoptionError`](remote-adopt.md#adoptionerror) with
-`model-not-built` for a remote of the file based family that is neither a Harmony 300 nor a 350.
+Throws [`ReadError`](remote.md#readerror) for a remote the read does not know, one that holds no configuration, a configuration whose own
+checks fail, and a Touch that is not the record's unit; [`DocumentsNotReadError`](#documentsnotreaderror), a [`ReadError`](remote.md#readerror), for a Harmony Touch
+given no record, or one that holds no body of each document; and [`AdoptionError`](remote-adopt.md#adoptionerror) with `model-not-built` for a
+remote of the file based family that is neither a Harmony 300 nor a 350.
 
-Uses [`ReadableRemote`](#readableremote), [`ReadOptions`](remote.md#readoptions), [`HeldConfiguration`](#heldconfiguration).
+Uses [`ReadableRemote`](#readableremote), [`ReadOptions`](remote.md#readoptions), [`HeldConfiguration`](#heldconfiguration), [`HeldReadOptions`](#heldreadoptions), [`Held`](#held).
 
 ### `RemoteKeeper`
 

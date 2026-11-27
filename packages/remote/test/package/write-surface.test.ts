@@ -25,7 +25,7 @@ const WRITE_VALUES = [
 /** The write subpath: the types and interfaces, which only the source shows. */
 const WRITE_TYPES = [
   'AdoptedConfigWrite', 'AdoptedConfigWriteModelName', 'AdoptedDocumentKeeper', 'AdoptedFileKeeper', 'AdoptedKeeper', 'AdoptedUnit', 'AdoptedWriteModelName', 'AdoptionAnswer', 'AttachedRemote', 'AttachedToRead', 'CompiledKeeper', 'ConfigWrite', 'ConfigWriteModel', 'ConfigWriteModelName', 'ConfigWriteResult', 'ConfigWriteStamp',
-  'ConfigWriteStep', 'ConfigWriteUnit', 'ConfigWriteUnitLabel', 'DocumentKeeper', 'FileKeeper', 'HeldConfiguration', 'PretendFailure', 'PretendOptions', 'PretendRead', 'PretendRemote', 'ReadableRemote', 'RemoteKeeper', 'SetAnswer', 'SyncAttention', 'SyncEnding', 'SyncEvent',
+  'ConfigWriteStep', 'ConfigWriteUnit', 'ConfigWriteUnitLabel', 'DocumentKeeper', 'FileKeeper', 'Held', 'HeldConfiguration', 'HeldDocuments', 'HeldReadOptions', 'PretendFailure', 'PretendOptions', 'PretendRead', 'PretendRemote', 'ReadableRemote', 'RemoteKeeper', 'SetAnswer', 'SyncAttention', 'SyncEnding', 'SyncEvent',
   'SyncOutcome', 'SyncPhase', 'SyncRemote', 'SyncRequest', 'SyncState', 'TouchAdoption', 'TouchAdoptionResult', 'TouchReadBack', 'TouchReadBackExchange', 'TouchReadBackOptions', 'TouchReadBackRun', 'TouchSet', 'TouchSyncMode', 'TouchSyncOutcome', 'TouchSyncRun', 'UnitRecords',
 ];
 
