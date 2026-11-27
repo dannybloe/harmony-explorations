@@ -207,6 +207,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit"],
   },
   {
+    requirement: 4, models: ["harmony-650"],
+    test: "packages/config/test/families/harmony-600-650-700/statedactivitykeys.test.ts",
+    title: "the ${model.name} reference built puts each activity on its type's key, and with the bench run's swap stated on the key the document states",
+    bench: ["docs/test-notes/harmony-650.md#the-activity-keys-a-person-chose"],
+  },
+  {
     requirement: 4, models: ["harmony-touch"],
     test: "packages/config/test/families/harmony-touch/touch-fromnothing.test.ts",
     title: "with the archive: the six documents from nothing read back as the bench setup, pass the gate, and give the favourites address to the tuning device alone",

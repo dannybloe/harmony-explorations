@@ -628,7 +628,6 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   },
   // The Harmony 650.
   'harmony-650': {
-    4: open(BENCH, 'The 650 test setup builds to its fingerprint, but no test note records a recipe build running, and the build the remote ran differs.'),
     8: open(SHARED, 'The settings store was read once inside a read of the internal pages, but the settings read was never sent to a 650, and nothing detects changes made on the remote or offers keeping or discarding them.'),
     10: open(SHARED, 'Catalogue devices compose and ran on the 650, but nothing lets the user choose between a device\'s code sets.'),
     11: open(FAMILY, 'Teaching commands from an original remote needs learning, and nothing in the FHSDK learns through a 650.'),
