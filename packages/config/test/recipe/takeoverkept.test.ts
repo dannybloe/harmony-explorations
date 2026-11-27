@@ -768,6 +768,33 @@ test('Logitech\'s compile of a Harmony 600 taken over with a device the compile 
 });
 
 /**
+ * **A device kept on its own codes takes its favourite channels' digits from the number sender they go through**: on a
+ * Harmony 350 compile of Logitech's whose KPN holds five favourite channels and binds no digit on a key of its map, its
+ * codes are named by no key, so the favourites' check, which asks the device for a command per digit, found none and
+ * the document did not build. The compile's number sender calls a list for every digit, whichever digits the channels
+ * hold, so each code it sends for a digit is named by that digit, `TakeoverDevice.digits`.
+ */
+test('Logitech\'s compile of a Harmony 350 whose KPN, kept on its own codes, holds favourite channels and binds no digit on its map: each code its favourites\' number sender sends for a digit is named by that digit, so the document builds and built and taken over again every favourite key sends the same', needing(skipUnless('h350_stepped_config')), () => {
+
+  const { document, deviceMode } = keptAndBuilt('h350_stepped_config', H350);
+
+  const kpn = document.devices.find((one) => one.name === 'KPN')!;
+  const digits = Array.from({ length: 10 }, (_, digit) => String(digit));
+  assert.deepEqual(digits.filter((digit) => kpn.commands?.[digit] === undefined), []);
+  assert.deepEqual(document.favourites, [{ device: 'KPN', channels: ['1', '2', '3', '666', '07'] }]);
+
+  // Every favourite key on the same key sending the same digit codes, by the number each code spells.
+  const [before, after] = deviceMode.map((modes) => [...modes.get('KPN')!.favourites]);
+  assert.equal(before!.length, 5);
+  assert.deepEqual(after, before);
+
+  // The digits named, which the KPN's map binds on no key, are stated doing nothing there, so every key of every map
+  // sends the same.
+  assert.deepEqual(deviceModeSame(deviceMode), { keys: 229, keysSame: 229, entries: 0, entriesSame: 0 });
+
+});
+
+/**
  * **A device the configuration keeps one input for, reached by sending nothing, is put on no input of a device chosen
  * that lists others**: the factory compile of a Harmony 350 keeps one input value for its television, which Watch TV
  * writes and nothing sends; the Philips 55POS9002 lists twelve, the first, Satellite, reached by five steps. Named at

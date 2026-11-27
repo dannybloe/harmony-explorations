@@ -164,6 +164,38 @@ export function favouriteKeysRefusal(skin: number, count: number): string | unde
  * the Harmony 350's test setup with five on the KPN and the Harmony 300's with four, `noscreenfavourites.test.ts`.
  */
 export function deviceFavourites(c: Container, group: number): { place: number; scan: number; channel: string; lists: number[] }[] | undefined {
+  return favouritesRead(c, group)?.map((one) => ({
+    place: one.place,
+    scan: one.scan,
+    channel: one.channel,
+    lists: one.lists,
+  }));
+}
+
+/**
+ * **The ten digit lists a device's favourite channels are sent through**, the family's `deviceDigits`: the table of the
+ * number sender record its favourites hand a number to, or whose lists a channel spelled digit by digit calls, each
+ * digit's list from 0 to 9. A compile states all ten whichever digits its channels hold, since the number sender's
+ * table calls each, so a reader finds the code of a digit no channel holds. Undefined where the device's map holds no
+ * favourite read by `deviceFavourites`, and where its favourites run through two tables, which no compile shows.
+ */
+export function deviceDigits(c: Container, group: number): number[] | undefined {
+
+  const tables = new Set((favouritesRead(c, group) ?? []).map((one) => one.table));
+  const [table] = tables;
+
+  return tables.size === 1 ? [...table!] : undefined;
+
+}
+
+/** The favourites `deviceFavourites` reads, each with the digit table it is sent through. */
+function favouritesRead(c: Container, group: number): {
+  place: number;
+  scan: number;
+  channel: string;
+  lists: number[];
+  table: readonly number[];
+}[] | undefined {
 
   const scans = FAVOURITE_SCANS[(c.versionWord ?? -1) & 0xff];
   if (scans === undefined) return undefined;
@@ -181,7 +213,7 @@ export function deviceFavourites(c: Container, group: number): { place: number; 
 
   const tables = plainDigitTables(c);
   const lists = c.pointerArray(7) ?? [];
-  const out: { place: number; scan: number; channel: string; lists: number[] }[] = [];
+  const out: { place: number; scan: number; channel: string; lists: number[]; table: readonly number[] }[] = [];
 
   for (const [place, scan] of scans.entries()) {
     const entry = entries.find((one) => one.tag === (PRESS | scan) && one.opcode === ACTION_LIST_INDEX_OPCODE);
@@ -219,14 +251,14 @@ function plainDigitTables(c: Container): (readonly number[] | undefined)[] {
 }
 
 /**
- * The channel a favourite's list sends and the digit lists it runs, or undefined where the list is neither of the
+ * The channel a favourite's list sends, the digit lists it runs and the table they are of, or undefined where the list is neither of the
  * composer's two shapes over a number sender record read: a number loaded and handed to record `r`, `7A n` and
  * `1F F3rr`, sent as its decimal digits; or one call or more, each of a digit list of one record's table.
  */
 function channelOfList(
   list: readonly Instruction[],
   tables: readonly (readonly number[] | undefined)[],
-): { channel: string; lists: number[] } | undefined {
+): { channel: string; lists: number[]; table: readonly number[] } | undefined {
 
   const [load, hand] = list;
   const handed = list.length === 2
@@ -238,7 +270,7 @@ function channelOfList(
     const table = tables[hand!.operand & 0xff];
     if (table === undefined || load!.operand === 0) return undefined;
     const channel = String(load!.operand);
-    return { channel, lists: [...channel].map((digit) => table[Number(digit)]!) };
+    return { channel, lists: [...channel].map((digit) => table[Number(digit)]!), table };
   }
 
   if (list.length === 0 || !list.every((one) => one.opcode === ACTION_LIST_INDEX_OPCODE)) return undefined;
@@ -246,7 +278,11 @@ function channelOfList(
   const table = tables.find((one) => one !== undefined && list.every((call) => one.includes(call.operand)));
   if (table === undefined) return undefined;
 
-  return { channel: list.map((call) => String(table.indexOf(call.operand))).join(''), lists: list.map((call) => call.operand) };
+  return {
+    channel: list.map((call) => String(table.indexOf(call.operand))).join(''),
+    lists: list.map((call) => call.operand),
+    table,
+  };
 
 }
 

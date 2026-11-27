@@ -24,7 +24,7 @@ import type { DeviceDriving } from '../../catalogue/driving.ts';
 import { type Container, parse } from '../../container/gspm.ts';
 import { irGroups } from '../../infrared/ir.ts';
 import { DEVICE_QUANTITY_DEFAULT } from '../../inventory/inventory.ts';
-import { appendCopyRecord, oneBlockCopy } from '../../compose/sequence.ts';
+import { appendCopyRecord, copyIndex, oneBlockCopy, recordAsCopy } from '../../compose/sequence.ts';
 import { appendActionLists, ComposeError, nameOfLabel } from '../../shared/core.ts';
 import { composeIrGroup } from '../../shared/infrared.ts';
 import { NUMBER_SENDER_DIGITS } from '../../container/tables.ts';
@@ -96,7 +96,17 @@ export function deviceCopyLists(c: Container, archive: CatalogueSource, request:
   let current = c;
   let copiesAdded = 0;
   const codes = names.map((name, d) => {
-    const found = oneBlockCopy(scratch, records, own.length + d);
+    let found = oneBlockCopy(scratch, records, own.length + d);
+    // **A command held as pulses whose record has no held block is its own copy**, as a device kept on the codes a
+    // remote stored holds it: a Harmony 350 compile whose KPN binds no digit on a key stores each digit as the copy
+    // alone, which its favourite channels send, and that is the code kept. So it is carried as the copy it is, the
+    // group's own record of those bytes where it holds one. A catalogue command with no held block is refused as
+    // before, since no compile shows one sent as its own copy.
+    if ('code' in found && found.code >= own.length && request.learned?.[name] !== undefined) {
+      const copy = recordAsCopy(scratch, records[found.code]!);
+      const held = copyIndex(scratch, own, copy);
+      found = held >= 0 ? { code: held } : { copy };
+    }
     if ('code' in found) {
       if (found.code >= own.length) throw new ComposeError(`the catalogue's ${name} has no held block, so it would be its own copy, which no compile here shows`);
       return found.code;

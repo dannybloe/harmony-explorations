@@ -4738,6 +4738,14 @@ interface TakeoverDevice {
     readonly steps: readonly TakeoverStep[];
   }[];
   /**
+   * **What each digit its favourite channels are sent through sends**, 0 to 9, where its remote's family reads them,
+   * `Family.deviceDigits`, a Harmony 300's or 350's holding a favourite: the number sender's table the favourites go
+   * through, which calls a list for every digit whichever digits the channels hold. So a device kept on its own codes
+   * has a code for each digit a favourite channel may send, its commands named by no key. Absent where the family reads
+   * none, or the device holds no favourite.
+   */
+  readonly digits?: readonly (readonly TakeoverStep[])[];
+  /**
    * **The entries of its own screen in device mode**, in the order its pages show them, each with the label drawn and
    * what it runs, as `TakeoverActivity.screen` is read. `none` where the remote shows no screen, a Harmony 300's or
    * 350's; `not-read` where the configuration keeps no device mode for it, or its remote's family reads no device's

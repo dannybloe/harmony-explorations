@@ -938,7 +938,9 @@ function roleNames(device: TakeoverDevice): Map<number, string> {
  * again rather than lay it on a key by its name; the word of a key that sends it, `wordsOfCodes`, an activity's key
  * first and the device's own map's where none does, `ownWord`, which is also taken
  * over a label that may be that word drawn, `mayDraw`, since a screen breaks a name with a space where it has none; the
- * label of a screen entry that sends it; and `Code` and its place counted from 1 where it sits on none.
+ * label of a screen entry that sends it; the digit it sends among those its favourite channels are sent through,
+ * `TakeoverDevice.digits`, where no other code takes the digit's name by one of these, so a build finds a command for
+ * each digit a channel holds; and `Code` and its place counted from 1 where it sits on none.
  *
  * **Each name once on the device without regard to case**, apart from `taken`, the device chosen's own names, also
  * without regard to case: a name met again, `MENU` beside `Menu`, takes a number after it, `MENU 2`. A model may find a
@@ -967,10 +969,16 @@ function keptNames(
     copies.set(same, [...(copies.get(same) ?? []), code]);
   }
 
-  const out = new Map<number, string>();
-  const used = new Set([...taken].map((one) => one.toLowerCase()));
+  // The digit each code its favourite channels are sent through sends alone, `TakeoverDevice.digits`.
+  const digits = new Map<number, string>();
+  for (const [digit, steps] of (device.digits ?? []).entries()) {
+    const only = steps.length === 1 ? steps[0]! : undefined;
+    if (only === undefined || 'pause' in only || only.device !== device.index || only.code === undefined) continue;
+    if (!digits.has(only.code)) digits.set(only.code, String(digit));
+  }
 
-  for (const codes of copies.values()) {
+  // Each set of copies with the name the first of these gives it, or none.
+  const named = [...copies.values()].map((codes) => {
 
     const first = <T>(of: (code: number) => T | undefined): T | undefined => codes.map(of).find((one) => one !== undefined);
     // A key's word: one of an activity's map first, and where none sends the code, one of the device's own map, the
@@ -984,11 +992,23 @@ function keptNames(
     const role = first((code) => roles.get(code));
     const toggle = (role === POWER_ON || role === POWER_OFF) && roleOfCopies.has(POWER_ON) && roleOfCopies.has(POWER_OFF);
 
-    const name = (toggle ? POWER_TOGGLE : role)
-      ?? drawn
-      ?? word
-      ?? first((code) => words?.entries.get(code))
-      ?? `Code ${codes[0]! + 1}`;
+    const name = (toggle ? POWER_TOGGLE : role) ?? drawn ?? word ?? first((code) => words?.entries.get(code));
+
+    return { codes, name, digit: first((code) => digits.get(code)) };
+
+  });
+
+  // A digit names a code only where no other code is named so: a device whose digit keys send its digits' whole records
+  // holds the copies its favourites send beside them, and the key's record is the digit's command.
+  const names = new Set(named.flatMap((one) => (one.name === undefined ? [] : [one.name.toLowerCase()])));
+
+  const out = new Map<number, string>();
+  const used = new Set([...taken].map((one) => one.toLowerCase()));
+
+  for (const { codes, name: found, digit } of named) {
+
+    const byDigit = digit !== undefined && !names.has(digit) && !used.has(digit) ? digit : undefined;
+    const name = found ?? byDigit ?? `Code ${codes[0]! + 1}`;
 
     let free = name;
     for (let count = 2; used.has(free.toLowerCase()); count += 1) free = `${name} ${count}`;
@@ -2231,8 +2251,10 @@ function withDeviceKeys(
  *
  * **And a key the remote's map leaves unbound that a build may bind**, `Family.deviceModeScans` for the device's
  * commands, is stated as doing nothing on a device a catalogue device was chosen for, whose commands a build lays by
- * name though the remote never bound them. A device kept on its own codes has no command the remote's map did not send,
- * so nothing is stated for it.
+ * name though the remote never bound them, and, among the keys a build lays its own commands on by name, on a device
+ * kept on its own codes whose digits are named from the number sender its favourite channels go through,
+ * `TakeoverDevice.digits`, which its map need not bind. Another device kept on its own codes has no command the
+ * remote's map did not send, so nothing is stated for it.
  *
  * A key of a device's map runs one code: a key the remote has run several codes is left out and reported,
  * `device-key-left-out`, as is one with no word on the configuration's printing and one the model's builder refuses. A
@@ -2308,14 +2330,22 @@ function withDeviceKeysStated(
 
   }
 
-  // The keys the remote leaves doing nothing that a build may bind, on a device of the catalogue, by the word each has
-  // on the printing.
-  if (own.chosen.source === CODE_FROM_A_CONFIGURATION || family.kind !== 'compiled') return out;
+  // The keys the remote leaves doing nothing that a build may bind, on a device of the catalogue or one kept with its
+  // digits named from its favourites' number sender, by the word each has on the printing.
+  const kept = own.chosen.source === CODE_FROM_A_CONFIGURATION;
+  if ((kept && device.digits === undefined) || family.kind !== 'compiled') return out;
 
-  // A favourite key holding a channel is bound, to the channel, which the document states apart, `withFavourites`.
+  // A favourite key holding a channel is bound, to the channel, which the document states apart, `withFavourites`. A
+  // device kept on its own codes holds its commands in the document rather than in a definition.
   const bound = new Set([...device.keys, ...(device.favourites ?? [])].map((key) => key.scan));
   const named = family.recipeKeys;
-  const unbound = (family.deviceModeScans?.(skin, commands) ?? []).filter((scan) => !bound.has(scan));
+  // On a kept device only the keys its own commands are laid on by name, since the keys a build routes from another
+  // device are stated above as the remote binds them.
+  const held = Object.keys(out.devices.find((one) => one.id === id)?.commands ?? {});
+  const bindable = kept
+    ? [...deviceModeLayout(held, family.deviceModeKeys).keys.keys()]
+    : family.deviceModeScans?.(skin, commands) ?? [];
+  const unbound = bindable.filter((scan) => !bound.has(scan));
 
   for (const scan of unbound) {
     const word = named?.keys.find((one) => named.scanOf(one, skin) === scan);

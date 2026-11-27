@@ -38,7 +38,7 @@ import { NO_SCREEN_STATE_TABLES } from './statetables.ts';
 import { noScreenBuildRefusals, noScreenFromRecipe } from './fromrecipe.ts';
 import { placeOfGroup } from './setup.ts';
 import { deviceModeScans, deviceOwnKeys } from './devices.ts';
-import { deviceFavourites } from './favourites.ts';
+import { deviceDigits, deviceFavourites } from './favourites.ts';
 import { NO_SCREEN_RECIPE_KEYS } from './recipekeys.ts';
 import { readWatchTv } from './activity.ts';
 
@@ -126,6 +126,7 @@ export const NO_SCREEN_FAMILY: Family = {
   deviceModeScans,
   // The favourite channels a device's own map holds, and the build that lays a document's there.
   deviceFavourites,
+  deviceDigits,
   buildsFavourites: true,
   // The keys a document chooses otherwise in a device's own map; an activity has none here.
   recipeKeys: NO_SCREEN_RECIPE_KEYS,

@@ -1643,6 +1643,13 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
     readonly lists: readonly number[];
   }[] | undefined;
   /**
+   * **The ten digit lists a device's favourite channels are sent through**, from 0 to 9, by the device's infrared group,
+   * on a family whose favourites `deviceFavourites` reads: the number sender's table the favourites go through, which
+   * holds every digit whichever the channels hold, so a reader turns each into the code that digit sends. Undefined
+   * where the device holds no favourite read. **Absent on a family that reads none**.
+   */
+  deviceDigits?(c: Container, group: number): readonly number[] | undefined;
+  /**
    * **The keys the family's build may bind by itself in the own map of a device with `commands`**, by scan, on the
    * printing of `skin`, beside `deviceOwnKeys` on the family that states it: a key of these a configuration's map leaves
    * unbound does nothing on the remote and a build may bind it, so a takeover of a model whose keys cannot be asked for
