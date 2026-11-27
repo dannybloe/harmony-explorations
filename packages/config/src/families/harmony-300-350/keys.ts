@@ -210,23 +210,16 @@ export const POWER_RESETS: readonly number[] = [0, 1];
  * theatre system and 30 a switch. A type not in this table is not built yet, `composeNoScreenDevice`, rather than
  * guessed.
  *
- * **Type 34, a DVD recorder by the names Logitech's client gives its device types, has no row, and nothing read
- * settles one.** None of the compiles above holds a device of that type, and nor do the other compiles of the family
- * Logitech's service made for the test accounts. The one Harmony 300 compile a takeover meets it on holds a Panasonic
- * DVD player, type 4, whose codes a Panasonic DVD recorder of the catalogue shares, so the type comes from the
- * catalogue's choice and not from the compile. The nearest measured types point both ways, a DVD player storing no
- * copies and a VCR and a PVR storing them. Logitech's client compiles nothing for this family, the service does, and
- * its configuration write templates for the family hold no device rule. What the client does hold is which device
- * types it counts as changing channels, the devices it offers favourite channels for on a Harmony 300: a DVD recorder
- * outright, as it does 1, 2, 16 and 35 above, and every other type by a capability the service states per device and
- * the archive does not carry. So the four types it counts outright all store the copies, and nothing in it
- * contradicts a row; but it is the client's choice of where to show a link and not the compiler's of what to store,
- * and agreeing with four rows is not a measurement of a fifth type. One compile of Logitech's service with a DVD
- * recorder on a Harmony 300 or 350 settles it, its copies counted as the other rows' were, `noscreenrouting.test.ts`;
- * the reference has the client's half, `reference/architectures/harmony-300-350/memory.md`.
+ * **Type 34, a DVD recorder, is read on one compile of its own**: Logitech's service compiled a Harmony 300 record
+ * holding the catalogue's Panasonic DMR-E100H, which the service's device list names a DVD recorder of type 34, beside
+ * a television, a PVR and a receiver, and the recorder's group holds the ten copies, as the television's and the PVR's
+ * do and the receiver's does not, `noscreenrouting.test.ts`. So a DVD recorder stores them, as Logitech's client would
+ * lead one to expect, since it counts a DVD recorder among the devices that change channels outright, and unlike a DVD
+ * player, which the name alone would suggest; the reference has the client's half,
+ * `reference/architectures/harmony-300-350/memory.md`. One device of the type, on the Harmony 300.
  */
 export const DIGIT_COPIES_BY_TYPE: ReadonlyMap<number, boolean> = new Map([
-  [1, true], [2, true], [16, true], [18, true], [23, true], [35, true],
+  [1, true], [2, true], [16, true], [18, true], [23, true], [34, true], [35, true],
   [4, false], [5, false], [7, false], [21, false], [22, false], [30, false],
 ]);
 

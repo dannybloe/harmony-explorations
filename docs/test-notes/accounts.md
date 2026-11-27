@@ -163,6 +163,19 @@ delivered them. **One write came from the remote's side**: the reverse sync put 
 document on the record through `PUT .../Remote/<id>/Settings`, both brightness settings and the background
 changed, recorded in the lab's `reads/20261102T1524Z-touch-reverse-sync/`.
 
+## The Harmony 300's record on selector 1, and its DVD recorder
+
+**Record 16321288, the Harmony 300's, holds four devices** since 27 November 2026: the LG television, the KPN video
+recorder and the Denon receiver it held before, and the catalogue's Panasonic DMR-E100H as `Panasonic DVDR`, which
+the service's own device list names a DVD recorder of device type 34. It was put there by
+`packages/remote/bin/build-setup.ts` from the lab's `work/setups/h300-dvdr.setup.json`, so that one compile would
+show whether Logitech stores the digits' one block copies for a device of that type. **What was sent**: one
+`UpdateMultiple` adding the device, and two compiles. **The first compile was dropped**: it answered `Compiling` to
+every poll and then the service's internal error, `ErrorCode` 3 from `DeEncrypt`, the failure the `myharmony-service`
+skill describes. The second compile gave the file; it holds the four devices and no activity, and is registered as
+`h300_dvdr_config`. Every reply and the compile are in the lab's `work/setups/h300-dvdr/`. Nothing was synced to a
+unit.
+
 ## The per model capability answers
 
 `UserAccountDirector/GetProductCapabilities2`, and the plain `GetProductCapabilities` beside it, were asked

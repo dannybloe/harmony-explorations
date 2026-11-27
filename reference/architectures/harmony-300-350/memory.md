@@ -210,14 +210,15 @@ agreeing by type[^t-noscreen-routing]. A television's fifth favourite key holds 
 of the 5 televisions with either[^t-noscreen-routing].
 
 **Which types store the digits' copies is known only for the types a configuration read holds**: a television, a
-VCR, a satellite receiver, a PVR, a games console and a media player do, and a DVD player, a receiver, a projector,
-a network receiver, a home theatre system and a switch do not[^t-noscreen-routing]. A DVD recorder, Logitech's type
-34, is in no configuration of the family read, and whether it stores them is not known[^unchecked]. The lead is
-Logitech's client, which counts a DVD recorder among the devices that change channels outright, as it does a
-television, a VCR, a satellite receiver and the type of the media players above, every other type by a capability the
-service states per device, and offers a Harmony 300's favourite channels for exactly those
-devices[^r-client-channel-changing]. The four types it counts outright all store the copies, but where the client
-shows a link is not what the compiler stores.
+VCR, a satellite receiver, a PVR, a games console, a media player and a DVD recorder do, and a DVD player, a receiver,
+a projector, a network receiver, a home theatre system and a switch do not[^t-noscreen-routing]. The DVD recorder,
+Logitech's type 34, rests on one device in one configuration, a Harmony 300's, which stores its ten copies as it
+stores the television's and the PVR's beside it and not the receiver's[^t-noscreen-routing]. Logitech's client counts
+a DVD recorder among the devices that change channels outright, as it does a television, a VCR, a satellite receiver
+and the type of the media players above, every other type by a capability the service states per device, and offers a
+Harmony 300's favourite channels for exactly those devices[^r-client-channel-changing]. The five types it counts
+outright all store the copies, but where the client shows a link is not what the compiler stores, and a type no
+configuration read holds is not known either way[^unchecked].
 
 **Two more kinds are stored the same way**, read over every send list nothing calls in twelve current compiles of
 the family[^t-noscreen-stored]:

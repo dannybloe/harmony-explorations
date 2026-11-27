@@ -1117,7 +1117,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   'harmony-300': {
     2: open(FAMILY, 'Devices and power on delays are read from 300 files, but no library reader says what each key sends.'),
     8: unknown('Whether a Harmony 300 ever changes its own configuration is not known; it has no help to fix delays.'),
-    10: open(SHARED, 'Catalogue devices with power and inputs were built and heard on the unit, but no code set version can be chosen, and a device of a type no compile shows digit copies for, a DVD recorder among them, is not built yet.'),
+    10: open(SHARED, 'Catalogue devices with power and inputs were built and heard on the unit, but no code set version can be chosen, and a device of a type no compile shows digit copies for is not built yet.'),
     11: unknown('Whether the 300 can learn is not known, and nothing composes a learned device for this family.'),
     13: open(BENCH, 'The toolkit removes a device and settles what used it, and the check lists what a removal leaves for the person as the build refuses it, a long press device alone on its key or Watch TV with no device changing channels and no display, tested on the 350\'s reference for the 300; no document a removal returned has been built and sent to the 300.'),
     14: open(SHARED, 'Power comes from the catalogue; one or two keys, none, always on, extra commands and a held power code cannot be set.'),
@@ -1183,7 +1183,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   'harmony-350': {
     2: open(FAMILY, 'The public readers name devices and read 13 of 14 delays; Watch TV and what each key sends are read only through internals.'),
     8: open(SHARED, 'The writer refuses a file it did not write, shown on the unit; keeping or discarding that change is not offered.'),
-    10: open(SHARED, 'Catalogue devices compose and were heard on the unit; choosing among a device\'s code set versions is not offered, and a device of a type no compile shows digit copies for, a DVD recorder among them, is not built yet.'),
+    10: open(SHARED, 'Catalogue devices compose and were heard on the unit; choosing among a device\'s code set versions is not offered, and a device of a type no compile shows digit copies for is not built yet.'),
     11: open(FAMILY, 'Nothing builds a device from commands taught from its original remote on this family.'),
     13: open(BENCH, 'The toolkit removes a device and settles what used it, and the check lists what a removal leaves for the person as the build refuses it, a long press device alone on its key or Watch TV with no device changing channels and no display, tested on the 350\'s reference; no document a removal returned has been built and sent to the 350.'),
     14: open(SHARED, 'Toggle and separate on and off codes were heard; no power, always on, extra power steps and a held power code are not offered.'),

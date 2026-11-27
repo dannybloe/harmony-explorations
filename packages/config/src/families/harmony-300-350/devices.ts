@@ -38,8 +38,8 @@
  * press device already, a device whose catalogue states no power steps, a television on a model with no fifth
  * favourite key measured, and a configuration whose key maps, start up instructions or timers name a state variable at
  * or above `narrow`, which the shared composer renumbers in action lists and the name tree only. A device whose type
- * no compile shows, `DIGIT_COPIES_BY_TYPE`, a DVD recorder among them, is not built yet, `NotBuiltError` naming the
- * requirement to add a device from the catalogue, since what is missing is a measurement and not a limit of the remote.
+ * no compile shows, `DIGIT_COPIES_BY_TYPE`, is not built yet, `NotBuiltError` naming the requirement to add a device
+ * from the catalogue, since what is missing is a measurement and not a limit of the remote.
  *
  * **What it does not do**: a receiver composed onto a configuration does not take over the volume of the devices
  * already there, which Logitech's service would give it, and the test setup's LG television's second stored but
@@ -618,8 +618,7 @@ export function composeNoScreenDevice(c: Container, archive: CatalogueSource, re
 
   // A type no compile of the family holds is not built yet, rather than refused: nothing says the remote could not
   // hold such a device, only that no compile shows whether Logitech stores the copies for it, and a measurement on
-  // one type is not taken for another. The case met first is type 34, which Logitech's client names a DVD recorder,
-  // `DIGIT_COPIES_BY_TYPE` says what that and the nearest measured types do and do not settle.
+  // one type is not taken for another, `DIGIT_COPIES_BY_TYPE`.
   if (copies === undefined) {
     const measured = [...DIGIT_COPIES_BY_TYPE.keys()].join(', ');
 

@@ -357,6 +357,27 @@ test('a television\'s fifth favourite key holds its Home, else its Internet, on 
     });
   });
 
+/**
+ * How many one block copies of a device's ten digits a compile stores in the device's infrared group. A digit's one
+ * block copy is a record of one block opening on a mark with no held block that sends the catalogue digit's code, the
+ * digits composed from the catalogue entry the device is identified as. A record a digit key sends opens on a silence
+ * or has a held block, so it is not counted.
+ */
+function digitCopiesOf(file: string, c: Container, one: Device): number {
+
+  const found = IDENTIFIED[file]![one.name]!;
+  const plan = catalogueDevicePlan(c, archiveAt(IR_ARCHIVE_SAMPLE!), { manufacturer: found[0], model: found[1], label: 'X', full: true });
+  const digits = Array.from({ length: 10 }, (_, d) => String(d)).filter((d) => plan.wanted.includes(d));
+  const scratch = digits.length === 0 ? undefined : parse(composeIrGroup(c, digits.map((d) => plan.device.commands[plan.wanted.indexOf(d)]!)).bytes);
+  const codes = new Set(scratch === undefined ? [] : irGroups(scratch)!.at(-1)!.addresses.map((address) => onceWithoutLeadIn(scratch, address).code));
+
+  return irGroups(c)![one.group!]!.addresses
+    .map((address) => onceWithoutLeadIn(c, address))
+    .filter((shape) => !shape.held && shape.opening === 0 && codes.has(shape.code))
+    .length;
+
+}
+
 test('on every compile of the family, ten one block digit copies are stored for a device exactly where its catalogue type says, DIGIT_COPIES_BY_TYPE',
   needs, () => {
     const byType: Record<number, string[]> = {};
@@ -365,16 +386,7 @@ test('on every compile of the family, ten one block digit copies are stored for 
       if (file === 'h300') continue;
       for (const one of accountOf(file, c)) {
         if (one.group === undefined || one.type === undefined) continue;
-        // A digit's one block copy is a record of one block opening on a mark with no held block that sends the
-        // catalogue digit's code, the digits composed from the catalogue entry the device is identified as. A record
-        // a digit key sends opens on a silence or has a held block, so it is not counted.
-        const found = IDENTIFIED[file]![one.name]!;
-        const plan = catalogueDevicePlan(c, archiveAt(IR_ARCHIVE_SAMPLE!), { manufacturer: found[0], model: found[1], label: 'X', full: true });
-        const digits = Array.from({ length: 10 }, (_, d) => String(d)).filter((d) => plan.wanted.includes(d));
-        const scratch = digits.length === 0 ? undefined : parse(composeIrGroup(c, digits.map((d) => plan.device.commands[plan.wanted.indexOf(d)]!)).bytes);
-        const codes = new Set(scratch === undefined ? [] : irGroups(scratch)!.at(-1)!.addresses.map((address) => onceWithoutLeadIn(scratch, address).code));
-        const count = irGroups(c)![one.group]!.addresses.map((address) => onceWithoutLeadIn(c, address))
-          .filter((shape) => !shape.held && shape.opening === 0 && codes.has(shape.code)).length;
+        const count = digitCopiesOf(file, c, one);
         counts[`${file} ${one.name}`] = count;
         assert.equal(count === 10, DIGIT_COPIES_BY_TYPE.get(one.type), `${file} ${one.name} ${one.type} ${count}`);
         (byType[one.type] ??= []).push(`${file} ${one.name}`);
@@ -384,6 +396,35 @@ test('on every compile of the family, ten one block digit copies are stored for 
     assert.deepEqual(Object.entries(counts).filter(([, count]) => count !== 0 && count !== 10), []);
     assert.deepEqual(Object.fromEntries(Object.entries(byType).map(([type, names]) => [type, names.length])),
       { 1: 7, 2: 1, 4: 2, 5: 1, 7: 1, 16: 1, 18: 6, 21: 1, 22: 1, 23: 1, 30: 1, 35: 2 });
+  });
+
+/**
+ * **Type 34, a DVD recorder, read off the one compile that holds one**: Logitech's service compiled the Harmony 300's
+ * test record once the catalogue's Panasonic DMR-E100H, which the service's own device list names a `DVDRecorder` of
+ * type 34, joined its LG television, KPN video recorder and Denon receiver. Counted as the compiles above are counted,
+ * and kept apart from them so that the other rules of this file stay stated over the compiles they were read on.
+ */
+test('the DVD recorder of a Harmony 300 compile stores ten one block digit copies, so type 34 is a type Logitech stores them for',
+  needs, () => {
+    const file = 'dvdr';
+    const data = load('h300_dvdr_config');
+    assert.ok(data !== undefined, 'h300_dvdr_config');
+
+    const c = parse(data);
+    const counts: Record<string, string> = {};
+
+    for (const one of accountOf(file, c)) {
+      const count = digitCopiesOf(file, c, one);
+      counts[one.name] = `${one.type} ${count}`;
+      assert.equal(count === 10, DIGIT_COPIES_BY_TYPE.get(one.type!), `${one.name} ${one.type} ${count}`);
+    }
+
+    assert.deepEqual(counts, {
+      'LG TV': '1 10',
+      'Denon AV Receiver': '5 0',
+      'KPN DVR': '18 10',
+      'Panasonic DVDR': '34 10',
+    });
   });
 
 test('Teletext is stored with a send list nothing calls for every device with the command on a Harmony 350 compile, and bound to a key on the Harmony 300',

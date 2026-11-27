@@ -42,6 +42,10 @@ export const IDENTIFIED: Readonly<Record<string, Readonly<Record<string, readonl
     'Sony VCR': ['Sony', 'SLV-N700', 0],
   },
   h300: {},
+  dvdr: {
+    'LG TV': ['LG', 'OLED65G26LA', 0], 'KPN DVR': ['KPN', 'TV6000COK', 0], 'Panasonic DVDR': ['Panasonic', 'DMR-E100H', 0],
+    'Denon AV Receiver': ['Denon', 'AVR-X4800H', 0],
+  },
 };
 
 /** A record as its header, its own address zeroed, and each block's words: what it sends, wherever it sits. */

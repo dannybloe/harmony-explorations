@@ -159,8 +159,8 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing composes a catalogue device for the 515.
 * **Harmony 885**, open, waiting on the FHSDK and its family: One catalogue device of eight commands was composed and shown; its inputs and a full device are refused.
 * **Harmony 785**, open, waiting on the FHSDK and its family: Nothing composes a catalogue device for the 785.
-* **Harmony 300**, open, waiting on the FHSDK: Catalogue devices with power and inputs were built and heard on the unit, but no code set version can be chosen, and a device of a type no compile shows digit copies for, a DVD recorder among them, is not built yet.
-* **Harmony 350**, open, waiting on the FHSDK: Catalogue devices compose and were heard on the unit; choosing among a device's code set versions is not offered, and a device of a type no compile shows digit copies for, a DVD recorder among them, is not built yet.
+* **Harmony 300**, open, waiting on the FHSDK: Catalogue devices with power and inputs were built and heard on the unit, but no code set version can be chosen, and a device of a type no compile shows digit copies for is not built yet.
+* **Harmony 350**, open, waiting on the FHSDK: Catalogue devices compose and were heard on the unit; choosing among a device's code set versions is not offered, and a device of a type no compile shows digit copies for is not built yet.
 * **Harmony Touch**, open, waiting on the FHSDK: Devices are built from catalogue entries and heard, but the builder takes the entry's one code set and offers no version choice.
 * **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing composes a device for an Elite; its devices are documents its hub holds.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing composes a device for a hub.

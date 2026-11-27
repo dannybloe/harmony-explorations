@@ -218,7 +218,7 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
   },
   [keyOf('packages/config/src/families/harmony-300-350/devices.ts', 'composeNoScreenDevice')]: {
     names: ['buildFromRecipe'],
-    why: 'a Harmony 300 or 350 device of a type no compile shows the digit copies of, a DVD recorder among them',
+    why: 'a Harmony 300 or 350 device of a type no compile shows the digit copies of',
   },
   [keyOf('packages/config/src/shared/setup.ts', 'composeSetupParts')]: {
     names: ['buildFromRecipe'],

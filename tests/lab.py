@@ -1252,6 +1252,8 @@ IMAGES = {
     'h650_steps_config': '20261123T0754Z-h650-steps-config.bin',
     # Logitech's compile of a Harmony One record once its TV kijken held the same steps.
     'one_steps_config': '20261123T1000Z-one-steps-config.bin',
+    # Logitech's compile of the Harmony 300's test record once a DVD recorder of device type 34 joined its three devices.
+    'h300_dvdr_config': '20261127T1905Z-h300-dvdr-config.bin',
     'h650_milestone_5_1_config': '20261009T1007Z-h650-milestone-5-1-config.bin',
     'h650_assistant_off_config': '20261009T0930Z-h650-assistant-off-config.bin',
     'h650_tilt_off_config': '20261009T0950Z-h650-tilt-off-config.bin',
@@ -2000,7 +2002,7 @@ PARSEABLE_EXCLUDED = ('vendor_region_user_config', 'vendor_region_embedded_confi
                       'h650_options_base', 'h650_options_config', 'h650_bench_4_2_base', 'h650_sequence_config',
                       'h650_favourites_config', 'h650_favourites_base', 'h650_assistant_off_config',
                       'h650_tilt_off_config', 'h650_milestone_5_1_base', 'h650_test_config',
-                      'h650_milestone_5_1_config', 'h650_test_config_clean', 'h650_steps_config', 'one_steps_config', 'h650_5_2_5_base',
+                      'h650_milestone_5_1_config', 'h650_test_config_clean', 'h650_steps_config', 'one_steps_config', 'h300_dvdr_config', 'h650_5_2_5_base',
                       'h650_6_2_13_base', 'h650_7_1_base', 'h650_7_1_stopped',
                       'h650_7_1_probe', 'h650_7_5_base', 'h650_10_5_base', 'h650_9_1_2_base', 'h650_stuck_9_1_2', 'h650_freeze_a_base', 'h650_9_1_2_fixed_base', 'h650_bright_base', 'h650_8_2_base', 'h650_8_2_6_base', 'h650_8_2_6_after', 'h650_8_2_6_control', 'h650_empty_base', 'h650_empty_blended_base', 'h650_11_2_3_base', 'h650_11_2_4_base', 'h650_11_2_4_look_base', 'h700_before_empty', 'h700_empty_on', 'h700_before_setup', 'h700_six_on', 'h700_seven_on', 'h700_bright_on', 'h600_before_empty', 'h600_empty_on', 'h600_markoff_on', 'h600_grey2_on', 'h600_blended_on', 'h600_setup5_on', 'h600_setup6_on',
                       # External flash of the bench Harmony 700 from 0x000000, kept for the staged
