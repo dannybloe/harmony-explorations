@@ -256,6 +256,14 @@ encoder, and the frame reader's frame runs past the first of them, the fields ar
 players in a Harmony One compile of Logitech's read their 46 and 35 codes as the 39 and 33 keys of the
 BD-D5100's and the BDC8000's code sets, where every code had read as one number.[^t-recordnumber]
 
+**Two codes on a Harmony 700 compile of Logitech's read no way, and are sent as they are stored.**[^r-unread-700]
+A Roku's Netflix opens with eight flashes of 534 microseconds, pauses of 587 or 1710 between them and no lead in,
+then a pause of 40299 and the frame `Roku 32 Bit 1` states for Netflix: a fragment no row reads ahead of a frame that
+reads; what a Roku makes of the fragment is not known.[^unchecked] And a television's code of three repeat frames alone, a flash of
+9011, a pause of 2252 and a flash of 570 at 37.95 kHz, a shape that carries no number. A reader keys neither, so a
+device chosen from the catalogue does not take them as its commands: each stays a code of the device's own, held as
+its pulses, and a build sends what Logitech's compile sends.
+
 **A biphase reading must reach the end of the frame region**, which is what stops the reader answering
 for a code that is not biphase.[^s163] A `Sony 12 Bit` frame's durations are 600, 1200 and 2400, all whole
 multiples of 600, so it passes the half cell test and can yield a run of eight or more valid pairs by
@@ -313,6 +321,8 @@ read.[^s233]
 `Galaxis 16 Bit Quad Toggle`, stays a measured row under the quaternary shape, which is the same idea read
 off a stored train instead of off a definition.[^s231]
 
+[^unchecked]: Not checked.
+[^r-unread-700]: Measured in configurations. Two copies of one Harmony 700 compile of Logitech's, every record of each read through the frame reader and the rhythm table: three per copy read no way, a Roku's on its Netflix screen entry and the red key of the activity watching it, and the same three repeat frames twice for a television, on its own blue key and the blue key of the activity watching it; the Roku's frame after the pause held against the Roku code set's Netflix keycode.
 [^s133]: Measured in configurations. [Section 133](../../docs/findings.md#s133)
 [^s163]: Measured in configurations. [Section 163](../../docs/findings.md#s163)
 [^s164]: Measured in configurations. [Section 164](../../docs/findings.md#s164)
