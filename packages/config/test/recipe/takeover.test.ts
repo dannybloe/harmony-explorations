@@ -1829,6 +1829,59 @@ for (const name of ['h650-test', 'one-test']) {
   });
 }
 
+/**
+ * **A step running a sequence of one command and no pause is told from a step sending that command**, on the Harmony 650
+ * and the Harmony One. Both send one code. A command step is a call of the command's send list, which holds the send;
+ * a step running a sequence is a call of a copy of the sequence's list, which holds a call of that send list and no send
+ * of its own. So the first activity's start, a command step and then a step running a sequence of one other command,
+ * comes back as the two, the sequence under a name the takeover says it made up, and again the same from a build of
+ * that. Read by the codes alone, the second came back as a command step. The extra steps of Logitech's own compiles the
+ * lab holds, a start's and an end's on a Harmony 650 and on a Harmony One, each call a send list that holds its send, so
+ * they read as command steps as before.
+ */
+for (const name of ['h650-test', 'one-test']) {
+  test(`${name}: a step running a sequence of one command and no pause comes back as running it, beside a step sending a command`, () => {
+
+    const { document } = taken(name);
+    const activity = document.activities[0]!;
+    const kpn = document.devices.find((one) => one.name === 'KPN')!.id!;
+
+    let chosen = recipe.addSequence(document, activity.id!, { name: 'Five', steps: [{ device: kpn, command: '5' }] }).document;
+    const five = recipe.sequences(chosen).find((one) => one.name === 'Five')!.id;
+    chosen = recipe.setActivity(chosen, activity.id!, {
+      start: [{ device: kpn, command: '4' }, { sequence: five }],
+    }).document;
+
+    assert.deepEqual(recipe.check(chosen), []);
+
+    const takenOver = (from: Recipe) => {
+
+      const built = buildFromRecipe(from, { builtAt: '2026-11-20T09:00:00' });
+      const takeover = beginTakeover(parse((built as { bytes: Uint8Array }).bytes));
+
+      return finishTakeover(takeover, {
+        model: from.model,
+        devices: from.devices.map((one, index) => ({ device: index, chosen: asChoice(one) })),
+      });
+
+    };
+
+    const finished = takenOver(chosen);
+    const back = finished.document.activities[0]!;
+
+    assert.deepEqual(finished.left, [{ left: 'sequence-name-made-up', activity: 0, sequence: 'Sequence' }]);
+    assert.deepEqual(back.start, [{ device: 'KPN', command: '4' }, { sequence: 'Sequence' }]);
+    assert.deepEqual(back.sequences?.map((one) => [one.name, one.steps]), [['Sequence', [{ device: 'KPN', command: '5' }]]]);
+
+    // Built and taken over again, the same.
+    const again = takenOver(finished.document);
+    const stepsOf = (one: RecipeActivity) => [one.start, one.sequences?.map((each) => [each.name, each.steps])];
+
+    assert.deepEqual(stepsOf(again.document.activities[0]!), stepsOf(back));
+
+  });
+}
+
 test('a screen the remote\'s family did not read is said not to be compared, and one the remote shows none of is the build\'s', () => {
 
   const { document, takeover } = taken('h650-test');

@@ -449,7 +449,8 @@ export type TakeoverStep =
  * running one of the activity's sequences builds to on the Harmony One and the 600, 650 and 700, a call of a copy of the
  * sequence's list. The sequence's name is in no configuration; a takeover gives the run the name of the activity's
  * sequence of the same steps where its keys or screen run one, and a name of its own otherwise, which it says it made
- * up, `sequence-name-made-up`. A sequence of one command and no pause runs what a command step runs, and reads as one.
+ * up, `sequence-name-made-up`. A sequence of one command and no pause is told from a step sending the command by the
+ * list called: the copy holds a call of the command's send list, where a command step calls that send list itself.
  *
  * @privateRemarks
  * R30; R37.
@@ -742,8 +743,13 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
   const stepsOf = (list: number): TakeoverStep[] => stepsOfQueued(actionListSteps(c, list));
 
   // An activity's extra steps, off the list that holds them as its own, reached `depth` calls below `list`: each call
-  // there of a list running more than one code, or a pause, is a step running a sequence, a call of a copy of its list,
-  // and reads as that run; every other call, of a command's list, reads as the code it sends.
+  // there of a list running more than one code, or a pause, or holding no send of its own, is a step running a
+  // sequence, a call of a copy of its list, and reads as that run; every other call, of a command's send list, which
+  // holds its send, reads as the code it sends. So a sequence of one command and no pause, whose copy holds a call of
+  // the command's send list and nothing else, reads as a run of that command.
+  const lists = c.actionLists() ?? [];
+  const holdsSend = (one: number | undefined): boolean => one !== undefined
+    && (lists[one] ?? []).some((instruction) => instruction.opcode === SEND_INFRARED);
   const activityStepsOf = (list: number, depth: number): TakeoverActivityStep[] => {
 
     const queued = actionListSteps(c, list, { through: depth });
@@ -751,12 +757,13 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
 
     for (let at = 0; at < queued.length;) {
 
-      const { through } = queued[at]!;
+      const { through, throughList } = queued[at]!;
       let end = at + 1;
       while (end < queued.length && queued[end]!.through === through) end += 1;
 
       const steps = stepsOfQueued(queued.slice(at, end));
-      const runs = through !== undefined && (steps.length > 1 || steps.some((step) => 'pause' in step));
+      const runs = through !== undefined
+        && (steps.length > 1 || steps.some((step) => 'pause' in step) || !holdsSend(throughList));
 
       if (runs) out.push({ runs: steps });
       else out.push(...steps);

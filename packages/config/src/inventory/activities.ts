@@ -957,6 +957,8 @@ export interface QueuedStep {
    * above that depth.
    */
   through?: number;
+  /** With `through`, the list that call ran, by its number in base slot 10. */
+  throughList?: number;
 }
 
 /** What `actionListSteps` follows besides the lists a list calls. */
@@ -1019,7 +1021,12 @@ function walkSteps(
   // How many calls at the depth `through` names the walk has entered.
   let entered = 0;
 
-  const walk = (index: number, seen: Set<number>, depth: number, via?: number): void => {
+  const walk = (
+    index: number,
+    seen: Set<number>,
+    depth: number,
+    via?: { readonly call: number; readonly list: number },
+  ): void => {
 
     const list = lists[index];
 
@@ -1050,7 +1057,7 @@ function walkSteps(
           kind: 'send',
           group: sent,
           value: instruction.operand & 0xff,
-          ...(via === undefined ? {} : { through: via }),
+          ...(via === undefined ? {} : { through: via.call, throughList: via.list }),
         });
       } else if (instruction.opcode === IR_QUANTITY_OPCODE) {
         const group = instruction.operand >>> 8;
@@ -1059,7 +1066,7 @@ function walkSteps(
           group,
           value: instruction.operand & 0xff,
           ...(after === group ? { followsSend: true } : {}),
-          ...(via === undefined ? {} : { through: via }),
+          ...(via === undefined ? {} : { through: via.call, throughList: via.list }),
         });
       } else if (instruction.opcode === ACTION_LIST_INDEX_OPCODE) {
         const marks = depth + 1 === through && lists[instruction.operand] !== undefined;
@@ -1067,7 +1074,7 @@ function walkSteps(
           instruction.operand,
           branch,
           depth + 1,
-          marks ? entered++ : via,
+          marks ? { call: entered++, list: instruction.operand } : via,
         );
       }
     }

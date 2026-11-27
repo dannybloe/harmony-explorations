@@ -650,7 +650,9 @@ made as a key's copy is; the queue's model before the build follows the call int
 holds the copy's instructions under its own remaining ones. A takeover reads such a step as a run of the commands and
 pauses the sequence runs, a call of a list that runs more than one code or a pause, since the configuration does not
 name the sequence: the copy is the step's own, and the label a screen entry draws for the same sequence sits on
-another copy[^t-one-activity-steps].
+another copy[^t-one-activity-steps]. A sequence of one command and no pause is told from a step sending that command
+by the list the step calls: the copy holds a call of the command's send list and no send of its own, where a command
+step calls the send list itself[^t-one-takeover-steps].
 
 Not checked: what the remote does with a configuration holding steps, since none has been written to one; what
 the compile's quantity of 2 on its copy is[^unchecked].
