@@ -202,9 +202,13 @@ function replaying(r: Run): { session: TouchRequestSession; mismatches: number[]
         name: r.kept[n - 1] ?? '',
         tier: 'read',
         text: text(`${r.prefix}${n}_answer`),
+        bytes: Buffer.from(text(`${r.prefix}${n}_answer`), 'utf8'),
         ...(announcement === undefined ? {} : { announcement }),
       };
 
+    },
+    async writeSwitch(): Promise<void> {
+      throw new Error('a replay of a kept read back writes no switch');
     },
   };
 

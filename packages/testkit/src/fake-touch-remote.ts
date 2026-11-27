@@ -1,5 +1,15 @@
 /**
- * A pretend Harmony Touch on the far side of a transport, for the request channel's tests, in two modes.
+ * A pretend Harmony Touch on the far side of a transport, for the request channel's tests, in two modes, and with
+ * the test switch and the file transfer as the lab's firmware reading has them.
+ *
+ * **The test switch**, `/tde/enable`: opened for reading it serves the text `1` while the switch is on and `0`
+ * while it is off, and a write whose first byte is the character `1`, taken at the close, turns it on and any other
+ * write turns it off, `switchOn`. **The file transfer**, the request `jsonfiletransfer?get` in its long spelling:
+ * while the switch is off it answers the status 594, with the switch on it answers a file of `resources` by the
+ * line's `file` argument, a `file` it holds not at all with 500 and an empty one with 598, and a line with no
+ * `file` with 595, all in the long form's shape, the file's text in `result`. **How the answer carries a file whose
+ * bytes are not text is not read**: the fake writes `result` as JSON writes a string, a byte as the character of
+ * that number, and says nothing of what the remote does. The 500 for a file not held is the fake's own, not read.
  *
  * * **Answering**: it answers the way the recorded syncs show the remote does, `touch-sync.test.ts`. An
  *   open replies `0x80 | sequence`, a handle and a size; a write command counts itself and every packet
@@ -43,7 +53,12 @@ import {
   type Transport,
 } from '@freeharmony-sdk/usb/internal';
 import { sameBytes } from '@freeharmony-sdk/base/bytes';
-import { TOUCH_ANNOUNCEMENT, TOUCH_READ_REQUESTS, TOUCH_SYNC_REQUESTS } from '@freeharmony-sdk/usb/rails';
+import {
+  TOUCH_ANNOUNCEMENT,
+  TOUCH_FILE_TRANSFER,
+  TOUCH_READ_REQUESTS,
+  TOUCH_SYNC_REQUESTS,
+} from '@freeharmony-sdk/usb/rails';
 import { commands, payload, strings, type Command } from '@freeharmony-sdk/usb/touchrecording';
 import { records } from './touch-recording.ts';
 
@@ -76,6 +91,13 @@ export interface FakeTouchRemoteOptions {
    * sources or something no driver names.
    */
   readonly powerstate?: string;
+  /** Whether the test switch is on to begin with; off when absent. */
+  readonly switchOn?: boolean;
+  /**
+   * The files of the remote's resources folder, by name, each as the text the engine reads it as: a character per
+   * byte. Absent means a remote with none.
+   */
+  readonly resources?: Readonly<Record<string, string>>;
   /**
    * The number byte of an answer's data packet, by its place in the answer from 0; the place modulo 64 when
    * absent. A unit was measured numbering one answer's packets upwards from `0x87`, so a long answer holds a data
@@ -98,6 +120,11 @@ export class FakeTouchRemote implements Transport {
   /** Every open that arrived when answering, as the path, a space and the mode, refused ones included, in order. */
   readonly opened: string[] = [];
 
+  /** Whether the test switch is on now: what a write to `/tde/enable` left, and what a read of it says. */
+  switchOn: boolean;
+  /** The values written to the switch, one per write that was closed, in order. */
+  readonly switchWrites: string[] = [];
+
   /** The listener's announced number, and what it holds towards it. */
   private announced: number | undefined;
   private held = '';
@@ -114,6 +141,7 @@ export class FakeTouchRemote implements Transport {
 
   constructor(options: FakeTouchRemoteOptions) {
     this.options = options;
+    this.switchOn = options.switchOn ?? false;
   }
 
   async write(report: Uint8Array): Promise<void> {
@@ -174,10 +202,14 @@ export class FakeTouchRemote implements Transport {
         let content: Uint8Array;
         if (path === '/sys/sysinfo' && mode === 'R') content = Buffer.from(this.options.sysinfo, 'ascii');
         else if (path === '/tde/powerstate' && mode === 'R') content = Buffer.from(this.options.powerstate ?? 'usb\n', 'latin1');
-        else if (path === '/sys/hlapi' && mode === 'W') content = new Uint8Array(0);
+        else if (path === '/tde/enable' && mode === 'R') content = Buffer.from(this.switchOn ? '1' : '0', 'ascii');
+        else if ((path === '/sys/hlapi' || path === '/tde/enable') && mode === 'W') content = new Uint8Array(0);
         else if (path === '/sys/hlapi' && mode === 'R') {
           const line = this.lines.at(-1) ?? '';
-          content = Buffer.from((this.options.answer ?? ((): string => 'Response,{}'))(line), 'utf8');
+          const text = line.startsWith(TOUCH_FILE_TRANSFER)
+            ? this.transferAnswer(line)
+            : (this.options.answer ?? ((): string => 'Response,{}'))(line);
+          content = Buffer.from(text, 'utf8');
         } else {
           // The refusal every template checks: the sequence byte replaced by the error marker.
           this.replies.push(padded([SERVICE, FILE_OPEN, 0xff, 1, 1, 0x0b]));
@@ -213,6 +245,11 @@ export class FakeTouchRemote implements Transport {
           // Through a buffer rather than a spread: a write of answers runs to hundreds of thousands of characters.
           this.lines.push(Buffer.from(open.written).toString('latin1'));
         }
+        if (open !== undefined && open.path === '/tde/enable' && open.mode === 'W') {
+          const value = Buffer.from(open.written).toString('latin1');
+          this.switchWrites.push(value);
+          this.switchOn = value.startsWith('1');
+        }
         this.replies.push(padded([SERVICE, FILE_CLOSE, echo, 1, 1, open?.handle ?? 0]));
         this.open = undefined;
         return;
@@ -220,6 +257,19 @@ export class FakeTouchRemote implements Transport {
       default:
         throw new TransportError(`the fake Touch does not answer command 0x${command.toString(16)}`);
     }
+  }
+
+  /** The answer to a file transfer line, in the long form's shape, as the class comment says. */
+  private transferAnswer(line: string): string {
+    const answer = (code: number, message: string, result: string | null): string =>
+      `Response,${JSON.stringify({ errorMessage: message, mime: TOUCH_FILE_TRANSFER, result, errorCode: String(code) })}`;
+    if (!this.switchOn) return answer(594, 'Cannot access this API in production mode', null);
+    const file = /&file=([^&]*)/.exec(line)?.[1];
+    if (file === undefined) return answer(595, 'file not specified', null);
+    const held = this.options.resources?.[file];
+    if (held === undefined) return answer(500, 'could not open the file', null);
+    if (held.length === 0) return answer(598, 'Empty file', null);
+    return answer(200, 'OK', held);
   }
 
   private takePacket(report: Uint8Array): void {

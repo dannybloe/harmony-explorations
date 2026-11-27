@@ -1940,6 +1940,145 @@ export function touchReadBackOfLine(line: string): TouchReadBackEntry {
 
 }
 
+/**
+ * The named door for the file transfer, on top of `HARMONY_ENABLE_WRITES` and `HARMONY_TOUCH_REQUESTS` and never
+ * instead of them: the request tier `TOUCH_FILE_TRANSFER_REQUESTS` and the write to the test switch
+ * `TOUCH_SWITCH_PATH`. **A door of its own because the switch is a persistent state of the remote**, kept in a file
+ * that survives a restart, and because the one request it opens returns the contents of a file where every other
+ * request here returns a status. A session driving a sync has no reason to hold this flag.
+ *
+ * Read once when this module loads, like the other doors, so a test that needs it runs a process of its own.
+ *
+ * @privateRemarks
+ * Decision 57.
+ */
+export const TOUCH_FILE_TRANSFER_DOOR: boolean = process.env['HARMONY_TOUCH_FILE_TRANSFER'] === '1';
+
+/**
+ * **The test switch**, a name of a Harmony Touch's native program: a write whose first byte is the character `1`
+ * creates a file, any other write removes it, and the file's existence is the whole gate of the file transfer
+ * request below. A read of the name answers whether the file exists.
+ *
+ * **Why the name is not on `NEVER_OPENED_PATHS`.** That list holds the names whose open or write does something a
+ * session of this project never wants: a restart, a reset, firmware, a motor test. This one's write does one thing,
+ * switches the test mode on or off, and the way back is the same handler: **the write of `0` has to be possible
+ * whenever the write of `1` is**, since the switch lasts across a restart and a run that stops with it on is ended
+ * by the write of `0`. So it is opened for writing by the one route below, behind all three flags, for the two
+ * values and no other byte, and for reading by the read only route like the power source.
+ *
+ * What the switch changes besides the gate, read in the firmware: crash log upload off, usage events marked, four
+ * key combinations on the screens that answer, and a login service whose program the build does not hold.
+ *
+ * @privateRemarks
+ * Decision 57. The lab's firmware notes hold the reading of the two handlers.
+ */
+export const TOUCH_SWITCH_PATH = '/tde/enable';
+
+/** The two values the switch is written: `1` switches the test mode on, `0` off, and no other byte is sent. */
+export const TOUCH_SWITCH_VALUES: readonly string[] = ['1', '0'];
+
+/**
+ * **The file transfer's one request, a tier of its own**: the engine's `get` of `connect.jsonfiletransfer`, in the
+ * long spelling. It returns a file's contents as the answer and changes nothing on the remote; it answers only
+ * while the test switch is on, and 594 while it is off.
+ *
+ * **Why the long spelling and not the short one.** The cable's connector treats a name with a slash differently
+ * from one without: the short spelling's answer is run through a converter that takes text that does not start
+ * with `{` apart at its `;` and `:` into key and value pairs, which would mangle a picture's bytes, while the
+ * long spelling's answer is the raw string inside the answer's JSON. So the short spelling is refused.
+ *
+ * **Why `get` alone.** The same name with the verb `put` writes any text that decodes as JSON to any file the
+ * engine can write, and is never sent, by this tier or any other.
+ *
+ * Needs `TOUCH_FILE_TRANSFER_DOOR`. A Harmony Elite's channel refuses it, as it refuses every tier but the reads.
+ *
+ * @privateRemarks
+ * Decision 57.
+ */
+export const TOUCH_FILE_TRANSFER_REQUESTS: readonly string[] = [
+  'vnd.logitech.connect/vnd.logitech.jsonfiletransfer?get',
+];
+
+/** The one name of the file transfer tier. */
+export const TOUCH_FILE_TRANSFER = 'vnd.logitech.connect/vnd.logitech.jsonfiletransfer?get';
+
+/** The folder the file transfer may be asked of, the remote's resources folder, its `path` argument. */
+export const TOUCH_FILE_TRANSFER_FOLDER = 'resources';
+
+/**
+ * The file names a file transfer may ask for: letters, digits, underscore, dash and dot, starting with a letter,
+ * digit or underscore, at most 128. **No `/`, no `%` and no dot at the start**: the remote's decoder URL decodes a
+ * value, so an escaped `/` or `..` would reach the engine as one, and the engine refuses only a name that starts
+ * with `/` and checks nothing else, so the folder it reads from is held here and not there. A name outside the form
+ * is refused whatever it is, which may refuse a picture whose name holds another character: that is a widening to
+ * decide, not a hole to close.
+ */
+export const TOUCH_FILE_TRANSFER_FILE = /^[A-Za-z0-9_][A-Za-z0-9_.-]{0,127}$/;
+
+/** What `touchFileTransferOfLine` decoded. */
+export interface TouchFileTransferEntry {
+  /** The file asked for, in the resources folder. */
+  readonly file: string;
+}
+
+const FILE_TRANSFER_PREFIX = `${TOUCH_FILE_TRANSFER}&path=${TOUCH_FILE_TRANSFER_FOLDER}&file=`;
+
+/**
+ * The file transfer line for one file of the resources folder, judged by `touchFileTransferOfLine` before it is
+ * returned, so a line this gives is a line the rail takes.
+ */
+export function touchFileTransferLine(file: string): string {
+  const line = FILE_TRANSFER_PREFIX + file;
+  touchFileTransferOfLine(line);
+  return line;
+}
+
+/**
+ * **The file transfer shape, held on the whole line**, or a refusal naming why. Exactly
+ * `vnd.logitech.connect/vnd.logitech.jsonfiletransfer?get&path=resources&file=<name>`, in that spelling and that
+ * order. Refused:
+ *
+ * * **the short spelling, another verb (`put` above all) or a case variant**: the name is compared whole, and a
+ *   line that does not open with the long `get` is not this tier's
+ * * **any argument besides `path` and `file`, either twice, or either out of order**: the engine keeps the last of
+ *   two of a name, and `content` is what makes a `put` write
+ * * **a `path` that is not `resources`**: the engine does not check it, so any folder the engine can open would
+ *   answer, and `..` in it reaches outside the data folder
+ * * **a `file` outside `TOUCH_FILE_TRANSFER_FILE`**: one starting with `/` (the engine's own refusal), holding a
+ *   `..`, a path separator or an escape
+ * * **`Content-Length:` anywhere**, which the remote takes as an announcement wherever it sits in a line
+ */
+export function touchFileTransferOfLine(line: string): TouchFileTransferEntry {
+  const refuse = (why: string): never => {
+    throw new RailError(`refusing the file transfer: ${why}`);
+  };
+
+  if (line.includes(TOUCH_ANNOUNCEMENT_TEXT)) {
+    refuse('the remote takes "Content-Length:" as an announcement wherever it sits in a line');
+  }
+  if (!line.startsWith(`${TOUCH_FILE_TRANSFER}&`)) {
+    refuse('its name is the long spelling of the get, vnd.logitech.connect/vnd.logitech.jsonfiletransfer?get, and nothing else');
+  }
+  if (!line.startsWith(`${TOUCH_FILE_TRANSFER}&path=`)) {
+    refuse('its first argument is path, and the line carries path and file and nothing else');
+  }
+  if (!line.startsWith(`${TOUCH_FILE_TRANSFER}&path=${TOUCH_FILE_TRANSFER_FOLDER}&file=`)) {
+    refuse(`its path is ${TOUCH_FILE_TRANSFER_FOLDER}, the remote's resources folder, and file follows it`);
+  }
+
+  const file = line.slice(FILE_TRANSFER_PREFIX.length);
+
+  if (file.includes('&') || file.includes('=')) {
+    refuse('it carries an argument besides path and file');
+  }
+  if (!TOUCH_FILE_TRANSFER_FILE.test(file)) {
+    refuse('its file is letters, digits, underscore, dash and dot, not starting with a dot, and holds no path separator or escape');
+  }
+  if (file.includes('..')) refuse('its file holds ".."');
+
+  return { file };
+}
+
 /** The request that carries answers, which the session announces with its length first. */
 export const TOUCH_ANSWER_WRITE = 'vnd.logitech.proxy/vnd.logitech.response?write';
 
@@ -1986,6 +2125,7 @@ export type TouchRequestTier =
   | 'sync'
   | 'read back'
   | 'recovery'
+  | 'file transfer'
   | 'announcement';
 
 /** The tier of a name on one of the four lists, or undefined: the one place the lists are consulted. */
@@ -1994,6 +2134,7 @@ function tierOfName(name: string): Exclude<TouchRequestTier, 'announcement'> | u
   if (TOUCH_SYNC_REQUESTS.includes(name)) return 'sync';
   if (TOUCH_READ_BACK_REQUESTS.includes(name)) return 'read back';
   if (TOUCH_RECOVERY_REQUESTS.includes(name)) return 'recovery';
+  if (TOUCH_FILE_TRANSFER_REQUESTS.includes(name)) return 'file transfer';
   return undefined;
 }
 
@@ -2050,6 +2191,7 @@ export function touchRequestOfLineStart(payload: Uint8Array): TouchRequestStart 
   const tier = tierOfName(name);
   if (tier === undefined) return undefined;
   if (tier === 'recovery' && !TOUCH_RECOVERY_DOOR) return undefined;
+  if (tier === 'file transfer' && !TOUCH_FILE_TRANSFER_DOOR) return undefined;
   if (touchArgumentsAfter(text.slice(name.length)) === 'refused') return undefined;
   return { name, tier, endsHere: amp < 0 };
 }
@@ -2098,11 +2240,15 @@ export function touchRequestOfLine(line: string): TouchRequestStart {
   const tier = tierOfName(name);
   // The read back's name is the resource put's, so its whole line is held to the read back shape here.
   if (tier === 'read back') touchReadBackOfLine(line);
+  // The file transfer's name is judged whole as well: the same name with a put, a folder or a file the remote
+  // would act on is another request.
+  if (tier === 'file transfer') touchFileTransferOfLine(line);
   if (tier !== undefined) return { name, tier, endsHere: amp < 0 };
   throw new RailError(
     `refusing the request ${JSON.stringify(name.slice(0, 80))}: the Touch's request channel carries the `
       + 'provisioning read, getconfighash, the four requests of a sync, the read back of one stored document and, '
-      + 'behind a flag of their own, the abort, the delete of the stored documents and the restart, and nothing '
+      + 'behind a flag of their own, the abort, the delete of the stored documents and the restart, behind another '
+      + 'the get of one file of the resources folder, and nothing '
       + 'else. A request line is an action on this remote: the resource get, the commit of a sync, a provisioning, '
       + 'marking the configuration changed and every other firmware request are among the names it refuses',
   );
@@ -2277,5 +2423,74 @@ export function assertTouchRequestAllowed(p: TouchRequestPermission): TouchReque
         + 'restart, and no sync sends it',
     );
   }
+  if (start.tier === 'file transfer' && !TOUCH_FILE_TRANSFER_DOOR) {
+    throw new RailError(
+      `the request ${start.name} needs HARMONY_TOUCH_FILE_TRANSFER=1 as well as the two request flags: it `
+        + 'returns the contents of a file and answers only while the remote\'s test switch is on, and no sync '
+        + 'sends it',
+    );
+  }
   return start;
+}
+
+/**
+ * Everything a write of the test switch needs judged before it goes out: the value, `1` or `0` and no other
+ * byte, and the unit, which is the Touch the session is for and not a Harmony Elite, whose channel carries the
+ * reads alone.
+ */
+export interface TouchSwitchPermission {
+  /** The text to write: exactly `1` or `0`. */
+  readonly value: string;
+  /** `/sys/sysinfo` as read off the remote in this session and parsed. */
+  readonly sysinfo: ReadonlyMap<string, string>;
+  /** The unit the session is meant for, the lab's `units/touch.txt`. */
+  readonly permittedUnit: Uint8Array;
+}
+
+/**
+ * Throws unless this write of the test switch may go to the Touch these facts were read off, **leaving the flags
+ * aside**: the value is `1` or `0`, the remote is the Touch the session is for, and it is not on the read only
+ * list. A dry run asks this; `assertTouchSwitchWriteAllowed` asks it and the flags.
+ */
+export function assertTouchSwitchTarget(p: TouchSwitchPermission): void {
+  if (!TOUCH_SWITCH_VALUES.includes(p.value)) {
+    throw new RailError(
+      `refusing to write ${JSON.stringify(p.value)} to ${TOUCH_SWITCH_PATH}: the switch is written the character 1 `
+        + 'to turn it on and 0 to turn it off, and no other byte',
+    );
+  }
+  assertTouchUnit(p);
+  const skin = Number.parseInt(p.sysinfo.get('skin') ?? '', 16);
+  if (!TOUCH_REQUEST_SKINS.includes(skin)) {
+    throw new RailError(
+      `refusing to write ${TOUCH_SWITCH_PATH} to skin ${p.sysinfo.get('skin') ?? 'nothing'}: a Harmony Elite's `
+        + 'channel carries the two reads and nothing else, decision 36',
+    );
+  }
+}
+
+/**
+ * Throws unless this write of the test switch may go out: all three flags, `HARMONY_ENABLE_WRITES`,
+ * `HARMONY_TOUCH_REQUESTS` and `HARMONY_TOUCH_FILE_TRANSFER`, then `assertTouchSwitchTarget`. **The write of `0`
+ * is held to exactly the same flags as the write of `1`**, so a run that can switch the test mode on can always
+ * switch it off.
+ */
+export function assertTouchSwitchWriteAllowed(p: TouchSwitchPermission): void {
+  if (!WRITES_ENABLED) {
+    throw new RailError(
+      'writing is disabled: this build is read only (set HARMONY_ENABLE_WRITES=1 knowing why)',
+    );
+  }
+  if (!TOUCH_REQUEST_DOOR) {
+    throw new RailError(
+      `writing ${TOUCH_SWITCH_PATH} to a Harmony Touch needs HARMONY_TOUCH_REQUESTS=1 as well as HARMONY_ENABLE_WRITES=1`,
+    );
+  }
+  if (!TOUCH_FILE_TRANSFER_DOOR) {
+    throw new RailError(
+      `writing ${TOUCH_SWITCH_PATH} needs HARMONY_TOUCH_FILE_TRANSFER=1 as well as the two request flags: the `
+        + 'switch is a persistent state of the remote, on until it is written 0',
+    );
+  }
+  assertTouchSwitchTarget(p);
 }

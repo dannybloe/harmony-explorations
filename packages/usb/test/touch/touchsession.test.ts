@@ -117,6 +117,7 @@ import { dataPacket } from '../../src/filewrite.ts';
 import { UnitIdentityError, identifiesAUnit, sameUnit, unitIdentityFromSerial, unitIdentityText } from '../../src/identity.ts';
 import {
   RailError,
+  TOUCH_FILE_TRANSFER_REQUESTS,
   TOUCH_READ_BACK_REQUESTS,
   TOUCH_READ_REQUESTS,
   TOUCH_RECOVERY_DOOR,
@@ -232,15 +233,24 @@ describe('the allow list', () => {
     ]);
     // The read back tier, a list of its own: the resource put, in the read back shape only.
     assert.deepEqual(TOUCH_READ_BACK_REQUESTS, ['vnd.logitech.proxy/vnd.logitech.resource?put']);
+    // The file transfer tier, behind a flag of its own: one name, the long spelling of the get.
+    assert.deepEqual(TOUCH_FILE_TRANSFER_REQUESTS, ['vnd.logitech.connect/vnd.logitech.jsonfiletransfer?get']);
     assert.deepEqual(Object.keys(TOUCH_REQUEST_SHAPES).sort(), [
       ...TOUCH_READ_REQUESTS,
       ...TOUCH_SYNC_REQUESTS,
       ...TOUCH_READ_BACK_REQUESTS,
       ...TOUCH_RECOVERY_REQUESTS,
+      ...TOUCH_FILE_TRANSFER_REQUESTS,
       'Content-Length',
     ].sort());
     // The longest name has to fit in one packet whole, or the transport could not decode it.
-    for (const name of [...TOUCH_READ_REQUESTS, ...TOUCH_SYNC_REQUESTS, ...TOUCH_READ_BACK_REQUESTS, ...TOUCH_RECOVERY_REQUESTS]) {
+    for (const name of [
+      ...TOUCH_READ_REQUESTS,
+      ...TOUCH_SYNC_REQUESTS,
+      ...TOUCH_READ_BACK_REQUESTS,
+      ...TOUCH_RECOVERY_REQUESTS,
+      ...TOUCH_FILE_TRANSFER_REQUESTS,
+    ]) {
       assert.ok(name.length <= 62, name);
     }
   });
@@ -445,14 +455,14 @@ describe('the rail, with the flags off', () => {
 });
 
 describe('the session, with the flags off', () => {
-  it('offers request and nothing else, so neither the transport nor the unit is on its surface', async () => {
+  it('offers request and the write of the test switch and nothing else, so neither the transport nor the unit is on its surface', async () => {
     const session = await openTouchRequestSession(new FakeTouchRemote({ sysinfo: sysinfoText() }),
       { permittedUnit: THIS_UNIT });
     const surface = new Set<string>();
     for (let o: object | null = session; o !== null && o !== Object.prototype; o = Object.getPrototypeOf(o) as object | null) {
       for (const name of Object.getOwnPropertyNames(o)) surface.add(name);
     }
-    assert.deepEqual([...surface].sort(), ['request']);
+    assert.deepEqual([...surface].sort(), ['request', 'writeSwitch']);
     assert.ok(Object.isFrozen(session));
   });
 
@@ -549,7 +559,7 @@ const RECOVERY_FLAGS = { ...REQUEST_FLAGS, HARMONY_TOUCH_RECOVERY: '1' };
  * the recovery tier open as well. `BUT_RECOVERY` is the same with that one door shut.
  */
 const EVERY_FLAG = {
-  ...RECOVERY_FLAGS, HARMONY_FILE_WRITE: '1', HARMONY_FILE_PATH_EXPERIMENT: '1',
+  ...RECOVERY_FLAGS, HARMONY_FILE_WRITE: '1', HARMONY_FILE_PATH_EXPERIMENT: '1', HARMONY_TOUCH_FILE_TRANSFER: '1',
 };
 const EVERY_FLAG_BUT_RECOVERY = { ...EVERY_FLAG, HARMONY_TOUCH_RECOVERY: '' };
 

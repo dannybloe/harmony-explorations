@@ -79,8 +79,11 @@ import {
 import { CHUNK_REPLY_FLAG, DONE_REPLY, SequenceCounter, closeReport, dataPacket, donePacket } from './filewrite.ts';
 import {
   TOUCH_ANSWER_WRITE,
+  TOUCH_FILE_TRANSFER,
   TOUCH_REQUEST_PATH,
+  TOUCH_SWITCH_PATH,
   assertTouchRequestAllowed,
+  assertTouchSwitchWriteAllowed,
   assertTouchUnit,
   type TouchRequestTier,
 } from './rails.ts';
@@ -181,6 +184,18 @@ const ANSWERS: TouchRequestShape = {
 };
 
 /**
+ * The file transfer's get: the provisioning read's shape for the line, which is short and goes in one chunk, with
+ * the next request list's read, 33825 packets as a four byte number, since the answer is a file's contents and
+ * may be many times the 50 packets the provisioning read asks for. **Logitech's client never sends it**, so no
+ * template of theirs exists, and an answer longer than the one read asks for is refused rather than read again.
+ */
+const FILE_TRANSFER: TouchRequestShape = {
+  ...PROVISIONING,
+  template: 'getprovisioninfo.xml for the line and getrequest.xml for the read, borrowed',
+  read: { kind: 'dword', value: 33825 },
+};
+
+/**
  * The shape of every request the rail allows, by name, and of the announcement. A test holds the keys
  * equal to the four allow lists and the announcement, so a name added to a list without a shape fails.
  *
@@ -200,6 +215,8 @@ export const TOUCH_REQUEST_SHAPES: Readonly<Record<string, TouchRequestShape>> =
   'vnd.logitech.proxy/vnd.logitech.abort': PROVISIONING,
   'vnd.logitech.setup/vnd.logitech.sync?deleteresources': PROVISIONING,
   'vnd.logitech.setup/vnd.logitech.firmware?reboot': PROVISIONING,
+  // The file transfer's get, behind its own flag: no template of Logitech's, a short line and a long answer.
+  [TOUCH_FILE_TRANSFER]: FILE_TRANSFER,
   'Content-Length': ANSWERS,
 };
 
@@ -282,6 +299,11 @@ export interface TouchAnswer {
   readonly tier: TouchRequestTier;
   /** The answer as the remote served it, `Response,` and JSON, or empty when it served nothing. */
   readonly text: string;
+  /**
+   * The answer's bytes exactly as they arrived, before any decoding. `text` is these bytes read as UTF-8, which
+   * replaces a byte that is not valid there, so a file's contents are kept from here and not from `text`.
+   */
+  readonly bytes: Uint8Array;
   /** For a write of answers, what the remote answered its announcement. */
   readonly announcement?: string;
 }
@@ -293,6 +315,12 @@ export interface TouchAnswer {
  */
 export interface TouchRequestSession {
   request(line: string): Promise<TouchAnswer>;
+  /**
+   * Write the test switch, `/tde/enable`: `1` turns the remote's test mode on and `0` off, no other value. Judged
+   * by `assertTouchSwitchWriteAllowed` before anything is sent, so it needs all three flags and the unit the
+   * session is for, and the write of `0` needs exactly what the write of `1` does.
+   */
+  writeSwitch(value: string): Promise<void>;
 }
 
 /**
@@ -460,7 +488,7 @@ async function operation(
   line: string,
   shape: TouchRequestShape,
   log: (line: string) => void,
-): Promise<string> {
+): Promise<Uint8Array> {
   const bytes = asciiBytes(line);
   const chunks = chunksOf(bytes, shape);
   const sequence = new SequenceCounter(shape.firstRuntimeSequence);
@@ -526,9 +554,59 @@ async function operation(
     throw new TouchRequestError(`${read}; and the close after it failed: ${close}`);
   }
   if (failed !== undefined) throw failed;
-  const text = Buffer.from(answer).toString('utf8');
   log(`${JSON.stringify(line.split('&')[0])}: ${bytes.length} bytes written, ${answer.length} answered`);
-  return text;
+  return answer;
+}
+
+/**
+ * `FF 01 seq 02`, `/tde/enable`, `W` and the size 1, in the open for writing's shape: two parameters stated and
+ * three carried, as the request channel's open is.
+ */
+export function switchOpenForWritingReport(): Uint8Array {
+  const report = encodeFileRequest(FILE_OPEN, [
+    { kind: 'string', value: TOUCH_SWITCH_PATH },
+    { kind: 'string', value: 'W' },
+    { kind: 'dword', value: 1 },
+  ], PROVISIONING.openWriteSequence);
+  report[OFFSET_PARAMETER_COUNT] = 2;
+  return report;
+}
+
+/**
+ * One write of the test switch: the open for writing with the size 1, a write command that says one packet, the
+ * packet holding the character, the close. **The request channel's write half and nothing after it**, since a name
+ * of the native program answers no request. The chunk's reply is checked after the close and not before it, so a
+ * reply that differs from the request channel's leaves the handle closed, and the caller reads the switch to see
+ * what the write did.
+ */
+async function switchOperation(
+  transport: Transport,
+  value: string,
+  log: (line: string) => void,
+): Promise<void> {
+  const sequence = new SequenceCounter(PROVISIONING.firstRuntimeSequence);
+
+  await send(transport, switchOpenForWritingReport());
+  const opened = await awaitReply(transport, FILE_OPEN, TOUCH_TIMEOUT_MS.open, 'open of the switch for writing');
+  checkEcho(opened, PROVISIONING.openWriteSequence, 'open of the switch for writing');
+  const handle = opened[OFFSET_HANDLE] as number;
+
+  await send(transport, requestWriteChunkReport(PROVISIONING, handle, 2, sequence.take()));
+  const packetSequence = sequence.take();
+  await send(transport, dataPacket(packetSequence, Buffer.from(value, 'ascii')));
+  const reply = await awaitReply(transport, FILE_WRITE, TOUCH_TIMEOUT_MS.write, 'write of the switch');
+  const expected = CHUNK_REPLY_FLAG | packetSequence;
+
+  const closeSequence = sequence.take();
+  await send(transport, closeReport(handle, closeSequence));
+  checkEcho(await awaitReply(transport, FILE_CLOSE, TOUCH_TIMEOUT_MS.close, 'close of the switch'), closeSequence, 'close of the switch');
+
+  if (reply[OFFSET_SEQUENCE] !== expected) {
+    throw new TouchRequestError(
+      `the write of the switch was answered with 0x${(reply[OFFSET_SEQUENCE] ?? 0).toString(16)}, not 0x${expected.toString(16)}`,
+    );
+  }
+  log(`${TOUCH_SWITCH_PATH}: ${value} written`);
 }
 
 /**
@@ -566,12 +644,25 @@ export async function openTouchRequestSession(
         if (start.name === TOUCH_ANSWER_WRITE) {
           const shapeOfAnnouncement = TOUCH_REQUEST_SHAPES['Content-Length'];
           if (shapeOfAnnouncement === undefined) throw new TouchRequestError('no shape for the announcement, which is a bug');
-          announcement = await operation(transport, `Content-Length: ${announcementFor(line, announce)}`, shapeOfAnnouncement, log);
+          announcement = Buffer.from(
+            await operation(transport, `Content-Length: ${announcementFor(line, announce)}`, shapeOfAnnouncement, log),
+          ).toString('utf8');
         }
-        const text = await operation(transport, line, shape, log);
+        const bytes = await operation(transport, line, shape, log);
+        const text = Buffer.from(bytes).toString('utf8');
         return announcement === undefined
-          ? { name: start.name, tier: start.tier, text }
-          : { name: start.name, tier: start.tier, text, announcement };
+          ? { name: start.name, tier: start.tier, text, bytes }
+          : { name: start.name, tier: start.tier, text, bytes, announcement };
+      } finally {
+        busy = false;
+      }
+    },
+    async writeSwitch(value: string): Promise<void> {
+      if (busy) throw new TouchRequestError('a request is already running on this session');
+      busy = true;
+      try {
+        assertTouchSwitchWriteAllowed({ value, sysinfo, permittedUnit });
+        await switchOperation(transport, value, log);
       } finally {
         busy = false;
       }

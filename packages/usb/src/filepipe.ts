@@ -40,7 +40,10 @@
  * `onTheTouchRequestRoute`, a name of the recovery tier only while `HARMONY_TOUCH_RECOVERY` is set as well,
  * `touchRequestOfLineStart` in `rails.ts`. **A line of the read back tier is held back whole**: its name is the
  * resource put's, which carrying a document is a write, so none of its packets goes out until the whole line, one
- * chunk, has passed `touchReadBackOfLine`. And a short list of paths is refused at any open whatever the flags,
+ * chunk, has passed `touchReadBackOfLine`, **and so is a line of the file transfer tier**, judged whole by
+ * `touchFileTransferOfLine`, since its name with the verb `put` writes a file. **The test switch**, `/tde/enable`, has a
+ * route of its own beside the request channel, `onTheTouchSwitchRoute`, open only with `HARMONY_TOUCH_FILE_TRANSFER`
+ * as well and for a write of exactly `1` or `0`. And a short list of paths is refused at any open whatever the flags,
  * `NEVER_OPENED_PATHS`, since their handlers are read and they act; a path not spelled as the remote's
  * names are is refused before any list is consulted, `isCanonicalPath`, so an exact comparison cannot be
  * walked round by a variant spelling.
@@ -50,10 +53,13 @@ import { takeAuthorisation } from './authorise.ts';
 import {
   FILE_WRITE_DOOR,
   FILE_WRITE_PATHS,
+  TOUCH_FILE_TRANSFER_DOOR,
   TOUCH_REQUEST_DOOR,
   TOUCH_REQUEST_PATH,
   TOUCH_ANNOUNCEMENT_TEXT,
   TOUCH_PRODUCT_ID,
+  TOUCH_SWITCH_PATH,
+  TOUCH_SWITCH_VALUES,
   WRITES_ENABLED,
   touchArgumentsAfter,
   touchRequestOfLine,
@@ -556,7 +562,7 @@ export const TOUCH_POWER_PATH = '/tde/powerstate';
  * `FILE_WRITE_PATHS` alone and the request route `/sys/hlapi` alone, whatever their flags.
  */
 export const INERT_PATHS_OF_PRODUCT: ReadonlyMap<number, readonly string[]> = new Map([
-  [TOUCH_PRODUCT_ID, [TOUCH_POWER_PATH]],
+  [TOUCH_PRODUCT_ID, [TOUCH_POWER_PATH, TOUCH_SWITCH_PATH]],
 ]);
 
 /** Whether `path` is on the inert list of the product a guarded transport was opened on, `INERT_PATHS_OF_PRODUCT`. */
@@ -633,6 +639,40 @@ export async function readTouchPowerSource(transport: Transport): Promise<TouchP
     );
   }
   const bytes = await readFile(transport, TOUCH_POWER_PATH);
+  return Buffer.from(bytes).toString('latin1').trim();
+}
+
+/**
+ * Read whether a Harmony Touch's test switch is on, through the read only route: ping, open `/tde/enable` for
+ * reading, read, close, and the text trimmed. The remote answers the text of the number 1 when its test mode file
+ * exists and 0 when it does not.
+ *
+ * **Why opening the name for reading is a plain read**, read in the Touch's native program, build 4.15.330, and not
+ * run: the open handler of the name tries to open the test mode file for reading and writing **with no create flag**,
+ * closes it again and returns the number as text, so it creates and writes nothing; the name's write handler, the
+ * one that creates and removes the file, is reached by a write and by nothing here. **Refuses before anything is
+ * sent** unless `transport` is a guarded transport opened on the Touch's product id, and on a firmware build other
+ * than the one the handlers are read in, as `readTouchPowerSource` does.
+ *
+ * @privateRemarks
+ * Decision 57. The name is on `INERT_PATHS_OF_PRODUCT` for the same reading.
+ */
+export async function readTouchSwitch(transport: Transport): Promise<string> {
+  const product = guardedProduct(transport);
+  if (product !== TOUCH_PRODUCT_ID) {
+    throw new TransportError(
+      `refusing to read ${TOUCH_SWITCH_PATH}: it is a Harmony Touch's name, and this transport was `
+        + (product === undefined ? 'not opened on a known product' : `opened on product 0x${product.toString(16)}`),
+    );
+  }
+  const build = (await readSysInfo(transport)).get('fw_ver');
+  if (build === undefined || !TOUCH_POWER_READ_ON.includes(build)) {
+    throw new TransportError(
+      `refusing to read ${TOUCH_SWITCH_PATH}: the remote runs firmware ${build ?? 'unknown'}, and what opening that `
+        + `name does is read on ${TOUCH_POWER_READ_ON.join(', ')} only`,
+    );
+  }
+  const bytes = await readFile(transport, TOUCH_SWITCH_PATH);
   return Buffer.from(bytes).toString('latin1').trim();
 }
 
@@ -896,6 +936,49 @@ export function onTheTouchRequestRoute(report: Uint8Array, phase: TouchRoutePhas
 }
 
 /**
+ * Whether a report is one the test switch's route sends, given where the route stands, and if so where it stands
+ * after it; undefined when the report is not on the route. **The switch is written the way a request line is, one
+ * short line into a native name**, and this route is the narrowest form of that:
+ *
+ * | report | shape |
+ * |---|---|
+ * | open for writing | `FF 01 seq 02 80 /tde/enable 00 80 57 00` and the four byte size, which is 1 |
+ * | write a chunk | `FF 03 seq 02 01 handle 01 02`: the command and one data packet, only while open |
+ * | the data packet | a length of 1 and the byte `1` or `0`, padding; only after the open, and then the route has ended |
+ *
+ * Nothing else: no read, no second data packet, no done packet and no other value. Reads and the close are on the
+ * read allow list. **The guard consults this only with `HARMONY_TOUCH_FILE_TRANSFER` set**, on top of the two request
+ * flags, and keeps the request route and this one apart, `switchOpen`, so a data packet after the switch's open is
+ * judged here and never as a request line.
+ */
+export function onTheTouchSwitchRoute(report: Uint8Array, phase: TouchRoutePhase): TouchRoutePhase | undefined {
+  if (report.length !== FILE_REPORT_BYTES) return undefined;
+  const first = report[0] as number;
+  if (first === DONE_PACKET) return undefined;
+  if (first < SEQUENCE_MODULUS) {
+    if (phase !== 'open' || report[1] !== 1 || !zeroFrom(report, 3)) return undefined;
+    return TOUCH_SWITCH_VALUES.includes(String.fromCharCode(report[2] as number)) ? 'ended' : undefined;
+  }
+  if (first !== FILE_SERVICE) return undefined;
+  switch (report[OFFSET_COMMAND]) {
+    case FILE_OPEN: {
+      if (phase !== 'idle' || report[OFFSET_PARAMETER_COUNT] !== 2) return undefined;
+      if (requestedPath(report) !== TOUCH_SWITCH_PATH) return undefined;
+      const mode = 5 + TOUCH_SWITCH_PATH.length + 1;
+      // The mode is `W`, and the size that follows it is one byte long and says 1.
+      if (report[mode] !== STRING_PREFIX || report[mode + 1] !== 0x57 || report[mode + 2] !== 0) return undefined;
+      const size = report.subarray(mode + 3, mode + 8);
+      return sameBytes(size, Uint8Array.of(4, 0, 0, 0, 1)) && zeroFrom(report, mode + 8) ? 'open' : undefined;
+    }
+    case FILE_WRITE:
+      return phase === 'open' && report[OFFSET_PARAMETER_COUNT] === 2 && report[4] === 1 && report[6] === 1
+        && report[7] === 2 && zeroFrom(report, 8) ? 'open' : undefined;
+    default:
+      return undefined;
+  }
+}
+
+/**
  * What the guard carries from one data packet of a request line to the next, because two refusals need
  * more of the line than one packet holds.
  *
@@ -950,25 +1033,29 @@ export function carryTouchLine(report: Uint8Array, phase: TouchRoutePhase, carry
  * before them said its chunk holds.
  */
 interface HeldReadBack {
+  readonly tier: HeldTier;
   readonly expected: number;
   readonly packets: Uint8Array[];
 }
+
+/** The two tiers whose line is held back whole: each has a name that with other arguments writes. */
+type HeldTier = 'read back' | 'file transfer';
 
 /**
  * **The read back's whole line, judged off the held packets**, `touchRequestOfLine` and so `touchReadBackOfLine` in
  * `rails.ts`, or a refusal. The read back's name is the resource put's, and the same name carrying a document is a
  * write into the live store, so what a packet holds is not enough: the line's shape is a property of all of it.
  */
-function judgeReadBackLine(packets: readonly Uint8Array[]): void {
+function judgeReadBackLine(packets: readonly Uint8Array[], tier: HeldTier): void {
   const text = packets
     .map((p) => String.fromCharCode(...p.subarray(2, 2 + (p[1] as number))))
     .join('');
   try {
     const start = touchRequestOfLine(text);
-    if (start.tier !== 'read back') throw new TransportError(`a held line names ${start.name}, not the read back`);
+    if (start.tier !== tier) throw new TransportError(`a held line names ${start.name}, not the ${tier}`);
   } catch (error: unknown) {
     throw new TransportError(
-      `refusing a read back line, none of which was sent: ${error instanceof Error ? error.message : String(error)}`,
+      `refusing a ${tier} line, none of which was sent: ${error instanceof Error ? error.message : String(error)}`,
     );
   }
 }
@@ -1019,6 +1106,10 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
   // fails on its last packet reach the remote cut short.
   let chunkPackets: number | undefined;
   let held: HeldReadBack | undefined;
+  // Which tier's line was last held, so a refusal says which; and whether the test switch's route is the one
+  // open, `onTheTouchSwitchRoute`, so that a data packet after its open is judged there and never as a request line.
+  let heldTier: HeldTier = 'read back';
+  let switchOpen = false;
   // **And a refused read back line ends the line**: once one is refused, nothing but the close passes, so no packet
   // after it can reach the remote as the rest of a line whose start it never got.
   let readBackRefused = false;
@@ -1054,29 +1145,50 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
       }
 
       if (readBackRefused && !(service === FILE_SERVICE && command === FILE_CLOSE)) {
-        throw new TransportError('refusing a report after a refused read back line: only the close may follow');
+        throw new TransportError(`refusing a report after a refused ${heldTier} line: only the close may follow`);
       }
 
       // While a read back line is held, its data packets and nothing else: anything else drops what is held,
       // none of which was sent, and is refused.
       if (held !== undefined && !((report[0] as number) < SEQUENCE_MODULUS && authorised)) {
-        refuseReadBack('refusing a report in the middle of a read back line, none of which was sent');
+        refuseReadBack(`refusing a report in the middle of a ${heldTier} line, none of which was sent`);
       }
 
       // The Touch's request channel: authorised for exactly these bytes, on the route given where the
       // channel stands, and both of its flags set.
       if (authorised && WRITES_ENABLED && TOUCH_REQUEST_DOOR) {
-        const next = onTheTouchRequestRoute(report, phase);
+        // The test switch's route is consulted only with its own flag set, and once it is open it is the only
+        // route: the request route would judge its one data packet as a request line, and refuse it.
+        let next: TouchRoutePhase | undefined;
+        let onSwitch = switchOpen;
+        if (switchOpen) {
+          next = onTheTouchSwitchRoute(report, phase);
+        } else {
+          next = onTheTouchRequestRoute(report, phase);
+          if (next === undefined && TOUCH_FILE_TRANSFER_DOOR) {
+            next = onTheTouchSwitchRoute(report, phase);
+            onSwitch = next !== undefined;
+          }
+        }
+        if (next !== undefined && onSwitch) {
+          await inner.write(report);
+          if (report[OFFSET_COMMAND] === FILE_OPEN && (report[0] as number) === FILE_SERVICE) switchOpen = true;
+          phase = next;
+          return;
+        }
         if (next !== undefined) {
           const data = (report[0] as number) < SEQUENCE_MODULUS;
-          const startsReadBack = data && phase === 'open'
-            && touchRequestOfLineStart(report.subarray(2, 2 + (report[1] as number)))?.tier === 'read back';
-          if (startsReadBack || (data && held !== undefined)) {
+          const startTier = data && phase === 'open'
+            ? touchRequestOfLineStart(report.subarray(2, 2 + (report[1] as number)))?.tier
+            : undefined;
+          const startsHeld = startTier === 'read back' || startTier === 'file transfer';
+          if (startsHeld || (data && held !== undefined)) {
             if (held === undefined) {
+              heldTier = startTier === 'file transfer' ? 'file transfer' : 'read back';
               if (chunkPackets === undefined || chunkPackets < 1) {
-                refuseReadBack('refusing a read back line whose write command states no packets');
+                refuseReadBack(`refusing a ${heldTier} line whose write command states no packets`);
               }
-              held = { expected: chunkPackets as number, packets: [] };
+              held = { tier: heldTier, expected: chunkPackets as number, packets: [] };
             }
             held.packets.push(Uint8Array.from(report));
             phase = 'line';
@@ -1084,7 +1196,7 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
             const whole = held.packets;
             held = undefined;
             try {
-              judgeReadBackLine(whole);
+              judgeReadBackLine(whole, heldTier);
             } catch (error: unknown) {
               refuseReadBack(error instanceof Error ? error.message : String(error));
             }
@@ -1120,7 +1232,7 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
 
       // A held read back line whose next packet is off the route goes nowhere.
       if (held !== undefined) {
-        refuseReadBack('refusing a packet of a read back line that is not printable text, and the line with it');
+        refuseReadBack(`refusing a packet of a ${heldTier} line that is not printable text, and the line with it`);
       }
 
       // **While a request line is open for writing, the close is the only other thing that goes out.** In
@@ -1146,6 +1258,7 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
           line = TOUCH_LINE_START;
           chunkPackets = undefined;
           readBackRefused = false;
+          switchOpen = false;
         }
         return;
       }
@@ -1193,6 +1306,7 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
         line = TOUCH_LINE_START;
         chunkPackets = undefined;
         readBackRefused = false;
+        switchOpen = false;
       }
     },
     read(timeoutMs: number): Promise<Uint8Array | undefined> {

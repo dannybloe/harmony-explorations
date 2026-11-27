@@ -29,6 +29,11 @@ interface TouchAnswer {
   readonly tier: TouchRequestTier;
   /** The answer as the remote served it, `Response,` and JSON, or empty when it served nothing. */
   readonly text: string;
+  /**
+   * The answer's bytes exactly as they arrived, before any decoding. `text` is these bytes read as UTF-8, which
+   * replaces a byte that is not valid there, so a file's contents are kept from here and not from `text`.
+   */
+  readonly bytes: Uint8Array;
   /** For a write of answers, what the remote answered its announcement. */
   readonly announcement?: string;
 }
@@ -43,6 +48,12 @@ Uses [`TouchRequestTier`](#touchrequesttier).
 ```ts
 interface TouchRequestSession {
   request(line: string): Promise<TouchAnswer>;
+  /**
+   * Write the test switch, `/tde/enable`: `1` turns the remote's test mode on and `0` off, no other value. Judged
+   * by `assertTouchSwitchWriteAllowed` before anything is sent, so it needs all three flags and the unit the
+   * session is for, and the write of `0` needs exactly what the write of `1` does.
+   */
+  writeSwitch(value: string): Promise<void>;
 }
 ```
 
@@ -60,6 +71,7 @@ type TouchRequestTier =
   | 'sync'
   | 'read back'
   | 'recovery'
+  | 'file transfer'
   | 'announcement';
 ```
 
