@@ -1000,6 +1000,46 @@ synced brings the activity back as it was, its start heard with the delays it ha
 activity that shows the favourites switched off and on, which is the section above and whose favourites a sync does
 not bring back; and an activity left out for having no device.
 
+## The six stored documents read back, 27 November 2026
+
+On the bench unit, on the cable, no person at the bench, the remote holding the set the section above left: each
+of its six documents asked back by the one route the firmware has, a resource put that names the document's address
+with the tag held and carries no document, after which the next request list hands the document over as stored,
+`reference/architectures/harmony-touch/api/proxy.md`. The request was opened on the request rail for this, decision 51,
+behind the Touch's two switches, and had never been sent to a remote. Each run is
+`packages/remote/bin/touch-read-back.ts --document <name> --commit`, the tag from the unit's adoption record; every
+exchange is kept in the lab's `reads/`, a folder per run.
+
+| document | run | result |
+|---|---|---|
+| Settings | `20261127T0943Z-touch-read-back-Settings` | the put answered 204; the list handed it over, 1486 characters; the clearing answer taken; the configuration hash as before |
+| Context | `20261127T0946Z-touch-read-back-Context` | the same; seven fields |
+| ActivityList | `20261127T0946Z-touch-read-back-ActivityList` | the put answered 204; **the read of the list stopped in our reader**, below, and the put stayed queued |
+| ActivityList, taken up | `--resume`, twice: `20261127T0948Z` and `20261127T0949Z-touch-read-back-ActivityList` | the first stopped the same way and said why; the second, the reader corrected, was handed the document, 7502 characters, five activities; the put cleared; the hash as before |
+| DeviceList | `20261127T0949Z-touch-read-back-DeviceList` | handed over in a list of 99843 characters, seven devices; cleared; the hash as before |
+| MapList | `20261127T0949Z-touch-read-back-MapList` | a list of 264075 characters, twelve key maps; cleared; the hash as before |
+| ProtocolList | `20261127T0949Z-touch-read-back-ProtocolList` | a list of 10622 characters, five protocols; cleared; the hash as before |
+
+**Each of the six is, in content, the document the last sync delivered**, the lab's
+`work/off-and-on-touch/on/touch-activity-on.json.built-set.json`, compared as JSON with the keys in one order: the
+remote's encoder writes them in its own. Before every put the request list was empty, the provisioning read stated
+mode 0, and the configuration hash answered 200 with the four tags the record holds; after every run it answered the
+same. The four lists reload the remote's engine from its unchanged store; nothing was looked at on the screen.
+
+**What stopped the activity list's first read was our reader, not the remote.** An answer's data packets each carry a
+number in their first byte, and the unit numbered them upwards across the session: that answer's ran from `0x87`, so
+its 120th packet was numbered `0xFE`, the byte that also ends an answer. The reader took it for the end, 124 bytes
+short of the 7502 the open had stated, and the close that followed failed on the packets still arriving, which hid
+the read's own error until `request` was made to report the read's. The reader now ends an answer on that byte only
+once the stated size has arrived, `readAnswer` in `packages/usb/src/touchsession.ts`. No answer of the thirty seven
+syncs before had been long enough to reach that number. The put queued by the first run stayed queued through both
+stops and was handed over and cleared by the third run; `--resume` is the way on from such a stop, `--clear` the
+way out.
+
+**What it shows**: the read back route works on a unit as read in the firmware, for all six documents, and leaves
+the remote's tags as they were. **What it does not show**: a favourites document or a picture read back, the route
+on a remote with a change of its own waiting, and anything on the screen while a list reloads.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been

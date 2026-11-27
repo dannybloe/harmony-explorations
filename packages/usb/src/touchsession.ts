@@ -364,27 +364,43 @@ function beU32(bytes: Uint8Array, at: number): number {
 
 /**
  * The answer's data packets after a read command, to the terminator, cut to the size the open stated.
- * The first report is the read's own reply; then data packets, a sequence byte, a size byte and the bytes;
- * then `0xFE`. An answer longer than one read asks for is refused rather than read again, since a second
+ * The first report is the read's own reply; then data packets, a number byte, a size byte and the bytes;
+ * then `0xFE`, which is taken as the end only when the stated size has arrived, since a data packet can carry
+ * that number. An answer longer than one read asks for is refused rather than read again, since a second
  * read is not what the client was recorded doing.
  */
 async function readAnswer(transport: Transport, size: number): Promise<Uint8Array> {
   await awaitReply(transport, FILE_READ, TOUCH_TIMEOUT_MS.read, 'read');
   const chunks: Uint8Array[] = [];
+  // The number byte of each data packet, kept so a read that fails can say how the packets were numbered.
+  const numbers: number[] = [];
+  const numbered = (): string => {
+    const hex = (n: number): string => `0x${n.toString(16)}`;
+    const shown = numbers.length <= 8 ? numbers.map(hex) : [...numbers.slice(0, 4).map(hex), '...', ...numbers.slice(-4).map(hex)];
+    return `${numbers.length} data packets, numbered ${shown.join(' ')}`;
+  };
   let total = 0;
   for (;;) {
     const report = await transport.read(TOUCH_TIMEOUT_MS.read);
-    if (report === undefined) throw new TouchRequestError(`the answer stopped after ${total} of ${size} bytes`);
-    if (report[0] === READ_TERMINATOR) break;
+    if (report === undefined) {
+      throw new TouchRequestError(`the answer stopped after ${total} of ${size} bytes, ${numbered()}`);
+    }
+    // A data packet's number can be the terminator's byte: a unit numbered an answer's packets upwards from
+    // `0x87`, and the 120th was `0xFE` with data in it. So the byte ends the answer only once the size the open
+    // stated has arrived; before that the packet is data.
+    if (report[0] === READ_TERMINATOR && total >= size) break;
     if (report[OFFSET_SERVICE] === FILE_SERVICE && report[OFFSET_COMMAND] === FILE_READ) {
       expectFileReply(decodeFileReply(report), FILE_READ);
       continue;
     }
     const length = Math.min(report[1] as number, report.length - 2);
     chunks.push(report.slice(2, 2 + length));
+    numbers.push(report[0] as number);
     total += length;
   }
-  if (total < size) throw new TouchRequestError(`the answer is ${size} bytes and ${total} arrived before its end`);
+  if (total < size) {
+    throw new TouchRequestError(`the answer is ${size} bytes and ${total} arrived before its end, ${numbered()}`);
+  }
   const assembled = new Uint8Array(total);
   let at = 0;
   for (const chunk of chunks) {
@@ -487,17 +503,29 @@ async function operation(
   // The read's number is taken whether or not the read is sent, so the close keeps the client's number.
   const readSequence = sequence.take();
   let answer: Uint8Array = new Uint8Array(0);
+  let failed: unknown;
   try {
     // An empty answer is not read: the one the recordings hold drew no reply to its read at all.
     if (size > 0) {
       await send(transport, requestReadReport(shape, readHandle, readSequence));
       answer = await readAnswer(transport, size);
     }
-  } finally {
-    const readClose = sequence.take();
+  } catch (error: unknown) {
+    failed = error;
+  }
+  // The handle is closed whatever the read did, and a read that failed is the error reported: a close that
+  // fails after it, on packets of the answer still arriving, would otherwise be all a caller saw.
+  const readClose = sequence.take();
+  try {
     await send(transport, closeReport(readHandle, readClose));
     await awaitReply(transport, FILE_CLOSE, TOUCH_TIMEOUT_MS.close, 'close after reading');
+  } catch (error: unknown) {
+    if (failed === undefined) throw error;
+    const close = error instanceof Error ? error.message : String(error);
+    const read = failed instanceof Error ? failed.message : String(failed);
+    throw new TouchRequestError(`${read}; and the close after it failed: ${close}`);
   }
+  if (failed !== undefined) throw failed;
   const text = Buffer.from(answer).toString('utf8');
   log(`${JSON.stringify(line.split('&')[0])}: ${bytes.length} bytes written, ${answer.length} answered`);
   return text;

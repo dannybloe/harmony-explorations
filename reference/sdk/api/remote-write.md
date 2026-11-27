@@ -339,6 +339,12 @@ interface TouchReadBackOptions {
    * for this one. When it names this document, its tag has to be `tag`.
    */
   readonly held?: Readonly<Record<string, string | undefined>>;
+  /**
+   * Take up a read back that stopped after its put: nothing is put, the request list has to hand over the put
+   * still queued for the address, and the rest is the same. The queue is not held to be empty first, since the
+   * put is in it.
+   */
+  readonly resume?: boolean;
   /** One line per step, as it happens. */
   readonly report?: (line: string) => void;
   /**

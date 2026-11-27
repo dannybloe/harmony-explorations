@@ -248,6 +248,20 @@ describe('a failure after the put', () => {
     assert.deepEqual(result.queue.map((q) => q.uri), [SETTINGS]);
   });
 
+  it('a read back taken up after a stop puts nothing and gives the document its queued put hands over', () => {
+    const queued = [{ uri: SETTINGS, verb: 'put', etag: TAGS.Settings }];
+    const result = run(BOTH, { resume: true, queued });
+    assert.equal(result.error, undefined);
+    assert.deepEqual(result.result?.resource, STORED.Settings.document);
+    assert.ok(!result.asked.includes('put'), 'nothing was put');
+    assert.deepEqual(result.queue, []);
+    assert.deepEqual(result.stored, STORED);
+    // The control: with nothing queued there is no put to hand over, and it says so.
+    const none = run(BOTH, { resume: true });
+    assert.match(none.error?.message ?? '', /handed over 0 entries for the address/);
+    assert.ok(!none.asked.includes('put'));
+  });
+
   it('a list that hands over no entry for the address is reported after the clearing answer', () => {
     const empty = 'Response,{"errorMessage":"OK","mime":"vnd.logitech.proxy/vnd.logitech.request?read","result":"{\\"requests\\":[]}","errorCode":"200"}';
     const result = run(BOTH, { replace: [{ kind: 'request-list', nth: 1, text: empty }] });

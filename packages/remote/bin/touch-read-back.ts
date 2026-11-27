@@ -55,9 +55,11 @@ const cli = commandLine({
     '         --document <name or address> --commit',
     '       HARMONY_ENABLE_WRITES=1 HARMONY_TOUCH_REQUESTS=1 node packages/remote/bin/touch-read-back.ts \\',
     '         --clear --document <name or address> --commit',
+    '       HARMONY_ENABLE_WRITES=1 HARMONY_TOUCH_REQUESTS=1 node packages/remote/bin/touch-read-back.ts \\',
+    '         --resume --document <name or address> --commit',
   ].join('\n'),
   values: ['document'],
-  flags: ['commit', 'clear'],
+  flags: ['commit', 'clear', 'resume'],
 });
 
 /** The library's one Touch, whose unit record and adoption record the bench keeps. */
@@ -106,6 +108,10 @@ async function main(): Promise<void> {
 
   const commit = cli.flag('commit');
   const clear = cli.flag('clear');
+  // A read back that stopped after its put, taken up: nothing is put, and the request list hands the put over.
+  const resume = cli.flag('resume');
+
+  if (clear && resume) fail('--clear and --resume are two ways on from a stop: give one');
   const documents = recordDocuments();
   const document = documents.find((d) => d.key === which || d.uri === which);
 
@@ -128,7 +134,7 @@ async function main(): Promise<void> {
 
   if (!commit) {
     console.log(clear ? '\na commit sends the clearing answer for the address and nothing else' : '\na commit runs, in order:');
-    if (!clear) STEPS.forEach((step, i) => console.log(`  ${i + 1}. ${step}`));
+    if (!clear) STEPS.forEach((step, i) => console.log(`  ${i + 1}. ${step}${resume && (i === 3 || i === 4) ? ' (left out by --resume)' : ''}`));
     console.log('\ndry run: nothing was opened. --commit needs the unit record and both flags.');
     return;
   }
@@ -167,6 +173,7 @@ async function main(): Promise<void> {
       ...run,
       tag: document.etag as string,
       held,
+      resume,
       report: (text) => console.log(text),
     });
     writeFileSync(join(folder, 'handed-over.txt'), result.handedOver);

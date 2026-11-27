@@ -48,6 +48,8 @@ export interface ReadBackScenario {
   readonly held?: Record<string, string>;
   /** Run the clearing answer alone instead of a read back. */
   readonly clear?: boolean;
+  /** Take up a read back whose put is already queued: nothing is put. */
+  readonly resume?: boolean;
 }
 
 export interface ReadBackRunResult {
@@ -115,6 +117,7 @@ export async function runReadBack(scenario: ReadBackScenario): Promise<ReadBackR
         ...common,
         tag: scenario.tag,
         ...(scenario.held === undefined ? {} : { held: scenario.held }),
+        ...(scenario.resume === undefined ? {} : { resume: scenario.resume }),
         report: (line) => reports.push(line),
       });
     }

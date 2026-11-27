@@ -107,6 +107,12 @@ export interface TouchReadBackOptions {
    * for this one. When it names this document, its tag has to be `tag`.
    */
   readonly held?: Readonly<Record<string, string | undefined>>;
+  /**
+   * Take up a read back that stopped after its put: nothing is put, the request list has to hand over the put
+   * still queued for the address, and the rest is the same. The queue is not held to be empty first, since the
+   * put is in it.
+   */
+  readonly resume?: boolean;
   /** One line per step, as it happens. */
   readonly report?: (line: string) => void;
   /**
@@ -300,32 +306,37 @@ export async function readBackOnSession(options: TouchReadBackOptions): Promise<
     throw new TouchReadBackRefusal('the address names another remote than the one the remote states');
   }
 
-  // 4. The queue empty before the put.
-  const queued = requestsOf(await ask(`${READ_LIST}&sessionId=${randomUUID()}`, 'request-list-before'));
-
-  if (typeof queued === 'string') throw new TouchReadBackRefusal(queued);
-  if (queued.length > 0) {
-    const verbs = queued.map((r) => r.verb).join(', ');
-    throw new TouchReadBackRefusal(
-      `the remote has ${queued.length} requests queued (${verbs}), a change made on it among them where one is a put, `
-        + 'so nothing was put: a sync hands them over first',
-    );
-  }
-
-  report(`read back: mode ${mode}, the queue empty; putting ${document}`);
-
-  // 5. The put. From here on every failure says the put may be queued.
   const recovery = recoveryFor(document);
   const stopped = (why: string): TouchReadBackStopped => new TouchReadBackStopped(why, recovery);
-  let put: string;
 
-  try {
-    put = await ask(line, 'put');
-  } catch (error: unknown) {
-    throw stopped(`the put stopped on an error: ${error instanceof Error ? error.message : String(error)}`);
+  if (options.resume === true) {
+    report(`read back: mode ${mode}; taking up the put of ${document} queued before, nothing put`);
+  } else {
+    // 4. The queue empty before the put.
+    const queued = requestsOf(await ask(`${READ_LIST}&sessionId=${randomUUID()}`, 'request-list-before'));
+
+    if (typeof queued === 'string') throw new TouchReadBackRefusal(queued);
+    if (queued.length > 0) {
+      const verbs = queued.map((r) => r.verb).join(', ');
+      throw new TouchReadBackRefusal(
+        `the remote has ${queued.length} requests queued (${verbs}), a change made on it among them where one is a put, `
+          + 'so nothing was put: a sync hands them over first',
+      );
+    }
+
+    report(`read back: mode ${mode}, the queue empty; putting ${document}`);
+
+    // 5. The put. From here on every failure says the put may be queued.
+    let put: string;
+
+    try {
+      put = await ask(line, 'put');
+    } catch (error: unknown) {
+      throw stopped(`the put stopped on an error: ${error instanceof Error ? error.message : String(error)}`);
+    }
+
+    if (statusOf(put) !== '204') throw stopped(`the put answered status ${statusOf(put) ?? 'none'}, not 204`);
   }
-
-  if (statusOf(put) !== '204') throw stopped(`the put answered status ${statusOf(put) ?? 'none'}, not 204`);
 
   // 6. The request list that hands the document over, and 7. the document taken from it.
   const sessionId = randomUUID();

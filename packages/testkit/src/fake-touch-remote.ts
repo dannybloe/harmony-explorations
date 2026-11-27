@@ -76,6 +76,12 @@ export interface FakeTouchRemoteOptions {
    * sources or something no driver names.
    */
   readonly powerstate?: string;
+  /**
+   * The number byte of an answer's data packet, by its place in the answer from 0; the place modulo 64 when
+   * absent. A unit was measured numbering one answer's packets upwards from `0x87`, so a long answer holds a data
+   * packet whose number is the terminator's byte, `0xFE`.
+   */
+  readonly dataNumber?: (packet: number) => number;
 }
 
 export class FakeTouchRemote implements Transport {
@@ -195,7 +201,7 @@ export class FakeTouchRemote implements Transport {
         let packet = 0;
         for (let at = 0; at < open.content.length; at += 62) {
           const part = open.content.subarray(at, Math.min(open.content.length, at + 62));
-          this.replies.push(padded([packet % 64, part.length, ...part]));
+          this.replies.push(padded([this.options.dataNumber?.(packet) ?? packet % 64, part.length, ...part]));
           packet += 1;
         }
         this.replies.push(padded([READ_TERMINATOR]));

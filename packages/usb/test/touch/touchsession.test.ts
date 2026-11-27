@@ -751,6 +751,20 @@ describe('the session, with the flags set', () => {
     assert.deepEqual(result.sent, [0x00, 0x01, 0x04, 0x07]);
   });
 
+  it('reads an answer whose data packets are numbered through the terminator\'s byte, to the size the open stated', () => {
+    // A unit numbered an answer's packets upwards from 0x87, so the 120th of a long answer is numbered 0xFE and
+    // holds data. 194 packets here, so the number passes 0xFE and wraps: the answer comes back whole.
+    const output = withEnv(REQUEST_FLAGS, `
+      const long = 'Response,' + JSON.stringify({ text: 'x'.repeat(12000) });
+      const numbered = (packet) => (0x87 + packet) & 0xff;
+      const remote = new FakeTouchRemote({ sysinfo: SYSINFO, answer: () => long, dataNumber: numbered });
+      const s = await session.openTouchRequestSession(pipe.guardFileProtocol(remote), { permittedUnit: UNIT });
+      const answer = await s.request(rails.TOUCH_READ_REQUESTS[0]);
+      process.stdout.write(JSON.stringify({ same: answer.text === long, length: answer.text.length }));
+    `);
+    assert.deepEqual(JSON.parse(output), { same: true, length: 12020 });
+  });
+
   it('sends the provisioning read in its template\'s shape and returns the answer', () => {
     const output = withEnv(REQUEST_FLAGS, `
       const remote = new FakeTouchRemote({ sysinfo: SYSINFO, answer: () => 'Response,{"mode":0}' });
