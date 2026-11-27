@@ -458,6 +458,11 @@ held, and the record as it was.
 **What the record holds after a sync is the outcome's**, [`SyncOutcome.record`](#syncoutcome), as for [`AdoptedKeeper`](#adoptedkeeper): after a sync
 that ended `written` it states the documents delivered, with their bodies and our tags, and the backup is the same.
 
+**The account a build takes is the record's**, where [`SyncRequest.sources`](#syncrequest) gives none: Context's seven fields and the
+favourites address and key of the tuning device, read off the bodies the record holds of what the remote holds now,
+`touchAccountOf`. A record without a body of Context, one made before an adoption read its documents back, is
+refused before anything is opened, naming it.
+
 Uses [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`TouchSet`](#touchset), [`Transport`](usb.md#transport).
 
 ### `AdoptedFileKeeper`
@@ -1346,7 +1351,9 @@ interface SyncRequest {
    * **A Harmony Touch's build also needs `account`**, the identifiers its documents carry, and refuses without it;
    * its documents take no stamp from the moment, so for a Touch the moment changes nothing. The addresses the
    * documents are answered at are the account's too, and are the keeper's, `DocumentKeeper.addresses`, since the
-   * build neither needs nor holds them.
+   * build neither needs nor holds them. **Through an adoption record the account is the record's by default**,
+   * `AdoptedDocumentKeeper`: read off the Context and the device list the record holds the bodies of, so a sync of a
+   * user's own Touch needs no account handed in; one given here is taken instead.
    */
   readonly sources: BuildSources;
   /** False runs everything up to the first write and sends nothing that changes the remote. */

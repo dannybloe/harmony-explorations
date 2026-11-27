@@ -75,6 +75,9 @@ const chains = runChainsCommitted([
   [{ action: 'adopt', readBackStops: 'DeviceList' }, { action: 'sync' }, { action: 'take-up' }, { action: 'sync' }],
   // 10: a take up of a record a sync has written through since.
   [{ action: 'adopt' }, { action: 'sync' }, { action: 'take-up' }],
+  // 11: a sync through the record with no account given, and 12: the same through a record holding no bodies.
+  [{ action: 'adopt' }, { action: 'sync', accountFromRecord: true }],
+  [{ action: 'adopt' }, { action: 'sync', accountFromRecord: true, record: 'without-bodies' }],
 ]);
 
 /** What a read back asks of the remote, in order: the hash, the provisioning, the queue, the put, the list, the clearing answer and its announcement, and the hash. */
@@ -175,6 +178,25 @@ test('a read back that stops after its put leaves a record saying which document
 
   // The control: a sync through the completed record is not refused.
   assert.equal(after!.sync?.result, 'written');
+});
+
+test('a sync through the record with no account given builds with the record\'s, the set the given account builds; a record holding no Context is refused', () => {
+  // The account the record's documents state is the one they were built from: the invented account file's context and
+  // tuning, the file's own note aside.
+  const { about: _, ...built } = ACCOUNT as typeof ACCOUNT & { about?: unknown };
+  assert.deepEqual(harmonyTouch.touchAccountOf(REFERENCE as harmonyTouch.SyncDocuments), built);
+
+  const [, fromRecord] = chains[11]!;
+  const [, given] = chains[0]!;
+  assert.equal(fromRecord!.sync?.result, 'written');
+  // Answer for answer, status and tag, what the sync handed the account delivered: the tags are digests of content.
+  assert.deepEqual(fromRecord!.answers, given!.answers);
+
+  // The control: a record made before the read back holds no body of Context, and with no account given it is refused
+  // before anything is opened.
+  const [, withoutBodies] = chains[12]!;
+  assert.deepEqual([withoutBodies!.sync?.result, withoutBodies!.sync?.remote, withoutBodies!.opened], ['refused', 'as-before', 0]);
+  assert.match(withoutBodies!.sync?.message ?? '', /holds no body of Context/);
 });
 
 test('a take up of a record a sync has written through since is refused before anything is opened', () => {

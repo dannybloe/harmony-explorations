@@ -599,6 +599,11 @@ export interface AdoptedFileKeeper {
  *
  * **What the record holds after a sync is the outcome's**, `SyncOutcome.record`, as for `AdoptedKeeper`: after a sync
  * that ended `written` it states the documents delivered, with their bodies and our tags, and the backup is the same.
+ *
+ * **The account a build takes is the record's**, where `SyncRequest.sources` gives none: Context's seven fields and the
+ * favourites address and key of the tuning device, read off the bodies the record holds of what the remote holds now,
+ * `touchAccountOf`. A record without a body of Context, one made before an adoption read its documents back, is
+ * refused before anything is opened, naming it.
  */
 export interface AdoptedDocumentKeeper {
   readonly kind: 'adopted-document';
@@ -638,7 +643,9 @@ export interface SyncRequest {
    * **A Harmony Touch's build also needs `account`**, the identifiers its documents carry, and refuses without it;
    * its documents take no stamp from the moment, so for a Touch the moment changes nothing. The addresses the
    * documents are answered at are the account's too, and are the keeper's, `DocumentKeeper.addresses`, since the
-   * build neither needs nor holds them.
+   * build neither needs nor holds them. **Through an adoption record the account is the record's by default**,
+   * `AdoptedDocumentKeeper`: read off the Context and the device list the record holds the bodies of, so a sync of a
+   * user's own Touch needs no account handed in; one given here is taken instead.
    */
   readonly sources: BuildSources;
   /** False runs everything up to the first write and sends nothing that changes the remote. */
@@ -2518,6 +2525,29 @@ export function syncIsBuilt(model: RecipeModel): boolean {
 }
 
 /**
+ * **The account an adoption record's documents state**, `harmonyTouch.touchAccountOf` over the bodies the record holds
+ * of what the remote holds now, or why it states none: a record holding no body of Context, which an adoption made
+ * before its documents were read back is, and documents whose favourites activity names no favourites address.
+ */
+function accountOfRecord(documents: readonly AdoptedDocument[]): harmonyTouch.TouchAccount | string {
+
+  const bodies = Object.fromEntries(documents.flatMap((d) => (d.resource === undefined ? [] : [[d.key, d.resource]])));
+
+  if (bodies['Context'] === undefined) {
+    return 'the adoption record holds no body of Context, which states the account\'s identifiers a build takes: '
+      + 'the Touch is adopted again, which reads its documents back, or the account is given';
+  }
+
+  try {
+    // The record's documents as the remote stores them, which the family reads as a set of its documents.
+    return harmonyTouch.touchAccountOf(bodies as harmonyTouch.SyncDocuments);
+  } catch (error) {
+    return `the adoption record's documents state no account a build takes: ${said(error)}`;
+  }
+
+}
+
+/**
  * A sync to an attached Harmony Touch: the document checked and built, the set its documents are delivered as made
  * and passed through the gate, and the set answered by `answerTouchSync`, whose account becomes the events through
  * `deliverDocuments`.
@@ -2613,7 +2643,15 @@ async function syncAttachedTouch(request: SyncRequest, remote: AttachedRemote): 
     addresses = Object.fromEntries(byKey);
   }
 
-  const made = checkAndBuild(r, request);
+  // Through a record and with no account given, the build takes the one the record's documents state.
+  let sourced = request;
+  if (adopted !== undefined && request.sources.account === undefined) {
+    const account = accountOfRecord(adopted.documents);
+    if (typeof account === 'string') return r.refused(account);
+    sourced = { ...request, sources: { ...request.sources, account } };
+  }
+
+  const made = checkAndBuild(r, sourced);
   if ('outcome' in made) return made.outcome;
   const { built } = made;
   if (built.kind !== 'documents') return r.refused(`the ${document.model.name} is given a configuration, which this path does not answer`);

@@ -252,8 +252,9 @@ export function livingRoom(model: RecipeModel): Recipe {
 /**
  * A Harmony Touch's account: the identifiers its documents carry, which its
  * build needs. An application keeps them with its user's own data, never in
- * the document, and the SDK does not read them off a Touch or its account yet.
- * These are invented.
+ * the document. A sync through a Touch's adoption record takes them from the
+ * documents the record holds, so it needs none; a build with no record is
+ * handed them. These are invented.
  */
 export const inventedAccount: TouchAccount = {
   context: {
@@ -1336,8 +1337,9 @@ export async function readRemote(
 
 What the configuration holds is then read with the config package. The pretend remote is on the write subpath,
 `@freeharmony-sdk/remote/write`, so an application that only reads still imports that subpath to try its reading
-screens with nothing attached. A Harmony Touch keeps documents rather than a configuration, and reading them off the
-remote is not built yet; neither is reading its account's identifiers, which its build needs.
+screens with nothing attached. A Harmony Touch keeps documents rather than a configuration, and `readHeld` does not
+give them: they are read back into its adoption record by `adoptTouch`, which is a write, and a sync through that
+record takes the account's identifiers its build needs from the documents the record holds.
 
 <!-- example:packages/remote/examples/read.ts -->
 ```ts

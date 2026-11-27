@@ -103,8 +103,9 @@ export function livingRoom(model: RecipeModel): Recipe {
 /**
  * A Harmony Touch's account: the identifiers its documents carry, which its
  * build needs. An application keeps them with its user's own data, never in
- * the document, and the SDK does not read them off a Touch or its account yet.
- * These are invented.
+ * the document. A sync through a Touch's adoption record takes them from the
+ * documents the record holds, so it needs none; a build with no record is
+ * handed them. These are invented.
  */
 export const inventedAccount: TouchAccount = {
   context: {

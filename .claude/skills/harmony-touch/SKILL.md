@@ -126,7 +126,8 @@ and land the answer in the reference afterwards with its source.
 * **Adoption, the door an application writes a user's own Touch through**, decision 47, has a bench route in the
   same script: `touch-sync.ts --adopt [--force]`, the sync that changes nothing, which keeps the record in the lab's
   `adopted/touch.json` and refuses a unit that is not `units/touch.txt` before anything acts; then
-  `touch-sync.ts --document <lab file> --account <lab file> --adopted touch`, the sync through that record, which keeps
+  `touch-sync.ts --document <lab file> --adopted touch`, the sync through that record, its build taking the account from
+  the Context and device list the record holds (`--account <lab file>` takes a file's instead), which keeps
   the record it returns in place of the old one, the old one beside it as `.before`. Both are writes behind the two
   flags, each a dry run without `--commit`; **run a commit with `run_in_background` and watch its output with a
   separate monitor**, since a monitor that is stopped takes the run with it. What the record holds is each of the six

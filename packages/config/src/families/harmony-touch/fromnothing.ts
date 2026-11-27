@@ -70,8 +70,9 @@ import { deviceRecordOfArchive } from './archivedevice.ts';
 import { ComposeRefusal, type ActivityRoleKind } from './compose.ts';
 import type { Context, DeviceWithFeatures, Id, IrProtocol, Settings, SyncDocuments } from './documents.ts';
 import { BACKGROUND_BOX, BACKGROUND_TWIN_BOX } from './favourites.ts';
+import { readConfiguration } from './read.ts';
 import { touchSetupOfDocument } from './recipemaps.ts';
-import { composeTouchContext, settingText, type OwnContext } from './settings.ts';
+import { composeTouchContext, describeTouchContext, settingText, type OwnContext } from './settings.ts';
 import { composeTouchSetup, type TouchCatalogue, type TouchSetup } from './setup.ts';
 
 const refuse = (message: string): never => {
@@ -297,6 +298,38 @@ export function settingsOfRows(values: Readonly<Record<string, string>>, remoteN
 export interface TouchAccount {
   readonly context: OwnContext;
   readonly tuning?: { readonly DeviceProfileUri: string; readonly ContentProfileKey: Id };
+}
+
+/**
+ * **The account a remote's own documents state**: Context's seven fields a Touch reads, `describeTouchContext`, and the
+ * favourites address and key on the tuning device of its favourites activity, where it has one, the device the screens
+ * take them from. So an application that holds a Touch's documents, as an adoption record does once they are read
+ * back, builds for that remote with no account handed in. **Refuses** documents with no Context, and a favourites
+ * activity whose tuning device states no favourites address and key. Which architectures: the Harmony Touch alone.
+ */
+export function touchAccountOf(documents: SyncDocuments): TouchAccount {
+
+  const context = documents.Context;
+
+  if (context === undefined) return refuse('the documents hold no Context, which states the account\'s identifiers');
+
+  const favourites = readConfiguration(documents).favourites[0];
+
+  if (favourites === undefined) return { context: describeTouchContext(context) };
+
+  const device = favourites.device?.source.Device;
+  const address = device?.DeviceProfileUri;
+  const key = device?.ContentProfileKey;
+
+  if (typeof address !== 'string' || key === undefined || key === null) {
+    return refuse('the favourites activity\'s tuning device states no favourites address and key');
+  }
+
+  return {
+    context: describeTouchContext(context),
+    tuning: { DeviceProfileUri: address, ContentProfileKey: key },
+  };
+
 }
 
 /**

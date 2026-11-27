@@ -61,8 +61,9 @@
  * * `--adopted touch` with `--document`: the same sync, through that record instead of the lab's unit record and
  *   account addresses: a keeper `adopted-document`, the remote compared with the record before anything is
  *   delivered, and after a written result the record it returns kept in place of the old one, which goes beside it
- *   with the moment as `.before`. `--account` is still read for the build, which takes the identifiers the documents
- *   carry from it.
+ *   with the moment as `.before`. **The account is the record's**: the build takes the identifiers the documents carry
+ *   from the Context and the device list the record holds, so `--account` is left out; given, its file is taken
+ *   instead, the route the bench used before the adoption read the documents back.
  *
  * **Without `--commit`, `--unchanged` and `--set` open nothing.** They print the mode, and for a set the gate's verdict, which a commit
  * would meet first, the answers by kind and how many tags are stated; whether the lab holds the unit record and
@@ -152,7 +153,7 @@ const cli = commandLine({
     '       node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> [--archive <checkout>] [--commit]',
     '       node packages/remote/bin/touch-sync.ts --adopt [--force] [--commit]',
     '       node packages/remote/bin/touch-sync.ts --adopt --take-up [--commit]',
-    '       node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> --adopted touch [--commit]',
+    '       node packages/remote/bin/touch-sync.ts --document <lab file> [--account <lab file>] --adopted touch [--commit]',
   ].join('\n'),
   values: ['set', 'document', 'account', 'archive', 'adopted'],
   flags: ['unchanged', 'commit', 'adopt', 'force', 'take-up'],
@@ -216,9 +217,13 @@ async function syncTheDocument(documentFile: string): Promise<void> {
   const lab = LAB;
   // Inside the lab, since the journal and the set kept beside the document carry the account's values.
   const documentPath = insideTheLab(documentFile, 'the document');
-  const accountFile = insideTheLab(cli.value('account') ?? fail('--document needs --account <lab file>, the account\'s description'), 'the account file');
-  const account = (JSON.parse(readFileSync(accountFile, 'utf8')) as { account?: TouchAccountFile }).account;
-  if (account === undefined || typeof account.addresses !== 'object' || account.addresses === null) {
+  // Through an adoption record the account is the record's, and a file of it is needed only to take it instead.
+  const throughRecord = cli.value('adopted') !== undefined;
+  const accountValue = cli.value('account');
+  if (accountValue === undefined && !throughRecord) fail('--document needs --account <lab file>, the account\'s description, or --adopted touch');
+  const accountFile = accountValue === undefined ? undefined : insideTheLab(accountValue, 'the account file');
+  const account = accountFile === undefined ? undefined : (JSON.parse(readFileSync(accountFile, 'utf8')) as { account?: TouchAccountFile }).account;
+  if (accountFile !== undefined && (account === undefined || typeof account.addresses !== 'object' || account.addresses === null)) {
     fail(`${accountFile} holds no account with the documents' addresses: write one with touch-nothing-set.ts --describe-account`);
   }
   const document = recipe.open(JSON.parse(readFileSync(documentPath, 'utf8')));
@@ -267,7 +272,11 @@ async function syncTheDocument(documentFile: string): Promise<void> {
     keep: keepSet,
   };
 
-  if (recordPath !== undefined) console.log(`through the adoption record ${recordPath}`);
+  if (recordPath !== undefined) {
+    console.log(`through the adoption record ${recordPath}, the account ${account === undefined ? 'the record\'s' : 'from the file given'}`);
+  }
+  // Narrowed for the unit record's keeper, which the refusal above gives an account file whenever no record is named.
+  if (adoptedKeeper === undefined && account === undefined) fail('--document needs --account <lab file> without --adopted');
 
   const outcome = await syncDocument({
     document,
@@ -281,14 +290,14 @@ async function syncTheDocument(documentFile: string): Promise<void> {
         // needs no record and is handed none; a commit without one was refused above, and the session refuses
         // an empty record besides.
         permittedUnit: record === undefined ? new Uint8Array(0) : unitIdentityFromText(record),
-        addresses: account.addresses,
+        addresses: account!.addresses,
         folder: makeFolder,
         keep: keepSet,
       },
     },
     sources: {
       builtAt: localTimestamp(new Date()),
-      account,
+      ...(account === undefined ? {} : { account }),
       ...(archivePath === undefined ? {} : { archive: archiveAt(archivePath) }),
     },
     commit,
