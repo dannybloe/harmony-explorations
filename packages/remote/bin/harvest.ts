@@ -59,7 +59,7 @@ import {
   compileRecord, devicesOnRecord as recordDevices, searchDevice, type CompileResult,
 } from '../src/record.ts';
 import {
-  HarvestRefusal, PROTECTED_RECORDS, addDeviceOperation, addRefusal, deviceName, operationBag,
+  HarvestRefusal, PROTECTED_RECORDS, addDeviceOperation, addRefusal, deleteDevicesPayload, deviceName, operationBag,
   readZip, splitBatch, type HarvestDevice,
 } from '../src/harvest.ts';
 import { commandLine } from '@freeharmony-sdk/lab/cli';
@@ -218,8 +218,7 @@ if (!commit) {
 /** Remove the devices a batch added, and stop the run if the record does not read back empty. */
 async function clear(ids: number[]): Promise<void> {
   if (ids.length > 0) {
-    expectOk('DeleteDevices', await session.call('DeleteDevices', DELETION_MANAGER,
-      { accountId: { Value: record }, deviceIds: ids.map((Value) => ({ Value })) }));
+    expectOk('DeleteDevices', await session.call('DeleteDevices', DELETION_MANAGER, deleteDevicesPayload(record, ids)));
   }
   const left = await devicesOnRecord();
   if (left.length > 0) throw new HarvestRefusal(`record ${record} still holds ${left.length} devices; stopping`);

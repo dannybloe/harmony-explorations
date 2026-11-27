@@ -57,6 +57,9 @@ export const DOORS: ReadonlyMap<string, string> = new Map([
   // the device's own map, and the service takes it only as that whole map, `build-setup.ts --stage
   // favourites`. One door for the operation, whatever map it carries, since the operation is the write.
   ['savebuttonmaps', 'MYHARMONY_ALLOW_BUTTONMAP_WRITE'],
+  // Removing an activity from a record, opened for `build-setup.ts --stage remove`, which makes room on a full
+  // record: a door of its own rather than the device removal's, since it takes off another kind of thing.
+  ['deleteactivities', 'MYHARMONY_ALLOW_ACTIVITY_DELETE'],
 ]);
 
 /** A call this client will not send, with the reason, raised before any request exists. */

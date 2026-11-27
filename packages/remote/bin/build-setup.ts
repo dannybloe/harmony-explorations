@@ -12,6 +12,12 @@
  * node packages/remote/bin/build-setup.ts --setup packages/remote/setups/h650-test.json \
  *     --record 16326458 --model 72 --label h650-steps --stage steps \
  *     --activity 'TV kijken' --start 'pause:3,KPN:7' --end 'KPN:3' [--commit]
+ *
+ * node packages/remote/bin/build-setup.ts --record 16321262 --model 104 --label h350-stepped --stage remove \
+ *     --device Knoll --activity 'TV kijken' [--commit]
+ *
+ * node packages/remote/bin/build-setup.ts --record 16326458 --model 72 --label h650-power-order --stage resave \
+ *     --activity 'Film kijken' [--commit]
  * ```
  *
  * **One stage per run**, so each kind of write is looked at before the next is sent:
@@ -43,6 +49,19 @@
  * * `compile` compiles the record once (`MYHARMONY_ALLOW_COMPILE=1`) and files the result. With
  *   `--poll <download address>` it starts nothing and polls a compile an earlier run started and gave up
  *   waiting for, which is a read.
+ * * `remove` takes the devices named by `--device` and the activities named by `--activity` off the record,
+ *   each repeatable, to make room on a full one: the activities first in one `DeleteActivities`
+ *   (`MYHARMONY_ALLOW_ACTIVITY_DELETE=1`), then the devices in one `DeleteDevices`, the call the harvest
+ *   removes with (`MYHARMONY_ALLOW_DELETE=1`). `removalPlan` in `src/setup.ts` refuses a name the record does
+ *   not hold and a device an activity staying on the record names; then it reads the record back and refuses
+ *   unless exactly the named things are gone. The dry run files both bodies in the lab as `remove-payload.json`.
+ * * `resave` saves the activity named by `--activity` again exactly as the record lists it, which is what
+ *   MyHarmony's screen for adding steps sends when it is saved with nothing changed: `resavePayload` in
+ *   `src/setup.ts`, in one `SaveActivities` (`MYHARMONY_ALLOW_ACTIVITY_WRITE=1`). Then it reads the activity
+ *   back and prints every field that differs from the read before, `activityDifferences`, filed in the lab as
+ *   `resave-differences.json`. The dry run files the body as `resave-payload.json`.
+ *
+ * `remove` and `resave` act on what the record holds and read no setup, so they take no `--setup`.
  *
  * **Without `--commit` a stage writes nothing**: it signs in, reads the record and says what it would
  * send. Every reply is filed in the lab under `work/setups/<label>/replies/`, numbered on from the last.
@@ -50,8 +69,8 @@
  * **The rails.** A protected record is refused, and so is a record for another model or with other than
  * one remote. A setup device name the record holds is reused, never added twice, so a rerun after a stop
  * sends only what is missing. Adding stops at the service's refusal to add, the warning that came before
- * it blocked a serial, and is never retried. Nothing is ever removed and nothing is sent to a remote. The
- * session waits at least ten seconds between any two requests.
+ * it blocked a serial, and is never retried. Nothing is removed but by the remove stage, and nothing is sent
+ * to a remote. The session waits at least ten seconds between any two requests.
  *
  * **The compile's check**, from the `gathering-logitech` skill: the file must hold every device and every
  * activity of the setup, by name, and as many devices as the setup has.
@@ -64,15 +83,18 @@ import {
   activities as configActivities, devices as configDevices, parse, payloadOf, catalogueDevice, readRecipe,
 } from '@freeharmony-sdk/config/node';
 import {
-  ACCOUNT_DIRECTOR, ACCOUNT_MANAGER, BUTTON_MAPPING_MANAGER, DEVICE_MANAGER, MyHarmonySession, SVCS, credentials,
+  ACCOUNT_DIRECTOR, ACCOUNT_MANAGER, BUTTON_MAPPING_MANAGER, DELETION_MANAGER, DEVICE_MANAGER, MyHarmonySession, SVCS,
+  credentials,
 } from '../src/myharmony.ts';
 import {
-  HarvestRefusal, PROTECTED_RECORDS, addDeviceOperation, addRefusal, operationBag, readZip, type HarvestDevice,
+  HarvestRefusal, PROTECTED_RECORDS, addDeviceOperation, addRefusal, deleteDevicesPayload, operationBag, readZip,
+  type HarvestDevice,
 } from '../src/harvest.ts';
 import { compileRecord, devicesOnRecord, expectOk, pollCompile, searchDevice } from '../src/record.ts';
 import {
-  customPayload, favouriteIndexBase, favouritesOnMap, favouritesPayload, favouritesSavedProblems, getButtonMapsRequest,
-  keepOnPayload, parseSteps, saveActivityPayload, stepsPayload, stepsSavedProblems, type Setup,
+  activityDifferences, customPayload, deleteActivitiesPayload, favouriteIndexBase, favouritesOnMap, favouritesPayload,
+  favouritesSavedProblems, getButtonMapsRequest, keepOnPayload, parseSteps, removalPlan, removalProblems, resavePayload,
+  saveActivityPayload, stepsPayload, stepsSavedProblems, type Setup,
 } from '../src/setup.ts';
 import { commandLine } from '@freeharmony-sdk/lab/cli';
 
@@ -82,8 +104,12 @@ const cli = commandLine({
     '         --stage devices|activities|options|favourites|steps|compile [--account 1] [--poll <download address>] [--commit]',
     '         with --stage steps: --activity <name> [--start <steps>] [--end <steps>], steps as pause:3,KPN:7',
     '         with --stage steps or compile on a protected record: --protected-record <the same record>',
+    '       node packages/remote/bin/build-setup.ts --record <record> --model <model> --label <label> --stage remove',
+    '         [--device <name>]... [--activity <name>]... [--account 1] [--commit]',
+    '       node packages/remote/bin/build-setup.ts --record <record> --model <model> --label <label> --stage resave',
+    '         --activity <name> [--account 1] [--commit]',
   ].join('\n'),
-  values: ['account', 'poll', 'setup', 'record', 'model', 'label', 'stage', 'activity', 'start', 'end', 'protected-record'],
+  values: ['account', 'poll', 'setup', 'record', 'model', 'label', 'stage', 'activity', 'start', 'end', 'protected-record', 'device'],
   flags: ['commit'],
 });
 
@@ -99,18 +125,32 @@ const record = Number(required('record'));
 const model = required('model');
 const label = required('label');
 const stage = required('stage');
-const setup = JSON.parse(readFileSync(required('setup'), 'utf8')) as Setup;
+const STAGES = ['devices', 'activities', 'options', 'favourites', 'steps', 'compile', 'remove', 'resave'];
+if (!STAGES.includes(stage)) throw new HarvestRefusal(`--stage ${stage} is not a stage`);
+
+// The remove and resave stages act on what the record holds and read no setup, so they are given an empty one,
+// which neither reads, and refuse a `--setup` rather than seem to follow it.
+const recordOnly = stage === 'remove' || stage === 'resave';
+if (recordOnly && cli.value('setup') !== undefined) throw new HarvestRefusal(`--stage ${stage} reads no setup`);
+
+const NO_SETUP: Setup = {
+  model: { name: '' },
+  devices: [],
+  activities: [],
+};
+
+const setup: Setup = recordOnly ? NO_SETUP : JSON.parse(readFileSync(required('setup'), 'utf8')) as Setup;
 // The recipe's shape checked before anything is sent: a favourite channel written as a number, which would
 // lose a leading zero, or naming no device of the setup, is refused here rather than on the account.
-readRecipe(setup);
-if (!['devices', 'activities', 'options', 'favourites', 'steps', 'compile'].includes(stage)) throw new HarvestRefusal(`--stage ${stage} is not a stage`);
+if (!recordOnly) readRecipe(setup);
 if (LAB === undefined) throw new HarvestRefusal('no lab: a setup files everything there');
 if (IR_ARCHIVE === undefined) throw new HarvestRefusal('no archive checkout: devices are named out of it');
 if (!/^[\w.-]+$/.test(label)) throw new HarvestRefusal(`--label ${label} is not a plain folder name`);
 // A protected record is refused, but for the two stages that take nothing off a record: the steps stage, which
 // changes the steps of one activity it already holds, and the compile. Even those run on one only where the record
 // is named a second time, so a protected record is never reached by a wrong number after `--record`. The stages that
-// add or replace devices, activities, options and favourites stay refused whatever is named.
+// add or replace devices, activities, options and favourites, remove them or save an activity again stay refused
+// whatever is named.
 if (PROTECTED_RECORDS.has(record)) {
   const named = cli.value('protected-record');
   const sparing = stage === 'steps' || stage === 'compile';
@@ -445,4 +485,113 @@ if (stage === 'compile') {
   };
   writeFileSync(join(dir, 'compile-check.json'), `${JSON.stringify(report, null, 1)}\n`);
   console.log(JSON.stringify(report));
+}
+
+/** A request body as printed: the record, the one identity a body carries, masked; the lab's copy keeps it. */
+function masked(payload: Record<string, unknown>): string {
+  return JSON.stringify(payload, (key, value: unknown) => (
+    key === 'accountId' || key === 'AccountId' ? { ...(value as object), Value: '<record>' } : value), 1);
+}
+
+/** The record's activities as `ActivityList` returns them. */
+async function activitiesOnRecord(): Promise<Record<string, unknown>[]> {
+
+  const listed = await session.callAt(
+    'ActivityList',
+    `${ACCOUNT_DIRECTOR}Account/${record}/ActivityList`,
+    'GET',
+  );
+
+  if (listed.status !== 200) throw new HarvestRefusal(`ActivityList answered status ${listed.status}; stopping`);
+
+  return (listed.json as { Activities?: Record<string, unknown>[] } | undefined)?.Activities ?? [];
+}
+
+if (stage === 'remove') {
+
+  const before = await activitiesOnRecord();
+  const plan = removalPlan(
+    held,
+    before,
+    cli.values('device'),
+    cli.values('activity'),
+  );
+
+  const payloads = {
+    DeleteActivities: plan.activities.length === 0 ? null : deleteActivitiesPayload(record, plan.activities),
+    DeleteDevices: plan.devices.length === 0 ? null : deleteDevicesPayload(record, plan.devices.map((one) => one.id)),
+  };
+
+  writeFileSync(join(dir, 'remove-payload.json'), `${JSON.stringify(payloads, null, 1)}\n`);
+  console.log(`record ${record} holds ${before.length} activities and ${held.size} devices`);
+  for (const activity of plan.activities) console.log(`  ${commit ? 'removing' : 'would remove'} activity ${String(activity['Name'])}`);
+  for (const device of plan.devices) console.log(`  ${commit ? 'removing' : 'would remove'} device ${device.name}, ${device.id}`);
+
+  for (const [operation, payload] of Object.entries(payloads)) {
+    if (payload !== null) console.log(`${operation}, the request body:\n${masked(payload)}`);
+  }
+
+  if (!commit) {
+    const calls = Object.values(payloads).filter((one) => one !== null).length;
+    console.log(`dry run: ${calls} requests would be sent, filed as remove-payload.json; nothing was written`);
+    process.exit(0);
+  }
+
+  // Both operations return nothing, so an empty body is a success; the read back below is the check. The
+  // activities go first, so no activity is ever left naming a device that is gone.
+  if (payloads.DeleteActivities !== null) {
+    const removed = await session.call('DeleteActivities', DELETION_MANAGER, payloads.DeleteActivities);
+    if (removed.status !== 200) throw new HarvestRefusal(`DeleteActivities answered status ${removed.status}; stopping`);
+  }
+
+  if (payloads.DeleteDevices !== null) {
+    const removed = await session.call('DeleteDevices', DELETION_MANAGER, payloads.DeleteDevices);
+    if (removed.status !== 200) throw new HarvestRefusal(`DeleteDevices answered status ${removed.status}; stopping`);
+  }
+
+  const problems = removalProblems(
+    plan,
+    { deviceIds: [...held.values()], activities: before },
+    { deviceIds: [...(await deviceIds()).values()], activities: await activitiesOnRecord() },
+  );
+
+  if (problems.length > 0) throw new HarvestRefusal(`after removing: ${problems.join('; ')}`);
+  console.log(`record ${record} holds everything it held but the ${plan.activities.length} activities and ${plan.devices.length} devices named`);
+}
+
+if (stage === 'resave') {
+
+  const name = required('activity');
+  const existing = await activitiesOnRecord();
+  const named = existing.filter((one) => one['Name'] === name);
+  if (named.length !== 1) throw new HarvestRefusal(`record ${record} holds ${named.length} activities called ${name}`);
+
+  const before = named[0]!;
+  const payload = resavePayload(before, record);
+
+  writeFileSync(join(dir, 'resave-payload.json'), `${JSON.stringify(payload, null, 1)}\n`);
+  console.log(`${name}, saved again as listed; the request body:`);
+  console.log(masked(payload));
+
+  if (!commit) {
+    console.log('dry run: one SaveActivities would be sent, filed as resave-payload.json; nothing was written');
+    process.exit(0);
+  }
+
+  expectOk('SaveActivities', await session.call('SaveActivities', ACCOUNT_DIRECTOR, payload));
+
+  const now = await activitiesOnRecord();
+  if (now.length !== existing.length) {
+    throw new HarvestRefusal(`the record held ${existing.length} activities and holds ${now.length} after saving`);
+  }
+
+  const idOf = (activity: Record<string, unknown>) => (activity['Id'] as { Value?: number } | null)?.Value;
+  const after = now.find((one) => idOf(one) === idOf(before));
+  if (after === undefined) throw new HarvestRefusal(`${name} is not on the record after saving`);
+
+  // A report and not a refusal: whether the service changes an activity it is given back unchanged is the question.
+  const differences = activityDifferences(before, after);
+  writeFileSync(join(dir, 'resave-differences.json'), `${JSON.stringify(differences, null, 1)}\n`);
+  console.log(differences.length === 0 ? `${name} reads back exactly as before` : `${name} reads back with ${differences.length} differences:`);
+  for (const line of differences) console.log(`  ${line}`);
 }

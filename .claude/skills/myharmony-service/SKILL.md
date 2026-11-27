@@ -195,6 +195,14 @@ this list is how to use it and what to watch for.
   first sent on 8 October 2026 by `packages/remote/bin/build-setup.ts`, four activities, each
   accepted and listed back. `packages/remote/src/setup.ts` holds the payload and what each field
   means; the service fills in the ids, the power order, the start screen and the group itself.
+  `build-setup.ts --stage resave` saves one activity again exactly as `ActivityList` returned it, what
+  MyHarmony's screen for adding steps sends when it is saved with nothing changed, behind the same door,
+  and prints every field the read back differs in.
+* **`DeletionManager/DeleteActivities`** takes activities off a record: the account and a list of the
+  activities' ids as listed, read off MyHarmony's dashboard, which removes one this way. Behind its own
+  door, `MYHARMONY_ALLOW_ACTIVITY_DELETE`, apart from `MYHARMONY_ALLOW_DELETE`, which opens
+  `DeleteDevices` on the same manager. `build-setup.ts --stage remove` sends both, the activities first,
+  to make room on a full record, and refuses to leave an activity naming a device it takes off.
 * **A compile can hang at `Compiling`**, and on 8 October 2026 one polled for about fifty answers
   ended in `ErrorCode` 3, "Internal Error", source `DeEncrypt`: the compile was dropped, not
   refused. MyHarmony's own sync then compiled the same record and wrote it to the remote. So the

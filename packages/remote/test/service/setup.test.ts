@@ -1,7 +1,8 @@
 /**
  * The setup builder's offline half: the `SaveActivities` payload, its door,
- * and the starting setup's own data checked against the catalogue it names. Nothing here touches the
- * network.
+ * and the starting setup's own data checked against the catalogue it names; the removal of devices and
+ * activities from a record and the save of an activity unchanged, their payloads, refusals and read back
+ * verdicts. Nothing here touches the network.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,9 +11,11 @@ import { join } from 'node:path';
 import { IR_ARCHIVE_SAMPLE } from '@freeharmony-sdk/lab';
 
 import { ServiceRefusal, assertCallAllowed } from '../../src/myharmony.ts';
+import { deleteDevicesPayload } from '../../src/harvest.ts';
 import {
-  activityRoles, customPayload, keepOnPayload, parseSteps, saveActivityPayload, stepsPayload, stepsSavedProblems,
-  type Setup,
+  activityDifferences, activityRoles, customPayload, deleteActivitiesPayload, keepOnPayload, parseSteps,
+  removalPlan, removalProblems, resaveNumberingProblems, resavePayload, saveActivityPayload, stepsPayload,
+  stepsSavedProblems, type Setup,
 } from '../../src/setup.ts';
 
 const START = JSON.parse(readFileSync(new URL('../../setups/h650-start.json', import.meta.url), 'utf8')) as Setup;
@@ -237,4 +240,195 @@ test('the read back of a save of steps passes when it holds what was sent, ids a
 
   const reordered = { ...after, Roles: listedActivity()['Roles'] };
   assert.match(stepsSavedProblems(sent, reordered).join(), /power orders/);
+});
+
+// ---------------------------------------------------------------------------------------------------
+// Taking devices and activities off a record
+// ---------------------------------------------------------------------------------------------------
+
+/** The Harmony 350's record as a dry run read it: eight devices, and one activity using three of them. */
+const RECORD_DEVICES = new Map([
+  ['LG TV', 1000],
+  ['Plasma', 1001],
+  ['Denon', 1002],
+  ['KPN', 1003],
+  ['Kodi', 1004],
+  ['Switch', 1005],
+  ['Sony HT', 1006],
+  ['Knoll', 1007],
+]);
+
+test('removing an activity needs its own door, which opens no other write and which no other door opens', () => {
+
+  const others = {
+    MYHARMONY_ALLOW_COMPILE: '1',
+    MYHARMONY_ALLOW_DEVICE_WRITE: '1',
+    MYHARMONY_ALLOW_DELETE: '1',
+    MYHARMONY_ALLOW_ACTIVITY_WRITE: '1',
+    MYHARMONY_ALLOW_FEATURE_WRITE: '1',
+    MYHARMONY_ALLOW_BUTTONMAP_WRITE: '1',
+  };
+  const door = { MYHARMONY_ALLOW_ACTIVITY_DELETE: '1' };
+
+  assert.throws(() => assertCallAllowed('DeleteActivities', others), ServiceRefusal);
+  assert.doesNotThrow(() => assertCallAllowed('DeleteActivities', door));
+  assert.throws(() => assertCallAllowed('DeleteDevices', door), ServiceRefusal);
+  assert.throws(() => assertCallAllowed('SaveActivities', door), ServiceRefusal);
+});
+
+test('the removal bodies: the activity ids as listed, the devices in the form the harvest sends', () => {
+
+  const listed = { ...listedActivity(), Id: { IsPersisted: false, Value: 53989706 } };
+  const activities = deleteActivitiesPayload(16321262, [listed]);
+
+  assert.deepEqual(activities, {
+    accountId: { IsPersisted: true, Value: 16321262 },
+    activityIds: [{ IsPersisted: false, Value: 53989706 }],
+  });
+  assert.throws(() => deleteActivitiesPayload(16321262, [{ ...listed, Id: null }]), /TV kijken has no id to remove/);
+
+  assert.deepEqual(deleteDevicesPayload(16321262, [1007, 1006]), {
+    accountId: { Value: 16321262 },
+    deviceIds: [{ Value: 1007 }, { Value: 1006 }],
+  });
+});
+
+test('a removal plan takes the named activities and devices, and refuses what would leave an activity naming a device gone', () => {
+
+  const tv = listedActivity();
+  const plan = removalPlan(
+    RECORD_DEVICES,
+    [tv],
+    ['Knoll', 'LG TV'],
+    ['TV kijken'],
+  );
+
+  assert.deepEqual(plan.activities, [tv]);
+  assert.deepEqual(plan.devices, [{ name: 'Knoll', id: 1007 }, { name: 'LG TV', id: 1000 }]);
+
+  // A device no activity names may go while the activity stays.
+  assert.deepEqual(removalPlan(RECORD_DEVICES, [tv], ['Knoll'], []).devices, [{ name: 'Knoll', id: 1007 }]);
+
+  assert.throws(() => removalPlan(RECORD_DEVICES, [tv], [], []), /nothing named/);
+  assert.throws(() => removalPlan(RECORD_DEVICES, [tv], ['Philips TV'], []), /no device called Philips TV/);
+  assert.throws(() => removalPlan(RECORD_DEVICES, [tv], [], ['Film kijken']), /holds 0 activities called Film kijken/);
+  assert.throws(() => removalPlan(RECORD_DEVICES, [tv, tv], [], ['TV kijken']), /holds 2 activities called TV kijken/);
+  assert.throws(() => removalPlan(RECORD_DEVICES, [tv], ['Knoll', 'Knoll'], []), /named twice: Knoll/);
+  assert.throws(() => removalPlan(RECORD_DEVICES, [tv], ['LG TV'], []), /TV kijken stays and names LG TV/);
+
+  // A device an activity names only in a step is named all the same.
+  const stepping = {
+    ...tv,
+    EnterActions: [{ __type: 'CommandActivityAction:#x', ActionOrder: 4, DeviceId: { Value: 1004 } }],
+  };
+  assert.throws(() => removalPlan(RECORD_DEVICES, [stepping], ['Kodi'], []), /stays and names Kodi/);
+
+  // Every device going while an activity stays, even one that names none of them.
+  const empty = { ...tv, Roles: [] };
+  const all = [...RECORD_DEVICES.keys()];
+  assert.throws(() => removalPlan(RECORD_DEVICES, [empty], all, []), /every device would go while 1 activities stay/);
+});
+
+test('the read back of a removal passes when exactly the named things are gone, and names what is not', () => {
+
+  const tv = listedActivity();
+  const film = { ...listedActivity(), Id: { IsPersisted: true, Value: 53989707 }, Name: 'Film kijken' };
+  const plan = removalPlan(
+    RECORD_DEVICES,
+    [tv, film],
+    ['Knoll'],
+    ['TV kijken'],
+  );
+
+  const before = { deviceIds: [...RECORD_DEVICES.values()], activities: [tv, film] };
+  const left = [...RECORD_DEVICES.values()].filter((one) => one !== 1007);
+
+  assert.deepEqual(removalProblems(plan, before, { deviceIds: [...left].reverse(), activities: [film] }), []);
+
+  const stillThere = removalProblems(plan, before, { deviceIds: [...RECORD_DEVICES.values()], activities: [film] });
+  assert.equal(stillThere.length, 1);
+  assert.match(stillThere[0]!, /^the record holds devices .*1007, not/);
+
+  const tooMuch = removalProblems(plan, before, { deviceIds: left, activities: [] });
+  assert.deepEqual(tooMuch, ['the record holds activities , not 53989707']);
+});
+
+// ---------------------------------------------------------------------------------------------------
+// An activity saved again with nothing changed
+// ---------------------------------------------------------------------------------------------------
+
+test('saving an activity again sends it exactly as listed, member for member and in order', () => {
+
+  const listed = listedActivity();
+  const payload = resavePayload(listed, 16326458) as { accountId: unknown; activities: Record<string, unknown>[] };
+
+  assert.deepEqual(payload.accountId, { IsPersisted: true, Value: 16326458 });
+  assert.equal(payload.activities.length, 1);
+  assert.equal(JSON.stringify(payload.activities[0]), JSON.stringify(listed));
+
+  // An activity whose steps the steps stage added is numbered as the grids number it, so it may be saved again.
+  const stepped = stepsPayload(
+    listed,
+    16326458,
+    { start: parseSteps('pause:3,KPN:7'), end: parseSteps('KPN:3') },
+    STEP_IDS,
+  ) as { activities: Record<string, unknown>[] };
+  assert.deepEqual(resaveNumberingProblems(stepped.activities[0]!), []);
+
+  assert.throws(() => resavePayload({ ...listed, Id: null }, 16326458), /no id to save again/);
+});
+
+test('saving an activity again is refused where the screen\'s grids would number it otherwise than it is listed', () => {
+
+  type Role = { PowerOnOrder: number | null };
+
+  /** The listed activity with one role's power on order changed. */
+  const withPowerOn = (role: number, order: number) => {
+    const activity = structuredClone(listedActivity());
+    (activity['Roles'] as Role[])[role]!.PowerOnOrder = order;
+    return activity;
+  };
+
+  // The television's two roles disagree, and the screen writes one order onto both.
+  const split = withPowerOn(1, 2);
+  assert.match(resaveNumberingProblems(split).join(), /device 1000's roles hold PowerOnOrder 1 and 2/);
+  assert.throws(() => resavePayload(split, 16326458), /would not save this activity as listed/);
+
+  // A gap in the power on orders.
+  assert.deepEqual(resaveNumberingProblems(withPowerOn(2, 4)), ['the power on orders hold 1, 2, 4, not 1, 2, 3']);
+
+  // An end step, and the power off orders not after it.
+  const end = {
+    ...listedActivity(),
+    LeaveActions: [{ __type: 'DelayActivityAction:#x', ActionOrder: 1, Duration: 2 }],
+  };
+  assert.deepEqual(resaveNumberingProblems(end), ['the power off orders hold 1, 2, 3, not 2, 3, 4']);
+
+  // A start step numbered among the power on steps.
+  const start = {
+    ...listedActivity(),
+    EnterActions: [{ __type: 'DelayActivityAction:#x', ActionOrder: 2, Duration: 2 }],
+  };
+  assert.deepEqual(resaveNumberingProblems(start), ['the start steps hold 2, not 4']);
+});
+
+test('two reads of an activity differ field by field, a role matched by its kind and device whatever the listing order', () => {
+
+  const before = listedActivity();
+
+  const reversed = { ...before, Roles: [...(before['Roles'] as unknown[])].reverse() };
+  assert.deepEqual(activityDifferences(before, reversed), []);
+  assert.deepEqual(activityDifferences(before, structuredClone(before)), []);
+
+  const roles = structuredClone(before['Roles']) as { PowerOnOrder: number }[];
+  roles[2]!.PowerOnOrder = 1;
+  const after = { ...before, DateModified: '/Date(2)/', Roles: roles };
+
+  assert.deepEqual(activityDifferences(before, after), [
+    'DateModified: absent -> "/Date(2)/"',
+    'Roles, ChannelChangingActivityRole of device 1003, PowerOnOrder: 3 -> 1',
+  ]);
+
+  const fewer = { ...before, Roles: (before['Roles'] as unknown[]).slice(0, 3) };
+  assert.deepEqual(activityDifferences(before, fewer), ['Roles, VolumeActivityRole of device 1002: present -> absent']);
 });

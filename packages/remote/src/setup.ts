@@ -556,3 +556,308 @@ export function favouritesSavedProblems(before: Record<string, unknown>, after: 
   }
   return problems;
 }
+
+// ---------------------------------------------------------------------------------------------------
+// Devices and activities taken off a record
+// ---------------------------------------------------------------------------------------------------
+//
+// **How MyHarmony removes an activity**, read in its decompiled client in the lab, `work/myharmony/src/`: the
+// dashboard's activity panel removes the selected one through the activity store
+// (`ActivityControlViewModel.HandleDeleteActivityRequest`, `ActivityStore.DeleteActivity`), which sends
+// `DeleteActivities` on the deletion manager, the manager `DeleteDevices` is on (`deleteDevicesPayload` in
+// `harvest.ts`), with two arguments: the account,
+// and a list of activity ids holding the selected activity's own id as the client read it. The client also sends
+// a longer list through the same call, `ActivityStore.DeleteActivities`. The operation returns nothing. The generated
+// proxy names both arguments and both ids' members, `IsPersisted` and `Value`, and no contract marker, since each
+// argument is exactly its declared type.
+
+/** An activity as `ActivityList` returns it, the members a removal reads. */
+interface ListedActivity {
+  readonly Id?: { readonly IsPersisted?: boolean; readonly Value?: number } | null;
+  readonly Name?: string;
+  readonly Roles?: readonly { readonly DeviceId?: { readonly Value?: number } | null }[] | null;
+  readonly EnterActions?: readonly { readonly DeviceId?: { readonly Value?: number } | null }[] | null;
+  readonly LeaveActions?: readonly { readonly DeviceId?: { readonly Value?: number } | null }[] | null;
+}
+
+/** The devices an activity names, in its roles and in its steps, by the account's own device id. */
+export function devicesOfActivity(activity: Record<string, unknown>): Set<number> {
+
+  const listed = activity as ListedActivity;
+  const named = [
+    ...(listed.Roles ?? []),
+    ...(listed.EnterActions ?? []),
+    ...(listed.LeaveActions ?? []),
+  ];
+
+  const ids = named
+    .map((one) => one.DeviceId?.Value)
+    .filter((value): value is number => typeof value === 'number');
+
+  return new Set(ids);
+}
+
+/**
+ * The `DeleteActivities` argument: the record as the account, and each activity's id as `ActivityList` returned
+ * it, which is what the client passes, its persisted flag included.
+ */
+export function deleteActivitiesPayload(
+  record: number,
+  activities: readonly Record<string, unknown>[],
+): Record<string, unknown> {
+
+  const activityIds = activities.map((activity) => {
+
+    const listed = (activity as ListedActivity).Id;
+    if (typeof listed?.Value !== 'number') throw new Error(`${String(activity['Name'])} has no id to remove`);
+
+    return {
+      IsPersisted: listed.IsPersisted ?? false,
+      Value: listed.Value,
+    };
+  });
+
+  return {
+    accountId: id(record),
+    activityIds,
+  };
+
+}
+
+/** What a removal takes off a record: the activities as listed, then the devices by name and id. */
+export interface RemovalPlan {
+  readonly activities: readonly Record<string, unknown>[];
+  readonly devices: readonly { readonly name: string; readonly id: number }[];
+}
+
+/**
+ * Which activities and devices `--stage remove` takes off a record, or a refusal before anything is sent. Refused:
+ * nothing named; a name the record does not hold, or holds twice; and taking off a device that an activity
+ * staying on the record names, in a role or a step, or every device of a record that keeps an activity, since
+ * either would leave an activity naming what is gone. The activities go first for that reason.
+ */
+export function removalPlan(
+  deviceIds: ReadonlyMap<string, number>,
+  activities: readonly Record<string, unknown>[],
+  deviceNames: readonly string[],
+  activityNames: readonly string[],
+): RemovalPlan {
+
+  if (deviceNames.length + activityNames.length === 0) throw new Error('nothing named to remove');
+
+  const twice = [...deviceNames, ...activityNames].filter((name, k, all) => all.indexOf(name) !== k);
+  if (twice.length > 0) throw new Error(`named twice: ${twice.join(', ')}`);
+
+  const going = activityNames.map((name) => {
+    const named = activities.filter((one) => one['Name'] === name);
+    if (named.length !== 1) throw new Error(`the record holds ${named.length} activities called ${name}, not 1`);
+    return named[0]!;
+  });
+
+  const devices = deviceNames.map((name) => {
+    const device = deviceIds.get(name);
+    if (device === undefined) throw new Error(`the record holds no device called ${name}`);
+    return { name, id: device };
+  });
+
+  const staying = activities.filter((one) => !going.includes(one));
+
+  if (staying.length > 0 && devices.length === deviceIds.size) {
+    throw new Error(`every device would go while ${staying.length} activities stay`);
+  }
+
+  for (const activity of staying) {
+    const uses = devicesOfActivity(activity);
+    const named = devices.filter((device) => uses.has(device.id));
+    if (named.length > 0) {
+      throw new Error(`${String(activity['Name'])} stays and names ${named.map((device) => device.name).join(', ')}; name it too`);
+    }
+  }
+
+  return { activities: going, devices };
+
+}
+
+/**
+ * The read back's verdict on a removal: exactly the planned activities and devices are gone, by id, and
+ * everything else the record held is still there. Returns what is wrong, or an empty list.
+ */
+export function removalProblems(
+  plan: RemovalPlan,
+  before: { readonly deviceIds: readonly number[]; readonly activities: readonly Record<string, unknown>[] },
+  after: { readonly deviceIds: readonly number[]; readonly activities: readonly Record<string, unknown>[] },
+): string[] {
+
+  const activityId = (activity: Record<string, unknown>) => (activity as ListedActivity).Id?.Value;
+  const problems: string[] = [];
+
+  const goneDevices = new Set(plan.devices.map((device) => device.id));
+  const wantDevices = before.deviceIds.filter((one) => !goneDevices.has(one)).sort((a, b) => a - b);
+  const gotDevices = [...after.deviceIds].sort((a, b) => a - b);
+  if (JSON.stringify(gotDevices) !== JSON.stringify(wantDevices)) {
+    problems.push(`the record holds devices ${gotDevices.join(', ')}, not ${wantDevices.join(', ')}`);
+  }
+
+  const goneActivities = new Set(plan.activities.map(activityId));
+  const wantActivities = before.activities
+    .map(activityId)
+    .filter((one) => !goneActivities.has(one))
+    .sort((a, b) => Number(a) - Number(b));
+  const gotActivities = after.activities
+    .map(activityId)
+    .sort((a, b) => Number(a) - Number(b));
+  if (JSON.stringify(gotActivities) !== JSON.stringify(wantActivities)) {
+    problems.push(`the record holds activities ${gotActivities.join(', ')}, not ${wantActivities.join(', ')}`);
+  }
+
+  return problems;
+
+}
+
+// ---------------------------------------------------------------------------------------------------
+// An activity saved again with nothing changed
+// ---------------------------------------------------------------------------------------------------
+//
+// **What MyHarmony sends when an activity's screen is opened and saved with nothing changed**, read in its
+// decompiled client in the lab, `work/myharmony/src/`. The screen is the one for adding steps,
+// `AddStepsToActivityViewModel`, the one activity screen whose save sends the activity it was given rather than one
+// rebuilt: the settings wizard's save (`ActivitySettingsConfirmationViewModel`, `ActivityStore.SaveActivityAndFeatures`)
+// first recomputes the activity's roles, actions, state and picture from the wizard's choices. Its Save
+// (`HandleSaveButtonClick`) commits the grids, writes each device's place in the power on grid and in the power off
+// grid back onto **every** role of that device (`UpdateActivityPowerOnOffOrder`), and sends the activity in a list of
+// its own with `UserAccountDirector/SaveActivities`, then reads the list again. On a remote that is not a hub the
+// steps themselves are left in the activity as they were. The grids are built from the stored orders, a device's
+// first role deciding, and number their rows from a seed (the comment on steps above), so with nothing changed the
+// save is the activity exactly as the service listed it whenever its stored numbering is already the grids'. Where
+// it is not, whether the grids renumber a row they did not move is not read, so such an activity is refused rather
+// than sent in either form.
+
+/**
+ * What would make the screen's save differ from the activity as listed, or an empty list: a device whose roles
+ * disagree on a power order, power on orders that are not 1 up to the number of devices powered on, power off
+ * orders that are not the number of end steps plus 1 upward, and start or end steps not numbered after them.
+ */
+export function resaveNumberingProblems(existing: Record<string, unknown>): string[] {
+
+  const roles = (existing['Roles'] ?? []) as ListedRole[];
+  const problems: string[] = [];
+
+  for (const field of ['PowerOnOrder', 'PowerOffOrder'] as const) {
+    const byDevice = new Map<number, Set<number | null>>();
+    for (const role of roles) {
+      const device = role.DeviceId?.Value;
+      if (typeof device !== 'number') continue;
+      if (!byDevice.has(device)) byDevice.set(device, new Set());
+      byDevice.get(device)!.add(role[field] ?? null);
+    }
+    for (const [device, orders] of byDevice) {
+      if (orders.size > 1) problems.push(`device ${device}'s roles hold ${field} ${[...orders].join(' and ')}`);
+    }
+  }
+
+  const enter = (existing['EnterActions'] ?? []) as { ActionOrder?: number }[];
+  const leave = (existing['LeaveActions'] ?? []) as { ActionOrder?: number }[];
+
+  /** The orders a list holds, sorted, against the run from `first` the grid would give it. */
+  const run = (what: string, orders: readonly (number | null | undefined)[], first: number) => {
+
+    const got = [...orders].sort((a, b) => Number(a) - Number(b));
+    const want = got.map((_, k) => first + k);
+
+    if (JSON.stringify(got) !== JSON.stringify(want)) problems.push(`${what} hold ${got.join(', ')}, not ${want.join(', ')}`);
+  };
+
+  const firstOrders = (field: 'PowerOnOrder' | 'PowerOffOrder') => {
+    const first = new Map<number, number | null | undefined>();
+    for (const role of roles) {
+      const device = role.DeviceId?.Value;
+      if (typeof device === 'number' && !first.has(device) && typeof role[field] === 'number') first.set(device, role[field]);
+    }
+    return [...first.values()];
+  };
+
+  // A device's first role with a number decides, as `devicesByOrder` reads it for the steps.
+  const powerOn = firstOrders('PowerOnOrder');
+
+  run('the power on orders', powerOn, 1);
+  run('the power off orders', firstOrders('PowerOffOrder'), leave.length + 1);
+  run('the start steps', enter.map((action) => action.ActionOrder), powerOn.length + 1);
+  run('the end steps', leave.map((action) => action.ActionOrder), 1);
+
+  return problems;
+
+}
+
+/**
+ * The `SaveActivities` argument that saves an activity again exactly as `ActivityList` returned it, the record as
+ * the account: what the screen for adding steps sends when it is saved with nothing changed. Refused for an
+ * activity with no id, which would be saved as a second one, and for one whose numbering the screen's grids would
+ * not leave as it is, `resaveNumberingProblems`.
+ */
+export function resavePayload(existing: Record<string, unknown>, record: number): Record<string, unknown> {
+
+  if (existing['Id'] === null || existing['Id'] === undefined) throw new Error('the activity has no id to save again');
+
+  const problems = resaveNumberingProblems(existing);
+  if (problems.length > 0) throw new Error(`the screen would not save this activity as listed: ${problems.join('; ')}`);
+
+  return {
+    accountId: id(record),
+    activities: [existing],
+  };
+
+}
+
+/** A role's or a step's key for comparing two reads of one activity: its kind, its device and its order. */
+function entryKey(entry: Record<string, unknown>, list: string): string {
+
+  const kind = String(entry['__type'] ?? '').split(':')[0];
+  const device = (entry['DeviceId'] as { Value?: number } | null | undefined)?.Value;
+
+  return list === 'Roles' ? `${kind} of device ${device}` : `${kind} at ${String(entry['ActionOrder'])}`;
+}
+
+/**
+ * Every field that differs between two reads of one activity, one line each, `field: before -> after`. A role is
+ * matched by its kind and device and a step by its kind and order, so a list read back in another order is no
+ * difference, and each of their fields is compared on its own. Returns an empty list when nothing differs.
+ */
+export function activityDifferences(before: Record<string, unknown>, after: Record<string, unknown>): string[] {
+
+  const show = (value: unknown) => JSON.stringify(value) ?? 'absent';
+  const differences: string[] = [];
+  const keys = [...new Set([...Object.keys(before), ...Object.keys(after)])].sort();
+
+  for (const key of keys) {
+
+    const was = before[key];
+    const is = after[key];
+
+    if (['Roles', 'EnterActions', 'LeaveActions'].includes(key) && (Array.isArray(was) || Array.isArray(is))) {
+
+      const index = (list: unknown) => new Map(((list ?? []) as Record<string, unknown>[])
+        .map((entry) => [entryKey(entry, key), entry] as const));
+      const wasEntries = index(was);
+      const isEntries = index(is);
+
+      for (const name of [...new Set([...wasEntries.keys(), ...isEntries.keys()])].sort()) {
+        const one = wasEntries.get(name);
+        const two = isEntries.get(name);
+        if (one === undefined || two === undefined) {
+          differences.push(`${key}, ${name}: ${one === undefined ? 'absent' : 'present'} -> ${two === undefined ? 'absent' : 'present'}`);
+          continue;
+        }
+        for (const field of [...new Set([...Object.keys(one), ...Object.keys(two)])].sort()) {
+          if (show(one[field]) !== show(two[field])) differences.push(`${key}, ${name}, ${field}: ${show(one[field])} -> ${show(two[field])}`);
+        }
+      }
+
+      continue;
+    }
+
+    if (show(was) !== show(is)) differences.push(`${key}: ${show(was)} -> ${show(is)}`);
+  }
+
+  return differences;
+
+}

@@ -106,6 +106,17 @@ export function operationBag(record: number, items: readonly Record<string, unkn
 }
 
 /**
+ * The `DeleteDevices` argument on the deletion manager: the record as the account and the devices by the
+ * account's own ids, with no contract marker, since each argument is exactly its declared type.
+ */
+export function deleteDevicesPayload(record: number, deviceIds: readonly number[]): Record<string, unknown> {
+  return {
+    accountId: { Value: record },
+    deviceIds: deviceIds.map((value) => ({ Value: value })),
+  };
+}
+
+/**
  * The status word of a compile's polling answer. **The finished answer is not JSON**: it is a short XML
  * header stating the status, then a ZIP. So the status is read off the raw bytes, never off a parse,
  * which is the mistake the lab client made first and polled to its limit over.
