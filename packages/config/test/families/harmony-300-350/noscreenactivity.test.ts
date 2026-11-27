@@ -28,12 +28,26 @@
  * * the composer adds 29 lists and 19 records, where Logitech's activity owns 29 lists and the Denon's input 19
  *   records.
  *
- * **A compile with no activity.** Logitech's compile of the Harmony 350's test record once it held the catalogue's
- * Philips 55POS9002 and one Watch TV giving it a display role and no other, putting it on its Satellite input, an
- * input that holds a key: the service listed the activity back before the compile, and the file holds no Watch TV
- * binding, no flag and no input variable for the Philips, so it shows nothing of that input. Why the service left the
- * activity out is not read: the one other activity whose roles were read, the test setup's, has a channel changing
- * device and ends in its map, and this one names none. One compile.
+ * **A compile with no activity, and the same record with one.** Logitech's compile of the Harmony 350's test record
+ * once it held the catalogue's Philips 55POS9002 and one Watch TV giving it a display role and no other, putting it on
+ * its Satellite input: the service listed the activity back before the compile, and the file holds no Watch TV binding,
+ * no flag and no input variable for the Philips. That Watch TV was then taken off and saved again with the Philips in
+ * the display and the channel changing role, on the same input, and the service listed it back so: that compile holds
+ * Watch TV, the flag and the Philips's input. So an activity of this family whose only role is a display is left out of
+ * the compile, and one with a device changing channels is compiled; two compiles of one record, one activity apart.
+ *
+ * **An input of several codes, one held.** The second compile gives the Philips eleven input values, each from any
+ * value to its own. Six send one code each, as every input of the earlier compiles does. Five, Satellite and the four
+ * after it in the catalogue's list, run a list of their own: a call of the send list of Source's one block copy, a
+ * bare `0x7C` of three tenths on the Philips, the 300 ms pause, a call of the send list of DirectionUp's long press
+ * version, nineteen frames in one block with no held block and no lead in, the frames that start inside two seconds,
+ * then DirectionDown's copy as many times as the input is rows down, then OK's copy, each send list waiting a tenth.
+ * Each send list is shared by the five, and OK's is one the configuration already held for the channel digits' copy.
+ * The values are numbered in the catalogue's order. The twelfth input of the catalogue, Netflix, is the one Logitech's
+ * service marks as online, and the compile leaves it out; the archive drops that mark, so a build from it holds twelve.
+ * Composed onto the first compile, whose Philips has its codes and no input, every one of the eleven is Logitech's
+ * word for word, the held record included, as a power step held for a time is built; the composer makes OK a send
+ * list of its own. One compile, one device.
  *
  * **Second samples**, seven compiles of the current generation, six for a Harmony 350 and one for a Harmony 300,
  * every one holding an activity: each given its own activity's devices again, read off its Watch TV list, and its
@@ -51,11 +65,13 @@
  * 600's; the only device on another owner's compile of one device; and the factory compile's Delta, which is the
  * device its activity's map belongs to and is not otherwise known, so that compile is not a sample of the map rule.
  *
- * **What was not measured**, and so is refused: an input that steps or mixes codes and states, a device whose key
- * delay is not a tenth given an input, a toggle with no power on delay, replacing a device's input variable. An input
- * that steps, mixes codes and states or holds a key for a time is listed by the check, `recipe.check`, in the words the
- * build refuses it with, and the build refuses it before anything is composed: on the test setup's document, with the
- * Denon's input made to hold its code and with the Sony home theatre, which steps, put on an input. And
+ * **What was not measured**, and so is refused: inputs reached by stepping from one to the next, inputs that mix codes
+ * and states, one code held for a time on its own, a device whose key delay is not a tenth given an input, a toggle
+ * with no power on delay, replacing a device's input variable. Each is listed by the check, `recipe.check`, in the
+ * words the build refuses it with, and the build refuses it before anything is composed: on the test setup's
+ * document, with the Denon's input made to hold its code alone, the LG's inputs made to mix a code with states, and
+ * the Sony home theatre, which steps, put on an input; the Denon's input made a code, a pause, the code held and the
+ * code again is built. And
  * what is reproduced without a judgement: the activity flips every device's power whatever its real state, as
  * Logitech's does, so a device already on is switched off, `reference/architectures/harmony-300-350/memory.md`.
  *
@@ -89,7 +105,15 @@ import {
   type Recipe,
 } from '../../../src/node.ts';
 import { bytes, irBlockWords, irHeaderPointers, stateRecords, stateVariables, taggedList } from '../../../src/internal.ts';
-import { composeNoScreenActivity, inputPlan, composeNoScreenDevice, mapOfGroup, readWatchTv } from '../../../src/build.ts';
+import {
+  composeNoScreenActivity,
+  composeNoScreenDevice,
+  inputPlan,
+  mapOfGroup,
+  NO_SCREEN_ATTRIBUTIONS,
+  noScreenAttributedBytes,
+  readWatchTv,
+} from '../../../src/build.ts';
 import { recordKey } from './noscreenparts.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 
@@ -396,8 +420,8 @@ test('the Harmony 300\'s compile of an older generation holds an older activity,
     assert.equal(stateVariables(c).some((one) => one.name === 'ActivityPowerState_2'), false);
   });
 
-test('Logitech\'s compile of a record whose one activity gave its television a display role alone holds no activity, and the takeover reads none',
-  needing(skipWithoutLab(), skipUnless('h350_stepped_config')), () => {
+test('Logitech\'s compile of a record whose one activity gave its television a display role alone holds no activity, and the takeover reads none; with the channel changing role as well it holds Watch TV',
+  needing(skipWithoutLab(), skipUnless('h350_stepped_config', 'h350_held_input_config')), () => {
 
     // The record held eight devices and one Watch TV, the Philips 55POS9002 on Satellite in a display role and no
     // other; the service listed it back so before compiling. The file binds nothing to Watch TV's press and holds no
@@ -415,6 +439,83 @@ test('Logitech\'s compile of a record whose one activity gave its television a d
     // So the reader of Watch TV finds nothing, and a takeover states no activity.
     assert.deepEqual(readWatchTv(c), []);
     assert.equal(beginTakeover(c).activities.length, 0);
+
+    // The same record, that Watch TV taken off and saved again with the Philips in the display and the channel
+    // changing role, on the same input: the compile binds Watch TV, holds the flag and gives the Philips its input.
+    const again = parse(require_('h350_held_input_config'));
+    const namesAgain = stateVariables(again).map((one) => one.name);
+    assert.equal(devices(again).length, 8);
+    assert.equal(namesAgain.includes('ActivityPowerState_2'), true);
+    assert.deepEqual(namesAgain.filter((one) => one.startsWith('Philips_TV_')), ['Philips_TV_Power_2', 'Philips_TV_Input_11']);
+    const [watch] = beginTakeover(again).activities;
+    assert.equal(watch?.name, 'Watch TV');
+    assert.deepEqual(watch?.readByFamily?.unread, []);
+
+  });
+
+const PHILIPS = { manufacturer: 'Philips', model: '55POS9002' };
+
+/** A device's input values in a configuration, in value order, each spelled out with every list it runs. */
+function inputValues(c: Container, name: string): string[] {
+  const variable = stateVariables(c).find((one) => one.name.startsWith(`${name}_Input_`))!;
+  return [...stateRecords(c)![variable.index]!.values]
+    .sort((a, b) => a.to - b.to)
+    .map((one) => `${one.from} ${spell(c, one)}`);
+}
+
+test('Watch TV putting the Philips television on its Satellite input, Source, a pause, DirectionUp held for two seconds, DirectionDown and OK, is composed as Logitech\'s compile holds it: every input the compile holds sends the same codes in the same order with the same pause',
+  needing(skipWithoutLab(), skipWithoutIrArchiveSample(), skipUnless('h350_stepped_config', 'h350_held_input_config')), () => {
+
+    // The donor is the first compile of the same record, whose Philips has its codes and no input variable, since that
+    // compile holds no activity; Logitech's is the second, once Watch TV gave the Philips the channel changing role too.
+    const donor = parse(require_('h350_stepped_config'));
+    const theirs = parse(require_('h350_held_input_config'));
+    const out = composeNoScreenActivity(donor, archiveAt(IR_ARCHIVE_SAMPLE!), {
+      devices: [{ name: 'Philips TV', input: 'Satellite', ...PHILIPS }],
+      channel: 'Philips TV',
+    });
+    const ours = parse(out.bytes);
+
+    // Watch TV: the Philips's toggle and its wait of 170, the flag, the input gate writing Satellite, value 0, and
+    // the Philips's map, step for step. The input variable's name counts its values, twelve here and eleven there.
+    const unnumbered = (c: Container) => steps(c).map((one) => one.replace(/_Input_\d+ /, '_Input '));
+    assert.deepEqual(unnumbered(ours), unnumbered(theirs));
+    assert.match(steps(theirs)[3]!, /Philips_TV_Input_11 := 0/);
+    assert.deepEqual(out.inputs.map((one) => `${one.device} ${one.value} of ${one.values}`), ['Philips TV 0 of 12']);
+
+    // Every value the compile holds is ours word for word, each from any value: the five that open the menu by
+    // Source, wait three tenths, hold DirectionUp to its top and step down to their row, then OK, and the six of one
+    // code.
+    const mine = inputValues(ours, 'Philips_TV');
+    const logitech = inputValues(theirs, 'Philips_TV');
+    assert.equal(logitech.length, 11);
+    assert.deepEqual(mine.slice(0, 11), logitech);
+    const satellite = /^-2 \(\((cancel timers send Philips_TV \S+ wait Philips_TV 1)\) wait Philips_TV 3 \(cancel timers send Philips_TV (\S+) wait Philips_TV 1\) \(cancel timers send Philips_TV (\S+) wait Philips_TV 1\) \(cancel timers send Philips_TV (\S+) wait Philips_TV 1\)\)$/
+      .exec(logitech[0]!);
+    assert.ok(satellite !== null, 'Satellite is four sends and a pause of three tenths after the first');
+    assert.equal(logitech.slice(1, 5).map((one) => one.split('send').length - 1).join(' '), '5 6 7 8');
+
+    // The held one is the long press version of DirectionUp, one block and no held block, nineteen frames, the
+    // frames that start inside two seconds; DirectionDown and OK are one block copies, also with no held block.
+    const group = irGroups(theirs)![devices(theirs).find((one) => one.name === 'Philips_TV')!.group!]!;
+    const heldAt = group.addresses.find((one) => recordKey(theirs, one) === satellite![2]);
+    assert.ok(heldAt !== undefined);
+    const [once, held] = irHeaderPointers(theirs, heldAt);
+    assert.equal(held, 0);
+    assert.equal(irBlockWords(theirs, once!)!.filter((word) => word === 18866).length, 19);
+
+    // Ours has a twelfth value, Netflix, the one input Logitech's service marks as online, which its compile leaves
+    // out; the archive does not keep that mark, so a build from it cannot tell.
+    assert.equal(mine.length, 12);
+    assert.match(mine[11]!, /^-2 \(cancel timers send Philips_TV \S+ wait Philips_TV 1\)$/);
+
+    // And the family's writer of such a list gives back Logitech's five byte for byte: the attribution credits every
+    // byte of the compile to a generator, the five lists to that writer.
+    const credited = noScreenAttributedBytes(theirs);
+    const inputSteps = NO_SCREEN_ATTRIBUTIONS.indexOf('input step lists') + 1;
+    assert.equal(credited.unclaimed, 0);
+    assert.equal(credited.carried.size, 0);
+    assert.equal((theirs.pointerArray(7) ?? []).filter((address) => credited.owners[theirs.blobOffsetOf(address)!] === inputSteps).length, 5);
 
   });
 
@@ -497,7 +598,7 @@ test('what no compile shows is refused: an input that steps, an input on a devic
   const sony = parse(composeNoScreenDevice(donor, archiveAt(IR_ARCHIVE_SAMPLE!), { manufacturer: 'Sony', model: 'DAV-C540', name: 'Sony', place: 2 }).bytes);
   assert.throws(() => composeNoScreenActivity(sony, archiveAt(IR_ARCHIVE_SAMPLE!), {
     devices: [{ name: 'Sony', input: 'DVD', manufacturer: 'Sony', model: 'DAV-C540' }], channel: 'Sony',
-  }), /step or mix codes and states/);
+  }), /reached by stepping from one to the next/);
   // An input on a device whose key delay is not a tenth: the Ligawo switch's is half a second.
   const ligawo = parse(composeNoScreenDevice(donor, archiveAt(IR_ARCHIVE_SAMPLE!), { manufacturer: 'Ligawo', model: '3090063', name: 'Switch', place: 2 }).bytes);
   assert.throws(() => composeNoScreenActivity(ligawo, archiveAt(IR_ARCHIVE_SAMPLE!), {
@@ -523,26 +624,64 @@ function checked(document: Recipe): string[] {
     .map((one) => one.message);
 }
 
-test('a device Watch TV puts on an input whose inputs this family does not compile is listed by the check and refused by the build in the same words, before anything is composed: an input holding a key for a time, and inputs that step', () => {
+test('a device Watch TV puts on an input whose inputs this family does not compile is listed by the check and refused by the build in the same words, before anything is composed: one code held for a time on its own, inputs mixing codes and states, and inputs reached by stepping from one to the next; an input of several codes with a pause and a held one among them is built', () => {
 
   // The control: the setup as it is, its LG television and its Denon on an input each, is listed nothing.
   assert.deepEqual(checked(h350Setup()), []);
 
-  // The Denon's input the activity chooses holds its code for two seconds, the shape of an input Logitech's catalogue
-  // gives a Philips television, the 55POS9002's Satellite holding DirectionUp. No compile of this family shows one.
-  const held = h350Setup();
-  const denon = held.devices.find((device) => device.name === 'Denon')!;
-  const record = denon.definition!.record as { inputs: { list: { name: string; commands?: unknown[] }[] } };
-  record.inputs.list.find((one) => one.name === 'CBL/SAT')!.commands = [{ command: 'InputCbl/Sat', durationMs: 2000 }];
+  /** The setup with the Denon's CBL/SAT, the input the activity chooses, made to send `commands`. */
+  const denonSending = (commands: readonly unknown[]): Recipe => {
+    const document = h350Setup();
+    const denon = document.devices.find((device) => device.name === 'Denon')!;
+    const record = denon.definition!.record as { inputs: { list: { name: string; commands?: unknown[] }[] } };
+    record.inputs.list.find((one) => one.name === 'CBL/SAT')!.commands = [...commands];
+    return document;
+  };
+
+  // The Denon's input holds its code for two seconds and does nothing else. A held code is in Logitech's compiles of
+  // this family only among other steps, a Philips television's Satellite, so one alone is not built.
+  const held = denonSending([{ command: 'InputCbl/Sat', durationMs: 2000 }]);
 
   const heldWords = 'activity TV kijken puts Denon on an input, and a Harmony 300 or 350 cannot be given its inputs: '
-    + 'input CBL/SAT holds InputCbl/Sat for a time, which no compile shows';
+    + 'Denon AVR-X4800H\'s input CBL/SAT is one code held for a time, which no compile of this family shows';
 
   assert.deepEqual(checked(held), [heldWords]);
   assert.throws(() => buildFromRecipe(held, { builtAt: SETUP_BUILT_AT, record: false }), { message: heldWords });
 
-  // The Sony home theatre steps through its inputs with one Function code, which no compile of this family shows
-  // either: put on its DVD input by the activity, it is listed and refused the same way.
+  // The same input as the Philips's shape: a code, a pause of 300 ms, the code held for two seconds, the code again.
+  // The check lists nothing and the build gives the Denon's CBL/SAT a list of its own calling a send list per record,
+  // the plain code's twice, with the pause as three tenths on the Denon between the first two.
+  const several = denonSending(['InputCbl/Sat', { delayMs: 300 }, { command: 'InputCbl/Sat', durationMs: 2000 }, 'InputCbl/Sat']);
+
+  assert.deepEqual(checked(several), []);
+
+  const out = buildFromRecipe(several, { builtAt: SETUP_BUILT_AT, record: false });
+  assert.equal(out.kind, 'configuration');
+  const c = parse((out as { bytes: Uint8Array }).bytes);
+  const denon = several.devices.find((device) => device.name === 'Denon')!;
+  const place = (denon.definition!.record as { inputs: { list: { name: string }[] } }).inputs.list.findIndex((one) => one.name === 'CBL/SAT');
+  const sat = inputValues(c, 'Denon')[place]!;
+  const sends = [...sat.matchAll(/\(cancel timers send Denon (\S+) wait Denon 1\)/g)].map((one) => one[1]);
+  assert.equal(sends.length, 3);
+  assert.equal(sends[0], sends[2]);
+  assert.notEqual(sends[0], sends[1]);
+  assert.match(sat, /^-2 \(\(cancel timers send Denon \S+ wait Denon 1\) wait Denon 3 \(cancel timers send/);
+
+  // The LG television's inputs set its states, and one of them, HDMI 1 the activity chooses, made to send its code
+  // instead: inputs mixing codes and states, which no compile of this family shows.
+  const mixed = h350Setup();
+  const lg = mixed.devices.find((device) => device.name === 'LG TV')!;
+  const lgRecord = lg.definition!.record as { inputs: { list: { name: string; commands?: unknown[] }[] } };
+  lgRecord.inputs.list.find((one) => one.name === 'HDMI 1')!.commands = ['InputHdmi1'];
+
+  const mixedWords = 'activity TV kijken puts LG TV on an input, and a Harmony 300 or 350 cannot be given its inputs: '
+    + 'LG OLED65G26LA\'s inputs mix codes and the device\'s states, input TV among them, which no compile of this family shows';
+
+  assert.deepEqual(checked(mixed), [mixedWords]);
+  assert.throws(() => buildFromRecipe(mixed, { builtAt: SETUP_BUILT_AT, record: false }), { message: mixedWords });
+
+  // The Sony home theatre steps through its inputs with one Function code, which no compile of this family shows:
+  // put on its DVD input by the activity, it is listed and refused the same way.
   const setup = h350Setup();
   const [activity] = setup.activities;
   const stepped: Recipe = {
@@ -554,7 +693,7 @@ test('a device Watch TV puts on an input whose inputs this family does not compi
   };
 
   const steppedWords = 'activity TV kijken puts Sony HT on an input, and a Harmony 300 or 350 cannot be given its inputs: '
-    + 'Sony DAV-C540\'s inputs step or mix codes and states, and no compile of this family shows either';
+    + 'Sony DAV-C540\'s inputs are reached by stepping from one to the next, which no compile of this family shows';
 
   assert.deepEqual(checked(stepped), [steppedWords]);
   assert.throws(() => buildFromRecipe(stepped, { builtAt: SETUP_BUILT_AT, record: false }), { message: steppedWords });

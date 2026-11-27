@@ -197,8 +197,18 @@ kijken, until the lab's `work/setups/h350-stepped.setup.json` was put on it: the
 one `UpdateMultiple` adding the Philips, one `SaveActivities` saving Watch TV, which the activity list read back with
 its one role, and one compile. The record now holds the seven devices it kept and the Philips. **The compile holds no
 activity**: nothing is bound to Watch TV's press, there is no flag, and the Philips has no input variable, so it shows
-nothing of the held input it was asked for; it is registered as `h350_stepped_config`. Every reply, the removal's
-body and the compile are in the lab's `work/setups/h350-stepped/`. Nothing was synced to a unit.
+nothing of the held input it was asked for; it is registered as `h350_stepped_config`, and kept in the lab's
+`work/setups/h350-stepped/` under `1-display-only/`.
+
+**Then the second removal, save and compile.** **What was sent**: one `DeleteActivities` taking that Watch TV off,
+then one `SaveActivities` saving Watch TV again from the same setup, now with the Philips in the display and the
+channel changing role, each on Satellite, which the activity list read back with both roles, and one compile. The
+record holds the same eight devices and Watch TV with those two roles. **This compile holds the activity**: Watch TV
+switches the Philips on, puts it on Satellite and ends in its map, and the Philips's eleven inputs include Satellite
+as Source, a pause, DirectionUp held for two seconds, DirectionDown and OK; it is registered as
+`h350_held_input_config`. The compile's own check counts no activity, as for every compile of this family, which
+names none. Every reply of both runs, the second removal's body and this compile are in the lab's
+`work/setups/h350-stepped/`. Nothing was synced to a unit.
 
 ## The per model capability answers
 

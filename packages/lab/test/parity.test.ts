@@ -189,8 +189,9 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // favourites documents read back off it: the put back set that last delivered them, the three request lists of the
   // adoption's sync that asked for them, and every exchange of the three runs with the document each decoded. 1294 with
   // Logitech's compile of the Harmony 300's record once a DVD recorder joined it. 1295 with the Harmony 350's record once
-  // a television whose input holds a key joined it.
-  assert.equal(Object.keys(pythonImages()).length, 1295, 'every fixture tests/lab.py names');
+  // a television whose input holds a key joined it. 1296 with the same record once its activity was saved again with
+  // that television changing channels as well.
+  assert.equal(Object.keys(pythonImages()).length, 1296, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {
@@ -291,7 +292,8 @@ test('the two sides exclude the same fixtures from the parseable population', ()
   // whole flash twice, out of the totals like the 555's. 190 with its configuration region read twice. 192 with that
   // region read twice again under our combined bench document. 193 with Logitech's compile of the Harmony 300's record
   // once a DVD recorder joined it, kept out like the two compiles of activity steps. 194 with the Harmony 350's record
-  // once a television whose input holds a key joined it, kept out the same way.
-  assert.equal(names.length, 194,'each one a container already counted, that container plus a known '
+  // once a television whose input holds a key joined it, kept out the same way. 195 with the same record once its
+  // activity was saved again with that television changing channels as well.
+  assert.equal(names.length, 195,'each one a container already counted, that container plus a known '
     + 'edit, or a compare base whose remote is not yet in the corpus');
 });

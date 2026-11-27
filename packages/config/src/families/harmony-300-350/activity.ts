@@ -38,11 +38,21 @@
  * transitions, and the activity writes 0 to it: **nothing is sent for that input**, which is what Logitech's compile
  * does; so does a device with one input reached by sending nothing, the television of the factory Harmony 350's
  * compile. A device kept on the codes a remote stored holds an input's copy as its code, a record with no held block,
- * which is carried as it stands rather than copied again. Every other shape is refused, since no compile shows it.
+ * which is carried as it stands rather than copied again.
+ *
+ * **An input of several steps** runs a list of its own, `inputStepsList`: per send a call of the send list of that
+ * command's copy, one list per record shared by every input of the device that sends it, and per pause a bare `0x7C`
+ * on the device's group, in the catalogue's order; **a command held for a time** is sent as its long press version,
+ * the frames that start inside the hold in one block with no held block, as a power step held for a time is built.
+ * Logitech's compile of a Philips television's five such inputs, Source, a pause of 300 ms, DirectionUp held for two
+ * seconds, DirectionDown as often as the input is rows down and OK, holds exactly that, word for word. Every other
+ * shape is refused with its reason, `inputShape`, since no compile shows it: inputs reached by stepping from one to
+ * the next, inputs mixing codes and states, an input sending nothing beside others that send, one code held for a
+ * time on its own.
  *
  * **Replacing what is there.** Every compile of the family holds an activity, the factory's included, but one whose
- * record's one activity named no channel changing device and which holds none, `noscreenactivity.test.ts`, so the
- * composer replaces one where it is there: Watch TV's binding is pointed at the new list in place, the flag is reused, and the old
+ * record's one activity gave its only device a display role and no other, which holds none, `noscreenactivity.test.ts`,
+ * so the composer replaces one where it is there: Watch TV's binding is pointed at the new list in place, the flag is reused, and the old
  * lists are left unreferenced, as Logitech's compile of the test setup leaves fifty of its own. A device the activity puts on an input and
  * which holds an input variable already is refused, since replacing a variable is a removal step nobody has built;
  * an old input variable the new activity does not write stays, and nothing writes it. **On a configuration with no
@@ -51,9 +61,10 @@
  *
  * **What it rests on**, `packages/config/test/families/harmony-300-350/noscreenactivity.test.ts`: the test setup's activity composed onto
  * Logitech's compile of three devices for the bench Harmony 350, after our LG TV and Denon, held part by part
- * against Logitech's compile of the whole test setup; and each of seven compiles of the current generation,
+ * against Logitech's compile of the whole test setup; each of seven compiles of the current generation,
  * six for a Harmony 350 and one for a Harmony 300, given its own activity's devices again and compared with what
- * Logitech wrote.
+ * Logitech wrote; and a Philips television's inputs of several steps composed onto Logitech's compile of the record it
+ * came from, held against the compile of the same record once its Watch TV held them.
  */
 import type { ComposeLearned } from '../../shared/infrared.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
@@ -62,7 +73,14 @@ import type { DeviceDriving, DeviceTiming } from '../../catalogue/driving.ts';
 import { catalogueDevicePlan, type CommandSending, drivingStated } from '../../compose/composecatalogue.ts';
 import type { BuildRefusal, Recipe } from '../../recipe/recipe.ts';
 import { type Container, type Instruction, parse } from '../../container/gspm.ts';
-import { commandIndex, encodeStateRecord, FROM_ANY, inputPlan, type PlannedVariable } from '../../compose/inputs.ts';
+import {
+  commandIndex,
+  encodeStateRecord,
+  FROM_ANY,
+  inputPlan,
+  type PlannedStep,
+  type PlannedVariable,
+} from '../../compose/inputs.ts';
 import {
   DEVICE_QUANTITY, DEVICE_QUANTITY_DEFAULT, deviceVariables, devices, infraredCodesPerList, INPUT_PROPERTY, POWER_PROPERTY,
   SELECT_BINDING_SET, SELECT_BINDING_SET_MASK, stateVariables,
@@ -76,7 +94,7 @@ import { appendCopyRecord, copyIndex, oneBlockCopy, recordAsCopy } from '../../c
 import { composeIrGroup } from '../../shared/infrared.ts';
 import {
   type ActivityStepWrite, activityList, type Body, bodyOf, type ConditionArm, conditionList, flipList, gateList,
-  type ListKind, NO_SCREEN_LIST_KINDS, sendList, writesList,
+  inputStepsList, type InputStepWrite, type ListKind, NO_SCREEN_LIST_KINDS, sendList, writesList,
 } from './lists.ts';
 import type { OwnActivity, OwnActivityUnread } from '../family.ts';
 import {
@@ -172,10 +190,23 @@ export interface ComposedNoScreenActivity {
   readonly recordsAdded: number;
 }
 
+/** One step of an input as this family sends it: a command, held for a time where the catalogue says so, or a pause. */
+type InputStep =
+  | { readonly kind: 'send'; readonly command: string; readonly holdMs?: number }
+  | { readonly kind: 'wait'; readonly tenths: number };
+
+/** One send of an input as the composer keys its record: the command, and the hold where there is one. */
+function sendKey(step: InputStep & { kind: 'send' }): string {
+  return step.holdMs === undefined ? step.command : `${step.command} held ${step.holdMs} ms`;
+}
+
 /** What the catalogue makes of a device's input on this family, decided before any byte moves. */
 type InputPlan =
-  /** Every input is one code of its own: a variable of one value per input, each sending its record. */
-  | { readonly kind: 'sends'; readonly value: number; readonly values: number; readonly commands: readonly string[] }
+  /**
+   * Every input sends codes of its own: a variable of one value per input, each going from any value to its own by
+   * its `moves`, one code or several steps.
+   */
+  | { readonly kind: 'sends'; readonly value: number; readonly values: number; readonly moves: readonly (readonly InputStep[])[] }
   /** Every input only sets catalogue states: a variable of one value and no transitions, written 0. */
   | { readonly kind: 'states' };
 
@@ -188,12 +219,15 @@ function inputOf(c: Container, archive: CatalogueSource, device: NoScreenActivit
     throw new ComposeError(`${device.name} is put on an input, so its catalogue entry is needed`);
   }
   const planned = catalogueDevicePlan(c, archive, {
-    manufacturer: device.manufacturer, model: device.model, label: device.name, full: true, inputs: true,
+    manufacturer: device.manufacturer, model: device.model, label: device.name, full: true,
     ...(device.sending === undefined ? {} : { sending: device.sending }),
     ...(device.learned === undefined ? {} : { learned: device.learned }),
     ...(device.timing === undefined ? {} : { stated: { timing: device.timing } }),
   });
-  const shape = inputShape(`${device.manufacturer} ${device.model}`, device.input!, planned.driving, planned.plan?.input);
+  // The family's own plan of the inputs, which holds a send kept going for a time where the shared one refuses it: a
+  // whole device is given every command the catalogue holds, so the inputs' commands are among them already.
+  const input = inputPlan(planned.driving, { heldSends: true }).input;
+  const shape = inputShape(`${device.manufacturer} ${device.model}`, device.input!, planned.driving, input);
   // An input that sets the device's states sends nothing on this family, so it cannot be sent every time; one of a code
   // of its own needs nothing more, Watch TV sending it on every start already.
   if (shape.kind === 'states' && device.alwaysSendInput === true) {
@@ -208,10 +242,12 @@ function inputOf(c: Container, archive: CatalogueSource, device: NoScreenActivit
 
 /**
  * **Which of the two shapes this family compiles a device's input in**, judged on what its definition drives,
- * `driving`, and the catalogue's reading of its inputs, `input`, `inputPlan`: every input one code of its own, or every
- * input setting states alone, one input reached by sending nothing among them. Any other shape is refused, a ComposeError
- * naming `entry`: an input that steps, one that mixes codes and states, one of several codes, and one holding a key,
- * since how this family compiles them is not read, `reference/architectures/harmony-300-350/memory.md`, "The
+ * `driving`, and the family's reading of its inputs, `input`, `inputPlan` asked for held sends: every input reached
+ * from any other by codes of its own, one code or several with pauses between them and a code held for a time among
+ * them, or every input setting states alone, one input reached by sending nothing among them. Any other shape is
+ * refused, a ComposeError naming `entry` and the shape: inputs reached by stepping from one to the next, inputs that
+ * set states beside sending codes, an input that sends nothing beside others that do, and one code held for a time on
+ * its own, since how this family compiles them is not read, `reference/architectures/harmony-300-350/memory.md`, "The
  * activity". The one judgement of it, which the composer asks, `inputOf`, and the check before it, `noScreenInputRefusals`.
  */
 function inputShape(
@@ -238,23 +274,82 @@ function inputShape(
 
   const steps = input.transitions.map((one) => one.steps);
 
-  if (sendsItsInputs(input)) {
-    return {
-      kind: 'sends', value, values: input.values.length,
-      commands: steps.map((one) => (one[0] as { command: string }).command),
-    };
-  }
-
   if (steps.length > 0 && steps.every((one) => one.length > 0 && one.every((step) => step.kind === 'write'))) return { kind: 'states' };
 
-  throw new ComposeError(`${entry}'s inputs step or mix codes and states, and no compile of this family shows either`);
+  const refused = sendsRefusal(entry, input);
+  if (refused !== undefined) throw new ComposeError(refused);
+
+  return {
+    kind: 'sends',
+    value,
+    values: input.values.length,
+    moves: steps.map((one) => one.map(inputStepOf)),
+  };
+
+}
+
+/** A planned step of an input that `sendsRefusal` let through, a send or a pause, as the composer takes it. */
+function inputStepOf(step: PlannedStep): InputStep {
+
+  if (step.kind === 'wait') return { kind: 'wait', tenths: step.tenths };
+  if (step.kind !== 'send') throw new ComposeError('an input that sets states is not sent as codes');
+
+  return step.holdMs === undefined
+    ? { kind: 'send', command: step.command }
+    : { kind: 'send', command: step.command, holdMs: step.holdMs };
+
+}
+
+/**
+ * **Why a device's inputs are not the codes this family sends for them**, or undefined where they are: every input
+ * reached from whatever input the device was on, `FROM_ANY`, by sends and pauses alone, one send or several steps.
+ * Measured on Logitech's compiles: one code an input, 50 values of five configurations; several, a Philips
+ * television's five inputs of Source, a pause, DirectionUp held for two seconds, DirectionDown repeated and OK, one
+ * configuration. What no compile shows is refused by its shape, in the words the check lists it with.
+ */
+function sendsRefusal(entry: string, input: PlannedVariable): string | undefined {
+
+  const { transitions, values } = input;
+
+  if (transitions.some((one) => one.from !== FROM_ANY)) {
+    return `${entry}'s inputs are reached by stepping from one to the next, which no compile of this family shows`;
+  }
+
+  for (const one of transitions) {
+
+    const name = values[one.to] ?? `${one.to}`;
+
+    if (one.steps.length === 0) {
+      return `${entry}'s input ${name} sends nothing where its other inputs send codes, which no compile of this family shows`;
+    }
+
+    if (one.steps.some((step) => step.kind === 'write')) {
+      return `${entry}'s inputs mix codes and the device's states, input ${name} among them, which no compile of this family shows`;
+    }
+
+    const [only] = one.steps;
+    if (one.steps.length === 1 && only!.kind === 'send' && only!.holdMs !== undefined) {
+      return `${entry}'s input ${name} is one code held for a time, which no compile of this family shows`;
+    }
+
+    if (!one.steps.some((step) => step.kind === 'send')) {
+      return `${entry}'s input ${name} only waits, which no compile of this family shows`;
+    }
+
+  }
+
+  if (transitions.length !== values.length || transitions.some((one, k) => one.to !== k)) {
+    return `${entry}'s inputs are not each reached by a move of its own, which no compile of this family shows`;
+  }
+
+  return undefined;
 
 }
 
 /**
  * **What a build from `recipe` refuses about a device an activity puts on an input**, in the words the activity's
  * composer refuses it with: inputs whose shape this family compiles in neither way, `inputShape`, or that the
- * catalogue's reading of inputs refuses itself, `inputPlan`, such as an input holding a key for a time. Judged on
+ * catalogue's reading of inputs refuses itself, `inputPlan`, such as an input stating a start list. Judged on
  * `catalogue`'s definitions with the delays a person states over them, as the composer judges them, and said nothing
  * of where it is not given or does not hold the device, since the build refuses on the missing source first; nor of
  * an input the device does not list, which the check lists as an input unknown. Asked by `noScreenBuildRefusals`, which
@@ -284,7 +379,7 @@ export function noScreenInputRefusals(recipe: Recipe, catalogue: CatalogueSource
       const stated = device.timing === undefined ? undefined : { timing: device.timing };
       const driving = drivingStated(catalogue.driving(manufacturer, model), stated);
       if (!(driving.inputs?.list ?? []).some((one) => one.name === used.input)) return [];
-      inputShape(`${manufacturer} ${model}`, used.input, driving, inputPlan(driving).input);
+      inputShape(`${manufacturer} ${model}`, used.input, driving, inputPlan(driving, { heldSends: true }).input);
     } catch (error) {
       if (error instanceof ArchiveError) return [];
       if (!(error instanceof ComposeError)) throw error;
@@ -303,10 +398,9 @@ export function noScreenInputRefusals(recipe: Recipe, catalogue: CatalogueSource
 
 }
 
-/** Whether every input of the device is one code of its own, sent from whatever input it was on: what Watch TV sends. */
+/** Whether every input of the device is codes of its own, sent from whatever input it was on: what Watch TV sends. */
 function sendsItsInputs(input: PlannedVariable): boolean {
-  return input.transitions.length === input.values.length
-    && input.transitions.every((one, k) => one.from === FROM_ANY && one.to === k && one.steps.length === 1 && one.steps[0]!.kind === 'send');
+  return input.transitions.length > 0 && sendsRefusal('', input) === undefined;
 }
 
 /** Why a device whose inputs Watch TV sends cannot be given its key delay, `MEASURED_KEY_DELAY_MS`, or undefined. */
@@ -344,7 +438,7 @@ export function noScreenKeyDelayRefusals(recipe: Recipe, catalogue: CatalogueSou
     let input: PlannedVariable | undefined;
     try {
       const driving = catalogue.driving(device.device.slice(0, at), device.device.slice(at + 1));
-      input = inputPlan(drivingStated(driving, { timing: { interKeyDelay: stated } })).input;
+      input = inputPlan(drivingStated(driving, { timing: { interKeyDelay: stated } }), { heldSends: true }).input;
     } catch (error) {
       if (error instanceof ComposeError || error instanceof ArchiveError) return [];
       throw error;
@@ -445,21 +539,29 @@ export function composeNoScreenActivity(c: Container, archive: CatalogueSource, 
   //    its opening silence with no held block, as the favourite channels' digits are: all 19 of the Denon's in
   //    Logitech's compile of the test setup are, word for word, `noscreenactivity.test.ts`. So each is built in a
   //    scratch copy as the device composer builds a command, its copy taken, `oneBlockCopy`, and appended to the
-  //    device's group, `appendCopyRecord`, unless the group holds that copy already.
+  //    device's group, `appendCopyRecord`, unless the group holds that copy already. **A command the input holds for a
+  //    time is its long press version**, the frames that start inside the hold in one block with no held block and no
+  //    lead in, as a power step held for a time is built: the Philips television's DirectionUp held for two seconds is
+  //    nineteen frames, word for word as Logitech's compile holds it. Each send of an input once, by command and hold.
   let current = c;
   let recordsAdded = 0;
-  const copies = new Map<string, number[]>();
+  const copies = new Map<string, Map<string, number>>();
   for (const one of inputs) {
     if (one.plan.kind !== 'sends') continue;
     const planned = catalogueDevicePlan(current, archive, {
-      manufacturer: one.device.manufacturer!, model: one.device.model!, label: one.device.name, full: true, inputs: true,
+      manufacturer: one.device.manufacturer!, model: one.device.model!, label: one.device.name, full: true,
       ...(one.device.sending === undefined ? {} : { sending: one.device.sending }),
       ...(one.device.learned === undefined ? {} : { learned: one.device.learned }),
       ...(one.device.timing === undefined ? {} : { stated: { timing: one.device.timing } }),
     });
-    const commands = one.plan.commands.map((name) => planned.device.commands[commandIndex(planned.commandNames, name)]!);
-    const codes: number[] = [];
-    for (const command of commands) {
+    const sends = new Map<string, InputStep & { kind: 'send' }>();
+    for (const step of one.plan.moves.flat()) {
+      if (step.kind === 'send') sends.set(sendKey(step), step);
+    }
+    const codes = new Map<string, number>();
+    for (const [key, step] of sends) {
+      const stated = planned.device.commands[commandIndex(planned.commandNames, step.command)]!;
+      const command = step.holdMs === undefined ? stated : { ...stated, holdMs: step.holdMs };
       const scratch = parse(composeIrGroup(current, [command]).bytes);
       const own = irGroups(scratch)![one.group]!.addresses;
       const composed = irGroups(scratch)!.at(-1)!.addresses;
@@ -473,35 +575,60 @@ export function composeNoScreenActivity(c: Container, archive: CatalogueSource, 
         found = held >= 0 ? { code: held } : { copy };
       }
       if ('code' in found) {
-        codes.push(found.code);
+        codes.set(key, found.code);
         continue;
       }
       const appended = appendCopyRecord(current, one.group, found.copy, arraysStart);
       current = parse(appended.bytes);
-      codes.push(appended.code);
+      codes.set(key, appended.code);
       recordsAdded += 1;
     }
     copies.set(one.label, codes);
   }
 
-  // 2. The list layout: the input sends first, one list per value, so that the variables' records can name them
-  //    before the lists exist; a variable's insertion moves no list.
+  // 2. The list layout: the input sends first, so that the variables' records can name them before the lists exist; a
+  //    variable's insertion moves no list. **An input of one code** is one list of its own sending it. **An input of
+  //    several steps** is a list of its own, `inputStepsList`, calling per send the send list of that record, one per
+  //    record of the device shared by every input that sends it, and holding each pause as a bare `0x7C` on the
+  //    device's group, as Logitech's compile of the Philips television holds its five such inputs; that compile's OK
+  //    is sent by a send list the configuration held already for the same copy, where ours makes one of its own.
   const firstList = current.pointerArray(7)?.length;
   if (firstList === undefined) throw new ComposeError('raw slot 7 does not read as the action list table');
   const sendBodies: Body[] = [];
+  const pushList = (body: Body): number => {
+    sendBodies.push(body);
+    return firstList + sendBodies.length - 1;
+  };
   const records: { label: string; values: number; record: Uint8Array }[] = [];
   for (const one of inputs) {
     if (one.plan.kind === 'states') {
       records.push({ label: one.label, values: 1, record: encodeStateRecord(1, []) });
       continue;
     }
-    const codes = copies.get(one.label)!;
-    const transitions = codes.map((code, k) => {
-      const list = firstList + sendBodies.length;
-      sendBodies.push(bodyOf(sendList(one.group, code, DEVICE_QUANTITY_DEFAULT)));
+    const { group, label } = one;
+    const codes = copies.get(label)!;
+    const shared = new Map<number, number>();
+    const sendListOf = (code: number): number => {
+      const there = shared.get(code);
+      if (there !== undefined) return there;
+      const list = pushList(bodyOf(sendList(group, code, DEVICE_QUANTITY_DEFAULT)));
+      shared.set(code, list);
+      return list;
+    };
+    const transitions = one.plan.moves.map((move, k) => {
+      const [first] = move;
+      let list: number;
+      if (move.length === 1 && first!.kind === 'send') {
+        list = pushList(bodyOf(sendList(group, codes.get(sendKey(first!))!, DEVICE_QUANTITY_DEFAULT)));
+      } else {
+        const steps = move.map((step): InputStepWrite => (step.kind === 'send'
+          ? { kind: 'send', list: sendListOf(codes.get(sendKey(step))!) }
+          : { kind: 'wait', group, tenths: step.tenths }));
+        list = pushList(bodyOf(inputStepsList(steps)));
+      }
       return { from: FROM_ANY, to: k, instruction: { operand: list, opcode: ACTION_LIST_INDEX_OPCODE } as Instruction };
     });
-    records.push({ label: one.label, values: one.plan.values, record: encodeStateRecord(one.plan.values, transitions) });
+    records.push({ label, values: one.plan.values, record: encodeStateRecord(one.plan.values, transitions) });
   }
 
   // 3. The variables: each input's, then the flag where there is none. Each goes in at `narrow`, below which the

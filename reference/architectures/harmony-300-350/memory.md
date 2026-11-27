@@ -386,9 +386,25 @@ values are numbered in the catalogue's order of the inputs[^t-noscreen-activity]
 value 0, so a write of another value is in no configuration[^t-noscreen-activity]. **A
 television whose every input sets internal states of the catalogue's rather than sending a code of its own
 gets a variable of one value and no transitions**, which the activity writes 0, so nothing is sent for its
-input: measured on one LG television[^t-noscreen-activity]. How an input of several codes, one holding a key, a
-cycling one or one mixing codes and states compiles here is not read[^unchecked]: the one compile asked for an input
-that holds a key held no activity at all, [below](#a-compile-with-no-activity).
+input: measured on one LG television[^t-noscreen-activity].
+
+**An input of several codes runs a list of its own, and a code held for a time in it is sent as one long
+block.** A television whose input is reached by opening its source menu, pausing, holding a direction key to
+the top of the menu, stepping down to the input's row and confirming gets one value per input as any other,
+going from any value to its own, and the value's list calls a send list per code in turn, holding each pause
+as a bare `0x7C` of its tenths on the device between them. Each code is its one block copy, the same as an
+input of one code sends, and each send list waits a tenth after it; the held code is the long press version
+a power step held for a time is, the frames that start inside the hold in one block with no held block and
+no silence in front of it, nineteen frames for two seconds of a Philips code. One send list per code serves
+every input that sends it, and one that the configuration already held for the same copy, the channel
+digits' OK, is used for it. Measured on one compile, five inputs of one Philips
+television[^t-noscreen-activity]. How a cycling input, one stepping from one input to the next, one mixing
+codes and states, or one code held on its own compiles here is not read[^unchecked].
+
+**The compile leaves one of the catalogue's inputs out.** The same television's catalogue entry lists twelve
+inputs, and the compile gives the television eleven values, numbered in the catalogue's order, without the last,
+Netflix[^t-noscreen-activity]. It is the one input of the twelve that Logitech's service marks as online; whether
+that is why it is left out is not read, and it rests on one compile[^unchecked].
 
 **Seven configurations of the current generation hold this shape**, six for a Harmony 350 and one for a
 Harmony 300, and composed again from their own devices each gives Logitech's power steps and flag, and six
@@ -398,12 +414,14 @@ with waits and the map, with no flag and no register[^t-noscreen-activity].
 
 ### A compile with no activity
 
-**A configuration Logitech's service compiles can hold no activity although the account it was compiled from holds
-one.** A compile for a Harmony 350 of an account whose one Watch TV gave a television a display role and no other role,
-putting it on an input, binds nothing to Watch TV's press and holds no flag, and the television has no input variable,
-as a device no activity puts on an input has none[^t-noscreen-activity]. Why the service left it out is not read:
-the one other activity of this family whose roles were read has a channel changing device and ends in its map, and
-this one names none; it rests on one compile[^unchecked].
+**An activity whose only role is a display is left out of the compile; one with a device changing channels is
+compiled.** A compile for a Harmony 350 of an account whose one Watch TV gave a television a display role and no
+other role, putting it on an input, binds nothing to Watch TV's press and holds no flag, and the television has no
+input variable, as a device no activity puts on an input has none, although the account listed the activity. The
+same Watch TV taken off the account and saved again with the same television in the display and the channel
+changing role, on the same input, compiles: Watch TV is bound, the flag is there and the television has its input,
+ending in its map[^t-noscreen-activity]. Two compiles of one account, one activity apart; whether a role other than
+changing channels is enough, or what a person meets on the account's own pages, is not read[^unchecked].
 
 ## The state variables
 
@@ -583,9 +601,10 @@ variable walk, the order of the device key maps, the order of the timers, and th
 * Why the long press of two device keys did not take in the first run of a Harmony 300 given a Harmony 350's
   configuration and took when repeated[^unchecked].
 * What a person meets pressing Watch TV with one of its devices already on, which the configurations say
-  switches it off, and how an input that steps through its values, or mixes codes and states, compiles
-  here, [the activity](#the-activity)[^unchecked]; and why a compile left out an activity that named no channel
-  changing device, [a compile with no activity](#a-compile-with-no-activity)[^unchecked].
+  switches it off, and how an input that steps through its values, mixes codes and states, or holds one code on
+  its own compiles here, [the activity](#the-activity)[^unchecked]; whether every input the service marks as
+  online is left out, measured on one; and whether an activity with a role other than changing channels and no
+  device changing channels is compiled, [a compile with no activity](#a-compile-with-no-activity)[^unchecked].
 * Whether the clock's unit is a second: the firmware counts from a timer and from watchdog wakes whose
   rates are not read, and only a read of the running remote would say[^unchecked].
 * Whether a restart after a configuration is written seeds the new configuration's values or keeps the

@@ -203,6 +203,27 @@ export function writesList(writes: readonly { readonly variable: number; readonl
   return writes.map((one) => ({ opcode: STATE_WRITE_BASE + one.variable, operand: one.value }));
 }
 
+/** One step of an input of several: a call of the send list of one record, or a wait of `tenths` on the device's group. */
+export type InputStepWrite =
+  | { readonly kind: 'send'; readonly list: number }
+  | { readonly kind: 'wait'; readonly group: number; readonly tenths: number };
+
+/**
+ * **An input of several steps**, the list its value's transition runs: per send a call of that record's send list, per
+ * pause a bare `0x7C` on the device's group, in the catalogue's order. Logitech's compile of a Philips television's
+ * Satellite input holds it so, Source, a pause of three tenths, DirectionUp held, DirectionDown and OK,
+ * `activity.ts`. A list of calls alone is the shared calling list's shape, `callingList`, and reads as it.
+ */
+export function inputStepsList(steps: readonly InputStepWrite[]): Instruction[] {
+
+  if (steps.length < 2) throw new ComposeError('an input of one step is its send list, and none is no list');
+
+  return steps.map((one): Instruction => (one.kind === 'send'
+    ? call(one.list)
+    : { opcode: DEVICE_QUANTITY, operand: (one.group << 8) | one.tenths }));
+
+}
+
 /** A favourite channel sent as a number: the number loaded and handed to number sender record 0, `7A nnnn` and `1F F300`. */
 export function channelNumberList(channel: number): Instruction[] {
   return [{ opcode: ACCUMULATOR_LOAD_OPCODE, operand: channel }, { opcode: STATE_BAND, operand: NUMBER_SENDER_BAND << 8 }];
@@ -415,6 +436,41 @@ export const NO_SCREEN_LIST_KINDS: readonly ListKind[] = [
     write: ([channel]) => channelNumberList(channel!),
     // The number sender record it hands the number to, record 0, is held by the attribution: a list names no record.
     names: () => ({}),
+  },
+  {
+    // The flat numbers: per step a 1 and the list a send calls, or a 0 and the group and tenths of a wait. Calls and
+    // waits with a call after a wait, since the calls then the waits are a power on list, `powerOnList`.
+    name: 'input step lists',
+    read: (list) => {
+      if (list.length < 2 || !list.every((one) => isCall(one) || one.opcode === DEVICE_QUANTITY)) return undefined;
+      // A wait with a call after it: calls and then waits alone are a power on list's, read by that kind.
+      const lastCall = list.findLastIndex(isCall);
+      if (!list.slice(0, lastCall).some((one) => !isCall(one))) return undefined;
+      return list.flatMap((one) => (isCall(one) ? [1, one.operand] : [0, one.operand >> 8, one.operand & 0xff]));
+    },
+    write: (flat) => {
+      const steps: InputStepWrite[] = [];
+      for (let k = 0; k < flat.length;) {
+        if (flat[k] === 1) {
+          steps.push({ kind: 'send', list: flat[k + 1]! });
+          k += 2;
+        } else {
+          steps.push({ kind: 'wait', group: flat[k + 1]!, tenths: flat[k + 2]! });
+          k += 3;
+        }
+      }
+      return inputStepsList(steps);
+    },
+    names: (flat) => {
+      const lists: number[] = [];
+      const groups: number[] = [];
+      for (let k = 0; k < flat.length;) {
+        if (flat[k] === 1) lists.push(flat[k + 1]!);
+        else groups.push(flat[k + 1]!);
+        k += flat[k] === 1 ? 2 : 3;
+      }
+      return { lists, groups, calling: lists.map((one) => [one, ['send lists']] as const) };
+    },
   },
   {
     // A power action of several steps, a list calling each step's send list in order: the shared device composer's,

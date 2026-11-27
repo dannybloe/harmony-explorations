@@ -81,7 +81,8 @@
  *   though the code is in its group and the same entry's other `-3` values compile. A composed device
  *   sends `Select` there.
  * - Refused, because no compile in the lab shows what Logitech does with them: an input list's or a
- *   state's `start`, `finish` or `previous`, and `canSkip`, on a device with inputs to move between; a press held for a time inside an input; a
+ *   state's `start`, `finish` or `previous`, and `canSkip`, on a device with inputs to move between; a press held for a time inside an input, but where the
+ *   Harmony 300 and 350's composer asks for it, `InputPlanOptions.heldSends`, whose compiles show one; a
  *   value reached two ways; a state that both selects and steps; a `setType` other than 1 or 2; a
  *   device whose inputs nothing reaches; a delay that is not whole tenths; and the twelve devices whose
  *   input delay is above zero and below their key delay, where the two rules that fit every measured
@@ -131,8 +132,11 @@ const FROM_OF_SET_TYPE: ReadonlyMap<number, number> = new Map([[1, FROM_ANY], [2
 
 /** One step of a planned transition, in the catalogue's names. */
 export type PlannedStep =
-  /** Send a command of the device, then wait `amount` tenths before its next command. */
-  | { readonly kind: 'send'; readonly command: string; readonly amount: number }
+  /**
+   * Send a command of the device, then wait `amount` tenths before its next command; held for `holdMs` where the
+   * catalogue keeps the command going for that long, which only a plan asked with `InputPlanOptions.heldSends` holds.
+   */
+  | { readonly kind: 'send'; readonly command: string; readonly amount: number; readonly holdMs?: number }
   /** Wait, sending nothing: a bare `0x7C` for the device. */
   | { readonly kind: 'wait'; readonly tenths: number }
   /** Put one of the device's state variables into a value, which runs that variable's transition. */
@@ -183,11 +187,25 @@ export function inputDelayRefusal(timing: Pick<DeviceDriving['timing'], 'inputDe
 
 }
 
+/** What a caller of `inputPlan` asks beyond the rules every family shares. */
+export interface InputPlanOptions {
+  /**
+   * **A send the catalogue keeps going for a time is planned rather than refused**, its `holdMs` on the step: asked by
+   * the Harmony 300 and 350's activity composer alone, whose family's compiles show such an input,
+   * `reference/architectures/harmony-300-350/memory.md` "The activity". No compile of the Harmony One or the Harmony
+   * 600, 650 and 700 holds one, so their composers do not ask, and a hold there is refused as before.
+   */
+  readonly heldSends?: boolean;
+}
+
 /**
  * The plan for a device's inputs out of its catalogue rules, pure, refusing every shape no compile in
  * the lab shows. The rules are the module comment's; each refusal names the shape.
  */
-export function inputPlan(driving: DeviceDriving): InputPlan {
+export function inputPlan(driving: DeviceDriving, options: InputPlanOptions = {}): InputPlan {
+
+  const { heldSends = false } = options;
+
   const { timing, inputs } = driving;
   const states: ReadonlyMap<string, DeviceState> = driving.states ?? new Map<string, DeviceState>();
 
@@ -252,8 +270,14 @@ export function inputPlan(driving: DeviceDriving): InputPlan {
   const step = (one: DriveStep, amount: number, where: string): PlannedStep => {
     switch (one.kind) {
       case 'send':
-        if (one.holdMs !== undefined) throw new ComposeError(`${where} holds ${one.command} for a time, which no compile shows`);
-        return { kind: 'send', command: one.command, amount };
+        if (one.holdMs === undefined) return { kind: 'send', command: one.command, amount };
+        if (!heldSends) throw new ComposeError(`${where} holds ${one.command} for a time, which no compile shows`);
+        return {
+          kind: 'send',
+          command: one.command,
+          amount,
+          holdMs: one.holdMs,
+        };
       case 'hold':
         throw new ComposeError(`${where} holds ${one.command}, which no compile shows`);
       case 'wait':

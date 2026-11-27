@@ -84,7 +84,7 @@ import { NO_SCREEN_STATE_TABLES } from './statetables.ts';
 export const NO_SCREEN_ATTRIBUTIONS = [
   'frame', 'state tables', 'constants', 'metadata archive', 'infrared', 'number sender', 'key timers',
   'send lists', 'power on lists', 'gate lists', 'flip lists', 'reset lists', 'key press lists', 'key select lists',
-  'activity lists', 'condition lists', 'input write lists', 'channel lists', 'action step lists',
+  'activity lists', 'condition lists', 'input write lists', 'channel lists', 'input step lists', 'action step lists',
   'key maps', 'table headers',
 ] as const;
 export type NoScreenAttribution = (typeof NO_SCREEN_ATTRIBUTIONS)[number];

@@ -299,8 +299,8 @@ test('our build of the test setup from nothing is every byte a generator\'s, non
   assert.deepEqual(a.generated, {
     frame: 102, 'state tables': 847, constants: 252, 'metadata archive': 3028, infrared: 114150, 'number sender': 113, 'key timers': 112,
     'send lists': 2800, 'power on lists': 62, 'gate lists': 63, 'flip lists': 80, 'reset lists': 112, 'key press lists': 100,
-    'key select lists': 56, 'activity lists': 22, 'condition lists': 7, 'input write lists': 7, 'channel lists': 35, 'action step lists': 10,
-    'key maps': 1021, 'table headers': 1191,
+    'key select lists': 56, 'activity lists': 22, 'condition lists': 7, 'input write lists': 7, 'channel lists': 35,
+    'input step lists': 0, 'action step lists': 10, 'key maps': 1021, 'table headers': 1191,
   });
   // The description, what the generators were handed: nine bytes in ten, almost all the infrared blocks' durations.
   assert.equal(sum(a.described), 110042);
