@@ -338,9 +338,35 @@ for (const name of ['h650-test', 'one-test']) {
 
   });
 
-  test(`${name}: with no kind given each is assumed from the roles and said to be, and the roles are the document's all the same`, () => {
+  test(`${name}: with no kind given each is the kind our record states, Custom included, and nothing is said to be assumed`, () => {
 
     const { document, takeover } = taken(name);
+
+    const finished = finishTakeover(takeover, {
+      model: document.model,
+      devices: document.devices.map((device, index) => ({ device: index, chosen: asChoice(device) })),
+    });
+
+    // Two of the five are Custom, a kind no roles would give.
+    assert.deepEqual(finished.document.activities.map((one) => one.type), document.activities.map((one) => one.type));
+    assert.deepEqual(finished.document.activities.map((one) => one.type).filter((type) => type === 'Custom').length, 2);
+    assert.deepEqual(finished.left, []);
+    assert.deepEqual(statedActivities(finished.document), statedActivities(document));
+
+  });
+
+  test(`${name}: with no kind given and none stated each is assumed from the roles and said to be, and the roles are the document's all the same`, () => {
+
+    const { document, takeover: recorded } = taken(name);
+
+    // A configuration that states no kind, as Logitech's state none: the record's kinds taken away.
+    const takeover: Takeover = {
+      ...recorded,
+      activities: recorded.activities.map((one) => {
+        const { type: _stated, ...unstated } = one;
+        return unstated;
+      }),
+    };
 
     const finished = finishTakeover(takeover, {
       model: document.model,
@@ -356,6 +382,80 @@ for (const name of ['h650-test', 'one-test']) {
       statedActivities(finished.document).map((one) => one.devices),
       statedActivities(document).map((one) => one.devices),
     );
+
+  });
+}
+
+/** A device's choice as another kind of device, by Logitech's number for the kind, its codes and inputs the same. */
+const asKind = (device: RecipeDevice, deviceType: number): CarriedDevice => {
+
+  const chosen = asChoice(device);
+  const definition = {
+    ...chosen.definition,
+    record: {
+      ...chosen.definition.record,
+      deviceType,
+    },
+  };
+
+  return { ...chosen, definition };
+
+};
+
+/**
+ * **A projector shows the picture**, as a television does: Logitech's client ranks the kinds of device that show the
+ * picture, `DISPLAY_KINDS`, a projector among them. The test setup's plasma television chosen as a projector, its codes
+ * the same, keeps the part a television has in the two activities that put it on an input. Before, only a television
+ * was known to show the picture, so the projector played no part in either.
+ */
+for (const name of ['h650-test', 'one-test']) {
+  test(`${name}: a device chosen as a projector shows the picture of the activities that put it on an input`, () => {
+
+    const { document, takeover } = taken(name);
+    const plasma = document.devices.findIndex((one) => one.name === 'Plasma');
+
+    const finished = finishTakeover(takeover, {
+      model: document.model,
+      devices: document.devices.map((device, index) => ({
+        device: index,
+        chosen: index === plasma ? asKind(device, 7) : asChoice(device),
+      })),
+      activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
+    });
+
+    assert.deepEqual(finished.left, []);
+    assert.deepEqual(statedActivities(finished.document), statedActivities(document));
+
+    const rolesOfPlasma = statedActivities(finished.document)
+      .flatMap((activity) => activity.devices.filter((one) => one.device === 'Plasma').map((one) => one.roles));
+
+    assert.deepEqual(rolesOfPlasma, [['Display'], ['Display', 'Volume']]);
+
+  });
+
+  /**
+   * **Which of two devices shows the picture is not in a configuration**: with the switch Kodi kijken puts on an input
+   * chosen as a monitor, the activity has two devices that could, and the takeover says so, naming both. The part goes
+   * to the kind Logitech's client puts first, the television, and the monitor plays none, as the switch did.
+   */
+  test(`${name}: an activity with two devices that could show its picture says it is uncertain which does, and gives the part to the kind put first`, () => {
+
+    const { document, takeover } = taken(name);
+    const switcher = document.devices.findIndex((one) => one.name === 'Switch');
+    const television = document.devices.findIndex((one) => one.name === 'LG TV');
+    const kodi = takeover.activities.find((one) => one.name === 'Kodi kijken')!;
+
+    const finished = finishTakeover(takeover, {
+      model: document.model,
+      devices: document.devices.map((device, index) => ({
+        device: index,
+        chosen: index === switcher ? asKind(device, 13) : asChoice(device),
+      })),
+      activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
+    });
+
+    assert.deepEqual(finished.left, [{ left: 'display-uncertain', activity: kodi.index, devices: [television, switcher] }]);
+    assert.deepEqual(statedActivities(finished.document), statedActivities(document));
 
   });
 }

@@ -100,15 +100,39 @@ export interface CatalogueCommand {
  * what names it is our own corpus, where the one device group a config's owner labelled `VCR` identifies
  * a device the archive types 2, and the archive's own README says 2 is a VCR as well.
  *
- * **The other 42 values in use are deliberately unnamed.** Naming them by guessing from the models that
- * carry them is exactly the kind of fit this project refuses; what would settle them is more captured
- * replies, one per type, and that is cheap whenever it is wanted.
+ * **The other 42 values in use are not named here**, though Logitech's client states every kind's number beside its
+ * name, `DISPLAY_KINDS`: this table names the kind a search for a device answers with and asks by, and naming the rest
+ * there is a change of what a search answers, not yet made. Naming them by guessing from the models that carry them
+ * would be the kind of fit this project refuses.
  */
 export const DEVICE_TYPE_NAMES: ReadonlyMap<number, string> = new Map([
   [1, 'Television'],
   [2, 'VCR'],
   [4, 'DVD'],
   [5, 'StereoReceiver'],
+]);
+
+/**
+ * **The kinds of device that show the picture**, by Logitech's numeric device type: each with the rank Logitech's client
+ * gives it among the devices of one activity that could, the lowest being the one it puts forward to show the picture,
+ * and whether the client lets the same kind play a movie. A television first, then a television with a hard disc, a
+ * media centre PC, a projector, a monitor, and a television with a DVD player, with a DVD player and a VCR, and with a
+ * VCR. Every other kind shows no picture in Logitech's client; a television, a projector and a monitor play no movie.
+ *
+ * The client states the numbers beside the names in its own enumeration of the kinds, and the ranks in its table of
+ * which kind may play which part in an activity. The numbers of the four kinds `DEVICE_TYPE_NAMES` names are the same
+ * there, as are the 9, 18, 23, 30 and 35 that replies of Logitech's service pair with a name, so the client's numbers
+ * are the catalogue's. `reference/logitech/device-catalogue.md`.
+ */
+export const DISPLAY_KINDS: ReadonlyMap<number, { readonly rank: number; readonly playsMovies: boolean }> = new Map([
+  [1, { rank: 1, playsMovies: false }],
+  [48, { rank: 2, playsMovies: true }],
+  [35, { rank: 3, playsMovies: true }],
+  [7, { rank: 4, playsMovies: false }],
+  [13, { rank: 5, playsMovies: false }],
+  [37, { rank: 6, playsMovies: true }],
+  [38, { rank: 7, playsMovies: true }],
+  [15, { rank: 8, playsMovies: true }],
 ]);
 
 /**

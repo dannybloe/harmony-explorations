@@ -1425,9 +1425,10 @@ theirs pairs 1 with `Television`, 4 with `DVD` and 5 with `StereoReceiver`. Type
 what names it is our own corpus, where the one device group a config's owner labelled `VCR` identifies
 a device the archive types 2, and the archive's own README says 2 is a VCR as well.
 
-**The other 42 values in use are deliberately unnamed.** Naming them by guessing from the models that
-carry them is exactly the kind of fit this project refuses; what would settle them is more captured
-replies, one per type, and that is cheap whenever it is wanted.
+**The other 42 values in use are not named here**, though Logitech's client states every kind's number beside its
+name, `DISPLAY_KINDS`: this table names the kind a search for a device answers with and asks by, and naming the rest
+there is a change of what a search answers, not yet made. Naming them by guessing from the models that carry them
+would be the kind of fit this project refuses.
 
 ### `DeviceChannelTuning`
 
@@ -4588,7 +4589,10 @@ interface TakeoverActivityChoice {
   readonly activity: number;
   /** Its name in the document; absent is the name the remote showed. Needed where none could be read. */
   readonly name?: string;
-  /** Its kind, in Logitech's word for it, `WatchTV`; absent is assumed from the roles found. */
+  /**
+   * Its kind, in Logitech's word for it, `WatchTV`; absent is the kind the configuration states,
+   * `TakeoverActivity.type`, and where it states none, assumed from the roles found.
+   */
   readonly type?: string;
 }
 ```
@@ -4856,6 +4860,7 @@ type TakeoverLeft =
   | { readonly left: 'inputs-not-stated'; readonly device: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
+  | { readonly left: 'display-uncertain'; readonly activity: number; readonly devices: readonly number[] }
   | { readonly left: 'type-assumed'; readonly activity: number }
   | { readonly left: 'second-activity-key'; readonly activity: number; readonly key: string }
   | { readonly left: 'field-not-stated'; readonly device?: number; readonly activity?: number; readonly field: string }
@@ -4929,7 +4934,11 @@ One thing a takeover did not carry into the document, or carried on an assumptio
 * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
 * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
   than the configuration keeps for the device;
-* `type-assumed`: the activity's kind was assumed from its devices' roles;
+* `display-uncertain`: more than one of the activity's devices could show its picture, [`devices`](#devices) by their
+  [`TakeoverDevice.index`](#takeoverdevice), and the configuration does not say which does; the document gives the part to those of the
+  kind Logitech's client puts forward first, a television before a projector;
+* `type-assumed`: the activity's kind was assumed from its devices' roles, since neither a person nor the
+  configuration stated it, [`TakeoverActivity.type`](#takeoveractivity);
 * `second-activity-key`: an activity key, by its printed name, that starts the activity besides the first in its
   family's order: a document puts an activity on one key, [`RecipeActivity.activityKey`](#recipeactivity), so the build puts this key on
   no activity;

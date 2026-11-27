@@ -48,6 +48,21 @@ rather than a detail of any reader:
 * **A command's name comes from the identified codeset and never from the catalogue at large**, since
   one number is held by several manufacturers' codesets under different names[^s229].
 
+## The kind of device, and which kinds show the picture
+
+**A catalogue device states its kind as a number**, and the number is not a place in the list of names the
+data model gives: Logitech's client states each name's number, a television 1, a VCR 2, a DVD player 4, a
+stereo receiver 5, a projector 7, a monitor 13, and the numbers its service pairs with a name in its replies
+are the same[^r-kinds].
+
+**Logitech's client ranks the kinds that can show an activity's picture**, and puts the first of them it
+finds among an activity's devices forward for the part: a television, then a television with a hard disc,
+a media centre PC, a projector, a monitor, a television with a DVD player, one with a DVD player and a VCR,
+and one with a VCR. No other kind shows the picture there, and a television, a projector and a monitor are
+the ones of these it never lets play a movie[^t-display]. Which device of an activity a person made show the
+picture is not in a configuration, so where two of an activity's devices could, a takeover cannot say which
+one does[^t-display].
+
 ## Categories, and the era that had no pictures
 
 **The category a device belongs to is a short list**: `DeviceCategory` has six values, while the kind of
@@ -93,3 +108,5 @@ receiver, a tuner, a tape machine or a projector, all of which the catalogue car
 [^s305]: Stated by Logitech, in their catalogue. [Section 305](../../docs/findings.md#s305)
 [^s220]: Stated by Logitech, by their service. [Section 220](../../docs/findings.md#s220)
 [^s216]: Stated by Logitech, in their client. [Section 216](../../docs/findings.md#s216)
+[^r-kinds]: Stated by Logitech, in their client. The enumeration of device kinds in MyHarmony's data contracts, each name with its number.
+[^t-display]: Stated by Logitech, in their client. [The test](../../packages/config/test/recipe/takeover.test.ts)

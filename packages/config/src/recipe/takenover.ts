@@ -19,8 +19,10 @@
  *   with a command for the previous channel being one that tunes. A start to look over and never a verdict: the
  *   keys a build then derives are the build's defaults. An activity no record holds, the Harmony 300's and 350's Watch
  *   TV, has no keys of its own, and is read from the device whose map it ends in instead, `endRoles`.
- * * **An activity's kind** is stated nowhere either. A person may give it; where none is given it is assumed from
- *   the roles found, and reported as assumed.
+ * * **An activity's kind** is stated by our record in a build of ours, `TakeoverActivity.type`, and by the key that
+ *   runs an activity its family reads, and in no configuration of Logitech's otherwise. A person may give it; where
+ *   none is given the configuration's is taken, and where it states none it is assumed from the roles found and
+ *   reported as assumed, Custom among the kinds a person may have meant.
  *
  * **A code the device chosen does not send is kept**, decision 51: every code of the device whose number the device
  * chosen spells by none of its commands, or that spells no number, is a command of the device's own, the runs its
@@ -64,7 +66,7 @@
  * R83; decision 50; decision 51.
  */
 import { ArchiveError } from '../catalogue/archive.ts';
-import { DEVICE_TYPE_NAMES } from '../catalogue/catalogue.ts';
+import { DISPLAY_KINDS } from '../catalogue/catalogue.ts';
 import { carriedCatalogue } from '../catalogue/carried.ts';
 import {
   deviceDriving,
@@ -161,7 +163,10 @@ export interface TakeoverActivityChoice {
   readonly activity: number;
   /** Its name in the document; absent is the name the remote showed. Needed where none could be read. */
   readonly name?: string;
-  /** Its kind, in Logitech's word for it, `WatchTV`; absent is assumed from the roles found. */
+  /**
+   * Its kind, in Logitech's word for it, `WatchTV`; absent is the kind the configuration states,
+   * `TakeoverActivity.type`, and where it states none, assumed from the roles found.
+   */
   readonly type?: string;
 }
 
@@ -241,7 +246,11 @@ export interface TakeoverChoices {
  * * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
  * * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
  *   than the configuration keeps for the device;
- * * `type-assumed`: the activity's kind was assumed from its devices' roles;
+ * * `display-uncertain`: more than one of the activity's devices could show its picture, `devices` by their
+ *   `TakeoverDevice.index`, and the configuration does not say which does; the document gives the part to those of the
+ *   kind Logitech's client puts forward first, a television before a projector;
+ * * `type-assumed`: the activity's kind was assumed from its devices' roles, since neither a person nor the
+ *   configuration stated it, `TakeoverActivity.type`;
  * * `second-activity-key`: an activity key, by its printed name, that starts the activity besides the first in its
  *   family's order: a document puts an activity on one key, `RecipeActivity.activityKey`, so the build puts this key on
  *   no activity;
@@ -277,6 +286,7 @@ export type TakeoverLeft =
   | { readonly left: 'inputs-not-stated'; readonly device: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
+  | { readonly left: 'display-uncertain'; readonly activity: number; readonly devices: readonly number[] }
   | { readonly left: 'type-assumed'; readonly activity: number }
   | { readonly left: 'second-activity-key'; readonly activity: number; readonly key: string }
   | { readonly left: 'field-not-stated'; readonly device?: number; readonly activity?: number; readonly field: string }
@@ -322,8 +332,13 @@ const CHANNEL_COMMANDS: ReadonlySet<string> = new Set(['ChannelUp', 'ChannelDown
 const TUNER_COMMAND = 'ChannelPrev';
 /** The command a device that plays something is sent. */
 const PLAY_COMMANDS: ReadonlySet<string> = new Set(['Play']);
-/** The kind of device that shows the picture, by the catalogue's name for it. */
-const DISPLAY_KIND = 'Television';
+/**
+ * The kind of a chosen device among those that show the picture, `DISPLAY_KINDS`, or undefined: of another kind, or
+ * kept on its own codes, which is of no kind.
+ */
+function displayKindOf(device: Chosen) {
+  return DISPLAY_KINDS.get(device.chosen.definition.record['deviceType'] as number);
+}
 
 /** One chosen device as the reading of an activity needs it: its id in the document, and its commands' numbers. */
 interface Chosen {
@@ -390,27 +405,29 @@ function volumeKeyDevices(keys: readonly TakeoverKey[]): ReadonlySet<number> | u
  * goes to the device the activity's volume keys send to, `volumeKeys`, where they send to any: a number the device's
  * catalogue entry names a volume command can be the code another key sends, where the code set holds one code under
  * two names, and an activity's keys follow one device for the volume. Where no volume key sends anything, it goes by the
- * numbers alone.
+ * numbers alone. Whether it shows the picture, `shows`, is the activity's to say, `displaysOf`.
  */
 function rolesOf(
   device: Chosen,
   sent: readonly string[],
-  onAnInput: boolean,
+  shows: boolean,
   kind: string | undefined,
   volumeKeys: boolean | undefined,
 ): ActivityRoleName[] {
 
   const roles: ActivityRoleName[] = [];
   const changesChannels = sentOneOf(device, sent, CHANNEL_COMMANDS) && device.numbersOf.has(TUNER_COMMAND);
-  const isDisplay = DEVICE_TYPE_NAMES.get(device.chosen.definition.record['deviceType'] as number) === DISPLAY_KIND;
+  const display = displayKindOf(device);
 
-  if (isDisplay && onAnInput) roles.push('Display');
+  if (shows) roles.push('Display');
   if (volumeKeys ?? sentOneOf(device, sent, VOLUME_COMMANDS)) roles.push('Volume');
   if (changesChannels) roles.push('ChannelChanging');
 
   // A device that tunes is sent a play command too, for what it recorded, and is no player for it. A display is
-  // sent one where nothing else takes the play keys, and is no player either.
-  if (!changesChannels && !isDisplay && sentOneOf(device, sent, PLAY_COMMANDS)) {
+  // sent one where nothing else takes the play keys, and is no player either: the device that shows the picture, and
+  // a device of a kind that shows a picture and plays no movie, a television, a projector or a monitor.
+  const playsNothing = shows || (display !== undefined && !display.playsMovies);
+  if (!changesChannels && !playsNothing && sentOneOf(device, sent, PLAY_COMMANDS)) {
     roles.push(kind === 'ListenToMusic' ? 'PlayMedia' : kind === 'PlayGame' ? 'PlayGame' : 'PlayMovie');
   }
 
@@ -422,18 +439,16 @@ function rolesOf(
  * **The roles a device plays in an activity with no record**, `TakeoverActivity.readByFamily`, the Harmony 300's and 350's
  * Watch TV, read from the device whose own map the activity ends in, since that map is what the person presses while it
  * runs. That device changes the channels, `ChannelChanging`, as Logitech's compiles end the activity in the map of the
- * device that does; where it is a television with no command for the channel before, `TUNER_COMMAND`, it is the display
- * the activity ends on instead, `Display`, which a build of the family ends the activity in where no device changes
- * channels. A television is the display. The device the map's volume keys send to, where it is in the activity,
- * changes the volume, `Volume`. A device kept on its own codes is of no kind, so it is no television.
+ * device that does; where it is the device that shows the picture, `shows`, the activity's to say, `displaysOf`, and has
+ * no command for the channel before, `TUNER_COMMAND`, it is the display the activity ends on instead, `Display`, which a build of the family ends the activity in where no device changes
+ * channels. The device that shows the picture is the display. The device the map's volume keys send to, where it is in the activity, changes the volume, `Volume`.
  */
-function endRoles(device: Chosen, ends: boolean, volume: boolean): ActivityRoleName[] {
+function endRoles(device: Chosen, ends: boolean, shows: boolean, volume: boolean): ActivityRoleName[] {
 
   const roles: ActivityRoleName[] = [];
-  const isDisplay = DEVICE_TYPE_NAMES.get(device.chosen.definition.record['deviceType'] as number) === DISPLAY_KIND;
-  const showsOnly = ends && isDisplay && !device.numbersOf.has(TUNER_COMMAND);
+  const showsOnly = ends && shows && !device.numbersOf.has(TUNER_COMMAND);
 
-  if (isDisplay) roles.push('Display');
+  if (shows) roles.push('Display');
   if (volume) roles.push('Volume');
   if (ends && !showsOnly) roles.push('ChannelChanging');
 
@@ -634,8 +649,8 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
 
     // Which kind of player a device is follows the activity's kind, and an assumed kind follows the roles: so the
     // roles are read once to assume the kind where none is given, and then for the document with the kind known. A
-    // kind the remote states, the key's of an activity with no record, is not assumed.
-    const stated = said?.type ?? activity.readByFamily?.type;
+    // kind the remote states, our record's or the key's of an activity with no record, is not assumed, Custom included.
+    const stated = said?.type ?? activity.type ?? activity.readByFamily?.type;
     const type = stated ?? assumedType(devicesOf(activity, chosenOf, undefined, [], ends));
     const devices = devicesOf(activity, chosenOf, type, left, ends);
 
@@ -2682,6 +2697,45 @@ function sequenceOfSteps(
 }
 
 /**
+ * **The devices of an activity that show its picture**, by their `TakeoverDevice.index`: of the devices that could,
+ * those of the kind Logitech's client puts forward first, `DISPLAY_KINDS`. A device could where it is of a kind that
+ * shows a picture and, on an activity with a record of its own, the activity puts it on an input. Which of several
+ * shows the picture is nowhere in a configuration, so where more than one could, a television and a projector or two
+ * televisions, the takeover says so, `display-uncertain`, for a person to say.
+ */
+function displaysOf(
+  activity: TakeoverActivity,
+  chosenOf: ReadonlyMap<number, Chosen>,
+  left: TakeoverLeft[],
+): ReadonlySet<number> {
+
+  // An activity with a record of its own shows the picture on a device it puts on an input; one its family reads,
+  // whose inputs are steps of its list, on any of its devices.
+  const candidates = activity.devices.flatMap((index) => {
+
+    const device = chosenOf.get(index);
+    const kind = device === undefined ? undefined : displayKindOf(device);
+    const put = activity.inputs.some((one) => one.device === index);
+
+    return kind === undefined || (activity.readByFamily === undefined && !put) ? [] : [{ index, rank: kind.rank }];
+
+  });
+
+  if (candidates.length > 1) {
+    left.push({
+      left: 'display-uncertain',
+      activity: activity.index,
+      devices: candidates.map((one) => one.index),
+    });
+  }
+
+  const best = Math.min(...candidates.map((one) => one.rank));
+
+  return new Set(candidates.filter((one) => one.rank === best).map((one) => one.index));
+
+}
+
+/**
  * An activity's devices for the document: each chosen device it uses, its input by name and its roles. The roles of an
  * activity with no record are read from the device whose own map it ends in, `ends`, `endRoles`, and of any other
  * from what its keys send, `rolesOf`.
@@ -2698,6 +2752,7 @@ function devicesOf(
   const volume = activity.readByFamily === undefined
     ? volumeKeyDevices(activity.keys)
     : ends === undefined || ends.keys === 'not-read' ? undefined : volumeKeyDevices(ends.keys);
+  const displays = displaysOf(activity, chosenOf, left);
 
   for (const index of activity.devices) {
 
@@ -2721,8 +2776,8 @@ function devicesOf(
 
     const sent = activity.sends.find((one) => one.device === index)?.numbers ?? [];
     const roles = activity.readByFamily === undefined
-      ? rolesOf(device, sent, put !== undefined, kind, volume === undefined ? undefined : volume.has(index))
-      : endRoles(device, index === ends?.index, volume?.has(index) === true);
+      ? rolesOf(device, sent, displays.has(index), kind, volume === undefined ? undefined : volume.has(index))
+      : endRoles(device, index === ends?.index, displays.has(index), volume?.has(index) === true);
 
     // A device the keys alone reach, with no part to play, is no device of the activity: a person put one of its
     // commands on a key. A device the keys alone reach that changes the volume or the channels is one, since a
