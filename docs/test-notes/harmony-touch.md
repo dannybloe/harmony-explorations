@@ -1041,6 +1041,26 @@ the remote's tags as they were. The runs are replayed through the library's func
 exchanges, the delivered set and the hash reads by `packages/remote/test/touch/touch-read-back-runs.test.ts`. **What it does not show**: a favourites document or a picture read back, the route
 on a remote with a change of its own waiting, and anything on the screen while a list reloads.
 
+## Adopted with its six documents read back, and synced with the account from the record, 27 November 2026
+
+On the bench unit, on the cable, no person at the bench, after the section above. The lab's `adopted/touch.json`,
+the records before it beside it.
+
+| what | result |
+|---|---|
+| `touch-sync.ts --adopt --force`, no `--commit` | nothing opened; the steps listed, the read back of each document among them |
+| `touch-sync.ts --adopt --force --commit` | the unit matched its record; the sync that changes nothing finished; then, on the same session, each of the six read back in turn, ActivityList, DeviceList, MapList, Context, Settings, ProtocolList: before each the configuration hash 200 with the tags held, mode 0 and the queue empty, the put, the document handed over, the put cleared, the hash as before; `reads/20261127T1040Z-touch-adopt` |
+| the record kept | its backup holds all six with a body, each equal in content to the document read back in the section above; the record before it held none in its backup and two in what it had written |
+| `touch-sync.ts --document <the set's document> --adopted touch`, no account file, no `--commit` | the account taken from the record; 6 documents and 2 pictures the gate passes; power source `usb` |
+| the same with `--commit` | the unit matched the record; eight request lists; finished; the record the sync returned kept, all six with a body; `reads/20261127T1041Z-touch-sync-document` |
+
+**What it shows**: an adoption that leaves a record holding every one of the remote's six documents, the sync and
+the six read backs on one session with no pause needed between them on this unit; and a build through that record
+with no description of the account given, the seven values taken from the Context the record holds. **What it does
+not show**: a favourites document or a picture in the record, which come back by no route run; an adoption that
+stops after a put and is taken up, run on a stand in only; and the remote in use afterwards, which nobody looked at
+or heard.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been
