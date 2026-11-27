@@ -225,7 +225,8 @@ export function codeKey(hex: string): string {
  *   Sharp form a Denon receiver's older commands take. **The first of the pair is the number**: a configuration
  *   built from such a command sends a code that reads as the first, and none that reads as the second, measured on
  *   the 26 paired commands of the test setup's receiver, whose 24 distinct first numbers are exactly the numbers its
- *   single form commands do not hold;
+ *   single form commands do not hold. A Pioneer family's pair is two frames whose first many commands share, and is
+ *   keyed as both by `keycodeKeys` in `infrared/stated.ts`, which reads the code as a record stores it;
  * * the fields of one code, each value prefixed by its field's digit in order from 0, `(0x7_1x0_2xFFFF)` or
  *   `(0x10_1x5C4)`: a family that sends one code in several fields, `Philips Hurd 16 Bit LongToggle`'s head, toggle and
  *   data or `Philips RC5Ex`'s two parts. **The fields together are the number**, written as `fieldsKey` writes them,

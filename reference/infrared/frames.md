@@ -211,6 +211,20 @@ number its own family states. On a Harmony 700 compile of Logitech's holding a B
 One compile holding a Samsung TV, every code read both ways is held by its model's code set, under its
 `Magnavox 13 Bit` reading.[^t-takeover]
 
+**A code sent as two frames keys as both.**[^t-recordnumber] The Pioneer families send a command as two
+frames of 32 bits: a first that many commands of one device share and a second that names the command,
+`Pioneer 32 Bit Dual` as the pair alternating and `Pioneer 32 Bit 2` as the first once and the second after
+it. Logitech writes the keycode as the pair, `(0xC53A9966_0xF50A5DA2)`, or as two slots,
+`(0xC53A9966)(0xF50A5DA2)`. Read by its first frame alone, every command of such a device keys as one
+number, so a chosen device cannot be held against them. So a block is read frame by frame at its first
+frame's width, and one that repeats two distinct frames reads as both; a keycode is rendered through its
+family's block and read back the same way. On a Pioneer DVD player in a Harmony One compile of Logitech's,
+40 codes whose first frame is one number read as 39 keys, every one a key of the Pioneer DV-37's code
+set.[^t-recordnumber] Three blocks keep their first frame alone as the key: a second frame that is the
+first with its low bits inverted, the Sharp families' copy, whose keycode's first number is the
+command;[^t-recordnumber] two frames sent once each, which do not show that they are one command; and more
+than two distinct frames.
+
 **A biphase reading must reach the end of the frame region**, which is what stops the reader answering
 for a code that is not biphase.[^s163] A `Sony 12 Bit` frame's durations are 600, 1200 and 2400, all whole
 multiples of 600, so it passes the half cell test and can yield a run of eight or more valid pairs by

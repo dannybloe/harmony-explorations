@@ -40,6 +40,16 @@
  * `keycodeKeys` renders a keycode of either family and reads it back the same way, so a chosen device holds the code
  * exactly where its own family states it.
  *
+ * **A code sent as two frames reads as both.** Logitech's Pioneer families send a code as two frames of 32 bits, a
+ * first that many commands of one device share and a second per command, and write its keycode as the pair,
+ * `(0xC53A9966_0xF50A5DA2)`, or as two slots, `(0xC53A9966)(0xF50A5DA2)`. Read by its first frame alone every such
+ * command keyed as the shared number, so a chosen device could not tell them apart: on Logitech's compile of a Pioneer
+ * DVD player, 40 codes keyed as one number. The block's frames are read segment by segment at the first frame's width,
+ * and a block that repeats two distinct frames reads as both; `keycodeKeys` renders the keycode's block through its
+ * family's row and reads it back the same way, so the 40 codes are 39 keys, every one a key of the Pioneer DV-37's code
+ * set. Sharp's second frame, the first with its low bits inverted, says nothing the first does not, and keeps the first
+ * as the key, as its keycode's first number is.
+ *
  * **A Harmony 525's record reads once its body is expanded.** Its records are class 5, a body of indices into a table
  * of short pulse blocks, `reference/config-format/infrared-records.md`, and a reader of class 1 words read nothing
  * there; `irSentWords` spells the words out the way the remote's player sends them, so the same readers read them.
@@ -54,11 +64,13 @@
  *
  * **Measured outside the suite**, since the lab moves, by `bin/infraredcensus.ts`, `make infrared-census`, over the
  * lab's registered image table, `IMAGES` in `packages/lab`, every image present whose payload parses as a container
- * and holds an infrared table, each container once by the SHA-256 of its payload. On 23 November 2026 that was 166
- * containers and 68844 records, of which 68365 read: 66920 as one number, 1075 as fields and 370 as both readings of
- * the two 13 bit families. Every one of the 1618 records of the Harmony 525, 515 and 555 configurations reads.
+ * and holds an infrared table, each container once by the SHA-256 of its payload. On 27 November 2026 that was 169
+ * containers and 70000 records, of which 69519 read: 67002 as one number, 1075 as fields, 1072 as two frames and 370
+ * as both readings of the two 13 bit families. The 1072 read as 795 keys, counted once per container, whose first
+ * frames are 77 numbers; read by the first frame alone they were 1072 more codes as one number. Every one of the 1618
+ * records of the Harmony 525, 515 and 555 configurations reads.
  *
- * **What still reads no way**, measured the same way: 479 records, of rhythms no row reads, among them a pulse width
+ * **What still reads no way**, measured the same way: 481 records, of rhythms no row reads, among them a pulse width
  * code of 388 and 1165 microseconds on a Harmony 885 and a code of 4000 and 4500 microseconds on the Harmony 650.
  * The figures are of that moment; the script gives today's, and this test asserts the configurations below.
  *
@@ -316,7 +328,98 @@ test('a code two families read as complementary numbers keys as both readings, a
 
 });
 
-/** How the records of each named device read: by the frame reader, by one row, in fields, both ways, or not at all. */
+test('a code sent as two frames keys as both, as its keycode does, where its first frame is one many commands share', () => {
+
+  const shared = 'G:Pioneer 32 Bit Dual:()(0xC53A9966_0xF50A5DA2)():3';
+  const other = 'G:Pioneer 32 Bit Dual:()(0xC53A9966_0xF50A659A)():3';
+  const once = 'G:Pioneer 32 Bit 2:(0xC53A9966)(0xF50A5DA2)():3';
+
+  // The rhythm table's row sends the pair alternating, `Pioneer 32 Bit 2` the first once and the second after it.
+  for (const keycode of [shared, other, once]) {
+
+    const block = [{ mark: false, us: 32767 }, ...blockOfStatedCode(keycode, 25000)!];
+    const key = readingKey(codeReadings(block, 25000));
+
+    assert.equal(keycodeKeys(keycode).length, 1);
+    assert.equal(keycodeKeys(keycode)[0], key);
+
+  }
+
+  assert.deepEqual(keycodeKeys(shared), ['c53a9966_f50a5da2']);
+  assert.deepEqual(keycodeKeys(other), ['c53a9966_f50a659a']);
+  assert.deepEqual(keycodeKeys(once), keycodeKeys(shared));
+
+  // The control: the first number the two commands share is no key of either.
+  assert.deepEqual(keycodeNumbers(shared), keycodeNumbers(other));
+  assert.equal(keycodeKeys(shared).includes(keycodeNumbers(shared)[0]!), false);
+
+});
+
+test('a block keeps its first frame\'s reading where its second is the first inverted, where each frame goes once, or where it holds more than two', () => {
+
+  // Sharp's copy is its first frame with the low bits inverted, and Logitech writes it as the pair whose first number is
+  // the command.
+  const sharp = 'G:Sharp 15 Bit 2:()(0x2178_0x2287)():3';
+  const sharpBlock = [{ mark: false, us: 32767 }, ...blockOfStatedCode(sharp, 27027)!];
+
+  assert.equal(codeReadings(sharpBlock, 27027)[0]!.values.length, 1);
+  assert.deepEqual(keycodeKeys(sharp), ['2178']);
+
+  // Two frames each sent once, then three different frames each sent twice. A frame is the first copy of the block
+  // `Pioneer 32 Bit` sends for it, up to and with the gap after it: the header, 32 bits, the closing flash and the gap.
+  const frame = (value: bigint): Pulse[] => {
+    const block = blockOfStatedCode(`G:Pioneer 32 Bit:()(0x${value.toString(16)})():3`, 25000)!;
+    return block.slice(0, block.findIndex((one) => one.us === 25220) + 1);
+  };
+  const lead = { mark: false, us: 32767 };
+
+  const eachOnce = [lead, ...frame(0xa55a7a85n), ...frame(0xa55a10efn)];
+  const three = [0xa55a7a85n, 0xa55a10efn, 0xa55ae01fn].flatMap((one) => [...frame(one), ...frame(one)]);
+
+  assert.deepEqual(codeReadings(eachOnce, 25000), [{ values: [0xa55a7a85n] }]);
+  assert.deepEqual(codeReadings([lead, ...three], 25000), [{ values: [0xa55a7a85n] }]);
+
+  // And a pair that repeats reads as both.
+  const pair = [lead, ...frame(0xa55a7a85n), ...frame(0xa55a10efn), ...frame(0xa55a7a85n), ...frame(0xa55a10efn)];
+
+  assert.deepEqual(codeReadings(pair, 25000), [{ values: [0xa55a7a85n, 0xa55a10efn] }]);
+
+});
+
+test('compiled_protocols: the Pioneer DVD player\'s codes sent as two frames read as both, 39 keys where their first frames are one number, every one a key of the Pioneer DV-37\'s code set', needing(skipUnless('compiled_protocols'), skipWithoutIrArchiveSample()), () => {
+
+  const c = parse(payloadOf(require_('compiled_protocols')));
+  const group = devices(c).find((one) => one.name === 'Pioneer_DVD')!.group!;
+  const commands = catalogueCommands(IR_ARCHIVE_SAMPLE!, catalogueDevice(IR_ARCHIVE_SAMPLE!, 'Pioneer', 'DV-37').codeset!);
+  const held = new Set(commands.flatMap((one) => keycodeKeys(one.keycode)));
+  const keys = new Set<string>();
+  const firsts = new Set<bigint>();
+  let records = 0;
+
+  for (const address of irGroups(c)![group]!.addresses) {
+
+    const words = irSentWords(c, address, irHeaderPointers(c, address)[0]!)!;
+    const read = codeReadings(pulsesOfWords(words), irCarrier(c, address)?.periodNs);
+
+    if (read[0]?.values.length !== 2) continue;
+
+    records += 1;
+    keys.add(recordKey(c, address)!);
+    firsts.add(read[0].values[0]!);
+
+  }
+
+  assert.equal(records, 40);
+  assert.equal(keys.size, 39);
+  assert.deepEqual([...firsts], [0xc53a9966n]);
+  assert.deepEqual([...keys].filter((one) => !held.has(one)), []);
+
+});
+
+/**
+ * How the records of each named device read: by the frame reader as one frame or two, by one row, in fields, both ways,
+ * or not at all.
+ */
 function census(c: Container, names: readonly string[]) {
 
   const out: Record<string, Record<string, number>> = {};
@@ -330,6 +433,7 @@ function census(c: Container, names: readonly string[]) {
 
     const counts = {
       frame: 0,
+      frames: 0,
       row: 0,
       fields: 0,
       both: 0,
@@ -344,6 +448,7 @@ function census(c: Container, names: readonly string[]) {
 
       if (key === undefined) counts.none += 1;
       else if (key.includes('|')) counts.both += 1;
+      else if (readings[0]!.family === undefined && readings[0]!.values.length === 2) counts.frames += 1;
       else if (readings[0]!.values.length > 1) counts.fields += 1;
       else if (readings[0]!.family === undefined) counts.frame += 1;
       else counts.row += 1;
@@ -363,52 +468,52 @@ function census(c: Container, names: readonly string[]) {
 
 const CENSUS = [
   ['h525_config', {
-    Amplifier_Genius: { frame: 8, row: 0, fields: 0, both: 0, none: 0 },
-    TV_Panasonic: { frame: 67, row: 0, fields: 0, both: 0, none: 0 },
-    XBOX_360: { frame: 0, row: 61, fields: 0, both: 0, none: 0 },
-    'X96 Box': { frame: 64, row: 0, fields: 0, both: 0, none: 0 },
+    Amplifier_Genius: { frame: 8, frames: 0, row: 0, fields: 0, both: 0, none: 0 },
+    TV_Panasonic: { frame: 67, frames: 0, row: 0, fields: 0, both: 0, none: 0 },
+    XBOX_360: { frame: 0, frames: 0, row: 61, fields: 0, both: 0, none: 0 },
+    'X96 Box': { frame: 64, frames: 0, row: 0, fields: 0, both: 0, none: 0 },
   }],
   ['h525_config_2', {
-    Tv: { frame: 6, row: 0, fields: 0, both: 101, none: 0 },
+    Tv: { frame: 6, frames: 0, row: 0, fields: 0, both: 101, none: 0 },
   }],
   ['h525_friend_asfound_config', {
-    Tv: { frame: 1, row: 11, fields: 50, both: 0, none: 0 },
-    'Settop-box': { frame: 42, row: 0, fields: 0, both: 0, none: 0 },
+    Tv: { frame: 1, frames: 0, row: 11, fields: 50, both: 0, none: 0 },
+    'Settop-box': { frame: 42, frames: 0, row: 0, fields: 0, both: 0, none: 0 },
   }],
   ['h515_onyiaic_asfound_config', {
-    'AV-ontvanger': { frame: 78, row: 0, fields: 0, both: 0, none: 0 },
-    Tv: { frame: 83, row: 0, fields: 0, both: 0, none: 0 },
-    Dvd: { frame: 68, row: 0, fields: 0, both: 0, none: 0 },
-    'group 4': { frame: 0, row: 65, fields: 0, both: 0, none: 0 },
+    'AV-ontvanger': { frame: 78, frames: 0, row: 0, fields: 0, both: 0, none: 0 },
+    Tv: { frame: 83, frames: 0, row: 0, fields: 0, both: 0, none: 0 },
+    Dvd: { frame: 68, frames: 0, row: 0, fields: 0, both: 0, none: 0 },
+    'group 4': { frame: 0, frames: 0, row: 65, fields: 0, both: 0, none: 0 },
   }],
   ['h555_asfound_config', {
-    'Dvd-recorder': { frame: 80, row: 0, fields: 0, both: 0, none: 0 },
-    Tv: { frame: 65, row: 0, fields: 0, both: 0, none: 0 },
-    'AV-ontvanger': { frame: 55, row: 0, fields: 0, both: 0, none: 0 },
+    'Dvd-recorder': { frame: 9, frames: 71, row: 0, fields: 0, both: 0, none: 0 },
+    Tv: { frame: 65, frames: 0, row: 0, fields: 0, both: 0, none: 0 },
+    'AV-ontvanger': { frame: 32, frames: 23, row: 0, fields: 0, both: 0, none: 0 },
   }],
   ['arch8_config_a', {
-    Media_Center_PC: { frame: 0, row: 163, fields: 0, both: 0, none: 0 },
+    Media_Center_PC: { frame: 0, frames: 0, row: 163, fields: 0, both: 0, none: 0 },
   }],
   ['compiled_protocols', {
-    Samsung_TV: { frame: 6, row: 0, fields: 0, both: 100, none: 0 },
+    Samsung_TV: { frame: 6, frames: 0, row: 0, fields: 0, both: 100, none: 0 },
   }],
   ['compiled_protocols_2', {
-    Yamaha_DVD: { frame: 0, row: 0, fields: 46, both: 0, none: 0 },
+    Yamaha_DVD: { frame: 0, frames: 0, row: 0, fields: 46, both: 0, none: 0 },
   }],
   ['h350_config', {
-    TV: { frame: 0, row: 0, fields: 52, both: 0, none: 0 },
-    Radio: { frame: 0, row: 0, fields: 30, both: 0, none: 0 },
+    TV: { frame: 0, frames: 0, row: 0, fields: 52, both: 0, none: 0 },
+    Radio: { frame: 0, frames: 0, row: 0, fields: 30, both: 0, none: 0 },
   }],
   ['h885_a_config', {
-    'AV-ontvanger-Woonkamer': { frame: 1, row: 18, fields: 73, both: 0, none: 0 },
+    'AV-ontvanger-Woonkamer': { frame: 1, frames: 0, row: 18, fields: 73, both: 0, none: 0 },
   }],
   ['h885_b_config', {
-    Tv: { frame: 74, row: 0, fields: 1, both: 0, none: 0 },
+    Tv: { frame: 74, frames: 0, row: 0, fields: 1, both: 0, none: 0 },
   }],
 ] as const;
 
 for (const [name, expected] of CENSUS) {
-  test(`${name}: every record of the devices named reads, by the frame reader, by a row of the rhythm table, in fields or both ways, exactly as counted`, skipUnless(name), () => {
+  test(`${name}: every record of the devices named reads, by the frame reader as one frame or two, by a row of the rhythm table, in fields or both ways, exactly as counted`, skipUnless(name), () => {
 
     const c = parse(payloadOf(require_(name)));
 

@@ -27,16 +27,20 @@ import { irCarrier, irHeaderPointers, irSentWords } from './ir.ts';
 import { pulsesOfWords } from './irda.ts';
 import {
   GAP_US,
+  frameSegments,
   framesOfPulses,
+  mergedIntervals,
   pulsesOfBiphaseFrame,
   pulsesOfBlock,
   pulsesOfCellFrame,
   pulsesOfFrame,
   pulsesOfLongToggle,
   pulsesOfQuad,
+  segmentGapUs,
   type BiphaseTimings,
   type CellTimings,
   type FrameTimings,
+  type IrFrame,
   type LongToggleTimings,
   type Pulse,
 } from './irframe.ts';
@@ -556,7 +560,8 @@ function recordReadings(c: Container, record: number): CodeReading[] {
  * **Every way a block's first frame reads**: as a frame whose bit is the length of a flash or a pause,
  * `framesOfPulses`, where it reads exactly one way, and otherwise as every row of the rhythm table at `periodNs`
  * whose own encoder gives the frame back word for word, `rowReading`. No record reads both ways,
- * `reference/infrared/frames.md`, so the order decides nothing.
+ * `reference/infrared/frames.md`, so the order decides nothing. A block whose first frame is one of two it sends
+ * reads as both, `blockFrameValues`.
  *
  * `train` is a block's words as pulses, unmerged, since a biphase frame stores each half cell as a word of its own and
  * the encoders write them that way; a leading gap is skipped.
@@ -565,7 +570,7 @@ export function codeReadings(train: readonly Pulse[], periodNs: number | undefin
 
   const frames = framesOfPulses(train);
 
-  if (frames.length === 1) return [{ values: [frames[0]!.value] }];
+  if (frames.length === 1) return [{ values: blockFrameValues(train, frames[0]!) }];
   if (periodNs === undefined) return [];
 
   const frame = firstFrameRegion(train);
@@ -577,6 +582,54 @@ export function codeReadings(train: readonly Pulse[], periodNs: number | undefin
   }
 
   return out;
+
+}
+
+/**
+ * **The values a block states whose first frame the frame reader reads**: that frame's alone, or, where the block sends
+ * a second frame that the first does not determine, the two in the order sent.
+ *
+ * **Why the second frame can be the command.** Logitech's Pioneer families send a code as two frames of 32 bits: a
+ * first that many commands of one device share and a second that differs per command, `Pioneer 32 Bit Dual` as the
+ * pair alternating and `Pioneer 32 Bit 2` as the first once and the second after it, each written in its rhythm table
+ * row's tail. Read by its first frame alone every such command keys as the shared one: on Logitech's compile of a
+ * Pioneer DVD player, 40 codes keyed as one number. So the frames are read segment by segment, each at the first
+ * frame's width and with the same half of a pair carrying the bit, and a block holding exactly two such frames reads as
+ * both.
+ *
+ * **Three blocks keep the first frame's reading alone**, each measured over the lab's images:
+ *
+ * * a block that sends each frame once, which holds two frames without repeating either, as some codes of a Harmony
+ *   700's compile do: that a two frame code is one command is shown by its pair repeating, and those blocks do not;
+ * * a block whose second frame is the first with its low bits inverted, the Sharp families' copy, which states nothing
+ *   the first does not, and whose keycode Logitech writes as the pair whose first number is the command,
+ *   `keycodeNumbers`;
+ * * a block of more than two distinct frames, which nothing here shows to be one command: the only such code in the
+ *   lab's images sends four frames of `Logitech 24 Bit` in turn.
+ */
+function blockFrameValues(train: readonly Pulse[], first: IrFrame): bigint[] {
+
+  const sent: bigint[] = [];
+
+  for (const segment of frameSegments(mergedIntervals(train), false)) {
+
+    const frame = framesOfPulses(segment, 1, segmentGapUs(segment))
+      .find((one) => one.carries === first.carries && one.bits === first.bits);
+
+    if (frame !== undefined) sent.push(frame.value);
+
+  }
+
+  const distinct = [...new Set(sent)];
+  const [one, two] = distinct;
+
+  if (distinct.length !== 2 || sent.length === 2 || one !== first.value || two === undefined) return [first.value];
+
+  // The second frame is the first with its low bits inverted where the two differ in a run of ones from bit 0.
+  const differ = one ^ two;
+  if ((differ & (differ + 1n)) === 0n) return [first.value];
+
+  return [one, two];
 
 }
 
@@ -638,6 +691,10 @@ export function biphaseNumber(train: readonly Pulse[], periodNs: number): bigint
  * `readingKey` gives the code as a record stores it. That second key is found by the same route a record's is: the
  * code is rendered by each of its family's rows and the rendering read back by `codeReadings`, so it is the record's
  * key exactly where the record is this code.
+ *
+ * **A code sent as two frames keys as both, and as nothing else**: the block its family's row sends, `blockOfStatedCode`,
+ * read back by `codeReadings`, where it reads as two frames, `blockFrameValues`. Its numbers alone would key it by the
+ * first frame, which many commands of a Pioneer device share, so they are left out.
  */
 export function keycodeKeys(keycode: string): string[] {
 
@@ -645,6 +702,9 @@ export function keycodeKeys(keycode: string): string[] {
   const read = statedCode(keycode);
 
   if (read === undefined) return [...out];
+
+  const twoFrames = twoFrameKey(read);
+  if (twoFrames !== undefined) return [twoFrames];
 
   for (const row of PROTOCOLS) {
 
@@ -656,6 +716,26 @@ export function keycodeKeys(keycode: string): string[] {
   }
 
   return [...out];
+
+}
+
+/**
+ * The key of a code its family's rows send as two frames, the block each row sends read back by `codeReadings`, or
+ * `undefined` where no row's block reads that way.
+ */
+function twoFrameKey(read: StatedCode): string | undefined {
+
+  for (const row of PROTOCOLS) {
+
+    const block = row.family === read.family ? blockOfStatedCode(read, row.periodNs) : undefined;
+    const readings = block === undefined ? [] : codeReadings(block, row.periodNs);
+    const only = readings.length === 1 ? readings[0]! : undefined;
+
+    if (only !== undefined && only.family === undefined && only.values.length === 2) return readingKey(readings);
+
+  }
+
+  return undefined;
 
 }
 

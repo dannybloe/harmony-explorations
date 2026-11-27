@@ -16,8 +16,10 @@
  *
  * * **the record's class**, `irClass`: class 1 stores durations, class 5, the Harmony 525's, 515's and 555's, indices
  *   into shared blocks, `reference/config-format/infrared-records.md`;
- * * **how it reads**, `recordKey`: as one number, as fields, as both readings of the two 13 bit families that differ
- *   only in polarity, or no way at all;
+ * * **how it reads**, `recordKey`: as one number, as fields, as two frames, as both readings of the two 13 bit families
+ *   that differ only in polarity, or no way at all. A code read as two frames is counted with how many keys those
+ *   records hold per container and how many numbers their first frames are, which is what they keyed as when a code
+ *   was read by its first frame alone;
  * * **whether it comes back whole**, `keptCode`, the takeover's judgement of a code it keeps as the remote stored it:
  *   the header and every block written again from the carrier, the pointers and the durations word by word give the
  *   same bytes. And the control, each block's durations joined into intervals and spelt again as Logitech's compiler
@@ -44,13 +46,15 @@ import {
   IR_POINTERS_PER_GROUP,
   irBlockWords,
   irBuildBlock,
+  irCarrier,
   irClass,
   irGroups,
   irHeaderPointers,
+  irSentWords,
 } from '../src/infrared/ir.ts';
 import { pulsesOfWords } from '../src/infrared/irda.ts';
 import { mergedIntervals } from '../src/infrared/irframe.ts';
-import { recordKey } from '../src/infrared/stated.ts';
+import { codeReadings, readingKey, recordKey } from '../src/infrared/stated.ts';
 import { pulsesOfRun } from '../src/recipe/recipe.ts';
 import { beginTakeover, keptCode } from '../src/recipe/takeover.ts';
 import { compiledBlockWords } from '../src/shared/infrared.ts';
@@ -75,6 +79,9 @@ interface Totals {
   read: number;
   oneNumber: number;
   fields: number;
+  twoFrames: number;
+  twoFrameKeys: number;
+  twoFrameFirsts: number;
   bothReadings: number;
   readNoWay: number;
   comesBack: number;
@@ -95,6 +102,9 @@ const zero = (): Totals => ({
   read: 0,
   oneNumber: 0,
   fields: 0,
+  twoFrames: 0,
+  twoFrameKeys: 0,
+  twoFrameFirsts: 0,
   bothReadings: 0,
   readNoWay: 0,
   comesBack: 0,
@@ -130,6 +140,16 @@ function comesBackJoined(c: Container, address: number): boolean {
     return sameBytes(c.blob.subarray(from, from + 2 * words.length), irBuildBlock(joined));
 
   });
+
+}
+
+/** A record's first block read every way `codeReadings` reads it, as `recordKey` reads it. */
+function readingsOf(c: Container, address: number) {
+
+  const first = irHeaderPointers(c, address)[0];
+  const words = first === undefined || first === 0 ? undefined : irSentWords(c, address, first);
+
+  return words === undefined ? [] : codeReadings(pulsesOfWords(words), irCarrier(c, address)?.periodNs);
 
 }
 
@@ -177,16 +197,30 @@ for (const name of Object.keys(IMAGES)) {
 
   count('containers');
 
+  // The keys of the codes read as two frames, and their first frames, each once in this container.
+  const twoFrameKeys = new Set<string>();
+  const twoFrameFirsts = new Set<bigint>();
+
   for (const address of new Set(groups.flatMap((group) => group.addresses))) {
 
     count('records');
     count(irClass(c, address) === IR_CLASS_STREAM ? 'classStream' : 'classOther');
 
     const key = recordKey(c, address);
+    const readings = readingsOf(c, address);
+    const twoFrames = readings.length === 1 && readings[0]!.family === undefined && readings[0]!.values.length === 2;
+
+    if (key !== readingKey(readings)) throw new Error(`record ${address} keys otherwise than its readings`);
+
     if (key === undefined) count('readNoWay');
     else {
       count('read');
-      count(key.includes('|') ? 'bothReadings' : key.includes('_') ? 'fields' : 'oneNumber');
+      count(key.includes('|') ? 'bothReadings' : twoFrames ? 'twoFrames' : key.includes('_') ? 'fields' : 'oneNumber');
+    }
+
+    if (twoFrames) {
+      twoFrameKeys.add(key!);
+      twoFrameFirsts.add(readings[0]!.values[0]!);
     }
 
     const kept = keptCode(c, address);
@@ -201,6 +235,9 @@ for (const name of Object.keys(IMAGES)) {
     if (kept.release !== undefined) count('release');
 
   }
+
+  count('twoFrameKeys', twoFrameKeys.size);
+  count('twoFrameFirsts', twoFrameFirsts.size);
 
   for (const device of beginTakeover(c).devices) {
     if (device.stored.length === 0) continue;
@@ -217,7 +254,9 @@ function report(totals: Totals, indent: string): void {
   line(`${totals.containers} containers holding an infrared table, ${totals.records} records`);
   line(`  class 1, durations: ${totals.classStream}; another class, indices into shared blocks: ${totals.classOther}`);
   line(`  read: ${totals.read}, as one number ${totals.oneNumber}, as fields ${totals.fields}, `
-    + `as both readings ${totals.bothReadings}; read no way: ${totals.readNoWay}`);
+    + `as two frames ${totals.twoFrames}, as both readings ${totals.bothReadings}; read no way: ${totals.readNoWay}`);
+  line(`  read as two frames: ${totals.twoFrameKeys} keys, whose first frames are ${totals.twoFrameFirsts} numbers, `
+    + 'each counted once per container');
   line(`  come back whole written again word by word: ${totals.comesBack}; `
     + `joined into intervals and spelt again: ${totals.comesBackJoined}, `
     + `${totals.comesBack - totals.comesBackJoined} in other words`);
