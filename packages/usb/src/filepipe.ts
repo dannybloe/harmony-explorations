@@ -1165,7 +1165,10 @@ export function guardFileProtocol(inner: Transport, productId?: number): Transpo
           next = onTheTouchSwitchRoute(report, phase);
         } else {
           next = onTheTouchRequestRoute(report, phase);
-          if (next === undefined && TOUCH_FILE_TRANSFER_DOOR) {
+          // Only an open can start the switch's route: a write command or a data packet is its own only after
+          // that open, so a packet of the request channel's line can never be taken for the switch's byte.
+          const opens = (report[0] as number) === FILE_SERVICE && report[OFFSET_COMMAND] === FILE_OPEN;
+          if (next === undefined && TOUCH_FILE_TRANSFER_DOOR && opens) {
             next = onTheTouchSwitchRoute(report, phase);
             onSwitch = next !== undefined;
           }

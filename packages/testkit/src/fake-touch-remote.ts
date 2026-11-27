@@ -93,6 +93,8 @@ export interface FakeTouchRemoteOptions {
   readonly powerstate?: string;
   /** Whether the test switch is on to begin with; off when absent. */
   readonly switchOn?: boolean;
+  /** A remote whose switch does not take a write, for the test of a read back that says what was not written. */
+  readonly switchIgnoresWrites?: boolean;
   /**
    * The files of the remote's resources folder, by name, each as the text the engine reads it as: a character per
    * byte. Absent means a remote with none.
@@ -248,7 +250,7 @@ export class FakeTouchRemote implements Transport {
         if (open !== undefined && open.path === '/tde/enable' && open.mode === 'W') {
           const value = Buffer.from(open.written).toString('latin1');
           this.switchWrites.push(value);
-          this.switchOn = value.startsWith('1');
+          if (this.options.switchIgnoresWrites !== true) this.switchOn = value.startsWith('1');
         }
         this.replies.push(padded([SERVICE, FILE_CLOSE, echo, 1, 1, open?.handle ?? 0]));
         this.open = undefined;

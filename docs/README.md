@@ -1473,6 +1473,21 @@ node packages/remote/bin/touch-read-back.ts [--clear] --document <name or addres
                        `--commit` needs HARMONY_ENABLE_WRITES=1 **and** HARMONY_TOUCH_REQUESTS=1 and the
                        lab's `units/touch.txt`, and keeps every exchange and the document in the lab's
                        `reads/`. Unrun on a remote.
+node packages/remote/bin/touch-file-transfer.ts --step state|on|index|file|off [--file <name>] [--commit]
+                       one step of a staged try of the bench Harmony Touch's file transfer, decision 57,
+                       the one request that returns a file's contents, for the stored pictures no other
+                       route hands back: the test switch read (`state`), written 1 (`on`) and 0 (`off`),
+                       the resources folder's index (`index`) and one file of it (`file`), through
+                       `runTouchFileTransferStep` in `src/touchfiletransfer.ts` and the rails
+                       `TOUCH_SWITCH_PATH` and `TOUCH_FILE_TRANSFER_REQUESTS`. One step per run, in that
+                       order, never chained; the switch lasts across a restart, so a run that stops
+                       with it on is ended by `--step off`, which fails loudly unless the switch reads
+                       0. Without `--commit` it opens nothing. `--commit` of every step but `state`
+                       needs HARMONY_ENABLE_WRITES=1, HARMONY_TOUCH_REQUESTS=1 **and**
+                       HARMONY_TOUCH_FILE_TRANSFER=1 and the lab's `units/touch.txt`; it keeps every
+                       exchange (the request, the answer's bytes as they arrived, the decoded text) in
+                       the lab's `reads/` and prints lengths, the status and a picture's signature and
+                       size, never a file's content. Unrun on a remote.
 node packages/remote/bin/touch-sync.ts --unchanged | --set <lab folder> [--commit]
 node packages/remote/bin/touch-sync.ts --document <lab file> --account <lab file> [--archive <checkout>] [--commit]
                        drive a Harmony Touch's sync down end to end through the answerer,

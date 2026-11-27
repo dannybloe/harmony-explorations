@@ -123,6 +123,18 @@ and land the answer in the reference afterwards with its source.
   listener reaches exactly on the last chunk, `TouchAnnouncement` in `touchsession.ts`; Logitech's client's
   number, which the remote can reach one chunk early on a line whose last chunk is short, is sent only when
   asked for, by the tests that compare the session's bytes with theirs.
+* **A fourth tier, the file transfer, and the test switch it needs**, decision 57, behind a flag of its own,
+  `HARMONY_TOUCH_FILE_TRANSFER=1`, on top of the two request flags: `TOUCH_FILE_TRANSFER_REQUESTS` in `rails.ts`, the
+  one request that returns a file's contents, the long spelling of `connect.jsonfiletransfer?get`, held whole to
+  `path=resources` and one plain file name (`touchFileTransferOfLine`) and held back by the transport until the line
+  is whole, and the write of exactly `1` or `0` to `/tde/enable`, `TOUCH_SWITCH_PATH`, through its own route
+  (`onTheTouchSwitchRoute`) and `TouchRequestSession.writeSwitch`, which the bench Touch alone may be sent. **The
+  switch lasts across a restart, so a run that stops with it on is ended by the write of `0`**, which needs exactly
+  the flags the write of `1` does; reading it is a plain read on the Touch's product id, `readTouchSwitch`. `put`,
+  the short spelling, any folder but `resources` and any file name outside the plain form are refused, and a
+  Harmony Elite's channel refuses the tier. The try is `packages/remote/bin/touch-file-transfer.ts`, one step per
+  run, `runTouchFileTransferStep` in `packages/remote/src/touchfiletransfer.ts`; how a picture's bytes come back is
+  not read, and the try measures it. Not run on a remote.
 * **Adoption, the door an application writes a user's own Touch through**, decision 47, has a bench route in the
   same script: `touch-sync.ts --adopt [--force]`, the sync that changes nothing, which keeps the record in the lab's
   `adopted/touch.json` and refuses a unit that is not `units/touch.txt` before anything acts; then

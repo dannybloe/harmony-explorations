@@ -56,9 +56,10 @@ const NOT_RUN: Readonly<Record<string, string>> = {
 test('the scan found the scripts, rather than nothing', () => {
   // Without this a wrong path would make every check below pass on no files. The count moves with every script
   // added or removed, so a script that appears or goes shows in this diff. 88 with `config/bin/takeovercensus.ts` and
-  // the module it reads its comparison from, 89 with `remote/bin/touch-read-back.ts`.
+  // the module it reads its comparison from, 89 with `remote/bin/touch-read-back.ts`, 90 with
+  // `remote/bin/touch-file-transfer.ts`.
   const all = scripts();
-  assert.equal(all.length, 89);
+  assert.equal(all.length, 90);
   for (const one of [...Object.keys(ENTRY_POINT_CHECKS), ...Object.keys(NOT_RUN)]) assert.ok(all.includes(one), one);
 });
 

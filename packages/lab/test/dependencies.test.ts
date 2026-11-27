@@ -398,6 +398,9 @@ test('every module of a library\'s src is reached from one of its entries, or li
     'remote/src/myharmony.ts': 'a session with Logitech\'s service',
     'remote/src/record.ts': 'the calls on one remote record the two scripts share',
     'remote/src/setup.ts': 'a setup as data and the payload that puts an activity on a record',
+    // A staged try on the bench Touch, run by its script alone: no application offers the file transfer until a run
+    // has shown what it returns, decision 57.
+    'remote/src/touchfiletransfer.ts': 'a staged bench try of the Touch\'s file transfer, offered to no application',
   };
   const found = PACKAGE_NAMES.flatMap(unreached);
   assert.deepEqual(found, Object.keys(LISTED).sort());
