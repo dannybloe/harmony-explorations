@@ -1246,9 +1246,9 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
   },
   // The Harmony Touch.
   'harmony-touch': {
-    1: open(MODEL, 'No route reads the Touch\'s stored documents back: a sync hands up what changed on the remote, and nothing asks it for the set it holds.'),
+    1: open(MODEL, 'Each of the six stored documents was read back off the bench unit, one request a document, and came back as delivered, docs/test-notes/harmony-touch.md; readHeld does not give a Touch\'s documents yet, and a favourites document and a picture are not read back.'),
     5: open(FAMILY, 'answerTouchSync delivers and the remote commits and runs it, but no library step verifies afterwards; the hash check is a script\'s.'),
-    6: open(SHARED, 'A Touch never seen is adopted by a sync that changes nothing and synced through that record only, refused where it reports another tag or hands up a change, on a stand in and twice on the bench unit, docs/test-notes/harmony-touch.md; the record is no full backup, since it holds no copy of a document the remote did not hand up, and nothing reads the stored set off a Touch.'),
+    6: open(SHARED, 'A Touch never seen is adopted by a sync that changes nothing and synced through that record only, refused where it reports another tag or hands up a change, on a stand in and twice on the bench unit, docs/test-notes/harmony-touch.md; the record is no full backup, since it holds no copy of a document the remote did not hand up: the six can be read back one at a time, shown on the bench unit, and the adoption does not read them yet.'),
     7: open(FAMILY, 'The gate refuses sets the remote would mishandle and names each, but nothing refuses more than the 15 devices Logitech states.'),
     8: open(SHARED, 'The hand over keeps what the remote hands up and stops on a clash, but offers no keep or discard choice.'),
     10: open(SHARED, 'Devices are built from catalogue entries and heard, but the builder takes the entry\'s one code set and offers no version choice.'),
@@ -1281,7 +1281,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     94: open(SHARED_FAMILY, 'The firmware words its own screens in thirteen languages and takes one from the account description; a document states a language, but the Touch\'s list holds English alone and the build carries no code from the document.'),
     54: open(FAMILY, 'The Touch learns through its infrared window by the manual, but nothing here sends a learning request to it.'),
     55: open(BENCH, 'A learned code composes into a device in tests, but none has been sent from the unit.'),
-    58: open(MODEL, 'The stored documents cannot be read off the remote, so a backup comes only from a recorded Logitech sync.'),
+    58: open(MODEL, 'The six stored documents were read back off the bench unit one at a time; no backup is made of them yet, and favourites documents and pictures come back by no route run.'),
     65: open(SHARED_FAMILY, 'The firmware names battery charge readings, but nothing reads them and no write warns on a low battery.'),
     66: open(FAMILY_MODEL, 'The answerer logs each request list but gives no progress measure, and what the remote shows meanwhile is not recorded.'),
     67: unknown('Whether a Touch can report key presses live over USB is not known; it is never opened that way.'),
