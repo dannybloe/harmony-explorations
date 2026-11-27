@@ -1126,6 +1126,26 @@ picture read back, which no route hands over; and anything on the screen while t
 the record, the device's favourites of 692 characters, the line up of 34051 and the user's of 497, in the lab's
 `reads/20261127T1414Z-touch-adopt`. A sync putting them back from the record has not run.
 
+## The file transfer tried for a picture, 27 November 2026
+
+Decision 57's staged try on this unit, one step a run of `packages/remote/bin/touch-file-transfer.ts`, the three
+switches set from the second step on (`HARMONY_ENABLE_WRITES=1 HARMONY_TOUCH_REQUESTS=1
+HARMONY_TOUCH_FILE_TRANSFER=1`), every exchange kept in the lab's `reads/20261127T143*-touch-file-transfer-*`:
+
+| step | outcome |
+|---|---|
+| `--step state` | the test switch `/tde/enable` read `0` |
+| `--step on` | `1` written; read back `1` |
+| `--step index` | 200, the resources index as JSON text, 2289 characters: 21 entries, each a tag and a type, the six documents, the three favourites documents and 12 pictures, all `image/png` |
+| `--step file`, the small background, twice | both times the same answer of 116 bytes, cut off inside its result: the eight bytes of the PNG signature and nothing after them, no closing of the text or of the answer, no status |
+| `--step off` | `0` written; read back `0`; `getconfighash` answered 200 afterwards |
+
+**A picture does not come back through the file transfer**: the answer ends where the file holds its first zero
+byte, which in a PNG is the ninth. A text file comes back whole, as the index did. So the remote's own index is
+readable, every stored picture by name, tag and type, and no picture's bytes are. **What it does not show**:
+whether the remote behaved otherwise while the switch was on, which nobody watched; a JPEG, of which the unit holds
+none; and any other name behind the test switch, none of which was sent.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been
