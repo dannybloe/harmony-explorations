@@ -13,7 +13,9 @@ aborts and commits, is [answering a sync](../answering-a-sync.md), which this pa
 these requests have been sent to one Touch by this project, `proxy.request` and `proxy.response` in every sync it
 answered and `proxy.abort` once, to undo a sync stopped halfway, [answering a
 sync](../answering-a-sync.md#a-sync-end-to-end) and [recovery](../firmware.md#a-sync-that-stops-halfway)[^t-touch-first-sync][^t-touch-second-sync];
-this page said nothing of it had been sent<!--superseded--> until then. The resource requests have not been
+this page said nothing of it had been sent<!--superseded--> until then. `proxy.resource?put` has been sent to
+that Touch in one form, the read back of one stored document, once for each of the six configuration documents,
+[below](#can-a-stored-document-be-read-back)[^t-touch-read-back-runs]; the other resource requests have not been
 sent[^unchecked]. The handlers branch on the provisioning mode, which on a
 Touch synced through Logitech's client is 0, [the provisioning mode](README.md#the-provisioning-mode); the hub's branches,
 modes 2 and 3, and a remote provisioned from a hub, mode 4, are read and not checked against a
@@ -185,7 +187,7 @@ read for this page[^t-touch-api-setup]:
 * **`connect.jsonfiletransfer?get` reads any file of the data folder** and is refused in production,
   [connect](connect.md#connectjsonfiletransferget).
 
-**What the route costs**, read and not run: the document's index entry takes the tag the entry carries,
+**What the route costs**, read in the engine: the document's index entry takes the tag the entry carries,
 none when it carries none, so send the tag the remote last gave for it: a sync's request list carries the
 tag of each document it asks for, and
 [`harmony.engine?getconfighash`](engine.md#harmonyenginegetconfighash) answers the tags of the activity,
@@ -195,10 +197,20 @@ the engine from an unchanged store; the store's sync state is reset, so it must 
 and the queued `put` stays queued, across a restart too, until it is answered, which an answer of 200 for
 its address through `proxy.response` does without touching the document, since a `put` queued this way
 carries no handling. A picture cannot come back this way: for a picture the store gives a file path, and
-the path is what would be handed over. **None of this has been sent to a remote**[^unchecked].
+the path is what would be handed over.
+
+**Measured on a unit for the six configuration documents**[^t-touch-read-back-runs]: each put, carrying the tag the
+remote held, answered 204 on a remote with an empty queue in mode 0; the next request list handed the document over
+as a `put` under that tag, equal in content to what the last sync had delivered and with its keys in the encoder's
+order rather than the delivered one; the clearing answer was taken; and `getconfighash` answered 200 with the same
+tags before and after every read. A put whose read stopped after it stayed queued through a second read that stopped
+too, and a third request list handed it over and the clearing answer took it off, as the queue is read to keep it.
+This page said none of it had been sent to a remote<!--superseded--> until then. A favourites document and a
+picture have not been asked for this way, and the screens were not watched while a list reloaded[^unchecked].
 
 **How the request is written, and what else the reading found**, read off the engine's cable listener,
-parameter decoder, dispatcher and the handlers above, and not run[^t-touch-read-back-rail]:
+parameter decoder, dispatcher and the handlers above[^t-touch-read-back-rail], and sent in that form on a
+unit[^t-touch-read-back-runs]:
 
 * **The line is the long name and one argument**: `vnd.logitech.proxy/vnd.logitech.resource?put&requests=`
   and the URL encoded JSON `{"requests":[{"uri":...,"etag":...}]}`. The decoder splits the arguments on `&`,
@@ -229,8 +241,9 @@ parameter decoder, dispatcher and the handlers above, and not run[^t-touch-read-
 
 ## Not checked
 
-* That a resource put with no `resource`, followed by `proxy.request`, hands a stored document back on a
-  unit, and what the engine's reload does in between[^unchecked].
+* What the engine's reload does between the read back's put and the request list, and what the screens show
+  meanwhile; a favourites document read back; a read back on a remote with a change of its own
+  queued[^unchecked].
 * What a Touch does in mode 3 after a provisioning stores it[^unchecked].
 * What sends `proxy.error`, and what the screens do on it[^unchecked].
 * The hubs' and mode 4's branches, read only[^unchecked].
@@ -240,4 +253,5 @@ parameter decoder, dispatcher and the handlers above, and not run[^t-touch-read-
 [^t-touch-first-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-first-sync.test.ts)
 [^t-touch-second-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-second-sync.test.ts)
 [^t-touch-read-back-rail]: Read in the firmware. [The test](../../../../packages/usb/test/touch/touchsession.test.ts)
+[^t-touch-read-back-runs]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-read-back-runs.test.ts)
 [^unchecked]: Not checked.

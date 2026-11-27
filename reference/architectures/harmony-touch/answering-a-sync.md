@@ -655,7 +655,8 @@ the read answering `OK`[^t-touch-empty], and after one that delivered all six wr
 of ours[^t-touch-from-nothing]. The tag the remote sends for each document in the next sync's request list, read out
 of the committed set, is the other evidence[^t-touch-host].
 A committed document itself can be handed back by a resource put that names its address and carries no
-document, a reading never run on a unit, [proxy](api/proxy.md#can-a-stored-document-be-read-back)[^t-touch-api-setup].
+document, measured on a unit for the six configuration documents, each equal in content to what the sync before
+had delivered, [proxy](api/proxy.md#can-a-stored-document-be-read-back)[^t-touch-api-setup][^t-touch-read-back-runs].
 Whether these are enough to know a whole configuration arrived is not settled[^unchecked].
 
 ## Not checked
@@ -698,8 +699,8 @@ Whether these are enough to know a whole configuration arrived is not settled[^u
 * Which power source a computer's port gives a remote, and so on which ports a sync can commit; the remote's own
   answer to `/tde/powerstate` on each port is what would say so, and one answer is measured, `usb` on one
   port[^unchecked].
-* Whether the read back route of [proxy](api/proxy.md#can-a-stored-document-be-read-back) hands a committed
-  document back on a unit, and what its engine reload does in between[^unchecked].
+* What the engine reload of the read back route of [proxy](api/proxy.md#can-a-stored-document-be-read-back)
+  does between its put and the request list[^unchecked].
 
 [^t-touch-host]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_host.py)
 [^t-touch-recovery]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_recovery.py)
@@ -710,6 +711,7 @@ Whether these are enough to know a whole configuration arrived is not settled[^u
 [^t-touch-power-read]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_api_names.py)
 [^t-touch-api-setup]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_api_setup.py)
 [^t-touch-api-engine]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_api_engine.py)
+[^t-touch-read-back-runs]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-read-back-runs.test.ts)
 [^t-touch-tag-shape]: Measured on a unit. [The test](../../../packages/remote/test-archive/touch/touch-own-set.test.ts)
 [^t-touch-sync]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync.test.ts)
 [^t-touch-both-ways]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-sync-both-ways.test.ts)

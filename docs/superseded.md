@@ -970,3 +970,6 @@ it reachable in the same commit and the test comparing the two tables is what ca
 | `a build no image of has been read` | `tests/harmony_600_650_700/test_harmony_665.py`, `reference/remotes/harmony-665/firmware.md` | the Harmony 665's application 0.5 is read out of the processor's own flash, 75968 bytes, its checksum verifying, closest to the Harmony 650's 0.4 |
 | `0.5 no image of has been read` | as above | as above |
 | `none of the 665's firmware builds is read` | `tests/firmware/test_base_slot_0_unread.py`, `packages/config/test/families/ourrecord.test.ts` | the 665's 0.5 is read for our record, and its builds carry it |
+| `a reading never run on a unit` | `packages/remote/test/touch/touch-read-back-runs.test.ts`, `reference/architectures/harmony-touch/api/proxy.md` | the Harmony Touch's read back of a stored document, a resource put naming its address with no document, was run on a unit for the six configuration documents: each handed over equal in content to what the last sync delivered, the put cleared and the tags as before |
+| `None of this has been sent to a remote` | as above | as above |
+| `refuses the resource put today` | as above, `packages/usb/src/rails.ts` | the request rail takes the resource put in the one read back form, behind the Touch's two switches |

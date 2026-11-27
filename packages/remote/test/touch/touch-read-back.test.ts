@@ -20,8 +20,9 @@
  * 5. **The clearing answer alone** clears a queued put and touches no stored document.
  *
  * **Width.** The engine is a model of the production build 4.15.330's put, request list and answer handlers,
- * `reference/architectures/harmony-touch/api/proxy.md` "Can a stored document be read back", and none of it has
- * met a remote. Numbers, tags and serials here are made up.
+ * `reference/architectures/harmony-touch/api/proxy.md` "Can a stored document be read back"; the route's runs on a
+ * unit are replayed through the same function in `touch-read-back-runs.test.ts`. Numbers, tags and serials here are
+ * made up.
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

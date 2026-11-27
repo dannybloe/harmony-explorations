@@ -29,7 +29,7 @@
  * stopped after its put names: an answer of 200 for the address, which takes a queued put of it off the remote's
  * queue and touches no stored document.
  *
- * Nothing in this script has been run against a remote.
+ * It has read each of the six back off the bench Touch, `packages/remote/test/touch/touch-read-back-runs.test.ts`.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

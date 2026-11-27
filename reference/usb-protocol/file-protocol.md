@@ -80,6 +80,13 @@ An **open** reply carries the handle as one byte at offset 5 and the file's size
 at offset 7. A **read** reply's data packets carry a sequence number at offset 0, a size at offset 1 and
 payload from offset 2, and the transfer ends on a packet whose first byte is `0xFE`[^s198].
 
+**On a Harmony Touch the data packets' numbers run upwards across the session**, not from nothing for each read:
+one long answer's packets were numbered from `0x87` on, so its 120th data packet carried `0xFE` and data with it,
+and the read went on past it to the size the open stated. **So `0xFE` ends a read only once the stated size has
+arrived**; a reader that stops on the first packet opening with it ends a long answer short. No answer of the syncs
+answered before was long enough to reach that number, which is why it had not shown[^t-touch-session][^t-touch-read-back-runs].
+Whether the Harmony 300 and 350 number their packets the same way is not checked[^unchecked].
+
 **The size in the open reply is the only statement of where a file ends.** A data packet's own size field is
 the transfer unit: the final packet declares a full payload and pads it with NUL rather than declaring
 itself short, so a reader that trusts the packets returns more bytes than the file has. On a Harmony Touch,
@@ -184,6 +191,7 @@ and does not read one back, by choice rather than by capability,
 [^unchecked]: Not checked.
 [^t-touch-sync]: Measured on a unit. [The test](../../packages/usb/test/touch/touch-sync.test.ts)
 [^t-touch-session]: Measured on a unit. [The test](../../packages/usb/test/touch/touchsession.test.ts)
+[^t-touch-read-back-runs]: Measured on a unit. [The test](../../packages/remote/test/touch/touch-read-back-runs.test.ts)
 [^s19]: Measured on a unit. [Section 19](../../docs/findings.md#s19)
 [^s295]: Measured on a unit. [Section 295](../../docs/findings.md#s295)
 [^t-write-route]: Stated by Logitech, in their client. [The test](../../tests/logitech/test_file_family_write_route.py)

@@ -5,8 +5,8 @@
  * for the backup a takeover starts from; the rail is `touchReadBackOfLine` in `@freeharmony-sdk/usb/rails`, and the
  * transport holds the line back until it has judged it whole.
  *
- * **What the put does on a Touch**, read in the production build 4.15.330 and not run on a unit,
- * `reference/architectures/harmony-touch/api/proxy.md` "Can a stored document be read back": it queues a `put` of the
+ * **What the put does on a Touch**, read in the production build 4.15.330 and run on a unit for the six configuration
+ * documents, `reference/architectures/harmony-touch/api/proxy.md` "Can a stored document be read back": it queues a `put` of the
  * address, kept in a file so it survives a restart; writes no document; gives the document's index entry the tag
  * the put carries; reloads that document from the unchanged store when it is one of the configuration's lists; and
  * resets the store's sync state. So the order here is the one that keeps each of those harmless:

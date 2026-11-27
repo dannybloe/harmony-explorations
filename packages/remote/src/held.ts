@@ -11,9 +11,9 @@
  *
  * **A Harmony Touch is not read, and says why**, `DocumentsNotReadError`. Its configuration is six documents the
  * remote keeps to itself: no read gives one back, and what a Touch holds is known from the syncs that delivered it,
- * which its adoption record keeps, `heldBy` of the record. One request would hand a stored document over, read in the
- * firmware and never run on a unit, `reference/architectures/harmony-touch/api/README.md`; it changes the document's
- * tag and reloads the remote's engine, so it is no read, and the request rail refuses it.
+ * which its adoption record keeps, `heldBy` of the record. One request hands a stored document over, measured on a
+ * unit, `reference/architectures/harmony-touch/api/README.md`; it rewrites the document's tag and reloads the remote's
+ * engine, so it is no read: it goes through the request rail behind the Touch's switches.
  *
  * **A pretend remote reads as one on the cable does**, through `pretendReader` and `pretendFileReader`, so a screen
  * that shows a read is built and tried with nothing attached.

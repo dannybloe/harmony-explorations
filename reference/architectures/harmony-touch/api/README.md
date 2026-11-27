@@ -191,12 +191,12 @@ firmware `status` verb, which can restart into an upgrade), install firmware or 
 documents (`setup.sync?deleteresources`) are named on [setup](setup.md#firmware-and-packages); no request of
 the engine's three pages does any of those[^t-touch-api-setup][^t-touch-api-engine].
 
-**A stored document can be read back by one route, a reading never run on a unit**[^unchecked]: a resource
-put that names a document's address and carries no document, after which the remote hands that document over
-in its next request list as if it were going up to the account,
+**A stored document can be read back by one route, measured on a unit for the six configuration
+documents**[^t-touch-read-back-runs]: a resource put that names a document's address and carries no document,
+after which the remote hands that document over in its next request list as if it were going up to the account,
 [proxy](proxy.md#can-a-stored-document-be-read-back)[^t-touch-api-setup]. It goes through `/sys/hlapi` and
-needs no test switch on the remote, though the library's request rail refuses the resource put today, and it
-costs something on the remote: the document's tag becomes the one the put carries, a
+needs no test switch on the remote; the library's request rail takes the resource put in that one form alone, and
+it costs something on the remote: the document's tag becomes the one the put carries, a
 configuration document reloads the engine, the state of a sync in progress is reset, and the put stays
 queued, across a restart too, until an answer clears it.
 
@@ -216,7 +216,6 @@ stored documents' entity tags, [the engine](engine.md#harmonyenginegetconfighash
 * What the native program does with a name the engine hands back to it, and so whether a request line can
   reach a native action that way[^unchecked].
 * What reaches a Touch's engine other than the cable and its own screens[^unchecked].
-* The read back route on a unit[^unchecked].
 
 [^t-touch-api]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_api_names.py)
 [^t-touch-api-setup]: Read in the firmware. [The test](../../../../tests/harmony_touch/test_harmony_touch_api_setup.py)
@@ -228,5 +227,6 @@ stored documents' entity tags, [the engine](engine.md#harmonyenginegetconfighash
 [^t-touch-answers]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-host.test.ts)
 [^t-touch-first-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-first-sync.test.ts)
 [^t-touch-second-sync]: Measured on a unit. [The test](../../../../packages/usb/test/touch/touch-second-sync.test.ts)
+[^t-touch-read-back-runs]: Measured on a unit. [The test](../../../../packages/remote/test/touch/touch-read-back-runs.test.ts)
 [^d29]: Chosen by this project. [Decision 29](../../../../docs/decisions.md#d29)
 [^unchecked]: Not checked.

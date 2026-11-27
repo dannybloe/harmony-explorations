@@ -1037,7 +1037,8 @@ stops and was handed over and cleared by the third run; `--resume` is the way on
 way out.
 
 **What it shows**: the read back route works on a unit as read in the firmware, for all six documents, and leaves
-the remote's tags as they were. **What it does not show**: a favourites document or a picture read back, the route
+the remote's tags as they were. The runs are replayed through the library's function and held to their kept
+exchanges, the delivered set and the hash reads by `packages/remote/test/touch/touch-read-back-runs.test.ts`. **What it does not show**: a favourites document or a picture read back, the route
 on a remote with a change of its own waiting, and anything on the screen while a list reloads.
 
 ## Not done
