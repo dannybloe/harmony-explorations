@@ -1,5 +1,5 @@
 /**
- * The bench test of Logitech's compile of the test setup taken over on a Harmony 650, `irtests/650-takeover.json`,
+ * The bench test of Logitech's compile of the test setup taken over on a Harmony 650, `irtests/done/650-takeover.json`,
  * held against a build of the document the bench unit is synced with and against Logitech's compile it was taken over
  * from.
  *

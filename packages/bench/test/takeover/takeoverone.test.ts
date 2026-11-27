@@ -1,5 +1,5 @@
 /**
- * The bench test of a Harmony One configuration of Logitech's taken over, `irtests/one-takeover.json`, held against a
+ * The bench test of a Harmony One configuration of Logitech's taken over, `irtests/done/one-takeover.json`, held against a
  * build of the document the spare Harmony One is synced with and against Logitech's compile it was taken over from.
  *
  * **What the files are.** Logitech's compile is `one_config`: a Harmony One's five devices and eight activities as

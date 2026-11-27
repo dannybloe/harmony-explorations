@@ -1,5 +1,5 @@
 /**
- * The bench test of the Harmony 300's own configuration taken over, `irtests/300-takeover.json`, held against a build
+ * The bench test of the Harmony 300's own configuration taken over, `irtests/done/300-takeover.json`, held against a build
  * of the document the bench unit is synced with and against Logitech's compile it was taken over from.
  *
  * **What the files are.** Logitech's compile is the bench unit's configuration as Logitech's service put it there,

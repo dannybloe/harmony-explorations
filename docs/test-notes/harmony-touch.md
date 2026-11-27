@@ -1061,6 +1061,35 @@ not show**: a favourites document or a picture in the record, which come back by
 stops after a put and is taken up, run on a stand in only; and the remote in use afterwards, which nobody looked at
 or heard.
 
+## A set of Logitech's taken over from the record and synced, 27 November 2026
+
+The route an application takes for a Touch set up with Logitech's software, whole, on the bench unit: Logitech's own
+six documents put back (`touch-sync.ts --set`, the lab's `work/touch-firmware/sets/6.8-own-documents`, committed), the
+unit adopted again, which read the six back into its record, the record's documents taken over with nothing chosen,
+`beginTakeover` and `finishTakeover` (the lab's `work/takeover-touch/make-document.ts`, `touch-takeover.json`), and
+that document synced through the record:
+
+    node packages/remote/bin/touch-sync.ts --document ../lab/work/takeover-touch/touch-takeover.json --adopted touch
+    HARMONY_ENABLE_WRITES=1 HARMONY_TOUCH_REQUESTS=1 node packages/remote/bin/touch-sync.ts \
+      --document ../lab/work/takeover-touch/touch-takeover.json --adopted touch --commit
+
+| step | outcome |
+|---|---|
+| a first try, on the set the unit held, a build of ours | the takeover of it built the same six documents, every tag the one the remote held, so every request was answered 304 and nothing was delivered; the run heard after it, 38 of 38, is of the set it held before |
+| Logitech's six put back | committed, `reads/20261127T1320Z-touch-sync-set` |
+| the adoption | the device list read back, then the read of the key maps stopped on a USB read timeout after its put, the put left queued and the record saying so, `reads/20261127T1321Z-touch-adopt` |
+| the adoption taken up | a first try found no Touch attached; a second, the remote seen again, was refused at its first write, "the remote refused command 0x3"; `getconfighash` then answered 200, and a third read the queued key maps and the other three back, the tags as before, `reads/20261127T1323Z-touch-adopt-take-up-2` |
+| the takeover | seven devices and five activities, every code kept, 63, 118, 31, 59, 38, 54 and 10; left out: the favourites, the pictures, the LG TV's inputs, five control ports and five entries the document has no field for |
+| the sync through the record | the six documents answered 200, the favourites documents and every picture 304, committed, `reads/20261127T1324Z-touch-sync-document` |
+| every activity started from Off, and Off | each activity's power and input codes and each Off as on Logitech's set |
+| the favourites screen | still filled: a document that states no favourites leaves the remote its own |
+
+The infrared test `touch-7-1-1-starts`, run
+`20261127T132819Z-ir-test-harmony-touch-7-1-every-activity-started-from-off-and-off.json` in the lab's `reads/`, judged
+38 of 38. **What it does not show**: a key or a screen entry of the taken over set pressed, which the engine model
+holds against the original and no run heard; and why the remote left the cable after the read timeout, which nobody
+watched.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been
