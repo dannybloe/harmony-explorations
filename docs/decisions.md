@@ -1496,4 +1496,9 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    * **A run that stops with the switch on is ended by the write of `0`**, since the switch lasts across a restart.
      What the switch changes besides, read in the firmware: crash log upload off, usage events marked, four screen
      key combinations that answer, and a login service whose program this build does not hold.
-   * **Not decided**: whether an application offers this on a person's own Touch. That waits for what the try shows.
+   * *Decided the same day, after the try*: the file transfer cuts a file at its first zero byte, so no picture
+     comes back and the route is not offered to an application. **A Touch's backup without the bytes of its pictures
+     is accepted**, on one condition: at the adoption FreeHarmony tells the person that the pictures the remote holds
+     are not in the backup, names what is and is not kept, and asks whether that is acceptable before it adopts. So
+     the FHSDK states, as data an application can show, what a model's backup does not hold before an adoption, and
+     an adoption's record lists the pictures the remote asked for by address and tag.
