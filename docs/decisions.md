@@ -1476,3 +1476,24 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      Every write stays behind the write switches and the unit check against its record, and each needs a person's
      say. Its application is 0.5, a build whose cache drop and restart nobody has read, so the configuration writer
      refuses a commit on it until they are read in an image of 0.5 read off the unit, read only.
+
+57. <a id="d57"></a>**A Harmony Touch's backup holds everything it stores, and the bench Touch's file transfer may be
+    tried for its pictures.** *Taken on 27 November 2026*, after the six documents and the three favourites documents
+    had each been read back off the bench unit and a firmware reading showed that a stored picture is handed back
+    by that route as its file's path, never its bytes.
+
+   * **The aim is a backup with nothing left out**: the six documents, the favourites documents and the pictures.
+   * **The bench Harmony Touch may be sent its own file transfer's read**, the one request in its firmware that
+     returns a file's contents, which answers only while the remote's test switch is on. The switch is one file the
+     remote creates on a write of `1` to its name `/tde/enable` and removes on any other write; a read of the name
+     says which. The try is staged, each step read before the next: the read of the switch, the write of `1`, the
+     picture index fetched, one small picture fetched twice and held to be a valid image, the write of `0`, the read
+     again.
+   * **Two openings in the rail, for the bench unit only and behind a switch of their own on top of the two request
+     switches**: the name `/tde/enable`, for a read and a write of exactly `1` or `0`, and the file transfer's `get`,
+     held to the remote's resources folder. **Its `put` is never sent**, and no other name behind the test switch.
+     The write of `0` is built and tested before the write of `1` is sent.
+   * **A run that stops with the switch on is ended by the write of `0`**, since the switch lasts across a restart.
+     What the switch changes besides, read in the firmware: crash log upload off, usage events marked, four screen
+     key combinations that answer, and a login service whose program this build does not hold.
+   * **Not decided**: whether an application offers this on a person's own Touch. That waits for what the try shows.
