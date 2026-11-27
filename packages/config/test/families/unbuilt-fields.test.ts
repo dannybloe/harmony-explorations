@@ -31,7 +31,8 @@
  * power on delay, the delay between commands and the repeat count on the 350's, each family stating what it writes,
  * `Family.buildsTiming`.
  * A field the Touch's build does not read, a timing member no composer writes, a power member beside always on, a command's own code, a command of the definition taken away, a
- * person's inputs and states and a device key pressed twice, stops both.
+ * person's inputs and a device key pressed twice, stops both. A person's states are read by the Touch's build, which
+ * writes them into the device's record, decision 55.
  *
  * **Two fields every build reads**, an activity switched off and its attention mark, decision 44: the one build and every
  * route leave a switched off activity out before any family builds, and a mark changes no build, so neither stops a
@@ -375,7 +376,7 @@ test('an activity screen entry\'s label of its own is read by the Touch\'s build
   assert.deepEqual(listed.map((one) => one.severity), ['error']);
 });
 
-test('a device\'s power type, its inputs and its states are read by the build of a model whose family composes them over the catalogue\'s, and stop the Touch\'s build and the build of one whose family composes none', () => {
+test('a device\'s power type, its inputs and its states are read by the build of a model whose family composes them over the catalogue\'s, the states by the Touch\'s too, and the rest stop the Touch\'s build and the build of one whose family composes none', () => {
   const parts = (model: { readonly name: string; readonly skin?: number }) => versionTwoFields(readRecipe(document(model, STATED_DRIVING)))
     .map((one) => [one.where, one.requirement, one.readBy]);
   for (const model of [ONE, H650]) {
@@ -385,13 +386,16 @@ test('a device\'s power type, its inputs and its states are read by the build of
     const listed = recipe.check(recipe.open(document(model, STATED_DRIVING))).filter((one) => one.code === 'not-on-this-model');
     assert.deepEqual(listed, [], model.name);
   }
-  // The control: the Harmony 350's family composes none and the Touch's documents carry none, so each build is stopped
-  // on the first, the power type, and each check lists all three.
-  for (const model of [H350, TOUCH]) {
-    assert.deepEqual(parts(model), STATED_DRIVING_PARTS.map(([where, requirement]) => [where, requirement, []]), model.name);
+  // The control: the Harmony 350's family composes none, so its build is stopped on the first, the power type, and its
+  // check lists all three. The Touch's build writes a stated state into the device's record, decision 55, and takes
+  // its power and inputs from the catalogue, so it is stopped on the power type and its check lists the two.
+  const readByTouch = new Set<string>([STATED_DRIVING_PARTS[2][0]]);
+  for (const [model, reads] of [[H350, new Set<string>()], [TOUCH, readByTouch]] as const) {
+    assert.deepEqual(parts(model), STATED_DRIVING_PARTS.map(([where, requirement]) => [where, requirement, reads.has(where) ? ['document'] : []]), model.name);
     stopsAsNotBuilt(() => buildFromRecipe(document(model, STATED_DRIVING), { builtAt: BUILT_AT }), `buildFromRecipe for ${STATED_DRIVING_PARTS[0][0]}`, 14, `power and inputs on the ${model.name}`);
     const listed = recipe.check(recipe.open(document(model, STATED_DRIVING))).filter((one) => one.code === 'not-on-this-model');
-    assert.deepEqual(listed.map((one) => one.message), STATED_DRIVING_PARTS.map(([where]) => `the document states ${where}, which the ${model.name}'s build does not read yet`), model.name);
+    const unread = STATED_DRIVING_PARTS.filter(([where]) => !reads.has(where));
+    assert.deepEqual(listed.map((one) => one.message), unread.map(([where]) => `the document states ${where}, which the ${model.name}'s build does not read yet`), model.name);
   }
 });
 

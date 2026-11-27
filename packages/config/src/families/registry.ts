@@ -142,6 +142,19 @@ export function buildsStatedInputs(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe drives a device by the states a person states, version 2's
+ * `RecipeDevice.states`, each whole over the catalogue's state of its name, `statesOver`: a compiled family's where it
+ * builds a person's inputs, `buildsStatedInputs`, since the one input plan composes both, and every document family's,
+ * the Harmony Touch's writing each state into the device's record as the catalogue's are written.
+ *
+ * @privateRemarks
+ * R15; decision 55.
+ */
+export function buildsStatedStates(family: AnyFamily): boolean {
+  return family.kind === 'document' || buildsStatedInputs(family);
+}
+
+/**
  * **How far a family's build from a recipe takes one member of a device's timing a person states**, version 2's
  * `RecipeDevice.timing`, or undefined where it writes none: a compiled family's where it states the member,
  * `Family.buildsTiming`. A document family's are its own, the Harmony Touch's five members, `VERSION_TWO`. The one

@@ -68,6 +68,7 @@ import {
   buildsSending,
   buildsSequences,
   buildsStatedInputs,
+  buildsStatedStates,
   buildsStatedPower,
   chooseByModel,
   NoFamilyError,
@@ -817,6 +818,24 @@ function statedInputsReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **Who reads a person's states**, `RecipeDevice.states`: the build of a model whose family drives a device by them,
+ * `buildsStatedStates`, a compiled family's with the inputs and the Harmony Touch's, and no other.
+ *
+ * @privateRemarks
+ * R15; decision 55.
+ */
+function statedStatesReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsStatedStates(family) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
  * **Who reads a command's code held as pulses**, `RecipeLearnedCode`: the build of a model whose family builds one,
  * `buildsLearnedCodes`, the Harmony Touch's and the compiled families' that state so, and no other, so a document
  * stating one is refused where its family does not. A code in the catalogue's notation is read by no build yet. Told
@@ -1130,10 +1149,11 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   // every other build, the Harmony Touch's among them, reads the definition's inputs from the catalogue, so it refuses a
   // document stating them rather than build the definition's in their place.
   { owner: 'device', member: 'inputs', requirements: [15], parts: (_value, model) => [{ what: 'inputs', requirement: 15, readBy: statedInputsReadBy(model) }] },
-  // A device's states: read by the same builds, since the composer that takes a person's inputs plans the states they
-  // set beside them, `inputPlan`; every other build, the Harmony Touch's among them, reads the definition's states, so
-  // it refuses a document stating them rather than build the definition's in their place.
-  { owner: 'device', member: 'states', requirements: [15], parts: (_value, model) => [{ what: 'states', requirement: 15, readBy: statedInputsReadBy(model) }] },
+  // A device's states: read by the same compiled builds, since the composer that takes a person's inputs plans the
+  // states they set beside them, `inputPlan`, and by the Harmony Touch's, which writes them into the device's record;
+  // every other build reads the definition's states, so it refuses a document stating them rather than build the
+  // definition's in their place.
+  { owner: 'device', member: 'states', requirements: [15], parts: (_value, model) => [{ what: 'states', requirement: 15, readBy: statedStatesReadBy(model) }] },
   { owner: 'device', member: 'channelTuning', requirements: [18], parts: entire('channel tuning', 18, DOCUMENTS) },
   { owner: 'device', member: 'screen', requirements: [35], parts: deviceScreen },
   {

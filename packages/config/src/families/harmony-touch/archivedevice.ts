@@ -56,7 +56,7 @@ import type { CatalogueDevice, CatalogueSource } from '../../catalogue/catalogue
 import type { DeviceDriving, DeviceState, DriveStep } from '../../catalogue/driving.ts';
 import { fromFirstMark } from '../../infrared/irframe.ts';
 import { statedCode, statedProtocol } from '../../infrared/stated.ts';
-import { pulsesOfRun, type BuildRefusal, type Recipe, type RecipeLearnedCode } from '../../recipe/recipe.ts';
+import { pulsesOfRun, statesOver, type BuildRefusal, type Recipe, type RecipeLearnedCode } from '../../recipe/recipe.ts';
 import { rawOfLearned } from './learned.ts';
 import { ComposeRefusal, isOwnId, OWN_IDS } from './compose.ts';
 import { definitionOfRow, isDefinitionRefusal, keyCodeText } from './definition.ts';
@@ -88,6 +88,14 @@ export interface ArchiveDeviceRequest {
    * R19; decision 51.
    */
   readonly learned?: Readonly<Record<string, RecipeLearnedCode>>;
+  /**
+   * The states a document states for the device, `RecipeDevice.states`, each whole in place of the entry's state of
+   * its name, `statesOver`, and written into the record's state features as the entry's are.
+   *
+   * @privateRemarks
+   * R15; decision 55.
+   */
+  readonly states?: Readonly<Record<string, DeviceState>>;
 }
 
 /**
@@ -347,7 +355,10 @@ export function deviceRecordOfArchive(archive: CatalogueSource, request: Archive
     commands.push({ Name: name, KeyCode: null, ProtocolId: null, TransportType: INFRARED, Raw: learnedRawOf(code) });
   }
 
-  const driving = archive.driving(slug, file);
+  // The entry's driving, with each state the document states standing whole over the entry's of its name.
+  const catalogued = archive.driving(slug, file);
+  const states = statesOver(catalogued.states, request.states);
+  const driving: DeviceDriving = states === undefined ? catalogued : { ...catalogued, states };
   const t = driving.timing;
   const spell: Spelling = (name) => folded.get(touchCommandKey(name)) ?? name;
   const record: DeviceWithFeatures = {

@@ -24,7 +24,9 @@
  * a field the document cannot state and a build gives otherwise (the setup the family derives from the document held
  * against the documents', field by field, and each device's power, inputs, channel tuning and states held against the
  * record a build writes), the favourites documents and the pictures, which the adoption record does not hold, and the
- * settings rows a document does not state.
+ * settings rows a document does not state. **A state the documents keep otherwise than the device chosen is stated**,
+ * whole, as a compiled takeover states one, decision 55, so a build writes it as the documents keep it; what the
+ * archive's shape of a state holds no place for, and a state of the device chosen the documents keep none of, is said.
  *
  * **Which architectures**: the Harmony Touch alone, firmware 4.15.330; its firmware reports 17 and Logitech's templates
  * file it under 18. Nothing here sends anything or reads the disk.
@@ -34,7 +36,7 @@
  */
 import { DEVICE_TYPE_NAMES, type CatalogueSource } from '../../catalogue/catalogue.ts';
 import { carriedCatalogue } from '../../catalogue/carried.ts';
-import { deviceDriving } from '../../catalogue/driving.ts';
+import { deviceDriving, type DeviceState } from '../../catalogue/driving.ts';
 import type { CarriedDevice } from '../../catalogue/search.ts';
 import { keycodeKeys, statedCode, statedProtocol } from '../../infrared/stated.ts';
 import { CODE_FROM_A_CONFIGURATION, type Recipe, type RecipeSetting } from '../../recipe/recipe.ts';
@@ -703,6 +705,55 @@ function featureShapes(record: DeviceWithFeatures): ReadonlyMap<string, string> 
 
 }
 
+/** The start of a state's feature in `featureShapes`, its state's name after it. */
+const STATE_FEATURE = 'InternalStateFeature ';
+
+/**
+ * **The states a device record of the documents keeps, as a document states them**: written into the archive's shape
+ * as a device kept on the documents' codes is, `keptTouchDevice`, and read back by the archive's own reader, so a state
+ * stated from them is one the toolkit and every build read. What that shape holds no place for is not carried.
+ *
+ * @privateRemarks
+ * R15; decision 55.
+ */
+function statesOfRecord(record: DeviceWithFeatures): ReadonlyMap<string, DeviceState> {
+
+  const states = deviceDriving(keptTouchDevice(record, 0).device.definition.record).states ?? new Map<string, DeviceState>();
+
+  // An empty list of steps is written as none, which the engine reads alike, `featureShapes`, so it is not stated.
+  const lists = ['next', 'previous', 'start', 'finish'] as const;
+
+  return new Map([...states].map(([name, state]) => [name, Object.fromEntries(Object
+    .entries(state)
+    .filter(([member, value]) => !(lists.includes(member as typeof lists[number]) && Array.isArray(value) && value.length === 0))) as DeviceState]));
+
+}
+
+/**
+ * The documents' states of a device whose feature the documents keep otherwise than a build of the document would
+ * write it, `theirs` against `ours` by `featureShapes`, by name: each a state the documents keep, `statesOfRecord`.
+ */
+function statesDiffering(
+  theirs: ReadonlyMap<string, string>,
+  ours: ReadonlyMap<string, string>,
+  record: DeviceWithFeatures,
+): Record<string, DeviceState> {
+
+  const names = [...theirs.keys()]
+    .filter((feature) => feature.startsWith(STATE_FEATURE) && theirs.get(feature) !== ours.get(feature))
+    .map((feature) => feature.slice(STATE_FEATURE.length));
+
+  if (names.length === 0) return {};
+
+  const kept = statesOfRecord(record);
+
+  return Object.fromEntries(names.flatMap((name) => {
+    const state = kept.get(name);
+    return state === undefined ? [] : [[name, state] as const];
+  }));
+
+}
+
 /** A button of a setup as text, so two setups' buttons are compared whatever order their maps hold them in. */
 function buttonText(button: SetupButton | OwnButton, own: string | undefined): string {
 
@@ -994,6 +1045,7 @@ export function finishTouchTakeover(
 
   // What the document cannot state: the setup the family derives from it, held to the documents', field by field.
   const derived = touchSetupOfDocument(made.document, made.catalogue);
+  let document = made.document;
 
   for (const [j, k] of deviceIndices.entries()) {
 
@@ -1012,9 +1064,35 @@ export function finishTouchTakeover(
 
     // The features a build writes, from the definition the document carries and the person's choices over it, held to
     // the documents' own.
-    const written = deviceRecordOfArchive(made.catalogue, { entry: made.document.devices[j]!.device, id: d.id, protocolIds: derived.protocols });
+    const ownDevice = document.devices[j]!;
+    const shapesOf = (states?: Readonly<Record<string, DeviceState>>) => featureShapes(composeSetupDevice(d, deviceRecordOfArchive(made.catalogue, {
+      entry: ownDevice.device,
+      id: d.id,
+      protocolIds: derived.protocols,
+      ...(states === undefined ? {} : { states }),
+    }).record));
     const theirs = featureShapes(records[k]!);
-    const ours = featureShapes(composeSetupDevice(d, written.record));
+    let ours = shapesOf();
+
+    // A state the documents keep otherwise than the device chosen, or keep where it keeps none, stated whole, decision
+    // 55, as the documents keep it in the archive's shape, `statesOfRecord`, where a build then writes it as they do; a
+    // state the archive's shape holds no place for, and a state of the device chosen the documents keep none of, which
+    // cannot be taken away, is said below. A device kept on the documents' codes carries their states already.
+    const differing = carried.get(k)!.device.source === CODE_FROM_A_CONFIGURATION ? {} : statesDiffering(theirs, ours, records[k]!);
+    const fixed = Object.fromEntries(Object.entries(differing).filter(([name, state]) => {
+      const feature = `${STATE_FEATURE}${name}`;
+      return shapesOf({ ...ownDevice.states, [name]: state }).get(feature) === theirs.get(feature);
+    }));
+    if (Object.keys(fixed).length > 0) {
+      try {
+        const states = { ...ownDevice.states, ...fixed };
+        document = setDevice(document, ownDevice.id!, { states }).document;
+        ours = shapesOf(states);
+      } catch (error) {
+        if (!(error instanceof ChangeRefused)) throw error;
+      }
+    }
+
     for (const feature of new Set([...theirs.keys(), ...ours.keys()])) {
       if (theirs.get(feature) === ours.get(feature)) continue;
       if (feature === 'PowerFeature') left.push({ left: 'power-not-stated', device: k });
@@ -1063,7 +1141,7 @@ export function finishTouchTakeover(
   if (pictures) left.push({ left: 'pictures-left-out' });
 
   return {
-    document: made.document,
+    document,
     left,
     devices: counted,
   };

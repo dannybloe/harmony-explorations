@@ -1254,7 +1254,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
     10: open(SHARED, 'Devices are built from catalogue entries and heard, but the builder takes the entry\'s one code set and offers no version choice.'),
     11: open(BENCH, 'A learned code becomes a definition in tests, but no device of taught commands has been composed and sent on the unit.'),
     14: open(SHARED, 'Kept on and a held power code compose, but always on, no power, one or two keys and extra power commands are not set or shown.'),
-    15: open(SHARED, 'A device\'s inputs and how it changes them come only from its catalogue entry in a build. The toolkit keeps a person\'s inputs in a recipe, which this model\'s build does not read yet.'),
+    15: open(SHARED, 'A device\'s inputs and how it changes them come only from its catalogue entry in a build. The toolkit keeps a person\'s inputs in a recipe, which this model\'s build does not read yet. A person\'s states are written into the device\'s record over the entry\'s, and taken over from the documents, but none was sent to the unit.'),
     16: open(BENCH, 'Delays a setup states are composed and their pauses heard in band, but putting them back to defaults is not shown.'),
     17: open(MODEL, 'A repeat count is composed, but six taps sent four or five frames where three were predicted, unexplained.'),
     18: open(BENCH, 'A channel tuning setting composes, but no composed tuning was heard; the favourites heard ran on Logitech\'s carried tuning.'),

@@ -62,6 +62,7 @@
  * firmware reports 17 and Logitech's templates file it under 18. **Nothing here sends anything.**
  */
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
+import type { DeviceState } from '../../catalogue/driving.ts';
 import { encodePng } from '../../screens/png.ts';
 import { colourChannels } from '../../support/colour.ts';
 import { readRecipe, type Recipe, type RecipeDevice, type RecipeLearnedCode, recipeToBuild } from '../../recipe/recipe.ts';
@@ -112,6 +113,8 @@ export interface CatalogueDevice {
   readonly id: number;
   /** The device's codes held as pulses, by command name, `ArchiveDeviceRequest.learned`. */
   readonly learned?: Readonly<Record<string, RecipeLearnedCode>>;
+  /** The states the document states for the device, `ArchiveDeviceRequest.states`. */
+  readonly states?: Readonly<Record<string, DeviceState>>;
 }
 
 /**
@@ -129,6 +132,7 @@ export function catalogueOfDevices(devices: readonly CatalogueDevice[], protocol
       id: one.id,
       protocolIds,
       ...(one.learned === undefined ? {} : { learned: one.learned }),
+      ...(one.states === undefined ? {} : { states: one.states }),
     });
     records.push(written.record);
     for (const d of written.protocols) if (!protocols.some((x) => x['Id-'] === d['Id-'])) protocols.push(d);
@@ -405,7 +409,12 @@ export function buildTouchDocuments(document: Recipe, options: { readonly archiv
   document = recipeToBuild(document, 'buildTouchDocuments', 'document');
   const parts = touchSetupOfDocument(document, options.archive);
   const written = catalogueOfDevices(
-    document.devices.map((d, k) => ({ entry: d.device, id: parts.setup.devices[k]!.id, ...learnedOfDevice(d) })),
+    document.devices.map((d, k) => ({
+      entry: d.device,
+      id: parts.setup.devices[k]!.id,
+      ...learnedOfDevice(d),
+      ...(d.states === undefined ? {} : { states: d.states }),
+    })),
     parts.protocols,
     options.archive,
   );

@@ -19,7 +19,12 @@
  *    key's tap and hold as differences, so the score sees a change of one key.
  * 3. **With every device chosen**, each as the reference carries its definition, the same score, and the LG TV's channel
  *    tuning, which the documents state over the catalogue's, stated on the document's device.
- * 4. **What is refused or left out**: a model a compiled family serves, given documents; a model no family serves; a
+ * 4. **A device's state stated in the document**, decision 55: the LG TV's `Screen` moved only where its value changes,
+ *    where the reference's definition moves it on every write. The build writes the state into the LG's record as the
+ *    document states it, each value's entry of set type 2; taken over with the reference's definition chosen, the
+ *    document states that state whole and nothing is left for it; built and taken over again, the same. **The
+ *    control**: the documents of the reference as it is, taken over the same way, state no device's states.
+ * 5. **What is refused or left out**: a model a compiled family serves, given documents; a model no family serves; a
  *    finish for another model; an activity of a type the documents' reader does not know, left out with the rest kept;
  *    and a device whose map the reader refuses, left out with each activity that uses it.
  *
@@ -36,7 +41,8 @@ import type { CarriedDevice } from '../../../src/catalogue/search.ts';
 import type { SyncDocuments } from '../../../src/families/harmony-touch/documents.ts';
 import { buildTouchDocuments, readTouchDocument, type TouchAccount } from '../../../src/families/harmony-touch/fromnothing.ts';
 import type { Recipe } from '../../../src/recipe/recipe.ts';
-import { check } from '../../../src/recipe/toolkit.ts';
+import { check, setDevice } from '../../../src/recipe/toolkit.ts';
+import type { DeviceState } from '../../../src/catalogue/driving.ts';
 import { scoreBehaviour } from './touch-behaviour.ts';
 import '../../../src/support/resources.node.ts';
 
@@ -207,6 +213,70 @@ test('with every device chosen, the test setup\'s documents build to the same be
   assert.equal(score.same, 788);
   assert.deepEqual(score.differ, []);
   assert.equal(score.gesturesSame, 34);
+
+});
+
+/**
+ * The test setup's reference with the LG TV's `Screen` moved only where its value changes, each value's steps as the
+ * definition states them, as Logitech's compiles of a Harmony One move a picture source.
+ */
+function screenOnAChange(): { readonly document: Recipe; readonly screen: DeviceState } {
+
+  const document = reference();
+  const lg = document.devices[0]!;
+  const record = lg.definition!.record as { states: { Screen: { values: { name: string; select: { commands: unknown[] }[] }[] } } };
+  const screen: DeviceState = {
+    values: record.states.Screen.values.map((value) => ({
+      name: value.name,
+      select: [{
+        setType: 2,
+        steps: value.select[0]!.commands.map((step) => (typeof step === 'string'
+          ? { kind: 'send' as const, command: step }
+          : { kind: 'wait' as const, ms: (step as { delayMs: number }).delayMs })),
+      }],
+    })),
+  };
+
+  return { document: setDevice(document, lg.id!, { states: { Screen: screen } }).document, screen };
+
+}
+
+/** The set types of each value of a device record's state `name`, as the documents hold them. */
+function setTypesOf(documents: SyncDocuments, device: number, name: string): number[] {
+
+  const record = documents.DeviceList!.DevicesWithFeatures[device]!;
+  const feature = (record.DeviceFeatures ?? []).find((one) => (one as Json).__type === 'InternalStateFeature' && (one as Json).StateName === name) as Json;
+
+  return feature.StateValues.map((value: Json) => value.ActionSetType);
+
+}
+
+test('a device\'s state stated in the document is written into its record, and a takeover states it whole where the device chosen keeps it otherwise; built and taken over again, the same', () => {
+
+  // The control: the reference as it is, every device chosen, states no device's states.
+  const plain = built(reference());
+  const control = finishTakeover(beginTakeover({ kind: 'documents', model: TOUCH.name, documents: plain }), everyChosen(plain));
+  assert.deepEqual(control.document.devices.map((one) => one.states), control.document.devices.map(() => undefined));
+  assert.deepEqual(setTypesOf(plain, 0, 'Screen'), Array.from({ length: 10 }, () => 1));
+
+  // The build writes the stated Screen: every value's entry of set type 2, sent only on a change.
+  const { document, screen } = screenOnAChange();
+  assert.deepEqual(check(document, { archive: carriedCatalogue(document)! }), []);
+  const documents = built(document);
+  assert.deepEqual(setTypesOf(documents, 0, 'Screen'), Array.from({ length: 10 }, () => 2));
+
+  // Taken over with the reference's definition chosen, which moves it on every write: the state stated whole, nothing
+  // left for it, and the rest as before.
+  const done = finishTakeover(beginTakeover({ kind: 'documents', model: TOUCH.name, documents }), everyChosen(documents));
+  assert.deepEqual(leftOf(done), ['favourites-left-out', 'pictures-left-out']);
+  assert.deepEqual(done.document.devices.map((one) => one.states), [{ Screen: screen }, ...done.document.devices.slice(1).map(() => undefined)]);
+  assert.deepEqual(check(done.document, { archive: carriedCatalogue(done.document)! }), []);
+
+  // Built and taken over again, the same.
+  const again = built(done.document);
+  assert.deepEqual(setTypesOf(again, 0, 'Screen'), Array.from({ length: 10 }, () => 2));
+  const redone = finishTakeover(beginTakeover({ kind: 'documents', model: TOUCH.name, documents: again }), everyChosen(again));
+  assert.deepEqual(redone.document.devices[0]!.states, { Screen: screen });
 
 });
 
