@@ -105,6 +105,7 @@ import {
   ADOPTABLE_MODELS,
   bytesOfContent,
   documentsOf,
+  favouritesOf,
   CONFIGURATION_FILE,
   FILE_END_MARKER,
   heldBy,
@@ -127,7 +128,8 @@ import {
 import {
   RECOVERY, RUN_STOPPED, SYNC_LINES, abortCost, answerAdoptedTouchSync, answerTouchSync, assertTouchSyncAllowed,
   assertTouchSyncUnit,
-  describePowerSource, prepareSet, touchFolderRefusal, touchPowerRefusal, touchSetOf, type TouchSet, type TouchSyncOutcome,
+  describePowerSource, prepareSet, touchFolderRefusal, touchPowerRefusal, touchSetOf, touchSetWithFavourites, type TouchSet,
+  type TouchSyncOutcome,
 } from './touchsync.ts';
 
 /**
@@ -615,6 +617,19 @@ export interface AdoptedDocumentKeeper {
   readonly keep: (set: TouchSet) => void;
   /** Open the Touch; absent, the one found is opened through the file protocol's guard. A test hands in a stand in. */
   readonly open?: () => Promise<Transport>;
+  /**
+   * **Put the favourites documents the adoption read back onto the remote**, `AdoptionRecord.favourites`: each is
+   * answered 200 with the record's copy at the address the remote asked for it at, in place of the 304 that keeps the
+   * remote's own. Off unless set, so a sync through the record leaves the remote its favourites as they are, changes
+   * made on its screens included. For a remote whose favourites a set with no favourites activity took away, since the
+   * commit of such a set keeps none, and that asks for them again once the activity is back.
+   *
+   * Refused before anything is opened, `touchSetWithFavourites`: a record that holds none, or no body of one, a set
+   * that answers one already, and a favourites document at an address the set's own documents never make the remote
+   * ask for, which would never be delivered. A remote that hands up a change of its favourites in the sync's hand over
+   * stops the sync there, as any change made on it since the record does.
+   */
+  readonly restoreFavourites?: boolean;
 }
 
 /** A remote found on the cable, `listHarmony`, with what its keeper holds for it. */
@@ -2655,9 +2670,17 @@ async function syncAttachedTouch(request: SyncRequest, remote: AttachedRemote): 
   if ('outcome' in made) return made.outcome;
   const { built } = made;
   if (built.kind !== 'documents') return r.refused(`the ${document.model.name} is given a configuration, which this path does not answer`);
-  // The set the documents are delivered as, at the keeper's addresses, through the answerer's gate.
-  const set = setOf(r, built, addresses);
-  if (!('answers' in set)) return set;
+  // The set the documents are delivered as, at the keeper's addresses, through the answerer's gate; and, where the
+  // caller asks for it, the favourites documents the adoption read back put into it, so they are answered 200.
+  const delivered = setOf(r, built, addresses);
+  if (!('answers' in delivered)) return delivered;
+  let set: TouchSet = delivered;
+  if (adopted !== undefined && keeper.kind === 'adopted-document' && keeper.restoreFavourites === true) {
+    const restored = touchSetWithFavourites(set, favouritesOf(adopted.record));
+    if ('refusals' in restored) return r.refused(firstOf(restored.refusals, 'reason', 'the restore of the favourites'));
+    r.say(`put the ${restored.set.answers.length - set.answers.length} favourites documents the adoption read back into the set, to be answered 200`);
+    set = restored.set;
+  }
 
   /** Open the Touch: the keeper's way, a test's stand in, or the one found, through the file protocol's guard. */
   const openTouch = keeper.open ?? (() => openFileBasedRemote({

@@ -14,16 +14,22 @@
  * **What the record holds for a Touch**, `AdoptedContent` of kind `documents`: each of the six configuration
  * documents, its address, the tag the remote holds it under, and its body: what the remote handed up, and every other
  * as the read back handed it over. So the record is a backup, from which each document can be put back. The tags are
- * what a later sync compares, `TouchSyncOptions.holding`. **What it does not hold**: the favourites documents and the
- * pictures. A favourites document is asked for with no tag in every sync, so no tag of it is known to read it back
- * with, and a picture has no route back at all, the store handing over its path; neither is one of the six.
+ * what a later sync compares, `TouchSyncOptions.holding`. **And beside the six, the favourites documents**,
+ * `AdoptionRecord.favourites`: each one the adoption's own sync asked for, the user's, a device's and a line up's, read
+ * back the same way once the six are, at the address the remote asked by. The remote asks for a favourites document
+ * with no tag in every sync, so the tag its put carries is one made for the read back before the put is sent, and the
+ * record keeps it however the put ends; the remote's index entry takes it and no later request reads it, `api/proxy.md` "Can a stored
+ * document be read back". A remote that asked for none, which a set with no favourites activity makes it do, has none,
+ * and the record says so with an empty list. **What it does not hold**: the pictures, which have no route back at all,
+ * the store handing over a picture's path rather than its bytes.
  *
  * **When a read back does not finish**, the record is still made, since the sync has run and the record is what says
  * what the remote holds, with a body for each document read and none for the rest, `TouchAdoptionResult.unread` naming
  * them and `reason` saying why. **A stop after the put** leaves that put queued on the remote, across a restart too:
  * the record then says which, `AdoptionRecord.readBackQueued`, a sync through it refuses, and the adoption is taken
  * up, `TouchAdoption.takeUp`, which runs no sync, reads that document back with the put already queued, `resume`,
- * then every other the record holds no body of, and returns the record completed.
+ * then every other the record holds no body of, the six before the favourites, and returns the record completed. A
+ * favourites document's put is taken up the same way, under the tag the record kept for it.
  *
  * **Which unit**: the identity file's serial, read through the read only route before anything acts, the digest
  * `touchUnitIdentity` gives, and read again by the session, which refuses any other unit. The two reads stand in for
@@ -31,17 +37,25 @@
  * requests against the tags the first left.
  *
  * @privateRemarks
- * Decisions 47 and 51, requirement R6.
+ * Decisions 47 and 51, requirements R6 and R58.
  */
+import { randomUUID } from 'node:crypto';
+
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import {
   parseSysInfo,
   readFile,
   readTouchPowerSource,
   unitIdentityText,
+  type TouchPowerSource,
   type Transport,
 } from '@freeharmony-sdk/usb';
-import { RailError, TOUCH_REQUEST_READ_ON, touchUnitIdentity } from '@freeharmony-sdk/usb/rails';
+import {
+  RailError,
+  TOUCH_REQUEST_READ_ON,
+  touchReadBackDocumentOf,
+  touchUnitIdentity,
+} from '@freeharmony-sdk/usb/rails';
 import { openTouchRequestSession, type TouchRequestSession } from '@freeharmony-sdk/usb/touchsession';
 
 import {
@@ -52,6 +66,7 @@ import {
   adoptableModelOf,
   documentsContent,
   documentsOf,
+  favouritesOf,
   notAdoptedBecause,
   type AdoptedDocument,
   type AdoptionRecord,
@@ -95,43 +110,129 @@ export interface TouchAdoptionResult {
   readonly record?: AdoptionRecord;
   /** Why a sync that finished left no record, or why the record holds no body of the documents `unread` names. */
   readonly reason?: string;
-  /** The configuration documents the record holds no body of, where a read back did not finish; absent when none. */
+  /**
+   * The documents the record holds no body of, where a read back did not finish: the six by key, then the favourites
+   * documents by the kind the rail names them; absent when none.
+   */
   readonly unread?: readonly string[];
 }
 
-/** What reading the documents back gave: every document, with a body where one was read, and how it ended. */
+/** What reading the documents back gave: the six and the favourites, each with a body where one was read, and how it ended. */
 interface ReadBackResult {
   readonly documents: readonly AdoptedDocument[];
+  /** Undefined where the record read into states none, which no adoption leaves, and then none is said. */
+  readonly favourites: readonly AdoptedDocument[] | undefined;
+  /** The six by key, then the favourites by kind, that hold no body. */
   readonly unread: readonly string[];
   readonly reason?: string;
   readonly queued?: { readonly key: string; readonly uri: string };
 }
 
+/** One document's read back: the read back route's function, a stop or a refusal turned into how the reading ends. */
+type OneReadBack =
+  | { readonly read: AdoptedDocument }
+  | { readonly ended: Pick<ReadBackResult, 'reason' | 'queued'> };
+
+/** What reading the rest back is told: the put still queued, by address, and where its steps are reported. */
+interface ReadTheRestOptions {
+  readonly queued?: string;
+  readonly report?: (line: string) => void;
+}
+
 /**
- * **Read back each document that has no body**, on an open session, in the order the remote asks for them, `queued`
- * first and taken up without a put. The record's tags go with each, so the remote's configuration hash is held to
- * them, `TouchReadBackOptions.held`. A document held under no tag is passed over, since a read back sends the tag the
- * remote holds; a refusal ends the reading, the remote as it was, and a stop after a put ends it with that put still
- * queued.
+ * Read one document back on the session, `readBackOnSession`, the record's tags of the six held to the remote's
+ * configuration hash. A stop after the put ends the reading with that put queued, and a refusal ends it with the remote
+ * as it was; anything else is thrown on.
+ */
+async function readOneBack(
+  session: TouchRequestSession,
+  powerSource: TouchPowerSource,
+  document: AdoptedDocument & { readonly etag: string },
+  held: Readonly<Record<string, string | undefined>>,
+  options: ReadTheRestOptions,
+): Promise<OneReadBack> {
+
+  const { queued, report } = options;
+
+  try {
+
+    const back = await readBackOnSession({
+      session,
+      powerSource,
+      address: document.uri,
+      tag: document.etag,
+      held,
+      resume: document.uri === queued,
+      ...(report === undefined ? {} : { report }),
+    });
+
+    return { read: { ...document, resource: back.resource } };
+
+  } catch (error) {
+
+    if (error instanceof TouchReadBackStopped) {
+      return {
+        ended: {
+          reason: `the read back of ${document.key} stopped after its put: ${error.message}`,
+          queued: { key: document.key, uri: document.uri },
+        },
+      };
+    }
+
+    if (error instanceof TouchReadBackRefusal || error instanceof RailError) {
+      return { ended: { reason: `the read back of ${document.key} was refused: ${error.message}` } };
+    }
+
+    throw error;
+
+  }
+
+}
+
+/**
+ * **Read back each document that has no body**, on an open session: the six in the order the remote asks for them,
+ * then the favourites documents in the order the record holds them, the one whose put is `queued` first among its
+ * kind and taken up without a put. The record's tags of the six go with each, so the remote's configuration hash is
+ * held to them, `TouchReadBackOptions.held`. A configuration document held under no tag is passed over, since a read
+ * back sends the tag the remote holds; a refusal ends the reading, the remote as it was, and a stop after a put ends it
+ * with that put still queued, so the favourites are reached only where no read back of the six ended either way.
+ *
+ * **A favourites document is read back under a tag made for it** before its put is sent, and kept however it ends: the
+ * remote asks for a favourites document with no tag in every sync, so no host knows the tag its index holds, and the
+ * put gives the entry the one it carries, which no later request reads, `api/proxy.md` "Can a stored document be read
+ * back". Keeping it is what lets a take up be handed a queued put, since the request list hands the put over
+ * under the tag the put carried. An address in a form the read back may not name is passed over and said.
  */
 async function readTheRestBack(
   session: TouchRequestSession,
-  powerSource: Awaited<ReturnType<typeof readTouchPowerSource>>,
+  powerSource: TouchPowerSource,
   documents: readonly AdoptedDocument[],
-  options: { readonly queued?: string; readonly report?: (line: string) => void },
+  favourites: readonly AdoptedDocument[] | undefined,
+  options: ReadTheRestOptions,
 ): Promise<ReadBackResult> {
 
-  const { queued, report } = options;
+  const { queued } = options;
   const byKey = new Map(documents.map((d) => [d.key, d]));
   const held = Object.fromEntries(documents.map((d) => [d.key, d.etag]));
+
+  // A tag for each favourites document that has none, made before anything is put, so the record holds it whatever
+  // happens to the put.
+  const kept = (favourites ?? []).map((f) => (f.resource !== undefined || f.etag !== undefined ? f : { ...f, etag: randomUUID() }));
+
+  const first = documents.find((d) => d.uri === queued)?.key;
   const order = [
-    ...(queued === undefined ? [] : [queued]),
-    ...harmonyTouch.CONFIGURATION_DOCUMENTS.filter((d) => d !== queued),
+    ...(first === undefined ? [] : [first]),
+    ...harmonyTouch.CONFIGURATION_DOCUMENTS.filter((d) => d !== first),
   ];
   const passedOver: string[] = [];
-  const results = (): readonly AdoptedDocument[] => harmonyTouch.CONFIGURATION_DOCUMENTS
+  const six = (): readonly AdoptedDocument[] => harmonyTouch.CONFIGURATION_DOCUMENTS
     .flatMap((d) => (byKey.has(d) ? [byKey.get(d)!] : []));
-  const unread = (): string[] => results().filter((d) => d.resource === undefined).map((d) => d.key);
+  const ending = (ended: Pick<ReadBackResult, 'reason' | 'queued'>): ReadBackResult => ({
+    documents: six(),
+    favourites: favourites === undefined ? undefined : kept,
+    unread: [...six(), ...kept].filter((d) => d.resource === undefined).map((d) => d.key),
+    ...ended,
+  });
 
   for (const key of order) {
 
@@ -144,53 +245,52 @@ async function readTheRestBack(
       continue;
     }
 
-    try {
+    const one = await readOneBack(session, powerSource, { ...document, etag: document.etag }, held, options);
 
-      const back = await readBackOnSession({
-        session,
-        powerSource,
-        address: document.uri,
-        tag: document.etag,
-        held,
-        resume: key === queued,
-        ...(report === undefined ? {} : { report }),
-      });
+    if ('ended' in one) return ending(one.ended);
 
-      byKey.set(key, { ...document, resource: back.resource });
-
-    } catch (error) {
-
-      if (error instanceof TouchReadBackStopped) {
-        return {
-          documents: results(),
-          unread: unread(),
-          reason: `the read back of ${key} stopped after its put: ${error.message}`,
-          queued: { key, uri: document.uri },
-        };
-      }
-
-      if (error instanceof TouchReadBackRefusal || error instanceof RailError) {
-        return { documents: results(), unread: unread(), reason: `the read back of ${key} was refused: ${error.message}` };
-      }
-
-      throw error;
-
-    }
+    byKey.set(key, one.read);
 
   }
 
-  const reason = passedOver.length === 0 ? undefined
-    : `the remote asked for ${passedOver.join(', ')} with no tag, and a read back sends the tag the remote holds`;
+  const unnamed: string[] = [];
+  const favouritesOrder = [
+    ...kept.filter((f) => f.uri === queued),
+    ...kept.filter((f) => f.uri !== queued),
+  ];
 
-  return {
-    documents: results(),
-    unread: unread(),
-    ...(reason === undefined ? {} : { reason }),
-  };
+  for (const favourite of favouritesOrder) {
+
+    if (favourite.resource !== undefined || favourite.etag === undefined) continue;
+
+    // The rail names the three forms a favourites document is asked at; any other address would be taken as a
+    // picture's by the remote, so it is not put, and the record keeps it without a body.
+    if (touchReadBackDocumentOf(favourite.uri) === undefined) {
+      unnamed.push(favourite.key);
+      continue;
+    }
+
+    const one = await readOneBack(session, powerSource, { ...favourite, etag: favourite.etag }, held, options);
+
+    if ('ended' in one) return ending(one.ended);
+
+    kept[kept.indexOf(favourite)] = one.read;
+
+  }
+
+  const reasons = [
+    ...(passedOver.length === 0 ? [] : [`the remote asked for ${passedOver.join(', ')} with no tag, and a read back sends the tag the remote holds`]),
+    ...(unnamed.length === 0 ? [] : [`the remote asked for ${unnamed.join(', ')} at an address in a form the read back may not name, so it was not put`]),
+  ];
+
+  return ending(reasons.length === 0 ? {} : { reason: reasons.join('; ') });
 
 }
 
-/** The record with what reading back gave: the documents as its backup, and the put still queued where one is. */
+/**
+ * The record with what reading back gave: the six as its backup, the favourites beside it, and the put still queued
+ * where one is.
+ */
 function withReadBack(record: AdoptionRecord, read: ReadBackResult): AdoptionRecord {
 
   const { readBackQueued: _, ...rest } = record;
@@ -198,6 +298,7 @@ function withReadBack(record: AdoptionRecord, read: ReadBackResult): AdoptionRec
   return {
     ...rest,
     backup: documentsContent(read.documents),
+    ...(read.favourites === undefined ? {} : { favourites: documentsContent(read.favourites) }),
     ...(read.queued === undefined ? {} : { readBackQueued: read.queued }),
   };
 
@@ -302,8 +403,8 @@ export async function adoptTouch(run: TouchAdoption): Promise<TouchAdoptionResul
     });
 
     if (takeUp !== undefined) {
-      const read = await readTheRestBack(session, powerSource, documentsOf(takeUp.backup), {
-        ...(takeUp.readBackQueued === undefined ? {} : { queued: takeUp.readBackQueued.key }),
+      const read = await readTheRestBack(session, powerSource, documentsOf(takeUp.backup), favouritesOf(takeUp), {
+        ...(takeUp.readBackQueued === undefined ? {} : { queued: takeUp.readBackQueued.uri }),
         ...(options.report === undefined ? {} : { report: options.report }),
       });
       return resultOf(takeUp, read);
@@ -343,8 +444,13 @@ export async function adoptTouch(run: TouchAdoption): Promise<TouchAdoptionResul
       backup: documentsContent(outcome.held),
     };
 
-    // Each document the sync did not have in hand read back, so the record is a backup, decision 51.
-    const read = await readTheRestBack(session, powerSource, outcome.held, {
+    // Each favourites document the sync asked for, by the kind the rail names it, with no tag and no body yet: the sync
+    // answered each 304, so the remote kept its own, and the read back is what hands it over.
+    const favourites = (outcome.favouritesAsked ?? []).map((uri) => ({ key: touchReadBackDocumentOf(uri) ?? 'favourites', uri }));
+
+    // Each document the sync did not have in hand read back, the six and then the favourites, so the record is a
+    // backup, decision 51.
+    const read = await readTheRestBack(session, powerSource, outcome.held, favourites, {
       ...(options.report === undefined ? {} : { report: options.report }),
     });
 

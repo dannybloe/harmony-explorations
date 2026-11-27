@@ -13,7 +13,7 @@
  * documents the remote keeps to itself: no read gives one back. One request hands a stored document over, measured on
  * a unit, `reference/architectures/harmony-touch/api/README.md`; it rewrites the document's tag and reloads the
  * remote's engine, so it is no read, and the adoption runs it behind the Touch's switches, `adoptTouch`, which keeps
- * all six in the record. So the record is what is read: handed in, `HeldReadOptions.record`, it gives the documents
+ * all six in the record, and the favourites documents beside them. So the record is what is read: handed in, `HeldReadOptions.record`, it gives the documents
  * the remote holds, `heldBy`, the remote on the cable held to the record's unit by its identity file, a read. **Without
  * a record a Touch is refused, and says why**, `DocumentsNotReadError`, as it is for a record that holds no body of a
  * document, saying which and how to get it.
@@ -47,10 +47,12 @@ import {
   ADOPTABLE_MODELS,
   AdoptionError,
   documentsOf,
+  favouritesOf,
   heldBy,
   modelNameOfSkin,
   readConfigurationFile,
   readFileModel,
+  type AdoptedDocument,
   type AdoptionRecord,
 } from './adoption.ts';
 import {
@@ -110,10 +112,11 @@ export interface HeldConfiguration {
  * six configuration documents by its key, `ActivityList`, `DeviceList`, `MapList`, `Context`, `Settings` and
  * `ProtocolList`, as parsed JSON, what the last sync through the record left on the remote or, before any, what the
  * adoption read back. The form the takeover is begun from, `beginTakeover`, as a configuration's bytes are once parsed.
- * **Not held**: the favourites documents and the pictures, which no adoption reads back.
+ * **And beside them, in a field of their own, the favourites documents** the adoption read back, `favourites`, so the
+ * takeover's input is the six alone as before. **Not held**: the pictures, which no route hands back.
  *
  * @privateRemarks
- * R1; R83; decision 51.
+ * R1; R58; R83; decision 51.
  */
 export interface HeldDocuments {
   readonly kind: 'documents';
@@ -125,6 +128,14 @@ export interface HeldDocuments {
   readonly architecture: number;
   /** The six documents by their key, each as parsed JSON. */
   readonly documents: Readonly<Record<string, unknown>>;
+  /**
+   * **The favourites documents as the adoption read them back**, `AdoptionRecord.favourites`: each by the kind the read
+   * back names it, the address the remote asked for it at, and its body, absent where its read back did not finish.
+   * Empty where the remote asked for none when it was adopted; absent for a record that states none. They are what the
+   * remote held when it was adopted, and it still holds them unless a sync since delivered a set that asks for none of
+   * them, since its commit keeps only the favourites documents it asked for, or one holding favourites documents.
+   */
+  readonly favourites?: readonly AdoptedDocument[];
 }
 
 /** What `readHeld` gives: a configuration whole, or a remote's documents. */
@@ -184,12 +195,15 @@ function heldOfRecord(model: string, record: AdoptionRecord): HeldDocuments {
       + `so it does not say what the ${model} holds: ${how}`);
   }
 
+  const favourites = favouritesOf(record);
+
   return {
     kind: 'documents',
     model,
     skin: record.skin,
     architecture: record.architecture,
     documents,
+    ...(favourites === undefined ? {} : { favourites }),
   };
 
 }

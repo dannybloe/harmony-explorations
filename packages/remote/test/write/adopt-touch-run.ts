@@ -23,6 +23,13 @@
  * every line of a take up, goes to it; and `getconfighash` and the put whenever they come. A step can make the request
  * list after the put of one document fail, as a read that stopped there would.
  *
+ * **A chain whose first step says `favourites` holds favourites documents too**: the user's, the tuning device's and a
+ * line up, invented and each in the smallest shape the codec's check reads, stored in the engine under the names it
+ * keeps them by, and the six built with an account whose addresses for them are in the forms the read back's rail
+ * names, `FAVOURITES_ACCOUNT`, since the invented account's are web addresses no Touch was seen to ask by. Every sync
+ * down then asks for each with no tag, one list each after the pictures, as the bench unit's syncs ask for them; a
+ * favourites document answered 200 is committed into the engine at the finish as a document is.
+ *
  * **Nothing here touches a device**: the remote is `FakeTouchRemote` behind the guard `openFileBasedRemote` returns,
  * handed in through `open`, with a made up serial; the tags it starts with are invented in the shape of Logitech's,
  * and the account is John Doe's, invented, as the other Touch runners use.
@@ -40,6 +47,7 @@ import { buildFromRecipe, recipe, type Recipe } from '@freeharmony-sdk/config/no
 import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import { type FoundRemote } from '@freeharmony-sdk/usb';
 import { guardFileProtocol } from '@freeharmony-sdk/usb/internal';
+import { touchReadBackDocumentOf } from '@freeharmony-sdk/usb/rails';
 import { FakeTouchRemote, PretendTouchEngine } from '@freeharmony-sdk/testkit/fake-touch-remote';
 
 import { AdoptionError, type AdoptionRecord } from '../../src/adopt.ts';
@@ -65,6 +73,43 @@ export const FIRST_TAGS: Readonly<Record<string, string>> = {
 /** A tag that no step ever answers with, for a document changed by another computer. */
 const ANOTHER_TAG = 'changed-elsewhere';
 
+/**
+ * The invented account with its two favourites addresses in the forms the read back's rail names: the household
+ * address the user's favourites are asked at, and the tuning device's profile address, which names a device id
+ * before a `-` as the remote's own device addresses do. Invented, on the same domain as the account's.
+ */
+export const FAVOURITES_ACCOUNT = {
+  ...ACCOUNT,
+  context: { ...ACCOUNT.context, HouseholdUserProfileUri: 'example.invalid/john-doe/household' },
+  tuning: { DeviceProfileUri: 'example.invalid/1000001-john-doe/favourites', ContentProfileKey: 1 },
+};
+
+/** The line up's service, which the user's favourites name under the tuning device's profile key. */
+const SERVICE = 'lineup-1';
+
+/** The three favourites documents the pretend Touch holds in a chain that says so, by kind. */
+export const FAVOURITES: Readonly<Record<string, unknown>> = {
+  'user favourites': { preferences: { 1: { [SERVICE]: { stations: [] } } } },
+  'device favourites': { services: { [SERVICE]: { dialPositions: [] } } },
+  'line up': { channels: [] },
+};
+
+/**
+ * The favourites documents a chain's remote holds, by the address it asks for each at, in the order it asks: the ones
+ * the codec says the six built with `FAVOURITES_ACCOUNT` make it ask for, the line up once the user's document names
+ * its service.
+ */
+export function favouritesAddresses(): Readonly<Record<string, string>> {
+
+  const built = buildFromRecipe(documentOf('touch'), { builtAt: '2026-11-14T10:00:00', account: FAVOURITES_ACCOUNT as never });
+  const documents = built.kind === 'documents' ? built.documents : {};
+  const user = `${harmonyTouch.CONTENT_USER}${FAVOURITES_ACCOUNT.context.HouseholdUserProfileUri}`;
+  const asked = harmonyTouch.favouritesAskedFor({ ...documents, [user]: FAVOURITES['user favourites'] } as harmonyTouch.SyncDocuments);
+  // Each by the kind the read back's rail names it, which is also how the adoption's record keys it.
+  return Object.fromEntries(asked.map((uri) => [touchReadBackDocumentOf(uri) ?? uri, uri]));
+
+}
+
 /** One step of a chain: an adoption, a take up of the chain's last record, or a sync through it. */
 export interface Step {
   readonly action: 'adopt' | 'take-up' | 'sync';
@@ -85,6 +130,10 @@ export interface Step {
   readonly firmware?: string;
   /** The document a sync delivers: the Touch's reference recipe, or the same with its third activity switched off. */
   readonly document?: 'touch' | 'switched-off';
+  /** On a chain's first step: the remote holds favourites documents and its sync down asks for them, the header. */
+  readonly favourites?: boolean;
+  /** A sync through the record puts the favourites documents it holds back, `AdoptedDocumentKeeper.restoreFavourites`. */
+  readonly restoreFavourites?: boolean;
   /** Which record a sync goes through: the chain's last, the default; its first; or the last, changed as named. */
   readonly record?: 'last' | 'first' | 'firmware-not-read' | 'damaged' | 'without-settings' | 'without-bodies';
   /** The keeper the record is handed in: the Touch's own, the default, or the keeper of a write into flash. */
@@ -108,6 +157,8 @@ export interface StepRun {
   readonly written: string[];
   /** Every answer a sync wrote, in order, by address, status and tag. */
   readonly answers: { readonly uri: string; readonly statusCode: string; readonly etag?: string }[];
+  /** Every answer a sync wrote to a favourites document, in order, by address and status, with the body it carried. */
+  readonly favouritesAnswered: { readonly uri: string; readonly statusCode: string; readonly resource?: unknown }[];
   /** What the engine was asked after the sync, by kind, and the addresses each put named, in order. */
   readonly readBack: { readonly asked: string[]; readonly puts: string[] };
   /** The addresses a put is still queued for once the step is over. */
@@ -211,13 +262,19 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
     ...pictures.map((p) => [p, undefined] as const),
   ]);
 
-  // The engine a read back reaches, holding the six under the tags held and the reference recipe's documents.
-  const built = buildFromRecipe(documentOf('touch'), { builtAt: '2026-11-14T10:00:00', account: ACCOUNT as never });
+  // The engine a read back reaches, holding the six under the tags held and the reference recipe's documents, and in a
+  // chain that says so the three favourites documents under the names the engine keeps them by, with no tag.
+  const withFavourites = steps[0]?.favourites === true;
+  const account = withFavourites ? FAVOURITES_ACCOUNT : ACCOUNT;
+  const built = buildFromRecipe(documentOf('touch'), { builtAt: '2026-11-14T10:00:00', account: account as never });
   const bodies: Readonly<Record<string, unknown>> = built.kind === 'documents' ? built.documents : {};
+  const favourites = withFavourites ? favouritesAddresses() : {};
   const engine = new PretendTouchEngine({
     stored: Object.fromEntries(harmonyTouch.CONFIGURATION_DOCUMENTS.map((d) => [d, { etag: FIRST_TAGS[d]!, document: bodies[d] }])),
   });
   const engineName = (uri: string): string => engine.nameOf(uri);
+
+  for (const [kind, uri] of Object.entries(favourites)) engine.stored.set(engineName(uri), { document: FAVOURITES[kind] });
 
   const records: AdoptionRecord[] = [];
   const runs: StepRun[] = [];
@@ -283,9 +340,11 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
         }
         if (line.startsWith(READ_LIST)) {
           if (!started) return handOverLists.shift() ?? listAnswer([]);
+          // A favourites document is asked for with no tag, whatever the remote holds, one list each.
           syncLists ??= [
             listAnswer(harmonyTouch.CONFIGURATION_DOCUMENTS.map((d) => ask(ADDRESSES[d]!))),
             listAnswer(pictures.map(ask)),
+            ...Object.values(favourites).map((uri) => listAnswer([{ verb: 'GET', uri }])),
             listAnswer([{ verb: 'POST', uri: 'proxy://Finished' }]),
           ];
           return syncLists.shift() ?? listAnswer([]);
@@ -298,7 +357,7 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
                 held.set(p.uri, p.etag);
                 // The engine holds what was committed, under the tag answered, for a read back after the sync.
                 const name = engineName(p.uri);
-                if ((harmonyTouch.CONFIGURATION_DOCUMENTS as readonly string[]).includes(name)) {
+                if ((harmonyTouch.CONFIGURATION_DOCUMENTS as readonly string[]).includes(name) || p.uri.startsWith('content://')) {
                   const was = engine.stored.get(name);
                   engine.stored.set(name, { ...(p.etag === undefined ? {} : { etag: p.etag }), document: p.resource ?? was?.document });
                 }
@@ -306,7 +365,7 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
               pending = [];
               // The sync's own finish, not the hand over's, ends what the sync sends.
               if (started) readingBack = true;
-            } else if (a.statusCode === '200' && held.has(a.uri)) {
+            } else if (a.statusCode === '200' && (held.has(a.uri) || Object.values(favourites).includes(a.uri))) {
               pending.push({ uri: a.uri, ...(a.etag === undefined ? {} : { etag: a.etag }), ...(a.resource === undefined ? {} : { resource: a.resource }) });
             }
           }
@@ -345,7 +404,14 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
         const record = recordFor(step, records);
         const keeper: RemoteKeeper = step.keeper === 'adopted'
           ? { kind: 'adopted', record, keep: () => undefined }
-          : { kind: 'adopted-document', record, folder: () => join(base, 'run'), keep: () => undefined, open };
+          : {
+            kind: 'adopted-document',
+            record,
+            folder: () => join(base, 'run'),
+            keep: () => undefined,
+            open,
+            ...(step.restoreFavourites === true ? { restoreFavourites: true } : {}),
+          };
         const found: FoundRemote = {
           vendorId: 0x046d, productId: TOUCH_PRODUCT, path: undefined, product: 'Harmony Remote', manufacturer: 'Logitech', release: TOUCH_RELEASE,
         };
@@ -354,7 +420,7 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
           remote: { kind: 'attached', found, keeper },
           sources: step.accountFromRecord === true
             ? { builtAt: '2026-11-14T10:00:00' }
-            : { builtAt: '2026-11-14T10:00:00', account: ACCOUNT as never },
+            : { builtAt: '2026-11-14T10:00:00', account: account as never },
           commit: step.commit ?? true,
           onEvent: () => undefined,
           journal: () => undefined,
@@ -375,10 +441,14 @@ export async function runChain(steps: readonly Step[]): Promise<StepRun[]> {
     const answers = remote.lines.filter((line) => line.startsWith(WRITE_ANSWERS) && !clearing(line))
       .flatMap((line) => (JSON.parse(decodeURIComponent(line.split('&responses=')[1]!)) as { responses: StepRun['answers'] }).responses)
       .map((a) => ({ uri: a.uri, statusCode: a.statusCode, ...(a.etag === undefined ? {} : { etag: a.etag }) }));
+    const favouritesAnswered = remote.lines.filter((line) => line.startsWith(WRITE_ANSWERS) && !clearing(line))
+      .flatMap((line) => (JSON.parse(decodeURIComponent(line.split('&responses=')[1]!)) as { responses: StepRun['favouritesAnswered'] }).responses)
+      .filter((a) => a.uri.startsWith('content://'))
+      .map((a) => ({ uri: a.uri, statusCode: a.statusCode, ...(a.resource === undefined ? {} : { resource: a.resource }) }));
     const tags = Object.fromEntries(harmonyTouch.CONFIGURATION_DOCUMENTS.map((d) => [d, held.get(ADDRESSES[d]!)]));
     const readBack = { asked: engine.asked.slice(askedBefore), puts };
     const queued = engine.queue.map((q) => q.uri);
-    runs.push({ ...run, written, answers, readBack, queued, opened, tags });
+    runs.push({ ...run, written, answers, favouritesAnswered, readBack, queued, opened, tags });
 
   }
 

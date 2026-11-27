@@ -21,6 +21,9 @@
  *   **The controls**: the record of another unit is refused as a `ReadError` that is no `DocumentsNotReadError`, a
  *   record of another model and one holding no body of a document are refused naming what is missing and how to get
  *   it, and a record whose read back is still queued says to take the adoption up.
+ * * **The favourites documents the record holds are given beside the six**, in a field of their own, so the six a
+ *   takeover begins from are what they were; each as the record holds it, one with no body included, an empty list
+ *   given as empty and a record stating none given none. **The control** is the same record without them.
  *
  * **What is not claimed.** Anything a remote does: that is the bench's to show.
  */
@@ -218,6 +221,30 @@ test('a pretend Harmony Touch given its record reads as the six documents the re
   const written = sixDocuments().map((one) => (one.key === 'Settings' ? { ...one, resource: { made: 'written' } } : one));
   const after = await readHeld(pretendRemote({ model: TOUCH }), { record: { ...record, written: documentsContent(written) } });
   assert.deepEqual((after as typeof documents).documents['Settings'], { made: 'written' });
+});
+
+test('a Touch\'s record gives its favourites documents beside the six, as it holds them, and the six as without them', async () => {
+  const favourites: AdoptedDocument[] = [
+    { key: 'user favourites', uri: 'content://1.0/user;made-up', etag: 'run-tag', resource: { preferences: {} } },
+    { key: 'line up', uri: 'content://1.0/service/made-up' },
+  ];
+  const without = touchRecord(SERIAL, sixDocuments());
+  const read = async (record: AdoptionRecord): Promise<Extract<Awaited<ReturnType<typeof readHeld>>, { kind: 'documents' }>> => {
+    const held = await readHeld(pretendRemote({ model: TOUCH }), { record });
+    assert.equal(held.kind, 'documents');
+    return held as Extract<typeof held, { kind: 'documents' }>;
+  };
+
+  const held = await read({ ...without, favourites: documentsContent(favourites) });
+  // Held as the record stores them, ordered by kind; the one with no body is given without one.
+  assert.deepEqual(held.favourites, [favourites[1], favourites[0]]);
+  assert.deepEqual(Object.keys(held.documents).sort(), [...SIX].sort());
+  assert.deepEqual(held.documents, (await read(without)).documents);
+
+  assert.deepEqual((await read({ ...without, favourites: documentsContent([]) })).favourites, []);
+  // The control: a record stating none gives none.
+  assert.equal((await read(without)).favourites, undefined);
+  assert.equal('favourites' in (await read(without)), false);
 });
 
 test('a Touch\'s record holding no body of a document, or of another model, is refused saying what is missing and how to get it', async () => {

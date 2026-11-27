@@ -155,7 +155,8 @@ export type AdoptedContent =
 /**
  * A Harmony Touch's configuration document as a sync saw it, which a record of kind `documents` holds: its key, one
  * of the six, its address, the tag the remote holds it under, absent where the remote asked for it with none, and
- * its body where the sync had it in hand.
+ * its body where the sync had it in hand. A favourites document, `AdoptionRecord.favourites`, is held in the same
+ * shape, its key the kind the read back's rail names it by.
  */
 export interface AdoptedDocument {
   readonly key: string;
@@ -225,6 +226,23 @@ export interface AdoptionRecord {
    * Decision 51.
    */
   readonly readBackQueued?: { readonly key: string; readonly uri: string };
+  /**
+   * **A Harmony Touch's favourites documents, as its adoption read them back**: the user's, each device's and each
+   * line up the adoption's own sync asked for, content of kind `documents` holding an `AdoptedDocument` each: the
+   * kind the read back's rail names it by (`user favourites`, `device favourites`, `line up`), the address the remote
+   * asked by, the tag the read back gave its index entry and the body handed over. Empty where the remote asked for
+   * none, which a set with no favourites activity makes it do. A document whose read back did not finish has no body,
+   * as for the six.
+   *
+   * **Beside the backup rather than in it**, so the six stay what a sync through the record compares and returns, and
+   * every reader of the backup reads what it did. Like the backup, never changed by a sync: a sync through the record
+   * answers each favourites document 304 and the remote keeps its own, unless its caller asks for these to be put back,
+   * `AdoptedDocumentKeeper.restoreFavourites`. Only a Touch's record states it.
+   *
+   * @privateRemarks
+   * Decision 51; R6 and R58.
+   */
+  readonly favourites?: AdoptedContent;
 }
 
 /**
@@ -392,6 +410,14 @@ export function documentsOf(content: AdoptedContent): readonly AdoptedDocument[]
 /** The record after a sync left a Touch holding `documents`, as `recordAfterWrite` states it. */
 export function recordAfterDocuments(record: AdoptionRecord, documents: readonly AdoptedDocument[]): AdoptionRecord {
   return recordAfterWrite(record, documentBytes(documents));
+}
+
+/**
+ * A Harmony Touch's favourites documents as its record holds them, `AdoptionRecord.favourites`: undefined for a record
+ * that states none, which no adoption of a Touch leaves, and an empty list where the remote asked for none.
+ */
+export function favouritesOf(record: AdoptionRecord): readonly AdoptedDocument[] | undefined {
+  return record.favourites === undefined ? undefined : documentsOf(record.favourites);
 }
 
 /** What a record says its remote holds now: what the last sync wrote, or the backup. */
@@ -923,7 +949,15 @@ export function readAdoptionRecord(value: unknown): AdoptionRecord {
     throw damaged('states the moment of an unfinished build that is no text');
   }
 
-  const readBackQueued = queuedReadBackOf(stored['readBackQueued'], backup);
+  const favourites = stored['favourites'] === undefined
+    ? undefined
+    : storedContent(stored['favourites'], adoptable, 'favourites');
+
+  if (favourites !== undefined && ADOPTABLE_MODELS[adoptable].read !== 'documents') {
+    throw damaged('states favourites documents, which only a Harmony Touch\'s record has');
+  }
+
+  const readBackQueued = queuedReadBackOf(stored['readBackQueued'], backup, favourites);
 
   return {
     kind: ADOPTION_RECORD_KIND,
@@ -937,15 +971,20 @@ export function readAdoptionRecord(value: unknown): AdoptionRecord {
     ...(written === undefined ? {} : { written }),
     ...(builtAt === undefined ? {} : { builtAt }),
     ...(readBackQueued === undefined ? {} : { readBackQueued }),
+    ...(favourites === undefined ? {} : { favourites }),
   };
 
 }
 
 /**
  * A stored record's queued read back, checked: absent, or a key and an address that are one of the documents the
- * record's backup holds, so a take up reads back a document the record names.
+ * record's backup holds, or one of its favourites documents, so a take up reads back a document the record names.
  */
-function queuedReadBackOf(value: unknown, backup: AdoptedContent): AdoptionRecord['readBackQueued'] {
+function queuedReadBackOf(
+  value: unknown,
+  backup: AdoptedContent,
+  favourites: AdoptedContent | undefined,
+): AdoptionRecord['readBackQueued'] {
 
   if (value === undefined) return undefined;
 
@@ -955,10 +994,11 @@ function queuedReadBackOf(value: unknown, backup: AdoptedContent): AdoptionRecor
   const queued = value as Record<string, unknown>;
   const key = queued['key'];
   const uri = queued['uri'];
-  const named = documentsOf(backup).some((d) => d.key === key && d.uri === uri);
+  const documents = [...documentsOf(backup), ...(favourites === undefined ? [] : documentsOf(favourites))];
+  const named = documents.some((d) => d.key === key && d.uri === uri);
 
   if (typeof key !== 'string' || typeof uri !== 'string' || !named) {
-    throw damaged('states a queued read back of a document its backup does not hold');
+    throw damaged('states a queued read back of a document the record does not hold');
   }
 
   return { key, uri };

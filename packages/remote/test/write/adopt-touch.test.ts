@@ -13,6 +13,15 @@
  * through; the remote has to be the record's unit, by its serial, and still hold what the record says, by the tags it
  * reports and by what it hands up, or nothing is delivered; and a record is judged before anything is opened.
  *
+ * **And the favourites documents**, against a pretend Touch that holds the user's, the tuning device's and a line up and
+ * asks for each with no tag in every sync down, as the bench unit's syncs ask: the adoption answers each 304 and reads
+ * each back after the six, under a tag made for its read back, so the record holds them beside the six, and a remote
+ * that asks for none leaves an empty list; a stop after a favourites put is said and taken up as a document's is, under
+ * the tag the record kept; a sync through the record answers them 304, and puts the record's copies back with 200 only
+ * when its caller asks, refusing a restore with nothing to put back before anything is opened. **The controls**: the
+ * same sync without the restore, and the restore refused where the set's own documents never make the remote ask for a
+ * favourites document, which `touchSetWithFavourites` is held to directly.
+ *
  * Everything that acts runs in a child with the two request flags and no other switch, refusing `node-hid`. Nothing
  * reaches a remote on the cable: every remote here is a stand in with a made up serial.
  */
@@ -26,11 +35,21 @@ import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import { unitIdentityFromSerial, unitIdentityText } from '@freeharmony-sdk/usb';
 
 import { readAdoptionRecord, type AdoptionRecord } from '../../src/adopt.ts';
-import { documentsOf } from '../../src/adoption.ts';
+import { documentsOf, favouritesOf, type AdoptedDocument } from '../../src/adoption.ts';
+import { touchSetOf, touchSetWithFavourites } from '../../src/touchsync.ts';
 import { syncDocument } from '../../src/write.ts';
 import { SERIAL } from '../touch/touch-sync-run.ts';
 import { ACCOUNT, ADDRESSES } from './sync-attached-touch-run.ts';
-import { FIRST_TAGS, childEnvironment, runChain, runChainsCommitted, type StepRun } from './adopt-touch-run.ts';
+import {
+  FAVOURITES,
+  FAVOURITES_ACCOUNT,
+  FIRST_TAGS,
+  childEnvironment,
+  favouritesAddresses,
+  runChain,
+  runChainsCommitted,
+  type StepRun,
+} from './adopt-touch-run.ts';
 import { TOUCH_FLAGS } from './no-hardware.ts';
 
 /** The configuration documents, in the order a sync asks for them. */
@@ -78,6 +97,22 @@ const chains = runChainsCommitted([
   // 11: a sync through the record with no account given, and 12: the same through a record holding no bodies.
   [{ action: 'adopt' }, { action: 'sync', accountFromRecord: true }],
   [{ action: 'adopt' }, { action: 'sync', accountFromRecord: true, record: 'without-bodies' }],
+  // 13: a remote holding favourites adopted, synced through the record, then synced with its favourites put back.
+  [
+    { action: 'adopt', favourites: true },
+    { action: 'sync', accountFromRecord: true },
+    { action: 'sync', accountFromRecord: true, restoreFavourites: true },
+  ],
+  // 14: the read back of the user's favourites stops after its put; a sync through that record; the take up; a sync
+  // putting them back after it.
+  [
+    { action: 'adopt', favourites: true, readBackStops: 'ContentUser' },
+    { action: 'sync', accountFromRecord: true },
+    { action: 'take-up' },
+    { action: 'sync', accountFromRecord: true, restoreFavourites: true },
+  ],
+  // 15: a remote that asks for no favourites, adopted, and a sync through its record asked to put them back.
+  [{ action: 'adopt' }, { action: 'sync', restoreFavourites: true }],
 ]);
 
 /** What a read back asks of the remote, in order: the hash, the provisioning, the queue, the put, the list, the clearing answer and its announcement, and the hash. */
@@ -330,4 +365,139 @@ test('a Touch\'s record handed to a write into flash is refused before anything 
   });
   assert.deepEqual([outcome.result, outcome.remote, opened], ['refused', 'as-before', 0]);
   assert.match(outcome.message ?? '', /synced by answering it and not written into flash/);
+});
+
+/** The favourites documents a record holds, by kind, as `favouritesOf` gives them. */
+function favouritesByKind(record: AdoptionRecord): Record<string, AdoptedDocument> {
+  return Object.fromEntries((favouritesOf(record) ?? []).map((d) => [d.key, d]));
+}
+
+test('a remote holding favourites is adopted with each one its sync asked for read back after the six, by address, a tag of the run and its body', () => {
+  const [adopt] = chains[13]!;
+  const addresses = favouritesAddresses();
+  const kinds = ['user favourites', 'device favourites', 'line up'];
+
+  // The three the remote asks for, in the forms the read back's rail names; the control for the rest of this test.
+  assert.deepEqual(Object.keys(addresses), kinds);
+
+  assert.equal(adopt!.touch?.ending, 'finished');
+  // The sync asked for each with no tag and answered it 304, so the remote kept its own.
+  assert.deepEqual(adopt!.favouritesAnswered.map((a) => [a.uri, a.statusCode, a.resource]), kinds.map((k) => [addresses[k], '304', undefined]));
+  assert.deepEqual(adopt!.touch?.favouritesAsked, kinds.map((k) => addresses[k]));
+
+  // The six first, then the three, one read back each.
+  assert.deepEqual(adopt!.readBack.puts, [...SIX.map((d) => ADDRESSES[d]), ...kinds.map((k) => addresses[k])]);
+  assert.deepEqual(adopt!.readBack.asked, [...SIX, ...kinds].flatMap(() => ONE_READ_BACK));
+  assert.deepEqual([adopt!.queued, adopt!.unread, adopt!.reason], [[], undefined, undefined]);
+  // A favourites document's put reloads nothing and changes no tag of the six.
+  assert.deepEqual(adopt!.tags, FIRST_TAGS);
+
+  const record = adopt!.record!;
+  const held = favouritesByKind(record);
+  assert.deepEqual(Object.keys(held).sort(), [...kinds].sort());
+  for (const kind of kinds) {
+    assert.deepEqual([held[kind]!.uri, held[kind]!.resource], [addresses[kind], FAVOURITES[kind]], kind);
+    assert.match(held[kind]!.etag ?? '', /^[0-9a-f-]{36}$/, `${kind}: the tag made for its read back`);
+  }
+  // The six are as an adoption without favourites leaves them.
+  for (const d of documentsOf(record.backup)) assert.deepEqual([d.etag, d.resource !== undefined], [FIRST_TAGS[d.key], true], d.key);
+  // Stored as JSON and read back, it is itself; with its favourites' digest damaged, or a queued read back naming a
+  // favourites document it does not hold, it is refused.
+  assert.deepEqual(readAdoptionRecord(JSON.parse(JSON.stringify(record))), record);
+  const damaged = { ...record, favourites: { ...record.favourites!, sha256: '0'.repeat(64) } };
+  assert.throws(() => readAdoptionRecord(JSON.parse(JSON.stringify(damaged))), (error) => (error as { reason?: string }).reason === 'record-damaged');
+  const strange = { ...record, readBackQueued: { key: 'user favourites', uri: `${harmonyTouch.CONTENT_USER}elsewhere` } };
+  assert.throws(() => readAdoptionRecord(JSON.parse(JSON.stringify(strange))), /queued read back of a document the record does not hold/);
+});
+
+test('a sync through the record keeps the remote\'s favourites with 304; asked to put them back, it answers each 200 with the record\'s copy', () => {
+  const [adopt, kept, restored] = chains[13]!;
+  const addresses = favouritesAddresses();
+  const kinds = Object.keys(addresses);
+
+  assert.equal(kept!.sync?.result, 'written');
+  assert.deepEqual(kept!.favouritesAnswered.map((a) => [a.uri, a.statusCode]), kinds.map((k) => [addresses[k], '304']));
+
+  assert.equal(restored!.sync?.result, 'written', restored!.sync?.message);
+  assert.deepEqual(restored!.favouritesAnswered.map((a) => [a.uri, a.statusCode]), kinds.map((k) => [addresses[k], '200']));
+  const held = favouritesByKind(adopt!.record!);
+  for (const a of restored!.favouritesAnswered) {
+    const kind = kinds.find((k) => addresses[k] === a.uri)!;
+    assert.deepEqual(a.resource, held[kind]!.resource, kind);
+  }
+  // The six were answered as without the restore: the same build, against the tags the first sync left.
+  assert.deepEqual(statusesOfTheSix(restored!), SIX.map(() => '304'));
+  // The record keeps its favourites through both syncs, never changed by one.
+  assert.deepEqual([kept!.record!.favourites, restored!.record!.favourites], [adopt!.record!.favourites, adopt!.record!.favourites]);
+});
+
+test('a favourites read back that stops after its put leaves the record saying so; a sync is refused, the take up completes it under the tag it kept', () => {
+  const [adopt, refused, takeUp, after] = chains[14]!;
+  const addresses = favouritesAddresses();
+  const user = addresses['user favourites']!;
+
+  const record = adopt!.record!;
+  assert.deepEqual(record.readBackQueued, { key: 'user favourites', uri: user });
+  assert.deepEqual(adopt!.unread, ['user favourites', 'device favourites', 'line up']);
+  assert.match(adopt!.reason ?? '', /read back of user favourites stopped after its put/);
+  assert.deepEqual(adopt!.queued, [user]);
+  // The six were read before it, and the tag its put carried is in the record.
+  assert.ok(documentsOf(record.backup).every((d) => d.resource !== undefined));
+  assert.match(favouritesByKind(record)['user favourites']!.etag ?? '', /^[0-9a-f-]{36}$/);
+  assert.deepEqual(readAdoptionRecord(JSON.parse(JSON.stringify(record))), record);
+
+  assert.deepEqual([refused!.sync?.result, refused!.opened], ['refused', 0]);
+  assert.match(refused!.sync?.message ?? '', /read back of user favourites stopped after its put/);
+
+  // The take up: the queued put handed over without a put of its own, then the other two.
+  assert.deepEqual(takeUp!.readBack.puts, [addresses['device favourites'], addresses['line up']]);
+  const resumed = ['confighash', 'provisioning', 'request-list', 'announcement', 'response', 'confighash'];
+  assert.deepEqual(takeUp!.readBack.asked, [...resumed, ...ONE_READ_BACK, ...ONE_READ_BACK]);
+  const completed = takeUp!.record!;
+  assert.deepEqual([completed.readBackQueued, takeUp!.unread, takeUp!.queued], [undefined, undefined, []]);
+  for (const [kind, d] of Object.entries(favouritesByKind(completed))) assert.deepEqual(d.resource, FAVOURITES[kind], kind);
+  assert.equal(favouritesByKind(completed)['user favourites']!.etag, favouritesByKind(record)['user favourites']!.etag);
+
+  // The control: a sync through the completed record goes through, and puts them back when asked.
+  assert.equal(after!.sync?.result, 'written', after!.sync?.message);
+  assert.deepEqual(after!.favouritesAnswered.map((a) => a.statusCode), ['200', '200', '200']);
+});
+
+test('a remote that asks for no favourites is adopted with an empty list, and a sync asked to put them back is refused before anything is opened', () => {
+  const [adopt, restore] = chains[15]!;
+  assert.deepEqual(favouritesOf(adopt!.record!), []);
+  assert.deepEqual([restore!.sync?.result, restore!.sync?.remote, restore!.opened], ['refused', 'as-before', 0]);
+  assert.match(restore!.sync?.message ?? '', /asked for no favourites document when it was adopted/);
+  // The control is the same sync without the restore, the first chain's, which goes through.
+  assert.equal(chains[0]![1]!.sync?.result, 'written');
+});
+
+test('the restore is refused for a record holding no favourites, no body of one, one the set answers, and one the set never makes the remote ask for', () => {
+  const addresses = favouritesAddresses();
+  const built = buildFromRecipe(
+    recipe.open(JSON.parse(readFileSync(new URL('../../../config/test/references/touch-test.json', import.meta.url), 'utf8'))),
+    { builtAt: '2026-11-14T10:00:00', account: FAVOURITES_ACCOUNT as never },
+  );
+  assert.equal(built.kind, 'documents');
+  const made = touchSetOf(built as Extract<typeof built, { kind: 'documents' }>, ADDRESSES);
+  assert.ok('set' in made);
+  const set = made.set;
+  const three: AdoptedDocument[] = Object.entries(addresses).map(([key, uri]) => ({ key, uri, etag: 'run-tag', resource: FAVOURITES[key] }));
+
+  // The control: the three, each at an address the set's documents make the remote ask for, pass.
+  const restored = touchSetWithFavourites(set, three);
+  assert.ok('set' in restored, 'refusals' in restored ? restored.refusals.join('; ') : '');
+  assert.equal(restored.set.answers.length, set.answers.length + 3);
+
+  const refusals = (favourites: readonly AdoptedDocument[] | undefined, into = set): string => {
+    const r = touchSetWithFavourites(into, favourites);
+    return 'refusals' in r ? r.refusals.join('; ') : 'passed';
+  };
+  assert.match(refusals(undefined), /holds no favourites documents/);
+  assert.match(refusals([]), /asked for no favourites document/);
+  assert.match(refusals([{ key: 'line up', uri: addresses['line up']! }]), /no body of a provider's line up/);
+  assert.match(refusals(three, restored.set), /already answers the user's favourites/);
+  // A user's favourites at another household's address: the set's Context never makes the remote ask there.
+  const elsewhere = { ...three[0]!, uri: `${harmonyTouch.CONTENT_USER}example.invalid/someone-else/household` };
+  assert.match(refusals([elsewhere]), /ContentUser sits at an address the set's own documents never make the remote ask for/);
 });

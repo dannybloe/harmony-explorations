@@ -68,7 +68,10 @@ interface TouchAdoptionResult {
   readonly record?: AdoptionRecord;
   /** Why a sync that finished left no record, or why the record holds no body of the documents `unread` names. */
   readonly reason?: string;
-  /** The configuration documents the record holds no body of, where a read back did not finish; absent when none. */
+  /**
+   * The documents the record holds no body of, where a read back did not finish: the six by key, then the favourites
+   * documents by the kind the rail names them; absent when none.
+   */
   readonly unread?: readonly string[];
 }
 ```
@@ -234,6 +237,12 @@ interface TouchSyncOutcome {
    * `AdoptedDocument`. On an ending of `finished` only.
    */
   readonly held?: readonly AdoptedDocument[];
+  /**
+   * Every favourites document the sync down asked for, by address, in the order asked and each once,
+   * `favouritesAskedIn`; on an ending of `finished` only, and empty where the remote asked for none, which a set with
+   * no favourites activity makes it do.
+   */
+  readonly favouritesAsked?: readonly string[];
   /**
    * Set where `TouchSyncOptions.holding` found the remote changed: the run delivered nothing and the remote holds what
    * it held, its own changes committed under a tag of ours. The ending is `refused`, `reason` saying what differed,
@@ -439,6 +448,19 @@ interface AdoptedDocumentKeeper {
   readonly keep: (set: TouchSet) => void;
   /** Open the Touch; absent, the one found is opened through the file protocol's guard. A test hands in a stand in. */
   readonly open?: () => Promise<Transport>;
+  /**
+   * **Put the favourites documents the adoption read back onto the remote**, `AdoptionRecord.favourites`: each is
+   * answered 200 with the record's copy at the address the remote asked for it at, in place of the 304 that keeps the
+   * remote's own. Off unless set, so a sync through the record leaves the remote its favourites as they are, changes
+   * made on its screens included. For a remote whose favourites a set with no favourites activity took away, since the
+   * commit of such a set keeps none, and that asks for them again once the activity is back.
+   *
+   * Refused before anything is opened, `touchSetWithFavourites`: a record that holds none, or no body of one, a set
+   * that answers one already, and a favourites document at an address the set's own documents never make the remote
+   * ask for, which would never be delivered. A remote that hands up a change of its favourites in the sync's hand over
+   * stops the sync there, as any change made on it since the record does.
+   */
+  readonly restoreFavourites?: boolean;
 }
 ```
 
@@ -816,6 +838,14 @@ interface HeldDocuments {
   readonly architecture: number;
   /** The six documents by their key, each as parsed JSON. */
   readonly documents: Readonly<Record<string, unknown>>;
+  /**
+   * **The favourites documents as the adoption read them back**, `AdoptionRecord.favourites`: each by the kind the read
+   * back names it, the address the remote asked for it at, and its body, absent where its read back did not finish.
+   * Empty where the remote asked for none when it was adopted; absent for a record that states none. They are what the
+   * remote held when it was adopted, and it still holds them unless a sync since delivered a set that asks for none of
+   * them, since its commit keeps only the favourites documents it asked for, or one holding favourites documents.
+   */
+  readonly favourites?: readonly AdoptedDocument[];
 }
 ```
 
@@ -823,7 +853,10 @@ interface HeldDocuments {
 six configuration documents by its key, `ActivityList`, `DeviceList`, `MapList`, `Context`, `Settings` and
 `ProtocolList`, as parsed JSON, what the last sync through the record left on the remote or, before any, what the
 adoption read back. The form the takeover is begun from, [`beginTakeover`](config.md#begintakeover), as a configuration's bytes are once parsed.
-**Not held**: the favourites documents and the pictures, which no adoption reads back.
+**And beside them, in a field of their own, the favourites documents** the adoption read back, `favourites`, so the
+takeover's input is the six alone as before. **Not held**: the pictures, which no route hands back.
+
+Uses [`AdoptedDocument`](remote-adopt.md#adopteddocument).
 
 ### `HeldReadOptions`
 

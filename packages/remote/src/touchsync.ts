@@ -447,6 +447,101 @@ export function touchSetOf(
   return { set };
 }
 
+/**
+ * **A set with the favourites documents an adoption read back put into it**, so a sync delivers them with 200 in place
+ * of the 304 that keeps the remote's own: the restore a caller asks for, `AdoptedDocumentKeeper.restoreFavourites`,
+ * never a default. Each favourites document is answered at the address the remote asked for it at when it was adopted,
+ * under `ourTag`, a digest of its body; the remote asks for a favourites document with no tag in every sync, so each is
+ * a 200 whatever it holds.
+ *
+ * **Why a restore is wanted at all.** A sync whose set has no favourites activity makes the remote ask for none, and
+ * by the reading its commit then keeps none, `favourites-and-settings.md` "Which favourites documents are asked for";
+ * a later set with the activity back makes it ask again, and a 304 then copies nothing. The record's copies are what
+ * gives them back.
+ *
+ * Refused, each a sentence naming a kind of document and never its address, which carries the account's numbers:
+ * no favourites to put back, a favourites document the record holds no body of, one the set already answers, one at
+ * an address the set's own documents never make the remote ask for, `favouritesAddressFindings`, which would never be
+ * delivered, and whatever the gate refuses, `prepareSet`.
+ */
+export function touchSetWithFavourites(
+  set: TouchSet,
+  favourites: readonly AdoptedDocument[] | undefined,
+): { readonly set: TouchSet } | { readonly refusals: readonly string[] } {
+
+  if (favourites === undefined) {
+    return { refusals: ['the adoption record holds no favourites documents, so there are none to put back: adopt the remote again, which reads them back'] };
+  }
+
+  if (favourites.length === 0) {
+    return { refusals: ['the remote asked for no favourites document when it was adopted, so the record holds none to put back'] };
+  }
+
+  const answered = new Set(set.answers.map((a) => keyOf(a.uri)));
+  const refusals: string[] = [];
+  const added: SetAnswer[] = [];
+
+  for (const one of favourites) {
+
+    if (one.resource === undefined) {
+      refusals.push(`the adoption record holds no body of ${describe(one.uri)}, whose read back did not finish, so it cannot be put back`);
+      continue;
+    }
+
+    if (answered.has(keyOf(one.uri))) {
+      refusals.push(`the set already answers ${describe(one.uri)}, so the record's copy of it is not put in beside it`);
+      continue;
+    }
+
+    const body = { 'body-type': 'application/json' as const, resource: one.resource };
+
+    added.push({ uri: one.uri, ...body, etag: ourTag(body) });
+
+  }
+
+  if (refusals.length > 0) return { refusals };
+
+  const answers = [...set.answers, ...added];
+
+  // A favourites document the set's own documents never make the remote ask for is never delivered, and the sync
+  // goes through without it, so the restore would do nothing and say nothing: the codec leaves this to a set's builder.
+  const documents = harmonyTouch.documentsOfAnswers(answers.filter((a) => a['body-type'] === 'application/json'));
+  const unasked = harmonyTouch.favouritesAddressFindings(documents);
+
+  if (unasked.length > 0) {
+    return {
+      refusals: unasked.map((f) => `the record's ${f.document} sits at an address the set's own documents never make `
+        + 'the remote ask for, so it would never be delivered'),
+    };
+  }
+
+  const restored: TouchSet = { answers };
+  const gate = prepareSet(restored);
+
+  if ('refusals' in gate) return { refusals: gate.refusals };
+
+  return { set: restored };
+
+}
+
+/**
+ * **The favourites documents a request list asks for**, by address, in the order it asks and each once: the entries
+ * of verb `get` at a favourites address. A sync that changes nothing answers each 304, so the remote keeps its own
+ * copy, and these addresses are what an adoption reads back afterwards, since the remote asks for a favourites
+ * document untagged and no host knows another name for it.
+ */
+export function favouritesAskedIn(requests: readonly RemoteRequest[]): string[] {
+
+  const out: string[] = [];
+
+  for (const r of requests) {
+    if (r.verb.toLowerCase() === 'get' && isFavourites(r.uri) && !out.includes(r.uri)) out.push(r.uri);
+  }
+
+  return out;
+
+}
+
 // ---------------------------------------------------------------------------------------------------
 // Answering one request
 // ---------------------------------------------------------------------------------------------------
@@ -648,6 +743,12 @@ export interface TouchSyncOutcome {
    */
   readonly held?: readonly AdoptedDocument[];
   /**
+   * Every favourites document the sync down asked for, by address, in the order asked and each once,
+   * `favouritesAskedIn`; on an ending of `finished` only, and empty where the remote asked for none, which a set with
+   * no favourites activity makes it do.
+   */
+  readonly favouritesAsked?: readonly string[];
+  /**
    * Set where `TouchSyncOptions.holding` found the remote changed: the run delivered nothing and the remote holds what
    * it held, its own changes committed under a tag of ours. The ending is `refused`, `reason` saying what differed,
    * and no recovery is owed, since no sync is left running.
@@ -767,6 +868,8 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
   const handedUp: string[] = [];
   /** The configuration documents as the remote will hold them, by key, `AdoptedDocument`. */
   const held = new Map<string, AdoptedDocument>();
+  /** The favourites documents the sync down asked for, by address, each once, `favouritesAskedIn`. */
+  const favouritesAsked: string[] = [];
   /** Why the remote is not what `holding` expects, once a comparison found it; and whether a 200 was written. */
   let notHeld: string | undefined;
   let delivered = false;
@@ -875,7 +978,7 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
   const costOfAnAbort = (): string => abortCost(stage, handedUp);
 
   const end = (outcome: Omit<TouchSyncOutcome, 'acted' | 'stage' | 'lists' | 'answered' | 'handedUp'>): TouchSyncOutcome => {
-    const finished = outcome.ending === 'finished' ? { held: [...held.values()] } : {};
+    const finished = outcome.ending === 'finished' ? { held: [...held.values()], favouritesAsked: [...favouritesAsked] } : {};
     const whole = { ...outcome, acted, stage, lists, answered, handedUp, ...finished };
     if (outcome.ending === 'refused') {
       report(`sync: refused, ${outcome.reason ?? 'no reason given'}`);
@@ -1052,11 +1155,15 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
     report('sync: started');
     // Through a record, each list compared before it is answered; once the remote is found changed, the rest of the
     // sync is answered as `unchanged` answers it, so it commits what the remote held and nothing of the set.
+    // Each list is also read for the favourites documents it asks for, which an adoption reads back afterwards.
     const ending = await phase('sync', async (r) => {
       const a = answerOf(r, notHeld === undefined ? mode : { kind: 'unchanged' });
       if (!('refuse' in a)) heldAfter(r, a);
       return a;
-    }, compareWithTheRecord);
+    }, (requests) => {
+      for (const uri of favouritesAskedIn(requests)) if (!favouritesAsked.includes(uri)) favouritesAsked.push(uri);
+      compareWithTheRecord(requests);
+    });
     if (notHeld !== undefined) {
       return end({ ending: 'refused', reason: `${notHeld}; nothing was delivered; ${ADOPT_AGAIN}`, notHeld: true });
     }

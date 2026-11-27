@@ -33,7 +33,7 @@ import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
 import {
   ADOPTION_RECORD_KIND, AdoptionError, adoptRemote, readAdoptionRecord, type AdoptionRecord,
 } from '../../src/adopt.ts';
-import { adoptFiles, bytesOfContent } from '../../src/adoption.ts';
+import { adoptFiles, bytesOfContent, documentsContent } from '../../src/adoption.ts';
 import { profileFor } from '../../src/index.ts';
 import { pretendReader, pretendRemote } from '../../src/write.ts';
 import { FakeClassicRemote, identityFor } from '../write/fake-classic-remote.ts';
@@ -190,6 +190,8 @@ test('a stored record that is damaged, of another kind or version, or of no unit
   refused({ ...record, builtAt: '' });
   assert.equal(readAdoptionRecord({ ...record, builtAt: '2026-11-15T09:00:00' }).builtAt, '2026-11-15T09:00:00');
   refused(JSON.parse(JSON.stringify({ ...record, backup: undefined })) as unknown);
+  // Favourites documents are a Harmony Touch's alone.
+  refused({ ...record, favourites: documentsContent([]) });
   // A backup a block short of the whole region, its digest made to match: undamaged bytes, and still refused, since a
   // write could erase a block it holds no copy of.
   const short = bytesOfContent(record.backup).subarray(0, -BLOCK);
