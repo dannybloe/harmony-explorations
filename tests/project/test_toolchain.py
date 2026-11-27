@@ -1746,8 +1746,9 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 223 with `work/touch-read-back/`, reading one stored document back off the Harmony Touch.
         # 225 with `work/takeover-650/` and `work/takeover-one/`, Logitech's compiles taken over for the 650 and the One.
         # 227 with `work/touch-backup-all/`, the Harmony Touch's favourites documents and pictures in its backup.
-        # 228 with `work/setups/h300-dvdr/`, a DVD recorder added to the Harmony 300's record and compiled.
-        self.assertEqual(len(named), 228, "lab paths the register names")
+        # 228 with `work/setups/h300-dvdr/`, a DVD recorder added to the Harmony 300's record and compiled, and 229 with
+        # `work/setups/h350-stepped/`, a dry run for a television whose input holds a key.
+        self.assertEqual(len(named), 229, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:

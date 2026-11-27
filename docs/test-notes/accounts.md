@@ -163,7 +163,7 @@ delivered them. **One write came from the remote's side**: the reverse sync put 
 document on the record through `PUT .../Remote/<id>/Settings`, both brightness settings and the background
 changed, recorded in the lab's `reads/20261102T1524Z-touch-reverse-sync/`.
 
-## The Harmony 300's record on selector 1, and its DVD recorder
+## The Harmony 300's and 350's records on selector 1
 
 **Record 16321288, the Harmony 300's, holds four devices** since 27 November 2026: the LG television, the KPN video
 recorder and the Denon receiver it held before, and the catalogue's Panasonic DMR-E100H as `Panasonic DVDR`, which
@@ -175,6 +175,12 @@ every poll and then the service's internal error, `ErrorCode` 3 from `DeEncrypt`
 skill describes. The second compile gave the file; it holds the four devices and no activity, and is registered as
 `h300_dvdr_config`. Every reply and the compile are in the lab's `work/setups/h300-dvdr/`. Nothing was synced to a
 unit.
+
+**Record 16321262, the Harmony 350's, is full**, read on 27 November 2026 by a dry run of `build-setup.ts --stage
+devices`: it holds the eight devices of `packages/remote/setups/h350-test.json`, the 350's most. The dry run reads no
+activity; the setup puts one on it, TV kijken, and a 350 holds one. So a setup of another device and another Watch TV
+cannot go on it until a device, and that activity if it is still there, leave it, which `build-setup.ts` does not do; the lab's `work/setups/h350-stepped.setup.json`, a television whose input holds a key,
+waits on that. The dry run's replies are in the lab's `work/setups/h350-stepped/`.
 
 ## The per model capability answers
 

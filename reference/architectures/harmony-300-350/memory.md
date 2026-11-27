@@ -386,8 +386,8 @@ values are numbered in the catalogue's order of the inputs[^t-noscreen-activity]
 value 0, so a write of another value is in no configuration[^t-noscreen-activity]. **A
 television whose every input sets internal states of the catalogue's rather than sending a code of its own
 gets a variable of one value and no transitions**, which the activity writes 0, so nothing is sent for its
-input: measured on one LG television[^t-noscreen-activity]. How a stepping input, or one mixing codes and
-states, compiles here is not read[^unchecked].
+input: measured on one LG television[^t-noscreen-activity]. How an input of several codes, one holding a key, a
+cycling one or one mixing codes and states compiles here is not read[^unchecked].
 
 **Seven configurations of the current generation hold this shape**, six for a Harmony 350 and one for a
 Harmony 300, and composed again from their own devices each gives Logitech's power steps and flag, and six
