@@ -1744,7 +1744,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # each activity key starts, and 221 with `work/watch-tv-no-channel/`, Watch TV with no device changing channels.
         # 222 with `work/takeover-300/`, the bench Harmony 300's own configuration taken over.
         # 223 with `work/touch-read-back/`, reading one stored document back off the Harmony Touch.
-        self.assertEqual(len(named), 223, "lab paths the register names")
+        # 225 with `work/takeover-650/` and `work/takeover-one/`, Logitech's compiles taken over for the 650 and the One.
+        self.assertEqual(len(named), 225, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1874,9 +1875,10 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 186 with `dumps/danny/harmony-665-asfound/`, the bench Harmony 665's configuration as it was found.
         # 187 with `work/h665-firmware/`, 188 with `work/h665-sync/`, 189 with `work/h650-04-write-end/`,
         # 190 with `work/adoption-665/`, 194 with `work/activity-keys-600/`, `-650/`, `-665/` and `-700/`, 195 with
-        # `work/watch-tv-no-channel/`, 196 with `work/takeover-300/`, 197 with `work/touch-read-back/`.
-        self.assertEqual(len(rows), 197)
-        self.assertEqual(len(dict(rows)), 197, 'a duplicated path would make a query ambiguous')
+        # `work/watch-tv-no-channel/`, 196 with `work/takeover-300/`, 197 with `work/touch-read-back/`, 199 with
+        # `work/takeover-650/` and `work/takeover-one/`.
+        self.assertEqual(len(rows), 199)
+        self.assertEqual(len(dict(rows)), 199, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):

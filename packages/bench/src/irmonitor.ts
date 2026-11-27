@@ -92,6 +92,11 @@ export const BENCH_CONFIGS: readonly string[] = [
   // The test setup built as a Harmony 300, four favourite keys, which the bench Harmony 300 holds since its sync
   // through its adoption record: by path, since it is the built file beside its document and no lab table names it.
   'work/adoption-300/h300-test.json.built.bin',
+  // Logitech's compile of the test setup for the Harmony 650 taken over with the setup's catalogue devices chosen, which
+  // the bench Harmony 650 is given through its adoption record: by path, the preview build its script writes beside
+  // the document, which holds the same codes as the file a sync builds there and exists before the sync does. Its
+  // codes are the catalogue's, which no compile on this list stores, so they are named from this file.
+  'work/takeover-650/h650-takeover.preview.bin',
 ];
 
 /**

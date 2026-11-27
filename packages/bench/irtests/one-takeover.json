@@ -1,0 +1,366 @@
+{
+  "name": "Spare Harmony One, a configuration of Logitech's taken over",
+  "summary": "One sync through the record of a compile of Logitech's, taken over with nothing chosen",
+  "description": "On the spare Harmony One. The remote holds lab work/takeover-one/one-takeover.json, built by this project and synced through the unit's adoption record: a Harmony One configuration as Logitech's software compiled it, lab one_config (the Denon, the PS3, the TV, Kodi and the KPN box, eight activities), taken over the way an application takes one over, with nothing chosen, so every device keeps the codes the remote stored. packages/bench/test/takeover/takeoverone.test.ts derives every expectation below from a build of that document, walked press by press with the takeover's own reading of the file (packages/bench/test/takeover/takeovermodel.ts), and walks Logitech's compile the same way: every step sends the same codes as Logitech's compile, by their bytes, and steps 6, 8, 12, 14 and 16 send them in another order, chosen to show where ours differs: Off switches the devices off in the order of the document's devices (Denon, PS3, TV, KPN), where Logitech's compile goes TV, Denon, KPN, PS3. Every code our build sends is a code Logitech's compile stores with the same bytes, so each is expected as the monitor names it from the compile, which is on the bench's list: by its catalogue command where the catalogue gives that name to one code of the device, otherwise by its number in the compile. The activity list is My Activities, three rows a page: page 1 Kodi kijken, Bluetooth, LG WebOS; page 2 PlayStation 3, TV kijken, HDMI Extra; page 3 Chromecast, Heos/Spotify. The Remote Assistant may ask about the devices after a start; the keys of the next step do not depend on its answer. Predicted per step, from everything off after the restart. 2 TV kijken: the KPN box's power, the TV's power on and the Denon's power on, then the KPN box's input about 1.5 s later, the TV's HDMI 2 about 5 s later and the Denon's CBL/SAT about 6 s later, each held back by its own device's power on delay. 3 the Denon's VolumeUp, the KPN box's ChannelUp and Info. 4 the Denon's own page, third on the device list: its VolumeUp and Info. 5 the switch to PlayStation 3: the PS3's power, the TV's HDMI 2 again and the Denon to Game 1; the KPN box's power off is sent and not judged. 6 the PS3's Play, the Denon's VolumeUp, then Off: the Denon's power off, the PS3's power, the TV's power off, in that order (Logitech's: TV, Denon, PS3). 7 Kodi kijken: the TV's and the Denon's power on, the TV's HDMI 2 and the Denon to Media Player after their power on delays; Kodi is switched neither on nor off. 8 Kodi's Play, the Denon's VolumeUp, Off: the Denon's power off, then the TV's (Logitech's: TV, then Denon). 9 Bluetooth: the Denon's power on and, 6 s later, Bluetooth. 10 the Denon's Play, its VolumeUp, Off: its power off. 11 LG WebOS: the TV's and the Denon's power on, the TV's Home and the Denon to TV Audio. 12 the TV's Play, the Denon's VolumeUp, Off: the Denon's power off, then the TV's. 13 HDMI Extra: the TV's and the Denon's power on, the TV's HDMI 2 and the Denon to Game 2. 14 Kodi's Play, the Denon's VolumeUp, Off: the Denon's, then the TV's power off. 15 Chromecast: the TV's and the Denon's power on, the TV's HDMI 2 and the Denon to Blu-ray. 16 the TV's Play, the Denon's VolumeUp, Off: the Denon's, then the TV's power off. 17 Heos/Spotify: the Denon's power on and its HEOS input. 18 the Denon's Play, its VolumeUp, Off: its power off. Every code a step is held to is ordered by when its device is free, a device's own delays holding back that device alone. A code heard in a step beyond those listed is a finding, but for the power off of the switch.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Activities → page 2 → TV kijken",
+      "expect": [
+        {
+          "device": "KPN",
+          "code": 30,
+          "config": "one_config"
+        },
+        {
+          "device": "TV",
+          "command": "PowerOn"
+        },
+        {
+          "device": "Denon",
+          "code": 8,
+          "config": "one_config"
+        },
+        {
+          "device": "KPN",
+          "code": 56,
+          "config": "one_config"
+        },
+        {
+          "device": "TV",
+          "command": "InputHdmi2"
+        },
+        {
+          "device": "Denon",
+          "command": "InputCbl/Sat"
+        }
+      ]
+    },
+    {
+      "instruction": "Volume Up → Channel Up → Info",
+      "expect": [
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "KPN",
+          "code": 53,
+          "config": "one_config"
+        },
+        {
+          "device": "KPN",
+          "code": 19,
+          "config": "one_config"
+        }
+      ]
+    },
+    {
+      "instruction": "Devices → Denon → Volume Up → Info",
+      "expect": [
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Denon",
+          "code": 6,
+          "config": "one_config"
+        }
+      ]
+    },
+    {
+      "instruction": "Activities → page 2 → PlayStation 3",
+      "expect": [
+        {
+          "device": "PS3",
+          "code": 22,
+          "config": "one_config"
+        },
+        {
+          "device": "TV",
+          "command": "InputHdmi2"
+        },
+        {
+          "device": "Denon",
+          "command": "InputGame1"
+        }
+      ]
+    },
+    {
+      "instruction": "Play → Volume Up → Off",
+      "expect": [
+        {
+          "device": "PS3",
+          "code": 29,
+          "config": "one_config"
+        },
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Denon",
+          "code": 48,
+          "config": "one_config"
+        },
+        {
+          "device": "PS3",
+          "code": 51,
+          "config": "one_config"
+        },
+        {
+          "device": "TV",
+          "command": "PowerOff"
+        }
+      ]
+    },
+    {
+      "instruction": "Activities → Kodi kijken",
+      "expect": [
+        {
+          "device": "TV",
+          "command": "PowerOn"
+        },
+        {
+          "device": "Denon",
+          "code": 8,
+          "config": "one_config"
+        },
+        {
+          "device": "TV",
+          "command": "InputHdmi2"
+        },
+        {
+          "device": "Denon",
+          "command": "InputMediaPlayer"
+        }
+      ]
+    },
+    {
+      "instruction": "Play → Volume Up → Off",
+      "expect": [
+        {
+          "device": "Kodi",
+          "command": "Play"
+        },
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Denon",
+          "code": 48,
+          "config": "one_config"
+        },
+        {
+          "device": "TV",
+          "command": "PowerOff"
+        }
+      ]
+    },
+    {
+      "instruction": "Activities → Bluetooth",
+      "expect": [
+        {
+          "device": "Denon",
+          "code": 8,
+          "config": "one_config"
+        },
+        {
+          "device": "Denon",
+          "command": "InputBluetooth"
+        }
+      ]
+    },
+    {
+      "instruction": "Play → Volume Up → Off",
+      "expect": [
+        {
+          "device": "Denon",
+          "code": 4,
+          "config": "one_config"
+        },
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Denon",
+          "code": 48,
+          "config": "one_config"
+        }
+      ]
+    },
+    {
+      "instruction": "Activities → LG WebOS",
+      "expect": [
+        {
+          "device": "TV",
+          "command": "PowerOn"
+        },
+        {
+          "device": "Denon",
+          "code": 8,
+          "config": "one_config"
+        },
+        {
+          "device": "TV",
+          "command": "Home"
+        },
+        {
+          "device": "Denon",
+          "command": "InputTVAudio"
+        }
+      ]
+    },
+    {
+      "instruction": "Play → Volume Up → Off",
+      "expect": [
+        {
+          "device": "TV",
+          "code": 21,
+          "config": "one_config"
+        },
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Denon",
+          "code": 48,
+          "config": "one_config"
+        },
+        {
+          "device": "TV",
+          "command": "PowerOff"
+        }
+      ]
+    },
+    {
+      "instruction": "Activities → page 2 → HDMI Extra",
+      "expect": [
+        {
+          "device": "TV",
+          "command": "PowerOn"
+        },
+        {
+          "device": "Denon",
+          "code": 8,
+          "config": "one_config"
+        },
+        {
+          "device": "TV",
+          "command": "InputHdmi2"
+        },
+        {
+          "device": "Denon",
+          "command": "InputGame2"
+        }
+      ]
+    },
+    {
+      "instruction": "Play → Volume Up → Off",
+      "expect": [
+        {
+          "device": "Kodi",
+          "command": "Play"
+        },
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Denon",
+          "code": 48,
+          "config": "one_config"
+        },
+        {
+          "device": "TV",
+          "command": "PowerOff"
+        }
+      ]
+    },
+    {
+      "instruction": "Activities → page 3 → Chromecast",
+      "expect": [
+        {
+          "device": "TV",
+          "command": "PowerOn"
+        },
+        {
+          "device": "Denon",
+          "code": 8,
+          "config": "one_config"
+        },
+        {
+          "device": "TV",
+          "command": "InputHdmi2"
+        },
+        {
+          "device": "Denon",
+          "command": "InputBlu-ray"
+        }
+      ]
+    },
+    {
+      "instruction": "Play → Volume Up → Off",
+      "expect": [
+        {
+          "device": "TV",
+          "code": 21,
+          "config": "one_config"
+        },
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Denon",
+          "code": 48,
+          "config": "one_config"
+        },
+        {
+          "device": "TV",
+          "command": "PowerOff"
+        }
+      ]
+    },
+    {
+      "instruction": "Activities → page 3 → Heos/Spotify",
+      "expect": [
+        {
+          "device": "Denon",
+          "code": 8,
+          "config": "one_config"
+        },
+        {
+          "device": "Denon",
+          "code": 39,
+          "config": "one_config"
+        }
+      ]
+    },
+    {
+      "instruction": "Play → Volume Up → Off",
+      "expect": [
+        {
+          "device": "Denon",
+          "code": 4,
+          "config": "one_config"
+        },
+        {
+          "device": "Denon",
+          "command": "VolumeUp"
+        },
+        {
+          "device": "Denon",
+          "code": 48,
+          "config": "one_config"
+        }
+      ]
+    }
+  ]
+}
