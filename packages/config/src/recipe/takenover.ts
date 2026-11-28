@@ -247,6 +247,10 @@ export interface TakeoverChoices {
  *   would still move it otherwise, so the document's device is moved as the catalogue states; a state the device chosen
  *   lacks or moves otherwise is stated whole; held only on a model whose build takes a person's inputs,
  *   `buildsStatedInputs`, since what is compared is how that build moves a device;
+ * * `input-wait-not-stated`: the configuration waits before one of the device's inputs while the device's connected app
+ *   starts, a wait that runs only for a time after the device is switched on, and the document does not state it: the
+ *   inputs are stated as the configuration moves the device without it, so a build sends that input's steps at once,
+ *   as it does for a device of the catalogue's;
  * * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
  * * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
  *   than the configuration keeps for the device;
@@ -291,6 +295,7 @@ export type TakeoverLeft =
   | { readonly left: 'device-screen-not-compared'; readonly device: number }
   | { readonly left: 'power-not-stated'; readonly device: number }
   | { readonly left: 'inputs-not-stated'; readonly device: number }
+  | { readonly left: 'input-wait-not-stated'; readonly device: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'display-uncertain'; readonly activity: number; readonly devices: readonly number[] }
@@ -1606,14 +1611,85 @@ function statedDriving(
   // moves one its own way, the Harmony 300 and 350's an input that exists for an activity's devices alone.
   if (!builds.inputs) return power === undefined ? {} : { power };
   const powered: DeviceDriving = power === undefined ? catalogue : drivingStated(catalogue, { power });
-  const moved = statedInputs(device, chosen, powered, nameOf, sends);
-  if (moved === 'same') return power === undefined ? {} : { power };
-  if (moved === undefined) {
+  // The moves held and stated without the wait for a connected app, which no document states and is said apart.
+  const read = withoutAppWait(device.variables);
+  const moved = read === undefined ? undefined : statedInputs(
+    { ...device, variables: read.variables },
+    chosen,
+    powered,
+    nameOf,
+    sends,
+  );
+  if (read === undefined || moved === undefined) {
     left.push({ left: 'inputs-not-stated', device: device.index });
     return power === undefined ? {} : { power };
   }
+  if (read.waitLeftOut) left.push({ left: 'input-wait-not-stated', device: device.index });
+  if (moved === 'same') return power === undefined ? {} : { power };
 
   return { ...(power === undefined ? {} : { power }), ...moved };
+
+}
+
+/**
+ * **A device's moves between its inputs with the wait for its connected app taken out**, `TakeoverDevice.variables`:
+ * the wait Logitech's compile puts before an input its service marks as an app, such as a television's Netflix, while
+ * the device's own timer says the app is still starting after the device was switched on. The compile writes it as a
+ * list the input's move calls first, which waits only while the mark the timer sets is not yet set, and then sets the
+ * mark; the reading passes over the test and gives plain waits, a write of the mark and a wait of a tenth, ahead of
+ * what reaches the input. **Measured in configurations**: over the 175 distinct containers the lab holds, 29 devices keep
+ * a variable of their own that no move moves, `OnlinePower` on every one, and on each exactly one move of the input
+ * sets it, after waits of 302 or 452 tenths and before a wait of one, `reference/config-format/state.md`, "Base slot 12:
+ * the timer table".
+ *
+ * Neither the catalogue's record nor a document states the wait, and a composed input has none, `compose/inputs.ts`; read
+ * as plain waits it would wait every time. So each move setting such a mark keeps what follows the mark and its wait,
+ * the input's own steps, and the mark is left out. Undefined where a move sets a mark after anything but waits, or a
+ * state's move sets one, which is no shape measured; `waitLeftOut` where a wait was taken out. A state no move moves and
+ * no move sets is kept, for `statedInputs` to judge.
+ *
+ * @privateRemarks
+ * R15.
+ */
+function withoutAppWait(variables: readonly TakeoverVariable[]):
+    { readonly variables: readonly TakeoverVariable[]; readonly waitLeftOut: boolean } | undefined {
+
+  const [input, ...states] = variables;
+  // Whether a move of any variable writes the one named.
+  const setting = (name: string) => variables.some((variable) => variable.moves
+    .some((move) => move.steps.some((step) => 'variable' in step && step.variable === name)));
+  const marks = new Set(states
+    .filter((one) => one.moves.length === 0 && setting(one.name))
+    .map((one) => one.name));
+  if (input === undefined || marks.size === 0) return { variables, waitLeftOut: false };
+
+  const isMark = (step: TakeoverVariable['moves'][number]['steps'][number]) => 'variable' in step && marks.has(step.variable);
+  const out: TakeoverVariable[] = [];
+
+  for (const variable of variables) {
+
+    if (marks.has(variable.name)) continue;
+
+    const moves = [];
+    for (const move of variable.moves) {
+      const at = move.steps.findIndex(isMark);
+      if (at < 0) {
+        moves.push(move);
+        continue;
+      }
+      // The wait, then the mark, then a wait of a tenth, all inside the app's list; what follows is the input's own.
+      const after = move.steps.slice(at + 1);
+      const waitsFirst = move.steps.slice(0, at).every((step) => 'pause' in step);
+      if (variable !== input || !waitsFirst || after.some(isMark)) return undefined;
+      const tenth = after[0] !== undefined && 'pause' in after[0] && after[0].pause === 1;
+      moves.push({ ...move, steps: tenth ? after.slice(1) : after });
+    }
+
+    out.push({ ...variable, moves });
+
+  }
+
+  return { variables: out, waitLeftOut: true };
 
 }
 
@@ -1712,8 +1788,9 @@ function statedInputs(
   // The states the catalogue lacks: none of the name, or one of another count of values.
   const lacking = new Set(counted.filter((one) => !declares(one.name)).map((one) => one.name));
   // **A state the catalogue lacks and the configuration never moves is not stated**, since nothing moves through it: it
-  // sends nothing and is a mark, such as the one Logitech's compile sets beside the waits for a television's connected
-  // apps, whose waits are conditional where the reading gives plain pauses, so stating them would wait every time.
+  // sends nothing and is a mark. The one measured, which Logitech's compile sets beside the wait for a television's
+  // connected app, is taken out with that wait before the moves come here, `withoutAppWait`, since the wait is
+  // conditional where the reading gives plain pauses, and stating them would wait every time.
   if (counted.some((one) => lacking.has(one.name) && one.moves.length === 0)) return undefined;
   const listed = driving.inputs?.list ?? [];
   const values = kept.list.length;
@@ -1808,7 +1885,10 @@ function statedInputs(
     return {
       inputs: {
         list: unique ? named : own,
-        ...(stated.next === undefined ? {} : { next: stated.next }),
+        // Inputs that do not step over a catalogue entry that does are stated with an empty `next`, which stands over
+        // the entry's, `inputsOver`: each input is reached by its own steps, and a list beside stepping no compile shows.
+        ...(stated.next !== undefined ? { next: stated.next } : {}),
+        ...(stated.next === undefined && (driving.inputs?.next ?? []).length > 0 ? { next: [] } : {}),
       },
       ...(statedStates === undefined ? {} : { states: statedStates }),
     };

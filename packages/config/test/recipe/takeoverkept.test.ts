@@ -849,6 +849,78 @@ test('Logitech\'s compile of a Harmony 700 taken over with its Blu-ray player ch
 });
 
 /**
+ * **A device chosen is moved between its inputs by the codes the remote sends, where a compile waits for the device's
+ * connected app before one of them**: Logitech's compile of a Harmony 600 puts its Sony television on each of eleven
+ * inputs by codes of its own, in an order of its own, and before the one input its service marks as an app, Netflix, it
+ * waits up to 45 seconds while the television's own timer says the app is starting, a wait the reading gives as plain
+ * pauses around a write of a mark the device's power starts the timer for, `OnlinePower`. Neither the catalogue nor a
+ * document states that wait, so the takeover reported the whole inputs as not stated and the build moved the
+ * television as the catalogue's KDL-32W705B states, its inputs in the archive's order, so both starts put it on another
+ * input than the remote did. The takeover now states the inputs as the compile sends them with the app's wait left out,
+ * and says so, `input-wait-not-stated`.
+ *
+ * **What the wait is, read in this compile**: the Netflix move of the television's input variable calls a list that
+ * tests the mark, `0x71` on its variable, then the waits, 452 tenths in seven, the write of the mark and a wait of one
+ * tenth, and after that list the one sending the input's code. Over the 175 distinct containers the lab held, 29
+ * devices keep a variable of their own that no transition moves, `OnlinePower` on every one, and each is set by exactly
+ * one move, of the input, after waits of 302 or 452 tenths and before a wait of one, `withoutAppWait` in
+ * `takenover.ts`. Checked first: `reference/config-format/state.md`, the timer that writes the mark, and
+ * `compose/inputs.ts`, which says the archive drops the service's online mark, so no build composes the wait.
+ */
+test('Logitech\'s compile of a Harmony 600 taken over with its Sony television chosen from the catalogue, whose app input the compile waits for: the document states the inputs as the remote sends them, says the app\'s wait is left out, and built and taken over again every start puts the television on the same input', needing(skipUnless('calibration_h600'), skipWithoutIrArchiveSample()), async () => {
+
+  const chosen = { 'Sony TV': await sampleDevice('Sony/KDL-32W705B') };
+  const { finished, document, byNumber } = keptAndBuilt('calibration_h600', H600, { screensToBuild: true, chosen });
+  const sony = finished.devices.find((one) => one.fromChosen !== 'none-chosen')!.device;
+
+  // Said once: the app's wait, and nothing about the inputs as a whole.
+  assert.deepEqual(finished.left.filter((one) => 'device' in one && one.device === sony && /input/.test(one.left)), [
+    { left: 'input-wait-not-stated', device: sony },
+  ]);
+
+  // Eleven inputs, each by the codes the remote sends; the app's input its code alone, and no state for the mark.
+  const tv = document.devices.find((one) => one.name === 'Sony TV')!;
+  assert.equal(tv.inputs?.list?.length, 11);
+  assert.deepEqual(tv.inputs?.list?.filter((one) => (one.commands ?? []).length === 1).map((one) => one.commands), [
+    [{ kind: 'send', command: 'Netflix' }],
+  ]);
+  assert.equal(tv.states, undefined);
+  assert.deepEqual(startsSame(...byNumber), [2, 2]);
+
+  // The control: moved as the catalogue's entry states, both starts put the television on another input.
+  const control = keptAndBuilt('calibration_h600', H600, { screensToBuild: true, chosen, without: (taken) => withoutDriving(taken, 'Sony TV') });
+  assert.deepEqual(startsSame(...control.byNumber), [0, 2]);
+
+});
+
+/**
+ * **A device chosen whose catalogue entry steps through its inputs, where the remote reaches each by codes of its own**:
+ * Logitech's compile of a Harmony 700 puts its video recorder on each of three inputs by two codes and then its input
+ * key as often as it takes, each move from wherever it was. A document states a device's inputs member by member over
+ * the catalogue's, so the stated list stood beside the entry's stepping, which no compile shows and the composer
+ * refuses, and the takeover reported the inputs as not stated; the census's catalogue choice, a Panasonic PV-9450-K that
+ * steps through two inputs, then put the recorder on its input by the input key alone. The takeover now states that the
+ * inputs do not step, an empty `next`, which stands over the catalogue's.
+ *
+ * The device chosen here is the lab sample's Sony RDR-GXD500, a recorder that steps through five inputs by its input
+ * key, since the sample holds no Panasonic recorder: none of its codes is the remote's, so each is kept, and what is
+ * held is how the inputs are stated over an entry that steps.
+ */
+test('Logitech\'s compile of a Harmony 700 taken over with its video recorder chosen as a catalogue device that steps through its inputs, where the remote reaches each by codes of its own: the document states the inputs as the remote sends them and that they do not step, and built and taken over again every start puts the recorder on the same input', needing(skipUnless('h700_config'), skipWithoutIrArchiveSample(), slow()), async () => {
+
+  const chosen = { VCR: await sampleDevice('Sony/RDR-GXD500') };
+  const names = { names: { 'A/V Switch': 'AV', Receiver: 'Amp' }, activityNames: { 'Play Audio Cassette': 'Cassette' } };
+  const { finished, document, before, after } = keptAndBuilt('h700_config', { name: 'Harmony 700' }, { ...names, screensToBuild: true, chosen });
+
+  assert.deepEqual(finished.left.filter((one) => one.left === 'inputs-not-stated'), []);
+  const vcr = document.devices.find((one) => one.name === 'VCR')!;
+  assert.deepEqual(vcr.inputs?.next, []);
+  assert.deepEqual(vcr.inputs?.list?.map((one) => (one.commands ?? []).length), [2, 3, 4]);
+  assert.deepEqual(startsSame(before, after), [5, 5]);
+
+});
+
+/**
  * **A power command's pad sends the command alone where a document states the device's power steps**, `padPower` in
  * `composecatalogue.ts`: Logitech's compiles send the plain command on a device mode's power key, and compiles of two
  * Harmony 700s whose devices are switched on by their power command and one more send it alone on the command's pad

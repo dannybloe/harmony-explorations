@@ -112,8 +112,8 @@ interface RecipeDevice {
    * the names an activity chooses one by, with the steps that reach each, and the steps that move between them, `next`,
    * `previous`, `start` and `finish`. **Member by member, as `timing` is**: each member stated stands over the
    * definition's, and each one left out keeps the definition's. `list` is stated whole, an empty list for a device with
-   * no input to choose. Kept apart from `definition` so that fetching the definition again replaces nothing a person
-   * chose. Version 2.
+   * no input to choose; `next` empty for inputs that do not step, over a definition whose inputs do, `inputsOver`. Kept
+   * apart from `definition` so that fetching the definition again replaces nothing a person chose. Version 2.
    */
   readonly inputs?: Partial<DeviceInputs>;
   /**

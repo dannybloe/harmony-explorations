@@ -1166,9 +1166,9 @@ test('Logitech\'s own compile of the test setup, taken over with the setup\'s de
   // Nothing is left out. The film activity's map holds one entry that is no call of a list, and whose number, read
   // as a list's, would be a list sending a command of the box, a device the activity does not use: the reader passes
   // it over, so no key of the activity is said to send another device's command. Every input sits on a list of the
-  // length the compile keeps, so none is uncertain. The one thing said is the LG television's inputs: the compile
-  // waits for its connected apps before an app input, which the catalogue does not state and so the document cannot.
-  assert.deepEqual(finished.left, [{ left: 'inputs-not-stated', device: 5 }]);
+  // length the compile keeps, so none is uncertain. The one thing said is the LG television's wait before its app
+  // input, which the compile holds while the app starts and no document states: its inputs are stated without it.
+  assert.deepEqual(finished.left, [{ left: 'input-wait-not-stated', device: 5 }]);
 
   // Every activity's screen is the setup's, the radio entry a sequence of the box's two commands and a pause of two
   // seconds, as on our own build.
@@ -1444,8 +1444,8 @@ test('Logitech\'s compile of a Harmony 650 whose activity pauses and sends a com
     ['Muziek', [], []],
     ['TV kijken', [{ pause: 30 }, { device: 'KPN', command: '7' }], [{ device: 'KPN', command: '3' }]],
   ];
-  // Nothing left but the LG television's inputs, whose connected app waits the catalogue does not state.
-  assert.deepEqual(finished.left, [{ left: 'inputs-not-stated', device: 5 }]);
+  // Nothing left but the LG television's wait before its app input, which no document states.
+  assert.deepEqual(finished.left, [{ left: 'input-wait-not-stated', device: 5 }]);
   assert.deepEqual(stepsOf(finished.document), STATED);
   assert.deepEqual(recipe.check(finished.document), []);
 

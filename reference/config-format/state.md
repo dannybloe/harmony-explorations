@@ -597,6 +597,14 @@ Connected. A device's own timer writes 1 into its `<label>_OnlinePower_2` after 
 the 13, at index 3, 4, 5, 7 or 9; what decides its place is not established[^s347]. The order is part of
 [the compiler's wiring](../architectures/harmony-600-650-700/compiler.md#the-firmwares-own-wiring-on-arch-14).
 
+**That variable holds back the device's app input.** The one input of the device that Logitech's service marks as
+an app, a television's Netflix among them, first calls a list that tests `<label>_OnlinePower_2`, waits 30 or 45
+seconds and writes it, and only then sends what reaches the input; the variable is moved by no transition of its own.
+So the first switch to the app after the device comes on waits while the app starts, which the test is inferred to
+skip once the timer has written the variable; the test's arms are not read[^t-app-wait]. Neither the catalogue nor
+a document states the wait: a build composes the input without it, and a takeover states the device's inputs without
+it and says so[^t-app-wait].
+
 **On the Harmony One every timer but a device's is one of thirteen on every compile, a three second one on
 2 of 19, or a four second redraw timer**, 13 to 20 of those, 19 of 19, one per class of screen; the
 thirteen come in three orders over the 19[^s410][^s430]. That is
@@ -1045,6 +1053,7 @@ and does not recognise the Harmony 880 and 885's append.
 [^s43b]: Read in the firmware. [Section 43](../../docs/findings.md#s43)
 [^s292]: Measured on a unit. [Section 292](../../docs/findings.md#s292)
 [^s347]: Measured in configurations. [Section 347](../../docs/findings.md#s347)
+[^t-app-wait]: Measured in configurations. [The test](../../packages/config/test/recipe/takeoverkept.test.ts)
 [^s79]: Measured in configurations. [Section 79](../../docs/findings.md#s79)
 [^s380]: Measured in configurations. [Section 380](../../docs/findings.md#s380)
 [^s410]: Measured in configurations. [Section 410](../../docs/findings.md#s410)

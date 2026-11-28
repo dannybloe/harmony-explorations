@@ -3351,8 +3351,8 @@ interface RecipeDevice {
    * the names an activity chooses one by, with the steps that reach each, and the steps that move between them, `next`,
    * `previous`, `start` and `finish`. **Member by member, as `timing` is**: each member stated stands over the
    * definition's, and each one left out keeps the definition's. `list` is stated whole, an empty list for a device with
-   * no input to choose. Kept apart from `definition` so that fetching the definition again replaces nothing a person
-   * chose. Version 2.
+   * no input to choose; `next` empty for inputs that do not step, over a definition whose inputs do, `inputsOver`. Kept
+   * apart from `definition` so that fetching the definition again replaces nothing a person chose. Version 2.
    */
   readonly inputs?: Partial<DeviceInputs>;
   /**
@@ -4905,6 +4905,7 @@ type TakeoverLeft =
   | { readonly left: 'device-screen-not-compared'; readonly device: number }
   | { readonly left: 'power-not-stated'; readonly device: number }
   | { readonly left: 'inputs-not-stated'; readonly device: number }
+  | { readonly left: 'input-wait-not-stated'; readonly device: number }
   | { readonly left: 'input-not-named'; readonly activity: number; readonly device: number }
   | { readonly left: 'input-uncertain'; readonly activity: number; readonly device: number }
   | { readonly left: 'display-uncertain'; readonly activity: number; readonly devices: readonly number[] }
@@ -4979,6 +4980,10 @@ One thing a takeover did not carry into the document, or carried on an assumptio
   would still move it otherwise, so the document's device is moved as the catalogue states; a state the device chosen
   lacks or moves otherwise is stated whole; held only on a model whose build takes a person's inputs,
   `buildsStatedInputs`, since what is compared is how that build moves a device;
+* `input-wait-not-stated`: the configuration waits before one of the device's inputs while the device's connected app
+  starts, a wait that runs only for a time after the device is switched on, and the document does not state it: the
+  inputs are stated as the configuration moves the device without it, so a build sends that input's steps at once,
+  as it does for a device of the catalogue's;
 * `input-not-named`: the activity puts the device on an input, and the chosen device lists none at that place;
 * `input-uncertain`: the input is named by its place, though the chosen device lists another number of inputs
   than the configuration keeps for the device;

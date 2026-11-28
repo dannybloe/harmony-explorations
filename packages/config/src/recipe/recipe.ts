@@ -170,8 +170,8 @@ export interface RecipeDevice {
    * the names an activity chooses one by, with the steps that reach each, and the steps that move between them, `next`,
    * `previous`, `start` and `finish`. **Member by member, as `timing` is**: each member stated stands over the
    * definition's, and each one left out keeps the definition's. `list` is stated whole, an empty list for a device with
-   * no input to choose. Kept apart from `definition` so that fetching the definition again replaces nothing a person
-   * chose. Version 2.
+   * no input to choose; `next` empty for inputs that do not step, over a definition whose inputs do, `inputsOver`. Kept
+   * apart from `definition` so that fetching the definition again replaces nothing a person chose. Version 2.
    *
    * @privateRemarks
    * R15; decision 43.
@@ -466,6 +466,10 @@ export function activityEntryLabel(setup: Recipe, item: { readonly device: strin
  * the two together, which the toolkit's questions and its check ask, so the inputs an activity is held to are the ones
  * a person sees.
  *
+ * **An empty `next` stated steps nowhere**, so the inputs together do not step: how a document says that a device whose
+ * definition steps through its inputs is put on each by the steps its list states, since a member left out keeps the
+ * definition's, and stepping beside an input's own steps is a shape no compile shows.
+ *
  * @privateRemarks
  * R15.
  */
@@ -476,7 +480,12 @@ export function inputsOver(
 
   if (catalogue === undefined && stated === undefined) return undefined;
 
-  return { ...catalogue, ...stated };
+  const together = { ...catalogue, ...stated };
+  if (stated?.next === undefined || stated.next.length > 0) return together;
+
+  const { next: _next, ...rest } = together;
+
+  return rest;
 
 }
 
