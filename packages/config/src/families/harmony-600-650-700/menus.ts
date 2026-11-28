@@ -29,7 +29,7 @@ import {
   taggedList, taggedListExtent,
 } from '../../container/sections.ts';
 import { ComposeError } from '../../shared/core.ts';
-import { activityMenus, deviceListMenus, pageTexts } from '../../shared/menus.ts';
+import { activityMenus, deviceListMenus, pageTexts, type ScreenOfRows } from '../../shared/menus.ts';
 import { appendModePage } from '../../shared/modes.ts';
 import {
   blobReader, codesFor, textAt, textGlyphs, textValues, textWidth, type ValueReader,
@@ -1128,6 +1128,50 @@ export function assertTextsAtHome(
 }
 
 /**
+ * One corner of a screen as `fourSlotScreenCells` lays it: the label drawn in it, and what a press runs, a command's list
+ * or the mode it enters straight.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export interface FourSlotCell {
+  readonly label: string;
+  readonly bound: number | { readonly mode: number };
+}
+
+/**
+ * **The corners of a screen and of each subscreen its rows open** on the Harmony 600, 650 and 700, one list of corners per
+ * screen in the order `screensOfRows` gives them, each screen's mode `first` on: a command's row runs its list, a row
+ * opening a subscreen enters that subscreen's mode straight, and **a subscreen's first corner is its way back**, entering
+ * the mode of the screen it is opened from straight. That is how Logitech's favourites page on the Harmony 650 is
+ * compiled, its way back in the first corner of its first page alone and its own rows after it, so a subscreen's first
+ * page holds three of its rows, `reference/architectures/harmony-600-650-700/compiler.md`, "A page that opens another".
+ * Entered plainly both ways, nothing is kept on the remote, so a subscreen may open another.
+ *
+ * **The way back names the screen it goes back to**, as the favourites page's "Commands" names its working screen: `back`
+ * where that is the owner's own screen, and the subscreen's name where it is another subscreen. Not "Back", which a
+ * device's page already draws under its centre key for leaving the device.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function fourSlotScreenCells(screens: readonly ScreenOfRows[], first: number, back: string): FourSlotCell[][] {
+  return screens.map((screen) => {
+
+    const rows = screen.rows.map((row): FourSlotCell => ('opens' in row
+      ? { label: row.label, bound: { mode: first + row.opens } }
+      : { label: row.label, bound: row.list }));
+
+    if (screen.from === undefined) return rows;
+
+    const to = screen.from === 0 ? back : screens[screen.from]?.name ?? back;
+
+    return [{ label: to, bound: { mode: first + screen.from } }, ...rows];
+
+  });
+}
+
+/**
  * A page's tagged list on arch 14: the lists its items run, bound in `FOUR_SLOT_ITEMS` order and
  * stored in `FOUR_SLOT_STORED_ORDER`, as all 184 device pages of section 285 are.
  *
@@ -1136,8 +1180,14 @@ export function assertTextsAtHome(
  * the next structure's first byte. All 258 empty page lists on the four arch 14 user configurations
  * are `00 00`, section 290, and the one byte form cost a whole run of list copies to the reader.
  */
-export function fourSlotPageList(itemLists: readonly number[]): Uint8Array {
-  return menuPageListBytes(itemLists.map((list, k) => ({ scan: FOUR_SLOT_ITEMS[k]?.scan as number, list })));
+export function fourSlotPageList(itemLists: readonly (number | { readonly mode: number })[]): Uint8Array {
+  return menuPageListBytes(itemLists.map((item, k) => {
+
+    const scan = FOUR_SLOT_ITEMS[k]?.scan as number;
+
+    return typeof item === 'number' ? { scan, list: item } : { scan, mode: item.mode };
+
+  }));
 }
 
 /**
@@ -1146,13 +1196,22 @@ export function fourSlotPageList(itemLists: readonly number[]): Uint8Array {
  * the second binding the two buttons of a two row page's row as well as a corner's one. Empty, it is
  * the two byte `00 00` the comment above explains.
  */
-export function menuPageListBytes(bindings: readonly { scan: number; list: number }[]): Uint8Array {
+export function menuPageListBytes(
+  bindings: readonly ({ scan: number; list: number } | { scan: number; mode: number })[],
+): Uint8Array {
+
   if (bindings.length === 0) return new Uint8Array([0, 0]);
   const bytes = new Writer(1 + 4 * bindings.length).u8(bindings.length);
   const placed = [...bindings].sort((a, b) => FOUR_SLOT_STORED_ORDER.indexOf(a.scan) - FOUR_SLOT_STORED_ORDER.indexOf(b.scan));
   for (const one of placed) {
     if (!FOUR_SLOT_STORED_ORDER.includes(one.scan)) throw new ComposeError(`scan ${one.scan} is no place on a menu page`);
-    bytes.u8((KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | one.scan).u16(one.list).u8(ACTION_LIST_INDEX_OPCODE);
+    // A corner entering a mode straight, with no list in between, as Logitech's favourites page and the corner going back
+    // from it are compiled: a subscreen's entry and its way back, R36.
+    const tag = (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | one.scan;
+    if ('mode' in one) bytes.u8(tag).u16(one.mode).u8(ENTER_MODE);
+    else bytes.u8(tag).u16(one.list).u8(ACTION_LIST_INDEX_OPCODE);
   }
+
   return bytes.bytes;
+
 }

@@ -14,6 +14,7 @@ export const FOUR_SLOT_ENGLISH: FourSlotWords = {
   offTitle: 'Turning system off',
   workingScreenBottom: 'Devices',
   devicePageBottom: 'Back',
+  subscreenBack: 'Commands',
   deviceListTitle: 'Devices',
   activityMenuTitle: 'Activities',
   idleDeviceListBottom: 'Activities',

@@ -650,17 +650,20 @@ test('a device\'s own screen is read by the Touch\'s build and by the build of a
 });
 
 test('a subscreen and the entry opening it are read by the build of a model whose family builds one, and stop every other build, its check listing them', () => {
-  // Who builds a subscreen, per model: no family yet.
-  const readers: readonly (readonly [Json, readonly string[]])[] = [[ONE, []], [H650, []], [H350, []], [TOUCH, []]];
+  // Who builds a subscreen, per model: the Harmony 650's family alone among these.
+  const readers: readonly (readonly [Json, readonly string[]])[] = [[ONE, []], [H650, ['compiled']], [H350, []], [TOUCH, []]];
   for (const [model, readBy] of readers) {
     const read = readRecipe(document(model, SUBSCREENS));
     const parts = versionTwoFields(read).filter((one) => one.requirement === 36);
     assert.deepEqual(parts.map((one) => [one.where, one.readBy]), [[SUBSCREEN_OPENER_PART, readBy], [SUBSCREENS_PART, readBy]], String(model.name));
-    if (readBy.length > 0) continue;
-    stopsAsNotBuilt(() => buildFromRecipe(document(model, SUBSCREENS), { builtAt: BUILT_AT }), `buildFromRecipe for ${model === H350 ? 'the device Television\'s screen' : SUBSCREEN_OPENER_PART}`, model === H350 ? 35 : 36, `a subscreen on the ${String(model.name)}`);
-    const listed = recipe.check(recipe.open(document(model, SUBSCREENS)))
+    const unread = recipe.check(recipe.open(document(model, SUBSCREENS)))
       .filter((one) => one.message === `the document states ${SUBSCREENS_PART}, which the ${String(model.name)}'s build does not read yet`);
-    assert.deepEqual(listed.map((one) => one.severity), ['error'], String(model.name));
+    if (readBy.length > 0) {
+      assert.deepEqual(unread, [], String(model.name));
+      continue;
+    }
+    stopsAsNotBuilt(() => buildFromRecipe(document(model, SUBSCREENS), { builtAt: BUILT_AT }), `buildFromRecipe for ${model === H350 ? 'the device Television\'s screen' : SUBSCREEN_OPENER_PART}`, model === H350 ? 35 : 36, `a subscreen on the ${String(model.name)}`);
+    assert.deepEqual(unread.map((one) => one.severity), ['error'], String(model.name));
   }
   // The control: the same device stating its screen alone stops no build on a subscreen.
   const plain = { device: { screen: [{ device: 'Television', command: 'Netflix' }] } };

@@ -812,6 +812,8 @@ interface ComposedActivityScreen {
   maps?: number[];
   /** Harmony 600, 650 and 700 only: how many pages the working screen has. */
   pages?: number;
+  /** Harmony 600, 650 and 700 only, where a row opens a subscreen: each subscreen's mode, in the order of `screensOfRows`. */
+  subscreens?: number[];
   /**
    * Keys the screens need the activity's own keypad to bind, which `composeActivity` adds to the ones the
    * roles give: on the Harmony One, scan 55, the key that opens the device list, bound in every activity of
@@ -985,6 +987,8 @@ interface ComposedScreen {
   keys?: number;
   /** Harmony 600, 650 and 700 only: how many pages the new device mode has. */
   pages?: number;
+  /** Harmony 600, 650 and 700 only, where a row opens a subscreen: each subscreen's mode, in the order of `screensOfRows`. */
+  subscreens?: number[];
   /**
    * Harmony 600, 650 and 700 with `compiled` only: the texts drawn in a font of another size than
    * the compiler's rules pick, because no font of that size in the configuration carries every glyph
@@ -1108,7 +1112,7 @@ interface ComposeSubscreenRow {
 ```
 
 **A row that opens a subscreen of rows**, with a row on that subscreen going back to the screen it sits on, drawn
-under `label`: a subscreen, R36. Built by a family whose screens state so, [`Family.buildsSubscreens`](#family);
+under `label`: a subscreen. Built by a family whose screens state so, [`Family.buildsSubscreens`](#family);
 every other refuses it, `subscreenRowsRefusal`.
 
 Uses [`ComposeScreenRow`](#composescreenrow).
@@ -1446,7 +1450,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
   /**
    * **Whether the family's build from a recipe builds a subscreen**, version 2's `RecipeDevice.subscreens` and
    * `RecipeActivity.subscreens`: an entry of a device's or an activity's screen opening a subscreen of entries, with
-   * an entry on that subscreen going back, as Logitech's favourites page is compiled. True on the Harmony 600, 650 and 700's,
+   * an entry on that subscreen going back, as Logitech's favourites page is compiled. True on the Harmony 600, 650, 665 and 700's,
    * whose screens are entered plainly both ways, `reference/config-format/modes-and-keys.md`, "Entering a mode". Absent
    * where the build does not, and then every route refuses a document stating a subscreen as not built, `VERSION_TWO`. The
    * question is the registry's, `buildsSubscreens`.

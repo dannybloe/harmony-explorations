@@ -15,7 +15,8 @@ import { activityRowListBody } from './devicelist.ts';
 import { fourSlotPageProgram } from './devicescreen.ts';
 import { appendMode } from '../../shared/modes.ts';
 import {
-  assertTextsAtHome, FOUR_SLOT_MAX_PAGES, fourSlotMenuChrome, fourSlotMenus, fourSlotPageList, type FourSlotTemplate,
+  assertTextsAtHome, FOUR_SLOT_MAX_PAGES, fourSlotMenuChrome, fourSlotMenus, fourSlotPageList, fourSlotScreenCells,
+  type FourSlotTemplate,
   fourSlotTemplate, growFourSlotMenu, idleDeviceList, menuLayout, menuPageBytes, openFourSlotMenuPage,
   pageRecordDifference, partsDifference,
 } from './menus.ts';
@@ -40,7 +41,7 @@ import { ACTION_TABLE_SLOT, ComposeError, restamped } from '../../shared/core.ts
 import { appendTableEntries } from '../../shared/infrared.ts';
 import {
   activityMenus, appendValueMapCase, caseProgram, type ComposeActivityRowOptions, type ComposeActivityScreenOptions,
-  type ComposedActivityRow, type ComposedActivityScreen, type ComposeRow,
+  type ComposedActivityRow, type ComposedActivityScreen, type ComposeScreenRow, screensOfRows,
 } from '../../shared/menus.ts';
 import { codesFor, fontThatSpells, textWidth } from '../../shared/spelling.ts';
 import { activityRowName, longestCut, noteCutName } from '../../shared/cutnames.ts';
@@ -1055,7 +1056,7 @@ function checkActivityScreensWith(c: Container, chrome: ActivityScreenChrome, st
 }
 
 export function composeFourSlotActivityScreen(
-  c: Container, activity: number, label: string, rows: readonly ComposeRow[],
+  c: Container, activity: number, label: string, rows: readonly ComposeScreenRow[],
   options: WithChoices<ComposeActivityScreenOptions, FourSlotChoices>,
 ): ComposedActivityScreen {
   const choices = options.choices ?? FOUR_SLOT_CHOICES;
@@ -1096,15 +1097,24 @@ export function composeFourSlotActivityScreen(
     return set;
   };
   const perPage = FOUR_SLOT_ITEMS.length;
-  const pageCount = Math.max(1, Math.ceil(rows.length / perPage));
-  if (pageCount > 9) throw new ComposeError('a page counter of two digits is not composed');
+  // The working screen and each subscreen its rows open, R36, each a mode of its own after the working screen's, laid out
+  // as its pages are, its corners `fourSlotScreenCells`. The labels are known before the modes are.
+  const screens = screensOfRows(rows);
+  const screenLabels = fourSlotScreenCells(screens, 0, FOUR_SLOT_WORDS.subscreenBack)
+    .map((cells) => cells.map((cell) => cell.label));
+  const pageCounts = screenLabels.map((cells) => Math.max(1, Math.ceil(cells.length / perPage)));
+  const pageCount = pageCounts[0] as number;
+  const mostPages = Math.max(...pageCounts);
+  const commands = screens.flatMap((one) => one.rows.flatMap((row) => ('list' in row ? [row] : [])));
+  if (mostPages > 9) throw new ComposeError('a page counter of two digits is not composed');
   // The activity's name as its screens and its menu row draw it, one text for all three, cut short where the name does
-  // not fit one of them, `fourSlotActivityName`.
+  // not fit one of them, `fourSlotActivityName`. A subscreen is titled with it too, so it fits beside the counter of
+  // the screen with the most pages.
   const drawnName = fourSlotActivityName(c, {
     label,
     chrome,
     template: device,
-    pageCount,
+    pageCount: mostPages,
   });
   // The start up screen, built here once so that a title too wide is refused before anything moves. A second line
   // with the letters of a menu row is built: the row points at the start up screen's copy, `labelHomeAbove`.
@@ -1113,7 +1123,7 @@ export function composeFourSlotActivityScreen(
 
   // The working screen's title, the name as drawn, which stops short of the page counter, or of the screen's edge on a
   // screen of one page.
-  const titleRoom = (pageCount > 1 ? fourSlotCounterX(c)[0] : FOUR_SLOT_SCREEN_WIDTH) - FOUR_SLOT_TITLE_XY[0];
+  const titleRoom = (mostPages > 1 ? fourSlotCounterX(c)[0] : FOUR_SLOT_SCREEN_WIDTH) - FOUR_SLOT_TITLE_XY[0];
   const titleCodes = codesFor(charMap, c, setOf(device.titleFont), drawnName, device.titleFont);
   const titleWidth = textWidth(c, setOf(device.titleFont), titleCodes);
   if (titleWidth > titleRoom) {
@@ -1122,10 +1132,9 @@ export function composeFourSlotActivityScreen(
   // Each label broken the way the compiler breaks a corner label, section 323: one line or two.
   // A label too wide for its corner goes down a size or is refused, `FourSlotChoices.labelTooWide`.
   const drawLabel = activityLabelDrawer(c, device, charMap, choices);
-  const rowLabels = rows.map((row) => drawLabel(row.label));
-  const rowLines = rowLabels.map((one) => one.lines);
+  const rowLabels = screenLabels.map((cells) => cells.map((text) => drawLabel(text)));
   const existingLists = c.actionLists()?.length ?? 0;
-  for (const row of rows) {
+  for (const row of commands) {
     if (!Number.isInteger(row.list) || row.list < 0 || row.list >= existingLists) {
       throw new ComposeError(`'${row.label}' names list ${row.list} of ${existingLists} that exist`);
     }
@@ -1133,8 +1142,8 @@ export function composeFourSlotActivityScreen(
   const digitCodes = (n: number): number[] =>
     codesFor(charMap, c, setOf(device.counterFont), String(n), device.counterFont);
   const slashCodes = codesFor(charMap, c, setOf(device.counterFont), '/', device.counterFont);
-  const pageRows = Array.from({ length: pageCount }, (_, p) => rows.slice(p * perPage, (p + 1) * perPage));
-  const needs = new Set(pageRows.map((onPage) => onPage.length > 1));
+  const needs = new Set(screenLabels.flatMap((cells, s) => Array.from({ length: pageCounts[s] as number }, (_, p) =>
+    cells.slice(p * perPage, (p + 1) * perPage).length > 1)));
   if ((needs.has(false) && chrome.working.single === undefined) || (needs.has(true) && chrome.working.crossed === undefined)) {
     throw new ComposeError(`the configuration holds no working screen background of ${chrome.look} for a page of `
       + `${needs.has(false) && chrome.working.single === undefined ? 'one command or none' : 'several commands'}`);
@@ -1177,22 +1186,33 @@ export function composeFourSlotActivityScreen(
   });
 
   // 2. The working screen: a device mode page's program with the working screen's built chrome and
-  // backgrounds, and the working screen's built key map.
-  const pageListBytes = pageRows.map((onPage) => fourSlotPageList(onPage.map((row) => row.list)));
-  current = appendMode(current, mode, chrome.workingKeyMap, pageListBytes, (now) => {
-    const freshDevice = fourSlotTemplate(now, undefined);
-    const working = activityScreenChrome(now).working;
-    const template: FourSlotTemplate = {
-      ...freshDevice, chrome: builtChrome(working), single: working.single, crossed: working.crossed,
-    };
-    const measuring = setOf(device.labelFont, now);
-    return pageRows.map((onPage, p) => fourSlotPageProgram(now, template, measuring, {
-      titleCodes,
-      counter: pageCount > 1 ? [digitCodes(p + 1), slashCodes, digitCodes(pageCount)] : undefined,
-      labels: onPage.map((_, k) => (rowLines[p * perPage + k] as number[][])[0] as number[]),
-      second: onPage.map((_, k) => (rowLines[p * perPage + k] as number[][])[1]),
-      fonts: onPage.map((_, k) => (rowLabels[p * perPage + k] as { font: number }).font),
-    }));
+  // backgrounds, and the working screen's built key map. Then each subscreen, R36, a mode of its own in the order of
+  // `screensOfRows`, with the working screen's key map and chrome, as Logitech's favourites page is compiled, so every key
+  // does there what it does on the working screen and the centre key still goes to the devices.
+  const cells = fourSlotScreenCells(screens, mode, FOUR_SLOT_WORDS.subscreenBack);
+  cells.forEach((screen, s) => {
+
+    const count = pageCounts[s] as number;
+    const drawn = rowLabels[s] as { font: number; lines: number[][] }[];
+    const pageCells = Array.from({ length: count }, (_, p) => screen.slice(p * perPage, (p + 1) * perPage));
+    const pageListBytes = pageCells.map((onPage) => fourSlotPageList(onPage.map((cell) => cell.bound)));
+
+    current = appendMode(current, mode + s, chrome.workingKeyMap, pageListBytes, (now) => {
+      const freshDevice = fourSlotTemplate(now, undefined);
+      const working = activityScreenChrome(now).working;
+      const template: FourSlotTemplate = {
+        ...freshDevice, chrome: builtChrome(working), single: working.single, crossed: working.crossed,
+      };
+      const measuring = setOf(device.labelFont, now);
+      return pageCells.map((onPage, p) => fourSlotPageProgram(now, template, measuring, {
+        titleCodes,
+        counter: count > 1 ? [digitCodes(p + 1), slashCodes, digitCodes(count)] : undefined,
+        labels: onPage.map((_, k) => (drawn[p * perPage + k] as { lines: number[][] }).lines[0] as number[]),
+        second: onPage.map((_, k) => (drawn[p * perPage + k] as { lines: number[][] }).lines[1]),
+        fonts: onPage.map((_, k) => (drawn[p * perPage + k] as { font: number }).font),
+      }));
+    });
+
   });
 
   // 3. The four cases, each a built `caseProgram`. The key under Devices opens the idle device list, the
@@ -1211,5 +1231,6 @@ export function composeFourSlotActivityScreen(
     bytes: restamped(current.blob), activity, mode, startupMode, map: maps.working, scans: [],
     startVariable: starts.startVariable, flagVariable: starts.flagVariable, set,
     maps: keyed, pages: pageCount, drawnName,
+    ...(screens.length > 1 ? { subscreens: screens.slice(1).map((_, k) => mode + 1 + k) } : {}),
   };
 }

@@ -13,9 +13,10 @@ import {
   DEVICE_PAGE_BACKGROUND_AT, deviceModeKeyMap, FOUR_SLOT_TITLE_XY, fourSlotCounterX, inOurLook, sentFrame,
 } from './chrome.ts';
 import {
-  FOUR_SLOT_MAX_PAGES, fourSlotMenus, fourSlotPageList, type FourSlotTemplate, fourSlotTemplate, growFourSlotMenu,
-  menuLayout, openFourSlotMenuPage,
+  FOUR_SLOT_MAX_PAGES, fourSlotMenus, fourSlotPageList, fourSlotScreenCells, type FourSlotTemplate, fourSlotTemplate,
+  growFourSlotMenu, menuLayout, openFourSlotMenuPage,
 } from './menus.ts';
+import { FOUR_SLOT_WORDS } from './words.ts';
 import { type FontSet, fontSets } from '../../screens/font.ts';
 import { archSlot, Container, parse, SCAN_MASK } from '../../container/gspm.ts';
 import {
@@ -31,7 +32,7 @@ import { ACTION_TABLE_SLOT, ComposeError, restamped } from '../../shared/core.ts
 import { appendTableEntries } from '../../shared/infrared.ts';
 import { appendMode, type ModeProgram } from '../../shared/modes.ts';
 import {
-  type ComposedScreen, type ComposeRow, type ComposeScreenOptions, deviceListMenus,
+  type ComposedScreen, type ComposeScreenOptions, type ComposeScreenRow, deviceListMenus, screensOfRows,
 } from '../../shared/menus.ts';
 import { codesFor, textWidth } from '../../shared/spelling.ts';
 import { CUT_MARK, longestCut, noteCutName } from '../../shared/cutnames.ts';
@@ -141,7 +142,7 @@ interface CompiledPage {
  * spells any part of is refused, as `codesFor` refuses anywhere else.
  */
 function compiledDeviceModePages(
-  c: Container, template: FourSlotTemplate, title: string, rows: readonly ComposeRow[], pageCount: number,
+  c: Container, template: FourSlotTemplate, title: string, rows: readonly { readonly label: string }[], pageCount: number,
 ): { pages: CompiledPage[]; substituted: string[]; title: string } {
   const map = characterMap(c);
   if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
@@ -335,17 +336,24 @@ function compiledPageProgram(c: Container, template: FourSlotTemplate, page: Com
 }
 
 export function composeFourSlotDeviceScreen(
-  c: Container, label: string, rows: readonly ComposeRow[], options: ComposeScreenOptions,
+  c: Container, label: string, rows: readonly ComposeScreenRow[], options: ComposeScreenOptions,
 ): ComposedScreen {
   if (rows.length === 0) throw new ComposeError('a device mode needs at least one command on its screen');
   // A configuration of ours draws its device pages in the device state's look, which an empty one does not
   // hold until its first device, section 377.
   if (inOurLook(c)) c = withStateLook(c, ourStateColours(c).device ?? FOUR_SLOT_CHOICES.stateColours.device);
   const perPage = FOUR_SLOT_ITEMS.length;
-  const pageCount = Math.ceil(rows.length / perPage);
+  // The device's screen and each subscreen its rows open, R36, each a mode of its own after the device's, laid out as
+  // the device's pages are, its corners `fourSlotScreenCells`. The labels are known before the modes are.
+  const screens = screensOfRows(rows);
+  const screenLabels = fourSlotScreenCells(screens, 0, FOUR_SLOT_WORDS.subscreenBack)
+    .map((cells) => cells.map((cell) => ({ label: cell.label })));
+  const pageCounts = screenLabels.map((cells) => Math.ceil(cells.length / perPage));
+  const pageCount = pageCounts[0] as number;
+  const commands = screens.flatMap((one) => one.rows.flatMap((row) => ('list' in row ? [row] : [])));
   // The compiler's layout draws a counter of two digits where the compiler does, `pageCounter`; the
   // plain one has only the one digit positions.
-  if (pageCount > 9 && options.compiled === undefined) {
+  if (Math.max(...pageCounts) > 9 && options.compiled === undefined) {
     throw new ComposeError('a page counter of two digits is not composed');
   }
   const map = characterMap(c);
@@ -367,15 +375,17 @@ export function composeFourSlotDeviceScreen(
   const menuLabel = deviceListLabel(c, template, label);
   const menuCodes = menuLabel.codes;
   const rowCodes = compiled !== undefined ? []
-    : rows.map((row) => codesFor(map, c, setOf(template.labelFont), row.label, template.labelFont));
+    : screenLabels.map((cells) => cells.map((row) => codesFor(map, c, setOf(template.labelFont), row.label, template.labelFont)));
   const digitCodes = (n: number): number[] =>
     codesFor(map, c, setOf(template.counterFont), String(n), template.counterFont);
   const slashCodes = compiled !== undefined ? []
     : codesFor(map, c, setOf(template.counterFont), '/', template.counterFont);
-  const laidOut = compiled === undefined ? undefined
-    : compiledDeviceModePages(c, template, compiled.title, rows, pageCount);
+  // Every screen's pages under the compiler's layout, the device's first, each subscreen's titled as the device's are.
+  const laidOutAll = compiled === undefined ? undefined
+    : screenLabels.map((cells, k) => compiledDeviceModePages(c, template, compiled.title, cells, pageCounts[k] as number));
+  const laidOut = laidOutAll?.[0];
   // A command's label under the plain layout is drawn whole or refused; under the compiler's layout the pages cut it.
-  for (const text of compiled === undefined ? rows.map((row) => row.label) : []) {
+  for (const text of compiled === undefined ? screenLabels.flat().map((row) => row.label) : []) {
     const tooWide = cornerLabelRefusal(c, template, text);
     if (tooWide !== undefined) throw new ComposeError(tooWide);
   }
@@ -450,7 +460,7 @@ export function composeFourSlotDeviceScreen(
   const likeByTag = new Map(keyTemplate.map((entry) => [entry.tag, entry]));
   // By frame, and a set rather than a list: two items running one command are one command.
   const ours = new Map<string, Set<number>>();
-  rows.forEach((row) => {
+  commands.forEach((row) => {
     const frame = sentFrame(c, lists[row.list]);
     if (frame !== undefined) ours.set(frame, (ours.get(frame) ?? new Set()).add(row.list));
   });
@@ -504,20 +514,30 @@ export function composeFourSlotDeviceScreen(
   let nextRow = rowList;
 
   // 2 to 6. The mode itself, through the step every arch 14 mode composer shares. Filled in
-  // `FOUR_SLOT_ITEMS` order and stored in `FOUR_SLOT_STORED_ORDER`, as every page is.
-  const pageRows = Array.from({ length: pageCount }, (_, p) => rows.slice(p * perPage, (p + 1) * perPage));
-  const pageListBytes = pageRows.map((onPage) => fourSlotPageList(onPage.map((row) => row.list)));
-  current = appendMode(current, mode, own, pageListBytes, (now) => {
-    // Read again: every address and offset the first reading holds is stale by the insertions above.
-    const fresh = fourSlotTemplate(now, options.keysLike);
-    if (laidOut !== undefined) return laidOut.pages.map((page) => compiledPageProgram(now, fresh, page));
-    const measuring = (fontSets(now) ?? [])[template.labelFont];
-    if (measuring === undefined) throw new ComposeError('the label font stopped reading');
-    return pageRows.map((onPage, p) => fourSlotPageProgram(now, fresh, measuring, {
-      titleCodes,
-      counter: pageCount > 1 ? [digitCodes(p + 1), slashCodes, digitCodes(pageCount)] : undefined,
-      labels: onPage.map((_, k) => rowCodes[p * perPage + k] as number[]),
-    }));
+  // `FOUR_SLOT_ITEMS` order and stored in `FOUR_SLOT_STORED_ORDER`, as every page is. Then each subscreen, R36, a mode
+  // of its own in the order of `screensOfRows`, with the device mode's key map, as Logitech's favourites page takes its
+  // working screen's, so every key does there what it does on the device's own pages.
+  const cells = fourSlotScreenCells(screens, mode, FOUR_SLOT_WORDS.subscreenBack);
+  cells.forEach((screen, s) => {
+
+    const count = pageCounts[s] as number;
+    const pageCells = Array.from({ length: count }, (_, p) => screen.slice(p * perPage, (p + 1) * perPage));
+    const pageListBytes = pageCells.map((onPage) => fourSlotPageList(onPage.map((cell) => cell.bound)));
+
+    current = appendMode(current, mode + s, own, pageListBytes, (now) => {
+      // Read again: every address and offset the first reading holds is stale by the insertions above.
+      const fresh = fourSlotTemplate(now, options.keysLike);
+      const laid = laidOutAll?.[s];
+      if (laid !== undefined) return laid.pages.map((page) => compiledPageProgram(now, fresh, page));
+      const measuring = (fontSets(now) ?? [])[template.labelFont];
+      if (measuring === undefined) throw new ComposeError('the label font stopped reading');
+      return pageCells.map((onPage, p) => fourSlotPageProgram(now, fresh, measuring, {
+        titleCodes,
+        counter: count > 1 ? [digitCodes(p + 1), slashCodes, digitCodes(count)] : undefined,
+        labels: onPage.map((_, k) => (rowCodes[s] as number[][])[p * perPage + k] as number[]),
+      }));
+    });
+
   });
 
   // 7. One more item on each menu's last page, which is a step `composeFourSlotActivityRow` shares,
@@ -545,7 +565,8 @@ export function composeFourSlotDeviceScreen(
   return {
     bytes: restamped(current.blob), mode, menus: found.menus, rowList, pagesAdded, keys,
     pages: pageCount, rowLists: rowBindings,
-    ...(laidOut === undefined ? {} : { substituted: laidOut.substituted }),
+    ...(laidOutAll === undefined ? {} : { substituted: [...new Set(laidOutAll.flatMap((one) => one.substituted))] }),
+    ...(screens.length > 1 ? { subscreens: screens.slice(1).map((_, k) => mode + 1 + k) } : {}),
   };
 }
 

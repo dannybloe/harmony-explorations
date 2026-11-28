@@ -1111,7 +1111,7 @@ function activityEntryParts(items: readonly RecipeScreenItem[], model: RecipeMod
 
 /**
  * **Who reads a subscreen**, `RecipeDevice.subscreens` and `RecipeActivity.subscreens`, and an entry opening one:
- * the build of a model whose family builds one, `buildsSubscreens`, the Harmony 600, 650 and 700's, and no other, so a
+ * the build of a model whose family builds one, `buildsSubscreens`, the Harmony 600, 650, 665 and 700's, and no other, so a
  * document stating a subscreen is refused as not built where its family does not.
  *
  * @privateRemarks

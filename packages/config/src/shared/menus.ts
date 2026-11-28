@@ -108,7 +108,7 @@ export interface ComposeRow {
 
 /**
  * **A row that opens a subscreen of rows**, with a row on that subscreen going back to the screen it sits on, drawn
- * under `label`: a subscreen, R36. Built by a family whose screens state so, `Family.buildsSubscreens`;
+ * under `label`: a subscreen. Built by a family whose screens state so, `Family.buildsSubscreens`;
  * every other refuses it, `subscreenRowsRefusal`.
  *
  * @privateRemarks
@@ -125,6 +125,63 @@ export type ComposeScreenRow = ComposeRow | ComposeSubscreenRow;
 /** Whether a screen's row opens a subscreen, `ComposeSubscreenRow`. */
 export function isSubscreenRow(row: ComposeScreenRow): row is ComposeSubscreenRow {
   return 'subscreen' in row;
+}
+
+/**
+ * A row of one screen among `screensOfRows`: a command's list, or a subscreen opened by the index of its screen there.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export type ScreenRowOf =
+  | ComposeRow
+  | { readonly label: string; readonly opens: number };
+
+/**
+ * One screen among `screensOfRows`: its rows, and for a subscreen the index of the screen whose row opens it, which its
+ * way back returns to, and the label of that row, the subscreen's name.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export interface ScreenOfRows {
+  readonly rows: readonly ScreenRowOf[];
+  readonly from?: number;
+  readonly name?: string;
+}
+
+/**
+ * **A screen and the subscreens its rows open, each a screen of its own**, in the order a family adds them: the screen
+ * first, then each subscreen depth first in the order the row opening it stands, so a subscreen opened from another
+ * follows the one it is opened from. A row opening a subscreen is given as the index of that subscreen's screen here, and
+ * each subscreen names the screen it is opened from. How a family lays out the way back is the family's; nothing here is
+ * a fact of one remote.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function screensOfRows(rows: readonly ComposeScreenRow[]): ScreenOfRows[] {
+
+  const screens: ScreenOfRows[] = [];
+
+  const add = (own: readonly ComposeScreenRow[], opened: { from: number; name: string } | undefined): number => {
+
+    const at = screens.length;
+    const laid: ScreenRowOf[] = [];
+
+    screens.push({ rows: laid, ...opened });
+    for (const row of own) {
+      laid.push(isSubscreenRow(row) ? { label: row.label, opens: add(row.subscreen, { from: at, name: row.label }) } : row);
+    }
+
+    return at;
+
+  };
+
+  add(rows, undefined);
+
+  return screens;
+
 }
 
 /**
@@ -180,6 +237,13 @@ export interface ComposedScreen {
   keys?: number;
   /** Harmony 600, 650 and 700 only: how many pages the new device mode has. */
   pages?: number;
+  /**
+   * Harmony 600, 650 and 700 only, where a row opens a subscreen: each subscreen's mode, in the order of `screensOfRows`.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  subscreens?: number[];
   /**
    * Harmony 600, 650 and 700 with `compiled` only: the texts drawn in a font of another size than
    * the compiler's rules pick, because no font of that size in the configuration carries every glyph
@@ -670,6 +734,13 @@ export interface ComposedActivityScreen {
   maps?: number[];
   /** Harmony 600, 650 and 700 only: how many pages the working screen has. */
   pages?: number;
+  /**
+   * Harmony 600, 650 and 700 only, where a row opens a subscreen: each subscreen's mode, in the order of `screensOfRows`.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  subscreens?: number[];
   /**
    * Keys the screens need the activity's own keypad to bind, which `composeActivity` adds to the ones the
    * roles give: on the Harmony One, scan 55, the key that opens the device list, bound in every activity of

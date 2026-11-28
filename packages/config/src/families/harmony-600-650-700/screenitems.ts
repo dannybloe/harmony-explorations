@@ -5,6 +5,7 @@
  */
 import type { Container } from '../../container/gspm.ts';
 import { ACTION_LIST_INDEX_OPCODE, modeRecords, taggedList } from '../../container/sections.ts';
+import { ENTER_MODE } from '../../inventory/inventory.ts';
 
 import { characterMap, screenStrings } from '../../screens/text.ts';
 import { ComposeError } from '../../shared/core.ts';
@@ -14,19 +15,37 @@ import { labelLayout, type LabelSize, ladderOf } from './devicemode.ts';
 import { fourSlotWorkingScreens } from './activityscreen.ts';
 
 export function fourSlotScreenItems(c: Container, mode: number): DeviceScreenItem[] {
+  return fourSlotCorners(c, mode, ACTION_LIST_INDEX_OPCODE).map((one) => ({ label: one.label, list: one.operand }));
+}
+
+/**
+ * **The corners of a mode's pages that enter another mode straight**, each with its label and the mode it enters, page by
+ * page: an entry opening a subscreen and a subscreen's way back, as Logitech's favourites page and its "Commands"
+ * are compiled on the Harmony 650, `reference/architectures/harmony-600-650-700/compiler.md`, "A page that opens
+ * another". Read as `fourSlotScreenItems` reads the corners running a list.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function fourSlotOpenedScreens(c: Container, mode: number): { label: string; mode: number }[] {
+  return fourSlotCorners(c, mode, ENTER_MODE).map((one) => ({ label: one.label, mode: one.operand }));
+}
+
+/** The corners of a mode's pages bound to `opcode`, page by page, each with its label read back and its operand. */
+function fourSlotCorners(c: Container, mode: number, opcode: number): { label: string; operand: number }[] {
   const record = (modeRecords(c) ?? [])[mode];
   if (record === undefined) throw new ComposeError(`mode ${mode} does not exist`);
   const drawn = screenStrings(c, characterMap(c));
-  const out: DeviceScreenItem[] = [];
+  const out: { label: string; operand: number }[] = [];
   for (const page of record.pages) {
     const lines = drawn.filter((one) => one.program === page.program && one.y >= 20 && one.y <= 100);
     const entries = taggedList(c, page.list)?.entries ?? [];
     FOUR_SLOT_ITEMS.forEach((item, k) => {
-      const entry = entries.find((one) => (one.tag & 0x3f) === item.scan && one.opcode === ACTION_LIST_INDEX_OPCODE);
+      const entry = entries.find((one) => (one.tag & 0x3f) === item.scan && one.opcode === opcode);
       if (entry === undefined) return;
       const label = lines.filter((one) => fourSlotCellAt(one.x, one.y) === k)
         .sort((a, b) => a.y - b.y).map((one) => one.text.trim()).join(' ');
-      out.push({ label, list: entry.operand });
+      out.push({ label, operand: entry.operand });
     });
   }
   return out;

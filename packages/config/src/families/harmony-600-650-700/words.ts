@@ -32,6 +32,15 @@ export interface FourSlotWords {
   readonly workingScreenBottom: string;
   /** The word under a device page's centre key, which goes back. */
   readonly devicePageBottom: string;
+  /**
+   * **The entry going back from a subscreen to its owner's own screen**, in the first corner of its first page: what
+   * Logitech's favourites page draws there for going back to an activity's working screen, which names a device's own
+   * screen as well. One opened from another subscreen goes back under that subscreen's name, `fourSlotScreenCells`.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  readonly subscreenBack: string;
   /** The title of the device lists, the idle one, each activity's own and the two row one. */
   readonly deviceListTitle: string;
   /** The title of the activity menu. */

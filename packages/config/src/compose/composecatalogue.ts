@@ -66,7 +66,10 @@ export * from './cataloguecodes.ts';
 
 /**
  * One entry of a device's own screen as a person states it, `CatalogueDeviceRequest.screen`: a command by its name with
- * the label drawn for it, or a subscreen with its name and entries, R36.
+ * the label drawn for it, or a subscreen with its name and entries.
+ *
+ * @privateRemarks
+ * R36.
  */
 export type CatalogueScreenEntry =
   | { readonly command: string; readonly label?: string }
@@ -129,7 +132,7 @@ export interface CatalogueDeviceRequest {
    * would, `commandList`; a command the device is not composed with, or whose code does not compose, is refused.
    *
    * **An entry may open a subscreen**, `{ subscreen, screen }`, the subscreen's name drawn on the entry and its
-   * own entries laid on a subscreen, which a family builds where its screens state so, R36.
+   * own entries laid on a subscreen, which a family builds where its screens state so.
    *
    * @privateRemarks
    * R35; R36.

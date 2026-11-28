@@ -2212,7 +2212,7 @@ const stated = <K extends string, V>(member: K, value: V | undefined): { [P in K
 
 /**
  * **An owner's screen and its subscreens with each entry passed through `each`**, an entry it answers undefined for taken
- * out, so a change that follows or settles an entry reaches it wherever a person put it, R36. A screen or a subscreen left
+ * out, so a change that follows or settles an entry reaches it wherever a person put it. A screen or a subscreen left
  * empty stays, since a person states each whole.
  */
 function overEntries<Item>(
@@ -3848,7 +3848,7 @@ export interface EntryPlace {
  * Refused: on a model with no screen, `not-on-this-model`; a name with nothing in it, or one another of the owner's
  * subscreens has; and, where the opening entry would go on the owner's own screen, a screen the owner does not state,
  * since its model lays that one out and the entry would have no place on it: state it first, `setScreen`. **This writes
- * the document**: whether the model's build makes a subscreen is what `check` lists, the Harmony 600, 650 and 700's
+ * the document**: whether the model's build makes a subscreen is what `check` lists, the Harmony 600, 650, 665 and 700's
  * build alone making one.
  *
  * @privateRemarks
@@ -4757,7 +4757,7 @@ function placeOfRefusal(document: Recipe, refusal: BuildRefusal): Place {
 
 }
 
-/** Where a refusal of a subscreen is: the entry of the subscreen where it names one, else the subscreen, R36. */
+/** Where a refusal of a subscreen is: the entry of the subscreen where it names one, else the subscreen. */
 function subscreenPlace(owner: Owner, refused: { readonly subscreen: string; readonly item?: number }): Place {
   return refused.item === undefined
     ? { kind: 'subscreen', owner, subscreen: refused.subscreen }

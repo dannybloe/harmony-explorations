@@ -506,7 +506,7 @@ export function unwrittenFavourites(setup: Recipe): BuildRefusal[] {
 
 /**
  * **A device's own screen as the catalogue composer takes it**, `CatalogueScreenEntry`: each command by its name with the
- * label drawn for it, and each entry opening a subscreen of the device as that subscreen's entries, R36. A subscreen named by no
+ * label drawn for it, and each entry opening a subscreen of the device as that subscreen's entries. A subscreen named by no
  * subscreen of the device, or reached again from within itself, is refused, as `subscreenRefusals` lists it first.
  */
 function catalogueScreenOf(

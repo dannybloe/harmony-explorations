@@ -569,7 +569,7 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
   /**
    * **Whether the family's build from a recipe builds a subscreen**, version 2's `RecipeDevice.subscreens` and
    * `RecipeActivity.subscreens`: an entry of a device's or an activity's screen opening a subscreen of entries, with
-   * an entry on that subscreen going back, as Logitech's favourites page is compiled. True on the Harmony 600, 650 and 700's,
+   * an entry on that subscreen going back, as Logitech's favourites page is compiled. True on the Harmony 600, 650, 665 and 700's,
    * whose screens are entered plainly both ways, `reference/config-format/modes-and-keys.md`, "Entering a mode". Absent
    * where the build does not, and then every route refuses a document stating a subscreen as not built, `VERSION_TWO`. The
    * question is the registry's, `buildsSubscreens`.
