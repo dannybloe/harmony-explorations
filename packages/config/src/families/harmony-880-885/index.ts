@@ -23,6 +23,7 @@ import type { ActivityKeyRules } from '../../compose/activityroles.ts';
 import type { HardKey } from '../../compose/devicemode.ts';
 import type { StateTableFacts } from '../../assembly/statetables.ts';
 import { ComposeError } from '../../shared/core.ts';
+import { commandRows } from '../../shared/menus.ts';
 import type { ActivityStart, Family, FamilyFonts } from '../family.ts';
 import { composeSideKeysDeviceScreen } from './devicescreen.ts';
 import { SIDE_KEYS_NAME, SIDE_KEYS_SENDS } from './sends.ts';
@@ -75,7 +76,7 @@ export const SIDE_KEYS: Family = {
   screenItems: notYet('reading a device page\'s items for an activity', 'R22'),
   drawsName: notYet('reading a device page\'s items for an activity', 'R22'),
   activityScreenItems: notYet('reading an activity\'s screen', 'R22'),
-  composeDeviceScreen: (c, label, rows, options) => composeSideKeysDeviceScreen(c, label, rows, options),
+  composeDeviceScreen: (c, label, rows, options) => composeSideKeysDeviceScreen(c, label, commandRows(rows), options),
   activityMenu: notYet('the activity menu', 'R21'),
   menuMarkerWriter: notYet('the activity menu', 'R21'),
   composeActivityRow: notYet('an activity\'s row', 'R21'),

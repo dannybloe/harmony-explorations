@@ -7,8 +7,8 @@
  * activity keys and the delays.
  */
 import {
-  activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeScreenCommand, type RecipeSending,
-  type RecipeTarget, recipeTarget, recipeToBuild, SENDING_VALUES, type StatedKey, statedKeys,
+  activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, isSubscreenEntry, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeDeviceScreenItem, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending,
+  type RecipeTarget, recipeTarget, recipeToBuild, screenAndSubscreenEntries, SENDING_VALUES, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
 import { buildsActivitySteps, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
 import { saveEdits } from '../edit/edit.ts';
@@ -28,9 +28,10 @@ import {
   activities, devices, deviceVariables, infraredCodesPerList, SEND_INFRARED, DEVICE_QUANTITY,
 } from '../inventory/inventory.ts';
 import {
-  type ComposeRow, composeActivity, composeActivityMenuRow, keepDeviceOn,
+  type ComposeRow, type ComposeScreenRow, composeActivity, composeActivityMenuRow, keepDeviceOn,
   nextActivityValue, startsSwitchingOff,
 } from '../compose/compose.ts';
+import { subscreenRowsRefusal } from './menus.ts';
 // From the module that imports nothing, since `AssemblyError` below extends it as this module loads.
 import { ComposeError } from '../support/refusal.ts';
 import { nameOfLabel } from './core.ts';
@@ -42,7 +43,7 @@ import {
 import {
   cataloguePowerRefusal, cataloguePressRefusal, catalogueSendingRefusal, type CommandSending, drivingStated, composeCatalogueDevices, composeDonorDeviceInfrared, composeDonorDeviceInputs,
   type ComposedCatalogueDevice, type ComposedDonorInfrared, composedCommandList, catalogueCommandsCarried, catalogueScreenCommands, learnedCodesOf,
-  type StatedDriving,
+  type CatalogueScreenEntry, type StatedDriving,
 } from '../compose/composecatalogue.ts';
 import type { HardKey } from '../compose/devicemode.ts';
 import { ArchiveError } from '../catalogue/archive.ts';
@@ -284,7 +285,8 @@ export function composeSetupParts(
       const learned = learnedCodesOf(one);
       // Its own screen as the person stated it, R35, each entry a command of its own: one of another device's is
       // refused before anything is built, `VERSION_TWO`.
-      const screen = one.screen?.map((entry) => ({ command: entry.command, ...(entry.label === undefined ? {} : { label: entry.label }) }));
+      // An entry opening a subscreen, R36, carries the subscreen's entries, laid out alike.
+      const screen = one.screen === undefined ? undefined : catalogueScreenOf(one, one.screen);
       // How the person states it is switched and moved between its inputs and states, R14 and R15, over the catalogue's.
       const stated = statedDrivingOf(one);
       return {
@@ -503,6 +505,26 @@ export function unwrittenFavourites(setup: Recipe): BuildRefusal[] {
 }
 
 /**
+ * **A device's own screen as the catalogue composer takes it**, `CatalogueScreenEntry`: each command by its name with the
+ * label drawn for it, and each entry opening a subscreen of the device as that subscreen's entries, R36. A subscreen named by no
+ * subscreen of the device, or reached again from within itself, is refused, as `subscreenRefusals` lists it first.
+ */
+function catalogueScreenOf(
+  device: RecipeDevice,
+  items: readonly RecipeDeviceScreenItem[],
+  opened: ReadonlySet<string> = new Set(),
+): CatalogueScreenEntry[] {
+  return items.map((entry): CatalogueScreenEntry => {
+    if (!isSubscreenEntry(entry)) return { command: entry.command, ...(entry.label === undefined ? {} : { label: entry.label }) };
+    const subscreen = device.subscreens?.find((one) => one.name === entry.subscreen);
+    if (subscreen === undefined || opened.has(entry.subscreen)) {
+      throw new AssemblyError(`device ${device.name}'s screen opens the subscreen ${entry.subscreen}, which no subscreen of the device is once`);
+    }
+    return { subscreen: entry.subscreen, screen: catalogueScreenOf(device, subscreen.screen, new Set([...opened, entry.subscreen])) };
+  });
+}
+
+/**
  * A device's commands and those of them its own screen shows, by the family's keys, or undefined where it cannot be
  * read: for a family judging the labels its activity's screen draws of them.
  */
@@ -533,7 +555,7 @@ export function deviceScreenOf(
       // A screen the person stated, R35, is what the device's pages show, in place of the catalogue's layout.
       screen: new Set(device.screen === undefined
         ? catalogueScreenCommands(catalogue, entry, hardKeys)
-        : device.screen.filter((one) => one.device === name).map((one) => one.command)),
+        : screenAndSubscreenEntries(device).flatMap((one) => (!isSubscreenEntry(one.item) && one.item.device === name ? [one.item.command] : []))),
     };
   } catch (error) {
     if (!(error instanceof ArchiveError || error instanceof ComposeError)) throw error;
@@ -1595,9 +1617,19 @@ function composeSetupActivity(
 
   };
 
-  const rows: ComposeRow[] = [];
   let sequenced = false;
-  for (const item of activity.screen ?? []) {
+  /** One entry of the activity's screen or of one of its subscreens as the row it is laid out as. */
+  const rowOf = (item: RecipeScreenItem, opened: ReadonlySet<string>): ComposeScreenRow => {
+    // An entry opening a subscreen of the activity, R36: the subscreen's entries laid out alike, under the subscreen's name. A
+    // subscreen reached again from within itself is refused before anything is composed, `subscreenRefusals`.
+    if ('subscreen' in item) {
+      const subscreen = activity.subscreens?.find((one) => one.name === item.subscreen);
+      if (subscreen === undefined || opened.has(item.subscreen)) {
+        throw new AssemblyError(`activity ${activity.name}'s screen opens the subscreen ${item.subscreen}, which no subscreen of the activity is once`);
+      }
+      const within = new Set([...opened, item.subscreen]);
+      return { label: item.subscreen, subscreen: subscreen.screen.map((one) => rowOf(one, within)) };
+    }
     if ('device' in item) {
       const group = groupOfDevice(c, labelOf(item.device), item.device, composedDevices);
       // The item of the device's own screen drawn as the command is under the label its screen states for it, R35,
@@ -1617,15 +1649,15 @@ function composeSetupActivity(
         if (!(error instanceof ComposeError) || own === undefined) throw error;
       }
       // Drawn under the label the activity states for the entry, and otherwise as its device's screen draws it.
-      rows.push({ label: activityEntryLabel(setup, item), list: list! });
-      continue;
+      return { label: activityEntryLabel(setup, item), list: list! };
     }
     // One of the activity's own by its name, R37, drawn by its name.
     const steps = sequenceNamed(activity, item.sequence);
     if (steps === undefined) throw new AssemblyError(`activity ${activity.name}'s screen names the sequence ${item.sequence}, which is not one of the activity's`);
-    rows.push({ label: item.sequence, list: composeNamed(item.sequence, steps, `activity ${activity.name}'s screen`) });
     sequenced = true;
-  }
+    return { label: item.sequence, list: composeNamed(item.sequence, steps, `activity ${activity.name}'s screen`) };
+  };
+  const rows = (activity.screen ?? []).map((item) => rowOf(item, new Set()));
 
   // The sequences the activity's keys run, R31 and R37, each its own copy, after the screen's, so a screen's lists are
   // numbered as they are without a key's. A key's list is found by its place in the recipe's keys.
@@ -1685,6 +1717,9 @@ function composeSetupActivity(
 
   // The activity's own icon where the document states one, over its type's, decision 49.
   const ownIcon = activity.icon === undefined ? {} : { icon: activity.icon };
+  // A row opening a subscreen reaches only a family whose screens build one, R36.
+  const subscreens = subscreenRowsRefusal(parts.family.buildsSubscreens === true, rows, parts.family.name);
+  if (subscreens !== undefined) throw new AssemblyError(subscreens);
   const screen = parts.family.composeActivityScreen(
     c,
     nextActivityValue(c),
@@ -1805,9 +1840,10 @@ function catalogueTypes(setup: Recipe, archive: CatalogueSource | undefined): (n
  */
 function screenEntriesOf(setup: Recipe): ScreenEntriesStated {
 
+  // A subscreen is built by no family that draws a look, so an entry opening one is left out here.
   const devices = new Map(setup.devices.flatMap((device): [string, readonly RecipeScreenCommand[]][] => (device.screen === undefined
     ? []
-    : [[device.name, device.screen]])));
+    : [[device.name, device.screen.filter((one): one is RecipeScreenCommand => !isSubscreenEntry(one))]])));
   const activities = new Map(setup.activities.map((activity): [string, readonly (RecipeScreenCommand | undefined)[]] => [
     activity.name,
     (activity.screen ?? []).map((item) => ('device' in item ? item : undefined)),

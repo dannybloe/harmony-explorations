@@ -291,6 +291,7 @@ const statedScreens = (document: Recipe) => {
 
   return document.activities.map((activity) => (activity.screen ?? []).map((item) => {
     if ('device' in item) return { device: nameOf.get(item.device) ?? item.device, command: item.command, label: item.label };
+    if ('subscreen' in item) return { subscreen: item.subscreen };
     return {
       sequence: item.sequence,
       steps: activity.sequences!.find((one) => one.name === item.sequence)!.steps,

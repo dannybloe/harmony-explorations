@@ -218,6 +218,19 @@ export function buildsDeviceScreens(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe builds a subscreen on a device's or an activity's screen, version
+ * 2's `RecipeDevice.subscreens` and `RecipeActivity.subscreens`: a compiled family where it states so, `Family.buildsSubscreens`,
+ * the Harmony 600, 650 and 700's. No document family: the Harmony Touch's engine was not read to take one. The one
+ * place the question is answered, so the reader's table of who reads what and the composers cannot come apart.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function buildsSubscreens(family: AnyFamily): boolean {
+  return family.kind === 'compiled' && family.buildsSubscreens === true;
+}
+
+/**
  * Whether a family's build from a recipe draws an activity's screen entry under a label of the person's own, version 2's
  * `RecipeScreenCommand.label`: the Harmony Touch's documents hold it, and a compiled family draws it where it states so,
  * `Family.buildsActivityScreenLabels`, the Harmony One's and the Harmony 600, 650 and 700's. The one place the question is

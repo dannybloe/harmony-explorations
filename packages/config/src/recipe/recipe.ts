@@ -69,6 +69,7 @@ import {
   buildsLearnedCodes,
   buildsScreenCircles,
   buildsScreenIcons,
+  buildsSubscreens,
   buildsSending,
   buildsSequences,
   buildsStatedInputs,
@@ -238,7 +239,15 @@ export interface RecipeDevice {
    * @privateRemarks
    * R35.
    */
-  readonly screen?: readonly RecipeScreenCommand[];
+  readonly screen?: readonly RecipeDeviceScreenItem[];
+  /**
+   * The device's subscreens, each opened by an entry of its screen or of another of its subscreens, with a
+   * way back. Absent is none. Version 2.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  readonly subscreens?: readonly RecipeSubscreen<RecipeDeviceScreenItem>[];
   /**
    * A person's changes to single commands of the device, by command name: a code replacing the definition's,
    * how it is sent, `RecipeSending`, built value by value where the model's family builds it, and a command of the
@@ -503,9 +512,15 @@ export function removedCommands(device: RecipeDevice): ReadonlySet<string> {
  * R34; R35.
  */
 export function deviceEntryLabel(setup: Recipe, device: string, command: string): string {
-  return setup.devices
-    .find((one) => one.name === device)?.screen
-    ?.find((one) => one.device === device && one.command === command)?.label ?? command;
+
+  const owner = setup.devices.find((one) => one.name === device);
+  // An entry of its own screen first, then one of its subscreens, the order a person meets them in.
+  const entry = owner === undefined ? undefined : screenAndSubscreenEntries(owner)
+    .map((one) => one.item)
+    .find((one): one is RecipeScreenCommand => !isSubscreenEntry(one) && one.device === device && one.command === command);
+
+  return entry?.label ?? command;
+
 }
 
 /**
@@ -1055,11 +1070,63 @@ const deviceScreen = (value: unknown, model: RecipeModel, owner: object | undefi
   } catch (error) {
     if (!(error instanceof NoFamilyError)) throw error;
   }
-  const others = items.flatMap((item, at) => (item.device !== name
-    ? [{ what: `screen item ${at + 1}, ${item.device}'s ${item.command}`, requirement: 35, readBy: DOCUMENTS }]
-    : []));
-  return [{ what: 'screen', requirement: 35, readBy }, ...others, ...entryLooks(items, model, 35)];
+  return [{ what: 'screen', requirement: 35, readBy }, ...deviceEntryParts(items, model, name, 'screen item')];
 };
+
+/**
+ * The parts of a device's screen entries or a subscreen's beyond the list itself: an entry sending another device's command,
+ * which no compiled family builds, an entry opening a subscreen of the device, `subscreensReadBy`, and each entry's look,
+ * `entryLooks`.
+ */
+function deviceEntryParts(items: readonly RecipeDeviceScreenItem[], model: RecipeModel, name: unknown, called: string): VersionTwoPart[] {
+  const others = items.flatMap((item, at) => (!isSubscreenEntry(item) && item.device !== name
+    ? [{ what: `${called} ${at + 1}, ${item.device}'s ${item.command}`, requirement: 35, readBy: DOCUMENTS }]
+    : []));
+  return [...others, ...subscreenEntryParts(items, model, called), ...entryLooks(items, model, 35, called)];
+}
+
+/** The entries among a screen's or a subscreen's that open a subscreen, each a part read by `subscreensReadBy`. */
+function subscreenEntryParts(items: readonly unknown[], model: RecipeModel, called: string): VersionTwoPart[] {
+  return items.flatMap((item, at) => (isSubscreenEntry(item)
+    ? [{ what: `${called} ${at + 1}, opening the subscreen ${item.subscreen}`, requirement: 36, readBy: subscreensReadBy(model) }]
+    : []));
+}
+
+/**
+ * The parts of a subscreen's entries on an activity's screen, as those of the screen itself: a label of the person's own,
+ * `screenLabelsReadBy`, each entry's look, `entryLooks`, a sequence, `sequencesReadBy`, and an entry opening a subscreen.
+ */
+function activityEntryParts(items: readonly RecipeScreenItem[], model: RecipeModel, called: string): VersionTwoPart[] {
+  return [
+    ...items.flatMap((item, at) => ('device' in item && item.label !== undefined
+      ? [{ what: `${called} ${at + 1}'s label`, requirement: 34, readBy: screenLabelsReadBy(model) }]
+      : [])),
+    ...entryLooks(items, model, 34, called),
+    ...items.flatMap((item, at) => ('sequence' in item
+      ? [{ what: `${called} ${at + 1}, the sequence ${item.sequence}`, requirement: 37, readBy: sequencesReadBy(model) }]
+      : [])),
+    ...subscreenEntryParts(items, model, called),
+  ];
+}
+
+/**
+ * **Who reads a subscreen**, `RecipeDevice.subscreens` and `RecipeActivity.subscreens`, and an entry opening one:
+ * the build of a model whose family builds one, `buildsSubscreens`, the Harmony 600, 650 and 700's, and no other, so a
+ * document stating a subscreen is refused as not built where its family does not.
+ *
+ * @privateRemarks
+ * R36.
+ */
+function subscreensReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsSubscreens(family) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
 
 /**
  * **Who reads what a screen entry shows other than a text, and a circle behind it**, decision 53: the build of a model
@@ -1088,14 +1155,14 @@ function entryLookReadBy(model: RecipeModel, what: 'shows' | 'circle'): readonly
  * behind it, each a part of its own waiting on `requirement`, R35 on a device's screen and R34 on an activity's, read by
  * `entryLookReadBy`. A circle stated `false` asks for nothing to be drawn, so every build reads it.
  */
-function entryLooks(items: readonly RecipeScreenItem[], model: RecipeModel, requirement: number): VersionTwoPart[] {
+function entryLooks(items: readonly RecipeScreenItem[], model: RecipeModel, requirement: number, called = 'screen item'): VersionTwoPart[] {
   return items.flatMap((item, at): VersionTwoPart[] => {
     if (!('device' in item)) return [];
-    const shown = item.icon !== undefined ? `screen item ${at + 1}'s icon` : item.blank === true ? `screen item ${at + 1} showing nothing` : undefined;
+    const shown = item.icon !== undefined ? `${called} ${at + 1}'s icon` : item.blank === true ? `${called} ${at + 1} showing nothing` : undefined;
     return [
       ...(shown === undefined ? [] : [{ what: shown, requirement, readBy: entryLookReadBy(model, 'shows') }]),
       ...(item.circle === undefined || item.circle === false ? []
-        : [{ what: `screen item ${at + 1}'s circle`, requirement, readBy: entryLookReadBy(model, 'circle') }]),
+        : [{ what: `${called} ${at + 1}'s circle`, requirement, readBy: entryLookReadBy(model, 'circle') }]),
     ];
   });
 }
@@ -1355,6 +1422,18 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   },
   { owner: 'device', member: 'channelTuning', requirements: [18], parts: entire('channel tuning', 18, DOCUMENTS) },
   { owner: 'device', member: 'screen', requirements: [35], parts: deviceScreen },
+  // A device's subscreens: read by the build of a model whose family builds one, `subscreensReadBy`; each
+  // subscreen's entries are parts as the device's screen's are.
+  {
+    owner: 'device',
+    member: 'subscreens',
+    requirements: [36, 35],
+    parts: (value, model, owner) => [
+      { what: 'subscreens', requirement: 36, readBy: subscreensReadBy(model) },
+      ...(value as readonly RecipeSubscreen<RecipeDeviceScreenItem>[]).flatMap((subscreen) =>
+        deviceEntryParts(subscreen.screen, model, (owner as { readonly name?: unknown } | undefined)?.name, `subscreen ${subscreen.name}'s item`)),
+    ],
+  },
   {
     // A command taken away waits on R19 with a command's code: no build leaves a command of the definition out yet,
     // so every build refuses a document taking one away rather than send it. How a command is sent is one part per
@@ -1444,6 +1523,21 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     owner: 'activity', member: 'screen', form: 'sequence', requirements: [37],
     parts: (value, model) => ((value ?? []) as readonly RecipeScreenItem[]).flatMap((item, at) =>
       ('sequence' in item ? [{ what: `screen item ${at + 1}, the sequence ${item.sequence}`, requirement: 37, readBy: sequencesReadBy(model) }] : [])),
+  },
+  // An entry of an activity's screen opening a subscreen of the activity, and the subscreens: read by the build of a model
+  // whose family builds one, `subscreensReadBy`; each subscreen's entries are parts as the activity's screen's are.
+  {
+    owner: 'activity', member: 'screen', form: 'subscreen', requirements: [36],
+    parts: (value, model) => subscreenEntryParts((value ?? []) as readonly RecipeScreenItem[], model, 'screen item'),
+  },
+  {
+    owner: 'activity',
+    member: 'subscreens',
+    requirements: [36, 34, 37],
+    parts: (value, model) => [
+      { what: 'subscreens', requirement: 36, readBy: subscreensReadBy(model) },
+      ...(value as readonly RecipeSubscreen[]).flatMap((subscreen) => activityEntryParts(subscreen.screen, model, `subscreen ${subscreen.name}'s item`)),
+    ],
   },
   { owner: 'activity', member: 'keys', form: 'double', requirements: [40], parts: doubles(DOCUMENTS) },
   { owner: 'activity', member: 'enabled', requirements: [92], parts: entire('switch', 92, EVERY_BUILD) },
@@ -1683,7 +1777,106 @@ export function screenEntryLookRefusal(entry: Pick<RecipeScreenCommand, 'label' 
  */
 export type RecipeScreenItem =
   | RecipeScreenCommand
-  | { readonly sequence: string };
+  | { readonly sequence: string }
+  | RecipeSubscreenEntry;
+
+/**
+ * **An entry that opens a subscreen**, by the subscreen's name among its owner's subscreens, `RecipeSubscreen`: drawn
+ * under that name, it opens the subscreen, and the subscreen's first entry goes back to the screen the entry sits on. One shape on
+ * every model, the model's family saying what its build makes of it, `buildsSubscreens`. Version 2.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export interface RecipeSubscreenEntry {
+  readonly subscreen: string;
+}
+
+/** One entry of a device's own screen: one of the document's commands, or an entry opening one of the device's subscreens. */
+export type RecipeDeviceScreenItem = RecipeScreenCommand | RecipeSubscreenEntry;
+
+/**
+ * **A subscreen on a device's or an activity's screen**, so a device or an activity with many commands
+ * is organised by kind rather than paged through: its name, which the entry opening it draws, and its entries in
+ * order, stated as the owner's screen states its own, a device's commands on a device's subscreen and, on an activity's,
+ * a command of any of its devices or one of its sequences. An entry of a subscreen may open another subscreen. **Each subscreen is
+ * opened by exactly one entry**, on the owner's screen or on a subscreen opened from it, so it has one way back; a subscreen
+ * nothing opens, or opened twice, or only from within itself, is refused by the check and the build alike,
+ * `subscreenRefusals`. Named once among its owner's subscreens. Version 2.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export interface RecipeSubscreen<Item = RecipeScreenItem> {
+  readonly name: string;
+  readonly screen: readonly Item[];
+}
+
+/**
+ * **Every entry of an owner's screen and of its subscreens**, each with the subscreen it sits on, undefined for the owner's own
+ * screen: the one walk that finds a command wherever a person put it.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function screenAndSubscreenEntries<Item>(
+  owner: { readonly screen?: readonly Item[]; readonly subscreens?: readonly RecipeSubscreen<Item>[] },
+): { readonly item: Item; readonly subscreen: string | undefined; readonly at: number }[] {
+
+  const own = (owner.screen ?? []).map((item, at) => ({ item, subscreen: undefined, at }));
+  const paged = (owner.subscreens ?? []).flatMap((one) => one.screen.map((item, at) => ({ item, subscreen: one.name, at })));
+
+  return [...own, ...paged];
+
+}
+
+/**
+ * **Why an owner's subscreens cannot be built as stated**, one sentence per subscreen, none where they can: a subscreen no entry opens,
+ * one opened by more than one entry, whose way back would be one of them, and one opened only from within itself or
+ * from another subscreen nothing reaches from the owner's screen, which has no way back to it. The one judgement the check
+ * and a build both ask, in the same words. An entry naming no subscreen of the owner is the reader's to refuse.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function subscreenRefusals<Item>(
+  owner: { readonly screen?: readonly Item[]; readonly subscreens?: readonly RecipeSubscreen<Item>[] },
+): { readonly subscreen: string; readonly message: string }[] {
+
+  const subscreens = owner.subscreens ?? [];
+  const opens = (items: readonly Item[]): string[] => items.flatMap((item) => (isSubscreenEntry(item) ? [item.subscreen] : []));
+  const openers = new Map(subscreens.map((one) => [one.name, [] as (string | undefined)[]]));
+
+  for (const item of opens(owner.screen ?? [])) openers.get(item)?.push(undefined);
+  for (const one of subscreens) for (const item of opens(one.screen)) openers.get(item)?.push(one.name);
+
+  // What the owner's screen reaches, subscreen by subscreen, through the entries that open them.
+  const reached = new Set<string>();
+  let next = opens(owner.screen ?? []);
+  while (next.length > 0) {
+    const fresh = next.filter((name) => !reached.has(name));
+    fresh.forEach((name) => reached.add(name));
+    next = fresh.flatMap((name) => opens(subscreens.find((one) => one.name === name)?.screen ?? []));
+  }
+
+  return subscreens.flatMap((one) => {
+
+    const by = openers.get(one.name) ?? [];
+
+    if (by.length === 0) return [{ subscreen: one.name, message: `the subscreen ${one.name} is opened by no entry, so nothing on the remote reaches it` }];
+    if (by.length > 1) return [{ subscreen: one.name, message: `the subscreen ${one.name} is opened by ${by.length} entries, and a subscreen goes back to the one screen that opens it` }];
+    if (!reached.has(one.name)) return [{ subscreen: one.name, message: `the subscreen ${one.name} is opened only from within itself, so it has no way back to the screen` }];
+
+    return [];
+
+  });
+
+}
+
+/** Whether a screen entry opens a subscreen, `RecipeSubscreenEntry`. */
+export function isSubscreenEntry(item: unknown): item is RecipeSubscreenEntry {
+  return typeof item === 'object' && item !== null && 'subscreen' in item;
+}
 
 /**
  * One step of a version 2 sequence: a device's command by the device's name and the command's, or a pause in
@@ -1828,6 +2021,14 @@ export interface RecipeActivity {
    */
   readonly sequences?: readonly RecipeSequence[];
   /**
+   * The activity's subscreens, each opened by an entry of its screen or of another of its subscreens, with a
+   * way back. Absent is none. Version 2.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  readonly subscreens?: readonly RecipeSubscreen[];
+  /**
    * **Switched off**: stated only as `false`, since an activity is on unless it says otherwise, and a
    * field stating what holds anyway is said by leaving it out. A person switches an activity off on purpose, to keep it
    * in the document without giving it to the remote: every build leaves it out, `takingPart`, before any family builds,
@@ -1969,7 +2170,9 @@ export interface BuildRefusal {
     | { readonly device: string }
     | { readonly device: string; readonly item: number }
     | { readonly device: string; readonly command: string }
+    | { readonly device: string; readonly subscreen: string; readonly item?: number }
     | { readonly activity: string }
+    | { readonly activity: string; readonly subscreen: string; readonly item?: number }
     | { readonly favourites: string; readonly favourite?: number }
     | { readonly activity: string; readonly sequence: string; readonly step?: number }
     | 'document';
@@ -2565,6 +2768,10 @@ function screenCircle(value: unknown, what: string): string | false {
  */
 function screenItem(value: unknown, what: string, version: number, sequences: ReadonlySet<string>): RecipeScreenItem {
   const one = object(value, what);
+  if ('subscreen' in one) {
+    formOfVersionTwo(version, 'activity', 'screen', 'subscreen', `${what}, a subscreen by its name,`);
+    return subscreenEntry(one, what);
+  }
   if ('sequence' in one) {
     fields(one, what, ['sequence']);
     formOfVersionTwo(version, 'activity', 'screen', 'sequence', `${what}, a sequence by its name,`);
@@ -2576,6 +2783,59 @@ function screenItem(value: unknown, what: string, version: number, sequences: Re
   if (one.icon !== undefined || one.blank !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'shows', `${what}'s icon or blank`);
   if (one.circle !== undefined) formOfVersionTwo(version, 'activity', 'screen', 'circle', `${what}'s circle`);
   return screenCommand(one, what);
+}
+
+/** An entry opening a subscreen of the owner by the subscreen's name, `RecipeSubscreenEntry`, and stating nothing else. */
+function subscreenEntry(one: Json, what: string): RecipeSubscreenEntry {
+  fields(one, what, ['subscreen']);
+  return { subscreen: text(one.subscreen, `${what}'s subscreen`) };
+}
+
+/** One entry of a device's own screen or of one of its subscreens: a command, or an entry opening a subscreen. */
+function deviceScreenItem(value: unknown, what: string): RecipeDeviceScreenItem {
+  const one = object(value, what);
+  return 'subscreen' in one ? subscreenEntry(one, what) : screenCommand(one, what);
+}
+
+/**
+ * **An owner's subscreens**, `RecipeSubscreen`, each with a name of its own among them and its entries read
+ * by `item`; and every entry, on the owner's screen or on a subscreen, opening a subscreen by a name its owner holds. Whether each
+ * subscreen has its way back is the check's to say, `subscreenRefusals`, since a subscreen a person has just added is opened by
+ * nothing yet.
+ */
+function subscreensOf<Item>(
+  value: unknown,
+  screen: readonly Item[] | undefined,
+  what: string,
+  item: (value: unknown, what: string) => Item,
+): RecipeSubscreen<Item>[] {
+
+  const subscreens = list(value, `${what}'s subscreens`).map((one, k): RecipeSubscreen<Item> => {
+    const at = `${what}'s subscreen ${k + 1}`;
+    const p = fields(one, at, ['name', 'screen']);
+    const name = text(p.name, `${at}'s name`);
+    return { name, screen: list(p.screen, `subscreen ${name}'s screen`).map((entry, j) => item(entry, `${what}'s subscreen ${name}'s item ${j + 1}`)) };
+  });
+  const names = new Set<string>();
+  for (const subscreen of subscreens) {
+    if (subscreen.name.trim() === '') throw new RecipeError(`${what} has a subscreen with no name`);
+    if (names.has(subscreen.name)) throw new RecipeError(`${what} has two subscreens named ${subscreen.name}`);
+    names.add(subscreen.name);
+  }
+  subscreenNamesKnown(screen, subscreens, what);
+
+  return subscreens;
+
+}
+
+/** Refuses an entry of an owner's screen or of its subscreens opening a subscreen the owner does not hold. */
+function subscreenNamesKnown<Item>(screen: readonly Item[] | undefined, subscreens: readonly RecipeSubscreen<Item>[] | undefined, what: string): void {
+  const names = new Set((subscreens ?? []).map((one) => one.name));
+  for (const { item, subscreen } of screenAndSubscreenEntries({ ...(screen === undefined ? {} : { screen }), ...(subscreens === undefined ? {} : { subscreens }) })) {
+    if (isSubscreenEntry(item) && !names.has(item.subscreen)) {
+      throw new RecipeError(`${subscreen === undefined ? `${what}'s screen` : `${what}'s subscreen ${subscreen}`} opens the subscreen ${item.subscreen}, which is not one of its subscreens`);
+    }
+  }
 }
 
 /** A step that sends a command or pauses, `RecipeCommandStep`; a pause in whole tenths of a second. */
@@ -2949,6 +3209,10 @@ export function readRecipe(json: unknown): Recipe {
       if (k.press !== undefined && k.press !== 'short' && k.press !== 'long') throw new RecipeError(`${what}'s key is pressed neither short nor long`);
       key = { place: k.place as number, ...(k.press === undefined ? {} : { press: k.press as 'short' | 'long' }) };
     }
+    const screen = d.screen === undefined ? undefined
+      : list(d.screen, `${what}'s screen`).map((item, j) => deviceScreenItem(item, `${what}'s screen item ${j + 1}`));
+    const subscreens = d.subscreens === undefined ? undefined : subscreensOf(d.subscreens, screen, what, deviceScreenItem);
+    if (subscreens === undefined) subscreenNamesKnown(screen, undefined, what);
     return {
       ...(d.id === undefined ? {} : { id: text(d.id, `${what}'s id`) }),
       name: text(d.name, `${what}'s name`), device: text(d.device, `${what}'s catalogue entry`),
@@ -2963,9 +3227,8 @@ export function readRecipe(json: unknown): Recipe {
       ...(d.alwaysSendInput === undefined ? {} : { alwaysSendInput: truth(d.alwaysSendInput, `${what}'s alwaysSendInput`) }),
       ...(d.channelTuning === undefined ? {} : { channelTuning: channelTuningOf(d.channelTuning, `${what}'s channel tuning`) }),
       // A screen list stated whole may be empty: a device whose screen shows nothing is a choice.
-      ...(d.screen === undefined ? {} : {
-        screen: list(d.screen, `${what}'s screen`).map((item, j) => screenCommand(object(item, `${what}'s screen item ${j + 1}`), `${what}'s screen item ${j + 1}`)),
-      }),
+      ...(screen === undefined ? {} : { screen }),
+      ...(subscreens === undefined ? {} : { subscreens }),
       ...(d.commands === undefined ? {} : { commands: commandsOf(d.commands, what) }),
       ...(d.copiedFrom === undefined ? {} : { copiedFrom: copiedFromOf(d.copiedFrom, `${what}'s copiedFrom`) }),
     };
@@ -2989,6 +3252,9 @@ export function readRecipe(json: unknown): Recipe {
     const sequenceNames = new Set((sequences ?? []).map((one) => one.name));
     const screen = a.screen === undefined ? undefined
       : list(a.screen, `${what}'s screen`).map((item, j) => screenItem(item, `${what}'s screen item ${j + 1}`, version, sequenceNames));
+    const subscreens = a.subscreens === undefined ? undefined
+      : subscreensOf(a.subscreens, screen, what, (item, at) => screenItem(item, at, version, sequenceNames));
+    if (subscreens === undefined) subscreenNamesKnown(screen, undefined, what);
     const devicesUsed = new Set(used.map((one) => one.device));
     // The steps of a sequence and those at the start or the end send to the activity's own devices: a device the
     // activity does not switch on would be sent to while it may be off. All of these are of version 2, so no
@@ -3033,6 +3299,7 @@ export function readRecipe(json: unknown): Recipe {
       ...(a.start === undefined ? {} : { start: activityStepsOf(a.start, `${what}'s start`, sequenceNames) }),
       ...(a.end === undefined ? {} : { end: activityStepsOf(a.end, `${what}'s end`, sequenceNames) }),
       ...(sequences === undefined ? {} : { sequences }),
+      ...(subscreens === undefined ? {} : { subscreens }),
       // Switched off is said only as false: on is what an activity is when the field is left out.
       ...(a.enabled === undefined ? {} : { enabled: switchedOff(a.enabled, `${what}'s enabled`) }),
       ...(a.attention === undefined ? {} : { attention: attentionOf(a.attention, `${what}'s attention`) }),
@@ -3091,9 +3358,11 @@ export function readRecipe(json: unknown): Recipe {
   // Every device a screen names is one of the document's: a device's own screen sends to any device, as device mode
   // does, and an activity's screen of version 2 is held to the same. Version 1 is left as it was.
   const deviceNames = new Set(devices.map((one) => one.name));
+  // A subscreen's entries are held as the screen's, R36.
+  const where = (whose: string, subscreen: string | undefined, at: number) => `${whose}'s ${subscreen === undefined ? 'screen' : `subscreen ${subscreen}'s`} item ${at + 1}`;
   const screens = [
-    ...devices.flatMap((one) => (one.screen ?? []).map((item, j) => ({ item: item as RecipeScreenItem, at: `device ${one.name}'s screen item ${j + 1}` }))),
-    ...(version >= 2 ? activities.flatMap((one) => (one.screen ?? []).map((item, j) => ({ item, at: `activity ${one.name}'s screen item ${j + 1}` }))) : []),
+    ...devices.flatMap((one) => screenAndSubscreenEntries<RecipeScreenItem>(one).map(({ item, subscreen, at }) => ({ item, at: where(`device ${one.name}`, subscreen, at) }))),
+    ...(version >= 2 ? activities.flatMap((one) => screenAndSubscreenEntries(one).map(({ item, subscreen, at }) => ({ item, at: where(`activity ${one.name}`, subscreen, at) }))) : []),
   ];
   for (const { item, at } of screens) {
     if ('device' in item && !deviceNames.has(item.device)) throw new RecipeError(`${at} names ${item.device}, which is no device of the recipe`);

@@ -240,6 +240,8 @@ export function oneScreenLabelRefusals(
 
   for (const one of items) {
     const activity = one.activity.name;
+    // An entry opening a subscreen is not built on this model, so it is judged nowhere here.
+    if ('subscreen' in one.item) continue;
     if (!('device' in one.item)) {
       const why = judge(one.item.sequence);
       if (why !== undefined) {

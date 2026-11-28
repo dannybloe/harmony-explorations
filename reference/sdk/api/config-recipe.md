@@ -155,7 +155,10 @@ type Place =
   /** A device's place in the order an activity switches its devices on and off, `ActivityChanges.powerOrder`. */
   | { readonly kind: 'power-order'; readonly activity: ActivityId; readonly device: DeviceId }
   | { readonly kind: 'key'; readonly owner: Owner; readonly key: string; readonly press?: RecipePress }
-  | { readonly kind: 'screen-item'; readonly owner: Owner; readonly item: number }
+  /** An entry of an owner's screen, or of one of its subscreens where `subscreen` names it, counted from 0. */
+  | { readonly kind: 'screen-item'; readonly owner: Owner; readonly item: number; readonly subscreen?: string }
+  /** A subscreen of an owner, by its name, `RecipeSubscreen`. */
+  | { readonly kind: 'subscreen'; readonly owner: Owner; readonly subscreen: string }
   | { readonly kind: 'sequence'; readonly sequence: SequenceId }
   /** One step of a sequence, counted from 0. */
   | { readonly kind: 'sequence-step'; readonly sequence: SequenceId; readonly step: number }
@@ -289,6 +292,25 @@ activity runs it, by its id.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.ActivityId`](#recipeactivityid), [`recipe.NewSequence`](#recipenewsequence), [`recipe.Change`](#recipechange).
 
+### `recipe.addSubscreen`
+
+```ts
+function addSubscreen(document: Recipe, owner: Owner, subscreen: NewSubscreen, from?: string): Change
+```
+
+**Add a subscreen to a device's or an activity's screen**: a screen of entries of the person's choosing, opened by an
+entry drawn under its name, whose first entry goes back to the screen it was opened from. The entry opening it goes
+last on the owner's screen, or on the subscreen `from` names, and can be moved, [`moveEntry`](#recipemoveentry). A subscreen may open
+another.
+
+Refused: on a model with no screen, `not-on-this-model`; a name with nothing in it, or one another of the owner's
+subscreens has; and, where the opening entry would go on the owner's own screen, a screen the owner does not state,
+since its model lays that one out and the entry would have no place on it: state it first, [`setScreen`](#recipesetscreen). **This writes
+the document**: whether the model's build makes a subscreen is what [`check`](#recipecheck) lists, the Harmony 600, 650 and 700's
+build alone making one.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.NewSubscreen`](#recipenewsubscreen), [`recipe.Change`](#recipechange).
+
 ### `recipe.clearAttention`
 
 ```ts
@@ -301,6 +323,18 @@ mark of its own accord, since only a person can say the activity is now as they 
 left as it is.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.ActivityId`](#recipeactivityid), [`recipe.Change`](#recipechange).
+
+### `recipe.EntryPlace`
+
+```ts
+interface EntryPlace {
+  readonly subscreen?: string;
+  readonly item: number;
+}
+```
+
+Where an entry of an owner's screen or of one of its subscreens is: the subscreen by its name, left out for the
+owner's own screen, and the entry's position on it, counted from 0.
 
 ### `recipe.markAttention`
 
@@ -324,6 +358,35 @@ function move(document: Recipe, what: Movable, to: number): Change
 Put a device, an activity or an activity's device at another position, counted from 0.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Movable`](#recipemovable), [`recipe.Change`](#recipechange).
+
+### `recipe.moveEntry`
+
+```ts
+function moveEntry(document: Recipe, owner: Owner, from: EntryPlace, to: EntryPlace): Change
+```
+
+**Move an entry** of an owner's screen or of one of its subscreens to another position, on the same list or on another
+of the owner's, so a person reorders a screen, reorders where the subscreens are opened from, and moves a command from
+one subscreen to another. `to.item` counts on the list the entry goes to, as it stands without the entry.
+
+Refused: a place the owner has no entry at, or no list to put one on; and a move after which a subscreen would have
+no way back, an entry opening a subscreen moved onto that subscreen or one it opens, in the words [`check`](#recipecheck) says it in.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.EntryPlace`](#recipeentryplace), [`recipe.Change`](#recipechange).
+
+### `recipe.NewSubscreen`
+
+```ts
+interface NewSubscreen {
+  readonly name: string;
+  readonly screen?: readonly ScreenItem[];
+}
+```
+
+A subscreen as [`addSubscreen`](#recipeaddsubscreen) takes it: its name, which the entry opening it draws, and its entries in order, as
+[`setScreen`](#recipesetscreen) takes a screen's; none given is a subscreen with no entries yet.
+
+Uses [`recipe.ScreenItem`](#recipescreenitem).
 
 ### `recipe.refreshDevice`
 
@@ -379,6 +442,18 @@ the places [`uses`](#recipeuses) lists. Every removal keeps the highest id given
   extra step that ran it goes.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Removable`](#reciperemovable), [`recipe.QuestionSources`](#recipequestionsources), [`recipe.Change`](#recipechange).
+
+### `recipe.removeSubscreen`
+
+```ts
+function removeSubscreen(document: Recipe, owner: Owner, subscreen: string): Change
+```
+
+**Take a subscreen away**, with its entries, the entry that opened it, an effect, and every subscreen opened from it
+alone, which nothing would reach any more, each an effect of its own. The owner's screen stays as stated, short of the
+entry that opened it.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.Change`](#recipechange).
 
 ### `recipe.setActivity`
 
@@ -585,9 +660,11 @@ Refused: a screen on a model that has none, `not-on-this-model`; a sequence on a
 none; a device, a command or a sequence the document does not hold. **This writes the document**: whether the
 model's build reads a stated screen is what [`check`](#recipecheck) lists.
 
-Not built yet: a page of entries and a label of a sequence's own, which the document has no field for, on every
-model; and every screen but the default, for a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving
-out its `properties.family`.
+**An entry may open one of the owner's subscreens**, `{ subscreen }` by its name, [`addSubscreen`](#recipeaddsubscreen): refused as unknown
+where the owner has none of that name. Whether the model's build makes one is what [`check`](#recipecheck) lists, as for the rest.
+
+Not built yet: a label of a sequence's own, which the document has no field for, on every model; and every screen but
+the default, for a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.ScreenItem`](#recipescreenitem), [`recipe.Change`](#recipechange).
 
@@ -628,6 +705,23 @@ Remote Assistant switched on; and every setting but the default, for a model no 
 [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Change`](#recipechange).
+
+### `recipe.setSubscreen`
+
+```ts
+function setSubscreen(
+  document: Recipe,
+  owner: Owner,
+  subscreen: string,
+  changes: { readonly name?: string; readonly screen?: readonly ScreenItem[] },
+): Change
+```
+
+**Rename a subscreen or say its entries**, the entries whole and in order as [`setScreen`](#recipesetscreen) takes a screen's. A new name
+follows it to the entry that opens it, which draws it. Refused: a subscreen the owner does not have, and a name with
+nothing in it or one another of its subscreens has.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.ScreenItem`](#recipescreenitem), [`recipe.Change`](#recipechange).
 
 ## Questions
 
@@ -1149,11 +1243,12 @@ type ScreenItem =
     readonly command: string;
   }
   | { readonly label?: string; readonly sequence: SequenceId }
-  | { readonly label: string; readonly page: readonly ScreenItem[] };
+  | { readonly subscreen: string };
 ```
 
-One item of an owner's screen, in the order a person put them; the toolkit pages them by the model's screen. A label left out is the command's or the sequence's own. An item with `page` opens a page of the items
-given, with a way back.
+One item of an owner's screen, in the order a person put them; the toolkit pages them by the model's screen. A label
+left out is the command's or the sequence's own. An item with `subscreen` opens one of the owner's subscreens by its
+name, [`addSubscreen`](#recipeaddsubscreen), whose first entry goes back to the screen the item sits on.
 
 **A command's item shows a text, an icon or nothing, and a circle may stand behind it**, as
 [`RecipeScreenCommand`](config.md#recipescreencommand) states them: `label` the text, `icon` an icon by its name in Material Design Icons, `blank`
@@ -1490,7 +1585,9 @@ type ScreenEntryAnswer =
   /** One of the activity's sequences, by its name, with its id where it has one. */
   | { readonly sequence: string; readonly id?: SequenceId; readonly label?: string; readonly isDefault: boolean }
   /** An entry the remote acts on itself and that sends nothing, such as one opening the number pad, by the family's name for it. */
-  | { readonly label: string; readonly client: string; readonly isDefault: boolean };
+  | { readonly label: string; readonly client: string; readonly isDefault: boolean }
+  /** An entry opening one of the owner's subscreens, by the subscreen's name, which is the label it draws. */
+  | { readonly subscreen: string; readonly label: string; readonly isDefault: boolean };
 ```
 
 An entry of an owner's screen, in order, as the remote will have it.

@@ -64,6 +64,7 @@ import { NotBuiltError } from '../support/contract.ts';
 import {
   catalogueEntryOf,
   CODE_FROM_A_CONFIGURATION,
+  isSubscreenEntry,
   readRecipe,
   RecipeError,
   type Recipe,
@@ -73,6 +74,7 @@ import {
   type RecipeDevice,
   type RecipeKey,
   type RecipePress,
+  type RecipeScreenCommand,
 } from './recipe.ts';
 import {
   addDevice,
@@ -994,8 +996,9 @@ function ownLayout(device: RecipeDevice): Layout {
     })
     .sort((a, b) => byText(a.key, b.key) || byText(a.press ?? 'short', b.press ?? 'short'));
 
+  // A subscreen is the document's and not the device's layout, so an entry opening one is left out.
   const screen = device.screen
-    ?.filter((one) => one.device === device.name)
+    ?.filter((one): one is RecipeScreenCommand => !isSubscreenEntry(one) && one.device === device.name)
     .map((one): LayoutScreenEntry => {
       const { device: _device, ...rest } = one;
       return rest;

@@ -36,6 +36,7 @@ import {
   type RecipeKeyAction,
   type RecipePress,
   type RecipeScreenCommand,
+  type RecipeSubscreenEntry,
 } from '../recipe/recipe.ts';
 
 // ---------------------------------------------------------------------------------------------------
@@ -122,7 +123,8 @@ export interface ActivityMapBinding extends DeviceMapBinding {
 export type MapScreenEntry =
   | RecipeScreenCommand
   | { readonly sequence: string; readonly label?: string }
-  | { readonly label: string; readonly client: string };
+  | { readonly label: string; readonly client: string }
+  | RecipeSubscreenEntry;
 
 /** An activity's default map: its bindings, unbound places left out, and its screen list in order. */
 export interface ActivityMap {

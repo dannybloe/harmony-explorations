@@ -162,7 +162,12 @@ interface RecipeDevice {
    * The device's screen list in device mode as a person chose it, stated whole: every entry in order, an empty
    * list for none. Absent is what the family derives. Version 2.
    */
-  readonly screen?: readonly RecipeScreenCommand[];
+  readonly screen?: readonly RecipeDeviceScreenItem[];
+  /**
+   * The device's subscreens, each opened by an entry of its screen or of another of its subscreens, with a
+   * way back. Absent is none. Version 2.
+   */
+  readonly subscreens?: readonly RecipeSubscreen<RecipeDeviceScreenItem>[];
   /**
    * A person's changes to single commands of the device, by command name: a code replacing the definition's,
    * how it is sent, `RecipeSending`, built value by value where the model's family builds it, and a command of the
@@ -239,6 +244,11 @@ interface RecipeActivity {
   readonly end?: readonly RecipeActivityStep[];
   /** The activity's own sequences, each named once within it. Version 2. */
   readonly sequences?: readonly RecipeSequence[];
+  /**
+   * The activity's subscreens, each opened by an entry of its screen or of another of its subscreens, with a
+   * way back. Absent is none. Version 2.
+   */
+  readonly subscreens?: readonly RecipeSubscreen[];
   /**
    * **Switched off**: stated only as `false`, since an activity is on unless it says otherwise, and a
    * field stating what holds anyway is said by leaving it out. A person switches an activity off on purpose, to keep it
@@ -322,7 +332,10 @@ type Place =
   /** A device's place in the order an activity switches its devices on and off, `ActivityChanges.powerOrder`. */
   | { readonly kind: 'power-order'; readonly activity: ActivityId; readonly device: DeviceId }
   | { readonly kind: 'key'; readonly owner: Owner; readonly key: string; readonly press?: RecipePress }
-  | { readonly kind: 'screen-item'; readonly owner: Owner; readonly item: number }
+  /** An entry of an owner's screen, or of one of its subscreens where `subscreen` names it, counted from 0. */
+  | { readonly kind: 'screen-item'; readonly owner: Owner; readonly item: number; readonly subscreen?: string }
+  /** A subscreen of an owner, by its name, `RecipeSubscreen`. */
+  | { readonly kind: 'subscreen'; readonly owner: Owner; readonly subscreen: string }
   | { readonly kind: 'sequence'; readonly sequence: SequenceId }
   /** One step of a sequence, counted from 0. */
   | { readonly kind: 'sequence-step'; readonly sequence: SequenceId; readonly step: number }

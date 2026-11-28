@@ -145,6 +145,7 @@ export type {
   RecipeDevice,
   RecipeDeviceKey,
   RecipeDevicePower,
+  RecipeDeviceScreenItem,
   RecipeFavourites,
   RecipeIds,
   RecipeKey,
@@ -157,6 +158,8 @@ export type {
   RecipeSending,
   RecipeSequence,
   RecipeSetting,
+  RecipeSubscreen,
+  RecipeSubscreenEntry,
   RecipeTarget,
 } from './recipe/recipe.ts';
 // The document toolkit: everything an application does to one remote's setup, as functions on the recipe that

@@ -273,6 +273,19 @@ const DEVICE_SCREEN_PART = 'the device Television\'s screen';
 const OTHER_DEVICE_PART = 'the device Television\'s screen item 2, Receiver\'s Mute';
 
 /**
+ * A subscreen of a device's, held apart from `KINDS` as the device's screen is, since who reads it is told by the model's
+ * family, `Family.buildsSubscreens`: the subscreens as a whole, and the entry opening one, a part of its own.
+ */
+const SUBSCREENS: Parameters<typeof document>[1] = {
+  device: {
+    screen: [{ device: 'Television', command: 'Netflix' }, { subscreen: 'Apps' }],
+    subscreens: [{ name: 'Apps', screen: [{ device: 'Television', command: 'YouTube' }] }],
+  },
+};
+const SUBSCREEN_OPENER_PART = 'the device Television\'s screen item 2, opening the subscreen Apps';
+const SUBSCREENS_PART = 'the device Television\'s subscreens';
+
+/**
  * A part that waits on nothing, where a device's definition came from: it changes no byte a remote receives, so no
  * build reads it and none refuses it, as with the highest ids given.
  */
@@ -350,6 +363,7 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     ['timing', TIMING] as const,
     ['steps', STEPS] as const,
     ['device screen', DEVICE_SCREEN] as const,
+    ['subscreens', SUBSCREENS] as const,
     ['screen label', SCREEN_LABEL] as const,
     ['activity icon', ACTIVITY_ICON] as const,
     ['favourite channel name', { top: { favourites: [{ device: 'Television', channels: [{ channel: '7', name: 'News' }] }] } }] as const,
@@ -633,6 +647,24 @@ test('a device\'s own screen is read by the Touch\'s build and by the build of a
   const listed = recipe.check(recipe.open(document(H350, own)))
     .filter((one) => one.message === `the document states ${DEVICE_SCREEN_PART}, which the Harmony 350's build does not read yet`);
   assert.deepEqual(listed.map((one) => one.severity), ['error']);
+});
+
+test('a subscreen and the entry opening it are read by the build of a model whose family builds one, and stop every other build, its check listing them', () => {
+  // Who builds a subscreen, per model: no family yet.
+  const readers: readonly (readonly [Json, readonly string[]])[] = [[ONE, []], [H650, []], [H350, []], [TOUCH, []]];
+  for (const [model, readBy] of readers) {
+    const read = readRecipe(document(model, SUBSCREENS));
+    const parts = versionTwoFields(read).filter((one) => one.requirement === 36);
+    assert.deepEqual(parts.map((one) => [one.where, one.readBy]), [[SUBSCREEN_OPENER_PART, readBy], [SUBSCREENS_PART, readBy]], String(model.name));
+    if (readBy.length > 0) continue;
+    stopsAsNotBuilt(() => buildFromRecipe(document(model, SUBSCREENS), { builtAt: BUILT_AT }), `buildFromRecipe for ${model === H350 ? 'the device Television\'s screen' : SUBSCREEN_OPENER_PART}`, model === H350 ? 35 : 36, `a subscreen on the ${String(model.name)}`);
+    const listed = recipe.check(recipe.open(document(model, SUBSCREENS)))
+      .filter((one) => one.message === `the document states ${SUBSCREENS_PART}, which the ${String(model.name)}'s build does not read yet`);
+    assert.deepEqual(listed.map((one) => one.severity), ['error'], String(model.name));
+  }
+  // The control: the same device stating its screen alone stops no build on a subscreen.
+  const plain = { device: { screen: [{ device: 'Television', command: 'Netflix' }] } };
+  for (const [model] of readers) assert.deepEqual(versionTwoFields(readRecipe(document(model, plain))).filter((one) => one.requirement === 36), [], String(model.name));
 });
 
 test('how a command is sent is read value by value by the build of a model whose family builds the value, and stops every other build on the first it does not', () => {

@@ -360,6 +360,7 @@ const resolvedPresses = (document: Recipe, keys: readonly ResolvedKey[]): Map<st
 const entryText = (document: Recipe, entry: MapScreenEntry | ScreenAnswer['items'][number]): string => {
   if ('client' in entry) return `client ${entry.client} ${entry.label}`;
   if ('sequence' in entry) return `sequence ${entry.sequence} ${entry.label ?? '-'}`;
+  if ('subscreen' in entry) return `subscreen ${entry.subscreen}`;
   const device = document.devices.find((one) => one.name === entry.device)?.id ?? entry.device;
   return `${device}.${entry.command} ${entry.label ?? '-'}`;
 };

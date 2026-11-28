@@ -14,7 +14,7 @@
  */
 import { withStatedSkin } from '../../assembly/frame.ts';
 import { parse, type Container } from '../../container/gspm.ts';
-import { activityEntryLabel, recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
+import { activityEntryLabel, recipeToBuild, screenAndSubscreenEntries, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
 import type { RecipeSources } from '../family.ts';
 import {
   activityKeyRefusals,
@@ -228,7 +228,8 @@ export function fourSlotScreenLabelRefusals(
 
   // A device's own page cuts a label too wide for its corner short with `..`, so only its letters are judged there.
   const refused = devicePageLabelRefusals(recipe, fourSlotDrawing(catalogue));
-  const items = recipe.activities.flatMap((activity) => (activity.screen ?? []).map((item) => ({ activity, item })));
+  // Every entry of an activity's screen and of its subscreens, each drawn in a corner of a working screen's kind.
+  const items = recipe.activities.flatMap((activity) => screenAndSubscreenEntries(activity).map((one) => ({ activity, item: one.item })));
   if (items.length === 0) return refused;
 
   // A character our faces do not draw is refused whatever the configuration; the row is judged only where the document
@@ -241,6 +242,18 @@ export function fourSlotScreenLabelRefusals(
 
   for (const one of items) {
     const activity = one.activity.name;
+    if ('subscreen' in one.item) {
+      // An entry opening a subscreen is a row drawn by the subscreen's name, R36.
+      const why = judge(one.item.subscreen);
+      if (why !== undefined) {
+        refused.push({
+          owner: { activity },
+          code: 'not-on-this-model',
+          message: `activity ${activity}'s screen opens the subscreen ${one.item.subscreen}, whose name it cannot draw: ${why}`,
+        });
+      }
+      continue;
+    }
     if (!('device' in one.item)) {
       // A sequence is a row drawn by its name, whether written where it sits or one of the activity's own.
       const why = judge(one.item.sequence);

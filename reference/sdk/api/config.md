@@ -3312,6 +3312,11 @@ interface RecipeActivity {
   /** The activity's own sequences, each named once within it. Version 2. */
   readonly sequences?: readonly RecipeSequence[];
   /**
+   * The activity's subscreens, each opened by an entry of its screen or of another of its subscreens, with a
+   * way back. Absent is none. Version 2.
+   */
+  readonly subscreens?: readonly RecipeSubscreen[];
+  /**
    * **Switched off**: stated only as `false`, since an activity is on unless it says otherwise, and a
    * field stating what holds anyway is said by leaving it out. A person switches an activity off on purpose, to keep it
    * in the document without giving it to the remote: every build leaves it out, `takingPart`, before any family builds,
@@ -3333,7 +3338,7 @@ interface RecipeActivity {
 One activity: its name, MyHarmony's type, its devices, and its working screen's items in order, which
 a person chooses and the compile does not derive. Absent or empty is a screen with no item.
 
-Uses [`RecipeActivityDevice`](#recipeactivitydevice), [`RecipeScreenItem`](#recipescreenitem), [`RecipeKey`](#recipekey), [`RecipeActivityStep`](#recipeactivitystep), [`RecipeSequence`](#recipesequence), [`RecipeAttention`](config-types.md#recipeattention).
+Uses [`RecipeActivityDevice`](#recipeactivitydevice), [`RecipeScreenItem`](#recipescreenitem), [`RecipeKey`](#recipekey), [`RecipeActivityStep`](#recipeactivitystep), [`RecipeSequence`](#recipesequence), [`RecipeSubscreen`](#recipesubscreen), [`RecipeAttention`](config-types.md#recipeattention).
 
 ### `RecipeActivityDevice`
 
@@ -3528,7 +3533,12 @@ interface RecipeDevice {
    * The device's screen list in device mode as a person chose it, stated whole: every entry in order, an empty
    * list for none. Absent is what the family derives. Version 2.
    */
-  readonly screen?: readonly RecipeScreenCommand[];
+  readonly screen?: readonly RecipeDeviceScreenItem[];
+  /**
+   * The device's subscreens, each opened by an entry of its screen or of another of its subscreens, with a
+   * way back. Absent is none. Version 2.
+   */
+  readonly subscreens?: readonly RecipeSubscreen<RecipeDeviceScreenItem>[];
   /**
    * A person's changes to single commands of the device, by command name: a code replacing the definition's,
    * how it is sent, `RecipeSending`, built value by value where the model's family builds it, and a command of the
@@ -3550,7 +3560,7 @@ interface RecipeDevice {
 One device: what the remote calls it, its catalogue entry as `<manufacturer>/<file>`, and MyHarmony's
 "I want to keep this device on when switching Activities", absent meaning off.
 
-Uses [`RecipeDeviceKey`](#recipedevicekey), [`RecipeKey`](#recipekey), [`RecipeDefinition`](config-types.md#recipedefinition), [`DeviceTiming`](#devicetiming), [`DeviceInputs`](#deviceinputs), [`DeviceState`](#devicestate), [`RecipeDevicePower`](#recipedevicepower), [`DeviceChannelTuning`](#devicechanneltuning), [`RecipeScreenCommand`](#recipescreencommand), [`RecipeCommand`](#recipecommand), [`RecipeCopiedFrom`](#recipecopiedfrom).
+Uses [`RecipeDeviceKey`](#recipedevicekey), [`RecipeKey`](#recipekey), [`RecipeDefinition`](config-types.md#recipedefinition), [`DeviceTiming`](#devicetiming), [`DeviceInputs`](#deviceinputs), [`DeviceState`](#devicestate), [`RecipeDevicePower`](#recipedevicepower), [`DeviceChannelTuning`](#devicechanneltuning), [`RecipeDeviceScreenItem`](#recipedevicescreenitem), [`RecipeSubscreen`](#recipesubscreen), [`RecipeCommand`](#recipecommand), [`RecipeCopiedFrom`](#recipecopiedfrom).
 
 ### `RecipeDeviceKey`
 
@@ -3574,6 +3584,16 @@ interface RecipeDevicePower extends Partial<DevicePower> {
 [`RecipeDevice.power`](#recipedevice): the catalogue's power members a person states, and whether the device is always on.
 
 Uses [`DevicePower`](#devicepower).
+
+### `RecipeDeviceScreenItem`
+
+```ts
+type RecipeDeviceScreenItem = RecipeScreenCommand | RecipeSubscreenEntry;
+```
+
+One entry of a device's own screen: one of the document's commands, or an entry opening one of the device's subscreens.
+
+Uses [`RecipeScreenCommand`](#recipescreencommand), [`RecipeSubscreenEntry`](#recipesubscreenentry).
 
 ### `RecipeFavourites`
 
@@ -3752,7 +3772,8 @@ symbol with no word and no circle, every other entry its text.
 ```ts
 type RecipeScreenItem =
   | RecipeScreenCommand
-  | { readonly sequence: string };
+  | { readonly sequence: string }
+  | RecipeSubscreenEntry;
 ```
 
 One item of an activity's working screen: a device's command by the label that device's own screen
@@ -3760,7 +3781,7 @@ draws it under, or a sequence, Logitech's "sequence" of MyHarmony, by the name o
 [`RecipeActivity.sequences`](#recipeactivity). **A sequence is written by its commands and in no other form**: its steps name a
 device's command and never a key, so a document moved to another model means the same commands. Version 2.
 
-Uses [`RecipeScreenCommand`](#recipescreencommand).
+Uses [`RecipeScreenCommand`](#recipescreencommand), [`RecipeSubscreenEntry`](#recipesubscreenentry).
 
 ### `RecipeSending`
 
@@ -3822,6 +3843,37 @@ type RecipeSetting = string | number | boolean;
 ```
 
 One setting's value, [`Recipe.settings`](#recipe).
+
+### `RecipeSubscreen`
+
+```ts
+interface RecipeSubscreen<Item = RecipeScreenItem> {
+  readonly name: string;
+  readonly screen: readonly Item[];
+}
+```
+
+**A subscreen on a device's or an activity's screen**, so a device or an activity with many commands
+is organised by kind rather than paged through: its name, which the entry opening it draws, and its entries in
+order, stated as the owner's screen states its own, a device's commands on a device's subscreen and, on an activity's,
+a command of any of its devices or one of its sequences. An entry of a subscreen may open another subscreen. **Each subscreen is
+opened by exactly one entry**, on the owner's screen or on a subscreen opened from it, so it has one way back; a subscreen
+nothing opens, or opened twice, or only from within itself, is refused by the check and the build alike,
+`subscreenRefusals`. Named once among its owner's subscreens. Version 2.
+
+Uses [`RecipeScreenItem`](#recipescreenitem).
+
+### `RecipeSubscreenEntry`
+
+```ts
+interface RecipeSubscreenEntry {
+  readonly subscreen: string;
+}
+```
+
+**An entry that opens a subscreen**, by the subscreen's name among its owner's subscreens, [`RecipeSubscreen`](#recipesubscreen): drawn
+under that name, it opens the subscreen, and the subscreen's first entry goes back to the screen the entry sits on. One shape on
+every model, the model's family saying what its build makes of it, `buildsSubscreens`. Version 2.
 
 ### `RecipeTarget` (type)
 

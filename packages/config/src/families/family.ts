@@ -29,7 +29,7 @@ import type { WiringChecked } from '../assembly/wiringparts.ts';
 import type { BlendedSet } from '../drawing/blending.ts';
 import type {
   ComposeActivityRowOptions, ComposeActivityScreenOptions, ComposedActivityRow, ComposedActivityScreen, ComposedScreen,
-  ComposeRow, ComposeScreenOptions,
+  ComposeRow, ComposeScreenOptions, ComposeScreenRow,
 } from '../shared/menus.ts';
 
 /**
@@ -567,6 +567,18 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsDeviceScreens?: true;
   /**
+   * **Whether the family's build from a recipe builds a subscreen**, version 2's `RecipeDevice.subscreens` and
+   * `RecipeActivity.subscreens`: an entry of a device's or an activity's screen opening a subscreen of entries, with
+   * an entry on that subscreen going back, as Logitech's favourites page is compiled. True on the Harmony 600, 650 and 700's,
+   * whose screens are entered plainly both ways, `reference/config-format/modes-and-keys.md`, "Entering a mode". Absent
+   * where the build does not, and then every route refuses a document stating a subscreen as not built, `VERSION_TWO`. The
+   * question is the registry's, `buildsSubscreens`.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  readonly buildsSubscreens?: true;
+  /**
    * **Whether the family's build from a recipe draws an activity's screen entry under a label of the person's own**,
    * version 2's `RecipeScreenCommand.label` on an activity's screen, in place of the label its device's own screen draws
    * the command under. True on the Harmony One's and the Harmony 600, 650 and 700's, whose builds lay an activity's
@@ -900,7 +912,7 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   deviceModeScans?(skin: number, commands: readonly string[]): readonly number[];
   /** A device's own screen: its page or pages, `composeDeviceScreen`. */
-  composeDeviceScreen(c: Container, label: string, rows: readonly ComposeRow[], options: WithChoices<ComposeScreenOptions, Choices>): ComposedScreen;
+  composeDeviceScreen(c: Container, label: string, rows: readonly ComposeScreenRow[], options: WithChoices<ComposeScreenOptions, Choices>): ComposedScreen;
   /**
    * The activity menu's mode, or undefined where the configuration has none this family can find. How a
    * family finds it differs: by structure on the four slot screens, by its rows on the touch
@@ -934,7 +946,7 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
   activityDeviceList(c: Container, activity: number): Uint8Array;
   /** An activity's working screen, `composeActivityScreen`. */
   composeActivityScreen(
-    c: Container, activity: number, label: string, rows: readonly ComposeRow[], options: WithChoices<ComposeActivityScreenOptions, Choices>,
+    c: Container, activity: number, label: string, rows: readonly ComposeScreenRow[], options: WithChoices<ComposeActivityScreenOptions, Choices>,
   ): ComposedActivityScreen;
   /**
    * The family's look over a setup composed onto a Logitech compile, `composeSetup`, where it has one: the donor

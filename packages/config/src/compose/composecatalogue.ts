@@ -55,7 +55,7 @@ import {
 } from './cataloguecodes.ts';
 import {
   type ComposeCommand, type ComposedDevice, composeDevice, composeDeviceScreen, type ComposedScreen, ComposeError,
-  type ComposePowerStep, type ComposeRow, type JoinedPowerOff, joinPowerOff,
+  type ComposePowerStep, type ComposeRow, type ComposeScreenRow, type JoinedPowerOff, joinPowerOff,
 } from './compose.ts';
 import { carriedLayout, deviceModeLayout, type DeviceModeLayout, type HardKey } from './devicemode.ts';
 import { drivingSendingInputsEveryTime } from './alwayssend.ts';
@@ -63,6 +63,14 @@ import { catalogueDevicePower, type CataloguePower } from './devicepower.ts';
 import { commandIndex, composeDeviceInputs, type ComposedInputs, inputPlan } from './inputs.ts';
 export * from './donorinfrared.ts';
 export * from './cataloguecodes.ts';
+
+/**
+ * One entry of a device's own screen as a person states it, `CatalogueDeviceRequest.screen`: a command by its name with
+ * the label drawn for it, or a subscreen with its name and entries, R36.
+ */
+export type CatalogueScreenEntry =
+  | { readonly command: string; readonly label?: string }
+  | { readonly subscreen: string; readonly screen: readonly CatalogueScreenEntry[] };
 
 /** One catalogue device to compose, with the options `compose-device.ts` takes as flags. */
 export interface CatalogueDeviceRequest {
@@ -120,10 +128,13 @@ export interface CatalogueDeviceRequest {
    * in place of the catalogue's layout. The keys keep the layout's. Each entry runs the list the command's own key
    * would, `commandList`; a command the device is not composed with, or whose code does not compose, is refused.
    *
+   * **An entry may open a subscreen**, `{ subscreen, screen }`, the subscreen's name drawn on the entry and its
+   * own entries laid on a subscreen, which a family builds where its screens state so, R36.
+   *
    * @privateRemarks
-   * R35.
+   * R35; R36.
    */
-  readonly screen?: readonly { readonly command: string; readonly label?: string }[];
+  readonly screen?: readonly CatalogueScreenEntry[];
   /**
    * **How a person states the device is switched and moved between its inputs and states**, over the catalogue's,
    * `StatedDriving`: the power variable, the input variable and the state variables are composed from the two together
@@ -938,8 +949,10 @@ export function composeCatalogueDevice(
   // default map by too. Its keys and its screen hold only the names `wanted` holds, each of which has a list, so the
   // casts hold.
   const whole = layout === undefined ? undefined : carriedLayout(layout, new Set(wanted));
-  // A screen a person stated is laid out in their order, each entry by the command's own list, in place of the layout's.
-  const stated = request.screen?.map((entry) => {
+  // A screen a person stated is laid out in their order, each entry by the command's own list, in place of the layout's,
+  // and an entry opening a subscreen by the subscreen's entries, laid out alike, R36.
+  const statedRows = (entries: readonly CatalogueScreenEntry[]): ComposeScreenRow[] => entries.map((entry) => {
+    if ('subscreen' in entry) return { label: entry.subscreen, subscreen: statedRows(entry.screen) };
     const list = listOfName(entry.command);
     if (list === undefined) {
       throw new ComposeError(leftOut.includes(entry.command)
@@ -948,6 +961,7 @@ export function composeCatalogueDevice(
     }
     return { label: entry.label ?? entry.command, list };
   });
+  const stated = request.screen === undefined ? undefined : statedRows(request.screen);
   const layoutRows = whole === undefined
     ? labels.map((name, k) => ({ label: name, list: padList(k) }))
     : whole.screen.map((name) => ({ label: name, list: listOfName(name) as number }));

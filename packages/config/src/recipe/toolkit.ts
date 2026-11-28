@@ -93,11 +93,11 @@ import { ResourceError } from '../support/resources.ts';
 import { activityNameRefusal, deviceNameRefusal, nameNotDrawnMessage } from '../shared/core.ts';
 import { colourChannels } from '../support/colour.ts';
 import {
-  activityKeyHolders, catalogueEntryOf, changesChannels, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, showsNoActivityIcon, unbuiltFields, type BuildRefusal,
+  activityKeyHolders, catalogueEntryOf, changesChannels, isSubscreenEntry, screenAndSubscreenEntries, subscreenRefusals, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, showsNoActivityIcon, unbuiltFields, type BuildRefusal,
   type LeftOutReason, SCREEN_COLOUR_KEYS, screenEntryLookRefusal,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
-  type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
-  type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending, type RecipeSequence,
+  type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDeviceScreenItem, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
+  type RecipeSubscreen, type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending, type RecipeSequence,
   type RecipeSetting, type RecipeAttention, type RecipeAttentionKey,
 } from './recipe.ts';
 
@@ -167,7 +167,15 @@ export type Place =
   /** A device's place in the order an activity switches its devices on and off, `ActivityChanges.powerOrder`. */
   | { readonly kind: 'power-order'; readonly activity: ActivityId; readonly device: DeviceId }
   | { readonly kind: 'key'; readonly owner: Owner; readonly key: string; readonly press?: RecipePress }
-  | { readonly kind: 'screen-item'; readonly owner: Owner; readonly item: number }
+  /** An entry of an owner's screen, or of one of its subscreens where `subscreen` names it, counted from 0. */
+  | { readonly kind: 'screen-item'; readonly owner: Owner; readonly item: number; readonly subscreen?: string }
+  /**
+   * A subscreen of an owner, by its name, `RecipeSubscreen`.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  | { readonly kind: 'subscreen'; readonly owner: Owner; readonly subscreen: string }
   | { readonly kind: 'sequence'; readonly sequence: SequenceId }
   /** One step of a sequence, counted from 0. */
   | { readonly kind: 'sequence-step'; readonly sequence: SequenceId; readonly step: number }
@@ -531,8 +539,9 @@ export type KeyAction =
   | { readonly nothing: true };
 
 /**
- * One item of an owner's screen, in the order a person put them; the toolkit pages them by the model's screen. A label left out is the command's or the sequence's own. An item with `page` opens a page of the items
- * given, with a way back.
+ * One item of an owner's screen, in the order a person put them; the toolkit pages them by the model's screen. A label
+ * left out is the command's or the sequence's own. An item with `subscreen` opens one of the owner's subscreens by its
+ * name, `addSubscreen`, whose first entry goes back to the screen the item sits on.
  *
  * **A command's item shows a text, an icon or nothing, and a circle may stand behind it**, as
  * `RecipeScreenCommand` states them: `label` the text, `icon` an icon by its name in Material Design Icons, `blank`
@@ -552,7 +561,7 @@ export type ScreenItem =
     readonly command: string;
   }
   | { readonly label?: string; readonly sequence: SequenceId }
-  | { readonly label: string; readonly page: readonly ScreenItem[] };
+  | { readonly subscreen: string };
 
 /**
  * A favourite channel: the number as text, since a leading zero is a channel of its own, and the name a person gave it,
@@ -891,7 +900,14 @@ export type ScreenEntryAnswer =
   /** One of the activity's sequences, by its name, with its id where it has one. */
   | { readonly sequence: string; readonly id?: SequenceId; readonly label?: string; readonly isDefault: boolean }
   /** An entry the remote acts on itself and that sends nothing, such as one opening the number pad, by the family's name for it. */
-  | { readonly label: string; readonly client: string; readonly isDefault: boolean };
+  | { readonly label: string; readonly client: string; readonly isDefault: boolean }
+  /**
+   * An entry opening one of the owner's subscreens, by the subscreen's name, which is the label it draws.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  | { readonly subscreen: string; readonly label: string; readonly isDefault: boolean };
 
 /**
  * An owner's screen: its entries in order, each marked default or the person's, and whether the list as a whole
@@ -1270,6 +1286,7 @@ class Answerer {
   entryOf(owner: Owner, entry: MapScreenEntry, isDefault: boolean): ScreenEntryAnswer {
     const where = `${'device' in owner ? `device ${owner.device}` : `activity ${owner.activity}`}'s screen`;
     if ('client' in entry) return { label: entry.label, client: entry.client, isDefault };
+    if ('subscreen' in entry) return { subscreen: entry.subscreen, label: entry.subscreen, isDefault };
     if ('sequence' in entry) {
       const activity = 'activity' in owner ? activityOf(this.document, owner.activity) : undefined;
       const id = activity?.sequences?.find((one) => one.name === entry.sequence)?.id;
@@ -1734,15 +1751,23 @@ function commandUses(document: Recipe): CommandUse[] {
       if ('device' in key.action) out.push({ place: keyPlace(owner, key), ...key.action, where: `${what}'s ${key.key} key`, kind: 'key' });
     }
   };
-  const screenOf = (owner: Owner, items: readonly RecipeScreenItem[] | undefined, what: string): void => {
-    (items ?? []).forEach((item, at) => {
-      if ('device' in item) out.push({ place: { kind: 'screen-item', owner, item: at }, device: item.device, command: item.command, where: `${what} screen entry ${at + 1}`, kind: 'other' });
-    });
+  // On the owner's screen and on its subscreens alike, R36.
+  const screenOf = (owner: Owner, of: { readonly screen?: readonly RecipeScreenItem[]; readonly subscreens?: readonly RecipeSubscreen[] }, what: string): void => {
+    for (const { item, subscreen, at } of screenAndSubscreenEntries(of)) {
+      if (!('device' in item)) continue;
+      out.push({
+        place: { kind: 'screen-item', owner, item: at, ...stated('subscreen', subscreen) },
+        device: item.device,
+        command: item.command,
+        where: subscreen === undefined ? `${what} screen entry ${at + 1}` : `${what} subscreen ${subscreen}'s entry ${at + 1}`,
+        kind: 'other',
+      });
+    }
   };
   for (const device of document.devices) {
     const owner: Owner = { device: device.id! };
     keysOf(owner, device.keys, `${device.name}'s own map`);
-    screenOf(owner, device.screen, `${device.name}'s own`);
+    screenOf(owner, device, `${device.name}'s own`);
     for (const [list, steps] of driveListsOf(device)) {
       for (const step of steps ?? []) {
         if (step.kind === 'send' || step.kind === 'hold') {
@@ -1753,7 +1778,7 @@ function commandUses(document: Recipe): CommandUse[] {
   }
   for (const activity of document.activities) {
     const owner: Owner = { activity: activity.id! };
-    screenOf(owner, activity.screen, `activity ${activity.name}'s`);
+    screenOf(owner, activity, `activity ${activity.name}'s`);
     keysOf(owner, activity.keys, `activity ${activity.name}`);
     for (const sequence of activity.sequences ?? []) {
       sequence.steps.forEach((step, k) => {
@@ -1804,11 +1829,11 @@ function runsOf(activity: RecipeActivity, name: string, entries: boolean): Menti
   const owner: Owner = { activity: activity.id! };
   const found: Mention[] = [];
   if (entries) {
-    (activity.screen ?? []).forEach((item, at) => {
-      if ('sequence' in item && item.sequence === name) {
-        found.push({ place: { kind: 'screen-item', owner, item: at }, kind: 'runs', where: `activity ${activity.name}'s screen entry ${at + 1}, which runs ${name},` });
-      }
-    });
+    for (const { item, subscreen, at } of screenAndSubscreenEntries(activity)) {
+      if (!('sequence' in item) || item.sequence !== name) continue;
+      const on = subscreen === undefined ? 'screen' : `subscreen ${subscreen}'s`;
+      found.push({ place: { kind: 'screen-item', owner, item: at, ...stated('subscreen', subscreen) }, kind: 'runs', where: `activity ${activity.name}'s ${on} entry ${at + 1}, which runs ${name},` });
+    }
     for (const when of ['start', 'end'] as const) {
       (activity[when] ?? []).forEach((step, k) => {
         if ('sequence' in step && step.sequence === name) {
@@ -2019,9 +2044,14 @@ function mentionsOf(document: Recipe, device: RecipeDevice): Mention[] {
   for (const other of document.devices) {
     if (other.id === device.id) continue;
     keysOf({ device: other.id! }, other.keys, `${other.name}'s own map`);
-    (other.screen ?? []).forEach((item, at) => {
-      if (item.device === name) found.push({ place: { kind: 'screen-item', owner: { device: other.id! }, item: at }, kind: 'screen', where: `${other.name}'s own screen` });
-    });
+    for (const { item, subscreen, at } of screenAndSubscreenEntries(other)) {
+      if (isSubscreenEntry(item) || item.device !== name) continue;
+      found.push({
+        place: { kind: 'screen-item', owner: { device: other.id! }, item: at, ...stated('subscreen', subscreen) },
+        kind: 'screen',
+        where: subscreen === undefined ? `${other.name}'s own screen` : `${other.name}'s subscreen ${subscreen}`,
+      });
+    }
   }
   for (const activity of document.activities) {
     const owner: Owner = { activity: activity.id! };
@@ -2036,12 +2066,15 @@ function mentionsOf(document: Recipe, device: RecipeDevice): Mention[] {
     if (activity.powerOrder?.includes(name) === true) {
       found.push({ place: { kind: 'power-order', activity: activity.id!, device: device.id! }, kind: 'order', where: `activity ${activity.name}'s power order` });
     }
-    (activity.screen ?? []).forEach((item, at) => {
+    for (const { item, subscreen, at } of screenAndSubscreenEntries(activity)) {
       // A sequence entry names the activity's own sequence and no device; its steps are the sequence's, below.
-      if (!('sequence' in item) && item.device === name) {
-        found.push({ place: { kind: 'screen-item', owner, item: at }, kind: 'screen', where: `activity ${activity.name}'s screen` });
-      }
-    });
+      if (!('device' in item) || item.device !== name) continue;
+      found.push({
+        place: { kind: 'screen-item', owner, item: at, ...stated('subscreen', subscreen) },
+        kind: 'screen',
+        where: subscreen === undefined ? `activity ${activity.name}'s screen` : `activity ${activity.name}'s subscreen ${subscreen}`,
+      });
+    }
     for (const sequence of activity.sequences ?? []) {
       if (!sequence.steps.some((step) => sendsTo(step, name))) continue;
       const goes = !sequence.steps.some((step) => 'device' in step && step.device !== name);
@@ -2178,6 +2211,28 @@ function without<T extends object, K extends keyof T>(value: T, ...members: K[])
 const stated = <K extends string, V>(member: K, value: V | undefined): { [P in K]?: V } => (value === undefined ? {} : { [member]: value } as { [P in K]?: V });
 
 /**
+ * **An owner's screen and its subscreens with each entry passed through `each`**, an entry it answers undefined for taken
+ * out, so a change that follows or settles an entry reaches it wherever a person put it, R36. A screen or a subscreen left
+ * empty stays, since a person states each whole.
+ */
+function overEntries<Item>(
+  owner: { readonly screen?: readonly Item[]; readonly subscreens?: readonly RecipeSubscreen<Item>[] },
+  each: (item: Item) => Item | undefined,
+): { screen?: readonly Item[]; subscreens?: readonly RecipeSubscreen<Item>[] } {
+
+  const over = (items: readonly Item[]): Item[] => items.flatMap((one) => {
+    const next = each(one);
+    return next === undefined ? [] : [next];
+  });
+
+  return {
+    ...stated('screen', owner.screen === undefined ? undefined : over(owner.screen)),
+    ...stated('subscreens', owner.subscreens?.map((subscreen) => ({ ...subscreen, screen: over(subscreen.screen) }))),
+  };
+
+}
+
+/**
  * A record stated member by member after a person's change, `MemberChanges`: each member given stands, each given
  * `'default'` goes, each left out stays; `'default'` for the whole drops it. Undefined where nothing is left, since a
  * record stating nothing is said by leaving it out. Whether a member is one the record has and its value one it takes
@@ -2212,11 +2267,15 @@ function renamedDevice(document: Recipe, from: string, to: string): Recipe {
     ('device' in one.action && one.action.device === from ? { ...one, action: { ...one.action, device: to } } : one)));
   return {
     ...document,
-    devices: document.devices.map((one) => ({ ...one, ...keys(one.keys), ...stated('screen', one.screen?.map(entry)) })),
+    devices: document.devices.map((one) => ({
+      ...one,
+      ...keys(one.keys),
+      ...overEntries(one, (item) => (isSubscreenEntry(item) ? item : entry(item))),
+    })),
     activities: document.activities.map((activity) => ({
       ...activity,
       devices: activity.devices.map(entry),
-      ...stated('screen', activity.screen?.map((item): RecipeScreenItem => ('sequence' in item ? item : entry(item)))),
+      ...overEntries(activity, (item): RecipeScreenItem => ('device' in item ? entry(item) : item)),
       ...keys(activity.keys),
       ...stated('powerOrder', activity.powerOrder?.map((one) => (one === from ? to : one))),
       ...stated('sequences', activity.sequences?.map((one) => ({ ...one, steps: one.steps.map(step) }))),
@@ -2239,7 +2298,7 @@ function renamedSequence(activity: RecipeActivity, from: string, to: string): Re
   const step = (one: RecipeActivityStep): RecipeActivityStep => (runs(one) ? { sequence: to } : one);
   return {
     ...activity,
-    ...stated('screen', activity.screen?.map((item): RecipeScreenItem => (runs(item) ? { sequence: to } : item))),
+    ...overEntries(activity, (item): RecipeScreenItem => (runs(item) ? { sequence: to } : item)),
     ...stated('keys', activity.keys?.map((one) => (runs(one.action) ? { ...one, action: { sequence: to } } : one))),
     ...stated('start', activity.start?.map(step)),
     ...stated('end', activity.end?.map(step)),
@@ -2966,10 +3025,10 @@ function commandTakenAway(
     const keys = device.keys?.filter((key) => !sends(key.action));
 
     return {
-      ...without(device, 'keys', 'screen'),
+      ...without(device, 'keys', 'screen', 'subscreens'),
       ...stated('keys', keys === undefined || keys.length === 0 ? undefined : keys),
-      // A device's screen is stated whole, so one left empty is still the person's list, and stays.
-      ...stated('screen', device.screen?.filter((item) => !sends(item))),
+      // A device's screen is stated whole, so one left empty is still the person's list, and stays; so does a subscreen.
+      ...overEntries(device, (item) => (sends(item) ? undefined : item)),
     };
   });
   const activities = document.activities.map((activity) => settledActivity(activity, undefined, new Set(), sends));
@@ -3522,7 +3581,7 @@ export function addSequence(document: Recipe, activity: ActivityId, sequence: Ne
   given(sequence, 'the sequence', place);
   const name = named(sequence.name, 'the sequence', place);
   // One name is one sequence in an activity, either form, since a key and a screen entry name it by its name underneath.
-  const taken = [...(owner.sequences ?? []).map((one) => one.name), ...(owner.screen ?? []).flatMap((item) => ('sequence' in item ? [item.sequence] : []))];
+  const taken = [...(owner.sequences ?? []).map((one) => one.name), ...screenAndSubscreenEntries(owner).flatMap(({ item }) => ('sequence' in item ? [item.sequence] : []))];
   if (taken.includes(name)) throw new ChangeRefused('invalid', place, `activity ${owner.name} already has a sequence named ${name}`);
   const steps = sequenceSteps(document, owner, sequence.steps, place);
   const { id, document: counted } = givenId(document, 'sequence');
@@ -3660,9 +3719,11 @@ export function setKey(document: Recipe, key: KeyPlace, action: KeyAction | 'def
  * none; a device, a command or a sequence the document does not hold. **This writes the document**: whether the
  * model's build reads a stated screen is what `check` lists.
  *
- * Not built yet: a page of entries and a label of a sequence's own, which the document has no field for, on every
- * model; and every screen but the default, for a model no family builds for, which `capabilitiesOf` shows by leaving
- * out its `properties.family`.
+ * **An entry may open one of the owner's subscreens**, `{ subscreen }` by its name, `addSubscreen`: refused as unknown
+ * where the owner has none of that name. Whether the model's build makes one is what `check` lists, as for the rest.
+ *
+ * Not built yet: a label of a sequence's own, which the document has no field for, on every model; and every screen but
+ * the default, for a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * @privateRemarks
  * R34 and R35; R36.
@@ -3676,30 +3737,286 @@ export function setScreen(document: Recipe, owner: Owner, items: readonly Screen
   let entries: RecipeScreenItem[] | undefined;
   if (items !== 'default') {
     if (panelOf(document.model, ['recipe.setScreen', 76]) === 'none') throw new ChangeRefused('not-on-this-model', place, `a ${document.model.name} has no screen`);
-    if (!Array.isArray(items)) throw new ChangeRefused('invalid', place, 'a screen\'s entries are not a list');
-    entries = items.map((item, at): RecipeScreenItem => {
-      const here: Place = { kind: 'screen-item', owner, item: at };
-      if (item === null || typeof item !== 'object') throw new ChangeRefused('invalid', here, 'a screen entry is no entry');
-      if ('page' in item) return notBuilt('recipe.setScreen for a page of entries', 36);
-      const label = item.label === undefined ? undefined : named(item.label, 'a screen entry\'s label', here);
-      if ('sequence' in item) {
-        if (isDevice) throw new ChangeRefused('invalid', here, `${target.name}'s screen runs no sequence: a sequence is an activity's, and a device has none`);
-        if (label !== undefined) return notBuilt('recipe.setScreen for a label of a sequence\'s own', 34);
-        return { sequence: ownSequence(document, target as RecipeActivity, item.sequence).name };
-      }
-      const device = deviceOf(document, item.device);
-      return {
-        device: device.name,
-        command: commandKnown(device, item.device, item.command),
-        ...stated('label', label),
-        ...entryLookOf(item, here),
-      };
-    });
+    entries = screenEntriesGiven(document, owner, target, items, place, undefined);
   }
   const next = isDevice
-    ? withDevice(document, { ...without(target as RecipeDevice, 'screen'), ...stated('screen', entries as RecipeScreenCommand[] | undefined) })
+    ? withDevice(document, { ...without(target as RecipeDevice, 'screen'), ...stated('screen', entries as RecipeDeviceScreenItem[] | undefined) })
     : withActivity(document, { ...without(target as RecipeActivity, 'screen'), ...stated('screen', entries) });
   return { document: finished(next, place), effects: [] };
+}
+
+/**
+ * **A screen's or a subscreen's entries as the document states them**, each held as `setScreen` describes: a command of a
+ * device the document holds, with its label and its look; on an activity's, one of its sequences; and an entry opening
+ * one of the owner's subscreens by its name. `subscreen` names the subscreen the entries sit on, for the places a refusal
+ * points at.
+ */
+function screenEntriesGiven(
+  document: Recipe,
+  owner: Owner,
+  target: RecipeDevice | RecipeActivity,
+  items: unknown,
+  place: Place,
+  subscreen: string | undefined,
+): RecipeScreenItem[] {
+
+  if (!Array.isArray(items)) throw new ChangeRefused('invalid', place, 'a screen\'s entries are not a list');
+
+  const isDevice = 'device' in owner;
+
+  return (items as readonly ScreenItem[]).map((item, at): RecipeScreenItem => {
+    const here: Place = { kind: 'screen-item', owner, item: at, ...stated('subscreen', subscreen) };
+    if (item === null || typeof item !== 'object') throw new ChangeRefused('invalid', here, 'a screen entry is no entry');
+    if ('subscreen' in item) {
+      const name = named(item.subscreen, 'the subscreen an entry opens', here);
+      if (!(target.subscreens ?? []).some((one) => one.name === name)) {
+        throw new ChangeRefused('unknown', here, `${target.name} has no subscreen named ${name}`);
+      }
+      return { subscreen: name };
+    }
+    const label = item.label === undefined ? undefined : named(item.label, 'a screen entry\'s label', here);
+    if ('sequence' in item) {
+      if (isDevice) throw new ChangeRefused('invalid', here, `${target.name}'s screen runs no sequence: a sequence is an activity's, and a device has none`);
+      if (label !== undefined) return notBuilt('recipe.setScreen for a label of a sequence\'s own', 34);
+      return { sequence: ownSequence(document, target as RecipeActivity, item.sequence).name };
+    }
+    const device = deviceOf(document, item.device);
+    return {
+      device: device.name,
+      command: commandKnown(device, item.device, item.command),
+      ...stated('label', label),
+      ...entryLookOf(item, here),
+    };
+  });
+
+}
+
+/** The document with an owner's screen and subscreens replaced as given, the rest of the owner as it was. */
+function withEntries(
+  document: Recipe,
+  target: RecipeDevice | RecipeActivity,
+  entries: { readonly screen?: readonly RecipeScreenItem[] | undefined; readonly subscreens?: readonly RecipeSubscreen<RecipeScreenItem>[] | undefined },
+): Recipe {
+
+  const subscreens = entries.subscreens === undefined || entries.subscreens.length === 0 ? undefined : entries.subscreens;
+  const changed = { ...without(target, 'screen', 'subscreens'), ...stated('screen', entries.screen), ...stated('subscreens', subscreens) };
+
+  return 'device' in target && typeof target.device === 'string' && document.devices.some((one) => one.id === target.id)
+    ? withDevice(document, changed as RecipeDevice)
+    : withActivity(document, changed as RecipeActivity);
+
+}
+
+/** An owner's subscreen by its name, refused as unknown where it has none of that name. */
+function subscreenNamed(target: RecipeDevice | RecipeActivity, owner: Owner, name: unknown): RecipeSubscreen<RecipeScreenItem> {
+  const place: Place = { kind: 'subscreen', owner, subscreen: String(name) };
+  const found = (target.subscreens as readonly RecipeSubscreen<RecipeScreenItem>[] | undefined)?.find((one) => one.name === name);
+  if (found === undefined) throw new ChangeRefused('unknown', place, `${target.name} has no subscreen named ${String(name)}`);
+  return found;
+}
+
+/**
+ * A subscreen as `addSubscreen` takes it: its name, which the entry opening it draws, and its entries in order, as
+ * `setScreen` takes a screen's; none given is a subscreen with no entries yet.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export interface NewSubscreen {
+  readonly name: string;
+  readonly screen?: readonly ScreenItem[];
+}
+
+/**
+ * Where an entry of an owner's screen or of one of its subscreens is: the subscreen by its name, left out for the
+ * owner's own screen, and the entry's position on it, counted from 0.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export interface EntryPlace {
+  readonly subscreen?: string;
+  readonly item: number;
+}
+
+/**
+ * **Add a subscreen to a device's or an activity's screen**: a screen of entries of the person's choosing, opened by an
+ * entry drawn under its name, whose first entry goes back to the screen it was opened from. The entry opening it goes
+ * last on the owner's screen, or on the subscreen `from` names, and can be moved, `moveEntry`. A subscreen may open
+ * another.
+ *
+ * Refused: on a model with no screen, `not-on-this-model`; a name with nothing in it, or one another of the owner's
+ * subscreens has; and, where the opening entry would go on the owner's own screen, a screen the owner does not state,
+ * since its model lays that one out and the entry would have no place on it: state it first, `setScreen`. **This writes
+ * the document**: whether the model's build makes a subscreen is what `check` lists, the Harmony 600, 650 and 700's
+ * build alone making one.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function addSubscreen(document: Recipe, owner: Owner, subscreen: NewSubscreen, from?: string): Change {
+  changeable(document);
+  ownerGiven(owner);
+  const target = 'device' in owner ? deviceOf(document, owner.device) : activityOf(document, owner.activity);
+  const ownerPlace: Place = 'device' in owner ? { kind: 'device', device: owner.device } : { kind: 'activity', activity: owner.activity };
+  given(subscreen, 'the subscreen', ownerPlace);
+  if (panelOf(document.model, ['recipe.addSubscreen', 76]) === 'none') throw new ChangeRefused('not-on-this-model', ownerPlace, `a ${document.model.name} has no screen`);
+  const name = named(subscreen.name, 'the subscreen', ownerPlace);
+  const place: Place = { kind: 'subscreen', owner, subscreen: name };
+  const existing = (target.subscreens ?? []) as readonly RecipeSubscreen<RecipeScreenItem>[];
+  if (existing.some((one) => one.name === name)) throw new ChangeRefused('invalid', place, `${target.name} already has a subscreen named ${name}`);
+  if (from !== undefined) subscreenNamed(target, owner, from);
+  if (from === undefined && target.screen === undefined) {
+    throw new ChangeRefused('invalid', place, `${target.name}'s screen is the one its model lays out, so the entry opening ${name} has no place on it: state its entries first`);
+  }
+  // Its own entries may open a subscreen of the owner's, itself among them, so they are read with it already added.
+  const added = { ...target, subscreens: [...existing, { name, screen: [] }] } as RecipeDevice | RecipeActivity;
+  const screen = screenEntriesGiven(document, owner, added, subscreen.screen ?? [], place, name);
+  const opener: RecipeScreenItem = { subscreen: name };
+  const subscreens = [
+    ...existing.map((one) => (one.name === from ? { ...one, screen: [...one.screen, opener] } : one)),
+    { name, screen },
+  ];
+  const next = withEntries(document, target, {
+    screen: from === undefined ? [...(target.screen ?? []) as readonly RecipeScreenItem[], opener] : target.screen as readonly RecipeScreenItem[] | undefined,
+    subscreens,
+  });
+  return { document: finished(next, place), effects: [] };
+}
+
+/**
+ * **Rename a subscreen or say its entries**, the entries whole and in order as `setScreen` takes a screen's. A new name
+ * follows it to the entry that opens it, which draws it. Refused: a subscreen the owner does not have, and a name with
+ * nothing in it or one another of its subscreens has.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function setSubscreen(
+  document: Recipe,
+  owner: Owner,
+  subscreen: string,
+  changes: { readonly name?: string; readonly screen?: readonly ScreenItem[] },
+): Change {
+  changeable(document);
+  ownerGiven(owner);
+  const target = 'device' in owner ? deviceOf(document, owner.device) : activityOf(document, owner.activity);
+  const found = subscreenNamed(target, owner, subscreen);
+  const place: Place = { kind: 'subscreen', owner, subscreen };
+  given(changes, 'the changes', place);
+  const name = changes.name === undefined ? found.name : named(changes.name, 'the subscreen', place);
+  if (name !== found.name && (target.subscreens ?? []).some((one) => one.name === name)) {
+    throw new ChangeRefused('invalid', place, `${target.name} already has a subscreen named ${name}`);
+  }
+  const screen = changes.screen === undefined ? found.screen : screenEntriesGiven(document, owner, target, changes.screen, place, found.name);
+  // The subscreen's entries in place, then the name followed to every entry opening it, its own among them.
+  const replaced = { ...target, subscreens: (target.subscreens ?? []).map((one) => (one.name === found.name ? { name: found.name, screen } : one)) };
+  const renamed = overEntries<RecipeScreenItem>(
+    replaced as { screen?: readonly RecipeScreenItem[]; subscreens?: readonly RecipeSubscreen<RecipeScreenItem>[] },
+    (item) => (isSubscreenEntry(item) && item.subscreen === found.name ? { subscreen: name } : item),
+  );
+  const next = withEntries(document, target, {
+    screen: renamed.screen,
+    subscreens: renamed.subscreens?.map((one) => (one.name === found.name ? { ...one, name } : one)),
+  });
+  return { document: finished(next, { kind: 'subscreen', owner, subscreen: name }), effects: [] };
+}
+
+/**
+ * **Take a subscreen away**, with its entries, the entry that opened it, an effect, and every subscreen opened from it
+ * alone, which nothing would reach any more, each an effect of its own. The owner's screen stays as stated, short of the
+ * entry that opened it.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function removeSubscreen(document: Recipe, owner: Owner, subscreen: string): Change {
+  changeable(document);
+  ownerGiven(owner);
+  const target = 'device' in owner ? deviceOf(document, owner.device) : activityOf(document, owner.activity);
+  const found = subscreenNamed(target, owner, subscreen);
+  const place: Place = { kind: 'subscreen', owner, subscreen };
+  const all = (target.subscreens ?? []) as readonly RecipeSubscreen<RecipeScreenItem>[];
+  // The subscreen, and every one opened only from what goes, found until nothing more goes.
+  const gone = new Set([found.name]);
+  for (let more = true; more;) {
+    more = false;
+    for (const one of all) {
+      if (gone.has(one.name)) continue;
+      const openers = screenAndSubscreenEntries<RecipeScreenItem>({ ...target, subscreens: all } as RecipeActivity)
+        .filter(({ item }) => isSubscreenEntry(item) && item.subscreen === one.name);
+      if (openers.length > 0 && openers.every(({ subscreen: on }) => on !== undefined && gone.has(on))) {
+        gone.add(one.name);
+        more = true;
+      }
+    }
+  }
+  const effects: Effect[] = [];
+  for (const { item, subscreen: on, at } of screenAndSubscreenEntries<RecipeScreenItem>({ ...target, subscreens: all } as RecipeActivity)) {
+    if (!isSubscreenEntry(item) || item.subscreen !== found.name) continue;
+    effects.push({
+      place: { kind: 'screen-item', owner, item: at, ...stated('subscreen', on) },
+      effect: 'removed',
+      message: `${on === undefined ? `${target.name}'s screen` : `${target.name}'s subscreen ${on}`} opened ${found.name}, and that entry goes with it`,
+    });
+  }
+  for (const name of gone) {
+    if (name === found.name) continue;
+    effects.push({ place: { kind: 'subscreen', owner, subscreen: name }, effect: 'removed', message: `${target.name}'s subscreen ${name} was opened from ${found.name} alone, and goes with it` });
+  }
+  const left = { ...target, subscreens: all.filter((one) => !gone.has(one.name)) };
+  const settled = overEntries<RecipeScreenItem>(
+    left as { screen?: readonly RecipeScreenItem[]; subscreens?: readonly RecipeSubscreen<RecipeScreenItem>[] },
+    (item) => (isSubscreenEntry(item) && gone.has(item.subscreen) ? undefined : item),
+  );
+  return { document: finished(withEntries(document, target, settled), place), effects };
+}
+
+/**
+ * **Move an entry** of an owner's screen or of one of its subscreens to another position, on the same list or on another
+ * of the owner's, so a person reorders a screen, reorders where the subscreens are opened from, and moves a command from
+ * one subscreen to another. `to.item` counts on the list the entry goes to, as it stands without the entry.
+ *
+ * Refused: a place the owner has no entry at, or no list to put one on; and a move after which a subscreen would have
+ * no way back, an entry opening a subscreen moved onto that subscreen or one it opens, in the words `check` says it in.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function moveEntry(document: Recipe, owner: Owner, from: EntryPlace, to: EntryPlace): Change {
+  changeable(document);
+  ownerGiven(owner);
+  const target = 'device' in owner ? deviceOf(document, owner.device) : activityOf(document, owner.activity);
+  given(from, 'where the entry is', { kind: 'document' });
+  given(to, 'where the entry goes', { kind: 'document' });
+  const placeOf = (one: EntryPlace): Place => ({ kind: 'screen-item', owner, item: one.item, ...stated('subscreen', one.subscreen) });
+  const listOf = (one: EntryPlace): readonly RecipeScreenItem[] => {
+    if (one.subscreen !== undefined) return subscreenNamed(target, owner, one.subscreen).screen;
+    if (target.screen === undefined) throw new ChangeRefused('unknown', placeOf(one), `${target.name}'s screen is the one its model lays out, and has no entry of the person's to move`);
+    return target.screen as readonly RecipeScreenItem[];
+  };
+  const source = [...listOf(from)];
+  if (!Number.isInteger(from.item) || from.item < 0 || from.item >= source.length) {
+    throw new ChangeRefused('unknown', placeOf(from), `there is no entry ${String(from.item)}: there are ${source.length}`);
+  }
+  const [entry] = source.splice(from.item, 1);
+  const same = from.subscreen === to.subscreen;
+  const destination = same ? source : [...listOf(to)];
+  if (!Number.isInteger(to.item) || to.item < 0 || to.item > destination.length) {
+    throw new ChangeRefused('invalid', placeOf(to), `an entry cannot go to position ${String(to.item)}: there are ${destination.length}`);
+  }
+  destination.splice(to.item, 0, entry!);
+  const listFor = (name: string | undefined, list: readonly RecipeScreenItem[]): readonly RecipeScreenItem[] =>
+    (name === to.subscreen ? destination : name === from.subscreen ? source : list);
+  const subscreens = ((target.subscreens ?? []) as readonly RecipeSubscreen<RecipeScreenItem>[])
+    .map((one) => ({ ...one, screen: listFor(one.name, one.screen) }));
+  const screen = target.screen === undefined ? undefined : listFor(undefined, target.screen as readonly RecipeScreenItem[]);
+  // A move that leaves a subscreen with no way back, one it did not leave so before, is the person's to undo, not to make.
+  const before = new Set(subscreenRefusals<RecipeScreenItem>(target as RecipeActivity).map((one) => one.subscreen));
+  const after = subscreenRefusals<RecipeScreenItem>({ ...stated('screen', screen), subscreens })
+    .find((one) => !before.has(one.subscreen));
+  if (after !== undefined) throw new ChangeRefused('invalid', placeOf(to), `${target.name}'s screen: ${after.message}`);
+  return { document: finished(withEntries(document, target, { screen, subscreens }), placeOf(to)), effects: [] };
 }
 
 /**
@@ -3979,10 +4296,10 @@ function removedDevice(document: Recipe, gone: RecipeDevice, sources: QuestionSo
     return left.length === 0 ? undefined : left;
   };
   const devices = document.devices.filter((one) => one.id !== gone.id).map((one): RecipeDevice => ({
-    ...without(one, 'keys', 'screen'),
+    ...without(one, 'keys', 'screen', 'subscreens'),
     ...stated('keys', keysLeft(one.keys)),
-    // A device's screen is stated whole, so one left empty is still the person's list, and stays.
-    ...stated('screen', one.screen?.filter((item) => item.device !== name)),
+    // A device's screen is stated whole, so one left empty is still the person's list, and stays; so does a subscreen.
+    ...overEntries(one, (item) => (!isSubscreenEntry(item) && item.device === name ? undefined : item)),
   }));
   // The activity that showed the device's favourites shows none, and opens on its default screen where it opened on
   // them, decision 46, as `favouritesShownMentions` says.
@@ -4039,9 +4356,11 @@ function settledActivity(
     goneNames.add(one.name);
     return [];
   });
-  const screen = activity.screen?.flatMap((item): RecipeScreenItem[] => {
-    if (!('sequence' in item)) return sends(item) ? [] : [item];
-    return goneNames.has(item.sequence) ? [] : [item];
+  // On the activity's screen and on its subscreens alike; an entry opening a subscreen stays, a subscreen being the person's whole.
+  const entries = overEntries(activity, (item): RecipeScreenItem | undefined => {
+    if ('subscreen' in item) return item;
+    if (!('sequence' in item)) return sends(item) ? undefined : item;
+    return goneNames.has(item.sequence) ? undefined : item;
   });
   const runsGone = (item: object): boolean => 'sequence' in item && goneNames.has((item as { sequence: string }).sequence);
   const keys = activity.keys?.filter((one) => !sends(one.action) && !runsGone(one.action));
@@ -4052,9 +4371,9 @@ function settledActivity(
   const devices = activity.devices.filter((used) => used.device !== device);
   const order = activity.powerOrder?.filter((one) => one !== device);
   return {
-    ...without(activity, 'devices', 'screen', 'keys', 'powerOrder', 'start', 'end', 'sequences'),
+    ...without(activity, 'devices', 'screen', 'subscreens', 'keys', 'powerOrder', 'start', 'end', 'sequences'),
     devices,
-    ...stated('screen', screen),
+    ...entries,
     ...stated('keys', keys === undefined || keys.length === 0 ? undefined : keys),
     ...stated('powerOrder', order === undefined || (order.length === 0 && devices.length === 0) ? undefined : order),
     ...stated('start', steps('start')),
@@ -4419,11 +4738,14 @@ function placeOfRefusal(document: Recipe, refusal: BuildRefusal): Place {
   if ('sequence' in owner) return placeOfSequence(document, owner);
   if ('activity' in owner) {
     const activity = document.activities.find((one) => one.name === owner.activity);
-    return activity === undefined ? { kind: 'document' } : { kind: 'activity', activity: activity.id! };
+    if (activity === undefined) return { kind: 'document' };
+    if ('subscreen' in owner) return subscreenPlace({ activity: activity.id! }, owner);
+    return { kind: 'activity', activity: activity.id! };
   }
 
   const device = document.devices.find((one) => one.name === ('device' in owner ? owner.device : owner.favourites));
   if (device === undefined) return { kind: 'document' };
+  if ('subscreen' in owner) return subscreenPlace({ device: device.id! }, owner);
 
   // A label of the device's own page: the entry of its stated screen, or the command whose name the page draws.
   if ('item' in owner) return { kind: 'screen-item', owner: { device: device.id! }, item: owner.item };
@@ -4433,6 +4755,13 @@ function placeOfRefusal(document: Recipe, refusal: BuildRefusal): Place {
     ? { kind: 'device', device: device.id! }
     : { kind: 'favourite', device: device.id!, favourite: owner.favourite ?? 0 };
 
+}
+
+/** Where a refusal of a subscreen is: the entry of the subscreen where it names one, else the subscreen, R36. */
+function subscreenPlace(owner: Owner, refused: { readonly subscreen: string; readonly item?: number }): Place {
+  return refused.item === undefined
+    ? { kind: 'subscreen', owner, subscreen: refused.subscreen }
+    : { kind: 'screen-item', owner, item: refused.item, subscreen: refused.subscreen };
 }
 
 /**
@@ -4682,14 +5011,30 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
 
   // A screen entry shows one of a text, an icon or nothing, decision 53: one stating two is invalid, in the words the
   // change refuses it with, `screenEntryLookRefusal`.
+  // Every command entry, on an owner's screen and on its subscreens alike, R36.
+  const commandEntries = (owner: Owner, of: RecipeDevice | RecipeActivity, whose: string) => screenAndSubscreenEntries<RecipeScreenItem>(of)
+    .flatMap((one) => ('device' in one.item ? [{
+      item: one.item,
+      place: { kind: 'screen-item', owner, item: one.at, ...stated('subscreen', one.subscreen) } as Place,
+      whose: one.subscreen === undefined ? whose : `${whose} subscreen ${one.subscreen}'s`,
+    }] : []));
   const entries = [
-    ...document.devices.flatMap((device) => (device.screen ?? []).map((item, at) => ({
-      item, place: { kind: 'screen-item', owner: { device: device.id! }, item: at } as Place, whose: `device ${device.name}'s`,
-    }))),
-    ...document.activities.flatMap((activity) => (activity.screen ?? []).flatMap((item, at) => ('device' in item ? [{
-      item, place: { kind: 'screen-item', owner: { activity: activity.id! }, item: at } as Place, whose: `activity ${activity.name}'s`,
-    }] : []))),
+    ...document.devices.flatMap((device) => commandEntries({ device: device.id! }, device, `device ${device.name}'s`)),
+    ...document.activities.flatMap((activity) => commandEntries({ activity: activity.id! }, activity, `activity ${activity.name}'s`)),
   ];
+
+  // A subscreen the remote could not reach or come back from, R36, in the words the build refuses it
+  // with, `subscreenRefusals`: one no entry opens, one opened twice, and one opened only from within itself.
+  const subscreenOwners: { readonly owner: Owner; readonly of: RecipeDevice | RecipeActivity; readonly whose: string }[] = [
+    ...document.devices.map((device) => ({ owner: { device: device.id! } as Owner, of: device, whose: `device ${device.name}'s` })),
+    ...document.activities.map((activity) => ({ owner: { activity: activity.id! } as Owner, of: activity, whose: `activity ${activity.name}'s` })),
+  ];
+  for (const one of subscreenOwners) {
+    for (const refused of subscreenRefusals<RecipeScreenItem>(one.of)) {
+      say('error', 'invalid', { kind: 'subscreen', owner: one.owner, subscreen: refused.subscreen }, `${one.whose} screen: ${refused.message}`);
+    }
+  }
+
   for (const one of entries) {
     const refused = screenEntryLookRefusal(one.item);
     if (refused !== undefined) say('error', 'invalid', one.place, `${one.whose} screen entry of ${one.item.command} ${refused}`);
@@ -4913,7 +5258,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
           `activity ${activity.name} switches ${device.name} to ${used.input}, which is not one of its inputs`);
       }
     }
-    for (const item of activity.screen ?? []) {
+    for (const { item } of screenAndSubscreenEntries(activity)) {
       if ('device' in item && !byName.has(item.device)) {
         say('error', 'unknown-device', place, `activity ${activity.name}'s screen shows a command of ${item.device}, which is no device of the document`);
       }

@@ -40,7 +40,9 @@ import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import { catalogueScreenNames, learnedCodesOf } from '../compose/composecatalogue.ts';
 import type { HardKey } from '../compose/devicemode.ts';
 import { LETTER_CODES_BEYOND_ASCII, lettersOf, undrawnCharactersRefusal } from '../drawing/lettering.ts';
-import { activityEntryLabel, takingPart, type BuildRefusal, type Recipe, type RecipeDevice } from '../recipe/recipe.ts';
+import {
+  activityEntryLabel, isSubscreenEntry, screenAndSubscreenEntries, takingPart, type BuildRefusal, type Recipe, type RecipeDevice,
+} from '../recipe/recipe.ts';
 import { ComposeError } from '../support/refusal.ts';
 
 /** What a build draws a document's texts from besides the document. */
@@ -74,9 +76,10 @@ export function drawnTexts(recipe: Recipe, sources: DrawnTextSources): string[] 
   for (const activity of built.activities) {
     texts.push(activity.name);
 
-    // A command entry draws its own label, or its device's for the command; a sequence draws its name.
-    for (const item of activity.screen ?? []) {
-      texts.push('device' in item ? activityEntryLabel(built, item) : item.sequence);
+    // A command entry draws its own label, or its device's for the command; a sequence draws its name, and an entry
+    // opening a subscreen the subscreen's name; on the activity's screen and on its subscreens alike.
+    for (const { item } of screenAndSubscreenEntries(activity)) {
+      texts.push('device' in item ? activityEntryLabel(built, item) : 'subscreen' in item ? item.subscreen : item.sequence);
     }
   }
 
@@ -90,7 +93,8 @@ export function drawnTexts(recipe: Recipe, sources: DrawnTextSources): string[] 
  * command of its definition whose name the page draws.
  */
 type DevicePageLabel =
-  | { readonly text: string; readonly item: number; readonly command: string; readonly label?: string }
+  | { readonly text: string; readonly item: number; readonly subscreen?: string; readonly command: string; readonly label?: string }
+  | { readonly text: string; readonly item: number; readonly subscreen?: string; readonly opens: string }
   | { readonly text: string; readonly command: string };
 
 /**
@@ -102,13 +106,32 @@ type DevicePageLabel =
  */
 function devicePageLabels(device: RecipeDevice, sources: DrawnTextSources): DevicePageLabel[] {
 
+  // A stated screen draws its entries, and so do the subscreens its entries open, R36: a command its label or its name, an
+  // entry opening a subscreen the subscreen's name.
   if (device.screen !== undefined) {
-    return device.screen.map((entry, item) => ({
-      text: entry.label ?? entry.command,
-      item,
-      command: entry.command,
-      ...(entry.label === undefined ? {} : { label: entry.label }),
-    }));
+    return screenAndSubscreenEntries(device).map((one): DevicePageLabel => {
+
+      const { item: entry, subscreen, at: item } = one;
+      const where = subscreen === undefined ? {} : { subscreen };
+
+      if (isSubscreenEntry(entry)) {
+        return {
+          text: entry.subscreen,
+          item,
+          ...where,
+          opens: entry.subscreen,
+        };
+      }
+
+      return {
+        text: entry.label ?? entry.command,
+        item,
+        ...where,
+        command: entry.command,
+        ...(entry.label === undefined ? {} : { label: entry.label }),
+      };
+
+    });
   }
 
   const at = device.device.indexOf('/');
@@ -221,12 +244,15 @@ function devicePageLabelRefusal(device: string, one: DevicePageLabel, why: strin
     };
   }
 
-  const message = one.label === undefined
-    ? `device ${device}'s screen shows ${one.command}, whose label it cannot draw: ${why}`
-    : `device ${device}'s screen shows ${one.command} as '${one.label}', which it cannot draw: ${why}`;
+  const screen = one.subscreen === undefined ? `device ${device}'s screen` : `device ${device}'s subscreen ${one.subscreen}`;
+  let message: string;
+
+  if ('opens' in one) message = `${screen} opens the subscreen ${one.opens}, whose name it cannot draw: ${why}`;
+  else if (one.label === undefined) message = `${screen} shows ${one.command}, whose label it cannot draw: ${why}`;
+  else message = `${screen} shows ${one.command} as '${one.label}', which it cannot draw: ${why}`;
 
   return {
-    owner: { device, item: one.item },
+    owner: one.subscreen === undefined ? { device, item: one.item } : { device, subscreen: one.subscreen, item: one.item },
     code: 'not-on-this-model',
     message,
   };

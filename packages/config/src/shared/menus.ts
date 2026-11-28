@@ -106,6 +106,52 @@ export interface ComposeRow {
   readonly list: number;
 }
 
+/**
+ * **A row that opens a subscreen of rows**, with a row on that subscreen going back to the screen it sits on, drawn
+ * under `label`: a subscreen, R36. Built by a family whose screens state so, `Family.buildsSubscreens`;
+ * every other refuses it, `subscreenRowsRefusal`.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export interface ComposeSubscreenRow {
+  readonly label: string;
+  readonly subscreen: readonly ComposeScreenRow[];
+}
+
+/** One row of a screen: a command's list, or a subscreen of rows. */
+export type ComposeScreenRow = ComposeRow | ComposeSubscreenRow;
+
+/** Whether a screen's row opens a subscreen, `ComposeSubscreenRow`. */
+export function isSubscreenRow(row: ComposeScreenRow): row is ComposeSubscreenRow {
+  return 'subscreen' in row;
+}
+
+/**
+ * **A screen's rows as rows of commands alone**, for a family whose screens build no subscreen: refused where a row opens one,
+ * which the shared composers refuse first, `subscreenRowsRefusal`.
+ */
+export function commandRows(rows: readonly ComposeScreenRow[]): ComposeRow[] {
+  return rows.map((row) => {
+    if (isSubscreenRow(row)) throw new ComposeError(`a row opening a subscreen, '${row.label}', is not composed here`);
+    return row;
+  });
+}
+
+/**
+ * **Why a family's composer cannot take these rows**, or undefined where it can: a row opening a subscreen on a family whose
+ * screens build none, `Family.buildsSubscreens`. Asked by the shared screen composers before they hand the rows to a
+ * family, so a family that does not build a subscreen never meets one.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function subscreenRowsRefusal(builds: boolean, rows: readonly ComposeScreenRow[], family: string): string | undefined {
+  const opener = rows.find(isSubscreenRow);
+  if (builds || opener === undefined) return undefined;
+  return `a row opening a subscreen, '${opener.label}', is not composed for ${family}`;
+}
+
 export interface ComposedScreen {
   bytes: Uint8Array;
   /** The new mode's index in base slot 6's table, which is what a menu row's 0x7e names. */

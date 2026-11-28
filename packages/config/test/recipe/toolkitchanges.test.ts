@@ -504,7 +504,7 @@ test('on both references a screen is stated whole for an activity and a device, 
     const change = kept(document, () => recipe.setScreen(document, { activity }, items));
     const answer = recipe.screen(change.document, { activity });
     assert.equal(answer.isDefault, false, model);
-    assert.deepEqual(answer.items.map((one) => ('client' in one ? one.client : 'sequence' in one ? one.sequence : `${one.device}.${one.command}.${one.label ?? '-'}`)),
+    assert.deepEqual(answer.items.map((one) => ('client' in one ? one.client : 'sequence' in one ? one.sequence : 'subscreen' in one ? one.subscreen : `${one.device}.${one.command}.${one.label ?? '-'}`)),
       [sequence!.name, 'd1.Mute.Stil', 'd2.PowerToggle.-'], model);
     // A device's own screen, stated empty, is a person's empty list and not the family's.
     const emptied = recipe.setScreen(document, { device: 'd2' }, []).document;
@@ -513,10 +513,10 @@ test('on both references a screen is stated whole for an activity and a device, 
     const back = recipe.setScreen(emptied, { device: 'd2' }, 'default').document;
     assert.equal(recipe.screen(back, { device: 'd2' }).isDefault, true, model);
     assert.deepEqual(back, document, model);
-    // A sequence on a device's screen, a command the device lacks, a page and a sequence's own label.
+    // A sequence on a device's screen, a command the device lacks, a subscreen the owner lacks and a sequence's own label.
     assert.deepEqual(refused(() => recipe.setScreen(document, { device: 'd2' }, [{ sequence: sequence!.id }])), ['invalid', { kind: 'screen-item', owner: { device: 'd2' }, item: 0 }]);
     assert.deepEqual(refused(() => recipe.setScreen(document, { device: 'd2' }, [{ device: 'd1', command: 'Dance' }])), ['unknown', { kind: 'command', device: 'd1', command: 'Dance' }]);
-    assert.throws(() => recipe.setScreen(document, { activity }, [{ label: 'More', page: [] }]), notBuilt('recipe.setScreen for a page of entries', 36));
+    assert.deepEqual(refused(() => recipe.setScreen(document, { activity }, [{ subscreen: 'More' }])), ['unknown', { kind: 'screen-item', owner: { activity }, item: 0 }]);
     assert.throws(() => recipe.setScreen(document, { activity }, [{ label: 'Go', sequence: sequence!.id }]), notBuilt('recipe.setScreen for a label of a sequence\'s own', 34));
   }
 });

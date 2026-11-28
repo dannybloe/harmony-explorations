@@ -590,6 +590,9 @@ function entriesOf(owner: ResolvedOwner, own: string | undefined, sequences: Rea
       if (item.client !== 'Numpad') refuse(`${what}'s screen holds an entry acting as ${item.client}, which a list of ours does not carry`);
       return { entry: item.label, index, group: PAD_OPENER_GROUP, press: { client: 'Numpad' } };
     }
+    // A subscreen is not built for a Harmony Touch, whose engine was not read to take one, so every
+    // route refuses a document stating one before this is reached, `VERSION_TWO`.
+    if ('subscreen' in item) return refuse(`${what}'s screen opens the subscreen ${item.subscreen}, which a Touch's documents do not hold`);
     if ('sequence' in item) {
       if (!sequences.has(item.sequence)) refuse(`${what}'s screen names the sequence ${item.sequence}, which it does not hold`);
       return { entry: item.label ?? item.sequence, index, press: { sequence: item.sequence } };

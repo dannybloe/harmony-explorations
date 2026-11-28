@@ -837,6 +837,19 @@ class Adapter {
 
     items.forEach((item, at) => {
 
+      // A subscreen does not come across to another model yet, so its entry is left out and said, R36.
+      if ('subscreen' in item) {
+        entriesLeft.push({
+          left: 'screen-entry',
+          owner: from,
+          entry: at,
+          reason: 'not-built',
+          message: `it opens the subscreen ${item.subscreen}, and a subscreen is not carried to another model yet`,
+          requirement: 36,
+        });
+        return;
+      }
+
       if ('sequence' in item) {
         const found = sequences?.get(item.sequence);
         if (found === 'gone') return;

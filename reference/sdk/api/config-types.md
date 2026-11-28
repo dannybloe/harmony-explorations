@@ -369,7 +369,9 @@ interface BuildRefusal {
     | { readonly device: string }
     | { readonly device: string; readonly item: number }
     | { readonly device: string; readonly command: string }
+    | { readonly device: string; readonly subscreen: string; readonly item?: number }
     | { readonly activity: string }
+    | { readonly activity: string; readonly subscreen: string; readonly item?: number }
     | { readonly favourites: string; readonly favourite?: number }
     | { readonly activity: string; readonly sequence: string; readonly step?: number }
     | 'document';
@@ -1086,6 +1088,31 @@ Compose the screen half of a device: its own mode with one page drawing its labe
 commands, and one new row on every device list menu, entering that mode. Harmony One only: a page's hit
 rectangles, its lead byte and every position here are that model's.
 
+### `ComposeScreenRow`
+
+```ts
+type ComposeScreenRow = ComposeRow | ComposeSubscreenRow;
+```
+
+One row of a screen: a command's list, or a subscreen of rows.
+
+Uses [`ComposeRow`](#composerow), [`ComposeSubscreenRow`](#composesubscreenrow).
+
+### `ComposeSubscreenRow`
+
+```ts
+interface ComposeSubscreenRow {
+  readonly label: string;
+  readonly subscreen: readonly ComposeScreenRow[];
+}
+```
+
+**A row that opens a subscreen of rows**, with a row on that subscreen going back to the screen it sits on, drawn
+under `label`: a subscreen, R36. Built by a family whose screens state so, [`Family.buildsSubscreens`](#family);
+every other refuses it, `subscreenRowsRefusal`.
+
+Uses [`ComposeScreenRow`](#composescreenrow).
+
 ### `CONTEXT_FIELDS_READ`
 
 ```ts
@@ -1417,6 +1444,15 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsDeviceScreens?: true;
   /**
+   * **Whether the family's build from a recipe builds a subscreen**, version 2's `RecipeDevice.subscreens` and
+   * `RecipeActivity.subscreens`: an entry of a device's or an activity's screen opening a subscreen of entries, with
+   * an entry on that subscreen going back, as Logitech's favourites page is compiled. True on the Harmony 600, 650 and 700's,
+   * whose screens are entered plainly both ways, `reference/config-format/modes-and-keys.md`, "Entering a mode". Absent
+   * where the build does not, and then every route refuses a document stating a subscreen as not built, `VERSION_TWO`. The
+   * question is the registry's, `buildsSubscreens`.
+   */
+  readonly buildsSubscreens?: true;
+  /**
    * **Whether the family's build from a recipe draws an activity's screen entry under a label of the person's own**,
    * version 2's `RecipeScreenCommand.label` on an activity's screen, in place of the label its device's own screen draws
    * the command under. True on the Harmony One's and the Harmony 600, 650 and 700's, whose builds lay an activity's
@@ -1678,7 +1714,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   deviceModeScans?(skin: number, commands: readonly string[]): readonly number[];
   /** A device's own screen: its page or pages, `composeDeviceScreen`. */
-  composeDeviceScreen(c: Container, label: string, rows: readonly ComposeRow[], options: WithChoices<ComposeScreenOptions, Choices>): ComposedScreen;
+  composeDeviceScreen(c: Container, label: string, rows: readonly ComposeScreenRow[], options: WithChoices<ComposeScreenOptions, Choices>): ComposedScreen;
   /**
    * The activity menu's mode, or undefined where the configuration has none this family can find. How a
    * family finds it differs: by structure on the four slot screens, by its rows on the touch
@@ -1703,7 +1739,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
   activityDeviceList(c: Container, activity: number): Uint8Array;
   /** An activity's working screen, `composeActivityScreen`. */
   composeActivityScreen(
-    c: Container, activity: number, label: string, rows: readonly ComposeRow[], options: WithChoices<ComposeActivityScreenOptions, Choices>,
+    c: Container, activity: number, label: string, rows: readonly ComposeScreenRow[], options: WithChoices<ComposeActivityScreenOptions, Choices>,
   ): ComposedActivityScreen;
   /**
    * The family's look over a setup composed onto a Logitech compile, `composeSetup`, where it has one: the donor
@@ -1832,7 +1868,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
 }
 ```
 
-Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](#recipesendingvalue), [`TimingBuilt`](#timingbuilt), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`OwnActivity`](#ownactivity-type), [`ComposeRow`](#composerow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
+Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](#recipesendingvalue), [`TimingBuilt`](#timingbuilt), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`OwnActivity`](#ownactivity-type), [`ComposeScreenRow`](#composescreenrow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
 
 ### `FamilyFonts`
 
@@ -2347,13 +2383,14 @@ Uses [`MapSurface`](#mapsurface), [`RecipePress`](config.md#recipepress), [`MapB
 type MapScreenEntry =
   | RecipeScreenCommand
   | { readonly sequence: string; readonly label?: string }
-  | { readonly label: string; readonly client: string };
+  | { readonly label: string; readonly client: string }
+  | RecipeSubscreenEntry;
 ```
 
 One entry of an activity's or a resolved screen list: a device's command, one of the activity's sequences by its
 name, or an entry the remote acts on itself.
 
-Uses [`RecipeScreenCommand`](config.md#recipescreencommand).
+Uses [`RecipeScreenCommand`](config.md#recipescreencommand), [`RecipeSubscreenEntry`](config.md#recipesubscreenentry).
 
 ### `MapSurface`
 

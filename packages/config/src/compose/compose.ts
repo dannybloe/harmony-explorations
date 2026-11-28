@@ -21,7 +21,7 @@ import { ComposeError } from '../shared/core.ts';
 import { composeDeviceFor, type ComposeDevice, type ComposedDevice } from '../shared/devices.ts';
 import {
   activityMenus, type ComposeActivityRowOptions, type ComposeActivityScreenOptions, type ComposedActivityRow,
-  type ComposedActivityScreen, type ComposedScreen, type ComposeRow, type ComposeScreenOptions,
+  type ComposedActivityScreen, type ComposedScreen, type ComposeScreenOptions, type ComposeScreenRow, subscreenRowsRefusal,
 } from '../shared/menus.ts';
 
 export {
@@ -66,8 +66,10 @@ export {
   type ComposedActivityRow,
   type ComposedActivityScreen,
   type ComposedScreen,
+  type ComposeSubscreenRow,
   type ComposeRow,
   type ComposeScreenOptions,
+  type ComposeScreenRow,
   menuMarkerOf,
 } from '../shared/menus.ts';
 export {
@@ -87,7 +89,7 @@ export {
 } from '../shared/spelling.ts';
 
 export function composeDeviceScreen(
-  c: Container, label: string, rows: readonly ComposeRow[], options: ComposeScreenOptions = {},
+  c: Container, label: string, rows: readonly ComposeScreenRow[], options: ComposeScreenOptions = {},
 ): ComposedScreen {
   const family = familyOf(c);
   if (family === undefined) {
@@ -95,6 +97,9 @@ export function composeDeviceScreen(
     // of the ones that do, which went stale here once already: it named two after a third had joined.
     throw new ComposeError(`the screen half is composed for a remote with a family, and arch ${c.architecture} has none`);
   }
+  // A row opening a subscreen reaches only a family whose screens build one, R36.
+  const subscreens = subscreenRowsRefusal(family.buildsSubscreens === true, rows, family.name);
+  if (subscreens !== undefined) throw new ComposeError(subscreens);
   return family.composeDeviceScreen(c, label, rows, options);
 }
 
@@ -120,13 +125,16 @@ export function composeDeviceScreen(
  * simplification, since building a per activity device list is a second screen.
  */
 export function composeActivityScreen(
-  c: Container, activity: number, label: string, rows: readonly ComposeRow[],
+  c: Container, activity: number, label: string, rows: readonly ComposeScreenRow[],
   options: ComposeActivityScreenOptions = {},
 ): ComposedActivityScreen {
   const family = familyOf(c);
   if (family === undefined) {
     throw new ComposeError('an activity screen is composed for the Harmony One, 600, 650 and 700 alone');
   }
+  // A row opening a subscreen reaches only a family whose screens build one, R36.
+  const subscreens = subscreenRowsRefusal(family.buildsSubscreens === true, rows, family.name);
+  if (subscreens !== undefined) throw new ComposeError(subscreens);
   return family.composeActivityScreen(c, activity, label, rows, options);
 }
 
