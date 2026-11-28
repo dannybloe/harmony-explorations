@@ -1485,11 +1485,11 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
 
 /**
  * The written statuses of the requirements about the FHSDK as a whole, one each and shared by every model, for those
- * no proof makes met; R12, R20, R25, R60, R73, R74 and R80 are proven, so they are not here. Each waits on the FHSDK itself, since no
+ * no proof makes met; R12, R20, R25, R60, R73, R74, R80, R81 and R96 are proven, so they are not here. Each waits on the FHSDK itself, since no
  * family and no model has a part in it.
  */
 const WHOLE_STATUSES: Readonly<Record<number, RequirementState>> = {
-  9: open(SHARED, 'The catalogue lists manufacturers and each one\'s models; findDevices searches the sources it is handed and forgives a typing error, but the archive, read from a folder or over the network, is the only source there is, and it wants a manufacturer named.'),
+  9: open(SHARED, 'The catalogue lists manufacturers and each one\'s models; findDevices searches the sources it is handed and forgives a typing error, but the archive, read from a folder or over the network, is the only catalogue there is, and it wants a manufacturer named; only a person\'s own library answers a search naming none.'),
   57: open(SHARED, 'Code numbers are ranked against the catalogue\'s codesets, but no test identifies a device from a few taught commands.'),
   68: open(SHARED, 'The probe builds a publishable report from a configuration and from a remote on the cable, but no run of it on a remote outside the fourteen bench models is recorded.'),
   75: open(SHARED, 'Every package is private and unpublished, and an application links the folder beside it.'),
@@ -1497,8 +1497,7 @@ const WHOLE_STATUSES: Readonly<Record<number, RequirementState>> = {
   77: open(SHARED, 'Which devices an activity uses, the sequences an activity holds and what is not filled in can be asked of any document; on the Harmony One, the Harmony 600, 650 and 700 and the Harmony Touch so can what every key of a device or an activity does, with how its command is sent or the steps of the sequence it runs, and what its screen shows, from the maps their builds bind by. Every other model answers not built, since its family has no maps yet or, on the Harmony 525, 515, Elite and Hub, no family serves it, and a document\'s favourite channels cannot be asked on any model.'),
   78: open(SHARED, 'The check lists a recipe\'s problems without building it, each naming its place and code: a name taken, a limit passed, a choice the model cannot bind or its family refuses, a command a device lacks, a field no build reads, a name a model cannot draw, an activity\'s screen command whose name its screen cannot draw, an activity opening on favourites it does not show, favourite channels a model\'s build writes none of or more than its keypad has keys for, and a device key or a Watch TV a Harmony 300 or 350 build cannot compose, each from the rule the build refuses by and in its words. Every case measured where the check passed and a build refused is listed; on the Harmony 525, 515, Elite and Hub, which no family serves, the check is not built.'),
   79: open(SHARED, 'One function, syncDocument, chooses the write path by the document\'s model and reports its phases, progress, what a person must do or leave and its outcome as events, stopping only where it is safe; it is built for the Harmony One, 600, 650, 665, 700, 300 and 350 and the Harmony Touch, each but the 665 synced on a bench unit, and not yet for the Harmony 885.'),
-  82: open(SHARED, 'The catalogue is asked from the archive, read from a folder or over the network; each result says where it came from, but no source for Logitech\'s service or a library exists beside it.'),
-  96: open(SHARED, 'An entry\'s shape, its check and its version, copying an entry onto a document, putting a document\'s device on the shelf, comparing the two, which documents are behind, which devices are not on the shelf, duplicating, renaming and replacing a device by any entry are built; an entry made from the catalogue and refreshed from it, and the shelf as a source of a search, are not.'),
+  82: open(SHARED, 'The archive, read from a folder or over the network, and a person\'s own library are asked at once, each result saying where it came from, but no source for Logitech\'s service exists beside them.'),
 };
 
 /**

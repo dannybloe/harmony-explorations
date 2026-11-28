@@ -902,6 +902,11 @@ interface CarriedDevice {
   readonly definition: RecipeDefinition;
   /** The protocol definitions the definition's commands name, as the archive's protocol files hold them. */
   readonly protocols: readonly Readonly<Record<string, unknown>>[];
+  /**
+   * The release of the catalogue the definition was fetched at, where the source states one: the archive over the
+   * network names its release by its tag. Kept with the definition, `RecipeDefinition.release`.
+   */
+  readonly release?: string;
 }
 ```
 
@@ -1156,6 +1161,11 @@ interface FoundDevice {
   readonly match: number;
   /** The versions of its code set, where the source holds several; the first is the one fetched unless another is asked for. */
   readonly versions?: readonly string[];
+  /**
+   * The name a person gave the device, for a result of their own library, where two entries of one model are told
+   * apart by it; absent for a result of a catalogue.
+   */
+  readonly name?: string;
 }
 ```
 

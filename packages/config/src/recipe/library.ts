@@ -1,5 +1,5 @@
 /**
- * **A person's own device library, a shelf of copies**, decision 58. On the main entry as the namespace `library`.
+ * **A person's own device library, a shelf of copies.** On the main entry as the namespace `library`.
  *
  * **An entry is a whole device definition**: the catalogue device it is, its definition with where it came from, the
  * protocol definitions its codes are written in, its driving rules, a person's own timing, power, inputs, states and
@@ -9,7 +9,7 @@
  * whether its input is sent every time, and everything activities, sequences and favourites say of it.
  *
  * **Copies, never pointers.** Copying an entry onto a document puts the whole of it into the document's device, so the
- * document stays complete on its own, decision 41: nothing in a document is looked up in the library when it is built
+ * document stays complete on its own: nothing in a document is looked up in the library when it is built
  * or synced. The device notes the entry and the version it was copied from, `RecipeDevice.copiedFrom`, which no build
  * reads, and changing an entry changes no document. FreeHarmony's earlier library, where a document named a definition
  * by its id, is the model this replaces.
@@ -24,7 +24,7 @@
  * **Where each code came from is information and limits nothing.** It is stored where the code is: a definition's
  * source for every code of the definition, `RecipeDefinition.source`, and a source on each code a person's command
  * holds, `RecipeCommandCode`. Nothing here judges what may be done with a device because of where its codes came from,
- * and an origin never recorded stays unrecorded rather than guessed, decision 11.
+ * and an origin never recorded stays unrecorded rather than guessed.
  *
  * **Recognising equal content is an offer, never a block.** A device whose content equals an entry's is that entry's
  * content wherever the document came from, so an application can offer it as already on the shelf; nothing refuses to
@@ -34,10 +34,21 @@
  * back; none reads or writes a file. Loads anywhere, like the rest of the main entry.
  *
  * @privateRemarks
- * R96; decision 58.
+ * R96; decision 58, which this module follows; decision 41, a document complete on its own; decision 11, provenance
+ * never added in hindsight.
  */
 import { catalogueProtocol } from '../compose/cataloguecodes.ts';
-import type { ArchiveProtocol } from '../catalogue/archive.ts';
+import { ArchiveError, type ArchiveProtocol } from '../catalogue/archive.ts';
+import { DEVICE_TYPE_NAMES } from '../catalogue/catalogue.ts';
+import {
+  fetchDevice,
+  LEAST_MATCH,
+  matchOf,
+  type CarriedDevice,
+  type DeviceQuery,
+  type DeviceSource,
+  type FoundDevice,
+} from '../catalogue/search.ts';
 import { canonicalJson } from '../container/ourrecord.ts';
 import { sha256Hex } from '../support/bytes.ts';
 import {
@@ -377,6 +388,288 @@ export interface PutOptions {
   readonly name?: string;
   readonly manufacturer?: string;
   readonly model?: string;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Where each code came from
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * The origins that are Logitech's own statement of a code: their device archive, their service, and a configuration
+ * their software compiled. A code of one of these is stated and not verified on a unit, which is what
+ * `CodeOrigin.stated` says; a code learned from hardware or typed by hand is neither.
+ *
+ * @privateRemarks
+ * Decision 15.
+ */
+const STATED_ORIGINS: readonly string[] = ['archive', 'logitech', CODE_FROM_A_CONFIGURATION];
+
+/**
+ * Where one command's code came from: the command, its origin as the entry states it, absent where it was never
+ * recorded, and whether that origin is Logitech's own statement, so the code is stated and unverified. Information
+ * that limits nothing.
+ */
+export interface CodeOrigin {
+  readonly command: string;
+  readonly origin?: string;
+  readonly stated: boolean;
+}
+
+/**
+ * **Where each code of an entry came from**, by command in the order of their names: every command of its definition
+ * with the definition's source, and over them each command a person gave a code of its own with that code's source. A
+ * command taken away has no code and is not listed.
+ */
+export function codeOrigins(entry: Entry): CodeOrigin[] {
+
+  return [...commandViews(entry.device).entries()]
+    .filter((one) => !one[1].removed && one[1].code !== undefined)
+    .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0))
+    .map(([command, view]) => ({
+      command,
+      ...(view.origin === undefined ? {} : { origin: view.origin }),
+      stated: view.origin !== undefined && STATED_ORIGINS.includes(view.origin),
+    }));
+
+}
+
+// ---------------------------------------------------------------------------------------------------
+// From a catalogue
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * **One of a catalogue's devices as an entry**, as a source fetched it, `CarriedDevice`, the archive's record converted
+ * as a document's device carries it: its record and its codeset's commands, the source it came from and the release it
+ * was fetched at where the source states one, so the entry says which catalogue device of which release it is, and the
+ * protocol definitions its codes are written in. Every code's origin is that source, `codeOrigins`, which for the
+ * archive and Logitech's service is stated and unverified. The name is `options.name`, or the record's model; the
+ * manufacturer and model are the record's. Refused, as a `RecipeError`, for what is no device with a definition.
+ */
+export function fromCatalogue(carried: CarriedDevice, options: { readonly name?: string } = {}): Entry {
+
+  const record = carried?.definition?.record;
+
+  if (typeof carried?.entry !== 'string' || carried.entry === '' || typeof carried.source !== 'string' || carried.source === ''
+    || typeof record !== 'object' || record === null || !Array.isArray(carried.protocols)) {
+    throw new RecipeError('what was given is not a device a catalogue fetched: a source, an entry, a definition and its protocols');
+  }
+
+  const content: EntryDevice = {
+    device: carried.entry,
+    definition: definitionFrom(carried),
+  };
+  const protocols = protocolsOf(content, carried.protocols);
+  const stated = (key: 'manufacturer' | 'model'): string => (typeof record[key] === 'string' ? record[key] : '');
+
+  const entry: Entry = {
+    id: newEntryId(),
+    name: named(options.name ?? (stated('model') === '' ? carried.entry : stated('model'))),
+    manufacturer: stated('manufacturer'),
+    model: stated('model'),
+    version: fingerprint(content, protocols),
+    device: content,
+    protocols,
+  };
+
+  validEntry(entry);
+
+  return plain(entry);
+
+}
+
+/** The definition an entry keeps of a device a catalogue fetched: its record, commands, source and release. */
+function definitionFrom(carried: CarriedDevice): RecipeDefinition {
+  return {
+    record: carried.definition.record,
+    commands: carried.definition.commands,
+    source: carried.source,
+    ...(carried.release === undefined ? {} : { release: carried.release }),
+  };
+}
+
+/**
+ * **What the source an entry came from holds now**, `AtSource`: `not-from-a-catalogue` for an entry whose definition
+ * names no source or one kept on a configuration's own codes; otherwise the catalogue device the entry is, fetched again
+ * from the source among `sources` its definition names, and `same` where its record and commands are the entry's,
+ * whatever release it was fetched at, or `different`, with what taking it would change, `Difference`, and the device
+ * fetched, for `takeFromSource`. Refused as `fetchDevice` refuses, for a source not among those given, and by the
+ * source's own refusal where it does not answer.
+ */
+export async function atSource(entry: Entry, sources: readonly DeviceSource[]): Promise<AtSource> {
+
+  validEntry(entry);
+
+  const definition = entry.device.definition;
+
+  if (definition.source === undefined || isKept(entry.device)) return { outcome: 'not-from-a-catalogue', differences: [] };
+
+  const found: FoundDevice = {
+    source: definition.source,
+    entry: entry.device.device,
+    manufacturer: entry.manufacturer,
+    model: entry.model,
+    match: 1,
+  };
+  const carried = await fetchDevice(sources, found);
+  const taken = takeFromSource(entry, carried);
+  const differences = differencesBetween(sideOfEntry(entry), sideOfEntry(taken));
+  const same = canonicalJson([carried.definition.record, carried.definition.commands])
+    === canonicalJson([definition.record, definition.commands]);
+
+  return {
+    outcome: same ? 'same' : 'different',
+    differences,
+    carried,
+    ...(carried.release === undefined ? {} : { release: carried.release }),
+  };
+
+}
+
+/**
+ * What the source an entry came from holds now: the outcome, what taking it would change, the device fetched, and the
+ * release it was fetched at where the source states one.
+ */
+export interface AtSource {
+  readonly outcome:
+    | 'same'
+    | 'different'
+    | 'not-from-a-catalogue';
+  readonly differences: readonly Difference[];
+  readonly carried?: CarriedDevice;
+  readonly release?: string;
+}
+
+/**
+ * **A new version of an entry from the catalogue device it is, as fetched again**: the definition, its source and its
+ * release replaced by what was fetched, the protocol definitions following its codes, and everything a person stated
+ * over the definition kept, so each code a person's command holds, learned, typed or of any other origin, stays on top
+ * of the catalogue's. The entry's id, name, manufacturer, model and what it was made from stay. Refused, as a
+ * `RecipeError`, for an entry that does not check and for a device of another catalogue device, which is another
+ * device and replaces this one in a document through `replace`.
+ */
+export function takeFromSource(entry: Entry, carried: CarriedDevice): Entry {
+
+  validEntry(entry);
+
+  if (carried?.entry !== entry.device.device) {
+    throw new RecipeError(`${entry.name} is ${entry.device.device} in the catalogue, and what was fetched is ${String(carried?.entry)}: another catalogue device is another entry`);
+  }
+
+  const content: EntryDevice = { ...entry.device, definition: definitionFrom(carried) };
+  const protocols = protocolsOf(content, [...carried.protocols, ...entry.protocols]
+    .filter((one, at, all) => all.findIndex((other) => other['name'] === one['name']) === at));
+
+  return plain({
+    ...entry,
+    version: fingerprint(content, protocols),
+    device: content,
+    protocols,
+  });
+
+}
+
+// ---------------------------------------------------------------------------------------------------
+// The shelf as a source of a search
+// ---------------------------------------------------------------------------------------------------
+
+/** The name results of the shelf carry as their origin, `FoundDevice.source`. */
+export const SOURCE_NAME = 'library';
+
+/**
+ * **The shelf as a source `findDevices` asks beside the catalogue's**, over the entries an application hands in; it
+ * reads no file. `find` fits what was typed against each entry's manufacturer, and its model and the name the person
+ * gave it, with the same forgiveness of typing errors as the catalogue's, `matchOf`, and the kind of device its record
+ * states; **it needs no manufacturer**, so a search naming only a model or a name finds the person's own devices while
+ * the archive, which is laid out by manufacturer, says it cannot. Each result names the shelf as its source and the
+ * entry by its id, with the entry's name. `fetch` gives the entry's definition as a catalogue device, for a caller that
+ * adds it as one; `copyOnto` is the route that carries the whole entry and its note, and the one to take.
+ */
+export function shelfSource(entries: readonly Entry[]): DeviceSource {
+
+  const held = entries.map((entry) => plain(entry));
+
+  return {
+    name: SOURCE_NAME,
+
+    async find(query: DeviceQuery): Promise<FoundDevice[]> {
+
+      const found = held
+        .map((entry) => ({ entry, match: fitOf(query, entry) }))
+        .filter((one) => one.match >= LEAST_MATCH)
+        .filter((one) => query.type === undefined || typeOf(one.entry) === query.type)
+        .sort((a, b) => b.match - a.match || a.entry.name.localeCompare(b.entry.name) || a.entry.id.localeCompare(b.entry.id))
+        .map((one): FoundDevice => {
+          const type = typeOf(one.entry);
+          return {
+            source: SOURCE_NAME,
+            entry: one.entry.id,
+            manufacturer: one.entry.manufacturer,
+            model: one.entry.model,
+            ...(type === undefined ? {} : { type }),
+            match: one.match,
+            name: one.entry.name,
+          };
+        });
+
+      return query.limit === undefined ? found : found.slice(0, query.limit);
+
+    },
+
+    async fetch(found: FoundDevice, options?: { readonly version?: string }): Promise<CarriedDevice> {
+
+      const entry = held.find((one) => one.id === found.entry);
+
+      if (entry === undefined) throw new ArchiveError(`the shelf holds no entry ${found.entry}`);
+      if (options?.version !== undefined) throw new ArchiveError(`the shelf offers no versions of ${entry.name}, and version ${options.version} was asked for`);
+
+      const definition = entry.device.definition;
+
+      // A definition whose source was never recorded is not handed on under another: copying the entry keeps it as it is.
+      if (definition.source === undefined) {
+        throw new ArchiveError(`${entry.name}'s definition says nowhere where it came from, so it is copied whole with library.copyOnto rather than fetched`);
+      }
+
+      return {
+        source: definition.source,
+        entry: entry.device.device,
+        definition: { record: definition.record, commands: definition.commands },
+        protocols: entry.protocols,
+        ...(definition.release === undefined ? {} : { release: definition.release }),
+      };
+
+    },
+  };
+
+}
+
+/**
+ * How well an entry fits what was typed, from 0 to 1: the manufacturer's fit and the better of the model's and the
+ * name's, multiplied where both were typed, as the catalogue multiplies two doubts. Nothing typed fits nothing.
+ */
+function fitOf(query: DeviceQuery, entry: Entry): number {
+
+  const typed = (text: string | undefined): string | undefined => (text === undefined || text.trim() === '' ? undefined : text);
+  const manufacturer = typed(query.manufacturer);
+  const model = typed(query.model);
+
+  if (manufacturer === undefined && model === undefined) return 0;
+
+  const maker = manufacturer === undefined ? 1 : matchOf(manufacturer, entry.manufacturer);
+  const named = model === undefined ? 1 : Math.max(matchOf(model, entry.model), matchOf(model, entry.name));
+
+  if (maker < LEAST_MATCH || named < LEAST_MATCH) return 0;
+
+  return maker * named;
+
+}
+
+/** The kind of device an entry's record states, by the catalogue's own name for it, or undefined where it states none. */
+function typeOf(entry: Entry): string | undefined {
+
+  const type = entry.device.definition.record['deviceType'];
+
+  return typeof type === 'number' ? DEVICE_TYPE_NAMES.get(type) : undefined;
+
 }
 
 // ---------------------------------------------------------------------------------------------------

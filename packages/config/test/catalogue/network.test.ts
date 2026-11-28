@@ -11,8 +11,9 @@
  *
  * **What is claimed.**
  *
- * * A search and a fetch answer exactly as the archive on disk answers them over the same files. **The control** is
- *   the disk's source, built apart, and a query it answers with nothing.
+ * * A search and a fetch answer exactly as the archive on disk answers them over the same files, the fetch naming the
+ *   release it read besides, which a folder does not state. **The control** is the disk's source, built apart, and a
+ *   query it answers with nothing.
  * * What a search asks for: the manifest, the top index, the model indexes of the manufacturers that fit and the
  *   records of the results, and no codeset; a fetch asks for the device's record, its codeset, the index of
  *   definitions and the definitions its codes name, two of 684.
@@ -123,7 +124,10 @@ test('what it fetches is what the archive on disk fetches: the record, the codes
     const { found } = await findDevices(network, { ...TELEVISION, limit: 1 });
     asked.length = 0;
     const fetched = await fetchDevice(network, found[0]!);
-    assert.deepEqual(fetched, await fetchDevice(disk, found[0]!));
+    // The same device, and the network's names the release it read, which a folder does not state, decision 58.
+    const { release, ...device } = fetched;
+    assert.equal(release, ARCHIVE_RELEASE);
+    assert.deepEqual(device, await fetchDevice(disk, found[0]!));
     assert.deepEqual([fetched.definition.commands.length, fetched.protocols.map((one) => one['name'])], [73, ['Sony 12 Bit', 'Sony 15 Bit']]);
     // The record came with the search; the fetch adds the codeset, the index of definitions and two definitions.
     assert.deepEqual(asked.map((path) => path.split('/')[0]), ['codesets', 'protocols', 'protocols', 'protocols']);

@@ -13,6 +13,32 @@ reads or writes one. [The guide](../guide.md#the-persons-own-device-library) say
 
 ## Between an entry and a document
 
+### `library.CodeOrigin`
+
+```ts
+interface CodeOrigin {
+  readonly command: string;
+  readonly origin?: string;
+  readonly stated: boolean;
+}
+```
+
+Where one command's code came from: the command, its origin as the entry states it, absent where it was never
+recorded, and whether that origin is Logitech's own statement, so the code is stated and unverified. Information
+that limits nothing.
+
+### `library.codeOrigins`
+
+```ts
+function codeOrigins(entry: Entry): CodeOrigin[]
+```
+
+**Where each code of an entry came from**, by command in the order of their names: every command of its definition
+with the definition's source, and over them each command a person gave a code of its own with that code's source. A
+command taken away has no code and is not listed.
+
+Uses [`library.Entry`](#libraryentry), [`library.CodeOrigin`](#librarycodeorigin).
+
 ### `library.Copied`
 
 ```ts
@@ -265,6 +291,72 @@ somebody else's document is recognised. Empty for a device carrying no definitio
 
 Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](config-recipe.md#recipedeviceid), [`library.Entry`](#libraryentry).
 
+## From a catalogue
+
+### `library.AtSource` (type)
+
+```ts
+interface AtSource {
+  readonly outcome:
+    | 'same'
+    | 'different'
+    | 'not-from-a-catalogue';
+  readonly differences: readonly Difference[];
+  readonly carried?: CarriedDevice;
+  readonly release?: string;
+}
+```
+
+What the source an entry came from holds now: the outcome, what taking it would change, the device fetched, and the
+release it was fetched at where the source states one.
+
+Uses [`library.Difference`](#librarydifference), [`CarriedDevice`](config.md#carrieddevice).
+
+### `library.atSource`
+
+```ts
+async function atSource(entry: Entry, sources: readonly DeviceSource[]): Promise<AtSource>
+```
+
+**What the source an entry came from holds now**, [`AtSource`](#libraryatsource-type): `not-from-a-catalogue` for an entry whose definition
+names no source or one kept on a configuration's own codes; otherwise the catalogue device the entry is, fetched again
+from the source among `sources` its definition names, and `same` where its record and commands are the entry's,
+whatever release it was fetched at, or `different`, with what taking it would change, [`Difference`](#librarydifference), and the device
+fetched, for [`takeFromSource`](#librarytakefromsource). Refused as [`fetchDevice`](config.md#fetchdevice) refuses, for a source not among those given, and by the
+source's own refusal where it does not answer.
+
+Uses [`library.Entry`](#libraryentry), [`DeviceSource`](config.md#devicesource), [`library.AtSource`](#libraryatsource-type).
+
+### `library.fromCatalogue`
+
+```ts
+function fromCatalogue(carried: CarriedDevice, options: { readonly name?: string } = {}): Entry
+```
+
+**One of a catalogue's devices as an entry**, as a source fetched it, [`CarriedDevice`](config.md#carrieddevice), the archive's record converted
+as a document's device carries it: its record and its codeset's commands, the source it came from and the release it
+was fetched at where the source states one, so the entry says which catalogue device of which release it is, and the
+protocol definitions its codes are written in. Every code's origin is that source, [`codeOrigins`](#librarycodeorigins), which for the
+archive and Logitech's service is stated and unverified. The name is `options.name`, or the record's model; the
+manufacturer and model are the record's. Refused, as a [`RecipeError`](config.md#recipeerror), for what is no device with a definition.
+
+Uses [`CarriedDevice`](config.md#carrieddevice), [`library.Entry`](#libraryentry).
+
+### `library.takeFromSource`
+
+```ts
+function takeFromSource(entry: Entry, carried: CarriedDevice): Entry
+```
+
+**A new version of an entry from the catalogue device it is, as fetched again**: the definition, its source and its
+release replaced by what was fetched, the protocol definitions following its codes, and everything a person stated
+over the definition kept, so each code a person's command holds, learned, typed or of any other origin, stays on top
+of the catalogue's. The entry's id, name, manufacturer, model and what it was made from stay. Refused, as a
+[`RecipeError`](config.md#recipeerror), for an entry that does not check and for a device of another catalogue device, which is another
+device and replaces this one in a document through [`replace`](#libraryreplace).
+
+Uses [`library.Entry`](#libraryentry), [`CarriedDevice`](config.md#carrieddevice).
+
 ## Replacing a device by an entry
 
 ### `library.replace`
@@ -411,6 +503,32 @@ function open(json: unknown): Entry
 [`RecipeError`](config.md#recipeerror) naming the first problem where it has one; a copy, sharing nothing with the value given.
 
 Uses [`library.Entry`](#libraryentry).
+
+## The shelf as a source of a search
+
+### `library.shelfSource`
+
+```ts
+function shelfSource(entries: readonly Entry[]): DeviceSource
+```
+
+**The shelf as a source [`findDevices`](config.md#finddevices) asks beside the catalogue's**, over the entries an application hands in; it
+reads no file. `find` fits what was typed against each entry's manufacturer, and its model and the name the person
+gave it, with the same forgiveness of typing errors as the catalogue's, `matchOf`, and the kind of device its record
+states; **it needs no manufacturer**, so a search naming only a model or a name finds the person's own devices while
+the archive, which is laid out by manufacturer, says it cannot. Each result names the shelf as its source and the
+entry by its id, with the entry's name. `fetch` gives the entry's definition as a catalogue device, for a caller that
+adds it as one; [`copyOnto`](#librarycopyonto) is the route that carries the whole entry and its note, and the one to take.
+
+Uses [`library.Entry`](#libraryentry), [`DeviceSource`](config.md#devicesource).
+
+### `library.SOURCE_NAME`
+
+```ts
+const SOURCE_NAME = 'library'
+```
+
+The name results of the shelf carry as their origin, [`FoundDevice.source`](config.md#founddevice).
 
 ## Variants of an entry
 

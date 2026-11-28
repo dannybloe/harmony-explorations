@@ -2292,8 +2292,9 @@ function carriedDefinition(carried: CarriedDevice, name: string, place: Place): 
 }
 
 /**
- * The definition a document keeps of a device given, `RecipeDefinition`: its record and commands as fetched, and the
- * source the device came from, `CarriedDevice.source`, which `addDevice` and `refreshDevice` both write. Built member by
+ * The definition a document keeps of a device given, `RecipeDefinition`: its record and commands as fetched, the
+ * source the device came from, `CarriedDevice.source`, and the release it was fetched at where the source states one,
+ * which `addDevice` and `refreshDevice` both write. Built member by
  * member, so a source stated inside what was given is not the one kept: the search's word for where it fetched is.
  */
 function keptDefinition(carried: CarriedDevice): RecipeDefinition {
@@ -2301,6 +2302,7 @@ function keptDefinition(carried: CarriedDevice): RecipeDefinition {
     record: carried.definition.record,
     commands: carried.definition.commands,
     source: carried.source,
+    ...(carried.release === undefined ? {} : { release: carried.release }),
   };
 }
 

@@ -146,7 +146,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R9 Find a device in the catalogue by manufacturer, model number and type, with help for typing errors.
 
-* **Every remote**, open, waiting on the FHSDK: The catalogue lists manufacturers and each one's models; findDevices searches the sources it is handed and forgives a typing error, but the archive, read from a folder or over the network, is the only source there is, and it wants a manufacturer named.
+* **Every remote**, open, waiting on the FHSDK: The catalogue lists manufacturers and each one's models; findDevices searches the sources it is handed and forgives a typing error, but the archive, read from a folder or over the network, is the only catalogue there is, and it wants a manufacturer named; only a person's own library answers a search naming none.
 
 ### R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several.
 
@@ -1320,11 +1320,11 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R82 Find a device across every source at once, the archive and Logitech's service, each result saying where it came from.
 
-* **Every remote**, open, waiting on the FHSDK: The catalogue is asked from the archive, read from a folder or over the network; each result says where it came from, but no source for Logitech's service or a library exists beside it.
+* **Every remote**, open, waiting on the FHSDK: The archive, read from a folder or over the network, and a person's own library are asked at once, each result saying where it came from, but no source for Logitech's service exists beside them.
 
 ### R96 Keep a library of the person's own devices as whole copies: put any device of any document on it, copy an entry onto a document, see which documents hold a device copied from an earlier version of an entry, and replace a device by any entry, each code saying where it came from.
 
-* **Every remote**, open, waiting on the FHSDK: An entry's shape, its check and its version, copying an entry onto a document, putting a document's device on the shelf, comparing the two, which documents are behind, which devices are not on the shelf, duplicating, renaming and replacing a device by any entry are built; an entry made from the catalogue and refreshed from it, and the shelf as a source of a search, are not.
+* **Every remote**, proven by `packages/config/test/recipe/library.test.ts`, "a device put on the shelf, copied onto a document and put on again is the same entry, equal to its copy"; `packages/config/test/recipe/library.test.ts`, "a device replaced by another entry keeps its place, and what the entry cannot serve is said first and kept"; `packages/config/test/recipe/library.test.ts`, "a foreign device that notes nothing is found on the shelf by its content, and one that differs has its nearest entry"; `packages/config/test/recipe/library.test.ts`, "an entry mixing the archive's codes, a learned code and a typed one keeps each code's origin through a document"; `packages/config/test/recipe/library.test.ts`, "which are behind: the document holding the earlier version is listed, the newer one and a deleted entry are not".
 
 ## An existing setup
 

@@ -278,6 +278,7 @@ export function networkArchiveSource(options: NetworkArchiveOptions): NetworkArc
 
       const one = carriedOf(found.entry, record, commands, protocols);
 
+      // The release read is part of what was fetched, so a definition kept says which state of the archive it is.
       return {
         source: ARCHIVE_SOURCE_NAME,
         entry: found.entry,
@@ -285,6 +286,7 @@ export function networkArchiveSource(options: NetworkArchiveOptions): NetworkArc
         protocols: [...one.protocols.keys()]
           .sort()
           .map((name) => one.protocols.get(name) as Readonly<Record<string, unknown>>),
+        release: await releaseRead(),
       };
 
     },

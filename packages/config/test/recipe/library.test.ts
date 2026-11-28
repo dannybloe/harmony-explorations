@@ -43,12 +43,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 import { slow } from '@freeharmony-sdk/lab';
+import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import {
   buildFromRecipe,
+  fetchDevice,
+  findDevices,
   library,
   recipe,
   RecipeError,
+  type CarriedDevice,
+  type DeviceSource,
   type Recipe,
 } from '../../src/node.ts';
 
@@ -79,6 +84,8 @@ function lgOnShelf(): { readonly entry: library.Entry; readonly document: Recipe
 // ---------------------------------------------------------------------------------------------------
 
 test('a device put on the shelf, copied onto a document and put on again is the same entry, equal to its copy', () => {
+
+  proves(96, 'every');
 
   const { entry, document: noted } = lgOnShelf();
 
@@ -173,6 +180,8 @@ test('a device compares equal, behind, changed here, changed on both sides and d
 
 test('which are behind: the document holding the earlier version is listed, the newer one and a deleted entry are not', () => {
 
+  proves(96, 'every');
+
   const { entry } = lgOnShelf();
   const older = library.copyOnto(recipe.create(ONE), entry);
   const changed = recipe.setDeviceCommand(older.document, older.device, 'Ambilight', { code: LEARNED }).document;
@@ -197,6 +206,8 @@ test('which are behind: the document holding the earlier version is listed, the 
 // ---------------------------------------------------------------------------------------------------
 
 test('a foreign device that notes nothing is found on the shelf by its content, and one that differs has its nearest entry', () => {
+
+  proves(96, 'every');
 
   const { entry } = lgOnShelf();
   const shelf = [entry];
@@ -236,6 +247,8 @@ test('a foreign device that notes nothing is found on the shelf by its content, 
 // ---------------------------------------------------------------------------------------------------
 
 test('an entry mixing the archive\'s codes, a learned code and a typed one keeps each code\'s origin through a document', () => {
+
+  proves(96, 'every');
 
   const document = oneTest();
   const lg = idOf(document, 'LG TV');
@@ -455,6 +468,8 @@ test('a rename keeps the version, so no document is behind it, and a name with n
 
 test('a device replaced by another entry keeps its place, and what the entry cannot serve is said first and kept', () => {
 
+  proves(96, 'every');
+
   // The reference with the LG TV's own Info key on its Netflix and Watch TV putting it on its Smart TV input, two
   // things the Panasonic plasma has not.
   let document = oneTest();
@@ -519,5 +534,187 @@ test('a device replaced by another entry keeps its place, and what the entry can
   );
   // What it cannot serve stays, for the check to list until the person chooses again.
   assert.deepEqual(recipe.check(replaced).filter((one) => one.severity === 'error'), expected);
+
+});
+
+// ---------------------------------------------------------------------------------------------------
+// From a catalogue
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * A device as a catalogue source fetches it, out of one the reference carries: the archive's record and codeset as
+ * the reference keeps them, under the archive's name and a release.
+ */
+function fetchedFrom(document: Recipe, name: string, release: string): CarriedDevice {
+
+  const device = document.devices.find((one) => one.name === name)!;
+  const protocols = library.putOnShelf(document, device.id!).entry.protocols;
+
+  return {
+    source: 'archive',
+    entry: device.device,
+    definition: { record: device.definition!.record, commands: device.definition!.commands },
+    protocols,
+    release,
+  };
+
+}
+
+test('a catalogue device becomes an entry noting its device and release, every code stated by the archive and unverified', () => {
+
+  const carried = fetchedFrom(oneTest(), 'Denon', '20261110');
+  const entry = library.fromCatalogue(carried);
+
+  assert.deepEqual(library.check(entry), []);
+  assert.deepEqual([entry.name, entry.manufacturer, entry.model], ['AVR-X4800H', 'Denon', 'AVR-X4800H']);
+  assert.equal(entry.device.device, 'Denon/AVR-X4800H');
+  assert.deepEqual([entry.device.definition.source, entry.device.definition.release], ['archive', '20261110']);
+  assert.deepEqual(entry.protocols.map((one) => one['name']), ['Sharp 15 Bit 2', 'Sharp 48 Bit 2']);
+
+  const origins = library.codeOrigins(entry);
+
+  assert.equal(origins.length, 118);
+  assert.ok(origins.every((one) => one.origin === 'archive' && one.stated));
+
+  // Copied onto a document, it is the same device a document gets from addDevice, with its release kept.
+  const copied = library.copyOnto(recipe.create(ONE), entry, { name: 'Receiver' });
+  const added = recipe.addDevice(recipe.create(ONE), { name: 'Receiver', device: carried }).document;
+
+  assert.deepEqual(deviceOf(copied.document, copied.device).definition, added.devices[0]!.definition);
+  assert.equal(library.compare(added, added.devices[0]!.id!, entry).outcome, 'equal');
+
+  // A learned code over it is no statement of Logitech's.
+  const taught = recipe.setDeviceCommand(copied.document, copied.device, 'Ambilight', { code: LEARNED }).document;
+  const mixed = library.putOnShelf(taught, copied.device, { entry }).entry;
+
+  assert.deepEqual(library.codeOrigins(mixed).find((one) => one.command === 'Ambilight'), { command: 'Ambilight', origin: 'learned', stated: false });
+  assert.throws(() => library.fromCatalogue({ ...carried, source: '' }), RecipeError);
+
+});
+
+test('an entry asks its source whether it holds a different device now, and taking it keeps a learned code on top', async () => {
+
+  const reference = oneTest();
+  const first = fetchedFrom(reference, 'LG TV', '20261110');
+  const entry = library.fromCatalogue(first, { name: 'LG TV' });
+
+  // Taught a code for its Mute, over the archive's, and one for a command the archive has not.
+  const copied = library.copyOnto(recipe.create(ONE), entry);
+  let taught = recipe.setDeviceCommand(copied.document, copied.device, 'Ambilight', { code: LEARNED }).document;
+
+  taught = recipe.setDeviceCommand(taught, copied.device, 'Mute', { code: LEARNED }).document;
+
+  const put = library.putOnShelf(taught, copied.device, { entry });
+  const mine = put.entry;
+
+  // The archive's later release: one code changed and one command added.
+  const keycodeOf = (name: string): string => first.definition.commands.find((one) => one.name === name)!.keycode;
+  const commands = [
+    ...first.definition.commands.map((one) => (one.name === 'Info' ? { name: 'Info', keycode: keycodeOf('Exit') } : one)),
+    { name: 'Ambilight', keycode: keycodeOf('Home') },
+  ];
+  const later: CarriedDevice = {
+    ...first,
+    definition: { ...first.definition, commands },
+    release: '20261201',
+  };
+  const archive = (served: CarriedDevice): DeviceSource => ({
+    name: 'archive',
+    find: async () => [],
+    fetch: async (found) => {
+      assert.equal(found.entry, 'LG/OLED65G26LA');
+      return served;
+    },
+  });
+
+  // The same release asked again: the same device.
+  assert.deepEqual((await library.atSource(mine, [archive(first)])).outcome, 'same');
+
+  // Another release with another device: what taking it changes, named by command.
+  const asked = await library.atSource(mine, [archive(later)]);
+
+  assert.equal(asked.outcome, 'different');
+  assert.equal(asked.release, '20261201');
+  assert.deepEqual(asked.differences, [{ part: 'release' }, { part: 'command', command: 'Info', change: 'code' }]);
+
+  const taken = library.takeFromSource(mine, asked.carried!);
+
+  assert.equal(taken.id, entry.id);
+  assert.notEqual(taken.version, mine.version);
+  assert.deepEqual(library.check(taken), []);
+  assert.equal(taken.device.definition.release, '20261201');
+  // The learned codes stay on top: Mute's over the archive's, and Ambilight's over the one the archive now has.
+  assert.deepEqual(taken.device.commands, mine.device.commands);
+  assert.deepEqual(
+    library.codeOrigins(taken).filter((one) => one.origin === 'learned').map((one) => one.command),
+    ['Ambilight', 'Mute'],
+  );
+
+  // The document the taught device was put on the shelf from holds a copy of the earlier version, and is behind.
+  assert.equal(library.compare(put.document, copied.device, taken).outcome, 'behind');
+
+  // An entry kept on a configuration's own codes has no catalogue to ask, and another catalogue device is refused.
+  const keptDocument = recipe.open({
+    version: 2,
+    model: ONE,
+    devices: [{ name: 'Amplifier', ...mine.device, definition: { ...mine.device.definition, source: 'configuration' } }],
+    activities: [],
+    protocols: mine.protocols,
+  });
+  const keptEntry = library.putOnShelf(keptDocument, keptDocument.devices[0]!.id!).entry;
+
+  assert.deepEqual(await library.atSource(keptEntry, []), { outcome: 'not-from-a-catalogue', differences: [] });
+  assert.throws(() => library.takeFromSource(mine, { ...later, entry: 'LG/Other' }), RecipeError);
+
+});
+
+// ---------------------------------------------------------------------------------------------------
+// The shelf as a source of a search
+// ---------------------------------------------------------------------------------------------------
+
+test('a search finds a shelf entry beside an archive one, and the shelf answers a query naming no manufacturer', async () => {
+
+  const reference = oneTest();
+  const lg = library.putOnShelf(reference, idOf(reference, 'LG TV'), { name: 'Living room TV' }).entry;
+  const variant = library.duplicate(lg, 'Bedroom TV');
+  const plasma = library.putOnShelf(reference, idOf(reference, 'Plasma')).entry;
+  const shelf = library.shelfSource([lg, variant, plasma]);
+
+  // A stand in for the archive, laid out by manufacturer as the real one is: it refuses a query naming none.
+  const archive: DeviceSource = {
+    name: 'archive',
+    find: async (query) => {
+      if (query.manufacturer === undefined) throw new Error('the archive is searched by manufacturer first, and the query names none');
+      return [{ source: 'archive', entry: 'LG/OLED65G26LA', manufacturer: 'LG', model: 'OLED65G26LA', type: 'Television', match: 1 }];
+    },
+    fetch: async () => { throw new Error('not fetched here'); },
+  };
+
+  const both = await findDevices([archive, shelf], { manufacturer: 'LG', model: 'OLED65G26LA' });
+
+  assert.deepEqual(both.failed, []);
+  // Equal fits are ordered by manufacturer, model, source and entry, so the shelf's two by their random ids.
+  assert.deepEqual(both.found[0], { source: 'archive', entry: 'LG/OLED65G26LA', manufacturer: 'LG', model: 'OLED65G26LA', type: 'Television', match: 1 });
+  assert.deepEqual(both.found.slice(1).map((one) => [one.source, one.entry, one.name]).sort((a, b) => String(a[2]).localeCompare(String(b[2]))), [
+    ['library', variant.id, 'Bedroom TV'],
+    ['library', lg.id, 'Living room TV'],
+  ]);
+  assert.ok(both.found.every((one) => one.type === 'Television' && one.match === 1));
+
+  // A typing error and the person's own name both find it; no manufacturer named, the archive says so and the shelf answers.
+  const typed = await findDevices([archive, shelf], { model: 'Bedrom TV' });
+
+  assert.deepEqual(typed.failed, [{ source: 'archive', message: 'the archive is searched by manufacturer first, and the query names none' }]);
+  assert.equal(typed.found[0]!.entry, variant.id);
+  assert.deepEqual((await shelf.find({ manufacturer: 'Panasonic' })).map((one) => one.entry), [plasma.id]);
+  assert.deepEqual(await shelf.find({}), []);
+  assert.deepEqual(await shelf.find({ manufacturer: 'LG', type: 'StereoReceiver' }), []);
+
+  // Fetched, it is the entry's definition as a catalogue device; an entry whose source was never recorded is copied whole.
+  await assert.rejects(() => fetchDevice([shelf], both.found.find((one) => one.entry === lg.id)!), /says nowhere where it came from, so it is copied whole with library.copyOnto/);
+  const sourced = library.fromCatalogue(fetchedFrom(reference, 'Plasma', '20261110'));
+  const fetched = await fetchDevice([library.shelfSource([sourced])], { source: 'library', entry: sourced.id, manufacturer: '', model: '', match: 1 });
+
+  assert.deepEqual([fetched.source, fetched.entry, fetched.release], ['archive', 'Panasonic/TX-P42GT30E', '20261110']);
 
 });

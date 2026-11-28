@@ -1424,4 +1424,34 @@ export const PROOFS: readonly Proof[] = [
     title: "on the Harmony One and the Harmony Touch removing a device marks every activity that used it, with every press whose answer changed",
     bench: [],
   },
+  {
+    requirement: 96, models: "every",
+    test: "packages/config/test/recipe/library.test.ts",
+    title: "a device put on the shelf, copied onto a document and put on again is the same entry, equal to its copy",
+    bench: [],
+  },
+  {
+    requirement: 96, models: "every",
+    test: "packages/config/test/recipe/library.test.ts",
+    title: "a device replaced by another entry keeps its place, and what the entry cannot serve is said first and kept",
+    bench: [],
+  },
+  {
+    requirement: 96, models: "every",
+    test: "packages/config/test/recipe/library.test.ts",
+    title: "a foreign device that notes nothing is found on the shelf by its content, and one that differs has its nearest entry",
+    bench: [],
+  },
+  {
+    requirement: 96, models: "every",
+    test: "packages/config/test/recipe/library.test.ts",
+    title: "an entry mixing the archive's codes, a learned code and a typed one keeps each code's origin through a document",
+    bench: [],
+  },
+  {
+    requirement: 96, models: "every",
+    test: "packages/config/test/recipe/library.test.ts",
+    title: "which are behind: the document holding the earlier version is listed, the newer one and a deleted entry are not",
+    bench: [],
+  },
 ];

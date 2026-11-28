@@ -401,6 +401,14 @@ The TypeScript workspace, per `docs/plans/002-the-roadmap.md` step 4:
                                 document, its id, its checksum and each device's catalogue device
                                 and activity's type, and matches a record read against a document
                                 kept, decision 52; src/container/ourrecord.ts encodes and reads it.
+                                src/recipe/library.ts is a person's own device library, the
+                                namespace `library` on the main entry, decision 58: an entry is a
+                                whole device definition, copied onto a document and never pointed
+                                at, its version a fingerprint of its content; its check, the copy
+                                both ways, the comparison, which documents are behind, duplicating,
+                                renaming, replacing a document's device by any entry, a catalogue
+                                device as an entry and refreshed from its source, and the shelf as a
+                                source of the search.
                                 Our letters are drawn from the typeface in fonts/
                                 (Oxanium, with its OFL.txt) by src/drawing/typeface.ts on src/drawing/raster.ts, the
                                 one rasteriser for outlines, with opentype.js reading the font;
