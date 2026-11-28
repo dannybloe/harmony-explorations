@@ -1,0 +1,22 @@
+{
+  "name": "Harmony 650, subscreens",
+  "description": "On the bench Harmony 650 holding the test setup with subscreens: the Denon's own screen is Mute, Inputs and Sound; Inputs holds four inputs and Tuner, a subscreen inside it holding the tuner input; Sound holds three sound modes; Watch TV (TV kijken) has Extra with the Denon's movie mode. The labels in the steps are the ones the built file draws. Predicted: an entry that opens a subscreen sends nothing and shows the subscreen, titled with its own name, on its first page; the first entry of a subscreen's first page is the way back, labelled with the name of the screen above, and sends nothing; a command inside a subscreen sends its code once; the page keys below the screen page through a subscreen without leaving it (Inputs shows 1/2 and 2/2); going back shows the first page of the screen above; Exit on a subscreen of the Denon does what it does on the Denon's own screen. Heard, in order: the Denon's Cbl/Sat input, its tuner input, its stereo mode, then Watch TV's start, the Denon's movie mode, and All Off's codes. The monitor judges nothing; the screens are checked by eye and the run file read for the codes.",
+  "steps": [
+    { "instruction": "Off the cable, point at the Flirc" },
+    { "instruction": "All Off" },
+    { "instruction": "Devices → Denon" },
+    { "instruction": "Inputs" },
+    { "instruction": "Input Cbl/Sat" },
+    { "instruction": "Page right → Page left" },
+    { "instruction": "Page right → Tuner" },
+    { "instruction": "Input Tuner" },
+    { "instruction": "Inputs → Denon" },
+    { "instruction": "Sound → Mode Stereo" },
+    { "instruction": "Exit" },
+    { "instruction": "Watch TV, wait until the remote is done" },
+    { "instruction": "Page right until Extra shows → Extra" },
+    { "instruction": "Mode Movie" },
+    { "instruction": "TV kijken" },
+    { "instruction": "All Off" }
+  ]
+}

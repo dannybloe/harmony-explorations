@@ -1757,7 +1757,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 235 with `work/always-send-650/`, `work/always-send-touch/` and `work/held-input-300/`, three bench runs.
         # 236 with `work/tuned-650/`, a document with three commands tuned, prepared for a bench run.
         # 237 with `dumps/danny/harmony-880-asfound/`, the bench Harmony 880's configuration as it arrived.
-        self.assertEqual(len(named), 237, "lab paths the register names")
+        # 239 with `work/help-650/` and `work/subscreens-650/`, two bench runs on the Harmony 650.
+        self.assertEqual(len(named), 239, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1890,9 +1891,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # `work/watch-tv-no-channel/`, 196 with `work/takeover-300/`, 197 with `work/touch-read-back/`, 199 with
         # `work/takeover-650/` and `work/takeover-one/`, and 201 with `work/touch-backup-all/`.
         # 204 with `work/always-send-650/`, `work/always-send-touch/` and `work/held-input-300/`, three bench runs.
-        # 205 with `work/tuned-650/`. 206 with `dumps/danny/harmony-880-asfound/`.
-        self.assertEqual(len(rows), 206)
-        self.assertEqual(len(dict(rows)), 206, 'a duplicated path would make a query ambiguous')
+        # 205 with `work/tuned-650/`. 206 with `dumps/danny/harmony-880-asfound/`. 208 with `work/help-650/` and `work/subscreens-650/`.
+        self.assertEqual(len(rows), 208)
+        self.assertEqual(len(dict(rows)), 208, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):
