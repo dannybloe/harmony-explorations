@@ -205,21 +205,26 @@ test('the toolkit adds a subscreen opened last on its screen, renames it where i
 
 });
 
-test('a subscreen is not built on the Harmony One and the Harmony Touch, and a Harmony 300 has no screen to add one to', () => {
+test('a subscreen is built on the Harmony One and not on the Harmony Touch, and a Harmony 300 has no screen to add one to', () => {
 
   const organised = denonOrganised();
-  for (const model of [{ name: 'Harmony One', skin: 54 }, { name: 'Harmony Touch' }]) {
+  const waitsOn = (model: Record<string, unknown>): string[] => {
     const json = copy(organised);
     json.model = model;
     delete json.choices;
     delete json.settings;
-    const waits = unbuiltFields(readRecipe(json)).filter((one) => one.requirement === 36).map((one) => one.where);
-    assert.deepEqual(waits, [
-      'the device Denon\'s screen item 2, opening the subscreen Inputs',
-      'the device Denon\'s screen item 3, opening the subscreen Sound',
-      'the device Denon\'s subscreens',
-    ], model.name);
-  }
+    return unbuiltFields(readRecipe(json)).filter((one) => one.requirement === 36).map((one) => one.where);
+  };
+
+  // The Harmony Touch has no form for a subscreen, so each place that states one waits on R36.
+  assert.deepEqual(waitsOn({ name: 'Harmony Touch' }), [
+    'the device Denon\'s screen item 2, opening the subscreen Inputs',
+    'the device Denon\'s screen item 3, opening the subscreen Sound',
+    'the device Denon\'s subscreens',
+  ]);
+
+  // The Harmony One builds one as its favourites page is compiled, so the same document waits on nothing there.
+  assert.deepEqual(waitsOn({ name: 'Harmony One', skin: 54 }), []);
 
   // The Harmony 300 has no screen, so there is nothing to open a subscreen from.
   const h300 = recipe.create({ name: 'Harmony 300' });

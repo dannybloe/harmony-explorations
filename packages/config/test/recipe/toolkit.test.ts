@@ -44,13 +44,15 @@ const NOT_BUILT: Record<string, number> = {
  * the changes of a document's version 2 fields on both, `toolkitchanges.test.ts`, and the remote's own settings,
  * `settings` and `setSetting` judged by the model's family, `toolkitsettings.test.ts`, an activity's switch and its
  * attention mark, `markAttention` and `clearAttention` among them, `toolkitattention.test.ts`, and a device's favourite
- * channels, `favourites` and `setFavourites`, `toolkitfavourites.test.ts`.
+ * channels, `favourites` and `setFavourites`, `toolkitfavourites.test.ts`, and a screen's subscreens, `addSubscreen`,
+ * `setSubscreen`, `moveEntry` and `removeSubscreen`, `toolkitsubscreens.test.ts`.
  */
 const BUILT = [
-  'activities', 'addActivity', 'addDevice', 'addSequence', 'check', 'clearAttention', 'commands', 'create', 'devices', 'favourites',
-  'inputs', 'key',
-  'keyNames', 'keys', 'markAttention', 'move', 'open', 'refreshDevice', 'remove', 'screen', 'sequences', 'setActivity', 'setDevice',
-  'setDeviceCommand', 'setFavourites', 'setKey', 'setLanguage', 'setScreen', 'setSequence', 'setSetting', 'settings', 'unfilled', 'uses',
+  'activities', 'addActivity', 'addDevice', 'addSequence', 'addSubscreen', 'check', 'clearAttention', 'commands', 'create', 'devices',
+  'favourites', 'inputs', 'key',
+  'keyNames', 'keys', 'markAttention', 'move', 'moveEntry', 'open', 'refreshDevice', 'remove', 'removeSubscreen', 'screen', 'sequences',
+  'setActivity', 'setDevice', 'setDeviceCommand', 'setFavourites', 'setKey', 'setLanguage', 'setScreen', 'setSequence', 'setSetting',
+  'setSubscreen', 'settings', 'unfilled', 'uses',
 ];
 
 /** What a call threw, or undefined where it returned. A promise that rejects counts as a throw. */
