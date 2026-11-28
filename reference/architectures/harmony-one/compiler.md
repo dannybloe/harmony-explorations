@@ -508,6 +508,33 @@ a different mode, its start up screen, on 60 of 60[^s279]. `activityScreens` in
 On the composed path the activity composer ends by building every activity screen again through this template,
 `withOneActivityScreensRebuilt`[^s423].
 
+### A touch button that opens another screen: the favourites page
+
+**A touch button opens another screen plainly**: the list it runs is the click and an `0x7E` naming the screen's
+mode, and nothing in between. On the nineteen compiles 2780 lists bound to a touch code of a page are exactly
+those two instructions, and 46 pairs of screens each hold such a button entering the other[^r-touch-enters]. A
+device list's row enters a device mode the same way with a write after it[^s424]; the working screen's
+Favorites and Devices keys below the screen are touch rectangles of its hit page and run the click and an
+`0x7E`. The one construct in Logitech's compiles of a screen of an activity's own that opens a page of its own
+and is returned to is the favourites page[^r-favourites-page-one]:
+
+| what | as compiled |
+|---|---|
+| the opening key | "Favorites", the left key below the working screen, a rectangle of the working screen's hit page; the click and `0x7E` the favourites page's mode |
+| the page's mode | a mode of its own, of one page on the compile read; its own list swallows the page arrows and holds the three handlers, tag 6 starting a header timer of its own and lighting the two key lights the working screen lights, but not the page keys', tag 7 cancelling the timer and the matching off lists, tag `0x2D` the header list; no hard key is in it, so each falls through to the activity's map as on the working screen |
+| the way back | "Commands", on the left key below the screen at (12, 202), the click and `0x7E` the working screen's mode |
+| the right key | "Devices", the click and `0x7E` the activity's device list, as on the working screen |
+| what else the page holds | the favourites, as pads; the chrome titled with the activity's name |
+
+**Plain enters both ways, no push and pop**, which holds no state on the remote, and the One's stack is one place
+anyway, [entering a mode](../../config-format/modes-and-keys.md#entering-a-mode). So going back opens the
+working screen on its first page, whichever page of it the Favorites key was pressed on, and a screen opened from
+a screen that was itself opened so comes back the same way. A hard key on the page is looked up in the page's
+list, the mode's own and then base slot 9's maps, as on every screen[^s271], so it does what the activity binds
+it to. **No compile opens a page from a device's own page**: every pad of a device page clicks and calls its
+command[^s404], and the Harmony 600, 650 and 700's favourites page is the same construct behind a corner,
+[a page that opens another](../harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page).
+
 ### The power off help
 
 `helpscreens.ts`, through the same engine[^s415]. Help pressed while nothing is on; every screen's chrome is the
@@ -888,6 +915,8 @@ described there.
 [^s125]: Measured in configurations. [Section 125](../../../docs/findings.md#s125)
 [^s414]: Measured in configurations. [Section 414](../../../docs/findings.md#s414)
 [^s419]: Measured in configurations. [Section 419](../../../docs/findings.md#s419)
+[^r-touch-enters]: Measured in configurations. On the nineteen Harmony One compiles this page is measured on, 2780 lists bound to a press of a touch code, 43 and up, on a page's list are the click `75 0FCA` and one `0x7E`, and nothing else; taking the modes each such list leaves and enters, 46 pairs of modes enter each other.
+[^r-favourites-page-one]: Measured in configurations. Logitech's compile of a Harmony One with one activity showing favourite channels: the working screen, a mode of two pages, binds code 48 of its hit page, under "Favorites", to the click and `0x7E` the favourites page's mode; the favourites page, a mode of one page, binds its three channels to codes 48 to 50, code 51 under "Commands" at (12, 202) to the click and `0x7E` the working screen's mode, and code 52 under "Devices" to the click and `0x7E` the device list the working screen's Devices key enters; its own list is the two arrows swallowed and tags 6, 7 and `0x2D`, and its chrome draws the activity's name.
 [^s424]: Measured in configurations. [Section 424](../../../docs/findings.md#s424)
 [^s352]: Measured in configurations. [Section 352](../../../docs/findings.md#s352)
 [^s402]: Measured in configurations. [Section 402](../../../docs/findings.md#s402)

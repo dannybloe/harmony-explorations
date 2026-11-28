@@ -245,7 +245,12 @@ returns the raw pointers.
 **Entering a mode always shows its first page**, whatever entered it: an `0x7E`, the event map or the mode
 stack. On the Harmony 600, 650, 665 and 700 the firmware's one mode switch looks up tag `0x2A` and then tag
 7 in the mode being left, sets the current mode, **sets the page number to 0**, looks up tag 6 and then
-tag `0x29` in the new mode, and draws its first page[^r-mode-switch]. So nothing comes back to the page it
+tag `0x29` in the new mode, and draws its first page[^r-mode-switch]. **The Harmony One's 3.4 does the same, in
+the same order**: tag `0x2A` and tag 7 in the mode being left, the current mode set, the page number set to 0,
+tag 6 and tag `0x29` in the new mode, and its first page drawn, whose lead byte names the hit page a touch is
+looked up in[^r-mode-switch-one]. One thing differs: a mode whose kind byte has bit 0 set is not drawn by the
+switch and draws itself from its tag `0x29` list, which on Logitech's compiles for the One are the clock's
+pickers of the hour, minute, day, month and year, and only those bind tag `0x29`[^r-kind-one]. So nothing comes back to the page it
 left: a screen entered again, by a key leading back to it or off the stack, opens on its first page. The
 other models are not read[^unchecked].
 
@@ -258,6 +263,11 @@ fourth push writes over the bytes after the stack and a pop with nothing pushed 
 it. Logitech's compiles push and pop around the screens the remote comes back from by itself, the "add an
 Activity" placeholder[^s311] and Help's delay fixing[^s333], and enter a page of an activity's own plainly
 both ways, [the favourites page](../architectures/harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page).
+**On the Harmony One the stack is one place**: `0xFFFD` copies the current mode into it, writing over what it
+held, and `0xFFFC` enters what it holds unless that is `0xFEFE` and then empties it, so a second push loses the
+first and nothing nests through it[^r-mode-stack-one]. Its touch buttons open other screens plainly instead,
+the click and an `0x7E`, and its favourites page is entered and left so too,
+[a touch button that opens another screen](../architectures/harmony-one/compiler.md#a-touch-button-that-opens-another-screen-the-favourites-page).
 
 ## Tagged lists
 
@@ -678,6 +688,9 @@ its keys and says where each name came from.
   alone[^unchecked].
 
 [^r-mode-switch]: Read in the firmware. The mode switch at `0x147BA` in the Harmony 600's and 650's 0.2 builds, at `0x1654C` in the 650's 0.4 and the 665's 0.5, and at `0x1679E` in the 700's 2.8: before it writes the current mode it looks up tag `0x2A` and then tag 7, and after it clears the page number (`0x0A3` on 0.2, `0x0CF` on 0.4 and 0.5, `0xF23` on 2.8) before the page's address is read at offset 6 with stride 3, then looks up tag 6 and then tag `0x29`, and draws that page.
+[^r-mode-switch-one]: Read in the firmware. The Harmony One 3.4 application's mode switch at `0x281E2`: where a mode is current it looks up tag `0x2A` through `0x283F6`, the page's list and then the mode's own, and tag 7 in the mode's own list through the runner at `0x2E2F2`, before it writes the current mode `0x222`; then it clears the page number `0x21D` at `0x282AC`, reads page 0's address, reads the record's kind byte into `0xD38` at `0x28302`, looks up tag 6 at `0x28346` and tag `0x29` at `0x28350`, and unless bit 0 of the kind byte is set calls `0x28166`, which keeps the page's lead byte in `0x21C` and draws the page's program.
+[^r-kind-one]: Measured in configurations. On the nineteen Harmony One configurations Logitech compiled that the reference's One pages are measured on, 139 of 3594 modes have bit 0 of the kind byte set, 139 modes bind tag `0x29` in their own list, and they are the same 139, every one a picker of the clock's hour, minute, day, month or year.
+[^r-mode-stack-one]: Read in the firmware. The Harmony One 3.4 application: instruction `0x07` with `0xFFFD` copies the current mode `0x222` into `0xE17` at `0x25820`, and with `0xFFFC` enters what `0xE17` holds through the mode switch at `0x25836` where it is not `0xFEFE`, then writes `0xFEFE` there. One place and no index.
 [^r-mode-stack]: Read in the firmware. The push and pop arms of instruction `0x07`: at `0x0F20A` in the Harmony 600's and 650's 0.2 builds, the stack at `0x208` and its index at `0x207`; at `0x0F64E` in the 650's 0.4, `0x0F864` in the 665's 0.5 and `0x0F660` in the 700's 2.8, the stack at `0x111` and its index at `0x110`. The start routine fills three places with `0xFEFE`, at `0x0E4F2`, `0x0E8C6`, `0x0EADC` and `0x0E8D8` in the same builds. Neither arm compares the index with anything.
 [^s39]: Measured in configurations. [Section 39](../../docs/findings.md#s39)
 [^s333]: Read in the firmware. [Section 333](../../docs/findings.md#s333)
