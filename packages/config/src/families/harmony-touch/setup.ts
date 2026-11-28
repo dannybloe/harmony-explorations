@@ -95,9 +95,18 @@ export function catalogueOfSet(documents: SyncDocuments): TouchCatalogue {
   };
 }
 
-/** The catalogue's record of a maker's model, or a refusal when it holds none or several. */
-function catalogueRecord(catalogue: TouchCatalogue, manufacturer: string, model: string): DeviceWithFeatures {
+/**
+ * The catalogue's record of a setup's device: the record written for it, under its own id and of its maker's model,
+ * where the catalogue holds one, as a catalogue written from a document's devices does, one record per device; and
+ * otherwise the catalogue's one record of its maker's model, as a set read off a remote holds them. So two devices of
+ * one model, each with codes of its own, are each composed from their own record. A refusal when it holds none or
+ * several of the model and none under the device's id.
+ */
+function catalogueRecord(catalogue: TouchCatalogue, device: SetupDevice): DeviceWithFeatures {
+  const { manufacturer, model } = device;
   const found = catalogue.devices.filter((d) => d.Device.Manufacturer === manufacturer && d.Device.Model === model);
+  const own = found.filter((d) => idText(d.Device['Id-']) === idText(device.id));
+  if (own.length === 1) return copyOf(own[0]!);
   if (found.length !== 1) throw new ComposeRefusal(`the catalogue holds ${found.length === 0 ? 'no' : found.length} record${found.length === 1 ? '' : 's'} of ${manufacturer} ${model}`);
   return copyOf(found[0]!);
 }
@@ -249,7 +258,7 @@ export function composeTouchSetup(base: SyncDocuments, setup: TouchSetup, catalo
     ids.push(id);
     if (names.has(d.name.toLowerCase())) throw new ComposeRefusal(`two devices are named "${d.name}"`);
     names.add(d.name.toLowerCase());
-    const entry = composeSetupDevice(d, catalogueRecord(catalogue, d.manufacturer, d.model));
+    const entry = composeSetupDevice(d, catalogueRecord(catalogue, d));
     entries.push(entry);
     for (const c of entry.Commands ?? []) {
       if (c.ProtocolId === null || c.ProtocolId === undefined) continue;

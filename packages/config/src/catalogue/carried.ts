@@ -12,12 +12,24 @@
  * **Carried first, then the archive**: a device the recipe carries is served from the recipe, any other from the
  * archive given, and a device neither holds is refused naming it. The protocols are the recipe's and then those of the
  * archive the recipe does not carry, by name.
+ *
+ * **One definition per name.** A build asks for a device by its entry and for its commands by the codeset its record
+ * names, so two devices of a recipe carrying different definitions under one entry would both be served one of them.
+ * A recipe holding such a pair is refused by the build and listed by the toolkit's check, `carriedClash`; a second
+ * definition of one catalogue device is carried under a name of its own instead, `RecipeDevice.device`.
  */
 import { catalogueProtocol } from '../compose/cataloguecodes.ts';
 import { ArchiveError, type ArchiveProtocol } from './archive.ts';
 import { deviceOfRecord, type CatalogueCommand, type CatalogueSource } from './catalogue.ts';
 import { deviceDriving } from './driving.ts';
-import type { Recipe } from '../recipe/recipe.ts';
+import { canonicalJson } from '../container/ourrecord.ts';
+import {
+  CODE_FROM_A_CONFIGURATION,
+  VARIANT_MARK,
+  type Recipe,
+  type RecipeDefinition,
+  type RecipeDevice,
+} from '../recipe/recipe.ts';
 
 /** A catalogue entry as a recipe and the archive's readers name it, `<manufacturer>/<file>`, with no `.json`. */
 function entry(slug: string, file: string): string {
@@ -98,5 +110,103 @@ export function carriedOf(
   }
 
   return { record, commands, protocols: used };
+
+}
+
+/**
+ * **Whether two carried definitions serve a build alike**: the same record and the same commands, which are all a build
+ * reads of a definition. Where each came from and at which release are the person's information and serve nothing.
+ */
+export function servedAlike(a: RecipeDefinition, b: RecipeDefinition): boolean {
+  return canonicalJson([a.record, a.commands]) === canonicalJson([b.record, b.commands]);
+}
+
+/**
+ * **The first device of a recipe carrying a definition a build cannot serve it beside an earlier device's**, with that
+ * earlier device: the same entry with a definition that serves otherwise, `servedAlike`, or the same codeset with other
+ * commands, since two catalogue devices may share a codeset and then hold the same commands. Undefined where every name
+ * serves one definition. A build would serve both devices one of the two, so the build refuses such a recipe and the
+ * check lists it.
+ */
+export function carriedClash(recipe: Recipe): { readonly device: RecipeDevice; readonly earlier: RecipeDevice } | undefined {
+
+  const carried = recipe.devices.filter((one) => one.definition !== undefined);
+  const commands = (one: RecipeDevice): string => canonicalJson(one.definition!.commands);
+
+  for (const [at, device] of carried.entries()) {
+
+    const codeset = device.definition!.record['codeset'];
+    const earlier = carried
+      .slice(0, at)
+      .find((one) => (one.device === device.device && !servedAlike(one.definition!, device.definition!))
+        || (typeof codeset === 'string' && one.definition!.record['codeset'] === codeset && commands(one) !== commands(device)));
+
+    if (earlier !== undefined) return { device, earlier };
+
+  }
+
+  return undefined;
+
+}
+
+/** What the build's refusal and the check say of a clash, `carriedClash`, in plain words. */
+export function carriedClashMessage(clash: { readonly device: RecipeDevice; readonly earlier: RecipeDevice }): string {
+  return `${clash.device.name} carries another definition of ${clash.device.device} than ${clash.earlier.name} under the same name, `
+    + 'and a build would serve both the same one: a second definition of one catalogue device is carried under a number of its own, as copying it from the library names it';
+}
+
+/**
+ * **The name a device's definition is carried under beside `others`**, so a build serves it its own, `carriedClash`.
+ * Where no other device carries the same name or codeset with a definition that serves otherwise, the device keeps its
+ * own names. Otherwise a device kept on a configuration's own codes is given the next free place name,
+ * `configuration/<n>`, with its codeset to match; and a second definition of a catalogue device, a variant a person
+ * keeps beside the first, is carried under the catalogue device with the first number after `VARIANT_MARK` that no
+ * other definition holds otherwise, `LG/OLED65G26LA#2`, its codeset numbered alike. A device already carrying the same
+ * definition under a name is no clash, and the name is shared. Either name says nothing about the device:
+ * `catalogueEntryOf` reads the catalogue device back.
+ */
+export function carriedName(
+  others: readonly RecipeDevice[],
+  device: string,
+  definition: RecipeDefinition,
+): { readonly device: string; readonly definition: RecipeDefinition } {
+
+  const codeset = definition.record['codeset'];
+  const commands = canonicalJson(definition.commands);
+  const named = (name: string, set: unknown) => ({
+    device: name,
+    definition: typeof set === 'string' ? { ...definition, record: { ...definition.record, codeset: set } } : definition,
+  });
+
+  // Whether a name and a codeset serve this definition beside every other device's, as a build asks by them.
+  const fits = (name: string, set: unknown): boolean => {
+
+    const candidate = named(name, set).definition;
+
+    return !others.some((one) => one.definition !== undefined
+      && ((one.device === name && !servedAlike(one.definition, candidate))
+        || (typeof set === 'string' && one.definition.record['codeset'] === set && canonicalJson(one.definition.commands) !== commands)));
+
+  };
+
+  if (fits(device, codeset) || typeof codeset !== 'string') return { device, definition };
+
+  if (definition.source === CODE_FROM_A_CONFIGURATION) {
+
+    const prefix = `${CODE_FROM_A_CONFIGURATION}/`;
+    const taken = new Set(others.map((one) => one.device));
+    let n = 0;
+
+    while (taken.has(`${prefix}${n}`)) n++;
+
+    return named(`${prefix}${n}`, `${CODE_FROM_A_CONFIGURATION} ${n}`);
+
+  }
+
+  let n = 2;
+
+  while (!fits(`${device}${VARIANT_MARK}${n}`, `${codeset}${VARIANT_MARK}${n}`)) n++;
+
+  return named(`${device}${VARIANT_MARK}${n}`, `${codeset}${VARIANT_MARK}${n}`);
 
 }

@@ -85,6 +85,13 @@ interface RecipeDevice {
    */
   readonly id?: string;
   readonly name: string;
+  /**
+   * The catalogue device, `<manufacturer>/<file>`, which is also the name a build asks the document's carried
+   * definitions for it by. **A second definition of the same catalogue device** in one document, a variant a person keeps
+   * on purpose, is carried under a name of its own, the entry with a number after `VARIANT_MARK`, `LG/OLED65G26LA#2`, and
+   * its record's codeset numbered alike, since a build serves one definition per name, `carriedClash`;
+   * `catalogueEntryOf` reads the catalogue device back out of either.
+   */
   readonly device: string;
   readonly poweredOnBetweenActivities?: boolean;
   /**

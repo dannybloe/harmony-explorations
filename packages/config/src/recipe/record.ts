@@ -16,7 +16,7 @@
  */
 import { canonicalJson, type OurRecord, type OurRecordContent } from '../container/ourrecord.ts';
 import { sha256Hex } from '../support/bytes.ts';
-import { CODE_FROM_A_CONFIGURATION, type Recipe } from './recipe.ts';
+import { catalogueEntryOf, CODE_FROM_A_CONFIGURATION, type Recipe } from './recipe.ts';
 
 /**
  * **The checksum our record states for `document`**: the SHA-256 of its canonical JSON, as 64 hex digits. Refuses, with
@@ -29,7 +29,8 @@ export function documentChecksum(document: unknown): string {
 /**
  * **What our record says of `document`**: its id, the checksum of `held`, the document as the application handed it to
  * the build, and its devices and activities in its order. `document` is `held` read, `readRecipe`, where the fields are
- * found. A device states its catalogue device by its entry, `RecipeDevice.device`, with the source, the manufacturer and
+ * found. A device states its catalogue device by its entry, `RecipeDevice.device` without the number a second definition
+ * of one catalogue device is carried under, with the source, the manufacturer and
  * the model its carried definition states; a device kept on the codes a remote stored, `CODE_FROM_A_CONFIGURATION`,
  * names none. Every activity is listed, one the build leaves out among them, since the record is the document's.
  */
@@ -50,7 +51,7 @@ export function recordContentOf(document: Recipe, held: unknown): OurRecordConte
     return {
       name: device.name,
       catalogue: {
-        entry: device.device,
+        entry: catalogueEntryOf(device.device),
         ...(definition?.source === undefined ? {} : { source: definition.source }),
         ...stated('manufacturer'),
         ...stated('model'),

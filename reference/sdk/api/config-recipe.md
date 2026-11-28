@@ -268,6 +268,10 @@ says so for as long as the document holds it. Refused over the model's device co
 has, since the remote lists devices by name and so does the recipe underneath, and for a device given without the
 source it came from.
 
+**A second definition of a catalogue device the document already carries**, fetched at another release or from
+another source and serving a build otherwise, is carried under a number of its own, [`RecipeDevice.device`](config.md#recipedevice), so each
+device is built with its own; the same definition is carried under the same name.
+
 Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.NewDevice`](#recipenewdevice), [`recipe.Change`](#recipechange).
@@ -1306,7 +1310,10 @@ Uses [`recipe.SettingAnswer`](#recipesettinganswer).
 interface DeviceSummary {
   readonly id: DeviceId;
   readonly name: string;
-  /** Its catalogue entry, `<manufacturer>/<file>`. */
+  /**
+   * Its catalogue entry, `<manufacturer>/<file>`, as the catalogue names it: a second definition of one catalogue device
+   * carried under a number of its own, `RecipeDevice.device`, is that catalogue device here.
+   */
   readonly entry: string;
   readonly manufacturer?: string;
   readonly model?: string;
@@ -1315,8 +1322,8 @@ interface DeviceSummary {
   readonly learned: boolean;
   /**
    * Where its definition came from, as the document records it, `RecipeDefinition.source`: the name of the source it
-   * was fetched from, `archive` for `archiveSourceAt`'s results, Logitech's own device definitions, which are never
-   * shared. Absent where the document does not say: a device carrying no definition, or one carried before the
+   * was fetched from, `archive` for `archiveSourceAt`'s results, Logitech's own device definitions. Information that
+   * limits nothing. Absent where the document does not say: a device carrying no definition, or one carried before the
    * document recorded where definitions came from.
    */
   readonly source?: string;

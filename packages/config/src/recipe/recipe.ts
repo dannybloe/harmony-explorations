@@ -134,6 +134,13 @@ export interface RecipeDevice {
    */
   readonly id?: string;
   readonly name: string;
+  /**
+   * The catalogue device, `<manufacturer>/<file>`, which is also the name a build asks the document's carried
+   * definitions for it by. **A second definition of the same catalogue device** in one document, a variant a person keeps
+   * on purpose, is carried under a name of its own, the entry with a number after `VARIANT_MARK`, `LG/OLED65G26LA#2`, and
+   * its record's codeset numbered alike, since a build serves one definition per name, `carriedClash`;
+   * `catalogueEntryOf` reads the catalogue device back out of either.
+   */
   readonly device: string;
   readonly poweredOnBetweenActivities?: boolean;
   /**
@@ -379,6 +386,21 @@ export function runOfPulses(pulses: readonly Pulse[]): number[] {
  * Decision 11; decision 51; decision 58.
  */
 export const CODE_FROM_A_CONFIGURATION = 'configuration';
+
+/**
+ * **The mark before the number of a second definition of one catalogue device in a document**, `RecipeDevice.device`:
+ * never part of an entry or a codeset of Logitech's archive, so a name holding it is ours.
+ */
+export const VARIANT_MARK = '#';
+
+/** A catalogue entry or a codeset with the number of a second definition taken off, or as given where it has none. */
+export function catalogueEntryOf(name: string): string {
+
+  const at = name.lastIndexOf(VARIANT_MARK);
+
+  return at > 0 && /^[0-9]+$/.test(name.slice(at + 1)) ? name.slice(0, at) : name;
+
+}
 
 /**
  * How one command is sent, where a person tuned it over what its code and the catalogue state. **The four values a

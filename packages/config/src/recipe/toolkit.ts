@@ -72,7 +72,7 @@ import type {
 import type { ArchiveProtocol } from '../catalogue/archive.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import type { CarriedDevice } from '../catalogue/search.ts';
-import { carriedCatalogue } from '../catalogue/carried.ts';
+import { carriedCatalogue, carriedClash, carriedClashMessage, carriedName } from '../catalogue/carried.ts';
 import { deviceDriving } from '../catalogue/driving.ts';
 import { iconNames } from '../drawing/icons.ts';
 import { ACTIVITY_ROLE_NAMES, type ActivityRoleName } from '../compose/activityroles.ts';
@@ -92,7 +92,7 @@ import { ResourceError } from '../support/resources.ts';
 import { activityNameRefusal, deviceNameRefusal, nameNotDrawnMessage } from '../shared/core.ts';
 import { colourChannels } from '../support/colour.ts';
 import {
-  activityKeyHolders, changesChannels, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, unbuiltFields, type BuildRefusal,
+  activityKeyHolders, catalogueEntryOf, changesChannels, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, unbuiltFields, type BuildRefusal,
   type LeftOutReason, SCREEN_COLOUR_KEYS, screenEntryLookRefusal,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
   type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
@@ -593,7 +593,10 @@ export type Movable =
 export interface DeviceSummary {
   readonly id: DeviceId;
   readonly name: string;
-  /** Its catalogue entry, `<manufacturer>/<file>`. */
+  /**
+   * Its catalogue entry, `<manufacturer>/<file>`, as the catalogue names it: a second definition of one catalogue device
+   * carried under a number of its own, `RecipeDevice.device`, is that catalogue device here.
+   */
   readonly entry: string;
   readonly manufacturer?: string;
   readonly model?: string;
@@ -602,12 +605,12 @@ export interface DeviceSummary {
   readonly learned: boolean;
   /**
    * Where its definition came from, as the document records it, `RecipeDefinition.source`: the name of the source it
-   * was fetched from, `archive` for `archiveSourceAt`'s results, Logitech's own device definitions, which are never
-   * shared. Absent where the document does not say: a device carrying no definition, or one carried before the
+   * was fetched from, `archive` for `archiveSourceAt`'s results, Logitech's own device definitions. Information that
+   * limits nothing. Absent where the document does not say: a device carrying no definition, or one carried before the
    * document recorded where definitions came from.
    *
    * @privateRemarks
-   * Decision 11; decision 15.
+   * Decision 11; decision 15; decision 58.
    */
   readonly source?: string;
 }
@@ -2395,10 +2398,14 @@ export function open(json: unknown): Recipe {
  * has, since the remote lists devices by name and so does the recipe underneath, and for a device given without the
  * source it came from.
  *
+ * **A second definition of a catalogue device the document already carries**, fetched at another release or from
+ * another source and serving a build otherwise, is carried under a number of its own, `RecipeDevice.device`, so each
+ * device is built with its own; the same definition is carried under the same name.
+ *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * @privateRemarks
- * R10; decision 11.
+ * R10; decision 11; decision 58.
  */
 export function addDevice(document: Recipe, device: NewDevice): Change {
   changeable(document);
@@ -2415,11 +2422,12 @@ export function addDevice(document: Recipe, device: NewDevice): Change {
   const carried = carriedDefinition(device.device, name, whole);
   const protocols = protocolsWith(document, carried);
   const { id, document: counted } = givenId(document, 'device');
+  const own = carriedName(document.devices, carried.entry, keptDefinition(carried));
   const added: RecipeDevice = {
     id,
     name,
-    device: carried.entry,
-    definition: keptDefinition(carried),
+    device: own.device,
+    definition: own.definition,
   };
   const next: Recipe = { ...counted, devices: [...counted.devices, added], ...stated('protocols', protocols.length === 0 ? undefined : protocols) };
   return { document: finished(next, whole), effects: [] };
@@ -2451,11 +2459,17 @@ export function refreshDevice(document: Recipe, device: DeviceId, carried: Carri
   const now = deviceOf(document, device);
   const place: Place = { kind: 'device', device };
   const fetched = carriedDefinition(carried, now.name, place);
-  if (fetched.entry !== now.device) {
-    throw new ChangeRefused('invalid', place, `${now.name} is ${now.device} in the catalogue, and the definition given is of ${fetched.entry}: a definition fetched again is of the same entry, and another device is added as one`);
+  if (fetched.entry !== catalogueEntryOf(now.device)) {
+    throw new ChangeRefused('invalid', place, `${now.name} is ${catalogueEntryOf(now.device)} in the catalogue, and the definition given is of ${fetched.entry}: a definition fetched again is of the same entry, and another device is added as one`);
   }
-  // The source is the one the definition was fetched from this time, since the definition is that source's now.
-  const refreshed: RecipeDevice = { ...now, definition: keptDefinition(fetched) };
+  // The source is the one the definition was fetched from this time, since the definition is that source's now. A
+  // second definition of the catalogue device keeps its number, on its codeset too, `RecipeDevice.device`.
+  const kept = keptDefinition(fetched);
+  const number = now.device.slice(catalogueEntryOf(now.device).length);
+  const refreshed: RecipeDevice = {
+    ...now,
+    definition: number === '' ? kept : { ...kept, record: { ...kept.record, codeset: `${String(kept.record['codeset'])}${number}` } },
+  };
   const merged: Recipe = { ...withDevice(document, refreshed), protocols: protocolsWith(document, fetched) };
   const protocols = protocolsAfter(document, now, merged);
   const next: Recipe = { ...without(merged, 'protocols'), ...stated('protocols', protocols) };
@@ -4081,13 +4095,15 @@ export function move(document: Recipe, what: Movable, to: number): Change {
 export function devices(document: Recipe): DeviceSummary[] {
   opened(document);
   return document.devices.map((one): DeviceSummary => {
-    // The catalogue's entry is `<manufacturer>/<file>`, and the file is the model number as the catalogue spells it.
-    const slash = one.device.indexOf('/');
+    // The catalogue's entry is `<manufacturer>/<file>`, and the file is the model number as the catalogue spells it; a
+    // second definition's number is no part of either.
+    const entry = catalogueEntryOf(one.device);
+    const slash = entry.indexOf('/');
     return {
       id: one.id!,
       name: one.name,
-      entry: one.device,
-      ...(slash < 0 ? {} : { manufacturer: one.device.slice(0, slash), model: one.device.slice(slash + 1) }),
+      entry,
+      ...(slash < 0 ? {} : { manufacturer: entry.slice(0, slash), model: entry.slice(slash + 1) }),
       // A command whose code the document states as learned pulses, decision 43; no definition marks one as learned
       // yet, R11, so that is the only place a learned command can be.
       learned: Object.values(one.commands ?? {}).some((command) => command.code !== undefined && 'learned' in command.code),
@@ -4729,6 +4745,9 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
       say('error', 'not-on-this-model', place, `${device.name} is put on a device key, and a ${document.model.name} has no device keys`);
     }
   }
+  // Two devices carrying different definitions under one name, which a build would serve one of to both and refuses.
+  const clash = carriedClash(document);
+  if (clash !== undefined) say('error', 'invalid', { kind: 'device', device: clash.device.id! }, carriedClashMessage(clash));
   // Each device's commands once, by its name, read as `knownCommands` reads them for a change.
   const known = new Map<string, ReadonlySet<string> | undefined>();
   const commandsOf = (name: string): ReadonlySet<string> | undefined => {

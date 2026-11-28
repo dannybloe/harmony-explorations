@@ -1585,3 +1585,19 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    * **The release a catalogue definition was fetched at is a field of the definition**, written by the archive over
      the network; the archive read from a folder states none.
    * **No code reads an earlier shape of an entry**, since nothing is published yet.
+
+   **Agreed on 28 November 2026, after the first build of the library**, each decided by the person and each a case the
+   first build did not serve:
+
+   * **Two entries of one catalogue device in one setup.** A person keeps several entries of one make and model on
+     purpose, and uses two of them in one setup, a second set that needs a code the first does not. Each keeps its own
+     definition and is built and synced as a device of its own. *The design that follows*: a build asks for a device's
+     definition by the catalogue device's name and for its commands by its codeset, so the second definition is carried
+     under a name of its own, the catalogue device with a number after a `#`, `LG/OLED65G26LA#2`, its codeset numbered
+     alike, which copying from the library and adding a device both write, as copying already wrote a free place name
+     for a device kept on a configuration's codes. No document gains a field. The number is read off wherever the
+     catalogue device is meant: an entry's content and its fingerprint, the device list an application is shown, our
+     record and fetching a definition again. A document stating two different definitions under one name, written by
+     hand, is listed by the check and refused by the build, since both devices would otherwise be served one of them. The
+     Harmony Touch looked a device's record up by make and model and so could not hold two devices of one model at
+     all; it now takes the record written for the device under its own id.

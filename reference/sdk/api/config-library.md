@@ -67,11 +67,13 @@ whole of the entry, its definition and every code's origin as the entry states t
 its codes are written in, and noting the entry and the version it was copied from. Nothing else in the document
 changes, and the entry is not read again by anything the document does.
 
+**Several entries of one catalogue device in one document**, variants a person keeps on purpose, each keep their own
+definition: where another device of the document carries the same catalogue device with a definition that serves a
+build otherwise, the copy is carried under a name of its own, `placed`, and is built and synced as a device of its
+own. A device kept on a configuration's own codes is given the next free place name the same way.
+
 Refused as `addDevice` refuses a device, with its reasons: a name another device has, a device past the model's
-count, a model no family builds for. Refused too for an entry that does not check, naming its first problem, and
-where the document already holds a device of the same catalogue device with another definition, since a document
-serves one definition per catalogue device to its build; a device kept on a configuration's own codes is instead
-given the next free place name, which says nothing about the device.
+count, a model no family builds for. Refused too for an entry that does not check, naming its first problem.
 
 Uses [`Recipe`](config.md#recipe), [`library.Entry`](#libraryentry), [`library.Copied`](#librarycopied).
 
@@ -383,8 +385,9 @@ device on that it does not have, each at its place. Nothing is dropped: each sta
 left it, and the check lists it until they choose again. [`replacing`](#libraryreplacing) gives the same list without the document, to
 show before anything changes.
 
-Refused, `ChangeRefused`, for a device the document does not hold, an entry that does not check, and an entry of a
-catalogue device another device of the document carries with another definition, as [`copyOnto`](#librarycopyonto) refuses it.
+Refused, `ChangeRefused`, for a device the document does not hold and an entry that does not check. An entry of a
+catalogue device another device of the document carries with another definition is carried under a name of its own,
+as [`copyOnto`](#librarycopyonto) carries it.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](config-recipe.md#recipedeviceid), [`library.Entry`](#libraryentry), [`library.Replacement`](#libraryreplacement).
 

@@ -49,9 +49,11 @@ import {
   type DeviceSource,
   type FoundDevice,
 } from '../catalogue/search.ts';
+import { carriedName } from '../catalogue/carried.ts';
 import { canonicalJson } from '../container/ourrecord.ts';
 import { sha256Hex } from '../support/bytes.ts';
 import {
+  catalogueEntryOf,
   CODE_FROM_A_CONFIGURATION,
   readRecipe,
   RecipeError,
@@ -265,11 +267,13 @@ export interface Copied {
  * its codes are written in, and noting the entry and the version it was copied from. Nothing else in the document
  * changes, and the entry is not read again by anything the document does.
  *
+ * **Several entries of one catalogue device in one document**, variants a person keeps on purpose, each keep their own
+ * definition: where another device of the document carries the same catalogue device with a definition that serves a
+ * build otherwise, the copy is carried under a name of its own, `placed`, and is built and synced as a device of its
+ * own. A device kept on a configuration's own codes is given the next free place name the same way.
+ *
  * Refused as `addDevice` refuses a device, with its reasons: a name another device has, a device past the model's
- * count, a model no family builds for. Refused too for an entry that does not check, naming its first problem, and
- * where the document already holds a device of the same catalogue device with another definition, since a document
- * serves one definition per catalogue device to its build; a device kept on a configuration's own codes is instead
- * given the next free place name, which says nothing about the device.
+ * count, a model no family builds for. Refused too for an entry that does not check, naming its first problem.
  */
 export function copyOnto(
   document: Recipe,
@@ -281,7 +285,7 @@ export function copyOnto(
 
   valid(entry, whole);
 
-  const content = placed(document, entry.device, undefined, whole);
+  const content = placed(document, entry.device, undefined);
 
   // The toolkit's own addition, for its refusals and the id it gives; the definition it was handed for that is then
   // replaced whole by the entry's, so a definition whose source was never recorded stays unrecorded.
@@ -733,8 +737,9 @@ export interface Replacement {
  * left it, and the check lists it until they choose again. `replacing` gives the same list without the document, to
  * show before anything changes.
  *
- * Refused, `ChangeRefused`, for a device the document does not hold, an entry that does not check, and an entry of a
- * catalogue device another device of the document carries with another definition, as `copyOnto` refuses it.
+ * Refused, `ChangeRefused`, for a device the document does not hold and an entry that does not check. An entry of a
+ * catalogue device another device of the document carries with another definition is carried under a name of its own,
+ * as `copyOnto` carries it.
  */
 export function replace(
   document: Recipe,
@@ -747,7 +752,7 @@ export function replace(
 
   valid(entry, place);
 
-  const content = placed(document, entry.device, device, place);
+  const content = placed(document, entry.device, device);
   const replaced: RecipeDevice = {
     ...placeOf(now),
     ...content,
@@ -1061,7 +1066,11 @@ function sideOfEntry(entry: Entry): Side {
 
 }
 
-/** The members of a document's device that are an entry's, `EntryDevice`, each as the document states it. */
+/**
+ * The members of a document's device that are an entry's, `EntryDevice`, each as the document states it, but for the
+ * name a second definition of a catalogue device is carried under in one document, `placed`: its catalogue device and
+ * codeset are read back as the catalogue names them, since the number says nothing about the device.
+ */
 function contentOf(device: RecipeDevice): EntryDevice {
 
   const out: Record<string, unknown> = {};
@@ -1070,7 +1079,14 @@ function contentOf(device: RecipeDevice): EntryDevice {
     if (device[member] !== undefined) out[member] = device[member];
   }
 
-  return out as unknown as EntryDevice;
+  const content = out as unknown as EntryDevice;
+  const codeset = content.definition?.record['codeset'];
+
+  if (content.definition === undefined || catalogueEntryOf(device.device) === device.device || typeof codeset !== 'string') {
+    return content;
+  }
+
+  return numbered(content, catalogueEntryOf(device.device), catalogueEntryOf(codeset));
 
 }
 
@@ -1318,47 +1334,33 @@ function valid(entry: Entry, place: Place): void {
 }
 
 /**
- * **An entry's device as it is placed in a document**, beside the devices `document` holds but `replacing`: where
- * another device of the document is the same catalogue device with another definition, a device kept on a
- * configuration's own codes is given the next free place name, `configuration/<n>`, with its codeset to match; any
- * other is refused, since the document serves its build one definition per catalogue device.
+ * **An entry's device as it is placed in a document**, beside the devices `document` holds but `replacing`, under a
+ * name a build serves its own definition by, `carriedName`: its own, or for a second definition of one catalogue device
+ * a number of its own, and for a device kept on a configuration's own codes the next free place name. Either says
+ * nothing about the device, so the content read back off the document, `contentOf`, is the entry's again.
  */
 function placed(
   document: Recipe,
   content: EntryDevice,
   replacing: DeviceId | undefined,
-  place: Place,
 ): EntryDevice {
 
   const others = document.devices.filter((one) => one.id !== replacing);
-  const clash = others.find((one) => one.device === content.device
-    && canonicalJson(one.definition ?? null) !== canonicalJson(content.definition));
 
-  if (clash === undefined) return content;
+  return { ...content, ...carriedName(others, content.device, content.definition) };
 
-  if (!isKept(content)) {
-    throw new ChangeRefused(
-      'invalid',
-      place,
-      `${clash.name} is ${content.device} in the catalogue with another definition, and a document carries one definition per catalogue device`,
-    );
-  }
+}
 
-  const prefix = `${CODE_FROM_A_CONFIGURATION}/`;
-  const taken = new Set(others.map((one) => one.device));
-  let n = 0;
-
-  while (taken.has(`${prefix}${n}`)) n++;
-
+/** A device's content under another name and its record's codeset under another. */
+function numbered(content: EntryDevice, name: string, codeset: string): EntryDevice {
   return {
     ...content,
-    device: `${prefix}${n}`,
+    device: name,
     definition: {
       ...content.definition,
-      record: { ...content.definition.record, codeset: `${CODE_FROM_A_CONFIGURATION} ${n}` },
+      record: { ...content.definition.record, codeset },
     },
   };
-
 }
 
 /** Refuse an entry that does not check, as a `RecipeError` naming its first problem. */

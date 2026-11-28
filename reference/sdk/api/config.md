@@ -103,7 +103,8 @@ over what it holds. **A build says no in three ways an application tells apart, 
   a family builds meets, every model's firmware being read for it;
 * [`RecipeError`](#recipeerror), a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
   device the document carries no definition of. The same class refuses a recipe that is not one, before any of this,
-  a model no family serves, and a skin to state, [`BuildSources.skin`](#buildsources), that is no printing of the document's model.
+  a model no family serves, a skin to state, [`BuildSources.skin`](#buildsources), that is no printing of the document's model, and two
+  devices carrying different definitions under one name, `carriedClash`, which the check lists in the same words.
 
 **Asking beforehand.** Whether a model's documents build at all, the first of the not built cases and a model no
 family serves, is answered before anything is built by [`capabilitiesOf`](#capabilitiesof), its `builds`, from the same question this
@@ -3357,6 +3358,13 @@ interface RecipeDevice {
    */
   readonly id?: string;
   readonly name: string;
+  /**
+   * The catalogue device, `<manufacturer>/<file>`, which is also the name a build asks the document's carried
+   * definitions for it by. **A second definition of the same catalogue device** in one document, a variant a person keeps
+   * on purpose, is carried under a name of its own, the entry with a number after `VARIANT_MARK`, `LG/OLED65G26LA#2`, and
+   * its record's codeset numbered alike, since a build serves one definition per name, `carriedClash`;
+   * `catalogueEntryOf` reads the catalogue device back out of either.
+   */
   readonly device: string;
   readonly poweredOnBetweenActivities?: boolean;
   /**

@@ -30,7 +30,7 @@
  */
 import { regionalTwin } from '@freeharmony-sdk/base/models';
 import { withOurRecord } from '../assembly/ourrecord.ts';
-import { carriedCatalogue } from '../catalogue/carried.ts';
+import { carriedCatalogue, carriedClash, carriedClashMessage } from '../catalogue/carried.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
 import { parse } from '../container/gspm.ts';
 import { encodeOurRecord, ourRecord, OurRecordError, type OurRecord } from '../container/ourrecord.ts';
@@ -158,7 +158,8 @@ export type Built =
  *   a family builds meets, every model's firmware being read for it;
  * * `RecipeError`, a source the caller must give is missing: an account for a Harmony Touch, and an archive for a
  *   device the document carries no definition of. The same class refuses a recipe that is not one, before any of this,
- *   a model no family serves, and a skin to state, `BuildSources.skin`, that is no printing of the document's model.
+ *   a model no family serves, a skin to state, `BuildSources.skin`, that is no printing of the document's model, and two
+ *   devices carrying different definitions under one name, `carriedClash`, which the check lists in the same words.
  *
  * **Asking beforehand.** Whether a model's documents build at all, the first of the not built cases and a model no
  * family serves, is answered before anything is built by `capabilitiesOf`, its `builds`, from the same question this
@@ -213,6 +214,10 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
   if (uncarried !== undefined && sources.archive === undefined) {
     throw new RecipeError(`${uncarried.name} carries no definition of ${uncarried.device}, and no archive was given to build it from`);
   }
+  // Two devices carrying different definitions under one name would both be served one of them, so it is refused here,
+  // in the words the check lists it in.
+  const clash = carriedClash(recipe);
+  if (clash !== undefined) throw new RecipeError(carriedClashMessage(clash));
   // The devices the recipe carries, over the archive given, `catalogue/carried.ts`.
   const archive = carriedCatalogue(recipe, sources.archive);
   if (family.kind === 'document') {

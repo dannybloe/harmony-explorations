@@ -30,8 +30,15 @@
  *   `open` refuses an invalid one naming its first problem.
  * * **A device kept on a configuration's own codes** is named by its place in that configuration: copied onto a
  *   document that already holds another device of that place name, it is given the next free one and still compares
- *   equal to its entry. A device of the catalogue clashing so is refused, since a document carries one definition per
- *   catalogue device.
+ *   equal to its entry.
+ * * **Two entries of one catalogue device in one document**, the LG TV and a variant of it whose definition sends
+ *   another code on Info and has an Ambilight: the second is carried under a number of its own, `#2` on its catalogue
+ *   device and its codeset, the check lists nothing, each compares equal to its own entry, only the one whose entry
+ *   moved on is behind, putting it back on the shelf gives its entry's content under the catalogue's names, and adding,
+ *   copying or fetching the variant's definition again keeps the number. Built, the Harmony One holds each device with
+ *   as many codes as it holds built alone, and the Harmony Touch's device list holds each with its own commands, the
+ *   variant's Info sending the code of Exit. A document written by hand with two definitions under one name is listed
+ *   by the check and refused by the build in the same words. Slow tier for the builds.
  *
  * **What is not claimed**: anything about a remote. The library is plain data; nothing here builds but the one slow
  * test, and nothing is written to a remote.
@@ -47,9 +54,11 @@ import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import {
   buildFromRecipe,
+  devices,
   fetchDevice,
   findDevices,
   library,
+  parse,
   recipe,
   RecipeError,
   type CarriedDevice,
@@ -60,6 +69,7 @@ import {
 const REFERENCES = new URL('../references/', import.meta.url);
 const BUILT_AT = '2026-11-28T09:00:00';
 const ONE = { name: 'Harmony One', skin: 54 };
+const ACCOUNT = JSON.parse(readFileSync(new URL('john-doe-account.json', REFERENCES), 'utf8')) as never;
 
 /** The Harmony One's reference document, opened, so every device has its id. */
 const oneTest = (): Recipe => recipe.open(JSON.parse(readFileSync(new URL('one-test.json', REFERENCES), 'utf8')));
@@ -350,7 +360,7 @@ test('the check lists each problem of an entry in plain words, and a valid one h
 // Placing an entry in a document
 // ---------------------------------------------------------------------------------------------------
 
-test('a device kept on a configuration\'s codes is given a free place name in a document, a catalogue device clashing is refused', () => {
+test('a device kept on a configuration\'s codes is given a free place name in a document, and so is a second catalogue definition', () => {
 
   const kept = (model: string, code: number[]): Recipe => recipe.open({
     version: 2,
@@ -383,7 +393,7 @@ test('a device kept on a configuration\'s codes is given a free place name in a 
   assert.equal(device.definition!.record['codeset'], 'configuration 1');
   assert.equal(library.compare(copied.document, copied.device, entry).outcome, 'equal');
 
-  // A catalogue device whose definition differs from the one the document carries is refused.
+  // A catalogue device whose definition differs from the one the document carries is carried under a number of its own.
   const { entry: lgEntry } = lgOnShelf();
   const other = library.copyOnto(recipe.create(ONE), lgEntry);
   const variant = recipe.open({
@@ -398,9 +408,217 @@ test('a device kept on a configuration\'s codes is given a free place name in a 
     protocols: lgEntry.protocols,
   });
   const variantEntry = library.putOnShelf(variant, variant.devices[0]!.id!).entry;
+  const numbered = library.copyOnto(other.document, variantEntry);
 
-  assert.throws(() => library.copyOnto(other.document, variantEntry), (error: unknown) => error instanceof recipe.ChangeRefused
-    && error.message === `${lgEntry.name} is ${lgEntry.device.device} in the catalogue with another definition, and a document carries one definition per catalogue device`);
+  assert.equal(deviceOf(numbered.document, numbered.device).device, `${lgEntry.device.device}#2`);
+  assert.equal(library.compare(numbered.document, numbered.device, variantEntry).outcome, 'equal');
+
+});
+
+// ---------------------------------------------------------------------------------------------------
+// Two entries of one catalogue device in one document
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * The LG TV of the reference on the shelf, and a variant of it on the shelf beside it: the same catalogue device with a
+ * definition of its own, its Info sending the code of its Exit and an Ambilight it sends the code of its Home with, as a
+ * person keeps a second set whose codes differ.
+ */
+function lgAndVariant(): { readonly entry: library.Entry; readonly variant: library.Entry } {
+
+  const { entry } = lgOnShelf();
+  const commands = entry.device.definition.commands;
+  const keycodeOf = (name: string): string => commands.find((one) => one.name === name)!.keycode;
+  const definition = {
+    ...entry.device.definition,
+    commands: [
+      ...commands.map((one) => (one.name === 'Info' ? { name: 'Info', keycode: keycodeOf('Exit') } : one)),
+      { name: 'Ambilight', keycode: keycodeOf('Home') },
+    ],
+  };
+  const document = recipe.open({
+    version: 2,
+    model: ONE,
+    devices: [{ name: 'Bedroom TV', ...entry.device, definition }],
+    activities: [],
+    protocols: entry.protocols,
+  });
+
+  return { entry, variant: library.putOnShelf(document, document.devices[0]!.id!).entry };
+
+}
+
+/** Both entries copied onto a fresh document of `model`: the entry as the Living TV, the variant as the Bedroom TV. */
+function bothOnto(model: Recipe['model']) {
+
+  const { entry, variant } = lgAndVariant();
+  const living = library.copyOnto(recipe.create(model), entry, { name: 'Living TV' });
+  const bedroom = library.copyOnto(living.document, variant, { name: 'Bedroom TV' });
+
+  return {
+    entry,
+    variant,
+    document: bedroom.document,
+    living: living.device,
+    bedroom: bedroom.device,
+  };
+
+}
+
+test('two entries of one catalogue device go into one document, each keeping its own definition, and the check passes', () => {
+
+  proves(96, 'every');
+
+  const { entry, variant, document, living, bedroom } = bothOnto(ONE);
+
+  assert.equal(variant.device.device, entry.device.device, 'one catalogue device');
+  assert.notEqual(variant.version, entry.version);
+
+  // The first keeps the catalogue's names; the second is carried under a number of its own, its codeset numbered alike.
+  const codeset = String(entry.device.definition.record['codeset']);
+
+  assert.equal(deviceOf(document, living).device, 'LG/OLED65G26LA');
+  assert.equal(deviceOf(document, bedroom).device, 'LG/OLED65G26LA#2');
+  assert.equal(deviceOf(document, living).definition!.record['codeset'], codeset);
+  assert.equal(deviceOf(document, bedroom).definition!.record['codeset'], `${codeset}#2`);
+  assert.deepEqual(deviceOf(document, bedroom).definition!.commands, variant.device.definition.commands);
+
+  // The check lists nothing, and an application is told the catalogue device each is, without the number.
+  assert.deepEqual(recipe.check(document), []);
+  assert.deepEqual(recipe.devices(document).map((one) => [one.entry, one.model]), [
+    ['LG/OLED65G26LA', 'OLED65G26LA'],
+    ['LG/OLED65G26LA', 'OLED65G26LA'],
+  ]);
+
+  // Each follows its own entry: equal to it, different from the other's.
+  assert.equal(library.compare(document, living, entry).outcome, 'equal');
+  assert.equal(library.compare(document, bedroom, variant).outcome, 'equal');
+  assert.equal(library.compare(document, bedroom, entry).outcome, 'different');
+  assert.deepEqual(library.onShelf(document, bedroom, [entry, variant]), [variant.id]);
+
+  // Put back on the shelf, the second is its entry's content again, under the catalogue's names.
+  const back = library.putOnShelf(document, bedroom, { entry: variant }).entry;
+
+  assert.equal(back.version, variant.version);
+  assert.equal(back.device.device, 'LG/OLED65G26LA');
+
+  // A third copy of either entry shares the name already carrying its definition rather than taking a new one.
+  const third = library.copyOnto(document, variant, { name: 'Kitchen TV' });
+
+  assert.equal(deviceOf(third.document, third.device).device, 'LG/OLED65G26LA#2');
+
+  // Fetched again from the catalogue, the second keeps its number.
+  const fetched = {
+    source: 'archive',
+    entry: 'LG/OLED65G26LA',
+    definition: { record: variant.device.definition.record, commands: variant.device.definition.commands },
+    protocols: variant.protocols,
+    release: '20261201',
+  };
+  const refreshed = recipe.refreshDevice(document, bedroom, fetched).document;
+
+  assert.equal(deviceOf(refreshed, bedroom).definition!.record['codeset'], `${codeset}#2`);
+  assert.deepEqual(recipe.check(refreshed), []);
+
+  // Added from the catalogue as a device of its own, the variant's definition takes the name already carrying it.
+  const added = recipe.addDevice(document, { name: 'Study TV', device: fetched }).document;
+
+  assert.equal(added.devices.at(-1)!.device, 'LG/OLED65G26LA#2');
+  assert.deepEqual(recipe.check(added), []);
+
+});
+
+test('which are behind follows each of the two devices\' own entry', () => {
+
+  const { entry, variant, document, living, bedroom } = bothOnto(ONE);
+
+  // The variant taught one more code elsewhere: only the Bedroom TV is behind it, and the Living TV's entry is as it was.
+  const elsewhere = library.copyOnto(recipe.create(ONE), variant);
+  const taught = recipe.setDeviceCommand(elsewhere.document, elsewhere.device, 'Netflix', { code: LEARNED }).document;
+  const newer = library.putOnShelf(taught, elsewhere.device, { entry: variant }).entry;
+
+  assert.deepEqual(library.compare(document, bedroom, newer), {
+    outcome: 'behind',
+    differences: [{ part: 'command', command: 'Netflix', change: 'code' }],
+  });
+  assert.equal(library.compare(document, living, entry).outcome, 'equal');
+  assert.deepEqual(library.behind([document], [entry, newer]), [{
+    document: 0,
+    documentId: document.id!,
+    device: bedroom,
+    entry: variant.id,
+    outcome: 'behind',
+  }]);
+
+  // Taken into the document, the Bedroom TV holds the newer version and keeps its number; the Living TV is untouched.
+  const replaced = library.replace(document, bedroom, newer).document;
+
+  assert.equal(deviceOf(replaced, bedroom).device, 'LG/OLED65G26LA#2');
+  assert.deepEqual(deviceOf(replaced, living), deviceOf(document, living));
+  assert.deepEqual(library.behind([replaced], [entry, newer]), []);
+
+});
+
+test('two devices carrying different definitions under one name are listed by the check and refused by the build in the same words', () => {
+
+  const { entry, variant } = lgAndVariant();
+  const document = recipe.open({
+    version: 2,
+    model: ONE,
+    devices: [
+      { name: 'Living TV', ...entry.device },
+      { name: 'Bedroom TV', ...variant.device },
+    ],
+    activities: [],
+    protocols: entry.protocols,
+  });
+  const message = 'Bedroom TV carries another definition of LG/OLED65G26LA than Living TV under the same name, and a build would '
+    + 'serve both the same one: a second definition of one catalogue device is carried under a number of its own, as copying it from the library names it';
+
+  assert.deepEqual(recipe.check(document), [{
+    severity: 'error',
+    code: 'invalid',
+    place: { kind: 'device', device: document.devices[1]!.id! },
+    message,
+  }]);
+  assert.throws(() => buildFromRecipe(document, { builtAt: BUILT_AT, record: false }), (error: unknown) => error instanceof RecipeError
+    && error.message === message);
+
+});
+
+test('two entries of one catalogue device build as two devices with their own codes, on the Harmony One and the Touch', slow(), () => {
+
+  // The Harmony One: each device holds as many codes as it does built alone, the variant's one more.
+  const alone = (entry: library.Entry): number => {
+    const built = buildFromRecipe(library.copyOnto(recipe.create(ONE), entry).document, { builtAt: BUILT_AT, record: false });
+    return built.kind === 'configuration' ? devices(parse(built.bytes))[0]!.codes : -1;
+  };
+  const one = bothOnto(ONE);
+  const built = buildFromRecipe(one.document, { builtAt: BUILT_AT, record: false });
+
+  assert.equal(built.kind, 'configuration');
+
+  const held = built.kind === 'configuration' ? devices(parse(built.bytes)).map((one) => [one.name, one.codes]) : [];
+
+  assert.deepEqual(held, [['Living_TV', alone(one.entry)], ['Bedroom_TV', alone(one.variant)]]);
+  assert.equal(alone(one.variant), alone(one.entry) + 1);
+
+  // The Harmony Touch: each device's record holds its own commands, the variant's Ambilight and its Info sending Exit's code.
+  const touch = bothOnto({ name: 'Harmony Touch' });
+  const documents = buildFromRecipe(touch.document, { builtAt: BUILT_AT, account: ACCOUNT });
+
+  assert.equal(documents.kind, 'documents');
+
+  const listed = documents.kind === 'documents' ? documents.documents.DeviceList!.DevicesWithFeatures : [];
+  const commandsOf = (name: string) => listed.find((one) => one.Device.Name === name)!.Commands!;
+  const keyCodeOf = (name: string, command: string) => commandsOf(name).find((one) => one.Name === command)?.KeyCode;
+
+  assert.deepEqual(listed.map((one) => one.Device.Name), ['Living TV', 'Bedroom TV']);
+  assert.equal(commandsOf('Bedroom TV').length, commandsOf('Living TV').length + 1);
+  assert.ok(!commandsOf('Living TV').some((one) => one.Name === 'Ambilight'));
+  assert.equal(keyCodeOf('Bedroom TV', 'Ambilight'), keyCodeOf('Living TV', 'Home'));
+  assert.equal(keyCodeOf('Bedroom TV', 'Info'), keyCodeOf('Living TV', 'Exit'));
+  assert.notEqual(keyCodeOf('Living TV', 'Info'), keyCodeOf('Living TV', 'Exit'));
 
 });
 
