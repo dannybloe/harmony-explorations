@@ -107,6 +107,11 @@ export interface TouchScenario {
    * reference as it is, which states none.
    */
   readonly favourites?: 'stated' | 'asked';
+  /**
+   * The Touch's document gives Watch TV its own icon, `television-play`, and the remote asks for that activity's
+   * picture and its twin after our two, as a Touch does for an activity naming a picture of its own.
+   */
+  readonly activityIcon?: boolean;
 }
 
 export interface TouchRun {
@@ -170,6 +175,30 @@ export function favouritesSync(): RemoteRequest[][] {
   ];
 }
 
+/** The icon Watch TV is given in `iconTouchDocument`. */
+export const WATCH_TV_ICON = 'television-play';
+
+/** The Harmony Touch's reference document with Watch TV given its own icon, `WATCH_TV_ICON`. */
+export function iconTouchDocument(): Recipe {
+  const document = recipe.open(JSON.parse(readFileSync(new URL('touch-test.json', REFERENCES), 'utf8')));
+  const watchTv = document.activities.find((one) => one.name === 'Watch TV')!.id!;
+  return recipe.setActivity(document, watchTv, { icon: WATCH_TV_ICON }).document;
+}
+
+/**
+ * The sync down a Touch asks for a set whose Watch TV names a picture of its own: the default one, with that picture
+ * and its twin asked for after our two, untagged, as a Touch holding neither asks.
+ */
+export function iconSync(): RemoteRequest[][] {
+  const [six, pictures, finish] = defaultSync();
+  const drawn = harmonyTouch.ourActivityPicture(WATCH_TV_ICON);
+  return [
+    six!,
+    [...pictures!, { verb: 'GET', uri: drawn.addresses.picture }, { verb: 'GET', uri: drawn.addresses.twin }],
+    finish!,
+  ];
+}
+
 /** The Harmony Touch's reference document with three favourite channels of the LG TV, which Watch TV shows. */
 export function favouritesTouchDocument(): Recipe {
   const document = recipe.open(JSON.parse(readFileSync(new URL('touch-test.json', REFERENCES), 'utf8')));
@@ -226,7 +255,8 @@ export async function runTouchSync(scenario: TouchScenario): Promise<TouchRun> {
       : scenario.heldKeys === true ? heldKeysTouchDocument()
         : scenario.switchedOff === true ? switchedOffTouchDocument()
           : scenario.favourites === 'stated' ? favouritesTouchDocument()
-            : recipe.open(JSON.parse(readFileSync(new URL('touch-test.json', REFERENCES), 'utf8')));
+            : scenario.activityIcon === true ? iconTouchDocument()
+              : recipe.open(JSON.parse(readFileSync(new URL('touch-test.json', REFERENCES), 'utf8')));
 
   // The Settings the set holds, put as the remote puts a document it hands up: its JSON, URL encoded.
   const settings = (): RemoteRequest => {
@@ -238,7 +268,8 @@ export async function runTouchSync(scenario: TouchScenario): Promise<TouchRun> {
     ...(scenario.handsUpSettings === true ? [listAnswer([settings()])] : []),
     listAnswer([{ verb: 'POST', uri: 'proxy://Finished' }]),
   ];
-  const sync = (scenario.sync ?? (scenario.favourites === undefined ? defaultSync() : favouritesSync())).map(listAnswer);
+  const sync = (scenario.sync ?? (scenario.favourites !== undefined ? favouritesSync()
+    : scenario.activityIcon === true ? iconSync() : defaultSync())).map(listAnswer);
   let started = false;
   const remote = new FakeTouchRemote({
     sysinfo: sysinfoText(),

@@ -642,7 +642,7 @@ export function buildOneActivityScreens(
     });
   }
 
-  // 1. Our pictures, in the bank: the pad box and the type's icon over the background where it goes. On a Logitech
+  // 1. Our pictures, in the bank: the pad box and the activity's icon, its own or its type's, over the background where it goes. On a Logitech
   // compile the composers run before the background is made a fill, so the background is a picture; on a donor of
   // ours, the empty One, it is a fill already, section 435, and both chromes draw that fill.
   const pixels = backgroundPixels(c, header.background);
@@ -655,7 +655,15 @@ export function buildOneActivityScreens(
   const [ix, iy] = STARTUP_ICON_AT;
   const under = pixels.slice(iy, iy + STARTUP_ICON_SIZE[1]).map((row) => row.slice(ix, ix + STARTUP_ICON_SIZE[0]));
   const padBox = activityPadBox(choices.activityBox, padsBehind(pixels));
-  const icon = startupIcon(activityIconOf(choices, options.type), under, choices.activityIconGrid.startup);
+  const icon = startupIcon(
+    activityIconOf(
+      choices,
+      options.type,
+      options.icon,
+    ),
+    under,
+    choices.activityIconGrid.startup,
+  );
   const backgroundKey = typeof header.background === 'number' ? contentKeyAt(c, header.background) : undefined;
   let current = withBankPictures(c, [padBox, icon]).container;
   const pictureOf = (now: Container, key: string): number => {

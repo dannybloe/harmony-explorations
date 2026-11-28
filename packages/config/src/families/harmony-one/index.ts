@@ -69,6 +69,9 @@ export const ONE: Family<OneChoices> = {
   // colour circle, drawn on the entry's pad by the look, `withScreenEntryLooks`, on device pages and working screens.
   buildsScreenIcons: true,
   buildsScreenCircles: true,
+  // An activity's own icon, decision 49: drawn on its menu row and its start up screen in place of its type's,
+  // `activityIconOf`.
+  buildsActivityIcons: true,
   // How one command is sent, R89: the values the shared composer of a device's records takes per command, which reach
   // every record built from the command, its own, its power step and its input step; this family's sequences send the
   // record a command's key sends, `ONE_SENDS.sequenceRecords`, so a lead in reaches a sequence too.

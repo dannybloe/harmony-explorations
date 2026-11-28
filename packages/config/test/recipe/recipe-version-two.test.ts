@@ -479,11 +479,11 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   'document.highestIds': { on: { top: { highestIds: { device: 2 } } }, requirements: [undefined] },
   // The document's own id, decision 52, which no build reads but into our record, so nothing waits on it.
   'document.id': { on: { top: { id: '6f1c2b2e3d4a4b5c8d6e7f8091a2b3c4' } }, requirements: [undefined] },
-  // A favourite channel's name, on the Harmony 350, whose build writes the channel and has no screen for its name; no
-  // build writes a name, so nothing waits on it.
+  // A favourite channel's name, on the Harmony One, whose build writes no favourite channel: read by the build of a
+  // model whose family builds them, the Harmony 300, 350 and Touch's, so it waits on R45 here.
   'document.favourites.name': {
-    on: { top: { model: H350, favourites: [{ device: 'Television', channels: ['1', { channel: '07', name: 'Sport' }] }] } },
-    requirements: [undefined],
+    on: { top: { favourites: [{ device: 'Television', channels: ['1', { channel: '07', name: 'Sport' }] }] } },
+    requirements: [45],
   },
   // A language other than English, which is the one that waits: English stated waits on nothing.
   'document.language': { on: { top: { language: 'nl' } }, requirements: [94] },
@@ -542,7 +542,9 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // On the Harmony One, which has no activity keys, so its build reads none: who reads it is told by the model's family,
   // `buildsActivityKeys`, and on the Harmony 600, 650 and 700 it is read by their compiled build, `statedactivitykeys.test.ts`.
   'activity.activityKey': { on: { activity: { activityKey: 1 } }, requirements: [29] },
-  'activity.icon': { on: { activity: { icon: 'television-play' } }, requirements: [27] },
+  // On the Harmony 350, whose family draws no icon: who reads an activity's own icon is told by the model's family,
+  // `buildsActivityIcons`, the Harmony One's and the Touch's, `unbuilt-fields.test.ts`.
+  'activity.icon': { on: { top: { model: H350 }, activity: { icon: 'television-play' } }, requirements: [27] },
   'activity.favourites': { on: { activity: { favourites: true } }, requirements: [45] },
   'activity.powerOrder': { on: { activity: { powerOrder: ['Television', 'Receiver'] } }, requirements: [90] },
   // On the Harmony 350, whose family builds no extra step, as the sequences are: who reads an activity's steps is told

@@ -591,6 +591,16 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsScreenIcons?: true;
   /**
+   * **Whether the family's build from a recipe draws an activity's own icon**, `RecipeActivity.icon`, in place of the
+   * icon of its type. True on the Harmony One's, which draws it on the activity's menu row and its start up screen where
+   * it draws the type's, `activityIconOf`. Absent where the build draws no icon of an activity's, and then every route
+   * refuses a document stating one, `VERSION_TWO`. The question is the registry's, `buildsActivityIcons`.
+   *
+   * @privateRemarks
+   * R27; decision 49.
+   */
+  readonly buildsActivityIcons?: true;
+  /**
    * **Whether the family's build from a recipe draws a colour circle behind a screen entry**, version 2's
    * `RecipeScreenCommand.circle`, with the ink of its text or icon chosen to read on the circle's colour.
    * True on the Harmony One's. Absent where the build draws none, the Harmony 600, 650 and 700's, and then every route

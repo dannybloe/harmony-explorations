@@ -556,6 +556,12 @@ export interface ComposeActivityRowOptions {
    */
   type?: string;
   /**
+   * **The activity's own icon**, by its name in Material Design Icons, `RecipeActivity.icon`, drawn on the row in place of
+   * its type's where the row is drawn in our pictures. Absent is the type's. The Harmony 600, 650 and 700 draw no icon
+   * on a row and ignore it.
+   */
+  icon?: string;
+  /**
    * **The activity's name as its screens draw it**, `ComposedActivityScreen.drawnName`, which the row draws in place of
    * the name given: the name itself, or the longest start of it with `..` after it that every place its family draws
    * the name holds. Without it the row draws the name, cut short only where the row itself cannot hold it. A text
@@ -585,6 +591,12 @@ export interface ComposeActivityScreenOptions {
    * picture for every type and ignore it.
    */
   type?: string;
+  /**
+   * **The activity's own icon**, by its name in Material Design Icons, `RecipeActivity.icon`, which a built screen draws
+   * in place of its type's. Absent is the type's. The Harmony 600, 650 and 700 draw one picture for every activity and
+   * ignore it.
+   */
+  icon?: string;
 }
 
 export interface ComposedActivityScreen {

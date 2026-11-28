@@ -1309,7 +1309,12 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      refusal for a picture that is missing. **No picture of a person's own is built now**, on any model.
    * **An activity may state an icon by its name in Material Design Icons**, which wins over the icon of its type.
      The Harmony One draws it where it draws the type's; the Harmony Touch's build draws it into the activity's own
-     picture; a model that shows no icon ignores the field, so a document stays valid across models.
+     picture; a model that shows no icon ignores the field, so a document stays valid across models. *Added when the
+     builds were written:* the Touch's picture is drawn at the 70 by 70 of the remote's own activity pictures with a
+     twin of 45 by 45, its glyph in the screens' green and the twin's in white, named by the first 32 hexadecimal digits
+     of its bytes' digest under a store of ours, as our background is. A model whose build draws no icon still refuses
+     a document stating one as not built, as its check does for every field its build does not read; ignoring it there
+     is not built.
    * **A Harmony Touch's background is one colour the person chooses, and no picture.** Its screens draw their text in
      fixed colours and darken nothing behind it, [the Touch's display](../reference/remotes/harmony-touch/display.md),
      so the colour has to carry white text: the model's capabilities state that, a function answers whether a colour

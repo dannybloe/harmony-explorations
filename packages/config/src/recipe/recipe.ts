@@ -58,6 +58,7 @@ import { colourChannels } from '../support/colour.ts';
 import type { DocumentFamily } from '../families/document.ts';
 import type { Family } from '../families/family.ts';
 import {
+  buildsActivityIcons,
   buildsActivityKeys,
   buildsActivityScreenLabels,
   buildsAlwaysSentInput,
@@ -791,6 +792,24 @@ function settingsReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **Who reads an activity's own icon**: the build of a model whose family draws it, `buildsActivityIcons`, the Harmony
+ * One's and the Harmony Touch's; no other, and none where no family serves the model.
+ *
+ * @privateRemarks
+ * R27; decision 49.
+ */
+function activityIconReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsActivityIcons(family) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
  * **Who reads a favourite channel's name**: the build of a model whose family builds favourite channels,
  * `buildsFavourites`, the Harmony 300 and 350's and the Harmony Touch's; no other, and none where no family serves the
  * model. Told by the family and not by its kind, as the settings are.
@@ -1349,9 +1368,14 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     requirements: [29],
     parts: (_value, model) => [{ what: 'activity key', requirement: 29, readBy: activityKeysReadBy(model) }],
   },
-  // An activity's own icon: no build draws one yet, so every build refuses a document stating it rather than draw the
-  // icon of its type in its place.
-  { owner: 'activity', member: 'icon', requirements: [27], parts: entire('icon', 27) },
+  // An activity's own icon: read by the build of a model whose family draws it, `activityIconReadBy`; every other
+  // build refuses a document stating it rather than draw the icon of its type in its place.
+  {
+    owner: 'activity',
+    member: 'icon',
+    requirements: [27],
+    parts: (_value, model) => [{ what: 'icon', requirement: 27, readBy: activityIconReadBy(model) }],
+  },
   { owner: 'activity', member: 'favourites', requirements: [45], parts: entire('hold on the favourites', 45, DOCUMENTS) },
   { owner: 'activity', member: 'powerOrder', requirements: [90], parts: entire('power order', 90, DOCUMENTS) },
   { owner: 'activity', member: 'start', requirements: [30], parts: extraSteps('at its start') },

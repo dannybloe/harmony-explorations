@@ -501,8 +501,8 @@ export function oneActivityRowName(name: string, drawnName: string | undefined):
  *    `activityMenuRoles`: on the composed path that is the donor's own menu for the first row and the menu this built
  *    for every later one.
  * 2. **The row added to the description**: its name, its keypad map `set`, the device mode marker `marker` writes
- *    where the menu held no row to read it off, and its pictures, our row box and the type's icon, drawn against the
- *    colour behind the rows, `activitypictures.ts`. Grown to several pages, the menu calls the wiring's list switching
+ *    where the menu held no row to read it off, and its pictures, our row box and the activity's icon, its own or its
+ *    type's, drawn against the colour behind the rows, `activitypictures.ts`. Grown to several pages, the menu calls the wiring's list switching
  *    the page keys on, `pageKeysOn`, and draws its counter in the configuration's paging font, `pagingStyle`; with no
  *    row before, its rows' font is the face every activity row of the compiles is drawn in, One15.
  * 3. **Numbered**: every number the menu held keeps its role's value, and every list of its own it did not hold
@@ -560,7 +560,16 @@ export function withOneActivityMenuRow(
     [ROW_PICTURE[0], ROW_PICTURE[1] + SCREEN_ROW_PITCH * k, ...ACTIVITY_ROW_SIZE] as const));
   const ours = {
     bg: activityRowBox(choices.activityBox, behind),
-    icon: activityRowIcon(choices.activityBox, behind, activityIconOf(choices, type), choices.activityIconGrid.row),
+    icon: activityRowIcon(
+      choices.activityBox,
+      behind,
+      activityIconOf(
+        choices,
+        type,
+        options.icon,
+      ),
+      choices.activityIconGrid.row,
+    ),
   };
   let c = withBankPictures(start, [ours.bg, ours.icon]).container;
 

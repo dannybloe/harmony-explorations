@@ -41,6 +41,7 @@
  */
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import type { DeviceChannelTuning, DriveStep } from '../../catalogue/driving.ts';
+import { IconError } from '../../drawing/icons.ts';
 import { statedCode, statedProtocol } from '../../infrared/stated.ts';
 import { notBuilt } from '../../support/contract.ts';
 import {
@@ -62,6 +63,7 @@ import {
   LEFT_LABEL, LEFT_SLOT, LIST_GROUP, PAD_GROUP, PAD_KEYS, PAD_OPENER_GROUP, PAD_OPENER_LABEL, RIGHT_LABEL, RIGHT_SLOT,
   type DefaultActivityButton, type DefaultDeviceKeys, type DefaultEntry, type DeviceMapView,
 } from './defaultmaps.ts';
+import { ourActivityPicture } from './activitypicture.ts';
 import { touchAlwaysSendRefusals, touchCommandKey } from './archivedevice.ts';
 import { definitionOfRow, isDefinitionRefusal, keyCodeText } from './definition.ts';
 import type { IrProtocol } from './documents.ts';
@@ -74,6 +76,23 @@ import type { SetupButton, SetupChannelTuning, SetupDevice, SetupPress, TouchSet
 const refuse = (message: string): never => {
   throw new ComposeRefusal(message);
 };
+
+/**
+ * The key and address of the picture of `icon` an activity, `what`, names, `ourActivityPicture`; refused in plain words
+ * for a name the icon set does not have, which the check lists where the set was supplied.
+ */
+function activityPictureOf(icon: string, what: string): { readonly imageKey: string; readonly baseImageUri: string } {
+
+  try {
+    const drawn = ourActivityPicture(icon);
+
+    return { imageKey: drawn.imageKey, baseImageUri: drawn.baseImageUri };
+  } catch (error) {
+    if (error instanceof IconError) return refuse(`${what}'s icon ${icon} is not one of Material Design Icons`);
+    throw error;
+  }
+
+}
 
 /**
  * A table built on its first use rather than when the module loads. **This module is loaded inside a cycle**: the
@@ -912,6 +931,8 @@ export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSourc
       startScreen: opensOn as OwnActivity['startScreen'],
       order: k,
       ...(k === favourites ? { tuningDefault: true } : {}),
+      // The activity's own icon drawn into a picture of its own, which the family's pictures deliver, decision 49.
+      ...(activity.icon === undefined ? {} : { picture: activityPictureOf(activity.icon, what) }),
       devices: activity.devices.map((u) => ({
         device: u.device,
         roles: roleKindsOf(u.roles),

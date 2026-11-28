@@ -595,6 +595,12 @@ interface ComposeActivityRowOptions {
    */
   type?: string;
   /**
+   * **The activity's own icon**, by its name in Material Design Icons, `RecipeActivity.icon`, drawn on the row in place of
+   * its type's where the row is drawn in our pictures. Absent is the type's. The Harmony 600, 650 and 700 draw no icon
+   * on a row and ignore it.
+   */
+  icon?: string;
+  /**
    * **The activity's name as its screens draw it**, `ComposedActivityScreen.drawnName`, which the row draws in place of
    * the name given: the name itself, or the longest start of it with `..` after it that every place its family draws
    * the name holds. Without it the row draws the name, cut short only where the row itself cannot hold it. A text
@@ -622,6 +628,12 @@ interface ComposeActivityScreenOptions {
    * picture for every type and ignore it.
    */
   type?: string;
+  /**
+   * **The activity's own icon**, by its name in Material Design Icons, `RecipeActivity.icon`, which a built screen draws
+   * in place of its type's. Absent is the type's. The Harmony 600, 650 and 700 draw one picture for every activity and
+   * ignore it.
+   */
+  icon?: string;
 }
 ```
 
@@ -1422,6 +1434,13 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    * build draws the text. The question is the registry's, `buildsScreenIcons`.
    */
   readonly buildsScreenIcons?: true;
+  /**
+   * **Whether the family's build from a recipe draws an activity's own icon**, `RecipeActivity.icon`, in place of the
+   * icon of its type. True on the Harmony One's, which draws it on the activity's menu row and its start up screen where
+   * it draws the type's, `activityIconOf`. Absent where the build draws no icon of an activity's, and then every route
+   * refuses a document stating one, `VERSION_TWO`. The question is the registry's, `buildsActivityIcons`.
+   */
+  readonly buildsActivityIcons?: true;
   /**
    * **Whether the family's build from a recipe draws a colour circle behind a screen entry**, version 2's
    * `RecipeScreenCommand.circle`, with the ink of its text or icon chosen to read on the circle's colour.
@@ -2388,6 +2407,11 @@ interface OwnActivity {
   readonly entries?: readonly OwnActivityEntry[];
   /** Whether the favourite channels belong to this activity, `IsTuningDefault`; false when absent. */
   readonly tuningDefault?: boolean;
+  /**
+   * A picture of the activity's own, `ImageKey` and `BaseImageUri`, which the screens ask for and draw in place of the
+   * default picture of its type, `ourActivityPicture`; that default when absent.
+   */
+  readonly picture?: { readonly imageKey: string; readonly baseImageUri: string };
   /**
    * The map's buttons in the ordered form, in place of `keys` and `entries`, with gestures and sequences. The
    * two forms are not mixed: a description gives one or the other.

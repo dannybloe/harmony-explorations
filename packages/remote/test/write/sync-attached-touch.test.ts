@@ -38,6 +38,9 @@
  * * **Favourite channels a document states are delivered when the remote asks for them**: the three favourites
  *   documents of the build answered 200 at the addresses the remote asks at, the user's listing the channels in the
  *   document's order; a document stating none leaves each answered 304, so the remote keeps its own.
+ * * **An activity's own icon is delivered as its picture when the remote asks for it**: the activity list names the
+ *   picture of ours, and the picture and its twin are answered 200 with the PNGs the build drew, at the addresses the
+ *   remote asks at; a document stating none names none and holds none.
  *
  * **What is not claimed.** Anything about a remote: the stand in answers as the scenario says, and what a Harmony
  * Touch does with the set is the bench's to say. Nor that a sync whose every answer is 304 can be told apart: the
@@ -55,7 +58,17 @@ import { SWITCHED_OFF } from '../../src/sync.ts';
 
 /** What an application's user has none of: a switch, a script, a path of this repository or a command line option. */
 const BENCH = /HARMONY_[A-Z_]|\bnode\b|\bbin\/|\.ts\b|\.md\b|(^|\s)--[a-z]/;
-import { ADDRESSES, defaultSync, FAVOURITES_ADDRESSES, runTouchSync, runTouchSyncCommitted, runTouchSyncCommittedAll, type TouchScenario } from './sync-attached-touch-run.ts';
+import { harmonyTouch } from '@freeharmony-sdk/config/build';
+import {
+  ADDRESSES,
+  defaultSync,
+  FAVOURITES_ADDRESSES,
+  runTouchSync,
+  runTouchSyncCommitted,
+  runTouchSyncCommittedAll,
+  WATCH_TV_ICON,
+  type TouchScenario,
+} from './sync-attached-touch-run.ts';
 
 /** One run in a process of its own with the two request flags set and the recovery flag unset, `runTouchSyncCommitted`. */
 const withFlags = runTouchSyncCommitted;
@@ -281,6 +294,32 @@ test('a Touch\'s document stating favourite channels delivers its three favourit
   assert.deepEqual(asked!.outcome, { result: 'written', remote: 'new-configuration' });
   assert.deepEqual(favourites(asked!), addresses.map((uri) => [uri, '304']));
   assert.equal(asked!.kept[0]!.answers.filter((a) => a.uri.startsWith('content://')).length, 0);
+});
+
+test('a Touch\'s document giving an activity its own icon names the picture in the activity list and delivers it and its twin 200 when the remote asks, and one stating none names and holds none', () => {
+  const [icon, plain] = runTouchSyncCommittedAll([{ commit: true, activityIcon: true }, { commit: true }]);
+  const drawn = harmonyTouch.ourActivityPicture(WATCH_TV_ICON);
+  const pictures = (run: typeof icon) => run!.answers
+    .filter((a) => a.uri.startsWith(harmonyTouch.OUR_ACTIVITY_PICTURE_STORE))
+    .map((a) => [a.uri, a.statusCode, a.resource]);
+  const activityList = (run: typeof icon) => run!.answers.find((a) => a.uri === ADDRESSES['ActivityList'])!.resource as {
+    Activities: { Name: string; ImageKey: string | null; BaseImageUri: string | null }[];
+  };
+
+  // The icon: Watch TV names the picture of ours, and the two are delivered with the PNGs drawn.
+  assert.deepEqual(icon!.outcome, { result: 'written', remote: 'new-configuration' });
+  const watchTv = activityList(icon).Activities.find((one) => one.Name === 'Watch TV')!;
+  assert.deepEqual([watchTv.ImageKey, watchTv.BaseImageUri], [drawn.imageKey, drawn.baseImageUri]);
+  assert.deepEqual(pictures(icon), [
+    [drawn.addresses.picture, '200', Buffer.from(drawn.picture).toString('base64')],
+    [drawn.addresses.twin, '200', Buffer.from(drawn.twin).toString('base64')],
+  ]);
+
+  // The control: the reference states no icon, so no activity names a picture and the set holds none of ours.
+  assert.deepEqual(plain!.outcome, { result: 'written', remote: 'new-configuration' });
+  assert.deepEqual(activityList(plain).Activities.filter((one) => one.ImageKey !== null), []);
+  assert.deepEqual(pictures(plain), []);
+  assert.equal(plain!.kept[0]!.answers.filter((a) => a.uri.startsWith(harmonyTouch.OUR_ACTIVITY_PICTURE_STORE)).length, 0);
 });
 
 test('a Touch\'s document the check refuses more than once is refused naming its first problem and counting the rest, in the wording a flash sync uses', async () => {

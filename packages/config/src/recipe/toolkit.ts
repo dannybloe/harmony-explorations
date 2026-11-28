@@ -46,8 +46,9 @@
  * `keyNames`, `key`, `keys` and `screen`, for every model whose family states its maps, decision 43, the Harmony One,
  * the Harmony 600, 650 and 700 and the Harmony Touch, read off the maps the build binds by. A key's choice on a model whose family has no maps yet
  * refuses by name, `NotBuiltError`, as does every function and member with no field in the document yet, the look, an
- * activity's icon and activity key and a favourite's icon; a device's favourite channels are set where the model's build
- * writes them, the Harmony 300 and 350 and the Harmony Touch, and not built on every other model;
+ * activity's activity key and a favourite's icon; an activity's own icon is set on every model and drawn by the build of
+ * the Harmony One and the Harmony Touch; a device's favourite channels are set where the model's build writes them, the
+ * Harmony 300 and 350 and the Harmony Touch, and not built on every other model;
  * `test/recipe/toolkit.test.ts` holds the list of those still refusing, which is the measure of what is left.
  *
  * **Ids are never given twice.** The document records the highest number given of each kind, `Recipe.highestIds`, and

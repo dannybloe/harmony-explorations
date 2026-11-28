@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 37, of which 18 its own or its family's work, 9 the FHSDK's work alone and 10 a run on a unit alone.
+Open: 37, of which 17 its own or its family's work, 9 the FHSDK's work alone and 11 a run on a unit alone.
 
 ## The whole configuration
 
@@ -43,7 +43,7 @@ Open: 37, of which 18 its own or its family's work, 9 the FHSDK's work alone and
 - [x] R23 Set each device's input in an activity, or leave it alone.
 - [x] R24 Include a pass through device in an activity.
 - [x] R26 Remove an activity.
-- [ ] R27 Give an activity an icon. (waits on its family)
+- [ ] R27 Give an activity an icon. (waits on a run on a unit)
 - [ ] R28 Order the activity menu and an activity's device list. (waits on a run on a unit)
 - [x] R30 Add steps to an activity's start and end: commands, pauses, a sequence.
 - [ ] R90 Choose the order in which an activity switches its devices on and off. (waits on a run on a unit)

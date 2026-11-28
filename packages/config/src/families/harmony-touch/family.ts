@@ -11,6 +11,7 @@
  */
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import type { DocumentFamily } from '../document.ts';
+import { ourActivityPicture } from './activitypicture.ts';
 import { touchAlwaysSendRefusals, touchHeldNameRefusals } from './archivedevice.ts';
 import { refusalsBeforeASync, type Finding } from './check.ts';
 import {
@@ -84,11 +85,29 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
   ],
   // The favourite channels of the device the favourites activity tunes, written into the three favourites documents.
   buildsFavourites: true,
+  // An activity's own icon, drawn into the activity's picture and its twin, which its activity list entry names.
+  buildsActivityIcons: true,
   // Our background and its small twin, which every set of ours names in its Settings whatever the setup: the picture
-  // of ours, or the one colour the document states for it, the same reading the build of Settings takes.
+  // of ours, or the one colour the document states for it, the same reading the build of Settings takes. Then the
+  // picture and twin of each activity stating its own icon, each address once, since two activities of one icon name
+  // one picture.
   buildPictures: (setup) => {
     const background = ourBackground(backgroundColourOf(setup));
-    return [{ uri: background.addresses.picture, png: background.picture }, { uri: background.addresses.twin, png: background.twin }];
+    const pictures: OwnPicture[] = [
+      { uri: background.addresses.picture, png: background.picture },
+      { uri: background.addresses.twin, png: background.twin },
+    ];
+
+    for (const activity of setup.activities) {
+      if (activity.icon === undefined) continue;
+
+      const drawn = ourActivityPicture(activity.icon);
+      if (pictures.some((one) => one.uri === drawn.addresses.picture)) continue;
+
+      pictures.push({ uri: drawn.addresses.picture, png: drawn.picture }, { uri: drawn.addresses.twin, png: drawn.twin });
+    }
+
+    return pictures;
   },
   empty: (documents) => emptyTouchDocuments(documents),
   withDevice: (documents, device) => ({ ...documents, ...withTouchDevice(documents, composeTouchDeviceOfRow(device)) }),

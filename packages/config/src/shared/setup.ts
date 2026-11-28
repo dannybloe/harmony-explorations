@@ -1681,8 +1681,19 @@ function composeSetupActivity(
   const stepped = stepsOf.start !== undefined || stepsOf.end !== undefined;
   if ([...ownSteps('start'), ...ownSteps('end')].some((step) => 'pause' in step || 'sequence' in step)) sequenced = true;
 
-  const screen = parts.family.composeActivityScreen(c, nextActivityValue(c), activity.name, rows,
-    { choices: parts.choices, type: activity.type });
+  // The activity's own icon where the document states one, over its type's, decision 49.
+  const ownIcon = activity.icon === undefined ? {} : { icon: activity.icon };
+  const screen = parts.family.composeActivityScreen(
+    c,
+    nextActivityValue(c),
+    activity.name,
+    rows,
+    {
+      choices: parts.choices,
+      type: activity.type,
+      ...ownIcon,
+    },
+  );
   // The key the document puts it on, its own or its type's where it states none, R29.
   const key = activityKeyOfActivity(setup, activity, parts);
   // The keys the screens need bound, which take the place of a role's on the same key.
@@ -1721,6 +1732,7 @@ function composeSetupActivity(
   // fit them, decision 54.
   const rowOptions = {
     type: activity.type,
+    ...ownIcon,
     ...(screen.drawnName === undefined ? {} : { drawnName: screen.drawnName }),
   };
   const rowed = parse(composeActivityMenuRow(parse(built.bytes), built.label, built.set, rowOptions).bytes);

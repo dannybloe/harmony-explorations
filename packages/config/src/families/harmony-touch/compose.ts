@@ -704,6 +704,11 @@ export interface OwnActivity {
   /** Whether the favourite channels belong to this activity, `IsTuningDefault`; false when absent. */
   readonly tuningDefault?: boolean;
   /**
+   * A picture of the activity's own, `ImageKey` and `BaseImageUri`, which the screens ask for and draw in place of the
+   * default picture of its type, `ourActivityPicture`; that default when absent.
+   */
+  readonly picture?: { readonly imageKey: string; readonly baseImageUri: string };
+  /**
    * The map's buttons in the ordered form, in place of `keys` and `entries`, with gestures and sequences. The
    * two forms are not mixed: a description gives one or the other.
    */
@@ -730,9 +735,9 @@ export interface ActivityDocuments {
  * `activities-and-buttons.md`: the id, which the engine and the screens find it by and its map is named from;
  * `Name`; `Type` and `SuggestedDisplay`, from `ACTIVITY_TYPES`; `ActivityGroup`, which the engine indexes and fails
  * without, from `ACTIVITY_GROUPS`; `ActivityOrder`; `StartScreen`; `IsTuningDefault`, false unless the description
- * gives the favourites to the activity, and `DefaultChannel` null, as on every activity measured; `ImageKey`,
- * `BaseImageUri` and `Icon` null, so the screens draw the default picture of its type, as for every activity
- * measured; `ActivityDisplayName` and `Alternatives` null, `IsMultiZone` false and `Zones` null; the roles; and the
+ * gives the favourites to the activity, and `DefaultChannel` null, as on every activity measured; `ImageKey` and
+ * `BaseImageUri` the picture of its own the description gives, and otherwise null, so the screens draw the default
+ * picture of its type, as for every activity measured, and `Icon` null; `ActivityDisplayName` and `Alternatives` null, `IsMultiZone` false and `Zones` null; the roles; and the
  * two step lists. Left out, as read by neither program: `AccountId-`, `State`, `IsDefault`, `DateCreated`,
  * `DateModified`, `DefaultStation` and `DefaultStationName`; on a role its `Id-` and its input's `Id-`; on a step
  * its `Id` and `TargetLevel`, which the engine reads only when set and which belongs to a speaker group. A field
@@ -760,7 +765,8 @@ export interface ActivityDocuments {
  * word; a command a device does not have, on a step, a key or an entry; a key name the Touch's documents do not use;
  * a delay that is not a positive number; two steps of one list on one order; a channel step that is not digits or
  * names a device with no channel tuning; an empty label, two entries with one label, a label that acts by itself;
- * and whatever `composeButtons` refuses.
+ * a picture of its own whose key is not a folder and a name the screens store it under, or with no address; and
+ * whatever `composeButtons` refuses.
  */
 export function composeTouchActivity(a: OwnActivity, documents: SyncDocuments): ComposedTouchActivity {
   if (!isOwnId(a.id)) throw new ComposeRefusal(`activity id ${a.id} is not one of ours, ${OWN_IDS.first} to ${OWN_IDS.last}`);
@@ -776,6 +782,12 @@ export function composeTouchActivity(a: OwnActivity, documents: SyncDocuments): 
     throw new ComposeRefusal('a description gives its map as ordered buttons or as keys and entries, not both');
   }
   if (a.sequences !== undefined && a.buttons === undefined) throw new ComposeRefusal('sequences are given only with the ordered buttons');
+  // The screens take a picture's resource name out of its key by a folder of letters and a name of letters, digits,
+  // `_` and `-`, and ask for it at the address joined to the key, `activities-and-buttons.md`, "An activity's own
+  // picture"; a key of another shape is stored under no name.
+  if (a.picture !== undefined && (!/^[A-Za-z]+\/[A-Za-z0-9_-]+\.png$/.test(a.picture.imageKey) || a.picture.baseImageUri === '')) {
+    throw new ComposeRefusal(`the activity's picture "${a.picture.imageKey}" is not a folder and a name the screens store a picture under, with an address`);
+  }
   // The favourites belong to an activity with a channel changing role, through which they are tuned, and the screens
   // offer Favorites as a start screen only on that activity, `activities-and-buttons.md`, the table of fields.
   const channelRole = a.devices.some((d) => d.roles.includes('ChannelChangingActivityRole'));
@@ -919,8 +931,8 @@ export function composeTouchActivity(a: OwnActivity, documents: SyncDocuments): 
     StartScreen: a.startScreen,
     IsTuningDefault: a.tuningDefault === true,
     DefaultChannel: null,
-    ImageKey: null,
-    BaseImageUri: null,
+    ImageKey: a.picture?.imageKey ?? null,
+    BaseImageUri: a.picture?.baseImageUri ?? null,
     Icon: null,
     ActivityDisplayName: null,
     Alternatives: null,

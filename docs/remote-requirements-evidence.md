@@ -436,18 +436,18 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R27 Give an activity an icon.
 
-* **Harmony One**, open, waiting on its family: A document states an activity's own icon by name and the check holds it to the icon set, but the One's build draws the icon of the activity's type and refuses a document stating one.
-* **Harmony 600**, unknown: No reference page says whether the 600's monochrome screen can show an activity icon.
+* **Harmony One**, open, waiting on a run on a unit: A document states an activity's own icon by name and the check holds it to the icon set; the build draws it on the activity's menu row and its start up screen in place of its type's, at that icon's place and size, and reads it back, but no build with one has been written to a One.
+* **Harmony 600**, unknown: No reference page says whether the 600's monochrome screen can show an activity icon; its build draws none and refuses a document stating one as not built.
 * **Harmony 650**, impossible: The 650 draws no device or activity icons. `reference/remotes/harmony-650/display.md#what-the-screen-does-not-show`.
-* **Harmony 665**, unknown: No page says whether a 665's activity menu can show an icon per activity.
-* **Harmony 700**, unknown: No page says whether a 700's activity menu can show an icon per activity.
+* **Harmony 665**, unknown: No page says whether a 665's activity menu can show an icon per activity; its build draws none and refuses a document stating one as not built.
+* **Harmony 700**, unknown: No page says whether a 700's activity menu can show an icon per activity; its build draws none and refuses a document stating one as not built.
 * **Harmony 525**, unknown: No page says whether a 525 activity can carry an icon on its monochrome screen.
 * **Harmony 515**, unknown: No page says whether a 515 activity can carry an icon on its monochrome screen.
 * **Harmony 885**, open, waiting on the FHSDK and its family: Activities are not composed for the 885, so none gets an icon.
 * **Harmony 785**, open, waiting on the FHSDK and its family: Activities are not composed for the 785, so none gets an icon.
 * **Harmony 300**, impossible: The 300 has no screen, so an activity icon has nowhere to show. `reference/remotes/harmony-300/display.md#harmony-300-display`.
 * **Harmony 350**, impossible: The 350 has no screen to show an icon on. `reference/remotes/harmony-350/display.md#harmony-350-display`.
-* **Harmony Touch**, open, waiting on its family: A document states an activity's own icon by name and the check holds it to the icon set, but the composer writes an activity with no picture of its own and refuses a document stating one.
+* **Harmony Touch**, open, waiting on a run on a unit: A document states an activity's own icon by name and the check holds it to the icon set; the build draws it into a picture of the activity's own at the 70 by 70 of the remote's own pictures with its 45 by 45 twin, names it in the activity list and delivers both when the remote asks, but none has been sent to the unit.
 * **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing gives an activity of an Elite's setup an icon.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing gives an activity of a hub's setup an icon.
 
@@ -1296,7 +1296,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R76 Change a recipe through functions that each return a new one and keep it consistent: add, change and remove a device, an activity, a key, a screen item, a sequence and a favourite, with no knowledge of how a recipe is laid out.
 
-* **Every remote**, open, waiting on the FHSDK: Every change is a function that returns a new recipe sharing nothing with the one given, the same call for every model; a key is set on the Harmony One, the Harmony 600, 650 and 700 and the Harmony Touch, whose families state their maps, every other model answering not built, as every change needing the family does on the Harmony 525, 515, Elite and Hub, which no family serves. Favourite channels are set on the Harmony 300, 350 and Touch, whose builds read them, and not built on the others; still not built on any model: the look of the screens, and an activity's icon; an activity's activity key is set on the Harmony 600, 650, 665 and 700, refused on a model with none and not built where no family reads its keys. A removal can leave a document the build refuses, which only the person can settle and which the check lists: on the Harmony 300 and 350 a long press device on a key with no short one, or Watch TV with no device changing channels and no display. Removing the device an activity shows the favourites of takes them and the activity's mark with it and opens the activity on its default screen, and switching off or removing that activity gives them to no other, decision 46.
+* **Every remote**, open, waiting on the FHSDK: Every change is a function that returns a new recipe sharing nothing with the one given, the same call for every model; a key is set on the Harmony One, the Harmony 600, 650 and 700 and the Harmony Touch, whose families state their maps, every other model answering not built, as every change needing the family does on the Harmony 525, 515, Elite and Hub, which no family serves. Favourite channels are set on the Harmony 300, 350 and Touch, whose builds read them, and not built on the others; an activity's icon is set on every model and built on the Harmony One and Touch; still not built on any model: the look of the screens; an activity's activity key is set on the Harmony 600, 650, 665 and 700, refused on a model with none and not built where no family reads its keys. A removal can leave a document the build refuses, which only the person can settle and which the check lists: on the Harmony 300 and 350 a long press device on a key with no short one, or Watch TV with no device changing channels and no display. Removing the device an activity shows the favourites of takes them and the activity's mark with it and opens the activity on its default screen, and switching off or removing that activity gives them to no other, decision 46.
 
 ### R77 Ask a recipe what it holds: what a key does, which devices an activity uses, what is not yet filled in.
 

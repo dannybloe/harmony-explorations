@@ -270,6 +270,28 @@ looks good" by the person holding the remote, [a whole setup of ours](#a-whole-s
 **`Zones` is in every activity and is not in Logitech's schema**: the schema's `Activity` entity lists 25
 fields, and every activity measured carries those 25 and `Zones`[^t-touch-activities].
 
+### An activity's own picture
+
+**An activity whose `ImageKey` is set, with `BaseImageUri` beside it, is drawn with a picture of its own, which the
+remote asks for in every sync**: the picture at `BaseImageUri` followed by `ImageKey`, and its twin at the same with
+`_small` put before `.png`. Both are asked for with the tag the remote holds for them; a key naming one of the
+pictures built into the remote is not asked for, the built in one being drawn instead[^t-touch-activity-picture].
+
+* **The key is a folder of letters and a name**: the screens take the name the picture is stored under out of the key
+  by a folder of letters, a slash and a name of letters, digits, `_` and `-`, and make the twin's name with a
+  replacement of `.png` in which the dot matches any character[^t-touch-activity-picture]. The one key of Logitech's
+  read, in a comment of the screens, has the folder `Activity`[^t-touch-activity-picture].
+* **The start up screen draws the picture at its own size, and the activity list draws the twin at 45 by
+  45**[^t-touch-activity-picture].
+* **The activity pictures built into the remote are 70 by 70, with twins of 45 by 45**, 113 of 116 pictures and 107
+  of 112 twins, the rest of other sizes; each in eight bits a channel with alpha, most a glyph on a clear ground, the
+  picture's glyph in the screens' green and the twin's in white[^r-touch-builtin-activity-pictures].
+* **With a key and no picture held**, the screens look for a built in picture of the key's name, and otherwise draw
+  the default picture of the activity's type[^t-touch-activity-picture].
+
+Not checked on a unit: no activity measured names a picture of its own, every recorded `ImageKey` being
+null[^unchecked].
+
 ## Starting, switching and stopping
 
 When an activity starts while another runs, the engine works through the old and the new activity in this
@@ -510,3 +532,5 @@ themselves, `Numpad` opening the number pad[^t-touch-activities-firmware].
 [^t-touch-setup-compared]: Measured on a unit. [The test](../../../packages/remote/test-archive/touch/touch-setup-set.test.ts)
 [^t-touch-setup-firmware]: Read in the firmware. [The test](../../../packages/config/test/families/harmony-touch/touch-setup.test.ts)
 [^t-touch-from-nothing]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-from-nothing-runs.test.ts)
+[^t-touch-activity-picture]: Read in the firmware. [The test](../../../packages/config/test/families/harmony-touch/touch-activity-picture.test.ts)
+[^r-touch-builtin-activity-pictures]: Read in the firmware. The PNG files of `opt/luadraws/appscommon/asset/juniperactivity/` in the root file system of firmware 4.15.330, counted by their headers: of 116 pictures 113 are 70 by 70, two 82 by 80 and one 70 by 33; of 112 twins 107 are 45 by 45 and five 40 by 40. The commonest opaque colour is a green on 108 of the 70 by 70 pictures, `#20bba1` on 95 of them, and white on 108 of the twins.

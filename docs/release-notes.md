@@ -35,7 +35,7 @@ Not there yet: 47. Not known to be possible: 3.
 
 * **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *Keys are mapped from roles and the Denon's volume was heard; the learned command part does not exist for the One.*
 * **R24** Include a pass through device in an activity. *The pass through test covers the Harmony 650 only, and no One test note records the switch being driven.*
-* **R27** Give an activity an icon. *A document states an activity's own icon by name and the check holds it to the icon set, but the One's build draws the icon of the activity's type and refuses a document stating one.*
+* **R27** Give an activity an icon. *A document states an activity's own icon by name and the check holds it to the icon set; the build draws it on the activity's menu row and its start up screen in place of its type's, at that icon's place and size, and reads it back, but no build with one has been written to a One.*
 * **R28** Order the activity menu and an activity's device list. *The menu follows the recipe's order, but an activity's device list always puts its started devices first and cannot be ordered.*
 * **R30** Add steps to an activity's start and end: commands, pauses, a sequence. *The One's build puts commands and pauses at an activity's start and end where Logitech's compile of a One puts them, and a sequence as a call of its list, which their software does not offer; each is read back off the file, and none has been sent to a unit.*
 * **R90** Choose the order in which an activity switches its devices on and off. *The start switches the devices on in the order the activity's device list puts them, a rule of the build; nothing lets a person choose that order or the order off.*
@@ -189,7 +189,7 @@ Not there yet: 47. Not known to be possible: 4.
 
 ### Not known to be possible
 
-* **R27** Give an activity an icon. *No reference page says whether the 600's monochrome screen can show an activity icon.*
+* **R27** Give an activity an icon. *No reference page says whether the 600's monochrome screen can show an activity icon; its build draws none and refuses a document stating one as not built.*
 * **R51** The kind of help, Smart or Full. *No reference page says whether the 600 offers Smart or Full help.*
 * **R53** A slideshow of the user's pictures. *No reference page says whether the 600 can show a slideshow.*
 * **R91** Choose the screen an activity opens on, where the remote has more than one. *Logitech's configurations open every activity on its working screen; whether one of ours could open on another is not checked.*
@@ -372,7 +372,7 @@ Not there yet: 45. Not known to be possible: 5.
 
 ### Not known to be possible
 
-* **R27** Give an activity an icon. *No page says whether a 665's activity menu can show an icon per activity.*
+* **R27** Give an activity an icon. *No page says whether a 665's activity menu can show an icon per activity; its build draws none and refuses a document stating one as not built.*
 * **R46** A favourite with an icon. *No page says a 665 draws a favourite's icon.*
 * **R51** The kind of help, Smart or Full. *No page says whether a 665 offers a choice between Smart and Full help.*
 * **R53** A slideshow of the user's pictures. *No page says whether a 665 can show a slideshow; only the Harmony One's page describes one.*
@@ -464,7 +464,7 @@ Not there yet: 47. Not known to be possible: 5.
 
 ### Not known to be possible
 
-* **R27** Give an activity an icon. *No page says whether a 700's activity menu can show an icon per activity.*
+* **R27** Give an activity an icon. *No page says whether a 700's activity menu can show an icon per activity; its build draws none and refuses a document stating one as not built.*
 * **R46** A favourite with an icon. *No page says a 700 draws a favourite's icon; the service lists an image scaling capability only.*
 * **R51** The kind of help, Smart or Full. *No page says whether a 700 offers a choice between Smart and Full help.*
 * **R53** A slideshow of the user's pictures. *No page says whether a 700 can show a slideshow; only the Harmony One's page describes one.*
@@ -654,7 +654,7 @@ Not there yet: 37. Not known to be possible: 6.
 ### Activities
 
 * **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *An activity's keys are mapped from its devices' roles and their default maps and read back from the documents built, but a learned command lands on no key until a build reads a command's own code, R19, and no activity mapped that way has been sent to the unit.*
-* **R27** Give an activity an icon. *A document states an activity's own icon by name and the check holds it to the icon set, but the composer writes an activity with no picture of its own and refuses a document stating one.*
+* **R27** Give an activity an icon. *A document states an activity's own icon by name and the check holds it to the icon set; the build draws it into a picture of the activity's own at the 70 by 70 of the remote's own pictures with its 45 by 45 twin, names it in the activity list and delivers both when the remote asks, but none has been sent to the unit.*
 * **R28** Order the activity menu and an activity's device list. *Places are composed and renumbered after a removal, but reordering the activity list or an activity's devices was never shown.*
 * **R90** Choose the order in which an activity switches its devices on and off. *A recipe's power order for an activity is set by the toolkit and read by the Touch's build into the documents, but no document built from one has been sent to the unit.*
 * **R91** Choose the screen an activity opens on, where the remote has more than one. *A recipe's opening screen for an activity is set by the toolkit, held to the three screens the build takes, and read by the build into the documents; a set built from one was sent to the unit and ran, but nobody looked at which screen an activity opened on.*

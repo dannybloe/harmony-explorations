@@ -105,6 +105,19 @@ export function buildsFavourites(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe draws an activity's own icon, `RecipeActivity.icon`: a family's where it
+ * states so, `Family.buildsActivityIcons` for a compiled family, the Harmony One's, and
+ * `DocumentFamily.buildsActivityIcons` for a document family, the Harmony Touch's. The one place the question is
+ * answered, which the reader's table of who reads an activity's icon asks.
+ *
+ * @privateRemarks
+ * R27; decision 49.
+ */
+export function buildsActivityIcons(family: AnyFamily): boolean {
+  return family.buildsActivityIcons === true;
+}
+
+/**
  * Whether a family's build from a recipe builds a command's code held as pulses, version 2's `RecipeLearnedCode`: every
  * document family's, the Harmony Touch's writing the first run as a raw code, and a compiled family's where it states
  * so, `Family.buildsLearnedCodes`. The one place the question is answered, so the reader's table of who reads what,

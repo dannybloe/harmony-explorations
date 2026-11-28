@@ -176,7 +176,14 @@ export function oneLabelWeight(choices: OneChoices, circles: readonly number[] =
   return (_face, background) => (fills.has(background) ? choices.labelWeight : undefined);
 }
 
-/** The icon an activity of `type` wears, by the family's choices. */
-export function activityIconOf(choices: OneChoices, type: string | undefined): string {
-  return (type === undefined ? undefined : choices.activityIcons[type]) ?? choices.otherActivityIcon;
+/**
+ * The icon an activity wears: its own, `icon`, where the document states one, and otherwise its type's by the family's
+ * choices.
+ */
+export function activityIconOf(
+  choices: OneChoices,
+  type: string | undefined,
+  icon?: string,
+): string {
+  return icon ?? (type === undefined ? undefined : choices.activityIcons[type]) ?? choices.otherActivityIcon;
 }

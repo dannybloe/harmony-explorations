@@ -15,6 +15,7 @@ export * from './definition.ts';
 export * from './learned.ts';
 export * from './compose.ts';
 export * from './favourites.ts';
+export * from './activitypicture.ts';
 export * from './settings.ts';
 export * from './remove.ts';
 export * from './setup.ts';

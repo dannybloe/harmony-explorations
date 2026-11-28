@@ -199,8 +199,10 @@ R10 to R19 devices, R21 to R30 activities, R31 to R44 keys and screens, R45 and 
   - [ ] 7.6.5 The Harmony Touch: how its engine plays a held code read first, then the hold time carried as the step's duration and the rest where its documents allow
 - [ ] 7.7 An activity's own icon, a name in Material Design Icons that wins over its type's (R27, decision 49)
   - [x] 7.7.1 The field on an activity in the document, `RecipeActivity.icon`, set and given back by `recipe.setActivity`, and held to the icon set by the check where the set was supplied, which says once that it was not where it was not; every build refuses a document stating one until its family draws it
-  - [ ] 7.7.2 The Harmony One: drawn on the activity's menu row and start up screen
-  - [ ] 7.7.3 The Harmony Touch: drawn into the activity's own picture and delivered in the sync; which size and form the remote wants, and a run on the unit
+  - [x] 7.7.2 The Harmony One: drawn on the activity's menu row and start up screen, in the type icon's place and size, read back by the picture reader
+  - [x] 7.7.3 The Harmony Touch: drawn into the activity's own picture, 70 by 70 with a 45 by 45 twin as the remote's own, named in the activity list and delivered in the sync
+  - [ ] 7.7.4 A run on the spare Harmony One: the test setup with Muziek given `gamepad-variant`; the menu row and the start up screen show the controller
+  - [ ] 7.7.5 A run on the Touch: the test setup with Watch TV given `television-play`, synced through `syncDocument`; the list and the start screen show it
 - [ ] 7.8 A Harmony Touch's favourite channels stated in the document, each with its name, built into the three favourites documents and given back by a sync that restores the activity showing them (R45, decision 49); its picture waits on 7.9
   - [x] 7.8.1 Built: the channels of the device the favourites activity tunes with go into the three documents as channels added by hand with no picture, delivered by `syncDocument` when asked, set, reordered and removed through the toolkit, a channel stated twice refused by the check, the build and the gate
   - [ ] 7.8.2 A run on the unit: the test setup with three LG TV favourites, 7 named News, 123 and 07, synced through `syncDocument`; the tiles show their numbers, 7 from Off starts Watch TV and sends 0 0 7 to the LG TV, 123 while it runs sends 1 2 3; then the remote's own favourites put back

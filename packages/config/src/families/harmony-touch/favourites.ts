@@ -48,6 +48,7 @@ import { rasterise } from '../../drawing/raster.ts';
 import { oxanium } from '../../drawing/typeface.ts';
 import { resource } from '../../support/resources.ts';
 import { favouriteChannel, type RecipeFavourites } from '../../recipe/recipe.ts';
+import { ACTIVITY_PICTURE_BOX, ACTIVITY_PICTURE_TWIN_BOX } from './activitypicture.ts';
 import { ComposeRefusal } from './compose.ts';
 import {
   CONTENT_DEVICE,
@@ -370,15 +371,25 @@ export const BACKGROUND_BOX = { width: 240, height: 320 } as const;
 export const BACKGROUND_TWIN_BOX = { width: 60, height: 80 } as const;
 
 /**
+ * An activity's own picture's address, as the screens build one: an address ending in a folder of letters and a name
+ * of letters, digits, `_` and `-` with `.png`, the key `Activity/` and a name in every key of Logitech's and ours,
+ * `activities-and-buttons.md`, "An activity's own picture". Told from a background's by the folder, a background's
+ * name being joined to its store with none.
+ */
+const ACTIVITY_PICTURE = /^https:\/\/.+\/Activity\/[A-Za-z0-9_-]+\.png$/;
+
+/**
  * Why a picture may not be handed to the remote at `uri`, each a sentence that quotes no address, or none.
- * **A channel logo or a background**, at an address of one of the two shapes the screens build for a favourite or a
- * popular channel, or a background's in the user's picture store, the kinds a sync through a computer asks for.
+ * **A channel logo, a background or an activity's own picture**, at an address of one of the two shapes the screens
+ * build for a favourite or a popular channel, a background's in the user's picture store, or an activity's at its
+ * `BaseImageUri` and `ImageKey`, the kinds a sync through a computer asks for.
  * **The file decodes**, `readPng`: signature, chunks, CRCs and image data. **It has the form every picture
  * Logitech's service delivered in the recorded syncs has**, eight bits a channel, truecolour with alpha, not
  * interlaced, which is the form the screens were seen to draw; another form may well draw, and is not what a
  * remote was seen to draw. **It fits its box**: a logo the `maxX` by `maxY` its address asks for, which the
- * service kept to in every logo recorded, one of them 54 by 44, and a background the screen, its twin the 60 by 80
- * recorded; the header says why a larger one is refused rather than left to the tile's clipping. Every picture of
+ * service kept to in every logo recorded, one of them 54 by 44, a background the screen, its twin the 60 by 80
+ * recorded, and an activity's picture the 70 by 70 of every one built into the remote, its twin their 45 by 45,
+ * `ACTIVITY_PICTURE_BOX`; the header says why a larger one is refused rather than left to the tile's clipping. Every picture of
  * the recorded full sync passes, `touch-favourites.test.ts`, so the answerer's replay of Logitech's answers does.
  */
 export function pictureRefusals(uri: string, png: Uint8Array): string[] {
@@ -396,9 +407,14 @@ export function pictureRefusals(uri: string, png: Uint8Array): string[] {
     out.push(`the picture is ${header.bitDepth} bits a sample in colour type ${header.colourType}, where every logo the remote was seen to draw is 8 bits in colour type 6, truecolour with alpha`);
   }
   if (header.interlace !== 0) out.push('the picture is interlaced, which no picture the remote was seen to draw is');
-  const box = shape !== null ? { width: Number(shape[1]), height: Number(shape[2]) } : uri.endsWith('_small.png') ? BACKGROUND_TWIN_BOX : BACKGROUND_BOX;
+  const twin = uri.endsWith('_small.png');
+  const activity = shape === null && ACTIVITY_PICTURE.test(uri);
+  const box = shape !== null ? { width: Number(shape[1]), height: Number(shape[2]) }
+    : activity ? (twin ? ACTIVITY_PICTURE_TWIN_BOX : ACTIVITY_PICTURE_BOX)
+      : twin ? BACKGROUND_TWIN_BOX : BACKGROUND_BOX;
+  const drawnIn = shape !== null ? 'its address asks for' : activity ? 'an activity\'s picture is drawn in' : 'a background is drawn in';
   if (header.width > box.width || header.height > box.height) {
-    out.push(`the picture is ${header.width} by ${header.height}, larger than the ${box.width} by ${box.height} ${shape !== null ? 'its address asks for' : 'a background is drawn in'}`);
+    out.push(`the picture is ${header.width} by ${header.height}, larger than the ${box.width} by ${box.height} ${drawnIn}`);
   }
   return out;
 }

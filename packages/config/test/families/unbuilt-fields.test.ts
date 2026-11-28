@@ -122,7 +122,8 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
   ],
   ['device double press', { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, 40, 'the device Television\'s Play key, pressed twice', false],
   ['opening screen', { activity: { opensOn: 'Favorites' } }, 91, 'the activity Watch TV\'s opening screen', true],
-  ['icon', { activity: { icon: 'television-play' } }, 27, 'the activity Watch TV\'s icon', false],
+  // An activity's own icon has no row here: the Harmony One's build draws it, so it does not stop the One's build, and
+  // who reads it is told by the model's family, held apart below, `ACTIVITY_ICON`.
   // An activity key stops the Harmony One's build, which has none, and the Touch's: it is read by the build of a model
   // whose family puts an activity on a stated key, the Harmony 600, 650 and 700's, `statedactivitykeys.test.ts`.
   ['activity key', { activity: { activityKey: 0 } }, 29, 'the activity Watch TV\'s activity key', false],
@@ -150,6 +151,13 @@ const KINDS: readonly (readonly [string, Parameters<typeof document>[1], number,
  */
 const SCREEN_LABEL: Parameters<typeof document>[1] = { activity: { screen: [{ device: 'Television', command: 'Netflix', label: 'Films' }] } };
 const SCREEN_LABEL_PART = 'the activity Watch TV\'s screen item 1\'s label';
+
+/**
+ * An activity's own icon, held apart from `KINDS` as an entry's label is, since who reads it is told by the model's
+ * family, `buildsActivityIcons`.
+ */
+const ACTIVITY_ICON: Parameters<typeof document>[1] = { activity: { icon: 'television-play' } };
+const ACTIVITY_ICON_PART = 'the activity Watch TV\'s icon';
 
 /**
  * The remote's settings, held apart from `KINDS` since who reads them is told by the model's family: a name each
@@ -321,9 +329,9 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
   }
   // Every field of the table reaches one sample here, so a field added to the table without a sample fails. The rows
   // waiting on nothing, the highest ids given and a definition's source, are held by the control below instead; the
-  // document's id and a favourite channel's name wait on nothing too, the name since no build writes one, and each is a
-  // case of `touch-read-fields.test.ts`; and so do a definition's release and the library entry a device was copied
-  // from, which no build reads, `library.test.ts`.
+  // document's id waits on nothing too, a case of `touch-read-fields.test.ts`; and so do a definition's release and the
+  // library entry a device was copied from, which no build reads, `library.test.ts`. A favourite channel's name is read
+  // by the build of a model whose family builds favourite channels, `touch-document-favourites.test.ts`.
   const samples = [
     ...KINDS,
     ...EVERY_BUILD_READS,
@@ -334,6 +342,8 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     ['steps', STEPS] as const,
     ['device screen', DEVICE_SCREEN] as const,
     ['screen label', SCREEN_LABEL] as const,
+    ['activity icon', ACTIVITY_ICON] as const,
+    ['favourite channel name', { top: { favourites: [{ device: 'Television', channels: [{ channel: '7', name: 'News' }] }] } }] as const,
     ['power type, inputs and states', STATED_DRIVING] as const,
     ['input sent every time', ALWAYS_SEND] as const,
   ];
@@ -348,7 +358,6 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
   assert.deepEqual(onNothing, [
     'highestIds',
     'id',
-    'favourites',
     'definition',
     'definition',
     'copiedFrom',
@@ -386,6 +395,28 @@ test('an activity screen entry\'s label of its own is read by the Touch\'s build
   const listed = recipe.check(recipe.open(document(H350, SCREEN_LABEL)))
     .filter((one) => one.message === `the document states ${SCREEN_LABEL_PART}, which the Harmony 350's build does not read yet`);
   assert.deepEqual(listed.map((one) => one.severity), ['error']);
+});
+
+test('an activity\'s own icon is read by the build of a model whose family draws it, the Harmony One\'s and the Touch\'s, and stops the build of one whose family draws none, the 650\'s and the 350\'s', () => {
+  for (const [model, readBy] of [[ONE, ['compiled']], [TOUCH, ['document']]] as const) {
+    const read = readRecipe(document(model, ACTIVITY_ICON));
+    const part = versionTwoFields(read).filter((one) => one.where === ACTIVITY_ICON_PART);
+    assert.deepEqual(part.map((one) => [one.requirement, one.readBy]), [[27, readBy]], model.name);
+    assert.deepEqual(unbuiltFields(read), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, ACTIVITY_ICON), { builtAt: BUILT_AT }), `an activity's icon on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, ACTIVITY_ICON))).filter((one) => one.message.includes(ACTIVITY_ICON_PART));
+    assert.deepEqual(listed, [], model.name);
+  }
+  // The control: the Harmony 650's and 350's families draw no activity icon, so their builds are stopped on it and their
+  // checks list it.
+  for (const model of [H650, H350]) {
+    const read = readRecipe(document(model, ACTIVITY_ICON));
+    assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[ACTIVITY_ICON_PART, 27, []]], model.name);
+    stopsAsNotBuilt(() => buildFromRecipe(document(model, ACTIVITY_ICON), { builtAt: BUILT_AT }), `buildFromRecipe for ${ACTIVITY_ICON_PART}`, 27, `an activity's icon on the ${model.name}`);
+    const listed = recipe.check(recipe.open(document(model, ACTIVITY_ICON)))
+      .filter((one) => one.message === `the document states ${ACTIVITY_ICON_PART}, which the ${model.name}'s build does not read yet`);
+    assert.deepEqual(listed.map((one) => one.severity), ['error'], model.name);
+  }
 });
 
 test('a device\'s power type, its inputs and its states are read by the build of a model whose family composes them over the catalogue\'s, the states by the Touch\'s too, and the rest stop the Touch\'s build and the build of one whose family composes none', () => {

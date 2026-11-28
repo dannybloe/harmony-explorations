@@ -222,7 +222,7 @@ const CASES: Case[] = [
   { row: 'device keys double', label: 'a double press in a device\'s own map', expect: 'not read', where: 'the device Blu-ray\'s Menu key, pressed twice', change: (d) => { device(d, 'Blu-ray').keys = [{ key: 'Menu', press: 'double', action: { device: 'Blu-ray', command: 'Stop' } }]; } },
   // Which activity key starts an activity: a Harmony Touch has no activity keys, so its build refuses one stated.
   { row: 'activity activityKey', label: 'an activity\'s activity key', expect: 'not read', where: 'the activity Watch TV\'s activity key', change: (d) => { activity(d, 'Watch TV').activityKey = 0; } },
-  { row: 'activity icon', label: 'an activity\'s own icon', expect: 'not read', where: 'the activity Listen to Music\'s icon', change: (d) => { activity(d, 'Listen to Music').icon = 'music'; } },
+  { row: 'activity icon', label: 'an activity\'s own icon', expect: 'read', where: 'the activity Listen to Music\'s icon', change: (d) => { activity(d, 'Listen to Music').icon = 'music'; } },
   { row: 'activity opensOn', label: 'the screen an activity opens on', expect: 'read', where: 'the activity Listen to Music\'s opening screen', change: (d) => { activity(d, 'Listen to Music').opensOn = 'Gesturepad'; } },
   {
     // The rule that one activity holds the favourites stands in front: the hold moves, and the two opening screens with it.
@@ -280,7 +280,7 @@ test('every row of the table has a case and every case names a row, and the memb
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
   const counts = ['read', 'not read', 'none']
     .map((expect) => CASES.filter((one) => one.expect === expect).length);
-  assert.deepEqual(counts, [27, 20, 5]);
+  assert.deepEqual(counts, [28, 19, 5]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -314,5 +314,5 @@ test('a field the table says the Harmony Touch reads changes its documents, but 
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [27, 20, 5]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [28, 19, 5]);
 });

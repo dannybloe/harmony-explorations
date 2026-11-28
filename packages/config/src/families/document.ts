@@ -148,6 +148,16 @@ export interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
    */
   readonly buildsFavourites?: true;
   /**
+   * **Whether the family's build from a recipe draws an activity's own icon**, `RecipeActivity.icon`: the same member a
+   * compiled family carries, `Family.buildsActivityIcons`. True on the Harmony Touch's, whose build draws it into the
+   * activity's own picture and its twin and names them in the activity list. The question is the registry's,
+   * `buildsActivityIcons`.
+   *
+   * @privateRemarks
+   * R27; decision 49.
+   */
+  readonly buildsActivityIcons?: true;
+  /**
    * **A setup made with other software, taken over from the documents a remote holds**: what `beginTakeover` and
    * `finishTakeover` ask where they are given documents, so an application calls the same two functions for every model.
    * `begin` reads the documents into a takeover that keeps them, `Takeover.documents`; `finish` makes the document of
