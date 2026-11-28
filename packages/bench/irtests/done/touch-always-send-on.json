@@ -1,0 +1,28 @@
+{
+  "name": "Harmony Touch, a switch that keeps the TV's input, setting on",
+  "summary": "Watch TV, then Watch a Blu-ray: the LG TV's HDMI 1 is sent again.",
+  "description": "On the bench Harmony Touch holding the test setup changed in two ways (work/always-send-touch): Watch a Blu-ray puts the LG TV on HDMI 1, as Watch TV does, and the document states the LG TV's Screen state as sent only on a change. 'Always send the input' is on for the LG TV. Predicted: on the switch from Watch TV to Watch a Blu-ray the LG TV gets its HDMI 1 code again, though it is on HDMI 1 already.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Watch a Blu-ray, wait until the remote is done",
+      "expect": [
+        {
+          "device": "LG TV",
+          "command": "InputHdmi1"
+        }
+      ]
+    },
+    {
+      "instruction": "Off, wait until the remote is done"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "Harmony Touch, a switch that keeps the TV's input, setting off",
+  "summary": "Watch TV, then Watch a Blu-ray: the LG TV stays on HDMI 1 and its input is not sent again.",
+  "description": "On the bench Harmony Touch holding the test setup changed in two ways (work/always-send-touch): Watch a Blu-ray puts the LG TV on HDMI 1, as Watch TV does, and the document states the LG TV's Screen state as sent only on a change. 'Always send the input' is off. Predicted: on the switch from Watch TV to Watch a Blu-ray the LG TV gets no HDMI 1 code, since its state did not change; the Blu-ray player is switched on and the Denon goes to its Blu-ray input. This also shows a device state stated in a document reaching the Touch: with the catalogue's own rule the TV's input would be sent. Nothing is judged by the monitor; the run file is read for the LG TV's HDMI 1 on step 4.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Watch a Blu-ray, wait until the remote is done"
+    },
+    {
+      "instruction": "Off, wait until the remote is done"
+    }
+  ]
+}

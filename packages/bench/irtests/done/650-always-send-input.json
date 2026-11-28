@@ -1,0 +1,32 @@
+{
+  "name": "Harmony 650, a device's input sent on every start",
+  "summary": "Watch a Movie pressed twice: the second press sends the Plasma's HDMI 2 again.",
+  "description": "On the bench Harmony 650 holding the test setup built with 'always send the input' on for the Plasma (work/always-send-650). The Plasma's inputs set a state the catalogue sends only when it changes, so without the setting a second start of an activity that keeps it on HDMI 2 sends nothing for it. Predicted: the first Watch a Movie from everything off is not judged (power ons, then the Denon's Media Player and the Plasma's HDMI 2). The second press of Watch a Movie, with the activity running, sends the Denon's Media Player, which has a code of its own and goes on every start, and the Plasma's HDMI 2 again, which is the setting. If the Plasma's HDMI 2 is missing on the second press, the setting does nothing on this firmware.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off"
+    },
+    {
+      "instruction": "Watch a Movie"
+    },
+    {
+      "instruction": "Watch a Movie",
+      "expect": [
+        {
+          "device": "Plasma",
+          "command": "InputHdmi2"
+        },
+        {
+          "device": "Denon",
+          "command": "InputMediaPlayer"
+        }
+      ]
+    },
+    {
+      "instruction": "All Off"
+    }
+  ]
+}

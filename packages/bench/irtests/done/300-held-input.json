@@ -1,0 +1,19 @@
+{
+  "name": "Harmony 300, an input that holds a key and steps",
+  "summary": "Watch TV puts the Philips TV on Satellite: Source, a pause, Up held for two seconds, Down, OK.",
+  "description": "On the bench Harmony 300 holding its test setup with the Knoll taken out and the catalogue's Philips 55POS9002 added, Watch TV putting it on its Satellite input (work/held-input-300). Predicted, as Logitech's compile of the same input on a Harmony 350 holds it: after the power ons, the Philips gets Source once, a pause of about 0.3 s, DirectionUp as one run of about nineteen frames (two seconds), then DirectionDown as many times as Satellite is rows down, then OK; the Denon gets its CBL/SAT input. Nothing is judged by the monitor; the run file is read against the document's codes.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "Off"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Off"
+    }
+  ]
+}

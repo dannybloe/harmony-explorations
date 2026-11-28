@@ -238,6 +238,26 @@ not in the Denon's device mode then; the same three keys pressed again afterward
 live monitor and in no run file. Each All Off switched the devices off in the order of the document's devices, where
 Logitech's build keeps another order, as predicted. The unit keeps this configuration.
 
+## A device's input sent on every start, heard both ways, 28 November 2026
+
+The test setup with `alwaysSendInput` stated on the Plasma, the lab's `work/always-send-650/h650-always-send.json`,
+synced through the adoption record (14 blocks written, read back identical, restarted), and after its run the plain
+test setup, `h650-plain.json`, synced the same way (3 blocks). On each: All Off, Watch a Movie, and Watch a Movie
+again while it runs. The Plasma's inputs set a state the catalogue sends on a change only.
+
+| the second press of Watch a Movie | the Plasma's HDMI 2 | the Denon's Media Player |
+|---|---|---|
+| the setting on for the Plasma | heard again | heard |
+| the setting off | not heard | heard |
+
+The Denon's input has a code of its own and goes on every start. The runs are the lab's
+`reads/20261128T083615Z-ir-test-harmony-650-a-device-s-input-sent-on-every-start.json` and
+`reads/20261128T084152Z-ir-test-harmony-650-the-same-two-presses-with-the-setting-off.json`; the tests are
+`packages/bench/irtests/done/650-always-send-input.json` and `650-always-send-input-control.json`. The first run's
+step 4 shows one expectation failed: the test listed the Denon before the Plasma, the remote sends the Plasma first,
+and the test file was corrected after the run. The unit holds the plain test setup.
+
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

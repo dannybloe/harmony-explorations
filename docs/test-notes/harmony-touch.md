@@ -1159,6 +1159,27 @@ same document on the same unit, which is measured and not explained; a favourite
 from the one the remote held, since the record's copies were the remote's own; and the pictures' bytes, which no
 route gives.
 
+## A stated device state and a device's input sent on every start, heard both ways, 28 November 2026
+
+Two documents from the test setup, the lab's `work/always-send-touch/`: in both, Watch a Blu-ray puts the LG TV on
+HDMI 1, as Watch TV does, and the document states the LG TV's `Screen` state as sent on a change only;
+`touch-on-a-change.json` leaves `alwaysSendInput` off and `touch-always-send.json` states it on the LG TV. Each synced
+through the adoption record with `touch-sync.ts --document ... --adopted touch`, a clean dry run first, both
+committed by the remote. On each: Off, Watch TV, then Watch a Blu-ray while Watch TV runs.
+
+| the switch to Watch a Blu-ray | the LG TV's HDMI 1 | the rest |
+|---|---|---|
+| the setting off | not heard | the Blu-ray's power on, the Denon's Blu-ray input |
+| the setting on for the LG TV | heard again | the same |
+
+So a device state stated in a document reaches the remote, since with the setting off the input the document calls
+change only is not sent, and the setting sends it. The runs are the lab's
+`reads/20261128T084624Z-ir-test-harmony-touch-a-switch-that-keeps-the-tv-s-input-setting-off.json` and
+`reads/20261128T084918Z-ir-test-harmony-touch-a-switch-that-keeps-the-tv-s-input-setting-on.json`; the tests are
+`packages/bench/irtests/done/touch-always-send-off.json` and `touch-always-send-on.json`. Nothing was put back: the
+unit holds `touch-always-send.json`'s set.
+
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been

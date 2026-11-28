@@ -402,3 +402,29 @@ the lab's `reads/`, judged 23 of 23, every send predicted from the built file an
 Logitech's compile sends for the same key, `packages/bench/test/harmony-300-350/takeover300.test.ts`. One code before
 the first judged step, the television's toggle, was a press outside the test. The monitor names the television's
 codes by another configuration's device that shares them. The unit keeps this configuration.
+
+## An input that holds a key and steps, built by us and heard, 28 November 2026
+
+The unit's test setup with the Knoll taken out and the catalogue's Philips 55POS9002 added on the long press of the
+first device key, TV kijken putting it on its Satellite input in the display and the channel changing role, the
+Denon on CBL/SAT: the lab's `work/held-input-300/h300-held-input.json`, synced through the adoption record with
+`file-family-sync.ts --adopted h300` (a first dry run got no reply to its first command, the second was clean; 149419
+bytes written whole, read back, restarted). Pressed: Off, Watch TV, Off.
+
+What the monitor heard on Watch TV, the Philips's frames grouped by their shape since the monitor names none of them:
+
+| moment | what |
+|---|---|
+| 19.9 s | the Denon's power on, 5 frames, and 0.4 s later one frame of the Philips, its power toggle |
+| 22.4 s | the Denon's CBL/SAT input |
+| 37.5 s | one frame of a second shape, Source |
+| 37.9 s to 39.8 s | nineteen frames of a third shape about 105 ms apart, 0.4 s after Source: DirectionUp held |
+| 40.1 s | one frame of a fourth shape, DirectionDown |
+| 40.3 s | one frame of a fifth shape, OK |
+
+That is the order Logitech's compile of the same input holds: Source, a pause, DirectionUp as nineteen frames in one
+run, DirectionDown, OK. The frames were not compared with the document's codes one by one. Two things heard and not
+looked into: the first Off sent the LG TV's power on, and the last Off was followed by one frame of the Philips and
+nothing of the Denon before the run was ended. The run is the lab's
+`reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json`; the test is
+`packages/bench/irtests/done/300-held-input.json`. The unit holds this setup.

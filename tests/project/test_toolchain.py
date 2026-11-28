@@ -1750,7 +1750,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # `work/setups/h350-stepped/`, a dry run for a television whose input holds a key. 230 with
         # `work/setups/h650-power-order/`, the dry runs for reading which activities switch on in the stored order.
         # 232 with `work/setups/h300-volume-reads/` and `h350-volume-reads/`, reads of where each record routes volume.
-        self.assertEqual(len(named), 232, "lab paths the register names")
+        # 235 with `work/always-send-650/`, `work/always-send-touch/` and `work/held-input-300/`, three bench runs.
+        self.assertEqual(len(named), 235, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
