@@ -916,6 +916,13 @@ interface ComposeDevice {
    * into the name tree as `nameBytes` writes it.
    */
   readonly label: string;
+  /**
+   * The device's number in the document it comes from, which stays with the device and is never given to another,
+   * `deviceNumbers` in `recipe/recipe.ts`. On the Harmony 600, 650, 665 and 700 the device's identifier is built from
+   * it, the number its delay variables are named by and the remote keys a saved delay by, `fourSlotIdentifier`. Absent,
+   * a device composed onto a configuration is numbered past every device it holds, `nextDeviceIdentifier`.
+   */
+  readonly number?: number;
   readonly commands: readonly ComposeCommand[];
   /** Which command is the power toggle, driving the device's one state variable. Default 0. */
   readonly power?: number;

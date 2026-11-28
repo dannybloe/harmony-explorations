@@ -85,7 +85,9 @@ interface RecipeDevice {
   /**
    * The device's id in this document, which the toolkit gives it and addresses it by, `recipe/toolkit.ts`: kept
    * through every rename, so an application's selection and undo never hold a name. Absent in a recipe written by
-   * hand, which the toolkit's `open` gives one; the builders do not read it.
+   * hand, which the toolkit's `open` gives one. The number it carries is the device's number, `deviceNumbers`, which
+   * the Harmony 600, 650, 665 and 700's build makes the device's identifier of, the key a delay saved on the remote is
+   * kept under; nothing else of it is read by a build.
    */
   readonly id?: string;
   readonly name: string;

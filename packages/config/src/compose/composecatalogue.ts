@@ -82,6 +82,12 @@ export interface CatalogueDeviceRequest {
   readonly model: string;
   /** What the configuration calls the device: its name tree stem and its device list row. */
   readonly label: string;
+  /**
+   * The device's number in the document it comes from, which stays with it, `deviceNumbers`; what a family that keys
+   * anything by the device derives that key from, `ComposeDevice.number`. Absent, the family numbers it past the
+   * configuration's own devices.
+   */
+  readonly number?: number;
   /** Under `full`, the name its device mode pages carry where `label` would be too long; else `label`. */
   readonly title?: string;
   /** Every command the catalogue holds whose code composes, laid out as the compiler lays it, section 325. */
@@ -916,6 +922,7 @@ export function catalogueDevicePlan(c: Container, archive: CatalogueSource, requ
       }),
       ...(powerOnDelay === undefined ? {} : { powerOnDelay }),
       ...(interDeviceDelay === undefined ? {} : { interDeviceDelay }),
+      ...(request.number === undefined ? {} : { number: request.number }),
     },
   };
 }

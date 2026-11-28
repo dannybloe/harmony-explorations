@@ -7,7 +7,7 @@
  * activity keys and the delays.
  */
 import {
-  activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, isSubscreenEntry, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommandStep, type RecipeDevice, type RecipeDeviceScreenItem, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending,
+  activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, deviceNumbers, isSubscreenEntry, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommandStep, type RecipeDevice, type RecipeDeviceScreenItem, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending,
   type RecipeTarget, recipeTarget, recipeToBuild, screenAndSubscreenEntries, SENDING_VALUES, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
 import { buildsActivitySteps, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
@@ -282,6 +282,10 @@ export function composeSetupParts(
     if (options.archive === undefined) {
       throw new AssemblyError(`the donor lacks ${missingDevices.map((one) => one.name).join(', ')}, and composing a device needs the catalogue's archive`);
     }
+    // Each device's number in the document, which stays with it, so a family that keys anything by the device keys it
+    // by a number no later device inherits, `deviceNumbers`.
+    const numbers = deviceNumbers(setup);
+    const numberOf = new Map(setup.devices.map((one, k) => [one, numbers[k]!]));
     const requests = missingDevices.map((one) => {
       const [manufacturer, model] = one.device.split('/');
       if (manufacturer === undefined || model === undefined) throw new AssemblyError(`${one.name}'s device is not <manufacturer>/<model>`);
@@ -299,6 +303,7 @@ export function composeSetupParts(
         manufacturer,
         model,
         label: one.name,
+        number: numberOf.get(one)!,
         full: true,
         inputs: true,
         ...(sending === undefined ? {} : { sending }),

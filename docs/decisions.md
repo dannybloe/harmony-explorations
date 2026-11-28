@@ -1719,3 +1719,23 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    from the bootloader to the end of the log area, is in the lab, read twice and identical,
    `tests/harmony_880_885/test_harmony_880.py`; and the same application on a Harmony 885 has taken whole
    configurations written this way.
+
+60. <a id="d60"></a>**A delay changed on the remote wins there, and a sync reads it back for the application to offer.**
+   *Taken on 28 November 2026, at the bench.* On the Harmony 600, 650, 665 and 700 a delay a person changes through
+   the remote's own delay fixing menu, Help held, **wins on the remote from then on**, as on a setup of Logitech's: a
+   configuration of ours restores the saved delays at every start, as Logitech's compiles do,
+   `reference/architectures/harmony-600-650-700/compiler.md`, "Help held: the delay fixing menu". So that the document
+   is not silently wrong, **a sync reads the saved delays back** from the remote's settings store and gives the
+   application each one that differs from the document, by device and delay; the application offers to take it into
+   the document, and nothing takes one in without its say. The case: a receiver's power on delay is 1.5 s in the
+   document, the person sets 6 s on the remote, the remote waits 6 s at every start, and the next sync tells the
+   application that the receiver's power on delay was set to 6 s on the remote, so the document can say so.
+
+   **What it needs of the document.** The remote keys a saved delay by a number of the device's, so each device of a
+   document carries a number that stays with it and is never given to another device of that document: the number of
+   its toolkit id, which decision 43 never gives twice, `deviceNumbers`. A device's place in the list would hand a
+   removed device's saved delay to the device after it.
+
+   **What it leaves open.** Clearing a saved delay is a write to the settings store, which has its own rail on the 0.2
+   builds only and is not widened by this decision; a saved value under a key no device of the document holds is
+   reported as such and left in the store.

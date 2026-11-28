@@ -16,7 +16,7 @@ import type { RecipeSendingValue } from '../../recipe/recipe.ts';
 import { Writer } from '../../container/emit.ts';
 import { Container, type Instruction, parse } from '../../container/gspm.ts';
 import {
-  CONDITION_OPCODE, DEVICE_QUANTITY, INTER_DEVICE_DELAY_VALUES, interDeviceDelayCases, MAP_VALUE_OPCODE,
+  CONDITION_OPCODE, DEVICE_QUANTITY, deviceIds, INTER_DEVICE_DELAY_VALUES, interDeviceDelayCases, MAP_VALUE_OPCODE,
   POWER_ON_DELAY_CASES, POWER_ON_DELAY_CHUNK, POWER_ON_DELAY_VALUES, powerOnDelayAmounts, powerOnDelayCases,
   powerOnDelays, QUEUE_INTER_DEVICE_DELAY, SEND_INFRARED, SEND_PRELUDE_LOAD, sendPreludeCondition, sendPreludes,
 } from '../../inventory/inventory.ts';
@@ -26,7 +26,8 @@ import {
   ACTION_LIST_INDEX_OPCODE, assertStateTableConsistent, STATE_RECORD_HEADER, STATE_TABLE_HEADER, stateTable,
 } from '../../container/sections.ts';
 import {
-  appendActionLists, appendNameNode, appendValueMap, ComposeError, nextDeviceIdentifier, queueing, STATE_WRITE_LIMIT,
+  appendActionLists, appendNameNode, appendValueMap, ComposeError, FIRST_DEVICE_IDENTIFIER, nextDeviceIdentifier, queueing,
+  STATE_WRITE_LIMIT,
   stateRecordEnd,
 } from '../../shared/core.ts';
 import type { ComposeDevice, ComposedDevice } from '../../shared/devices.ts';
@@ -138,7 +139,13 @@ function appendDelayVariable(
  * start variable, which is the one thing about them the configuration decides, and both tables take
  * `compilerCaseOrder`'s case order; section 319.
  */
-function composeDelays(c: Container, group: number, interDevice: number, powerOn: number): ComposedDelays {
+function composeDelays(
+  c: Container,
+  group: number,
+  interDevice: number,
+  powerOn: number,
+  number: number | undefined,
+): ComposedDelays {
   if (!Number.isInteger(interDevice) || !INTER_DEVICE_DELAY_VALUES.includes(interDevice)) {
     throw new ComposeError(`an inter device delay is 0 to 20 tenths of a second, not ${interDevice}`);
   }
@@ -166,7 +173,11 @@ function composeDelays(c: Container, group: number, interDevice: number, powerOn
     }
   }
 
-  const identifier = nextDeviceIdentifier(c);
+  const identifier = number === undefined ? nextDeviceIdentifier(c) : fourSlotIdentifier(number);
+
+  if (number !== undefined && deviceIds(c).includes(identifier)) {
+    throw new ComposeError(`device number ${number} gives identifier ${identifier}, which a device of the configuration carries`);
+  }
 
   // The variables, power on first, which is the order the compiler numbers them in on 9 of the 15
   // devices and not a rule; nothing reads the order.
@@ -215,6 +226,32 @@ function composeDelays(c: Container, group: number, interDevice: number, powerOn
   };
 }
 
+/**
+ * The most devices a document can number before two would share a key in the remote's settings store: the key is the
+ * identifier's last five decimal digits, or its last four where five exceed 65535, section 360, and an identifier of
+ * `fourSlotIdentifier` carries its number less one in those five.
+ */
+export const FOUR_SLOT_DEVICE_NUMBERS = 65_536;
+
+/**
+ * **The identifier of the device a document numbers `number`**, `deviceNumbers`: the first identifier a configuration
+ * of ours takes, `FIRST_DEVICE_IDENTIFIER`, plus the number less one. Eight digits, as the compiler writes, and the
+ * number the device's delay variables are named by, `PowerOnDelay_<identifier>`.
+ *
+ * **Why from the document's number and not the next free one**: the remote saves a delay a person changes on it under
+ * a key it takes from the identifier, section 360's rule, and keeps it across every write. A number that followed the
+ * device's place in the document would hand a removed device's saved delay to the device after it; the document's
+ * number stays with the device. Numbers 1, 2, 3 give the identifiers a document's devices took in order before the
+ * number was read, `nextDeviceIdentifier` from `FIRST_DEVICE_IDENTIFIER` up, so a document with no ids builds as it
+ * did. A number past `FOUR_SLOT_DEVICE_NUMBERS` is refused, its key being another's.
+ */
+export function fourSlotIdentifier(number: number): number {
+  if (!Number.isInteger(number) || number < 1 || number > FOUR_SLOT_DEVICE_NUMBERS) {
+    throw new ComposeError(`a device's number is 1 to ${FOUR_SLOT_DEVICE_NUMBERS}, which keeps its key in the remote's store its own, not ${number}`);
+  }
+  return FIRST_DEVICE_IDENTIFIER + number - 1;
+}
+
 /*
  * ---- A device's lists, `composeDeviceFor`'s family half ----
  */
@@ -239,7 +276,13 @@ function fourSlotDelayList(table: number, variable: number): ListBody {
  */
 function fourSlotDevice(c: Container, group: number, device: ComposeDevice, delays: DelayDefaults | undefined): DeviceSends {
   if (delays === undefined) throw new ComposeError('the family states no delays a device starts with');
-  const delay = composeDelays(c, group, device.interDeviceDelay ?? delays.interDevice, device.powerOnDelay ?? delays.powerOn);
+  const delay = composeDelays(
+    c,
+    group,
+    device.interDeviceDelay ?? delays.interDevice,
+    device.powerOnDelay ?? delays.powerOn,
+    device.number,
+  );
   return {
     container: parse(delay.bytes),
     lay(firstList, sends, onCalls) {

@@ -131,10 +131,13 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # none were stated, with a note, where it was refused. The digest before it was 580c0524.
 # Repinned for decision 59, a new entry: the bench Harmony 880 may be written to, nothing written and no rail naming
 # the unit, the 885s' order before a first write. The digest before it was 955a0c0e.
-DECISIONS_DIGEST = "42fdb375c5215e81171019f5dd4335ae298d4dd1e81071d38b57a265726dac76"
+# Repinned for decision 60, a new entry: a delay changed on the remote's own delay fixing menu wins there, a sync reads
+# it back for the application to offer, and each device of a document carries a number that stays with it. The digest
+# before it was 42fdb375.
+DECISIONS_DIGEST = "e80f4e4a9425a83a1f8ee43b36d2038c27052456f4a0bb631cdec7035ddfa946"
 
 SECTIONS = 436
-DECISIONS = 59
+DECISIONS = 60
 
 
 def anchor_problems(findings, decisions):

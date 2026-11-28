@@ -135,7 +135,12 @@ export interface RecipeDevice {
   /**
    * The device's id in this document, which the toolkit gives it and addresses it by, `recipe/toolkit.ts`: kept
    * through every rename, so an application's selection and undo never hold a name. Absent in a recipe written by
-   * hand, which the toolkit's `open` gives one; the builders do not read it.
+   * hand, which the toolkit's `open` gives one. The number it carries is the device's number, `deviceNumbers`, which
+   * the Harmony 600, 650, 665 and 700's build makes the device's identifier of, the key a delay saved on the remote is
+   * kept under; nothing else of it is read by a build.
+   *
+   * @privateRemarks
+   * Decision 43; decision 60.
    */
   readonly id?: string;
   readonly name: string;
@@ -2419,6 +2424,41 @@ export interface RecipeIds {
   readonly device?: number;
   readonly activity?: number;
   readonly sequence?: number;
+}
+
+/**
+ * The number a device id of the toolkit's form carries, `d3` giving 3, or undefined for an id absent or written
+ * otherwise. The toolkit gives every device such an id, and never gives one twice, `Recipe.highestIds`.
+ */
+export function deviceIdNumber(id: string | undefined): number | undefined {
+  const match = id === undefined ? null : /^d([0-9]+)$/.exec(id);
+  return match === null ? undefined : Number(match[1]);
+}
+
+/**
+ * **Each device's number, which stays with the device for as long as the document holds it**, index for index with
+ * `document.devices`: the number its id carries, `deviceIdNumber`, and for a device whose id is absent or written
+ * otherwise the number the toolkit's `open` gives it, counting on in the document's order from the highest any device
+ * id has carried, `highestIds` included. So a document opened by the toolkit states every number in its ids, and one
+ * written by hand with no ids numbers its devices 1, 2, 3 in order, as opening it would.
+ *
+ * **Why a build needs one.** A remote that saves a delay a person changed on it keys the saved value by a number of the
+ * device's, `reference/architectures/harmony-600-650-700/compiler.md`, "Help held: the delay fixing menu". A number
+ * taken from a device's place in the list would hand a removed device's saved delay to the device after it; the
+ * toolkit's ids are never given twice, so a device removed takes its number with it and no later device inherits
+ * what the remote saved under it.
+ *
+ * @privateRemarks
+ * Decision 43; decision 60; R16.
+ */
+export function deviceNumbers(document: Recipe): readonly number[] {
+
+  let highest = document.highestIds?.device ?? 0;
+
+  for (const device of document.devices) highest = Math.max(highest, deviceIdNumber(device.id) ?? 0);
+
+  return document.devices.map((device) => deviceIdNumber(device.id) ?? ++highest);
+
 }
 
 /** The model a recipe names, its skin and its definition, and the family that builds for it. */
