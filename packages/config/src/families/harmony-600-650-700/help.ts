@@ -419,7 +419,7 @@ export function idleEntry(c: Container): number | undefined {
 const FIRST_FREE_ENTRY = 5;
 
 /** A mode's enter handler, tag 6, which the firmware runs on entering it. */
-const MODE_ENTER_TAG = 6;
+export const MODE_ENTER_TAG = 6;
 
 /**
  * **The lines a help screen draws as its question**, top to bottom: every text above the keys beside the screen's
@@ -804,17 +804,17 @@ export interface BuiltActivityHelp {
 }
 
 /** The most lines a question of ours takes: from y 19 to y 47, below the top bar and above the labels. */
-const QUESTION_LINES = 3;
+export const QUESTION_LINES = 3;
 
 /** The lowest question line's y, Logitech's, and the step between lines, the start up font's height. */
-const QUESTION_BOTTOM_Y = 47;
-const QUESTION_STEP = 14;
+export const QUESTION_BOTTOM_Y = 47;
+export const QUESTION_STEP = 14;
 
 /** The widest question line, a start up title's, `STARTUP_TITLE_MAX`. */
 const QUESTION_WIDTH = 126;
 
 /** `text` broken greedily at its spaces into lines no wider than `width`, or undefined where a word is wider alone. */
-function questionLines(text: string, widthOf: (line: string) => number): string[] | undefined {
+export function questionLines(text: string, widthOf: (line: string) => number): string[] | undefined {
 
   const lines: string[] = [];
   for (const word of text.split(' ')) {
@@ -1163,7 +1163,7 @@ function withHelpScreens(
 const POINTED: ReadonlySet<string> = new Set(['title', 'fixed', 'label', 'bottom']);
 
 /** A help screen's program from its parts, its texts pointing at their homes in `c`, `menuPageBytes`. */
-function helpProgram(c: Container, parts: readonly MenuPart[]): ModeProgram {
+export function helpProgram(c: Container, parts: readonly MenuPart[]): ModeProgram {
 
   const homes = inlineHomes(c);
 
@@ -1328,7 +1328,7 @@ function questionParts(c: Container, text: string, frame: HelpFrame | undefined)
  * holds its tags in order: a length change, made through `relocate`. Refused where the set already binds the tag or is
  * of the wide form, which a key map of ours never is.
  */
-function withHandlerEntry(c: Container, set: number, entry: KeyMapEntry): Uint8Array {
+export function withHandlerEntry(c: Container, set: number, entry: KeyMapEntry): Uint8Array {
 
   const address = handlerSets(c)?.addresses[set];
   const list = address === undefined ? undefined : taggedList(c, address);

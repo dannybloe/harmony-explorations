@@ -219,6 +219,13 @@ export interface WiringSettings {
    * No Logitech compile has this form, since every one carries `help` whole.
    */
   offHelp?: boolean;
+  /**
+   * Help held alone, where `help` is false: the idle entry binds Help's repeat to `helpHold`, which pushes the current
+   * mode and enters the delay fixing menu a build of ours gives, `withFourSlotDelayMenu` in `delayfixing.ts`, as
+   * Logitech's compiles bind it with `help`. Absent means false; with `help`, which binds it too, it is not read. No
+   * Logitech compile has this form, since every one carries `help` whole.
+   */
+  delayFixing?: boolean;
 }
 
 
@@ -507,7 +514,7 @@ function catalogue(
     { map: 'idleMap', on: 'location' }, { write: 'start', value: 0 },
   ]);
   // Help held five seconds while no activity runs, Help's delay fixing screen, R44.
-  if (settings.help) lists.set('helpHold', [PUSH_MODE, { enter: 'delayFixing' }]);
+  if (settings.help || settings.delayFixing === true) lists.set('helpHold', [PUSH_MODE, { enter: 'delayFixing' }]);
 
   // The timers' lists.
   lists.set('lightOff', [{ op: 0x1f, operand: 0xe900 }, TILT_FLAG]);
@@ -628,9 +635,10 @@ function catalogue(
       index: 'idle', wide: false, ties: none,
       bindings: new Map<number, WiringInstruction>([
         [0x01, { call: 'idleEnter' }], [0x05, { call: 'idleResume' }],
-        // Help's release and hold, scan 3, section 333: Help's and only with it, or Off's Help alone with its release.
+        // Help's release and hold, scan 3, section 333: Help's and only with it, or Off's Help alone with its release and
+        // the delay fixing alone with its hold.
         ...(settings.help || settings.offHelp === true ? [[0x43, { map: 'helpRelease', on: 'location' }]] as const : []),
-        ...(settings.help ? [[0xc3, { call: 'helpHold' }]] as const : []),
+        ...(settings.help || settings.delayFixing === true ? [[0xc3, { call: 'helpHold' }]] as const : []),
       ]),
     },
   ];
@@ -1000,18 +1008,23 @@ export function describeWiring(layout: ContainerLayout): WiringSpec {
   const tourShown = u8(tourPiece.bytes, 1 + 3 * 1 + 2) === 0x7e;
   // Scan 6, read as All Off's, calls Help's list or selects the idle entry.
   const help = instructionAt(entryPieces[1]!.bytes, 1 + 4 * order1.indexOf(press(ALL_OFF_SCAN)) + 1).opcode === 0x7f;
-  // Without it, an idle entry of three bindings whose third is Help's release is Off's Help alone: the catalogue's
-  // idle entry binds the enter and the resume, then Help's release with either help and its hold with `help` alone.
-  // Read only where `help` is false, so a Logitech compile, which carries it whole, is never read here. The idle entry
-  // is the one the start list selects, its third instruction with the restore of saved delays and its second without.
-  const offHelp = !help && ((): boolean => {
+  // Without it, an idle entry binding Help's release is Off's Help alone, and one binding its repeat the delay fixing
+  // alone: the catalogue's idle entry binds the enter and the resume, then Help's release with either help and its
+  // repeat with `help` or the delay fixing. Read only where `help` is false, so a Logitech compile, which carries it
+  // whole, is never read here. The idle entry is the one the start list selects, its third instruction with the
+  // restore of saved delays and its second without.
+  const idleTags = help ? [] : ((): number[] => {
     const idleIndex = u16(listPieces[startIndex]!.bytes, 1 + 3 * (delayRestore ? 2 : 1)) & 0xff;
     const idle = entryPieces[idleIndex]?.bytes;
-    return idle !== undefined && idle.length >= 1 + 4 * 3 && u8(idle, 0) === 3 && u8(idle, 1 + 4 * 2) === 0x43;
+    if (idle === undefined || idle.length < 1 || u8(idle, 0) === 0) return [];
+    return Array.from({ length: u8(idle, 0) }, (_, k) => u8(idle, 1 + 4 * k));
   })();
+  const offHelp = idleTags.includes(0x43);
+  const delayFixing = idleTags.includes(0xc3);
   const settings: WiringSettings = {
     glowTime: u24(firmware[glowAt]!.bytes, 1), tiltSensor, remoteAssistant, bootStep, tourShown, delayRestore, help,
     ...(offHelp ? { offHelp } : {}),
+    ...(delayFixing ? { delayFixing } : {}),
   };
   const cat = catalogue(model, settings, activityKeys, activityCount);
   if (firmware.length !== cat.timers.length) {

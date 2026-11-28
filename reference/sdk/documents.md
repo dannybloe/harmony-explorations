@@ -453,9 +453,10 @@ interface BuildSources {
   readonly activityHelp?: boolean;
   /**
    * **Whether the remote's own delay fixing is built**, true where not given: on the Harmony 600, 650, 665 and 700, the
-   * records that save a device's delays in the remote's own store and the restore that reads every saved delay back at
-   * start, so a delay changed on the remote wins there. False leaves them out, as does `activityHelp` false, for a build
-   * compared with a file written before builds made them. A model whose family builds none is built the same either way.
+   * menu Help held opens, which changes a device's two delays on the remote, the records that save them in the remote's
+   * own store, and the restore that reads every saved delay back at start, so a delay changed on the remote wins there.
+   * False leaves them out, as does `activityHelp` false, for a build compared with a file written before builds made
+   * them. A model whose family builds none is built the same either way.
    */
   readonly delayFixing?: boolean;
   /**

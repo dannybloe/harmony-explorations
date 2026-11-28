@@ -1206,9 +1206,33 @@ remote with nothing saved it reads nothing back and the configuration's own dela
 named and the temporary, and the restore peaks at 18 of the queue's 40, as Logitech's compile of the same seven devices
 does[^t-delay-fixing].
 
-**Not built yet**: a configuration of ours binds Help's repeat nowhere, so nothing reaches the save records. The menu
-would need the confirmation, the picker and five screens a device, and two working variables shared by every device;
-it saves from Done and "Set to default" alone, both key presses on its own screens.
+### The menu, built
+
+**Help held opens the delay fixing menu on a configuration of ours** as on Logitech's, walked by the same reader from
+Help's repeat in the idle entry to the save record each delay screen's Done saves through: on the 23 compiles, 145
+devices, each delay screen saves through the record of its own delay, "-" and "+" stop at 10 and 450 in steps of 10 and
+at 0 and 20 in steps of 5, and every activity's key map binds Help's repeat to the same confirmation; on the Harmony
+650's test setup the same, a device a corner of the picker in the order of their numbers[^t-delay-fixing]. What is
+built: the idle entry and every activity's key map binding Help's repeat to one list that pushes the current mode and
+enters the confirmation; the confirmation and the picker; five screens a device, its own screen with "Set to default"
+and "Change Delay", the choice of delay, the two delay screens and the screen "Set to default" ends on; two working
+values, one a delay kind, shared by every device; and two base slot 11 programs drawing a working value, a case per
+value, which the delay screens queue[^t-delay-fixing]. Every key the screens do not use is bound as Logitech's are: Help's
+release and the activity keys pop the interpreter stack and drop the slot, Help's repeat does nothing, All Off leaves
+for the idle entry.
+
+**Where it differs, by choice**: "Set to default" copies a default back through the accumulator where Logitech's
+compiler copies it through the byte register, since a power on delay may be up to 450 tenths and nothing read shows
+the byte register holds more than a byte; the screens draw our words in our look, over the idle state's background and
+corner program; the activity key maps share one list for Help's repeat where Logitech's compiler gives each its own;
+and the lists two screens' keys share are one list each. **What it costs** the test setup on top of the saves: 137
+lists, 25 shared and 16 a device, two variables, 37 screens and two base slot 11 programs, 17195 bytes; the deepest
+list a key of the menu reaches is a delay screen's "-", at 10 of the queue's 40, as on Logitech's
+compile[^t-delay-fixing].
+
+**Not built**: the counters a Yes on a help screen raises and All Off's "Fix it now" offer they lead to. The offer
+enters a guided fixing of its own rather than this menu, and what that guided fixing writes is not read, so the
+counters would be read by nothing of ours, [All Off's offer](#offs-help) above[^unchecked].
 
 ## The screen sections by category, arch 14
 

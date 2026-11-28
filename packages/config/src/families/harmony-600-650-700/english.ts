@@ -1,7 +1,8 @@
 /**
  * **The Harmony 600, 650 and 700's own words in English**, `FourSlotWords`: the words every English compile of
  * Logitech's draws on these screens, measured on 22 compiles (sections 336, 356 and 357), so a configuration of ours
- * draws what a person who owns one of these remotes knows.
+ * draws what a person who owns one of these remotes knows. The delay fixing menu's short words are those its screens
+ * show; its sentences are ours.
  *
  * @privateRemarks
  * R94; decision 49.
@@ -43,4 +44,23 @@ export const FOUR_SLOT_ENGLISH: FourSlotWords = {
   helpNo: 'No',
   helpYes: 'Yes',
   helpExit: 'Exit Help',
+  delayFixingTitle: 'Delay Fixing',
+  delayFixingAsk: 'Change how long the remote waits for a device?',
+  delayPickerTitle: 'Select device',
+  delayExit: 'Exit',
+  delaySetToDefault: 'Set to default',
+  delayChange: 'Change Delay',
+  delayBack: 'Back',
+  delayPowerOn: 'Power On Delay',
+  delayInterDevice: 'Inter-device Delay',
+  delayPowerOnTitle: 'Power On delay',
+  delayInterDeviceTitle: 'Inter-device delay',
+  delaySetPowerOn: (device) => `How long the ${device} needs after it is switched on`,
+  delaySetInterDevice: (device) => `How long the ${device} needs between two commands`,
+  delayLess: '-',
+  delayMore: '+',
+  delayDone: 'Done',
+  delayValue: (tenths) => `${Math.floor(tenths / 10)}.${tenths % 10} s`,
+  delayDefaulted: (device) => `The ${device}'s delays are back to their defaults.`,
+  delayOk: 'OK',
 };

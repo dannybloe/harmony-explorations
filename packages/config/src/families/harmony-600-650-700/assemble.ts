@@ -108,7 +108,7 @@ import {
 } from './choices.ts';
 import { fourSlotRecipeChoices } from './settings.ts';
 import { withFourSlotActivityHelp, withFourSlotOffHelp } from './help.ts';
-import { withFourSlotDelaySaves } from './delayfixing.ts';
+import { withFourSlotDelayMenu, withFourSlotDelaySaves } from './delayfixing.ts';
 import { fourSlotIdentifier } from './sends.ts';
 import { nameOfLabel } from '../../shared/core.ts';
 import { oneLook, ourStateColours, recolouredStates } from './statelook.ts';
@@ -329,6 +329,11 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
     })));
     c = fixing.container;
     note('delay saves', `${fixing.built.devices.length} devices, restore list ${fixing.built.restore}`);
+
+    // The menu Help held opens over them, which changes a delay and saves it through its record.
+    const menu = withFourSlotDelayMenu(c, fixing.built);
+    c = menu.container;
+    note('delay fixing menu', menu.built === undefined ? undefined : `modes ${menu.built.confirm} to ${menu.built.picker + 5 * menu.built.devices.length}`);
   }
 
   // 13. Placement and the frame.

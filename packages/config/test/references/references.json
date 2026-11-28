@@ -31,9 +31,9 @@
   "name": "h650-test",
   "about": "The Harmony 650 test setup",
   "builtAt": "2026-10-13T12:00:00",
-  "sha256": "a7e273e9788042d81099cbfe4835624ecd807f8a98a1c6b8aaba8aaab1067474",
-  "size": 948154,
-  "onRemote": "not as it is: the build written to the Harmony 650 differs from this one by 9 bytes, the later fixes 5c16715e and c9848a29. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it and its document states Smart help among its settings, which no remote has run. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than before, and the build saves and restores every device's delays, which no remote has run."
+  "sha256": "d047ab8c4fc5624aec4bdcfbd09801c199a8fa35df850508570b8ae30bfdaa35",
+  "size": 965349,
+  "onRemote": "not as it is: the build written to the Harmony 650 differs from this one by 9 bytes, the later fixes 5c16715e and c9848a29. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it and its document states Smart help among its settings, which no remote has run. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than before, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run."
  },
  {
   "name": "h665-empty",
@@ -50,9 +50,9 @@
   "name": "h665-test",
   "about": "The Harmony 650's test setup on the Harmony 665",
   "builtAt": "2026-11-26T12:00:00",
-  "sha256": "c8ab7da77aa0aa921eb586a117b4b3069e5e464a4095579f23e838627f52c8ae",
-  "size": 948154,
-  "onRemote": "written to the Harmony 665 through syncDocument, built at the moment of the write, its whole configuration read back identical and heard on the infrared monitor, docs/test-notes/harmony-665.md. The build carries our record, decision 48; built from the document as the toolkit opens it, as the sync built it, and stamped as the write stamped it, it is the bench file byte for byte Since every activity was given its Help, the build carries it and its document states Smart help among its settings, which no remote has run; with the help left out and the setting not stated it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes.",
+  "sha256": "3532917deb0c1b29dd296fbfe9d1e4333fdfde234186801b36aa3bfc28f42b4c",
+  "size": 965349,
+  "onRemote": "written to the Harmony 665 through syncDocument, built at the moment of the write, its whole configuration read back identical and heard on the infrared monitor, docs/test-notes/harmony-665.md. The build carries our record, decision 48; built from the document as the toolkit opens it, as the sync built it, and stamped as the write stamped it, it is the bench file byte for byte Since every activity was given its Help, the build carries it and its document states Smart help among its settings, which no remote has run; with the help left out and the setting not stated it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes.",
   "benchFile": "work/h665-sync/h665-test.json.built.bin",
   "stampedAt": "2026-11-26T07:26:12",
   "synced": true
@@ -71,9 +71,9 @@
   "name": "h600-five",
   "about": "Five devices of the test setup on the Harmony 600",
   "builtAt": "2026-10-14T12:00:00",
-  "sha256": "c363cd5cbd8c2a9727dc663785b5d6ffaa5f7cbdc2fca80fc33ad39bd95029b4",
-  "size": 765914,
-  "onRemote": "written to the Harmony 600, section 389: every code as predicted in all eleven steps. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it and its document states Smart help among its settings, which no remote has run; with the help left out and the setting not stated it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes.",
+  "sha256": "b9fd935403bba88862570f04d0885bd10cdc23af6078cf239e9b19e3718741a4",
+  "size": 781208,
+  "onRemote": "written to the Harmony 600, section 389: every code as predicted in all eleven steps. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it and its document states Smart help among its settings, which no remote has run; with the help left out and the setting not stated it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes.",
   "benchFile": "work/h600-from-nothing/setup5-600-blended.bin",
   "stampedAt": "2026-10-14T19:07:03"
  },
@@ -89,9 +89,9 @@
   "name": "h700-test-bright",
   "about": "The test setup on the Harmony 700, in the bench test colours",
   "builtAt": "2026-10-14T12:00:00",
-  "sha256": "4f21ebc09486db90f232f253183b71633ba7da948c9dc28743966c979d3ca25e",
-  "size": 1116082,
-  "onRemote": "written to the Harmony 700, section 386: every code as before, titles two rows lower. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it and its document states Smart help among its settings, which no remote has run; with the help left out and the setting not stated it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes.",
+  "sha256": "48fdc5ce8ea59a61997f64878383495253ce284a4759c40595052d97ff601bc2",
+  "size": 1133277,
+  "onRemote": "written to the Harmony 700, section 386: every code as before, titles two rows lower. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it and its document states Smart help among its settings, which no remote has run; with the help left out and the setting not stated it is the build this describes. Since the remote's own delay fixing, a device's identifier is the first of ours plus its number, one higher than the remote ran, and the build saves and restores every device's delays and opens the delay fixing menu on Help held, which no remote has run; with each delay variable's identifier one lower and the help left out it is the build this describes.",
   "benchFile": "work/h700-from-nothing/setup7-lower-700.bin",
   "stampedAt": "2026-10-14T15:34:01"
  },

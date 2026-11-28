@@ -1,7 +1,7 @@
 /**
  * **The remote's own words on the Harmony 600, 650 and 700**, the ones a configuration of this family draws that no
  * person gave: the titles and bottom words of the menus and pages, the start up screen's and Off's lines, an activity's Help, and
- * the firmware's own screens. A device's name, an activity's name and a command's label are the document's or the
+ * Help held's delay fixing menu and the firmware's own screens. A device's name, an activity's name and a command's label are the document's or the
  * catalogue's and are not here.
  *
  * **The shape is `FourSlotWords`, and a language is a file of that shape**: `english.ts` is the first and so far the
@@ -78,6 +78,32 @@ export interface FourSlotWords {
   readonly helpNo: string;
   readonly helpYes: string;
   readonly helpExit: string;
+  /** Help held, the delay fixing menu: the title on its screens, and the question it opens with, centred above No and Yes. */
+  readonly delayFixingTitle: string;
+  readonly delayFixingAsk: string;
+  /** The picker's title, one corner per device, and the word under its centre key, which leaves the menu. */
+  readonly delayPickerTitle: string;
+  readonly delayExit: string;
+  /** A device's own screen: its two rows, and the word under the centre key, which goes back. */
+  readonly delaySetToDefault: string;
+  readonly delayChange: string;
+  readonly delayBack: string;
+  /** The choice of delay: its two rows. */
+  readonly delayPowerOn: string;
+  readonly delayInterDevice: string;
+  /** A delay's own screen: its title, what it asks of the device as named, the keys beside it and the word under it. */
+  readonly delayPowerOnTitle: string;
+  readonly delayInterDeviceTitle: string;
+  readonly delaySetPowerOn: (device: string) => string;
+  readonly delaySetInterDevice: (device: string) => string;
+  readonly delayLess: string;
+  readonly delayMore: string;
+  readonly delayDone: string;
+  /** A delay's value as the screen draws it between the two keys, from tenths of a second. */
+  readonly delayValue: (tenths: number) => string;
+  /** The screen after "Set to default", the device as named, and its one key. */
+  readonly delayDefaulted: (device: string) => string;
+  readonly delayOk: string;
 }
 
 /**
