@@ -65,9 +65,10 @@ const ON_WAITS: Readonly<Record<string, number>> = {
  * use, `ONE_CHOICES`, so a document stating none builds as it did; the build's own judgement of a value,
  * `screenLightRefusal` for the light and true or false for the other two; the values not built yet, either switch on;
  * and the members of `OneChoices` the three set, which a document never states among its choices. **No row is named as
- * not built**: the screen sounds, the screen's sensitivity and the clock's form a person sets on the One's Options menu
- * are set on the remote, R47, and a document names none of them yet, so a name for one would be ours to invent before
- * anything builds it.
+ * not built**: the screen sounds and the screen's sensitivity a person sets on the One's Options menu live in the
+ * firmware's data memory until the next start, and whether the clock counts 12 or 24 hours is the form of the
+ * configuration's pickers, `reference/remotes/harmony-one/features.md`; a document names none of them yet, so a name for
+ * one would be ours to invent before anything builds it.
  */
 export const ONE_SETTINGS: FamilySettings = {
   rows: [

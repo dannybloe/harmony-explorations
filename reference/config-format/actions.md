@@ -427,8 +427,9 @@ Every branch of both dispatchers is followed to its `RETURN`[^s73]. What a codec
 | `0x3F` | operand high byte | four bands, one of which is the six byte instruction above |
 
 Bands the firmware tests and then ignores are part of the specification, not gaps: `0x1F` below `0xE0`; `0x0F`
-bands `0xF0` and `0x50` to `0x7F` **on arch 12 and arch 14**; and `0x3F`'s `0xF0` nibbles 3 and 5, which the
-configurations use 84 times for the last alone[^s139]. **On arch 8 (Harmony 880 and 885)** the ladders are their
+bands `0xF0` and `0x50` to `0x7F` **on arch 12 and arch 14**; and, on arch 14, `0x3F`'s `0xF0` nibbles 3 and 5, which the
+configurations use 84 times for the last alone[^s139] and which are the Harmony One's sound gate and screen
+sensitivity, [its firmware](../architectures/harmony-one/firmware.md#the-0x3f-band-0xf0-what-the-remote-keeps-of-the-settings-set-on-it). **On arch 8 (Harmony 880 and 885)** the ladders are their
 own: `0x3F` tests `0xF0`, `0xE0` and `0xD0` and nothing below, and its `0xF0` band acts on nibbles 0 to 2 only;
 `0x0F` tests `0xF0`, `0xE0`, `0xD0`, `0xC0`, `0xB0`, `0xA0`, `0x80` and `0x70`, with no `0x40` band; and `0x07`
 tests `0xFF` down to `0xF6` one by one and ignores everything below[^t-885-actions]. **The power down there is
@@ -646,7 +647,7 @@ Placed by their handlers:
 | `0x73` | **run the base slot 11 screen program** the operand's low byte indexes[^s369] |
 | `0x07` with operand `0xF8xx` | **step the date** held in state variables 3, 5 and 6[^s74] |
 | `0x07` with operand `0xFFxx` | **make the next state variable write silent**, one write and no more[^s332] |
-| `0x3F` with operand `0xF3xx` | **the sound gate** `0x75` tests before playing anything, on arch 12[^s74] |
+| `0x3F` with operand `0xF3xx` | **the sound gate** `0x75` tests before playing anything, on arch 12[^s74]; `0xF5xx` sends the screen's sensitivity there, and the band's other nibbles are [the Harmony One's firmware](../architectures/harmony-one/firmware.md#the-0x3f-band-0xf0-what-the-remote-keeps-of-the-settings-set-on-it) |
 | `0x80` and above | **write state variable `opcode & 0x7F`**, the operand its value[^s73] |
 | `0x1F` with operand `0xFFxx` | **select the current binding table entry**, low byte the index into base slot 9[^s34] |
 | `0x1F` to `0x3E` with operand `0xF3xx` to `0xF6xx` | send a computed number to base slot 16 or 14, from the accumulator or from a byte register[^s39] |

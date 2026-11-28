@@ -100,17 +100,38 @@ A build of ours draws `<` before that name since, "<Denon", which no One has sho
   devices of 100, 500 or 1000 ms, six of them 500. Not heard on a remote; whether a device misses a power
   code sent without it is not tested[^s433].
 
-## Sounds and Options
+## Settings, and where each lives
 
-The button sound can be muted[^s74], and the remote's own Options menu offers screen sounds, the date and
-time and a tutorial[^s150]; [display.md](display.md#what-a-person-sees). MyHarmony's settings for this model
-edit the configuration and nothing on the remote: six of seven per remote settings records in internal flash
-are erased on both remotes read[^s150b].
+Logitech's service lists no setting for the One. The remote's own Options menu offers the Remote Assistant on or
+off, the tutorial, the date and time, screen sounds and the screen's sensitivity[^s411];
+[display.md](display.md#what-a-person-sees). Each lives in one of three places: the configuration, a variable of
+the configuration's that the remote changes while it runs, or the firmware's own data memory.
+
+| setting | set on | where it lives | after a start |
+|---|---|---|---|
+| how long the screen stays lit | the configuration | the durations of two of its timers, [the compiler](../../architectures/harmony-one/compiler.md#the-timers)[^s410] | the configuration's |
+| the Remote Assistant at start | the configuration, and Options' row | a variable of the configuration's, which Options' row writes[^s412] | seeded from the configuration on a cold start, kept on a warm one[^s138] |
+| the tutorial | the configuration | its screens, kept or left out, which Options' row enters[^s412][^s421] | the configuration's |
+| screen sounds | Options' row | the firmware's sound gate, and a variable of the configuration's that the row's label follows[^s74][^r-one-settings-sounds] | on: Logitech's start list switches the gate on and writes the variable to match[^r-one-settings-sounds] |
+| the screen's sensitivity | Options' picker, five levels | the touch panel's own device, which the firmware sends the level to; the configuration keeps no record of it[^r-one-settings-sensitivity] | what the device holds, read by the firmware at start; whether that survives the battery coming out is not read[^unchecked] |
+| the date and time | Options' pickers | the clock, the first seven state variables, [behaviour.md](behaviour.md#the-clock)[^s138] | the configuration's stamp on a cold start, the running clock on a warm one[^s138] |
+| 12 or 24 hours | the configuration | the Hour picker's screens: Logitech's European compiles count 24 hours and hold no Time of Day picker[^s411] | the configuration's |
+| the screen's light levels, the fade and the light sensor's bands | the configuration | base slot 15, [the firmware](../../architectures/harmony-one/firmware.md#base-slot-15s-groups)[^s103] | the configuration's |
+| the button sound | the configuration | each tone instruction of the configuration's, behind the same gate[^s74] | the configuration's |
+
+**So nothing a person sets on a Harmony One is kept in flash.** The remote has no settings store: the
+configuration's own commands that write the 600, 650 and 700's are absent on this architecture[^s107], six of
+the seven settings records of its internal page are erased on both remotes read[^s150b], and nothing in the image
+copies the firmware's own settings anywhere[^r-one-settings-sounds]. A cold start, the battery taken out, puts
+the variables back to the configuration's values; a warm start keeps them[^s138]; and the start list switches the
+sounds on whichever it was. What the firmware does with the settings it keeps is
+[its page](../../architectures/harmony-one/firmware.md#the-0x3f-band-0xf0-what-the-remote-keeps-of-the-settings-set-on-it).
+MyHarmony's settings for this model edit the configuration and nothing on the remote[^s150b].
 
 ## Learning
 
-"IR Learning Yes (Up to 200 Khz)"[^x-one-manual]. The learn commands are Logitech's desktop client's,
-[the command reference](../../usb-protocol/commands.md); learning on a One is not checked[^unchecked].
+"IR Learning Yes (Up to 200 Khz)"[^x-one-manual]. The learn session as Logitech's client drives it is
+[the One's USB page](usb.md#learning-a-code); learning on a One is not checked[^unchecked].
 
 ## Not checked
 
@@ -142,5 +163,13 @@ are erased on both remotes read[^s150b].
 [^s337]: Measured in configurations. [Section 337](../../../docs/findings.md#s337)
 [^s433]: Measured in configurations. [Section 433](../../../docs/findings.md#s433)
 [^s74]: Read in the firmware. [Section 74](../../../docs/findings.md#s74)
-[^s150]: Measured in configurations. [Section 150](../../../docs/findings.md#s150)
 [^s150b]: Measured on a unit. [Section 150](../../../docs/findings.md#s150)
+[^s411]: Measured in configurations. [Section 411](../../../docs/findings.md#s411)
+[^s410]: Measured in configurations. [Section 410](../../../docs/findings.md#s410)
+[^s412]: Measured in configurations. [Section 412](../../../docs/findings.md#s412)
+[^s421]: Measured on a unit. [Section 421](../../../docs/findings.md#s421)
+[^s138]: Read in the firmware. [Section 138](../../../docs/findings.md#s138)
+[^s103]: Read in the firmware. [Section 103](../../../docs/findings.md#s103)
+[^s107]: Read in the firmware. [Section 107](../../../docs/findings.md#s107)
+[^r-one-settings-sounds]: Read in the firmware. The Harmony One's 3.4 image: the sound gate at `0xE12`, written only by the start's routine at `0x24BCA` and by `0x3F` band `0xF0` nibble 3, and read only by the tone generator; and in two Harmony One compiles of Logitech's, the start list's last call writing the button sound variable 0 and sending `3F F301`.
+[^r-one-settings-sensitivity]: Read in the firmware. The Harmony One's 3.4 image: `0x3F` band `0xF0` nibble 5 at `0x24F1A`, the level kept at `0x21B` and sent as the low nibble of the device's word at `0x25FD0`, the word read from the device at start at `0x26038`; and in two Harmony One compiles of Logitech's, each of the picker's lists a click, one `3F F5vv` and the confirmation, writing no variable.

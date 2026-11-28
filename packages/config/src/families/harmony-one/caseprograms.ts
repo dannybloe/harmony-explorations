@@ -96,7 +96,10 @@ const LOCATION_VALUE = 0;
 const CLICK_INSTRUCTION: Instruction = { opcode: (CLICK as { opcode: number }).opcode, operand: (CLICK as { operand: number }).operand };
 /** What the toggles queue last, `07 FFF7`, on every compile read; what it does is not read. */
 const TOGGLE_TAIL: Instruction = { opcode: 0x07, operand: 0xfff7 };
-/** The button sound toggle's second instruction, `3F F3vv` with `vv` the case's value; what it does is not read. */
+/**
+ * The button sound toggle's second instruction, `3F F3vv` with `vv` the case's value: it sets the firmware's sound
+ * gate, which every tone tests and which lives in data memory only, `reference/architectures/harmony-one/firmware.md`.
+ */
 const SOUND_BAND = 0x3f;
 const SOUND_OPERAND = 0xf300;
 /** The start up toggle: at 3 it writes 1, at 0 to 2 it writes 3, section 403's values. */
