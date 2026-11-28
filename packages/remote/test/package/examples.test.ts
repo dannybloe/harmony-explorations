@@ -49,6 +49,7 @@ test('the examples are the ones the guide is written around, so one added or dro
     'imports.ts',
     'keys.ts',
     'read.ts',
+    'subscreens.ts',
     'sync.ts',
   ]);
 });

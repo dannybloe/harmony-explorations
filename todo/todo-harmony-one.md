@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 47, of which 30 its own or its family's work, 6 the FHSDK's work alone and 11 a run on a unit alone.
+Open: 47, of which 31 its own or its family's work, 5 the FHSDK's work alone and 11 a run on a unit alone.
 
 ## The whole configuration
 
@@ -58,7 +58,7 @@ Open: 47, of which 30 its own or its family's work, 6 the FHSDK's work alone and
 - [ ] R33 Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. (waits on a run on a unit)
 - [ ] R34 Put commands on an activity's screen, labelled and ordered, across pages. (waits on its family)
 - [ ] R35 Put commands on a device's screen pages in device mode. (waits on a run on a unit)
-- [ ] R36 A screen button that opens a page of the user's own commands, and a button back. (waits on the FHSDK)
+- [ ] R36 A screen button that opens a page of the user's own commands, and a button back. (waits on its family)
 - [ ] R37 Make a named sequence with pauses and put it on a key or the screen, within what the remote survives. (waits on a run on a unit)
 - [ ] R40 Give an activity's touch gestures their commands. (find out first)
 - [ ] R41 Show every screen as the remote will draw it, before writing. (waits on a run on a unit)

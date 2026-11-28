@@ -659,18 +659,18 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R36 A screen button that opens a page of the user's own commands, and a button back.
 
-* **Harmony One**, open, waiting on the FHSDK: Nothing builds a screen button that opens a page of the user's own commands.
-* **Harmony 600**, open, waiting on the FHSDK: A screen button opening a page of the user's own commands is not built.
-* **Harmony 650**, open, waiting on the FHSDK: No screen button that opens a page of the user's own commands is built.
-* **Harmony 665**, open, waiting on the FHSDK: Nothing builds a screen button that opens a page of the user's own commands.
-* **Harmony 700**, open, waiting on the FHSDK: Nothing builds a screen button that opens a page of the user's own commands.
+* **Harmony One**, open, waiting on its family: Not built: the One's compiles open the favourites page from the key below the screen and never from a pad, and its firmware is not read for a pad opening a screen of its own.
+* **Harmony 600**, open, waiting on a run on a unit: A subscreen of a device's or an activity's screen is built as Logitech's favourites page is compiled, a screen of its own opened from its entry and left from its first corner, a subscreen inside another included, and read back off the file; none has been seen on a 600.
+* **Harmony 650**, open, waiting on a run on a unit: A subscreen of a device's or an activity's screen is built as Logitech's favourites page is compiled, a screen of its own opened from its entry and left from its first corner, a subscreen inside another included, and read back off the file; none has been seen on a 650.
+* **Harmony 665**, open, waiting on a run on a unit: A subscreen of a device's or an activity's screen is built as Logitech's favourites page is compiled, a screen of its own opened from its entry and left from its first corner, a subscreen inside another included, and read back off the file; none has been seen on a 665.
+* **Harmony 700**, open, waiting on a run on a unit: A subscreen of a device's or an activity's screen is built as Logitech's favourites page is compiled, a screen of its own opened from its entry and left from its first corner, a subscreen inside another included, and read back off the file; none has been seen on a 700.
 * **Harmony 525**, open, waiting on the FHSDK and its family: The 525 pages by soft key bindings, and nothing builds such pages for it.
 * **Harmony 515**, open, waiting on the FHSDK and its family: Nothing builds soft key pages for the 515.
 * **Harmony 885**, open, waiting on the FHSDK and its family: Nothing builds a sub page button for the 885.
 * **Harmony 785**, open, waiting on the FHSDK and its family: Nothing builds a sub page button for the 785.
 * **Harmony 300**, impossible: The 300 has no screen to hold a button or a page. `reference/remotes/harmony-300/display.md#harmony-300-display`.
 * **Harmony 350**, impossible: The 350 has no screen. `reference/remotes/harmony-350/display.md#harmony-350-display`.
-* **Harmony Touch**, unknown: Whether a Touch screen entry can open a page of the user's own commands and come back is not known.
+* **Harmony Touch**, unknown: The Touch's documents have no form for it: one list of entries per device and activity, the only entries opening another screen the number pad and the gesture screen, fixed by their labels; whether its screens could take one is not read. `reference/architectures/harmony-touch/activities-and-buttons.md#screen-entries-and-the-number-pad`.
 * **Harmony Elite**, unknown: Whether a screen entry on this generation can open a page of the user's own commands and come back is not known.
 * **Harmony Hub**, unknown: Whether a screen entry on this generation can open a page of the user's own commands and come back is not known.
 
