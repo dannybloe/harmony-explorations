@@ -267,7 +267,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 785**, open, waiting on the FHSDK and its family: Nothing sets a repeat count for the 785.
 * **Harmony 300**, open, waiting on a run on a unit: A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the 300.
 * **Harmony 350**, open, waiting on a run on a unit: A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to a remote.
-* **Harmony Touch**, open, waiting on the remote itself: A repeat count is composed, but six taps sent four or five frames where three were predicted, unexplained.
+* **Harmony Touch**, open, waiting on the remote itself: A repeat count is composed, but six taps sent four or five frames where three were predicted: the engine starts a key's code on the press and stops it on the release, so a longer tap may send more, which fits, but how the remote's own program plays the frames is not read and another device's taps gave three each, so it is not explained.
 * **Harmony Elite**, open, waiting on the FHSDK and its family: Nothing sets how often a device's commands repeat in an Elite's setup.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: Nothing sets how often a device's commands repeat in a hub's setup.
 
@@ -322,7 +322,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 785**, open, waiting on the FHSDK and its family: Nothing composes a device for the 785, so no command of one can be tuned.
 * **Harmony 300**, open, waiting on the FHSDK and its family: A document's count of a press, and how long a held key waits and how fast it repeats, on a command are built into its records and read back off the file; a hold and a lead in are not built, since the family sends digits and inputs as copies that carry neither, and nothing tuned has been heard on the 300.
 * **Harmony 350**, open, waiting on the FHSDK and its family: A document's count of a press, and how long a held key waits and how fast it repeats, on a command are built into its records and read back off the file; a hold and a lead in are not built, since the family sends digits and inputs as copies that carry neither, and nothing tuned has been heard on the 350.
-* **Harmony Touch**, open, waiting on the FHSDK and the remote itself: A command has no timing field in the documents, and how the remote plays a held code has not been read, so nothing tunes one command.
+* **Harmony Touch**, open, waiting on the FHSDK and the remote itself: No form for it in the documents: the engine holds a code for a time only on a step of a device's own lists, its power, inputs, states and channel tuning, never where a key, a screen entry, a sequence or an activity's own steps send it, so a command's hold, which holds wherever the command is sent, is not built; a press's count is the device's alone, a held key's wait and pace are the remote's own program's, and the silence before a code is the device's, none of them stated per command.
 * **Harmony Elite**, open, waiting on the FHSDK and its family: No library step tunes one command of a device in an Elite's setup.
 * **Harmony Hub**, open, waiting on the FHSDK and its family: No library step tunes one command of a device in a hub's setup.
 

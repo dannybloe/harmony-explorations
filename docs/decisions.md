@@ -1348,7 +1348,12 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      followed by short repeat frames is that many repeat frames**, as Logitech's compiles write a device's count on
      such a code; and **a lead in is refused for the one command where it cannot be sent**, a command a sequence or an
      activity's steps send on the Harmony 600, 650, 665 and 700, which send it there as a copy with no silence in
-     front, and built wherever else a family builds one.
+     front, and built wherever else a family builds one. *Added when the Harmony Touch's engine was read for it, 28
+     November 2026:* **on a Harmony Touch none of a command's values has a form**: its engine holds a code for a time
+     only on a step of a device's own lists, never where a key, a screen entry, a sequence or an activity's own steps
+     send it, so a command's hold, which holds wherever the command is sent, is refused as not built there, as are the
+     count, the device's alone, a held key's wait and pace, the remote's own program's, and the lead in, the device's
+     silence before every code.
    * **A key that starts another activity and a hidden activity are not built**, on the Harmony Touch or elsewhere,
      until a requirement asks for them.
    * **The document states a language, and every fixed word a build writes comes from a language file.** The

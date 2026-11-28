@@ -73,6 +73,17 @@ got is, as parsed JSON, the document the remote received[^t-touch-devices-servic
    key sends the same request again with no packet, and a release switches it off[^t-touch-engine]. How that
    program plays the three sequences, and what keeps a held code repeating, are not checked[^unchecked].
 
+**So a key's code runs from the press to the release, and a fired code is started and switched off at
+once.**[^r-touch-press-and-fire] A key the screens send as a press and a release asks the native program for
+the code on the press and switches it off on the release, so what a tap sends follows how long the finger was
+down; a key with a long press bound, let go before the long press time, and every command a list sends, an
+activity's start and end and a sequence among them, are fired: started and switched off in one go, which
+leaves the native program the repeat count beside the sequences, below[^r-touch-press-and-fire]. How many
+frames the native program sends between a start and a switch off that comes before the repeat count is out,
+and while a key stays down after it, is not checked[^unchecked]. Measured on a unit, taps of keys of one
+device of ours sent 3 to 5 frames where its count is 3, and taps of another device's keys 3 each, which this
+reading fits and does not explain, since how long each tap lasted was not recorded[^t-touch-device-of-ours].
+
 **How many times a press repeats the code travels as a number beside the sequences** rather than as copies
 of them: the device's `PressMinRepeats`, or 3 when that is null or negative[^t-touch-engine]. A compiled
 configuration states the same count by holding that many copies in a record's first block,
@@ -216,6 +227,12 @@ All in milliseconds, read against the engine's own millisecond clock[^t-touch-en
   keeps it going until the time has passed, and stops it[^t-touch-engine]. What a held power code took on a
   unit, the lamp and the wait after it, is under
   [starting, switching and stopping](activities-and-buttons.md#starting-switching-and-stopping).
+  **It is read on a step of a device's own lists and nowhere else**: a press step of the power on, off,
+  toggle and reset lists, of an input's list, of a state value's list and of the channel tuning's lists for
+  a number past ten and past a hundred.
+  An activity's own start and end steps, a sequence's steps and a key's or screen entry's command carry no
+  `Duration` the engine reads, and a command in the device's command list has no field for one, so a
+  command held for a time is held only where one of the device's own lists sends it[^r-touch-duration].
 
 The power feature's flags[^t-touch-engine]: **`IsPowerAlwaysOn`** suppresses the power off only, the power on
 is still sent; a device whose `PowerTypeId` is 0 or 3 is powered by hand and gets neither; `PowerTypeId` 1 makes
@@ -444,4 +461,6 @@ and `ParentDeviceManufacturer`, `ParentDeviceModel` and `IsMultiCode`[^t-touch-e
 [^t-touch-in-use]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-full-bench-runs.test.ts)
 [^s92]: Measured in configurations. [Section 92](../../../docs/findings.md#s92)
 [^s348]: Measured in configurations. [Section 348](../../../docs/findings.md#s348)
+[^r-touch-press-and-fire]: Read in the firmware. The engine of firmware 4.15.330, `opt/luaworks/tasks/harmonyengine/`: `sendCommand` in `model/device.lua`, whose `press` calls `startIr` in `core/irmanager.lua` with the key latency, whose `hold` sends the heartbeat and whose `release` calls `cancelIr`, and whose `fire` calls `fireIr`, a start and a cancel together, or with a duration a start, a heartbeat every 100 ms until the duration has passed, and a cancel; `processButtonCommand` in `apihandler/activity.lua`, which takes the verb, `press`, `fire` or `release`, from the screens; `buttonPress` there, which fires a button with a long press action that is released before its long press time; and `fireCommandsList` there, which sends one command a button press names with the screens' verb and every command of a list, more than one command or a sequence, with `fire`.
+[^r-touch-duration]: Read in the firmware. The engine of firmware 4.15.330, `opt/luaworks/tasks/harmonyengine/loader/userconfigreader.lua`: `getActionItems` reads `Duration` into an action's parameters on an `IRPressAction` only, and is called for an input's actions, the power on, off, toggle and power on reset actions, the channel tuning's greater than ten and greater than hundred actions and a state value's actions; `getActivityAction` makes a `CommandActivityAction` a press with no duration, `getSequenceActions` a `ButtonCommandAction` the same, and `getCommandsAndToggleBytes` reads no duration on a command; `SendCommand` in `model/action.lua` copies the action's `Duration` onto the command it sends.
 [^unchecked]: Not checked.

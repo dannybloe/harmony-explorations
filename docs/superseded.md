@@ -992,3 +992,4 @@ it reachable in the same commit and the test comparing the two tables is what ca
 | `is the ratio of the first two blocks` | as above | as above |
 | `both agree with the ratio` | as above | Logitech's stated counts agree with the count read as copies of the held block |
 | `The values measured are 1, 2, 3 and 4` | as above | 1 on 1351 records and 3 on 457 of the 1808 that answer |
+| `of a sequence or an activity's start, the step's` | the Harmony Touch's engine read for where it takes `Duration`, `reference/architectures/harmony-touch/devices-and-infrared.md`, "Delays a device states" | the engine holds a code for a time only on a press step of a device's own lists, its power, inputs, state values and the channel tuning's lists for a number past ten and a hundred; a sequence's steps and an activity's own steps carry no `Duration` it reads |
