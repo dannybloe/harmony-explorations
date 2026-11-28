@@ -332,9 +332,35 @@ such a Watch TV in its display's map, where it used to refuse it. The document i
 
 The infrared test `350-watch-tv-no-channel`, run `20261126T141253Z-ir-test-harmony-350-watch-tv-with-no-device-changing-channels.json`
 in the lab's `reads/`, judged 10 of 10, every send the bench's file model predicted from the built file. The keys
-were hard to press, by the word of the person at the bench. The unit keeps this configuration.
+were hard to press, by the word of the person at the bench. The unit kept this configuration until the held key run
+below.
 
 **What it settles**: a Watch TV with no device changing channels, built to end in its display's map, runs on the
 350 as built, and the volume then goes to the television, since this family has no map of an activity's own; with the
 KPN changing channels the same keys send the Denon's volume and the KPN's codes. What Logitech's software would build
 for such an activity is not settled by it.
+
+## A held key's wait and pace tuned, 28 November 2026
+
+The repository's reference `h350-test` with the Denon's VolumeUp stating `heldDelayMs: 600` and `heldPaceMs: 200`, the
+document the lab's `work/held-key-350/h350-held-key.json`, synced through the adoption record: a first dry run got no
+reply to its first request, a second identified the unit and found the remote holding what its record says, and the
+committed sync wrote 125162 bytes in 41 writes, the check answered, 125158 bytes read back identical less the end
+marker, the reboot sent. The build and the three journals are beside the document. The bench test
+`packages/bench/irtests/done/350-held-key.json`, run `reads/20261128T181143Z-ir-test-harmony-350-a-held-key-s-wait-and-pace.json`,
+its frames with their silences in the monitor's log of the session, `reads/20261128T1809Z-ir-monitor.jsonl`. Two earlier
+starts, `20261128T181040Z-...` and `20261128T181111Z-...`, were stopped in their first steps and are not the run.
+
+| step | the build | heard |
+|---|---|---|
+| the Denon's device key, short | | nothing |
+| Volume Up, tapped | three frames, as untuned | three frames, 131.6 ms apart |
+| Volume Up, held three seconds | a first block of three frames lasting 600.0 ms from its first frame and a held block of 200.0; untuned 398.4 and 132.8 | the first repeat 596.9 ms after the press by the receiver, 593 ms by the host's clock; then eleven more frames, 199.0 ms apart on average by the receiver, 200.3 by the host's clock |
+| Volume Down, not tuned, held three seconds | the untuned record | one group of twenty one frames, 131.5 ms apart on average, no wait after the first block |
+
+The monitor took the held Volume Up as two groups, since the wait is longer than its repeat window, and the untuned
+Volume Down as one. The receiver reads every interval about 1 ms a frame short of the stored one, as on the 650.
+`packages/bench/test/harmony-300-350/heldkey350.test.ts` holds the codes against the build and its walk, the records
+against the same document built with nothing tuned, and the times off the log. Not run: a count per press, a tuned
+command sent by Watch TV, a favourite or an input, and the Harmony 300, which runs the same configuration. The unit
+holds this configuration.

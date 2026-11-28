@@ -76,6 +76,14 @@ keys send but a copy of each with one block and no silence in front of it,
 favourite key in the device's own map: Logitech's compile of five channels typed in reads back as those
 five, 07 with its zero, in the order of the keys[^t-noscreen-favourites].
 
+## A command tuned
+
+A held key's wait and its pace, stated in a document for one command, are sent on a 350 as stated: a wait of 600 ms
+and a pace of 200 ms on the Denon's Volume Up in its device mode, its first repeat about 597 ms after the press and
+the next about 199 ms apart, where an untuned key held beside it repeated at its code's own pace,
+[sending](../../infrared/sending.md#how-many-times-a-press-sends-a-code)[^t-350-held-key-runs]. A count per press on
+this model has not been heard[^unchecked].
+
 ## Delays
 
 A configuration compiled for a 350 holds one pause of 170 tenths of a second in a list shaped like a power
@@ -100,3 +108,4 @@ on transition[^s327]; how this architecture interprets it is **not read**.
 [^t-noscreen-favourites]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenfavourites.test.ts)
 [^t-noscreen-activity]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenactivity.test.ts)
 [^unchecked]: Not checked.
+[^t-350-held-key-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-300-350/heldkey350.test.ts)

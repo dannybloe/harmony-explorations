@@ -1479,6 +1479,13 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // `packages/bench/test/harmony-300-350/heldinput300.test.ts`.
   h300_held_input_document: 'work/held-input-300/h300-held-input.json',
   h300_held_input_run: 'reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json',
+  // A held key's wait and pace tuned in a document, on the bench Harmony 350: the test setup with the Denon's VolumeUp
+  // waiting 600 ms before it repeats and then repeating every 200 ms, synced through the adoption record, the bench
+  // run on it and the monitor's log of that session. Its build is read beside the document. Read by
+  // `packages/bench/test/harmony-300-350/heldkey350.test.ts`.
+  h350_held_key_document: 'work/held-key-350/h350-held-key.json',
+  h350_held_key_run: 'reads/20261128T181143Z-ir-test-harmony-350-a-held-key-s-wait-and-pace.json',
+  h350_held_key_monitor_log: 'reads/20261128T1809Z-ir-monitor.jsonl',
   h350_delay_ir_3s: '20261030T094935Z-ir-test-harmony-350-the-tv-s-power-on-delay-at-10-s.json',
   h350_delay_ir_10s: '20261030T095433Z-ir-test-harmony-350-the-tv-s-power-on-delay-at-10-s.json',
   h600_delay_ir_before: '20261001T093603Z-ir-test-harmony-600-the-kpn-box-s-power-on-delay.json',

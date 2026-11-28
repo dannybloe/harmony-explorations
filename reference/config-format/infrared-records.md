@@ -167,8 +167,10 @@ rather than the key events, whose own repeat timer makes Help wait longer on the
 gate in front of those tests is not traced[^s127]. **The step from one block to the next adds nothing a receiver tells
 apart on a Harmony 650**: a held key whose first block lasts 600.0 ms from its first frame and whose held block lasts
 200.0 repeated 601 ms after the press and then every 200.3 ms over twelve repeats, by the clock of the computer
-listening[^t-650-tuned-runs]. This said the step was not measured, which held until that run; on the other models it
-still is not measured[^unchecked].
+listening[^t-650-tuned-runs]. **Nor on a Harmony 350**: the same 600.0 and 200.0 on a held key repeated 596.9 ms after
+the press by the receiver, 593 ms by the clock of the computer listening, and then every 199.0 ms by the receiver
+and 200.3 by that clock over eleven repeats[^t-350-held-key-runs]. This said the step was not measured, which held
+until those runs; on the Harmony One, 600, 665, 700 and 300 it still is not measured[^unchecked].
 
 **A command named Power has its family's held block** like any other command: all twenty Power commands of
 seven devices Logitech compiled for a Harmony 650, and an LG television's power toggle compiled for a Harmony
@@ -376,6 +378,7 @@ Each of these is a way to write a configuration that the remote accepts and that
 [^s349]: Measured in configurations. [Section 349](../../docs/findings.md#s349)
 [^s365b]: Read in the firmware. [Section 365](../../docs/findings.md#s365)
 [^unchecked]: Not checked.
+[^t-350-held-key-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-300-350/heldkey350.test.ts)
 [^t-650-tuned-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-600-650-700/tuned-commands-runs.test.ts)
 [^t-885-infrared]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_infrared.py)
 [^t-885-infrared-corpus]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_infrared.py)

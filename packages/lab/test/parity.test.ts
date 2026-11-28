@@ -198,8 +198,9 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // documents, the three runs and the monitor's log of the tuned run, and the taken over compile's document, run and log.
   // 1329 with two bench runs: the Touch's favourites, icon and sequence at a start, its two documents and their sets and
   // the run, and the Harmony 650's subscreen way back, its document and run.
-  // 1331 with the spare Harmony One's subscreens and own icon run, its document and run.
-  assert.equal(Object.keys(pythonImages()).length, 1331, 'every fixture tests/lab.py names');
+  // 1331 with the spare Harmony One's subscreens and own icon run, its document and run. 1334 with the Harmony 350's
+  // held key run, its document, run and the monitor's log.
+  assert.equal(Object.keys(pythonImages()).length, 1334, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {

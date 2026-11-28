@@ -1375,6 +1375,10 @@ IMAGES = {
     # An input that holds a key and steps, on the bench Harmony 300: the document and the run.
     'h300_held_input_document': 'work/held-input-300/h300-held-input.json',
     'h300_held_input_run': 'reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json',
+    # A held key's wait and pace tuned in a document, on the bench Harmony 350: the document, the run and the monitor's log.
+    'h350_held_key_document': 'work/held-key-350/h350-held-key.json',
+    'h350_held_key_run': 'reads/20261128T181143Z-ir-test-harmony-350-a-held-key-s-wait-and-pace.json',
+    'h350_held_key_monitor_log': 'reads/20261128T1809Z-ir-monitor.jsonl',
     # The bench 350's TV power on delay at 3 s and at 10 s; the first file is named for 10 s and holds the 3 s
     # run, packages/lab says why.
     'h350_delay_ir_3s': '20261030T094935Z-ir-test-harmony-350-the-tv-s-power-on-delay-at-10-s.json',
