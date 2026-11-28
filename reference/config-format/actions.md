@@ -452,15 +452,22 @@ the instruction never reaches the dispatcher: the fetch tests for opcode `0x1F` 
 first, on all four architectures, and delivers the low byte to the innermost active handler that accepts it
 instead. No configuration emits one[^s104].
 
-### Arch 9 re-validates the configuration on `0x1F` with operand high byte `0xC0` to `0xCF`
+### Arch 9's `0x3F` band `0xC0` starts an entry, and can re-validate the configuration first
 
-**Read on arch 9 (Harmony 525) only.** An instruction of opcode `0x1F` whose operand's high byte is `0xC0` to
-`0xCF` makes the remote validate its containers again and write the verdict the status screens are chosen
-by[^s255]. **Neither other architecture has it**: on arch 12 (Harmony One) the re-validation runs from a cable
-transition and on arch 14 (Harmony 600, 650 and 700) from a poll, both the firmware's decision rather than the
-configuration's[^s251][^s252]. So this is the only place in the format where a configuration can ask a remote to
-re-check itself. **No configuration emits one**, and a writer has no reason to[^s254]. How the firmware decodes
-it is [the Harmony 525's firmware](../architectures/harmony-5xx/firmware.md#re-validation-from-an-action-list).
+**Read on arch 9 (Harmony 525) only.** An instruction of opcode `0x3F` whose operand's high byte is `0xC0` to
+`0xCF` starts the leading list's entry its low byte numbers, as arch 14's band `0xB0` does, and when the high
+byte's low nibble is 2 or 3 it first makes the remote validate its containers again, in one order or the other,
+and write the verdict the status screens are chosen by; it starts no entry when neither container
+passes[^s255][^t-arch9-band]. This said the band was opcode `0x1F`'s<!--superseded--> and that all it did was the
+re-validation, until the firmware's USB side was read: `WRITE_MISC` selector `0x0A` queues this very instruction,
+[the restart command](../usb-protocol/commands.md#write_misc-selector-0x0a-is-the-restart-command), and following
+it showed the dispatcher sending opcodes from `0x3F` to this ladder and opcodes `0x1F` to `0x3E` to the
+sub-command one[^t-arch9-band]. **Neither other architecture can re-validate from a configuration**: on arch 12
+(Harmony One) the re-validation runs from a cable transition and on arch 14 (Harmony 600, 650 and 700) from a
+poll, both the firmware's decision rather than the configuration's[^s251][^s252]. So this is the only place in
+the format where a configuration can ask a remote to re-check itself. **No configuration emits one**, and a
+writer has no reason to[^s254]. How the firmware decodes it is
+[the Harmony 525's firmware](../architectures/harmony-5xx/firmware.md#re-validation-from-an-action-list).
 
 ### Arch 12's `0x3F` band `0xC0` resolves by selector
 
@@ -748,6 +755,7 @@ where what the band does is not read[^unchecked],
 [^t-885-log]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_log_area.py)
 [^t-885-log-corpus]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_log_area.py)
 [^t-885-actions]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_actions.py)
+[^t-arch9-band]: Read in the firmware. [The test](../../packages/config/test/container/actions.test.ts)
 [^t-885-actions-corpus]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_actions.py)
 [^t-885-queue]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_queue.py)
 [^t-885-queue-corpus]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_queue.py)

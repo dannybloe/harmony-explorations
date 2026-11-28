@@ -100,7 +100,7 @@ remotes read would write nothing[^s282]. And the remote does not execute its con
   sent[^unchecked].
 * `WRITE_MISC` selector `0x0A` on a remote. What is measured is the screen of a Harmony 650 changing to the
   sync screen while Logitech's software writes to it, [its display](../../remotes/harmony-650/display.md#what-the-screen-shows);
-  that this request on its own causes the change, and when its answer comes, are read in two builds and not
+  that this request on its own causes the change, and when its answer comes, are read in all six builds and not
   measured on a unit, [below](#write_misc-selector-0x0a-starts-an-entry-of-the-configuration)[^unchecked].
 
 ### `0x10` with a payload is a second command family, arch 14 only
@@ -154,7 +154,9 @@ request is an inference, since the client carries no template for the Harmony 60
 on its own is not measured on a unit[^unchecked]. Which entry points it acts on, and the two action list
 instructions it queues for them, are
 [the command reference](../../usb-protocol/commands.md#write_misc-selector-0x0a-is-the-restart-command).
-What follows is the rest, read on the Harmony 650's 0.2 build and the Harmony 700's 2.8.
+What follows is the rest, read on every build these models run: the Harmony 600's and 650's 0.2, the
+Harmony 700's 2.5 and 2.8, the Harmony 650's 0.4 and the Harmony 665's 0.5, the arm the same instructions on all
+six[^r-restart-arm][^r-restart-ack].
 
 **The first instruction starts an entry of the leading list.** `0x3F` with an operand high byte from `0xB0`
 to `0xCF` is the lowest of that opcode's bands on this architecture,
@@ -168,7 +170,7 @@ mode that draws the sync screen; the European 650 and 700, skins 74 and 69, are 
 **The answer waits for the second instruction.** The request leaves the command state at `0x0B`, which the
 main loop passes over without answering. `0x07` with operand low byte `0xF4`, the second instruction, moves
 the command state from `0x0B` to `0x0C`, and state `0x0C` goes to `WRITE_MISC`'s own executor, the one state 9
-goes to, which answers `0xF0 0xA0`, on both builds[^r-restart-arm][^r-restart-ack]. So the acknowledgement
+goes to, which answers `0xF0 0xA0`, on all six builds[^r-restart-arm][^r-restart-ack]. So the acknowledgement
 comes only after the remote's interpreter has run both instructions it queues. Whether the entry the first
 one starts has run by then is not read[^unchecked].
 
@@ -182,11 +184,22 @@ is not read, on the Harmony One either, so whether a remote left at `0x0B` stays
 known[^unchecked]. Whether the interpreter runs at all on a remote whose configuration failed validation is
 not read, and none of this is measured on a unit[^unchecked].
 
-**The configuration type changes nothing on the Harmony 650's 0.2 build, by one reading.** The band's
+**As far as read, what it changes is the command state and the mode.** The request itself writes no flash, drops
+no cached region descriptor and leaves the update status byte alone; it sets the command state and queues two
+instructions, the first of which, in every compile read, enters the sync screen's mode, leaving the one before through that mode's leave
+handler, which on the Harmony 700 is the USB screen's,
+[the leading list](compiler.md#the-firmwares-own-wiring-on-arch-14)[^r-restart-arm][^r-type-nibble]. Whether the
+erase, the flash write or the cache drop consult the mode the remote is in is not read[^unchecked]; what is read
+that could hold up a write is the command state left at `0x0B` without an answer, above.
+
+**The configuration type changes nothing on any of the six builds, by one reading.** The band's
 handler keeps the operand high byte's low nibble, the configuration type, and passes it to a routine that
 clears a flag and tests it at once, so the branch that flag guards, which holds the state variable
 seeder's call at `0x0F390` among others, is never taken from there and the type has no effect[^r-type-nibble].
-That is one reading of one build and not settled; the Harmony 700's 2.8 is not read for it[^unchecked].
+The six builds hold the same routine, so it is one reading six times over and not settled by a unit[^unchecked].
+The Harmony 525's platform is different on exactly this point: there a type of 2 or 3 makes the remote re-check
+its configurations before it starts the entry,
+[its usb page](../harmony-5xx/usb.md#write_misc-selector-0x0a-queues-an-entry-of-the-configuration).
 
 [^s281]: Measured on a unit. [Section 281](../../../docs/findings.md#s281)
 [^s295]: Measured on a unit. [Section 295](../../../docs/findings.md#s295)
@@ -212,13 +225,13 @@ That is one reading of one build and not settled; the Harmony 700's 2.8 is not r
 [^s304b]: Measured on a unit. [Section 304](../../../docs/findings.md#s304)
 [^s305b]: Measured on a unit. [Section 305](../../../docs/findings.md#s305)
 [^s286]: Read in the firmware. [Section 286](../../../docs/findings.md#s286)
-[^r-band-b0]: Read in the firmware. The Harmony 650's 0.2 build: the `0x3F` ladder sends an operand high byte below `0xD0`, tested at `0x0EDC8`, to its lowest band at `0x0EE36`, which takes one from `0xB0`, stores its low nibble and the operand's low byte, and calls `0x0F35C`, which starts that entry through the base slot 8 lookup at `0x0F32C`, bounded by the list's count; on the Harmony 700's 2.8 the lookup is `0x0F782`.
-[^r-restart-arm]: Read in the firmware. The Harmony 650's 0.2 build: `WRITE_MISC`'s parse at `0x0C2CE` sets command state 9, and selector `0x0A`'s arm at `0x0C3AC`, for the five entry points it acts on, sets the command state at `0x1C1` to `0x0B` and queues the two instructions through `0x0E650`; the Harmony 700's 2.8 does the same at `0x0C448`, its command state at `0xEC9`.
-[^r-restart-ack]: Read in the firmware. The Harmony 650's 0.2 build: the main loop sends states 2 and `0x0B` to a bare return at `0x0D170`, its state chain from `0x0C684` sends state `0x0C` to state 9's executor at `0x0CAB0`, which answers `0xF0 0xA0`, and the `0x07` ladder's arm for low byte `0xF4` at `0x0F2E2` calls `0x0D268`, which moves state `0x0B` to `0x0C`; on the Harmony 700's 2.8 that arm is at `0x0F738` and calls `0x0D404`, the same move, the main loop sends states 2 and `0x0B` to a bare return at `0x0D30C`, and its state chain from `0x0C720` sends states 9 and `0x0C` to `0x0CB6E`, which sends `0xF0` and `0xA0`.
+[^r-band-b0]: Read in the firmware. The Harmony 650's 0.2 build: the `0x3F` ladder sends an operand high byte below `0xD0`, tested at `0x0EDC8`, to its lowest band at `0x0EE36`, which takes one from `0xB0`, stores its low nibble and the operand's low byte, and calls `0x0F35C`, which starts that entry through the base slot 8 lookup at `0x0F32C`, bounded by the list's count. The same band and callee are at `0x0EE36` and `0x0F35C` on the Harmony 600's 0.2, `0x0EE48` and `0x0F36E` on the Harmony 700's 2.5, `0x0F226` and `0x0F7A0` on the Harmony 650's 0.4, `0x0F43C` and `0x0F9B6` on the Harmony 665's 0.5 and `0x0F238` and `0x0F7B2` on the Harmony 700's 2.8, each callee reaching its lookup, `0x0F32C`, `0x0F33E`, `0x0F770`, `0x0F986` and `0x0F782`.
+[^r-restart-arm]: Read in the firmware. The Harmony 650's 0.2 build: `WRITE_MISC`'s parse at `0x0C2CE` sets command state 9, and selector `0x0A`'s arm at `0x0C3AC`, for the five entry points it acts on, sets the command state at `0x1C1` to `0x0B` and queues the two instructions through `0x0E650`. The arm is the same instructions at `0x0C3AC` on the Harmony 600's 0.2 and the Harmony 700's 2.5, state `0x1C1`, and at `0x0C448` on the Harmony 650's 0.4, the Harmony 665's 0.5 and the Harmony 700's 2.8, state `0xEC9`.
+[^r-restart-ack]: Read in the firmware. The Harmony 650's 0.2 build: the main loop sends states 2 and `0x0B` to a bare return at `0x0D170`, its state chain from `0x0C684` sends state `0x0C` to state 9's executor at `0x0CAB0`, which answers `0xF0 0xA0`, and the `0x07` ladder's arm for low byte `0xF4` at `0x0F2E2` calls `0x0D268`, which moves state `0x0B` to `0x0C`; on the Harmony 700's 2.8 that arm is at `0x0F738` and calls `0x0D404`, the same move, the main loop sends states 2 and `0x0B` to a bare return at `0x0D30C`, and its state chain from `0x0C720` sends states 9 and `0x0C` to `0x0CB6E`, which sends `0xF0` and `0xA0`. On every build the state chain sends 9 and `0x0C` to the one executor that answers `0xF0` then `0xA0`, and exactly one routine moves `0x0B` to `0x0C`, called after a comparison with `0xF4`: the chain from `0x0C682` (`0x0C71E` on the 0.4, 0.5 and 2.8 builds), the executor at `0x0CAB0` on the 600's and 650's 0.2, `0x0CAB2` on the 700's 2.5, `0x0CB6C` on the 650's 0.4 and 665's 0.5 and `0x0CB6E` on the 700's 2.8, and the move at `0x0D268`, `0x0D27A`, `0x0D3F2`, `0x0D3F2` and `0x0D404` in the same order, the 600's 0.2 with the 650's.
 [^r-usb-exit]: Read in the firmware. The Harmony 650's 0.2 build: the top level mode loop dispatches on `0x740` at `0x150DA`, and its mode 1, from `0x150EC`, has the shape of the Harmony One's USB mode: it tests a port pin, a flag and the USB module's suspend bit, and one branch calls `0x0BC22`, which clears the command state at `0x1C1`, then leaves at `0x15152`, while the other, at `0x1515A`, leaves only when `0x1C1` is zero and otherwise goes round again.
 [^s99]: Read in the firmware. [Section 99](../../../docs/findings.md#s99)
 [^r-client-write-66-68]: Stated by Logitech, in their client. MyHarmony's driver resources, the user configuration template of skin 66, model 66 and architecture 14: each step a command builder with the bytes it sends and the one acknowledgement packet it checks, the start update request answered by a packet whose second byte is `0xA0`.
-[^r-type-nibble]: Read in the firmware. The Harmony 650's 0.2 build: `0x0F35C` clears `0xD36` and, after an empty switch on the stored type, tests it and branches to `0x0F3CA` when it is zero, which by this reading is always; the skipped instructions from `0x0F374` take three bytes off the action queue and call `0x16024`, `0x11CFC`, `0x0E4D4` and `0x14778`, and no jump or call lands inside them.
+[^r-type-nibble]: Read in the firmware. The Harmony 650's 0.2 build: `0x0F35C` clears `0xD36` and, after an empty switch on the stored type, tests it and branches to `0x0F3CA` when it is zero, which by this reading is always; the skipped instructions from `0x0F374` take three bytes off the action queue and call `0x16024`, `0x11CFC`, `0x0E4D4` and `0x14778`, and no jump or call lands inside them. The band's callee on the other five builds, at the addresses of the base slot 8 footnote, opens with the same clear, the same empty switch and the same test and branch.
 [^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)
 [^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
 [^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)

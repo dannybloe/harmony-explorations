@@ -167,7 +167,10 @@ write while the time is being set[^t-one-state-tables][^s432].
 * **How fast the clock loses time.** Two mechanisms are read and both only lose time, so 5.6 minutes a day
   is an upper bound and not a figure; it has never been measured[^s111].
 * **What the programmable logic is.** Logitech's client names an image for one and the window holds one,
-  but what the logic does is unread[^s206].
+  but what the logic does is unread[^s206]. The likeliest reading is that it is the bus decoder: the
+  version block's field 9 is a read of the decoder's register at `0x020024` and answers the stored image's
+  version, 1.6, [the version block](../../usb-protocol/version-block.md#get_versions-twelve-bytes); that is an
+  inference from one unit[^unchecked].
 * **The processor's part number.** Most likely a `PIC18F87J50`, the 80 pin part with an external memory
   bus, inferred and not measured, because the device id is out of reach of every read; see
   [the comparison of architectures](../README.md#what-no-read-can-show)[^s3].
@@ -204,3 +207,4 @@ write while the time is being set[^t-one-state-tables][^s432].
 [^s276]: Read in the firmware. [Section 276](../../../docs/findings.md#s276)
 [^t-one-state-tables]: Measured in configurations. [The test](../../../packages/config/test/assembly/statetables.test.ts)
 [^s432]: Measured in configurations. [Section 432](../../../docs/findings.md#s432)
+[^unchecked]: Not checked.

@@ -807,6 +807,42 @@ test('arch 9 has its own 0x3F floor, so it borrows neither neighbour', () => {
   }
 });
 
+test('arch 9 band 0xC0 is on opcode 0x3F and starts a leading list entry, behind a check for nibbles 2 and 3', () => {
+  // Read in `h525_code`, the Harmony 525's application 3.0, base 0x0000, part 4550.
+  //
+  // Which opcode. The dispatcher at 0x01F6A compares the opcode, 0x3D9: below 0x1F it goes to
+  // 0x0223E, from 0x1F to 0x3E to 0x02048, whose ladder tests the sub-commands 0xF8 and up, and
+  // from 0x3F it falls into the ladder at 0x01F78 whose lowest band, 0xC0 at 0x02030, calls
+  // 0x02432. So the band is opcode 0x3F's, as this table has always filed it; the reference had it
+  // as 0x1F's, which is the sub-command ladder and has no 0xC0 band.
+  //
+  // What 0x02432 does. It keeps 0x109 bit 4 in 0x748, then switches on the nibble in 0x3DC: 2 runs
+  // the check at 0x02508 and then the one at 0x024D0, 3 the same two the other way round, each
+  // writing its verdict bit into 0x109, bit 1 and bit 2; when neither bit is set it clears 0x3EF
+  // and 0x3F0 and goes to 0x05D38, starting nothing. When one is set, and for every other nibble
+  // without a check, it reaches 0x02402 with the low byte from 0x3DB, and 0x02402 loads 8 into the
+  // seeker's slot argument, calls the seeker 0x066A8, compares the index with the list's count and
+  // starts that entry: arch 14's lowest band, 0x0F782 on the Harmony 700's 2.8, in the same order.
+  //
+  // The closure from the other side. `WRITE_MISC` selector 0x0A's arm at 0x0304A queues exactly
+  // this instruction, opcode 0x3F with operand high byte 0xC0 | (type & 0x0F) and the entry point as
+  // its low byte, then 07 FFF5; and after a passing check 0x02432 takes the next instruction off the
+  // queue and puts it back only when it is 07 FFF5, 0x024A4 to 0x024C4. Neither end was read for the
+  // other: the arm was found from the USB command chain and the band from the action dispatcher.
+  const at = (opcode: number, operand: number) => reading({ opcode, operand }, 9);
+
+  const band = at(0x3f, 0xc205);
+  assert.equal(band?.depth, 'meaning');
+  assert.match(band?.what ?? '', /leading list entry/);
+  assert.match(band?.what ?? '', /base slot 8/);
+  assert.match(band?.what ?? '', /2 or 3 re-validates/);
+  // Every nibble reaches the same handler, so the reading does not change with it.
+  assert.equal(at(0x3f, 0xc005)?.what, band?.what);
+  assert.equal(at(0x3f, 0xcf05)?.what, band?.what);
+  // And opcode 0x1F with the same operand is the sub-command ladder's, not the check.
+  assert.doesNotMatch(at(0x1f, 0xc205)?.what ?? '', /re-validat|leading list/);
+});
+
 test('arch 14 lowest band is described as its own handler, not as arch 12 peripheral one', () => {
   // Section 73: arch 14's `0x0F782` seeks base slot 8 and bounds the operand against that section's
   // leading byte, where arch 12's `0x24F24` drives a peripheral. The peripheral wording had been

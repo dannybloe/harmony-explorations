@@ -58,6 +58,8 @@ chain walk cannot tell them apart, so the block naming Logitech's vendor id is t
 | the action queue ring | [^s254] |
 | the state variable seeder and which variables the firmware owns | [^s274][^s284] |
 | the version accessors | [^s87] |
+| `WRITE_MISC` selector `0x0A`, the restart command, at `0x0304A`: command state `0x0B`, then `3F` with the type and entry point and `07 FFF5` queued for every entry point; the move to state `0x0C` at `0x034CC` and the answer at `0x03406`, [usb.md](usb.md#write_misc-selector-0x0a-queues-an-entry-of-the-configuration) | [^r-arch9-restart] |
+| the action dispatcher's opcode split at `0x01F6A` and the `0x3F` band `0xC0`'s handler `0x02432`, which starts an entry through base slot 8 at `0x02402` | [^t-arch9-band] |
 | Timer 1's setup, compiled in at `0x00E7A` in the bootloader and `0x07EDC` in the application, with only the enable separate. The Harmony One attributes the same `0x1E` to a routine reading base slot 3; here it is a fixed peripheral setup | [^s137b] |
 
 **Not read**: the escape command's dispatcher, which is why the restart is refused on this architecture;
@@ -125,13 +127,18 @@ write.[^s135][^s145]
 ## Re-validation from an action list
 
 **An action list instruction can make this remote check its configuration again**, which no other architecture
-allows, [the action language](../../config-format/actions.md#arch-9-re-validates-the-configuration-on-0x1f-with-operand-high-byte-0xc0-to-0xcf).
-The opcodes that reach the dispatch chain are `0x1F` to `0x3E`, and `0xC0` to `0xCF` is a band of the
-**operand's high byte**. The handler takes that high byte's **low nibble** as an order selector and calls the
+allows, [the action language](../../config-format/actions.md#arch-9s-0x3f-band-0xc0-starts-an-entry-and-can-re-validate-the-configuration-first).
+The dispatcher compares the opcode first: below `0x1F` one way, `0x1F` to `0x3E` to the ladder of sub-commands
+`0xF8` and up, and from `0x3F` to a ladder on the **operand's high byte** whose lowest band is `0xC0` to
+`0xCF`[^t-arch9-band]. That band's handler takes the high byte's **low nibble**: at 2 or 3 it calls the
 container re-validation, which validates a container and writes the verdict bit the status screens are chosen
-by; nibble values 2 and 3 choose which container goes first[^s255]. The same byte has more bands: `0xD0`,
-`0xE0` and `0xF0` are three further groups, unread, and `0xFC` is special cased in the interpreter's loop head
-before the dispatch begins[^s254].
+by, the two values choosing which container goes first, and starts nothing if neither passes[^s255][^t-arch9-band];
+otherwise, and at every other nibble directly, it starts the leading list's entry the low byte numbers, through
+base slot 8, as the Harmony 600, 650 and 700's band `0xB0` does[^t-arch9-band]. This page said the opcodes that
+reach the chain are `0x1F` to `0x3E` and put the band there<!--superseded-->, until the band was reached from
+`WRITE_MISC` selector `0x0A`, which queues it, [usb.md](usb.md#write_misc-selector-0x0a-queues-an-entry-of-the-configuration).
+The same byte has more bands: `0xD0`, `0xE0` and `0xF0` are three further groups, unread, and `0xFC` is special
+cased in the interpreter's loop head before the dispatch begins[^s254].
 
 **An instruction is staged in the format's own field order**, operand low, operand high, opcode: the chain
 switches on `0x3D8`, so `0x3D7` is the operand's low byte, `0x3D8` its high byte and `0x3D9` the opcode, and the
@@ -189,3 +196,5 @@ part is not established[^unchecked].
 [^s135]: Stated by Logitech, by their service. [Section 135](../../../docs/findings.md#s135)
 [^s145]: Stated by Logitech, by their service. [Section 145](../../../docs/findings.md#s145)
 [^s255]: Read in the firmware. [Section 255](../../../docs/findings.md#s255)
+[^t-arch9-band]: Read in the firmware. [The test](../../../packages/config/test/container/actions.test.ts)
+[^r-arch9-restart]: Read in the firmware. The Harmony 525's application 3.0, the image read out of its processor: the arm at `0x0304A`, the `0x07` ladder's `0xF5` arm at `0x023DA` calling `0x034CC`, and the state handler's chain from `0x0320C` sending states 9 and `0x0C` to `0x03406`, which answers `0xF0 0xA0`.

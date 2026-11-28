@@ -51,7 +51,7 @@ and refuses a shorter one, which carries neither the architecture nor the skin[^
 
 ## GET_VERSION's twelve bytes
 
-Eleven of the twelve fields have a reading, from the accessors that fill them and from replies of remotes
+Every one of the twelve fields has a reading, from the accessors that fill them and from replies of remotes
 that differ in every one of the values. Six were first read off a Harmony 600 beside concordance's report
 for the same remote and then written down as a prediction for a Harmony One before it was read; the One
 answered with the first six bytes exactly as predicted[^s57][^s59].
@@ -67,12 +67,13 @@ answered with the first six bytes exactly as predicted[^s57][^s59].
 | 6 | `0x0c` | `0x0c` | a **platform**, not the architecture |
 | 7 | `0x02` | `0x34` | the version byte at program `0x000017`, in the boot area |
 | 8 | `0x00` | `0x34` | the version of the image at `0xFF` `+0xE000`, from `0x01E007` |
-| 9 | `0x00` | `0x16` | the version of the image at `0xFF` `+0x0000`, by pairing |
+| 9 | `0x00` | `0x16` | the **programmable logic's version**, read from the bus decoder's register at external `0x020024`; 1.6 on a Harmony One, the version its stored image states |
 | 10 | `0x02` | `0x34` | the safe mode image's version, from `0x001007` |
 | 11 | `0x02` | `0x34` | the running application image's own header version, from `0x009007` |
 
 The rows' evidence: fields 0 to 5 by prediction and two remotes[^s57]; field 4 by its accessor[^s57][^s87];
-field 6 by eleven images[^s116]; fields 7 to 11 by the program addresses their accessors build[^s59].
+field 6 by eleven images[^s116]; fields 7, 8, 10 and 11 by the program addresses their accessors build[^s59];
+field 9 by its accessor and by its value matching the stored image's header[^r-field-nine].
 
 * **Fields 0 and 1** are packed by `0x14268`, which takes two separately fetched values and packs them
   with `SWAPF`, `ANDLW 0xF0` and `IORWF`[^s19][^t-usb-firmware].
@@ -90,11 +91,22 @@ field 6 by eleven images[^s116]; fields 7 to 11 by the program addresses their a
   [the platform's memory](../architectures/harmony-880-885/memory.md#the-flash-part)[^t-885-flash].
 * **Field 5 is the skin in plain binary**, where `bcdDevice` carries the same skin in BCD on these remotes,
   [the transport](transport.md#bcddevice-carries-the-skin-in-one-of-two-encodings)[^s113].
-* **Fields 8 and 9 version two images that only the Harmony One carries**, the flash programmer and the
-  programmable logic image, and the Harmony 600 answers zero for both. That zero is a compiled in constant
-  on that architecture, `CLRF INDF0`, and not an absent image answering; field 8 is proved by the address
-  its accessor builds, and field 9 by the three internal images pairing onto three fields with the other two
-  proved. Field 9's own accessor is a table read whose address does not explain its value[^s59].
+* **Fields 8 and 9 version two things only the Harmony One carries**, the flash programmer and the
+  programmable logic, and the Harmony 600, 650 and 700 answer zero for both. That zero is a compiled in
+  constant on that architecture, `CLRF INDF0`, and not an absent image answering, on every build these
+  models run[^s59][^r-field-nine-zero]. Field 8 is proved by the address its accessor builds[^s59].
+* **Field 9 is the programmable logic answering, not its stored image.** The Harmony One's accessor is a table
+  read at external `0x020024`, where the flash holds the `DEADDEAD` fill; but `0x02002x` is the bus
+  decoder's small register file and not flash, and `0x020024` is the byte the bootloader reads and rejects when
+  it is `0x00` or `0xFF`, [the platform's memory](../architectures/harmony-one/memory.md)[^s189].
+  The value it gives, `0x16`, is the version byte in the header of the programmable logic image stored at
+  internal `0xFF` `+0x0000`, 1.6, two ends read from different places that agree[^r-field-nine][^s57b]; and
+  Logitech's client names that image the CPLD image and its version field 9[^s212]. So field 9 is the version
+  the running logic reports, and it equals the stored image's because the logic was programmed from it. This
+  said field 9 was the version of the image at `0xFF` `+0x0000`, by pairing, and that its accessor's address
+  did not explain its value<!--superseded-->, until the address was read as the decoder's register. That the
+  decoder is the programmable logic, rather than a part that copies its version there, is an inference,
+  and the agreement rests on one unit and one image, 1.6[^unchecked].
 * **Fields 7, 10 and 11 repeat field 0** because they version things a firmware release stamps together:
   the boot area, the safe mode image and the running application[^s59].
 
@@ -197,7 +209,8 @@ binary[^s113][^s392]. Neither has been read off a remote's bus[^unchecked].
 ## Not checked
 
 * What the low nibble of the reply byte `0x28` means, if anything[^unchecked].
-* What field 9's accessor reads, given that its address does not explain its value[^s59].
+* That the bus decoder answering at `0x020024` is the programmable logic itself, and what a Harmony One with
+  another logic image answers there[^unchecked].
 * What a Harmony 600 or 650 in safe mode answers beyond the software type[^unchecked].
 * What a Harmony 880 or 885 in its bootloader answers in field 6 on a unit[^unchecked].
 
@@ -222,3 +235,6 @@ binary[^s113][^s392]. Neither has been read off a remote's bus[^unchecked].
 [^t-885-flash]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_erase_and_write.py)
 [^t-885-start]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_start_check.py)
 [^t-885-start-client]: Stated by Logitech, in their client. [The test](../../tests/harmony_880_885/test_harmony_885_start_check.py)
+[^s189]: Read in the firmware. [Section 189](../../docs/findings.md#s189)
+[^r-field-nine]: Read in the firmware. The Harmony One's application 3.4: the accessor at `0x24290` sets the table pointer to `0x020024`, reads one byte and returns it; the external flash at `0x020024` holds `0xDE`, the start of the `DEADDEAD` fill after the application's header, while the remote answers `0x16`; the programmable logic image in the processor's page `0xFF` opens with its checksum `0xCB09`, its length and the version byte `0x16` at `+0x0007`, the same layout as the flash programmer's header at `+0xE000`, whose version byte `0x34` is field 8.
+[^r-field-nine-zero]: Read in the firmware. The version block's builder stores fields 8 and 9 as two consecutive `CLRF INDF0`, field 9's at `0x13A82` on the Harmony 600's and 650's 0.2, `0x13C4C` on the Harmony 700's 2.5, `0x14142` on the Harmony 650's 0.4 and the Harmony 665's 0.5 and `0x1438C` on the Harmony 700's 2.8, among the eleven stores after field 0's.

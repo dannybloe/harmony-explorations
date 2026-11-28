@@ -95,7 +95,7 @@ events, everyKey, elevenKeys   [1F FB01, call]
 **What starts an entry**, as far as read. The firmware starts entry 1, `start`, itself at start up, read on
 the Harmony 600's and 650's 0.2 builds[^s355]. The restart command, `WRITE_MISC` selector `0x0A`, starts the
 entry its entry point numbers, through the `0x3F` band `0xB0`, and acts for entry points 5, 7, 8, 9 and 10
-only, read on the Harmony 650's 0.2 build and the Harmony 700's 2.8,
+only, read on all six builds these models run,
 [their usb page](usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration)[^r-band-b0][^s97].
 Logitech's client numbers eleven entry points from terminate to stop upgrade, and its write template gives
 2 and 5 the names before a configuration update and start update, [the classic client](../../logitech/classic-client.md#learning-a-code-as-harmony-desktop-states-it-for-the-harmony-one)[^s97b][^r-client-write-66].

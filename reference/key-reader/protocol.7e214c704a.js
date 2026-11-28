@@ -273,7 +273,7 @@ export const VERSION_FIELD_NAMES = [
     'platform',
     undefined,
     'version of the image at 0xFF +0xE000',
-    'version of the image at 0xFF +0x0000',
+    'programmable logic version',
     undefined,
     undefined,
 ];

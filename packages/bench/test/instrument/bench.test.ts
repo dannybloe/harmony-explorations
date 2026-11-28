@@ -357,9 +357,10 @@ test('no field label states a value that a remote on this bench contradicts', ()
   // label may quote a byte value, since a value that holds on the remotes seen so far is exactly
   // the claim a new remote refutes, and the label is then wrong on the screen with nothing to say
   // so.
-  // Fields 8 and 9 carry an **address**, which is a place and not a measurement of what the byte
-  // holds, so they are the named exception rather than a gap in the rule.
-  const NAMES_A_PLACE = new Set([8, 9]);
+  // Field 8 carries an **address**, which is a place and not a measurement of what the byte holds,
+  // so it is the named exception rather than a gap in the rule. Field 9 is named for what answers it,
+  // the programmable logic, since its accessor reads a register and not the image at an address.
+  const NAMES_A_PLACE = new Set([8]);
   for (const [index, label] of VERSION_FIELDS.entries()) {
     if (label === undefined) continue;
     if (!NAMES_A_PLACE.has(index)) {
@@ -368,5 +369,5 @@ test('no field label states a value that a remote on this bench contradicts', ()
     assert.doesNotMatch(label, /\bevery remote\b|\balways\b|\bconstant\b/i, `field ${index}: ${label}`);
   }
   assert.equal(VERSION_FIELDS[8], 'version of the image at 0xFF +0xE000');
-  assert.equal(VERSION_FIELDS[9], 'version of the image at 0xFF +0x0000');
+  assert.equal(VERSION_FIELDS[9], 'programmable logic version');
 });

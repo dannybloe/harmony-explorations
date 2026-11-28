@@ -13,10 +13,13 @@ The program a Harmony 555 runs. How the images are laid out and installed is the
 
 ## Not checked
 
-* Anything inside either image beyond its USB descriptor and the container.[^unchecked]
+* Anything inside either image beyond its USB descriptor, the container and the restart command's arm, which
+  its stored application holds as the Harmony 525's does,
+  [the platform's usb page](../../architectures/harmony-5xx/usb.md#write_misc-selector-0x0a-queues-an-entry-of-the-configuration)[^r-restart-arm].[^unchecked]
 * Whether safe mode on this model destroys the application as it does on the Harmony 525; it is not to be
   entered to find out.[^unchecked]
 
 [^t-harmony-555]: Measured on a unit. [The test](../../../tests/harmony_5xx/test_harmony_555.py)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://www.harmony-remote-forum.de/harmony_compare.php)
 [^unchecked]: Not checked.
+[^r-restart-arm]: Read in the firmware. The application stored in its flash: `WRITE_MISC` selector `0x0A`'s arm, setting the command state to `0x0B` and queueing `3F` with `0xC0` ORed with the type and the entry point and then `07 FFF5`, and the move to state `0x0C` for `07 FFF5`, the same instructions as in the Harmony 525's application 3.0.

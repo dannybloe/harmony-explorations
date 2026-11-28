@@ -90,6 +90,29 @@ So the data memory read and the battery reading the later remotes serve do not e
 data memory window answering zeros too, no read path to this platform's working memory is known. Whether
 selector 1's index reaches anything beyond its parameters is not checked.[^unchecked]
 
+### `WRITE_MISC` selector `0x0A` queues an entry of the configuration
+
+**The restart command acts on this platform too, in a shape of its own.** `WRITE_MISC` serves the selectors
+`0x01`, `0x02`, `0x05`, `0x08`, `0x09` and `0x0A`, and the arm for `0x0A` sets the command state to `0x0B` and
+queues two action list instructions: opcode `0x3F` with the entry point as the operand's low byte and
+`0xC0 | (configuration type & 0x0F)` as its high byte, then opcode `0x07` with operand `0xFFF5`. It acts on
+**every** entry point, where the Harmony 600, 650 and 700 act on five[^r-arch9-restart-arm]. The first
+instruction starts the leading list's entry that number names, and for a configuration type of 2 or 3 re-validates
+the stored configurations first and starts nothing if neither passes,
+[the action language](../../config-format/actions.md#arch-9s-0x3f-band-0xc0-starts-an-entry-and-can-re-validate-the-configuration-first)[^t-arch9-band].
+The second moves the command state from `0x0B` to `0x0C`, and state `0x0C`, like `WRITE_MISC`'s own state 9,
+answers `0xF0 0xA0`; state `0x0B` is passed over without an answer. So, as on the Harmony 600, 650 and 700, the
+answer comes only after the remote's interpreter has run both instructions[^r-arch9-restart-ack]. After a passing
+check the first instruction takes the next one off the queue and puts it back only when it is `07 FFF5`, the
+second instruction of this same command[^t-arch9-band].
+
+Read in the Harmony 525's application 3.0, and found with the same instructions in the application the Harmony 515
+stores, its 3.4, and in the one the Harmony 555 stores[^r-arch9-restart-arm]. Logitech's template for the Harmony
+510 sends two of these before a write, entry point 2 with configuration type 2 and entry point 5 with type 0,
+[the write in order](../../usb-protocol/commands.md#logitechs-write-for-the-harmony-700-and-the-harmony-510): by
+this reading the first re-validates and starts entry 2, the second starts entry 5. What entries 2 and 5 of an
+arch 9 configuration's leading list do is not read, and none of it is measured on a unit[^unchecked].
+
 ## Write standing
 
 <!-- generated:write-rails -->
@@ -125,7 +148,7 @@ store and the firmware reinstall, which are read on the Harmony 600, 650 and 700
 
 ## Not checked
 
-* `WRITE_MISC` and the escape on this image, beyond what the dispatch shows.[^unchecked]
+* `WRITE_MISC`'s selectors other than `0x0A`, and the escape, on this image, beyond what the dispatch shows.[^unchecked]
 * What selector 1 of `READ_MISC` answers, decoded correctly, on a running remote.[^unchecked]
 * Erasing and writing any block of the configuration region but `0x820000`.[^unchecked]
 * Every model of this architecture but the Harmony 525, beyond the Harmony 515's and 555's identity.[^unchecked]
@@ -148,3 +171,6 @@ store and the firmware reinstall, which are read on the Harmony 600, 650 and 700
 [^s269]: Measured on a unit. [Section 269](../../../docs/findings.md#s269)
 [^s269b]: Read in the firmware. [Section 269](../../../docs/findings.md#s269)
 [^s295]: Read in the firmware. [Section 295](../../../docs/findings.md#s295)
+[^r-arch9-restart-arm]: Read in the firmware. The Harmony 525's application 3.0, the image read out of its processor at base `0x0000`: `WRITE_MISC` at `0x02FB4` sets command state 9 in `0x278` and reads its five bytes, its selector chain from `0x02FD8` sends `0x0A` to `0x0304A`, `0x09` to `0x03022`, `0x08` to `0x0301C`, `0x05` to `0x03018`, `0x02` to `0x03012` and `0x01` to `0x02FF4`, and the arm at `0x0304A` sets `0x278` to `0x0B`, stages the entry point, the type's low nibble ORed with `0xC0` and `0x3F` and queues them through `0x01ACE`, then stages `0xF5`, `0xFF` and `0x07` and queues those, with no comparison of the entry point. The application stored in the 525's own flash holds the arm and the move of the footnote below byte for byte at image offsets `0x1000` below these addresses, the one the Harmony 555 stores holds both at the same offsets, and the Harmony 515's stored 3.4 holds the same instructions at image offset `0x2038` with its command state at `0x277`.
+[^r-arch9-restart-ack]: Read in the firmware. The Harmony 525's application 3.0: the `0x07` ladder from `0x02346` sends operand low byte `0xF5` to `0x023DA`, which calls `0x034CC`, setting `0x278` to `0x0C` when it holds `0x0B`; the command state handler at `0x031F8` returns at once for states 2 and `0x0B`, and its chain from `0x0320C` sends states 9 and `0x0C` to `0x03406`, which sends `0xF0` through `0x03530` and then `0xA0`. The Harmony 515's stored 3.4 has the same move at image offset `0x24B8`, its `0xF5` arm at `0x13C6` and the same handler head at `0x21E4`.
+[^t-arch9-band]: Read in the firmware. [The test](../../../packages/config/test/container/actions.test.ts)

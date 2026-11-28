@@ -367,9 +367,13 @@ const BANDS_3F: readonly Band[] = [
  * and `0x02030` tests `0xC0`, masks the low nibble into `0x3DC` and calls `0x02432`. Below `0xC0`
  * every arm branches to the dispatcher's exit at `0x023E4`.
  *
- * `0x02432` is neither arch 12's `0x24F24` nor arch 14's `0x0F782`: it reads a bit of `0x109` and
- * switches on the stored nibble. It has not been read further, so the entry is placement and says
- * so, which is the honest depth for a handler nobody has followed. Section 139 entry 23.
+ * `0x02432` is arch 14's `0x0F782` with a check in front of it, and neither is arch 12's
+ * `0x24F24`: it starts the leading list's entry the operand's low byte numbers, through `0x02402`,
+ * which seeks base slot 8 with the seeker `0x066A8` and bounds the index by the list's count, as
+ * arch 14's lowest band does. For a nibble of 2 or 3 it first validates the stored containers, in
+ * one order or the other, and starts no entry when neither check sets its verdict bit. Section 139
+ * entry 23 located the handler, section 257 followed the check, and the entry it starts is read in
+ * `actions.test.ts`, whose header holds the addresses.
  */
 const BANDS_3F_ARCH9: readonly Band[] = [
   BANDS_3F[0] as Band,
@@ -380,12 +384,15 @@ const BANDS_3F_ARCH9: readonly Band[] = [
   // that gap is the one genuinely new thing an afternoon of re-deriving this ladder produced.
   //
   // `0x02432` re-validates the remote's stored configurations and writes the verdict bit the status
-  // screens are chosen by, `0x109` bit 2, with bit 1 carrying the other container's. The nibble
-  // reaches it as an order selector, 2 and 3 being the two orders. **Arch 9 is the only
-  // architecture where a configuration can ask for this**: arch 12 re-checks on a cable transition
-  // and arch 14 from a poll, sections 251 and 252, and on both it is the firmware's decision.
-  [0xc0, means('re-validate the stored configurations and update the verdict the status screens '
-    + 'are chosen by; the nibble picks which container goes first', 257)],
+  // screens are chosen by, `0x109` bit 2, with bit 1 carrying the other container's, when the nibble
+  // is 2 or 3, the two orders. **Arch 9 is the only architecture where a configuration can ask for
+  // this**: arch 12 re-checks on a cable transition and arch 14 from a poll, sections 251 and 252,
+  // and on both it is the firmware's decision. **And it then starts an entry of the leading list**,
+  // the low byte's, as arch 14's `0xB0` band does; `WRITE_MISC` selector `0x0A` queues exactly this
+  // instruction from the USB side.
+  [0xc0, means('start the leading list entry the low byte numbers, base slot 8; a nibble of 2 or 3 '
+    + 're-validates the stored configurations first, in one order or the other, and starts none '
+    + 'when neither passes', 257)],
 ];
 
 const BANDS_1F: readonly Band[] = [

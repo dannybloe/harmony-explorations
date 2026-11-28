@@ -843,6 +843,11 @@ export interface VersionReading {
  *
  * `undefined` where nothing is placed. Showing "field 7" is the honest rendering, and inventing a
  * label for a byte nobody has placed is what `reference/config-format/README.md` marks as unconfirmed elsewhere.
+ *
+ * Field 9 is named for what answers it rather than for a place: on a Harmony One its accessor reads
+ * the bus decoder's register at external `0x020024`, not the stored image at internal `0xFF`
+ * `+0x0000`, and the value equals that image's header version; the Harmony 600, 650 and 700 compile
+ * a zero, `reference/usb-protocol/version-block.md`.
  */
 export const VERSION_FIELD_NAMES: readonly (string | undefined)[] = [
   'firmware version',
@@ -854,7 +859,7 @@ export const VERSION_FIELD_NAMES: readonly (string | undefined)[] = [
   'platform',
   undefined,
   'version of the image at 0xFF +0xE000',
-  'version of the image at 0xFF +0x0000',
+  'programmable logic version',
   undefined,
   undefined,
 ];

@@ -62,7 +62,7 @@ checked handler by handler[^unchecked].
 * `bcdDevice` on a 650 as the bus reports it; the build's value is read, above[^unchecked].
 * The settings read and write on a 650[^unchecked].
 * Safe mode's USB identity on the 650[^unchecked].
-* `WRITE_MISC` selector `0x0A` sent to a 650 on its own. Its handler is read on the 650's 0.2 build,
+* `WRITE_MISC` selector `0x0A` sent to a 650 on its own. Its handler is read on the 650's 0.2 and 0.4 builds,
   where it starts an entry of the configuration and answers only after the interpreter has run both
   instructions it queues,
   [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#write_misc-selector-0x0a-starts-an-entry-of-the-configuration)[^r-restart-arm];
@@ -82,4 +82,4 @@ checked handler by handler[^unchecked].
 [^s304]: Read in the firmware. [Section 304](../../../docs/findings.md#s304)
 [^s305]: Read in the firmware. [Section 305](../../../docs/findings.md#s305)
 [^s304b]: Measured on a unit. [Section 304](../../../docs/findings.md#s304)
-[^r-restart-arm]: Read in the firmware. The Harmony 650's 0.2 build: selector `0x0A`'s arm at `0x0C3AC` sets the command state at `0x1C1` to `0x0B` and queues two instructions, the first starting a leading list entry through the `0x3F` band at `0x0EE36`, the second, `07 FFF4`, moving the state on to `0x0C`, through `0x0D268`, which the main loop sends to the executor at `0x0CAB0` that answers `0xF0 0xA0`.
+[^r-restart-arm]: Read in the firmware. The Harmony 650's 0.2 build: selector `0x0A`'s arm at `0x0C3AC` sets the command state at `0x1C1` to `0x0B` and queues two instructions, the first starting a leading list entry through the `0x3F` band at `0x0EE36`, the second, `07 FFF4`, moving the state on to `0x0C`, through `0x0D268`, which the main loop sends to the executor at `0x0CAB0` that answers `0xF0 0xA0`. The 650's 0.4 build holds the same arm at `0x0C448`, its command state at `0xEC9`, the same move at `0x0D3F2` and the answering executor at `0x0CB6C`.
