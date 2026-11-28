@@ -9,7 +9,9 @@ then the few things in a configuration that are this architecture's own.
 Little here was read off a remote: a Harmony 885 answered reads at the application's and the configuration's
 addresses, and its identity block at `0x000110`,[^t-arch8-usb] and on 885s a whole configuration read off
 from `0x020000` and passed the start check, [the 885's USB page](../../remotes/harmony-885/usb.md#what-reads-off-it).[^t-885-on-a-unit]
-An 880 has not been read. The layout comes from two firmware images of each of the two halves
+A Harmony 880's whole flash was read off it as well, its application, bootloader, configuration and staged
+application where the 885's are, [the 880's memory page](../../remotes/harmony-880/memory.md); this said an 880 had not
+been read<!--superseded--> until then.[^t-harmony-880] Beyond those reads the layout comes from two firmware images of each of the two halves
 and from concordance's table, and the container from six configurations, as each footnote says. How a
 configuration is laid out in general is [the configuration format](../../config-format/README.md); this
 page states what differs here.
@@ -266,6 +268,7 @@ or where a page there names it:
 * Whether a unit has been logging, which a read of `0x1E0000` would show, and which key the two logging
   configurations bind the append to.[^unchecked]
 
+[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
 [^s116]: Read in the firmware. [Section 116](../../../docs/findings.md#s116)
 [^x-concordance]: Stated by a third party. [concordance](https://github.com/jaymzh/concordance)
 [^s114]: Read in the firmware. [Section 114](../../../docs/findings.md#s114)

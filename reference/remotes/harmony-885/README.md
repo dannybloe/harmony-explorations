@@ -2,8 +2,9 @@
 
 An activity based infrared universal remote from Logitech's classic generation, with a colour screen of
 128 by 160 pixels, a key of its own for device mode, and 55 keys on the board. The Harmony
-880 is the same remote under its other regional name, and this folder describes both, and the Harmony 880
-Pro, skin 39, whose face is the 885's printed otherwise. It is architecture
+880 is the same remote under its other regional name, and this folder states what the two share; what is the
+880's own, its face and what was measured on one, is [the Harmony 880's folder](../harmony-880/README.md). This
+folder describes the Harmony 880 Pro too, skin 39, whose face is the 885's printed otherwise. It is architecture
 8, whose shared platform is [the architecture folder](../../architectures/harmony-880-885/README.md); this
 folder states what is the model's own. Standing words and their meaning are in
 [the reference's README](../../README.md).
@@ -19,7 +20,6 @@ footnote says.
 <!-- generated:skins -->
 | skin | model | regional twin | architecture | panel | touch | newest firmware the forum table knows |
 |---|---|---|---|---|---|---|
-| 15 | Harmony 880 | Harmony 885 | 8 | colour | no | 4.4.2 |
 | 17 | Harmony 885 | Harmony 880 | 8 | colour | no | 4.4.2 |
 | 39 | Harmony 880 Pro |  | 8 | colour | no | 4.4.2 |
 
@@ -37,8 +37,10 @@ survey of both circuit boards calls colour buttons the 885 has.[^s177] Pressed o
 60 Yellow, [keys.md](keys.md#which-key-raises-which-code).[^t-885-keys-u] The 880's face carries none of
 the four: at the bottom of the band, where the 885 has them, it has two keys printed with an up and a down
 chevron, and it prints `HARMONY TECHNOLOGY` where the 885 prints its name, so each model has a drawing of its
-own, [keys.md](keys.md#every-key-on-the-drawings).[^t-printing-880] This said whether the 880's face carries
-the other two colour keys was not checked, until the 880's drawing.[^t-printing-880]
+own, [the 880's keys](../harmony-880/keys.md).[^t-printing-880] This said whether the 880's face carries
+the other two colour keys was not checked, until the 880's drawing.[^t-printing-880] Pressed on a unit, every
+key the 880 shares with the 885 raises the 885's number, and the two chevron keys raise 20 and 52, the numbers of
+the 885's Red and Blue.[^t-880-keys-u]
 
 **The Harmony 880 Pro's face is the 885's with six keys printed otherwise**: `SOUND` and `PICTURE` on the two
 keys at the ends of the band, and `MUTE`, a down triangle, an up triangle and `PREV` on the four keys at its
@@ -82,6 +84,7 @@ among them.[^t-880pro-keys-u]
 [^t-printing-880pro]: Stated by Logitech, in the manual. [The test](../../../tests/firmware/test_silhouettes.py)
 [^t-880pro-keys]: Measured in configurations. [The test](../../../tests/firmware/test_silhouettes.py)
 [^t-880pro-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880pro_keys.py)
+[^t-880-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880_pressed_keys.py)
 [^s182]: Measured in configurations. [Section 182](../../../docs/findings.md#s182)
 [^s207]: Stated by Logitech, in their client. [Section 207](../../../docs/findings.md#s207)
 [^s116]: Read in the firmware. [Section 116](../../../docs/findings.md#s116)

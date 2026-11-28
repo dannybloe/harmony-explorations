@@ -30,17 +30,21 @@ import { proves } from '@freeharmony-sdk/testkit/proof';
  *
  * The blocks come from what each unit reports: for the three bench remotes that is `concordance -i`
  * plus this project's own `GET_VERSION`, both recorded in `docs/findings.md`'s source list, and the
- * Harmony 525's whole reply is in `reference/remotes/harmony-525/usb.md` verbatim. The Harmony 700 and the
- * Harmony 880 are **not** on the bench, so their blocks are assembled from what those configs' own
- * wrappers state, which makes those rows a check that the reader and the comparison agree rather
- * than an independent measurement. They are labelled so, because a row that cannot fail is worth
- * knowing about.
+ * Harmony 525's whole reply is in `reference/remotes/harmony-525/usb.md` verbatim. The Harmony 700's
+ * block is assembled from what its configs' own wrappers state, which makes those rows a check that the
+ * reader and the comparison agree rather than an independent measurement. They are labelled so, because a
+ * row that cannot fail is worth knowing about.
  *
  * **The Harmony 885 row is measured**: its block is the one both bench
  * 885s returned to `GET_VERSION`, `44 21 49 01 80 11 08` (`tests/harmony_880_885/test_arch8_usb.py`,
  * `docs/test-notes/harmony-885.md`), and the test below the population checks that this row encodes to
  * exactly those bytes. Its wrapper was written by Logitech's service and the block was read off a unit,
  * so the two ends are independent, which no arch 8 row was before.
+ *
+ * **The four Harmony 880 rows are measured too**: their block was assembled from the wrappers until the bench
+ * Harmony 880 returned `44 18 49 01 80 0F 08` to `GET_VERSION` (`tests/harmony_880_885/test_harmony_880.py`,
+ * `docs/test-notes/harmony-880.md`), which is that block byte for byte, so the rows that could not fail became
+ * a comparison of two independent ends. The test after the 885's holds the rows to those bytes.
  */
 const CASES = [
   { config: 'one_config', measured: true,
@@ -55,13 +59,13 @@ const CASES = [
     block: { firmware: 0x28, hardware: 0x00, flash: [0x15, 0x1c] as const, architecture: 14, skin: 66, platform: 0x0c } },
   { config: 'h700_config_2', measured: false,
     block: { firmware: 0x28, hardware: 0x00, flash: [0x15, 0x1c] as const, architecture: 14, skin: 66, platform: 0x0c } },
-  { config: 'arch8_config_a', measured: false,
+  { config: 'arch8_config_a', measured: true,
     block: { firmware: 0x44, hardware: 0x18, flash: [0x01, 0x49] as const, architecture: 8, skin: 15, platform: 0x08 } },
-  { config: 'arch8_config_b', measured: false,
+  { config: 'arch8_config_b', measured: true,
     block: { firmware: 0x44, hardware: 0x18, flash: [0x01, 0x49] as const, architecture: 8, skin: 15, platform: 0x08 } },
-  { config: 'arch8_config_c', measured: false,
+  { config: 'arch8_config_c', measured: true,
     block: { firmware: 0x44, hardware: 0x18, flash: [0x01, 0x49] as const, architecture: 8, skin: 15, platform: 0x08 } },
-  { config: 'arch8_config_d', measured: false,
+  { config: 'arch8_config_d', measured: true,
     block: { firmware: 0x44, hardware: 0x18, flash: [0x01, 0x49] as const, architecture: 8, skin: 15, platform: 0x08 } },
   { config: 'arch8_config_885', measured: true,
     block: { firmware: 0x44, hardware: 0x21, flash: [0x01, 0x49] as const, architecture: 8, skin: 17, platform: 0x08 } },
@@ -93,11 +97,12 @@ test('every config in the corpus is compatible with the remote it was built for'
       compared += result.compared;
       if (c.measured) measured += 1;
     }
-    // The population, stated so it cannot shrink unnoticed: eleven wrappers, five fields each, and five
-    // of the eleven against a remote whose values were read off hardware, the Harmony 885 the fifth.
+    // The population, stated so it cannot shrink unnoticed: eleven wrappers, five fields each, and nine
+    // of the eleven against a remote whose values were read off hardware, the Harmony 885 the fifth and the
+    // four Harmony 880 files the sixth to the ninth. Five until the bench Harmony 880 was read.
     assert.equal(CASES.length, 11);
     assert.equal(compared, 55);
-    assert.equal(measured, 5);
+    assert.equal(measured, 9);
 
     // And no config in the corpus states `ARCHITECTURE`, which is why five and not six. That is what
     // makes the sixth field's mapping unexercised, and saying so here is cheaper than a document
@@ -179,8 +184,8 @@ test('the wrong remote is refused for every config in the corpus', lab.skipUnles
  * fields 3 and 2 were read off a unit, and they agree in the order `compareIntendedVersion` reads them,
  * manufacturer first. The swapped pair is refused below, so the order is confirmed on this
  * architecture by two ends that share no bytes. The same holds for `SKIN` against field 5 and `BOARD`
- * against field 1. The 880 rows above cannot give this, since their block was built from their own
- * wrappers.
+ * against field 1. The 880 rows above give it too since an 880 was read, on a second model: their block was
+ * built from their own wrappers until then.
  *
  * **What the fields mean on this architecture**, read in the firmware and landed earlier
  * (`tests/harmony_880_885/test_harmony_885_erase_and_write.py`, `tests/harmony_880_885/test_harmony_885_reads.py`): the application
@@ -252,6 +257,43 @@ test('a Harmony 885 configuration file matches the block a Harmony 885 reported,
     const unknownPart = Uint8Array.from([0x44, 0x21, 0xff, 0xff, 0x80, 0x11, 0x08]);
     assert.deepEqual(compareIntendedVersionAgainstBlock(stated, swapped).mismatched, ['FLASH']);
     assert.deepEqual(compareIntendedVersionAgainstBlock(stated, unknownPart).mismatched, ['FLASH']);
+  });
+
+/**
+ * The Harmony 880: configuration files against the version block a unit reported.
+ *
+ * **What was measured.** The bench Harmony 880 answered `GET_VERSION` with `44 18 49 01 80 0F 08`: firmware 4.4,
+ * hardware 1.8, flash `0x49` from manufacturer `0x01`, architecture 8 as an application, skin 15, platform 8
+ * (`tests/harmony_880_885/test_harmony_880.py`, `docs/test-notes/harmony-880.md`). The five Harmony 880 files this
+ * test can load, four contributed with harmony-decompiler and the 880 with a written description, were compiled by
+ * Logitech's service for other people's 880s, so a match on all five fields is two independent ends agreeing: what
+ * the service wrote for an 880 and what an 880 says it is. The control is the 885's file, refused against the 880's
+ * block on exactly the two fields that tell the models apart, as the 880 files are against the 885's above.
+ */
+const H880_BLOCK = Uint8Array.from([0x44, 0x18, 0x49, 0x01, 0x80, 0x0f, 0x08]);
+
+test('the Harmony 880 configuration files match the block a Harmony 880 reported, and an 885 file is refused on skin and board',
+  lab.skipUnless('arch8_config_885', ...H880_FILES), () => {
+    // The four rows of CASES encode to the bytes the unit sent.
+    for (const name of ['arch8_config_a', 'arch8_config_b', 'arch8_config_c', 'arch8_config_d']) {
+      const row = CASES.find((c) => c.config === name);
+      assert.ok(row?.measured, name);
+      assert.deepEqual([...encodeVersionBlock(row.block)], [...H880_BLOCK], name);
+    }
+    let matched = 0;
+    for (const name of H880_FILES) {
+      const s = parseEzhex(lab.require_(name), name).intendedVersion as Record<string, string>;
+      assert.equal(assertConfigIsForThisRemote({ architecture: 8, intendedVersion: s, versionBlock: H880_BLOCK })
+        .compared, 5, name);
+      matched += 1;
+    }
+    assert.equal(matched, 5);
+    const stated885 = parseEzhex(lab.require_('arch8_config_885'), 'arch8_config_885')
+      .intendedVersion as Record<string, string>;
+    const result = compareIntendedVersionAgainstBlock(stated885, H880_BLOCK);
+    assert.deepEqual(result.mismatched, ['SKIN', 'BOARD']);
+    assert.throws(() => assertConfigIsForThisRemote({ architecture: 8, intendedVersion: stated885, versionBlock: H880_BLOCK }),
+      RailError);
   });
 
 /**

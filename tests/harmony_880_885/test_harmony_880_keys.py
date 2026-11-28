@@ -1,9 +1,11 @@
 """
 Which key of a Harmony 880 raises which scan code, as far as Logitech's own compiles for the 880 can say.
 
-**Measured in configurations**: no Harmony 880 has been pressed on
-a unit, and nothing in this file opens a remote. The 880's drawing, `packages/silhouettes/src/models/h880.ts`,
-carries exactly `ESTABLISHED_880`, which `tests/firmware/test_silhouettes.py` holds it to.
+**Measured in configurations**, and nothing in this file opens a remote. The naming was made before any Harmony 880
+was pressed, and scored on the 885's units; since, every key of an 880 was pressed on a unit,
+`tests/harmony_880_885/test_harmony_880_pressed_keys.py`, and the 29 keys named here raised the codes named here,
+29 of 29. The 880's drawing, `packages/silhouettes/src/models/h880.ts`, carries that unit's 53 codes, and
+`tests/firmware/test_silhouettes.py` holds it to them and to `ESTABLISHED_880`.
 
 ## The idea
 
@@ -126,7 +128,8 @@ on 20, 24 and 36 and its next on 37, 52 and 53 (`PresetPrev` and `PresetNext`, `
 and `ChapterPrev`/`PresetPrev` with `ChapterNext`/`PresetNext`, where tied codesets name the code both ways).
 So 20 sits in a family with Replay and Ch -, and 52 with Skip and Ch +. Neither code is established: the
 only key name either carries is the game console's `SkipBack` and `SkipForward`, which it repeats on three
-codes each, and which chevron raises which stays open, `h880.ts`.
+codes each, so which chevron raises which is beyond what a compile can say. The unit answered it: the left key,
+printed with an up chevron, raised 20 and the right one 52, `tests/harmony_880_885/test_harmony_880_pressed_keys.py`.
 
 **The board survey**: the contributor's legend of an 880's circuit board has Fwd 52, Pause 53, Play 54 and
 Info 55 (and Skip 51), which the 885's units contradicted. The 880's compiles put those four keys on 54, 55,
@@ -246,7 +249,8 @@ COMMAND_KEYS.update({str(n): 'Number%d' % n for n in range(10)})
 COMMAND_KEYS.update({'Mute': 'VolumeMute', 'OK': 'Select', 'Ok': 'Select'})
 
 #: What this file establishes: the Harmony 880's keys with the code Logitech's compiles for skin 15 put the
-#: command named for each key on. `h880.ts` carries exactly these, `tests/firmware/test_silhouettes.py`.
+#: command named for each key on. Every one is the code the 880 unit raised for that key, and `h880.ts` carries
+#: them among its 53, `tests/firmware/test_silhouettes.py`.
 ESTABLISHED_880 = {
     'VolumeMute': 11, 'VolumeUp': 13, 'DirectionLeft': 14, 'VolumeDown': 15, 'DirectionUp': 16, 'Menu': 17,
     'Exit': 18, 'Stop': 21, 'Record': 22, 'Rewind': 23, 'Number1': 25, 'Number4': 26,
@@ -684,7 +688,7 @@ class TheHarmony880(unittest.TestCase):
             'ScreenRight1', 'ScreenRight2', 'ScreenRight3', 'ScreenRight4',
             # Named by one contributor only, each on the 885's code, below.
             'Guide', 'Clear', 'SkipBack', 'SkipForward',
-            # The chevrons keep their candidates.
+            # The chevrons, which no compile names by a key: the unit raised 20 and 52 for them.
             'UpArrow', 'DownArrow',
         ]))
         per = evidence(SKIN_15)

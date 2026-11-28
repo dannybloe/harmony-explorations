@@ -428,7 +428,9 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # written for to the images in which base slot 0 was found never read.
         # 116 with `tests/harmony_5xx/test_harmony_555.py`, the first Harmony 555's reads.
         # 117 with both, merged. 118 with `tests/harmony_600_650_700/test_harmony_665.py`, the first Harmony 665's reads.
-        self.assertEqual(len(files), 118, 'the Python test files')
+        # 120 with `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`, the first Harmony
+        # 880's reads and its keys.
+        self.assertEqual(len(files), 120, 'the Python test files')
         with_block = 0
         for path in files:
             with open(path, encoding='utf-8') as handle:
@@ -500,8 +502,9 @@ class TheRunnerSeesEveryTest(unittest.TestCase):
         # `tests/harmony_touch/test_harmony_touch_remote_and_hub.py`, which carries one. 114 with
         # `tests/firmware/test_base_slot_0_unread.py`, which carries one.
         # `tests/harmony_5xx/test_harmony_555.py`, which carries one.
-        # 115 with both, merged. 116 with `tests/harmony_600_650_700/test_harmony_665.py`, which carries one.
-        self.assertEqual(with_block, 116,
+        # 115 with both, merged. 116 with `tests/harmony_600_650_700/test_harmony_665.py`, which carries one. 118 with
+        # `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`, which carry one each.
+        self.assertEqual(with_block, 118,
                          'files carrying a __main__ block, of %d' % len(files))
 
 
@@ -1024,7 +1027,8 @@ class APythonBoundOnACorpusTotalIsExact(unittest.TestCase):
         # written for to the images in which base slot 0 was found never read.
         # 116 with `tests/harmony_5xx/test_harmony_555.py`, the first Harmony 555's reads.
         # 117 with both, merged. 118 with `tests/harmony_600_650_700/test_harmony_665.py`, the first Harmony 665's reads.
-        self.assertEqual(len(scanned), 118, 'Python test files, which moves when one is added')
+        # 120 with `tests/harmony_880_885/test_harmony_880.py` and `test_harmony_880_pressed_keys.py`.
+        self.assertEqual(len(scanned), 120, 'Python test files, which moves when one is added')
         self.assertIn(self.CONTROL, found, 'the pattern matches nothing it should match')
 
     def test_every_remaining_bound_says_why_it_is_not_a_measurement(self):
@@ -1752,7 +1756,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 232 with `work/setups/h300-volume-reads/` and `h350-volume-reads/`, reads of where each record routes volume.
         # 235 with `work/always-send-650/`, `work/always-send-touch/` and `work/held-input-300/`, three bench runs.
         # 236 with `work/tuned-650/`, a document with three commands tuned, prepared for a bench run.
-        self.assertEqual(len(named), 236, "lab paths the register names")
+        # 237 with `dumps/danny/harmony-880-asfound/`, the bench Harmony 880's configuration as it arrived.
+        self.assertEqual(len(named), 237, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1885,9 +1890,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # `work/watch-tv-no-channel/`, 196 with `work/takeover-300/`, 197 with `work/touch-read-back/`, 199 with
         # `work/takeover-650/` and `work/takeover-one/`, and 201 with `work/touch-backup-all/`.
         # 204 with `work/always-send-650/`, `work/always-send-touch/` and `work/held-input-300/`, three bench runs.
-        # 205 with `work/tuned-650/`.
-        self.assertEqual(len(rows), 205)
-        self.assertEqual(len(dict(rows)), 205, 'a duplicated path would make a query ambiguous')
+        # 205 with `work/tuned-650/`. 206 with `dumps/danny/harmony-880-asfound/`.
+        self.assertEqual(len(rows), 206)
+        self.assertEqual(len(dict(rows)), 206, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):

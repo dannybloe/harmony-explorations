@@ -28,32 +28,21 @@
  * inner and outer edges at its bottom sit 2.7 and 2 pixels higher on the 880's than on the 885's. So the
  * chevrons were read relative to the band, 2.5 pixels lower than where the moved photograph puts them.
  *
- * **29 keys carry the code Logitech's compiles for skin 15 put their own command on**, and every one of them is
- * the code the same key raised on a Harmony 885, `tests/harmony_880_885/test_harmony_880_keys.py`. No Harmony 880 has been
- * pressed. Ten configurations two people read off their 880s, compiled by Logitech, bind commands to codes,
- * and named through the infrared archive a command such as `Pause` says which key it was put on. A key gets
- * its code where devices of both contributors name it on that code and more devices name it there than any
- * other key, a device that names one key on several codes not counting; the same procedure on the 885's
- * compiles gives 32 codes, every one the code its key raised on a unit. So `ESTABLISHED` below names the
- * keys and takes each one's code from the 885's drawing, since the finding is that the two agree. Of the other
- * 24, 22 carry no code: the keys beside the screen, the arrows under it, Activities, Power, Help, Device,
- * Media and Glow, which no command bound carries the name of; Prev and Enter, whose codes carry other names
- * (`ChannelPrev` on Prev's, `Enter` only on OK's, beside `Select` or `NumberEnter`); and Guide, Clear, Replay
- * and Skip, which one contributor's compiles name unambiguously on the 885's code and the other's do not.
- * The two chevrons carry candidates, below.
+ * **Every key carries the code a Harmony 880 raised for it on a unit**, `MEASURED` in
+ * `tests/harmony_880_885/test_harmony_880_pressed_keys.py`: the key page asked for 52 keys by name on the unit and
+ * kept the code each raised, and Glow, which the page never asks for, raised 41 in the page's free pressing, the one
+ * code of the key table no asked key raised. So `CODES` below is the 880's own reading and not the 885's table: the
+ * test holds it against the bench 885s' codes, and every key the two faces share raised the same code on both.
  *
- * **The two chevron keys carry candidates, 20 and 52, and which is which is not settled.** Four readings
- * narrow the pair. The 880's key table lacks exactly 19 and 60, so of the 885's four colour key codes 20
- * and 52 are what it keeps. Logitech's own compiles for skin 15 bind 20 and 52 as a pair: three devices'
- * maps, of both contributors, each put a previous command on 20, on Replay's code and on Ch -'s, and its
- * next on 52, on Skip's and on Ch +'s. Those compiles give Info 51, Fwd 54, Pause 55 and Play 56, and the
- * 885's units Skip 53, so the transport row leaves 52 free. And a photograph of an 880's circuit board shows
- * two pads under the two keys, the same two that are Red and Blue on an 885, which raise 20 and 52 there.
- * The direction does not agree with itself: by the board's pads and the 885's codes for them the left key
- * is 20, and the photograph prints the up chevron on the left; but the compiles put the previous command on
- * 20, where on a Harmony 600 one device's map in Logitech's compile puts its next command on the up arrow,
- * and a third party's legend of that board names the left pad's key the down arrow. A unit pressed settles
- * it.
+ * **The two chevron keys raise 20 and 52, the left one, printed with an up chevron, 20.** Those are the two of the
+ * 885's four colour key codes an 880's key table keeps, and the codes the 885's outer two colour keys raise, Red on
+ * the left and Blue on the right, where each chevron key reaches. The configurations had narrowed the pair before the unit decided it:
+ * Logitech's compiles for skin 15 put a device's previous command on 20 and its next on 52, so on the up chevron
+ * and the down chevron.
+ *
+ * **The 29 keys Logitech's compiles for skin 15 name carry the code the unit raised for each**,
+ * `ESTABLISHED_880` in `tests/harmony_880_885/test_harmony_880_keys.py`, which scored the compiles' naming 29 of
+ * 29 against the 885's units before an 880 was pressed and is held against this one now.
  */
 import { FRAME_885, H885 } from './h885.ts';
 import type { Key, Model, Rocker } from '../types.ts';
@@ -77,37 +66,45 @@ const CHEVRON: readonly (readonly [number, number])[] = [[0, s1(0)], mid(s1(face
 const CHEVRON_Y = 485.7;
 const CHEVRON_OFF = 17.8;
 const CHEVRON_WIDTH = 14.5;
-/** The two codes the chevrons share between them, the module comment. */
-const CHEVRON_CODES = [20, 52] as const;
 
 const CHEVRONS: readonly Key[] = [
   { name: 'UpArrow', src: 'printed', kind: 'keypad', shape: region(CHEVRON), angle: 0, icon: 'chevronUp',
-    ...mark(face(CHEVRON_Y) - CHEVRON_OFF, CHEVRON_Y, CHEVRON_WIDTH), scanCandidates: CHEVRON_CODES },
+    ...mark(face(CHEVRON_Y) - CHEVRON_OFF, CHEVRON_Y, CHEVRON_WIDTH) },
   { name: 'DownArrow', src: 'printed', kind: 'keypad', shape: regionRight(CHEVRON), angle: 0, icon: 'chevronDown',
-    ...mark(face(CHEVRON_Y) + CHEVRON_OFF, CHEVRON_Y, CHEVRON_WIDTH), scanCandidates: CHEVRON_CODES },
+    ...mark(face(CHEVRON_Y) + CHEVRON_OFF, CHEVRON_Y, CHEVRON_WIDTH) },
 ];
 
 /**
- * The keys Logitech's compiles for skin 15 name on a code, each on the code the 885's units raised for it,
- * `ESTABLISHED_880` in `tests/harmony_880_885/test_harmony_880_keys.py`; `tests/firmware/test_silhouettes.py` holds the drawing to it.
+ * Every key's scan code as a Harmony 880 raised it on a unit, under this drawing's names: 52 asked for by the key
+ * page, and Glow from its free pressing.
  */
-const ESTABLISHED: ReadonlySet<string> = new Set([
-  'VolumeMute', 'VolumeUp', 'VolumeDown', 'DirectionUp', 'DirectionDown', 'DirectionLeft', 'DirectionRight',
-  'Select', 'Menu', 'Exit', 'Stop', 'Record', 'Rewind', 'FastForward', 'Pause', 'Play', 'ChannelUp', 'ChannelDown', 'Info', 'Number0', 'Number1', 'Number2', 'Number3', 'Number4',
-  'Number5', 'Number6', 'Number7', 'Number8', 'Number9',
-]);
+const CODES: Readonly<Record<string, number>> = {
+  Activities: 1, AllOff: 2, Help: 3,
+  ScreenLeft1: 5, ScreenLeft2: 6, ScreenLeft3: 7, ScreenLeft4: 8,
+  Device: 10, VolumeMute: 11, ScreenPrev: 12, VolumeUp: 13, DirectionLeft: 14, VolumeDown: 15, DirectionUp: 16,
+  Menu: 17, Exit: 18, UpArrow: 20, Stop: 21, Record: 22, Rewind: 23, SkipBack: 24,
+  Number1: 25, Number4: 26, Number8: 27, Number7: 29, Clear: 31, Number0: 32,
+  Select: 33, DirectionDown: 34, DirectionRight: 35, ChannelDown: 36, ChannelUp: 37, Media: 38,
+  PrevChannel: 40, Glow: 41, ScreenNext: 43,
+  ScreenRight4: 44, ScreenRight1: 45, ScreenRight2: 46, ScreenRight3: 48,
+  Guide: 50, Info: 51, DownArrow: 52, SkipForward: 53, FastForward: 54, Pause: 55, Play: 56,
+  Number2: 57, Number3: 58, Number6: 59, Number5: 61, Number9: 62, Enter: 63,
+};
 
-/** Every other key of the 885's: the established ones with its code, the rest without the code its units raised. */
+/** A key with the code the unit raised for it, never the code an 885 raised for the key in its place. */
+function measured(key: Key): Key {
+  const { scan: _scan, scanFrom: _scanFrom, ...kept } = key;
+  const scan = CODES[key.name];
+  if (scan === undefined) throw new Error(`h880: no code measured for ${key.name}`);
+  return { ...kept, scan, scanFrom: 't-880-keys-u' };
+}
+
+/** Every key of the 885's but its four colour keys, and the two chevron keys in their place. */
 const KEYS: readonly Key[] = H885.keys.flatMap((key): Key[] => {
   if (key.name === 'Red') return [...CHEVRONS];
   if (COLOUR_KEYS.has(key.name)) return [];
-  const { scan, scanFrom: _scanFrom, ...rest } = key;
-  if (ESTABLISHED.has(key.name) && scan !== undefined) return [{ ...rest, scan, scanFrom: 't-880-keys-c' }];
-  return [rest];
-});
-for (const name of ESTABLISHED) {
-  if (!KEYS.some((k) => k.name === name && k.scan !== undefined)) throw new Error(`h880: no key ${name} to give a code`);
-}
+  return [key];
+}).map(measured);
 
 const BAND = H885.rockers?.find((r) => r.id === 'rocker-band');
 if (BAND === undefined) throw new Error('h880: the 885 has no band to take');

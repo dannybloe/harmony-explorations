@@ -229,7 +229,18 @@ nav:
           - Firmware: remotes/harmony-785/firmware.md
           - USB: remotes/harmony-785/usb.md
           - Other: remotes/harmony-785/misc.md
-      - Harmony 880, 885 and 880 Pro:
+      - Harmony 880:
+          - remotes/harmony-880/README.md
+          - Keys: remotes/harmony-880/keys.md
+          - Display: remotes/harmony-880/display.md
+          - Features: remotes/harmony-880/features.md
+          - Behaviour: remotes/harmony-880/behaviour.md
+          - Hardware: remotes/harmony-880/hardware.md
+          - Memory: remotes/harmony-880/memory.md
+          - Firmware: remotes/harmony-880/firmware.md
+          - USB: remotes/harmony-880/usb.md
+          - Other: remotes/harmony-880/misc.md
+      - Harmony 885 and 880 Pro:
           - remotes/harmony-885/README.md
           - Keys: remotes/harmony-885/keys.md
           - Display: remotes/harmony-885/display.md

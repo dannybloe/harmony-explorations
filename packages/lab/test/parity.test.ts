@@ -192,7 +192,9 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // a television whose input holds a key joined it. 1296 with the same record once its activity was saved again with
   // that television changing channels as well. 1308 with three bench runs' documents and run files: a device's input
   // sent on every start on the Harmony 650 and the Touch, both ways, the Touch's two sets, and a held input on the 300.
-  assert.equal(Object.keys(pythonImages()).length, 1308, 'every fixture tests/lab.py names');
+  // 1313 with the bench Harmony 880's five: its configuration, its whole flash read twice, its keys read with the key
+  // page, and the bootloader a contributor read off a second 880, which its own is compared with.
+  assert.equal(Object.keys(pythonImages()).length, 1313, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {
@@ -294,7 +296,8 @@ test('the two sides exclude the same fixtures from the parseable population', ()
   // region read twice again under our combined bench document. 193 with Logitech's compile of the Harmony 300's record
   // once a DVD recorder joined it, kept out like the two compiles of activity steps. 194 with the Harmony 350's record
   // once a television whose input holds a key joined it, kept out the same way. 195 with the same record once its
-  // activity was saved again with that television changing channels as well.
-  assert.equal(names.length, 195,'each one a container already counted, that container plus a known '
+  // activity was saved again with that television changing channels as well. 198 with the bench Harmony 880's
+  // configuration and its whole flash read twice, out of the totals like the 785s'.
+  assert.equal(names.length, 198,'each one a container already counted, that container plus a known '
     + 'edit, or a compare base whose remote is not yet in the corpus');
 });

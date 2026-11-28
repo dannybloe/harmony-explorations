@@ -9,7 +9,8 @@ Harmony's, and how a copy of one is obtained.
 Read in two application images and two bootloaders, an 880's and an 885's of each, which other people
 read off their remotes and published; the start of the application, below, was read in three more
 application images as well, an 880 Pro's, a second 880's and a Harmony 720's. A Harmony 885's application, read off it over USB, is the 885 image
-byte for byte, which measures its load address at `0x010000`.[^t-arch8-usb] Where each image
+byte for byte, which measures its load address at `0x010000`,[^t-arch8-usb] and a Harmony 880's, read the same
+way, is the 880 image byte for byte, with the 880's bootloader below it.[^t-harmony-880] Where each image
 sits in flash is [memory.md](memory.md).
 
 ## The images
@@ -23,6 +24,7 @@ sits in flash is [memory.md](memory.md).
 offsets, `0x1C4A` and `0xA63C`, `0x0F` against `0x11`: the skin, once in a constant table and once in
 the USB descriptor. Their stored checksums are identical, because the two bytes sit at the same parity and
 `0x0F ^ 0x11` cancels between them, so a model number can change without changing the checksum.[^s114]
+Read off a unit of each, the two applications differ at the same two places and nowhere else.[^t-harmony-880]
 
 **The two bootloaders are two builds.** They differ in 15694 bytes across 1225 runs, the reset vector
 included, and their code ends 22 bytes apart, at `0x0639B` and `0x063B1`.[^s116]
@@ -213,7 +215,9 @@ reached through the `0x3F` band<!--superseded-->, until the interpreter was read
 byte.[^t-885-actions]
 
 On an 885 scan codes 2, 33 and 32 are Power, OK and 0, by the codes the application raised for them on a
-unit and the arithmetic the bootloaders share with it; an 880's are not checked.[^t-885-keys-u][^s144][^unchecked] The bootloader stays resident
+unit and the arithmetic the bootloaders share with it, and on an 880 the same three keys, which raised the
+same codes on a unit.[^t-885-keys-u][^t-880-keys-u][^s144] This said an 880's were not checked<!--superseded--> until
+an 880's keys were read. The bootloader stays resident
 when scan code 2 or 33 is down at power on, but its own key scan restarts on all three, so whether holding
 the three keys through the restart leaves a misbehaving remote in its bootloader is not checked.[^t-885-boot][^unchecked]
 
@@ -303,6 +307,8 @@ No Logitech package of this firmware is known; the images were read off remotes 
 [^s144]: Read in the firmware. [Section 144](../../../docs/findings.md#s144)
 [^unchecked]: Not checked.
 [^t-arch8-usb]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_arch8_usb.py)
+[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
+[^t-880-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880_pressed_keys.py)
 [^t-885-boot]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_bootloader.py)
 [^t-885-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_885_keys.py)
 [^t-885-boot-client]: Stated by Logitech, in their client. [The test](../../../tests/harmony_880_885/test_harmony_885_bootloader.py)

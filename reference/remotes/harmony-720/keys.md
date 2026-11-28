@@ -86,7 +86,7 @@ in no 885's, and the 885's 12 to 16, 26, 29, 31, 32, 50, 60 and 63 are not in th
 code is a position on this keypad's own wiring, and the 885's code for a key says nothing about the 720's.
 
 **No key on the drawing carries a code.** Logitech's compiles name a key's code only where two contributors'
-configurations agree, [the 880's keys](../harmony-885/keys.md#harmony-880-skin-15), and one 720
+configurations agree, [the 880's keys](../harmony-880/keys.md), and one 720
 configuration is known.[^t-720-keys]
 
 ## Watching a key on the cable

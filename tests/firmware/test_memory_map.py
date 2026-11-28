@@ -777,6 +777,10 @@ _PUBLISHABLE_BYTE_RUNS = {
     # 0.5, hardware 1.4, the flash part, architecture 14 and skin 75. A model's build and a board revision, with no
     # serial in them, like the 785's replies above.
     '05 14 1C 15 E0 4B 0C 05 00 00 05 05',
+    # The bench Harmony 880's GET_VERSION reply, in its test notes, its prediction and the 880's `usb.md`:
+    # application 4.4, hardware 1.8, the flash part, architecture 8 and skin 15. A model's build and a board
+    # revision, with no serial in them, like the 885's reply above.
+    '44 18 49 01 80 0F 08',
 }
 
 #: What an account id looks like, the same shape `.githooks/pre-commit` refuses in staged content.

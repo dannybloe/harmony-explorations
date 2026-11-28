@@ -664,6 +664,7 @@ const SCAN_SOURCES = {
     + 'on a second for sixteen of them',
   't-880-keys-c': "from the command Logitech's compiles for this model bind on that code, named for the key in "
     + 'configurations from two contributors',
+  't-880-keys-u': 'read by the key page on a unit, each key asked by name, and Glow in its free pressing',
   't-880pro-keys-u': "read by the key page on a contributor's unit, each key asked by name and confirmed in a "
     + 'second pass',
 } as const

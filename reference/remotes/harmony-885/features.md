@@ -8,7 +8,6 @@ and what Logitech's service still does for it.
 <!-- generated:capabilities -->
 | skin | max devices | favourite channel buttons | sequences | page button | sound and picture keys | long press |
 |---|---|---|---|---|---|---|
-| 15 | 15 | 16 | yes | yes | no | no |
 | 17 | 15 | 16 | yes | yes | no | no |
 | 39 | 15 | 16 | yes | yes | yes | no |
 

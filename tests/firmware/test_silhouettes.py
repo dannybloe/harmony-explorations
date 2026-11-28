@@ -38,14 +38,15 @@ SVG = '{http://www.w3.org/2000/svg}'
 
 # The model folder whose keys page states each drawing's scan codes, and the block where it is not `keys`.
 # The Harmony 650's and 700's drawings take the 600's codes and their own pages carry the same generated
-# block; the Harmony 300's European printing has a block of its own beside the US one's, and so have the
-# Harmony 880 and 880 Pro beside the 885's. The Harmony 890 Pro's drawing is its folder's, the 890's.
+# block; the Harmony 300's European printing has a block of its own beside the US one's, and so has the
+# Harmony 880 Pro beside the 885's. The Harmony 880's is its own folder's, since a unit of it was read, and the
+# Harmony 890 Pro's drawing is its folder's, the 890's.
 KEYS_PAGE = {
     'h300.svg': 'harmony-300', 'h300eu.svg': ('harmony-300', 'keys-h300eu'), 'h350.svg': 'harmony-350',
     'h515.svg': 'harmony-515', 'h525.svg': 'harmony-525', 'h555.svg': 'harmony-555',
     'h600.svg': 'harmony-600', 'h650.svg': 'harmony-650', 'h665.svg': 'harmony-665', 'h700.svg': 'harmony-700',
     'h885.svg': 'harmony-885',
-    'h880.svg': ('harmony-885', 'keys-h880'), 'h880pro.svg': ('harmony-885', 'keys-h880pro'),
+    'h880.svg': 'harmony-880', 'h880pro.svg': ('harmony-885', 'keys-h880pro'),
     'h890pro.svg': 'harmony-890', 'h720.svg': 'harmony-720', 'h785.svg': 'harmony-785',
     'one.svg': 'harmony-one', 'touch.svg': 'harmony-touch',
 }
@@ -899,8 +900,8 @@ class TestTheHarmony880Silhouette(_SilhouetteConventions, unittest.TestCase):
     """
     The Harmony 885's face with two chevron keys where the 885 has four colour keys and another nameplate,
     `packages/silhouettes/src/models/h880.ts`: every other shape is taken from the 885's model, so what this
-    class adds is what differs, and that a key carries a code only where Logitech's compiles for the 880 name
-    it, never because the 885's key in its place raised one.
+    class adds is what differs, and that a key carries the code a Harmony 880 raised for it on a unit, never
+    because the 885's key in its place raised one.
 
     The printing is read off the 880's product photograph in the lab and the picture of it in Logitech's
     reviewer's guide for the 880, page 11 of `Docs/880 manual.pdf`, which agree: the up chevron on the left,
@@ -912,21 +913,25 @@ class TestTheHarmony880Silhouette(_SilhouetteConventions, unittest.TestCase):
     # configurations' key tables hold, the 885's less 19 and 60, `reference/remotes/harmony-885/keys.md`.
     EXPECTED_BUTTONS = 53
 
-    def test_the_keys_logitech_s_compiles_name_carry_their_code_and_the_chevrons_two_candidates(self):
+    def test_every_key_carries_the_code_the_unit_raised_and_no_key_carries_candidates(self):
         """
-        No Harmony 880 has been pressed. The 29 keys Logitech's compiles for skin 15 name carry the code they
-        name them on, exactly `ESTABLISHED_880` in `tests/harmony_880_885/test_harmony_880_keys.py`, and no other key carries
-        one. The two chevron keys carry 20 and 52, the two of the 885's four colour key codes an 880's key
-        table keeps; which of them each raises is not settled, and both carry the pair. No other key carries a
-        candidate. This said no key claims a code until the 880's keys were measured in configurations.
+        Every one of the 53 keys carries the code a Harmony 880 raised for it with the key page, `MEASURED` and
+        Glow's 41 in `tests/harmony_880_885/test_harmony_880_pressed_keys.py`, and the 29 keys Logitech's compiles
+        for skin 15 name, `ESTABLISHED_880` in `tests/harmony_880_885/test_harmony_880_keys.py`, among them on the
+        code the compiles named. The two chevron keys carry 20 and 52, the up chevron 20, and no key carries a
+        candidate. This held the 29 the compiles name, no code on the other keys and the pair 20 and 52 on both
+        chevrons as candidates until the unit was pressed.
         """
         from harmony_880_885.test_harmony_880_keys import ESTABLISHED_880
+        from harmony_880_885.test_harmony_880_pressed_keys import GLOW, MEASURED
         buttons = _buttons(_tree(self.NAME).getroot())
         codes = {e.get('data-name'): int(e.get('data-scan')) for e in buttons.values() if e.get('data-scan')}
-        self.assertEqual(codes, ESTABLISHED_880)
+        self.assertEqual(codes, {**MEASURED, 'Glow': GLOW})
+        self.assertEqual({k: codes[k] for k in ESTABLISHED_880}, ESTABLISHED_880)
+        self.assertEqual((codes['UpArrow'], codes['DownArrow']), (20, 52))
         candidates = {e.get('data-name'): e.get('data-scan-candidates')
                       for e in buttons.values() if e.get('data-scan-candidates')}
-        self.assertEqual(candidates, {'UpArrow': '20 52', 'DownArrow': '20 52'})
+        self.assertEqual(candidates, {})
 
     def test_the_chevrons_take_the_colour_keys_place_up_on_the_left(self):
         """

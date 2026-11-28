@@ -64,4 +64,8 @@ Read the same day. Every prediction that named a value held but one, and that on
 
 **What nobody predicted**: the unit holds a setup compiled by Logitech's service in July 2018, format 1.5 with
 twenty one pointers, 445498 bytes; and every 64 KiB block between its end and the staging region holds
-something, remains of earlier configurations by their place, not read further.
+something. This said all of it was remains of earlier configurations by their place<!--superseded--> until it was
+read: four stretches from `0x090000` to `0x0E6B21` end in the container's end marker and are remains of earlier
+configurations by their shape, and the fourteen blocks from `0x0F0000` to `0x1D0000` are not a configuration's shape,
+with no cookie, no end marker and no erased gap longer than 256 bytes; what they are is not read,
+`tests/harmony_880_885/test_harmony_880.py`.

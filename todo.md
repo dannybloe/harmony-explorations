@@ -43,6 +43,7 @@ waits on the FHSDK alone is ticked by the chapters below, which do that work onc
 - [ ] Harmony 515: everything possible on it, [checklist](todo/todo-harmony-515.md)
 - [ ] Harmony 885: everything possible on it, [checklist](todo/todo-harmony-885.md)
 - [ ] Harmony 785: everything possible on it, [checklist](todo/todo-harmony-785.md)
+- [ ] Harmony 880: everything possible on it, [checklist](todo/todo-harmony-880.md)
 - [ ] Harmony 300: everything possible on it, [checklist](todo/todo-harmony-300.md)
 - [ ] Harmony 350: everything possible on it, [checklist](todo/todo-harmony-350.md)
 - [ ] Harmony Touch: everything possible on it, [checklist](todo/todo-harmony-touch.md)

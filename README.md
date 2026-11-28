@@ -31,7 +31,7 @@ why mistakes are corrected in the open rather than quietly.
 
 ## Where we are
 
-These remotes are on the bench: the Harmony One, 300, 350, 515, 525, 555, 600, 650, 665, 700, 785, 885 and Touch,
+These remotes are on the bench: the Harmony One, 300, 350, 515, 525, 555, 600, 650, 665, 700, 785, 880, 885 and Touch,
 and a Harmony Elite with its Harmony Hub.
 
 * On the Harmony One, 600, 650 and 700 we can read the configuration and account for every byte of it, and
@@ -51,7 +51,9 @@ and a Harmony Elite with its Harmony Hub.
   setup we built from scratch, devices, activities, codes and a background picture, nothing copied from a
   Logitech document, has run on it and sent the right codes.
 * The Harmony 885 we read completely and have written configurations to, its own and one with a device we
-  added. The 880, 890 and 895 we know from configurations other people sent in.
+  added. The Harmony 880 runs the 885's firmware with its own model number and has its own startup program
+  underneath; we have read it completely, every key included, and written nothing to it yet. The 890 and 895
+  we know from configurations other people sent in.
 * The Harmony 785 runs on the 885's platform with the Harmony 720's firmware. We have read two of them
   completely and written nothing yet: the last steps of a write have to be checked in their firmware first.
 * The Harmony Elite and the Harmony Hub belong to the Touch's generation: the hub holds the setup and sends

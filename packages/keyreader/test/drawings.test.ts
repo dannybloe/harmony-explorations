@@ -82,13 +82,15 @@ test('every key of each drawing is on the page once, with the code and candidate
       assert.deepEqual(key.candidates, stated?.candidates, `${d.id} ${key.name} candidates`);
     }
   }
-  // The counts the drawings state of themselves: every key of the 885 measured, 29 of the 880's 53 known,
-  // and its two chevron keys narrowed to 20 or 52.
+  // The counts the drawings state of themselves: every key of the 885 measured, and every one of the 880's 53,
+  // read on a unit of it with this page, its two chevron keys 20 and 52 and no candidate. This held 29 of the
+  // 880's known and its chevrons narrowed to 20 or 52 until the unit was pressed.
   assert.equal(drawing('h885').keys.filter((k) => k.scan !== undefined).length, 55);
   assert.equal(drawing('h880').keys.length, 53);
-  assert.equal(drawing('h880').keys.filter((k) => k.scan !== undefined).length, 29);
-  assert.deepEqual(drawing('h880').keys.filter((k) => k.candidates.length > 0).map((k) => [k.name, k.candidates]),
-    [['UpArrow', [20, 52]], ['DownArrow', [20, 52]]]);
+  assert.equal(drawing('h880').keys.filter((k) => k.scan !== undefined).length, 53);
+  assert.deepEqual(drawing('h880').keys.filter((k) => k.candidates.length > 0), []);
+  assert.deepEqual(drawing('h880').keys.filter((k) => k.name.endsWith('Arrow')).map((k) => [k.name, k.scan]),
+    [['UpArrow', 20], ['DownArrow', 52]]);
   // The 880 Pro's 55 carry a code on every key but Glow, read on a unit of the model with this page, and no
   // candidate. The 720's 49 carry neither: one configuration is known, and the 880's rule asks for two
   // contributors.

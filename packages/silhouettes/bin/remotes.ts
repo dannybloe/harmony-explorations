@@ -221,15 +221,16 @@ export const REMOTES: readonly RemoteFolder[] = [
   // The two models plan 009's step 3.5 gave folders before a unit or a drawing existed. One folder per
   // regional pair, named for one of the two as `harmony-525` is: skins 15 and 17 are the Harmony 880 and
   // 885, one remote under two regional names, and 19 and 23 the Harmony 890 and 895.
-  // The 885 is drawn, off a photograph, `h885.ts`, for skin 17. **The 880's face is not the 885's**: a
-  // product photograph of an 880 shows two keys printed with an up and a down chevron at the bottom of the
-  // band, where the 885 has its four colour keys, and `HARMONY TECHNOLOGY` above the screen where the 885
-  // prints its name, which fits its configurations knowing 53 keys, the 885's 55 less 19 and 60. So skin 15
-  // is a printing of its own, `h880.ts`, the 885's drawing with that band and nameplate, and the folder's
-  // keys page carries a block for each. The Harmony 880 Pro, skin 39, is the 885's face with six keys printed
-  // otherwise, `h880pro.ts`, and the same application build with its own skin, so it is a third printing of
-  // this folder rather than a folder of its own.
-  { folder: 'harmony-885', skins: [15, 17, 39], drawing: 'h885', printings: ['h880', 'h880pro'], architecture: 8 },
+  // The 885 is drawn, off a photograph, `h885.ts`, for skin 17. The Harmony 880 Pro, skin 39, is the 885's face
+  // with six keys printed otherwise, `h880pro.ts`, and the same application build with its own skin, so it is a
+  // printing of this folder rather than a folder of its own.
+  { folder: 'harmony-885', skins: [17, 39], drawing: 'h885', printings: ['h880pro'], architecture: 8 },
+  // Skin 15, the Harmony 880, read off a remote. **Its face is not the 885's**: two keys printed with an up and a
+  // down chevron at the bottom of the band, where the 885 has its four colour keys, and `HARMONY TECHNOLOGY` above
+  // the screen where the 885 prints its name, `h880.ts`, the 885's drawing with that band and nameplate. It was a
+  // printing of the 885's folder until a unit of it was read; with a unit and every key measured it has a folder
+  // of its own, which states what is the 880's own and links the 885's for what the two share.
+  { folder: 'harmony-880', skins: [15], drawing: 'h880', architecture: 8 },
   // The 890 and 895 are not drawn. The Harmony 890 Pro, skin 40, is: the 880 Pro's face on this architecture,
   // `h890pro.ts`, so this folder's drawing is the Pro's, and 19 and 23, whose faces are not the Pro's (a
   // photograph of an 890 shows the 880's two chevron keys and `MUTE` and `PREV` on the edge keys), are named

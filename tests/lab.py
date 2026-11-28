@@ -1870,6 +1870,19 @@ IMAGES = {
     'h785_b_config': '20261113T0836Z-h785-b-config.bin',
     'h785_b_flash': '20261113T0837Z-h785-b-flash-region.bin',
     'h785_b_flash_2': '20261113T0840Z-h785-b-flash-2-region.bin',
+    # The bench Harmony 880, the project's own, on its first contact: its configuration as found, copied to
+    # dumps/danny/harmony-880-asfound/, and its whole flash read twice and identical. Read only. The flash
+    # carries the unit's identity block at 0x000110, so a test reads these and prints nothing of that page.
+    # tests/harmony_880_885/test_harmony_880.py.
+    'h880_asfound_config': 'h880-asfound-config.bin',
+    'h880_flash': '20261128T1542Z-h880-flash-region.bin',
+    'h880_flash_2': '20261128T1544Z-h880-flash-2-region.bin',
+    # The bootloader a contributor read off a second Harmony 880 with concordance, harmony-decompiler issue 41,
+    # which the bench 880's matches outside the identity page as arch8_boot_880 does.
+    'h880_contributed_spare_bootloader': 'H880-Spare-4-Safemode.bin',
+    # The same unit's keys pressed with the key page, its log as the page wrote it: 52 keys asked by name and
+    # Glow in the free pressing. tests/harmony_880_885/test_harmony_880_pressed_keys.py.
+    'h880_keys_keypage': '20261128T1710Z-h880-keys-keypage.txt',
 }
 
 _cache = {}
@@ -2077,7 +2090,9 @@ PARSEABLE_EXCLUDED = ('vendor_region_user_config', 'vendor_region_embedded_confi
                       'h885_b_written_2_3', 'h885_b_after_2_3_config',
                       # The first bench Harmony 785's configuration and its whole flash, counted nowhere.
                       'h785_a_config', 'h785_a_flash', 'h785_a_flash_2',
-                      'h785_b_config', 'h785_b_flash', 'h785_b_flash_2')
+                      'h785_b_config', 'h785_b_flash', 'h785_b_flash_2',
+                      # The bench Harmony 880's configuration and its whole flash, counted nowhere.
+                      'h880_asfound_config', 'h880_flash', 'h880_flash_2')
 
 CONTAINERS = (
     'h700_config', 'h700_config_2', 'h600_config', 'h525_config', 'h525_config_2', 'one_config',

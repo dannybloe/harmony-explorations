@@ -26,7 +26,8 @@ over USB. What several models share is in [the architectures](../architectures/R
 | Harmony 700 | [harmony-700](harmony-700/README.md) | [the Harmony 600, 650 and 700](../architectures/harmony-600-650-700/README.md) |
 | Harmony 720 | [harmony-720](harmony-720/README.md) | [the Harmony 880 and 885](../architectures/harmony-880-885/README.md) |
 | Harmony 785 | [harmony-785](harmony-785/README.md) | [the Harmony 880 and 885](../architectures/harmony-880-885/README.md) |
-| Harmony 880, 885 and 880 Pro | [harmony-885](harmony-885/README.md) | [the Harmony 880 and 885](../architectures/harmony-880-885/README.md) |
+| Harmony 880 | [harmony-880](harmony-880/README.md) | [the Harmony 880 and 885](../architectures/harmony-880-885/README.md) |
+| Harmony 885 and 880 Pro | [harmony-885](harmony-885/README.md) | [the Harmony 880 and 885](../architectures/harmony-880-885/README.md) |
 | Harmony 890, 895 and 890 Pro | [harmony-890](harmony-890/README.md) | [the Harmony 890 and 895](../architectures/harmony-890-895/README.md) |
 | Harmony One | [harmony-one](harmony-one/README.md) | [the Harmony One](../architectures/harmony-one/README.md) |
 | Harmony Touch | [harmony-touch](harmony-touch/README.md) | [the Harmony Touch](../architectures/harmony-touch/README.md) |
@@ -52,7 +53,7 @@ Logitech sold, and which of them its software stopped serving, is
 | 12 | Harmony 676 |  | 7 | monochrome | no | 15 | 18 |  | yes | yes | yes | 4.1.0 |  |
 | 13 | Harmony 628 |  | 7 | monochrome | no | 12 | none |  | yes | no | no | 4.1.0 |  |
 | 14 | Harmony 680 |  | 7 | monochrome | no | 15 | 18 |  | yes | no | yes | 4.1.0 |  |
-| 15 | Harmony 880 | Harmony 885 | 8 | colour | no | 15 | 16 |  | yes | yes | no | 4.4.2 | [harmony-885](harmony-885/README.md) |
+| 15 | Harmony 880 | Harmony 885 | 8 | colour | no | 15 | 16 |  | yes | yes | no | 4.4.2 | [harmony-880](harmony-880/README.md) |
 | 17 | Harmony 885 | Harmony 880 | 8 | colour | no | 15 | 16 |  | yes | yes | no | 4.4.2 | [harmony-885](harmony-885/README.md) |
 | 18 | Harmony 520 | Harmony 525 | 9 | monochrome | no | 12 | none |  | yes | no | no | 3.0 |  |
 | 19 | Harmony 890 | Harmony 895 | 10 | colour | no | 15 | 16 | 6 | yes | yes | no | 4.9.0 | [harmony-890](harmony-890/README.md) |
@@ -88,8 +89,8 @@ not Logitech's:
 
 | column | source |
 |---|---|
-| skin, model, regional twin | Logitech's classic client names a model per skin[^s207]; its later service names the rest, the European skins among them[^s131]. The skin of nine models is confirmed by a remote or by its firmware: 15, 22, 48, 54, 66, 67, 71, 72 and 75[^s57][^s81][^t-harmony-515][^t-harmony-555][^t-harmony-665] |
-| architecture | Logitech's client places each skin on a platform[^s207], and its teaching pictures name an architecture for the older skins[^s208]; the architecture of the Harmony 525, One, 600, 650 and 700 is also read off a remote or a configuration[^s57][^s182] |
+| skin, model, regional twin | Logitech's classic client names a model per skin[^s207]; its later service names the rest, the European skins among them[^s131]. The skin of nine models is confirmed by a remote or by its firmware: 15, 22, 48, 54, 66, 67, 71, 72 and 75[^s57][^s81][^t-harmony-515][^t-harmony-555][^t-harmony-665][^t-harmony-880] |
+| architecture | Logitech's client places each skin on a platform[^s207], and its teaching pictures name an architecture for the older skins[^s208]; the architecture of the Harmony 525, One, 600, 650 and 700 is also read off a remote or a configuration[^s57][^s182], and of the Harmony 880 off a remote[^t-harmony-880] |
 | max devices | Logitech's service, its `MaxDevicesPerAccount`[^s136] |
 | favourite channel buttons | Logitech's service for the skins of the Harmony One, 300, 600, 650 and 700[^t-product-table], the comparison table for the rest[^x-forum] |
 | panel, touch, radio channels, sequences, page button, sound and picture keys | the comparison table at harmony-remote-forum.de, a community site[^x-forum] |
@@ -203,7 +204,7 @@ remotes. Field by field:
 
 | field | standing |
 |---|---|
-| skin and architecture | **confirmed** for skins 15, 22, 48, 54, 66, 67, 71, 72 and 75, from firmware literals and from remotes, none of which consulted Logitech's table[^s57][^s81][^t-harmony-515][^t-harmony-555][^t-harmony-665] |
+| skin and architecture | **confirmed** for skins 15, 22, 48, 54, 66, 67, 71, 72 and 75, from firmware literals and from remotes, none of which consulted Logitech's table[^s57][^s81][^t-harmony-515][^t-harmony-555][^t-harmony-665][^t-harmony-880] |
 | touch | **confirmed, including the negative**: base slot 17 is a touch hit map on the Harmony One's architecture and names the picture bank on every other, and the One is the only model with a record that the table calls touch[^s45][^s62] |
 | panel | **Logitech's service** for the six models it was asked about[^t-capabilities]; **not derivable from a configuration**: the Harmony 600's screen is monochrome and its configuration carries two byte colour pixels like every architecture 14 configuration, so the pixel format is the architecture's and the panel the model's[^s51][^s387] |
 | page button | **consistent**: the 5xx has none, and its four soft keys enter a mode by index, so paging is a soft key binding there, [the 525's keys](harmony-525/keys.md); how often its configurations bind it is not checked[^unchecked] |
@@ -303,6 +304,7 @@ it; [the architectures](../architectures/README.md#three-ways-a-host-talks-to-a-
 [^t-harmony-515]: Measured on a unit. [The test](../../tests/harmony_5xx/test_harmony_515.py)
 [^t-harmony-555]: Measured on a unit. [The test](../../tests/harmony_5xx/test_harmony_555.py)
 [^t-harmony-665]: Measured on a unit. [The test](../../tests/harmony_600_650_700/test_harmony_665.py)
+[^t-harmony-880]: Measured on a unit. [The test](../../tests/harmony_880_885/test_harmony_880.py)
 [^s131]: Stated by Logitech, by their service. [Section 131](../../docs/findings.md#s131)
 [^s182]: Measured in configurations. [Section 182](../../docs/findings.md#s182)
 [^s387]: Measured on a unit. [Section 387](../../docs/findings.md#s387)

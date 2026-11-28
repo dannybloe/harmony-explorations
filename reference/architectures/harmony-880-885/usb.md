@@ -16,9 +16,9 @@ remote of this architecture had been on a cable<!--superseded--> until one was.[
 |---|---|---|
 | vendor and product id | `0x046D:0xC110`, Logitech's **Espresso** platform | [^s207] |
 | transport | the HID command reports, the first of the three transports Logitech's classic client knows: it builds the same channel for Espresso as for the Harmony 525's and the Harmony One's platforms | [^s207] |
-| `bcdDevice` | `0x080F` on an 880 and `0x0811` on an 885: protocol 8 in the high byte and the skin in **plain binary** in the low, the older of the two forms | [^s113], and the 885's on a unit[^t-usbdesc] |
+| `bcdDevice` | `0x080F` on an 880 and `0x0811` on an 885: protocol 8 in the high byte and the skin in **plain binary** in the low, the older of the two forms | [^s113], and on a unit of each[^t-usbdesc][^t-harmony-880] |
 | endpoints | one HID interface, interrupt IN on endpoint 1 and OUT on endpoint 2, 64 bytes each way every 1 ms, and a 33 byte report descriptor that declares the input report Absolute, as the Harmony One's does | [^t-usbdesc] |
-| product string | `Harmony Remote 0-4.4.2` on an 885 | [^t-usbdesc] |
+| product string | `Harmony Remote 0-4.4.2` on an 885 and on an 880 | [^t-usbdesc][^t-harmony-880] |
 
 **Read as BCD, the 885's word names the wrong remote**: `0x11` is 17 in binary, the Harmony 885, and 11
 in BCD, which is a Harmony 655 in Logitech's model list. The 880's `0x0F` is 15 under either reading, so
@@ -171,7 +171,7 @@ the same way, and then writes the saved state variables back and sets the clock.
 answered, three sectors of the configuration were erased and rewritten, the status read 0 before and after,
 `E1 02` was sent, and the remote was back on the bus within five seconds holding the written configuration
 byte for byte, its clock standing on the configuration's stamp plus the seconds since the restart. The status
-was read with `READ_MISC` selector 7 at `0x100`. An 880 is not checked.[^t-885-first-write][^unchecked]
+was read with `READ_MISC` selector 7 at `0x100`. On an 880 nothing has been written.[^t-885-first-write][^unchecked]
 
 ## In the bootloader
 
@@ -233,8 +233,10 @@ names:
 
 **The Harmony 885 configuration read matches the block a Harmony 885 reports on all five fields it
 states.** Five Harmony 880 configuration files are refused against the same block on `SKIN` and `BOARD`, skin
-15 against 17 and board 1.8.0 against 2.1, and on nothing else.[^t-version-885] Whether an 880
-configuration would run on an 885 is not checked.[^unchecked]
+15 against 17 and board 1.8.0 against 2.1, and on nothing else.[^t-version-885] Against the block a Harmony 880
+reports, `44 18 49 01 80 0F 08`, the same five files match on the five fields they state and the 885's file is
+refused on `SKIN` and `BOARD`.[^t-version-880] Whether an 880 configuration would run on an 885 is not
+checked.[^unchecked]
 
 ## Not checked
 
@@ -250,6 +252,8 @@ configuration would run on an 885 is not checked.[^unchecked]
 [^unchecked]: Not checked.
 [^t-arch8-usb]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_arch8_usb.py)
 [^t-arch8-read]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_arch8_usb.py)
+[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)
+[^t-version-880]: Measured on a unit. [The test](../../../packages/remote/test/read/compatibility.test.ts)
 [^t-usbdesc]: Measured on a unit. [The test](../../../tests/usb_protocol/test_usbdesc.py)
 [^t-885-boot]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_bootloader.py)
 [^t-885-reads]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_reads.py)

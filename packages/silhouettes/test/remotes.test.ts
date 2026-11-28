@@ -58,12 +58,13 @@ test('a model folder and its drawings serve the same skins, and every drawing is
     assert.deepEqual(served.filter((s) => undrawn.includes(s)), [], `${r.folder}: a skin served and undrawn`);
     assert.deepEqual([...served, ...undrawn].sort((a, b) => a - b), [...r.skins].sort((a, b) => a - b), r.folder);
   }
-  // The Harmony 880's skin 15 was undrawn until its face was drawn as a printing of the 885's folder. The
+  // The Harmony 880's skin 15 was undrawn until its face was drawn as a printing of the 885's folder, and it has
+  // had its own folder since a unit of it was read. The
   // Harmony 890 and 895, skins 19 and 23, are undrawn since their folder was given the 890 Pro's drawing: the folder describes all three, and only the Pro's face is drawn.
   assert.deepEqual(REMOTES.filter((r) => r.undrawn !== undefined).map((r) => [r.folder, r.undrawn]),
     [['harmony-890', [19, 23]]], 'every skin a folder describes is served by one of its drawings, or named undrawn');
   assert.deepEqual(MODELS.h885!.skins, [17], 'the Harmony 885 drawing serves skin 17');
-  assert.deepEqual(MODELS.h880!.skins, [15], 'and the Harmony 880, its regional twin, has a drawing of its own');
+  assert.deepEqual(MODELS.h880!.skins, [15], 'and the Harmony 880, its regional twin, has a drawing and a folder of its own');
   assert.deepEqual(MODELS.h300!.skins, [78], 'the Harmony 300 drawing serves the US skin');
   assert.deepEqual(MODELS.h300eu!.skins, [79], 'and its European printing has a drawing of its own');
   assert.deepEqual(MODELS.h880pro!.skins, [39], 'the Harmony 880 Pro, a printing of the 885\'s shapes, serves skin 39');

@@ -29,6 +29,20 @@ const { DRAWINGS } = (await publishedModule('drawings.js')) as { DRAWINGS: reado
 const h885 = DRAWINGS.find((d) => d.id === 'h885') as Drawing;
 const h880 = DRAWINGS.find((d) => d.id === 'h880') as Drawing;
 
+/**
+ * The 880's keys as its drawing stood before a unit was pressed, in the part these tests need: its two chevron keys
+ * narrowed to 20 and 52, and Activities and Device with no code. The drawing carries every key's measured code since,
+ * and no drawing the page shows narrows a key, so the page's handling of a candidate and of a key with no code is
+ * held on this copy.
+ */
+const NARROWED = new Set(['UpArrow', 'DownArrow']);
+const UNKNOWN = new Set(['Activities', 'Device']);
+const narrowed880: readonly FaceKey[] = h880.keys.map((k) => {
+  if (!NARROWED.has(k.name) && !UNKNOWN.has(k.name)) return k;
+  const { scan: _scan, ...rest } = k;
+  return { ...rest, candidates: NARROWED.has(k.name) ? [20, 52] : [] };
+});
+
 /** The 885's keys in the order learning asks for them: every key of the drawing but those left out. */
 const asked885 = h885.keys.filter((k) => k.ask);
 
@@ -112,8 +126,8 @@ test('a press once every key is answered is noted as nothing asked', () => {
   assert.equal(learning.skip(), undefined);
 });
 
-test('the 880 learns its chevron keys like any other, whatever the drawing narrowed them to', () => {
-  const learning = new session.Learning(h880.keys);
+test('a key whose code the drawing narrowed to candidates is learned like any other, the 880\'s chevrons as they stood before a unit decided them', () => {
+  const learning = new session.Learning(narrowed880);
   skipTo(learning, 'UpArrow');
   assert.equal(learn(learning, 20).kind, 'learned');
   assert.equal(learn(learning, 52).kind, 'learned');
@@ -294,28 +308,35 @@ test('the keys the test never lit are the known ones no press reached; none when
   const all = h885.keys.map((k) => k.scan as number).filter((c) => c !== 55 && c !== 63);
   assert.deepEqual([...session.neverAnswered(h885.keys, all)].sort(), ['Enter', 'Pause']);
   assert.deepEqual([...session.neverAnswered(h885.keys, [])], []);
-  // On the 880 a key with no known code is never flagged, since a press of it is just another unknown code;
-  // the chevrons are, until 20 or 52 is pressed.
-  const flagged880 = session.neverAnswered(h880.keys, [11]);
+  // A key with no known code is never flagged, since a press of it is just another unknown code; keys narrowed to
+  // candidates are, until one of their codes is pressed.
+  const flagged880 = session.neverAnswered(narrowed880, [11]);
   assert.ok(!flagged880.has('Activities'));
   assert.ok(flagged880.has('UpArrow') && flagged880.has('DownArrow'));
-  assert.ok(!session.neverAnswered(h880.keys, [11, 52]).has('UpArrow'));
+  assert.ok(!session.neverAnswered(narrowed880, [11, 52]).has('UpArrow'));
+  // On the 880's drawing every key has its code, so a test of 11 alone flags every other key, the chevrons and
+  // Activities among them.
+  const flagged = session.neverAnswered(h880.keys, [11]);
+  assert.equal(flagged.size, 52);
+  assert.ok(flagged.has('Activities') && flagged.has('UpArrow'));
 });
 
 test('the key test counts different keys, and lists the codes no key on the drawing has', () => {
-  assert.deepEqual(session.sweepOf(h880.keys, [11, 11, 10, 52, 99, 10]), { seen: 4, unknown: [10, 99] });
+  assert.deepEqual(session.sweepOf(narrowed880, [11, 11, 10, 52, 99, 10]), { seen: 4, unknown: [10, 99] });
+  // On the 880's drawing as it stands 10 is Device's code, so only 99 is unknown.
+  assert.deepEqual(session.sweepOf(h880.keys, [11, 11, 10, 52, 99, 10]), { seen: 4, unknown: [99] });
   assert.deepEqual(session.sweepOf([], [5, 6]), { seen: 2, unknown: [5, 6] });
 });
 
 test('step 3 lights keys by the map just learned, and the codes the drawing knew for the rest', () => {
-  // On the 880 the person learns Activities at 1 and a chevron at 20, and skips the other chevron.
-  const learning = new session.Learning(h880.keys);
+  // On the narrowed 880 the person learns Activities at 1 and a chevron at 20, and skips the other chevron.
+  const learning = new session.Learning(narrowed880);
   learn(learning, 2);
   learn(learning, 1);
   skipTo(learning, 'UpArrow');
   learn(learning, 20);
   learning.skip();
-  const map = session.learnedMap(h880.keys, learning.rows());
+  const map = session.learnedMap(narrowed880, learning.rows());
   const tester = new session.Tester(map);
   // A learned code lights its key; the drawing's own code still lights a key nobody learned (VolumeUp, 13).
   assert.deepEqual(tester.press(1), { code: 1, exact: ['Activities'], possible: [] });
@@ -372,19 +393,21 @@ test('a press lights the key whose code it is, and it stays lit', () => {
   assert.equal(tester.total, 55);
 });
 
-test('on the 880 a chevron code lights both chevron keys as possible, and a decided key wins over a candidate', () => {
-  const tester = new session.Tester(h880.keys);
+test('a code two keys hold as a candidate lights both as possible, a decided key wins over a candidate, and the 880\'s drawing now lights one chevron', () => {
+  const tester = new session.Tester(narrowed880);
   assert.deepEqual(tester.press(52), { code: 52, exact: [], possible: ['UpArrow', 'DownArrow'] });
   assert.equal(tester.stateOf('UpArrow'), 'possible');
   assert.deepEqual(tester.unknown, []);
   // On the 885, 20 is Red's own code, so nothing there is lit as possible.
   const on885 = new session.Tester(h885.keys);
   assert.deepEqual(on885.press(20), { code: 20, exact: ['Red'], possible: [] });
+  // And on the 880's drawing as it stands, where a unit decided the chevrons, 52 lights the down chevron alone.
+  assert.deepEqual(new session.Tester(h880.keys).press(52), { code: 52, exact: ['DownArrow'], possible: [] });
 });
 
 test('a code no key carries is listed once, in the order first pressed', () => {
-  const tester = new session.Tester(h880.keys);
-  // 10 is the 885's Device key, which the 880's drawing has no code for yet.
+  const tester = new session.Tester(narrowed880);
+  // 10 is the 885's Device key, which the narrowed copy of the 880's drawing has no code for.
   tester.press(10);
   tester.press(99);
   tester.press(10);

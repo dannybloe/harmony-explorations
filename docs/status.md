@@ -111,9 +111,9 @@ reach them at all, never mind parse them.
 
 There is a sharper version of the same point. Logitech's own discontinuation notice of 28 May 2025
 names forty models whose accounts it closed, and **not one of them is arch 12 or arch 14**; they
-are the older EasyZapper platform, spanning at least six architectures. Five of the bench's models are
-on it, the Harmony 515, 525, 555, 785 and 885; it said three, the 525, 515 and 885, leaving the 785
-out, until the 555 arrived. This said the bench held two
+are the older EasyZapper platform, spanning at least six architectures. Six of the bench's models are
+on it, the Harmony 515, 525, 555, 785, 880 and 885; it said five<!--superseded--> until the 880 arrived, and
+three, the 525, 515 and 885, leaving the 785 out, until the 555 arrived. This said the bench held two
 remotes from the platform that came after<!--superseded--> until they arrived. [The product line](../reference/logitech/product-line.md) has the
 list and [the architectures](../reference/architectures/README.md) the mapping.
 
@@ -138,7 +138,7 @@ described on arrival.
 | 2 | 745 | 0 | 0 | none | anything at all |
 | 3 | 748, 768 | 0 | 0 | none | anything at all |
 | 7 | 610, 620, 628, 659, 670, 676, 680, 688 | 0 | 0 | none | anything at all: eight models and no sample |
-| 8 | 880, 885, 880 Pro, 720, 785 | 7<!--fact:corpus_arch8_dumps--> | 17<!--fact:corpus_arch8_configs--> | 880, 885 and 720, application and bootloader; the 880 Pro's is the 880's build with its own skin; the 785's read off two bench units, the 720's application and two bootloaders | a 785 configuration in the corpus: the bench 785s' reads are counted in no total |
+| 8 | 880, 885, 880 Pro, 720, 785 | 7<!--fact:corpus_arch8_dumps--> | 17<!--fact:corpus_arch8_configs--> | 880, 885 and 720, application and bootloader; the 880 Pro's is the 880's build with its own skin; the 785's read off two bench units, the 720's application and two bootloaders; an 880's read off a bench unit, the 880 images' application and bootloader | a 785 configuration in the corpus: the bench 785s' and the bench 880's reads are counted in no total |
 | 9 | 510, 515, 520, 525, 550, 555 | 6<!--fact:corpus_arch9_dumps--> | 6<!--fact:corpus_arch9_configs--> | 525, 515 and 555, application and safe mode, three different builds; a 550's image has arrived and is not read yet | a 510 or 520 |
 | 10 | 890, 895, 890 Pro | 2<!--fact:corpus_arch10_dumps--> | 12<!--fact:corpus_arch10_configs--> | **none** | **firmware**, which is the single hardest blocker here |
 | 12 | One | 2<!--fact:corpus_arch12_dumps--> | 2<!--fact:corpus_arch12_configs--> | One 3.4, plus safe mode and both internal pages | nothing: this one is covered |
@@ -187,7 +187,9 @@ take a whole configuration as a file, `/cfg/usercfg`, and each has been given it
 the generator that wrote it, with firmware event 0xFF bound so it serves both models (decision 28), sent 33 of 33
 expected codes on the bench 350 and the same file 33 of 33 on the bench 300, `packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts`.
 Two Harmony 885s are on the bench as well, one of which has taken whole configurations, and two Harmony 785s, which may
-be written by decision 34 and have only been read. A Harmony 665, on the platform of the 600, 650 and 700 with a
+be written by decision 34 and have only been read. A Harmony 880, which runs the 885's application with its own skin
+and a bootloader of its own, may be written by decision 59 and has only been read: its whole flash twice and every
+key, the two chevron keys the drawing had left open among them. A Harmony 665, on the platform of the 600, 650 and 700 with a
 firmware 0.5 of its own, may be written by decision 56: one block of its own configuration was written back unchanged,
 and then the Harmony 650's test setup, with only the model changed, was synced to it through the function an
 application calls, read back identical and heard on the infrared monitor; through its adoption record it then took the
@@ -347,7 +349,8 @@ every one.*
   includes the panel's four touch areas. **A Harmony 885's keys have been mapped since**, every key on one
   unit and sixteen again on a second, by watching the key held in data memory over USB while it was
   pressed, `tests/harmony_880_885/test_harmony_885_keys.py` and `reference/remotes/harmony-885/keys.md`, because an 885
-  scans its keys on the cable. The rest of this paragraph is about the Harmony 600 and the One. Measured as far as USB allows and no further, section 48: a
+  scans its keys on the cable, and a Harmony 880's every key on one unit with the key page,
+  `tests/harmony_880_885/test_harmony_880_pressed_keys.py`. The rest of this paragraph is about the Harmony 600 and the One. Measured as far as USB allows and no further, section 48: a
   remote on USB never runs its **keypad handler**, because USB mode's own loop does not scan the matrix. It does
   run the rest of its application, section 111, and "never runs its application" was the wording here
   until a Harmony One was watched ticking. **On arch 14 it does not even load its config**, section

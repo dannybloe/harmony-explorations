@@ -100,6 +100,9 @@ export const SCAN_SOURCES = {
   // `ESTABLISHED_880` in `tests/harmony_880_885/test_harmony_880_keys.py`.
   't-880-keys-c': "from the command Logitech's compiles for this model bind on that code, named for the key in "
     + 'configurations from two contributors',
+  // The Harmony 880's keys pressed on a unit with the key page: 52 asked by name and the code each raised kept,
+  // and Glow from the page's free pressing, `MEASURED` in `tests/harmony_880_885/test_harmony_880_pressed_keys.py`.
+  't-880-keys-u': 'read by the key page on a unit, each key asked by name, and Glow in its free pressing',
   // A contributed Harmony 880 Pro's keys, read by its owner with the key page: each key asked by name and
   // confirmed in a second pass, `MEASURED` in `tests/harmony_880_885/test_harmony_880pro_keys.py`.
   't-880pro-keys-u': "read by the key page on a contributor's unit, each key asked by name and confirmed in a "

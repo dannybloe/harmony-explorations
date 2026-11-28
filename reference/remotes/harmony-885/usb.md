@@ -52,9 +52,13 @@ Harmony 880 configurations are refused on their skin and their hardware version,
   key held and the last key pressed while somebody presses keys. Every key was mapped that way on one
   unit and sixteen again on a second, [keys.md](keys.md#watching-a-key-on-the-cable).[^t-885-keys-u]
 
+An 880 on a cable is [the 880's USB page](../harmony-880/usb.md): the same product id and product string, its
+own skin and hardware version in its descriptor and version block. This said an 880 on a cable was not
+checked<!--superseded--> until one was read.[^t-harmony-880]
+
 ## Not checked
 
-* An 880 on a cable.[^unchecked]
+* Whether an 885 of a hardware version other than 2.1 answers the same.[^unchecked]
 
 [^s207]: Stated by Logitech, in their client. [Section 207](../../../docs/findings.md#s207)
 [^s113]: Read in the firmware. [Section 113](../../../docs/findings.md#s113)
@@ -68,3 +72,4 @@ Harmony 880 configurations are refused on their skin and their hardware version,
 [^t-885-keys-u]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_885_keys.py)
 [^t-read-profile]: Measured in configurations. [The test](../../../packages/remote/test/read/read.test.ts)
 [^t-version-885]: Measured on a unit. [The test](../../../packages/remote/test/read/compatibility.test.ts)
+[^t-harmony-880]: Measured on a unit. [The test](../../../tests/harmony_880_885/test_harmony_880.py)

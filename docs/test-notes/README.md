@@ -13,6 +13,7 @@ Harmony and never our bench.
 * [Harmony 665](harmony-665.md)
 * [Harmony 700](harmony-700.md)
 * [Harmony 785](harmony-785.md)
+* [Harmony 880](harmony-880.md)
 * [Harmony 885](harmony-885.md)
 * [Harmony Elite](harmony-elite.md), the remote and its hub
 * [Harmony One](harmony-one.md)
@@ -22,7 +23,7 @@ Harmony and never our bench.
 
 ## The units
 
-**Twenty units are on the bench**, and this list is the hardware, not the model families. This said nineteen until a Harmony 665 joined it, eighteen until a Harmony 555 arrived, sixteen remotes until a Harmony Elite set, a remote and its hub, arrived, fourteen until two Harmony 785s arrived, thirteen until a Harmony 515 arrived, eleven until two Harmony 885s arrived, and nine
+**Twenty one units are on the bench**, and this list is the hardware, not the model families. This said twenty until a Harmony 880 joined it, nineteen until a Harmony 665 joined it, eighteen until a Harmony 555 arrived, sixteen remotes until a Harmony Elite set, a remote and its hub, arrived, fourteen until two Harmony 785s arrived, thirteen until a Harmony 515 arrived, eleven until two Harmony 885s arrived, and nine
 until plan 009 step 6.1, two units short: the friend's Harmony One and Harmony 525 of decision 21 had not
 reached it, and before that it said seven, the same count `CLAUDE.md` had corrected for itself.
 
@@ -34,6 +35,7 @@ reached it, and before that it said seven, the same count `CLAUDE.md` had correc
 | a Harmony 525 | yes, since 5 September 2026 | one block written back unchanged, section 269, and no edit | [harmony-525.md](harmony-525.md) |
 | the friend's Harmony 525 | yes, decision 21; not yet among `write-config.ts`'s targets | nothing | no notes yet |
 | two Harmony 785s | yes, since 13 November 2026, decision 34; no write path names a 785 yet | nothing; read only, each unit's identity, configuration and whole flash | [harmony-785.md](harmony-785.md) |
+| a Harmony 880, given to the project | yes, since 28 November 2026, decision 59; no write path names it yet | nothing; read only, its identity, configuration, whole flash twice and every key | [harmony-880.md](harmony-880.md) |
 | a Harmony Elite set, the remote and its Harmony Hub, second hand | no, decision 36: read in full, nothing written | nothing; the identity of each, and the remote's two request channel reads | [harmony-elite.md](harmony-elite.md) |
 | a Harmony 515, second hand | yes, since 13 November 2026, decision 35; no write path names a 515 yet | nothing; read only | [harmony-515.md](harmony-515.md) |
 | a Harmony 555, second hand | no: no decision permits writing it | nothing; read only, its identity, configuration, configuration region twice and both firmware images | [harmony-555.md](harmony-555.md) |
