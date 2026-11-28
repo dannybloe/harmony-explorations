@@ -7,7 +7,10 @@
  * **The checksum is of the document as the application holds it**, SHA-256 over its canonical JSON, `canonicalJson`:
  * the same document gives the same checksum whatever order its members were written in and after a save to a file and a
  * read again. It is no rail and names no unit, decision 47: it says whether a document is the one a configuration was
- * built from, and nothing about the remote.
+ * built from, and nothing about the remote. **One thing of the document is left out of it**: the note on each device of
+ * the library entry it was copied from, `RecipeDevice.copiedFrom`, which no build reads and which changes when a device
+ * is put on the shelf, its entry renamed or the same content taken under another note, none of which changes what a
+ * remote does. Everything else of the document is in it.
  *
  * Loads anywhere and asks the host for nothing: the digest is the codec's own, `sha256Hex`.
  *
@@ -19,11 +22,40 @@ import { sha256Hex } from '../support/bytes.ts';
 import { catalogueEntryOf, CODE_FROM_A_CONFIGURATION, type Recipe } from './recipe.ts';
 
 /**
- * **The checksum our record states for `document`**: the SHA-256 of its canonical JSON, as 64 hex digits. Refuses, with
- * `OurRecordError`, a value JSON cannot write.
+ * **The checksum our record states for `document`**: the SHA-256 of its canonical JSON with each device's library note
+ * left out, `withoutLibraryNotes`, as 64 hex digits. The one place a document is held against what a remote was built
+ * from: the build writes it into our record and `matchRecord` compares with it, so a sync that compares what it built
+ * with what the remote holds compares it too. Refuses, with `OurRecordError`, a value JSON cannot write.
+ *
+ * @privateRemarks
+ * Decision 52; decision 58.
  */
 export function documentChecksum(document: unknown): string {
-  return sha256Hex(new TextEncoder().encode(canonicalJson(document)));
+  return sha256Hex(new TextEncoder().encode(canonicalJson(withoutLibraryNotes(document))));
+}
+
+/**
+ * **A document with the note of the library entry each device was copied from left out**, `RecipeDevice.copiedFrom`,
+ * and every other member as given; anything that is not a document with a list of devices as given, for
+ * `canonicalJson` to judge.
+ */
+function withoutLibraryNotes(document: unknown): unknown {
+
+  if (typeof document !== 'object' || document === null || Array.isArray(document)) return document;
+
+  const devices = (document as Record<string, unknown>)['devices'];
+
+  if (!Array.isArray(devices)) return document;
+
+  return {
+    ...document,
+    devices: devices.map((device: unknown) => {
+      if (typeof device !== 'object' || device === null || Array.isArray(device) || !('copiedFrom' in device)) return device;
+      const { copiedFrom: _copiedFrom, ...rest } = device as Record<string, unknown>;
+      return rest;
+    }),
+  };
+
 }
 
 /**

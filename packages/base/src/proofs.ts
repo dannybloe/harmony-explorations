@@ -1439,6 +1439,12 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 96, models: "every",
     test: "packages/config/test/recipe/library.test.ts",
+    title: "a device's own layout goes on the shelf with it and comes back whole on the same model",
+    bench: [],
+  },
+  {
+    requirement: 96, models: "every",
+    test: "packages/config/test/recipe/library.test.ts",
     title: "a foreign device that notes nothing is found on the shelf by its content, and one that differs has its nearest entry",
     bench: [],
   },
@@ -1451,7 +1457,25 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 96, models: "every",
     test: "packages/config/test/recipe/library.test.ts",
+    title: "the note is no change of what a remote holds: shelving, renaming an entry or a new note match the same record",
+    bench: [],
+  },
+  {
+    requirement: 96, models: "every",
+    test: "packages/config/test/recipe/library.test.ts",
+    title: "two entries of one catalogue device go into one document, each keeping its own definition, and the check passes",
+    bench: [],
+  },
+  {
+    requirement: 96, models: "every",
+    test: "packages/config/test/recipe/library.test.ts",
     title: "which are behind: the document holding the earlier version is listed, the newer one and a deleted entry are not",
+    bench: [],
+  },
+  {
+    requirement: 96, models: "every",
+    test: "packages/remote/test/write/sync-contract.test.ts",
+    title: "a device put on the shelf after a sync leaves nothing to write, and what the remote holds reads back as the same document",
     bench: [],
   },
 ];

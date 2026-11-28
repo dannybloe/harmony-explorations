@@ -526,7 +526,9 @@ model has that key, the screen where it has one, and the model's default for the
 reported in `laid` for the person to review. A Harmony One's arrangement carries whole to a Harmony 600, 650, 665 and
 700, which have every key of its device mode; their colour keys go nowhere on a Harmony One; and a Harmony Touch has no
 SkipBack, SkipForward or arrow keys. The arrangement is part of the entry, so changing it makes a new version and a
-comparison names it apart from the codes.
+comparison names it apart from the codes. The note on a document's device is no change to the setup: shelving a device from a setup
+already synced, renaming its entry or taking the same content under another note leaves the remote holding the same
+document, with nothing to write.
 Where each code came from, the archive, Logitech's service, a configuration taken over, learned from hardware or
 typed by hand, is kept per code as information and limits nothing. The application keeps the shelf's files; the SDK
 defines the entry and the functions over it and reads no file.

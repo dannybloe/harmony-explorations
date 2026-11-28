@@ -250,7 +250,8 @@ export interface RecipeDevice {
    * **The library entry the device was copied from, and which version of it**, `RecipeCopiedFrom`, written when an
    * entry of a person's device library is copied onto the document or the device is put on the shelf, and read by
    * nothing that builds: an application holds it against the shelf to tell which documents hold a device copied from
-   * an earlier version of an entry. Absent for a device that came from no entry. Version 2.
+   * an earlier version of an entry. Left out of the checksum our record states, `documentChecksum`, so it is never a
+   * change of what a remote holds. Absent for a device that came from no entry. Version 2.
    *
    * @privateRemarks
    * R96; decision 58.

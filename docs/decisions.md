@@ -1396,7 +1396,8 @@ remote and 2 in the second, which is what section 117 measured as a generator er
 
    * **The document stays on the person's computer.** The record names it by its id and by a checksum, the SHA-256 of
      the document as it was built over its JSON written in one canonical form, its members sorted by name, so the same
-     document gives the same checksum whatever order it was written in. An application that reads a remote holds each
+     document gives the same checksum whatever order it was written in. The note of the library entry a device was
+     copied from is left out of it, [decision 58](#d58). An application that reads a remote holds each
      document it keeps against the record and is told whether it is the same document, the same document changed since,
      or another. Where the document is gone, that is the person's to settle: the remote is taken over again.
    * **Beside the id and the checksum, what a takeover needs to start from, and nothing else**: per device, in the
@@ -1571,8 +1572,8 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      clock. Its id, its name, its manufacturer and model and the entry it was made from are not its content, so a
      rename makes no new version and a duplicate starts at its original's version.
    * **An entry has an id of its own** that survives its versions. The note on a document's device is that id and a
-     version, and no build reads it: it changes no byte a remote receives outside our record, whose checksum is of the
-     whole document as decision 52 states it.
+     version, and no build reads it: it changes no byte a remote receives, and since the follow up below not our
+     record's checksum either.
    * **What is the entry's and what is the document's.** The entry holds what describes the device: the catalogue
      device it is, its definition with its source and release, the protocol definitions its codes are written in, its
      timing, power, inputs, states and channel tuning, and the commands a person changed. The document keeps what
@@ -1616,3 +1617,12 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      replacement, its version unchanged. Since the version covers every model's layout, the note on a document's device
      also takes the fingerprint of the device as the copy laid it, so a change to another model's layout that lays
      nothing else here does not make the document behind.
+   * **The note is not a change to what a remote holds.** A person who shelves a device from a setup already synced
+     gives it a note; reading the remote back must not then call the setup changed since, since nothing the remote does
+     changed. Wherever a document is held against what a remote holds or was last synced with, the note is left out, so
+     shelving, renaming an entry or taking the same content under another note never shows as a change of the setup.
+     *The design that follows*: that comparison is derived in one place, the checksum our record states,
+     [decision 52](#d52), which the build writes and the application's match against a remote's record and a sync's
+     compare of what it built with what the remote holds both rest on; the note is left out there and nothing else of
+     the document is. A Harmony Touch's documents carry no record and no build reads the note, so its documents were
+     already the same with a note as without.

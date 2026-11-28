@@ -17,7 +17,11 @@
  * write that stopped part way is finished by the same sync run again. That a screen which throws stops nothing. That
  * a document of a model whose sync is not built is refused by name, to a pretend remote as to an attached one, and that
  * `syncIsBuilt` answers beforehand exactly where a sync of a bench model's document goes through. And that
- * a read of it is `readConfig`'s, with its progress, its retries and its failures, over what it holds.
+ * a read of it is `readConfig`'s, with its progress, its retries and its failures, over what it holds. **And that a
+ * device put on the shelf after a sync changes nothing the remote holds**: the note of the library entry it was copied
+ * from, which no build reads, is left out of the checksum our record states, so the same document noting an entry has
+ * nothing to write and reads back as the same document, while a rename of the device is written and reads back as the
+ * document changed since.
  *
  * **A Harmony Touch's pretend sync has the attached Touch's shape**: identify, check, build, the warning, the hand over,
  * the write, the word that it may be unplugged, and no progress, since nothing a Touch reports gives a total; its dry
@@ -36,7 +40,18 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-import { buildFromRecipe, NotBuiltError, parse, recipe, type BuildSources, type Recipe, type RecipeModel } from '@freeharmony-sdk/config/node';
+import {
+  buildFromRecipe,
+  library,
+  matchRecord,
+  NotBuiltError,
+  parse,
+  recipe,
+  type BuildSources,
+  type OurRecord,
+  type Recipe,
+  type RecipeModel,
+} from '@freeharmony-sdk/config/node';
 import { BENCH_MODELS, type BenchModel } from '@freeharmony-sdk/base/requirements';
 import { modelForSkin } from '@freeharmony-sdk/base';
 import { readVersion } from '@freeharmony-sdk/usb';
@@ -44,7 +59,7 @@ import { proves } from '@freeharmony-sdk/testkit/proof';
 import { ReadError, readConfig, type ReadProgress } from '../../src/index.ts';
 import { MAX_WINDOW_RETRIES } from '../../src/read.ts';
 import {
-  SYNC_LINES, SYNC_STATES, pretendReader, pretendRemote, syncDocument, syncIsBuilt, type PretendRemote, type SyncEvent, type SyncOutcome,
+  SYNC_LINES, SYNC_STATES, pretendReader, pretendRemote, readHeld, syncDocument, syncIsBuilt, type PretendRemote, type SyncEvent, type SyncOutcome,
   type SyncPhase,
 } from '../../src/write.ts';
 import { touchPowerRefusal } from '../../src/touchsync.ts';
@@ -135,6 +150,42 @@ test('a sync to a pretend Harmony One runs its seven phases in order with progre
   const later = await run(document, remote, { sources: { builtAt: '2026-11-14T10:00:07' } });
   assert.equal(later.outcome.result, 'written');
   assert.deepEqual([progress(later.words, 'backup'), progress(later.words, 'write')], [['backup 1/1'], ['write 1/1']]);
+});
+
+test('a device put on the shelf after a sync leaves nothing to write, and what the remote holds reads back as the same document', async () => {
+
+  proves(96, 'every');
+
+  // A Harmony One's document holding one device copied from the reference's LG TV, synced to a pretend remote.
+  const reference = recipe.open(JSON.parse(readFileSync(new URL('one-test.json', REFERENCES), 'utf8')));
+  const lg = reference.devices.find((one) => one.name === 'LG TV')!.id!;
+  const shelved = library.putOnShelf(reference, lg).entry;
+  const copied = library.copyOnto(recipe.create(ONE), shelved);
+  const remote = pretendRemote({ model: ONE });
+
+  assert.equal((await run(copied.document, remote)).outcome.result, 'written');
+
+  // Put on the shelf again as an entry of its own, under another name: the device notes another entry and version.
+  const noted = library.putOnShelf(copied.document, copied.device, { name: 'Living room TV' }).document;
+  const note = noted.devices[0]!.copiedFrom!;
+
+  assert.notEqual(note.entry, shelved.id);
+
+  const again = await run(noted, remote);
+
+  assert.deepEqual(again.outcome, { result: 'nothing-to-write', remote: 'as-before', message: 'the remote already holds this configuration' });
+
+  const held = await readHeld(remote);
+
+  assert.equal(held.kind, 'configuration');
+  assert.equal(matchRecord((held as { record: OurRecord }).record, noted), 'same-document');
+
+  // The control: the device renamed is a change of the setup, written, and the document as it was is changed since.
+  const renamed = recipe.setDevice(noted, copied.device, { name: 'Bedroom TV' }).document;
+
+  assert.equal((await run(renamed, remote)).outcome.result, 'written');
+  assert.equal(matchRecord(((await readHeld(remote)) as { record: OurRecord }).record, noted), 'changed-since');
+
 });
 
 test('a dry run does everything up to the write and sends nothing, and the pretend remote holds what it held', async () => {

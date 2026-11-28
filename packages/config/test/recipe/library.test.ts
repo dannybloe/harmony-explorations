@@ -21,9 +21,14 @@
  * * **Each code keeps its origin**: an entry mixing the archive's codes with a learned code and a keycode typed by
  *   hand, each code's source stated, comes back off a document with every source as it was; a code whose source was
  *   never recorded stays without one; and the same code with another origin is a difference named `origin`.
- * * **The note changes no built byte**: the reference built with our record left out gives the same bytes with a
- *   note on every device as without, so a document that never met the library builds as before. With our record the
- *   checksum of the whole document differs, as for any change to the document, decision 52. Slow tier.
+ * * **The note changes no built byte**: the reference built gives the same bytes with a note on every device as
+ *   without, with our record and without, so a document that never met the library builds as before. Slow tier.
+ * * **The note is no change of what a remote holds**: our record's checksum leaves the note out, so a document whose
+ *   device was put on the shelf as a new version, then as an entry of its own, or that holds no note at all, matches the
+ *   record of the document as built, `same-document`, while a rename of the device or a code changed is `changed-since`
+ *   and another document of the same content `another-document`. The Harmony Touch's documents carry no record, and
+ *   the six built from the Touch's reference are the same with a note on every device as without; that held before the
+ *   note was left out of the checksum too, since no build reads the note.
  * * **The check's refusals**, each in plain words: a member an entry has not, a member of the document's own on the
  *   entry's device, no definition, a version that is not the fingerprint, a keycode naming no protocol the entry
  *   carries, a name that is not a text, and a device the document's reader refuses; a valid entry checks clean, and
@@ -67,6 +72,7 @@ import {
   buildFromRecipe,
   devices,
   fetchDevice,
+  matchRecord,
   findDevices,
   library,
   parse,
@@ -74,8 +80,10 @@ import {
   RecipeError,
   type CarriedDevice,
   type DeviceSource,
+  type OurRecord,
   type Recipe,
 } from '../../src/node.ts';
+import { documentChecksum, recordContentOf } from '../../src/recipe/record.ts';
 
 const REFERENCES = new URL('../references/', import.meta.url);
 const BUILT_AT = '2026-11-28T09:00:00';
@@ -305,7 +313,7 @@ test('an entry mixing the archive\'s codes, a learned code and a typed one keeps
 // The note and the build
 // ---------------------------------------------------------------------------------------------------
 
-test('a document builds the same bytes with a note on every device as without one, our record left out', slow(), () => {
+test('a document builds the same bytes with a note on every device as without one, with our record and without', slow(), () => {
 
   const plain = oneTest();
   let noted = plain;
@@ -321,11 +329,73 @@ test('a document builds the same bytes with a note on every device as without on
   assert.equal(withNote.kind, 'configuration');
   assert.deepEqual(withNote.kind === 'configuration' && withNote.bytes, without.kind === 'configuration' && without.bytes);
 
-  // With our record the checksum is of the whole document, so a note changes it as any change to the document does.
+  // With our record too: the note is left out of the checksum it states, so the bytes are the same.
   const recorded = [buildFromRecipe(plain, { builtAt: BUILT_AT }), buildFromRecipe(noted, { builtAt: BUILT_AT })];
   const checksums = recorded.map((one) => (one.kind === 'configuration' ? one.record?.checksum : undefined));
+  const bytes = recorded.map((one) => (one.kind === 'configuration' ? one.bytes : undefined));
 
-  assert.notEqual(checksums[0], checksums[1]);
+  assert.match(checksums[0]!, /^[0-9a-f]{64}$/);
+  assert.equal(checksums[0], checksums[1]);
+  assert.deepEqual(bytes[1], bytes[0]);
+
+});
+
+test('the note is no change of what a remote holds: shelving, renaming an entry or a new note match the same record', () => {
+
+  proves(96, 'every');
+
+  // A document with one device copied from the shelf, and the record its build carries, built with nothing to build.
+  const { entry } = lgOnShelf();
+  const copied = library.copyOnto(recipe.create(ONE), entry);
+  const record = recordContentOf(copied.document, copied.document);
+  const held = { kind: 'record', version: 2, sdkVersion: 'test', ...record } as OurRecord;
+
+  assert.equal(matchRecord(held, copied.document), 'same-document');
+
+  // Put on the shelf as a new version, then as an entry of its own, and the same content taken from a duplicate of the
+  // entry, renamed: the same document each time, though the note is another.
+  const asVersion = library.putOnShelf(copied.document, copied.device, { entry }).document;
+  const asOwn = library.putOnShelf(asVersion, copied.device, { name: 'Living room TV' });
+  const twin = library.rename(library.duplicate(asOwn.entry, 'Twin'), 'Bedroom TV');
+  const taken = library.replace(asOwn.document, copied.device, twin).document;
+  const elsewhere = library.copyOnto(recipe.create(ONE), twin).document;
+
+  assert.notDeepEqual(deviceOf(asOwn.document, copied.device).copiedFrom, deviceOf(copied.document, copied.device).copiedFrom);
+  assert.equal(matchRecord(held, asVersion), 'same-document');
+  assert.equal(matchRecord(held, asOwn.document), 'same-document');
+  assert.equal(deviceOf(taken, copied.device).copiedFrom!.entry, twin.id);
+  assert.equal(matchRecord(held, taken), 'same-document');
+  assert.equal(documentChecksum(taken), record.checksum);
+  // A document without the note at all is the same document too, as a device the library never met.
+  const { copiedFrom: _note, ...bare } = deviceOf(copied.document, copied.device);
+
+  assert.equal(matchRecord(held, { ...copied.document, devices: [bare] }), 'same-document');
+  // Another document with the same content is another document: its id is another, as before.
+  assert.equal(matchRecord(held, elsewhere), 'another-document');
+
+  // The controls: everything else of the document still counts, the device's name and one of its codes.
+  const otherName = recipe.setDevice(asOwn.document, copied.device, { name: 'Bedroom TV' }).document;
+  const otherCode = recipe.setDeviceCommand(asOwn.document, copied.device, 'Mute', { code: LEARNED }).document;
+
+  assert.equal(matchRecord(held, otherName), 'changed-since');
+  assert.equal(matchRecord(held, otherCode), 'changed-since');
+
+});
+
+test('the Harmony Touch\'s documents built from a document are the same with a note on every device as without one', () => {
+
+  const plain = recipe.open(JSON.parse(readFileSync(new URL('touch-test.json', REFERENCES), 'utf8')));
+  let noted = plain;
+
+  for (const device of plain.devices) noted = library.putOnShelf(noted, device.id!).document;
+
+  assert.ok(noted.devices.every((one) => one.copiedFrom !== undefined));
+
+  const without = buildFromRecipe(plain, { builtAt: BUILT_AT, account: ACCOUNT });
+  const withNote = buildFromRecipe(noted, { builtAt: BUILT_AT, account: ACCOUNT });
+
+  assert.equal(without.kind, 'documents');
+  assert.deepEqual(withNote, without);
 
 });
 
