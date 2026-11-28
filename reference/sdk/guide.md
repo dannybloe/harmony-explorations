@@ -394,8 +394,9 @@ that holds one in its published layout, and `networkArchiveSource` reads the sam
 at a time: the application gives its own way to fetch a URL and its own cache, and the source asks for the archive's
 indexes and one device's files, each fetched once and kept; on Node, `folderCache` of the Node entry is that cache
 as a folder on disk. It reads the newest release the publisher lists unless it is given one, and `archiveReleases`
-gives the list. The SDK ships no archive. Devices a person has taught the remote, or kept from
-an earlier document, are a source an application writes itself, as this example does.
+gives the list. The SDK ships no archive. A person's own library of devices is a source too, `library.shelfSource`
+over the entries the application keeps, below; any other place devices are kept is a source an application writes
+itself, as this example does.
 
 <!-- example:packages/remote/examples/add-device.ts -->
 ```ts
@@ -519,6 +520,12 @@ device in a document replaced by any entry, with what the new entry cannot serve
 Where each code came from, the archive, Logitech's service, a configuration taken over, learned from hardware or
 typed by hand, is kept per code as information and limits nothing. The application keeps the shelf's files; the SDK
 defines the entry and the functions over it and reads no file.
+
+The functions are in the namespace `library` of the config package's main entry: `library.putOnShelf` and
+`library.copyOnto` for the two directions, `library.compare`, `library.behind` and `library.notOnShelf` for what
+differs, `library.duplicate`, `library.rename` and `library.replace`, `library.fromCatalogue` for a device a catalogue
+fetched, `library.atSource` and `library.takeFromSource` for a newer one there, and `library.shelfSource` for a search.
+[The API reference](api/config-library.md) has each of them.
 
 ## Changing a key, a screen and an activity
 
