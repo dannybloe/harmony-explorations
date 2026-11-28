@@ -1150,8 +1150,18 @@ default."[^r-delay-menu]
 | a delay screen | entering copies the delay's variable into a working variable; "-" and "+" change the working variable through the accumulator, loading 10 and 450; Done copies it back into the delay's variable, maps that through the delay's record of 451 cases and enters the choice |
 | the save | a delay's record of 451 cases, case v running `[7A key, 6C v]`, `v \| 0x8000` for an inter device delay; "Set to default" copies both `Default` variables over the delays and runs both records |
 
-How the step of 10 and the bounds 0 and 450 combine in the accumulator's operations is not read
-here[^unchecked].
+**How "-" and "+" step and stop**, the same shape on four compiles, a Harmony 600's, two Harmony 650s' and a
+Harmony 700's[^r-delay-steps]. Each is a load and a guarded call: the power on screen's "-" loads 10 and calls
+on only past a comparison of the working variable with it, `0x70` form 3, and "+" loads 450 and calls on past
+form 2; the inter device screen's load 0 and 20 with `1F FB` and compare with `0x71`. The call rounds the working
+variable down to the step, a temporary holding it while `0x6E` takes the remainder and `0x70` form 7 subtracts it,
+and then adds the step with `0x79`, 10 or 5, or subtracts it, `0x79 FFF6` or `FFFB`, the "-" side again only where
+the rounded value is not already the bound. So the power on delay steps by 10 between 10 and 450 and the inter
+device delay by 5 between 0 and 20, a value off the step being rounded first. That the comparison reads the loaded
+value on its left is inferred from both screens stepping inside their bounds that way and not the other[^unchecked].
+**What bounds the save does not rest on it**: Done maps the working value through the delay's record, whose cases
+are 0 to 450 and 0 to 20, each saving its own constant, so no other value can reach the store, and a working value
+outside the cases saves nothing[^r-delay-steps].
 
 **The one write it makes is the save, and it is bounded on every build the models run**[^r-delay-write]: `0x6C`
 writes its value under the accumulator's key into the remote's settings store, into the slot holding that key
@@ -1159,8 +1169,14 @@ or else the first free one of its table, and writes nothing where the table has 
 on the 0.2 builds and eight on 0.4, 0.5 and 2.8, [the memory page](memory.md#the-settings-store). In the
 menu it runs once per Done and twice per "Set to default", on a key a person presses, and every route found
 to a save is a key press on a screen[^r-delay-menu]. Each save appends up to four two byte records to the
-store's 1 KiB block; what the firmware does when the block fills, and how many erases the internal flash
-bears, is not read here[^unchecked].
+store's 1 KiB block, 510 records after its header. **When the block fills**, the save goes through the store's
+write and the caller that retries it, the same instruction for instruction on the 0.2, 0.4, 0.5 and 2.8 builds but
+for RAM banks and the table bounds: the append that fills the block copies the latest value of every setting into
+the other block, and where no free record is left even then, both blocks are erased and a fresh header and the one
+record written, every other setting lost[^r-store-full]. The settings a store can hold, the two delay tables and
+setting `0x80`, are far fewer than a block's records, so a copy always leaves room; every erase on these paths
+stays inside the store's two blocks[^r-store-full]. How many erases the part's internal flash bears is the
+datasheet's and is not read here[^unchecked].
 
 **A saved delay wins over a later sync**[^s303]: the store is internal flash a configuration write does not
 touch, so a delay changed on the remote stays saved across every sync, and a configuration that restores it,
@@ -1170,9 +1186,12 @@ the store over USB tells the two apart. A configuration that does not restore it
 saved one stays in the store until a restore's sweep erases it[^s303].
 
 **Not built yet**: a configuration of ours binds Help's repeat nowhere and saves and restores no delay. Built,
-it would need the confirmation, the picker and five screens a device, a working variable, two save records of
-451 cases a device, and the restore in `start.reset` with the key of section 360's rule, a device's identifier
-being ours.
+it would need the confirmation, the picker and five screens a device, two working variables and a temporary
+shared by every device, two save records a device, of 451 and 21 cases, and the restore in `start.reset` with the
+key of section 360's rule. The key comes from a device's identifier, which a build of ours makes from the
+device's number in its document, a number that stays with the device, so a removed device's saved delay passes to
+no other[^d60]. A build of ours would save from Done and "Set to default" alone, both key presses on
+its own screens.
 
 ## The screen sections by category, arch 14
 
@@ -1375,6 +1394,9 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^r-key-under-screen]: Measured in configurations. Every mode of the 22 compiles for the Harmony 600, 650 and 700 whose own key map binds the press of scan 25, tag `0x99`, read with the word its first page draws at y 114: 1778 bind it to `0x7E` another mode, 1405 of them under "Exit Help", each entering a mode an activity's working screen record enters, 286 under "Back", 65 under "Exit" and 22 under "Center Button"; of the rest, 935 map it through a base slot 14 record, `0x72`, the device pages', working screens' and device lists' "Back" and "Devices" among them, 2948 run a list and 289 bind something else or nothing.
 [^r-help-counters]: Measured in configurations. The Yes lists of every question of one Harmony 650 compile of five devices, read by hand: the first question's Yes a call of `[1F FB00, call [71 0300 \| counter, 1F F100 \| counter]]` and `7E`, the second's two calls loading the top with `1F FB` and testing the counter with `0x71` forms 2 and 5, the first incrementing it and the second calling a list that writes another variable and the counter to 0.
 [^r-delay-menu]: Measured in configurations. Help's repeat in the idle entry of one Harmony 650 compile of five devices, walked by hand through every screen and list it reaches: the confirmation, the picker of two pages, five screens per device, the delay screens' "-" loading `0x000A` and "+" loading `0x01C2` into the accumulator before a call on the working variable, Done's list `[copy back, 0x72 on the delay's variable, 7E choice]`, and the save records' cases. Every list that maps a delay through a save record, walked up its callers in the same compile, is reached from a key press on a screen where a binding is found, 25 under Yes or OK, 15 under the key under the screen and 10 under the page keys, and from no handler entry and neither of the start lists 1 and 2; 35 lists on those walks have no caller the walk finds, and it follows them no further.
+[^r-delay-steps]: Measured in configurations. The delay screens' "-" and "+" lists and Done's save records in four compiles, walked from Help's repeat in the idle entry: a Harmony 650 compile of five devices and a second Harmony 650 compile, a Harmony 600 compile and a Harmony 700 compile, each "-" `[7A 000A, call]` or `[1F FB00, call]`, each "+" `[7A 01C2, call]` or `[1F FB14, call]`, the calls `[0x70 or 0x71 compare, call]`, the rounding `[1F EF w, 1F ED t, 1F EF w, 6E step, call [70 07 t, 00], 7A 0000, 1F EF t, 1F ED w]` and the step `[1F EF w, 79 step, 1F ED w]`; the power on delay's save record 451 cases, 0 to 450, and the inter device delay's 21, 0 to 20, each case calling `[7A key, 6C v]` with `v \| 0x8000` for the inter device delay.
+[^d60]: Chosen by this project. [Decision 60](../../../docs/decisions.md#d60)
+[^r-store-full]: Read in the firmware. The call tree under the keyed write, 22 routines from `0xE03A` on the Harmony 600's and 650's 0.2 builds through the table picker, the lookup, the write's caller `0xDD16` with its retry and its erase of both blocks, the append `0xDB60`, the copy `0xD442`, the fresh header `0xD804` and the flash primitives, compared instruction by instruction with the trees under `0x105DA` on the Harmony 650's 0.4, `0x107F0` on the Harmony 665's 0.5 and `0x11B92` on the Harmony 700's 2.8, RAM addresses aside: the same tree, differing only in bank selects, banked addresses loaded as literals and the table picker's bounds. The copy and the reformat are section 282's reading of the 0.2 build.
 [^r-delay-write]: Read in the firmware. The action list interpreter's arm for `0x6C` calls the keyed write, the only call of it in each image: on the Harmony 600's and 650's 0.2 at `0xEC92` calling `0xE03A`, the Harmony 650's 0.4 at `0xF070` calling `0x105DA`, the Harmony 665's 0.5 at `0xF286` calling `0x107F0` and the Harmony 700's 2.8 at `0xF082` calling `0x11B92`. The keyed write, the table picker and the store's append they call are the same instruction for instruction in the four builds but for their RAM banks and the table bounds.
 [^r-help-offer]: Measured in configurations. All Off's list in one Harmony 650 compile of five devices, read by hand: tests of two variables, each followed by a record keyed by it whose cases 1 to 5 push the interpreter stack and enter one screen per device; each screen's enter handler increments a variable, its `0x99` calls a list and its `0xA2` enters the "To begin, turn ... off" screen, which the screens a long press of Help reaches do not include. The counters' tops write the device's number into those two variables.
 [^x-one-manual-help]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
