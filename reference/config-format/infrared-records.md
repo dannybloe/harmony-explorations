@@ -237,7 +237,9 @@ ends on, [sending](../infrared/sending.md)[^s365].
 The byte at `+0x07` names how the blocks encode a code. The firmware of the Harmony One, 600 and 700
 dispatches on classes 1 to 4 at three sites, send, stop and the record loader, and every record in their
 configurations, and in the Harmony 880's, is class 1; every record of the Harmony 525 is class 5[^s42][^s42b].
-No configuration mixes classes[^s42b]. Classes 2 to 4 are used by no configuration measured[^s42b].
+No configuration mixes classes[^s42b]. Classes 2 to 4 are used by no configuration measured[^s42b], and what each
+is, read in the players below, is why a writer stays with class 1: **only class 1 reads a block as duration
+words**[^t-record-class].
 
 ### Class 1: the durations are the rhythm
 
@@ -258,6 +260,27 @@ over all fifteen user configurations[^s139]:
 
 The bands are ranges because the corpus holds several calibrations of each: NEC as 8990/4490 and 9000/4500,
 Kaseikyo as 3364/1682, 3460/1730 and 3480/1730[^s32].
+
+### Classes 2, 3 and 4: a stream of commands, not durations
+
+**Each of the three is a small program the remote plays**, where a class 1 block is the rhythm itself. Read in the
+Harmony 700's 2.8 image; the same three classes are dispatched by the Harmony 600's 0.2 and the Harmony One's
+3.4[^s42], and class 4's call below is in the Harmony 600's 0.2, the Harmony 650's 0.4 and the Harmony 665's
+0.5 as well[^t-record-class]:
+
+| class | what the header below the class byte keeps | what a block is | what the remote does with it |
+|---|---|---|---|
+| 2 | the period and the on time, each divided by 100 into tenths of a microsecond | a `u16` byte count and that many bytes of commands | builds the carrier in software: a run is a count, a `u16` time and that many pattern bytes, each lighting or not eight half cycles of the carrier |
+| 3 | the period alone, in tenths of a microsecond | the same | plays bits read out of program memory straight onto the lamp, one bit per period, from an address and a count the block names |
+| 4 | nothing: eleven bytes from the record's start, its own start among them, are read and dropped | the same | calls a program address the block names, and lights nothing itself |
+
+The commands share one shape across the three: a byte from `0x80` is a command, `0x80` and `0x81` ending the
+code, `0x82` and `0x83` a wait of a `u16` time, and `0x84` naming a three byte program address, with a `u16` count
+before it in class 3. **So a block written as duration words under class 2, 3 or 4 is not sent as that rhythm**:
+its first word is taken as a byte count and the words after it as commands, and under class 4 three of its bytes
+can become an address the remote calls[^t-record-class]. On the Harmony One the routine class 4's `0x84` calls
+returns at once[^t-record-class]. What the program addresses were meant to hold is not read, and the Harmony 880
+and 885's and the Harmony 300 and 350's dispatch on these classes is not read[^unchecked].
 
 ### Class 5: a code spelled from a dictionary
 
@@ -303,6 +326,9 @@ as a class 1 block, a body is a few words and no code[^t-recordnumber].
 
 Each of these is a way to write a configuration that the remote accepts and that sends the wrong thing.
 
+* **A record is written class 1**, whatever its blocks hold, a code learned or kept as pulses included: only the
+  class 1 player reads a block as duration words, and `irBuildRecord` in `packages/config/src/infrared/ir.ts`
+  refuses any other class[^t-record-class].
 * **A block cannot be edited in place without checking who else names it**, since blocks are shared[^s61], and
   on class 5 bodies, symbol tables and symbols are all shared[^s82].
 * **The repeat rate of a held key is the held block's trailing gap**, per code, and the wait before the first
@@ -353,6 +379,7 @@ Each of these is a way to write a configuration that the remote accepts and that
 [^s32]: Measured in configurations. [Section 32](../../docs/findings.md#s32)
 [^t-recordnumber]: Measured in configurations. [The test](../../packages/config/test/infrared/recordnumber.test.ts)
 [^t-record-roundtrip]: Measured in configurations. [The test](../../packages/config/test/infrared/recordroundtrip.test.ts)
+[^t-record-class]: Read in the firmware. [The test](../../packages/config/test/infrared/recordclass.test.ts)
 [^r-infrared-census]: Measured in configurations. Counted on 23 November 2026 by the census script `packages/config/bin/infraredcensus.ts` over every configuration collected for this project that parses, each once by the SHA-256 of its payload, 166 of them holding an infrared table and 68844 records between them; the collection grows, so the figures are of that moment and the script gives today's.
 [^s61]: Measured in configurations. [Section 61](../../docs/findings.md#s61)
 [^s86]: Measured in configurations. [Section 86](../../docs/findings.md#s86)

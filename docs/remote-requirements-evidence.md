@@ -988,34 +988,34 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R54 Learn an infrared command from the original remote through the Harmony's own receiver.
 
-* **Harmony One**, open, waiting on its family: Nothing sends the learning commands to a One.
-* **Harmony 600**, open, waiting on its family: The 600 learns by its manual, but nothing in the FHSDK sends the learning command.
-* **Harmony 650**, open, waiting on its family: The manual says the 650 learns up to 200 kHz, and nothing in the FHSDK drives its receiver.
-* **Harmony 665**, open, waiting on its family and the remote itself: Nothing here sends the learning commands, and whether a 665 learns is not checked.
-* **Harmony 700**, open, waiting on its family: The manual gives the 700 learning, but nothing here sends the learning commands.
+* **Harmony One**, open, waiting on its family: The learn session is read, the command protocol's 0x70 and 0x80 and the reports they bring; nothing sends it, since a sender needs a rail of its own.
+* **Harmony 600**, open, waiting on its family: The 600 learns by its manual. The learn session is read, the command protocol's 0x70 and 0x80 and the reports they bring; nothing sends it, since a sender needs a rail of its own.
+* **Harmony 650**, open, waiting on its family: The manual says the 650 learns up to 200 kHz. The learn session is read, the command protocol's 0x70 and 0x80 and the reports they bring; nothing sends it, since a sender needs a rail of its own.
+* **Harmony 665**, open, waiting on its family and the remote itself: The learn session is read, the command protocol's 0x70 and 0x80 and the reports they bring; nothing sends it, since a sender needs a rail of its own. Whether a 665 learns is not checked.
+* **Harmony 700**, open, waiting on its family: The manual gives the 700 learning. The learn session is read, the command protocol's 0x70 and 0x80 and the reports they bring; nothing sends it, since a sender needs a rail of its own.
 * **Harmony 525**, open, waiting on its family: The firmware implements the capture, but nothing sends it, and learning on a 525 is not checked.
 * **Harmony 515**, open, waiting on its family: Nothing sends the 515 the learning request, and learning on a 515 is not checked.
 * **Harmony 885**, open, waiting on its family: The 885 has a learning sensor; nothing sends it the learning request.
 * **Harmony 785**, open, waiting on its family: Nothing sends the 785 the learning request.
-* **Harmony 300**, unknown: Whether the 300 learns is not checked; its file table names an infrared capture stream that was never opened.
-* **Harmony 350**, unknown: Whether the 350 has a learning receiver is not checked, though its firmware names an infrared capture file. `reference/remotes/harmony-350/hardware.md#not-checked`.
-* **Harmony Touch**, open, waiting on its family: The Touch learns through its infrared window by the manual, but nothing here sends a learning request to it.
+* **Harmony 300**, unknown: Whether the 300 learns is not checked; Logitech's client learns on it by opening its infrared capture stream for reading, which nothing here opens.
+* **Harmony 350**, unknown: Whether the 350 has a learning receiver is not checked, though its firmware names an infrared capture stream and Logitech's client learns by opening it for reading, which nothing here opens. `reference/remotes/harmony-350/hardware.md#not-checked`.
+* **Harmony Touch**, open, waiting on its family: The Touch learns through its infrared window by the manual, and Logitech's client learns by opening its infrared capture name for reading; that name's handler is not read and nothing here opens it.
 * **Harmony Elite**, unknown: Whether an Elite learns a code through a window of its own or through its hub is not read, and nothing sends a learning request.
 * **Harmony Hub**, open, waiting on its family: The hub's native program has a command that captures a code, by its image; nothing sends it.
 
 ### R55 Use a learned code in a device, on any key or screen button, input commands included.
 
-* **Harmony One**, open, waiting on its family: How a learned code is stored in a One configuration is not known, so none can be used.
-* **Harmony 600**, open, waiting on its family: How a learned code is stored on this family is not read, so none can be used.
-* **Harmony 650**, open, waiting on its family: How a compiled remote stores a learned code is not read, so nothing puts one into a 650 device.
-* **Harmony 665**, open, waiting on its family: How a learned code is stored in this family's configuration is not known, so none can be used.
-* **Harmony 700**, open, waiting on its family: How a learned code is stored in this family's configuration is not known, so none can be used.
+* **Harmony One**, open, waiting on a run on a unit: A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.
+* **Harmony 600**, open, waiting on a run on a unit: A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.
+* **Harmony 650**, open, waiting on a run on a unit: A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.
+* **Harmony 665**, open, waiting on a run on a unit: A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.
+* **Harmony 700**, open, waiting on a run on a unit: A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.
 * **Harmony 525**, open, waiting on its family: Nothing puts a learned code into a 525 device.
 * **Harmony 515**, open, waiting on its family: Nothing puts a learned code into a 515 device.
 * **Harmony 885**, open, waiting on its family: Nothing puts a learned code into an 885 device.
 * **Harmony 785**, open, waiting on its family: Nothing puts a learned code into a 785 device.
-* **Harmony 300**, open, waiting on its family: Nothing puts a learned code into a configuration of this family.
-* **Harmony 350**, open, waiting on its family: Nothing puts a learned code into a device of this family.
+* **Harmony 300**, open, waiting on its family: The family builds a code held as pulses as a class 1 record, the one class whose player reads durations, but no test builds one for a 300.
+* **Harmony 350**, open, waiting on its family: The family builds a code held as pulses as a class 1 record, the one class whose player reads durations, but no test builds one for a 350.
 * **Harmony Touch**, open, waiting on a run on a unit: A learned code composes into a device in tests, but none has been sent from the unit.
 * **Harmony Elite**, open, waiting on its family: A learned code composes into a device in tests on other models; nothing composes one for an Elite.
 * **Harmony Hub**, open, waiting on its family: A learned code composes into a device in tests on other models; nothing composes one for a hub.

@@ -164,6 +164,34 @@ out, under a header calling it "for testing only", so its client writes a config
 and does not read one back, by choice rather than by capability,
 [the Touch generation's usb page](../architectures/harmony-touch/usb.md)[^s198].
 
+## Learning a code
+
+**A learn session on this protocol is one file, `/ir/ir_cap`, opened for reading.** Logitech's client holds one
+template for it for the Harmony 300, the Harmony 350 and the Harmony Touch alike, four requests[^r-client-learn-file]:
+
+1. open `/ir/ir_cap` with mode `R`, waiting up to 40 seconds for the handle;
+2. a read of that handle, waiting as long as it takes, in practice for the person to press a key, for eleven
+   packets;
+3. device control `0x06` on the handle with the subcommand `0x06`, which the template calls a request for the end
+   of the file, read until a packet opening `0xF0 0x70`;
+4. close.
+
+**What comes back is the command protocol's learn reports**, [learning infrared](commands.md#learning-infrared):
+the client drops the read's first packet, its reply, and hands every other packet of the read and the device
+control to the same parser it uses for the Harmony One, 600, 650, 665 and 700[^r-client-learn-file]. On the
+Harmony 300 and 350 the name is the one file of their table stored as a stream, neither in flash nor made up on
+request[^t-harmony-350-file-table]; on a Harmony Touch it is a name of its native program that learns an infrared
+code, [the Touch's names](../architectures/harmony-touch/api/names.md)[^t-touch-api-names]. Neither image's
+handler for it is read, so what the open starts, what the remote shows, what ends a session whose host has gone
+and whether anything beyond the capture changes are not known, on either model[^unchecked].
+
+**What a sender would need.** The open is not on `INERT_PATHS`, since opening the name starts something, and the
+device control is not on the read allow list, `FILE_READ_ONLY_COMMANDS` in `packages/usb/src/filepipe.ts`. So a
+sender needs a route of its own in the guard, as the Harmony Touch's test switch has one: the one name, mode `R`,
+the read and that one device control on its handle, behind a flag of its own on top of the write flag, with a
+list of its own of the architectures a learn was performed on. **On a Harmony Touch the name's handler has to be
+read first**, as every new name on that model's read only route was before it was opened[^unchecked].
+
 ## Not checked
 
 * The commit, both device controls and the request and response command, on any remote[^unchecked]. A write
@@ -197,3 +225,5 @@ and does not read one back, by choice rather than by capability,
 [^t-write-route]: Stated by Logitech, in their client. [The test](../../tests/logitech/test_file_family_write_route.py)
 [^t-harmony-350-file-write]: Read in the firmware. [The test](../../tests/harmony_300_350/test_harmony_350_file_write.py)
 [^t-touch-api-names]: Read in the firmware. [The test](../../tests/harmony_touch/test_harmony_touch_api_names.py)
+[^r-client-learn-file]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn templates of skins 78, the Harmony 300, 104, the Harmony 350, and 99, the Harmony Touch, the same four command builders in each but for the model in their description: the open of `/ir/ir_cap` with `R` and a 40 second timeout, a read of the handle waiting for eleven packets, device control `0x06` with the parameter `06` read until `F070`, and the close; and its learn action, which for this protocol drops the first packet of the first read and parses the rest as the command protocol's reports.
+[^t-harmony-350-file-table]: Read in the firmware. [The test](../../tests/harmony_300_350/test_harmony_350_firmware.py)

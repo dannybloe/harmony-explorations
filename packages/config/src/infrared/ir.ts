@@ -507,6 +507,10 @@ export interface IrRecordFields {
   pointers: readonly number[];
   /** The byte at `+0`, zero in every record of the corpus. */
   spare?: number;
+  /**
+   * The class byte, class 1 where left out and refused as anything else: the class whose player reads the blocks
+   * this builder's callers write, duration words, `IR_CLASS_STREAM`.
+   */
   encoding?: number;
 }
 
@@ -543,6 +547,18 @@ export interface IrBuiltRecord {
  */
 export function irBuildRecord(fields: IrRecordFields): IrBuiltRecord {
   const { periodNs, start, pointers } = fields;
+  const encoding = fields.encoding ?? IR_CLASS_STREAM;
+  // **Class 1 alone.** The record loader of the Harmony One, 600, 650, 665 and 700 sends classes 2 to 4 to players
+  // that read a block as a byte count and a stream of their own commands, not as duration words, and class 4's
+  // stream can name a program address the remote calls, `reference/config-format/infrared-records.md`, "Classes";
+  // class 5 is the Harmony 525's platform's dictionary. A duration block written under any of those is sent as
+  // something else, so the class is not the caller's to choose.
+  if (encoding !== IR_CLASS_STREAM) {
+    throw new IrEncodeError(
+      `class ${encoding} is not written: a record's blocks are duration words, which class ${IR_CLASS_STREAM} alone `
+        + 'reads as such',
+    );
+  }
   if (pointers.length === 0 || pointers.length % IR_POINTERS_PER_GROUP !== 0) {
     throw new IrEncodeError(`${pointers.length} pointers is not a whole number of groups`);
   }
@@ -560,7 +576,7 @@ export function irBuildRecord(fields: IrRecordFields): IrBuiltRecord {
   bytes[0] = fields.spare ?? 0;
   put24(IR_CARRIER_AT, periodNs);
   put24(IR_CARRIER_ON_AT, periodNs >> 1);
-  bytes[7] = fields.encoding ?? IR_CLASS_STREAM;
+  bytes[7] = encoding;
   put24(8, start);
   bytes[IR_GROUP_COUNT_AT] = groups;
   pointers.forEach((pointer, i) => put24(IR_HEADER_BASE + 3 * i, pointer));

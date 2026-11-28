@@ -60,6 +60,15 @@ Generated from `packages/remote` and `packages/usb` by `make remote-reference-wr
 The command table's handler addresses in [the command reference](../../usb-protocol/commands.md) are given
 for the 700's 2.8 image and the Harmony 600's 0.2.
 
+## Learning a code
+
+**Not sent by this library.** A learn is the command protocol's `0x70`, ended by `0x80`, the reports coming
+unasked during the session, [learning infrared](../../usb-protocol/commands.md#learning-infrared). MyHarmony drives the 700 with its own template, skin 66's,
+which its list of remotes gives skins 66, 69 and 71 to 75[^r-client-learn]: it wraps the two in the restart
+command's start and stop learn entry points, which on this model start the "Ready to learn" screen and then
+"Command Received" in the leading list Logitech's compiles of skins 66, 71, 72 and 73 and this project's builds
+carry, [the leading list](../../architectures/harmony-600-650-700/compiler.md#the-firmwares-own-wiring-on-arch-14)[^s97].
+
 ## Not checked
 
 * `bcdDevice` as the bus reports it on a 700[^unchecked].
@@ -82,3 +91,5 @@ for the 700's 2.8 image and the Harmony 600's 0.2.
 [^s305]: Stated by Logitech, in their client. [Section 305](../../../docs/findings.md#s305)
 [^s384]: Read in the firmware. [Section 384](../../../docs/findings.md#s384)
 [^s212]: Read in the firmware. [Section 212](../../../docs/findings.md#s212)
+[^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources: the learn template of skin 66, model 66, architecture 14, the restart command's start learn entry point, `0x70`, `0x80` and the stop learn entry point; and its configuration's list of remotes, whose model 66 entry gives skins 66, 69 and 71 to 75 that template.
+[^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)

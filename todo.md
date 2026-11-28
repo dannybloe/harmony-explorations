@@ -235,10 +235,14 @@ R10 to R19 devices, R21 to R30 activities, R31 to R44 keys and screens, R45 and 
 
 R54 to R57. The first target is devices that already exist in the catalogue; learning comes after.
 
-- [ ] 8.1 A learned code's tail shape
-- [ ] 8.2 A learned code's storage class
-- [ ] 8.3 The three encoding classes no configuration in the corpus carries
-- [ ] 8.4 Send the learning command, keep what the remote captures and use it in a device on every model that learns; the capture is read out of the firmware (section 98) and nothing sends the command yet (R54, R55)
+- [ ] 8.1 A learned code's tail shape: which part of a capture is what a press sends once, what repeats while the key is held and what follows its release; open until a capture off a unit, since the reports' words for a long pause do not close against MyHarmony's reading of them (`reference/usb-protocol/commands.md`, "Learning infrared")
+- [x] 8.2 A learned code's storage class: class 1, the one class whose player reads a block as durations; the record builder refuses any other (`reference/config-format/infrared-records.md`, "Classes")
+- [x] 8.3 The three encoding classes no configuration in the corpus carries: classes 2 to 4 are a byte count and commands, a carrier made in software, bits played from program memory and a call of a program address; read in the 700's 2.8, dispatched by the 600's 0.2 and the One's 3.4, class 4's call on the 600's 0.2, 650's 0.4 and 665's 0.5 too and an empty routine on the One
+- [ ] 8.4 Send the learning command, keep what the remote captures and use it in a device on every model that learns; the session per model and what a sender needs are read and in the reference (`commands.md` "Learning infrared", `file-protocol.md` "Learning a code"), and adding a sender is a decision at the bench (R54, R55)
+  - [ ] 8.4.1 Decide the sender: a rail and a list of its own for `0x70` and `0x80` on the Harmony One or the 600, 650, 665 and 700, and for `/ir/ir_cap` with its device control on the 300, 350 and Touch
+  - [ ] 8.4.2 The first run, the Harmony 650 on the cable: start learning, Denon remote 5 to 10 cm from the 650's front end, Volume Up once, stop learning
+  - [ ] 8.4.3 The converter from a capture to a code held as pulses, checked against that run's reports and the Denon's Volume Up as the infrared monitor hears it
+  - [ ] 8.4.4 The Harmony 350's and the Touch's handler of `/ir/ir_cap` read before anything opens it
 
 ## 9. Settings
 
@@ -283,7 +287,7 @@ R62 to R67. What the remote tells the application about itself.
 - [ ] 11.2 Read the battery before writing to a remote, and refuse or warn when it is too low; a threshold per model is a guess until measured, and a remote that is about 3 V fresh and reads under 2 V is likely too low (R65)
   - [ ] 11.2.1 The read has been sent to the Harmony 650 only, 2860 mV against 2.92 V on a meter (section 340); whether the One, 600 and 700 answer the same way is unchecked, and the Harmony 525 refuses it
 - [x] 11.3 MyHarmony's sync changes the Harmony 650's screen to a USB logo with arrows around it while it writes, and ours leave the plain USB logo: find in MyHarmony's sync code which command does that, and whether a write should send it too (R66)
-  - [x] 11.3.1 Which command: the start update request, `WRITE_MISC` selector `0x0A` with entry point 5, sent before the cache drop in Logitech's write template for the Harmony 700 and the 510; read in the Harmony 650's 0.2 and the 700's 2.8 firmware it queues entry 5 of the configuration's leading list, which enters the mode whose one picture is the USB logo with arrows, and acknowledges once the two instructions it queues have run; the Harmony One's firmware does nothing with the selector. No template for the 650's or the 600's own skin is in the lab, and it was never sent from here
+  - [x] 11.3.1 Which command: the start update request, `WRITE_MISC` selector `0x0A` with entry point 5, sent before the cache drop in Logitech's write template for the Harmony 700 and the 510; read in the Harmony 650's 0.2 and the 700's 2.8 firmware it queues entry 5 of the configuration's leading list, which enters the mode whose one picture is the USB logo with arrows, and acknowledges once the two instructions it queues have run; the Harmony One's firmware does nothing with the selector. No template named for the 650's or the 600's own skin is in the lab, but the client's list of remotes drives both through the 700's, and it was never sent from here
   - [x] 11.3.2 The reading landed in the reference: `reference/usb-protocol/commands.md`, the 600, 650 and 700's `usb.md`, `firmware.md` and `compiler.md` and the 650's `display.md` and `usb.md`, audited sentence by sentence before it went in
   - [x] 11.3.4 The modes our wiring named by their neighbours named after what starts them, `startUpdate` and `startUpgrade`; the picture's name in the family's choices, `upgrade and learn blank screens`, is left, since it is in the reference setups' documents
   - [x] 11.3.3 Whether a write sends it: it does not, decision 51. It was a decision, since it is a new command on the write path with a rail and an architecture list of its own; it gets no reply from a remote whose configuration is not running, and whether that remote then leaves USB mode when the cable is pulled is not known, so only before the first erase, with a timeout, and nothing after a timeout but the restart

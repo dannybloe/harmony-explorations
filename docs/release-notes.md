@@ -69,8 +69,8 @@ Not there yet: 45. Not known to be possible: 3.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Nothing sends the learning commands to a One.*
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *How a learned code is stored in a One configuration is not known, so none can be used.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The learn session is read, the command protocol's 0x70 and 0x80 and the reports they bring; nothing sends it, since a sender needs a rail of its own.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a Harmony One configuration.*
 
 ### Backup and restore
@@ -162,8 +162,8 @@ Not there yet: 48. Not known to be possible: 3.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The 600 learns by its manual, but nothing in the FHSDK sends the learning command.*
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *How a learned code is stored on this family is not read, so none can be used.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The 600 learns by its manual. The learn session is read, the command protocol's 0x70 and 0x80 and the reports they bring; nothing sends it, since a sender needs a rail of its own.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 600 configuration.*
 
 ### Status and identity
@@ -252,8 +252,8 @@ Not there yet: 48. Not known to be possible: 2.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The manual says the 650 learns up to 200 kHz, and nothing in the FHSDK drives its receiver.*
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *How a compiled remote stores a learned code is not read, so nothing puts one into a 650 device.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The manual says the 650 learns up to 200 kHz. The learn session is read, the command protocol's 0x70 and 0x80 and the reports they bring; nothing sends it, since a sender needs a rail of its own.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 650 configuration.*
 
 ### Backup and restore
@@ -344,8 +344,8 @@ Not there yet: 46. Not known to be possible: 4.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Nothing here sends the learning commands, and whether a 665 learns is not checked.*
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *How a learned code is stored in this family's configuration is not known, so none can be used.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The learn session is read, the command protocol's 0x70 and 0x80 and the reports they bring; nothing sends it, since a sender needs a rail of its own. Whether a 665 learns is not checked.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 665 configuration.*
 
 ### Status and identity
@@ -437,8 +437,8 @@ Not there yet: 48. Not known to be possible: 4.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The manual gives the 700 learning, but nothing here sends the learning commands.*
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *How a learned code is stored in this family's configuration is not known, so none can be used.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The manual gives the 700 learning. The learn session is read, the command protocol's 0x70 and 0x80 and the reports they bring; nothing sends it, since a sender needs a rail of its own.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *A code held as pulses builds into a device as a class 1 record, the one class whose player reads durations, as the codes kept from Logitech's compiles do; none learned off a remote has been sent from a unit.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 700 configuration.*
 
 ### Status and identity
@@ -513,7 +513,7 @@ Not there yet: 33. Not known to be possible: 7.
 
 ### Learning
 
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *Nothing puts a learned code into a configuration of this family.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The family builds a code held as pulses as a class 1 record, the one class whose player reads durations, but no test builds one for a 300.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 300 configuration.*
 
 ### Backup and restore
@@ -543,7 +543,7 @@ Not there yet: 33. Not known to be possible: 7.
 * **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *Whether the 300 can learn is not known, and nothing composes a learned device for this family.*
 * **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *Logitech lists no settings for the 300, and whether the remote has any is not checked.*
 * **R49** The motion sensor on or off. *Whether the 300 has a motion sensor is not stated anywhere.*
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Whether the 300 learns is not checked; its file table names an infrared capture stream that was never opened.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Whether the 300 learns is not checked; Logitech's client learns on it by opening its infrared capture stream for reading, which nothing here opens.*
 * **R65** The battery level, and a warning or refusal before a write when it is low. *A battery file is in the family's file table but was never read, so whether it holds a level is not known.*
 * **R67** Show live which key is pressed on a connected remote. *No way to watch key presses live over this family's file protocol is known.*
 
@@ -595,7 +595,7 @@ Not there yet: 34. Not known to be possible: 6.
 
 ### Learning
 
-* **R55** Use a learned code in a device, on any key or screen button, input commands included. *Nothing puts a learned code into a device of this family.*
+* **R55** Use a learned code in a device, on any key or screen button, input commands included. *The family builds a code held as pulses as a class 1 record, the one class whose player reads durations, but no test builds one for a 350.*
 * **R56** Recognise a learned code as a known kind and keep it compactly, or as captured when it is not. *A learned code is recognised by the Harmony Touch's reader; nothing keeps one in a 350 configuration.*
 
 ### Status and identity
@@ -620,7 +620,7 @@ Not there yet: 34. Not known to be possible: 6.
 * **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *Logitech lists no settings for the 350; whether its firmware holds any a person would change is not known.*
 * **R49** The motion sensor on or off. *No page says whether the 350 has a motion sensor.*
 * **R52** The clock: the right time, how it is shown, and read back. *Its clock never moves the hour or date and nothing shows it; whether it can be set or read back is not known.*
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Whether the 350 has a learning receiver is not checked, though its firmware names an infrared capture file.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *Whether the 350 has a learning receiver is not checked, though its firmware names an infrared capture stream and Logitech's client learns by opening it for reading, which nothing here opens.*
 * **R65** The battery level, and a warning or refusal before a write when it is low. *The battery file was never read, so whether the 350 reports a level is not known.*
 * **R67** Show live which key is pressed on a connected remote. *No way to read a key press off a connected 350 is known; its log stays erased.*
 
@@ -675,7 +675,7 @@ Not there yet: 35. Not known to be possible: 6.
 
 ### Learning
 
-* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The Touch learns through its infrared window by the manual, but nothing here sends a learning request to it.*
+* **R54** Learn an infrared command from the original remote through the Harmony's own receiver. *The Touch learns through its infrared window by the manual, and Logitech's client learns by opening its infrared capture name for reading; that name's handler is not read and nothing here opens it.*
 * **R55** Use a learned code in a device, on any key or screen button, input commands included. *A learned code composes into a device in tests, but none has been sent from the unit.*
 
 ### Backup and restore

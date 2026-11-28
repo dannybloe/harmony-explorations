@@ -28,6 +28,15 @@ Generated from `packages/remote` and `packages/usb` by `make remote-reference-wr
 **A host tells a 665 from a 600, 650 or 700 by the skin**, in `bcdDevice` or the version block, since the product
 id is shared.[^t-harmony-665]
 
+## Learning a code
+
+**Not sent by this library.** A learn is the command protocol's `0x70`, ended by `0x80`, the reports coming
+unasked during the session, [learning infrared](../../usb-protocol/commands.md#learning-infrared). MyHarmony drives the 665 with the Harmony 700's template, skin 66's,
+which its list of remotes gives skins 66, 69 and 71 to 75[^r-client-learn]: it wraps the two in the restart
+command's start and stop learn entry points, which on this model start the "Ready to learn" screen and then
+"Command Received" in the leading list Logitech's compiles of skins 66, 71, 72 and 73 and this project's builds
+carry, [the leading list](../../architectures/harmony-600-650-700/compiler.md#the-firmwares-own-wiring-on-arch-14)[^s97].
+
 ## Not checked
 
 * Any command beyond the reads: `GET_VERSION`, the identity block and `READ_FLASH` of external flash.[^unchecked]
@@ -35,3 +44,5 @@ id is shared.[^t-harmony-665]
 
 [^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)
 [^unchecked]: Not checked.
+[^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources: the learn template of skin 66, model 66, architecture 14, the restart command's start learn entry point, `0x70`, `0x80` and the stop learn entry point; and its configuration's list of remotes, whose model 66 entry gives skins 66, 69 and 71 to 75 that template.
+[^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)

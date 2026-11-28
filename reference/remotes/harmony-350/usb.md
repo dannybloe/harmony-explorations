@@ -30,6 +30,13 @@ of what the remote states on the bus is below.
 The 350 is the only skin of its kind, so here `bcdDevice` and the remote's own skin agree; on a Harmony 300
 they do not, the descriptor naming the family's base skin and the remote its regional one[^s264].
 
+## Learning a code
+
+**Not sent by this library.** A learn is the file `/ir/ir_cap` opened for reading, read, ended by a device
+control and closed, the capture coming back as the command protocol's learn reports in the read's data,
+[learning a code](../../usb-protocol/file-protocol.md#learning-a-code). MyHarmony drives the 350 with its skin 104 template, the same four requests as the Harmony 300 and Harmony Touch's[^r-client-learn].
+The firmware's handler for the name is not read, so what the remote shows and what else it changes are not known[^unchecked].
+
 ## Not checked
 
 * The other files on `INERT_PATHS`, `/sys/battery` and `/cfg/log` among them.
@@ -38,3 +45,5 @@ they do not, the descriptor naming the family's base skin and the remote its reg
 [^s195]: Measured on a unit. [Section 195](../../../docs/findings.md#s195)
 [^s262]: Measured on a unit. [Section 262](../../../docs/findings.md#s262)
 [^s264]: Measured on a unit. [Section 264](../../../docs/findings.md#s264)
+[^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 104, model 104, architecture 16: open `/ir/ir_cap` with `R`, read, device control `0x06` with `06`, close.
+[^unchecked]: Not checked.

@@ -742,6 +742,59 @@ The calibration arithmetic and the counters have not been checked against a remo
 client's own session, entering and leaving learning through the restart command, is
 [the classic client](../logitech/classic-client.md).
 
+**The Harmony One's firmware does open a session's first report with three words of that shape.** At the end of
+the first flash of carrier its capture path stores two times measured from one starting capture and then a count,
+and where the count is zero a fixed value twice and then 1; every later word is a time, and a time past sixteen
+bits is spelled with `0x8000` and `0x0000` pairs in front of its low sixteen bits[^r-learn-capture]. What each of
+the variables the three words come from holds is not read, and whether the client's subtraction of the flash
+before a pause comes out right across those pairs is not closed, so the words are not turned into a code by
+anything here[^unchecked].
+
+### A learn session as MyHarmony drives it
+
+**MyHarmony drives the Harmony One, 600, 650, 665 and 700 with one session of four requests**, the One's
+template and the Harmony 700's, which its list of remotes also gives skins 69 and 71 to 75, the 600, 650 and
+665 among them[^r-client-learn]:
+
+1. the restart command with the start learn entry point, `0xA0 0x0A 0x07 0x00`, one acknowledgement `0xF0 0xA0`;
+2. `0x70`, waiting as long as it takes, in practice for the person to press a key, for two reports, from which it
+   takes the calibration, and then a second more;
+3. `0x80`, reading every report until the one that opens `0xF0 0x70`;
+4. the restart command with the stop learn entry point, `0xA0 0x0A 0x08 0x00`, read until `0xF0 0xA0`. To a
+   Harmony One it sends a two byte request, `0xB2 0x00`, first, which its template says avoids a fault between
+   two requests with the same answer.
+
+It joins every report's words, its sequence nibble checked and its low nibble required to be zero, into one
+string of a carrier frequency and flashes and pauses in microseconds, which is what Logitech's analysis service
+takes, [the service](../logitech/service.md#the-analysis-service)[^r-client-learn].
+
+**What the remote shows and changes.** On the Harmony 600, 650, 665 and 700 the two restart requests start entries
+7 and 8 of the configuration's leading list, which in every Logitech compile read enter the "Ready to learn"
+screen and then show "Command Received" and start the timer back to the USB screen,
+[the leading list](../architectures/harmony-600-650-700/compiler.md#the-firmwares-own-wiring-on-arch-14)
+and [the restart command](#write_misc-selector-0x0a-is-the-restart-command)[^s97]. On the Harmony One that
+command does nothing, so no request of the session changes its screen, as far as read[^s97]. `0x70` itself
+clears the two report buffers and the toggle in data memory and sets the command state, and `0x80` moves it
+on; neither writes flash[^s98][^s91]. Whether the One's screen changes for a session by another route, and what
+ends a session whose host has gone, are not read[^unchecked].
+
+**What can go wrong**, as far as read: any other command inside the session ends it with no reply[^s91]; reports
+come unasked, so a host that stops reading loses them[^s98]; MyHarmony gives up on a report out of sequence or
+with a non-zero low nibble, and on a first report it cannot calibrate from[^r-client-learn]; and the classic
+client waits after the stop because stopping can restart the remote[^s91b].
+
+### What a sender would need
+
+**Nothing in this library sends a learn request, and that is a refusal of the transport, not a missing flag**:
+`0x70` and `0x80` are not on the read allow list, `READ_ONLY_COMMANDS` in `packages/usb/src/protocol.ts`, and
+the restart command has no sender at all. A sender is a decision of its own, and it would need: a rail in
+`packages/usb/src/rails.ts` for the two capture commands, with a list of its own of the architectures a learn
+was performed on, starting from the Harmony One's or the Harmony 600, 650 and 700's, and a per report
+authorisation through `HarmonyRemote` as every other changing request has; a reader that keeps reading the
+reports for the whole session; and, only if the "Ready to learn" screen is wanted on the Harmony 600, 650, 665
+and 700, a rail and a list for the restart command's entry points 7 and 8, which queue instructions in the
+running configuration. The session itself needs only `0x70` and `0x80`[^s91].
+
 ## A configuration write, in order
 
 Logitech's Desktop client's file for the Harmony One writes a configuration in eight steps, each with its
@@ -836,6 +889,8 @@ two requests is an inference from the 700's and the 510's templates and not read
 
 [^s19]: Read in the firmware. [Section 19](../../docs/findings.md#s19)
 [^t-usb-firmware]: Read in the firmware. [The test](../../tests/usb_protocol/test_usb_firmware.py)
+[^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources: the learn templates of skin 54, the Harmony One, and skin 66, model 66, architecture 14, each four command builders with the bytes they send, the packets they wait for and their timeouts; its configuration's list of remotes, whose model 66 entry gives skins 66, 69, 71, 72, 73, 74 and 75 one set of templates, the learn template among them; and its teach parser, which takes a report's sequence from the high nibble of its second byte, refuses a non-zero low nibble, reads the words big endian up to the byte count in the last byte, takes the first three words as calibration and joins the rest into an interval string.
+[^r-learn-capture]: Read in the firmware. The Harmony One's 3.4 image: the capture path's first flash ends at `0x2B5DE`, which pushes through the report producer at `0x2B68E` the differences `0x243` less `0x241` and the capture register less `0x241`, then the count at `0x238`, or where that count is zero `0x245` twice and 1, `0x2B608` to `0x2B626`; later words are the elapsed time at `0x23A` with the capture register added, `0x2B662`, and a third byte above sixteen bits is spent as `0x8000`, `0x0000`, `0x8000`, `0x0000` per count, `0x2B558` and `0x2B430`.
 [^s210]: Measured on a unit. [Section 210](../../docs/findings.md#s210)
 [^s267]: Read in the firmware. [Section 267](../../docs/findings.md#s267)
 [^s304]: Read in the firmware. [Section 304](../../docs/findings.md#s304)

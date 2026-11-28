@@ -29,7 +29,17 @@ and stores a miss as it was captured.[^s42] So the choice between a recognised f
 was made on Logitech's server, not on the remote. The firmware of the Harmony One, 600 and 700 can play
 four encodings[^s42b], and every record of the configurations measured uses one of them and never the
 other three[^s42c]. That the server's choice is why the other three are unused is an inference from the
-manual and not checked[^unchecked].
+manual and not checked[^unchecked]. The other three are not durations at all but small programs the remote plays,
+so a learned code is stored as the first, durations, [the classes](../config-format/infrared-records.md#classes)[^t-record-class].
+
+**Learning a code, model by model.** The remote listens with a receiver of its own while somebody presses a key
+on the old remote, and sends what it hears to the computer as it hears it. How the computer starts and ends that
+differs by family, and nothing in this project sends it yet:
+
+| model | how a learn is started | how the capture comes back |
+|---|---|---|
+| Harmony One, 600, 650, 665 and 700 | the command protocol's `0x70`, ended by `0x80`, [learning infrared](../usb-protocol/commands.md#learning-infrared) | reports the remote pushes unasked during the session |
+| Harmony 300 and 350, Harmony Touch | the file protocol's `/ir/ir_cap` opened for reading, [learning a code](../usb-protocol/file-protocol.md#learning-a-code) | the same reports, as the data of a read of that file |
 
 The pages, from the number outwards:
 
@@ -50,4 +60,5 @@ The pages, from the number outwards:
 [^s42]: Stated by Logitech, in the manual. [Section 42](../../docs/findings.md#s42)
 [^s42b]: Read in the firmware. [Section 42](../../docs/findings.md#s42)
 [^s42c]: Measured in configurations. [Section 42](../../docs/findings.md#s42)
+[^t-record-class]: Read in the firmware. [The test](../../packages/config/test/infrared/recordclass.test.ts)
 [^unchecked]: Not checked.

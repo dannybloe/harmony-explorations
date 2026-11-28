@@ -341,7 +341,10 @@ every one.*
   and chose the storage form, so the class was a server decision and the unused ones are the ones
   that service never emitted for these devices. A miss was "stored as-is in its original format",
   which predicts a raw class. That matters for FreeHarmony: the service that made the choice is the
-  discontinued one, so learning a code without it means making that choice locally.
+  discontinued one, so learning a code without it means making that choice locally. **Read since in the
+  players**: classes 2 to 4 are a byte count and commands, not durations, a carrier made in software, bits
+  played from program memory and a call of a program address, so the local choice is class 1 and the record
+  builder refuses any other, `reference/config-format/infrared-records.md`, "Classes".
 * **The physical button map**, meaning the matrix keypad. **The Harmony One's touch panel is mapped**,
   section 125, and out of the config rather than the hardware: base slot 17's rectangles, the mode page
   byte saying which page is in force, and a transform onto the display. That leaves the 40 keys around
@@ -435,7 +438,9 @@ every one.*
    class 1 too. The other three classes are used by no config in the corpus at all, which makes
    them a firmware-only problem rather than a decoding one. `docs/findings.md` section 42.
    Arch 9 reads a fifth value, 5, which is not one of the four the firmware dispatches over; its
-   header is read and its blocks are not, `docs/findings.md` section 65.
+   header is read and its blocks are not, `docs/findings.md` section 65. **Answered for 2 to 4**: each
+   is a byte count and a stream of commands its own player reads, read in the Harmony 700's 2.8 image,
+   `reference/config-format/infrared-records.md`, "Classes"; class 5's blocks are read since too.
 3. The key table's semantic difference between architectures, and the meaning of `flags`
    (`0x00`, `0x07`, `0x73`, `0x7F` observed) and of `index` (sequential on the One, all zero on
    the 600, small values plus an outlier on arch 8).
@@ -457,12 +462,16 @@ this document's own body, which is the drift `make facts` cannot see: a list of 
 number to recompute. Answered entries are corrected in place below rather than deleted.
 
 * Three of the four IR encoding classes at the dispatcher `0x12F08`. No config in the corpus
-  carries one, section 42, so the firmware is the only evidence there will be.
+  carries one, section 42, so the firmware is the only evidence there will be. **Answered from the
+  firmware**: the players of classes 2 to 4 are read, `reference/config-format/infrared-records.md`,
+  "Classes".
 * The encoder from raw learned timings to a config IR record. This ran on Logitech's servers, so
   nobody had it. **Mostly built since**: a code stated as a name and a number becomes pulses through
   the rhythm table, sections 157 to 169, and the block spelling matches Logitech's own generator byte
-  for byte, section 174. What learning still needs is the tail shape, section 152, and the storage
-  class choice, section 42.
+  for byte, section 174. What learning still needs is the tail shape, section 152; the storage class
+  is class 1, the one class whose player reads durations. And a capture to turn into timings: the
+  session per model is read, `reference/usb-protocol/commands.md` and `file-protocol.md`, and
+  nothing sends it.
 * Activity semantics. **Closed**: the accumulator machine is read, section 34, the screen
   interpreter is read, section 40, and a binding table entry is an activity's handler set in the four
   hop chain that starts it, sections 120 and 121, all fifty activities named.

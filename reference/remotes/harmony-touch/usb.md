@@ -100,6 +100,13 @@ to learn its size, and has never read it"<!--superseded-->, until the rail's fir
 > This page said a sync rides on the request and response command, `0x08`<!--superseded-->, until a recorded
 > sync through Logitech's client sent no `0x08` at all[^t-touch-sync].
 
+## Learning a code
+
+**Not sent by this library.** A learn is the file `/ir/ir_cap` opened for reading, read, ended by a device
+control and closed, the capture coming back as the command protocol's learn reports in the read's data,
+[learning a code](../../usb-protocol/file-protocol.md#learning-a-code). MyHarmony drives the Touch with its skin 99 template, the same four requests as the Harmony 300 and 350's[^r-client-learn].
+The native program's handler for the name is not read, so what the remote shows and what else it changes are not known, and it is read before anything opens the name[^unchecked].
+
 ## Not checked
 
 * The files `INERT_PATHS` permits and the Touch refuses, beyond their refusal[^unchecked].
@@ -122,3 +129,4 @@ to learn its size, and has never read it"<!--superseded-->, until the rail's fir
 [^t-touch-session]: Measured on a unit. [The test](../../../packages/usb/test/touch/touchsession.test.ts)
 [^t-touch-document-sync]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-document-sync-runs.test.ts)
 [^t-touch-read-back-runs]: Measured on a unit. [The test](../../../packages/remote/test/touch/touch-read-back-runs.test.ts)
+[^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 99, model 99, architecture 18: open `/ir/ir_cap` with `R`, read, device control `0x06` with `06`, close.

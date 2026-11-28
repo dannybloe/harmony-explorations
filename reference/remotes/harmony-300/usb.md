@@ -29,6 +29,13 @@ models[^s131]. So a skin taken from a USB listing without opening the device nam
 regional variant. On the Harmony 350, the only skin of its model, the two agree, which is the
 control[^s264].
 
+## Learning a code
+
+**Not sent by this library.** A learn is the file `/ir/ir_cap` opened for reading, read, ended by a device
+control and closed, the capture coming back as the command protocol's learn reports in the read's data,
+[learning a code](../../usb-protocol/file-protocol.md#learning-a-code). MyHarmony drives the 300 with its skin 78 template, the same four requests as the Harmony 350 and Harmony Touch's[^r-client-learn].
+The firmware's handler for the name is not read, so what the remote shows and what else it changes are not known[^unchecked].
+
 ## Not checked
 
 * The other files on `INERT_PATHS` on a 300.
@@ -38,3 +45,4 @@ control[^s264].
 [^s264]: Measured on a unit. [Section 264](../../../docs/findings.md#s264)
 [^s131]: Stated by Logitech, by their service. [Section 131](../../../docs/findings.md#s131)
 [^unchecked]: Not checked.
+[^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources, the learn template of skin 78, model 78, architecture 16: open `/ir/ir_cap` with `R`, read, device control `0x06` with `06`, close; its list of remotes gives skins 78 and 79 that template.
