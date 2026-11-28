@@ -817,6 +817,24 @@ function settingsReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **Who reads a language other than English**: the build of a model whose family has the remote's own words in it,
+ * `Family.languages`, which draws them in that language; no other.
+ *
+ * @privateRemarks
+ * R94.
+ */
+function languageReadBy(model: RecipeModel, language: string): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return family.kind === 'compiled' && family.languages?.().includes(language) === true ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
  * **Who reads an activity's own icon**: the build of a model whose family draws it, `buildsActivityIcons`, the Harmony
  * One's and the Harmony Touch's; and the build of a model with no place for one, `showsNoActivityIcon`, the Harmony 650,
  * 300 and 350, which reads it by drawing nothing, so a document stays valid across models, decision 49. No other: the
@@ -1356,8 +1374,9 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * 350's and the Touch's, `alwaysSentInputReadBy`.
  */
 /**
- * **The language a document is in where it states none**, English: the language every build writes the remote's fixed
- * words in, those that are no name a person gave. A code of two lower case letters, as `Recipe.language` is.
+ * **The language a document is in where it states none**, English: the language a build writes the remote's fixed
+ * words in, those that are no name a person gave, where the document states none, and the one every family's words
+ * are complete in. A code of two lower case letters, as `Recipe.language` is.
  *
  * @privateRemarks
  * R94; decision 49.
@@ -1392,13 +1411,13 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
         readBy: favouritesReadBy(model),
       }))),
   },
-  // The language of the remote's fixed words: every build writes them in English, so English stated waits on nothing
-  // and any other language waits on R94, which no build reads yet.
+  // The language of the remote's fixed words: English stated waits on nothing, and any other is read by the build of a
+  // model whose family has the remote's words in it, `languageReadBy`, and waits on R94 everywhere else.
   {
     owner: 'document',
     member: 'language',
     requirements: [94],
-    parts: (value) => (value === DEFAULT_LANGUAGE ? [] : [{ what: 'language', requirement: 94 }]),
+    parts: (value, model) => (value === DEFAULT_LANGUAGE ? [] : [{ what: 'language', requirement: 94, readBy: languageReadBy(model, value as string) }]),
   },
   {
     // The members the build of the document's model reads are its delays and its repeat count, each read by every build
@@ -2378,7 +2397,8 @@ export interface Recipe {
    * The language of the remote's fixed words, those that are no name a person gave: a code of two lower case letters,
    * `en`, `nl`. Absent is English, `DEFAULT_LANGUAGE`. Which languages a model takes is its capabilities' to say,
    * `ModelProperties.languages`, and the toolkit's check holds the code to that list; this reader holds it to its
-   * form alone. Version 2.
+   * form alone. A build draws those words in it, and a word that language's file lacks in English, which it names,
+   * `Built.untranslated`. Version 2.
    *
    * @privateRemarks
    * R94; decision 49.

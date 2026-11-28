@@ -65,7 +65,7 @@ Not there yet: 45. Not known to be possible: 3.
 * **R51** The kind of help, Smart or Full. *Nothing chooses between Smart and Full help on the One.*
 * **R52** The clock: the right time, how it is shown, and read back. *A write stamps the time and the clock reads over USB, but its format is no choice and the time after a write is unchecked.*
 * **R53** A slideshow of the user's pictures. *Nothing builds a slideshow of the user's pictures for the One.*
-* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language and the One's list holds English alone: the build takes its fixed words from the family's English file, the one language file, and the words a reader finds screens by stay English beside it.*
+* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language, and the One's list holds English alone, the one file of its words; the build draws its fixed words in the language the document states, from that language's file once one is listed, a word the file lacks in English and named, and the words a reader finds screens by stay English beside them.*
 
 ### Learning
 
@@ -158,7 +158,7 @@ Not there yet: 48. Not known to be possible: 3.
 * **R50** The Remote Assistant and the "Starting Activity" message on or off. *The Remote Assistant is left out of every build; the setting switched on answers not built, and a start message is not offered.*
 * **R51** The kind of help, Smart or Full. *A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not.*
 * **R52** The clock: the right time, how it is shown, and read back. *The 600 shows no clock; its clock is read only as raw memory, and setting it over USB is deliberately not built.*
-* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language and the 600's list holds English alone: the build takes its fixed words from the family's English file, the one language file.*
+* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language, and the 600's list holds English alone, the one file of its words; the build draws its fixed words in the language the document states, from that language's file once one is listed, a word the file lacks in English and named.*
 
 ### Learning
 
@@ -248,7 +248,7 @@ Not there yet: 48. Not known to be possible: 2.
 * **R50** The Remote Assistant and the "Starting Activity" message on or off. *The Remote Assistant is left out of every build; the setting switched on answers not built, and a switch for the start message is not known.*
 * **R51** The kind of help, Smart or Full. *A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built and ran on a 650 asking about the activity's own devices alone, and Full is not built.*
 * **R52** The clock: the right time, how it is shown, and read back. *A write sets the clock, as seen in memory; the 650 cannot show it, and nothing reads it back as a time.*
-* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language and the 650's list holds English alone: the build takes its fixed words from the family's English file, the one language file.*
+* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language, and the 650's list holds English alone, the one file of its words; the build draws its fixed words in the language the document states, from that language's file once one is listed, a word the file lacks in English and named.*
 
 ### Learning
 
@@ -340,7 +340,7 @@ Not there yet: 46. Not known to be possible: 4.
 * **R50** The Remote Assistant and the "Starting Activity" message on or off. *The family builds the Assistant off; the setting switched on answers not built, and the starting message is not built.*
 * **R51** The kind of help, Smart or Full. *A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not.*
 * **R52** The clock: the right time, how it is shown, and read back. *Whether a 665 shows a clock is not checked, its clock has not been read over USB, and nothing sets it or reads it as a time.*
-* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language and the 665's list holds English alone: the build takes its fixed words from the family's English file, the one language file.*
+* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language, and the 665's list holds English alone, the one file of its words; the build draws its fixed words in the language the document states, from that language's file once one is listed, a word the file lacks in English and named.*
 
 ### Learning
 
@@ -433,7 +433,7 @@ Not there yet: 48. Not known to be possible: 4.
 * **R50** The Remote Assistant and the "Starting Activity" message on or off. *The 700 is built with the Assistant off, unobserved on the unit; the setting switched on answers not built, and the starting message is not built.*
 * **R51** The kind of help, Smart or Full. *A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not.*
 * **R52** The clock: the right time, how it is shown, and read back. *The 700 shows no clock; its clock was read once over USB, but nothing sets it or reads it as a time.*
-* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language and the 700's list holds English alone: the build takes its fixed words from the family's English file, the one language file.*
+* **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language, and the 700's list holds English alone, the one file of its words; the build draws its fixed words in the language the document states, from that language's file once one is listed, a word the file lacks in English and named.*
 
 ### Learning
 
@@ -660,7 +660,7 @@ Not there yet: 35. Not known to be possible: 6.
 * **R33** Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. *keysByName binds keys by exact command name only; nothing lays out a device mode map and screen as Logitech's software would.*
 * **R40** Give an activity's touch gestures their commands. *Gestures are composed in a whole setup, but no gesture has been performed on the unit and heard.*
 * **R41** Show every screen as the remote will draw it, before writing. *Nothing renders the Touch's screens; the remote draws them from the documents.*
-* **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our background picture was drawn and shown; a background of one colour of the person's choice is built and refused where too light for white text, but was not seen on a unit; typeface, inks, icons and theme are not offered.*
+* **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our background picture was drawn and shown; a background of one colour of the person's choice is built and refused where too light for white text, at the least contrast the document states or 4.5 to 1, but was not seen on a unit; typeface, inks, icons and theme are not offered.*
 * **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *The Touch has help on its screen, but nothing builds or checks it for activities of ours.*
 
 ### Favourites

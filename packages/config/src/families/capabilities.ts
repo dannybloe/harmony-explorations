@@ -70,15 +70,18 @@ export interface ModelProperties {
   readonly activityKeys?: readonly string[];
   /**
    * The colour the model's screens draw their text in over a background of the person's choice, where a document may
-   * state the background as one colour, and the least contrast with that colour a background is taken at: a Harmony
-   * Touch's white, so a colour is taken only where `carriesWhiteText(colour, leastContrast)` says white reads on it.
-   * Left out for a model whose background a document does not choose.
+   * state the background as one colour, and the least contrast with that colour a background is taken at where the
+   * document states none: a Harmony Touch's white, so a colour is taken only where `carriesWhiteText(colour,
+   * leastContrast)` says white reads on it. A document may state its own least contrast, `BackgroundContrast` in its
+   * settings, from 1 to 21, which then stands in for this one. Left out for a model whose background a
+   * document does not choose.
    */
   readonly textOnBackground?: { readonly colour: 'white'; readonly leastContrast: number };
   /**
    * The languages a document of the model may state for the remote's fixed words, each a code of two lower case
-   * letters, the first the one a document is in where it states none. English alone at the start, for every model a
-   * family builds screens for; left out for a model with no screen or no family.
+   * letters, the first the one a document is in where it states none: the family's language files, `Family.languages`,
+   * English alone so far for every model a family builds screens for; left out for a model with no screen or no
+   * family.
    */
   readonly languages?: readonly string[];
   /** The reference pages a value above rests on, for the values no code holds. */
@@ -168,6 +171,11 @@ const DISPLAY_PAGES: Readonly<Partial<Record<BenchModelKey, string>>> = {
  */
 const REPORTED_ARCHITECTURE: Readonly<Partial<Record<BenchModelKey, number>>> = { 'harmony-touch': 17 };
 
+/** The languages a document of the family may state, English first: the family's files, or English alone. */
+function languagesOf(family: AnyFamily): readonly string[] {
+  return family.kind === 'compiled' && family.languages !== undefined ? [...family.languages()] : [DEFAULT_LANGUAGE];
+}
+
 /** A model's properties, from the model table, its family and the pages named. */
 function propertiesOf(model: BenchModel): ModelProperties {
   const record = modelForSkin(model.skins[0]);
@@ -191,8 +199,9 @@ function propertiesOf(model: BenchModel): ModelProperties {
     ...(own.activitiesAtMost === undefined ? {} : { activitiesAtMost: own.activitiesAtMost }),
     ...(own.activityKeys === undefined ? {} : { activityKeys: own.activityKeys }),
     ...(own.textOnBackground === undefined ? {} : { textOnBackground: own.textOnBackground }),
-    // The fixed words every build writes are English, and a remote with no screen shows none.
-    ...(family === undefined || panel === 'none' ? {} : { languages: [DEFAULT_LANGUAGE] }),
+    // The languages the family has the remote's own words in, English where it states none, and a remote with no
+    // screen shows none.
+    ...(family === undefined || panel === 'none' ? {} : { languages: languagesOf(family) }),
     references,
   };
 }

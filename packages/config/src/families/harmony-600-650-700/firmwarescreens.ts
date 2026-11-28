@@ -98,7 +98,7 @@ export interface FirmwareScreenTemplate {
 }
 
 /** The word on the bottom line of the placeholders and Low Battery, under the key at the display's centre. */
-export const FIRMWARE_EXIT_WORD = FOUR_SLOT_WORDS.firmwareExit;
+export const firmwareExitWord = (): string => FOUR_SLOT_WORDS.firmwareExit;
 
 const body = (y: number, text: string, x?: number): FirmwareLine => (x === undefined ? { text, font: 'body', y } : { text, font: 'body', y, x });
 const large = (y: number, text: string): FirmwareLine => ({ text, font: 'large', y });
@@ -124,9 +124,10 @@ function placed(
 
 /**
  * Every firmware screen's template by its `FIRMWARE_SCREENS` name, measured on the 22 compiles of
- * section 357: the same on every Harmony 600, 650 and 700 that carries the screen.
+ * section 357: the same on every Harmony 600, 650 and 700 that carries the screen. Its lines in the language the
+ * build speaks, so asked when a screen is drawn.
  */
-export const FIRMWARE_SCREEN_TEMPLATES: Readonly<Record<string, FirmwareScreenTemplate>> = {
+export const firmwareTemplatesByName = (): Readonly<Record<string, FirmwareScreenTemplate>> => ({
   frame0: { keys: 'battery', lines: [], exit: false },
   frame1: { keys: 'battery', lines: [], exit: false },
   frame2: { keys: 'battery', lines: [], exit: false },
@@ -152,7 +153,7 @@ export const FIRMWARE_SCREEN_TEMPLATES: Readonly<Record<string, FirmwareScreenTe
   commandReceived: { keys: 'none', lines: placed(body, [61, 76], FOUR_SLOT_WORDS.commandReceived), exit: false },
   startUpgrade: { keys: 'none', lines: [], exit: false },
   terminateEntry: { keys: 'none', lines: [body(61, FOUR_SLOT_WORDS.terminateEntry)], exit: false },
-};
+});
 
 /** The enter and leave handlers' tags, section 52. */
 const ENTER_TAG = 0x06;
@@ -208,7 +209,7 @@ export interface FirmwareScreensDescribed {
 /** The screen templates of a model, in mode order. */
 export function firmwareScreenTemplates(model: WiringModel): { name: string; template: FirmwareScreenTemplate }[] {
   return FIRMWARE_SCREENS[model].map((name) => {
-    const template = FIRMWARE_SCREEN_TEMPLATES[name];
+    const template = firmwareTemplatesByName()[name];
     if (template === undefined) throw new ScreenRecordError(`no template for the firmware screen ${name}`);
     return { name, template };
   });
@@ -339,7 +340,7 @@ export function firmwareScreenParts(
     parts.push({ op: 'text', x: line.x ?? Math.floor((FOUR_SLOT_SCREEN_WIDTH - width) / 2), y: line.y, codes, role: 'fixed' });
   }
   if (template.exit) {
-    const bottom = bottomLineParts(c, 1, FIRMWARE_EXIT_WORD);
+    const bottom = bottomLineParts(c, 1, firmwareExitWord());
     parts.push(bottom.bar);
     select(bottom.font);
     parts.push(bottom.text);

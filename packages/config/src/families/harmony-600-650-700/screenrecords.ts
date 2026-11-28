@@ -33,7 +33,7 @@ export const SCREEN_RECORD_KINDS: readonly ScreenRecordKind[] = ['idle device li
  * All Off's working screen's title, drawn where a start up screen draws "Starting" and the activity, on
  * every arch 14 compile `test/families/harmony-600-650-700/screenrecords.test.ts` reads, 22 of 22. **Fitted**: every compile here is in English.
  */
-export const OFF_TITLE = FOUR_SLOT_WORDS.offTitle;
+export const offTitle = (): string => FOUR_SLOT_WORDS.offTitle;
 
 /** One row of a menu: what it enters or selects, and its label as the configuration spells it. */
 export interface ScreenMenuRow {
@@ -421,7 +421,7 @@ export interface BuiltScreenRecords {
  * which spell the words and place the texts, in Logitech's letters or ours.
  *
  * Every menu page is `menuPageParts`', section 334, and Off's is `fixedLineScreenParts` with
- * `OFF_TITLE`, section 336's start up screen with another title. The rows fill the pages in order, four
+ * `offTitle`, section 336's start up screen with another title. The rows fill the pages in order, four
  * corners or two rows to a page; each page's list binds its rows' buttons in `FOUR_SLOT_STORED_ORDER` and
  * its copy the same buttons to the copy's lists. A record's own key map is the kind's tags in
  * `compilerTagOrder`'s order, and Off's binds every keypad press to nothing, as a start up screen's
@@ -498,7 +498,7 @@ export function buildScreenRecords(spec: ScreenRecordsSpec, c: Container): Built
   };
 
   const off = (o: ScreenOffSpec): BuiltScreen => {
-    const program = programOf(fixedLineScreenParts(c, 0, o.font, OFF_TITLE), [o.picture]);
+    const program = programOf(fixedLineScreenParts(c, 0, o.font, offTitle()), [o.picture]);
     const empty = menuPageListBytes([]);
     return recordOf(keypadTags().map((tag) => ({ tag, operand: 0, opcode: 0 })), [program], [empty], [empty]);
   };

@@ -4220,11 +4220,17 @@ export function setSetting(document: Recipe, setting: string, value: number | bo
   if (typeof setting !== 'string' || setting === '' || setting === '__proto__') throw new ChangeRefused('invalid', place, `${String(setting)} is no setting's name`);
   if (value !== 'default') {
     const family = remoteSettingsOf(document.model, ['recipe.setSetting', 47]);
+    // Judged with what the document will state once changed, since a colour and the least contrast it is held to
+    // are one judgement.
     const verdict = family === undefined ? undefined : settingVerdict(
       family,
       document.model.name,
       setting,
       value,
+      {
+        ...document.settings,
+        [setting]: value,
+      },
     );
     if (verdict !== undefined && 'requirement' in verdict) return notBuilt(`recipe.setSetting for the ${document.model.name}'s ${verdict.what}`, verdict.requirement);
     if (verdict !== undefined) throw new ChangeRefused(verdict.reason, place, verdict.message);
@@ -4655,8 +4661,9 @@ export function screen(document: Recipe, owner: Owner, sources?: QuestionSources
  * that the build does not write yet, is not answered here; `check` lists it, as `setSetting` refuses it. A value the
  * build does not write yet, a Remote Assistant switched on, is answered as stated, and `check` lists it too.
  *
- * **Which models answer**: the Harmony Touch its seven; the Harmony One three, `GlowTime`, how long the screen stays lit,
- * `startupAssistant` and `welcomeTour`; the Harmony 600, 650 and 700 MyHarmony's three, `GlowTime`, `TiltSensor` and
+ * **Which models answer**: the Harmony Touch its seven, then its background colour and the least contrast with white
+ * that colour must give, `BackgroundContrast`, the model's while the document states none; the Harmony One three,
+ * `GlowTime`, how long the screen stays lit, `startupAssistant` and `welcomeTour`; the Harmony 600, 650 and 700 MyHarmony's three, `GlowTime`, `TiltSensor` and
  * `RemoteAssistant`.
  *
  * Not built yet, `NotBuiltError`: a model whose build reads no setting from a document, the Harmony 300 and 350, whose
@@ -4666,7 +4673,7 @@ export function screen(document: Recipe, owner: Owner, sources?: QuestionSources
  * Every answer is the caller's own, so changing one changes no other and not the document.
  *
  * @privateRemarks
- * R47; R47.
+ * R47; R47; the least contrast, decision 51.
  */
 export function settings(document: Recipe): RemoteSettingAnswer[] {
   const family = remoteSettingsOf(document.model, ['recipe.settings', 47]);
@@ -4684,7 +4691,11 @@ export function settings(document: Recipe): RemoteSettingAnswer[] {
   const colours = (family.colours ?? []).map((name): RemoteSettingAnswer => (Object.hasOwn(stated, name)
     ? { name, value: stated[name]!, isDefault: false, takes: { kind: 'colour' } }
     : { name, isDefault: true, takes: { kind: 'colour' } }));
-  return [...rows, ...colours];
+  // A limit after the colours, the value the document states or the model's, as a row's.
+  const limits = (family.limits ?? []).map((limit): RemoteSettingAnswer => (Object.hasOwn(stated, limit.name)
+    ? { name: limit.name, value: stated[limit.name]!, isDefault: false, default: limit.default, takes: { ...limit.takes } }
+    : { name: limit.name, value: limit.default, isDefault: true, default: limit.default, takes: { ...limit.takes } }));
+  return [...rows, ...colours, ...limits];
 }
 
 /**
@@ -5352,6 +5363,7 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
       model,
       name,
       value,
+      document.settings,
     );
     if (verdict === undefined) continue;
 

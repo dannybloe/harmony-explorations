@@ -12,6 +12,7 @@
  * step it runs. The settings are judged here first, as the toolkit's check judges them, so a setting switched on that a
  * configuration of ours cannot hold, the welcome tour or the Remote Assistant, is not built rather than left out.
  */
+import { languageSpoken } from '../../shared/language.ts';
 import { withStatedSkin } from '../../assembly/frame.ts';
 import { parse, type Container } from '../../container/gspm.ts';
 import { activityEntryLabel, recipeToBuild, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
@@ -190,7 +191,8 @@ function oneJudgedOn(recipe: Recipe, stated: number, catalogue: CatalogueSource 
   const skin = laidOutAs(stated, ONE_SKELETON_SKINS);
   const choices = oneChoices(recipe.choices ?? {});
   const letters = drawnLetters(recipe, oneDrawing(catalogue));
-  const key = `${skin} ${JSON.stringify(recipe.choices ?? {})} ${letters.join('')}`;
+  // And in the language spoken, since the configuration draws the remote's own words in it, `shared/language.ts`.
+  const key = `${skin} ${JSON.stringify(recipe.choices ?? {})} ${letters.join('')} ${languageSpoken()}`;
   let c = JUDGED_ON.get(key);
   if (c === undefined) {
     c = parse(buildEmptyOneConfiguration({

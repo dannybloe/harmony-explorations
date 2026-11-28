@@ -19,6 +19,10 @@
  *   the check's `not-on-this-model` naming the requirement; and the build refuses with the class an application
  *   catches, `ComposeError`, or `NotBuiltError` with the same requirement, and builds exactly where the other two say
  *   nothing.
+ * * **A Harmony Touch document may state the least contrast its background colour is judged at**, `BackgroundContrast`,
+ *   a number from 1 to 21 and the model's 4.5 where left out: the change, the check, the question and the build take a
+ *   colour at the stated contrast and refuse it below, a contrast the stated colour does not give is refused in the
+ *   colour's words, and the contrast is written into no document of the remote's.
  * * **The same holds for the Harmony One and the Harmony 650**, whose families state their settings too: the One's
  *   screen light, Assistant at start and tour, and the 600, 650 and 700's glow time, tilt sensor and Remote Assistant,
  *   each over the empty configuration's reference, where a switch the empty configuration of ours cannot hold, the tour
@@ -181,15 +185,75 @@ test('a colour too light for white text is refused by the change in words that s
 
 });
 
+test('a document states the least contrast its background colour is judged at, from 1 to 21, which the change, the check, the question and the build all take, and which is written nowhere', () => {
+
+  const document = touchWith(undefined);
+
+  // Unstated, the model's 4.5: a grey of 4.48 to 1 is refused. Stated at 4 it is taken, and at 7 a grey of 4.54 is not.
+  assert.throws(() => recipe.setSetting(document, 'BackgroundColour', '#777777'), /where 4\.5 to 1 is the least taken/);
+  const atFour = recipe.setSetting(document, 'BackgroundContrast', 4).document;
+  assert.equal(recipe.setSetting(atFour, 'BackgroundColour', '#777777').document.settings!['BackgroundColour'], '#777777');
+  const atSeven = recipe.setSetting(document, 'BackgroundContrast', 7).document;
+  assert.throws(
+    () => recipe.setSetting(atSeven, 'BackgroundColour', '#767676'),
+    /BackgroundColour: #767676 is too light for the white text a Harmony Touch draws on its background, a contrast of 4\.5 to 1 where 7 to 1 is the least taken/,
+  );
+  // At 1 every colour is taken, white among them; the least a document may state, as the colour's measure starts there.
+  const atOne = recipe.setSetting(document, 'BackgroundContrast', 1).document;
+  assert.equal(recipe.setSetting(atOne, 'BackgroundColour', '#ffffff').document.settings!['BackgroundColour'], '#ffffff');
+
+  // A contrast the colour already stated does not give is refused, in the colour's words.
+  const grey = recipe.setSetting(atFour, 'BackgroundColour', '#767676').document;
+  assert.throws(
+    () => recipe.setSetting(grey, 'BackgroundContrast', 7),
+    /BackgroundContrast at 7: BackgroundColour: #767676 is too light .* where 7 to 1 is the least taken/,
+  );
+  assert.equal(recipe.setSetting(grey, 'BackgroundContrast', 4.5).document.settings!['BackgroundContrast'], 4.5);
+  // Outside 1 to 21, as text, or of another kind: refused on its own name.
+  for (const value of [0.5, 0, 22, '7', true] as RecipeSetting[]) {
+    assert.throws(() => recipe.setSetting(document, 'BackgroundContrast', value), /BackgroundContrast takes a number from 1 to 21/, String(value));
+  }
+
+  // The check holds the pair together: both stated and agreeing, nothing; disagreeing, each is listed, naming the other.
+  const atSetting = (stated: Recipe) => recipe.check(stated).filter((one) => one.place.kind === 'setting').map((one) => [one.code, one.message]);
+  assert.deepEqual(atSetting(touchWith({ BackgroundColour: '#777777', BackgroundContrast: 4 })), []);
+  const both = atSetting(touchWith({ BackgroundColour: '#767676', BackgroundContrast: 7 }));
+  assert.deepEqual(both.map(([code]) => code), ['invalid', 'invalid']);
+  assert.ok(both.every(([, message]) => /#767676 is too light .* where 7 to 1 is the least taken/.test(message!)), JSON.stringify(both));
+  assert.deepEqual(atSetting(touchWith({ BackgroundColour: '#777777' })).map(([code]) => code), ['invalid']);
+
+  // The question answers the stated contrast as the person's.
+  const asked = recipe.settings(atSeven).find((one) => one.name === 'BackgroundContrast')!;
+  assert.deepEqual([asked.value, asked.isDefault, asked.default], [7, false, 4.5]);
+
+  // The build takes the colour at the stated contrast and refuses it at the model's, in the change's words.
+  const pictures = (stated: Recipe) => (buildFromRecipe(stated, SOURCES) as Extract<ReturnType<typeof buildFromRecipe>, { kind: 'documents' }>).pictures!;
+  assert.equal(pictures(touchWith({ BackgroundColour: '#777777', BackgroundContrast: 4 })).length, 2);
+  assert.throws(() => buildFromRecipe(touchWith({ BackgroundColour: '#777777' }), SOURCES), (error: unknown) => error instanceof ComposeError
+    && /#777777 is too light .* where 4\.5 to 1 is the least taken/.test(error.message));
+  assert.throws(() => buildFromRecipe(touchWith({ BackgroundColour: '#767676', BackgroundContrast: 7 }), SOURCES), ComposeError);
+  // Written nowhere: a document stating a contrast its colour gives builds what the one without it builds.
+  const six = (stated: Recipe) => buildFromRecipe(stated, SOURCES);
+  assert.deepEqual(six(touchWith({ BackgroundColour: '#102040', BackgroundContrast: 7 })), six(touchWith({ BackgroundColour: '#102040' })));
+  assert.deepEqual(six(touchWith({ BackgroundContrast: 21 })), six(touchWith(undefined)));
+
+  // Given back, the model's stands again.
+  assert.equal(recipe.setSetting(atSeven, 'BackgroundContrast', 'default').document.settings, undefined);
+
+});
+
 test('settings answers every row the build writes, the default where none is stated and the person\'s value where one is, text read as what it means', () => {
   const answers = recipe.settings(touchWith(undefined));
-  // Every row with its default, and after them the background's colour, which has no value while none is stated.
+  // Every row with its default, after them the background's colour, which has no value while none is stated, and
+  // last the least contrast that colour is judged at, the model's 4.5 while none is stated.
   assert.deepEqual(answers.map((one) => [one.name, one.value, one.isDefault, one.default]), [
     ...TOUCH_SETTINGS.rows.map((row) => [row.name, row.default, true, row.default]),
     ['BackgroundColour', undefined, true, undefined],
+    ['BackgroundContrast', 4.5, true, 4.5],
   ]);
-  assert.deepEqual(answers.at(-1)!.takes, { kind: 'colour' });
-  const coloured = recipe.settings(touchWith({ BackgroundColour: '#102040' })).at(-1)!;
+  assert.deepEqual(answers.find((one) => one.name === 'BackgroundColour')!.takes, { kind: 'colour' });
+  assert.deepEqual(answers.at(-1)!.takes, { kind: 'number', min: 1, max: 21 });
+  const coloured = recipe.settings(touchWith({ BackgroundColour: '#102040' })).find((one) => one.name === 'BackgroundColour')!;
   assert.deepEqual([coloured.value, coloured.isDefault, coloured.default], ['#102040', false, undefined]);
   assert.deepEqual(answers.find((one) => one.name === 'ScreenTimeout')!.takes, { kind: 'whole number', min: 1, max: 30 });
   assert.deepEqual(answers.find((one) => one.name === 'EditLock')!.takes, { kind: 'yes or no', choices: [true, false] });
@@ -202,7 +266,7 @@ test('settings answers every row the build writes, the default where none is sta
   // A value the build refuses is answered as the document states it, and a setting the model does not have is not
   // answered at all: `check` lists both.
   const wrong = recipe.settings(touchWith({ ScreenTimeout: 0, TouchSound: true }));
-  assert.deepEqual([wrong.length, wrong.find((one) => one.name === 'ScreenTimeout')!.value], [8, 0]);
+  assert.deepEqual([wrong.length, wrong.find((one) => one.name === 'ScreenTimeout')!.value], [9, 0]);
   // Every answer is the caller's own.
   const first = recipe.settings(touchWith(undefined));
   (first[0]!.takes as unknown as { choices: boolean[] }).choices.push(false);
@@ -298,6 +362,12 @@ function cases(family: FamilySettings): [string, RecipeSetting][] {
   for (const name of family.colours ?? []) {
     out.push([name, '#102040'], [name, '#000000'], [name, '#ffff00'], [name, 'blue'], [name, '#12345'], [name, 5]);
   }
+  // A limit: both ends and one between taken, and outside both ends, as text and of another kind refused.
+  for (const limit of family.limits ?? []) {
+    if (limit.takes.kind !== 'number') continue;
+    const { min, max } = limit.takes;
+    out.push([limit.name, min], [limit.name, max], [limit.name, (min + max) / 2], [limit.name, min - 0.5], [limit.name, max + 1], [limit.name, String(max)], [limit.name, true]);
+  }
   for (const name of Object.keys(family.notBuilt)) out.push([name, true]);
   out.push(['IsWiFiEnabled', true], ['TouchSound', true], ['constructor', 1]);
   return out;
@@ -332,9 +402,9 @@ test('the change, the check and the build agree on every setting: every row in a
   const { counted, differing } = disagreements(TOUCH_SETTINGS);
   assert.deepEqual(differing, []);
   // Four yes or no rows of four values taken and two refused, three number rows of three taken and five refused, the
-  // background's colour with two taken and four refused; five rows not built, two of them the look's; three names the
-  // model does not have.
-  assert.deepEqual(counted, { ok: 27, invalid: 27, 'not built R47': 3, 'not built R42': 2, 'not-on-this-model': 3 });
+  // background's colour with two taken and four refused, its least contrast with three taken and four refused; five
+  // rows not built, two of them the look's; three names the model does not have.
+  assert.deepEqual(counted, { ok: 30, invalid: 31, 'not built R47': 3, 'not built R42': 2, 'not-on-this-model': 3 });
 });
 
 test('the change, the check and the build agree on every setting of the Harmony One and the Harmony 650 too', () => {

@@ -97,9 +97,9 @@ import { ONE_WORDS } from './words.ts';
 export const ACTIVITY_MENU_ROWS = 3;
 
 /** The menu's title, the chrome's, and the words on its two keys, in the language's words: Logitech's English on all eighteen English compiles. */
-const TITLE = ONE_WORDS.activityMenuTitle;
-const LEFT_WORD = ONE_WORDS.optionsKey;
-const RIGHT_WORD = ONE_WORDS.devicesKey;
+const title = (): string => ONE_WORDS.activityMenuTitle;
+const leftWord = (): string => ONE_WORDS.optionsKey;
+const rightWord = (): string => ONE_WORDS.devicesKey;
 /** The keys' words' row. */
 const KEY_WORD_Y = 202;
 
@@ -189,10 +189,10 @@ export function activityMenuScreen(rows: readonly string[]): TemplateScreen<Acti
     [TAG_HEADER, HEADER],
   ];
   const keyWords: Part<ActivityMenuFont>[] = [
-    font('left'), leftHalf(LEFT_WORD, KEY_WORD_Y), font('right'), rightHalf(RIGHT_WORD, KEY_WORD_Y),
+    font('left'), leftHalf(leftWord(), KEY_WORD_Y), font('right'), rightHalf(rightWord(), KEY_WORD_Y),
   ];
   // The chrome queues a list of the menu's own, made inside `chrome`, so its role is given here.
-  const head = chrome<ActivityMenuFont>(TITLE, pages, { title: 'title', count: 'count' });
+  const head = chrome<ActivityMenuFont>(title(), pages, { title: 'title', count: 'count' });
   for (const part of head) if (part.op === 'queue' && part.step.kind === 'owns') roled(part.step, 'chrome list');
   return {
     name: 'Activity Menu',

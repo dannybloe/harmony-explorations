@@ -125,6 +125,7 @@ export type {
   LeftOutActivity,
   LeftOutReason,
   TouchAccount,
+  Untranslated,
 } from './families/fromrecipe.ts';
 // Our record: what a configuration we built says about itself, the document it was built from by its id and its
 // checksum among it, read back off a configuration as `ourRecord(parse(bytes))`; undefined on one that carries none.

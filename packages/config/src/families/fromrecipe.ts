@@ -38,6 +38,7 @@ import { encodeOurRecord, ourRecord, OurRecordError, type OurRecord } from '../c
 import { recordContentOf } from '../recipe/record.ts';
 import { ComposeError } from '../shared/core.ts';
 import { collectingCutNames, type CutName, type CutNamePlace, type NotedCut } from '../shared/cutnames.ts';
+import { collectingUntranslated, type Untranslated } from '../shared/language.ts';
 import { readRecipe, RecipeError, refuseUnbuiltFields, statedKeys, takingPart, type LeftOutActivity, type LeftOutReason, type Recipe } from '../recipe/recipe.ts';
 import { keepingGlyphFacts } from '../screens/text.ts';
 import { notBuilt } from '../support/contract.ts';
@@ -67,6 +68,9 @@ export type { LeftOutActivity, LeftOutReason };
  * Decision 54.
  */
 export type { CutName, CutNamePlace };
+
+/** A remote's own word a build drew in English for want of a translation, exported beside what a build gives. */
+export type { Untranslated };
 
 /** What a build takes besides the recipe. */
 export interface BuildSources {
@@ -129,14 +133,21 @@ export interface BuildSources {
  * and place, in the order the build drew them; empty where every name is drawn whole, and always on a model whose
  * screens the build does not draw, the Harmony 300 and 350 and the Harmony Touch.
  *
+ * **And the remote's own words it drew in English for want of a translation**, `untranslated`: a build draws the
+ * words that are no name a person gave, its menus' titles and its keys' words, in the language the document states,
+ * from the family's file of that language, and a word that file lacks in English, each named once by its family,
+ * language and key, `shared/language.ts`. Empty for a document in English, the one language every family's words are
+ * complete in, and always on a model whose screens the build does not draw.
+ *
  * @privateRemarks
- * decision 44; R92; decision 54.
+ * decision 44; R92; decision 54; R94.
  */
 export type Built =
   | {
     readonly kind: 'configuration'; readonly model: string; readonly skin: number; readonly bytes: Uint8Array;
     readonly leftOut: readonly LeftOutActivity[];
     readonly cutNames: readonly CutName[];
+    readonly untranslated: readonly Untranslated[];
     /**
      * Our record as the configuration carries it, read back off the bytes built: what it names the document by, its
      * devices and activities, the FHSDK's version and the record's size. Absent where `BuildSources.record` left it out.
@@ -151,6 +162,7 @@ export type Built =
     readonly documents: SyncDocuments; readonly pictures: readonly OwnPicture[];
     readonly leftOut: readonly LeftOutActivity[];
     readonly cutNames: readonly CutName[];
+    readonly untranslated: readonly Untranslated[];
   };
 
 /**
@@ -262,8 +274,9 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
       documents: family.build(setup, { archive, account: sources.account }) as SyncDocuments,
       pictures: family.buildPictures(setup) as readonly OwnPicture[],
       leftOut,
-      // The Harmony Touch draws its names itself, so nothing of ours cuts one.
+      // The Harmony Touch draws its names itself, so nothing of ours cuts one, and its own words are the firmware's.
       cutNames: [],
+      untranslated: [],
     };
   }
   // Our record, decisions 48 and 52, encoded before anything is built, so a record too large to carry is refused before
@@ -278,15 +291,19 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
       throw error;
     }
   }
-  // The names the family's builders cut short as they draw them, decision 54, collected around the whole build.
-  const built = collectingCutNames(() => family.fromRecipe!(recipe, skin, {
+  // The names the family's builders cut short as they draw them, decision 54, and the words they drew in English for
+  // want of a translation, R94, each collected around the whole build. The family's entry point speaks the document's
+  // language itself, `inTheDocumentsLanguage`.
+  const spoken = collectingUntranslated(() => collectingCutNames(() => family.fromRecipe!(recipe, skin, {
     builtAt: sources.builtAt,
     ...(archive === undefined ? {} : { archive }),
     ...(sources.activityHelp === undefined ? {} : { activityHelp: sources.activityHelp }),
-  }));
+  })));
+  const built = spoken.result;
+  const { untranslated } = spoken;
   const bytes = built.result;
   const cutNames = withIds(built.cut, recipe);
-  if (record === undefined) return { kind: 'configuration', model: model.name, skin, bytes, leftOut, cutNames };
+  if (record === undefined) return { kind: 'configuration', model: model.name, skin, bytes, leftOut, cutNames, untranslated };
   // Written only for a skin whose family lists a firmware build read for it, `recordReadOn`: a model none of whose
   // builds is read gets no record rather than an unchecked one, and is refused as not built unless the caller leaves
   // the record out. Asked after the family's build, so a model the family itself does not
@@ -301,6 +318,7 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
     bytes: carried,
     leftOut,
     cutNames,
+    untranslated,
     // A record of this build's own version, just written, so it reads as one and never as another version's.
     record: ourRecord(parse(carried)) as OurRecord,
   };

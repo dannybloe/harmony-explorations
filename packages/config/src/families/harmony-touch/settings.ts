@@ -60,6 +60,7 @@
  * templates file it under 18. The screens read are the production image's `juniper` skin.
  */
 import type { FamilySetting, FamilySettings } from '../settings.ts';
+import type { RecipeSetting } from '../../recipe/recipe.ts';
 import { contrastWithWhite, WHITE_TEXT_CONTRAST } from '../../support/colour.ts';
 import { ComposeRefusal } from './compose.ts';
 import type { Context, Settings } from './documents.ts';
@@ -303,28 +304,80 @@ export const TOUCH_SETTING_DEFAULTS = {
 export const BACKGROUND_COLOUR = 'BackgroundColour';
 
 /**
- * **The least contrast with white a Harmony Touch's background is taken at**: the one place the figure is stated for
- * this model, read by the judgement below and by the model's capabilities, so changing it here changes the change, the
- * check, the build and what an application is told alike. The shared default, a choice of ours and no reading of the
- * remote's screens.
+ * **The least contrast with white a Harmony Touch's background is taken at where the document states none**: the one
+ * place the figure is stated for this model, read by the judgement below and by the model's capabilities, so changing
+ * it here changes the change, the check, the build and what an application is told alike. The shared default, a choice
+ * of ours and no reading of the remote's screens.
  */
 export const TOUCH_BACKGROUND_CONTRAST: number = WHITE_TEXT_CONTRAST;
 
 /**
+ * **The least contrast with white as the document states it**, the setting's name: optional, a number from 1, which
+ * takes every colour, to 21, white on black and the most any colour gives, and `TOUCH_BACKGROUND_CONTRAST` where left
+ * out. Not a row of the remote's Settings: nothing on the remote holds it, and a background colour is judged by it.
+ *
+ * @privateRemarks
+ * Decision 51.
+ */
+export const BACKGROUND_CONTRAST = 'BackgroundContrast';
+
+/** The least a document may state, which every colour gives, and the most, which black alone gives. */
+const LEAST_CONTRAST = 1;
+const MOST_CONTRAST = 21;
+
+/** Why a document's least contrast is not one, or undefined where it is: a number from 1 to 21. */
+function contrastValueRefusal(value: unknown): string | undefined {
+  if (typeof value === 'number' && Number.isFinite(value) && value >= LEAST_CONTRAST && value <= MOST_CONTRAST) return undefined;
+  return `${BACKGROUND_CONTRAST} takes a number from ${LEAST_CONTRAST} to ${MOST_CONTRAST}, the contrast with white a `
+    + `background colour must give at least`;
+}
+
+/**
+ * **The least contrast a background colour is judged at for a document stating `stated`**: the document's own where it
+ * states one the judgement takes, and the model's, `TOUCH_BACKGROUND_CONTRAST`, where it states none. A stated value
+ * that is not one is refused on its own name, so it judges no colour and the model's stands.
+ */
+export function leastContrastOf(stated: Readonly<Record<string, RecipeSetting>> = {}): number {
+  const own = Object.hasOwn(stated, BACKGROUND_CONTRAST) ? stated[BACKGROUND_CONTRAST] : undefined;
+  return own !== undefined && contrastValueRefusal(own) === undefined ? own as number : TOUCH_BACKGROUND_CONTRAST;
+}
+
+/**
  * **Why a set of ours does not take a background colour**, or undefined where it does: a value that is no `#rrggbb`,
  * and a colour too light for the white text a Harmony Touch's screens draw on their background,
- * `reference/remotes/harmony-touch/display.md`, at `TOUCH_BACKGROUND_CONTRAST`. The one judgement the toolkit's change, its
+ * `reference/remotes/harmony-touch/display.md`, at `least`, the document's least contrast where it states one,
+ * `leastContrastOf`, and `TOUCH_BACKGROUND_CONTRAST` where it does not. The one judgement the toolkit's change, its
  * check and the build take.
  */
-export function backgroundColourRefusal(value: unknown): string | undefined {
+export function backgroundColourRefusal(value: unknown, least: number = TOUCH_BACKGROUND_CONTRAST): string | undefined {
 
   const contrast = typeof value === 'string' ? contrastWithWhite(value) : undefined;
 
   if (contrast === undefined) return `${BACKGROUND_COLOUR} takes a colour written #rrggbb`;
-  if (contrast >= TOUCH_BACKGROUND_CONTRAST) return undefined;
+  if (contrast >= least) return undefined;
 
   return `${BACKGROUND_COLOUR}: ${value as string} is too light for the white text a Harmony Touch draws on its `
-    + `background, a contrast of ${contrast.toFixed(1)} to 1 where ${TOUCH_BACKGROUND_CONTRAST} to 1 is the least taken`;
+    + `background, a contrast of ${contrast.toFixed(1)} to 1 where ${least} to 1 is the least taken`;
+
+}
+
+/**
+ * **Why a set of ours does not take a least contrast**, or undefined where it does: a value that is no number from 1 to
+ * 21, and one the background colour the document states does not give, in the colour's words, since the two are one
+ * judgement and a document stating both has to hold them together.
+ */
+export function backgroundContrastRefusal(
+  value: unknown,
+  stated: Readonly<Record<string, RecipeSetting>> = {},
+): string | undefined {
+
+  const own = contrastValueRefusal(value);
+  if (own !== undefined) return own;
+
+  const colour = Object.hasOwn(stated, BACKGROUND_COLOUR) ? stated[BACKGROUND_COLOUR] : undefined;
+  const why = colour === undefined ? undefined : backgroundColourRefusal(colour, value as number);
+
+  return why === undefined ? undefined : `${BACKGROUND_CONTRAST} at ${value as number}: ${why}`;
 
 }
 
@@ -352,9 +405,15 @@ export const TOUCH_SETTINGS: FamilySettings = {
   }),
   notBuilt: { HapticFlag: 47, HapticEffect: 47, ActivityPressDuration: 47, BackgroundImage: 42, UserImages: 42 },
   colours: [BACKGROUND_COLOUR],
+  limits: [{
+    name: BACKGROUND_CONTRAST,
+    takes: { kind: 'number', min: LEAST_CONTRAST, max: MOST_CONTRAST },
+    default: TOUCH_BACKGROUND_CONTRAST,
+  }],
   // The build's own check, asked rather than copied, so the toolkit refuses what the build refuses in its words.
-  refusedValue: (name, value) => {
-    if (name === BACKGROUND_COLOUR) return backgroundColourRefusal(value);
+  refusedValue: (name, value, stated = {}) => {
+    if (name === BACKGROUND_COLOUR) return backgroundColourRefusal(value, leastContrastOf(stated));
+    if (name === BACKGROUND_CONTRAST) return backgroundContrastRefusal(value, stated);
     try {
       settingText(name, value);
       return undefined;

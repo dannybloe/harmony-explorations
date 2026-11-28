@@ -56,7 +56,7 @@ const TYPES = [
   'RecipeSending', 'RecipeSequence', 'RecipeSetting', 'RecipeSubscreen', 'RecipeSubscreenEntry', 'RecipeTarget',
   'RenderedPage', 'Requirement', 'RequirementAnswer', 'RequirementState', 'RequirementStatus', 'RequirementWait', 'ScreenChoice', 'ScreenColourKey', 'ScreenEntryLook', 'ScreenVariant', 'StatedCode', 'StatedProtocol',
   'TakenOver', 'TakenOverDevice', 'Takeover', 'TakeoverActivity', 'TakeoverActivityChoice', 'TakeoverActivityStep', 'TakeoverChoices', 'TakeoverCode', 'TakeoverDevice', 'TakeoverDeviceChoice', 'TakeoverDocuments',
-  'TakeoverInput', 'TakeoverKey', 'TakeoverLeft', 'TakeoverOpen', 'TakeoverScreenEntry', 'TakeoverSends', 'TakeoverStep', 'TakeoverVariable', 'TouchAccount',
+  'TakeoverInput', 'TakeoverKey', 'TakeoverLeft', 'TakeoverOpen', 'TakeoverScreenEntry', 'TakeoverSends', 'TakeoverStep', 'TakeoverVariable', 'TouchAccount', 'Untranslated',
 ];
 
 /** The Harmony Touch's view, `harmonyTouch` on the main entry: the names that exist at run time. */

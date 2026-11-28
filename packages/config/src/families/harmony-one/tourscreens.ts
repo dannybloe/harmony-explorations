@@ -72,6 +72,7 @@ import {
   describeTemplateScreens, font as fontPart, k, leftHalf, owns, picture, press, rightHalf, text, write,
 } from './screentemplate.ts';
 import { describeOneWiring } from './wiring.ts';
+import { perLanguage } from '../../shared/language.ts';
 import { ONE_WORDS } from './words.ts';
 
 /** The fonts the screens select, by what they draw; each is a number the configuration chose. */
@@ -96,7 +97,7 @@ const TOUR_CHROME: readonly TourPart[] = [{ op: 'constant', opcode: 1, operands:
  * "Exit", the key below the screen's right, ending at x 163: 142 for its 21 pixels in English, and the blind
  * reviewer of section 412 found the Dutch compile's "Afsluiten", 53 wide, at 110, which tells the rule from a constant.
  */
-const EXIT: readonly TourPart[] = [font('tourExit'), text(ONE_WORDS.exit, { endAt: 163 }, 202)];
+const exit = (): readonly TourPart[] => [font('tourExit'), text(ONE_WORDS.exit, { endAt: 163 }, 202)];
 
 /**
  * The tour's lines, each at the margin, at the heights given in order: the heights are the screen's, measured, and the
@@ -154,52 +155,52 @@ const GO_ON = owns(CLICK, ENTER);
  * compile measured. A person meets them as "Welcome!", the arrows, the Harmony remote, Watch TV, selecting it,
  * the display, another activity, the Help button, Help asks, the Off button and "It's that easy!".
  */
-const TOUR: readonly TourScreen[] = [
+const TOUR = perLanguage((): readonly TourScreen[] => [
   tour('Another Activity', ARROW, ARROW, [[ACTIVITIES, ENTER], [HELP, CLICK]],
     [[touch(50), LEAVE_TOUR], [touch(49), ENTER]],
-    [picture(3, 118), ...lines(ONE_WORDS.tourAnotherActivity, [39, 50, 61, 83, 94]), ...EXIT]),
+    [picture(3, 118), ...lines(ONE_WORDS.tourAnotherActivity, [39, 50, 61, 83, 94]), ...exit()]),
   tour('Help Button', SWALLOW, ARROW, [[HELP, ENTER]],
     [[touch(50), LEAVE_TOUR], [touch(49), ENTER]],
-    [picture(8, 115), ...lines(ONE_WORDS.tourHelpButton, [45, 56, 67, 89]), ...EXIT]),
+    [picture(8, 115), ...lines(ONE_WORDS.tourHelpButton, [45, 56, 67, 89]), ...exit()]),
   tour('Selecting Watch TV', ARROW, ARROW, [[HELP, CLICK]],
     [[touch(50), LEAVE_TOUR], [touch(49), ENTER]],
-    [picture(30, 123), ...lines(ONE_WORDS.tourSelectingWatchTv, [32, 43, 54, 65, 87, 98]), ...EXIT]),
+    [picture(30, 123), ...lines(ONE_WORDS.tourSelectingWatchTv, [32, 43, 54, 65, 87, 98]), ...exit()]),
   tour('Display', ARROW, ARROW, [[HELP, CLICK]],
     [[touch(51), ENTER], [touch(52), LEAVE_TOUR]],
     // The two words centred on the picture's two 81 pixel buttons at x 6 and 89, "Display" of odd width.
     [picture(7, 133), font('tourLabel'), text(ONE_WORDS.tourDisplayButtons[0], { in: [6, 81] }, 149),
       text(ONE_WORDS.tourDisplayButtons[1], { in: [89, 81] }, 149), ...lines(ONE_WORDS.tourDisplay, [43, 54, 65, 87, 98]),
-      ...EXIT]),
+      ...exit()]),
   // The one screen that draws "Exit" first, and whose question is centred rather than at the margin.
   tour('Help Asks', ARROW, ARROW, [[HELP, CLICK]],
     [[touch(50), ENTER], [touch(48), LEAVE_TOUR]],
-    [...EXIT, picture(21, 100), ...lines(ONE_WORDS.tourHelpAsks, [32, 43, 54, 65]), centred(ONE_WORDS.tourHelpQuestion, 135),
+    [...exit(), picture(21, 100), ...lines(ONE_WORDS.tourHelpAsks, [32, 43, 54, 65]), centred(ONE_WORDS.tourHelpQuestion, 135),
     // "Yes" and "No" centred on the two halves of the 133 pixel picture at x 21, [21, 87) and [88, 154): "Yes" of
     // odd width, and the Dutch "Ja" and "Nee" at 47 and 110 by the same rule, the blind reviewer's.
     font('tourLabel'), text(ONE_WORDS.yes, { in: [21, 66] }, 168), text(ONE_WORDS.no, { in: [88, 66] }, 168)]),
   tour('Activities', SWALLOW, ARROW, [[ACTIVITIES, ENTER], [HELP, CLICK]],
     [[touch(50), LEAVE_TOUR], [touch(49), ENTER]],
-    [picture(3, 118), ...lines(ONE_WORDS.tourActivities, [25, 36, 47, 58, 69, 91, 102]), ...EXIT]),
+    [picture(3, 118), ...lines(ONE_WORDS.tourActivities, [25, 36, 47, 58, 69, 91, 102]), ...exit()]),
   tour('Watch TV', SWALLOW, ARROW, [[HELP, CLICK]],
     [[touch(50), ENTER], [touch(51), LEAVE_TOUR], [touch(48), GO_ON], [touch(49), GO_ON]],
     [picture(7, 135), font('tourButton'), text(ONE_WORDS.tourWatchTvButton, 69, 151),
-      ...lines(ONE_WORDS.tourWatchTv, [33, 44, 55, 66, 77, 99]), ...EXIT]),
+      ...lines(ONE_WORDS.tourWatchTv, [33, 44, 55, 66, 77, 99]), ...exit()]),
   // The tour's start: its enter and leave handlers are bound directly, the wiring's on list of channel 7 and
   // the off list built here.
   tour('Welcome', ARROW, SWALLOW, [[HELP, CLICK]],
     [[touch(50), GO_ON], [touch(51), ENTER], [touch(48), GO_ON], [touch(49), ENTER], [touch(52), LEAVE_TOUR]],
     [picture(65, 137), font('tourTitle'), text(ONE_WORDS.tourWelcomeTitle, MARGIN, 13),
-      ...lines(ONE_WORDS.tourWelcome, [56, 67, 78, 89, 100]), ...EXIT], [LIST, LIGHT_7_OFF]),
+      ...lines(ONE_WORDS.tourWelcome, [56, 67, 78, 89, 100]), ...exit()], [LIST, LIGHT_7_OFF]),
   tour('Arrows', ARROW, ARROW, [[HELP, CLICK]],
     [[touch(50), LEAVE_TOUR], [touch(49), ENTER]],
-    [picture(7, 106), ...lines(ONE_WORDS.tourArrows, [35, 46, 57, 79]), ...EXIT]),
+    [picture(7, 106), ...lines(ONE_WORDS.tourArrows, [35, 46, 57, 79]), ...exit()]),
   tour('Off Button', SWALLOW, ARROW, [[HELP, CLICK], [OFF, ENTER]],
     [[touch(50), LEAVE_TOUR], [touch(49), ENTER]],
-    [picture(7, 15), ...lines(ONE_WORDS.tourOffButton, [107, 118, 129, 151, 162]), ...EXIT]),
+    [picture(7, 15), ...lines(ONE_WORDS.tourOffButton, [107, 118, 129, 151, 162]), ...exit()]),
   tour('Easy', SWALLOW, ARROW, [[HELP, CLICK]],
     [[touch(50), LEAVE_TOUR]],
-    [picture(68, 148), ...lines(ONE_WORDS.tourEasy, [34, 56, 67, 78, 89, 111]), ...EXIT]),
-];
+    [picture(68, 148), ...lines(ONE_WORDS.tourEasy, [34, 56, 67, 78, 89, 111]), ...exit()]),
+]);
 
 /**
  * What each tour screen draws first in the tour's font, which is how `oneTourScreenModes` finds it: English whatever
@@ -251,7 +252,7 @@ function assistant(
   };
 }
 
-const OK: readonly TourPart[] = [rightHalf(ONE_WORDS.ok, KEYS_Y)];
+const ok = (): readonly TourPart[] => [rightHalf(ONE_WORDS.ok, KEYS_Y)];
 
 /**
  * The lists below the assistant's buttons, section 418. Leaving the assistant: `1F FB01`, a comparison of the
@@ -283,20 +284,20 @@ const assistantScreens = (onToTour: boolean): readonly TourScreen[] => [
     ONE_WORDS.assistantHideQuestion, [leftHalf(ONE_WORDS.yes, KEYS_Y), rightHalf(ONE_WORDS.no, KEYS_Y)]),
   assistant('Hidden', [LIGHT_7_OFF], [],
     [[touch(49), owns(CLICK, LEAVE_ASSISTANT)]],
-    ONE_WORDS.assistantHidden, OK),
+    ONE_WORDS.assistantHidden, ok()),
   assistant('Welcome', [LIGHT_7_OFF], [[press(34), write(1)]],
     [[touch(49), owns(CLICK, write(1), ENTER)]],
-    ONE_WORDS.assistantWelcome, OK),
+    ONE_WORDS.assistantWelcome, ok()),
   assistant('Devices Off', [LIGHT_7_OFF], [],
     [[touch(49), owns(CLICK, ENTER)]],
-    ONE_WORDS.assistantDevicesOff, OK),
+    ONE_WORDS.assistantDevicesOff, ok()),
   assistant('Devices Off Again', [LIGHT_7_OFF], [],
     [[touch(49), owns(CLICK, onToTour ? DEVICES_OFF_AGAIN : LEAVE_ASSISTANT)]],
-    ONE_WORDS.assistantDevicesOff, OK),
+    ONE_WORDS.assistantDevicesOff, ok()),
 ];
 
 /** The screens' names, in the order a description lists them: the tour's eleven, then the assistant's five. */
-export const ONE_TOUR_SCREENS: readonly string[] = TOUR.map((one) => `Tour ${one.name}`);
+export const ONE_TOUR_SCREENS: readonly string[] = TOUR().map((one) => `Tour ${one.name}`);
 export const ONE_ASSISTANT_SCREENS: readonly string[] = assistantScreens(true).map((one) => `Assistant ${one.name}`);
 
 /**
@@ -305,7 +306,7 @@ export const ONE_ASSISTANT_SCREENS: readonly string[] = assistantScreens(true).m
  */
 function tourScreens(withAssistant: boolean, onToTour: boolean, tour = true): TourScreen[] {
   const name = (prefix: string) => (one: TourScreen): TourScreen => ({ ...one, name: `${prefix} ${one.name}` });
-  return [...(tour ? TOUR.map(name('Tour')) : []), ...(withAssistant ? assistantScreens(onToTour).map(name('Assistant')) : [])];
+  return [...(tour ? TOUR().map(name('Tour')) : []), ...(withAssistant ? assistantScreens(onToTour).map(name('Assistant')) : [])];
 }
 
 /**

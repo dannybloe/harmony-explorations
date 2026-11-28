@@ -67,6 +67,7 @@ import {
   CLICK, LIGHT_7_OFF, LIST, MAP, PAGE_KEYS_OFF, SET, SWALLOW, type Step as TemplateStep, TEST, k, named, owns, readStep, stepKinds, write,
   writeStep,
 } from './screentemplate.ts';
+import { perLanguage } from '../../shared/language.ts';
 import { ONE_WORDS } from './words.ts';
 
 const PRESS = 0x80;
@@ -84,7 +85,7 @@ const TIMER_CANCEL = 0xea;
 const SCREEN_WIDTH = 176;
 /** Where the right hand key's "OK" is drawn. */
 const OK_AT = [124, 201] as const;
-const OK_WORD = ONE_WORDS.ok;
+const okWord = (): string => ONE_WORDS.ok;
 
 /**
  * The key codes the firmware screens bind, by scan: 52 of 1 to 55, every one but 41, 42 and 54, the 40 keypad
@@ -171,7 +172,7 @@ const usbKey = (byte: number, ...arm: readonly TemplateStep[]): TemplateStep =>
   owns(k(BAND, 0xfb00 | byte), owns(named(TEST(0x80), 'usb variable'), ...arm));
 
 /** The ten screens, in mode order, on the sixteen English compiles of skin 54. */
-const SCREENS: readonly OneFirmwareScreen[] = [
+const SCREENS = perLanguage((): readonly OneFirmwareScreen[] => [
   {
     // Entering writes 1 to a variable of the configuration's below the screen and lights channel 7 through the
     // wiring's list; leaving runs the wiring's `boot.3`, which writes it 0, and channel 7's off list.
@@ -228,14 +229,14 @@ const SCREENS: readonly OneFirmwareScreen[] = [
     lines: ONE_WORDS.chargingProblem.map((line, k) => [line, [125, 137, 149, 161][k] as number] as const),
     ok: true, scan49: owns(CLICK, named(MAP, 'working route map')),
   },
-];
+]);
 
 /**
  * The ten screens by their names in code, in mode order. Their count is the event map's base on 19 of 19, as on
  * the Harmony 600, 650 and 700, section 347; the wiring, `families/harmony-one/wiring.ts`, enters three of them, 0, 1
  * and 9, which section 408 found are the only ones of the head a configuration enters.
  */
-export const ONE_FIRMWARE_SCREENS: readonly string[] = SCREENS.map((screen) => screen.id);
+export const ONE_FIRMWARE_SCREENS: readonly string[] = SCREENS().map((screen) => screen.id);
 
 /**
  * A screen's tags in the order inserted, and what each runs. A tag listed after the keys overrides the keys' own
@@ -294,7 +295,7 @@ export type OneFirmwareSlot =
 
 /** Every number screen `mode` of the ten takes, `slotsOf`' walk with what each is, `stepKinds` covering a list below. */
 export function oneFirmwareSlots(mode: number): OneFirmwareSlot[] {
-  const screen = SCREENS[mode];
+  const screen = SCREENS()[mode];
   if (screen === undefined) throw new ScreenRecordError(`there is no firmware screen ${mode}`);
   const out: OneFirmwareSlot[] = [];
   const { inserted, binding } = bindings(screen);
@@ -326,7 +327,7 @@ export function oneFirmwareSlots(mode: number): OneFirmwareSlot[] {
  * supplied by place, section 432.
  */
 export function oneFirmwarePicturePlaces(mode: number): { x: number; y: number }[] {
-  const screen = SCREENS[mode];
+  const screen = SCREENS()[mode];
   if (screen === undefined) throw new ScreenRecordError(`there is no firmware screen ${mode}`);
   return [{ x: 0, y: 0 }, ...(screen.second === undefined ? [] : [{ x: screen.second[0], y: screen.second[1] }])];
 }
@@ -336,7 +337,7 @@ export function oneFirmwarePicturePlaces(mode: number): { x: number; y: number }
  * OK where the screen draws OK, the page of no area on the two blanks, and the message alone on the rest, as that
  * table's namers and section 417 have them; on all sixteen English compiles, `test/families/harmony-one/onenumbering.test.ts`.
  */
-export const ONE_FIRMWARE_HIT_PAGES: readonly string[] = SCREENS.map((screen) => {
+export const ONE_FIRMWARE_HIT_PAGES: readonly string[] = SCREENS().map((screen) => {
   if (screen.ok === true) return 'message and OK';
   return screen.lines.length === 0 ? 'blank' : 'message';
 });
@@ -345,7 +346,7 @@ export const ONE_FIRMWARE_HIT_PAGES: readonly string[] = SCREENS.map((screen) =>
  * How many lists of their own the ten build, at base slot 10 indices 0 upward, which the builder generates rather than
  * takes from a description: one per tag a screen binds to a list of its own, and one per chrome that queues one.
  */
-export const ONE_FIRMWARE_OWN_LISTS: number = SCREENS.reduce((sum, screen) => {
+export const ONE_FIRMWARE_OWN_LISTS: number = SCREENS().reduce((sum, screen) => {
   const { binding } = bindings(screen);
   return sum + [...binding.values()].filter((one) => one.kind === 'own').length + (screen.queued === undefined ? 0 : 1);
 }, 0);
@@ -394,7 +395,7 @@ export function describeOneFirmwareScreens(
     return font;
   };
   const frames: RecordFrame[] = [];
-  const screens = SCREENS.map((screen, mode) => {
+  const screens = SCREENS().map((screen, mode) => {
     const f = reading.frame(screen.name, mode);
     frames.push(f);
     if (f.pages.length !== 1) throw new ScreenRecordError(`${screen.name}, mode ${mode}, is not one page`);
@@ -489,7 +490,7 @@ export function describeOneFirmwareScreens(
   return {
     spec: { fonts: { body, ok }, screens, homes: reading.homes() },
     place: {
-      screens: frames.map((f, mode) => reading.placeOf((SCREENS[mode] as OneFirmwareScreen).name, f)),
+      screens: frames.map((f, mode) => reading.placeOf((SCREENS()[mode] as OneFirmwareScreen).name, f)),
       lists: reading.lists, lengths: reading.lengths, inline: reading.inline,
     },
     described: reading.described,
@@ -513,7 +514,7 @@ export function buildOneFirmwareScreens(c: Container, spec: OneFirmwareScreensSp
   const inline = new Map<string, PieceTarget>();
   const lists = new Map<number, ContainerPiece>();
   let nextList = 0;
-  const screens = SCREENS.map((screen, mode): BuiltScreen => {
+  const screens = SCREENS().map((screen, mode): BuiltScreen => {
     const described = spec.screens[mode];
     if (described === undefined) throw new ScreenRecordError(`the description holds no ${screen.name}`);
     const numbers = [...described.numbers];
@@ -598,7 +599,7 @@ export function buildOneFirmwareScreens(c: Container, spec: OneFirmwareScreensSp
     }
     if (screen.ok) {
       out.push(SCREEN_SELECT_FONT, spec.fonts.ok);
-      text(OK_AT[0], OK_AT[1], spell(spec.fonts.ok, OK_WORD).codes);
+      text(OK_AT[0], OK_AT[1], spell(spec.fonts.ok, okWord()).codes);
     }
     out.push(SCREEN_END);
     program.bytes = Uint8Array.from(out);

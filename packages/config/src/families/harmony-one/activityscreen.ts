@@ -97,7 +97,7 @@ import {
   withHitPage,
 } from './menus.ts';
 import {
-  DEVICES_WORD, KEY_WORD_Y as DEVICES_Y, SIGNAL_AT, STARTUP_LINES, STARTUP_TAGS, STARTUP_TITLE_WORD, STARTUP_TITLE_Y,
+  DEVICES_WORD, KEY_WORD_Y as DEVICES_Y, SIGNAL_AT, startupLines, STARTUP_TAGS, STARTUP_TITLE_WORD, STARTUP_TITLE_Y,
   withOneActivityScreensRebuilt,
 } from './activityscreens.ts';
 
@@ -641,7 +641,7 @@ export function buildOneActivityScreens(
   const startTitle = spelled(fonts.startTitle, started.title);
   const startTitleWidth = width(fonts.startTitle, startTitle);
   const startTitleX = Math.floor((SCREEN_WIDTH - startTitleWidth) / 2);
-  const startLines = STARTUP_LINES.map(([text, y]) => {
+  const startLines = startupLines().map(([text, y]) => {
     const codes = spelled(fonts.startLines, text);
     return { codes, x: Math.floor((SCREEN_WIDTH - width(fonts.startLines, codes)) / 2), y };
   });

@@ -1615,6 +1615,14 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly settings?: FamilySettings;
   /**
+   * **The languages a document of this family may state for the remote's own words**, English first: the codes of
+   * the language files the family holds, asked when the answer is wanted, so a file entered is listed. The family's
+   * entry points that build or judge a document draw those words in its language, `inTheDocumentsLanguage`. Stated by
+   * the Harmony One's family and the Harmony 600, 650 and 700's; absent where the family draws no words of its own in
+   * any language but English.
+   */
+  readonly languages?: () => readonly string[];
+  /**
    * What `buildStateTables` builds this family's base slots 0, 13 and 14 from, and `describeStateTables` reads
    * them by: the Harmony 600, 650 and 700's, and the Harmony One's, whose tables differ in four values.
    */
@@ -2009,10 +2017,18 @@ interface FamilySettings {
    */
   readonly colours?: readonly string[];
   /**
-   * Why the build refuses `value` for the row `name`, in the build's own words, or undefined where it takes it.
-   * Asked only of a name in `rows` or in `colours`.
+   * **The settings that bound what another takes and are written nowhere**, each with the value taken where the
+   * document states none: a Harmony Touch's least contrast its background colour must give white text, which the
+   * colour is judged by and no document of the remote's holds. Absent where the family has none.
    */
-  refusedValue(name: string, value: RecipeSetting): string | undefined;
+  readonly limits?: readonly FamilySetting[];
+  /**
+   * Why the build refuses `value` for the row `name`, in the build's own words, or undefined where it takes it.
+   * Asked only of a name in `rows`, `colours` or `limits`. `stated` is every setting the document states, `value`
+   * among them, for a value judged by another: a colour by a limit the document states, and a limit by the colour
+   * it would no longer take.
+   */
+  refusedValue(name: string, value: RecipeSetting, stated?: Readonly<Record<string, RecipeSetting>>): string | undefined;
   /**
    * The requirement a value of the row `name` waits on where the build writes the row but not yet that value, such as
    * a Remote Assistant switched on where every build leaves the Assistant out; undefined where the build writes the

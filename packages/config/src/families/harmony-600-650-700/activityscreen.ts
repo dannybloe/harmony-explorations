@@ -334,12 +334,12 @@ export function startupTitleYs(c: Container): readonly [number, number] {
  * every compile here draws them in English, so what a remote set to another language draws is not known,
  * and the places are measured for a start up font 14 high only, which `startupParts` refuses otherwise.
  */
-const STARTUP_FIXED_LINES: readonly string[] = FOUR_SLOT_WORDS.startupLines;
+const startupFixedLines = (): readonly string[] => FOUR_SLOT_WORDS.startupLines;
 
 export const STARTUP_FIXED_LINE_Y: readonly number[] = [82, 96, 110];
 
 /** The word under the working screen's centre key, which goes to the device list, section 290. */
-const WORKING_SCREEN_WORD = FOUR_SLOT_WORDS.workingScreenBottom;
+const workingScreenWord = (): string => FOUR_SLOT_WORDS.workingScreenBottom;
 
 /**
  * The base slot 14 records keyed by the activity, found by their keys and what their cases queue: every
@@ -511,7 +511,7 @@ function startupPictureIn(look: DevicePageLook, pictures: Map<string, number[]>)
  *
  * * **the start up screen** draws its look's `startup` picture at 0, 0, selects the start up font, draws
  *   "Starting" and the name, broken at `STARTUP_TITLE_MAX` and each line centred, and below it the three
- *   `STARTUP_FIXED_LINES`, each centred; its record binds the press of every keypad scan to nothing, in
+ *   `startupFixedLines`, each centred; its record binds the press of every keypad scan to nothing, in
  *   `compilerTagOrder`'s order, and its one page binds nothing;
  * * **the working screen** is a device mode page's chrome, `deviceModeChrome`, with three differences:
  *   the backgrounds, the activity menu's page of one activity for a page of one command or none and the
@@ -546,7 +546,7 @@ export function activityScreenChrome(c: Container): ActivityScreenChrome {
   const startupPicture = startupPictureIn(look, pictures);
   if (menu.corner === undefined) throw new ComposeError('the activity menu queues no corner program');
   const corner = menu.corner;
-  const word = bottomWord(c, WORKING_SCREEN_WORD);
+  const word = bottomWord(c, workingScreenWord());
   const starts = arch14Starts(c);
   const press = (scan: number): number => (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | scan;
   const keypad = Array.from({ length: KEYPAD_LAST_SCAN - KEYPAD_FIRST_SCAN + 1 }, (_, k) => press(KEYPAD_FIRST_SCAN + k));
@@ -561,7 +561,7 @@ export function activityScreenChrome(c: Container): ActivityScreenChrome {
       single: held(look.activitiesSingle, 'working screen one command'),
       crossed: held(look.workingSeveral, 'working screen'),
       topBar: device.topBar, bottomBar: device.bottomBar, corner,
-      word: WORKING_SCREEN_WORD, backFont: word.font, backCodes: word.codes, backX: word.x,
+      word: workingScreenWord(), backFont: word.font, backCodes: word.codes, backX: word.x,
       backHome: inlineHomes(c).get(word.codes.join(',')),
     },
     workingKeyMap: compilerTagOrder([DEVICES_KEY_TAG, DEVICE_MODE_PROGRAM_TAG]).map((tag) => (tag === DEVICES_KEY_TAG
@@ -587,7 +587,7 @@ function ourActivityScreenChrome(c: Container): ActivityScreenChrome {
   const look = stateLookOf(c, ourStateColours(c).activity ?? FOUR_SLOT_CHOICES.stateColours.activity);
   if (look === undefined) throw new ComposeError('the configuration holds no activity look to draw a working screen in');
   const startup = ourStartupLook(c);
-  const word = bottomWord(c, WORKING_SCREEN_WORD);
+  const word = bottomWord(c, workingScreenWord());
   const starts = arch14Starts(c);
   const press = (scan: number): number => (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | scan;
   const keypad = Array.from({ length: KEYPAD_LAST_SCAN - KEYPAD_FIRST_SCAN + 1 }, (_, k) => press(KEYPAD_FIRST_SCAN + k));
@@ -601,7 +601,7 @@ function ourActivityScreenChrome(c: Container): ActivityScreenChrome {
       look: OUR_LOOK,
       single: look.background, crossed: look.background,
       topBar: device.topBar, bottomBar: device.bottomBar, corner: look.corner,
-      word: WORKING_SCREEN_WORD, backFont: word.font, backCodes: word.codes, backX: word.x,
+      word: workingScreenWord(), backFont: word.font, backCodes: word.codes, backX: word.x,
       backHome: inlineHomes(c).get(word.codes.join(',')),
     },
     workingKeyMap: compilerTagOrder([DEVICES_KEY_TAG, DEVICE_MODE_PROGRAM_TAG]).map((tag) => (tag === DEVICES_KEY_TAG
@@ -965,7 +965,7 @@ export function fixedLineScreenParts(c: Container, picture: number, font: number
     { op: 'image', address: picture },
     { op: 'font', font },
     ...lines.map((line, k) => centred(line, startupTitleYs(c)[k === 0 ? 0 : 1], 'title')),
-    ...STARTUP_FIXED_LINES.map((line, k) => centred(line, STARTUP_FIXED_LINE_Y[k] as number, 'fixed')),
+    ...startupFixedLines().map((line, k) => centred(line, STARTUP_FIXED_LINE_Y[k] as number, 'fixed')),
     { op: 'end' },
   ];
 }

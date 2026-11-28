@@ -42,7 +42,7 @@ import {
 import { HELP_HIT_PARTS, hitPageAreasOf } from '../../../src/families/harmony-one/hitpages.ts';
 import { buildTemplateScreens, centred, font, wrapLines } from '../../../src/families/harmony-one/screentemplate.ts';
 import {
-  ATTEMPT_LINE, HELP_FIXED_ROWS, HELP_TITLE, NO, QUESTION_WIDTH, YES, buildOneHelpScreens, checkOneHelpScreens, describeOneHelpScreens,
+  ATTEMPT_LINE, helpFixedRows, HELP_TITLE, NO, QUESTION_WIDTH, YES, buildOneHelpScreens, checkOneHelpScreens, describeOneHelpScreens,
   helpNumbering, helpScreens, numberedHelpScreens, oneHelpScreenModes, withOneHelpChain, withOneHelpScreens,
 } from '../../../src/families/harmony-one/helpscreens.ts';
 import { speller, textGlyphs } from '../../../src/shared/spelling.ts';
@@ -58,7 +58,7 @@ test('on the test setup\'s donor lettered in ours the attempt line, 177 pixels, 
   const d = describeOneHelpScreens(lettered, takeApart(lettered));
   const spell = speller(lettered);
   assert.equal(spell(d.spec.fonts.body, ATTEMPT_LINE).width, 177);
-  const lines = HELP_FIXED_ROWS.map((row) => wrapLines(row, QUESTION_WIDTH, (line) => spell(d.spec.fonts.body, line).width));
+  const lines = helpFixedRows().map((row) => wrapLines(row, QUESTION_WIDTH, (line) => spell(d.spec.fonts.body, line).width));
   assert.deepEqual(lines, OURS);
   // Built in place: one line more, the attempt line's second, drawn inline, three bytes (the paragraph keeps its
   // three lines); and the result reads as a chain and rebuilds from its own description, its lines found by their words.
@@ -120,7 +120,7 @@ const EUROPEAN: Readonly<Record<string, { devices: number; screens: number; list
 };
 const DUTCH = 'one_friend_asfound_config';
 
-/** The lines `HELP_FIXED_ROWS` are drawn in on every English compile, which the wrap at 171 has to give back. */
+/** The lines `helpFixedRows` gives are drawn in on every English compile, which the wrap at 171 has to give back. */
 const LOGITECH = [
   [ATTEMPT_LINE], ['Keep the remote pointed to', 'your system.'], ['Did that fix the problem?'],
   ['If not, the remote will ask you', 'questions to help correct the', 'problem.'], ['Nothing to do'],
@@ -142,7 +142,7 @@ test('the power off help\'s own words wrapped at the questions\' 171 pixels in L
     const body = describeOneHelpScreens(c, takeApart(c)).spec.fonts.body;
     const spell = speller(c);
     const width = (line: string): number => spell(body, line).width;
-    const lines = HELP_FIXED_ROWS.map((row) => wrapLines(row, QUESTION_WIDTH, width));
+    const lines = helpFixedRows().map((row) => wrapLines(row, QUESTION_WIDTH, width));
     assert.deepEqual(lines, LOGITECH, name);
     widest = Math.max(widest, ...lines.flat().map(width));
     // The rebuild through the wrapped blocks is held to the compile byte for byte.

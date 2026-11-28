@@ -16,7 +16,7 @@
  * cancels it on leaving, and binds the header handler's three base slot 11 programs; it has one page, whose list
  * is empty; its chrome is section 411's, titled "System Message: N" with N the code; and its page draws, in the
  * body font, one to four lines centred on the screen. What differs between the thirty is the code in the title
- * and the lines, `STATUS_LINES`, which are Logitech's words for each code: the same words the status container
+ * and the lines, `statusLines`, which are Logitech's words for each code: the same words the status container
  * at external `0x002000` draws (section 244) for 29 of the 30, code 28 being "USB CONNECTED" in capitals there,
  * which is a reading aid and nothing this module reads.
  *
@@ -64,7 +64,7 @@ export const DISPLAY_TEST_CODE = 9;
  * compile's two lines for the same code suggest was meant as a line break and was drawn as the character; it is
  * reproduced as drawn.
  */
-export const STATUS_LINES: readonly (readonly string[])[] = ONE_WORDS.statusLines;
+export const statusLines = (): readonly (readonly string[])[] => ONE_WORDS.statusLines;
 
 /**
  * The status codes a configuration holds a screen for, 0 to 29, every key of the event map on all nineteen compiles:
@@ -79,10 +79,10 @@ const LINE_PITCH = 12;
 /**
  * A status screen as a template, for the code given, in the font roles the caller names: the shape every one of
  * the thirty has, code 9's included, which `fixedscreens.ts` builds through this so that the shape is stated once.
- * Its lines are `STATUS_LINES`' for the code, centred on the screen in a block centred on y 168.
+ * Its lines are `statusLines`' for the code, centred on the screen in a block centred on y 168.
  */
 export function statusScreen<F extends string>(code: number, fonts: { title: F; body: F }): TemplateScreen<F> {
-  const rows = STATUS_LINES[code];
+  const rows = statusLines()[code];
   if (rows === undefined) throw new ScreenRecordError(`there is no status code ${code}`);
   // n lines twelve apart centred on 168: the first at 168 - 6 (n - 1), which is 174 - 6n.
   const top = BLOCK_CENTRE - (LINE_PITCH / 2) * (rows.length - 1);

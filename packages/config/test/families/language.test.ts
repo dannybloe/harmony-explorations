@@ -1,0 +1,218 @@
+/**
+ * **The document's language handed down to the builders, and a word a language's file lacks drawn in English and
+ * reported**, R94 and decision 49, `src/shared/language.ts`.
+ *
+ * **The claims, and why each is believed.**
+ *
+ * 1. **A family's words answer in the language spoken at the moment they are asked**: English outside every build, a
+ *    language's own word inside `speaking`, and the English word where its file lacks one, which a build collecting
+ *    them is told once, and a build inside another hands on. A table made once per language answers one object within
+ *    a language, so steps told apart by identity stay one, and its words are told again each time it is asked.
+ * 2. **No module of the two screen families reads a word when it loads**, since that word would be English whatever
+ *    a document states. Found with the compiler's parser, `wordsReadAtLoad`, whose control is a source that reads one
+ *    at load and one inside a function.
+ * 3. **A document in a language its family lists builds in that language**: on the Harmony One and on the Harmony 650,
+ *    a test language entered for the test with two words is listed by the model's capabilities, taken by the check and
+ *    built; the configuration draws those two words where the English build draws the English ones, and draws the
+ *    English ones no more; every other word is drawn in English, and the build names each such word it asked, the two
+ *    given among none of them. The same document in a language no file holds is refused by the check and not built,
+ *    R94, the control that the test language's file is what lets it through.
+ * 4. **A document in English builds byte for byte as before**: the references' fingerprints,
+ *    `test/recipe/references.test.ts`, and here the same document stating English and stating none.
+ *
+ * The test words are this test's own, in ASCII, and no translation of anybody's. Scope: the Harmony One and the Harmony
+ * 600, 650 and 700, the two families that draw their own words; the 650's empty configuration stands for its family.
+ * No remote.
+ */
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import { buildFromRecipe, capabilitiesOf, NotBuiltError, recipe } from '../../src/node.ts';
+import { parse, type Container } from '../../src/container/gspm.ts';
+import { modeRecords } from '../../src/container/sections.ts';
+import { screenProgram } from '../../src/screens/screen.ts';
+import { characterMap, decode } from '../../src/screens/text.ts';
+import { textGlyphs } from '../../src/shared/spelling.ts';
+import { collectingUntranslated, languageSpoken, perLanguage, speaking, spokenWords } from '../../src/shared/language.ts';
+import { ONE_ENGLISH } from '../../src/families/harmony-one/english.ts';
+import { ONE_LANGUAGES, type OneWords } from '../../src/families/harmony-one/words.ts';
+import { FOUR_SLOT_ENGLISH } from '../../src/families/harmony-600-650-700/english.ts';
+import { FOUR_SLOT_LANGUAGES, type FourSlotWords } from '../../src/families/harmony-600-650-700/words.ts';
+import { wordsReadAtLoad, wordsReadAtLoadIn } from './wordsatload.ts';
+
+type Json = any;
+const REFERENCES = new URL('../references/', import.meta.url);
+const reference = (name: string): Json => JSON.parse(readFileSync(new URL(`${name}.json`, REFERENCES), 'utf8'));
+const SOURCES = { builtAt: '2026-11-15T09:00:00' };
+
+/** The test's own language, a code no language has. */
+const TEST = 'zz';
+
+test('a family\'s words answer in the language spoken when asked, a word the file lacks in English and told once to the build collecting', () => {
+
+  const english = { title: 'Devices', back: 'Back', lines: ['one', 'two'] as const };
+  const languages: Record<string, Partial<typeof english>> = { en: english, [TEST]: { title: 'Zevices' } };
+  const words = spokenWords('a test family', english, languages);
+
+  // Outside every build, English, and nothing told.
+  assert.equal(languageSpoken(), 'en');
+  const outside = collectingUntranslated(() => [words.title, words.back]);
+  assert.deepEqual([outside.result, outside.untranslated], [['Devices', 'Back'], []]);
+
+  // Speaking the test language: its own word, the English where it has none, each lacking word told once.
+  const inside = collectingUntranslated(() => speaking(TEST, () => [words.title, words.back, words.back, words.lines[1]]));
+  assert.deepEqual(inside.result, ['Zevices', 'Back', 'Back', 'two']);
+  assert.deepEqual(inside.untranslated, [
+    { family: 'a test family', language: TEST, word: 'back' },
+    { family: 'a test family', language: TEST, word: 'lines' },
+  ]);
+
+  // A build inside a build hands its words on; and the language spoken ends with the work.
+  const outer = collectingUntranslated(() => speaking(TEST, () => collectingUntranslated(() => words.back).untranslated.length));
+  assert.deepEqual([outer.result, outer.untranslated.length, languageSpoken()], [1, 1, 'en']);
+
+  // A table made once per language: one object within a language, another in another, its words told every time.
+  let made = 0;
+  const table = perLanguage(() => {
+    made += 1;
+    return { back: words.back };
+  });
+  const first = collectingUntranslated(() => speaking(TEST, () => table()));
+  const again = collectingUntranslated(() => speaking(TEST, () => table()));
+  assert.equal(first.result, again.result);
+  assert.deepEqual([first.untranslated.length, again.untranslated.length, made], [1, 1, 1]);
+  assert.notEqual(table(), first.result);
+  assert.equal(made, 2);
+
+});
+
+test('no module of the two screen families reads a word when it loads, and the control finds one that does', () => {
+
+  const family = (folder: string) => fileURLToPath(new URL(`../../src/families/${folder}/`, import.meta.url));
+
+  assert.deepEqual(wordsReadAtLoadIn(family('harmony-one'), 'ONE_WORDS', ['words.ts', 'english.ts']), {});
+  assert.deepEqual(wordsReadAtLoadIn(family('harmony-600-650-700'), 'FOUR_SLOT_WORDS', ['words.ts', 'english.ts']), {});
+
+  const source = [
+    'const TITLE = ONE_WORDS.activityMenuTitle;',
+    'const LINES = [[ONE_WORDS.startupLines[0], 179]];',
+    'const title = (): string => ONE_WORDS.optionsKey;',
+    'function draw() { return ONE_WORDS.back; }',
+    'const table = perLanguage(() => [ONE_WORDS.ok]);',
+  ].join('\n');
+  assert.deepEqual(wordsReadAtLoad(source, 'ONE_WORDS'), ['1: activityMenuTitle', '2: startupLines']);
+
+});
+
+/**
+ * Every text a configuration's screens draw, decoded: every program a page's program reaches through its calls,
+ * jumps and switches, each text drawn in it.
+ */
+function textsDrawn(c: Container): Set<string> {
+
+  const map = characterMap(c);
+  assert.ok(map !== undefined);
+  const texts = new Set<string>();
+  const seen = new Set<number>();
+
+  const visit = (address: number): void => {
+    if (seen.has(address)) return;
+    seen.add(address);
+    for (const one of screenProgram(c, address) ?? []) {
+      const glyphs = textGlyphs(c, one);
+      if (glyphs !== undefined) texts.add(decode(glyphs, map));
+      one.targets.forEach(visit);
+    }
+  };
+  for (const record of modeRecords(c) ?? []) for (const page of record.pages) visit(page.program);
+
+  return texts;
+
+}
+
+/** A language's file entered for the length of `work`, and taken out after it. */
+function withLanguage<W>(languages: Readonly<Record<string, Partial<W>>>, words: Partial<W>, work: () => void): void {
+  const table = languages as Record<string, Partial<W>>;
+  table[TEST] = words;
+  try {
+    work();
+  } finally {
+    delete table[TEST];
+  }
+}
+
+/** What a model's document in the test language gives: its capabilities' list, the check's errors, and the build. */
+function inTestLanguage(name: string) {
+
+  const json = reference(name);
+  json.language = TEST;
+  const document = recipe.open(json);
+  const listed = capabilitiesOf(document.model.skin!)!.properties.languages;
+  const errors = recipe.check(document).filter((one) => one.severity === 'error').map((one) => one.message);
+
+  return { document, listed, errors };
+
+}
+
+for (const [name, model, languages, english, given] of [
+  // Two words each whose English is drawn once, by that word alone.
+  ['one-empty', 'Harmony One', ONE_LANGUAGES, ONE_ENGLISH, { activityMenuTitle: 'Zz Menu', timeOfDayTitle: 'Zz Hours' }],
+  ['h650-empty', 'Harmony 650', FOUR_SLOT_LANGUAGES, FOUR_SLOT_ENGLISH, { offTitle: 'Zz Off', terminateEntry: 'Zz End' }],
+] as const) {
+  test(`a ${model} document in a language its family lists builds in it: the language's words where it has them, the English ones where it lacks them, each lacking one named`, () => {
+
+    // The control: no file, so not listed, the check refuses it and the build does not build it.
+    const without = inTestLanguage(name);
+    assert.deepEqual(without.listed, ['en']);
+    assert.equal(without.errors.filter((message) => message.includes(TEST)).length, 1, JSON.stringify(without.errors));
+    assert.throws(() => buildFromRecipe(without.document, SOURCES), (error: unknown) => error instanceof NotBuiltError && error.requirement === 94);
+
+    const englishBuilt = buildFromRecipe(recipe.open(reference(name)), SOURCES);
+    assert.equal(englishBuilt.kind, 'configuration');
+    assert.deepEqual(englishBuilt.untranslated, []);
+    const englishTexts = textsDrawn(parse((englishBuilt as { bytes: Uint8Array }).bytes));
+
+    withLanguage<OneWords | FourSlotWords>(languages, given, () => {
+      const { document, listed, errors } = inTestLanguage(name);
+      assert.deepEqual(listed, ['en', TEST]);
+      assert.deepEqual(errors, []);
+
+      const built = buildFromRecipe(document, SOURCES);
+      assert.equal(built.kind, 'configuration');
+      const texts = textsDrawn(parse((built as { bytes: Uint8Array }).bytes));
+      // The two given are drawn and their English no more; the English build draws neither of the two.
+      for (const [key, word] of Object.entries(given)) {
+        const was = (english as unknown as Record<string, unknown>)[key] as string;
+        assert.ok(englishTexts.has(was), `${model} draws ${was} in English`);
+        assert.ok(!englishTexts.has(word), `${model} draws no ${word} in English`);
+        assert.ok(texts.has(word), `${model} draws ${word}`);
+        assert.ok(!texts.has(was), `${model} draws no ${was}`);
+      }
+      // Every word the build asked that the file lacks is named, once, and none of the two given.
+      const named = built.untranslated.map((one) => one.word);
+      assert.ok(named.length > 10, String(named.length));
+      assert.equal(new Set(named).size, named.length);
+      assert.ok(built.untranslated.every((one) => one.language === TEST && Object.hasOwn(english, one.word)));
+      assert.deepEqual(named.filter((word) => Object.hasOwn(given, word)), []);
+    });
+
+    // Taken out again, the language is not listed: the file is what listed it.
+    assert.deepEqual(inTestLanguage(name).listed, ['en']);
+
+  });
+}
+
+test('a document stating English builds byte for byte what the one stating no language builds, our record left out', () => {
+  // The record names the document by a checksum of it, which stating a language changes; nothing else may.
+  const sources = { ...SOURCES, record: false } as const;
+  for (const name of ['one-empty', 'h650-empty']) {
+    const json = reference(name);
+    delete json.language;
+    const none = buildFromRecipe(recipe.open(json), sources) as { bytes: Uint8Array };
+    json.language = 'en';
+    const stated = buildFromRecipe(recipe.open(json), sources) as { bytes: Uint8Array };
+    assert.deepEqual(Buffer.from(stated.bytes), Buffer.from(none.bytes), name);
+  }
+});

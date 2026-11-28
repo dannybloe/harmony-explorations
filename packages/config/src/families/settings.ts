@@ -30,13 +30,15 @@ import { ComposeError } from '../support/refusal.ts';
 import { ResourceError } from '../support/resources.ts';
 
 /**
- * The kind of value a setting takes: yes or no, the two choices, or a whole number from `min` to `max`, both ends
- * taken. A document may state a yes or no row as true or false and a number row as a number; how the family's build
- * reads other forms of the same value, text among them, is the family's `refusedValue`.
+ * The kind of value a setting takes: yes or no, the two choices, a whole number from `min` to `max`, both ends
+ * taken, any number in that range, or a colour. A document may state a yes or no row as true or false and a number
+ * row as a number; how the family's build reads other forms of the same value, text among them, is the family's
+ * `refusedValue`.
  */
 export type SettingKind =
   | { readonly kind: 'yes or no'; readonly choices: readonly [true, false] }
   | { readonly kind: 'whole number'; readonly min: number; readonly max: number }
+  | { readonly kind: 'number'; readonly min: number; readonly max: number }
   | { readonly kind: 'colour' };
 
 /** One setting a family's build writes: its name, the kind of value it takes, and what the build writes unstated. */
@@ -63,10 +65,18 @@ export interface FamilySettings {
    */
   readonly colours?: readonly string[];
   /**
-   * Why the build refuses `value` for the row `name`, in the build's own words, or undefined where it takes it.
-   * Asked only of a name in `rows` or in `colours`.
+   * **The settings that bound what another takes and are written nowhere**, each with the value taken where the
+   * document states none: a Harmony Touch's least contrast its background colour must give white text, which the
+   * colour is judged by and no document of the remote's holds. Absent where the family has none.
    */
-  refusedValue(name: string, value: RecipeSetting): string | undefined;
+  readonly limits?: readonly FamilySetting[];
+  /**
+   * Why the build refuses `value` for the row `name`, in the build's own words, or undefined where it takes it.
+   * Asked only of a name in `rows`, `colours` or `limits`. `stated` is every setting the document states, `value`
+   * among them, for a value judged by another: a colour by a limit the document states, and a limit by the colour
+   * it would no longer take.
+   */
+  refusedValue(name: string, value: RecipeSetting, stated?: Readonly<Record<string, RecipeSetting>>): string | undefined;
   /**
    * The requirement a value of the row `name` waits on where the build writes the row but not yet that value, such as
    * a Remote Assistant switched on where every build leaves the Assistant out; undefined where the build writes the
@@ -107,7 +117,8 @@ export function yesOrNoRefusal(name: string, value: RecipeSetting): string | und
  * the row and takes the value; `invalid` for a value the build refuses, in the build's own words, `refusedValue`; not
  * built, with the requirement and what waits, for a row the remote has and the build does not write yet, or for a value
  * of a row the build writes that it does not write yet, `unbuiltValue`; and not on this model for any other name,
- * naming the ones a document states.
+ * naming the ones a document states. `stated` is every setting the document states with this one, which a colour and
+ * a limit are judged with; the setting alone where not given.
  */
 export type SettingVerdict =
   | { readonly reason: 'invalid' | 'not-on-this-model'; readonly message: string }
@@ -118,10 +129,11 @@ export function settingVerdict(
   model: string,
   name: string,
   value: RecipeSetting,
+  stated: Readonly<Record<string, RecipeSetting>> = { [name]: value },
 ): SettingVerdict | undefined {
 
   if (family.rows.some((one) => one.name === name)) {
-    const why = family.refusedValue(name, value);
+    const why = family.refusedValue(name, value, stated);
     if (why !== undefined) {
       return {
         reason: 'invalid',
@@ -139,9 +151,10 @@ export function settingVerdict(
     };
   }
 
-  // A colour the build draws from: judged by the family's own words, and taken where it has none.
-  if (family.colours?.includes(name) === true) {
-    const why = family.refusedValue(name, value);
+  // A colour the build draws from, or a limit another setting is judged by: judged by the family's own words, with
+  // the rest of what the document states, and taken where it has none.
+  if (family.colours?.includes(name) === true || family.limits?.some((one) => one.name === name) === true) {
+    const why = family.refusedValue(name, value, stated);
 
     return why === undefined ? undefined : { reason: 'invalid', message: why };
   }
@@ -154,7 +167,11 @@ export function settingVerdict(
     };
   }
 
-  const names = [...family.rows.map((one) => one.name), ...(family.colours ?? [])].join(', ');
+  const names = [
+    ...family.rows.map((one) => one.name),
+    ...(family.colours ?? []),
+    ...(family.limits ?? []).map((one) => one.name),
+  ].join(', ');
 
   return {
     reason: 'not-on-this-model',
@@ -198,6 +215,7 @@ export function statedSettings(
       model,
       name,
       value,
+      given,
     );
     if (verdict === undefined) continue;
 

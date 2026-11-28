@@ -12,6 +12,7 @@
  * blended when the choices say so, and the one a setup is assembled onto never has, since `assembleSetup` blends once,
  * last, over every text it adds, and refuses a donor that is blended already.
  */
+import { languageSpoken } from '../../shared/language.ts';
 import { withStatedSkin } from '../../assembly/frame.ts';
 import { parse, type Container } from '../../container/gspm.ts';
 import { activityEntryLabel, recipeToBuild, screenAndSubscreenEntries, type BuildRefusal, type Recipe } from '../../recipe/recipe.ts';
@@ -397,7 +398,8 @@ function judgedOn(
   const given = (recipe.choices ?? {}) as FourSlotChoicesGiven;
   // With the letters beyond ASCII of the texts the screens draw, as the build's donor spells them, `fourSlotFromRecipe`.
   const letters = drawnLetters(recipe, fourSlotDrawing(catalogue));
-  const key = `${skin} ${JSON.stringify(given)} ${letters.join('')}`;
+  // And in the language spoken, since the configuration draws the remote's own words in it, `shared/language.ts`.
+  const key = `${skin} ${JSON.stringify(given)} ${letters.join('')} ${languageSpoken()}`;
   let judged = JUDGED_ON.get(key);
   if (judged === undefined) {
     const c = parse(buildEmptyFourSlotConfiguration({

@@ -197,7 +197,7 @@ test('without key choices the Harmony 650 test setup builds to the fingerprint i
   // Built here without our record; the reference's fingerprint is of the build with it, which is this one and the record.
   const json = recipeJson('h650-test');
   const bytes = withOurRecord(base.blob, encodeOurRecord(recordContentOf(readRecipe(json), json)));
-  assert.equal(builtDigest({ kind: 'configuration', model: 'Harmony 650', skin: 72, bytes, leftOut: [], cutNames: [] }), REFERENCE.sha256);
+  assert.equal(builtDigest({ kind: 'configuration', model: 'Harmony 650', skin: 72, bytes, leftOut: [], cutNames: [], untranslated: [] }), REFERENCE.sha256);
 });
 
 test('the Harmony 600, 650 and 700 offer 41 keys by word, one for each scan of their hard key table and each scan once, and a word not among them has no scan', () => {

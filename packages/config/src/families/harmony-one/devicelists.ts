@@ -122,8 +122,8 @@ export const DEVICE_LIST_ROWS = 3;
  * language's.
  */
 const TITLE = 'Devices';
-const IDLE_WORD = ONE_WORDS.activitiesKey;
-const RUNNING_WORDS = ONE_WORDS.currentActivityKey;
+const idleWord = (): string => ONE_WORDS.activitiesKey;
+const runningWords = (): readonly [string, string] => ONE_WORDS.currentActivityKey;
 /** The rows the left key's words sit on: one line at 202, two lines at 196 and 207. */
 const KEY_WORD_Y = 202;
 const RUNNING_WORD_Y = [196, 207] as const;
@@ -267,12 +267,12 @@ export function deviceListScreen(shape: DeviceListShape): TemplateScreen<DeviceL
         ? [{
           op: 'switch', role: 'running',
           arms: [
-            { match: 0, parts: [font('left'), leftHalf(IDLE_WORD, KEY_WORD_Y)] },
-            { match: 1, parts: [font('left'), ...RUNNING_WORDS.map((word, j) => leftHalf(word, RUNNING_WORD_Y[j] as number))] },
+            { match: 0, parts: [font('left'), leftHalf(idleWord(), KEY_WORD_Y)] },
+            { match: 1, parts: [font('left'), ...runningWords().map((word, j) => leftHalf(word, RUNNING_WORD_Y[j] as number))] },
           ],
           then: counter,
         }]
-        : [font('left'), leftHalf(IDLE_WORD, KEY_WORD_Y), ...counter];
+        : [font('left'), leftHalf(idleWord(), KEY_WORD_Y), ...counter];
       return { list, parts: [{ op: 'chrome' }, ...rowParts, ...below] };
     }),
   };

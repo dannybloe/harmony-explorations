@@ -641,24 +641,24 @@ export interface FourSlotMenu {
 }
 
 /** A menu's title, on every page of every menu of its kind on the thirteen compiles. */
-const MENU_TITLE: Readonly<Record<FourSlotMenuKind, string>> = {
+const menuTitle = (kind: FourSlotMenuKind): string => ({
   'idle device list': FOUR_SLOT_WORDS.deviceListTitle,
   'activity device list': FOUR_SLOT_WORDS.deviceListTitle,
   'two row device list': FOUR_SLOT_WORDS.deviceListTitle,
   'activity menu': FOUR_SLOT_WORDS.activityMenuTitle,
-};
+})[kind];
 
 /**
  * A menu's bottom word, the label of the key under the display's centre: on the idle list it goes to the
  * activities, on an activity's own list and on the two row list back to the activity, and on the activity
  * menu to the device list. Every page of every menu of its kind on the thirteen compiles.
  */
-const MENU_BOTTOM_WORD: Readonly<Record<FourSlotMenuKind, string>> = {
+const menuBottomWord = (kind: FourSlotMenuKind): string => ({
   'idle device list': FOUR_SLOT_WORDS.idleDeviceListBottom,
   'activity device list': FOUR_SLOT_WORDS.activityDeviceListBottom,
   'two row device list': FOUR_SLOT_WORDS.activityDeviceListBottom,
   'activity menu': FOUR_SLOT_WORDS.activityMenuBottom,
-};
+})[kind];
 
 /** Whether a menu kind lays a place out as a row of two buttons rather than as one corner. */
 function menuOnRows(kind: FourSlotMenuKind): boolean {
@@ -755,7 +755,7 @@ export interface FourSlotMenuChrome {
  * * **the queued program**: a corner device list queues the device mode pages' corner program; a two row
  *   device list queues nothing; the activity menu queues the corner program that draws its look's
  *   `activitiesPatch`, which is the second on the colour looks and the first on the monochrome one;
- * * **the title and the bottom word** by the kind, `MENU_TITLE` and `MENU_BOTTOM_WORD`, the word in the
+ * * **the title and the bottom word** by the kind, `menuTitle` and `menuBottomWord`, the word in the
  *   bottom word font and centred, `bottomWord`;
  * * **the counter** at `TWO_ROW_COUNTER_X` on a two row device list and at `FOUR_SLOT_COUNTER_X` on every
  *   other menu, the activity menu included although its layout is two row, section 316.
@@ -836,9 +836,9 @@ function ourMenuChrome(c: Container, kind: FourSlotMenuKind, device: DeviceModeC
 export function fourSlotMenuWords(
   c: Container, kind: FourSlotMenuKind,
 ): Pick<FourSlotMenuChrome, 'title' | 'counterX' | 'bottom'> {
-  const word = MENU_BOTTOM_WORD[kind];
+  const word = menuBottomWord(kind);
   return {
-    title: MENU_TITLE[kind],
+    title: menuTitle(kind),
     counterX: kind === 'two row device list' ? TWO_ROW_COUNTER_X : fourSlotCounterX(c),
     bottom: { word, ...bottomWord(c, word) },
   };

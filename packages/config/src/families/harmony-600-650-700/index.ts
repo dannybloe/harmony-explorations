@@ -6,6 +6,10 @@
  * nothing the registry hands out runs it; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
+import type { CatalogueSource } from '../../catalogue/catalogue.ts';
+import type { Recipe } from '../../recipe/recipe.ts';
+import { inTheDocumentsLanguage } from '../../shared/language.ts';
+import { fourSlotLanguages } from './words.ts';
 import {
   activityKeyRefusals,
   activityStepRefusals,
@@ -123,11 +127,12 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   composeActivityScreen: composeFourSlotActivityScreen,
   activityDeviceList: (c, activity) => composeActivityDeviceList(c, activity).bytes,
   // The configuration a recipe describes, from nothing, plan 014.
-  fromRecipe: fourSlotFromRecipe,
+  // In the document's language, which the family's words answer in, `shared/language.ts`.
+  fromRecipe: inTheDocumentsLanguage(fourSlotFromRecipe),
   // Where our record is written, decision 48.
   recordReadOn: FOUR_SLOT_RECORD_READ_ON,
-  nameRefusal: fourSlotNameRefusal,
-  buildRefusals: (recipe, skin, catalogue) => [
+  nameRefusal: inTheDocumentsLanguage(fourSlotNameRefusal),
+  buildRefusals: inTheDocumentsLanguage((recipe: Recipe, skin: number, catalogue: CatalogueSource | undefined) => [
     // The texts the screens draw counted by the catalogue the build composes from and this family's hard keys.
     ...screenFamilyRefusals(recipe, fourSlotDrawing(catalogue)),
     // Two letters of the texts the screens draw that every font draws alike, as `fourSlotFromRecipe` refuses them.
@@ -152,10 +157,12 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
     ...activityKeyRefusals(recipe, FOUR_SLOT_ACTIVITY_KEY_EDITOR),
     // A subscreen's own colour white text does not read on, as `fourSlotFromRecipe` refuses it.
     ...subscreenColourRefusals(recipe),
-  ],
+  ]),
   // The document's choices judged by the reader the build reads them by, over the defaults of a build from a document,
   // so the check lists what the build refuses.
   choicesRefusal: (recipe) => fourSlotChoicesRefusal(recipe, OUR_FOUR_SLOT_CHOICES),
   // The remote's own settings a document states, R47: MyHarmony's three, the glow time, the tilt sensor and the Assistant.
   settings: FOUR_SLOT_SETTINGS,
+  // The languages it has the remote's own words in, R94.
+  languages: fourSlotLanguages,
 };

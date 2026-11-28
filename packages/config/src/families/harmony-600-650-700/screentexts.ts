@@ -81,7 +81,7 @@ import {
 import { modeRoles } from '../../screens/screencategories.ts';
 import { type CharacterMap, characterMap, glyphsReferencedBy } from '../../screens/text.ts';
 import { valueMaps } from '../../container/valuemap.ts';
-import { FIRMWARE_SCREEN_TEMPLATES } from './firmwarescreens.ts';
+import { firmwareTemplatesByName } from './firmwarescreens.ts';
 import { FIRMWARE_SCREENS, describeWiring } from './wiring.ts';
 import { FOUR_SLOT_ITEMS, FOUR_SLOT_LEFT_X, FOUR_SLOT_RIGHT_END, FOUR_SLOT_LABEL_Y, TWO_ROW_LABEL_Y, FOUR_SLOT_SCREEN_WIDTH, fourSlotCellAt } from './geometry.ts';
 
@@ -430,7 +430,7 @@ function rolesOf(
   const yOf = (one: DrawnText): number => placeOf(one, 1);
   if (kind === 'left out') return drawn.map(() => ({ role: 'left out', x: 0, y: 0 }));
   if (kind === 'firmware') {
-    const template = firmware === undefined ? undefined : FIRMWARE_SCREEN_TEMPLATES[firmware];
+    const template = firmware === undefined ? undefined : firmwareTemplatesByName()[firmware];
     if (template === undefined) throw new ScreenTextError(`${where} is no firmware screen with a template`);
     const want = template.lines.length + (template.exit ? 1 : 0);
     if (drawn.length !== want) throw new ScreenTextError(`${where}, ${firmware}, draws ${drawn.length} texts where its template has ${want}`);
@@ -540,7 +540,7 @@ export function buildScreenTexts(
         break;
       }
       case 'template': {
-        const line = FIRMWARE_SCREEN_TEMPLATES[role.screen]?.lines[role.line];
+        const line = firmwareTemplatesByName()[role.screen]?.lines[role.line];
         if (line === undefined) throw new ScreenTextError(`${role.screen} has no line ${role.line + 1}`);
         draw(line.x ?? centred(width), line.y);
         break;

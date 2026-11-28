@@ -122,10 +122,10 @@ export const ATTEMPT_LINE = 'Attemping to fix the problem...';
  * rebuild byte for byte, and in letters of other widths the paragraph flows again rather than leaving a word alone
  * on a line, as wrapping each of Logitech's lines on its own would in ours.
  */
-const ATTEMPT_TEXT = ONE_WORDS.helpAttempt;
-const FIXED = ONE_WORDS.helpFixed;
-const IF_NOT_TEXT = ONE_WORDS.helpIfNot;
-const IF_NOT = [FIXED, '', IF_NOT_TEXT];
+const attemptText = (): string => ONE_WORDS.helpAttempt;
+const fixedText = (): string => ONE_WORDS.helpFixed;
+const ifNotText = (): string => ONE_WORDS.helpIfNot;
+const ifNot = (): string[] => [fixedText(), '', ifNotText()];
 
 /** The widest a question's line is drawn, `wrapLines`' measurement. */
 export const QUESTION_WIDTH = 171;
@@ -239,7 +239,7 @@ export const NOTHING_LINE = 'Nothing to do';
  * about a device: what the questions' wrap at 171 pixels breaks, `block`, into Logitech's own lines in Logitech's
  * letters on all eighteen English compiles and into lines of its own in ours.
  */
-export const HELP_FIXED_ROWS: readonly string[] = [ATTEMPT_LINE, ATTEMPT_TEXT, FIXED, IF_NOT_TEXT, NOTHING_LINE];
+export const helpFixedRows = (): readonly string[] => [ATTEMPT_LINE, attemptText(), fixedText(), ifNotText(), NOTHING_LINE];
 
 /**
  * The template's screens for a chain asking about `devices`, in the order a description lists them: the attempt
@@ -258,7 +258,7 @@ export const HELP_FIXED_ROWS: readonly string[] = [ATTEMPT_LINE, ATTEMPT_TEXT, F
 export function helpScreens(devices: readonly HelpDevice[]): HelpScreen[] {
   // The first line a block of its own centred on y 43, so in our letters it breaks into two lines around it.
   const attemptParts: HelpPart[] = [{ op: 'chrome' }, font('body'), block([ATTEMPT_LINE], ATTEMPT_Y),
-    block([ATTEMPT_TEXT], ATTEMPT_CENTRE), picture(...ATTEMPT_PICTURE)];
+    block([attemptText()], ATTEMPT_CENTRE), picture(...ATTEMPT_PICTURE)];
   const attempt = (enter: Step, leave: Step): HelpScreen => ({
     name: ATTEMPT_SCREEN,
     own: [...ARROWS, [TAG_ENTER, enter], [TAG_LEAVE, leave], [TAG_HEADER, HEADER]],
@@ -297,7 +297,7 @@ export function helpScreens(devices: readonly HelpDevice[]): HelpScreen[] {
     attempt(owns(SEVEN, ...devices.flatMap((one, i) => (one.resend ? offLists(i, one.offLists) : [])), to(IF_NOT_SCREEN), ATTEMPT_START),
       owns(SEVEN_LIST, ATTEMPT_CANCEL)),
     question(IF_NOT_SCREEN, questionOwn(owns(ENTER_1, ENTER_2, QUESTION_START, ENTER_1, ENTER_2), owns(SEVEN, SEVEN_LIST, QUESTION_CANCEL, LEAVE_1, LEAVE_2)),
-      tap(SEVEN, SEVEN_LIST, to(names[0]!.first)), LEAVE_HELP, [block(IF_NOT)]),
+      tap(SEVEN, SEVEN_LIST, to(names[0]!.first)), LEAVE_HELP, [block(ifNot())]),
   ];
   return [
     ...opening,
@@ -315,7 +315,7 @@ export function helpScreens(devices: readonly HelpDevice[]): HelpScreen[] {
         question(own.first, questionOwn(first, LEAVE_PLAIN), sendAgain(own.now), next, asked(ONE_WORDS.helpIsOff(name))),
         question(own.now, questionOwn(ENTER_PLAIN, LEAVE_PLAIN), sendAgain(own.again), fixed, asked(ONE_WORDS.helpNowOff(name))),
         question(own.again, questionOwn(ENTER_PLAIN, LEAVE_PLAIN), sendAgain(own.now), fixed, asked(ONE_WORDS.helpIsOff(name))),
-        question(own.fixed, questionOwn(ENTER_PLAIN, LEAVE_PLAIN), next, LEAVE_HELP, [block([FIXED])]),
+        question(own.fixed, questionOwn(ENTER_PLAIN, LEAVE_PLAIN), next, LEAVE_HELP, [block([fixedText()])]),
       ];
     }),
   ];

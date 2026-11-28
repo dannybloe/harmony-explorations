@@ -12,9 +12,11 @@
  *    nothing. The members are found with the compiler's parser, `keysAsked`, whose control is the Harmony 600, 650
  *    and 700's test, `test/families/harmony-600-650-700/words.test.ts`, and here a module that asks one and names one
  *    in a string.
- * 2. **Every language the family lists has the English file's keys**, so a second language is a file of the same
- *    shape; the type holds that already, and this holds the table to it at run time too.
- * 3. **A language the family has no file for is refused by name**, and English is the file the builders draw.
+ * 2. **English holds every key and every other language the family lists only keys of English**: a second language
+ *    is a file of the same shape, whole or in part, and a word it lacks is drawn in English and reported,
+ *    `test/families/language.test.ts`.
+ * 3. **The languages listed are the files held**, English alone today, and outside every build the words the
+ *    builders ask are English.
  * 4. **Every word is in Latin letters**, the only languages decision 49 takes.
  *
  * That moving the words changed no byte is the references' fingerprints, `test/recipe/references.test.ts`, which the
@@ -24,8 +26,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { ONE_ENGLISH } from '../../../src/families/harmony-one/english.ts';
-import { ONE_LANGUAGES, ONE_WORDS, oneWords } from '../../../src/families/harmony-one/words.ts';
-import { ComposeError } from '../../../src/support/refusal.ts';
+import { ONE_LANGUAGES, ONE_WORDS, oneLanguages, type OneWords } from '../../../src/families/harmony-one/words.ts';
 import { inLatinLetters, keysAsked, keysAskedIn, textsOf } from '../languagefile.ts';
 
 const FAMILY = fileURLToPath(new URL('../../../src/families/harmony-one/', import.meta.url));
@@ -50,16 +51,18 @@ test('the control: a word named in a string is not a word asked', () => {
 
 });
 
-test('every language the family lists holds the English file\'s keys, and English is the words the builders draw', () => {
+test('English holds every key, every other language the family lists only keys of English, and the words answer English where no build speaks another', () => {
 
   const keys = Object.keys(ONE_ENGLISH).sort();
+  assert.deepEqual(Object.keys(ONE_LANGUAGES['en']!).sort(), keys);
   for (const [language, words] of Object.entries(ONE_LANGUAGES)) {
-    assert.deepEqual(Object.keys(words).sort(), keys, language);
+    assert.deepEqual(Object.keys(words).filter((key) => !keys.includes(key)), [], language);
   }
 
-  assert.equal(oneWords('en'), ONE_ENGLISH);
-  assert.equal(ONE_WORDS, ONE_ENGLISH);
-  assert.throws(() => oneWords('xx'), ComposeError);
+  // The languages listed for a document to state, English first; and the words, outside every build, English.
+  assert.deepEqual(oneLanguages(), ['en']);
+  assert.deepEqual(keys.filter((key) => ONE_WORDS[key as keyof OneWords] !== ONE_ENGLISH[key as keyof OneWords]), []);
+  assert.notEqual(ONE_WORDS, ONE_ENGLISH);
 
 });
 

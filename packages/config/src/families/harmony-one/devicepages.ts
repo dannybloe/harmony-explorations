@@ -136,11 +136,11 @@ export const DEVICE_MODE_SCANS: readonly number[] = [
 ];
 
 /** The words of the keys below the screen, in the language's words: Logitech's English on every English compile. */
-const IDLE_WORD = ONE_WORDS.activitiesKey;
+const idleWord = (): string => ONE_WORDS.activitiesKey;
 /** The click every touch button's list opens with, `0x75` with `0x0FCA`, `CLICK`'s opcode. */
 const CLICK_OPCODE = 0x75;
-const RUNNING_WORDS = ONE_WORDS.currentActivityKey;
-const RIGHT_WORD = ONE_WORDS.devicesKey;
+const runningWords = (): readonly [string, string] => ONE_WORDS.currentActivityKey;
+const rightWord = (): string => ONE_WORDS.devicesKey;
 /** The rows the key words sit on: one line at 202, two lines at 196 and 207. */
 const KEY_WORD_Y = 202;
 const RUNNING_WORD_Y = [196, 207] as const;
@@ -309,7 +309,7 @@ export function devicePageScreen(device: DevicePageDevice): TemplateScreen<Devic
         ];
       });
       const tail: Part<DevicePageFont>[] = [
-        font('right'), rightHalf(RIGHT_WORD, KEY_WORD_Y),
+        font('right'), rightHalf(rightWord(), KEY_WORD_Y),
         ...(pages > 1 ? [font<DevicePageFont>('count'), text(String(p + 1), { endAt: SLASH_X }, COUNTER_Y), text('/', SLASH_X, COUNTER_Y)] : []),
       ];
       // A subscreen's left key draws the name of the screen it goes back to, whatever runs.
@@ -319,8 +319,8 @@ export function devicePageScreen(device: DevicePageDevice): TemplateScreen<Devic
       const below: Part<DevicePageFont> = {
         op: 'switch', role: 'running',
         arms: [
-          { match: 0, parts: [font('left'), leftHalf(IDLE_WORD, KEY_WORD_Y)] },
-          { match: 1, parts: [font('left'), ...RUNNING_WORDS.map((word, j) => leftHalf(word, RUNNING_WORD_Y[j] as number))] },
+          { match: 0, parts: [font('left'), leftHalf(idleWord(), KEY_WORD_Y)] },
+          { match: 1, parts: [font('left'), ...runningWords().map((word, j) => leftHalf(word, RUNNING_WORD_Y[j] as number))] },
         ],
         then: tail,
       };

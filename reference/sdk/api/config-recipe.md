@@ -944,8 +944,9 @@ table its build writes by, so what an application is shown is what is built.
 that the build does not write yet, is not answered here; [`check`](#recipecheck) lists it, as [`setSetting`](#recipesetsetting) refuses it. A value the
 build does not write yet, a Remote Assistant switched on, is answered as stated, and [`check`](#recipecheck) lists it too.
 
-**Which models answer**: the Harmony Touch its seven; the Harmony One three, `GlowTime`, how long the screen stays lit,
-`startupAssistant` and `welcomeTour`; the Harmony 600, 650 and 700 MyHarmony's three, `GlowTime`, `TiltSensor` and
+**Which models answer**: the Harmony Touch its seven, then its background colour and the least contrast with white
+that colour must give, `BackgroundContrast`, the model's while the document states none; the Harmony One three,
+`GlowTime`, how long the screen stays lit, `startupAssistant` and `welcomeTour`; the Harmony 600, 650 and 700 MyHarmony's three, `GlowTime`, `TiltSensor` and
 `RemoteAssistant`.
 
 Not built yet, [`NotBuiltError`](config.md#notbuilterror): a model whose build reads no setting from a document, the Harmony 300 and 350, whose
@@ -1690,9 +1691,11 @@ shows both, the person's value here and the problem there.
 type SettingKind =
   | { readonly kind: 'yes or no'; readonly choices: readonly [true, false] }
   | { readonly kind: 'whole number'; readonly min: number; readonly max: number }
+  | { readonly kind: 'number'; readonly min: number; readonly max: number }
   | { readonly kind: 'colour' };
 ```
 
-The kind of value a setting takes: yes or no, the two choices, or a whole number from `min` to `max`, both ends
-taken. A document may state a yes or no row as true or false and a number row as a number; how the family's build
-reads other forms of the same value, text among them, is the family's `refusedValue`.
+The kind of value a setting takes: yes or no, the two choices, a whole number from `min` to `max`, both ends
+taken, any number in that range, or a colour. A document may state a yes or no row as true or false and a number
+row as a number; how the family's build reads other forms of the same value, text among them, is the family's
+`refusedValue`.

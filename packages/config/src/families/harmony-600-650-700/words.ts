@@ -5,19 +5,21 @@
  * catalogue's and are not here.
  *
  * **The shape is `FourSlotWords`, and a language is a file of that shape**: `english.ts` is the first and so far the
- * only one, and a second is another file of the same keys, entered in `FOUR_SLOT_LANGUAGES`. The type holds a file to
- * the keys, and the words a screen draws in lines at fixed places are tuples, so a translation has to say the same
- * thing in as many lines as the screen has places for. Words are taken in Latin letters only, and never copied from
- * Logitech's translations of these screens, which are theirs.
+ * only one, and a second is another file of the same keys, entered in `FOUR_SLOT_LANGUAGES`, which lists it for a
+ * document to state. The English file holds every key; another may hold some, and a word it lacks is drawn in English
+ * and reported, `shared/language.ts`. The words a screen draws in lines at fixed places are tuples, so a translation
+ * has to say the same thing in as many lines as the screen has places for. Words are taken in Latin letters only, and
+ * never copied from Logitech's translations of these screens, which are theirs.
  *
- * **The builders take their words from `FOUR_SLOT_WORDS`**, the words a build draws: English, since the build of a
- * document stating another language is refused before anything is built. `fourSlotWords` answers a language with its
- * file. `test/families/harmony-600-650-700/words.test.ts` holds the file to the keys the builders ask, both ways.
+ * **The builders take their words from `FOUR_SLOT_WORDS`**, which answers each word in the language the build speaks
+ * at the moment it is asked, the document's, handed down by the family's entry points, `inTheDocumentsLanguage`; so
+ * a builder asks inside the function that draws, never into a constant when its module loads.
+ * `test/families/harmony-600-650-700/words.test.ts` holds the file to the keys the builders ask, both ways.
  *
  * @privateRemarks
  * R94; decision 49.
  */
-import { ComposeError } from '../../support/refusal.ts';
+import { spokenWords } from '../../shared/language.ts';
 import { FOUR_SLOT_ENGLISH } from './english.ts';
 
 /** The words of one language, by what each is on the remote's screens. */
@@ -48,7 +50,7 @@ export interface FourSlotWords {
   readonly addActivityHere: readonly [string, string, string, string];
   /** The placeholder the menus open while there is no activity, three lines from the left edge. */
   readonly addActivities: readonly [string, string, string];
-  /** The firmware screens' lines, each at its own place, `FIRMWARE_SCREEN_TEMPLATES`. */
+  /** The firmware screens' lines, each at its own place, `firmwareTemplatesByName`. */
   readonly usbConnected: string;
   readonly lowBattery: string;
   readonly pleaseCharge: readonly [string, string];
@@ -78,18 +80,16 @@ export interface FourSlotWords {
   readonly helpExit: string;
 }
 
-/** Every language this family's words are written in, by the code a document states it by. */
-export const FOUR_SLOT_LANGUAGES: Readonly<Record<string, FourSlotWords>> = { en: FOUR_SLOT_ENGLISH };
+/**
+ * Every language this family's words are written in, by the code a document states it by, English first and complete;
+ * the family lists these for a document to state, `fourSlotLanguages`.
+ */
+export const FOUR_SLOT_LANGUAGES: Readonly<Record<string, Partial<FourSlotWords>>> = { en: FOUR_SLOT_ENGLISH };
 
-/** The words of `language`, refused where the family has no file for it. */
-export function fourSlotWords(language: string): FourSlotWords {
-
-  const words = FOUR_SLOT_LANGUAGES[language];
-  if (words === undefined) throw new ComposeError(`the Harmony 600, 650 and 700 have no words in the language ${language}`);
-
-  return words;
-
+/** The codes of the languages this family has words in, English first: the languages a document of it may state. */
+export function fourSlotLanguages(): readonly string[] {
+  return Object.keys(FOUR_SLOT_LANGUAGES);
 }
 
-/** The words the family's builders draw: English, the one language a build takes. */
-export const FOUR_SLOT_WORDS: FourSlotWords = FOUR_SLOT_ENGLISH;
+/** The words the family's builders draw, each in the language spoken when it is asked, `spokenWords`. */
+export const FOUR_SLOT_WORDS: FourSlotWords = spokenWords('the Harmony 600, 650 and 700', FOUR_SLOT_ENGLISH, FOUR_SLOT_LANGUAGES);

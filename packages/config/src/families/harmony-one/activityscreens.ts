@@ -125,7 +125,7 @@ const STARTUP_KEYS: readonly number[] = STARTUP_TAGS.filter((tag) => tag >= 0x80
  */
 export const STARTUP_TITLE_WORD = 'Starting';
 export const STARTUP_TITLE_Y = 124;
-export const STARTUP_LINES: readonly (readonly [string, number])[] = [
+export const startupLines = (): readonly (readonly [string, number])[] => [
   [ONE_WORDS.startupLines[0], 179],
   [ONE_WORDS.startupLines[1], 191],
 ];
@@ -138,7 +138,7 @@ export const ICON_AT: readonly [number, number] = [57, 67];
  * is the language's; Devices stays English whatever the language, since `activityscreen.ts`' `devicesFont` finds the font it
  * is drawn in by the word.
  */
-export const FAVOURITES_WORD = ONE_WORDS.favouritesKey;
+export const favouritesWord = (): string => ONE_WORDS.favouritesKey;
 export const DEVICES_WORD = 'Devices';
 export const KEY_WORD_Y = 202;
 
@@ -270,7 +270,7 @@ function startupScreen(screen: ActivityStartup, at: number): TemplateScreen<Acti
       list: [],
       parts: [
         { op: 'chrome' }, picture(ICON_AT[0], ICON_AT[1]), font(role('start lines', at)),
-        ...STARTUP_LINES.map(([line, y]) => centred(line, y)),
+        ...startupLines().map(([line, y]) => centred(line, y)),
       ],
     }],
   };
@@ -320,7 +320,7 @@ function workingScreen(screen: ActivityWorking, at: number): TemplateScreen<Acti
         list,
         parts: [
           { op: 'chrome' },
-          ...(hasLeftKey(screen) ? [font(role('favourites', at)), leftHalf(screen.back ?? FAVOURITES_WORD, KEY_WORD_Y)] : []),
+          ...(hasLeftKey(screen) ? [font(role('favourites', at)), leftHalf(screen.back ?? favouritesWord(), KEY_WORD_Y)] : []),
           font(role('devices', at)), rightHalf(DEVICES_WORD, KEY_WORD_Y), ...padParts, ...counter,
         ],
       };

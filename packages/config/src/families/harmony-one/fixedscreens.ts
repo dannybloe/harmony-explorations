@@ -121,7 +121,7 @@ const chrome = (title: string | undefined, pages: number): Part<FixedScreenFont>
 /** The word of the left key below the screen, centred on the left half, in the key font. */
 const leftKey = (...words: readonly (readonly [string, number])[]): FixedPart[] =>
   [font('key'), ...words.map(([word, y]) => text(word, { in: [0, HALF] }, y))];
-const BACK = leftKey([ONE_WORDS.back, 202]);
+const backKey = (): FixedPart[] => leftKey([ONE_WORDS.back, 202]);
 
 /** The page number ending at x 18 and the "/" after it, in the count font. */
 const pageNumber = (page: number): FixedPart[] => [font('count'), text(String(page), { endAt: 18 }, 18), text('/', 18, 18)];
@@ -154,7 +154,7 @@ function picker(
       if (i === 0) parts.push(font(itemFont));
       parts.push(text(item.word, { in: [b.x, b.width] }, b.y + b.below));
     });
-    parts.push(...BACK);
+    parts.push(...backKey());
     if (count > 1) parts.push(...pageNumber(p + 1));
     const backScan = on.length < BLOCKS ? FIRST_BLOCK + on.length : LEFT_KEY;
     const list: Entry[] = [...on.map((item, i): Entry => [press(FIRST_BLOCK + i), item.step]), [press(backScan), owns(CLICK, to(back))]];
@@ -262,7 +262,7 @@ function clockOwn(enter: readonly Step[], field: number, single = false): Entry[
     SCAN_38, [TAG_HEADER, HEADER],
   ];
 }
-const MONTHS: readonly string[] = ONE_WORDS.months;
+const months = (): readonly string[] => ONE_WORDS.months;
 
 /**
  * A day picker of `days` days: each day writes the day and goes on to the Hour picker, and Back enters `back`, the
@@ -444,7 +444,7 @@ function fixedScreens(year: number, tour = true): FixedScreen[] {
   // year's button enters, where the Year picker offers one.
   const monthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
   const month = (name: string, february: number): FixedScreen => picker(name, ONE_WORDS.monthTitle, clockOwn([fieldEnter(FIELD.month), ...ENTER_LIGHTS], FIELD.month),
-    MONTHS.map((word, m) => ({ word, step: owns(CLICK, setField(FIELD.month, m), to(`Day ${m === 1 ? february : monthDays[m] as number}`)) })), GRID, 'item',
+    months().map((word, m) => ({ word, step: owns(CLICK, setField(FIELD.month, m), to(`Day ${m === 1 ? february : monthDays[m] as number}`)) })), GRID, 'item',
     'Year');
   // On Logitech's two European compiles, whose Year picker offers a leap year, the Day 29, 30 and 31 pickers' Back
   // enters the leap year's Month picker and Day 28's the other, read back through these templates, section 434; the

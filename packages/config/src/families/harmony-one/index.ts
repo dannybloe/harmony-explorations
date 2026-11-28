@@ -3,6 +3,10 @@
  * modules are `menus.ts` and `screens.ts`, its choices `choices.ts`; this is the object the registry hands out.
  */
 import type { Family } from '../family.ts';
+import type { CatalogueSource } from '../../catalogue/catalogue.ts';
+import type { Recipe } from '../../recipe/recipe.ts';
+import { inTheDocumentsLanguage } from '../../shared/language.ts';
+import { oneLanguages } from './words.ts';
 import {
   activityStepRefusals,
   commandSendingRefusals,
@@ -124,11 +128,12 @@ export const ONE: Family<OneChoices> = {
   composedBuilders: withOneComposedBuilders,
   composedSkins: new Set([54]),
   // The configuration a recipe describes, from nothing, plan 014.
-  fromRecipe: oneFromRecipe,
+  // In the document's language, which the family's words answer in, `shared/language.ts`.
+  fromRecipe: inTheDocumentsLanguage(oneFromRecipe),
   // Where our record is written, decision 48.
   recordReadOn: ONE_RECORD_READ_ON,
-  nameRefusal: oneNameRefusal,
-  buildRefusals: (recipe, skin, catalogue) => [
+  nameRefusal: inTheDocumentsLanguage(oneNameRefusal),
+  buildRefusals: inTheDocumentsLanguage((recipe: Recipe, skin: number, catalogue: CatalogueSource | undefined) => [
     // The texts the screens draw counted by the catalogue the build composes from and the One's hard keys.
     ...screenFamilyRefusals(recipe, oneDrawing(catalogue)),
     // Two letters of the texts the screens draw that every font draws alike, as `oneFromRecipe` refuses them.
@@ -149,7 +154,7 @@ export const ONE: Family<OneChoices> = {
     ...devicePowerRefusals(recipe, catalogue),
     // An input sent every time that cannot be, as `oneFromRecipe` refuses it.
     ...alwaysSentInputRefusals(recipe, catalogue),
-  ],
+  ]),
   // The document's choices with the members its settings set. Composing keeps every value a setting takes, since a
   // donor of Logitech's carries the tour and the Assistant; the build from a document judges first, `oneFromRecipe`.
   readChoices: (recipe) => oneRecipeChoices(
@@ -161,4 +166,6 @@ export const ONE: Family<OneChoices> = {
   choicesRefusal: oneChoicesRefusal,
   // The remote's own settings a document states, R47: the screen light, the Assistant at start and the tour.
   settings: ONE_SETTINGS,
+  // The languages it has the remote's own words in, R94.
+  languages: oneLanguages,
 };

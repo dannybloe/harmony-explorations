@@ -166,6 +166,7 @@ type Built =
     readonly kind: 'configuration'; readonly model: string; readonly skin: number; readonly bytes: Uint8Array;
     readonly leftOut: readonly LeftOutActivity[];
     readonly cutNames: readonly CutName[];
+    readonly untranslated: readonly Untranslated[];
     /**
      * Our record as the configuration carries it, read back off the bytes built: what it names the document by, its
      * devices and activities, the FHSDK's version and the record's size. Absent where `BuildSources.record` left it out.
@@ -177,6 +178,7 @@ type Built =
     readonly documents: SyncDocuments; readonly pictures: readonly OwnPicture[];
     readonly leftOut: readonly LeftOutActivity[];
     readonly cutNames: readonly CutName[];
+    readonly untranslated: readonly Untranslated[];
   };
 ```
 
@@ -193,7 +195,13 @@ document keeps the whole name, so the person sees on the remote what the documen
 and place, in the order the build drew them; empty where every name is drawn whole, and always on a model whose
 screens the build does not draw, the Harmony 300 and 350 and the Harmony Touch.
 
-Uses [`LeftOutActivity`](#leftoutactivity), [`CutName`](#cutname), [`OurRecord`](#ourrecord-type), [`harmonyTouch.SyncDocuments`](config-harmony-touch.md#harmonytouchsyncdocuments), [`OwnPicture`](config-types.md#ownpicture).
+**And the remote's own words it drew in English for want of a translation**, `untranslated`: a build draws the
+words that are no name a person gave, its menus' titles and its keys' words, in the language the document states,
+from the family's file of that language, and a word that file lacks in English, each named once by its family,
+language and key, [`shared/language.ts`](../../../packages/config/src/shared/language.ts). Empty for a document in English, the one language every family's words are
+complete in, and always on a model whose screens the build does not draw.
+
+Uses [`LeftOutActivity`](#leftoutactivity), [`CutName`](#cutname), [`Untranslated`](#untranslated), [`OurRecord`](#ourrecord-type), [`harmonyTouch.SyncDocuments`](config-harmony-touch.md#harmonytouchsyncdocuments), [`OwnPicture`](config-types.md#ownpicture).
 
 ### `builtDigest`
 
@@ -448,6 +456,19 @@ a Harmony Touch, which makes no choice, answers the settings it leaves out.
 **A setting is not a choice**, even where the family's builders keep it among their choices, as the Harmony One's keep
 its screen light, [`FamilySettings.settingChoices`](config-types.md#familysettings): it is stated in the settings, and the family refuses it among the
 choices, so it is not asked for there.
+
+### `Untranslated`
+
+```ts
+interface Untranslated {
+  readonly family: string;
+  readonly language: string;
+  readonly word: string;
+}
+```
+
+**A word a build drew in English because the language it builds in has no such word**: the family's words it was
+asked of, the language, and the word by its key in the family's file, `OneWords` or `FourSlotWords`.
 
 ## Editing it in place
 
@@ -3262,7 +3283,8 @@ interface Recipe {
    * The language of the remote's fixed words, those that are no name a person gave: a code of two lower case letters,
    * `en`, `nl`. Absent is English, `DEFAULT_LANGUAGE`. Which languages a model takes is its capabilities' to say,
    * `ModelProperties.languages`, and the toolkit's check holds the code to that list; this reader holds it to its
-   * form alone. Version 2.
+   * form alone. A build draws those words in it, and a word that language's file lacks in English, which it names,
+   * `Built.untranslated`. Version 2.
    */
   readonly language?: string;
 }
@@ -5480,15 +5502,18 @@ interface ModelProperties {
   readonly activityKeys?: readonly string[];
   /**
    * The colour the model's screens draw their text in over a background of the person's choice, where a document may
-   * state the background as one colour, and the least contrast with that colour a background is taken at: a Harmony
-   * Touch's white, so a colour is taken only where `carriesWhiteText(colour, leastContrast)` says white reads on it.
-   * Left out for a model whose background a document does not choose.
+   * state the background as one colour, and the least contrast with that colour a background is taken at where the
+   * document states none: a Harmony Touch's white, so a colour is taken only where `carriesWhiteText(colour,
+   * leastContrast)` says white reads on it. A document may state its own least contrast, `BackgroundContrast` in its
+   * settings, from 1 to 21, which then stands in for this one. Left out for a model whose background a
+   * document does not choose.
    */
   readonly textOnBackground?: { readonly colour: 'white'; readonly leastContrast: number };
   /**
    * The languages a document of the model may state for the remote's fixed words, each a code of two lower case
-   * letters, the first the one a document is in where it states none. English alone at the start, for every model a
-   * family builds screens for; left out for a model with no screen or no family.
+   * letters, the first the one a document is in where it states none: the family's language files, `Family.languages`,
+   * English alone so far for every model a family builds screens for; left out for a model with no screen or no
+   * family.
    */
   readonly languages?: readonly string[];
   /** The reference pages a value above rests on, for the values no code holds. */

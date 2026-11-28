@@ -71,7 +71,16 @@ import type { IrProtocol } from './documents.ts';
 import { catalogueOfEarlierSetupFile, setupOfEarlierSetupFile, type EarlierTouchSetupFile } from './earlierform.ts';
 import { FAVOURITES_LIMIT } from './favourites.ts';
 import { HARMONY_TOUCH_MODEL, roleKindsOf } from './fromnothing.ts';
-import { BACKGROUND_COLOUR, backgroundColourRefusal, SETTING_ROWS, settingText, TOUCH_SETTINGS } from './settings.ts';
+import {
+  BACKGROUND_COLOUR,
+  BACKGROUND_CONTRAST,
+  backgroundColourRefusal,
+  backgroundContrastRefusal,
+  leastContrastOf,
+  SETTING_ROWS,
+  settingText,
+  TOUCH_SETTINGS,
+} from './settings.ts';
 import type { SetupButton, SetupChannelTuning, SetupDevice, SetupPress, TouchSetup } from './setup.ts';
 
 const refuse = (message: string): never => {
@@ -661,6 +670,12 @@ function settingsOf(document: Recipe): Record<string, string> {
     if (rows.includes(name)) continue;
     // The background's colour is no row of Settings: the background is drawn from it, `backgroundColourOf`.
     if (name === BACKGROUND_COLOUR) continue;
+    // Nor is the least contrast the colour is judged at, which is judged here, where a build reads it.
+    if (name === BACKGROUND_CONTRAST) {
+      const why = backgroundContrastRefusal(stated[name], stated);
+      if (why !== undefined) refuse(why);
+      continue;
+    }
     // Own names only, so a name such as `constructor` is no row the table inherits.
     if (Object.hasOwn(TOUCH_SETTINGS.notBuilt, name)) notBuilt(`the Harmony Touch's Settings for the setting ${name}`, TOUCH_SETTINGS.notBuilt[name]!);
     refuse(`a Harmony Touch has no setting ${name}: the settings a document states are ${rows.join(', ')}`);
@@ -672,8 +687,10 @@ function settingsOf(document: Recipe): Record<string, string> {
 
 /**
  * **The colour a document states for the background**, `BACKGROUND_COLOUR`, or undefined where it states none and the
- * background is the picture of ours. Refuses what `backgroundColourRefusal` refuses, in its words. Asked by the build
- * of Settings, which names the background's picture, and by the build's pictures, which draw it, so the two agree.
+ * background is the picture of ours. Refuses what `backgroundColourRefusal` refuses, in its words, at the least
+ * contrast the document states, `BACKGROUND_CONTRAST`, or the model's where it states none, `leastContrastOf`. Asked
+ * by the build of Settings, which names the background's picture, and by the build's pictures, which draw it, so the
+ * two agree.
  */
 export function backgroundColourOf(document: Recipe): string | undefined {
 
@@ -681,7 +698,7 @@ export function backgroundColourOf(document: Recipe): string | undefined {
 
   if (!Object.hasOwn(stated, BACKGROUND_COLOUR)) return undefined;
 
-  const why = backgroundColourRefusal(stated[BACKGROUND_COLOUR]);
+  const why = backgroundColourRefusal(stated[BACKGROUND_COLOUR], leastContrastOf(stated));
 
   if (why !== undefined) refuse(why);
 

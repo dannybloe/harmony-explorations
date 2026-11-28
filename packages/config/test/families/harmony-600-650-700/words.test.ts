@@ -10,9 +10,11 @@
  *    file lacks would build undefined onto a screen, and a key nothing asks is a word a translator would translate
  *    for nothing. The members are found with the compiler's parser, `keysAsked`, so a comment naming one is not
  *    counted, and the control feeds it a module that asks two and mentions a third in a comment.
- * 2. **Every language the family lists has the English file's keys**, so a second language is a file of the same
- *    shape; the type holds that already, and this holds the table to it at run time too.
- * 3. **A language the family has no file for is refused by name**, and English is the file the builders draw.
+ * 2. **English holds every key and every other language the family lists only keys of English**: a second language
+ *    is a file of the same shape, whole or in part, and a word it lacks is drawn in English and reported,
+ *    `test/families/language.test.ts`.
+ * 3. **The languages listed are the files held**, English alone today, and outside every build the words the
+ *    builders ask are English.
  * 4. **Every word is in Latin letters**, the only languages decision 49 takes, with the control that a word in
  *    another script is caught.
  *
@@ -23,8 +25,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 import { FOUR_SLOT_ENGLISH } from '../../../src/families/harmony-600-650-700/english.ts';
-import { FOUR_SLOT_LANGUAGES, FOUR_SLOT_WORDS, fourSlotWords } from '../../../src/families/harmony-600-650-700/words.ts';
-import { ComposeError } from '../../../src/support/refusal.ts';
+import { FOUR_SLOT_LANGUAGES, FOUR_SLOT_WORDS, fourSlotLanguages, type FourSlotWords } from '../../../src/families/harmony-600-650-700/words.ts';
 import { inLatinLetters, keysAsked, keysAskedIn, textsOf } from '../languagefile.ts';
 
 const FAMILY = fileURLToPath(new URL('../../../src/families/harmony-600-650-700/', import.meta.url));
@@ -37,7 +38,7 @@ test('every word the builders ask is in the English file, and every word the fil
 
   assert.deepEqual(asked.filter((key) => !keys.includes(key)), [], 'asked by the builders and not in the file');
   assert.deepEqual(keys.filter((key) => !asked.includes(key)), [], 'in the file and asked by no builder');
-  assert.equal(asked.length, 32);
+  assert.equal(asked.length, 34);
 
 });
 
@@ -54,16 +55,18 @@ test('the control: the reader of what is asked finds members read in code and no
 
 });
 
-test('every language the family lists holds the English file\'s keys, and English is the words the builders draw', () => {
+test('English holds every key, every other language the family lists only keys of English, and the words answer English where no build speaks another', () => {
 
   const keys = Object.keys(FOUR_SLOT_ENGLISH).sort();
+  assert.deepEqual(Object.keys(FOUR_SLOT_LANGUAGES['en']!).sort(), keys);
   for (const [language, words] of Object.entries(FOUR_SLOT_LANGUAGES)) {
-    assert.deepEqual(Object.keys(words).sort(), keys, language);
+    assert.deepEqual(Object.keys(words).filter((key) => !keys.includes(key)), [], language);
   }
 
-  assert.equal(fourSlotWords('en'), FOUR_SLOT_ENGLISH);
-  assert.equal(FOUR_SLOT_WORDS, FOUR_SLOT_ENGLISH);
-  assert.throws(() => fourSlotWords('xx'), ComposeError);
+  // The languages listed for a document to state, English first; and the words, outside every build, English.
+  assert.deepEqual(fourSlotLanguages(), ['en']);
+  assert.deepEqual(keys.filter((key) => FOUR_SLOT_WORDS[key as keyof FourSlotWords] !== FOUR_SLOT_ENGLISH[key as keyof FourSlotWords]), []);
+  assert.notEqual(FOUR_SLOT_WORDS, FOUR_SLOT_ENGLISH);
 
 });
 

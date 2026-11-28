@@ -1365,7 +1365,10 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      build none of its own, and a new translation arrives as a contribution to the repository. **Only languages written in Latin letters**, on every model: the Harmony Touch's
      firmware words its own screens and holds Russian among its thirteen, and that one is not offered. On a Touch the
      code chooses the firmware's language through the account description. Logitech's translations are theirs and
-     are not copied into a file of ours.
+     are not copied into a file of ours. *Added when the language was handed down to the builders, 28 November 2026:*
+     the report is the build's `untranslated`, each word once by its family, language and key; a family lists the
+     languages it has a file for, so a file entered is a language listed; and the Harmony One's words a reader finds a
+     screen by stay English for now, beside their readers, `todo.md` 9.7.6.1.
    * **The adoption record of decision 47 is the record an application keeps per remote, and it gains two things**: the
      moment the last build that erased was made at, so a write that stopped part way is run again from the document
      and the record alone, and on a Harmony Touch the account's description, taken once at the adoption, since every
@@ -1431,7 +1434,11 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      fingerprints recorded again, the built configurations shown equal byte for byte outside our record, and the
      form by key scans leaves the document.
    * **The contrast a Harmony Touch's background must give white text is a value of the document**, optional, at
-     least 1; left out it is the model's, which the capabilities state.
+     least 1; left out it is the model's, which the capabilities state. *Added when it was built, 28 November 2026:*
+     it is `BackgroundContrast` among the document's settings, a number from 1 to 21, 21 being white on black and
+     the most any colour gives, a bound of ours; it is written into no document of the remote's. A contrast the
+     colour stated beside it does not give is refused on both, each in the colour's words, since the two are one
+     judgement.
    * **A write does not ask a Harmony 600, 650 or 700 for its sync screen.** The request is one more command on
      the write path, for a picture, and what a remote does that never answers it is not read. An application shows
      what a read and a write are doing instead, so every model reports a count where it has one: the 300 and 350

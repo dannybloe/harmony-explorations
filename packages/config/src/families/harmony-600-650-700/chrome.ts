@@ -322,7 +322,7 @@ export const DEVICE_PAGE_BOTTOM_BAR_AT: readonly number[] = [0, 0, 0, 0, 128, 12
 export const DEVICE_PAGE_BACK_Y = 114;
 
 /** The bottom word: what the key under the display's centre does on a device page, go back. */
-export const DEVICE_PAGE_BACK_WORD = FOUR_SLOT_WORDS.devicePageBottom;
+export const devicePageBackWord = (): string => FOUR_SLOT_WORDS.devicePageBottom;
 
 /** The firmware's state variable 17, which the corner programs switch on: the sending flag, section 369, which section 317 read as the corner. */
 export const SENDING_FLAG_VARIABLE = 17;
@@ -677,7 +677,7 @@ export function deviceModeChrome(c: Container, colour?: number): DeviceModeChrom
 
   // The bottom word, in the first font of the title's size that spells it, and the inline copy to point
   // at: the lowest addressed run of exactly these codes any program draws inline.
-  const back = bottomWord(c, DEVICE_PAGE_BACK_WORD);
+  const back = bottomWord(c, devicePageBackWord());
   const backFont = back.font;
   const backCodes = back.codes;
   const backX = back.x;
@@ -688,7 +688,7 @@ export function deviceModeChrome(c: Container, colour?: number): DeviceModeChrom
     single: (pictures.get(look.single)?.length ?? 0) === 0 ? undefined : one('single'),
     crossed: one('crossed'), topBar: one('topBar'), bottomBar: one('bottomBar'),
     corner: deviceCornerProgram(c, look, pictures),
-    word: DEVICE_PAGE_BACK_WORD, backFont, backCodes, backX, backHome,
+    word: devicePageBackWord(), backFont, backCodes, backX, backHome,
   };
   checkPageFrames(c, chrome, [...new Set(deviceListRows(c).map((row) => row.mode))], 'device mode');
   return chrome;
@@ -740,12 +740,12 @@ function ourDeviceModeChrome(c: Container, colour: number): DeviceModeChrome {
     throw new ComposeError('the activity menu\'s first page draws no two bars to take the device page\'s from');
   }
   const pictureOf = (one: ScreenInstruction): number => u24(one.operands, one.operands.length - 3);
-  const back = bottomWord(c, DEVICE_PAGE_BACK_WORD);
+  const back = bottomWord(c, devicePageBackWord());
   const chrome: DeviceModeChrome = {
     look: OUR_LOOK,
     single: look.background, crossed: look.background, topBar: pictureOf(top), bottomBar: pictureOf(bottom),
     corner: look.corner,
-    word: DEVICE_PAGE_BACK_WORD, backFont: back.font, backCodes: back.codes, backX: back.x,
+    word: devicePageBackWord(), backFont: back.font, backCodes: back.codes, backX: back.x,
     backHome: inlineHomes(c).get(back.codes.join(',')),
   };
   checkPageFrames(c, chrome, [...new Set(deviceListRows(c).map((row) => row.mode))], 'device mode');

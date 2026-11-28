@@ -67,7 +67,8 @@ interface Recipe {
    * The language of the remote's fixed words, those that are no name a person gave: a code of two lower case letters,
    * `en`, `nl`. Absent is English, `DEFAULT_LANGUAGE`. Which languages a model takes is its capabilities' to say,
    * `ModelProperties.languages`, and the toolkit's check holds the code to that list; this reader holds it to its
-   * form alone. Version 2.
+   * form alone. A build draws those words in it, and a word that language's file lacks in English, which it names,
+   * `Built.untranslated`. Version 2.
    */
   readonly language?: string;
 }
@@ -468,6 +469,7 @@ type Built =
     readonly kind: 'configuration'; readonly model: string; readonly skin: number; readonly bytes: Uint8Array;
     readonly leftOut: readonly LeftOutActivity[];
     readonly cutNames: readonly CutName[];
+    readonly untranslated: readonly Untranslated[];
     /**
      * Our record as the configuration carries it, read back off the bytes built: what it names the document by, its
      * devices and activities, the FHSDK's version and the record's size. Absent where `BuildSources.record` left it out.
@@ -479,6 +481,7 @@ type Built =
     readonly documents: SyncDocuments; readonly pictures: readonly OwnPicture[];
     readonly leftOut: readonly LeftOutActivity[];
     readonly cutNames: readonly CutName[];
+    readonly untranslated: readonly Untranslated[];
   };
 ```
 

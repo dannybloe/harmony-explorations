@@ -5,8 +5,9 @@
  * name, an activity's name and a command's label are the document's or the catalogue's and are not here.
  *
  * **The shape is `OneWords`, and a language is a file of that shape**: `english.ts` is the first and so far the only
- * one, and a second is another file of the same keys, entered in `ONE_LANGUAGES`. The type holds a file to the keys,
- * and the words a screen draws in lines at fixed places are tuples, so a translation has to say the same thing in as
+ * one, and a second is another file of the same keys, entered in `ONE_LANGUAGES`, which lists it for a document to
+ * state. The English file holds every key; another may hold some, and a word it lacks is drawn in English and
+ * reported, `shared/language.ts`. The words a screen draws in lines at fixed places are tuples, so a translation has to say the same thing in as
  * many lines as the screen has places for; a block a screen centres, a status screen's or an assistant screen's, takes
  * any number of lines. Words are taken in Latin letters only, and never copied from Logitech's translations of these
  * screens, which are theirs.
@@ -17,14 +18,15 @@
  * found by their words, the Remote Assistant's title and first line, the sensitivity levels a confirmation is named by
  * and the clock's days.
  *
- * **The builders take their words from `ONE_WORDS`**, the words a build draws: English, since the build of a document
- * stating another language is refused before anything is built. `oneWords` answers a language with its file.
+ * **The builders take their words from `ONE_WORDS`**, which answers each word in the language the build speaks at the
+ * moment it is asked, the document's, handed down by the family's entry points, `inTheDocumentsLanguage`; so a
+ * builder asks inside the function that draws, never into a constant when its module loads.
  * `test/families/harmony-one/onewords.test.ts` holds the file to the keys the builders ask, both ways.
  *
  * @privateRemarks
  * R94; decision 49.
  */
-import { ComposeError } from '../../support/refusal.ts';
+import { spokenWords } from '../../shared/language.ts';
 import { ONE_ENGLISH } from './english.ts';
 
 /** Lines a screen draws at fixed places, as many as it has places. */
@@ -122,18 +124,16 @@ export interface OneWords {
   readonly assistantDevicesOff: readonly string[];
 }
 
-/** Every language this family's words are written in, by the code a document states it by. */
-export const ONE_LANGUAGES: Readonly<Record<string, OneWords>> = { en: ONE_ENGLISH };
+/**
+ * Every language this family's words are written in, by the code a document states it by, English first and complete;
+ * the family lists these for a document to state, `oneLanguages`.
+ */
+export const ONE_LANGUAGES: Readonly<Record<string, Partial<OneWords>>> = { en: ONE_ENGLISH };
 
-/** The words of `language`, refused where the family has no file for it. */
-export function oneWords(language: string): OneWords {
-
-  const words = ONE_LANGUAGES[language];
-  if (words === undefined) throw new ComposeError(`the Harmony One has no words in the language ${language}`);
-
-  return words;
-
+/** The codes of the languages this family has words in, English first: the languages a document of it may state. */
+export function oneLanguages(): readonly string[] {
+  return Object.keys(ONE_LANGUAGES);
 }
 
-/** The words the family's builders draw: English, the one language a build takes. */
-export const ONE_WORDS: OneWords = ONE_ENGLISH;
+/** The words the family's builders draw, each in the language spoken when it is asked, `spokenWords`. */
+export const ONE_WORDS: OneWords = spokenWords('the Harmony One', ONE_ENGLISH, ONE_LANGUAGES);

@@ -218,7 +218,7 @@ test('without key choices the test setup builds to the fingerprint its reference
   // Built here without our record; the reference's fingerprint is of the build with it, which is this one and the record.
   const json = recipeJson('one-test');
   const bytes = withOurRecord(base.blob, encodeOurRecord(recordContentOf(readRecipe(json), json)));
-  assert.equal(builtDigest({ kind: 'configuration', model: 'Harmony One', skin: 54, bytes, leftOut: [], cutNames: [] }), ONE_TEST_SHA256);
+  assert.equal(builtDigest({ kind: 'configuration', model: 'Harmony One', skin: 54, bytes, leftOut: [], cutNames: [], untranslated: [] }), ONE_TEST_SHA256);
 });
 
 /**
@@ -233,7 +233,7 @@ const BY_WORD_SHA256 = {
   chosen: 'b42a06b9e33e1e86b031dd7696a460644222c1649443c3e0a05bfb6c401695bb',
   nothing: '089f42c8058de935d614883ee40b611a2ac87a482db15f8d95a6fe5213d777db',
 };
-const digestOf = (c: Container): string => builtDigest({ kind: 'configuration', model: 'Harmony One', skin: 54, bytes: c.blob, leftOut: [], cutNames: [] });
+const digestOf = (c: Container): string => builtDigest({ kind: 'configuration', model: 'Harmony One', skin: 54, bytes: c.blob, leftOut: [], cutNames: [], untranslated: [] });
 
 test('the choices named by word build to the fingerprints recorded for them, which with the colour keys drawn as before are the ones the same choices named by scan built to', slow(), () => {
   const { base, chosen, nothing } = built();

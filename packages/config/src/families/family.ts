@@ -769,6 +769,17 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly settings?: FamilySettings;
   /**
+   * **The languages a document of this family may state for the remote's own words**, English first: the codes of
+   * the language files the family holds, asked when the answer is wanted, so a file entered is listed. The family's
+   * entry points that build or judge a document draw those words in its language, `inTheDocumentsLanguage`. Stated by
+   * the Harmony One's family and the Harmony 600, 650 and 700's; absent where the family draws no words of its own in
+   * any language but English.
+   *
+   * @privateRemarks
+   * R94; decision 49.
+   */
+  readonly languages?: () => readonly string[];
+  /**
    * What `buildStateTables` builds this family's base slots 0, 13 and 14 from, and `describeStateTables` reads
    * them by: the Harmony 600, 650 and 700's, and the Harmony One's, whose tables differ in four values.
    */

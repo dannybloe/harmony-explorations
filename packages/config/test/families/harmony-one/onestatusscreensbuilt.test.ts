@@ -37,7 +37,7 @@ import { buildTemplateScreens, describeTemplateScreens } from '../../../src/fami
 import { speller, textGlyphs } from '../../../src/shared/spelling.ts';
 import { listsBelow } from './screenlists.ts';
 import {
-  DISPLAY_TEST_CODE, STATUS_LINES, ONE_STATUS_SCREENS, statusScreen, buildOneStatusScreens, checkOneStatusScreens,
+  DISPLAY_TEST_CODE, statusLines, ONE_STATUS_SCREENS, statusScreen, buildOneStatusScreens, checkOneStatusScreens,
   describeOneStatusScreens, oneStatusScreenModes, withOneStatusScreens,
 } from '../../../src/families/harmony-one/statusscreens.ts';
 import '../../../src/support/resources.node.ts';
@@ -61,7 +61,7 @@ const DUTCH = 'one_friend_asfound_config';
 
 test('the 29 status screens past code 9\'s of the sixteen English compiles of skin 54 are rebuilt byte for byte from a description, 58 lists among them',
      skipUnless(...SKIN_54), () => {
-  assert.equal(STATUS_LINES.length, 30);
+  assert.equal(statusLines().length, 30);
   assert.equal(ONE_STATUS_SCREENS.length, 29);
   assert.equal(ONE_STATUS_SCREENS.includes(`Status ${DISPLAY_TEST_CODE}`), false);
   for (const name of SKIN_54) {
@@ -133,7 +133,7 @@ test('every line of the thirty status screens is centred on the screen rounded d
       lines += body.length;
       odd += body.filter((one) => (176 - one.width) % 2 === 1).length;
       // The English words are the template's, on the eighteen English compiles.
-      if (name !== DUTCH) assert.deepEqual(body.map((one) => one.word), STATUS_LINES[code], `${name} code ${code}`);
+      if (name !== DUTCH) assert.deepEqual(body.map((one) => one.word), statusLines()[code], `${name} code ${code}`);
     }
     assert.equal(titles, 60, name);
     // The Dutch compile's lines are its own, 55 past code 9's with 32 odd; the English 54 and 31.
@@ -219,9 +219,9 @@ test('the event map names status code k at mode 10 + k for all thirty codes on a
   for (const name of [...SKIN_54, ...EUROPEAN, DUTCH]) {
     const c = parse(require_(name));
     const map = eventMap(c);
-    assert.deepEqual([...(map?.entries ?? [])].sort(([a], [b]) => a - b), STATUS_LINES.map((_, code) => [code, 10 + code]), name);
+    assert.deepEqual([...(map?.entries ?? [])].sort(([a], [b]) => a - b), statusLines().map((_, code) => [code, 10 + code]), name);
     assert.equal(map?.fallback, 10, name);
-    assert.deepEqual(oneStatusScreenModes(c), STATUS_LINES.map((_, code) => 10 + code).filter((mode) => mode !== 10 + DISPLAY_TEST_CODE), name);
+    assert.deepEqual(oneStatusScreenModes(c), statusLines().map((_, code) => 10 + code).filter((mode) => mode !== 10 + DISPLAY_TEST_CODE), name);
   }
 });
 
