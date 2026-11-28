@@ -535,6 +535,28 @@ on the 600 this rests on the 650's and 700's compiles[^t-activity-label-break].
 No corner label line in the page's label font is wider than 59 pixels, and the one 60 pixel word is drawn
 in another font[^s323].
 
+### A page that opens another: the favourites page
+
+**An activity that shows favourite channels has a page of them behind an entry of its working screen**, the
+one construct in Logitech's compiles of a screen entry opening a page of its own with a way back. On a
+Harmony 650, three such pages in two configurations Logitech compiled, of one setup and of the same with a
+second activity showing favourites[^r-favourites-page]:
+
+| what | as compiled |
+|---|---|
+| the opening entry | "Favorite Channels", in the working screen's first corner, bound straight to `0x7E` the favourites page's mode, with no list in between |
+| the page's mode | a mode of its own whose own list is the working screen's, `0x99` `0x72` and `0x2D` `0x73`, so the centre key still says "Devices" and every other key falls through to the activity's map as on the working screen |
+| the way back | "Commands", in the first corner of the page's first page, bound straight to `0x7E` the working screen's mode |
+| what else the page holds | the favourites, three beside "Commands" on its first page and up to four on each page after it, paged with its own counter, the activity's name as the title on every page |
+
+**Plain enters both ways, no push and pop**[^s344], which holds no state on the remote,
+[entering a mode](../../config-format/modes-and-keys.md#entering-a-mode). So going back opens the working
+screen on its first page, whichever page of it the entry sat on, and the way back is on the favourites page's
+first page alone. The hard keys do on the page what they do on the working screen, the activity's map
+answering them[^s333c], so the Exit key sends what the activity binds it to and does not go back. **Nothing in a
+compile puts such a page under a device's own page**, and no compile opens a page from a page. The Harmony 600
+and 700 compiles hold no favourites page to compare[^unchecked].
+
 ### The records keyed by the activity counter
 
 **Four base slot 14 records are keyed by the activity counter**, on 4 of 4[^s290]:
@@ -1040,6 +1062,8 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^s312]: Measured in configurations. [Section 312](../../../docs/findings.md#s312)
 [^s289]: Measured in configurations. [Section 289](../../../docs/findings.md#s289)
 [^s323]: Measured in configurations. [Section 323](../../../docs/findings.md#s323)
+[^r-favourites-page]: Measured in configurations. Two Harmony 650 configurations Logitech compiled, one with one activity showing favourites and one with two, three favourites pages in all: each a mode of two pages whose own list equals its activity's working screen's, its first page binding scan 8 to `0x7E` that working screen's mode, the working screen's first page binding scan 8 to `0x7E` the favourites page's mode, and every other corner a list writing the favourite's index and calling the one shared list.
+[^s344]: Measured in configurations. [Section 344](../../../docs/findings.md#s344)
 [^s290]: Measured in configurations. [Section 290](../../../docs/findings.md#s290)
 [^s335]: Measured on a unit. [Section 335](../../../docs/findings.md#s335)
 [^s356]: Measured in configurations. [Section 356](../../../docs/findings.md#s356)
@@ -1083,6 +1107,7 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^d22]: Chosen by this project. [Decision 22](../../../docs/decisions.md#d22)
 [^s333]: Measured in configurations. [Section 333](../../../docs/findings.md#s333)
 [^s333b]: Stated by Logitech, by their service. [Section 333](../../../docs/findings.md#s333)
+[^s333c]: Read in the firmware. [Section 333](../../../docs/findings.md#s333)
 [^s287]: Measured in configurations. [Section 287](../../../docs/findings.md#s287)
 [^s319]: Measured in configurations. [Section 319](../../../docs/findings.md#s319)
 [^s341]: Measured on a unit. [Section 341](../../../docs/findings.md#s341)

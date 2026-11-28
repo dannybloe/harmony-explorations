@@ -37,7 +37,12 @@ of every screen:
 * **A device list**, four devices to a page, one in each corner, under the centre key's "Devices"[^s326],
   [how a Harmony works](../../how-a-harmony-works.md). A second, two row device list is compiled into
   every configuration of this architecture and **nothing on the remote opens it**[^s326b].
-* **The page counter** `n/m` in the upper right corner[^x-manual][^s285].
+* **The page counter** `n/m` in the upper right corner[^x-manual][^s285]. **Any screen the remote enters
+  opens on its first page**, going back to one included,
+  [entering a mode](../../config-format/modes-and-keys.md#entering-a-mode).
+* **A page of an activity's favourite channels**, behind a "Favorite Channels" entry among its commands,
+  with "Commands" in its first corner going back, [the favourites
+  page](../../architectures/harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page)[^s344].
 * **An infrared status indicator** that "flashes in the bottom right corner whenever command is being
   sent"[^x-manual]: a small mark at 114, 112, drawn by programs switching on state variable 17, which is
   the sending flag[^s369], and seen on a 650 while it sends[^s369b].
@@ -132,6 +137,7 @@ way[^unchecked].
 [^s387]: Read in the firmware. [Section 387](../../../docs/findings.md#s387)
 [^s292]: Measured on a unit. [Section 292](../../../docs/findings.md#s292)
 [^s285]: Measured in configurations. [Section 285](../../../docs/findings.md#s285)
+[^s344]: Measured in configurations. [Section 344](../../../docs/findings.md#s344)
 [^s290]: Measured in configurations. [Section 290](../../../docs/findings.md#s290)
 [^s326]: Measured in configurations. [Section 326](../../../docs/findings.md#s326)
 [^s326b]: Read in the firmware. [Section 326](../../../docs/findings.md#s326)

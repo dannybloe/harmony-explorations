@@ -240,6 +240,25 @@ call (opcode 22) to the fragment sitting where the computation lands[^s66b][^s64
 Read with `gspm.mode_records`, `gspm.mode_pages` and `gspm.mode_program_roots`; `gspm.mode_table`
 returns the raw pointers.
 
+### Entering a mode
+
+**Entering a mode always shows its first page**, whatever entered it: an `0x7E`, the event map or the mode
+stack. On the Harmony 600, 650, 665 and 700 the firmware's one mode switch looks up tag `0x2A` and then tag
+7 in the mode being left, sets the current mode, **sets the page number to 0**, looks up tag 6 and then
+tag `0x29` in the new mode, and draws its first page[^r-mode-switch]. So nothing comes back to the page it
+left: a screen entered again, by a key leading back to it or off the stack, opens on its first page. The
+other models are not read[^unchecked].
+
+**A plain `0x7E` keeps nothing of where it came from**, so one page entering another and the other
+entering it back holds no state on the remote, however many pages deep. **The mode stack does, and it is
+three places with no check**[^r-mode-stack]: instruction `0x07` with operand `0xFFFD` pushes the current
+mode, and with `0xFFFC` takes the last one off and enters it, doing nothing where it finds `0xFEFE`, the
+value the remote fills the three places with at start. Neither compares the depth with anything, so a
+fourth push writes over the bytes after the stack and a pop with nothing pushed reads the byte below
+it. Logitech's compiles push and pop around the screens the remote comes back from by itself, the "add an
+Activity" placeholder[^s311] and Help's delay fixing[^s333], and enter a page of an activity's own plainly
+both ways, [the favourites page](../architectures/harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page).
+
 ## Tagged lists
 
 Base slots 6 and 9 both point at lists in this encoding, and one firmware routine reads both. Which of
@@ -644,7 +663,9 @@ its keys and says where each name came from.
 
 * What `kind`'s bit 0 in a mode entry selects[^unchecked].
 * What bit 0 of `flags` in a wide tagged list entry selects[^unchecked].
-* What tags `0x29` and `0x2A` in a page's list name[^unchecked].
+* What a binding under tags `0x29` and `0x2A` is for: on the Harmony 600, 650, 665 and 700 the mode
+  switch looks up `0x2A` when a mode is left and `0x29` when one is entered[^r-mode-switch], and Logitech's
+  compiles for those models bind neither, where a Harmony One's do[^unchecked].
 * Why Logitech's compiler emits the copies of the page lists; no configuration can answer it[^unchecked].
 * Whether the left over base slot 9 entry is the idle map on the Harmony One, 880 and 885 and 525, as the
   Harmony 600, 650 and 700 firmware shows it to be there, and why its bindings send codes in only some
@@ -656,6 +677,8 @@ its keys and says where each name came from.
 * The Harmony One's scan code arithmetic, and the position of a key on any model from its code
   alone[^unchecked].
 
+[^r-mode-switch]: Read in the firmware. The mode switch at `0x147BA` in the Harmony 600's and 650's 0.2 builds, at `0x1654C` in the 650's 0.4 and the 665's 0.5, and at `0x1679E` in the 700's 2.8: before it writes the current mode it looks up tag `0x2A` and then tag 7, and after it clears the page number (`0x0A3` on 0.2, `0x0CF` on 0.4 and 0.5, `0xF23` on 2.8) before the page's address is read at offset 6 with stride 3, then looks up tag 6 and then tag `0x29`, and draws that page.
+[^r-mode-stack]: Read in the firmware. The push and pop arms of instruction `0x07`: at `0x0F20A` in the Harmony 600's and 650's 0.2 builds, the stack at `0x208` and its index at `0x207`; at `0x0F64E` in the 650's 0.4, `0x0F864` in the 665's 0.5 and `0x0F660` in the 700's 2.8, the stack at `0x111` and its index at `0x110`. The start routine fills three places with `0xFEFE`, at `0x0E4F2`, `0x0E8C6`, `0x0EADC` and `0x0E8D8` in the same builds. Neither arm compares the index with anything.
 [^s39]: Measured in configurations. [Section 39](../../docs/findings.md#s39)
 [^s333]: Read in the firmware. [Section 333](../../docs/findings.md#s333)
 [^s176]: Measured in configurations. [Section 176](../../docs/findings.md#s176)
