@@ -84,6 +84,9 @@ its inputs, so the device count binds first on every configuration measured[^s33
 
 * **Help** asks whether things worked and resends what is needed; **held for 5 seconds** it opens
   advanced help[^x-manual]. What advanced help offers on the 650 is not checked[^unchecked].
+  Pressed in an activity it resends the activity's power and input commands and asks about each device
+  the activity uses, Logitech's Smart help; its screens and what each answer runs are the
+  [compiler page's](../../architectures/harmony-600-650-700/compiler.md#an-activitys-help).
 * **Help belongs to what is running, not to a device**, on the 650 as on the 600 and 700:
   [how a Harmony works](../../how-a-harmony-works.md#help-belongs-to-what-is-running-never-to-a-device)
   has it whole[^s333].

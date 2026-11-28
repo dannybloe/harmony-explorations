@@ -273,6 +273,10 @@ is running, and a device page has none of its own.
 * **In an activity**, Help tries to put that activity right: it resends the activity's power and input
   commands and then asks, device by device, whether each one is right. Held for five seconds it opens
   advanced help, where a device's delays are adjusted[^x-manual-600].
+  It asks only about the devices the activity uses, which Logitech's manuals call **Smart** help; **Full**
+  help, which asks about every device, is a setting on the Harmony One and the Harmony 525 in Logitech's
+  older software[^x-one-manual][^x-manual-525], and no configuration of a Harmony 600, 650 or 700 read
+  here holds it. The screens and lists are on [the compiler page](architectures/harmony-600-650-700/compiler.md#an-activitys-help).
 * **With nothing running**, Help makes sure everything is off: it resends power off to the devices and
   asks "Did that fix the problem?".
 * **On a device page**, the press is not the device's. A device page binds no Help key, so the press goes
@@ -329,3 +333,4 @@ devices and then asked "Did that fix the problem?", as that predicts[^s335]. Hel
 [^t-long-press]: Read in the firmware. [The test](../tests/harmony_300_350/test_harmony_350_long_press.py)
 [^t-long-press-c]: Measured in configurations. [The test](../tests/harmony_300_350/test_harmony_350_long_press.py)
 [^t-harmony-300-group-4-send-u]: Measured on a unit. [The test](../tests/harmony_300_350/test_harmony_300_group_4_send.py)
+[^x-manual-525]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)

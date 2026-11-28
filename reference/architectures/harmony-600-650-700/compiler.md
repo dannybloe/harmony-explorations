@@ -933,7 +933,8 @@ contributes no key. Scans 26 and 27 are `UpArrow` and `DownArrow` and 50 and 42 
 device maps, [the 600's keys](../../remotes/harmony-600/keys.md). `activityKeysFromRoles` in
 `packages/config/src/compose/activityroles.ts`. **Help, scan 3, is the one key the roles do not give**: every
 activity's map binds its release to the activity's own "Attempting to fix the problem" mode and its repeat
-to `[07 FFFD, 7E <Delay Fixing>]`, 40 of 40, while no device mode binds scan 3 at all, 0 of 83, so Help
+to `[07 FFFD, 7E <Delay Fixing>]`, 40 of 40, and on the later compiles one activity with nothing to send
+unasked enters its first question instead, [an activity's Help](#an-activitys-help), while no device mode binds scan 3 at all, 0 of 83, so Help
 is the running activity's own binding and not a device's[^s333].
 
 **A pass through device**, one in an activity that MyHarmony gives no role, an HDMI switch the picture only
@@ -944,6 +945,62 @@ display device with no key and no screen item looks the same. `activityFromRoles
 `packages/config/src/compose/activityroles.ts`.
 
 Read with `gspm.handler_sets` and `gspm.handler_index`[^s39].
+
+## An activity's Help
+
+**What it is for a person.** Something did not come on with the activity. Help, pressed and let go, shows
+"Attempting to fix the problem..." while it sends again the activity's power and input commands, then asks
+"Did that fix the problem?". No goes through the activity's devices one question at a time, "Is the TV
+on?", "Is the Denon set to the CBL/SAT input?": No sends that command again and asks "Now is the TV on?",
+whose No sends it once more and asks the first question again; Yes to "Now is" asks "Did that fix the
+problem?" again, and its No goes on to the next question. Yes to a first question goes on to the next one,
+and Yes to "Did that fix the problem?", the last question's Yes and the key under the screen, "Exit Help",
+go back to the activity's screen[^t-help].
+
+**How it is stored**, on all 78 activities of 22 compiles for the Harmony 600, 650 and 700[^t-help]:
+
+| part | what it is |
+|---|---|
+| Help's release, tag `0x43` | in the activity's key map, `0x7E` the attempt; Help's repeat, tag `0xC3`, is the delay fixing of [the key map](#an-activitys-key-map), not this |
+| the attempt, 70 of 78 | a screen of the [start up layout](#the-start-up-screen) binding nothing, its enter handler, tag 6, `[S := 1, call send..., S := 0, call [3F D000, 7E did that fix]]`, the start variable `S` raised so each command waits for its device's delay as in a start, [above](#the-delay-step-before-every-command) |
+| no attempt, 8 of 78 | one activity of one setup, compiled eight times, whose every command would be undone by sending it again: Help's release enters the first question |
+| a question, four screens | asked, asked after one resend ("Now is"), asked again, and "Did that fix the problem?"; each binds the key under the screen, tag `0x99`, and Help's press, tag `0x83`, `0x7E` the working screen, and `0x2D` the corner program |
+| the question's enter handler | `[S := 1, call send, S := 0]`, or the bracket with nothing in it where a resend would undo the command |
+| No, tag `0x89`, lower left | `[call send, 7E next]`: the next of the question's screens, from "Did that fix" the next question |
+| Yes, tag `0xA2`, lower right | the counters below, then `7E` the next question, or "Did that fix" from "Now is" |
+| a screen asking nothing, 11 of 342 | "Ensure the Kodi is on.", OK alone on the lower right key, for a device with no power command or an input that sends nothing |
+
+**What is sent** goes through lists of Help's own, the same codes as the activity's start but each with the
+device's ordinary wait, where the start's input lists carry the input's, and a device's wait after an input
+stays where the start has one, a `0x7C` between the calls[^t-help]. **A command a resend would undo is never
+sent unasked**: a power whose on and off send the same code, and an input reached by stepping through a list,
+are left out of the attempt and their question's enter handler, and are sent only on No, 74 of the 342
+questions[^t-help].
+
+**Which questions, in which order**: every device the start switches on, those whose power toggles first,
+then those with a power on of their own, each in the start's order; a device with no power command, which
+the start marks with a null instruction, "Ensure ... is on."; then every input the start sets, in its
+order, one question per state the input reaches where the catalogue reaches it through states of the
+device's own, "Is the LG TV Screen set to HDMI3?". The activity's start and its state table predict the
+help on 76 of 78 activities, codes and order; the other two are one input of three commands, each a step
+down a menu, whose No sends the last alone where the one other input of several commands sends them all,
+and nothing in the configuration tells the two apart[^t-help]. `describeActivityHelp`, read against
+`fourSlotActivityHelp`.
+
+**Only the activity's own devices are asked about**, on all 78[^t-help], which is the help Logitech's
+manuals call **Smart**, questions "about the devices that are on during a specific Activity", where **Full**
+asks "about all the devices in your account"; the choice is the Harmony One's and the Harmony 525's
+setting in Logitech's older software[^x-one-manual-help][^x-manual-525-help]. The manuals of the Harmony
+600, 650 and 700 do not name the two[^x-manual-650-help], MyHarmony's settings for them are the glow time,
+the tilt sensor and the Remote Assistant[^s345], and no compile of these models holds a Full help to
+read[^t-help].
+
+**Yes counts, per device, the commands that needed sending again**[^r-help-counters]: Yes to the first
+question lowers the device's counter when it is above 0; Yes to "Now is" raises it while below its top
+and, at the top, puts it back to 0 and writes a variable of its own. A power question counts on the
+device's `InterDeviceDelayFlagCounter`, top 3, and an input question on its `PowerOnDelayFlagCounter`,
+top 5, two variables per device that switches. What reads the variables the top writes is not read
+here[^unchecked]; All Off's "Fix it now" is [above](#the-firmwares-own-wiring-on-arch-14).
 
 ## The screen sections by category, arch 14
 
@@ -1137,3 +1194,9 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^r-sync-picture]: Measured in configurations. One Logitech compile per model, each mode drawn from the configuration's own screen program: on the Harmony 650 modes 9 and 12, and on the Harmony 600 modes 9 and 12, the USB symbol between two curved arrows and no text, the arrows orange on the 650 and grey on the 600; on the Harmony 700 modes 14 and 17, the same picture with orange arrows and no text. Mode 4 of the 650 and of the 600 and mode 9 of the 700 each draw one picture and no text.
 [^s97b]: Stated by Logitech, in their client. [Section 97](../../../docs/findings.md#s97)
 [^r-client-write-66]: Stated by Logitech, in their client. MyHarmony's driver resources, the user configuration template of skin 66, the Harmony 700's, whose two restart commands carry entry points 2 and 5 and are commented as the pre config update and the USB host's start update.
+[^t-help]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/help.test.ts)
+[^r-help-counters]: Measured in configurations. The Yes lists of every question of one Harmony 650 compile of five devices, read by hand: the first question's Yes a call of `[1F FB00, call [71 0300 \| counter, 1F F100 \| counter]]` and `7E`, the second's two calls loading the top with `1F FB` and testing the counter with `0x71` forms 2 and 5, the first incrementing it and the second calling a list that writes another variable and the counter to 0.
+[^x-one-manual-help]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
+[^x-manual-525-help]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)
+[^x-manual-650-help]: Stated by Logitech, in the manual. [The Harmony 650 user manual](https://www.logitech.com/assets/44635/3/harmony650-user-guide.pdf)
+[^s345]: Stated by Logitech, by their service. [Section 345](../../../docs/findings.md#s345)
