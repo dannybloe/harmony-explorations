@@ -45,6 +45,13 @@ interface TouchSyncOptions {
   readonly folder: string;
   /** Each line of `SYNC_LINES` as it happens. */
   readonly report?: (line: string) => void;
+  /**
+   * How far the sync down is, after the remote has said what it wants: `total` every document and picture its lists
+   * asked for so far, the two endings not counted, and `done` those whose answers were written, told as a list's
+   * answers begin to be written and again once the remote took them. The hand over reports none, since what the
+   * remote hands up is its own and nothing states how much.
+   */
+  readonly onProgress?: (progress: { readonly done: number; readonly total: number }) => void;
   /** How long to wait after an empty request list before reading again, in milliseconds; 1000 when absent. */
   readonly pollMs?: number;
   /** How many empty request lists in a row end the run as a refusal; 300 when absent. */

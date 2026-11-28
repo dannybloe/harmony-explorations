@@ -94,7 +94,9 @@ for (const [model, skin] of [[H350, 0x68], [H300, 79]] as const) {
     assert.deepEqual(held.bytes, built(document));
     assert.equal(held.record?.kind, 'record');
     assert.equal(matchRecord(held.record as OurRecord, document), 'same-document');
-    assert.deepEqual(progress, [held.bytes.length]);
+    // The file's progress is its read's, the bytes in hand of the size the remote stated, which leaves the end marker
+    // off: one piece, since a request brings up to 1984 bytes.
+    assert.deepEqual(progress, [held.bytes.length - 4]);
   });
 }
 
@@ -150,9 +152,14 @@ test('a product the read knows no base for is refused before anything is opened'
 test('a Harmony 350 on the cable is read as its file, and a Harmony Touch is refused on its identity file alone', async () => {
   const bytes = built(H350);
   const h350 = new FakeFileRemote({ sysinfo: 'arch 10\nskin 68\nfw_ver 1.4.0\nlink_packet_length 64\n', guid: identityFor(3), usercfg: bytes });
-  const held = await readHeld({ kind: 'attached', found: found(0xc124), openFile: async () => h350 });
+  const progress: string[] = [];
+  const held = await readHeld({ kind: 'attached', found: found(0xc124), openFile: async () => h350 }, {
+    onProgress: (p) => progress.push(`${p.done}/${p.total}`),
+  });
   assert.deepEqual([held.model, held.skin, held.kept], ['Harmony 350', 0x68, 'file']);
   assert.deepEqual(held.bytes, bytes);
+  // Told as the pretend remote tells it: the bytes in hand of the size the remote stated, its end marker left off.
+  assert.deepEqual(progress, [`${bytes.length - 4}/${bytes.length - 4}`]);
 
   const touch = new FakeFileRemote({ sysinfo: 'arch 11\nskin 63\nfw_ver 4.15.330\n', guid: identityFor(4), usercfg: new Uint8Array(0) });
   await assert.rejects(readHeld({ kind: 'attached', found: found(0xc12b), openFile: async () => touch }), DocumentsNotReadError);

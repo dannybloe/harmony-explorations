@@ -72,6 +72,7 @@ import {
   expectFileReply,
   parseSysInfo,
   readFile,
+  type FileReadOptions,
 } from './filepipe.ts';
 import {
   FILE_WRITE_DOOR,
@@ -95,24 +96,30 @@ export class FileWriteError extends Error {}
 export class FileWriteStopped extends Error {}
 
 /**
- * Where a file write is, for a caller that shows it, in the order it happens: the unit on the cable matched, what the
- * remote holds judged, the write's commands from the open that erases to the last chunk answered, the read back and
- * the check, and the reboot. **Never the account**, which is `say`'s or `log`'s, and never able to stop a write:
- * whatever the observer throws is dropped.
+ * Where a file write is, for a caller that shows it, in the order it happens: what the remote holds read, the unit on
+ * the cable matched, what the remote holds judged, the write's commands from the open that erases to the last chunk
+ * answered, the read back and the check, and the reboot. **Never the account**, which is `say`'s or `log`'s, and never
+ * able to stop a write: whatever the observer throws is dropped.
  *
+ * * `reading`: the configuration file as the remote holds it, read with the identity file and `/sys/guid` before
+ *   anything is judged, `done` bytes in hand of the `total` the open stated, after each piece; nothing for a file of no
+ *   bytes. A commit reads it a second time, immediately before the open for writing, and says so again.
  * * `identified`: the remote's identity file and `/sys/guid` read and the unit matched, by its label or `adopted`.
  * * `compared`: what the remote holds judged, `judgeCurrentContent`.
  * * `writing`: `done` 0 immediately before the open for writing, which erases the configuration before the remote
  *   answers it, then each write command answered, out of `total`.
  * * `verifying`: every chunk answered and the file closed, about to be read back.
+ * * `reading-back`: the file read back, `done` bytes in hand of the `total` the open stated, after each piece.
  * * `verified`: read back identical and the check answered `m`: the remote holds the new configuration whole.
  * * `restarting`: the reboot is about to be sent.
  */
 export type FileWriteStep =
+  | { readonly step: 'reading'; readonly done: number; readonly total: number }
   | { readonly step: 'identified'; readonly unit: string }
   | { readonly step: 'compared'; readonly holds: CurrentContent }
   | { readonly step: 'writing'; readonly done: number; readonly total: number }
   | { readonly step: 'verifying' }
+  | { readonly step: 'reading-back'; readonly done: number; readonly total: number }
   | { readonly step: 'verified' }
   | { readonly step: 'restarting' };
 
@@ -412,12 +419,36 @@ export interface FileWriteFacts {
 /**
  * Read the three files the write is judged on: the identity file, `/sys/guid` and the configuration.
  * All three are on `INERT_PATHS` and go through `readFile`, ping, open for reading, read and close.
+ * `options` are the configuration's read's, its progress among them, `FileReadOptions`; the two small
+ * files report none.
  */
-export async function readFileWriteFacts(transport: Transport): Promise<FileWriteFacts> {
+export async function readFileWriteFacts(
+  transport: Transport,
+  options: FileReadOptions = {},
+): Promise<FileWriteFacts> {
+
   const sysinfo = parseSysInfo(Buffer.from(await readFile(transport, '/sys/sysinfo')).toString('ascii'));
   const guid = await readFile(transport, '/sys/guid');
-  const current = await readFile(transport, '/cfg/usercfg');
+  const current = await readFile(transport, '/cfg/usercfg', options);
+
   return { sysinfo, guid, current };
+
+}
+
+/** The progress of a read of the configuration file, told to a write's observer as `step`. */
+function readingAs(
+  onStep: ((at: FileWriteStep) => void) | undefined,
+  step: 'reading' | 'reading-back',
+): FileReadOptions {
+
+  return {
+    onProgress: (progress) => tell(onStep, {
+      step,
+      done: progress.done,
+      total: progress.total,
+    }),
+  };
+
 }
 
 /** What a caller asks for. Every fact about the remote is read off it rather than taken from here. */
@@ -569,14 +600,14 @@ export async function writeFileConfig(
   // transport opened; without the flags the failure stands, so the shipped state still sends nothing.
   let facts: Awaited<ReturnType<typeof readFileWriteFacts>>;
   try {
-    facts = await readFileWriteFacts(transport);
+    facts = await readFileWriteFacts(transport, readingAs(request.onStep, 'reading'));
   } catch (error: unknown) {
     if (!(WRITES_ENABLED && FILE_WRITE_DOOR)) throw error;
     log(`the reads failed (${error instanceof Error ? error.message : String(error)}); a file left open `
       + 'by an interrupted run does that, so a file system reset closes it and the reads go again');
     await send(transport, resetFilesystemReport(0));
     await awaitReply(transport, FILE_CONTROL, TIMEOUT_MS.reset, 'file system reset before the reads');
-    facts = await readFileWriteFacts(transport);
+    facts = await readFileWriteFacts(transport, readingAs(request.onStep, 'reading'));
   }
   log(`read: architecture ${facts.sysinfo.get('arch') ?? '?'}, skin ${facts.sysinfo.get('skin') ?? '?'}, `
     + `firmware ${facts.sysinfo.get('fw_ver') ?? '?'}, /cfg/usercfg ${facts.current.length} bytes`);
@@ -694,7 +725,7 @@ export async function writeFileConfig(
 
   // 8. The read back, through the read path, and the comparison.
   tell(request.onStep, { step: 'verifying' });
-  const back = await readFile(transport, request.path);
+  const back = await readFile(transport, request.path, readingAs(request.onStep, 'reading-back'));
   const wanted = request.container.subarray(0, container.readLength);
   let difference: number | undefined;
   for (let i = 0; i < Math.max(back.length, wanted.length); i += 1) {
@@ -982,7 +1013,7 @@ export async function writeFileFamilyConfiguration(
 
   const transport = await request.open();
   try {
-    const facts = await readFileWriteFacts(transport);
+    const facts = await readFileWriteFacts(transport, readingAs(request.onStep, 'reading'));
     const skin = Number.parseInt(facts.sysinfo.get('skin') ?? '', 16);
     say(`the remote states architecture ${facts.sysinfo.get('arch') ?? '?'}, skin ${facts.sysinfo.get('skin') ?? '?'}, `
       + `firmware ${facts.sysinfo.get('fw_ver') ?? '?'}, and serves /cfg/usercfg as ${facts.current.length} bytes`);

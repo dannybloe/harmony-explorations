@@ -371,6 +371,28 @@ export async function closeFile(transport: Transport, handle: number): Promise<v
   await exchange(transport, FILE_CLOSE, [{ kind: 'byte', value: handle }]);
 }
 
+/** The data packets a read asks for in one request, unless told otherwise: a piece of a file, as a read counts it. */
+export const FILE_READ_PACKETS = 32;
+
+/**
+ * What a data packet of a read carries: a report of 64 bytes less its sequence number and its size, the last packet
+ * padded to it, `reference/usb-protocol/file-protocol.md`. So a piece of a file is at most this many bytes a packet.
+ */
+export const FILE_READ_PACKET_BYTES = 62;
+
+/**
+ * How a file is read: how many data packets one request asks for, `FILE_READ_PACKETS` unless given, and whom it tells
+ * how far the read is. **The total is the size the open stated**, the one count the protocol gives, so a read reports
+ * the bytes in hand after each request that brought any, up to that size; nothing is told of a file of no bytes.
+ *
+ * @privateRemarks
+ * R66.
+ */
+export interface FileReadOptions {
+  readonly packetsPerRequest?: number;
+  readonly onProgress?: (progress: { readonly done: number; readonly total: number }) => void;
+}
+
 /**
  * Read a whole open file.
  *
@@ -389,11 +411,15 @@ export async function readOpenFile(
   transport: Transport,
   handle: number,
   size: number,
-  packetsPerRequest = 32,
+  options: FileReadOptions = {},
 ): Promise<Uint8Array> {
+
+  const { packetsPerRequest = FILE_READ_PACKETS, onProgress } = options;
+
   const chunks: Uint8Array[] = [];
   let total = 0;
   while (total < size) {
+    const before = total;
     await transport.write(
       encodeFileRequest(FILE_READ, [
         { kind: 'byte', value: handle },
@@ -420,6 +446,9 @@ export async function readOpenFile(
       chunks.push(report.slice(2, 2 + length));
       total += length;
     }
+    // A piece in hand, counted against the size the open stated, which is the one total the protocol gives; a request
+    // answered by the terminator alone brought nothing and is not a piece.
+    if (total > before) onProgress?.({ done: Math.min(total, size), total: size });
     if (sawTerminator) break;
   }
   const assembled = new Uint8Array(total);
@@ -450,12 +479,20 @@ export async function pingFileRemote(transport: Transport): Promise<FileReply> {
   return exchange(transport, FILE_PING, []);
 }
 
-/** Ping, open, read, close. Four commands, none of which changes a byte on the remote. */
-export async function readFile(transport: Transport, path: string): Promise<Uint8Array> {
+/**
+ * Ping, open, read, close. Four commands, none of which changes a byte on the remote. `options.onProgress` is told the
+ * bytes in hand after every piece, against the size the open stated, `FileReadOptions`.
+ */
+export async function readFile(
+  transport: Transport,
+  path: string,
+  options: FileReadOptions = {},
+): Promise<Uint8Array> {
+
   await pingFileRemote(transport);
   const open = await openFileForReading(transport, path);
   try {
-    return await readOpenFile(transport, open.handle, open.size);
+    return await readOpenFile(transport, open.handle, open.size, options);
   } finally {
     // Close even on a failed read: a handle left open is state on the remote, and the close is
     // itself a read as far as storage is concerned.

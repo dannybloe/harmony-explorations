@@ -38,6 +38,7 @@ import {
   readFile,
   readVersion,
   unitIdentityText,
+  type FileReadOptions,
   type FoundRemote,
   type Transport,
 } from '@freeharmony-sdk/usb';
@@ -276,7 +277,7 @@ async function heldOfTouch(
  * `heldOfTouch`. A remote of the file based family that is neither is refused in the adoption's own words.
  */
 async function heldAsFile(
-  read: (path: string) => Promise<Uint8Array>,
+  read: (path: string, options?: FileReadOptions) => Promise<Uint8Array>,
   options: HeldReadOptions,
 ): Promise<Held> {
 
@@ -291,10 +292,9 @@ async function heldAsFile(
     throw error;
   }
 
-  const bytes = await readConfigurationFile(read);
-
-  // A file comes whole or not at all, so the one thing to tell of its progress is that it is in hand.
-  options.onProgress?.({ done: bytes.length, total: bytes.length });
+  // Its progress is the file's, the bytes in hand of the size the remote stated, after each piece; the end marker the
+  // read leaves off is put back after it and is counted by neither.
+  const bytes = await readConfigurationFile(read, options.onProgress === undefined ? {} : { onProgress: options.onProgress });
 
   return {
     kind: 'configuration',
@@ -312,7 +312,7 @@ async function heldAsFile(
  * **Read what a remote holds**: its configuration whole, checked, with the model it says it is, or a Harmony Touch's
  * documents from its adoption record, `HeldDocuments`. A remote on the cable is opened, read and closed; a pretend one
  * is read from what it holds. `options` are a read's, `ReadOptions`: the progress and the retries of a read out of
- * flash, and for a file one progress report once it is in hand; and the adoption record of a remote whose
+ * flash, and for a file the bytes in hand of the size the remote stated, after each piece; and the adoption record of a remote whose
  * configuration is documents, `HeldReadOptions.record`. Given no record, the answer is a configuration, as before.
  *
  * Throws `ReadError` for a remote the read does not know, one that holds no configuration, a configuration whose own
@@ -339,7 +339,7 @@ export async function readHeld(remote: ReadableRemote, options: HeldReadOptions 
 
     // A pretend remote of a model whose configuration is a file is asked as a file; `pretendFileReader` refuses any
     // other, which is then read out of flash or refused in that read's own words.
-    let file: ((path: string) => Promise<Uint8Array>) | undefined;
+    let file: ((path: string, read?: FileReadOptions) => Promise<Uint8Array>) | undefined;
 
     try {
       file = pretendFileReader(remote);
@@ -363,7 +363,7 @@ export async function readHeld(remote: ReadableRemote, options: HeldReadOptions 
     const transport = await (remote.openFile ?? (() => openFileBasedRemote(selector)))();
 
     try {
-      return await heldAsFile((path) => readFile(transport, path), options);
+      return await heldAsFile((path, read) => readFile(transport, path, read), options);
     } finally {
       await transport.close();
     }

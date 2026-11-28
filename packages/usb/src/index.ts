@@ -60,7 +60,7 @@ export {
 export {
   openFileBasedRemote, parseSysInfo, readFile, readSysInfo, readTouchPowerSource, TOUCH_POWER_SOURCES,
 } from './filepipe.ts';
-export type { TouchPowerSource } from './filepipe.ts';
+export type { FileReadOptions, TouchPowerSource } from './filepipe.ts';
 
 // Saved delays: the delays a remote saved in its settings store, which win over a configuration's at start, read
 // in the tables of the firmware build the remote runs.

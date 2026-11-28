@@ -49,6 +49,8 @@ describe('the file write as a library function, in the shipped state', () => {
     assert.equal(run.result?.written, undefined);
     assert.ok(onlyReads(run.sent) && !run.erased);
     assert.deepEqual(run.lines.slice(2, 4), ['/sys/guid matches units/h350.txt', 'the remote holds the backup']);
+    // The file read once, in the pieces it arrived in, before the unit is matched and what it holds judged.
+    assert.deepEqual(run.steps, ['reading 1984/4996', 'reading 3968/4996', 'reading 4996/4996', 'identified', 'compared']);
     assert.match(run.lines.at(-1)!, /^read only: nothing was sent that changes the remote\. With --commit, HARMONY_ENABLE_WRITES=1 \(not set\)/);
     assert.equal(run.onCommitAt, -1);
   });
@@ -133,7 +135,7 @@ describe('the file write as a library function, in the shipped state', () => {
     // The control: the record of the unit on the cable, on the build read, is a dry run that reports its steps.
     const control = await runFileFamily({ adopted: {} });
     assert.equal(control.error, undefined, control.error?.message);
-    assert.deepEqual(control.steps, ['identified', 'compared']);
+    assert.deepEqual(control.steps, ['reading 1984/4996', 'reading 3968/4996', 'reading 4996/4996', 'identified', 'compared']);
     assert.ok(control.lines.includes('/sys/guid matches the adoption record'));
     // The copy compared is the record's, its backup or what the last sync wrote, so the match is never called the backup.
     assert.equal(control.result?.before, 'what its record says');
@@ -183,8 +185,15 @@ describe('the file write as a library function, with both flags set and the fake
     assert.equal(after[firstWrite], 'ff ff', 'the first command that is not a read is the file system reset');
   });
 
-  it('reports its steps as it goes, and through an adoption record writes the same way', () => {
-    const steps = ['identified', 'compared', 'writing 0/2', 'writing 1/2', 'writing 2/2', 'verifying', 'verified', 'restarting'];
+  it('reports its steps as it goes, each read of the file in pieces of the size the open stated, and through an adoption record writes the same way', () => {
+    // The remote holds 5000 bytes and serves 4996, its end marker left off; the new file is 3200 and reads back as
+    // 3196. A read asks for 32 packets of 62 bytes at a time, 1984 bytes, and counts what arrived against the size the
+    // open stated; a commit reads what the remote holds twice, for the judgement and again inside the write.
+    const held = ['reading 1984/4996', 'reading 3968/4996', 'reading 4996/4996'];
+    const steps = [
+      ...held, 'identified', 'compared', ...held, 'writing 0/2', 'writing 1/2', 'writing 2/2', 'verifying',
+      'reading-back 1984/3196', 'reading-back 3196/3196', 'verified', 'restarting',
+    ];
     const listed = withFlags({ commit: true });
     assert.deepEqual(listed.steps, steps);
     const adopted = withFlags({ commit: true, adopted: {} });
@@ -197,7 +206,8 @@ describe('the file write as a library function, with both flags set and the fake
     const stopped = withFlags({ commit: true, stop: true });
     assert.equal(stopped.error?.name, 'FileWriteStopped');
     assert.ok(onlyReads(stopped.sent) && !stopped.erased && stopped.onCommitAt === -1);
-    assert.deepEqual(stopped.steps, ['identified', 'compared']);
+    // The stop comes after the file was read once and judged, and before the write reads it again.
+    assert.deepEqual(stopped.steps, ['reading 1984/4996', 'reading 3968/4996', 'reading 4996/4996', 'identified', 'compared']);
   });
 
   it('sends no reboot without one, the control', () => {

@@ -522,7 +522,7 @@ Not there yet: 33. Not known to be possible: 7.
 
 ### Status and identity
 
-* **R66** Progress during a read or a write, and the remote showing it is being written. *The writer reports each chunk as it goes; whether the keys light while writing is not checked.*
+* **R66** Progress during a read or a write, and the remote showing it is being written. *A read and a write report progress, the file in pieces of the size the remote states and each write command as it is answered; whether the keys light while it is written is not checked.*
 
 ### Firmware
 
@@ -600,7 +600,7 @@ Not there yet: 34. Not known to be possible: 6.
 
 ### Status and identity
 
-* **R66** Progress during a read or a write, and the remote showing it is being written. *The writer reports each chunk as it goes; what the remote shows while written is not recorded or offered.*
+* **R66** Progress during a read or a write, and the remote showing it is being written. *A read and a write report progress, the file in pieces of the size the remote states and each write command as it is answered; what the remote shows while it is written is not recorded.*
 
 ### Firmware
 
@@ -685,7 +685,7 @@ Not there yet: 35. Not known to be possible: 6.
 ### Status and identity
 
 * **R65** The battery level, and a warning or refusal before a write when it is low. *The firmware names battery charge readings, but nothing reads them and no write warns on a low battery.*
-* **R66** Progress during a read or a write, and the remote showing it is being written. *The answerer logs each request list but gives no progress measure, and what the remote shows meanwhile is not recorded.*
+* **R66** Progress during a read or a write, and the remote showing it is being written. *A sync reports its write in the documents and pictures the remote asked for, the total growing as it asks for more; the hand over states no size and reports none, and what the remote shows meanwhile is not recorded.*
 
 ### Firmware
 

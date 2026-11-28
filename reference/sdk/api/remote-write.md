@@ -935,18 +935,21 @@ Uses [`SyncPhase`](#syncphase).
 ### `pretendFileReader`
 
 ```ts
-function pretendFileReader(remote: PretendRemote): (path: string) => Promise<Uint8Array>
+function pretendFileReader(
+  remote: PretendRemote,
+): (path: string, options?: FileReadOptions) => Promise<Uint8Array>
 ```
 
 **A read of a pretend Harmony 300 or 350**, as the adoption and the read of what a remote holds take one: a
 function that gives a file by its path, serving the three a read asks for from what the pretend remote holds. The
 identity file states the model's architecture and the skin and no firmware build; `/sys/guid` is the identity block
 the pretend remote was made with; and the configuration file is what it holds without its end marker, as a read of
-the file leaves it off, and empty where it holds none. Any other path is refused, as the file protocol's own list
+the file leaves it off, and empty where it holds none, its progress told in the pieces a read of a remote on the
+cable tells it, `pretendPieces`. Any other path is refused, as the file protocol's own list
 refuses one. A read told to fail, [`PretendOptions.failIn`](#pretendoptions) of `read`, stops answering at the configuration file,
 once. Refused with [`ReadError`](remote.md#readerror) for a pretend remote of any other model.
 
-Uses [`PretendRemote`](#pretendremote-type).
+Uses [`PretendRemote`](#pretendremote-type), [`FileReadOptions`](usb.md#filereadoptions).
 
 ### `PretendOptions`
 
@@ -1088,7 +1091,7 @@ async function readHeld(remote: ReadableRemote, options: HeldReadOptions): Promi
 **Read what a remote holds**: its configuration whole, checked, with the model it says it is, or a Harmony Touch's
 documents from its adoption record, [`HeldDocuments`](#helddocuments). A remote on the cable is opened, read and closed; a pretend one
 is read from what it holds. `options` are a read's, [`ReadOptions`](remote.md#readoptions): the progress and the retries of a read out of
-flash, and for a file one progress report once it is in hand; and the adoption record of a remote whose
+flash, and for a file the bytes in hand of the size the remote stated, after each piece; and the adoption record of a remote whose
 configuration is documents, [`HeldReadOptions.record`](#heldreadoptions). Given no record, the answer is a configuration, as before.
 
 Throws [`ReadError`](remote.md#readerror) for a remote the read does not know, one that holds no configuration, a configuration whose own

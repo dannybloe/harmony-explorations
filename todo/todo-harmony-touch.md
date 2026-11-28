@@ -101,7 +101,7 @@ Open: 35, of which 17 its own or its family's work, 9 the FHSDK's work alone and
 - [x] R63 Tell one unit from another, and say when the wrong one is connected.
 - [x] R64 The firmware version and hardware details.
 - [ ] R65 The battery level, and a warning or refusal before a write when it is low. (waits on the FHSDK and its family)
-- [ ] R66 Progress during a read or a write, and the remote showing it is being written. (waits on its family and the remote itself)
+- [ ] R66 Progress during a read or a write, and the remote showing it is being written. (waits on the remote itself)
 - [ ] R67 Show live which key is pressed on a connected remote. (find out first)
 
 ## Firmware

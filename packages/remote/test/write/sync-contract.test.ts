@@ -24,7 +24,7 @@
  * document changed since.
  *
  * **A Harmony Touch's pretend sync has the attached Touch's shape**: identify, check, build, the warning, the hand over,
- * the write, the word that it may be unplugged, and no progress, since nothing a Touch reports gives a total; its dry
+ * the write with its progress in the documents and pictures the remote asked for, the word that it may be unplugged; its dry
  * run reads the power source and stops before the hand over, it is synced again whatever it holds, a power source but
  * `usb` is refused before anything acts, its own abort leaves it as it was, and a failure in the hand over or the write
  * leaves it needing its recovery, in the state of that phase, `stopped-in-hand-over` or `stopped-after-hand-over`.
@@ -512,28 +512,38 @@ test('a pretend remote takes its time where it is given one, and one put togethe
 // A file put on the remote: the Harmony 300 and 350
 // ---------------------------------------------------------------------------------------------------
 
-/** The words a sync of a Harmony 300 or 350 reports that writes, pretend or attached: `sync-attached-file.test.ts`. */
-const FILE_WRITTEN = [
-  'identify', 'check', 'build', 'backup', '! do-not-unplug', 'write', 'write 1/1', 'verify', '! restarting', 'restart',
-  '! safe-to-unplug', '= written',
-];
+/**
+ * The words a sync of a Harmony 300 or 350 reports that writes, pretend or attached: `sync-attached-file.test.ts`. The
+ * file the remote holds is read for the judgement and again inside the write, both in `backup`, and the new one read
+ * back in `verify`, each counted against the size the remote states, `held` and `written` bytes less the end marker the
+ * read leaves off; a remote that holds nothing is read as a file of no bytes and tells nothing.
+ */
+const fileWritten = (held: number | undefined, written: number): string[] => {
+  const read = held === undefined ? [] : [`backup ${held - 4}/${held - 4}`];
+  return [
+    'identify', 'check', 'build', 'backup', ...read, ...read, '! do-not-unplug', 'write', 'write 1/1', 'verify',
+    `verify ${written - 4}/${written - 4}`, '! restarting', 'restart', '! safe-to-unplug', '= written',
+  ];
+};
 
-test('a sync to a pretend Harmony 300 or 350 runs a flash write\'s phases with one write command, and is written again whatever it holds', async () => {
+test('a sync to a pretend Harmony 300 or 350 runs a flash write\'s phases with one write command and each read of the file counted, and is written again whatever it holds', async () => {
   for (const name of ['Harmony 300', 'Harmony 350']) {
     const remote = pretendRemote({ model: { name } });
     const document = recipe.create({ name });
     const dry = await run(document, remote, { commit: false });
     assert.deepEqual(dry.words, ['identify', 'check', 'build', 'backup', '= dry-run'], name);
     assert.match(dry.outcome.message!, /^everything up to the write was done, and a configuration of \d+ bytes would be written whole, in 1 write command$/);
+    // The size the build states in the dry run's own words, which the read back's count is held to.
+    const bytes = Number(/of (\d+) bytes/.exec(dry.outcome.message!)![1]);
     assert.equal(remote.holds(), undefined);
     const { words, lines, outcome } = await run(document, remote);
     assert.deepEqual(outcome, { result: 'written', remote: 'new-configuration' }, name);
-    assert.deepEqual(words, FILE_WRITTEN, name);
+    assert.deepEqual(words, fileWritten(undefined, bytes), name);
     assert.ok(lines.every((line) => line.startsWith(`pretend ${name}: `)));
     assert.equal(remote.holds(), document);
     // The same document at the same moment again: written again, never nothing to write, as the file write writes
     // the whole file whatever the remote holds. The control is the Harmony One's first test, which has nothing to write.
-    assert.deepEqual((await run(document, remote)).words, FILE_WRITTEN, name);
+    assert.deepEqual((await run(document, remote)).words, fileWritten(bytes, bytes), name);
   }
 });
 
@@ -625,17 +635,25 @@ test('a pretend remote reads what was last synced to it, a remote holding none o
 // A document model: the Harmony Touch's shape
 // ---------------------------------------------------------------------------------------------------
 
-/** The words a sync of a Harmony Touch reports, pretend or attached: `sync-attached-touch.test.ts` holds the same. */
-const TOUCH_WRITTEN = ['identify', 'check', 'build', '! do-not-unplug', 'hand-over', 'write', '! safe-to-unplug', '= written'];
+/**
+ * The words a sync of a Harmony Touch reports, pretend or attached: `sync-attached-touch.test.ts` holds the same. The
+ * write's progress is in what the remote asked for, the reference set's six documents in one list and its two pictures
+ * in the next, each counted into the total as its answers begin to be written and as done once they were.
+ */
+const TOUCH_WRITTEN = [
+  'identify', 'check', 'build', '! do-not-unplug', 'hand-over', 'write', 'write 0/6', 'write 6/6', 'write 6/8',
+  'write 8/8', '! safe-to-unplug', '= written',
+];
 
-test('a sync to a pretend Harmony Touch hands over and writes with no progress, warns before the hand over, tells the answerer\'s account and ends written', async () => {
+test('a sync to a pretend Harmony Touch hands over and writes with its progress in what the remote asked for, warns before the hand over, tells the answerer\'s account and ends written', async () => {
   const remote = pretendRemote({ model: TOUCH });
   const document = touchDocument();
   const { words, events, lines, outcome } = await run(document, remote, { sources: TOUCH_SOURCES });
   assert.deepEqual(outcome, { result: 'written', remote: 'new-configuration' });
-  // Exactly these words, progress included: there is none, since nothing a Touch reports gives a total.
+  // Exactly these words, progress included: no progress in the hand over, whose size nothing states, and the write's
+  // counted in the documents and pictures asked, the finish not among them.
   assert.deepEqual(words, TOUCH_WRITTEN);
-  assert.equal(events.filter((event) => event.kind === 'progress').length, 0);
+  assert.deepEqual(events.flatMap((event) => (event.kind === 'progress' ? [event.phase] : [])), ['write', 'write', 'write', 'write']);
   // The build is real: the reference recipe's six documents and our two pictures, a set of eight the gate passes.
   assert.ok(lines.includes('pretend Harmony Touch: built 6 documents and 2 pictures, a set of 8 answers the gate passes'), lines.join('\n'));
   // The answerer's account, under the pretend remote's name, every line one of the answerer's own forms.

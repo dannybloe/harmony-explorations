@@ -1179,9 +1179,9 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 * **Harmony 515**, open, waiting on its family: Read progress is shown, but nothing makes a 515 show it is being written.
 * **Harmony 885**, open, waiting on its family and the remote itself: Read progress exists, but the 885 showed nothing during a write, and nothing makes it show one.
 * **Harmony 785**, open, waiting on its family: Read progress is shown, but nothing makes a 785 show it is being written.
-* **Harmony 300**, open, waiting on its family and the remote itself: The writer reports each chunk as it goes; whether the keys light while writing is not checked.
-* **Harmony 350**, open, waiting on the remote itself: The writer reports each chunk as it goes; what the remote shows while written is not recorded or offered.
-* **Harmony Touch**, open, waiting on its family and the remote itself: The answerer logs each request list but gives no progress measure, and what the remote shows meanwhile is not recorded.
+* **Harmony 300**, open, waiting on the remote itself: A read and a write report progress, the file in pieces of the size the remote states and each write command as it is answered; whether the keys light while it is written is not checked.
+* **Harmony 350**, open, waiting on the remote itself: A read and a write report progress, the file in pieces of the size the remote states and each write command as it is answered; what the remote shows while it is written is not recorded.
+* **Harmony Touch**, open, waiting on the remote itself: A sync reports its write in the documents and pictures the remote asked for, the total growing as it asks for more; the hand over states no size and reports none, and what the remote shows meanwhile is not recorded.
 * **Harmony Elite**, open, waiting on the remote itself: Nothing is read or written at length on an Elite, so nothing reports progress.
 * **Harmony Hub**, open, waiting on the remote itself: Nothing is read or written at length on a hub, so nothing reports progress.
 

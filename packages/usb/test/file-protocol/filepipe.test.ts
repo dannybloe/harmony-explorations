@@ -50,6 +50,7 @@ import { TransportError, type Transport } from '../../src/transport.ts';
 import { readSysInfo } from '../../src/index.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
 import { FakeTouchRemote } from '@freeharmony-sdk/testkit/fake-touch-remote';
+import { FakeFileRemote } from '@freeharmony-sdk/testkit/fake-file-remote';
 
 interface Recording extends Transport {
   readonly sent: Uint8Array[];
@@ -465,4 +466,54 @@ describe('the identity file is text, and the firmware states its field names', (
       assert.equal(SYSINFO_FIELDS.length, 11);
     },
   );
+});
+
+describe('how far a read of a file is', () => {
+  /**
+   * A file of `length` bytes as a Harmony 300 or 350 stores its configuration: `end_addr` at offset 4 states where the
+   * served bytes end, so the fake serves exactly `length`, as the remote serves its file four short of the container.
+   */
+  const stored = (length: number): Uint8Array => {
+    const bytes = new Uint8Array(length + 4).fill(0x5a);
+    new DataView(bytes.buffer).setUint32(4, 0x020000 + length, true);
+    return bytes;
+  };
+  const remoteHolding = (usercfg: Uint8Array): FakeFileRemote => new FakeFileRemote({
+    sysinfo: 'arch 0x10\nskin 0x68\nfw_ver 1.4.0\n',
+    guid: new Uint8Array(64),
+    usercfg,
+  });
+  const progressOf = async (remote: Transport, path = '/cfg/usercfg'): Promise<string[]> => {
+    const told: string[] = [];
+    await readFile(remote, path, { onProgress: (at) => told.push(`${at.done}/${at.total}`) });
+    return told;
+  };
+
+  it('tells the bytes in hand of the size the open stated after each request that brought any', async () => {
+    // A request asks for 32 packets of 62 bytes, 1984 bytes, so 4996 bytes arrive in three pieces, the last short.
+    assert.deepEqual(await progressOf(remoteHolding(stored(4996))), ['1984/4996', '3968/4996', '4996/4996']);
+    // A file that ends on a request's last packet: the request after it brings the terminator alone, and tells nothing.
+    assert.deepEqual(await progressOf(remoteHolding(stored(3968))), ['1984/3968', '3968/3968']);
+    // A file of no bytes is told nothing, since nothing arrives; the remote here holds an erased configuration.
+    assert.deepEqual(await progressOf(remoteHolding(new Uint8Array(0))), []);
+  });
+
+  it('never tells more than the stated size, where the last packet is padded past it', async () => {
+    // The padded packet of a Harmony Touch, section 201: five bytes stated, twelve claimed by the packet.
+    const header = reply(FILE_READ);
+    const packet = new Uint8Array(FILE_REPORT_BYTES);
+    packet[1] = 12;
+    packet.set([0x61, 0x72, 0x63, 0x68, 0x0a], 2);
+    const terminator = new Uint8Array(FILE_REPORT_BYTES);
+    terminator[0] = READ_TERMINATOR;
+    const transport = fakeTransport([
+      reply(FILE_PING),
+      reply(FILE_OPEN, { 5: 3, 7: 0, 8: 0, 9: 0, 10: 5 }),
+      header,
+      packet,
+      terminator,
+      reply(FILE_CLOSE),
+    ]);
+    assert.deepEqual(await progressOf(transport, '/sys/sysinfo'), ['5/5']);
+  });
 });

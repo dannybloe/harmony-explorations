@@ -285,7 +285,7 @@ R62 to R67. What the remote tells the application about itself.
   - [x] 11.3.2 The reading landed in the reference: `reference/usb-protocol/commands.md`, the 600, 650 and 700's `usb.md`, `firmware.md` and `compiler.md` and the 650's `display.md` and `usb.md`, audited sentence by sentence before it went in
   - [x] 11.3.4 The modes our wiring named by their neighbours named after what starts them, `startUpdate` and `startUpgrade`; the picture's name in the family's choices, `upgrade and learn blank screens`, is left, since it is in the reference setups' documents
   - [x] 11.3.3 Whether a write sends it: it does not, decision 51. It was a decision, since it is a new command on the write path with a rail and an architecture list of its own; it gets no reply from a remote whose configuration is not running, and whether that remote then leaves USB mode when the cable is pulled is not known, so only before the first erase, with a timeout, and nothing after a timeout but the restart
-  - [ ] 11.3.5 A count where a model has one, so an application shows what a read and a write are doing: the 300 and 350 per piece of their file, the Touch per document once it has said which it wants
+  - [x] 11.3.5 A count where a model has one, so an application shows what a read and a write are doing: the 300 and 350 per piece of their file, the size the remote states as the total, in `backup`, `verify` and a read of what a remote holds, beside each write command; the Touch per document and picture once a list has said which it wants, the total growing as it asks for more, and nothing in the hand over, whose size nothing states
 
 ## 12. Firmware
 

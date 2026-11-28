@@ -8,9 +8,11 @@
  *   answerer sends, in its order: the provisioning read, the hand over and its list, the sync and every list answered,
  *   and the six documents and our two pictures answered 200 with the set the keeper was handed, under the set's tags.
  * * **The events are the pretend remote's for a document model**, word for word, `sync-contract.test.ts`: identify,
- *   check, build, the warning not to unplug, the hand over, the write, the word that it may be unplugged, and no
- *   progress. The hand over and the write are entered on the answerer's own lines saying so, which are forms of its
- *   list, `SYNC_LINES`, and follow them in the journal.
+ *   check, build, the warning not to unplug, the hand over, the write, the word that it may be unplugged, and the
+ *   write's progress in what the remote asked for: each list's documents and pictures counted into the total as its
+ *   answers begin to be written and as done once the remote took them, so six of six, then six of eight and eight of
+ *   eight as the pictures are asked. The hand over and the write are entered on the answerer's own lines saying so,
+ *   which are forms of its list, `SYNC_LINES`, and follow them in the journal.
  * * **Nothing opens without everything a commit needs, and a dry run reads the identity file and the power source alone**: without the two
  *   flags a commit is refused with the remote as it was, having made no folder and kept nothing, and a dry run ends
  *   after the build with no flag needed, as `bin/touch-sync.ts --document` without `--commit` does, having opened
@@ -73,8 +75,14 @@ import {
 /** One run in a process of its own with the two request flags set and the recovery flag unset, `runTouchSyncCommitted`. */
 const withFlags = runTouchSyncCommitted;
 
-/** The words of a written sync, the same as the pretend remote's for a document model. */
-const WRITTEN = ['identify', 'check', 'build', '! do-not-unplug', 'hand-over', 'write', '! safe-to-unplug', '= written'];
+/**
+ * The words of a written sync, the same as the pretend remote's for a document model: the reference set's six
+ * documents asked in one list and its two pictures in the next, each counted as its answers are written.
+ */
+const WRITTEN = [
+  'identify', 'check', 'build', '! do-not-unplug', 'hand-over', 'write', 'write 0/6', 'write 6/6', 'write 6/8',
+  'write 8/8', '! safe-to-unplug', '= written',
+];
 
 test('a committed sync is answered by the answerer alone, the set the keeper kept delivered 200, and told as the pretend remote tells it', () => {
   const run = withFlags({ commit: true });

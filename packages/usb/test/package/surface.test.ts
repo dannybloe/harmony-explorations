@@ -33,8 +33,8 @@ const VALUES = [
 
 /** The main entry: the types and interfaces, which only the source shows. */
 const TYPES = [
-  'Compatibility', 'CompatibilityField', 'DelaySlot', 'DelayTables', 'FieldVerdict', 'FoundRemote', 'RemoteOptions',
-  'RemoteSelector', 'StatedVersion', 'TouchPowerSource', 'Transport', 'VersionReading',
+  'Compatibility', 'CompatibilityField', 'DelaySlot', 'DelayTables', 'FieldVerdict', 'FileReadOptions', 'FoundRemote',
+  'RemoteOptions', 'RemoteSelector', 'StatedVersion', 'TouchPowerSource', 'Transport', 'VersionReading',
 ];
 
 /**

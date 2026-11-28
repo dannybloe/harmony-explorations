@@ -46,10 +46,19 @@ import { runFileSync, runFileSyncCommittedAll, type FileRun } from './sync-attac
 /** The read path's four commands, ping, open, read and close: nothing that writes. */
 const onlyReads = (sent: readonly string[]): boolean => sent.every((r) => ['ff 00', 'ff 01', 'ff 04', 'ff 07'].includes(r));
 
-/** The words of a sync that wrote, whichever keeper it went through. */
+/**
+ * A read of the file the stand in holds, in the pieces a read reports: the model's empty setup is 1281 bytes and is
+ * served 1277, its end marker left off, in one piece, since a request brings up to 1984.
+ */
+const READ = 'backup 1277/1277';
+
+/**
+ * The words of a sync that wrote, whichever keeper it went through: the file read for the judgement and again inside
+ * the write, both in `backup`, and read back in `verify`, each counted against the size the remote stated.
+ */
 const WRITTEN = [
-  'identify', 'check', 'build', 'backup', '! do-not-unplug', 'write', 'write 1/1', 'verify', '! restarting', 'restart',
-  '! safe-to-unplug', '= written',
+  'identify', 'check', 'build', 'backup', READ, READ, '! do-not-unplug', 'write', 'write 1/1', 'verify',
+  'verify 1277/1277', '! restarting', 'restart', '! safe-to-unplug', '= written',
 ];
 
 /** Asserts a run was refused with the remote as it was, nothing sent but reads, and how often its keeper opened it. */
@@ -132,13 +141,14 @@ test('a write stopped part way leaves no whole configuration, and the sync run a
       ['failed', 'needs-recovery', 'write', 'file-write-unfinished'],
       run.outcome.message,
     );
-    assert.deepEqual(run.words, ['identify', 'check', 'build', 'backup', '! do-not-unplug', 'write', '= failed']);
+    assert.deepEqual(run.words, ['identify', 'check', 'build', 'backup', READ, READ, '! do-not-unplug', 'write', '= failed']);
     assert.match(run.outcome.message ?? '', /^the write stopped part way, after the remote erased the configuration it held: /);
     // A stopped write leaves the record as it was given: nothing was written whole.
     if (run.given !== undefined) assert.deepEqual(run.outcome.record, run.given);
-    // The sync again, at the same moment or another, writes the whole file from its start.
+    // The sync again, at the same moment or another, writes the whole file from its start. What the remote holds then
+    // is erased, so it is read as a file of no bytes and tells no progress, where the first run's read told the file.
     assert.equal(run.second?.outcome.result, 'written', run.second?.outcome.message);
-    assert.deepEqual(run.second?.words, WRITTEN);
+    assert.deepEqual(run.second?.words, WRITTEN.filter((word) => word !== READ));
   }
   assert.equal(runs[1]!.recordMatchesTheRemote, true);
   assert.equal(SYNC_STATES['file-write-unfinished'].unplug, false);
@@ -166,7 +176,7 @@ test('a dry run opens the remote, reads and judges, and sends nothing that chang
   for (const scenario of [{}, { model: 'Harmony 300' as const }, { keeper: 'adopted-file' as const }]) {
     const run = await runFileSync(scenario);
     assert.equal(run.outcome.result, 'dry-run', run.outcome.message);
-    assert.deepEqual(run.words, ['identify', 'check', 'build', 'backup', '= dry-run']);
+    assert.deepEqual(run.words, ['identify', 'check', 'build', 'backup', READ, '= dry-run']);
     assert.match(run.outcome.message ?? '', /^everything up to the write was done, and a configuration of \d+ bytes would be written whole, in 1 write command$/);
     assert.equal(run.opened, 1);
     assert.ok(onlyReads(run.sent) && !run.erased && run.unchanged);

@@ -44,7 +44,10 @@
  *    sync is marked running. A favourites document is handed up to another address than the one a sync asks
  *    for it at, so it clashes by its kind, `favouritesClash`.
  * 5. **The sync started**, `SYNC`, and every list answered from the set until `proxy://Finished` or
- *    `proxy://Abort`, answered as Logitech's client answers both, a status of 200 and nothing else.
+ *    `proxy://Abort`, answered as Logitech's client answers both, a status of 200 and nothing else. **Its progress
+ *    is counted in what the remote asks for**, `TouchSyncOptions.onProgress`: each list says what the remote wants,
+ *    so the total is every document and picture asked for so far and grows as a later list asks for more; nothing
+ *    states the whole sync's count before the remote asks.
  *
  * **How an entry is answered**, `answerOf`:
  *
@@ -718,6 +721,16 @@ export interface TouchSyncOptions {
   readonly folder: string;
   /** Each line of `SYNC_LINES` as it happens. */
   readonly report?: (line: string) => void;
+  /**
+   * How far the sync down is, after the remote has said what it wants: `total` every document and picture its lists
+   * asked for so far, the two endings not counted, and `done` those whose answers were written, told as a list's
+   * answers begin to be written and again once the remote took them. The hand over reports none, since what the
+   * remote hands up is its own and nothing states how much.
+   *
+   * @privateRemarks
+   * R66.
+   */
+  readonly onProgress?: (progress: { readonly done: number; readonly total: number }) => void;
   /** How long to wait after an empty request list before reading again, in milliseconds; 1000 when absent. */
   readonly pollMs?: number;
   /** How many empty request lists in a row end the run as a refusal; 300 when absent. */
@@ -899,6 +912,16 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
   let acted = false;
   let lists = 0;
   let answered = 0;
+  /** What the sync down's lists asked for so far and how much of it was written, `TouchSyncOptions.onProgress`. */
+  let asked = 0;
+  let written = 0;
+  const progress = (at: { readonly done: number; readonly total: number }): void => {
+    try {
+      options.onProgress?.(at);
+    } catch {
+      // A caller's screen is never what stops a sync, nor what leaves a remote with a sync marked running.
+    }
+  };
   const handedUp: string[] = [];
   /** The configuration documents as the remote will hold them, by key, `AdoptedDocument`. */
   const held = new Map<string, AdoptedDocument>();
@@ -994,6 +1017,9 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
       }
       // Asked of the whole list before any of it is answered, which is where a sync through a record compares.
       beforeList?.(requests);
+      // What the remote said it wants, the endings left out, since answering one is the sync's end and not a document
+      // or a picture delivered.
+      const wanted = name === 'sync' ? requests.filter((r) => r.uri !== FINISHED && r.uri !== ABORT).length : 0;
       const answers: WrittenAnswer[] = [];
       for (const r of requests) {
         const a = await answer(r);
@@ -1002,8 +1028,18 @@ export async function syncTouch(options: TouchSyncOptions): Promise<TouchSyncOut
         if ('refuse' in a) throw new Refusal(a.refuse);
         answers.push(a);
       }
+      // Counted into the total once every answer of the list is in hand, as its write begins, and as done once the
+      // remote has taken the write; a list refused while it is answered is no part of either.
+      if (wanted > 0) {
+        asked += wanted;
+        progress({ done: written, total: asked });
+      }
       await writeAnswers(sessionId, answers);
       if (name === 'sync') answered += answers.length;
+      if (wanted > 0) {
+        written = asked;
+        progress({ done: written, total: asked });
+      }
       report(`${prefix} ${n}, ${answers.length} answered`);
       if (requests.some((r) => r.uri === ABORT)) return 'aborted';
       if (requests.some((r) => r.uri === FINISHED)) return 'finished';

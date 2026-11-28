@@ -64,8 +64,9 @@
  * (one unit's record, the account's addresses, the folder the run is kept in) have nothing in common but `keep` and
  * `open`, and those take different things. A Harmony 300 or 350 is of the compiled kind and its sync has a flash
  * write's phases and endings, with two states of its own where a file written part way differs from flash written part
- * way. A Touch adds one phase, `hand-over`, and reports no progress, since nothing it reports gives a total; the
- * pretend remote of a Touch reports the same.
+ * way. A Touch adds one phase, `hand-over`, and reports its progress in what it asks for: once a list of the sync down
+ * says which documents and pictures it wants, `write` counts them, the total growing as a later list asks for more,
+ * since nothing states the whole sync's count before the remote asks; the pretend remote of a Touch reports the same.
  *
  * **Reading.** What a remote holds is read by `readHeld`, `held.ts`, whatever the model: a configuration out of flash
  * through `readConfig`, which a `ConfigReader` and a `RemoteProfile` serve, and a Harmony 300 or 350's file through
@@ -82,9 +83,14 @@ import { harmonyTouch } from '@freeharmony-sdk/config/build';
 import { bytes as byteUtil } from '@freeharmony-sdk/config/internal';
 import {
   HarmonyRemote, identifiesAUnit, openFileBasedRemote, openHarmony, RailError, readTouchPowerSource, skinId,
-  unitIdentityFromText, type FoundRemote, type TouchPowerSource, type Transport,
+  unitIdentityFromText, type FileReadOptions, type FoundRemote, type TouchPowerSource, type Transport,
 } from '@freeharmony-sdk/usb';
-import { IDENTITY_BYTES, IDENTITY_FIELDS } from '@freeharmony-sdk/usb/internal';
+import {
+  FILE_READ_PACKETS,
+  FILE_READ_PACKET_BYTES,
+  IDENTITY_BYTES,
+  IDENTITY_FIELDS,
+} from '@freeharmony-sdk/usb/internal';
 import { encodeVersionBlock } from '@freeharmony-sdk/usb/protocol';
 import { ERASE_BLOCK_SIZE, TOUCH_REQUEST_READ_ON, assertFileWriteSwitchedOn } from '@freeharmony-sdk/usb/rails';
 import {
@@ -1246,7 +1252,12 @@ const FILE_FAILED = {
  * was either way; from the open, which erases the whole file before the remote answers it, until the file has read
  * back whole the remote holds no whole configuration, `file-write-unfinished` while the chunks are written and
  * `file-read-back-failed` once all were sent; once it has read back whole only the restart is owed, `restart-owed`.
- * The compare is one step, so `backup` reports no progress; the write reports one per write command answered.
+ *
+ * **Progress, where the protocol states a total.** The file as the remote holds it is read before the unit is judged,
+ * since one round of reads gives the identity and the file, so `backup` is entered with that read's first piece and
+ * reports the bytes in hand of the size the remote stated; a commit reads it once more before the open for writing,
+ * which `backup` reports again. The write reports one per write command answered, and `verify` the read back's bytes
+ * as `backup` does.
  */
 async function intoFile(
   r: Reporter,
@@ -1259,10 +1270,14 @@ async function intoFile(
   let began = false;
   let restarting = false;
   const onStep = (step: FileWriteStep): void => {
-    if (step.step === 'identified') {
+    if (step.step === 'reading') {
+      // Before the unit is judged, so a failure here is still `identify`'s: `at` moves with `identified` alone.
+      if (r.phase() !== 'backup') r.enter('backup');
+      r.emit({ kind: 'progress', phase: 'backup', done: step.done, total: step.total });
+    } else if (step.step === 'identified') {
       at = 'backup';
       r.say(`the remote on the cable is ${step.unit}`);
-      r.enter('backup');
+      if (r.phase() !== 'backup') r.enter('backup');
     } else if (step.step === 'compared') {
       r.say(`the remote holds ${step.holds}`);
     } else if (step.step === 'writing') {
@@ -1277,6 +1292,8 @@ async function intoFile(
     } else if (step.step === 'verifying') {
       at = 'verify';
       r.enter('verify');
+    } else if (step.step === 'reading-back') {
+      r.emit({ kind: 'progress', phase: 'verify', done: step.done, total: step.total });
     } else if (step.step === 'verified') {
       // Read back whole: from here the remote holds the new configuration, whatever the restart does, and a sync
       // through an adoption record states that in the record it returns.
@@ -1357,6 +1374,9 @@ const documentsDryRun = (documents: number, pictures: number): string =>
   + `and ${pictures} ${pictures === 1 ? 'picture' : 'pictures'}`;
 
 /** What a sync delivered as documents needs from its path, once the set is made and has passed the gate. */
+/** How far an answered sync is, in documents and pictures the remote asked for, `TouchSyncOptions.onProgress`. */
+type TouchProgress = (progress: { readonly done: number; readonly total: number }) => void;
+
 interface DocumentDelivery {
   /** A dry run's one read: the remote's power source, opened for and closed again; throws as the open or the read does. */
   readonly powerSource: () => Promise<TouchPowerSource>;
@@ -1366,8 +1386,11 @@ interface DocumentDelivery {
    * a keeper whose folder or keep fails, ends the sync `failed` with the remote as it was.
    */
   readonly beforeCommit: () => string | undefined;
-  /** The answered sync, its account reported line by line; throws only before anything acts, as `answerTouchSync`. */
-  readonly answer: (report: (line: string) => void) => Promise<TouchSyncOutcome>;
+  /**
+   * The answered sync, its account reported line by line and its progress as `TouchSyncOptions.onProgress` tells it;
+   * throws only before anything acts, as `answerTouchSync`.
+   */
+  readonly answer: (report: (line: string) => void, progress: TouchProgress) => Promise<TouchSyncOutcome>;
   /** Called with the outcome of a sync that finished, before the sync's own outcome is made: the record's update. */
   readonly finished?: (outcome: TouchSyncOutcome) => void;
 }
@@ -1435,9 +1458,13 @@ async function deliverDocuments(
       r.enter('write');
     }
   };
+  // The answerer's count, from the first list of the sync down: in `write`, which its line has entered by then.
+  const progress: TouchProgress = (at) => {
+    r.emit({ kind: 'progress', phase: 'write', done: at.done, total: at.total });
+  };
   let outcome: TouchSyncOutcome;
   try {
-    outcome = await path.answer(report);
+    outcome = await path.answer(report, progress);
   } catch (error) {
     // Every throw of the answer is before anything that acts on the remote was sent: a rail's refusal, or the remote
     // not opened, its power source not read or its unit not identified, which is `identify`'s work.
@@ -1714,18 +1741,41 @@ function pretendFlashWrite(
 }
 
 /**
- * The pretend remote's file put on a Harmony 300 or 350, in `writeFileFamilyConfiguration`'s steps and order: the unit
- * identified, what it holds compared, a dry run ended there, a stop honoured there and nowhere later, then the open
- * that erases the whole file, the write commands one by one, the read back and the reboot. **The write commands are
- * the real write's**, `chunksFor` over what was built, so a screen's counts are the counts a remote on the cable gives.
- * It is written again whatever it holds, as the real write writes it.
+ * The pieces a read of a file of `size` bytes reports, as `readFile` reports them from a remote that fills every data
+ * packet but the last: the bytes in hand after each request of `FILE_READ_PACKETS` packets, the last the size itself,
+ * and none for a file of no bytes.
+ */
+function pretendPieces(size: number): number[] {
+
+  const piece = FILE_READ_PACKETS * FILE_READ_PACKET_BYTES;
+  const pieces: number[] = [];
+
+  for (let done = piece; done - piece < size; done += piece) pieces.push(Math.min(done, size));
+
+  return pieces;
+
+}
+
+/**
+ * The pretend remote's file put on a Harmony 300 or 350, in `writeFileFamilyConfiguration`'s steps and order: what it
+ * holds read, the unit identified, what it holds compared, a dry run ended there, a stop honoured there and nowhere
+ * later, then what it holds read again, the open that erases the whole file, the write commands one by one, the read
+ * back and the reboot. **The write commands and the read's pieces are the real write's**, `chunksFor` over what was
+ * built and `pretendPieces` over what is read, so a screen's counts are the counts a remote on the cable gives. It is
+ * written again whatever it holds, as the real write writes it.
  */
 function pretendFileWrite(
   state: PretendState, request: SyncRequest, bytes: Uint8Array, failIn: PretendFailure | undefined, name: string,
 ): FileWrite {
   return async (onStep) => {
+    // What a read of the file it holds reports: its pieces, the file served without its end marker, as a read leaves it.
+    const read = (step: 'reading' | 'reading-back', whole: Uint8Array | undefined): void => {
+      const total = whole === undefined ? 0 : whole.length - FILE_END_MARKER.length;
+      for (const done of pretendPieces(total)) onStep({ step, done, total });
+    };
     await pause(state);
     if (failIn === 'identify') throw new Error(PRETEND_FAILS.identify);
+    read('reading', state.region);
     onStep({ step: 'identified', unit: `a pretend ${name}` });
     await pause(state);
     if (failIn === 'backup') throw new Error(PRETEND_FAILS.backup);
@@ -1738,6 +1788,8 @@ function pretendFileWrite(
     if (!request.commit) return { written: false, bytes: bytes.length, chunks };
     // The one point a stop is honoured, as in the real write: everything read and judged, and nothing sent.
     if (request.stop?.aborted === true) throw new FileWriteStopped('stopped before anything was written');
+    // The write reads what the remote holds once more, the reads its rail judges, before the open for writing.
+    read('reading', state.region);
     onStep({ step: 'writing', done: 0, total: chunks });
     // The open erases the whole file before the remote answers it, so from here it holds no configuration of ours.
     state.region = undefined;
@@ -1750,6 +1802,8 @@ function pretendFileWrite(
     }
     onStep({ step: 'verifying' });
     await pause(state);
+    // What reads back is the whole file, as written, before it is compared.
+    read('reading-back', bytes);
     // What reads back differs, so the file it holds is not a whole configuration and a sync run again writes it.
     if (failIn === 'verify') throw new Error(PRETEND_FAILS.verifyFile);
     state.region = Uint8Array.from(bytes);
@@ -1787,7 +1841,7 @@ function pretendAnswer(
       return state.powerSource;
     },
     beforeCommit: () => undefined,
-    answer: async (report) => {
+    answer: async (report, progress) => {
       await pause(state);
       if (failIn === 'identify') throw new Error(PRETEND_FAILS.identify);
       const gate = prepareSet(set);
@@ -1807,19 +1861,26 @@ function pretendAnswer(
       report('sync: started');
       await pause(state);
       if (aborts) {
+        // The remote's own abort, alone on its list: nothing it wants, so no count.
         report('sync: request list 1, 1 answered');
         report('sync: aborted');
         return { ending: 'aborted', acted: true, stage: 'sync', lists: 1, answered: 1, handedUp: [] };
       }
       if (failIn === 'write') return actedAndStopped(report, 'sync', 0, 0);
-      // The lists a remote that holds none of the set asks: its documents, then its pictures, then the finish.
+      // The lists a remote that holds none of the set asks: its documents, then its pictures, then the finish, each
+      // counted as the answerer counts what a list asks for, the finish not among them.
       const lists = [
         set.answers.filter((a) => a['body-type'] === 'application/json').length,
         set.answers.filter((a) => a['body-type'] === 'image/png').length,
         1,
       ].filter((n) => n > 0);
+      let asked = 0;
       for (const [k, n] of lists.entries()) {
         await pause(state);
+        const wanted = k === lists.length - 1 ? 0 : n;
+        if (wanted > 0) progress({ done: asked, total: asked + wanted });
+        asked += wanted;
+        if (wanted > 0) progress({ done: asked, total: asked });
         report(`sync: request list ${k + 1}, ${n} answered`);
       }
       report('sync: finished');
@@ -1923,19 +1984,22 @@ export function pretendReader(remote: PretendRemote): PretendRead {
  * function that gives a file by its path, serving the three a read asks for from what the pretend remote holds. The
  * identity file states the model's architecture and the skin and no firmware build; `/sys/guid` is the identity block
  * the pretend remote was made with; and the configuration file is what it holds without its end marker, as a read of
- * the file leaves it off, and empty where it holds none. Any other path is refused, as the file protocol's own list
+ * the file leaves it off, and empty where it holds none, its progress told in the pieces a read of a remote on the
+ * cable tells it, `pretendPieces`. Any other path is refused, as the file protocol's own list
  * refuses one. A read told to fail, `PretendOptions.failIn` of `read`, stops answering at the configuration file,
  * once. Refused with `ReadError` for a pretend remote of any other model.
  *
  * @privateRemarks
  * R80.
  */
-export function pretendFileReader(remote: PretendRemote): (path: string) => Promise<Uint8Array> {
+export function pretendFileReader(
+  remote: PretendRemote,
+): (path: string, options?: FileReadOptions) => Promise<Uint8Array> {
   const state = stateOf(remote);
   if (wayOf(remote.model) !== 'file') {
     throw new ReadError(`a ${remote.model.name} keeps its configuration in no file: only a Harmony 300 or 350 is read as one`);
   }
-  return async (path) => {
+  return async (path, options = {}) => {
     await pause(state);
     if (path === '/sys/sysinfo') {
       // The architecture every remote of the model states, by the adoption's own table, which `wayOf` has held the
@@ -1951,7 +2015,9 @@ export function pretendFileReader(remote: PretendRemote): (path: string) => Prom
         throw new Error('the remote stopped answering');
       }
       const held = state.region;
-      return held === undefined ? new Uint8Array(0) : held.slice(0, held.length - FILE_END_MARKER.length);
+      const served = held === undefined ? new Uint8Array(0) : held.slice(0, held.length - FILE_END_MARKER.length);
+      for (const done of pretendPieces(served.length)) options.onProgress?.({ done, total: served.length });
+      return served;
     }
     throw new ReadError(`a pretend ${remote.model.name} gives no file ${path}`);
   };
@@ -2737,8 +2803,15 @@ async function syncAttachedTouch(request: SyncRequest, remote: AttachedRemote): 
   let folder = '';
 
   /** The answered sync: through the library's list for a unit of it, through the record for a user's own. */
-  const answer = (report: (line: string) => void): Promise<TouchSyncOutcome> => {
-    const common = { mode: { kind: 'set', set } as const, folder, open: openTouch, log: journal, report };
+  const answer = (report: (line: string) => void, progress: TouchProgress): Promise<TouchSyncOutcome> => {
+    const common = {
+      mode: { kind: 'set', set } as const,
+      folder,
+      open: openTouch,
+      log: journal,
+      report,
+      onProgress: progress,
+    };
     if (adopted === undefined) {
       const listed = keeper as DocumentKeeper;
       return answerTouchSync({ ...common, label: listed.label, permittedUnit: listed.permittedUnit });

@@ -569,6 +569,19 @@ remote uses cannot then be told.
 
 The file based protocol, which [`openHarmony`](#openharmony) refuses, read paths only. A Harmony Touch's power source is read before a sync, since its screens take part only on USB power.
 
+### `FileReadOptions`
+
+```ts
+interface FileReadOptions {
+  readonly packetsPerRequest?: number;
+  readonly onProgress?: (progress: { readonly done: number; readonly total: number }) => void;
+}
+```
+
+How a file is read: how many data packets one request asks for, `FILE_READ_PACKETS` unless given, and whom it tells
+how far the read is. **The total is the size the open stated**, the one count the protocol gives, so a read reports
+the bytes in hand after each request that brought any, up to that size; nothing is told of a file of no bytes.
+
 ### `openFileBasedRemote`
 
 ```ts
@@ -602,12 +615,17 @@ the parse is checked against the image and not only against a reply.
 ### `readFile`
 
 ```ts
-async function readFile(transport: Transport, path: string): Promise<Uint8Array>
+async function readFile(
+  transport: Transport,
+  path: string,
+  options: FileReadOptions = {},
+): Promise<Uint8Array>
 ```
 
-Ping, open, read, close. Four commands, none of which changes a byte on the remote.
+Ping, open, read, close. Four commands, none of which changes a byte on the remote. `options.onProgress` is told the
+bytes in hand after every piece, against the size the open stated, [`FileReadOptions`](#filereadoptions).
 
-Uses [`Transport`](#transport).
+Uses [`Transport`](#transport), [`FileReadOptions`](#filereadoptions).
 
 ### `readSysInfo`
 

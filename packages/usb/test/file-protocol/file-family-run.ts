@@ -130,7 +130,7 @@ export async function runFileFamily(scenario: FileFamilyScenario): Promise<FileF
       },
       say: (line) => lines.push(line),
       onCommit: () => { onCommitAt = remote.sent.length; },
-      onStep: (step) => steps.push(step.step === 'writing' ? `writing ${step.done}/${step.total}` : step.step),
+      onStep: (step) => steps.push('done' in step ? `${step.step} ${step.done}/${step.total}` : step.step),
       stop: stop.signal,
     });
     result = { ...rest, containerLength: written.length };

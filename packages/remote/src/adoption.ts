@@ -46,6 +46,7 @@ import {
   readVersion,
   unitIdentityFromText,
   unitIdentityText,
+  type FileReadOptions,
   type Transport,
 } from '@freeharmony-sdk/usb';
 import {
@@ -857,11 +858,15 @@ export async function readFileModel(read: (path: string) => Promise<Uint8Array>)
 /**
  * **One read of a Harmony 300 or 350's configuration file**, through `read`: its end marker, which a read of the file
  * leaves off, put back, and the whole held to the family's container rail, so what comes back is a whole container.
- * A file that is empty, or is not a whole configuration with its marker back, is a `ReadError`.
+ * A file that is empty, or is not a whole configuration with its marker back, is a `ReadError`. `options` are the
+ * file's read's, its progress among them, handed to `read` as they are.
  */
-export async function readConfigurationFile(read: (path: string) => Promise<Uint8Array>): Promise<Uint8Array> {
+export async function readConfigurationFile(
+  read: (path: string, options?: FileReadOptions) => Promise<Uint8Array>,
+  options: FileReadOptions = {},
+): Promise<Uint8Array> {
 
-  const asRead = await read(CONFIGURATION_FILE);
+  const asRead = await read(CONFIGURATION_FILE, options);
 
   if (asRead.length === 0) {
     throw new ReadError(`${CONFIGURATION_FILE} is empty: the remote holds no configuration`);
