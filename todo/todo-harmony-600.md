@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 47, of which 26 its own or its family's work, 7 the FHSDK's work alone and 14 a run on a unit alone.
+Open: 48, of which 27 its own or its family's work, 7 the FHSDK's work alone and 14 a run on a unit alone.
 
 ## The whole configuration
 
@@ -77,7 +77,7 @@ Open: 47, of which 26 its own or its family's work, 7 the FHSDK's work alone and
 - [ ] R48 How long the screen stays lit, and its brightness. (waits on the remote itself)
 - [ ] R49 The motion sensor on or off. (waits on a run on a unit)
 - [ ] R50 The Remote Assistant and the "Starting Activity" message on or off. (waits on its family)
-- [ ] R51 The kind of help, Smart or Full. (find out first)
+- [ ] R51 The kind of help, Smart or Full. (waits on its family)
 - [ ] R52 The clock: the right time, how it is shown, and read back. (waits on its family)
 - [ ] R53 A slideshow of the user's pictures. (find out first)
 - [ ] R94 The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. (waits on the FHSDK and its family)

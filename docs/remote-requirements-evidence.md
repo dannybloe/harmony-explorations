@@ -796,10 +796,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 ### R44 Give every activity the remote's own help, the advanced help and its delay fixing included.
 
 * **Harmony One**, open, waiting on its family: Only the power off help with nothing running is built; an activity's help and the advanced help with delay fixing are not.
-* **Harmony 600**, open, waiting on its family: Help is left out of every build of this family; advanced help and its delay fixing are not built.
-* **Harmony 650**, open, waiting on its family: Help, advanced help and delay fixing are not built; a composed 650 configuration carries no Help.
-* **Harmony 665**, open, waiting on its family: Nothing builds help; activities composed for the 665 bind no Help key.
-* **Harmony 700**, open, waiting on its family: Nothing builds help; activities composed on the 700 bind no Help key.
+* **Harmony 600**, open, waiting on its family: Every activity of a build gets its Help, built as the 650's and not yet run on a 600; the advanced help with its delay fixing, Off's help and the counters its answers bump are not built.
+* **Harmony 650**, open, waiting on its family: Every activity of a build gets its Help, read back as Logitech's is read and not yet run on a 650; the advanced help with its delay fixing, Off's help and the counters its answers bump are not built.
+* **Harmony 665**, open, waiting on its family: Every activity of a build gets its Help, built as the 650's and not yet run on a 665; the advanced help with its delay fixing, Off's help and the counters its answers bump are not built.
+* **Harmony 700**, open, waiting on its family: Every activity of a build gets its Help, built as the 650's and not yet run on a 700; the advanced help with its delay fixing, Off's help and the counters its answers bump are not built.
 * **Harmony 525**, open, waiting on its family: The 525 has on remote help by its manual, and nothing builds it.
 * **Harmony 515**, open, waiting on its family: Nothing builds the remote's help for the 515.
 * **Harmony 885**, open, waiting on its family: The 885 has on remote help by its manual; none is composed for it.
@@ -919,10 +919,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 ### R51 The kind of help, Smart or Full.
 
 * **Harmony One**, open, waiting on its family: Nothing chooses between Smart and Full help on the One.
-* **Harmony 600**, unknown: No reference page says whether the 600 offers Smart or Full help.
-* **Harmony 650**, unknown: No page says whether a 650 can have Smart or Full help; MyHarmony offers it only three settings.
-* **Harmony 665**, unknown: No page says whether a 665 offers a choice between Smart and Full help.
-* **Harmony 700**, unknown: No page says whether a 700 offers a choice between Smart and Full help.
+* **Harmony 600**, open, waiting on its family: A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not.
+* **Harmony 650**, open, waiting on its family: A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not.
+* **Harmony 665**, open, waiting on its family: A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not.
+* **Harmony 700**, open, waiting on its family: A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not.
 * **Harmony 525**, open, waiting on its family: The manual offers Smart or Full help on the 525, and nothing composes it.
 * **Harmony 515**, open, waiting on its family: Nothing composes Smart or Full help for the 515.
 * **Harmony 885**, open, waiting on its family: The 885's manual offers Smart and Full help; nothing composes help for it.

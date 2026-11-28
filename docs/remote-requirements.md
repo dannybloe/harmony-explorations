@@ -82,10 +82,10 @@ Over the 78 requirements that have a status per model. Possible is every one but
 | remote | proven | open | unknown | impossible | proven of possible | checklist |
 |---|---|---|---|---|---|---|
 | Harmony One | 18 | 47 | 3 | 10 | 18 of 68 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
-| Harmony 600 | 19 | 47 | 4 | 8 | 19 of 70 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
-| Harmony 650 | 18 | 48 | 3 | 9 | 18 of 69 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
-| Harmony 665 | 20 | 45 | 5 | 8 | 20 of 70 | [todo-harmony-665.md](../todo/todo-harmony-665.md) |
-| Harmony 700 | 18 | 47 | 5 | 8 | 18 of 70 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
+| Harmony 600 | 19 | 48 | 3 | 8 | 19 of 70 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
+| Harmony 650 | 18 | 49 | 2 | 9 | 18 of 69 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
+| Harmony 665 | 20 | 46 | 4 | 8 | 20 of 70 | [todo-harmony-665.md](../todo/todo-harmony-665.md) |
+| Harmony 700 | 18 | 48 | 4 | 8 | 18 of 70 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
 | Harmony 525 | 6 | 52 | 10 | 10 | 6 of 68 | [todo-harmony-525.md](../todo/todo-harmony-525.md) |
 | Harmony 515 | 4 | 54 | 12 | 8 | 4 of 70 | [todo-harmony-515.md](../todo/todo-harmony-515.md) |
 | Harmony 885 | 10 | 54 | 4 | 10 | 10 of 68 | [todo-harmony-885.md](../todo/todo-harmony-885.md) |
@@ -103,10 +103,10 @@ Each remote's open requirements by whose work is missing, every one counted once
 | remote | open | its own or its family's work | the FHSDK's work alone | a run on a unit alone |
 |---|---|---|---|---|
 | Harmony One | 47 | 30 | 5 | 12 |
-| Harmony 600 | 47 | 26 | 7 | 14 |
-| Harmony 650 | 48 | 25 | 8 | 15 |
-| Harmony 665 | 45 | 27 | 5 | 13 |
-| Harmony 700 | 47 | 24 | 8 | 15 |
+| Harmony 600 | 48 | 27 | 7 | 14 |
+| Harmony 650 | 49 | 26 | 8 | 15 |
+| Harmony 665 | 46 | 28 | 5 | 13 |
+| Harmony 700 | 48 | 25 | 8 | 15 |
 | Harmony 525 | 52 | 50 | 2 | 0 |
 | Harmony 515 | 54 | 53 | 1 | 0 |
 | Harmony 885 | 54 | 49 | 4 | 1 |

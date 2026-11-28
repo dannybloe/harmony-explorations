@@ -105,7 +105,7 @@ Not there yet: 47. Not known to be possible: 3.
 
 ## Harmony 600
 
-Not there yet: 47. Not known to be possible: 4.
+Not there yet: 48. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -145,7 +145,7 @@ Not there yet: 47. Not known to be possible: 4.
 * **R36** A screen button that opens a page of the user's own commands, and a button back. *A subscreen of a device's or an activity's screen is built as Logitech's favourites page is compiled, a screen of its own opened from its entry and left from its first corner, a subscreen inside another included, and read back off the file; none has been seen on a 600.*
 * **R41** Show every screen as the remote will draw it, before writing. *Pages render as stored, but what the monochrome panel makes of each colour is not measured.*
 * **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Letters, blending and the one grey were seen on the 600; state colours are refused and other looks were never written to it.*
-* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Help is left out of every build of this family; advanced help and its delay fixing are not built.*
+* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, built as the 650's and not yet run on a 600; the advanced help with its delay fixing, Off's help and the counters its answers bump are not built.*
 
 ### Favourites
 
@@ -158,6 +158,7 @@ Not there yet: 47. Not known to be possible: 4.
 * **R48** How long the screen stays lit, and its brightness. *The stated 20 s screen light was seen on the 600; no other value was written, and a brightness setting is not known.*
 * **R49** The motion sensor on or off. *The tilt sensor is the setting TiltSensor, but no build with it off ran on the 600.*
 * **R50** The Remote Assistant and the "Starting Activity" message on or off. *The Remote Assistant is left out of every build; the setting switched on answers not built, and a start message is not offered.*
+* **R51** The kind of help, Smart or Full. *A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not.*
 * **R52** The clock: the right time, how it is shown, and read back. *The 600 shows no clock; its clock is read only as raw memory, and setting it over USB is deliberately not built.*
 * **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language and the 600's list holds English alone: the build takes its fixed words from the family's English file, the one language file.*
 
@@ -190,13 +191,12 @@ Not there yet: 47. Not known to be possible: 4.
 ### Not known to be possible
 
 * **R27** Give an activity an icon. *No reference page says whether the 600's monochrome screen can show an activity icon; its build draws none and refuses a document stating one as not built.*
-* **R51** The kind of help, Smart or Full. *No reference page says whether the 600 offers Smart or Full help.*
 * **R53** A slideshow of the user's pictures. *No reference page says whether the 600 can show a slideshow.*
 * **R91** Choose the screen an activity opens on, where the remote has more than one. *Logitech's configurations open every activity on its working screen; whether one of ours could open on another is not checked.*
 
 ## Harmony 650
 
-Not there yet: 48. Not known to be possible: 3.
+Not there yet: 49. Not known to be possible: 2.
 
 ### The whole configuration
 
@@ -236,7 +236,7 @@ Not there yet: 48. Not known to be possible: 3.
 * **R41** Show every screen as the remote will draw it, before writing. *Every screen renders, but no test note compares a render with what the 650 drew.*
 * **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our letters ran on the 650, but colours, icons and backgrounds have no test note, and nothing is chosen per screen.*
 * **R43** Draw the remote's face and know which key is which. *The face is drawn, but 13 keys have no scan code and the rest are the 600's, never measured on a 650.*
-* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Help, advanced help and delay fixing are not built; a composed 650 configuration carries no Help.*
+* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, read back as Logitech's is read and not yet run on a 650; the advanced help with its delay fixing, Off's help and the counters its answers bump are not built.*
 
 ### Favourites
 
@@ -249,6 +249,7 @@ Not there yet: 48. Not known to be possible: 3.
 * **R48** How long the screen stays lit, and its brightness. *The lit time is the setting GlowTime with no test note of ours, and no brightness setting is known.*
 * **R49** The motion sensor on or off. *The tilt sensor is the setting TiltSensor, but no test note shows our setting acting on the 650.*
 * **R50** The Remote Assistant and the "Starting Activity" message on or off. *The Remote Assistant is left out of every build; the setting switched on answers not built, and a switch for the start message is not known.*
+* **R51** The kind of help, Smart or Full. *A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not.*
 * **R52** The clock: the right time, how it is shown, and read back. *A write sets the clock, as seen in memory; the 650 cannot show it, and nothing reads it back as a time.*
 * **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language and the 650's list holds English alone: the build takes its fixed words from the family's English file, the one language file.*
 
@@ -284,13 +285,12 @@ Not there yet: 48. Not known to be possible: 3.
 
 ### Not known to be possible
 
-* **R51** The kind of help, Smart or Full. *No page says whether a 650 can have Smart or Full help; MyHarmony offers it only three settings.*
 * **R53** A slideshow of the user's pictures. *No page says whether a 650 can show a slideshow; only the Harmony One's is described.*
 * **R91** Choose the screen an activity opens on, where the remote has more than one. *Logitech's configurations open every activity on its working screen; whether one of ours could open on another is not checked.*
 
 ## Harmony 665
 
-Not there yet: 45. Not known to be possible: 5.
+Not there yet: 46. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -329,7 +329,7 @@ Not there yet: 45. Not known to be possible: 5.
 * **R36** A screen button that opens a page of the user's own commands, and a button back. *A subscreen of a device's or an activity's screen is built as Logitech's favourites page is compiled, a screen of its own opened from its entry and left from its first corner, a subscreen inside another included, and read back off the file; none has been seen on a 665.*
 * **R41** Show every screen as the remote will draw it, before writing. *The renderer draws this family's pages, but no run compares a preview with what the 665 drew.*
 * **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our letters, icons and chosen state colours ran on the 665, seen by eye alone and compared with no preview; designed backgrounds and Logitech's letters are refused on it.*
-* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Nothing builds help; activities composed for the 665 bind no Help key.*
+* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, built as the 650's and not yet run on a 665; the advanced help with its delay fixing, Off's help and the counters its answers bump are not built.*
 
 ### Favourites
 
@@ -341,6 +341,7 @@ Not there yet: 45. Not known to be possible: 5.
 * **R48** How long the screen stays lit, and its brightness. *The lit time is the setting GlowTime, 20 seconds in the setup that ran on the 665 and not timed there; a brightness setting is not known.*
 * **R49** The motion sensor on or off. *The tilt sensor is the setting TiltSensor, on in the setup that ran on the 665; whether it acts was not checked, and no 665 build with it off was made or run.*
 * **R50** The Remote Assistant and the "Starting Activity" message on or off. *The family builds the Assistant off; the setting switched on answers not built, and the starting message is not built.*
+* **R51** The kind of help, Smart or Full. *A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not.*
 * **R52** The clock: the right time, how it is shown, and read back. *Whether a 665 shows a clock is not checked, its clock has not been read over USB, and nothing sets it or reads it as a time.*
 * **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language and the 665's list holds English alone: the build takes its fixed words from the family's English file, the one language file.*
 
@@ -374,13 +375,12 @@ Not there yet: 45. Not known to be possible: 5.
 
 * **R27** Give an activity an icon. *No page says whether a 665's activity menu can show an icon per activity; its build draws none and refuses a document stating one as not built.*
 * **R46** A favourite with an icon. *No page says a 665 draws a favourite's icon.*
-* **R51** The kind of help, Smart or Full. *No page says whether a 665 offers a choice between Smart and Full help.*
 * **R53** A slideshow of the user's pictures. *No page says whether a 665 can show a slideshow; only the Harmony One's page describes one.*
 * **R91** Choose the screen an activity opens on, where the remote has more than one. *Logitech's configurations open every activity on its working screen; whether one of ours could open on another is not checked.*
 
 ## Harmony 700
 
-Not there yet: 47. Not known to be possible: 5.
+Not there yet: 48. Not known to be possible: 4.
 
 ### The whole configuration
 
@@ -422,7 +422,7 @@ Not there yet: 47. Not known to be possible: 5.
 * **R41** Show every screen as the remote will draw it, before writing. *The renderer draws the 700's pages, but no run compares a preview with what the remote drew.*
 * **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our letters, icons and chosen state colours ran on the 700; designed backgrounds and Logitech's letters are refused on it.*
 * **R43** Draw the remote's face and know which key is which. *The face is drawn, but 13 keys carry no scan code and the rest are the 600's, unmeasured on a 700.*
-* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Nothing builds help; activities composed on the 700 bind no Help key.*
+* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, built as the 650's and not yet run on a 700; the advanced help with its delay fixing, Off's help and the counters its answers bump are not built.*
 
 ### Favourites
 
@@ -434,6 +434,7 @@ Not there yet: 47. Not known to be possible: 5.
 * **R48** How long the screen stays lit, and its brightness. *The screen went dark at the 20 second default; no other timeout ran, and a brightness setting is not known.*
 * **R49** The motion sensor on or off. *The tilt sensor is the setting TiltSensor, but no 700 build with it off was made or run.*
 * **R50** The Remote Assistant and the "Starting Activity" message on or off. *The 700 is built with the Assistant off, unobserved on the unit; the setting switched on answers not built, and the starting message is not built.*
+* **R51** The kind of help, Smart or Full. *A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not.*
 * **R52** The clock: the right time, how it is shown, and read back. *The 700 shows no clock; its clock was read once over USB, but nothing sets it or reads it as a time.*
 * **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language and the 700's list holds English alone: the build takes its fixed words from the family's English file, the one language file.*
 
@@ -466,7 +467,6 @@ Not there yet: 47. Not known to be possible: 5.
 
 * **R27** Give an activity an icon. *No page says whether a 700's activity menu can show an icon per activity; its build draws none and refuses a document stating one as not built.*
 * **R46** A favourite with an icon. *No page says a 700 draws a favourite's icon; the service lists an image scaling capability only.*
-* **R51** The kind of help, Smart or Full. *No page says whether a 700 offers a choice between Smart and Full help.*
 * **R53** A slideshow of the user's pictures. *No page says whether a 700 can show a slideshow; only the Harmony One's page describes one.*
 * **R91** Choose the screen an activity opens on, where the remote has more than one. *Logitech's configurations open every activity on its working screen; whether one of ours could open on another is not checked.*
 

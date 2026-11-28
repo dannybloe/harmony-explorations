@@ -1,0 +1,49 @@
+{
+  "name": "Harmony 650, Help in an activity",
+  "summary": "Help pressed and let go in Watch TV and in Listen to Music: the attempt, the questions, No and Yes, Exit Help.",
+  "description": "On the bench Harmony 650 holding the test setup built with every activity's Help, the h650-test reference as recorded with the help. Predicted, Watch TV (TV kijken): Help shows 'Attempting to fix the problem...' and sends, each after its device's delay, the LG TV's power on, the Denon's power on, the LG TV's HDMI 1 input and the Denon's CBL/SAT input, then shows 'Did that fix the problem?'. No: 'Is the KPN on?', nothing sent, the KPN's power being a toggle. No: the KPN's power code once, 'Now is the KPN on?'. Yes: 'Did that fix the problem?'. No: 'Is the LG TV on?', its power on sent on entering. Yes: 'Is the Denon on?', its power on sent on entering. The key under the screen, Exit Help: back to Watch TV's screen, nothing sent. Listen to Music (Muziek): Help shows 'Is the Kodi on?' at once, no attempt and nothing sent, every command of the activity being a toggle or a step. Help pressed again: its press goes to the activity's screen, as every help screen binds it, and its release, which the activity's key map binds, starts the help again, so 'Is the Kodi on?' is expected to show again with nothing sent; the screen it ends on is what this step shows. The screens' look is the activity state's background with the question in the middle, No lower left, Yes lower right and Exit Help on the bottom line. Nothing is judged by the monitor beyond the codes; what each screen shows is checked by eye.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Key under the screen"
+    },
+    {
+      "instruction": "Listen to Music, wait until the remote is done"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "All Off"
+    }
+  ]
+}
