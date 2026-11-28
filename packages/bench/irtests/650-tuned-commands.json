@@ -1,0 +1,34 @@
+{
+  "name": "Harmony 650, three commands tuned",
+  "summary": "Info sent three times a press, Volume Up repeating later and slower when held, Play held for a second.",
+  "description": "On the bench Harmony 650 holding the test setup with three commands tuned in the document (work/tuned-650): the KPN's Info sent 3 times a press, the Denon's VolumeUp waiting 600 ms before a held key repeats and then repeating every 200 ms, and Kodi's Play held for 1000 ms on one press. Predicted: Info gives three frames where the untuned setup gives the catalogue's count; a tap of Volume Up gives one send, and holding it gives the first repeat about 600 ms after the start and the following ones about 200 ms apart; Play gives a run of frames lasting about a second (earlier builds came out near 918 ms for a second). Nothing is judged by the monitor; the run file is read for the counts and the gaps.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Info"
+    },
+    {
+      "instruction": "Volume Up, a short tap"
+    },
+    {
+      "instruction": "Hold Volume Up for three seconds"
+    },
+    {
+      "instruction": "Watch a Movie, wait until the remote is done"
+    },
+    {
+      "instruction": "Play"
+    },
+    {
+      "instruction": "All Off"
+    }
+  ]
+}

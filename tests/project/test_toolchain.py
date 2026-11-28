@@ -1751,7 +1751,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # `work/setups/h650-power-order/`, the dry runs for reading which activities switch on in the stored order.
         # 232 with `work/setups/h300-volume-reads/` and `h350-volume-reads/`, reads of where each record routes volume.
         # 235 with `work/always-send-650/`, `work/always-send-touch/` and `work/held-input-300/`, three bench runs.
-        self.assertEqual(len(named), 235, "lab paths the register names")
+        # 236 with `work/tuned-650/`, a document with three commands tuned, prepared for a bench run.
+        self.assertEqual(len(named), 236, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:
@@ -1884,8 +1885,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # `work/watch-tv-no-channel/`, 196 with `work/takeover-300/`, 197 with `work/touch-read-back/`, 199 with
         # `work/takeover-650/` and `work/takeover-one/`, and 201 with `work/touch-backup-all/`.
         # 204 with `work/always-send-650/`, `work/always-send-touch/` and `work/held-input-300/`, three bench runs.
-        self.assertEqual(len(rows), 204)
-        self.assertEqual(len(dict(rows)), 204, 'a duplicated path would make a query ambiguous')
+        # 205 with `work/tuned-650/`.
+        self.assertEqual(len(rows), 205)
+        self.assertEqual(len(dict(rows)), 205, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):
