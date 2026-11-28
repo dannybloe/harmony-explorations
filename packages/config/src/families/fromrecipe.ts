@@ -28,7 +28,8 @@
  * route below it, each family's `fromRecipe`, the composers of a setup and the Harmony Touch's builder, since this
  * repository's scripts and an application through a family's own entries reach those without passing here.
  */
-import { regionalTwin } from '@freeharmony-sdk/base/models';
+import { modelForSkin, regionalTwin } from '@freeharmony-sdk/base/models';
+import { outgrownRoom } from '../assembly/frame.ts';
 import { withOurRecord } from '../assembly/ourrecord.ts';
 import { carriedCatalogue, carriedClash, carriedClashMessage } from '../catalogue/carried.ts';
 import type { CatalogueSource } from '../catalogue/catalogue.ts';
@@ -157,7 +158,8 @@ export type Built =
  *
  * * `ComposeError`, the build refuses the document: the families refuse what they will not build with it or a
  *   subclass of it, `support/refusal.ts`, and so does the build for a document whose devices and activities make our
- *   record too large to carry, `OUR_RECORD_MAX_BYTES`;
+ *   record too large to carry, `OUR_RECORD_MAX_BYTES`, and for a document whose configuration the remote has no room
+ *   for, `outgrownRoom`, naming the size built and the room there is;
  * * `NotBuiltError`, what the document asks for is not built yet, each naming what it waits on. Not built yet: a model
  *   whose family builds nothing from a recipe yet; a field of version 2 the family does not read; a key the document
  *   chooses otherwise where the family builds no such choice, a held press or a double press on a key where it builds
@@ -176,9 +178,28 @@ export type Built =
  * build asks; so an application offers a build only where that answer is true, rather than finding out from the error.
  */
 export function buildFromRecipe(json: unknown, sources: BuildSources): Built {
+
   // What a build remembers about the letters it reads is kept for its length and emptied when it ends, so an
   // application that stays open holds none of it between two builds.
-  return keepingGlyphFacts(() => builtFrom(json, sources));
+  return keepingGlyphFacts(() => {
+
+    const built = builtFrom(json, sources);
+    const refused = outgrown(built);
+    if (refused !== undefined) throw new ComposeError(refused);
+
+    return built;
+
+  });
+
+}
+
+/**
+ * The document built as `buildFromRecipe` builds it, answering whether its configuration outgrows the room its remote
+ * has, in the build's words, rather than refusing it: the question the check asks where it is given the sources to
+ * build with, `CheckSources.build`. Every other refusal of the build is thrown as the build throws it.
+ */
+export function outgrownBuild(json: unknown, sources: BuildSources): string | undefined {
+  return keepingGlyphFacts(() => outgrown(builtFrom(json, sources)));
 }
 
 /** The build itself, `buildFromRecipe` without what it tidies up afterwards. */
@@ -283,6 +304,16 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
     record: ourRecord(parse(carried)) as OurRecord,
   };
 
+}
+
+/**
+ * Whether a build's configuration outgrows the room its remote has, in the words the build and the check both say it
+ * in, `outgrownRoom`: judged on the whole of what is handed to the write, our record included, against the room of the
+ * architecture the model table gives the skin it states. A Harmony Touch's documents are not judged here.
+ */
+function outgrown(built: Built): string | undefined {
+  if (built.kind !== 'configuration') return undefined;
+  return outgrownRoom(built.model, modelForSkin(built.skin)?.architecture, built.bytes.length);
 }
 
 /**

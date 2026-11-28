@@ -546,6 +546,20 @@ two moments still differs in the one erase block its stamps are in. A Harmony To
 has no place the libraries may write one to, and its documents already carry tags of ours. The record never says which
 remote holds a configuration, decision 47.
 
+**A configuration its remote has no room for is refused.** `buildFromRecipe` judges the size of what it built, our
+record included, against the region the remote's configuration write may fill, and refuses one larger with a
+`ComposeError` naming the size built and the room there is: "the document builds to 1954729 bytes for the Harmony 650,
+which has room for 1900544 bytes of configuration", for the Harmony 650's test setup with twenty four subscreen colours
+built with our record left out. The room is the frame's, `configurationRoom`, from where the
+configuration is written to the write rail's ceiling, held to the rail's own tables by
+`packages/config/test/assembly/frame.test.ts`: 3735552 bytes on the Harmony One and 1900544 on the Harmony 600, 650,
+665 and 700. **The check judges it only where it is asked to build**, `CheckSources.build`, the sources a build takes:
+given, and where nothing else is an error, it builds the document once and lists the same words as `over-limit`, since
+only a build says how large a configuration is and a build takes seconds. Left out, the size is not judged. Nothing
+counts colours or subscreens: a subscreen's colour on the Harmony 600, 650, 665 and 700 is what reaches the room, about
+53000 bytes each. The Harmony 300 and 350 keep their
+configuration as a file, whose room the write rail does not bound, so none is judged there.
+
 **A takeover of a configuration carrying a record offers its choices.** `beginTakeover` gives each device the record
 names with a catalogue device `TakeoverDevice.catalogue`, a `FoundDevice` that `fetchDevice` fetches from the
 application's sources, and each activity the record names its `TakeoverActivity.type`, matched by name; the person may

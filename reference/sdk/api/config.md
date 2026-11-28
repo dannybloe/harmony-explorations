@@ -92,7 +92,8 @@ over what it holds. **A build says no in three ways an application tells apart, 
 
 * [`ComposeError`](#composeerror), the build refuses the document: the families refuse what they will not build with it or a
   subclass of it, [`support/refusal.ts`](../../../packages/config/src/support/refusal.ts), and so does the build for a document whose devices and activities make our
-  record too large to carry, [`OUR_RECORD_MAX_BYTES`](#our_record_max_bytes);
+  record too large to carry, [`OUR_RECORD_MAX_BYTES`](#our_record_max_bytes), and for a document whose configuration the remote has no room
+  for, `outgrownRoom`, naming the size built and the room there is;
 * [`NotBuiltError`](#notbuilterror), what the document asks for is not built yet, each naming what it waits on. Not built yet: a model
   whose family builds nothing from a recipe yet; a field of version 2 the family does not read; a key the document
   chooses otherwise where the family builds no such choice, a held press or a double press on a key where it builds

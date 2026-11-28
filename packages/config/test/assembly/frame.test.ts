@@ -33,7 +33,8 @@ import type { Container } from '../../src/index.ts';
 import type { Claim } from '../../src/internal.ts';
 import type { ContainerLayout, ContainerPiece } from '../../src/build.ts';
 import { applyEdits, clockStateEdits, inventory, parse, saveEdits } from '../../src/index.ts';
-import { FRAME_ARCHITECTURES, LayoutError, layOutContainer, slotOf, takeApart } from '../../src/build.ts';
+import { configurationRoom, FRAME_ARCHITECTURES, LayoutError, layOutContainer, outgrownRoom, slotOf, takeApart } from '../../src/build.ts';
+import { CONFIG_REGION_BASE, RailError, WRITABLE_CEILING, writableRangeFrom } from '@freeharmony-sdk/usb/rails';
 import { claims, pointers, relocate, roundTrip, trailerAgrees } from '../../src/internal.ts';
 import '../../src/support/resources.node.ts';
 
@@ -579,3 +580,56 @@ function everyPiece(layout: ContainerLayout): ContainerPiece[] {
     ...Object.values(layout.inserted ?? {}).flatMap((placed) => [...placed.before, ...placed.head]),
     ...layout.pictures];
 }
+
+/**
+ * **The room a configuration has is the write rail's region, held here rather than typed in twice.** The codec loads
+ * no USB at run time, so the frame keeps its own `flashBase` and `flashCeiling` beside each architecture; this test
+ * holds both to the rail's `CONFIG_REGION_BASE` and `WRITABLE_CEILING`, and holds the room to the rail's own rule,
+ * `writableRangeFrom`, which takes a configuration of exactly that size and refuses one byte more. So a build the check
+ * and the build pass is one the write does not refuse for its size, on the Harmony One and the Harmony 600, 650, 665
+ * and 700. The Harmony 300 and 350's configuration is a file and the rail bounds no region for it, so no room is known
+ * there and none is judged.
+ */
+test('the room a configuration has is the region the write rail lets it fill, on every architecture the frame lays out', () => {
+  const bounded: number[] = [];
+  for (const [key, profile] of Object.entries(FRAME_ARCHITECTURES)) {
+    const architecture = Number(key);
+    const base = CONFIG_REGION_BASE[architecture];
+    const ceiling = WRITABLE_CEILING[architecture];
+    if (base === undefined) {
+      assert.equal(profile.flashCeiling, undefined, `arch ${architecture}: a ceiling where the rail bounds no region`);
+      assert.equal(configurationRoom(architecture), undefined, `arch ${architecture}`);
+      continue;
+    }
+
+    bounded.push(architecture);
+    assert.equal(profile.flashBase, base, `arch ${architecture}: the base`);
+    assert.equal(profile.flashCeiling, ceiling, `arch ${architecture}: the ceiling`);
+    const room = configurationRoom(architecture)!;
+    assert.equal(room, ceiling! - base, `arch ${architecture}: the room`);
+    // The rail's rule takes a configuration of exactly the room and refuses one byte more.
+    assert.equal(writableRangeFrom(architecture, base, ceiling, room).end, ceiling);
+    assert.throws(() => writableRangeFrom(architecture, base, ceiling, room + 1), RailError);
+  }
+
+  assert.deepEqual(bounded.sort(), [12, 14]);
+  assert.equal(configurationRoom(16), undefined);
+  assert.equal(configurationRoom(8), undefined, 'the frame lays out no Harmony 880 or 885 container');
+});
+
+test('a configuration past its room is refused in words naming the size built and the room there is, and one that fits is not', () => {
+  const room = configurationRoom(14)!;
+  assert.equal(room, 1900544);
+  assert.equal(outgrownRoom('Harmony 650', 14, room), undefined);
+  assert.equal(
+    outgrownRoom('Harmony 650', 14, room + 1),
+    'the document builds to 1900545 bytes for the Harmony 650, which has room for 1900544 bytes of configuration',
+  );
+  assert.equal(
+    outgrownRoom('Harmony One', 12, 4000000),
+    'the document builds to 4000000 bytes for the Harmony One, which has room for 3735552 bytes of configuration',
+  );
+  // No room known, nothing said, however large: the Harmony 300 and 350, and a model with no architecture.
+  assert.equal(outgrownRoom('Harmony 350', 16, 100000000), undefined);
+  assert.equal(outgrownRoom('Harmony 350', undefined, 100000000), undefined);
+});

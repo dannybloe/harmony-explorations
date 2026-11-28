@@ -79,6 +79,7 @@ import { iconNames } from '../drawing/icons.ts';
 import { ACTIVITY_ROLE_NAMES, type ActivityRoleName } from '../compose/activityroles.ts';
 import { catalogueProtocol } from '../compose/cataloguecodes.ts';
 import { capabilitiesOf } from '../families/capabilities.ts';
+import { outgrownBuild, type BuildSources } from '../families/fromrecipe.ts';
 import {
   binds, resolveMaps, type MapBinder, type MapPlace, type MapScreenEntry, type MapSurface, type ResolvedKey, type ResolvedMaps, type ResolvedOwner,
 } from '../families/maps.ts';
@@ -718,6 +719,14 @@ export interface QuestionSources {
  */
 export interface CheckSources extends QuestionSources {
   readonly record?: boolean;
+  /**
+   * The sources to build the document with, as `buildFromRecipe` takes them. Given, and where nothing else is listed as
+   * an error, the check builds the document once to judge its size, and lists a configuration its remote has no room
+   * for over the limit, in the words the build refuses it with, `outgrownRoom`. Left out, the check builds nothing and
+   * the size is not judged, since only a build says how large a configuration is: a build takes seconds where the
+   * rest of the check takes a fraction of one.
+   */
+  readonly build?: BuildSources;
 }
 
 /**
@@ -4931,6 +4940,11 @@ function unknownStateSteps(device: RecipeDevice, archive?: CatalogueSource): str
  * would pass `OUR_RECORD_MAX_BYTES` is over the limit, and a record on a model none of whose firmware builds is read for
  * one, the Harmony 665, is not built, as the build refuses both.
  *
+ * **Held to the room the remote has**, where the caller gives the sources to build with, `CheckSources.build`, and the
+ * document passes everything else: the check builds it once, and a configuration larger than the region its remote's
+ * write may fill is over the limit, naming the size built and the room there is, as the build refuses it,
+ * `outgrownRoom`. Without those sources nothing is built and the size is not judged.
+ *
  * Not built yet: a model no family builds for, which `capabilitiesOf` shows by leaving out its `properties.family`.
  *
  * @privateRemarks
@@ -5358,5 +5372,13 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
         : whole;
     say('error', 'not-on-this-model', place, `the document states ${field.where}, which the ${model}'s build does not read yet`);
   }
+
+  // The size, last and only where asked and nothing above stops the build: a build is what says how large the
+  // configuration is, and it takes seconds where everything above takes a fraction of one.
+  if (sources?.build !== undefined && !problems.some((one) => one.severity === 'error')) {
+    const outgrown = outgrownBuild(document, sources.build);
+    if (outgrown !== undefined) say('error', 'over-limit', whole, outgrown);
+  }
+
   return problems;
 }

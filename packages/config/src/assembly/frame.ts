@@ -137,6 +137,14 @@ export interface FrameArchitecture {
   /** Where a user configuration is written in external flash, and so the default `flashBase`. */
   flashBase: number;
   /**
+   * Where the region a configuration may fill ends in external flash, the first address past it: the write rail's
+   * ceiling for the architecture, `WRITABLE_CEILING` in `packages/usb/src/rails.ts`, which refuses a write that would
+   * pass it, and to which `test/assembly/frame.test.ts` holds this value together with `flashBase`. So the room a
+   * configuration has is this less `flashBase`, `configurationRoom`. Absent where the write rail bounds no region, the
+   * Harmony 300 and 350's, whose configuration is a file the remote's own file system keeps.
+   */
+  flashCeiling?: number;
+  /**
    * The raw slots that hold a section of the architecture's own, one no base slot names, rather than
    * NULL. On an insertion architecture `INSERTED_SLOTS` says where the insertions are and not which
    * of them are NULL, so this is the half it cannot say; on the Harmony 300 and 350, whose slot table
@@ -189,12 +197,59 @@ export interface FrameArchitecture {
  * format, and nothing here has measured what laying one out would take, so they are refused.
  */
 export const FRAME_ARCHITECTURES: Readonly<Record<number, FrameArchitecture>> = {
-  14: { flashBase: 0x030000, insertedSections: [], pictureBank: true },
-  12: { flashBase: 0x040000, insertedSections: [18], pictureBank: true },
+  14: {
+    flashBase: 0x030000,
+    flashCeiling: 0x200000,
+    insertedSections: [],
+    pictureBank: true,
+  },
+  12: {
+    flashBase: 0x040000,
+    flashCeiling: 0x3d0000,
+    insertedSections: [18],
+    pictureBank: true,
+  },
   16: {
     flashBase: 0x020000, insertedSections: [5, 6, 8, 12, 13], pointerCount: 15, pictureBank: false, keyTableList: 6,
   },
 };
+
+/**
+ * How many bytes of configuration a remote of `architecture` has room for: from where its configuration is written to
+ * where the write rail stops, `FrameArchitecture.flashCeiling`. Undefined for an architecture the frame does not lay
+ * out, and for one whose region the write rail does not bound, the Harmony 300 and 350's, where no room is known.
+ */
+export function configurationRoom(architecture: number | undefined): number | undefined {
+
+  const profile = architecture === undefined ? undefined : FRAME_ARCHITECTURES[architecture];
+  if (profile?.flashCeiling === undefined) return undefined;
+
+  return profile.flashCeiling - profile.flashBase;
+
+}
+
+/**
+ * The refusal of a configuration of `size` bytes built for a `model` of `architecture` that has no room for it, in the
+ * words the build and the check both say it in; undefined where it fits, or where no room is known.
+ *
+ * **Why a build can outgrow its remote.** On a Harmony 600, 650, 665 or 700 each subscreen is drawn in a colour of its
+ * own, stated or a shade of the screen above, and each colour costs the configuration a whole screen picture, its
+ * corner patch, a corner program and the letters blended for it, about 53000 bytes, `docs/recipe.md`; twenty four
+ * on the Harmony 650's test setup build past its room. So the size is judged on what was built, never on a count of
+ * colours or subscreens, which would refuse a document that fits and pass one that does not.
+ */
+export function outgrownRoom(
+  model: string,
+  architecture: number | undefined,
+  size: number,
+): string | undefined {
+
+  const room = configurationRoom(architecture);
+  if (room === undefined || size <= room) return undefined;
+
+  return `the document builds to ${size} bytes for the ${model}, which has room for ${room} bytes of configuration`;
+
+}
 
 /** The frame data for `architecture`, or a refusal that names what is laid out. */
 export function frameArchitecture(architecture: number): FrameArchitecture & { pointerCount: number } {

@@ -786,6 +786,11 @@ channels.
 would pass [`OUR_RECORD_MAX_BYTES`](config.md#our_record_max_bytes) is over the limit, and a record on a model none of whose firmware builds is read for
 one, the Harmony 665, is not built, as the build refuses both.
 
+**Held to the room the remote has**, where the caller gives the sources to build with, [`CheckSources.build`](#recipechecksources), and the
+document passes everything else: the check builds it once, and a configuration larger than the region its remote's
+write may fill is over the limit, naming the size built and the room there is, as the build refuses it,
+`outgrownRoom`. Without those sources nothing is built and the size is not judged.
+
 Not built yet: a model no family builds for, which [`capabilitiesOf`](config.md#capabilitiesof) shows by leaving out its `properties.family`.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.CheckSources`](#recipechecksources), [`recipe.Problem`](#recipeproblem).
@@ -1331,6 +1336,14 @@ Uses [`RecipeAttentionKey`](config-types.md#recipeattentionkey).
 ```ts
 interface CheckSources extends QuestionSources {
   readonly record?: boolean;
+  /**
+   * The sources to build the document with, as `buildFromRecipe` takes them. Given, and where nothing else is listed as
+   * an error, the check builds the document once to judge its size, and lists a configuration its remote has no room
+   * for over the limit, in the words the build refuses it with, `outgrownRoom`. Left out, the check builds nothing and
+   * the size is not judged, since only a build says how large a configuration is: a build takes seconds where the
+   * rest of the check takes a fraction of one.
+   */
+  readonly build?: BuildSources;
 }
 ```
 
@@ -1339,7 +1352,7 @@ our record, as [`BuildSources.record`](config.md#buildsources) says it, true whe
 the same build it is about to be handed to: a record too large to carry, and a record on a model none of whose
 firmware builds is read for one, are said only where the build would write a record.
 
-Uses [`recipe.QuestionSources`](#recipequestionsources).
+Uses [`recipe.QuestionSources`](#recipequestionsources), [`BuildSources`](config.md#buildsources).
 
 ### `recipe.CommandSummary`
 

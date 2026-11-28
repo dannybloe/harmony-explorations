@@ -24,6 +24,7 @@ import { buildEmptyFourSlotConfiguration, buildEmptyNoScreenConfiguration, build
 import { OUR_FOUR_SLOT_CHOICES } from '../../src/families/harmony-600-650-700/choices.ts';
 import { ONE_CHOICES } from '../../src/families/harmony-one/choices.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
+import { CONFIG_REGION_BASE, WRITABLE_CEILING } from '@freeharmony-sdk/usb/rails';
 
 const BUILT_AT = '2026-11-09T12:00:00';
 
@@ -417,4 +418,52 @@ test('what is missing answers in one of two classes on every model: a build not 
   // The Touch's account is the other source, and it answers in the same class.
   const touch = JSON.parse(readFileSync(new URL('../references/touch-test.json', import.meta.url), 'utf8')) as unknown;
   assert.throws(() => buildFromRecipe(touch, { builtAt: BUILT_AT }), (error: unknown) => error instanceof RecipeError && /no account was given/.test(error.message));
+});
+
+/**
+ * **A build its remote has no room for is refused, and the check lists it in the same words where it is asked to
+ * build.** On the Harmony 600, 650, 665 and 700 each subscreen is drawn in a colour of its own, and each colour costs a
+ * whole screen picture and its parts, about 53000 bytes, so the test setup with twenty four subscreens on the Denon,
+ * each in a colour stated apart, builds past the 650's room, measured at 1954729 bytes with our record left out
+ * against 1900544. Before the build judged its size it handed those bytes on, and only the write rail at the remote
+ * refused them. The room is the rail's own, `CONFIG_REGION_BASE` and `WRITABLE_CEILING`, imported here rather than
+ * typed. **The control**: the check given no sources to build with lists no problem at all, so the document passes
+ * every other judgement and the size is the one thing wrong with it, and the check builds only when it is asked to.
+ */
+test('a document its remote has no room for is refused by the build and listed by the check in the same words, naming the size built and the room, on the Harmony 650', slow(), () => {
+  const json = JSON.parse(readFileSync(new URL('../references/h650-test.json', import.meta.url), 'utf8')) as {
+    version: number; devices: { name: string; screen?: unknown[]; subscreens?: unknown[] }[];
+  };
+  const denon = json.devices.find((device) => device.name === 'Denon')!;
+  const commands = ['InputCbl/Sat', 'InputGame1', 'InputMediaPlayer', 'InputBluetooth', 'InputBlu-ray', 'InputAux1', 'InputTuner', 'ModeMovie', 'ModeMusic', 'ModeStereo'];
+  // Twenty four colours, each dark enough for the white text the screens draw on it and each its own.
+  const subscreens = Array.from({ length: 24 }, (_, k) => ({
+    name: `S${k}`,
+    screen: [{ device: 'Denon', command: commands[k % commands.length] }],
+    colour: `#${(0x101010 + k * 0x050301).toString(16).padStart(6, '0')}`,
+  }));
+  denon.subscreens = subscreens;
+  denon.screen = [{ device: 'Denon', command: 'Mute' }, ...subscreens.map((one) => ({ subscreen: one.name }))];
+  json.version = 2;
+  const document = recipe.open(json);
+  const room = (WRITABLE_CEILING[14] as number) - (CONFIG_REGION_BASE[14] as number);
+  const words = /^the document builds to (\d+) bytes for the Harmony 650, which has room for (\d+) bytes of configuration$/;
+
+  // The control: nothing else is wrong, and without the sources to build with the size is not judged.
+  assert.deepEqual(recipe.check(document), []);
+
+  const listed = recipe.check(document, { build: { builtAt: BUILT_AT } });
+  assert.equal(listed.length, 1, JSON.stringify(listed));
+  assert.equal(listed[0]!.severity, 'error');
+  assert.equal(listed[0]!.code, 'over-limit');
+  assert.deepEqual(listed[0]!.place, { kind: 'document' });
+  const said = words.exec(listed[0]!.message);
+  assert.ok(said !== null, listed[0]!.message);
+  assert.ok(Number(said[1]) > room, said[1]);
+  assert.equal(Number(said[2]), room);
+
+  assert.throws(
+    () => buildFromRecipe(document, { builtAt: BUILT_AT }),
+    (error: unknown) => error instanceof ComposeError && error.message === listed[0]!.message,
+  );
 });
