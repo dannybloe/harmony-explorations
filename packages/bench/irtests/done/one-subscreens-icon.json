@@ -1,0 +1,22 @@
+{
+  "name": "Harmony One, subscreens and an activity's own icon",
+  "description": "On the spare Harmony One holding the test setup with subscreens (the Denon's own screen is Mute, Inputs and Sound; Inputs holds six inputs and Tuner, a subscreen inside it holding the tuner input; Sound holds three sound modes; TV kijken has Extra with the Denon's movie mode) and Muziek given the icon gamepad-variant. Predicted: a pad that opens a subscreen sends nothing and shows the subscreen, titled with its own name, on its first page; the left key below the screen names the screen above and goes back to it, sending nothing, and its light is lit on an activity's subscreen; the right key stays Devices; a command inside a subscreen sends its code once; the page keys page through Inputs without leaving it. Muziek shows a game controller on its row of the activity menu and on its start up screen, where the other activities show their type's picture. Heard, in order: the Denon's Cbl/Sat input, its tuner input, its stereo mode, Muziek's start and Off, TV kijken's start, the Denon's movie mode, and Off. The monitor judges nothing; the screens are checked by eye and the run file read for the codes.",
+  "steps": [
+    { "instruction": "Off the cable, point at the Flirc" },
+    { "instruction": "Off" },
+    { "instruction": "Devices → Denon" },
+    { "instruction": "Inputs" },
+    { "instruction": "InputCbl/Sat" },
+    { "instruction": "Page right → Tuner" },
+    { "instruction": "InputTuner" },
+    { "instruction": "Left key below the screen (Inputs) → Left key below the screen (Denon)" },
+    { "instruction": "Sound → ModeStereo" },
+    { "instruction": "Left key below the screen (Denon)" },
+    { "instruction": "Activities → Muziek, wait until the remote is done" },
+    { "instruction": "Off" },
+    { "instruction": "Activities → TV kijken, wait until the remote is done" },
+    { "instruction": "Extra → ModeMovie" },
+    { "instruction": "Left key below the screen (TV kijken)" },
+    { "instruction": "Off" }
+  ]
+}
