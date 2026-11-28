@@ -45,4 +45,23 @@ observations and not predictions:
 
 ## Outcomes
 
-Not read yet.
+Read the same day. Every prediction that named a value held but one, and that one should not have been made.
+
+* **The version block** was `44 18 49 01 80 0F 08`: seven bytes, fields 0 and 2 to 6 exactly as predicted, and
+  the hardware version, not predicted, is 1.8 where the 885 units report 2.1.
+* **The application is the 885s' but for the skin**: the 64 KiB from `0x010000` differ from each bench 885's in
+  two bytes, both the skin, `0x0F` here and `0x11` there. So the statement that the 880 and 885 run one
+  application build now rests on a unit of each.
+* **The bootloader is not the 885s', and the prediction was wrong.** It differs from theirs in 15659 bytes
+  outside the page that holds the unit's own values. The architecture's
+  [firmware page](../../reference/architectures/harmony-880-885/firmware.md) already said the 880 and the 885
+  carry two bootloader builds, read in contributed images, so the prediction contradicted a fact on record; it
+  was written from memory of the 885 and not from the page. The unit's bootloader is byte for byte the one in
+  the two contributed Harmony 880 images outside that page.
+* **The memory** held as predicted: the identity block at `0x000110` with values of its own, the configuration
+  at `0x020000` stating architecture 8 and skin 15, byte for byte the configuration read through the
+  configuration reader, and base slot 2 as every configuration of the platform states it.
+
+**What nobody predicted**: the unit holds a setup compiled by Logitech's service in July 2018, format 1.5 with
+twenty one pointers, 445498 bytes; and every 64 KiB block between its end and the staging region holds
+something, remains of earlier configurations by their place, not read further.
