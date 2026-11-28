@@ -1692,3 +1692,23 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      behind when only the layout moved; another entry keeps the same keys. A device that kept the setup's arrangement
      notes its content alone, as for an entry with no layout, and differs from the entry in its layout as changed here
      and never as behind, since taking the entry again would keep it.
+
+59. <a id="d59"></a>**The bench Harmony 880 may be written to.** *Taken on 28 November 2026, when the unit arrived.*
+   `h880`, a Harmony 880 given to the project and its own, is a permitted write target; nothing was written to it
+   when this was taken. **Permission is not a write path**, decisions 30 and 34: no rail names the unit yet, and each
+   path opens as its own step. The order before the first write is the 885s': the unit's whole flash in the lab twice
+   and identical, which is done; one block of remains written back unchanged; then a real write, to the user
+   configuration at `0x020000` only. Firmware, the bootloader below `0x010000`, the staging source at `0x1D0000` and
+   the log area stay unwritten, as on the 885s.
+
+   **What has to be read before the first write.** The 880 runs the 885's application 4.4 with its own skin, so the
+   application's half of the 885's write end holds for it, `reference/remotes/harmony-880/firmware.md`. Its bootloader
+   is a build of its own and not the 885s', so what a write's end passes through there, the start after the restart,
+   the staged install status and the refusal below `0x010000`, is checked in the 880's build before the 885's
+   procedure is carried over.
+
+   **Why the risk is accepted.** The application checks a configuration at every start and falls back to the built in
+   one when it fails, with no latch, `reference/architectures/harmony-880-885/firmware.md`; the unit's whole flash,
+   from the bootloader to the end of the log area, is in the lab, read twice and identical,
+   `tests/harmony_880_885/test_harmony_880.py`; and the same application on a Harmony 885 has taken whole
+   configurations written this way.

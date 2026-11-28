@@ -129,10 +129,12 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # Repinned for an addition and a correction in place under decision 49: favourites stated as an empty list are
 # delivered as none and the provider's line up is kept, and a model with no place for an activity's icon builds as if
 # none were stated, with a note, where it was refused. The digest before it was 580c0524.
-DECISIONS_DIGEST = "955a0c0e8fa2b44c55783c4bf946cf21a4154322acaa3b84ec59bdd403ff3798"
+# Repinned for decision 59, a new entry: the bench Harmony 880 may be written to, nothing written and no rail naming
+# the unit, the 885s' order before a first write. The digest before it was 955a0c0e.
+DECISIONS_DIGEST = "42fdb375c5215e81171019f5dd4335ae298d4dd1e81071d38b57a265726dac76"
 
 SECTIONS = 436
-DECISIONS = 58
+DECISIONS = 59
 
 
 def anchor_problems(findings, decisions):
