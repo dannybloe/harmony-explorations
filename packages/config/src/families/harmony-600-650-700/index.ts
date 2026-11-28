@@ -88,8 +88,9 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // A device's own screen as a document states it, R35: its entries laid on its pages by the shared composer of a
   // catalogue device, and its pages drawn from them as any device's are.
   buildsDeviceScreens: true,
-  // A subscreen of a device's or an activity's screen, R36: a mode of its own entered straight from its entry and left
-  // straight from its first corner, as Logitech's favourites page is, `fourSlotScreenCells`.
+  // A subscreen of a device's or an activity's screen, R36: a mode of its own entered straight from its entry, as
+  // Logitech's favourites page is, `fourSlotScreenCells`, and left straight from the key under the screen, which draws
+  // `<` and the name of the screen above, `fourSlotWayBacks`.
   buildsSubscreens: true,
   // An activity's screen entry under a label of the person's own: the shared activity composer draws each row from
   // the label it is given.

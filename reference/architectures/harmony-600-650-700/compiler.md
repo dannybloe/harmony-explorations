@@ -558,11 +558,24 @@ compile puts such a page under a device's own page**, and no compile opens a pag
 and 700 compiles hold no favourites page to compare[^unchecked].
 
 **A subscreen, a page of a person's own commands a document states, is built as this page is compiled**, on a
-device's own page, on an activity's working screen and inside another subscreen. On a Harmony 650 it runs as the
-reading above has it: opening one, paging through it and going back send nothing, a command on it sends its code
-once, and the Exit key on a subscreen of a device's page sends what the device's own map binds it to[^t-650-subscreen-runs].
-One level inside another was run and no deeper; the Harmony 600, 665 and 700 build the same and have not run
-it[^unchecked].
+device's own page, on an activity's working screen and inside another subscreen, **but for its way back**. That is not
+a corner but the key under the screen, which a device's page draws "Back" over and a working screen "Devices": a
+subscreen's own key map is the map of the screen it hangs under with that key, tag `0x99`, bound straight to `0x7E` the
+screen above, and its bottom line draws `<` and that screen's name, "< Denon", over the bar's white patch. So every
+corner holds one of its own entries, four to a page as on any page, and the way back is on every page of it, titled
+with its own name[^t-subscreens]. **The key is bound so on 1778 screens of Logitech's 22 compiles for the Harmony
+600, 650 and 700**: every Help screen, 1405, straight back to its activity's working screen under "Exit Help",
+[an activity's Help](#an-activitys-help), and the remote's own screens under "Back", 286, "Exit", 65, and "Center
+Button", 22[^r-key-under-screen]. The white patch is part of the bottom bar, a picture of fixed width, 96 pixels at
+its foot and narrower on its rounded top rows, with the word drawn over it as text; a way back wider than the 88
+pixels the patch holds on the word's line is drawn over the same bar widened up to two pixels a side, as far as its
+foot reaches before the sending mark at x 114, and one wider still is cut short with `..`[^t-subscreens].
+
+On a Harmony 650 a subscreen ran as the reading above has it, with its way back in its first corner as the favourites
+page's is: opening one, paging through it and going back send nothing, a command on it sends its code once, and the
+Exit key on a subscreen of a device's page sends what the device's own map binds it to[^t-650-subscreen-runs]. One
+level inside another was run and no deeper; the way back on the key under the screen has run on no remote, and the
+Harmony 600, 665 and 700 build the same and have run none of it[^unchecked].
 
 ### The records keyed by the activity counter
 
@@ -1235,6 +1248,8 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^t-help]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/help.test.ts)
 [^t-650-help-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/activity-help-runs.test.ts)
 [^t-650-subscreen-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreens-runs.test.ts)
+[^t-subscreens]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/subscreens.test.ts)
+[^r-key-under-screen]: Measured in configurations. Every mode of the 22 compiles for the Harmony 600, 650 and 700 whose own key map binds the press of scan 25, tag `0x99`, read with the word its first page draws at y 114: 1778 bind it to `0x7E` another mode, 1405 of them under "Exit Help", each entering a mode an activity's working screen record enters, 286 under "Back", 65 under "Exit" and 22 under "Center Button"; of the rest, 935 map it through a base slot 14 record, `0x72`, the device pages', working screens' and device lists' "Back" and "Devices" among them, 2948 run a list and 289 bind something else or nothing.
 [^r-help-counters]: Measured in configurations. The Yes lists of every question of one Harmony 650 compile of five devices, read by hand: the first question's Yes a call of `[1F FB00, call [71 0300 \| counter, 1F F100 \| counter]]` and `7E`, the second's two calls loading the top with `1F FB` and testing the counter with `0x71` forms 2 and 5, the first incrementing it and the second calling a list that writes another variable and the counter to 0.
 [^x-one-manual-help]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
 [^x-manual-525-help]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)

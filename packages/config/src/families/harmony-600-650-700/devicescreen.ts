@@ -10,11 +10,12 @@ import {
 } from './devicemode.ts';
 import { Writer } from '../../container/emit.ts';
 import {
-  DEVICE_PAGE_BACKGROUND_AT, deviceModeKeyMap, FOUR_SLOT_TITLE_XY, fourSlotCounterX, inOurLook, sentFrame,
+  builtChrome, DEVICE_PAGE_BACKGROUND_AT, deviceModeChrome, deviceModeKeyMap, FOUR_SLOT_TITLE_XY, fourSlotCounterX,
+  inOurLook, sentFrame, wayBackFrame, wayBackLine, withWayBackBars,
 } from './chrome.ts';
 import {
   FOUR_SLOT_MAX_PAGES, fourSlotMenus, fourSlotPageList, fourSlotScreenCells, fourSlotScreenTitles, type FourSlotTemplate,
-  fourSlotTemplate, growFourSlotMenu, menuLayout, openFourSlotMenuPage,
+  fourSlotTemplate, fourSlotWayBacks, growFourSlotMenu, menuLayout, openFourSlotMenuPage, wayBackKeyMap,
 } from './menus.ts';
 import { type FontSet, fontSets } from '../../screens/font.ts';
 import { archSlot, Container, parse, SCAN_MASK } from '../../container/gspm.ts';
@@ -348,7 +349,13 @@ export function composeFourSlotDeviceScreen(
   const screens = screensOfRows(rows);
   const ownTitle = options.compiled?.title ?? label;
   const titles = fourSlotScreenTitles(screens, ownTitle);
-  const screenCells = fourSlotScreenCells(screens, 0, ownTitle);
+  const screenCells = fourSlotScreenCells(screens, 0);
+  // Each subscreen's way back, the key under the screen with `< ` and the name of the screen above on the bottom line,
+  // `wayBackLine`. A bottom bar widened under one goes in the picture bank first, before any address is read below.
+  const backFrame = deviceModeChrome(c);
+  const backLines = fourSlotWayBacks(screens, ownTitle)
+    .map((back) => (back === undefined ? undefined : wayBackLine(c, backFrame, back.name)));
+  c = withWayBackBars(c, backFrame, backLines.flatMap((line) => (line === undefined ? [] : [line])));
   const pageCounts = screenCells.map((cells) => Math.ceil(cells.length / perPage));
   const pageCount = pageCounts[0] as number;
   const commands = screens.flatMap((one) => one.rows.flatMap((row) => ('list' in row ? [row] : [])));
@@ -367,12 +374,8 @@ export function composeFourSlotDeviceScreen(
     return set;
   };
   const compiled = options.compiled;
-  // A way back names a device or a subscreen, so where its corner cannot hold the name it is cut short with `..` as a
-  // label is under the compiler's layout, rather than refused; the compiler's layout cuts it in its pages. Every other
-  // label is the person's own, drawn whole or refused under the plain layout.
-  const screenLabels = screenCells.map((cells) => cells.map((cell) => ({
-    label: compiled === undefined && cell.back === true ? cornerLabelCut(c, template, cell.label) : cell.label,
-  })));
+  // Every label is the person's own, drawn whole or refused under the plain layout.
+  const screenLabels = screenCells.map((cells) => cells.map((cell) => ({ label: cell.label })));
   // Under the compiler's layout the title and the rows are spelled by `compiledDeviceModePages`, in the
   // fonts its rules pick, and only the device list row is spelled here. Under the plain layout each screen's title.
   const titleCodes = compiled !== undefined ? []
@@ -415,6 +418,19 @@ export function composeFourSlotDeviceScreen(
       drawn: [laidOut.title],
     });
   }
+  // Each subscreen's way back, reported where the name of the screen above is cut on the bottom line.
+  backLines.forEach((line, k) => {
+
+    if (line === undefined || !line.cut) return;
+    noteCutName({
+      owner: 'device',
+      name: label,
+      place: 'subscreen-way-back',
+      drawn: [line.word],
+      subscreen: titles[k] as string,
+    });
+
+  });
   // Each subscreen's title, its own name, reported where it is cut as the device's is.
   laidOutAll?.forEach((laid, k) => {
 
@@ -539,17 +555,23 @@ export function composeFourSlotDeviceScreen(
   // 2 to 6. The mode itself, through the step every arch 14 mode composer shares. Filled in
   // `FOUR_SLOT_ITEMS` order and stored in `FOUR_SLOT_STORED_ORDER`, as every page is. Then each subscreen, R36, a mode
   // of its own in the order of `screensOfRows`, with the device mode's key map, as Logitech's favourites page takes its
-  // working screen's, so every key does there what it does on the device's own pages.
-  const cells = fourSlotScreenCells(screens, mode, ownTitle);
+  // working screen's, so every key does there what it does on the device's own pages, but the key under the screen,
+  // which goes back to the screen above, `wayBackKeyMap`, under its way back drawn on the bottom line.
+  const cells = fourSlotScreenCells(screens, mode);
+  const backs = fourSlotWayBacks(screens, ownTitle);
   cells.forEach((screen, s) => {
 
     const count = pageCounts[s] as number;
     const pageCells = Array.from({ length: count }, (_, p) => screen.slice(p * perPage, (p + 1) * perPage));
     const pageListBytes = pageCells.map((onPage) => fourSlotPageList(onPage.map((cell) => cell.bound)));
+    const back = backs[s];
+    const line = backLines[s];
+    const keyMap = back === undefined ? own : wayBackKeyMap(own, mode + back.to);
 
-    current = appendMode(current, mode + s, own, pageListBytes, (now) => {
+    current = appendMode(current, mode + s, keyMap, pageListBytes, (now) => {
       // Read again: every address and offset the first reading holds is stale by the insertions above.
-      const fresh = fourSlotTemplate(now, options.keysLike);
+      const read = fourSlotTemplate(now, options.keysLike);
+      const fresh = line === undefined ? read : { ...read, chrome: builtChrome(wayBackFrame(now, read.device, line)) };
       const laid = laidOutAll?.[s];
       if (laid !== undefined) return laid.pages.map((page) => compiledPageProgram(now, fresh, page));
       const measuring = (fontSets(now) ?? [])[template.labelFont];
@@ -605,23 +627,6 @@ export function cornerLabelRefusal(c: Container, template: FourSlotTemplate, tex
   if (set === undefined) throw new ComposeError(`the config does not carry font ${template.labelFont}`);
   const wide = textWidth(c, set, codesFor(map, c, set, text, template.labelFont));
   return wide > LABEL_WIDTH ? `'${text}' is ${wide} pixels wide and a corner holds ${LABEL_WIDTH}: give it a shorter label` : undefined;
-}
-
-/**
- * **A name in a corner under the plain layout, whole where the corner holds it**, `cornerLabelRefusal`, and otherwise the
- * longest start of it that does with `..` after it, `longestCut`: a subscreen's way back, which names a device or a
- * subscreen rather than a label a person wrote for the corner. A letter the font cannot spell is refused by the
- * speller, as anywhere else.
- *
- * @privateRemarks
- * R36.
- */
-function cornerLabelCut(c: Container, template: FourSlotTemplate, name: string): string {
-
-  const fits = (text: string): boolean => cornerLabelRefusal(c, template, text) === undefined;
-
-  return fits(name) ? name : longestCut(name, fits) ?? name;
-
 }
 
 /**

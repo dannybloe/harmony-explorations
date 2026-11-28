@@ -41,7 +41,9 @@ import { type Container } from '../../container/gspm.ts';
 import { encodeBitmap } from '../../screens/screen.ts';
 import { sameBytes } from '../../support/bytes.ts';
 import { contentKey } from '../../screens/screencategories.ts';
-import { PictureError, type BandRow, type IconDrawing, type PictureEntry, pictureRows, withReplacedPictures } from '../../drawing/pictures.ts';
+import {
+  PictureError, type BandRow, type IconDrawing, type PictureDrawing, type PictureEntry, pictureRows, withReplacedPictures,
+} from '../../drawing/pictures.ts';
 
 /** Full width rows of one colour each, the top bar's shape. */
 const solidRows = (colours: readonly number[]): BandRow[] => colours.map((colour) => ({ inset: 0, end: colour, fill: colour }));
@@ -74,6 +76,63 @@ const BOTTOM_BAR_ROWS: readonly BandRow[] = [
   { inset: 16, end: 0xdf1c, fill: 0xd6ba },
   ...[0xd6ba, 0xdedb, 0xdf1c, 0xe73c, 0xef7d, 0xf79e, 0xffdf, 0xffff].map((colour) => ({ inset: 16, end: colour, fill: colour })),
 ];
+
+/**
+ * **Where the sending mark starts on the bottom line**: the programs switching on state variable 17 draw their 12 by
+ * 10 patch and mark at 114, 112, right of the bottom bar, whose foot ends at x 111.
+ */
+export const CORNER_MARK_X = 114;
+
+/**
+ * **How many pixels the bottom bar may widen on each side**, for a word on the bottom line wider than the bar holds: as
+ * far as its foot can reach without meeting the sending mark, `CORNER_MARK_X`, the bar kept centred under the centred
+ * word. Its foot is inset 16 from each side, so 2: the foot then runs from x 14 to 113.
+ */
+export const BOTTOM_BAR_MOST_WIDENING = (BOTTOM_BAR_ROWS.at(-1) as BandRow).inset - (128 - CORNER_MARK_X);
+
+/**
+ * **The bottom bar widened by `widening` pixels on each side**, every row inset that much less, its rounded shape and
+ * its colours kept, and `colour` over every pixel where one is given: the bar a word wider than the bar's own patch is
+ * drawn over, up to `BOTTOM_BAR_MOST_WIDENING`. Widened by 0 it is the bar itself.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function bottomBarDrawing(widening = 0, colour?: number): PictureDrawing {
+
+  if (!Number.isInteger(widening) || widening < 0 || widening > BOTTOM_BAR_MOST_WIDENING) {
+    throw new PictureError(`the bottom bar widens by 0 to ${BOTTOM_BAR_MOST_WIDENING} pixels a side, not ${widening}`);
+  }
+
+  const rows = BOTTOM_BAR_ROWS.map((row) => ({
+    inset: row.inset - widening,
+    end: colour ?? row.end,
+    fill: colour ?? row.fill,
+  }));
+
+  return {
+    kind: 'band',
+    width: 128,
+    height: 128,
+    top: BOTTOM_BAR_TOP,
+    rows,
+  };
+
+}
+
+/**
+ * **How far in from each side the bottom bar is drawn on row `y`**, widened by `widening`: undefined above the bar.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function bottomBarInsetAt(y: number, widening = 0): number | undefined {
+
+  const row = BOTTOM_BAR_ROWS[y - BOTTOM_BAR_TOP];
+
+  return row === undefined ? undefined : row.inset - widening;
+
+}
 
 /** The plain background's colour, and the patch's that the corner program of a plain screen draws. */
 const PLAIN = 0x2945;

@@ -702,7 +702,9 @@ A device with many commands is easier to use organised by kind than paged throug
 A subscreen is a screen of entries a person chooses, opened by an entry on a device's or an activity's screen, with a
 way back. A document states it the same way on every model, and the model's family says whether its build makes one:
 the Harmony One, 600, 650, 665 and 700 do, the check lists it as not built on the Harmony Touch, and the Harmony 300
-and 350 have no screen to hold one. The toolkit adds, renames, reorders and removes subscreens and moves
+and 350 have no screen to hold one. The way back names the screen above: on the Harmony 600, 650, 665 and 700 it is
+the key under the screen, labelled `<` and that screen's name, "< Denon", and on the Harmony One the left key below the
+screen, labelled with the name. The toolkit adds, renames, reorders and removes subscreens and moves
 an entry from one to another, and refuses a subscreen with no way back.
 
 <!-- example:packages/remote/examples/subscreens.ts -->

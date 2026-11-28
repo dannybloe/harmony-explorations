@@ -12,7 +12,7 @@ import { ComposeError } from '../../shared/core.ts';
 import type { DeviceScreenItem } from '../../compose/activityroles.ts';
 import { FOUR_SLOT_ITEMS, fourSlotCellAt } from './geometry.ts';
 import { labelLayout, type LabelSize, ladderOf } from './devicemode.ts';
-import { FOUR_SLOT_TITLE_XY } from './chrome.ts';
+import { DEVICE_PAGE_BACK_Y, DEVICES_KEY_TAG, FOUR_SLOT_TITLE_XY } from './chrome.ts';
 import { fourSlotWorkingScreens } from './activityscreen.ts';
 
 export function fourSlotScreenItems(c: Container, mode: number): DeviceScreenItem[] {
@@ -21,9 +21,10 @@ export function fourSlotScreenItems(c: Container, mode: number): DeviceScreenIte
 
 /**
  * **The corners of a mode's pages that enter another mode straight**, each with its label and the mode it enters, page by
- * page: an entry opening a subscreen and a subscreen's way back, as Logitech's favourites page and its "Commands"
- * are compiled on the Harmony 650, `reference/architectures/harmony-600-650-700/compiler.md`, "A page that opens
- * another". Read as `fourSlotScreenItems` reads the corners running a list.
+ * page: an entry opening a subscreen, as Logitech's favourites page is entered on the Harmony 650, and its "Commands"
+ * going back, `reference/architectures/harmony-600-650-700/compiler.md`, "A page that opens another". A subscreen of
+ * ours goes back from the key under the screen instead, `fourSlotWayBack`. Read as `fourSlotScreenItems` reads the
+ * corners running a list.
  *
  * @privateRemarks
  * R36.
@@ -48,6 +49,48 @@ export function fourSlotPageTitles(c: Container, mode: number): (string | undefi
 
   return record.pages.map((page) => drawn.find((one) => one.program === page.program
     && one.x === FOUR_SLOT_TITLE_XY[0] && one.y === FOUR_SLOT_TITLE_XY[1])?.text);
+
+}
+
+/**
+ * **The word each page of a mode draws on its bottom line**, under the key below the screen, page by page, read back
+ * where a device page draws "Back", `DEVICE_PAGE_BACK_Y`; undefined for a page that draws none there. A subscreen's
+ * draws its way back, `<` and the name of the screen above.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function fourSlotBottomWords(c: Container, mode: number): (string | undefined)[] {
+
+  const record = (modeRecords(c) ?? [])[mode];
+  if (record === undefined) throw new ComposeError(`mode ${mode} does not exist`);
+  const drawn = screenStrings(c, characterMap(c));
+
+  return record.pages.map((page) => drawn.find((one) => one.program === page.program
+    && one.y === DEVICE_PAGE_BACK_Y)?.text);
+
+}
+
+/**
+ * **Where the key under the screen goes straight from a mode**, read off the mode's own key map: the mode its press,
+ * tag `0x99`, enters with `0x7E`, and the word the mode's first page draws over it, `fourSlotBottomWords`. Undefined
+ * where the key does anything else, as on a device's own page, where it goes to a device list through a record, and on
+ * an activity's working screen. **A subscreen's way back**, "< Denon" back to the Denon's own screen, and Logitech's
+ * Help screens' "Exit Help" back to the activity's working screen, which bind the key the same way,
+ * `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help".
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function fourSlotWayBack(c: Container, mode: number): { label: string | undefined; mode: number } | undefined {
+
+  const record = (modeRecords(c) ?? [])[mode];
+  if (record === undefined) throw new ComposeError(`mode ${mode} does not exist`);
+  const key = record.entries.find((one) => one.tag === DEVICES_KEY_TAG);
+
+  if (key?.opcode !== ENTER_MODE) return undefined;
+
+  return { label: fourSlotBottomWords(c, mode)[0], mode: key.operand };
 
 }
 

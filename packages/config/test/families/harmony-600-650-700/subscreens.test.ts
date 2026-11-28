@@ -1,32 +1,43 @@
 /**
  * **A subscreen on the Harmony 600, 650, 665 and 700 is built as Logitech's favourites page is compiled**: a mode of its
- * own, entered straight from the corner that opens it and left straight from its first corner, with the key map of the
- * screen it hangs under, `reference/architectures/harmony-600-650-700/compiler.md`, "A page that opens another". Entered
- * plainly both ways, nothing is kept on the remote, so a subscreen opened from a subscreen is as safe as one opened from
- * the screen, `reference/config-format/modes-and-keys.md`, "Entering a mode".
+ * own, entered straight from the corner that opens it, with the key map of the screen it hangs under,
+ * `reference/architectures/harmony-600-650-700/compiler.md`, "A page that opens another"; **and left straight from the
+ * key under the screen**, which draws `<` and the name of the screen above on the bottom line, where Logitech's
+ * favourites page goes back from its first corner, as Logitech's Help screens go back from that key under "Exit Help",
+ * "An activity's Help". Entered plainly both ways, nothing is kept on the remote, so a subscreen opened from a subscreen
+ * is as safe as one opened from the screen, `reference/config-format/modes-and-keys.md`, "Entering a mode".
  *
  * **What is claimed, on each model's test setup from the references, with nothing attached and no archive**: the Denon
  * receiver's screen organised as a person would, Mute and two entries opening Inputs and Sound, Inputs opening Tuner from
  * within, and an activity's working screen with an entry opening Extra. Read back off the built file through the
- * family's screen readers alone, `fourSlotScreenItems` for the corners running a command and `fourSlotOpenedScreens` for
- * the corners entering a mode:
+ * family's screen readers alone, `fourSlotScreenItems` for the corners running a command, `fourSlotOpenedScreens` for
+ * the corners entering a mode, `fourSlotWayBack` for the key under the screen and `fourSlotBottomWords` for the word
+ * drawn over it:
  *
  * * the Denon's screen draws Mute and opens Inputs and Sound, each a mode after the Denon's own, in the order a person
  *   meets them, Tuner between the two since Inputs opens it;
- * * each subscreen's first corner goes back to the screen that opened it and is drawn with that screen's name, "Denon" to
- *   the Denon's own screen and "Inputs" to Inputs, on its first page alone, and its other corners draw its commands in
- *   order, paged on from there;
+ * * each subscreen's corners draw its own entries in order, four to a page as on any page, so Inputs' first page holds
+ *   four inputs and its second Tuner, and no corner of any page goes back;
+ * * each subscreen's key under the screen goes back to the screen that opened it, on every page, drawn `< ` and that
+ *   screen's name, "< Denon" to the Denon's own screen and "< Inputs" to Inputs, where the Denon's own pages keep "Back"
+ *   and the working screen "Devices" over a key that goes to the devices;
  * * each subscreen is titled with its own name on every page, "Inputs", "Tuner", "Sound" and "Extra", where the Denon's
  *   own pages keep "Denon" and the working screen the activity's name; a subscreen's name too wide for the title is cut
  *   short with `..` and reported among the names the build cut, as the device's own title is;
  * * every subscreen keeps the key map of its owner's screen, the Denon's device mode or the activity's working screen, as
- *   the favourites page keeps its working screen's;
+ *   the favourites page keeps its working screen's, but the key under the screen, entering the screen above straight;
+ * * a way back wider than the bottom bar's patch holds is drawn over the bar widened as far as it needs, up to two pixels a
+ *   side short of the sending mark, and one wider than that is cut short with `..` and reported among the names the
+ *   build cut;
  * * the device lists still lead to the Denon's own screen and to no subscreen, and the inventory reads that screen as
  *   the Denon's device mode, `deviceModeMaps`, though Inputs holds more of the Denon's commands than the screen itself.
  *
  * **The calibration**: Logitech's compile of a Harmony 650 with a favourites page, read by the same readers, has the same
  * shape: an entry entering the favourites page's mode, a corner going back, and the working screen's key map. Its way
- * back reads "Commands" and its title the activity's name, where ours name the screen above and the subscreen itself.
+ * back reads "Commands" in a corner and its title the activity's name, where ours name the screen above under the key
+ * below the screen and the subscreen itself. And its Help screens read by `fourSlotWayBack` as the key under the screen
+ * going straight back to the activity's working screen under "Exit Help", the form a subscreen's way back takes, as the
+ * remote's own screens go back from that key under "Back" and "Exit".
  * **The control**: the same document stating no subscreen opens no mode from any corner of the Denon's or the activity's
  * screen. That a document stating none builds byte for byte as before is the references' fingerprints,
  * `test/recipe/references.test.ts`.
@@ -45,10 +56,14 @@ import {
 } from '../../../src/node.ts';
 import { modeRecords } from '../../../src/internal.ts';
 import {
-  fourSlotDrawsName, fourSlotOpenedScreens, fourSlotPageTitles, fourSlotScreenItems,
+  fourSlotBottomWords, fourSlotDrawsName, fourSlotOpenedScreens, fourSlotPageTitles, fourSlotScreenItems, fourSlotWayBack,
 } from '../../../src/families/harmony-600-650-700/screenitems.ts';
+import { fourSlotWorkingScreens } from '../../../src/families/harmony-600-650-700/activityscreen.ts';
+import { barBytes, ourBottomBarColour } from '../../../src/families/harmony-600-650-700/backgrounds.ts';
 import { ENTER_MODE } from '../../../src/inventory/inventory.ts';
 import { taggedList } from '../../../src/container/sections.ts';
+import { bitmapAt, pictureReference, screenProgram } from '../../../src/screens/screen.ts';
+import { contentKey } from '../../../src/screens/screencategories.ts';
 
 type Json = any;
 const REFERENCES = new URL('../../references/', import.meta.url);
@@ -141,6 +156,52 @@ function entersPastFirstPage(c: Container, mode: number, to: number): boolean {
     .some((page) => (taggedList(c, page.list)?.entries ?? []).some((one) => one.opcode === ENTER_MODE && one.operand === to));
 }
 
+/** The key under the screen's press, scan 25. */
+const KEY_UNDER_THE_SCREEN = 0x99;
+
+/**
+ * Whether `mode` goes back to `to` from the key under the screen, drawn `word` on the bottom line of every page, with no
+ * corner of any page going back and no page's own list taking the key from the mode's map.
+ */
+function goesBack(c: Container, mode: number, to: number, word: string, reference: string): void {
+
+  const pages = modeRecords(c)?.[mode]?.pages ?? [];
+
+  assert.deepEqual(fourSlotWayBack(c, mode), { label: word, mode: to }, `${reference}: mode ${mode}'s way back`);
+  assert.deepEqual(fourSlotBottomWords(c, mode), pages.map(() => word), `${reference}: mode ${mode}'s bottom line`);
+  assert.equal(fourSlotOpenedScreens(c, mode).some((one) => one.mode === to), false, `${reference}: no corner of mode ${mode} goes back`);
+  for (const page of pages) {
+    assert.equal((taggedList(c, page.list)?.entries ?? []).some((one) => one.tag === KEY_UNDER_THE_SCREEN), false,
+                 `${reference}: no page of mode ${mode} binds the key under the screen`);
+  }
+
+}
+
+/** Whether `mode`'s own key map is `like`'s but for the key under the screen, which enters `to` straight. */
+function keysOf(c: Container, mode: number, like: number, to: number, reference: string): void {
+
+  const records = modeRecords(c) ?? [];
+  const want = (records[like]?.entries ?? []).map((one) => (one.tag === KEY_UNDER_THE_SCREEN
+    ? { ...one, operand: to, opcode: ENTER_MODE }
+    : one));
+
+  assert.ok(want.some((one) => one.tag === KEY_UNDER_THE_SCREEN), `${reference}: mode ${like} binds the key under the screen`);
+  assert.deepEqual(records[mode]?.entries, want, `${reference}: mode ${mode}'s key map`);
+
+}
+
+/** The bottom bar the first page of `mode` draws, as the bytes of its picture. */
+function bottomBarOf(c: Container, mode: number): Uint8Array {
+
+  const page = modeRecords(c)?.[mode]?.pages[0];
+  const program = page === undefined ? [] : screenProgram(c, page.program) ?? [];
+  const address = pictureReference(program.at(-4)!)!;
+  const at = c.blobOffsetOf(address)!;
+
+  return c.blob.subarray(at, at + bitmapAt(c, address)!.length!);
+
+}
+
 /** The whole claim on one model's build. */
 function holds(reference: string): void {
 
@@ -153,15 +214,22 @@ function holds(reference: string): void {
   draws(c, denon, ['Mute']);
   assert.deepEqual(fourSlotOpenedScreens(c, denon), [{ label: 'Inputs', mode: inputs }, { label: 'Sound', mode: sound }], reference);
 
-  // Each subscreen: its way back first, to the screen that opened it and under its name, then its commands, paged on.
-  assert.deepEqual(fourSlotOpenedScreens(c, inputs), [{ label: 'Denon', mode: denon }, { label: 'Tuner', mode: tuner }], reference);
+  // Each subscreen: its own entries in its corners, four to a page, and its way back on the key under the screen.
+  assert.deepEqual(fourSlotOpenedScreens(c, inputs), [{ label: 'Tuner', mode: tuner }], reference);
   draws(c, inputs, ['InputCbl/Sat', 'InputGame1', 'InputMediaPlayer', 'InputBluetooth']);
-  assert.equal(records[inputs]?.pages.length, 2, `${reference}: Inputs, its way back and five entries, is two pages`);
-  assert.equal(entersPastFirstPage(c, inputs, denon), false, `${reference}: the way back is on the first page alone`);
-  assert.deepEqual(fourSlotOpenedScreens(c, tuner), [{ label: 'Inputs', mode: inputs }], reference);
+  assert.equal(records[inputs]?.pages.length, 2, `${reference}: Inputs, five entries, is two pages`);
+  assert.equal(taggedList(c, records[inputs]!.pages[0]!.list)?.entries.length, 4, `${reference}: Inputs' first page holds four`);
+  goesBack(c, inputs, denon, '< Denon', reference);
+  assert.deepEqual(fourSlotOpenedScreens(c, tuner), [], reference);
   draws(c, tuner, ['InputTuner']);
-  assert.deepEqual(fourSlotOpenedScreens(c, sound), [{ label: 'Denon', mode: denon }], reference);
+  goesBack(c, tuner, inputs, '< Inputs', reference);
+  assert.deepEqual(fourSlotOpenedScreens(c, sound), [], reference);
   draws(c, sound, ['ModeMovie', 'ModeMusic', 'ModeStereo']);
+  goesBack(c, sound, denon, '< Denon', reference);
+
+  // The Denon's own screen keeps "Back" over a key that goes to the devices, not straight to a mode.
+  assert.equal(fourSlotWayBack(c, denon), undefined, reference);
+  assert.deepEqual(fourSlotBottomWords(c, denon), (records[denon]?.pages ?? []).map(() => 'Back'), reference);
 
   // Each screen titled with its own name: the Denon's pages with the device's, each subscreen's with the subscreen's.
   titled(c, denon, 'Denon', reference);
@@ -169,8 +237,11 @@ function holds(reference: string): void {
   titled(c, tuner, 'Tuner', reference);
   titled(c, sound, 'Sound', reference);
 
-  // Every subscreen keeps the Denon's key map, and the device lists lead to the Denon's own screen alone.
-  for (const one of [inputs, tuner, sound]) assert.deepEqual(records[one]?.entries, records[denon]?.entries, `${reference}: mode ${one}'s key map`);
+  // Every subscreen keeps the Denon's key map but the key under the screen, and the device lists lead to the Denon's own
+  // screen alone.
+  keysOf(c, inputs, denon, denon, reference);
+  keysOf(c, tuner, denon, inputs, reference);
+  keysOf(c, sound, denon, denon, reference);
   const listed = new Set(deviceListRows(c).map((row) => row.mode));
   assert.ok(listed.has(denon), reference);
   assert.deepEqual([inputs, tuner, sound].filter((one) => listed.has(one)), [], reference);
@@ -179,15 +250,23 @@ function holds(reference: string): void {
   const group = devices(c).find((one) => one.name === 'Denon')?.group;
   assert.equal(deviceModeMaps(c).find((one) => one.group === group)?.mode, denon, `${reference}: the Denon's device mode`);
 
-  // The activity's working screen opens Extra, whose way back names the activity, with the working screen's key map.
+  // The activity's working screen opens Extra, whose way back names the activity, with the working screen's key map but
+  // the key under the screen; the working screen keeps "Devices" over a key that goes to the devices.
   const name = organised(reference, true).activities[0].name as string;
   const working = modeOpening(c, 'Extra');
   const extra = fourSlotOpenedScreens(c, working).find((one) => one.label === 'Extra')!.mode;
-  assert.deepEqual(fourSlotOpenedScreens(c, extra), [{ label: name, mode: working }], reference);
+  assert.deepEqual(fourSlotOpenedScreens(c, extra), [], reference);
+  goesBack(c, extra, working, `< ${name}`, reference);
+  assert.equal(fourSlotWayBack(c, working), undefined, reference);
+  assert.deepEqual(fourSlotBottomWords(c, working), (records[working]?.pages ?? []).map(() => 'Devices'), reference);
   draws(c, extra, ['ModeMovie']);
   titled(c, working, name, reference);
   titled(c, extra, 'Extra', reference);
-  assert.deepEqual(records[extra]?.entries, records[working]?.entries, `${reference}: Extra's key map`);
+  keysOf(c, extra, working, working, reference);
+
+  // Each way back fits the bottom bar every page draws, so every subscreen draws that bar.
+  for (const one of [inputs, tuner, sound]) assert.deepEqual(bottomBarOf(c, one), bottomBarOf(c, denon), `${reference}: mode ${one}'s bar`);
+  assert.deepEqual(bottomBarOf(c, extra), bottomBarOf(c, working), `${reference}: Extra's bar`);
 
   // The control: stating no subscreen, no corner of any screen enters a mode but Logitech's own screens'.
   const plain = built(organised(reference, false));
@@ -196,7 +275,7 @@ function holds(reference: string): void {
 
 }
 
-test('a Harmony 650\'s subscreens are modes of their own, entered from their entries and left from their first corners, with the key map of the screen they hang under', () => {
+test('a Harmony 650\'s subscreens are modes of their own, entered from their entries and left from the key under the screen, which draws < and the name of the screen above, with the key map of the screen they hang under', () => {
   holds('h650-test');
 });
 
@@ -204,7 +283,7 @@ test('a Harmony 600\'s, 665\'s and 700\'s subscreens are built alike', slow(), (
   for (const reference of ['h600-five', 'h665-test', 'h700-test-bright']) holds(reference);
 });
 
-test('a subscreen\'s name too wide for its title is cut short with two dots and reported, and its way back cut to its corner', () => {
+test('a subscreen\'s name too wide for its title is cut short with two dots and reported, and the way back naming it cut to the bottom line and reported', () => {
 
   const long = 'Inputs of the receiver downstairs';
   const json = organised('h650-test', true);
@@ -224,10 +303,32 @@ test('a subscreen\'s name too wide for its title is cut short with two dots and 
     { owner: 'device', ...(denon.id === undefined ? {} : { id: denon.id }), name: 'Denon', place: 'subscreen-title', drawn: [title], subscreen: long },
   ]);
 
-  // Tuner's way back names the subscreen it goes back to, cut short as a corner's label is.
-  const back = fourSlotOpenedScreens(c, tuner)[0]!;
+  // Tuner's way back names the subscreen it goes back to, cut short with `..` to the bottom line and reported.
+  const back = fourSlotWayBack(c, tuner)!;
   assert.equal(back.mode, inputs);
-  assert.ok(back.label.endsWith('..') && back.label.length < long.length, `Tuner's way back ${back.label}`);
+  assert.ok(back.label !== undefined && back.label.endsWith('..') && `< ${long}`.startsWith(back.label.slice(0, -2))
+    && back.label.length < long.length, `Tuner's way back ${back.label}`);
+  assert.deepEqual(cut.filter((one) => one.place === 'subscreen-way-back'), [
+    { owner: 'device', ...(denon.id === undefined ? {} : { id: denon.id }), name: 'Denon', place: 'subscreen-way-back', drawn: [back.label], subscreen: 'Tuner' },
+  ]);
+
+});
+
+test('a way back wider than the bottom bar\'s patch is drawn over the bar widened as far as it needs, and the name not cut', () => {
+
+  // "< Muziek luisteren" is 91 pixels in the bottom word's font, past the 88 the bar holds and inside the 92 it holds
+  // widened by two pixels a side; "TV kijken" fits the bar as it is.
+  const json = organised('h650-test', true);
+  json.activities[0].name = 'Muziek luisteren';
+  const { c, cut } = builtWithCuts(json);
+  const working = modeOpening(c, 'Extra');
+  const extra = fourSlotOpenedScreens(c, working).find((one) => one.label === 'Extra')!.mode;
+  const colour = ourBottomBarColour(bottomBarOf(c, working));
+
+  goesBack(c, extra, working, '< Muziek luisteren', 'h650-test');
+  assert.equal(colour, 0xffff, 'the working screen draws a bar of ours in white');
+  assert.equal(contentKey(bottomBarOf(c, extra)), contentKey(barBytes('bottom bar', colour!, 2)), 'Extra\'s bar, widened by two');
+  assert.deepEqual(cut.filter((one) => one.place === 'subscreen-way-back'), []);
 
 });
 
@@ -241,5 +342,18 @@ test('the calibration: Logitech\'s favourites page on a Harmony 650 reads as the
   assert.deepEqual(fourSlotOpenedScreens(c, page)[0], { label: 'Commands', mode: working });
   assert.equal(entersPastFirstPage(c, page, working), false);
   assert.deepEqual(records[page]?.entries, records[working]?.entries);
+  assert.equal(fourSlotWayBack(c, page), undefined, 'the favourites page\'s key under the screen goes to the devices');
+
+  // Its Help screens: the key under the screen goes straight back to a working screen under "Exit Help", every one of
+  // them. The remote's own screens bind the key the same way under "Back" and "Exit".
+  const workingScreens = new Set(fourSlotWorkingScreens(c).values());
+  const backs = records.flatMap((_, mode) => {
+    const back = fourSlotWayBack(c, mode);
+    return back === undefined ? [] : [back];
+  });
+  const help = backs.filter((one) => one.label === 'Exit Help');
+  assert.ok(help.length > 0, 'the compile has Help screens');
+  assert.deepEqual(help.filter((one) => !workingScreens.has(one.mode)), [], 'Exit Help goes back to a working screen');
+  assert.ok(backs.some((one) => one.label === 'Back') && backs.some((one) => one.label === 'Exit'), 'and Back and Exit go back');
 
 });

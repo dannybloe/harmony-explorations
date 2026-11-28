@@ -10,6 +10,7 @@ import {
   bottomWord, builtChrome, checkPageFrames, DEVICE_MODE_PROGRAM_TAG, DEVICE_PAGE_LOOKS, deviceModeChrome,
   type DevicePageLook, DEVICES_KEY_TAG, devicesKeyOperand, FOUR_SLOT_TITLE_XY, fourSlotCounterX, fourSlotLabelLines,
   inlineHomes, inOurLook, type KeyMapEntry, OUR_LOOK, type PageFrame, picturesByContent, smallerLabelFonts,
+  wayBackFrame, wayBackLine, withWayBackBars,
 } from './chrome.ts';
 import { activityRowListBody } from './devicelist.ts';
 import { fourSlotPageProgram } from './devicescreen.ts';
@@ -17,8 +18,8 @@ import { appendMode } from '../../shared/modes.ts';
 import {
   assertTextsAtHome, FOUR_SLOT_MAX_PAGES, fourSlotMenuChrome, fourSlotMenus, fourSlotPageList, fourSlotScreenCells,
   fourSlotScreenTitles, type FourSlotTemplate,
-  fourSlotTemplate, growFourSlotMenu, idleDeviceList, menuLayout, menuPageBytes, openFourSlotMenuPage,
-  pageRecordDifference, partsDifference,
+  fourSlotTemplate, fourSlotWayBacks, growFourSlotMenu, idleDeviceList, menuLayout, menuPageBytes, openFourSlotMenuPage,
+  pageRecordDifference, partsDifference, wayBackKeyMap,
 } from './menus.ts';
 import { type FontSet, fontSets } from '../../screens/font.ts';
 import { archSlot, Container, type Instruction, parse } from '../../container/gspm.ts';
@@ -1101,7 +1102,7 @@ export function composeFourSlotActivityScreen(
   // as its pages are, its corners `fourSlotScreenCells`, each titled `fourSlotScreenTitles`. The labels are known before
   // the modes are.
   const screens = screensOfRows(rows);
-  const screenCells = fourSlotScreenCells(screens, 0, label);
+  const screenCells = fourSlotScreenCells(screens, 0);
   const pageCounts = screenCells.map((cells) => Math.max(1, Math.ceil(cells.length / perPage)));
   const pageCount = pageCounts[0] as number;
   const mostPages = Math.max(...pageCounts);
@@ -1148,22 +1149,9 @@ export function composeFourSlotActivityScreen(
   });
   const titleCodes = titles.map((title) => codesFor(charMap, c, setOf(device.titleFont), title, device.titleFont));
   // Each label broken the way the compiler breaks a corner label, section 323: one line or two.
-  // A label too wide for its corner goes down a size or is refused, `FourSlotChoices.labelTooWide`. A subscreen's way
-  // back names the activity or a subscreen rather than a label a person wrote for the corner, so where no size holds it
-  // it is cut short with `..`, as a device page's corner label is.
+  // A label too wide for its corner goes down a size or is refused, `FourSlotChoices.labelTooWide`.
   const drawLabel = activityLabelDrawer(c, device, charMap, choices);
-  const draws = (text: string): boolean => {
-    try {
-      drawLabel(text);
-      return true;
-    } catch (error) {
-      if (error instanceof ComposeError) return false;
-      throw error;
-    }
-  };
-  const screenLabels = screenCells.map((cells) => cells.map((cell) => (cell.back === true && !draws(cell.label)
-    ? longestCut(cell.label, draws) ?? cell.label
-    : cell.label)));
+  const screenLabels = screenCells.map((cells) => cells.map((cell) => cell.label));
   const rowLabels = screenLabels.map((cells) => cells.map((text) => drawLabel(text)));
   const existingLists = c.actionLists()?.length ?? 0;
   for (const row of commands) {
@@ -1196,6 +1184,22 @@ export function composeFourSlotActivityScreen(
       drawn: [drawnName],
     });
   }
+  // Each subscreen's way back, the key under the screen with `< ` and the name of the screen above on the bottom line,
+  // `wayBackLine`, reported where that name is cut.
+  const backs = fourSlotWayBacks(screens, label);
+  const backLines = backs.map((back) => (back === undefined ? undefined : wayBackLine(c, chrome.working, back.name)));
+  backLines.forEach((line, s) => {
+
+    if (line === undefined || !line.cut) return;
+    noteCutName({
+      owner: 'activity',
+      name: label,
+      place: 'subscreen-way-back',
+      drawn: [line.word],
+      subscreen: fourSlotScreenTitles(screens, label)[s] as string,
+    });
+
+  });
   // Each subscreen's title, its own name, reported where it is cut as the activity's is.
   titles.forEach((title, s) => {
 
@@ -1221,9 +1225,11 @@ export function composeFourSlotActivityScreen(
   const set = sets.addresses.length;
 
   // 1. The start up screen: the built key map, one page with an empty list, and the built program, every
-  // text pointing at the compiler's one inline copy of it where the configuration holds one.
+  // text pointing at the compiler's one inline copy of it where the configuration holds one. First a bottom bar widened
+  // under a way back, where one needs it, in the picture bank.
   const startupPointed: ReadonlySet<string> = new Set(['title', 'fixed']);
-  let current = appendMode(c, startupMode, chrome.startupKeyMap, [fourSlotPageList([])], (now) => {
+  let current = withWayBackBars(c, chrome.working, backLines.flatMap((line) => (line === undefined ? [] : [line])));
+  current = appendMode(current, startupMode, chrome.startupKeyMap, [fourSlotPageList([])], (now) => {
     const parts = startupParts(now, activityScreenChrome(now), drawnName);
     const homes = inlineHomes(now);
     return [{
@@ -1235,18 +1241,23 @@ export function composeFourSlotActivityScreen(
   // 2. The working screen: a device mode page's program with the working screen's built chrome and
   // backgrounds, and the working screen's built key map. Then each subscreen, R36, a mode of its own in the order of
   // `screensOfRows`, with the working screen's key map and chrome, as Logitech's favourites page is compiled, so every key
-  // does there what it does on the working screen and the centre key still goes to the devices.
-  const cells = fourSlotScreenCells(screens, mode, label);
+  // does there what it does on the working screen, but the key under the screen, which goes back to the screen above,
+  // `wayBackKeyMap`, under its way back drawn on the bottom line.
+  const cells = fourSlotScreenCells(screens, mode);
   cells.forEach((screen, s) => {
 
     const count = pageCounts[s] as number;
     const drawn = rowLabels[s] as { font: number; lines: number[][] }[];
     const pageCells = Array.from({ length: count }, (_, p) => screen.slice(p * perPage, (p + 1) * perPage));
     const pageListBytes = pageCells.map((onPage) => fourSlotPageList(onPage.map((cell) => cell.bound)));
+    const back = backs[s];
+    const line = backLines[s];
+    const keyMap = back === undefined ? chrome.workingKeyMap : wayBackKeyMap(chrome.workingKeyMap, mode + back.to);
 
-    current = appendMode(current, mode + s, chrome.workingKeyMap, pageListBytes, (now) => {
+    current = appendMode(current, mode + s, keyMap, pageListBytes, (now) => {
       const freshDevice = fourSlotTemplate(now, undefined);
-      const working = activityScreenChrome(now).working;
+      const read = activityScreenChrome(now).working;
+      const working = line === undefined ? read : wayBackFrame(now, read, line);
       const template: FourSlotTemplate = {
         ...freshDevice, chrome: builtChrome(working), single: working.single, crossed: working.crossed,
       };

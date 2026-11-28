@@ -63,7 +63,9 @@ import { activityKeyedRecords } from './activityscreen.ts';
 import { valueMaps } from '../../container/valuemap.ts';
 import { modeRecords } from '../../container/sections.ts';
 import { ENTER_MODE, RUN_SCREEN_PROGRAM } from '../../inventory/inventory.ts';
-import { HARMONY_650_PICTURES, type OurPictureName, buildOurPictures } from './pictures.ts';
+import {
+  BOTTOM_BAR_MOST_WIDENING, HARMONY_650_PICTURES, type OurPictureName, bottomBarDrawing, buildOurPictures,
+} from './pictures.ts';
 
 /** A refusal, named so a caller can tell a configuration this does not handle from a bug. */
 export class BackgroundError extends Error {}
@@ -213,6 +215,10 @@ export function ourPictureName(bytes: Uint8Array, icons: Readonly<Record<OurPict
     if (same(statePatchBytes(first))) return 'state corner patch';
   }
   for (const name of ['top bar', 'bottom bar'] as const) if (same(barBytes(name, first))) return name;
+  // A bottom bar widened under a word wider than its patch, a subscreen's way back, R36: still the bottom bar.
+  for (let widening = 1; widening <= BOTTOM_BAR_MOST_WIDENING; widening += 1) {
+    if (same(barBytes('bottom bar', first, widening))) return 'bottom bar';
+  }
   const pairs = second === undefined ? [[first, first]] : [[first, second], [second, first]];
   for (const [colour, background] of pairs) {
     for (const [name, built] of buildOurPictures({ icons, colour: colour as number, background: background as number })) {
@@ -222,11 +228,27 @@ export function ourPictureName(bytes: Uint8Array, icons: Readonly<Record<OurPict
   return undefined;
 }
 
-/** One of the two bars in one colour, its shape kept: the top bar's sixteen full rows or the bottom bar's rounded band. */
-export function barBytes(name: 'top bar' | 'bottom bar', colour: number): Uint8Array {
+/**
+ * One of the two bars in one colour, its shape kept: the top bar's sixteen full rows or the bottom bar's rounded band,
+ * the bottom bar widened by `widening` pixels on each side where one is given, `bottomBarDrawing`.
+ */
+export function barBytes(name: 'top bar' | 'bottom bar', colour: number, widening = 0): Uint8Array {
+  if (name === 'bottom bar' && widening > 0) return encodeBitmap(pictureRows(bottomBarDrawing(widening, colour)));
+  if (widening !== 0) throw new BackgroundError(`the ${name} does not widen`);
   const drawing = HARMONY_650_PICTURES.find((one) => one.name === name)?.drawing;
   if (drawing?.kind !== 'band') throw new BackgroundError(`the ${name} is not drawn as a band`);
   return encodeBitmap(pictureRows({ ...drawing, rows: drawing.rows.map((row) => ({ ...row, end: colour, fill: colour })) }));
+}
+
+/**
+ * **The colour of a bottom bar of ours**, one colour over the bar's rounded band, `barBytes`, or undefined for any other
+ * picture, Logitech's shaded bar among them: the bar a subscreen's way back widens where its word needs, which only a
+ * bar drawn by rule in one colour can be, R36.
+ */
+export function ourBottomBarColour(bytes: Uint8Array): number | undefined {
+  const [colour, ...others] = pictureColours(bytes);
+  if (colour === undefined || others.length > 0) return undefined;
+  return sameBytes(barBytes('bottom bar', colour), bytes) ? colour : undefined;
 }
 
 /** The most entries of base slot 11 a queued program can reach: the firmware indexes it with one byte, section 369. */

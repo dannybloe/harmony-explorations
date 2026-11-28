@@ -233,7 +233,8 @@ interface CutName {
 **A name the build cut short, and where**: whose name it is, its id where the document gives one, the whole name as
 the document holds it, the place, and the lines the place draws, the last of them ending in `..`. A name cut in two
 places is two of these. **A subscreen's title** is the subscreen's own name: `name` and `id` are still its owner's,
-the device or the activity it belongs to, and `subscreen` is the subscreen's whole name, the one cut.
+the device or the activity it belongs to, and `subscreen` is the subscreen's whole name, the one cut. **A subscreen's
+way back** names the screen above it: `subscreen` is the subscreen it is drawn on, and `drawn` the way back as cut.
 
 Uses [`CutNamePlace`](#cutnameplace).
 
@@ -247,7 +248,8 @@ type CutNamePlace =
   | 'activity-menu-row'
   | 'start-up-screen'
   | 'working-screen-title'
-  | 'subscreen-title';
+  | 'subscreen-title'
+  | 'subscreen-way-back';
 ```
 
 **Where a name was cut**, by what a person holding the remote sees:
@@ -260,7 +262,9 @@ type CutNamePlace =
 * `start-up-screen`: the screen drawn while the activity starts, "Starting" and its name;
 * `working-screen-title`: the title of the activity's own screen while it runs;
 * `subscreen-title`: the title of one of the device's or the activity's subscreens, which is the subscreen's own name,
-  [`CutName.subscreen`](#cutname).
+  [`CutName.subscreen`](#cutname);
+* `subscreen-way-back`: the way back of one of the device's or the activity's subscreens, `<` and the name of the
+  screen above it, drawn under the key below the screen on the subscreen [`CutName.subscreen`](#cutname) names.
 
 ### `LeftOutActivity`
 

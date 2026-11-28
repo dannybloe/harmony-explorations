@@ -23,12 +23,12 @@ import { irGroups } from '../../infrared/ir.ts';
 import { irFrame } from '../../infrared/irframe.ts';
 import { type BytesMemo, memoOverBytes } from '../../container/memo.ts';
 import {
-  bitmapReference, bitmaps, pictureBank, pictureReference, reachablePrograms, SCREEN_DRAW_IMAGE,
+  bitmapAt, bitmapReference, bitmaps, pictureBank, pictureReference, reachablePrograms, SCREEN_DRAW_IMAGE,
   SCREEN_DRAW_IMAGE_AT, SCREEN_END, SCREEN_QUEUE_INSTRUCTION, SCREEN_SELECT_FONT, SCREEN_SWITCH_NARROW,
   SCREEN_TABLE_SLOT, SCREEN_TEXT_AT, SCREEN_TEXT_INLINE, type ScreenInstruction, screenProgram,
 } from '../../screens/screen.ts';
 import { contentKey } from '../../screens/screencategories.ts';
-import { picturesByContent } from '../../drawing/pictures.ts';
+import { picturesByContent, withBankPictures } from '../../drawing/pictures.ts';
 import { ACTION_LIST_INDEX_OPCODE, handlerSets, modeRecords, type TaggedEntry, taggedList } from '../../container/sections.ts';
 import { STATE_WRITE_BASE } from '../../container/actions.ts';
 import { ComposeError } from '../../shared/core.ts';
@@ -40,7 +40,9 @@ import { FOUR_SLOT_CHOICES } from './choices.ts';
 import { ourStateColours, stateLookOf } from './statelook.ts';
 
 import { FOUR_SLOT_ITEMS, FOUR_SLOT_SCREEN_WIDTH } from './geometry.ts';
-import { OUR_LOOK_SKINS } from './backgrounds.ts';
+import { OUR_LOOK_SKINS, barBytes, ourBottomBarColour } from './backgrounds.ts';
+import { BOTTOM_BAR_MOST_WIDENING, bottomBarInsetAt } from './pictures.ts';
+import { longestCut } from '../../shared/cutnames.ts';
 import { FOUR_SLOT_WORDS } from './words.ts';
 
 /*
@@ -455,6 +457,151 @@ export function bottomLineParts(c: Container, bar: number, word: string): { bar:
     font: bottom.font,
     text: { op: 'text', x: bottom.x, y: DEVICE_PAGE_BACK_Y, codes: bottom.codes, role: 'bottom' },
   };
+}
+
+/**
+ * **What a subscreen's way back opens with**, before the name of the screen it goes back to: "< Denon" on a subscreen of
+ * the Denon's screen, "< Inputs" on one opened from Inputs.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export const WAY_BACK_MARK = '< ';
+
+/**
+ * **How wide a word on the bottom line may be over the bottom bar widened by `widening`**: the bar's span on the row
+ * the word is drawn from, y 114, less a pixel on each side, so the word stands clear of the bar's rounded edge. 88
+ * pixels over the bar every page draws, which "Back", "Devices" and "Exit Help" sit well inside, and 92 over the bar
+ * widened as far as it goes, `BOTTOM_BAR_MOST_WIDENING`.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function bottomLineRoom(widening = 0): number {
+
+  const inset = bottomBarInsetAt(DEVICE_PAGE_BACK_Y, widening);
+  if (inset === undefined) throw new ComposeError('the bottom word\'s line is above the bottom bar');
+
+  return FOUR_SLOT_SCREEN_WIDTH - 2 * (inset + 1);
+
+}
+
+/**
+ * **A subscreen's way back as the bottom line draws it**: the word, `WAY_BACK_MARK` and `name`, the name of the screen
+ * it goes back to; its glyph codes in the bottom word's font of `frame` and its x, centred as every bottom word is; how
+ * many pixels each side the bottom bar is widened under it; and whether the name was cut.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export interface WayBackLine {
+  readonly word: string;
+  readonly codes: readonly number[];
+  readonly x: number;
+  readonly widening: number;
+  readonly cut: boolean;
+}
+
+/**
+ * **A subscreen's way back on the bottom line**, under the key below the screen, where a device's page says "Back": the
+ * word `WAY_BACK_MARK` and `name`, in the bottom word's font, centred on the line. The bar's patch behind it stays the
+ * bar every page draws while the word fits it, `bottomLineRoom`, and is widened as little as the word needs where it does
+ * not, up to `BOTTOM_BAR_MOST_WIDENING`; a word wider than that is cut short with `..`, `longestCut`. **Only a bar of
+ * ours widens**, one colour drawn by rule, `ourBottomBarColour`: over Logitech's shaded bar a word is held to the bar's
+ * own patch.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function wayBackLine(c: Container, frame: PageFrame, name: string): WayBackLine {
+
+  const map = characterMap(c);
+  if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
+  const set = (fontSets(c) ?? [])[frame.backFont];
+  if (set === undefined) throw new ComposeError(`the config does not carry font ${frame.backFont}`);
+  const most = widenableBar(c, frame.bottomBar) === undefined ? 0 : BOTTOM_BAR_MOST_WIDENING;
+  const widthOf = (text: string): number => textWidth(c, set, codesFor(map, c, set, text, frame.backFont));
+  const fits = (text: string): boolean => widthOf(text) <= bottomLineRoom(most);
+
+  const whole = `${WAY_BACK_MARK}${name}`;
+  const word = fits(whole) ? whole : longestCut(whole, fits) ?? whole;
+  const width = widthOf(word);
+  if (width > bottomLineRoom(most)) {
+    throw new ComposeError(`'${word}' is ${width} pixels wide and the bottom line holds ${bottomLineRoom(most)}`);
+  }
+
+  let widening = 0;
+  while (width > bottomLineRoom(widening)) widening += 1;
+  const codes = codesFor(map, c, set, word, frame.backFont);
+
+  return {
+    word,
+    codes,
+    x: Math.floor((FOUR_SLOT_SCREEN_WIDTH - width) / 2),
+    widening,
+    cut: word !== whole,
+  };
+
+}
+
+/** The colour of the bottom bar at `address` where it is ours and so may widen, `ourBottomBarColour`, else undefined. */
+function widenableBar(c: Container, address: number): number | undefined {
+
+  const bar = bitmapAt(c, address);
+  const at = c.blobOffsetOf(address);
+  if (bar?.length === undefined || at === undefined) return undefined;
+
+  return ourBottomBarColour(c.blob.subarray(at, at + bar.length));
+
+}
+
+/**
+ * **The bottom bars the way backs of `lines` are drawn over, put in the picture bank**: the bar of `frame` widened as
+ * each line needs, `wayBackLine`, each widening once; nothing where every line fits the bar every page draws.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function withWayBackBars(c: Container, frame: PageFrame, lines: readonly WayBackLine[]): Container {
+
+  const widenings = [...new Set(lines.map((line) => line.widening))].filter((widening) => widening > 0);
+  if (widenings.length === 0) return c;
+  const colour = widenableBar(c, frame.bottomBar);
+  if (colour === undefined) throw new ComposeError('the bottom bar is not one of ours, so it is not widened');
+
+  return withBankPictures(c, widenings.map((widening) => barBytes('bottom bar', colour, widening))).container;
+
+}
+
+/**
+ * **A page frame whose bottom line is a subscreen's way back**: `frame` with `line`'s word drawn inline in place of its
+ * own, and the bar widened under it where the line needs, found in `c` by its content, `withWayBackBars` having put it
+ * there.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function wayBackFrame<F extends PageFrame>(c: Container, frame: F, line: WayBackLine): F {
+
+  let bottomBar = frame.bottomBar;
+
+  if (line.widening > 0) {
+    const colour = widenableBar(c, frame.bottomBar);
+    const bytes = colour === undefined ? undefined : barBytes('bottom bar', colour, line.widening);
+    const found = bytes === undefined ? undefined : picturesByContent(c).get(contentKey(bytes))?.[0];
+    if (found === undefined) throw new ComposeError(`the bottom bar widened by ${line.widening} is not in the picture bank`);
+    bottomBar = found;
+  }
+
+  return {
+    ...frame,
+    bottomBar,
+    word: line.word,
+    backCodes: [...line.codes],
+    backX: line.x,
+    backHome: undefined,
+  };
+
 }
 
 /**

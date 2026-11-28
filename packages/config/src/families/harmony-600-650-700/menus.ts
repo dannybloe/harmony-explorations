@@ -1128,9 +1128,8 @@ export function assertTextsAtHome(
 }
 
 /**
- * One corner of a screen as `fourSlotScreenCells` lays it: the label drawn in it, what a press runs, a command's list
- * or the mode it enters straight, and whether it is a subscreen's way back, whose label is a name its composer cuts
- * short where too wide rather than refusing it.
+ * One corner of a screen as `fourSlotScreenCells` lays it: the label drawn in it, and what a press runs, a command's list
+ * or the mode it enters straight.
  *
  * @privateRemarks
  * R36.
@@ -1138,41 +1137,80 @@ export function assertTextsAtHome(
 export interface FourSlotCell {
   readonly label: string;
   readonly bound: number | { readonly mode: number };
-  readonly back?: true;
 }
 
 /**
  * **The corners of a screen and of each subscreen its rows open** on the Harmony 600, 650 and 700, one list of corners per
- * screen in the order `screensOfRows` gives them, each screen's mode `first` on: a command's row runs its list, a row
- * opening a subscreen enters that subscreen's mode straight, and **a subscreen's first corner is its way back**, entering
- * the mode of the screen it is opened from straight. That is how Logitech's favourites page on the Harmony 650 is
- * compiled, its way back in the first corner of its first page alone and its own rows after it, so a subscreen's first
- * page holds three of its rows, `reference/architectures/harmony-600-650-700/compiler.md`, "A page that opens another".
- * Entered plainly both ways, nothing is kept on the remote, so a subscreen may open another.
- *
- * **The way back names the screen it goes back to**: `owner`, the device's or the activity's name, where that is the
- * owner's own screen, and the parent subscreen's name where it is another subscreen, so it reads as the title of the
- * screen it leads to, `fourSlotScreenTitles`. Logitech's favourites page draws "Commands" there; a subscreen of ours
- * names the screen above instead, since it is titled with its own name, so a person reads where they are on the title
- * and where the corner leads on the corner. Not "Back", which a device's page already draws under its centre key for leaving the device.
+ * screen in the order `screensOfRows` gives them, each screen's mode `first` on: a command's row runs its list and a row
+ * opening a subscreen enters that subscreen's mode straight, as Logitech's favourites page is entered from its working
+ * screen, `reference/architectures/harmony-600-650-700/compiler.md`, "A page that opens another". **Every corner is an
+ * entry of the screen's own**: a subscreen's way back is not a corner but the key under the screen, `fourSlotWayBacks`,
+ * so a subscreen's pages hold as many entries as any page. Entered plainly both ways, nothing is kept on the remote, so a
+ * subscreen may open another.
  *
  * @privateRemarks
  * R36.
  */
-export function fourSlotScreenCells(screens: readonly ScreenOfRows[], first: number, owner: string): FourSlotCell[][] {
-  return screens.map((screen) => {
+export function fourSlotScreenCells(screens: readonly ScreenOfRows[], first: number): FourSlotCell[][] {
+  return screens.map((screen) => screen.rows.map((row): FourSlotCell => ('opens' in row
+    ? { label: row.label, bound: { mode: first + row.opens } }
+    : { label: row.label, bound: row.list })));
+}
 
-    const rows = screen.rows.map((row): FourSlotCell => ('opens' in row
-      ? { label: row.label, bound: { mode: first + row.opens } }
-      : { label: row.label, bound: row.list }));
+/**
+ * **A subscreen's way back**, per screen in the order `screensOfRows` gives them, undefined for the owner's own screen:
+ * the screen it goes back to, by its place among the screens, and that screen's name, `owner`, the device's or the
+ * activity's, where it is the owner's own screen and the parent subscreen's where it is another, as
+ * `fourSlotScreenTitles` titles it.
+ *
+ * **It is the key under the screen**, scan 25, which a device's page draws "Back" over and an activity's working screen
+ * "Devices": on a subscreen that key enters the screen above straight, `wayBackKeyMap`, and the bottom line draws `< ` and
+ * that screen's name, `wayBackLine`, where Logitech's favourites page goes back from its first corner under "Commands".
+ * Logitech's own Help screens bind the same key the same way, straight back to the activity's working screen under
+ * "Exit Help", `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help", and the remote's own
+ * screens straight back under "Back" and "Exit".
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function fourSlotWayBacks(
+  screens: readonly ScreenOfRows[],
+  owner: string,
+): ({ readonly to: number; readonly name: string } | undefined)[] {
 
-    if (screen.from === undefined) return rows;
+  const titles = fourSlotScreenTitles(screens, owner);
 
-    const to = fourSlotScreenTitles(screens, owner)[screen.from] ?? owner;
+  return screens.map((screen) => (screen.from === undefined
+    ? undefined
+    : { to: screen.from, name: titles[screen.from] ?? owner }));
 
-    return [{ label: to, bound: { mode: first + screen.from }, back: true }, ...rows];
+}
 
-  });
+/**
+ * **A subscreen's own key map**: the map of the screen it hangs under, `map`, every key doing there what it does on that
+ * screen, but the key under the screen, which enters mode `to` straight, the screen above, `fourSlotWayBacks`. The tag
+ * keeps its place, so the map keeps the compiler's order. Refused where `map` binds no such key.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function wayBackKeyMap<E extends { tag: number; operand: number; opcode: number }>(
+  map: readonly E[],
+  to: number,
+): (E | { tag: number; operand: number; opcode: number })[] {
+
+  if (!map.some((entry) => entry.tag === DEVICES_KEY_TAG)) {
+    throw new ComposeError('the screen a subscreen hangs under binds no key under the screen to take its way back');
+  }
+
+  return map.map((entry) => (entry.tag === DEVICES_KEY_TAG
+    ? {
+      tag: entry.tag,
+      operand: to,
+      opcode: ENTER_MODE,
+    }
+    : entry));
+
 }
 
 /**
