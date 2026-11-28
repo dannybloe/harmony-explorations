@@ -672,6 +672,48 @@ export function activityRowLabel(c: Container, label: string, preferred: number)
 }
 
 /**
+ * What a screen drawn while no activity runs takes besides its own background and corner program: the two bars and
+ * the start up screen's picture and font. Off's Help is drawn with it, over the idle state's look.
+ */
+export interface IdleScreenChrome {
+  readonly topBar: number;
+  readonly bottomBar: number;
+  readonly startupPicture: number;
+  readonly startupFont: number;
+}
+
+/**
+ * **The idle chrome, read with no activity needed on a configuration of ours**: the bars every screen of ours draws,
+ * `deviceModeChrome`'s, and Off's start up picture and font, `ourStartupLook`, which are the values an activity's
+ * chrome takes in our look, so a configuration with activities draws the same with either. Logitech's look holds
+ * these pictures as an activity's working screen draws them, so there it is the activity's chrome, which needs an
+ * activity.
+ */
+export function idleScreenChrome(c: Container): IdleScreenChrome {
+
+  if (!inOurLook(c)) {
+    const chrome = activityScreenChrome(c);
+    return {
+      topBar: chrome.working.topBar,
+      bottomBar: chrome.working.bottomBar,
+      startupPicture: chrome.startupPicture,
+      startupFont: chrome.startupFont,
+    };
+  }
+
+  const device = deviceModeChrome(c);
+  const startup = ourStartupLook(c);
+
+  return {
+    topBar: device.topBar,
+    bottomBar: device.bottomBar,
+    startupPicture: startup.picture,
+    startupFont: startup.font,
+  };
+
+}
+
+/**
  * A start up screen's picture and font on a configuration of ours: Off's picture, and the font the start up screens
  * already held draw in, or Off's, which it selects second, where none is held yet. Apart from the rest of the chrome,
  * since these two are all a start up screen's title is judged by, and an empty configuration, with no device page to

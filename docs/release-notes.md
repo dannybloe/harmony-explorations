@@ -143,7 +143,7 @@ Not there yet: 48. Not known to be possible: 3.
 * **R36** A screen button that opens a page of the user's own commands, and a button back. *A subscreen of a device's or an activity's screen is built as Logitech's favourites page is compiled, a screen of its own opened from its entry, and left from the key under the screen, which draws < and the name of the screen above as Logitech's Help screens go back under Exit Help, a subscreen inside another included, each in a colour of its own, a shade of the screen above where the document states none, and read back off the file; none has been seen on a 600.*
 * **R41** Show every screen as the remote will draw it, before writing. *Pages render as stored, but what the monochrome panel makes of each colour is not measured.*
 * **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Letters, blending and the one grey were seen on the 600; state colours are refused and other looks were never written to it.*
-* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, built as the 650's and not yet run on a 600; Off's help with nothing running is built too, not yet run; the advanced help with its delay fixing, the counters the answers bump and the "Fix it now" offer are not built.*
+* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, built as the 650's and not yet run on a 600; Off's help with nothing running is built too, on a setup of devices and no activity as well, as Logitech's compile of one has it, not yet run; the advanced help with its delay fixing, the counters the answers bump and the "Fix it now" offer are not built.*
 
 ### Favourites
 
@@ -233,7 +233,7 @@ Not there yet: 48. Not known to be possible: 2.
 * **R41** Show every screen as the remote will draw it, before writing. *Every screen renders, but no test note compares a render with what the 650 drew.*
 * **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our letters ran on the 650, but colours, icons and backgrounds have no test note, and nothing is chosen per screen.*
 * **R43** Draw the remote's face and know which key is which. *The face is drawn, but 13 keys have no scan code and the rest are the 600's, never measured on a 650.*
-* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, read back as Logitech's is read and run on a 650 in two activities, the attempt, the questions and each answer's codes as the build states them; Off's help with nothing running is built too, not yet run; the advanced help with its delay fixing, the counters the answers bump and the "Fix it now" offer are not built.*
+* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, read back as Logitech's is read and run on a 650 in two activities, the attempt, the questions and each answer's codes as the build states them; Off's help with nothing running is built too, on a setup of devices and no activity as well, as Logitech's compile of one has it, not yet run; the advanced help with its delay fixing, the counters the answers bump and the "Fix it now" offer are not built.*
 
 ### Favourites
 
@@ -326,7 +326,7 @@ Not there yet: 46. Not known to be possible: 4.
 * **R36** A screen button that opens a page of the user's own commands, and a button back. *A subscreen of a device's or an activity's screen is built as Logitech's favourites page is compiled, a screen of its own opened from its entry, and left from the key under the screen, which draws < and the name of the screen above as Logitech's Help screens go back under Exit Help, a subscreen inside another included, each in a colour of its own, a shade of the screen above where the document states none, and read back off the file; none has been seen on a 665.*
 * **R41** Show every screen as the remote will draw it, before writing. *The renderer draws this family's pages, but no run compares a preview with what the 665 drew.*
 * **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our letters, icons and chosen state colours ran on the 665, seen by eye alone and compared with no preview; designed backgrounds and Logitech's letters are refused on it.*
-* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, built as the 650's and not yet run on a 665; Off's help with nothing running is built too, not yet run; the advanced help with its delay fixing, the counters the answers bump and the "Fix it now" offer are not built.*
+* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, built as the 650's and not yet run on a 665; Off's help with nothing running is built too, on a setup of devices and no activity as well, as Logitech's compile of one has it, not yet run; the advanced help with its delay fixing, the counters the answers bump and the "Fix it now" offer are not built.*
 
 ### Favourites
 
@@ -419,7 +419,7 @@ Not there yet: 48. Not known to be possible: 4.
 * **R41** Show every screen as the remote will draw it, before writing. *The renderer draws the 700's pages, but no run compares a preview with what the remote drew.*
 * **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our letters, icons and chosen state colours ran on the 700; designed backgrounds and Logitech's letters are refused on it.*
 * **R43** Draw the remote's face and know which key is which. *The face is drawn, but 13 keys carry no scan code and the rest are the 600's, unmeasured on a 700.*
-* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, built as the 650's and not yet run on a 700; Off's help with nothing running is built too, not yet run; the advanced help with its delay fixing, the counters the answers bump and the "Fix it now" offer are not built.*
+* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, built as the 650's and not yet run on a 700; Off's help with nothing running is built too, on a setup of devices and no activity as well, as Logitech's compile of one has it, not yet run; the advanced help with its delay fixing, the counters the answers bump and the "Fix it now" offer are not built.*
 
 ### Favourites
 

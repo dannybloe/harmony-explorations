@@ -76,7 +76,7 @@ import { appendMode, type ModeProgram } from '../../shared/modes.ts';
 import { appendActionLists, appendValueMap, ComposeError, restamped } from '../../shared/core.ts';
 import { codesFor, textWidth } from '../../shared/spelling.ts';
 import { longestCut, noteCutName } from '../../shared/cutnames.ts';
-import { activityScreenChrome, fixedLineScreenParts } from './activityscreen.ts';
+import { activityScreenChrome, fixedLineScreenParts, idleScreenChrome } from './activityscreen.ts';
 import {
   bottomLineParts,
   DEVICE_MODE_PROGRAM_TAG,
@@ -903,17 +903,17 @@ export interface BuiltOffHelp {
  *
  * Yes counts nothing, as an activity's help of ours counts nothing: the counters a Yes bumps on Logitech's compiles
  * are read only by the "Fix it now" offer, which a configuration of ours does not carry. A configuration whose All
- * Off switches no device off with a command gets no Off's Help, and nor, not built yet, does one with no activity,
- * since the help's screens are drawn in the chrome of an activity's. `names` maps a device's label, as the
- * configuration names its variables, to the name the document gives it.
+ * Off switches no device off with a command gets no Off's Help. **A configuration of devices and no activity gets it
+ * too**, as Logitech's compile of one does, `harvest_650_two_devices`, its way out entering the activity menu as there:
+ * the screens take their bars and the start up picture and font from the idle chrome, `idleScreenChrome`, which needs
+ * no activity, and draw what an activity's help draws over the idle state's look. `names` maps a device's label, as
+ * the configuration names its variables, to the name the document gives it.
  */
 export function withFourSlotOffHelp(
   c: Container,
   names: ReadonlyMap<string, string>,
 ): { container: Container; built: BuiltOffHelp | undefined } {
 
-  // Its screens are drawn in an activity's help's chrome, which a configuration holds once it has an activity.
-  if (activityBindings(c).length === 0) return { container: c, built: undefined };
   const set = idleEntry(c);
   if (set === undefined) throw new ComposeError('the configuration has no one idle entry to bind Off\'s Help in');
   const questions: HelpQuestion[] = describeOffHelp(c).map((part) => {
@@ -1119,8 +1119,9 @@ function withHelpScreens(
       [{ tag: MODE_ENTER_TAG, operand: listAt(attemptList), opcode: ACTION_LIST_INDEX_OPCODE }],
       [fourSlotPageList([])],
       (now) => {
-        // Read again off the container as it is now, since the page lists went in below the pictures.
-        const startup = activityScreenChrome(now);
+        // Read again off the container as it is now, since the page lists went in below the pictures; an activity's
+        // chrome, or with a frame of its own the idle chrome, which needs no activity.
+        const startup = frame === undefined ? activityScreenChrome(now) : idleScreenChrome(now);
         return [helpProgram(now, fixedLineScreenParts(now, startup.startupPicture, startup.startupFont, FOUR_SLOT_WORDS.helpAttempt))];
       },
     );
@@ -1167,18 +1168,23 @@ function helpProgram(c: Container, parts: readonly MenuPart[]): ModeProgram {
 }
 
 /**
- * What the help screens are drawn with in `c`: the activity state's frame, or `frame`'s background and corner program
- * over its bars, the two fonts and the spelling.
+ * What the help screens are drawn with in `c`: the activity state's frame and its bars, or `frame`'s background and
+ * corner program over the idle chrome's bars, `idleScreenChrome`, which needs no activity; the two fonts and the
+ * spelling.
  */
 function helpLook(c: Container, frame: HelpFrame | undefined): {
-  frame: ReturnType<typeof activityScreenChrome>['working'];
+  frame: {
+    readonly single: number | undefined;
+    readonly corner: number;
+    readonly topBar: number;
+    readonly bottomBar: number;
+  };
   questionFont: number;
   labelFont: number;
   codesOf: (text: string, font: number) => number[];
   widthOf: (text: string, font: number) => number;
 } {
 
-  const chrome = activityScreenChrome(c);
   const template = fourSlotTemplate(c, undefined);
   const map = characterMap(c);
   if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
@@ -1188,18 +1194,32 @@ function helpLook(c: Container, frame: HelpFrame | undefined): {
     return set;
   };
   const codesOf = (text: string, font: number): number[] => codesFor(map, c, setOf(font), text, font);
-
-  return {
-    frame: frame === undefined ? chrome.working : {
-      ...chrome.working,
-      single: frame.single,
-      crossed: frame.single,
-      corner: frame.corner,
-    },
-    questionFont: chrome.startupFont,
+  const look = {
     labelFont: template.labelFont,
     codesOf,
-    widthOf: (text, font) => textWidth(c, setOf(font), codesOf(text, font)),
+    widthOf: (text: string, font: number) => textWidth(c, setOf(font), codesOf(text, font)),
+  };
+
+  if (frame === undefined) {
+    const chrome = activityScreenChrome(c);
+    return {
+      frame: chrome.working,
+      questionFont: chrome.startupFont,
+      ...look,
+    };
+  }
+
+  const idle = idleScreenChrome(c);
+
+  return {
+    frame: {
+      single: frame.single,
+      corner: frame.corner,
+      topBar: idle.topBar,
+      bottomBar: idle.bottomBar,
+    },
+    questionFont: idle.startupFont,
+    ...look,
   };
 
 }

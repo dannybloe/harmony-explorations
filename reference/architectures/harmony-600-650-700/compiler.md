@@ -1073,7 +1073,9 @@ time, "Is the TV off?", and the rest is an activity's help: No sends the off aga
 off?", Yes goes on. Every way out, Yes to "Did that fix the problem?", the last question's Yes, the key under
 the screen and Help's press, goes to the activity menu[^t-help].
 
-**How it is stored**, on all 22 compiles for the Harmony 600, 650 and 700, 131 questions[^t-help]:
+**How it is stored**, on all 22 compiles for the Harmony 600, 650 and 700, 131 questions[^t-help], and the same on
+the one compile of a setup with devices and no activity, two devices on a Harmony 650, whose way out enters the
+activity menu, the screen it opens on[^t-help]:
 
 | part | what it is |
 |---|---|
@@ -1106,9 +1108,11 @@ fixing menu does or otherwise, is not read here[^unchecked].
 ### Off's Help, built
 
 **A configuration built from a document gets Off's Help**, on the Harmony 600, 650, 665 and 700, whenever
-its All Off switches off a device with a command and it has an activity, whose help's chrome the screens are
-drawn in; a configuration of devices and no activity gets none yet: composed from All Off's lists as described above, after
-every activity's help, and read back by the reader as the same shape[^t-help]. The questions are in the
+its All Off switches off a device with a command, with activities or none, as Logitech's compile of devices and no
+activity has it: composed from All Off's lists as described above, after every activity's help, and read back by
+the reader as the same shape[^t-help]. Its screens take the two bars and the start up picture and font every screen
+of ours draws, which need no activity, so a configuration of devices alone draws them as one with activities does,
+and its way out enters the activity menu there too[^t-help]. The questions are in the
 document's words, "Is the LG TV off?". Help's release is bound in the idle entry by the wiring, which names
 the record it maps the location through, so the wiring's own check holds it. The Harmony 650's test setup asks
 after its seven devices in the order and the words Logitech's compile of the same setup asks them[^t-help].
@@ -1120,7 +1124,8 @@ after its seven devices in the order and the words Logitech's compile of the sam
   with no activity running.
 
 **What it costs**: 3881 bytes on the Harmony 650's and the Harmony 700's test setups, seven questions and an
-attempt, 30 screens and 30 lists and one record; 2850 on the Harmony 600's five devices. No state variable is
+attempt, 30 screens and 30 lists and one record; 2850 on the Harmony 600's five devices; 3982 on the Harmony 650's
+test setup with its activities left out. No state variable is
 added, and its lists peak at 9 of the queue's 40, below the 15 the deepest list of the configuration
 reaches[^t-help]. Not run on a remote[^unchecked].
 

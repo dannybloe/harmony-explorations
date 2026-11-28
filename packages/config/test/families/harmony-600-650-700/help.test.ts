@@ -36,6 +36,13 @@
  * is a Barco projector whose off has a long press version, which the description counts as toggling and Logitech's
  * help resends unasked. Our build asks after the Harmony 650's test setup's seven devices in the order and the words
  * Logitech's compile of the same setup asks them.
+ *
+ * **A setup of devices and no activity has Off's Help too.** Logitech's one compile of such a setup, two devices on a
+ * Harmony 650, `harvest_650_two_devices`, binds Help's release in its idle entry as the 22 do, asks after both devices
+ * in the order the description gives, and leaves through the location into the activity menu, the screen it opens on.
+ * So a document of devices and no activity builds it, drawn with the idle chrome, which needs no activity, over the
+ * idle state's look: the same seven questions as with the activities, read back by the same reader, leaving into the
+ * activity menu as Logitech's does.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -45,8 +52,10 @@ import { fileURLToPath } from 'node:url';
 
 import { ARCH14_22_FAMILY, require_, sampled, skipUnless, slow } from '@freeharmony-sdk/lab';
 import { buildFromRecipe, type Container, parse } from '../../../src/index.ts';
-import { activityBindings } from '../../../src/inventory/activities.ts';
+import { activityBindings, caseQueued } from '../../../src/inventory/activities.ts';
 import { handlerSets, modeRecords, taggedList } from '../../../src/container/sections.ts';
+import { valueMaps } from '../../../src/container/valuemap.ts';
+import { screenRecordModes } from '../../../src/families/harmony-600-650-700/screenrecords.ts';
 import { arch14Starts } from '../../../src/families/harmony-600-650-700/start.ts';
 import { overflowingLists, queueRun } from '../../../src/container/queue.ts';
 import { stateVariables } from '../../../src/inventory/statevariables.ts';
@@ -410,6 +419,60 @@ test('a configuration of ours gives Off\'s Help, asking after every device All O
       opcode: 0x72,
       operand: (wiring.maps['locationMap']! << 8) | wiring.variables['location']!,
     });
+
+  });
+
+/** The mode Off's Help's way out enters: the one case of the record it maps the location through. */
+function wayOutEnters(c: Container, help: NonNullable<ReturnType<typeof fourSlotOffHelp>>): number | undefined {
+
+  const record = (valueMaps(c) ?? [])[help.wayOut.operand >> 8];
+  const only = record?.entries.length === 1 && record.ranges.length === 0 ? record.entries[0] : undefined;
+  const queued = only === undefined ? undefined : caseQueued(c, only[1]);
+
+  return queued?.opcode === 0x7e ? queued.operand : undefined;
+
+}
+
+test('Logitech\'s compile of two devices and no activity has Off\'s Help, asking after both as described and leaving into the activity menu',
+  skipUnless('harvest_650_two_devices'), () => {
+
+    const c = containerOf('harvest_650_two_devices');
+    assert.deepEqual(activityBindings(c), []);
+    const help = fourSlotOffHelp(c);
+    assert.ok(help !== undefined);
+    assert.equal(help.set, idleEntry(c));
+    assert.equal(help.questions.length, 2);
+    assert.ok(help.questions.every((question) => /^Is the .+ off\?$/.test(question.text)));
+    const parts = describeOffHelp(c);
+    assert.deepEqual(
+      help.questions.map((question) => [codes(c, question.sends), codes(c, question.entered)]),
+      parts.map((part) => [codes(c, part.sends), part.toggles ? '' : codes(c, part.sends)]),
+    );
+    assert.equal(wayOutEnters(c, help), screenRecordModes(c, takeApart(c))['activity menu']);
+
+  });
+
+test('a document of devices and no activity builds Off\'s Help, the seven questions the activities\' build asks, leaving into the activity menu',
+  slow(), () => {
+
+    const built = buildFromRecipe({ ...H650_TEST, activities: [] }, { builtAt: '2026-11-01T12:00:00' });
+    assert.equal(built.kind, 'configuration');
+    const c = parse((built as { bytes: Uint8Array }).bytes);
+    assert.deepEqual(activityBindings(c), []);
+    const help = fourSlotOffHelp(c);
+    assert.ok(help !== undefined, 'Off\'s Help reads');
+    assert.deepEqual(
+      help.questions.map((question) => question.text),
+      fourSlotOffHelp(builtTestSetup(true))!.questions.map((question) => question.text),
+    );
+    assert.deepEqual(helpScreenLines(c, help.attempt!.mode), ['Attempting to fix the', 'problem...']);
+    const parts = describeOffHelp(c);
+    assert.deepEqual(
+      help.questions.map((question) => [question.sends, question.entered]),
+      parts.map((part) => [part.sends, part.toggles ? [] : part.sends]),
+    );
+    assert.equal(describeWiring(takeApart(c)).settings.offHelp, true);
+    assert.equal(wayOutEnters(c, help), screenRecordModes(c, takeApart(c))['activity menu']);
 
   });
 

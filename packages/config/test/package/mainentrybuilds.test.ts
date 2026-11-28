@@ -131,15 +131,20 @@ test('a build through the main entry draws a device\'s name: another name builds
   const codes = recipe.check(oneDevice650('TV')).map((one) => one.code);
   assert.ok(!codes.includes('names-not-judged'), codes.join(', '));
   assert.ok(!codes.includes('name-not-drawable'), codes.join(', '));
-  // A name wider than the Harmony 650's corner, 220 pixels where a corner holds 59, and than its device page's title, is
-  // no refusal: the build draws the longest start of it that fits each with `..` after it and reports both, decision 54,
-  // and the check lists nothing.
+  // A name wider than the Harmony 650's corner, 220 pixels where a corner holds 59, than its device page's title and than
+  // the three lines of Off's Help's question, which a setup of one device and no activity has as Logitech's compile of
+  // one does, is no refusal: the build draws the longest start of it that fits each with `..` after it and reports all
+  // three, decision 54, and the check lists nothing.
   const wide = oneDevice650('A'.repeat(20));
   assert.deepEqual(recipe.check(wide).filter((one) => one.code === 'name-not-drawable'), []);
   const built = buildFromRecipe(wide, { builtAt: BUILT_AT });
   assert.deepEqual(built.cutNames.map((one) => [one.name, one.place]), [
     ['A'.repeat(20), 'device-list-row'],
     ['A'.repeat(20), 'device-page-title'],
+    ['A'.repeat(20), 'help-question'],
   ]);
-  for (const one of built.cutNames) assert.match(one.drawn.join(' '), /^A+\.\.$/, one.place);
+  // A question's lines are drawn whole around the name cut short.
+  for (const one of built.cutNames) {
+    assert.match(one.drawn.join(' '), one.place === 'help-question' ? /^Is the A+\.\. off\?$/ : /^A+\.\.$/, one.place);
+  }
 });
