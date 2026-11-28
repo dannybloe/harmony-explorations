@@ -198,9 +198,10 @@ export interface WiringSettings {
    * a list that clears the settings store's marks, reads every saved delay back into its variable, and
    * erases what no read marked. On every Logitech compile. A configuration without it leaves `start`
    * one call shorter and the configuration does not touch the store at start, so the configuration's
-   * delay wins then. The restore itself, which lets a delay fixed on the remote override the configuration's,
-   * is not built, R44. An empty restore is not the same: by section 303's reading, not exercised here, it
-   * would erase every saved delay at every start.
+   * delay wins then. The restore itself, which lets a delay fixed on the remote override the configuration's, is
+   * not built here: a configuration of ours builds it with the delays' save records, `withFourSlotDelaySaves` in
+   * `delayfixing.ts`, and names it to the wiring as `start.reset`. An empty restore is not the same: by section 303's
+   * reading it would erase every saved delay at every start.
    */
   delayRestore: boolean;
   /**
@@ -531,8 +532,8 @@ function catalogue(
   if (seven) addFront('usbLeave', [{ call: 'usbLeave.first' }, { call: 'usbLeave.second' }]);
   addFront('lowBatteryExit', [POP_MODE, { write: 'lowBattery', value: 0 }]);
   // The lead's four start up entry points, then the learned command's screen.
-  // `start.reset` is the restore of the delays saved on the remote, section 303, which is carried and
-  // not built, R44. Without it the start list goes straight to the idle entry.
+  // `start.reset` is the restore of the delays saved on the remote, section 303, which the description names and
+  // `delayfixing.ts` builds. Without it the start list goes straight to the idle entry.
   addFront('start', settings.delayRestore
     ? [{ call: 'boot' }, { call: 'start.reset' }, { select: 'idle' }, { call: 'start.last' }]
     : [{ call: 'boot' }, { select: 'idle' }, { call: 'start.last' }]);

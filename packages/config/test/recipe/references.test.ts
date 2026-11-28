@@ -21,7 +21,9 @@
  * the setup's sixteen colour key entries as showing nothing, `COLOUR_KEYS_AS_RUN`, the look the remote ran, and the
  * build is the bench file again. **The Harmony 600, 650, 665 and 700 ran before a build gave every activity its Help**,
  * so the test builds those with it left out, `activityHelp` false, and states each document as it was then, without the
- * kind of help among its settings, `FullHelp`, which a synced one's record would otherwise name. Measured on
+ * kind of help among its settings, `FullHelp`, which a synced one's record would otherwise name; those with devices ran
+ * before a device's identifier was the first of ours plus its number, so each delay variable's name is taken one lower,
+ * `IDENTIFIERS_FROM_ZERO`. Measured on
  * 9 November 2026: the Harmony One's empty and test setup, the Harmony 600's empty and five devices, the Harmony 700's
  * test setup in the bench test colours, and the Harmony 350's test setup, which the Harmony 300 ran too; and on
  * 26 November 2026 the Harmony 665's test setup and its empty configuration, both synced. The Harmony
@@ -52,6 +54,7 @@ import {
   buildFromRecipe, builtDigest, parse, recipe, SCREEN_COLOUR_KEYS, saveEdits, unstatedChoices, type Built, type Recipe,
 } from '../../src/node.ts';
 import { proves } from '@freeharmony-sdk/testkit/proof';
+import { restamped } from '../../src/shared/core.ts';
 
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
 
@@ -147,6 +150,35 @@ const COLOUR_KEYS_AS_RUN: Readonly<Record<string, number>> = { 'one-test': 16 };
  */
 const BEFORE_HELP: ReadonlySet<string> = new Set(['h665-empty', 'h665-test', 'h600-empty', 'h600-five', 'h700-test-bright']);
 
+/**
+ * The references a remote ran while a Harmony 600, 650, 665 or 700 build made a device's identifier the first of ours
+ * plus its number less one, before the delay fixing made it the first plus the number so that no device saves under key
+ * 0. Only the names of the delay variables carry the identifier, eight digits in the name tree, so the file as run is
+ * the build with each of those names one lower and the trailer checksum taken again, `identifiersAsRun`.
+ */
+const IDENTIFIERS_FROM_ZERO: ReadonlySet<string> = new Set(['h665-test', 'h600-five', 'h700-test-bright']);
+
+/**
+ * `bytes` with every delay variable's identifier of ours one lower, the form the build wrote before keys started at 1,
+ * and the trailer checksum restamped; how many names it moved besides, which the caller holds to the device count.
+ */
+function identifiersAsRun(bytes: Uint8Array): { bytes: Uint8Array; moved: number } {
+
+  const out = new Uint8Array(bytes);
+  const text = Buffer.from(out).toString('latin1');
+  const named = /(?:PowerOnDelay|InterDeviceDelay)_(1000[0-9]{4})_/g;
+  let moved = 0;
+  for (let match = named.exec(text); match !== null; match = named.exec(text)) {
+    const lower = String(Number(match[1]) - 1);
+    const at = match.index + match[0].length - 1 - lower.length;
+    out.set(Buffer.from(lower, 'latin1'), at);
+    moved += 1;
+  }
+
+  return { bytes: restamped(out), moved };
+
+}
+
 /** `json` as it was before it stated the kind of help: the same document with `FullHelp` taken out of its settings. */
 function withoutHelpKind(json: unknown): unknown {
 
@@ -233,7 +265,13 @@ test('the references a remote ran are its bench files byte for byte, stamped as 
     assert.equal(built.kind, 'configuration');
     const bytes = (built as { bytes: Uint8Array }).bytes;
     // The configuration writer stamps the moment of the write; the file family's writes nothing over the build.
-    const written = r.stampedAt === undefined ? bytes : saveEdits(parse(bytes), [], r.stampedAt).bytes;
+    const stamped = r.stampedAt === undefined ? bytes : saveEdits(parse(bytes), [], r.stampedAt).bytes;
+    // The identifiers as that build wrote them: two delay variables a device.
+    const asRunIds = IDENTIFIERS_FROM_ZERO.has(r.name) ? identifiersAsRun(stamped) : { bytes: stamped, moved: 0 };
+    if (IDENTIFIERS_FROM_ZERO.has(r.name)) {
+      assert.equal(asRunIds.moved, 2 * (document as { devices: unknown[] }).devices.length, `${r.name}'s delay names`);
+    }
+    const written = asRunIds.bytes;
     const bench = join(LAB!, r.benchFile!);
     assert.ok(existsSync(bench), `${r.name}: ${r.benchFile} is in the lab`);
     // Compared as a length and a count of differing bytes: a deep comparison of two files near a megabyte that differ

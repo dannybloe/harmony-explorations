@@ -1131,6 +1131,8 @@ export interface RecipeSources {
    * none never reads it.
    */
   readonly activityHelp?: boolean;
+  /** False leaves the remote's own delay fixing out, `BuildSources.delayFixing`; a family that builds none never reads it. */
+  readonly delayFixing?: boolean;
 }
 
 /** What `composedBuilders` is told of the donor beyond the configuration itself. */

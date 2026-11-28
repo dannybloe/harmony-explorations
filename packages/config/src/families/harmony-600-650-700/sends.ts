@@ -101,24 +101,30 @@ interface ComposedDelays {
 }
 
 /**
- * A two byte state variable with no transitions, appended at the end of base slot 13 and named.
+ * A two byte state variable with no transitions, appended at the end of base slot 13, named where `name` is given.
  *
  * All the compiled delay variables sit above `narrow`, though none is last, and appending means
- * `count` and `wide` both move and nothing is renumbered here.
+ * `count` and `wide` both move and nothing is renumbered here. The delay fixing menu's variables go in by the same
+ * route, `delayfixing.ts`: a device's two defaults, named, and the working values and the temporary the menu and the
+ * restore share, unnamed as Logitech's compiler leaves them.
  */
-function appendDelayVariable(
-  c: Container, name: string, first: number,
+export function appendWideVariable(
+  c: Container,
+  name: string | undefined,
+  first: number,
+  max: number = DELAY_MAX,
 ): { bytes: Uint8Array; variable: number } {
+
   const recordAt = stateRecordEnd(c);
   const recordHole = relocate(c, recordAt, STATE_RECORD_HEADER);
   recordHole.bytes.set(new Writer(STATE_RECORD_HEADER)
-    .u16(first).u16(DELAY_MAX).u16(0).u8(0).bytes, recordAt);
+    .u16(first).u16(max).u16(0).u8(0).bytes, recordAt);
   let current = parse(recordHole.bytes);
   const states = stateTable(current);
   if (states === undefined) throw new ComposeError('base slot 13 stopped reading');
   const variable = states.count;
   if (variable >= STATE_WRITE_LIMIT) {
-    throw new ComposeError(`a delay variable at ${variable} is past what a write opcode can name`);
+    throw new ComposeError(`a variable at ${variable} is past what a write opcode can name`);
   }
   const entryAt = states.start + STATE_TABLE_HEADER + 3 * variable;
   const entryHole = relocate(current, entryAt, 3);
@@ -128,7 +134,9 @@ function appendDelayVariable(
   states.start);
   current = parse(entryHole.bytes);
   assertStateTableConsistent(current);
-  return { bytes: appendNameNode(current, name, variable), variable };
+
+  return { bytes: name === undefined ? current.blob : appendNameNode(current, name, variable), variable };
+
 }
 
 /**
@@ -181,8 +189,8 @@ function composeDelays(
 
   // The variables, power on first, which is the order the compiler numbers them in on 9 of the 15
   // devices and not a rule; nothing reads the order.
-  const powered = appendDelayVariable(c, `PowerOnDelay_${identifier}_${DELAY_MAX + 1}`, powerOn);
-  const spaced = appendDelayVariable(parse(powered.bytes),
+  const powered = appendWideVariable(c, `PowerOnDelay_${identifier}_${DELAY_MAX + 1}`, powerOn);
+  const spaced = appendWideVariable(parse(powered.bytes),
     `InterDeviceDelay_${identifier}_${DELAY_MAX + 1}`, interDevice);
   let current = parse(spaced.bytes);
 
@@ -229,27 +237,27 @@ function composeDelays(
 /**
  * The most devices a document can number before two would share a key in the remote's settings store: the key is the
  * identifier's last five decimal digits, or its last four where five exceed 65535, section 360, and an identifier of
- * `fourSlotIdentifier` carries its number less one in those five.
+ * `fourSlotIdentifier` carries its number in those five, so numbers 1 to 65535 are their own keys.
  */
-export const FOUR_SLOT_DEVICE_NUMBERS = 65_536;
+export const FOUR_SLOT_DEVICE_NUMBERS = 65_535;
 
 /**
  * **The identifier of the device a document numbers `number`**, `deviceNumbers`: the first identifier a configuration
- * of ours takes, `FIRST_DEVICE_IDENTIFIER`, plus the number less one. Eight digits, as the compiler writes, and the
- * number the device's delay variables are named by, `PowerOnDelay_<identifier>`.
+ * of ours takes, `FIRST_DEVICE_IDENTIFIER`, plus the number. Eight digits, as the compiler writes, and the number the
+ * device's delay variables are named by, `PowerOnDelay_<identifier>`.
  *
  * **Why from the document's number and not the next free one**: the remote saves a delay a person changes on it under
  * a key it takes from the identifier, section 360's rule, and keeps it across every write. A number that followed the
  * device's place in the document would hand a removed device's saved delay to the device after it; the document's
- * number stays with the device. Numbers 1, 2, 3 give the identifiers a document's devices took in order before the
- * number was read, `nextDeviceIdentifier` from `FIRST_DEVICE_IDENTIFIER` up, so a document with no ids builds as it
- * did. A number past `FOUR_SLOT_DEVICE_NUMBERS` is refused, its key being another's.
+ * number stays with the device. **The key is the number itself**, `delaySaveKey` in `delayfixing.ts`, so device 1
+ * saves under key 1 and no device under key 0, which no unit has been seen to save under. A number past
+ * `FOUR_SLOT_DEVICE_NUMBERS` is refused, its key being another's.
  */
 export function fourSlotIdentifier(number: number): number {
   if (!Number.isInteger(number) || number < 1 || number > FOUR_SLOT_DEVICE_NUMBERS) {
     throw new ComposeError(`a device's number is 1 to ${FOUR_SLOT_DEVICE_NUMBERS}, which keeps its key in the remote's store its own, not ${number}`);
   }
-  return FIRST_DEVICE_IDENTIFIER + number - 1;
+  return FIRST_DEVICE_IDENTIFIER + number;
 }
 
 /*

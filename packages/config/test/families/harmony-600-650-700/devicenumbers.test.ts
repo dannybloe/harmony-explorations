@@ -10,10 +10,11 @@
  * stays with the device.
  *
  * **What holds it**: the numbers against the ids the toolkit's `open` gives, on a document with ids, without and with
- * both; the Harmony 650's test setup, which states no ids, built with the identifiers it was built with before, one per
- * device from `FIRST_DEVICE_IDENTIFIER` up; and the same setup with its first device removed, where every device left
+ * both; the Harmony 650's test setup, which states no ids, built with one identifier per device, the first of ours plus
+ * its number, `FIRST_DEVICE_IDENTIFIER` plus 1 up, so device 1 saves under key 1 and no device under key 0; and the same setup with its first device removed, where every device left
  * keeps its identifier and the first one is gone, the first of those in the slow tier since the references' fingerprints
- * hold the same build byte for byte, `test/recipe/references.test.ts`. **The control** is the last of those with the devices renumbered by
+ * hold the same build byte for byte, `test/recipe/references.test.ts`. The identifiers moved up by one when the delay
+ * fixing was built, which moved every reference's fingerprint of these models once. **The control** is the last of those with the devices renumbered by
  * their places in the list, which is what the build read before the number: the identifiers then close up, and differ.
  */
 import test from 'node:test';
@@ -93,17 +94,17 @@ test('a device\'s number is the one its toolkit id carries, and where it has non
 
 });
 
-test('an identifier is the first one of ours plus the number less one, and a number past what keeps the key its own is refused', () => {
-  assert.equal(fourSlotIdentifier(1), FIRST_DEVICE_IDENTIFIER);
-  assert.equal(fourSlotIdentifier(65_536), FIRST_DEVICE_IDENTIFIER + 65_535);
-  assert.throws(() => fourSlotIdentifier(0), /a device's number is 1 to 65536/);
-  assert.throws(() => fourSlotIdentifier(65_537), /a device's number is 1 to 65536/);
+test('an identifier is the first one of ours plus the number, and a number past what keeps the key its own is refused', () => {
+  assert.equal(fourSlotIdentifier(1), FIRST_DEVICE_IDENTIFIER + 1);
+  assert.equal(fourSlotIdentifier(65_535), FIRST_DEVICE_IDENTIFIER + 65_535);
+  assert.throws(() => fourSlotIdentifier(0), /a device's number is 1 to 65535/);
+  assert.throws(() => fourSlotIdentifier(65_536), /a device's number is 1 to 65535/);
 });
 
-test('the Harmony 650\'s test setup, stating no ids, builds its devices\' identifiers from the first of ours up, as before', slow(), () => {
+test('the Harmony 650\'s test setup, stating no ids, builds its devices\' identifiers from the first of ours plus 1 up', slow(), () => {
   const document = stated('h650-test');
   const identifiers = identifiersBuilt(document);
-  assert.deepEqual(identifiers, document.devices.map((_, k) => FIRST_DEVICE_IDENTIFIER + k));
+  assert.deepEqual(identifiers, document.devices.map((_, k) => FIRST_DEVICE_IDENTIFIER + k + 1));
 });
 
 test('the same setup with its first device removed: every device left keeps its identifier, and the first one is gone', () => {
@@ -113,7 +114,7 @@ test('the same setup with its first device removed: every device left keeps its 
   const after = recipe.remove(opened, { device: first.id! }).document;
   const identifiers = identifiersBuilt(after);
 
-  assert.deepEqual(identifiers, opened.devices.slice(1).map((_, k) => FIRST_DEVICE_IDENTIFIER + k + 1));
+  assert.deepEqual(identifiers, opened.devices.slice(1).map((_, k) => FIRST_DEVICE_IDENTIFIER + k + 2));
 
   // The control: the devices numbered by their place in the list, which is what the build did before, close up.
   const placed: Recipe = {

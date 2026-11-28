@@ -87,6 +87,11 @@ export interface AssembleOptions {
    * its own help either way, and a family whose assembly builds none never reads it.
    */
   readonly activityHelp?: boolean;
+  /**
+   * False leaves the remote's own delay fixing out on a donor of ours, `BuildSources.delayFixing`; so does
+   * `activityHelp` false. A donor of Logitech's keeps its own.
+   */
+  readonly delayFixing?: boolean;
 }
 
 /** One step of the assembly, for a caller that reports. */

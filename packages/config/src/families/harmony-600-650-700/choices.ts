@@ -163,9 +163,9 @@ export const FOUR_SLOT_CHOICES: FourSlotChoices = {
   },
   // The settings our configurations are built with: the screen lit 20 seconds, the 650's default; the tilt
   // sensor on, waking the remote when it is picked up, section 346; and the Remote Assistant, the restore of
-  // saved delays, Help and the tour all left out: a composed activity has no help and no assistant, section
-  // 333, and the lists the firmware's wiring calls for them are the ones section 360 leaves. The boot step is the
-  // Harmony 700's alone.
+  // saved delays, Help and the tour all left out of the wiring as first built: the lists the firmware's wiring calls
+  // for them are the ones section 360 leaves, and the assembly builds the help and the restore afterwards and builds
+  // the wiring again with them, `help.ts` and `delayfixing.ts`. The boot step is the Harmony 700's alone.
   settings: {
     glowTime: 20,
     tiltSensor: true,

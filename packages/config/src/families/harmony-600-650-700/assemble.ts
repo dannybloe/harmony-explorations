@@ -73,7 +73,7 @@
  * and names no remote. The skin sets it gates on are the family's, `skins.ts`, and the state tables it builds are
  * the family's own facts, `FOUR_SLOT_STATE_TABLES`, where it asked the registry for them.
  */
-import { type Recipe, recipeTarget, recipeToBuild } from '../../recipe/recipe.ts';
+import { deviceNumbers, type Recipe, recipeTarget, recipeToBuild } from '../../recipe/recipe.ts';
 import { AssemblyError, type AssembleOptions, type AssemblyStep, checkComposed, composeSetupParts } from '../../shared/setup.ts';
 import { sameBytes, u16 } from '../../support/bytes.ts';
 import { archSlot } from '../../container/gspm.ts';
@@ -108,6 +108,8 @@ import {
 } from './choices.ts';
 import { fourSlotRecipeChoices } from './settings.ts';
 import { withFourSlotActivityHelp, withFourSlotOffHelp } from './help.ts';
+import { withFourSlotDelaySaves } from './delayfixing.ts';
+import { fourSlotIdentifier } from './sends.ts';
 import { nameOfLabel } from '../../shared/core.ts';
 import { oneLook, ourStateColours, recolouredStates } from './statelook.ts';
 import { cornerPrograms, inOurLook } from './chrome.ts';
@@ -313,6 +315,20 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
     const off = withFourSlotOffHelp(c, names);
     c = off.container;
     note('off help', off.built === undefined ? 'no device switched off' : `${off.built.questions.length} questions`);
+  }
+
+  // 12c. The remote's own delay fixing, with the help unless the options leave it out: each device's save records and
+  //      defaults, and the restore of the delays saved on the remote, which the start calls, so a delay changed on the
+  //      remote wins there, decision 60. Each device is found by the identifier its number in the document gives it,
+  //      `fourSlotIdentifier`.
+  if (ours && options.activityHelp !== false && options.delayFixing !== false) {
+    const numbers = deviceNumbers(setup);
+    const fixing = withFourSlotDelaySaves(c, setup.devices.map((one, k) => ({
+      identifier: fourSlotIdentifier(numbers[k] as number),
+      name: one.name,
+    })));
+    c = fixing.container;
+    note('delay saves', `${fixing.built.devices.length} devices, restore list ${fixing.built.restore}`);
   }
 
   // 13. Placement and the frame.

@@ -108,6 +108,16 @@ export interface BuildSources {
    */
   readonly activityHelp?: boolean;
   /**
+   * **Whether the remote's own delay fixing is built**, true where not given: on the Harmony 600, 650, 665 and 700, the
+   * records that save a device's delays in the remote's own store and the restore that reads every saved delay back at
+   * start, so a delay changed on the remote wins there. False leaves them out, as does `activityHelp` false, for a build
+   * compared with a file written before builds made them. A model whose family builds none is built the same either way.
+   *
+   * @privateRemarks
+   * R44; decision 60.
+   */
+  readonly delayFixing?: boolean;
+  /**
    * **The skin the configuration states**, the number the remote it is written to reports where that is known: the
    * document's own, or the other printing of the same remote, `regionalTwin` in the model table, which is built as the
    * document's model is and states the number given. The document's own where not given. A skin that is neither is
@@ -298,6 +308,7 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
     builtAt: sources.builtAt,
     ...(archive === undefined ? {} : { archive }),
     ...(sources.activityHelp === undefined ? {} : { activityHelp: sources.activityHelp }),
+    ...(sources.delayFixing === undefined ? {} : { delayFixing: sources.delayFixing }),
   })));
   const built = spoken.result;
   const { untranslated } = spoken;

@@ -326,9 +326,11 @@ function builtTestSetup(activityHelp: boolean): Container {
 
   const held = BUILT.get(activityHelp);
   if (held !== undefined) return held;
+  // The delay fixing left out: its own test counts what it adds, `delayfixing.test.ts`.
   const built = buildFromRecipe(H650_TEST, {
     builtAt: '2026-11-01T12:00:00',
     activityHelp,
+    delayFixing: false,
   });
   assert.equal(built.kind, 'configuration');
   const c = parse((built as { bytes: Uint8Array }).bytes);

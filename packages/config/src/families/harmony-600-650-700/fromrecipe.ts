@@ -134,6 +134,7 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   return assembleSetup(asLaidOut(recipe, skin), {
     donor: donor.bytes, builtAt: sources.builtAt, ...(sources.archive === undefined ? {} : { archive: sources.archive }),
     ...(sources.activityHelp === undefined ? {} : { activityHelp: sources.activityHelp }),
+    ...(sources.delayFixing === undefined ? {} : { delayFixing: sources.delayFixing }),
   }).bytes;
 }
 
