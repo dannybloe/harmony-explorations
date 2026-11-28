@@ -418,13 +418,18 @@ What the monitor heard on Watch TV, the Philips's frames grouped by their shape 
 | 19.9 s | the Denon's power on, 5 frames, and 0.4 s later one frame of the Philips, its power toggle |
 | 22.4 s | the Denon's CBL/SAT input |
 | 37.5 s | one frame of a second shape, Source |
-| 37.9 s to 39.8 s | nineteen frames of a third shape about 105 ms apart, 0.4 s after Source: DirectionUp held |
+| 37.9 s to 39.8 s | nineteen frames of a third shape 107.6 ms apart on average, 0.4 s after Source: DirectionUp held |
 | 40.1 s | one frame of a fourth shape, DirectionDown |
 | 40.3 s | one frame of a fifth shape, OK |
 
 That is the order Logitech's compile of the same input holds: Source, a pause, DirectionUp as nineteen frames in one
-run, DirectionDown, OK. The frames were not compared with the document's codes one by one. Two things heard and not
-looked into: the first Off sent the LG TV's power on, and the last Off was followed by one frame of the Philips and
-nothing of the Denon before the run was ended. The run is the lab's
+run, DirectionDown, OK. This note first said the frames were not compared with the document's codes and that two
+things heard were not looked into; both were done afterwards,
+`packages/bench/test/harmony-300-350/heldinput300.test.ts`. Every frame is a code the built file stores: Source,
+DirectionUp's long press version, whose block holds nineteen frames 107.6 ms apart, DirectionDown and OK. The first
+Off sent the LG TV's power on because the configuration starts in the map of its first device, the LG TV, where the
+power key switches that device, recorded as off; the run fits the restart having run that start up step and does not
+prove it. The last Off sent one frame of the Philips and nothing of the Denon because Watch TV ends in the Philips's
+map, where the power key sends the Philips's own power code alone, so nothing was cut off. The run is the lab's
 `reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json`; the test is
 `packages/bench/irtests/done/300-held-input.json`. The unit holds this setup.
