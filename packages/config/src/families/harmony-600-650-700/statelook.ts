@@ -18,6 +18,10 @@
  * below the 256 a queued program can reach, since the firmware indexes the table with the operand's low byte
  * alone, section 369. An empty configuration's table holds six entries.
  *
+ * **A subscreen is given a look of its own the same way**, in its own colour, `withSubscreenLooks`: a shade of the screen
+ * it opens from, `subscreenShade`, or the colour its document states, `subscreenColours`. The remote draws it as it draws
+ * the states' looks, a flat background, a patch and a corner program, so nothing here asks the firmware anything new.
+ *
  * The Harmony 650 and 700, the models the state colours are built for. Read only towards hardware.
  */
 import { u24 } from '../../support/bytes.ts';
@@ -26,14 +30,21 @@ import { layOutContainer, takeApart } from '../../assembly/frame.ts';
 import { archSlot, type Container, parse } from '../../container/gspm.ts';
 
 import { deviceListRows } from '../../inventory/inventory.ts';
-import { SCREEN_TABLE_SLOT, bitmapReference, screenProgram } from '../../screens/screen.ts';
+import { SCREEN_TABLE_SLOT } from '../../screens/screen.ts';
 import { modeRecords } from '../../container/sections.ts';
-import { activityMenus } from '../../shared/menus.ts';
+import { activityMenus, type ScreenOfRows } from '../../shared/menus.ts';
 import { contentKey } from '../../screens/screencategories.ts';
+import { rgb565, rgbTo565 } from '../../screens/png.ts';
+import { colourChannels, contrastOf, contrastWithWhite, WHITE_TEXT_CONTRAST } from '../../support/colour.ts';
 import { ComposeError } from '../../shared/core.ts';
-import { cornerPrograms, picturesByContent } from './chrome.ts';
+import { cornerPrograms, DEVICE_MODE_PROGRAM_TAG, inOurLook, type KeyMapEntry, type PageFrame, picturesByContent } from './chrome.ts';
 import { cornerPlaceAt, cornerProgram, cornerProgramAt } from './empty.ts';
-import { type BackgroundColours, ONE_LOOK_SKINS, RUNNABLE_SCREEN_PROGRAMS, SCREEN_STATES, stateBackgroundBytes, stateBackgroundColour, statePatchBytes } from './backgrounds.ts';
+import {
+  type BackgroundColours, ONE_LOOK_SKINS, pageBackgroundColour, RUNNABLE_SCREEN_PROGRAMS, SCREEN_STATES, stateBackgroundBytes, stateBackgroundColour,
+  statePatchBytes,
+} from './backgrounds.ts';
+import { fourSlotWorkingScreens } from './activityscreen.ts';
+import { FOUR_SLOT_CHOICES } from './choices.ts';
 
 /** Where a state's look sits: its background and its patch as addresses, its corner program as a base slot 11 entry. */
 export interface StateLook {
@@ -125,33 +136,62 @@ function blank(): ContainerPiece {
 /**
  * The colours a configuration of ours draws its three states in, read off the pages that draw them rather
  * than assumed, since they are a choice, decision 20: the idle state's from the activity menu's first page,
- * the device state's from the first device mode page, each the state background that page draws first; and
- * the activity state's as the one other state background the file holds with its corner patch beside it. The
- * patch is what makes a fill a state's: the firmware screens of an empty configuration draw over a dark fill
- * of their own, which has none. A state the file has no page of
- * yet, an empty configuration's device and activity states, is left out, and so is every state on a
- * configuration not drawn in our look. On a model drawn in one look, `ONE_LOOK_SKINS`, every state is the
- * idle state's colour, so a composer adding the first device or activity page draws it in that look.
+ * the device state's from the first device mode page, and the activity state's from the first activity's working
+ * screen, each the state background that page draws first. A state the file has no page of yet, an empty
+ * configuration's device and activity states, is left out, and so is every state on a configuration not drawn in our
+ * look. On a model drawn in one look, `ONE_LOOK_SKINS`, every state is the idle state's colour, so a composer adding
+ * the first device or activity page draws it in that look.
+ *
+ * **The activity's is read off a working screen and no longer found as the one other state background the file holds
+ * with its corner patch beside it**, which is what this did until a subscreen was given a look of its own: a subscreen's
+ * look is a state background with its patch too, so a device's subscreen composed before the first activity was taken
+ * for the activity's colour. Where no working screen reads, the activity's colour is left out, as on a file with no
+ * activity.
  */
 export function ourStateColours(c: Container): Partial<BackgroundColours> {
   const idle = modeBackgroundColour(c, activityMenus(c).menu);
   if (oneLook(c)) return idle === undefined ? {} : { idle, device: idle, activity: idle };
   const device = modeBackgroundColour(c, deviceListRows(c)[0]?.mode);
-  const others = new Set<number>();
+  const activity = modeBackgroundColour(c, firstWorkingScreen(c));
+  return {
+    ...(idle === undefined ? {} : { idle }), ...(device === undefined ? {} : { device }), ...(activity === undefined ? {} : { activity }),
+  };
+}
+
+/** The mode of the first activity's working screen, or undefined on a file whose activities do not read. */
+function firstWorkingScreen(c: Container): number | undefined {
+
+  try {
+    return [...fourSlotWorkingScreens(c).values()][0];
+  } catch (error) {
+    if (error instanceof ComposeError) return undefined;
+    throw error;
+  }
+
+}
+
+/**
+ * Every colour a whole screen of the file is filled with, each with whether it is a look's, a state's or a subscreen's:
+ * a picture that is a state background, with the corner patch of its colour beside it where it is a look. The patch is
+ * what makes a fill a look: the firmware screens of an empty configuration draw over a dark fill of their own, which has
+ * none.
+ */
+function flatColours(c: Container): Map<number, boolean> {
+
+  const out = new Map<number, boolean>();
   const pictures = picturesByContent(c);
+
   for (const addresses of pictures.values()) {
     for (const address of addresses) {
       const at = c.blobOffsetOf(address);
       const colour = at === undefined ? undefined : stateBackgroundColour(c.blob.subarray(at));
-      if (colour === undefined || colour === idle || colour === device) continue;
-      if ((pictures.get(contentKey(statePatchBytes(colour)))?.length ?? 0) > 0) others.add(colour);
+      if (colour === undefined || out.has(colour)) continue;
+      out.set(colour, (pictures.get(contentKey(statePatchBytes(colour)))?.length ?? 0) > 0);
     }
   }
-  if (others.size > 1) throw new ComposeError(`the configuration holds ${others.size + 2} state backgrounds, more than its three states`);
-  const activity = [...others][0];
-  return {
-    ...(idle === undefined ? {} : { idle }), ...(device === undefined ? {} : { device }), ...(activity === undefined ? {} : { activity }),
-  };
+
+  return out;
+
 }
 
 /** Whether the configuration is of a model drawn in one look for every state, `ONE_LOOK_SKINS`. */
@@ -162,9 +202,7 @@ export function oneLook(c: Container): boolean {
 /** The state background a mode's first page draws first, as its colour; undefined where it draws none. */
 function modeBackgroundColour(c: Container, mode: number | undefined): number | undefined {
   const program = mode === undefined ? undefined : (modeRecords(c) ?? [])[mode]?.pages[0]?.program;
-  const draw = program === undefined ? undefined : (screenProgram(c, program) ?? []).find((one) => bitmapReference(one) !== undefined);
-  const at = draw === undefined ? undefined : c.blobOffsetOf(bitmapReference(draw) as number);
-  return at === undefined ? undefined : stateBackgroundColour(c.blob.subarray(at));
+  return program === undefined ? undefined : pageBackgroundColour(c, program);
 }
 
 /**
@@ -173,6 +211,12 @@ function modeBackgroundColour(c: Container, mode: number | undefined): number | 
  * colour changes none of their lengths and nothing moves. A state the file holds no look of is skipped, and
  * three colours that are not three different ones are refused, since `stateLookOf` then could not tell the
  * states apart. Run before the letters are smoothed, which reads the colour under each text.
+ *
+ * **A subscreen drawn in a shade of its state's colour follows it**, `subscreenShade`: the look in the shade of the
+ * colour a state has, and in the shade of that, as deep as the file holds one, is written over in the same shade of the
+ * colour the state is given, so a subscreen stays a step from the screen above whatever the person chose. A colour a
+ * document stated for a subscreen is not on those shades, `subscreenColours`, and is left as it is. Refused where two
+ * looks would end in one colour, or one colour would have to become two, since `stateLookOf` could then not find either.
  */
 export function recolouredStates(c: Container, to: Readonly<BackgroundColours>): Container {
   const colours = new Set(SCREEN_STATES.map((state) => to[state])).size;
@@ -184,17 +228,290 @@ export function recolouredStates(c: Container, to: Readonly<BackgroundColours>):
   // On one look the three states are one background and one patch, written over once.
   const read = ourStateColours(c);
   const from: Partial<BackgroundColours> = oneLook(c) ? (read.idle === undefined ? {} : { idle: read.idle }) : read;
-  const blob = Uint8Array.from(c.blob);
+  const flat = flatColours(c);
+  const held = new Set([...flat].flatMap(([colour, look]) => (look ? [colour] : [])));
+  // Each look written over, by the colour it has, to the colour it is given: a state's own, then its shades as deep as
+  // the file holds them.
+  const repaint = new Map<number, number>();
   for (const state of SCREEN_STATES) {
-    const colour = from[state];
-    if (colour === undefined || colour === to[state]) continue;
-    const look = stateLookOf(c, colour);
-    if (look === undefined) throw new ComposeError(`the ${state} state's background in ${colour.toString(16)} has no look around it`);
-    for (const [address, bytes] of [[look.background, stateBackgroundBytes(to[state])], [look.patch, statePatchBytes(to[state])]] as const) {
+
+    let had = from[state];
+    let given = to[state];
+    const seen = new Set<number>();
+
+    for (let depth = 0; had !== undefined && !seen.has(had) && (depth === 0 || held.has(had)); depth += 1) {
+
+      const already = repaint.get(had);
+
+      if (already !== undefined && already !== given) {
+        throw new ComposeError(`the look in ${had.toString(16)} is a shade of two states, and would have to become both `
+          + `${already.toString(16)} and ${given.toString(16)}`);
+      }
+      repaint.set(had, given);
+      seen.add(had);
+      had = subscreenShade(had);
+      given = subscreenShade(given);
+
+    }
+
+  }
+  // A colour given that a look keeps, or a fill with no look, or two looks given one colour, would leave two pictures of
+  // one colour.
+  const kept = [...flat.keys()].filter((colour) => !repaint.has(colour));
+  const given = [...repaint.values()];
+  const twice = given.find((colour, k) => given.indexOf(colour) !== k || kept.includes(colour));
+  if (twice !== undefined) {
+    throw new ComposeError(`the colours given would draw two whole screens in ${twice.toString(16)}, a state's shade meeting a colour a `
+      + 'subscreen states or the firmware screens\' own');
+  }
+  const blob = Uint8Array.from(c.blob);
+  for (const [had, given] of repaint) {
+    if (had === given) continue;
+    const look = stateLookOf(c, had);
+    if (look === undefined) throw new ComposeError(`the background in ${had.toString(16)} has no look around it`);
+    for (const [address, bytes] of [[look.background, stateBackgroundBytes(given)], [look.patch, statePatchBytes(given)]] as const) {
       const at = c.blobOffsetOf(address);
-      if (at === undefined) throw new ComposeError(`the ${state} state's look names an address outside the file`);
+      if (at === undefined) throw new ComposeError(`the look in ${had.toString(16)} names an address outside the file`);
       blob.set(bytes, at);
     }
   }
   return parse(blob);
+}
+
+/**
+ * **How far darker a subscreen's own colour is than the screen above it**, each channel times this, where a document
+ * states no colour for it, `subscreenShade`. A choice of this project, made on 28 November 2026 when the person at the
+ * bench asked for subscreens in a colour of their own, and no reading of any remote.
+ */
+export const SUBSCREEN_DARKER = 0.6;
+
+/**
+ * **How far lighter a subscreen's own colour is than the screen above it** where darker would hardly show, each
+ * channel this share of the way to white, `subscreenShade`. A choice of this project, as `SUBSCREEN_DARKER` is.
+ */
+export const SUBSCREEN_LIGHTER = 0.3;
+
+/**
+ * **The least step from the screen above that the darker shade has to make**, as a contrast of the two colours, which
+ * counts brightness alone: below it the screen above is already so dark that the lighter shade is taken. A choice of
+ * this project, as `SUBSCREEN_DARKER` is.
+ */
+export const SUBSCREEN_STEP = 1.3;
+
+/**
+ * **A subscreen's colour where its document states none, from the colour of the screen it opens from**: the same colour
+ * darker, each channel times `SUBSCREEN_DARKER`, where that is a step of at least `SUBSCREEN_STEP` in contrast; and
+ * otherwise, on a screen already so dark that darker would hardly show, the same colour lighter, each channel
+ * `SUBSCREEN_LIGHTER` of the way to white, while white text still reads on it at `WHITE_TEXT_CONTRAST`, and darker where it
+ * would not. **A step in brightness alone**, the hue kept: a subscreen is told from the screen above by how light it is,
+ * which reads to an eye that tells no red from green, and the white text and the sending mark stay as readable as on
+ * the screen above or more. On the default colours as the remote stores them the device's rgb(181 32 57) gives
+ * rgb(107 20 33) and that one rgb(66 12 16), the activity's rgb(16 36 198) gives rgb(8 20 115), and the Harmony 600's
+ * one look, grey rgb(33 32 33), gives rgb(99 97 99), lighter.
+ *
+ * Colours here are RGB565, as a state's colour is; the shade is worked out on eight bits a channel and stored back.
+ */
+export function subscreenShade(colour: number): number {
+
+  const channels = rgb565(colour);
+  const darker = rgbTo565(...shadeChannels(channels, (one) => one * SUBSCREEN_DARKER));
+
+  if ((contrastOf(hexOf(rgb565(darker)), hexOf(channels)) ?? 0) >= SUBSCREEN_STEP) return darker;
+
+  const lighter = rgbTo565(...shadeChannels(channels, (one) => one + (255 - one) * SUBSCREEN_LIGHTER));
+
+  return (contrastWithWhite(hexOf(rgb565(lighter))) ?? 0) >= WHITE_TEXT_CONTRAST ? lighter : darker;
+
+}
+
+/** Three channels each moved by `move` and rounded to a whole channel. */
+function shadeChannels(
+  channels: readonly [number, number, number],
+  move: (channel: number) => number,
+): [number, number, number] {
+  return [Math.round(move(channels[0])), Math.round(move(channels[1])), Math.round(move(channels[2]))];
+}
+
+/** Three channels written `#rrggbb`. */
+function hexOf(channels: readonly [number, number, number]): string {
+  return `#${channels.map((one) => one.toString(16).padStart(2, '0')).join('')}`;
+}
+
+/**
+ * **Why a colour stated for a subscreen is not drawn**, or undefined where it is: one that is no `#rrggbb`, or one too
+ * light for the white text the family's screens draw on it, at `WHITE_TEXT_CONTRAST`. The one judgement the build and
+ * the check take.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function subscreenColourRefusal(colour: unknown): string | undefined {
+
+  const contrast = typeof colour === 'string' ? contrastWithWhite(colour) : undefined;
+
+  if (contrast === undefined) return 'a subscreen\'s colour is written #rrggbb';
+  if (contrast >= WHITE_TEXT_CONTRAST) return undefined;
+
+  return `${colour as string} is too light for the white text a Harmony 600, 650 or 700 draws on a subscreen, a contrast `
+    + `of ${contrast.toFixed(1)} to 1 where ${WHITE_TEXT_CONTRAST} to 1 is the least taken`;
+
+}
+
+/**
+ * **The colour each of a device's or an activity's screens is drawn in**, by its place among `screensOfRows`: the
+ * owner's own screen in `owner`, its state's colour, and each subscreen in the colour its document states, or where it
+ * states none in `subscreenShade` of the screen it opens from, so a subscreen opened from a subscreen is a step further.
+ * RGB565, as a state's colour is.
+ *
+ * **A subscreen's colour stays its own when the state colours are chosen otherwise**, `recolouredStates`, which follows
+ * the shades of each state's colour. So a colour stated, and a shade of one, that falls on a state's colour or on one of
+ * its shades is moved off them by the least steps of blue, which no eye tells apart; otherwise choosing the state
+ * colours would carry it along.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function subscreenColours(c: Container, screens: readonly ScreenOfRows[], owner: number): number[] {
+
+  const states = ourStateColours(c);
+  // A colour of its own keeps off the state colours' shades and off a whole screen fill that is no look, the firmware
+  // screens' dark one, which it could not share; a look another subscreen states it shares.
+  const shades = new Set([
+    ...shadesOf(SCREEN_STATES.map((state) => states[state] ?? FOUR_SLOT_CHOICES.stateColours[state])),
+    ...[...flatColours(c)].flatMap(([colour, look]) => (look ? [] : [colour])),
+  ]);
+  const colours: number[] = [];
+  // Whether a screen's colour is a state's or a shade of one, which a subscreen with no colour of its own then is too.
+  const followsState: boolean[] = [];
+
+  screens.forEach((screen, s) => {
+
+    const above = screen.from === undefined ? undefined : colours[screen.from];
+
+    if (s === 0 || above === undefined) {
+      colours.push(owner);
+      followsState.push(true);
+      return;
+    }
+
+    if (screen.colour === undefined && followsState[screen.from as number] === true) {
+      colours.push(subscreenShade(above));
+      followsState.push(true);
+      return;
+    }
+
+    const why = screen.colour === undefined ? undefined : subscreenColourRefusal(screen.colour);
+    if (why !== undefined) throw new ComposeError(`the subscreen ${screen.name ?? s}: ${why}`);
+    const stated = screen.colour === undefined ? undefined : colourChannels(screen.colour);
+    colours.push(offShades(stated === undefined ? subscreenShade(above) : rgbTo565(...stated), shades));
+    followsState.push(false);
+
+  });
+
+  return colours;
+
+}
+
+/** Every colour `colours` hold and every shade of each, `subscreenShade`, until a shade repeats. */
+function shadesOf(colours: readonly number[]): Set<number> {
+
+  const out = new Set<number>();
+
+  for (let colour of colours) {
+    while (!out.has(colour)) {
+      out.add(colour);
+      colour = subscreenShade(colour);
+    }
+  }
+
+  return out;
+
+}
+
+/** `colour`, or the nearest colour to it by its blue alone that `shades` does not hold. */
+function offShades(colour: number, shades: ReadonlySet<number>): number {
+
+  for (let step = 0; step <= 0x1f; step += 1) {
+    if (!shades.has(colour ^ step)) return colour ^ step;
+  }
+
+  throw new ComposeError(`no colour near ${colour.toString(16)} is off the state colours' shades`);
+
+}
+
+/**
+ * **A device's or an activity's screens with each subscreen in a colour of its own**, `subscreenColours`: the
+ * configuration with a look added for each colour, `withStateLook`, before any address is read, since each adds a
+ * background, a patch and a corner program, and the colours by the screens' places, undefined where nothing changes. A
+ * screen with no subscreen, or a file not drawn in our look, keeps its state's look on every screen as before; on the
+ * second a colour a document states for a subscreen is refused rather than left out.
+ *
+ * @privateRemarks
+ * R36; decision 43.
+ */
+export function withSubscreenLooks(
+  c: Container,
+  screens: readonly ScreenOfRows[],
+  state: 'device' | 'activity',
+): { readonly container: Container; readonly colours: readonly number[] | undefined } {
+
+  if (screens.length < 2) return { container: c, colours: undefined };
+
+  if (!inOurLook(c)) {
+    const stated = screens.find((screen) => screen.colour !== undefined);
+    if (stated !== undefined) {
+      throw new ComposeError(`the subscreen ${stated.name ?? ''} states a colour of its own, which is drawn in our look alone`);
+    }
+    return { container: c, colours: undefined };
+  }
+
+  const colours = subscreenColours(c, screens, ourStateColours(c)[state] ?? FOUR_SLOT_CHOICES.stateColours[state]);
+  let container = c;
+
+  for (const colour of new Set(colours.slice(1))) container = withStateLook(container, colour);
+
+  return { container, colours };
+
+}
+
+/**
+ * **A page's frame in a subscreen's own look**: its backgrounds and the corner program it queues those of the look in
+ * `colour`, `stateLookOf`; the frame as it is where `colour` is undefined.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function inSubscreenLook<F extends PageFrame>(c: Container, frame: F, colour: number | undefined): F {
+
+  if (colour === undefined) return frame;
+
+  const look = stateLookOf(c, colour);
+  if (look === undefined) throw new ComposeError(`no look in ${colour.toString(16)} to draw a subscreen in`);
+
+  return {
+    ...frame,
+    single: look.background,
+    crossed: look.background,
+    corner: look.corner,
+  };
+
+}
+
+/**
+ * **A subscreen's key map running its own look's corner program**, under the tag a mode runs the program its pages
+ * queue, `DEVICE_MODE_PROGRAM_TAG`, so the corner the sending mark leaves is painted in the subscreen's colour; the key
+ * map as it is where `colour` is undefined.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function withSubscreenCorner<E extends KeyMapEntry>(c: Container, keyMap: readonly E[], colour: number | undefined): E[] {
+
+  if (colour === undefined) return [...keyMap];
+
+  const corner = stateLookOf(c, colour)?.corner;
+  if (corner === undefined) throw new ComposeError(`no look in ${colour.toString(16)} to run a subscreen's corner from`);
+
+  return keyMap.map((entry) => (entry.tag === DEVICE_MODE_PROGRAM_TAG ? { ...entry, operand: corner } : entry));
+
 }

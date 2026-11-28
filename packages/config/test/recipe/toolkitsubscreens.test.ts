@@ -16,10 +16,11 @@
  * * **The toolkit adds, renames, says the entries of, moves the entries of and removes a subscreen**, the entry opening
  *   it following each change: added last on the screen it is opened from, renamed where it is opened, taken away with
  *   it, together with a subscreen opened from it alone. A move that would leave a subscreen with no way back is refused,
- *   and the same move the other way is taken.
+ *   and the same move the other way is taken. **It gives a subscreen a colour of its own**, `#rrggbb`, kept through a
+ *   rename and taken away by `null`, and refuses one that is no colour.
  * * **A document stating a subscreen is not built where the model's family makes none**, as a field of version 2 the
- *   build does not read, R36: on the Harmony One and on the Harmony Touch; a model with no screen, the Harmony 300, has
- *   no subscreen to add.
+ *   build does not read, R36: on the Harmony Touch, and a subscreen's own colour on the Harmony One; a model with no
+ *   screen, the Harmony 300, has no subscreen to add.
  *
  * **What is not claimed**: what the build makes of a subscreen on the Harmony 600, 650 and 700, which their family's
  * build tests hold.
@@ -205,6 +206,36 @@ test('the toolkit adds a subscreen opened last on its screen, renames it where i
 
 });
 
+test('the toolkit gives a subscreen a colour of its own, keeps it through a rename and takes it away, and refuses one that is no #rrggbb', () => {
+
+  const start = recipe.open(h650File());
+  const denon = { device: start.devices[2]!.id! };
+  const stated = recipe.setScreen(start, denon, [{ device: denon.device, command: 'Mute' }]).document;
+
+  // Added with a colour, and the control: added without one states none, so its family derives one.
+  const added = kept(stated, () => recipe.addSubscreen(stated, denon, {
+    name: 'Inputs', screen: [{ device: denon.device, command: 'InputGame1' }], colour: '#2e7d32',
+  })).document;
+  assert.equal(added.devices[2]!.subscreens![0]!.colour, '#2e7d32');
+  const plain = recipe.addSubscreen(stated, denon, { name: 'Inputs' }).document;
+  assert.equal('colour' in plain.devices[2]!.subscreens![0]!, false);
+
+  // Changed, kept through a rename and through new entries, and taken away by null.
+  const changed = kept(added, () => recipe.setSubscreen(added, denon, 'Inputs', { colour: '#203040' })).document;
+  assert.equal(changed.devices[2]!.subscreens![0]!.colour, '#203040');
+  const renamed = kept(changed, () => recipe.setSubscreen(changed, denon, 'Inputs', {
+    name: 'Sources', screen: [{ device: denon.device, command: 'InputTuner' }],
+  })).document;
+  assert.deepEqual(renamed.devices[2]!.subscreens![0], { name: 'Sources', screen: [{ device: 'Denon', command: 'InputTuner' }], colour: '#203040' });
+  const taken = kept(renamed, () => recipe.setSubscreen(renamed, denon, 'Sources', { colour: null })).document;
+  assert.equal('colour' in taken.devices[2]!.subscreens![0]!, false);
+
+  // Refused: a colour that is no #rrggbb, by the reader's own words, at the subscreen.
+  assert.deepEqual(refused(() => recipe.setSubscreen(added, denon, 'Inputs', { colour: 'green' })), ['invalid', { kind: 'subscreen', owner: denon, subscreen: 'Inputs' }]);
+  assert.deepEqual(refused(() => recipe.addSubscreen(stated, denon, { name: 'Inputs', colour: '#2e7d3' })), ['invalid', { kind: 'subscreen', owner: denon, subscreen: 'Inputs' }]);
+
+});
+
 test('a subscreen is built on the Harmony One and not on the Harmony Touch, and a Harmony 300 has no screen to add one to', () => {
 
   const organised = denonOrganised();
@@ -225,6 +256,12 @@ test('a subscreen is built on the Harmony One and not on the Harmony Touch, and 
 
   // The Harmony One builds one as its favourites page is compiled, so the same document waits on nothing there.
   assert.deepEqual(waitsOn({ name: 'Harmony One', skin: 54 }), []);
+  // But a subscreen's own colour is not built there: its screens all draw one black fill under the pad, R36. The Harmony
+  // 650's family draws it, the control.
+  organised.devices[2].subscreens[1].colour = '#2e7d32';
+  assert.deepEqual(waitsOn({ name: 'Harmony One', skin: 54 }), ['the device Denon\'s subscreen Sound\'s colour']);
+  assert.deepEqual(waitsOn({ name: 'Harmony 650', skin: 72 }), []);
+  delete organised.devices[2].subscreens[1].colour;
 
   // The Harmony 300 has no screen, so there is nothing to open a subscreen from.
   const h300 = recipe.create({ name: 'Harmony 300' });

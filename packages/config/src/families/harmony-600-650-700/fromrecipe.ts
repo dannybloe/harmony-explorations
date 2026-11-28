@@ -45,7 +45,7 @@ import { deviceListLabel } from './devicescreen.ts';
 import { buildEmptyFourSlotConfiguration } from './empty.ts';
 import { fourSlotTemplate } from './menus.ts';
 import { FOUR_SLOT_LAID_OUT_SKINS } from './skins.ts';
-import { ourStateColours, withStateLook } from './statelook.ts';
+import { ourStateColours, subscreenColourRefusal, withStateLook } from './statelook.ts';
 
 /**
  * The configuration `recipe` describes, stating `skin`. A printing the family's builders do not lay out themselves is
@@ -118,6 +118,9 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // An activity key past the family's three, R29, in the words `check` lists it with.
   const key = activityKeyRefusals(recipe, FOUR_SLOT_ACTIVITY_KEY_EDITOR)[0];
   if (key !== undefined) throw new ComposeError(key.message);
+  // A subscreen's own colour white text does not read on, R36, in the words `check` lists it with.
+  const colour = subscreenColourRefusals(recipe)[0];
+  if (colour !== undefined) throw new ComposeError(colour.message);
 
   // The donor's font table spells the letters beyond ASCII of the texts the screens draw, so every composer finds them.
   const donor = buildEmptyFourSlotConfiguration({
@@ -140,6 +143,36 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
  */
 export function fourSlotDrawing(catalogue: CatalogueSource | undefined): DrawnTextSources {
   return { catalogue, hardKeys: HARD_KEYS };
+}
+
+/**
+ * **A subscreen's own colour the family's screens do not draw**, `subscreenColourRefusal`: one too light for the white
+ * text a subscreen's page draws on it. Part of `Family.buildRefusals`, and asked by `fourSlotFromRecipe` before anything
+ * is assembled.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function subscreenColourRefusals(recipe: Recipe): BuildRefusal[] {
+
+  const owners = [
+    ...recipe.devices.map((device) => ({ owner: { device: device.name }, subscreens: device.subscreens ?? [] })),
+    ...recipe.activities.map((activity) => ({ owner: { activity: activity.name }, subscreens: activity.subscreens ?? [] })),
+  ];
+
+  return owners.flatMap((one) => one.subscreens.flatMap((subscreen): BuildRefusal[] => {
+
+    const why = subscreen.colour === undefined ? undefined : subscreenColourRefusal(subscreen.colour);
+    const name = 'device' in one.owner ? `device ${one.owner.device}` : `activity ${one.owner.activity}`;
+
+    return why === undefined ? [] : [{
+      owner: { ...one.owner, subscreen: subscreen.name },
+      code: 'not-on-this-model',
+      message: `${name}'s subscreen ${subscreen.name}: ${why}`,
+    }];
+
+  }));
+
 }
 
 /**

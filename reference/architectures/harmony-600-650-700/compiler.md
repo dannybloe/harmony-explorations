@@ -571,6 +571,15 @@ its foot and narrower on its rounded top rows, with the word drawn over it as te
 pixels the patch holds on the word's line is drawn over the same bar widened up to two pixels a side, as far as its
 foot reaches before the sending mark at x 114, and one wider still is cut short with `..`[^t-subscreens].
 
+**A subscreen is drawn in a colour of its own**, by our build and by no compile of Logitech's: it is given one more
+look of the kind each state of ours has, a whole screen of one colour, the 12 by 10 corner patch in that colour and a
+corner program drawing the patch or the sending mark, its pages queuing that program and its key map running it under
+tag `0x2D`, [the corner program](#a-corner-pages-chrome). The colour is the document's where it states one, and
+otherwise a shade of the screen above in brightness alone, each channel times 0.6, or 0.3 of the way to white where
+the screen above is so dark that darker would hardly show, as on the Harmony 600's grey[^t-subscreen-colours]. A
+look costs a picture of 32773 bytes, a patch of 245, a base slot 11 entry, which has to stay below 256, and the
+letters blended for its colour[^t-subscreen-colours]. No remote has shown a subscreen in its own colour[^unchecked].
+
 On a Harmony 650 a subscreen ran as the reading above has it, with its way back in its first corner as the favourites
 page's is: opening one, paging through it and going back send nothing, a command on it sends its code once, and the
 Exit key on a subscreen of a device's page sends what the device's own map binds it to[^t-650-subscreen-runs]. **The
@@ -1252,6 +1261,7 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^t-650-subscreen-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreens-runs.test.ts)
 [^t-650-way-back-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreen-way-back-runs.test.ts)
 [^t-subscreens]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/subscreens.test.ts)
+[^t-subscreen-colours]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/subscreencolours.test.ts)
 [^r-key-under-screen]: Measured in configurations. Every mode of the 22 compiles for the Harmony 600, 650 and 700 whose own key map binds the press of scan 25, tag `0x99`, read with the word its first page draws at y 114: 1778 bind it to `0x7E` another mode, 1405 of them under "Exit Help", each entering a mode an activity's working screen record enters, 286 under "Back", 65 under "Exit" and 22 under "Center Button"; of the rest, 935 map it through a base slot 14 record, `0x72`, the device pages', working screens' and device lists' "Back" and "Devices" among them, 2948 run a list and 289 bind something else or nothing.
 [^r-help-counters]: Measured in configurations. The Yes lists of every question of one Harmony 650 compile of five devices, read by hand: the first question's Yes a call of `[1F FB00, call [71 0300 \| counter, 1F F100 \| counter]]` and `7E`, the second's two calls loading the top with `1F FB` and testing the counter with `0x71` forms 2 and 5, the first incrementing it and the second calling a list that writes another variable and the counter to 0.
 [^x-one-manual-help]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)

@@ -3873,6 +3873,13 @@ One setting's value, [`Recipe.settings`](#recipe).
 interface RecipeSubscreen<Item = RecipeScreenItem> {
   readonly name: string;
   readonly screen: readonly Item[];
+  /**
+   * **The subscreen's own background colour**, written `#rrggbb`. Left out, a family that draws subscreens in a colour of
+   * their own derives one from the screen it opens from, a shade of the device's or the activity's colour; built on the
+   * Harmony 600, 650, 665 and 700, `Family.buildsSubscreenColours`, and refused as not built on every other model.
+   * Version 2.
+   */
+  readonly colour?: string;
 }
 ```
 

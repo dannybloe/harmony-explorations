@@ -84,7 +84,9 @@ its inputs, so the device count binds first on every configuration measured[^s33
   back send nothing and a command on it sends its code once,
   [the compiler page](../../architectures/harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page)[^t-650-subscreen-runs];
   its way back on the key under the screen, labelled `<` and the name of the screen above, shows that
-  screen[^t-650-way-back-runs].
+  screen[^t-650-way-back-runs]. A build of ours draws each subscreen in a colour of its own, a shade of the
+  screen above unless the document states one, which no 650 has shown yet,
+  [the compiler page](../../architectures/harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page)[^unchecked].
 
 ## Help and the Remote Assistant
 

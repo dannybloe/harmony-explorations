@@ -51,7 +51,7 @@ import { archSlot } from '../../container/gspm.ts';
 import { pictureRows } from '../../drawing/pictures.ts';
 import { sameBytes } from '../../support/bytes.ts';
 import {
-  BITMAP_ENCODED, BITMAP_END, BITMAP_HEADER, BITMAP_RAW, SCREEN_QUEUE_INSTRUCTION, SCREEN_TABLE_SLOT, bitmapAt, encodeBitmap, pictureReference, reachablePrograms, screenProgram,
+  BITMAP_ENCODED, BITMAP_END, BITMAP_HEADER, BITMAP_RAW, SCREEN_QUEUE_INSTRUCTION, SCREEN_TABLE_SLOT, bitmapAt, bitmapReference, encodeBitmap, pictureReference, reachablePrograms, screenProgram,
 } from '../../screens/screen.ts';
 import { contentKey, modeRoles } from '../../screens/screencategories.ts';
 import { buildScreenRecords, describeScreenRecords, screenRecordModes, withScreenRecords } from './screenrecords.ts';
@@ -157,6 +157,19 @@ export function stateBackgroundColour(bytes: Uint8Array): number | undefined {
   }
 
   return (high << 8) | low;
+
+}
+
+/**
+ * **The colour a page is drawn in**: the state background, `stateBackgroundColour`, of the first picture the page's
+ * program draws; undefined where that picture is no state background or the page draws none.
+ */
+export function pageBackgroundColour(c: Container, program: number): number | undefined {
+
+  const draw = (screenProgram(c, program) ?? []).find((one) => bitmapReference(one) !== undefined);
+  const at = draw === undefined ? undefined : c.blobOffsetOf(bitmapReference(draw) as number);
+
+  return at === undefined ? undefined : stateBackgroundColour(c.blob.subarray(at));
 
 }
 

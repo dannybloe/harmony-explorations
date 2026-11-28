@@ -70,6 +70,7 @@ import {
   buildsScreenCircles,
   buildsScreenIcons,
   buildsSubscreens,
+  buildsSubscreenColours,
   buildsSending,
   buildsSequences,
   buildsStatedInputs,
@@ -1138,6 +1139,32 @@ function subscreensReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **A subscreen's own colour, one part each**, read by the build of a model whose family draws a subscreen in a colour of
+ * its own, `buildsSubscreenColours`, the Harmony 600, 650, 665 and 700's, and no other, so a document stating one is
+ * refused as not built where its family draws every subscreen in its owner's look.
+ *
+ * @privateRemarks
+ * R36.
+ */
+function subscreenColourParts(subscreens: readonly RecipeSubscreen<unknown>[], model: RecipeModel): VersionTwoPart[] {
+  return subscreens.flatMap((subscreen) => (subscreen.colour === undefined
+    ? []
+    : [{ what: `subscreen ${subscreen.name}'s colour`, requirement: 36, readBy: subscreenColoursReadBy(model) }]));
+}
+
+/** Who reads a subscreen's own colour, `subscreenColourParts`. */
+function subscreenColoursReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsSubscreenColours(family) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
  * **Who reads what a screen entry shows other than a text, and a circle behind it**, decision 53: the build of a model
  * whose compiled family draws it, `buildsScreenIcons` for an icon or nothing in place of the text and
  * `buildsScreenCircles` for a circle, the Harmony One's; no other, the Harmony 600, 650 and 700's drawing a text alone,
@@ -1439,6 +1466,7 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     requirements: [36, 35],
     parts: (value, model, owner) => [
       { what: 'subscreens', requirement: 36, readBy: subscreensReadBy(model) },
+      ...subscreenColourParts(value as readonly RecipeSubscreen<RecipeDeviceScreenItem>[], model),
       ...(value as readonly RecipeSubscreen<RecipeDeviceScreenItem>[]).flatMap((subscreen) =>
         deviceEntryParts(subscreen.screen, model, (owner as { readonly name?: unknown } | undefined)?.name, `subscreen ${subscreen.name}'s item`)),
     ],
@@ -1545,6 +1573,7 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     requirements: [36, 34, 37],
     parts: (value, model) => [
       { what: 'subscreens', requirement: 36, readBy: subscreensReadBy(model) },
+      ...subscreenColourParts(value as readonly RecipeSubscreen[], model),
       ...(value as readonly RecipeSubscreen[]).flatMap((subscreen) => activityEntryParts(subscreen.screen, model, `subscreen ${subscreen.name}'s item`)),
     ],
   },
@@ -1819,6 +1848,16 @@ export type RecipeDeviceScreenItem = RecipeScreenCommand | RecipeSubscreenEntry;
 export interface RecipeSubscreen<Item = RecipeScreenItem> {
   readonly name: string;
   readonly screen: readonly Item[];
+  /**
+   * **The subscreen's own background colour**, written `#rrggbb`. Left out, a family that draws subscreens in a colour of
+   * their own derives one from the screen it opens from, a shade of the device's or the activity's colour; built on the
+   * Harmony 600, 650, 665 and 700, `Family.buildsSubscreenColours`, and refused as not built on every other model.
+   * Version 2.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  readonly colour?: string;
 }
 
 /**
@@ -2821,9 +2860,17 @@ function subscreensOf<Item>(
 
   const subscreens = list(value, `${what}'s subscreens`).map((one, k): RecipeSubscreen<Item> => {
     const at = `${what}'s subscreen ${k + 1}`;
-    const p = fields(one, at, ['name', 'screen']);
+    const p = fields(one, at, ['name', 'screen'], ['colour']);
     const name = text(p.name, `${at}'s name`);
-    return { name, screen: list(p.screen, `subscreen ${name}'s screen`).map((entry, j) => item(entry, `${what}'s subscreen ${name}'s item ${j + 1}`)) };
+    // A colour of its own is written #rrggbb; whether white text reads on it is the family's to judge.
+    if (p.colour !== undefined && colourChannels(p.colour) === undefined) {
+      throw new RecipeError(`${what}'s subscreen ${name}'s colour is not a colour written #rrggbb`);
+    }
+    return {
+      name,
+      screen: list(p.screen, `subscreen ${name}'s screen`).map((entry, j) => item(entry, `${what}'s subscreen ${name}'s item ${j + 1}`)),
+      ...(p.colour === undefined ? {} : { colour: p.colour as string }),
+    };
   });
   const names = new Set<string>();
   for (const subscreen of subscreens) {

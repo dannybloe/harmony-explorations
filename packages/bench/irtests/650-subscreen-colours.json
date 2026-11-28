@@ -1,0 +1,19 @@
+{
+  "name": "Harmony 650, each subscreen in a colour of its own",
+  "description": "On the bench Harmony 650 holding the test setup with subscreens of the earlier runs, built again with each subscreen in a colour of its own and no colour stated in the document: the Denon's own screen is Mute, Inputs and Sound; Inputs holds four inputs and Tuner, a subscreen inside it; Sound holds three sound modes; Watch TV (TV kijken) has Extra. The labels in the steps are the ones the built file draws. Predicted, by the build's own reading of each page: the Denon's screen is its device red, rgb(181 32 57), as before; Inputs, both pages, and Sound are a darker red, rgb(107 20 33); Tuner, opened from Inputs, darker still, rgb(66 12 16); TV kijken's screen is its blue, rgb(16 36 198), as before, and Extra a darker blue, rgb(8 20 115). Each step is a change in brightness and not in hue. The white labels, the title bar and the white patch under '< Denon', '< Inputs' and '< TV kijken' read as on the parent screen. The corner bottom right, where the sending mark shows while a code is sent, is each screen's own colour when the mark is off, with no square of the parent's colour left there. Every step but All Off and Watch TV sends nothing. Heard, in order: All Off's codes, Watch TV's start, All Off's codes. The monitor judges nothing; the colours are checked by eye and the run file read for the codes.",
+  "steps": [
+    { "instruction": "Off the cable, point at the Flirc" },
+    { "instruction": "All Off" },
+    { "instruction": "Devices → Denon" },
+    { "instruction": "Inputs" },
+    { "instruction": "Page right" },
+    { "instruction": "Tuner" },
+    { "instruction": "< Inputs → < Denon" },
+    { "instruction": "Sound" },
+    { "instruction": "< Denon" },
+    { "instruction": "Watch TV, wait until the remote is done" },
+    { "instruction": "Extra" },
+    { "instruction": "< TV kijken" },
+    { "instruction": "All Off" }
+  ]
+}

@@ -73,7 +73,7 @@ export * from './cataloguecodes.ts';
  */
 export type CatalogueScreenEntry =
   | { readonly command: string; readonly label?: string }
-  | { readonly subscreen: string; readonly screen: readonly CatalogueScreenEntry[] };
+  | { readonly subscreen: string; readonly screen: readonly CatalogueScreenEntry[]; readonly colour?: string };
 
 /** One catalogue device to compose, with the options `compose-device.ts` takes as flags. */
 export interface CatalogueDeviceRequest {
@@ -959,7 +959,13 @@ export function composeCatalogueDevice(
   // A screen a person stated is laid out in their order, each entry by the command's own list, in place of the layout's,
   // and an entry opening a subscreen by the subscreen's entries, laid out alike, R36.
   const statedRows = (entries: readonly CatalogueScreenEntry[]): ComposeScreenRow[] => entries.map((entry) => {
-    if ('subscreen' in entry) return { label: entry.subscreen, subscreen: statedRows(entry.screen) };
+    if ('subscreen' in entry) {
+      return {
+        label: entry.subscreen,
+        subscreen: statedRows(entry.screen),
+        ...(entry.colour === undefined ? {} : { colour: entry.colour }),
+      };
+    }
     const list = listOfName(entry.command);
     if (list === undefined) {
       throw new ComposeError(leftOut.includes(entry.command)

@@ -25,7 +25,8 @@
  *   own pages keep "Denon" and the working screen the activity's name; a subscreen's name too wide for the title is cut
  *   short with `..` and reported among the names the build cut, as the device's own title is;
  * * every subscreen keeps the key map of its owner's screen, the Denon's device mode or the activity's working screen, as
- *   the favourites page keeps its working screen's, but the key under the screen, entering the screen above straight;
+ *   the favourites page keeps its working screen's, but the key under the screen, entering the screen above straight, and
+ *   the corner program, which paints the corner in the subscreen's own colour, `subscreencolours.test.ts`;
  * * a way back wider than the bottom bar's patch holds is drawn over the bar widened as far as it needs, up to two pixels a
  *   side short of the sending mark, and one wider than that is cut short with `..` and reported among the names the
  *   build cut;
@@ -56,8 +57,12 @@ import {
 } from '../../../src/node.ts';
 import { modeRecords } from '../../../src/internal.ts';
 import {
-  fourSlotBottomWords, fourSlotDrawsName, fourSlotOpenedScreens, fourSlotPageTitles, fourSlotScreenItems, fourSlotWayBack,
+  fourSlotBottomWords, fourSlotDrawsName, fourSlotOpenedScreens, fourSlotPageTitles, fourSlotScreenColours, fourSlotScreenItems,
+  fourSlotWayBack,
 } from '../../../src/families/harmony-600-650-700/screenitems.ts';
+import { stateLookOf } from '../../../src/families/harmony-600-650-700/statelook.ts';
+import { rgbTo565 } from '../../../src/screens/png.ts';
+import { colourChannels } from '../../../src/support/colour.ts';
 import { fourSlotWorkingScreens } from '../../../src/families/harmony-600-650-700/activityscreen.ts';
 import { barBytes, ourBottomBarColour } from '../../../src/families/harmony-600-650-700/backgrounds.ts';
 import { ENTER_MODE } from '../../../src/inventory/inventory.ts';
@@ -177,13 +182,24 @@ function goesBack(c: Container, mode: number, to: number, word: string, referenc
 
 }
 
-/** Whether `mode`'s own key map is `like`'s but for the key under the screen, which enters `to` straight. */
+/** The tag a mode runs the corner program its pages queue under, the sending mark's. */
+const CORNER_PROGRAM_TAG = 0x2d;
+
+/**
+ * Whether `mode`'s own key map is `like`'s but for the key under the screen, which enters `to` straight, and the corner
+ * program, which is the one drawing the corner in the subscreen's own colour, `subscreencolours.test.ts`.
+ */
 function keysOf(c: Container, mode: number, like: number, to: number, reference: string): void {
 
   const records = modeRecords(c) ?? [];
-  const want = (records[like]?.entries ?? []).map((one) => (one.tag === KEY_UNDER_THE_SCREEN
-    ? { ...one, operand: to, opcode: ENTER_MODE }
-    : one));
+  const colour = colourChannels(fourSlotScreenColours(c, mode)[0]);
+  const corner = colour === undefined ? undefined : stateLookOf(c, rgbTo565(...colour))?.corner;
+  assert.notEqual(corner, undefined, `${reference}: mode ${mode} is drawn in a look`);
+  const want = (records[like]?.entries ?? []).map((one) => {
+    if (one.tag === KEY_UNDER_THE_SCREEN) return { ...one, operand: to, opcode: ENTER_MODE };
+    if (one.tag === CORNER_PROGRAM_TAG) return { ...one, operand: corner as number };
+    return one;
+  });
 
   assert.ok(want.some((one) => one.tag === KEY_UNDER_THE_SCREEN), `${reference}: mode ${like} binds the key under the screen`);
   assert.deepEqual(records[mode]?.entries, want, `${reference}: mode ${mode}'s key map`);

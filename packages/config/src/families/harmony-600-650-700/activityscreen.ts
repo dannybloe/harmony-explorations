@@ -49,7 +49,7 @@ import { activityRowName, longestCut, noteCutName } from '../../shared/cutnames.
 import { stateVariableName } from '../../assembly/statetables.ts';
 import { characterMap, screenStrings } from '../../screens/text.ts';
 import { type ValueMap, valueMaps } from '../../container/valuemap.ts';
-import { ourStateColours, stateLookOf, withStateLook } from './statelook.ts';
+import { inSubscreenLook, ourStateColours, stateLookOf, withStateLook, withSubscreenCorner, withSubscreenLooks } from './statelook.ts';
 
 import { takeApart } from '../../assembly/frame.ts';
 import { u24 } from '../../support/bytes.ts';
@@ -1064,6 +1064,11 @@ export function composeFourSlotActivityScreen(
   // A configuration of ours draws its working screens in the activity state's look, which it does not hold
   // until its first activity, section 379.
   if (inOurLook(c)) c = withStateLook(c, ourStateColours(c).activity ?? FOUR_SLOT_CHOICES.stateColours.activity);
+  // Each subscreen in a colour of its own, its document's or a shade of the screen above, R36, its look added before
+  // any address is read below.
+  const looked = withSubscreenLooks(c, screensOfRows(rows), 'activity');
+  c = looked.container;
+  const colourOf = (s: number): number | undefined => (s === 0 ? undefined : looked.colours?.[s]);
   const starts = arch14Starts(c);
   if (starts.startup.has(activity) || activity === starts.idle) {
     throw new ComposeError(`activity ${activity} already has a working screen`);
@@ -1252,12 +1257,15 @@ export function composeFourSlotActivityScreen(
     const pageListBytes = pageCells.map((onPage) => fourSlotPageList(onPage.map((cell) => cell.bound)));
     const back = backs[s];
     const line = backLines[s];
-    const keyMap = back === undefined ? chrome.workingKeyMap : wayBackKeyMap(chrome.workingKeyMap, mode + back.to);
+    // A subscreen's key map runs its own look's corner program, `withSubscreenCorner`.
+    const keyMap = back === undefined
+      ? chrome.workingKeyMap
+      : withSubscreenCorner(c, wayBackKeyMap(chrome.workingKeyMap, mode + back.to), colourOf(s));
 
     current = appendMode(current, mode + s, keyMap, pageListBytes, (now) => {
       const freshDevice = fourSlotTemplate(now, undefined);
       const read = activityScreenChrome(now).working;
-      const working = line === undefined ? read : wayBackFrame(now, read, line);
+      const working = line === undefined ? read : inSubscreenLook(now, wayBackFrame(now, read, line), colourOf(s));
       const template: FourSlotTemplate = {
         ...freshDevice, chrome: builtChrome(working), single: working.single, crossed: working.crossed,
       };

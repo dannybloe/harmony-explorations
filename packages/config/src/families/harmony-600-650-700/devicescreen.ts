@@ -38,7 +38,7 @@ import { codesFor, textWidth } from '../../shared/spelling.ts';
 import { CUT_MARK, longestCut, noteCutName } from '../../shared/cutnames.ts';
 import { characterMap } from '../../screens/text.ts';
 import { FOUR_SLOT_CHOICES } from './choices.ts';
-import { ourStateColours, withStateLook } from './statelook.ts';
+import { inSubscreenLook, ourStateColours, withStateLook, withSubscreenCorner, withSubscreenLooks } from './statelook.ts';
 import { FOUR_SLOT_ITEMS, FOUR_SLOT_LEFT_X, FOUR_SLOT_RIGHT_END, FOUR_SLOT_LABEL_Y, FOUR_SLOT_ROWS } from './geometry.ts';
 
 
@@ -347,6 +347,11 @@ export function composeFourSlotDeviceScreen(
   // the device's pages are, its corners `fourSlotScreenCells`, each titled `fourSlotScreenTitles`. The labels are known
   // before the modes are. The device's own title is the one its pages carry, so a way back to it reads as that title.
   const screens = screensOfRows(rows);
+  // Each subscreen in a colour of its own, its document's or a shade of the screen above, R36, its look added before
+  // any address is read below.
+  const looked = withSubscreenLooks(c, screens, 'device');
+  c = looked.container;
+  const colourOf = (s: number): number | undefined => (s === 0 ? undefined : looked.colours?.[s]);
   const ownTitle = options.compiled?.title ?? label;
   const titles = fourSlotScreenTitles(screens, ownTitle);
   const screenCells = fourSlotScreenCells(screens, 0);
@@ -566,12 +571,19 @@ export function composeFourSlotDeviceScreen(
     const pageListBytes = pageCells.map((onPage) => fourSlotPageList(onPage.map((cell) => cell.bound)));
     const back = backs[s];
     const line = backLines[s];
-    const keyMap = back === undefined ? own : wayBackKeyMap(own, mode + back.to);
+    // A subscreen's key map runs its own look's corner program, `withSubscreenCorner`.
+    const keyMap = back === undefined ? own : withSubscreenCorner(c, wayBackKeyMap(own, mode + back.to), colourOf(s));
 
     current = appendMode(current, mode + s, keyMap, pageListBytes, (now) => {
       // Read again: every address and offset the first reading holds is stale by the insertions above.
       const read = fourSlotTemplate(now, options.keysLike);
-      const fresh = line === undefined ? read : { ...read, chrome: builtChrome(wayBackFrame(now, read.device, line)) };
+      const frame = line === undefined ? undefined : inSubscreenLook(now, wayBackFrame(now, read.device, line), colourOf(s));
+      const fresh = frame === undefined ? read : {
+        ...read,
+        chrome: builtChrome(frame),
+        single: frame.single,
+        crossed: frame.crossed,
+      };
       const laid = laidOutAll?.[s];
       if (laid !== undefined) return laid.pages.map((page) => compiledPageProgram(now, fresh, page));
       const measuring = (fontSets(now) ?? [])[template.labelFont];

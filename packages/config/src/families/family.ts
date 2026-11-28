@@ -584,6 +584,17 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly buildsSubscreens?: true;
   /**
+   * **Whether the family's build draws a subscreen in a colour of its own**, `RecipeSubscreen.colour` where a document
+   * states one and a shade of the screen above where it does not. True on the Harmony 600, 650 and 700's family, whose
+   * screens draw a flat background per look; absent on the Harmony One's, whose screens all draw one black fill under
+   * the pad, and then a document stating a subscreen's colour is refused as not built, `VERSION_TWO`. The question is
+   * the registry's, `buildsSubscreenColours`.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  readonly buildsSubscreenColours?: true;
+  /**
    * **Whether the family's build from a recipe draws an activity's screen entry under a label of the person's own**,
    * version 2's `RecipeScreenCommand.label` on an activity's screen, in place of the label its device's own screen draws
    * the command under. True on the Harmony One's and the Harmony 600, 650 and 700's, whose builds lay an activity's

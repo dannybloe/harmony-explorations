@@ -14,6 +14,8 @@ import { FOUR_SLOT_ITEMS, fourSlotCellAt } from './geometry.ts';
 import { labelLayout, type LabelSize, ladderOf } from './devicemode.ts';
 import { DEVICE_PAGE_BACK_Y, DEVICES_KEY_TAG, FOUR_SLOT_TITLE_XY } from './chrome.ts';
 import { fourSlotWorkingScreens } from './activityscreen.ts';
+import { pageBackgroundColour } from './backgrounds.ts';
+import { rgb565 } from '../../screens/png.ts';
 
 export function fourSlotScreenItems(c: Container, mode: number): DeviceScreenItem[] {
   return fourSlotCorners(c, mode, ACTION_LIST_INDEX_OPCODE).map((one) => ({ label: one.label, list: one.operand }));
@@ -91,6 +93,30 @@ export function fourSlotWayBack(c: Container, mode: number): { label: string | u
   if (key?.opcode !== ENTER_MODE) return undefined;
 
   return { label: fourSlotBottomWords(c, mode)[0], mode: key.operand };
+
+}
+
+/**
+ * **The colour each page of a mode is drawn in**, written `#rrggbb`: the flat background of our look the page draws
+ * first, a state's or a subscreen's own; undefined on a page that draws none, as Logitech's designed backgrounds are not
+ * flat. Beside the build that draws a subscreen in a colour of its own, so a caller can hold a built configuration's
+ * colours, or what a person saw on the remote, to what the file states.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function fourSlotScreenColours(c: Container, mode: number): (string | undefined)[] {
+
+  const record = (modeRecords(c) ?? [])[mode];
+  if (record === undefined) throw new ComposeError(`mode ${mode} does not exist`);
+
+  return record.pages.map((page) => {
+
+    const colour = pageBackgroundColour(c, page.program);
+
+    return colour === undefined ? undefined : `#${rgb565(colour).map((one) => one.toString(16).padStart(2, '0')).join('')}`;
+
+  });
 
 }
 

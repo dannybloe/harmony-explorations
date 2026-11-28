@@ -117,6 +117,8 @@ export interface ComposeRow {
 export interface ComposeSubscreenRow {
   readonly label: string;
   readonly subscreen: readonly ComposeScreenRow[];
+  /** The subscreen's own colour as its document states it, `#rrggbb`; left out, the family chooses one. */
+  readonly colour?: string;
 }
 
 /** One row of a screen: a command's list, or a subscreen of rows. */
@@ -148,6 +150,8 @@ export interface ScreenOfRows {
   readonly rows: readonly ScreenRowOf[];
   readonly from?: number;
   readonly name?: string;
+  /** A subscreen's own colour as its document states it, `ComposeSubscreenRow.colour`. */
+  readonly colour?: string;
 }
 
 /**
@@ -164,14 +168,15 @@ export function screensOfRows(rows: readonly ComposeScreenRow[]): ScreenOfRows[]
 
   const screens: ScreenOfRows[] = [];
 
-  const add = (own: readonly ComposeScreenRow[], opened: { from: number; name: string } | undefined): number => {
+  const add = (own: readonly ComposeScreenRow[], opened: { from: number; name: string; colour?: string } | undefined): number => {
 
     const at = screens.length;
     const laid: ScreenRowOf[] = [];
 
     screens.push({ rows: laid, ...opened });
     for (const row of own) {
-      laid.push(isSubscreenRow(row) ? { label: row.label, opens: add(row.subscreen, { from: at, name: row.label }) } : row);
+      const colour = isSubscreenRow(row) && row.colour !== undefined ? { colour: row.colour } : {};
+      laid.push(isSubscreenRow(row) ? { label: row.label, opens: add(row.subscreen, { from: at, name: row.label, ...colour }) } : row);
     }
 
     return at;

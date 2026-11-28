@@ -380,6 +380,8 @@ Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.Entr
 interface NewSubscreen {
   readonly name: string;
   readonly screen?: readonly ScreenItem[];
+  /** Its own background colour, `#rrggbb`, `RecipeSubscreen.colour`; left out, the family derives one. */
+  readonly colour?: string;
 }
 ```
 
@@ -713,13 +715,15 @@ function setSubscreen(
   document: Recipe,
   owner: Owner,
   subscreen: string,
-  changes: { readonly name?: string; readonly screen?: readonly ScreenItem[] },
+  changes: { readonly name?: string; readonly screen?: readonly ScreenItem[]; readonly colour?: string | null },
 ): Change
 ```
 
-**Rename a subscreen or say its entries**, the entries whole and in order as [`setScreen`](#recipesetscreen) takes a screen's. A new name
-follows it to the entry that opens it, which draws it. Refused: a subscreen the owner does not have, and a name with
-nothing in it or one another of its subscreens has.
+**Rename a subscreen, say its entries or its colour**, the entries whole and in order as [`setScreen`](#recipesetscreen) takes a screen's.
+A new name follows it to the entry that opens it, which draws it. A colour is written `#rrggbb`, and `null` takes the
+subscreen's own colour away, so its family derives one again. Refused: a subscreen the owner does not have, a name with
+nothing in it or one another of its subscreens has, and a colour that is no `#rrggbb`. Whether the model's build draws
+the colour, and whether white text reads on it, is what [`check`](#recipecheck) lists.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.ScreenItem`](#recipescreenitem), [`recipe.Change`](#recipechange).
 

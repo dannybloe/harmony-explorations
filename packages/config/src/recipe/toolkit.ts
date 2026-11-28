@@ -3825,6 +3825,8 @@ function subscreenNamed(target: RecipeDevice | RecipeActivity, owner: Owner, nam
 export interface NewSubscreen {
   readonly name: string;
   readonly screen?: readonly ScreenItem[];
+  /** Its own background colour, `#rrggbb`, `RecipeSubscreen.colour`; left out, the family derives one. */
+  readonly colour?: string;
 }
 
 /**
@@ -3875,7 +3877,7 @@ export function addSubscreen(document: Recipe, owner: Owner, subscreen: NewSubsc
   const opener: RecipeScreenItem = { subscreen: name };
   const subscreens = [
     ...existing.map((one) => (one.name === from ? { ...one, screen: [...one.screen, opener] } : one)),
-    { name, screen },
+    { name, screen, ...(subscreen.colour === undefined ? {} : { colour: subscreen.colour }) },
   ];
   const next = withEntries(document, target, {
     screen: from === undefined ? [...(target.screen ?? []) as readonly RecipeScreenItem[], opener] : target.screen as readonly RecipeScreenItem[] | undefined,
@@ -3885,9 +3887,11 @@ export function addSubscreen(document: Recipe, owner: Owner, subscreen: NewSubsc
 }
 
 /**
- * **Rename a subscreen or say its entries**, the entries whole and in order as `setScreen` takes a screen's. A new name
- * follows it to the entry that opens it, which draws it. Refused: a subscreen the owner does not have, and a name with
- * nothing in it or one another of its subscreens has.
+ * **Rename a subscreen, say its entries or its colour**, the entries whole and in order as `setScreen` takes a screen's.
+ * A new name follows it to the entry that opens it, which draws it. A colour is written `#rrggbb`, and `null` takes the
+ * subscreen's own colour away, so its family derives one again. Refused: a subscreen the owner does not have, a name with
+ * nothing in it or one another of its subscreens has, and a colour that is no `#rrggbb`. Whether the model's build draws
+ * the colour, and whether white text reads on it, is what `check` lists.
  *
  * @privateRemarks
  * R36.
@@ -3896,7 +3900,7 @@ export function setSubscreen(
   document: Recipe,
   owner: Owner,
   subscreen: string,
-  changes: { readonly name?: string; readonly screen?: readonly ScreenItem[] },
+  changes: { readonly name?: string; readonly screen?: readonly ScreenItem[]; readonly colour?: string | null },
 ): Change {
   changeable(document);
   ownerGiven(owner);
@@ -3909,8 +3913,15 @@ export function setSubscreen(
     throw new ChangeRefused('invalid', place, `${target.name} already has a subscreen named ${name}`);
   }
   const screen = changes.screen === undefined ? found.screen : screenEntriesGiven(document, owner, target, changes.screen, place, found.name);
+  // Its own colour as given, kept where none is given and taken away by `null`.
+  const colour = changes.colour === undefined ? found.colour : changes.colour ?? undefined;
   // The subscreen's entries in place, then the name followed to every entry opening it, its own among them.
-  const replaced = { ...target, subscreens: (target.subscreens ?? []).map((one) => (one.name === found.name ? { name: found.name, screen } : one)) };
+  const replaced = {
+    ...target,
+    subscreens: (target.subscreens ?? []).map((one) => (one.name === found.name
+      ? { name: found.name, screen, ...(colour === undefined ? {} : { colour }) }
+      : one)),
+  };
   const renamed = overEntries<RecipeScreenItem>(
     replaced as { screen?: readonly RecipeScreenItem[]; subscreens?: readonly RecipeSubscreen<RecipeScreenItem>[] },
     (item) => (isSubscreenEntry(item) && item.subscreen === found.name ? { subscreen: name } : item),

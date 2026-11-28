@@ -707,6 +707,14 @@ the key under the screen, labelled `<` and that screen's name, "< Denon", and on
 screen, labelled with the name. The toolkit adds, renames, reorders and removes subscreens and moves
 an entry from one to another, and refuses a subscreen with no way back.
 
+On the Harmony 600, 650, 665 and 700 each subscreen is drawn in a colour of its own, so a person sees at once that
+they left the device's or the activity's screen. With nothing stated it is a shade of the screen it opens from, a
+step in brightness alone: the Denon's red gives a darker red for Inputs and darker still for a subscreen inside
+Inputs. A subscreen may state its own colour, `colour: '#2e7d32'` given to `addSubscreen` or `setSubscreen`, and
+`setSubscreen(document, owner, name, { colour: null })` gives the choice back to the family. The check lists a colour
+too light for the white text on it, and on the Harmony One, whose screens all draw one black fill, a colour stated as
+not built.
+
 <!-- example:packages/remote/examples/subscreens.ts -->
 ```ts
 // A receiver's many commands organised by kind on a Harmony 650: a first

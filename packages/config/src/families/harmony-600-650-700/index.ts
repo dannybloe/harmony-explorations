@@ -31,7 +31,7 @@ import { FOUR_SLOT_SENDING, FOUR_SLOT_SENDS, FOUR_SLOT_TIMING } from './sends.ts
 import { FOUR_SLOT_START, fourSlotActivityRewiring } from './start.ts';
 import { checkWiring } from './wiring.ts';
 import {
-  fourSlotDrawing, fourSlotFromRecipe, fourSlotLetterJudgement, fourSlotNameRefusal, fourSlotScreenLabelJudgement,
+  fourSlotDrawing, fourSlotFromRecipe, fourSlotLetterJudgement, fourSlotNameRefusal, fourSlotScreenLabelJudgement, subscreenColourRefusals,
 } from './fromrecipe.ts';
 import { FOUR_SLOT_SETTINGS, fourSlotChoicesRefusal } from './settings.ts';
 import { FOUR_SLOT_RECIPE_KEYS } from './recipekeys.ts';
@@ -92,6 +92,8 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
   // Logitech's favourites page is, `fourSlotScreenCells`, and left straight from the key under the screen, which draws
   // `<` and the name of the screen above, `fourSlotWayBacks`.
   buildsSubscreens: true,
+  // Each subscreen in a colour of its own, a shade of the screen above or its document's, R36.
+  buildsSubscreenColours: true,
   // An activity's screen entry under a label of the person's own: the shared activity composer draws each row from
   // the label it is given.
   buildsActivityScreenLabels: true,
@@ -148,6 +150,8 @@ export const FOUR_SLOT: Family<FourSlotChoices> = {
     ...alwaysSentInputRefusals(recipe, catalogue),
     // An activity key past the family's three, as the shared composer refuses it.
     ...activityKeyRefusals(recipe, FOUR_SLOT_ACTIVITY_KEY_EDITOR),
+    // A subscreen's own colour white text does not read on, as `fourSlotFromRecipe` refuses it.
+    ...subscreenColourRefusals(recipe),
   ],
   // The document's choices judged by the reader the build reads them by, over the defaults of a build from a document,
   // so the check lists what the build refuses.

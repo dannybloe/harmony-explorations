@@ -525,7 +525,11 @@ function catalogueScreenOf(
     if (subscreen === undefined || opened.has(entry.subscreen)) {
       throw new AssemblyError(`device ${device.name}'s screen opens the subscreen ${entry.subscreen}, which no subscreen of the device is once`);
     }
-    return { subscreen: entry.subscreen, screen: catalogueScreenOf(device, subscreen.screen, new Set([...opened, entry.subscreen])) };
+    return {
+      subscreen: entry.subscreen,
+      screen: catalogueScreenOf(device, subscreen.screen, new Set([...opened, entry.subscreen])),
+      ...(subscreen.colour === undefined ? {} : { colour: subscreen.colour }),
+    };
   });
 }
 
@@ -1647,7 +1651,11 @@ function composeSetupActivity(
         throw new AssemblyError(`activity ${activity.name}'s screen opens the subscreen ${item.subscreen}, which no subscreen of the activity is once`);
       }
       const within = new Set([...opened, item.subscreen]);
-      return { label: item.subscreen, subscreen: subscreen.screen.map((one) => rowOf(one, within)) };
+      return {
+        label: item.subscreen,
+        subscreen: subscreen.screen.map((one) => rowOf(one, within)),
+        ...(subscreen.colour === undefined ? {} : { colour: subscreen.colour }),
+      };
     }
     if ('device' in item) {
       const group = groupOfDevice(c, labelOf(item.device), item.device, composedDevices);

@@ -231,6 +231,17 @@ export function buildsSubscreens(family: AnyFamily): boolean {
 }
 
 /**
+ * Whether a family's build from a recipe draws a subscreen in a colour of its own, `RecipeSubscreen.colour`: a compiled
+ * family where it states so, `Family.buildsSubscreenColours`, and no other.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function buildsSubscreenColours(family: AnyFamily): boolean {
+  return family.kind === 'compiled' && family.buildsSubscreenColours === true;
+}
+
+/**
  * Whether a family's build from a recipe draws an activity's screen entry under a label of the person's own, version 2's
  * `RecipeScreenCommand.label`: the Harmony Touch's documents hold it, and a compiled family draws it where it states so,
  * `Family.buildsActivityScreenLabels`, the Harmony One's and the Harmony 600, 650 and 700's. The one place the question is
