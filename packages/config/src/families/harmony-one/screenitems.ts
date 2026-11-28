@@ -176,9 +176,9 @@ export function oneOpenedScreens(c: Container, mode: number): { label: string; m
 
 /**
  * **Where the left key below the screen goes on each page of a mode**, with the word drawn over it, where it clicks and
- * enters a mode: a subscreen's way back, drawn with the name of the screen above, as the favourites page's "Commands"
- * goes back on the One, and the Favorites key of a working screen with favourites. Undefined for a page whose left key
- * enters no mode, as a device's own pages', which go back to the activities through a value map.
+ * enters a mode: a subscreen's way back, drawn with `<` and the name of the screen above, as the favourites page's
+ * "Commands" goes back on the One, and the Favorites key of a working screen with favourites. Undefined for a page
+ * whose left key enters no mode, as a device's own pages', which go back to the activities through a value map.
  *
  * @privateRemarks
  * R36.

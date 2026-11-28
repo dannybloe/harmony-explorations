@@ -65,10 +65,10 @@
  * only towards hardware: the result is pieces.
  *
  * **A subscreen of a working screen is a working screen's shape**, R36: a mode of its own, titled with its own name,
- * with no start up screen, its left key below the screen drawn with the name of the screen above and clicking and
- * entering it where an activity with favourites draws "Favorites" and enters the favourites page, lighting that key's
- * light as such an activity does, and its pads, a pad opening a further subscreen clicking and entering its mode. Its
- * own key map is the working screen's, so every hard key falls through to the activity's map. Found by
+ * with no start up screen, its left key below the screen drawn with `<` and the name of the screen above and clicking
+ * and entering it where an activity with favourites draws "Favorites" and enters the favourites page, lighting that
+ * key's light as such an activity does, and its pads, a pad opening a further subscreen clicking and entering its mode.
+ * Its own key map is the working screen's, so every hard key falls through to the activity's map. Found by
  * `oneActivityScreenModes` through the pads that open them; Logitech's compiles hold none.
  */
 import { u24 } from '../../support/bytes.ts';
@@ -223,10 +223,10 @@ export interface ActivityWorking {
   /** Whether every pad drawing a label selects the pad font, our look, or the first alone, Logitech's. */
   selectEach: boolean;
   /**
-   * Where the screen is a subscreen of the working screen, the word its left key below the screen draws: the name of the
-   * screen it goes back to, which the key clicks and enters, where an activity with favourites draws "Favorites" and
-   * enters the favourites page, as Logitech's favourites page on the One goes back from that key. A subscreen has no
-   * favourites and no start up screen.
+   * Where the screen is a subscreen of the working screen, the word its left key below the screen draws: `<` and the
+   * name of the screen it goes back to, `ONE_WAY_BACK_MARK`, which the key clicks and enters, where an activity with
+   * favourites draws "Favorites" and enters the favourites page, as Logitech's favourites page on the One goes back
+   * from that key. A subscreen has no favourites and no start up screen.
    *
    * @privateRemarks
    * R36.
@@ -486,7 +486,8 @@ function readWorking(c: Container, mode: number, read: ValueReader, at: Set<numb
     const words = program.slice(0, first < 0 ? program.length : first).filter(isText).length;
     if (words !== 1 && words !== 2) throw new ScreenRecordError(`${what} page ${p + 1} draws ${words} words over its keys`);
     if (favourites !== undefined && favourites !== (words === 2) && !subscreen) throw new ScreenRecordError(`${what} has favourites on some pages only`);
-    // On a subscreen the first word is its way back's, the name of the screen above, and it is the description's.
+    // On a subscreen the first word is its way back's, `<` and the name of the screen above, and it is the
+    // description's.
     if (subscreen) {
       if (words !== 2) throw new ScreenRecordError(`${what} page ${p + 1} draws no way back`);
       const word = spelled(program.slice(0, first).filter(isText)[0] as ScreenInstruction);

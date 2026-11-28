@@ -34,9 +34,9 @@
  *
  * **A row may open a subscreen**, R36: each subscreen is a mode after the working screen in the order `screensOfRows`
  * gives, of the working screen's shape and keys, titled with its own name, its left key below the screen clicking and
- * entering the screen above and drawn with that screen's name, and its own handlers lighting that key as well, as
- * Logitech's favourites page on the One is compiled, `reference/architectures/harmony-one/compiler.md`, "A touch button
- * that opens another screen". A pad opening one clicks and enters its mode, with nothing in between.
+ * entering the screen above and drawn with `<` and that screen's name, "<Denon", and its own handlers lighting that key
+ * as well, as Logitech's favourites page on the One is compiled, `reference/architectures/harmony-one/compiler.md`, "A
+ * touch button that opens another screen". A pad opening one clicks and enters its mode, with nothing in between.
  */
 import { u24 } from '../../support/bytes.ts';
 import { Writer } from '../../container/emit.ts';
@@ -82,7 +82,7 @@ import { oneValueMapRoles, withOneScreenTable } from './caseprograms.ts';
 import { ScreenRecordError } from '../../compose/screenrecords.ts';
 import {
   BACK_WORD_WIDTH, fontOfFace, fontsOfFace, padFontOf, ONE_PAD_HEIGHT, ONE_PAD_WIDTH, type OneLabelLine, oneLabelLength,
-  oneLabelLines, oneDevicePageModes,
+  oneLabelLines, oneDevicePageModes, ONE_WAY_BACK_MARK,
 } from './labels.ts';
 import {
   DEVICE_PAGE_SLOTS,
@@ -677,8 +677,8 @@ export function buildOneActivityScreens(
     }
   }
   // Each subscreen: its title, its own name cut short where wider than the title's place, as the working screen's is;
-  // its way back's word, the name of the screen above as that screen draws it, cut short where wider than the left key
-  // holds, `BACK_WORD_WIDTH`; its pages, labels and counter.
+  // its way back's word, `<` and the name of the screen above as that screen draws it, cut short after the mark where
+  // wider than the left key holds, `BACK_WORD_WIDTH`; its pages, labels and counter.
   const drawnTitles: string[] = [drawnName];
   const subs = subscreens.map((screen, k) => {
     const name = screen.name as string;
@@ -687,8 +687,11 @@ export function buildOneActivityScreens(
     drawnTitles.push(titleText);
     const above = drawnTitles[screen.from as number] as string;
     const backFits = (text: string): boolean => width(fonts.devices, spelled(fonts.devices, text)) <= BACK_WORD_WIDTH;
-    const backText = backFits(above) ? above : longestCut(above, backFits);
-    if (backText === undefined) throw new ComposeError(`no start of '${above}' fits a way back of ${BACK_WORD_WIDTH} pixels`);
+    const backWhole = `${ONE_WAY_BACK_MARK}${above}`;
+    const backText = backFits(backWhole) ? backWhole : longestCut(backWhole, backFits);
+    if (backText === undefined) {
+      throw new ComposeError(`no start of '${backWhole}' fits a way back of ${BACK_WORD_WIDTH} pixels`);
+    }
     const back = spelled(fonts.devices, backText);
     const pages = pagedRows(screen.rows);
     return {

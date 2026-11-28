@@ -704,8 +704,9 @@ way back. A document states it the same way on every model, and the model's fami
 the Harmony One, 600, 650, 665 and 700 do, the check lists it as not built on the Harmony Touch, and the Harmony 300
 and 350 have no screen to hold one. The way back names the screen above: on the Harmony 600, 650, 665 and 700 it is
 the key under the screen, labelled `<` and that screen's name, "< Denon", and on the Harmony One the left key below the
-screen, labelled with the name. The toolkit adds, renames, reorders and removes subscreens and moves
-an entry from one to another, and refuses a subscreen with no way back.
+screen, labelled `<` and the name with no space between them, "<Denon", for the room on that key's line. The toolkit
+adds, renames, reorders and removes subscreens and moves an entry from one to another, and refuses a subscreen with no
+way back.
 
 On the Harmony 600, 650, 665 and 700 each subscreen is drawn in a colour of its own, so a person sees at once that
 they left the device's or the activity's screen. With nothing stated it is a shade of the screen it opens from, a

@@ -78,6 +78,17 @@ export const ONE_PAD_WIDTH = 81;
  */
 export const BACK_WORD_WIDTH = 72;
 
+/**
+ * **What a subscreen's way back opens with on the left key below the screen**, before the name of the screen it goes
+ * back to: "<Denon" on a subscreen of the Denon's screen, "<Inputs" on one opened from Inputs. No space after it, for
+ * the room on that key's line, where the Harmony 600, 650, 665 and 700 draw "< Denon" on the wider key under their
+ * screen. A name too wide is cut short after the mark, which is kept.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export const ONE_WAY_BACK_MARK = '<';
+
 /** And this high. */
 export const ONE_PAD_HEIGHT = 50;
 

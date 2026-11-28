@@ -1,0 +1,18 @@
+{
+  "name": "Harmony One, a subscreen's way back marked with <",
+  "description": "On the spare Harmony One holding the test setup of the subscreens and icon run, built again: the Denon's own screen is Mute, Inputs and Sound; Inputs holds six inputs and Tuner, a subscreen inside it holding the tuner input; Sound holds three sound modes; TV kijken has Extra with the Denon's movie mode. The labels in the steps are the ones the built file draws; the left key below the screen reads '<Denon' on Inputs and Sound, '<Inputs' on Tuner and '<TV kijken' on Extra, the mark and the name with no space between them. Predicted: Inputs shows 1/2 with six inputs and 2/2 with Tuner, '<Denon' on the left key on both pages; the left key on Inputs 2/2 shows the Denon's screen on its first page, titled Denon; Tuner shows '<Inputs', and the left key shows Inputs on its first page, then the Denon's screen; Sound shows '<Denon'; Extra shows '<TV kijken', and the left key shows TV kijken's first page. A name is cut short only where too wide, and none of these is. Every step but the start and the last Off sends nothing; the first Off sends nothing where the remote has nothing on. Heard, in order: TV kijken's start, Off's codes. The monitor judges nothing; the screens are checked by eye and the run file read for the codes.",
+  "steps": [
+    { "instruction": "Off the cable, point at the Flirc" },
+    { "instruction": "Off" },
+    { "instruction": "Devices → Denon" },
+    { "instruction": "Inputs" },
+    { "instruction": "Page right → <Denon" },
+    { "instruction": "Inputs → Page right → Tuner" },
+    { "instruction": "<Inputs → <Denon" },
+    { "instruction": "Sound → <Denon" },
+    { "instruction": "Activities → TV kijken, wait until the remote is done" },
+    { "instruction": "Extra" },
+    { "instruction": "<TV kijken" },
+    { "instruction": "Off" }
+  ]
+}

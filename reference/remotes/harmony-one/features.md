@@ -60,6 +60,8 @@ built as the favourites page is compiled, runs on a One: opening it, paging thro
 key below the screen send nothing, a command on it sends its code once, a subscreen opened from inside another
 included, and the subscreen shows its own name as its title and the left key the name of the screen above,
 [the compiler page](../../architectures/harmony-one/compiler.md#a-touch-button-that-opens-another-screen-the-favourites-page)[^t-one-subscreen-icon-runs].
+A build of ours draws `<` before that name since, "<Denon", which no One has shown yet,
+[the compiler page](../../architectures/harmony-one/compiler.md#a-touch-button-that-opens-another-screen-the-favourites-page)[^unchecked].
 
 ## Activities
 

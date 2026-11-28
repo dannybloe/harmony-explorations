@@ -66,9 +66,9 @@ import { contentKey } from '../../screens/screencategories.ts';
  * **A row may open a subscreen**, R36: each subscreen is a mode of its own after the device's, in the order
  * `screensOfRows` gives them, built by the same template with the device's key map, titled with its own name, the pad
  * opening it clicking and entering its mode and its left key below the screen clicking and entering the screen above,
- * drawn with that screen's name, as Logitech's favourites page on the One opens from a touch and goes back from that
- * key, `reference/architectures/harmony-one/compiler.md`, "A touch button that opens another screen". Entered plainly
- * both ways, it keeps nothing on the remote, and every entry opens on the first page,
+ * drawn with `<` and that screen's name, as Logitech's favourites page on the One opens from a touch and goes back from
+ * that key, `reference/architectures/harmony-one/compiler.md`, "A touch button that opens another screen". Entered
+ * plainly both ways, it keeps nothing on the remote, and every entry opens on the first page,
  * `reference/config-format/modes-and-keys.md`, "Entering a mode". The device's row goes on the device lists before
  * its subscreens are built, so each is built with the device's pages it hangs under.
  */
@@ -143,7 +143,7 @@ export function composeOneDeviceScreen(
   const pagesAdded = menus.filter((menu, k) => (modeRecords(current)?.[menu]?.pages.length ?? 0) > (pagesBefore[k] as number));
 
   // 3. Each subscreen, a mode after the device's in the order of `screensOfRows`, with the device's key map, its way
-  // back drawn with the name of the screen it returns to: the device's for one its own screen opens, and the
+  // back drawn with `<` and the name of the screen it returns to: the device's for one its own screen opens, and the
   // subscreen's above for one opened from another.
   const names = screens.map((screen, s) => (s === 0 ? label : screen.name as string));
   screens.forEach((screen, s) => {

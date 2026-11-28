@@ -541,6 +541,12 @@ screen names the screen above and clicks and enters it. Entering, paging, going 
 sent nothing, and each command on one sent its code once[^t-one-subscreen-icon-runs]. Exit and the other hard keys
 were not pressed on one there[^unchecked].
 
+**The left key's word is `<` and the name of the screen above with no space between them**, "<Denon", "<Inputs" and
+"<TV kijken", for the room on that key's line, where the Harmony 600, 650, 665 and 700 draw "< Denon" under their
+wider key; a name too wide for the key's 72 pixels is cut short with `..` after the mark[^t-one-subscreens]. No
+compile of Logitech's draws the mark, and the build that ran drew the name alone[^t-one-subscreen-icon-runs], so no
+One has shown the mark yet[^unchecked].
+
 ### The power off help
 
 `helpscreens.ts`, through the same engine[^s415]. Help pressed while nothing is on; every screen's chrome is the
@@ -955,6 +961,7 @@ described there.
 [^s393]: Measured in configurations. [Section 393](../../../docs/findings.md#s393)
 [^s435]: Measured in configurations. [Section 435](../../../docs/findings.md#s435)
 [^unchecked]: Not checked.
+[^t-one-subscreens]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onesubscreens.test.ts)
 [^t-one-subscreen-icon-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-one/one-subscreens-icon-runs.test.ts)
 [^r-one-activity-steps]: Measured in configurations. Every activity of 53 distinct Harmony One configurations, Logitech's compiles and ours, read through the takeover's reader of a start and a leave list; their leave lists, 176 of the 262 a list opening with the cancel of every timer and closing with a call, and the other 86 the null handler our builds give; and the one compile holding steps, a Harmony One compile whose activity pauses three seconds and sends a command at its start and sends one at its end, its enter, input, leave and resume lists read instruction by instruction, and the two records its steps send held against the box's key records for 7 and 3, each the key record's first block word for word but its first two words, a gap of 50000 microseconds, which are sixteen words of 500000 there.
 [^t-one-activity-steps]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/oneactivitysteps.test.ts)

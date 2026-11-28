@@ -14,12 +14,12 @@
  *
  * * the Denon's screen draws Mute and opens Inputs and Sound, each a mode after the Denon's own, in the order a person
  *   meets them, Tuner between the two since Inputs opens it;
- * * each subscreen's left key below the screen goes back to the screen that opened it and is drawn with that screen's
- *   name, "Denon" from Inputs and Sound and "Inputs" from Tuner, on every page, and its pads draw its commands in
- *   order, paged on;
+ * * each subscreen's left key below the screen goes back to the screen that opened it and is drawn with `<` and that
+ *   screen's name with no space between them, "<Denon" from Inputs and Sound and "<Inputs" from Tuner, on every page,
+ *   and its pads draw its commands in order, paged on;
  * * each subscreen is titled with its own name on every page, where the Denon's pages keep "Denon"; a name too wide for
  *   the title is cut short with `..` and reported among the names the build cut, as a device's own title is, and a
- *   name too wide for the left key is cut short there;
+ *   way back too wide for the left key is cut short there, the mark kept;
  * * every device subscreen keeps the Denon's keys, its own key map binding each key event as the Denon's does but the
  *   page arrows, which a screen of one page swallows, and the activity's Extra the working screen's, as the favourites
  *   page keeps its working screen's;
@@ -144,12 +144,12 @@ test('a Harmony One\'s subscreens are modes of their own, opened from a touch an
   // Each subscreen: its way back on the left key, to the screen that opened it and under its name, on every page, and its
   // commands on its pads, paged on.
   assert.equal(records[inputs]?.pages.length, 2, 'Inputs, six inputs and an entry opening Tuner, is two pages');
-  assert.deepEqual(oneWaysBack(c, inputs), [{ label: 'Denon', mode: denon }, { label: 'Denon', mode: denon }]);
+  assert.deepEqual(oneWaysBack(c, inputs), [{ label: '<Denon', mode: denon }, { label: '<Denon', mode: denon }]);
   sends(c, inputs, ['InputCbl/Sat', 'InputGame1', 'InputMediaPlayer', 'InputBluetooth', 'InputBlu-ray', 'InputAux1']);
   assert.deepEqual(oneOpenedScreens(c, inputs), [{ label: 'Tuner', mode: tuner }]);
-  assert.deepEqual(oneWaysBack(c, tuner), [{ label: 'Inputs', mode: inputs }]);
+  assert.deepEqual(oneWaysBack(c, tuner), [{ label: '<Inputs', mode: inputs }]);
   sends(c, tuner, ['InputTuner']);
-  assert.deepEqual(oneWaysBack(c, sound), [{ label: 'Denon', mode: denon }]);
+  assert.deepEqual(oneWaysBack(c, sound), [{ label: '<Denon', mode: denon }]);
   sends(c, sound, ['ModeMovie', 'ModeMusic', 'ModeStereo']);
 
   // Each screen titled with its own name: the Denon's pages with the device's, each subscreen's with the subscreen's.
@@ -173,7 +173,7 @@ test('a Harmony One\'s subscreens are modes of their own, opened from a touch an
   const working = activityScreens(c)?.screens.get(1) as number;
   const extra = oneOpenedScreens(c, working).find((one) => one.label === 'Extra')?.mode as number;
   assert.equal(extra, working + 1);
-  assert.deepEqual(oneWaysBack(c, extra), [{ label: name, mode: working }]);
+  assert.deepEqual(oneWaysBack(c, extra), [{ label: `<${name}`, mode: working }]);
   sends(c, extra, ['ModeMovie']);
   assert.deepEqual(onePageTitles(c, working), [name]);
   assert.deepEqual(onePageTitles(c, extra), ['Extra']);
@@ -229,10 +229,11 @@ test('a Harmony One subscreen\'s name too wide for its title is cut short with t
     { owner: 'device', ...(denonJson.id === undefined ? {} : { id: denonJson.id }), name: 'Denon', place: 'subscreen-title', drawn: [title], subscreen: long },
   ]);
 
-  // Tuner's way back names the subscreen it goes back to, cut short to the key below the screen.
+  // Tuner's way back names the subscreen it goes back to after the mark, cut short to the key below the screen.
   const back = oneWaysBack(c, tuner)[0]!;
   assert.equal(back.mode, inputs);
-  assert.ok(back.label.endsWith('..') && long.startsWith(back.label.slice(0, -2)) && back.label.length < title.length, `Tuner's way back ${back.label}`);
+  assert.ok(back.label.startsWith('<') && back.label.endsWith('..'), `Tuner's way back ${back.label}`);
+  assert.ok(long.startsWith(back.label.slice(1, -2)) && back.label.length - 1 < title.length, `Tuner's way back ${back.label}`);
 
 });
 

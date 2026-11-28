@@ -58,9 +58,9 @@
  * from the configuration's own device modes by role, so nothing of the frame is copied off the donor's page, and
  * the builder on the path, `builders.ts`, rebuilds every device mode the configuration holds, the donor's too.
  *
- * **A subscreen of a device's page is the same template**, R36: a mode of its own with the device's own key map,
- * titled with the subscreen's name, a pad opening it clicking and entering its mode, and its left key below the
- * screen clicking and entering the screen above and drawn with that screen's name where a device's own page draws
+ * **A subscreen of a device's page is the same template**, R36: a mode of its own with the device's own key map, titled
+ * with the subscreen's name, a pad opening it clicking and entering its mode, and its left key below the screen
+ * clicking and entering the screen above and drawn with `<` and that screen's name where a device's own page draws
  * "Activities" or "Current Activity", as Logitech's favourites page on the One goes back from that key,
  * `reference/architectures/harmony-one/compiler.md`, "A touch button that opens another screen". No device page of
  * Logitech's has either, so their compiles read and build as before; `oneDeviceModes` reaches a subscreen through
@@ -91,7 +91,7 @@ import { CUT_MARK, longestCut, noteCutName } from '../../shared/cutnames.ts';
 import { TOUCH_AREA_LENGTH, touchPages } from '../../container/tables.ts';
 import { characterMap, decode } from '../../screens/text.ts';
 import { type HitPart, hitPageAreasOf, hitPageRunOf, oneHitPagesPlace, withOneHitPages } from './hitpages.ts';
-import { BACK_WORD_WIDTH, ONE_PAD_HEIGHT, ONE_PAD_WIDTH, padLineY } from './labels.ts';
+import { BACK_WORD_WIDTH, ONE_PAD_HEIGHT, ONE_PAD_WIDTH, ONE_WAY_BACK_MARK, padLineY } from './labels.ts';
 import { DEVICE_PAGE_SLOTS, MODE_TITLE_WIDTH, pagingStyle, withHitPage } from './menus.ts';
 import { describeOneActivityMenu, pageKeysOn } from './activitymenu.ts';
 import { STATE_WRITE_BASE } from '../../container/actions.ts';
@@ -179,9 +179,9 @@ export interface DevicePageDevice {
    */
   opens?: boolean[][];
   /**
-   * Where the mode is a subscreen, the word its left key below the screen draws: the name of the screen it goes back
-   * to, which the key clicks and enters, as Logitech's favourites page on the One goes back from that key. Absent on a
-   * device's own pages, whose left key goes back to the activities.
+   * Where the mode is a subscreen, the word its left key below the screen draws: `<` and the name of the screen it goes
+   * back to, `backWord`, which the key clicks and enters, as Logitech's favourites page on the One goes back from that
+   * key. Absent on a device's own pages, whose left key goes back to the activities.
    *
    * @privateRemarks
    * R36.
@@ -726,7 +726,8 @@ export function withOneDevicePage(
   if (map === undefined || heldTitle === undefined) throw new ComposeError('no device page shows which font a title is drawn in');
   const title = devicePageTitle(start, map, label, fonts[titleRole(label)] ?? fontThatSpells(start, map, label, heldTitle), heldTitle);
   fonts[titleRole(title.text)] ??= title.font;
-  // A subscreen's way back draws the name of the screen above on the left key, cut short where wider than the key holds.
+  // A subscreen's way back draws `<` and the name of the screen above on the left key, cut short where wider than the
+  // key holds.
   const back = subscreen === undefined ? undefined : backWord(start, map, subscreen.back.name, fonts.left);
   const opens = pages.map((page, p) => page.map((_, k) => 'opens' in (pads[DEVICE_PAGE_PADS * p + k] as ComposedPad)));
   const device: DevicePageDevice = {
@@ -926,9 +927,10 @@ export function withOneDevicePage(
 }
 
 /**
- * **The name of the screen a subscreen goes back to, as its left key draws it**: the name whole in the left key's
- * font where it is no wider than `BACK_WORD_WIDTH`, and otherwise the longest start of it with `..` after it that is,
- * `longestCut`, as an entry's label is cut. Refused where the font does not spell it or not even a first letter fits.
+ * **The way back of a subscreen, as its left key draws it**: `ONE_WAY_BACK_MARK` and the name of the screen it goes
+ * back to, "<Denon", whole in the left key's font where it is no wider than `BACK_WORD_WIDTH`, and otherwise the
+ * longest start of it with `..` after it that is, `longestCut`, as an entry's label is cut, so the mark stays and the
+ * name is cut. Refused where the font does not spell it or not even the mark and a first letter fit.
  *
  * @privateRemarks
  * R36; decision 54.
@@ -944,8 +946,11 @@ function backWord(
   if (font === undefined || set === undefined) throw new ComposeError('no device page shows which font its left key draws in');
 
   const fits = (text: string): boolean => textWidth(c, set, codesFor(map, c, set, text, font)) <= BACK_WORD_WIDTH;
-  const drawn = fits(name) ? name : longestCut(name, fits);
-  if (drawn === undefined) throw new ComposeError(`no start of '${name}' fits a way back of ${BACK_WORD_WIDTH} pixels`);
+  const whole = `${ONE_WAY_BACK_MARK}${name}`;
+  const drawn = fits(whole) ? whole : longestCut(whole, fits);
+  if (drawn === undefined) {
+    throw new ComposeError(`no start of '${whole}' fits a way back of ${BACK_WORD_WIDTH} pixels`);
+  }
 
   return drawn;
 
