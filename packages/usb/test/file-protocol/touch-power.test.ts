@@ -7,7 +7,10 @@
  * * **The guard opens `/tde/powerstate` for reading on a transport opened on the Touch's product id**, and refuses it
  *   on one opened on the Harmony 300 and 350's product id, `0xc124`, and on one whose product it was not told, while
  *   the named door is shut. The allowance is a list keyed by product, `INERT_PATHS_OF_PRODUCT`, held here to its one
- *   entry as a literal, so a list emptied or widened fails.
+ *   product and its two names as a literal, each name with what it may be opened for, so a list emptied or widened
+ *   fails: the power source, for reading, and the test switch `/tde/enable`, for reading here and written only on a
+ *   route of its own behind a flag of its own, decision 57, whose write route `test/touch/touch-file-transfer.test.ts`
+ *   holds.
  * * **It stays refused for writing on every route, whatever the flags.** In this process, where no flag is set, the
  *   guard refuses every mode but `R`; the file write route's list and allow list and the request route's allow list
  *   name it nowhere; and in a process with every write flag, the request flag, the recovery flag and the path door
@@ -46,10 +49,11 @@ import {
   guardedProduct,
   onTheFileWriteRoute,
   onTheTouchRequestRoute,
+  onTheTouchSwitchRoute,
   readTouchPowerSource,
   type FileParam,
 } from '../../src/filepipe.ts';
-import { FILE_WRITE_PATHS, TOUCH_PRODUCT_ID } from '../../src/rails.ts';
+import { FILE_WRITE_PATHS, TOUCH_PRODUCT_ID, TOUCH_SWITCH_PATH } from '../../src/rails.ts';
 import { TransportError } from '../../src/transport.ts';
 
 /** The Harmony 300's product id, the one a Harmony 350 enumerates as too. */
@@ -64,12 +68,47 @@ const open = (path: string, mode: string, size?: number): Uint8Array => {
 };
 
 describe('the guard opens /tde/powerstate for reading on a Touch alone', () => {
-  it('holds one product with one name, and the family wide list does not hold it', () => {
-    assert.deepEqual([...INERT_PATHS_OF_PRODUCT], [[0xc12b, ['/tde/powerstate']]]);
+  it('holds one product with exactly two names, each opened for reading alone, and the family wide list holds neither', async () => {
+    // Each name the list may hold, with what it may be opened for. The power source is read and never written. The
+    // test switch is read through this list, and written only through a route of its own, the one value 1 or 0,
+    // behind the two request flags and the file transfer flag, decision 57 and `test/touch/touch-file-transfer.test.ts`.
+    const meant: [string, string][] = [
+      ['/tde/powerstate', 'read'],
+      ['/tde/enable', 'read; written 1 or 0 on its own route alone'],
+    ];
+    assert.deepEqual([...INERT_PATHS_OF_PRODUCT], [[0xc12b, meant.map(([name]) => name)]]);
+    assert.equal(INERT_PATHS_OF_PRODUCT.size, 1);
+    assert.equal(INERT_PATHS_OF_PRODUCT.get(0xc12b)!.length, 2);
     assert.equal(TOUCH_PRODUCT_ID, 0xc12b);
     assert.equal(TOUCH_POWER_PATH, '/tde/powerstate');
-    // Not on the family's list, so a Harmony 300 or 350 is not given it by that route either.
-    assert.ok(!INERT_PATHS.includes('/tde/powerstate'));
+    assert.equal(TOUCH_SWITCH_PATH, '/tde/enable');
+    for (const [name] of meant) {
+      // Not on the family's list, so a Harmony 300 or 350 is not given it by that route either.
+      assert.ok(!INERT_PATHS.includes(name), name);
+      // Opened for reading on the Touch's product id.
+      const reader = new FakeTouchRemote({ sysinfo: SYSINFO });
+      await guardFileProtocol(reader, TOUCH_PRODUCT_ID).write(open(name, 'R'));
+      assert.deepEqual(reader.opened, [`${name} R`], name);
+      // And by this list in no mode but R: with no flag set in this process, the read route refuses every other.
+      for (const [mode, size] of [['W', 1], ['W', 4], ['W', undefined], ['C', undefined], ['RW', undefined], ['RC', undefined]] as const) {
+        const remote = new FakeTouchRemote({ sysinfo: SYSINFO });
+        await assert.rejects(() => guardFileProtocol(remote, TOUCH_PRODUCT_ID).write(open(name, mode, size)), TransportError, `${name} ${mode}`);
+        assert.deepEqual(remote.sent, [], `${name} ${mode}`);
+      }
+    }
+    // The one write either name has is the switch's, on its own route, whose open counts two parameters, the size
+    // riding with the mode, as the session sends it; the power source has none on any route.
+    const forWriting = (name: string): Uint8Array => {
+
+      const report = open(name, 'W', 1);
+      report[3] = 2;
+
+      return report;
+
+    };
+
+    assert.equal(onTheTouchSwitchRoute(forWriting('/tde/enable'), 'idle'), 'open');
+    assert.equal(onTheTouchSwitchRoute(forWriting('/tde/powerstate'), 'idle'), undefined);
   });
 
   it('passes the open with mode R on a transport opened on the Touch\'s product id', async () => {

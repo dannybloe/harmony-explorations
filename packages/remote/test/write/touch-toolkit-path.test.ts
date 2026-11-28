@@ -103,8 +103,23 @@ const MARKED_KEYS = [
 ];
 const MARKED = 'Receiver was removed; of the activity\'s keys, VolumeDown, VolumeMute, VolumeUp, SwipeUp, SwipeDown and Tap held send nothing now, and Info sends Television\'s Info instead';
 
-/** What a sync of a Harmony Touch reports when it is written, the sync contract's `TOUCH_WRITTEN`. */
-const TOUCH_WRITTEN = ['identify', 'check', 'build', '! do-not-unplug', 'hand-over', 'write', '! safe-to-unplug', '= written'];
+/**
+ * What a sync of a Harmony Touch reports when it writes a build, the sync contract's `TOUCH_WRITTEN` for the build in
+ * hand: no progress in the hand over, whose size nothing states, and the write's counted in what the remote asked
+ * for, the build's documents in one request list and its pictures in the next, each counted into the total as its
+ * answers begin and as done once they were.
+ */
+function writtenOf(built: Built): string[] {
+
+  const documents = Object.keys(built.documents).length;
+  const all = documents + built.pictures.length;
+
+  return [
+    'identify', 'check', 'build', '! do-not-unplug', 'hand-over', 'write', `write 0/${documents}`,
+    `write ${documents}/${documents}`, `write ${documents}/${all}`, `write ${all}/${all}`, '! safe-to-unplug', '= written',
+  ];
+
+}
 
 /** One sync, as an application runs it, with its events as short words and its journal. */
 async function sync(document: Recipe, remote: ReturnType<typeof pretendRemote>, commit: boolean): Promise<{ words: string[]; lines: string[]; outcome: SyncOutcome }> {
@@ -280,10 +295,12 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.deepEqual(changes.map((one) => one.effects), [[], [], [], [], []]);
 
     // The remote's own settings: the document states none, so each of the seven rows a Touch's build writes is the
-    // family's default, the background's colour has no value, and the document checks and builds as it is.
+    // family's default, the background's colour has no value, the least contrast it is judged at is the model's, and
+    // the document checks and builds as it is. Neither of the last two is a row of the remote's Settings.
     assert.deepEqual(recipe.settings(document).map((one) => [one.name, one.value, one.isDefault]), [
       ['TwelveHourClock', false, true], ['ScreenBrightness', 85, true], ['ScreenTimeout', 10, true], ['ScreenLockFlag', true, true],
       ['EditLock', false, true], ['KeyBrightness', 35, true], ['AccelFlag', true, true], ['BackgroundColour', undefined, true],
+      ['BackgroundContrast', 4.5, true],
     ]);
     assert.deepEqual(checked(), [unmarked]);
     assert.equal(build(document).documents.Settings?.Settings?.length, 9);
@@ -402,7 +419,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.deepEqual(dry.outcome, { result: 'dry-run', remote: 'as-before', message: 'everything before the remote is acted on was done, and the set holds 6 documents and 2 pictures' });
     assert.equal(remote.holds(), undefined);
     const first = await sync(document, remote, true);
-    assert.deepEqual(first.words, TOUCH_WRITTEN);
+    assert.deepEqual(first.words, writtenOf(built));
     assert.deepEqual(first.outcome, { result: 'written', remote: 'new-configuration' });
     // The journal line by line, and the counts it gives of what was answered: the hand over's one, then the six
     // documents, the two pictures and the finish, the same six and two the build gave.
@@ -467,7 +484,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.equal(said(button(reread.activities[0]!.map, 'VolumeUp')?.press), 'Television: VolumeUp');
 
     const second = await sync(document, remote, true);
-    assert.deepEqual(second.words, TOUCH_WRITTEN);
+    assert.deepEqual(second.words, writtenOf(again));
     assert.deepEqual(second.outcome, { result: 'written', remote: 'new-configuration' });
     assert.deepEqual(second.lines, journalOf(again));
     assert.deepEqual(answered(second.lines), { handOver: [1], lists: [Object.keys(again.documents).length, again.pictures.length, 1] });
@@ -493,7 +510,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.deepEqual(off.leftOut, [{ id: 'a2', name: 'Watch a Film', reason: 'switched-off' }]);
     assert.deepEqual(harmonyTouch.readConfiguration(off.documents).activities.map((one) => [one.id, one.name]), [['900000201', 'Watch TV']]);
     const third = await sync(document, remote, true);
-    assert.deepEqual(third.words, TOUCH_WRITTEN);
+    assert.deepEqual(third.words, writtenOf(off));
     assert.deepEqual(third.outcome, { result: 'written', remote: 'new-configuration', leftOut: [{ id: 'a2', name: 'Watch a Film', reason: 'switched-off' }] });
     assert.deepEqual(third.lines, journalOf(off));
     assert.ok(third.lines.includes('pretend Harmony Touch: left out, switched off: activity Watch a Film (a2)'));
@@ -522,7 +539,7 @@ test('a Harmony Touch document created, filled, changed, asked, checked, built, 
     assert.deepEqual(none.leftOut, [{ id: 'a2', name: 'Watch a Film', reason: 'no-device' }]);
     assert.deepEqual(harmonyTouch.readConfiguration(none.documents).activities.map((one) => [one.id, one.name]), [['900000201', 'Watch TV']]);
     const fourth = await sync(document, remote, true);
-    assert.deepEqual(fourth.words, TOUCH_WRITTEN);
+    assert.deepEqual(fourth.words, writtenOf(none));
     assert.deepEqual(fourth.outcome, { result: 'written', remote: 'new-configuration', leftOut: [{ id: 'a2', name: 'Watch a Film', reason: 'no-device' }] });
     assert.deepEqual(fourth.lines, journalOf(none));
     assert.ok(fourth.lines.includes('pretend Harmony Touch: left out, with no device: activity Watch a Film (a2)'));

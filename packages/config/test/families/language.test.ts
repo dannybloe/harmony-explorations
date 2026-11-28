@@ -156,10 +156,11 @@ function inTestLanguage(name: string) {
 
 }
 
-for (const [name, model, languages, english, given] of [
-  // Two words each whose English is drawn once, by that word alone.
-  ['one-empty', 'Harmony One', ONE_LANGUAGES, ONE_ENGLISH, { activityMenuTitle: 'Zz Menu', timeOfDayTitle: 'Zz Hours' }],
-  ['h650-empty', 'Harmony 650', FOUR_SLOT_LANGUAGES, FOUR_SLOT_ENGLISH, { offTitle: 'Zz Off', terminateEntry: 'Zz End' }],
+for (const [name, model, languages, english, given, lacking] of [
+  // Two words each whose English is drawn once, by that word alone, and how many other words the build asks the
+  // language for, each named once as lacking.
+  ['one-empty', 'Harmony One', ONE_LANGUAGES, ONE_ENGLISH, { activityMenuTitle: 'Zz Menu', timeOfDayTitle: 'Zz Hours' }, 32],
+  ['h650-empty', 'Harmony 650', FOUR_SLOT_LANGUAGES, FOUR_SLOT_ENGLISH, { offTitle: 'Zz Off', terminateEntry: 'Zz End' }, 18],
 ] as const) {
   test(`a ${model} document in a language its family lists builds in it: the language's words where it has them, the English ones where it lacks them, each lacking one named`, () => {
 
@@ -192,7 +193,7 @@ for (const [name, model, languages, english, given] of [
       }
       // Every word the build asked that the file lacks is named, once, and none of the two given.
       const named = built.untranslated.map((one) => one.word);
-      assert.ok(named.length > 10, String(named.length));
+      assert.equal(named.length, lacking, `${model} names ${named.length} lacking words`);
       assert.equal(new Set(named).size, named.length);
       assert.ok(built.untranslated.every((one) => one.language === TEST && Object.hasOwn(english, one.word)));
       assert.deepEqual(named.filter((word) => Object.hasOwn(given, word)), []);
