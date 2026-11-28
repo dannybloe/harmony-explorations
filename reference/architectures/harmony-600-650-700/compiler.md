@@ -1002,6 +1002,30 @@ device's `InterDeviceDelayFlagCounter`, top 3, and an input question on its `Pow
 top 5, two variables per device that switches. What reads the variables the top writes is not read
 here[^unchecked]; All Off's "Fix it now" is [above](#the-firmwares-own-wiring-on-arch-14).
 
+### An activity's Help, built
+
+**Every activity of a configuration built from a document gets its Help**, on the Harmony 600, 650, 665 and
+700, whose builds are one family's: composed as Logitech's compiler composes it, from the activity's start,
+and read back by the reader above as the same shape[^t-help]. Where it differs, by choice:
+
+* **One question per input, in the document's words**, "Is the LG TV set to the HDMI 1 input?", where
+  Logitech's compiler asks one per state of the catalogue's, in the catalogue's words. Its No sends every
+  part of the input in order, and entering it sends the parts a second send would not undo.
+* **The commands are the start's own lists**, so each waits as long as in the start; Logitech's help sends
+  through lists of its own with the device's ordinary wait.
+* **Yes counts nothing**: the counters above are not built, since nothing of ours reads them.
+* **No "Ensure" screen**: a device the start switches on with no power command, and an input that sends
+  nothing, are not asked about. An activity with nothing to ask gets no help, Help's release unbound.
+
+**Drawn in our look**: the attempt is a start up screen with its own title; a question draws the activity
+state's background, corner program and top bar, the question in the start up font broken at 126 pixels
+and centred, its lowest line at y 47, "No" and "Yes" on the lower corners in the label font, and "Exit
+Help" on the bottom line[^t-help].
+
+**What it costs**: the Harmony 650's test setup, five activities asking 21 questions, grows by 24451 bytes
+of 852179, with 92 screens and 92 lists; no state variable is added, and the attempt's action list peaks at
+9 of the queue's 40[^t-help].
+
 ## The screen sections by category, arch 14
 
 **Screen bytes** are the bytes the byte accounting gives base slots 6, 7 and 11, the picture bank and base

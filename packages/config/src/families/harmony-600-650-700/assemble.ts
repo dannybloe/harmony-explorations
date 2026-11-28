@@ -107,6 +107,8 @@ import {
   FOUR_SLOT_CHOICES, OUR_FOUR_SLOT_CHOICES, type FourSlotChoices, fourSlotChoices,
 } from './choices.ts';
 import { fourSlotRecipeChoices } from './settings.ts';
+import { withFourSlotActivityHelp } from './help.ts';
+import { nameOfLabel } from '../../shared/core.ts';
 import { oneLook, ourStateColours, recolouredStates } from './statelook.ts';
 import { cornerPrograms, inOurLook } from './chrome.ts';
 import { cornerProgramAt, emptyFontTable } from './empty.ts';
@@ -293,6 +295,19 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   const dropped = dropLists(c, orphans, built.frontLength);
   c = parse(dropped.bytes);
   note('lists dropped', `${dropped.dropped.length} lists, ${dropped.length} bytes, ${dropped.renumbered} sites renumbered`);
+
+  // 12a. Help, pressed and let go, in every activity, on a donor of ours unless the options leave it out: built from
+  //      each activity's start after every list is in its place, so the lists it calls are the ones that stay. A
+  //      Logitech donor keeps its own.
+  if (ours && options.activityHelp !== false) {
+    const names = new Map(setup.devices.map((one) => [nameOfLabel(one.name), one.name]));
+    const help = withFourSlotActivityHelp(c, setup.activities.map((activity, k) => ({
+      value: activityValues[k] as number,
+      devices: activity.devices,
+    })), names);
+    c = help.container;
+    note('help', `${help.built.length} activities, ${help.built.reduce((sum, one) => sum + one.questions.length, 0)} questions`);
+  }
 
   // 13. Placement and the frame.
   if (options.place !== false) {

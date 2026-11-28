@@ -92,6 +92,16 @@ export interface BuildSources {
    */
   readonly record?: boolean;
   /**
+   * **Whether every activity carries Help, pressed and let go**, true where not given: on a model whose family builds
+   * it, the Harmony 600, 650, 665 and 700, the remote's own help screens for the activity, built from its start. False
+   * leaves it out, for a build compared with a file that was written before builds made it. A model whose family builds
+   * no help is built the same either way.
+   *
+   * @privateRemarks
+   * R44.
+   */
+  readonly activityHelp?: boolean;
+  /**
    * **The skin the configuration states**, the number the remote it is written to reports where that is known: the
    * document's own, or the other printing of the same remote, `regionalTwin` in the model table, which is built as the
    * document's model is and states the number given. The document's own where not given. A skin that is neither is
@@ -250,6 +260,7 @@ function builtFrom(json: unknown, sources: BuildSources): Built {
   const built = collectingCutNames(() => family.fromRecipe!(recipe, skin, {
     builtAt: sources.builtAt,
     ...(archive === undefined ? {} : { archive }),
+    ...(sources.activityHelp === undefined ? {} : { activityHelp: sources.activityHelp }),
   }));
   const bytes = built.result;
   const cutNames = withIds(built.cut, recipe);

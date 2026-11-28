@@ -1,7 +1,9 @@
 /**
  * **The Harmony 600, 650 and 700's own settings as a document states them**, R47, `FamilySettings` in
  * `families/settings.ts`: the three MyHarmony offers these models, how long the screen stays lit, the tilt sensor and
- * the Remote Assistant, `reference/remotes/harmony-650/features.md`, "Settings MyHarmony offers". A document states
+ * the Remote Assistant, `reference/remotes/harmony-650/features.md`, "Settings MyHarmony offers", and the kind of help,
+ * `FullHelp`, which MyHarmony does not offer them and Logitech's older software offers the Harmony One and 525,
+ * Smart help or Full, `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help". A document states
  * them in `Recipe.settings`, as it states a Harmony Touch's, so an application asks `settings` and `setSetting` of
  * every model alike, decision 43; `choices` keeps the family's other choices, the look among them.
  *
@@ -55,19 +57,28 @@ import { glowTimeRefusal } from './wiring.ts';
 /** The longest glow time, a timer's duration being sixteen bits, `glowTimeRefusal`. */
 const LONGEST_GLOW_TIME = 0xffff;
 
-/** The requirement a yes or no setting switched on waits on, the module header: the Assistant R50. */
+/** The requirement a yes or no setting switched on waits on, the module header: the Assistant R50 and Full help R51. */
 const ON_WAITS: Readonly<Record<string, number>> = {
   RemoteAssistant: 50,
+  FullHelp: 51,
 };
+
+/**
+ * The kind of help an activity's Help is, Logitech's Smart help where off: questions about the devices the activity
+ * uses, the one kind every compile of these models holds, and the kind a build of ours makes. On, Full help, asking
+ * about every device, waits on R51.
+ */
+const FULL_HELP_DEFAULT = false;
 
 /** The family's defaults for the three, `FOUR_SLOT_CHOICES.settings`, so a document stating none builds as it did. */
 const DEFAULTS = FOUR_SLOT_CHOICES.settings;
 
 /**
  * **The Harmony 600, 650 and 700's settings as their family states them**: the three rows with the defaults the
- * family's builders use; the build's own judgement of a value, `glowTimeRefusal` for the light and true or false for
- * the other two; the value not built yet, the Assistant on; and no row named as not built, since MyHarmony offers these
- * models these three and no other, `reference/remotes/harmony-650/features.md`. No member of the family's choices is
+ * family's builders use, and the kind of help, Smart by default; the build's own judgement of a value, `glowTimeRefusal`
+ * for the light and true or false for the other three; the values not built yet, the Assistant on and Full help; and
+ * no row named as not built, since MyHarmony offers these models these three and no other,
+ * `reference/remotes/harmony-650/features.md`, and the help a build makes is the Smart kind. No member of the family's choices is
  * named as one the settings set, since the three sit inside its `settings` rather than at the top, where
  * `fourSlotDocumentChoices` refuses them.
  */
@@ -97,6 +108,14 @@ export const FOUR_SLOT_SETTINGS: FamilySettings = {
         choices: [true, false],
       },
       default: DEFAULTS.remoteAssistant,
+    },
+    {
+      name: 'FullHelp',
+      takes: {
+        kind: 'yes or no',
+        choices: [true, false],
+      },
+      default: FULL_HELP_DEFAULT,
     },
   ],
   notBuilt: {},

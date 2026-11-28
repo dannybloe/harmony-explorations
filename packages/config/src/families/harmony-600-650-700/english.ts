@@ -32,4 +32,13 @@ export const FOUR_SLOT_ENGLISH: FourSlotWords = {
   readyToLearn: ['Ready to learn', 'command from', 'other remote.'],
   commandReceived: ['Command', 'Received'],
   terminateEntry: 'Terminate Entry',
+  helpAttempt: 'Attempting to fix the problem...',
+  helpFixed: 'Did that fix the problem?',
+  helpIsOn: (device) => `Is the ${device} on?`,
+  helpNowOn: (device) => `Now is the ${device} on?`,
+  helpIsSet: (device, input) => `Is the ${device} set to the ${input} input?`,
+  helpNowSet: (device, input) => `Now is the ${device} set to the ${input} input?`,
+  helpNo: 'No',
+  helpYes: 'Yes',
+  helpExit: 'Exit Help',
 };

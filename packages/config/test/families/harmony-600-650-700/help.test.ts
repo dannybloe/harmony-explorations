@@ -20,19 +20,33 @@
  * sends the last alone, where every other input of several commands, the Sony television's of the calibration setup,
  * sends them all on No. Nothing in the configuration tells the two apart, so the description states the common case
  * and this test counts the one exception exactly.
+ *
+ * **The build, `withFourSlotActivityHelp`, is read back by the same reader**: the Harmony 650's test setup built from
+ * its document, every activity's help found by structure, asking one question per device switched on and one per
+ * input the document sets, in the document's words, the attempt sending what the start sends unasked, and the
+ * description of each activity's start predicting it as it predicts Logitech's. Left out, `activityHelp` false, no
+ * activity binds Help's release; that the build is then the file the remotes ran byte for byte is
+ * `test/recipe/references.test.ts`'s.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { ARCH14_22_FAMILY, require_, sampled, skipUnless } from '@freeharmony-sdk/lab';
-import { type Container, parse } from '../../../src/index.ts';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import { ARCH14_22_FAMILY, require_, sampled, skipUnless, slow } from '@freeharmony-sdk/lab';
+import { buildFromRecipe, type Container, parse } from '../../../src/index.ts';
 import { activityBindings } from '../../../src/inventory/activities.ts';
-import { modeRecords } from '../../../src/container/sections.ts';
+import { handlerSets, modeRecords, taggedList } from '../../../src/container/sections.ts';
+import { arch14Starts } from '../../../src/families/harmony-600-650-700/start.ts';
+import { overflowingLists, queueRun } from '../../../src/container/queue.ts';
+import { stateVariables } from '../../../src/inventory/statevariables.ts';
 import {
   describeActivityHelp,
   EXIT_HELP_TAG,
   fourSlotActivityHelp,
   HELP_PRESS_TAG,
+  HELP_RELEASE_TAG,
   helpScreenLines,
   type ActivityHelpRead,
 } from '../../../src/families/harmony-600-650-700/help.ts';
@@ -187,5 +201,127 @@ test('every help screen of Logitech\'s binds Exit Help and Help\'s press to the 
         }
       }
     }
+
+  });
+
+/** The Harmony 650's test setup, a reference document of five activities on seven devices. */
+const H650_TEST = JSON.parse(readFileSync(fileURLToPath(new URL('../../references/h650-test.json', import.meta.url)), 'utf8')) as {
+  activities: { name: string; devices: { device: string; input?: string }[] }[];
+};
+
+/** The document's builds, each made once: a build takes seconds. */
+const BUILT = new Map<boolean, Container>();
+
+/** The document built with no catalogue, every device being carried, at a moment of no meaning. */
+function builtTestSetup(activityHelp: boolean): Container {
+
+  const held = BUILT.get(activityHelp);
+  if (held !== undefined) return held;
+  const built = buildFromRecipe(H650_TEST, {
+    builtAt: '2026-11-01T12:00:00',
+    activityHelp,
+  });
+  assert.equal(built.kind, 'configuration');
+  const c = parse((built as { bytes: Uint8Array }).bytes);
+  BUILT.set(activityHelp, c);
+
+  return c;
+
+}
+
+test('a configuration of ours built from a document gives every activity Help, read back as Logitech\'s is read, in the document\'s words',
+  slow(), () => {
+
+    const c = builtTestSetup(true);
+    const helps = helpsOf(c);
+    const starts = arch14Starts(c);
+    assert.equal(helps.length, H650_TEST.activities.length);
+
+    // In the order the activity keys and the menu bind the activities, which is the reader's.
+    const asked = helps.map((help) => help.questions.map((question) => question.text));
+    assert.deepEqual(asked, [
+      ['Is the Kodi on?', 'Is the Plasma on?', 'Is the Denon on?', 'Is the Plasma set to the HDMI 2 input?',
+        'Is the Denon set to the Media Player input?'],
+      ['Is the KPN on?', 'Is the LG TV on?', 'Is the Denon on?', 'Is the LG TV set to the HDMI 1 input?',
+        'Is the Denon set to the CBL/SAT input?'],
+      ['Is the Kodi on?', 'Is the LG TV on?', 'Is the Switch on?', 'Is the LG TV set to the HDMI 3 input?',
+        'Is the Switch set to the Input 2 input?'],
+      ['Is the Kodi on?', 'Is the Sony HT on?', 'Is the Sony HT set to the Audio 2 input?'],
+      ['Is the KPN on?', 'Is the Plasma on?', 'Is the Plasma set to the HDMI 1 input?'],
+    ]);
+
+    for (const help of helps) {
+      // Every way out goes to the activity's own working screen.
+      const value = [...starts.sets].find(([, set]) => set === help.set)?.[0];
+      assert.equal(help.working, starts.endsOn.get(value!), `set ${help.set}`);
+      // The start predicts the help as it predicts Logitech's: one part per power, and an input's parts in one question.
+      const described = describeActivityHelp(c, help.set);
+      const inputs = described.inputs.filter((one) => one.parts.some((part) => part.sends.length > 0));
+      assert.equal(help.questions.length, described.powers.length + inputs.length, `set ${help.set}`);
+      const unasked = [
+        ...described.powers.filter((one) => !one.toggles).flatMap((one) => one.sends),
+        ...inputs.flatMap((one) => one.parts.filter((part) => !part.toggles).flatMap((part) => part.sends)),
+      ];
+      assert.deepEqual(help.attempt?.sends ?? [], unasked, `set ${help.set}`);
+      if (help.attempt !== undefined) {
+        // Broken greedily in our letters, as a start up title is, where Logitech's break after "fix".
+        assert.deepEqual(helpScreenLines(c, help.attempt.mode), ['Attempting to fix the', 'problem...']);
+      }
+    }
+
+    // Muziek's every command would be undone by a resend, so Help's release enters its first question, as Logitech's
+    // compile of the same setup does.
+    const music = helps.find((help) => help.questions.length === 3 && help.questions[1]!.text === 'Is the Sony HT on?');
+    assert.equal(music?.attempt, undefined);
+    assert.equal(music?.first, music?.questions[0]?.modes[0]);
+
+  });
+
+test('the control: with the help left out no activity binds Help\'s release', slow(), () => {
+
+  const c = builtTestSetup(false);
+  assert.deepEqual(fourSlotActivityHelp(c), []);
+  for (const set of arch14Starts(c).sets.values()) {
+    const entries = taggedList(c, handlerSets(c)!.addresses[set]!)!.entries;
+    assert.equal(entries.some((one) => one.tag === HELP_RELEASE_TAG), false, `set ${set}`);
+  }
+
+});
+
+test('what the help costs the Harmony 650\'s test setup: its screens and lists, no state variable, and a queue far from full',
+  slow(), () => {
+
+    const without = builtTestSetup(false);
+    const c = builtTestSetup(true);
+    const questions = helpsOf(c).reduce((sum, help) => sum + help.questions.length, 0);
+    const attempts = helpsOf(c).filter((help) => help.attempt !== undefined).length;
+
+    assert.deepEqual(
+      {
+        before: without.blob.length,
+        grown: c.blob.length - without.blob.length,
+        questions,
+        attempts,
+        screens: (modeRecords(c)?.length ?? 0) - (modeRecords(without)?.length ?? 0),
+        lists: (c.actionLists()?.length ?? 0) - (without.actionLists()?.length ?? 0),
+        variables: stateVariables(c).length - stateVariables(without).length,
+      },
+      {
+        before: 852179,
+        grown: 24451,
+        questions: 21,
+        attempts: 4,
+        screens: 4 * 21 + 2 * 4,
+        lists: 4 * 21 + 2 * 4,
+        variables: 0,
+      },
+    );
+    // The attempt's list sends the most of any help list, and peaks far below the queue's forty.
+    const peaks = helpsOf(c).flatMap((help) => {
+      const enter = help.attempt === undefined ? undefined : modeRecords(c)?.[help.attempt.mode]?.entries.find((one) => one.tag === 6);
+      return enter === undefined ? [] : [queueRun(c, enter.operand)?.peak ?? Infinity];
+    });
+    assert.equal(Math.max(...peaks), 9);
+    assert.deepEqual(overflowingLists(c), []);
 
   });

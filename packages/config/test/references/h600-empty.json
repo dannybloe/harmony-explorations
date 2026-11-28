@@ -76,6 +76,7 @@
  "settings": {
   "GlowTime": 20,
   "TiltSensor": true,
-  "RemoteAssistant": false
+  "RemoteAssistant": false,
+  "FullHelp": false
  }
 }

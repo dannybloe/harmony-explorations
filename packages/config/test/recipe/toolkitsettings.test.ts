@@ -209,10 +209,15 @@ test('settings answers every row the build writes, the default where none is sta
   assert.deepEqual(recipe.settings(touchWith(undefined))[0]!.takes, { kind: 'yes or no', choices: [true, false] });
 });
 
-test('the Harmony One and the Harmony 650 answer their families\' three settings, a reference\'s stated values as the person\'s', () => {
+test('the Harmony One and the Harmony 650 answer their families\' settings, three and four, a reference\'s stated values as the person\'s', () => {
   const answered = (name: string) => recipe.settings(recipe.open(reference(name))).map((one) => [one.name, one.value, one.isDefault, one.default]);
   assert.deepEqual(answered('one-test'), [['GlowTime', 10, false, 10], ['startupAssistant', false, false, false], ['welcomeTour', false, false, false]]);
-  assert.deepEqual(answered('h650-test'), [['GlowTime', 20, false, 20], ['TiltSensor', true, false, true], ['RemoteAssistant', false, false, false]]);
+  assert.deepEqual(answered('h650-test'), [
+    ['GlowTime', 20, false, 20],
+    ['TiltSensor', true, false, true],
+    ['RemoteAssistant', false, false, false],
+    ['FullHelp', false, false, false],
+  ]);
   // The control: with nothing stated each is its family's default, so the stated answers above could differ.
   assert.deepEqual(recipe.settings(referenceWith('one-empty', undefined)).map((one) => one.isDefault), [true, true, true]);
   const ranges = recipe.settings(referenceWith('h650-empty', undefined)).map((one) => one.takes);
@@ -340,8 +345,8 @@ test('the change, the check and the build agree on every setting of the Harmony 
   assert.deepEqual(one.counted, { ok: 4, invalid: 14, 'not built R50': 1, 'not built R47': 1, 'not-on-this-model': 3 });
   const four = disagreements(FOUR_SLOT_SETTINGS, (settings) => referenceWith('h650-empty', settings));
   assert.deepEqual(four.differing, []);
-  // The glow time from 0; the tilt sensor both ways; the Assistant on not built.
-  assert.deepEqual(four.counted, { ok: 5, invalid: 14, 'not built R50': 1, 'not-on-this-model': 3 });
+  // The glow time from 0; the tilt sensor both ways; the Assistant on and Full help not built.
+  assert.deepEqual(four.counted, { ok: 6, invalid: 18, 'not built R50': 1, 'not built R51': 1, 'not-on-this-model': 3 });
 });
 
 /**

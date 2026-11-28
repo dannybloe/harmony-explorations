@@ -129,6 +129,7 @@ function laidOutFromRecipe(recipe: Recipe, skin: number, sources: RecipeSources)
   // Handed to the assembly as the printing it is laid out as, which the assembly holds to the donor's skin.
   return assembleSetup(asLaidOut(recipe, skin), {
     donor: donor.bytes, builtAt: sources.builtAt, ...(sources.archive === undefined ? {} : { archive: sources.archive }),
+    ...(sources.activityHelp === undefined ? {} : { activityHelp: sources.activityHelp }),
   }).bytes;
 }
 

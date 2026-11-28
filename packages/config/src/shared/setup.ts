@@ -81,6 +81,11 @@ export interface AssembleOptions {
    * input does, since an input's value is its place in the catalogue's list: `archiveAt` of a checkout on Node.
    */
   readonly archive?: CatalogueSource;
+  /**
+   * False leaves every activity's Help out on a donor of ours, `BuildSources.activityHelp`. A donor of Logitech's keeps
+   * its own help either way, and a family whose assembly builds none never reads it.
+   */
+  readonly activityHelp?: boolean;
 }
 
 /** One step of the assembly, for a caller that reports. */

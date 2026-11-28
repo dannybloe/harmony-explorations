@@ -19,7 +19,9 @@
  * the bench file, in 63 bytes. `synced` marks such a reference, and the test builds it as the sync did. The Harmony One's test setup ran before decision 53 too, when a colour key's
  * entry was drawn as its circle alone, where the build now puts the key's word on it by default; so that test states
  * the setup's sixteen colour key entries as showing nothing, `COLOUR_KEYS_AS_RUN`, the look the remote ran, and the
- * build is the bench file again. Measured on
+ * build is the bench file again. **The Harmony 600, 650, 665 and 700 ran before a build gave every activity its Help**,
+ * so the test builds those with it left out, `activityHelp` false, and states each document as it was then, without the
+ * kind of help among its settings, `FullHelp`, which a synced one's record would otherwise name. Measured on
  * 9 November 2026: the Harmony One's empty and test setup, the Harmony 600's empty and five devices, the Harmony 700's
  * test setup in the bench test colours, and the Harmony 350's test setup, which the Harmony 300 ran too; and on
  * 26 November 2026 the Harmony 665's test setup and its empty configuration, both synced. The Harmony
@@ -138,6 +140,27 @@ test('the control: a reference built with another stamp has another fingerprint,
  */
 const COLOUR_KEYS_AS_RUN: Readonly<Record<string, number>> = { 'one-test': 16 };
 
+/**
+ * The references a remote ran before a build of the Harmony 600, 650, 665 and 700 gave every activity its Help and
+ * before their documents stated the kind of help: built with the help left out, and the setting taken out of the
+ * document, which the record of a synced one is made of.
+ */
+const BEFORE_HELP: ReadonlySet<string> = new Set(['h665-empty', 'h665-test', 'h600-empty', 'h600-five', 'h700-test-bright']);
+
+/** `json` as it was before it stated the kind of help: the same document with `FullHelp` taken out of its settings. */
+function withoutHelpKind(json: unknown): unknown {
+
+  const document = json as { settings?: Record<string, unknown> };
+  assert.equal(document.settings?.['FullHelp'], false, 'the reference states Smart help');
+  const { FullHelp: _kind, ...settings } = document.settings ?? {};
+
+  return {
+    ...document,
+    settings,
+  };
+
+}
+
 /** `json` read through the toolkit with its colour keys' entries stated as showing nothing, and how many were. */
 function colourKeysBlank(json: unknown): { document: Recipe; blank: number } {
   let document = recipe.open(json);
@@ -194,6 +217,8 @@ test('the references a remote ran are its bench files byte for byte, stamped as 
     // record is this build and the record and nothing else is `withOurRecord`'s claim, held in `ourrecord.test.ts`
     // beside the build's own tests, and the fingerprint above is of the build with it.
     let document: unknown = recipeOf(r.name);
+    const beforeHelp = BEFORE_HELP.has(r.name);
+    if (beforeHelp) document = withoutHelpKind(document);
     const asRun = COLOUR_KEYS_AS_RUN[r.name];
     if (asRun !== undefined) {
       const stated = colourKeysBlank(document);
@@ -201,9 +226,10 @@ test('the references a remote ran are its bench files byte for byte, stamped as 
       document = stated.document;
     }
     // A synced one is built as the sync built it: from the document as the toolkit opens it, with our record.
+    const helpLeftOut = beforeHelp ? { activityHelp: false } : {};
     const built = r.synced === true
-      ? buildFromRecipe(recipe.open(document), { builtAt: r.builtAt, account: ACCOUNT as never })
-      : buildFromRecipe(document, { builtAt: r.builtAt, account: ACCOUNT as never, record: false });
+      ? buildFromRecipe(recipe.open(document), { builtAt: r.builtAt, account: ACCOUNT as never, ...helpLeftOut })
+      : buildFromRecipe(document, { builtAt: r.builtAt, account: ACCOUNT as never, record: false, ...helpLeftOut });
     assert.equal(built.kind, 'configuration');
     const bytes = (built as { bytes: Uint8Array }).bytes;
     // The configuration writer stamps the moment of the write; the file family's writes nothing over the build.

@@ -54,7 +54,7 @@ interface Recipe {
    * The remote's own settings a person chose, by the names the model's family gives them, each a text, a number
    * or true or false; absent is the family's defaults. Which names there are is the family's to say: a Harmony Touch's
    * seven rows, a Harmony One's `GlowTime`, `startupAssistant` and `welcomeTour`, a Harmony 600, 650 or 700's
-   * `GlowTime`, `TiltSensor` and `RemoteAssistant`. Version 2.
+   * `GlowTime`, `TiltSensor`, `RemoteAssistant` and `FullHelp`, the kind of help. Version 2.
    */
   readonly settings?: Readonly<Record<string, RecipeSetting>>;
   /**
@@ -440,6 +440,13 @@ interface BuildSources {
    * ours either way: its form has no place the libraries may write one to.
    */
   readonly record?: boolean;
+  /**
+   * **Whether every activity carries Help, pressed and let go**, true where not given: on a model whose family builds
+   * it, the Harmony 600, 650, 665 and 700, the remote's own help screens for the activity, built from its start. False
+   * leaves it out, for a build compared with a file that was written before builds made it. A model whose family builds
+   * no help is built the same either way.
+   */
+  readonly activityHelp?: boolean;
   /**
    * **The skin the configuration states**, the number the remote it is written to reports where that is known: the
    * document's own, or the other printing of the same remote, `regionalTwin` in the model table, which is built as the

@@ -90,7 +90,7 @@ misspelling is an error rather than a default.
 | `choices` | optional, the family's choices over its defaults, the look among them (letters, inks, colours, icons): `FourSlotChoices` for the Harmony 600, 650 and 700, `OneChoices` for the Harmony One, none for the Harmony 300, 350 and Touch; the family refuses one it does not make. **Never the remote's own settings**, which are `settings` on every model: the Harmony One's screen light, Assistant at start and tour (`screenLightSeconds`, `startupAssistant`, `welcomeTour`) and the Harmony 600, 650 and 700's glow time, tilt sensor and Remote Assistant (`settings.glowTime`, `settings.tiltSensor`, `settings.remoteAssistant`) stated here are refused as choices the family does not make, by the build and by `check` in the same words, both asking the reader the build reads the choices by, `Family.choicesRefusal`. A reference recipe states every choice and every setting, `unstatedChoices` answering empty, so a default changed later cannot change it; plan 014 |
 | `favourites[]` | optional, favourite channels per device: `device` by name, a device of the recipe, at most once, and `channels`, in the order of the remote's favourite keys. **An empty `channels` states that the device has none**, which is not the same as the device left out: a Harmony Touch is given favourites documents holding none for the one, and keeps its own for the other; every compiled family builds the two alike |
 | `...favourites[].channels[]` | each a channel number **as text**, digits with at most one dot or dash between them, so a leading zero survives: `"07"` is a channel of its own. Logitech's service holds a channel as text, `reference/logitech/service.md`, "Button maps". **A channel with a name** is written `{ channel, name }`, version 2, the name a person gave it, which a remote with no screen keeps in the document alone; a channel without one stays its text. One shape for every model, R45: a device, the channel it tunes, a name and an order |
-| `settings` | version 2, optional, the remote's own settings by the names its family gives them, never an empty name nor `__proto__`, each a text, a number or true or false: a Harmony Touch's seven, below; a Harmony One's `GlowTime`, the seconds its screen stays lit, 1 to 65535, and `startupAssistant` and `welcomeTour`, true or false; a Harmony 600, 650 or 700's `GlowTime`, 0 to 65535, `TiltSensor` and `RemoteAssistant`, true or false. A Harmony 300, 350, 880 or 885 has none its build reads |
+| `settings` | version 2, optional, the remote's own settings by the names its family gives them, never an empty name nor `__proto__`, each a text, a number or true or false: a Harmony Touch's seven, below; a Harmony One's `GlowTime`, the seconds its screen stays lit, 1 to 65535, and `startupAssistant` and `welcomeTour`, true or false; a Harmony 600, 650 or 700's `GlowTime`, 0 to 65535, `TiltSensor`, `RemoteAssistant` and `FullHelp`, true or false. A Harmony 300, 350, 880 or 885 has none its build reads |
 | `highestIds` | version 2, optional, the highest number the toolkit has given an id of each kind, `device`, `activity` and `sequence`, so an id is never given twice, each a whole number from 0; it counts only ids of the toolkit's form, `d`, `a` or `s` and a number, so an id of that form numbered past it is refused and an id written otherwise is not judged. No build reads it, since it changes no byte a remote receives |
 
 **Which build reads a field of version 2 is one table, and no build leaves one out without a word.**
@@ -345,11 +345,11 @@ the range of a whole number, the value the document's where it states one and re
 a value equal to the default still the person's. A setting the document states that the build does not write is not
 answered; `check` lists it. **Three models' families answer**: the Harmony Touch its seven; the Harmony One `GlowTime`,
 `startupAssistant` and `welcomeTour`; the Harmony 600, 650 and 700 MyHarmony's three, `GlowTime`, `TiltSensor` and
-`RemoteAssistant`. A model whose build reads no setting from a document answers not built, R47: the Harmony 300 and
+`RemoteAssistant`, and the kind of help, `FullHelp`. A model whose build reads no setting from a document answers not built, R47: the Harmony 300 and
 350, whose settings are not checked, so an empty answer would say what is not known, and the Harmony 880 and 885,
 whose build from a document is not built. **Some values are not built though the setting is**: the One's tour switched
-on, R47, and an Assistant switched on on the One or the 600, 650 and 700, R50, since a configuration of ours holds
-neither; the change, the check and the build each answer not built with the requirement. The change, the check and
+on, R47, an Assistant switched on on the One or the 600, 650 and 700, R50, since a configuration of ours holds
+neither, and Full help on the 600, 650 and 700, R51; the change, the check and the build each answer not built with the requirement. The change, the check and
 the build agree on every setting of a Harmony Touch, a Harmony One and a Harmony 650,
 `packages/config/test/recipe/toolkitsettings.test.ts`.
 
@@ -358,7 +358,11 @@ Settings document, the Harmony 600, 650 and 700's by MyHarmony. **The Harmony On
 since it is the same setting, the seconds a timer of the configuration keeps the screen lit, findings sections 292 and
 400; each family keeps its own range. Logitech offers the One no setting, so its Assistant at start and its tour keep
 the family's own names; neither is the same thing as the 600's `RemoteAssistant`, whose off leaves the Assistant out
-everywhere. **A Harmony Touch's `ScreenTimeout` is not the screen light**: it puts the whole remote to sleep, off USB
+everywhere. **The kind of help has no name of MyHarmony's**, which does not offer it these models; Logitech's older
+software offers the Harmony One and 525 Smart help, questions about the devices the activity uses, or Full, about every
+device. `FullHelp` false, the default, is Smart help, the kind every compile of the 600, 650 and 700 holds and the kind a
+build of ours gives every activity, `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help";
+true is not built, R51. **A Harmony Touch's `ScreenTimeout` is not the screen light**: it puts the whole remote to sleep, off USB
 power only, and its lock screen takes half of it.
 
 **Ids are never given twice.** The document records the highest number given of each kind, `highestIds`, and every

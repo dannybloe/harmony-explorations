@@ -191,13 +191,13 @@ test('a recipe\'s choices reach the Harmony One, and a reference recipe can say 
   assert.deepEqual(unstatedChoices(empty('Harmony One', 54)), [...Object.keys(look), 'GlowTime', 'startupAssistant', 'welcomeTour'].sort());
   assert.deepEqual(unstatedChoices({ ...(one as object), settings: {} }), ['GlowTime', 'startupAssistant', 'welcomeTour']);
   assert.deepEqual(unstatedChoices(one), []);
-  // The 650 family's three in its settings and the rest in its choices' settings, as the references state them.
+  // The 650 family's four in its settings and the rest in its choices' settings, as the references state them.
   const own: Record<string, unknown> = { ...OUR_FOUR_SLOT_CHOICES.settings };
   for (const name of ['glowTime', 'tiltSensor', 'remoteAssistant']) delete own[name];
 
   const now = { ...(empty('Harmony 650', 72) as object), version: 2, choices: { ...OUR_FOUR_SLOT_CHOICES, settings: own } };
-  assert.deepEqual(unstatedChoices(now), ['GlowTime', 'RemoteAssistant', 'TiltSensor']);
-  assert.deepEqual(unstatedChoices({ ...now, settings: { GlowTime: 20, TiltSensor: true, RemoteAssistant: false } }), []);
+  assert.deepEqual(unstatedChoices(now), ['FullHelp', 'GlowTime', 'RemoteAssistant', 'TiltSensor']);
+  assert.deepEqual(unstatedChoices({ ...now, settings: { GlowTime: 20, TiltSensor: true, RemoteAssistant: false, FullHelp: false } }), []);
   assert.deepEqual(unstatedChoices(empty('Harmony Touch', 99)), [
     'AccelFlag', 'EditLock', 'KeyBrightness', 'ScreenBrightness', 'ScreenLockFlag', 'ScreenTimeout', 'TwelveHourClock',
   ]);

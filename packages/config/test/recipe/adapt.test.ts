@@ -116,7 +116,7 @@ const noSetting = (model: string, setting: string, takes: string): AdaptedLeft =
 });
 
 const ONE_SETTINGS = 'GlowTime, startupAssistant, welcomeTour';
-const FOUR_SLOT_SETTINGS = 'GlowTime, TiltSensor, RemoteAssistant';
+const FOUR_SLOT_SETTINGS = 'GlowTime, TiltSensor, RemoteAssistant, FullHelp';
 
 /** The refusal of an activity past the 350's one. */
 const pastThe350 = (activity: string): AdaptedLeft => ({
@@ -203,6 +203,7 @@ test('the 650\'s setup moved to the One is the One\'s but for each model\'s own,
   assert.deepEqual(toOne.left, [
     noSetting('Harmony One', 'TiltSensor', ONE_SETTINGS),
     noSetting('Harmony One', 'RemoteAssistant', ONE_SETTINGS),
+    noSetting('Harmony One', 'FullHelp', ONE_SETTINGS),
     { left: 'look', reason: 'not-on-this-model', message: 'the Harmony One makes no choice called letters' },
   ]);
   // Everything else is the One's own setup, the sequence's commands among it as they are.
@@ -274,7 +275,7 @@ test('the 650\'s setup on the 350 leaves its one screen, four activities and its
   assert.equal(moved.document.devices.length, 7);
   assert.deepEqual(moved.document.activities.map((one) => one.name), ['TV kijken']);
   // The 350's family states no settings, so the toolkit writes them as given, and the check lists them as unread.
-  assert.deepEqual(moved.document.settings, { GlowTime: 20, TiltSensor: true, RemoteAssistant: false });
+  assert.deepEqual(moved.document.settings, { GlowTime: 20, TiltSensor: true, RemoteAssistant: false, FullHelp: false });
 
 });
 

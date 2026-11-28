@@ -48,23 +48,45 @@
  * @privateRemarks
  * R44, R51.
  */
-import type { Container, Instruction } from '../../container/gspm.ts';
+import { type Container, type Instruction, parse } from '../../container/gspm.ts';
 import {
   ACTION_LIST_INDEX_OPCODE,
   HANDLER_TAG_ENTER,
   handlerSets,
   modeRecords,
+  modeTable,
   stateRecords,
   taggedList,
   type StateRecord,
   type TaggedEntry,
 } from '../../container/sections.ts';
 import { DEFERRED, STATE_WRITE_BASE } from '../../container/actions.ts';
-import { DEVICE_QUANTITY, ENTER_MODE, SEND_INFRARED } from '../../inventory/instructions.ts';
+import { DEVICE_QUANTITY, ENTER_MODE, RUN_SCREEN_PROGRAM, SEND_INFRARED } from '../../inventory/instructions.ts';
 import { deviceVariables } from '../../inventory/statevariables.ts';
 import { activityBindings } from '../../inventory/activities.ts';
 import { reachablePrograms } from '../../screens/screen.ts';
-import { screenStrings } from '../../screens/text.ts';
+import { characterMap, screenStrings } from '../../screens/text.ts';
+import { type FontSet, fontSets } from '../../screens/font.ts';
+import { Writer } from '../../container/emit.ts';
+import { compilerTagOrder } from '../../inventory/compilerorder.ts';
+import { relocate } from '../../edit/relocate.ts';
+import type { MenuPart } from '../../compose/screenparts.ts';
+import { appendMode, type ModeProgram } from '../../shared/modes.ts';
+import { appendActionLists, ComposeError, restamped } from '../../shared/core.ts';
+import { codesFor, textWidth } from '../../shared/spelling.ts';
+import { longestCut, noteCutName } from '../../shared/cutnames.ts';
+import { activityScreenChrome, fixedLineScreenParts } from './activityscreen.ts';
+import {
+  bottomLineParts,
+  DEVICE_MODE_PROGRAM_TAG,
+  DEVICE_PAGE_TOP_BAR_AT,
+  inlineHomes,
+  type KeyMapEntry,
+} from './chrome.ts';
+import { fourSlotPageList, fourSlotTemplate, menuPageBytes, menuPageListBytes } from './menus.ts';
+import { FOUR_SLOT_LABEL_Y, FOUR_SLOT_LEFT_X, FOUR_SLOT_RIGHT_END, FOUR_SLOT_SCREEN_WIDTH } from './geometry.ts';
+import { arch14Starts } from './start.ts';
+import { FOUR_SLOT_WORDS } from './words.ts';
 
 /** Help's release, scan 3: what a short press of Help runs. */
 export const HELP_RELEASE_TAG = 0x43;
@@ -517,3 +539,442 @@ function sendingLists(lists: readonly (readonly Instruction[])[], index: number,
   if (depth >= SEND_DEPTH) return [];
   return body.flatMap((one) => (one.opcode === ACTION_LIST_INDEX_OPCODE ? sendingLists(lists, one.operand, depth + 1) : []));
 }
+
+/**
+ * One question of an activity's help as a configuration of ours asks it: its words before and after one resend, the
+ * lists No sends, and the lists entering it sends unasked, empty where a resend would undo the command.
+ */
+export interface HelpQuestion {
+  /** The device by the document's name, and the input the document sets it to where the question is the input's. */
+  readonly device: string;
+  readonly input?: string | undefined;
+  readonly sends: readonly number[];
+  readonly entered: readonly number[];
+}
+
+/** An activity of the document as its help is built: its value on the activity counter and its devices' inputs. */
+export interface HelpActivity {
+  readonly value: number;
+  /** Each device of the activity by the document's name, with the input the document sets it to, if any. */
+  readonly devices: readonly { readonly device: string; readonly input?: string | undefined }[];
+}
+
+/**
+ * **The questions an activity's help asks, built from its start**, `describeActivityHelp`, in the document's words:
+ * one per device switched on, toggling powers first, "Is the LG TV on?", and **one per input the document sets**,
+ * "Is the LG TV set to the HDMI 1 input?", where Logitech's compiler asks one per state the input reaches. An input's
+ * No sends every part of it in order, and entering its question sends the parts a resend would not undo. A device the
+ * start switches on with no power command, and an input whose transition sends nothing, are asked nothing: Logitech's
+ * "Ensure" screens are not built.
+ *
+ * `names` maps a device's label, as the configuration names its variables, to the name the document gives it.
+ */
+export function fourSlotHelpQuestions(
+  c: Container,
+  set: number,
+  activity: HelpActivity,
+  names: ReadonlyMap<string, string>,
+): HelpQuestion[] {
+
+  const described = describeActivityHelp(c, set);
+  const nameOf = (label: string): string => {
+    const name = names.get(label);
+    if (name === undefined) throw new ComposeError(`no device of the document is the configuration's ${label}`);
+    return name;
+  };
+  const questions: HelpQuestion[] = [];
+
+  for (const power of described.powers) {
+    if (power.sends.length === 0) continue;
+    questions.push({
+      device: nameOf(power.device),
+      sends: power.sends,
+      entered: power.toggles ? [] : power.sends,
+    });
+  }
+
+  for (const input of described.inputs) {
+    const sends = input.parts.flatMap((part) => part.sends);
+    if (sends.length === 0) continue;
+    const device = nameOf(input.device);
+    const stated = activity.devices.find((one) => one.device === device)?.input;
+    if (stated === undefined) throw new ComposeError(`the activity's start sets the ${device}'s input and the document names none`);
+    questions.push({
+      device,
+      input: stated,
+      sends,
+      entered: input.parts.filter((part) => !part.toggles).flatMap((part) => part.sends),
+    });
+  }
+
+  return questions;
+
+}
+
+/** What `withFourSlotActivityHelp` built for one activity: its key map, its screens and its questions. */
+export interface BuiltActivityHelp {
+  readonly value: number;
+  readonly set: number;
+  /** The attempt's screen and the "Did that fix the problem?" after it, absent where nothing is sent unasked. */
+  readonly attempt: { readonly mode: number; readonly fixed: number } | undefined;
+  /** Per question its four screens, in the order `HelpQuestionRead.modes` reads them. */
+  readonly questions: readonly { readonly words: string; readonly modes: readonly number[] }[];
+}
+
+/** The most lines a question of ours takes: from y 19 to y 47, below the top bar and above the labels. */
+const QUESTION_LINES = 3;
+
+/** The lowest question line's y, Logitech's, and the step between lines, the start up font's height. */
+const QUESTION_BOTTOM_Y = 47;
+const QUESTION_STEP = 14;
+
+/** The widest question line, a start up title's, `STARTUP_TITLE_MAX`. */
+const QUESTION_WIDTH = 126;
+
+/** `text` broken greedily at its spaces into lines no wider than `width`, or undefined where a word is wider alone. */
+function questionLines(text: string, widthOf: (line: string) => number): string[] | undefined {
+
+  const lines: string[] = [];
+  for (const word of text.split(' ')) {
+    const last = lines.at(-1);
+    if (last !== undefined && widthOf(`${last} ${word}`) <= QUESTION_WIDTH) lines[lines.length - 1] = `${last} ${word}`;
+    else lines.push(word);
+  }
+
+  return lines.some((line) => widthOf(line) > QUESTION_WIDTH) ? undefined : lines;
+
+}
+
+/**
+ * **Help, pressed and let go, in every activity of a configuration of ours**, built as Logitech's compiler builds it on
+ * the Harmony 600, 650 and 700, `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help", and
+ * drawn in our look:
+ *
+ * * **the attempt** is a start up screen titled "Attempting to fix the problem...", `fixedLineScreenParts`, whose
+ *   enter handler raises the start variable, sends every command a resend would not undo, lowers it and defers
+ *   entering "Did that fix the problem?"; left out where nothing is sent unasked;
+ * * **a question's four screens** each draw the activity state's background and corner program, the question in the
+ *   start up font broken at 126 pixels and centred above y 47, No and Yes on the lower corners in the label font, and
+ *   "Exit Help" on the bottom line, and bind the key under the screen and Help's press to the activity's working
+ *   screen and the corner program under its tag; No sends and asks again, Yes goes on, with the screens linked as
+ *   Logitech's are;
+ * * **the activity's key map** gains Help's release, entering the attempt or the first question.
+ *
+ * The commands are the start's own send lists, so each waits the delay the start gives it, held by the start
+ * variable as in the start; Logitech's compiler sends them through lists of the help's own with the device's
+ * ordinary wait. A Yes runs the `0x7E` alone: Logitech's counts, per device, the commands that needed sending again,
+ * which nothing of ours reads. An activity whose start asks nothing gets no help, Help's release staying unbound.
+ *
+ * A device's name too long for a question's three lines is cut short with `..`, noted at `help-question`.
+ */
+export function withFourSlotActivityHelp(
+  c: Container,
+  activities: readonly HelpActivity[],
+  names: ReadonlyMap<string, string>,
+): { container: Container; built: BuiltActivityHelp[] } {
+
+  const starts = arch14Starts(c);
+  const built: BuiltActivityHelp[] = [];
+  let current = c;
+
+  for (const activity of activities) {
+    const set = starts.sets.get(activity.value);
+    const working = starts.endsOn.get(activity.value);
+    if (set === undefined || working === undefined) {
+      throw new ComposeError(`activity ${activity.value} has no key map or working screen to build its help on`);
+    }
+    const questions = fourSlotHelpQuestions(current, set, activity, names);
+    if (questions.length === 0) continue;
+
+    const result = withOneActivityHelp(current, {
+      set,
+      working,
+      startVariable: starts.startVariable,
+      questions,
+    });
+    current = result.container;
+    built.push({ value: activity.value, ...result.built });
+  }
+
+  return { container: current, built };
+
+}
+
+/** One activity's help built onto `c`, `withFourSlotActivityHelp`. */
+function withOneActivityHelp(
+  c: Container,
+  help: {
+    readonly set: number;
+    readonly working: number;
+    readonly startVariable: number;
+    readonly questions: readonly HelpQuestion[];
+  },
+): { container: Container; built: Omit<BuiltActivityHelp, 'value'> } {
+
+  const { set, working, startVariable, questions } = help;
+  const table = modeTable(c);
+  if (table === undefined) throw new ComposeError('base slot 6 states no table');
+
+  // The modes, numbered before anything moves: the attempt and its "Did that fix", then four per question.
+  const unasked = questions.flatMap((one) => one.entered);
+  const base = table.addresses.length;
+  const attempt = unasked.length === 0 ? undefined : { mode: base, fixed: base + 1 };
+  const first = attempt === undefined ? base : base + 2;
+  const modesOf = (k: number): [number, number, number, number] => {
+    const at = first + 4 * k;
+    return [at, at + 1, at + 2, at + 3];
+  };
+  const after = (k: number): number => (k + 1 < questions.length ? modesOf(k + 1)[0] : working);
+
+  // The lists, each body `[operand, opcode]` pairs, appended after the table's last before the modes, whose numbers
+  // they already name, as the lists name each other by the indices they are appended at.
+  const firstList = c.actionLists()?.length;
+  if (firstList === undefined) throw new ComposeError('base slot 10 does not read');
+  const listAt = (k: number): number => firstList + k;
+  const raise = (value: number): [number, number] => [value, STATE_WRITE_BASE + startVariable];
+  const calls = (lists: readonly number[]): [number, number][] => lists.map((list) => [list, ACTION_LIST_INDEX_OPCODE]);
+  const enter = (mode: number): [number, number] => [mode, ENTER_MODE];
+  const bodies: [number, number][][] = [];
+  const add = (body: [number, number][]): number => bodies.push(body) - 1;
+  const deferred = attempt === undefined ? undefined : add([[DEFERRED.operand, DEFERRED.opcode], enter(attempt.fixed)]);
+  const attemptList = deferred === undefined ? undefined : add([raise(1), ...calls(unasked), raise(0), ...calls([listAt(deferred)])]);
+  const questionLists = questions.map((question, k) => {
+    const [, now, again] = modesOf(k);
+    return {
+      enter: add([raise(1), ...calls(question.entered), raise(0)]),
+      no: add([...calls(question.sends), enter(now)]),
+      nowNo: add([...calls(question.sends), enter(again)]),
+      againNo: add([...calls(question.sends), enter(now)]),
+    };
+  });
+  const appended = appendActionLists(c, bodies);
+  if (appended.first !== firstList) throw new ComposeError(`the lists went in at ${appended.first} and not after the table's last`);
+  let current = parse(appended.bytes);
+
+  const chrome = activityScreenChrome(current);
+  const corner = chrome.working.corner;
+  const exits: KeyMapEntry[] = [
+    { tag: EXIT_HELP_TAG, operand: working, opcode: ENTER_MODE },
+    { tag: HELP_PRESS_TAG, operand: working, opcode: ENTER_MODE },
+    { tag: DEVICE_MODE_PROGRAM_TAG, operand: corner, opcode: RUN_SCREEN_PROGRAM },
+  ];
+  const ownOf = (enterList: number | undefined): KeyMapEntry[] => {
+    const own = enterList === undefined ? exits : [{ tag: MODE_ENTER_TAG, operand: enterList, opcode: ACTION_LIST_INDEX_OPCODE }, ...exits];
+    const order = compilerTagOrder(own.map((one) => one.tag));
+    return order.map((tag) => own.find((one) => one.tag === tag) as KeyMapEntry);
+  };
+  const keys = (no: { list: number } | { mode: number }, yes: number): Uint8Array => menuPageListBytes([
+    { scan: NO_TAG & 0x3f, ...no },
+    { scan: YES_TAG & 0x3f, mode: yes },
+  ]);
+
+  // The attempt, a start up screen with its own title, whose page binds nothing.
+  if (attempt !== undefined && attemptList !== undefined) {
+    current = appendMode(
+      current,
+      attempt.mode,
+      [{ tag: MODE_ENTER_TAG, operand: listAt(attemptList), opcode: ACTION_LIST_INDEX_OPCODE }],
+      [fourSlotPageList([])],
+      (now) => {
+        // Read again off the container as it is now, since the page lists went in below the pictures.
+        const startup = activityScreenChrome(now);
+        return [helpProgram(now, fixedLineScreenParts(now, startup.startupPicture, startup.startupFont, FOUR_SLOT_WORDS.helpAttempt))];
+      },
+    );
+    current = appendMode(current, attempt.fixed, ownOf(undefined), [keys({ mode: modesOf(0)[0] }, working)],
+      (now) => [helpProgram(now, questionParts(now, FOUR_SLOT_WORDS.helpFixed))]);
+  }
+
+  const words: string[] = [];
+  questions.forEach((question, k) => {
+
+    const [asked, now, again, fixed] = modesOf(k);
+    const lists = questionLists[k] as (typeof questionLists)[number];
+    const drawn = questionWords(current, question);
+    words.push(drawn.asked);
+
+    current = appendMode(current, asked, ownOf(listAt(lists.enter)), [keys({ list: listAt(lists.no) }, after(k))],
+      (here) => [helpProgram(here, questionParts(here, drawn.asked))]);
+    current = appendMode(current, now, ownOf(undefined), [keys({ list: listAt(lists.nowNo) }, fixed)],
+      (here) => [helpProgram(here, questionParts(here, drawn.askedAgain))]);
+    current = appendMode(current, again, ownOf(undefined), [keys({ list: listAt(lists.againNo) }, fixed)],
+      (here) => [helpProgram(here, questionParts(here, drawn.asked))]);
+    current = appendMode(current, fixed, ownOf(undefined), [keys({ mode: after(k) }, working)],
+      (here) => [helpProgram(here, questionParts(here, FOUR_SLOT_WORDS.helpFixed))]);
+
+  });
+
+  // Help's release in the activity's key map, entering the attempt or the first question.
+  current = parse(withHandlerEntry(current, set, { tag: HELP_RELEASE_TAG, operand: attempt?.mode ?? first, opcode: ENTER_MODE }));
+
+  return {
+    container: current,
+    built: {
+      set,
+      attempt,
+      questions: questions.map((_, k) => ({ words: words[k] as string, modes: modesOf(k) })),
+    },
+  };
+
+}
+
+/** Every text a help screen draws points at an inline copy of the same glyphs where the configuration holds one. */
+const POINTED: ReadonlySet<string> = new Set(['title', 'fixed', 'label', 'bottom']);
+
+/** A help screen's program from its parts, its texts pointing at their homes in `c`, `menuPageBytes`. */
+function helpProgram(c: Container, parts: readonly MenuPart[]): ModeProgram {
+
+  const homes = inlineHomes(c);
+
+  return {
+    length: menuPageBytes(parts, homes, POINTED, (address) => address).length,
+    build: (shifted) => menuPageBytes(parts, homes, POINTED, shifted),
+  };
+
+}
+
+/** What the help screens are drawn with in `c`: the activity state's frame, the two fonts and the spelling. */
+function helpLook(c: Container): {
+  frame: ReturnType<typeof activityScreenChrome>['working'];
+  questionFont: number;
+  labelFont: number;
+  codesOf: (text: string, font: number) => number[];
+  widthOf: (text: string, font: number) => number;
+} {
+
+  const chrome = activityScreenChrome(c);
+  const template = fourSlotTemplate(c, undefined);
+  const map = characterMap(c);
+  if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
+  const setOf = (font: number): FontSet => {
+    const set = (fontSets(c) ?? [])[font];
+    if (set === undefined) throw new ComposeError(`the config does not carry font ${font}`);
+    return set;
+  };
+  const codesOf = (text: string, font: number): number[] => codesFor(map, c, setOf(font), text, font);
+
+  return {
+    frame: chrome.working,
+    questionFont: chrome.startupFont,
+    labelFont: template.labelFont,
+    codesOf,
+    widthOf: (text, font) => textWidth(c, setOf(font), codesOf(text, font)),
+  };
+
+}
+
+/**
+ * A question's two forms with the device's name whole where both break into `QUESTION_LINES` lines, and otherwise
+ * with the longest start of it and `..` that does, noted as a cut at `help-question`.
+ */
+function questionWords(c: Container, question: HelpQuestion): { asked: string; askedAgain: string } {
+
+  const look = helpLook(c);
+  const widthOf = (line: string): number => look.widthOf(line, look.questionFont);
+  const forms = (device: string): [string, string] => (question.input === undefined
+    ? [FOUR_SLOT_WORDS.helpIsOn(device), FOUR_SLOT_WORDS.helpNowOn(device)]
+    : [FOUR_SLOT_WORDS.helpIsSet(device, question.input), FOUR_SLOT_WORDS.helpNowSet(device, question.input)]);
+  const fits = (device: string): boolean => forms(device).every((text) => {
+    const lines = questionLines(text, widthOf);
+    return lines !== undefined && lines.length <= QUESTION_LINES;
+  });
+
+  if (fits(question.device)) {
+    const [asked, askedAgain] = forms(question.device);
+    return { asked, askedAgain };
+  }
+
+  const cut = longestCut(question.device, fits);
+  if (cut === undefined) {
+    throw new ComposeError(`the question about the ${question.device}${question.input === undefined ? '' : `'s ${question.input} input`} `
+      + `does not fit ${QUESTION_LINES} lines of ${QUESTION_WIDTH} pixels even with its name cut short`);
+  }
+  const [asked, askedAgain] = forms(cut);
+  noteCutName({
+    owner: 'device',
+    name: question.device,
+    place: 'help-question',
+    drawn: questionLines(asked, widthOf) ?? [asked],
+  });
+
+  return { asked, askedAgain };
+
+}
+
+/**
+ * A question screen's parts: the activity state's background, its corner program and top bar, the question centred
+ * line by line above y 47, No and Yes on the lower corners, and the bottom bar with "Exit Help".
+ */
+function questionParts(c: Container, text: string): MenuPart[] {
+
+  const look = helpLook(c);
+  const lines = questionLines(text, (line) => look.widthOf(line, look.questionFont));
+  if (lines === undefined || lines.length > QUESTION_LINES) {
+    throw new ComposeError(`'${text}' does not fit a help screen's ${QUESTION_LINES} lines of ${QUESTION_WIDTH} pixels`);
+  }
+  if (look.frame.single === undefined) throw new ComposeError('the configuration holds no activity background to draw help on');
+  const bottom = bottomLineParts(c, look.frame.bottomBar, FOUR_SLOT_WORDS.helpExit);
+  const lowerY = FOUR_SLOT_LABEL_Y[1];
+  const line = (one: string, k: number): MenuPart => ({
+    op: 'text',
+    x: Math.floor((FOUR_SLOT_SCREEN_WIDTH - look.widthOf(one, look.questionFont)) / 2),
+    y: QUESTION_BOTTOM_Y - QUESTION_STEP * (lines.length - 1 - k),
+    codes: look.codesOf(one, look.questionFont),
+    role: 'fixed',
+  });
+
+  return [
+    { op: 'image', address: look.frame.single },
+    { op: 'queue', program: look.frame.corner },
+    { op: 'bar', at: DEVICE_PAGE_TOP_BAR_AT, address: look.frame.topBar },
+    { op: 'font', font: look.questionFont },
+    ...lines.map(line),
+    { op: 'font', font: look.labelFont },
+    {
+      op: 'text',
+      x: FOUR_SLOT_LEFT_X,
+      y: lowerY,
+      codes: look.codesOf(FOUR_SLOT_WORDS.helpNo, look.labelFont),
+      role: 'label',
+    },
+    {
+      op: 'text',
+      x: FOUR_SLOT_RIGHT_END - look.widthOf(FOUR_SLOT_WORDS.helpYes, look.labelFont),
+      y: lowerY,
+      codes: look.codesOf(FOUR_SLOT_WORDS.helpYes, look.labelFont),
+      role: 'label',
+    },
+    bottom.bar,
+    { op: 'font', font: bottom.font },
+    bottom.text,
+    { op: 'end' },
+  ];
+
+}
+
+/**
+ * Base slot 9 entry `set`'s tagged list with `entry` added where the tags run past it, as an activity's key map of ours
+ * holds its tags in order: a length change, made through `relocate`. Refused where the set already binds the tag or is
+ * of the wide form, which a key map of ours never is.
+ */
+function withHandlerEntry(c: Container, set: number, entry: KeyMapEntry): Uint8Array {
+
+  const address = handlerSets(c)?.addresses[set];
+  const list = address === undefined ? undefined : taggedList(c, address);
+  if (list === undefined) throw new ComposeError(`base slot 9 entry ${set} does not read`);
+  if (list.wide) throw new ComposeError(`base slot 9 entry ${set} is of the wide form, which a key map of ours never is`);
+  if (list.entries.some((one) => one.tag === entry.tag)) {
+    throw new ComposeError(`base slot 9 entry ${set} already binds tag 0x${entry.tag.toString(16)}`);
+  }
+  const k = list.entries.findIndex((one) => one.tag > entry.tag);
+  const at = list.start + 1 + NARROW_ENTRY * (k < 0 ? list.entries.length : k);
+  const hole = relocate(c, at, NARROW_ENTRY);
+  hole.bytes.set(new Writer(NARROW_ENTRY).u8(entry.tag).u16(entry.operand).u8(entry.opcode).bytes, at);
+  hole.bytes[list.start] = list.entries.length + 1;
+
+  return restamped(hole.bytes);
+
+}
+
+/** A narrow tagged list entry's length: the tag, the operand and the opcode. */
+const NARROW_ENTRY = 4;

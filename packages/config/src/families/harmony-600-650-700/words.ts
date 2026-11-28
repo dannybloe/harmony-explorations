@@ -1,7 +1,7 @@
 /**
  * **The remote's own words on the Harmony 600, 650 and 700**, the ones a configuration of this family draws that no
- * person gave: the titles and bottom words of the menus and pages, the start up screen's and Off's lines, and the
- * firmware's own screens. A device's name, an activity's name and a command's label are the document's or the
+ * person gave: the titles and bottom words of the menus and pages, the start up screen's and Off's lines, an activity's Help, and
+ * the firmware's own screens. A device's name, an activity's name and a command's label are the document's or the
  * catalogue's and are not here.
  *
  * **The shape is `FourSlotWords`, and a language is a file of that shape**: `english.ts` is the first and so far the
@@ -59,6 +59,20 @@ export interface FourSlotWords {
   readonly readyToLearn: readonly [string, string, string];
   readonly commandReceived: readonly [string, string];
   readonly terminateEntry: string;
+  /** An activity's Help: the attempt's title, drawn where a start up screen draws its own, `fixedLineScreenParts`. */
+  readonly helpAttempt: string;
+  /** An activity's Help: the screen after each answer that may have fixed it, centred above No and Yes. */
+  readonly helpFixed: string;
+  /** An activity's Help: a device's power asked, and asked again after one resend, the device as named. */
+  readonly helpIsOn: (device: string) => string;
+  readonly helpNowOn: (device: string) => string;
+  /** An activity's Help: a device's input asked, and asked again after one resend, both as the document names them. */
+  readonly helpIsSet: (device: string, input: string) => string;
+  readonly helpNowSet: (device: string, input: string) => string;
+  /** An activity's Help: the lower left and lower right keys beside the screen, and the word under its centre key. */
+  readonly helpNo: string;
+  readonly helpYes: string;
+  readonly helpExit: string;
 }
 
 /** Every language this family's words are written in, by the code a document states it by. */

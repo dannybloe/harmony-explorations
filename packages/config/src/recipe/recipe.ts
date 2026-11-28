@@ -2323,7 +2323,7 @@ export interface Recipe {
    * The remote's own settings a person chose, by the names the model's family gives them, each a text, a number
    * or true or false; absent is the family's defaults. Which names there are is the family's to say: a Harmony Touch's
    * seven rows, a Harmony One's `GlowTime`, `startupAssistant` and `welcomeTour`, a Harmony 600, 650 or 700's
-   * `GlowTime`, `TiltSensor` and `RemoteAssistant`. Version 2.
+   * `GlowTime`, `TiltSensor`, `RemoteAssistant` and `FullHelp`, the kind of help. Version 2.
    *
    * @privateRemarks
    * R47.

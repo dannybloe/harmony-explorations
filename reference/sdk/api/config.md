@@ -136,6 +136,13 @@ interface BuildSources {
    */
   readonly record?: boolean;
   /**
+   * **Whether every activity carries Help, pressed and let go**, true where not given: on a model whose family builds
+   * it, the Harmony 600, 650, 665 and 700, the remote's own help screens for the activity, built from its start. False
+   * leaves it out, for a build compared with a file that was written before builds made it. A model whose family builds
+   * no help is built the same either way.
+   */
+  readonly activityHelp?: boolean;
+  /**
    * **The skin the configuration states**, the number the remote it is written to reports where that is known: the
    * document's own, or the other printing of the same remote, `regionalTwin` in the model table, which is built as the
    * document's model is and states the number given. The document's own where not given. A skin that is neither is
@@ -247,7 +254,8 @@ type CutNamePlace =
 
 * `device-list-row`: the device's row or corner on a device list, the idle one and every activity's own;
 * `device-page-title`: the title of the device's own pages;
-* `help-question`: a question of the Harmony One's power off help that names the device;
+* `help-question`: a question that names the device, of the Harmony One's power off help or of an activity's Help on
+  the Harmony 600, 650, 665 and 700;
 * `activity-menu-row`: the activity's row on the activity menu;
 * `start-up-screen`: the screen drawn while the activity starts, "Starting" and its name;
 * `working-screen-title`: the title of the activity's own screen while it runs;
@@ -3235,7 +3243,7 @@ interface Recipe {
    * The remote's own settings a person chose, by the names the model's family gives them, each a text, a number
    * or true or false; absent is the family's defaults. Which names there are is the family's to say: a Harmony Touch's
    * seven rows, a Harmony One's `GlowTime`, `startupAssistant` and `welcomeTour`, a Harmony 600, 650 or 700's
-   * `GlowTime`, `TiltSensor` and `RemoteAssistant`. Version 2.
+   * `GlowTime`, `TiltSensor`, `RemoteAssistant` and `FullHelp`, the kind of help. Version 2.
    */
   readonly settings?: Readonly<Record<string, RecipeSetting>>;
   /**

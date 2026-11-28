@@ -73,7 +73,8 @@ export function activityRowName(name: string, drawnName: string | undefined): st
  *
  * * `device-list-row`: the device's row or corner on a device list, the idle one and every activity's own;
  * * `device-page-title`: the title of the device's own pages;
- * * `help-question`: a question of the Harmony One's power off help that names the device;
+ * * `help-question`: a question that names the device, of the Harmony One's power off help or of an activity's Help on
+ *   the Harmony 600, 650, 665 and 700;
  * * `activity-menu-row`: the activity's row on the activity menu;
  * * `start-up-screen`: the screen drawn while the activity starts, "Starting" and its name;
  * * `working-screen-title`: the title of the activity's own screen while it runs;
