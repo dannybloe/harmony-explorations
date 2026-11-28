@@ -42,6 +42,7 @@
  * | `Settings` | `BackgroundImage`, `UserImages` and `UserImageBucketUri` | `settingsOfRows` from `ourBackground` |
  * | `Context` | the seven fields read | `contextOfAccount` from the account |
  * | the background and its twin, two pictures | every byte | `ourBackground`, drawn here and encoded by `encodePng` |
+ * | the three favourites documents | every field | `favouritesOfDocument` from the document's favourite channels and the account's addresses |
  *
  * **The background is a picture of ours**, `ourBackground`, and it is what keeps a set of ours from losing the stored
  * pictures. The screens ask for the pictures `UserImages` names, each with its small twin (`submitBackgroundImageRequest`
@@ -55,7 +56,8 @@
  * **What it leaves out**, each named in the comparison with the set `setup.ts` composes,
  * `packages/remote/experiments/touchnothingset.ts`: a command's `FunctionId-`, which the archive does not hold and by
  * which the screens draw an entry's icon; Context's fourteen fields a Touch synced through a computer does not read;
- * and the favourites documents and their pictures, which stay the remote's.
+ * the favourites documents where the document states no favourite channel of the device its favourites activity tunes,
+ * which then stay the remote's; and a favourite channel's picture, which is not built.
  *
  * **Nothing here is about one remote's family of configurations**: the Harmony Touch reads these documents and nothing
  * else does, so this folder is the Touch's own. Which architectures: the Harmony Touch alone, firmware 4.15.330; its
@@ -70,7 +72,7 @@ import { resource } from '../../support/resources.ts';
 import { deviceRecordOfArchive } from './archivedevice.ts';
 import { ComposeRefusal, type ActivityRoleKind } from './compose.ts';
 import type { Context, DeviceWithFeatures, Id, IrProtocol, Settings, SyncDocuments } from './documents.ts';
-import { BACKGROUND_BOX, BACKGROUND_TWIN_BOX } from './favourites.ts';
+import { BACKGROUND_BOX, BACKGROUND_TWIN_BOX, favouritesOfDocument } from './favourites.ts';
 import { readConfiguration } from './read.ts';
 import { touchSetupOfDocument } from './recipemaps.ts';
 import { composeTouchContext, describeTouchContext, settingText, type OwnContext } from './settings.ts';
@@ -423,10 +425,45 @@ export function buildTouchDocuments(document: Recipe, options: { readonly archiv
     options.archive,
   );
   const catalogue = withTuningAddress(written, parts.setup, options.account);
-  return sixOfSetup(
+  const six = sixOfSetup(
     parts.setup,
     catalogue,
     settingsOfRows(parts.settings, document.model.name, parts.background),
     options.account,
   );
+
+  return { ...six, ...statedFavourites(document, parts.setup, options.account) };
+
+}
+
+/**
+ * **The favourites documents of the favourite channels a document states**, by their addresses, `favouritesOfDocument`:
+ * those of the device the favourites activity changes channels with, the one activity marked `tuningDefault`, since an
+ * activity shows the favourites of that device and of no other, decision 46. Nothing where no activity shows them or
+ * the document states none for that device, so the remote keeps its own favourites documents as a set of ours always
+ * left it, answered 304. A device's favourites that no activity shows are the check's note, `touchFavouritesRefusals`.
+ * **Refuses** an account that states no household user profile, without which the remote asks for no favourites
+ * document at all, Context's `HouseholdUserProfileUri`; the tuning device's address and key are refused missing
+ * already, `withTuningAddress`.
+ */
+function statedFavourites(document: Recipe, setup: TouchSetup, account: TouchAccount): Record<string, unknown> {
+
+  const shown = setup.activities.find((a) => a.tuningDefault === true);
+  const tuner = shown?.devices.find((u) => u.roles.includes('ChannelChangingActivityRole'))?.device;
+  const stated = tuner === undefined ? undefined : document.favourites?.find((one) => one.device === tuner);
+
+  if (stated === undefined || stated.channels.length === 0) return {};
+
+  const household = account.context.HouseholdUserProfileUri;
+
+  if (typeof household !== 'string' || household === '') {
+    return refuse('the account states no household user profile, without which the remote asks for none of the favourite channels');
+  }
+
+  return favouritesOfDocument(stated.channels, {
+    userProfileUri: household,
+    deviceProfileUri: account.tuning!.DeviceProfileUri,
+    profileKey: account.tuning!.ContentProfileKey,
+  });
+
 }

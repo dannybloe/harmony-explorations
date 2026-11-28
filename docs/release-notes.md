@@ -670,7 +670,7 @@ Not there yet: 37. Not known to be possible: 6.
 
 ### Favourites
 
-* **R45** Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed. *Adding and reordering were shown in the remote's own favourites documents, but a Touch document states no favourite channel and the toolkit's change of them is not built for the Touch.*
+* **R45** Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed. *A document states favourite channels kept as text, each with a name, for the device the favourites activity changes channels with; the toolkit sets, reorders and removes them, and the build writes them into the three favourites documents, each a channel added by hand with no picture, which the reader reads back in order and a sync delivers when the remote asks. Adding and reordering were shown in the remote's own favourites documents, but none built from a document has been sent to the unit; a tile with no picture shows its number, and the name is not drawn on it.*
 
 ### Settings
 

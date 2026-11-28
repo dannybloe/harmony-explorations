@@ -101,6 +101,12 @@ export interface TouchScenario {
   readonly heldKeys?: boolean;
   /** The Touch's document switches its third activity off, which the build leaves out and the outcome names, decision 44. */
   readonly switchedOff?: boolean;
+  /**
+   * The remote asks for the three favourites documents after the six, as a Touch with a favourites activity does: for
+   * `stated`, the Touch's document states three favourite channels of the LG TV, which Watch TV shows; for `asked`, the
+   * reference as it is, which states none.
+   */
+  readonly favourites?: 'stated' | 'asked';
 }
 
 export interface TouchRun {
@@ -136,6 +142,39 @@ export function defaultSync(): RemoteRequest[][] {
     [{ verb: 'GET', uri: background.addresses.picture }, { verb: 'GET', uri: background.addresses.twin }],
     [{ verb: 'POST', uri: 'proxy://Finished' }],
   ];
+}
+
+/**
+ * The three favourites documents of a set of ours, by the addresses the remote asks for them at: the user's by the
+ * account's household, the tuning device's by its profile address, and the line up of our service, `favouritesOfDocument`.
+ */
+export const FAVOURITES_ADDRESSES = {
+  user: `${harmonyTouch.CONTENT_USER}${ACCOUNT.context.HouseholdUserProfileUri}`,
+  device: `${harmonyTouch.CONTENT_DEVICE}${(JOHN_DOE as unknown as { tuning: { DeviceProfileUri: string } }).tuning.DeviceProfileUri}`,
+  service: `${harmonyTouch.CONTENT_SERVICE}${harmonyTouch.OUR_FAVOURITES_SERVICE}`,
+} as const;
+
+/**
+ * The sync down a Touch with a favourites activity asks, holding none of the set: the six, the user's and the tuning
+ * device's favourites documents, the line up the user's names, our two pictures, then the finish, every favourites
+ * document untagged, as a Touch synced through a computer asks for them.
+ */
+export function favouritesSync(): RemoteRequest[][] {
+  const [six, pictures, finish] = defaultSync();
+  return [
+    six!,
+    [{ verb: 'GET', uri: FAVOURITES_ADDRESSES.user }, { verb: 'GET', uri: FAVOURITES_ADDRESSES.device }],
+    [{ verb: 'GET', uri: FAVOURITES_ADDRESSES.service }],
+    pictures!,
+    finish!,
+  ];
+}
+
+/** The Harmony Touch's reference document with three favourite channels of the LG TV, which Watch TV shows. */
+export function favouritesTouchDocument(): Recipe {
+  const document = recipe.open(JSON.parse(readFileSync(new URL('touch-test.json', REFERENCES), 'utf8')));
+  const lg = document.devices.find((one) => one.name === 'LG TV')!.id!;
+  return recipe.setFavourites(document, lg, [{ channel: '7', name: 'News' }, { channel: '123' }, { channel: '07' }]).document;
 }
 
 const words = (events: readonly SyncEvent[]): string[] => events.map((event) => (event.kind === 'phase' ? event.phase
@@ -186,7 +225,8 @@ export async function runTouchSync(scenario: TouchScenario): Promise<TouchRun> {
     : scenario.doubleKeys === true ? doubleKeysTouchDocument()
       : scenario.heldKeys === true ? heldKeysTouchDocument()
         : scenario.switchedOff === true ? switchedOffTouchDocument()
-          : recipe.open(JSON.parse(readFileSync(new URL('touch-test.json', REFERENCES), 'utf8')));
+          : scenario.favourites === 'stated' ? favouritesTouchDocument()
+            : recipe.open(JSON.parse(readFileSync(new URL('touch-test.json', REFERENCES), 'utf8')));
 
   // The Settings the set holds, put as the remote puts a document it hands up: its JSON, URL encoded.
   const settings = (): RemoteRequest => {
@@ -198,7 +238,7 @@ export async function runTouchSync(scenario: TouchScenario): Promise<TouchRun> {
     ...(scenario.handsUpSettings === true ? [listAnswer([settings()])] : []),
     listAnswer([{ verb: 'POST', uri: 'proxy://Finished' }]),
   ];
-  const sync = (scenario.sync ?? defaultSync()).map(listAnswer);
+  const sync = (scenario.sync ?? (scenario.favourites === undefined ? defaultSync() : favouritesSync())).map(listAnswer);
   let started = false;
   const remote = new FakeTouchRemote({
     sysinfo: sysinfoText(),

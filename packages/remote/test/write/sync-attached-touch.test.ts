@@ -35,6 +35,9 @@
  *   nothing.
  * * **A press a key of the Touch has passes**: a held key in a device's own map is checked, built and delivered, and
  *   changes the map document alone; a double press, which only a gesture has, is refused by the check.
+ * * **Favourite channels a document states are delivered when the remote asks for them**: the three favourites
+ *   documents of the build answered 200 at the addresses the remote asks at, the user's listing the channels in the
+ *   document's order; a document stating none leaves each answered 304, so the remote keeps its own.
  *
  * **What is not claimed.** Anything about a remote: the stand in answers as the scenario says, and what a Harmony
  * Touch does with the set is the bench's to say. Nor that a sync whose every answer is 304 can be told apart: the
@@ -52,7 +55,7 @@ import { SWITCHED_OFF } from '../../src/sync.ts';
 
 /** What an application's user has none of: a switch, a script, a path of this repository or a command line option. */
 const BENCH = /HARMONY_[A-Z_]|\bnode\b|\bbin\/|\.ts\b|\.md\b|(^|\s)--[a-z]/;
-import { ADDRESSES, defaultSync, runTouchSync, runTouchSyncCommitted, runTouchSyncCommittedAll, type TouchScenario } from './sync-attached-touch-run.ts';
+import { ADDRESSES, defaultSync, FAVOURITES_ADDRESSES, runTouchSync, runTouchSyncCommitted, runTouchSyncCommittedAll, type TouchScenario } from './sync-attached-touch-run.ts';
 
 /** One run in a process of its own with the two request flags set and the recovery flag unset, `runTouchSyncCommitted`. */
 const withFlags = runTouchSyncCommitted;
@@ -250,6 +253,34 @@ test('a held key in a Touch device\'s own map passes the sync\'s check and build
   const ours = byAddress(held), theirs = byAddress(plain);
   assert.deepEqual([...ours.keys()], [...theirs.keys()]);
   assert.deepEqual([...ours.keys()].filter((uri) => ours.get(uri) !== theirs.get(uri)), [ADDRESSES['MapList']]);
+});
+
+test('a Touch\'s document stating favourite channels delivers its three favourites documents 200 when the remote asks for them, and one stating none leaves them 304, the remote keeping its own', () => {
+  const [stated, asked] = runTouchSyncCommittedAll([{ commit: true, favourites: 'stated' }, { commit: true, favourites: 'asked' }]);
+  const favourites = (run: typeof stated) => run!.answers
+    .filter((a) => a.uri.startsWith('content://'))
+    .map((a) => [a.uri, a.statusCode]);
+  const addresses = [FAVOURITES_ADDRESSES.user, FAVOURITES_ADDRESSES.device, FAVOURITES_ADDRESSES.service];
+
+  // Stated: the set holds the three, each delivered 200 at the address the remote asked for it at, with the set's body.
+  assert.deepEqual(stated!.outcome, { result: 'written', remote: 'new-configuration' });
+  assert.deepEqual(favourites(stated!), addresses.map((uri) => [uri, '200']));
+  const kept = new Map(stated!.kept[0]!.answers.map((a) => [a.uri, JSON.stringify(a.resource)]));
+  for (const answer of stated!.answers.filter((a) => a.uri.startsWith('content://'))) {
+    assert.equal(JSON.stringify(answer.resource), kept.get(answer.uri), answer.uri);
+  }
+  // The user's document lists the three channels' stations in the document's order, as the device's dial positions
+  // number them.
+  const user = stated!.answers.find((a) => a.uri === FAVOURITES_ADDRESSES.user)!.resource as { preferences: Record<string, Record<string, { stations: { id: string }[] }>> };
+  const device = stated!.answers.find((a) => a.uri === FAVOURITES_ADDRESSES.device)!.resource as { services: Record<string, { dialPositions: { station: string; number: string }[] }> };
+  const stations = Object.values(Object.values(user.preferences)[0]!)[0]!.stations.map((one) => one.id);
+  const positions = Object.values(device.services)[0]!.dialPositions;
+  assert.deepEqual(stations.map((id) => positions.find((one) => one.station === id)!.number), ['7', '123', '07']);
+
+  // The control: the reference states none, and the same requests are answered 304, so the remote keeps what it holds.
+  assert.deepEqual(asked!.outcome, { result: 'written', remote: 'new-configuration' });
+  assert.deepEqual(favourites(asked!), addresses.map((uri) => [uri, '304']));
+  assert.equal(asked!.kept[0]!.answers.filter((a) => a.uri.startsWith('content://')).length, 0);
 });
 
 test('a Touch\'s document the check refuses more than once is refused naming its first problem and counting the rest, in the wording a flash sync uses', async () => {

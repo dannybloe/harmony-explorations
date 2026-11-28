@@ -18,8 +18,8 @@
  * refusals out of the family's answer leaves the build refusing and the check silent, which is what the controls show.
  *
  * **Why each is listed rather than settled by a change**, decision 44: which device goes on a key's short press, which
- * device's channels Watch TV changes, a name holding a letter our faces do not draw and favourite channels on a model
- * whose build writes none are each the person's to choose, so the check lists them and the build refuses them until
+ * device's channels Watch TV changes, a name holding a letter our faces do not draw, favourite channels on a model
+ * whose build writes none and a favourite channel stated twice on the Harmony Touch are each the person's to choose, so the check lists them and the build refuses them until
  * they do. A name only too wide for its place is not among them: the build cuts it short, decision 54. **The one a change
  * settles itself** is an activity opening on the favourites of a device removed: the removal gives it its default
  * opening screen, as it gives a key that sent the device's commands its default, decision 46, so every removal on the
@@ -49,6 +49,11 @@ import { drawnLetters } from '../../src/shared/drawntexts.ts';
 const FOLDER = fileURLToPath(new URL('../references/', import.meta.url));
 const ACCOUNT = JSON.parse(readFileSync(join(FOLDER, 'john-doe-account.json'), 'utf8')) as never;
 const BUILT_AT = '2026-11-18T09:00:00';
+/** The invented account with a household address of nobody's: without one a Harmony Touch is asked for no favourites. */
+const HOUSEHOLD = ((): never => {
+  const account = ACCOUNT as unknown as { context: Record<string, unknown> };
+  return { ...account, context: { ...account.context, HouseholdUserProfileUri: 'household-of-nobody' } } as never;
+})();
 
 /** A reference recipe as written, the JSON a document is opened from. */
 function written(name: string): Recipe {
@@ -61,7 +66,7 @@ interface Verdicts {
   readonly refusal: string | undefined;
 }
 
-function verdicts(json: Recipe): Verdicts {
+function verdicts(json: Recipe, account: never = ACCOUNT): Verdicts {
   const document = recipe.open(json);
   const errors = recipe
     .check(document)
@@ -69,7 +74,7 @@ function verdicts(json: Recipe): Verdicts {
     .map((problem) => problem.message);
 
   try {
-    buildFromRecipe(document, { builtAt: BUILT_AT, account: ACCOUNT });
+    buildFromRecipe(document, { builtAt: BUILT_AT, account });
     return { errors, refusal: undefined };
   } catch (error) {
     if (error instanceof ComposeError) return { errors, refusal: error.message };
@@ -841,8 +846,8 @@ test('a device name with an underscore is listed and refused alike on the Harmon
   assert.deepEqual(verdicts(named('\u0141\u00f3d\u017a')), { errors: [], refusal: undefined });
 });
 
-test('favourite channels are listed and refused alike where the build writes none, and built on the Harmony 350', () => {
-  for (const [model, reference] of [['Harmony One', 'one-test'], ['Harmony 650', 'h650-test'], ['Harmony Touch', 'touch-test']] as const) {
+test('favourite channels are listed and refused alike where the build writes none, and built on the Harmony 350 and the Harmony Touch', () => {
+  for (const [model, reference] of [['Harmony One', 'one-test'], ['Harmony 650', 'h650-test']] as const) {
     const json = written(reference);
     const stated: Recipe = {
       ...json,
@@ -860,6 +865,21 @@ test('favourite channels are listed and refused alike where the build writes non
   // The Harmony 350's reference states favourite channels for KPN, which its build writes.
   const h350 = verdicts(written('h350-test'));
   assert.deepEqual(h350, { errors: [], refusal: undefined });
+
+  // The Harmony Touch's build writes the favourites of the LG TV, which Watch TV changes channels with and is marked to
+  // show, given an account that names the household the remote asks for them by.
+  const json = written('touch-test');
+  const touch: Recipe = { ...json, favourites: [{ device: 'LG TV', channels: ['1', '07'] }] };
+  assert.deepEqual(verdicts(touch, HOUSEHOLD), { errors: [], refusal: undefined });
+
+  // A channel stated twice is listed and refused alike, and the control: without the rule the two part.
+  const twice: Recipe = { ...json, favourites: [{ device: 'LG TV', channels: ['1', '1'] }] };
+  const found = verdicts(twice, HOUSEHOLD);
+  assert.ok(agree(found), JSON.stringify(found));
+  assert.equal(found.refusal, 'the favourite channel 1 of LG TV is stated twice, which the remote\'s screens refuse');
+  withoutRule('Harmony Touch', /stated twice/, () => {
+    assert.equal(agree(verdicts(twice, HOUSEHOLD)), false);
+  });
 });
 
 /**

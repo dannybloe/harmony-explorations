@@ -1049,6 +1049,13 @@ interface DocumentFamily<T extends DocumentTypes = DocumentTypes> {
     catalogue: CatalogueSource | undefined,
   ) => readonly BuildRefusal[];
   /**
+   * **Whether the family's build from a recipe builds a device's favourite channels**, `Recipe.favourites`: the same
+   * member a compiled family carries, `Family.buildsFavourites`, so the toolkit's change of them asks it the same way of
+   * every model. True on the Harmony Touch's, whose build writes them into its three favourites documents. Absent where
+   * the build writes none. The question is the registry's, `buildsFavourites`.
+   */
+  readonly buildsFavourites?: true;
+  /**
    * **A setup made with other software, taken over from the documents a remote holds**: what `beginTakeover` and
    * `finishTakeover` ask where they are given documents, so an application calls the same two functions for every model.
    * `begin` reads the documents into a takeover that keeps them, `Takeover.documents`; `finish` makes the document of

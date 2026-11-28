@@ -46,8 +46,20 @@
 import { encodePng, readPng } from '../../screens/png.ts';
 import { rasterise } from '../../drawing/raster.ts';
 import { oxanium } from '../../drawing/typeface.ts';
+import { resource } from '../../support/resources.ts';
+import { favouriteChannel, type RecipeFavourites } from '../../recipe/recipe.ts';
 import { ComposeRefusal } from './compose.ts';
-import { CONTENT_DEVICE, CONTENT_SERVICE, CONTENT_USER, type ContentUser, type SyncDocuments } from './documents.ts';
+import {
+  CONTENT_DEVICE,
+  CONTENT_SERVICE,
+  CONTENT_USER,
+  type ContentDevice,
+  type ContentService,
+  type ContentUser,
+  type DialPosition,
+  type Id,
+  type SyncDocuments,
+} from './documents.ts';
 import { readConfiguration, type ReadFavourites } from './read.ts';
 
 /** How many favourites the remote holds: its add screen refuses a fifty first, `favourites-and-settings.md`. */
@@ -168,6 +180,129 @@ export function composeTouchFavourites(description: OwnFavourites, documents: Sy
   }
   if (!changed && pictures.length === 0) refuse('the description changes nothing');
   return { documents: out, pictures };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Favourite channels a document states
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * **The service a document's favourite channels are filed under**, ours. The user's favourites document keys the
+ * stations by a service, and the screens take the first key under the tuning device's profile key and ask for the line
+ * up of that service, `favourites-and-settings.md` "Which favourites documents are asked for". A document states no
+ * provider, so the service is this name, which is not in braces, so it is no antenna only service the screens skip,
+ * and is none of the Roku, Sonos and Heos services they skip by name (`updateContentService` in the screens'
+ * `appscommon/favoritesmanager.lua`), and holds letters, so the key order of a parsed object, which puts integer like
+ * keys first, cannot reorder it.
+ */
+export const OUR_FAVOURITES_SERVICE = 'freeharmony';
+
+/**
+ * **The id the user's and the tuning device's favourites documents of ours carry.** The remote reads a favourites
+ * document's `id` only to address a change made on its own screens when it hands the document up,
+ * `content://1.0/user/` or `content://1.0/device/` and the id, the reference's tables of the two documents; a sync
+ * through a computer hands it to the program answering, which keeps it and stops a set that would overwrite it,
+ * `favouritesClash` in the answerer. So the id names nothing of an account.
+ */
+export const OUR_FAVOURITES_ID = 'freeharmony';
+
+/**
+ * **A favourite's station of ours**, by its channel's text: the first 32 hexadecimal digits of the SHA-256 of the text.
+ * The user's document lists the favourites by station and the device's document finds each one's number by it, so one
+ * channel is one station in both. The same channel has the same station whatever its place in the order and whichever
+ * document holds it, and hexadecimal digits hold no `p`, `n` or `g`: the screens make a picture's resource name from a
+ * station with `string.gsub(id, ".png", "")`, whose dot matches any character, `getResourceUri` in the screens'
+ * `appscommon/harmony.lua`. One run of digits with no hyphen, never in the shape of an account's identifier.
+ */
+export function ourStation(channel: string): string {
+  return resource('sha256')(new TextEncoder().encode(`favourite channel ${channel}`)).slice(0, 32);
+}
+
+/** Where the three favourites documents of a set of ours are asked for, which the account gives. */
+export interface FavouritesAddresses {
+  /** Context's `HouseholdUserProfileUri`: the user's favourites document is asked for at this after `content://1.0/user;`. */
+  readonly userProfileUri: string;
+  /** The tuning device's `DeviceProfileUri`: its favourites document is asked for at this after `content://1.0/device;`. */
+  readonly deviceProfileUri: string;
+  /** The tuning device's `ContentProfileKey`, the key the user's document files its stations under. */
+  readonly profileKey: Id;
+}
+
+/**
+ * **A document's favourite channels as the three favourites documents a Harmony Touch reads**, by the address the
+ * remote asks for each at, `favourites-and-settings.md` "The documents": the order, each number and each name as the
+ * reader of Logitech's documents reads them, `readFavourites`, so the screens show the channels in the document's order
+ * and a tap sends each one's number through the tuning device's channel tuning.
+ *
+ * * **The user's document**: under the tuning device's profile key and our service, `OUR_FAVOURITES_SERVICE`, one
+ *   station per channel in the document's order, each its `id` alone, as Logitech's documents hold them.
+ * * **The tuning device's document**: under our service one dial position per channel in the same order, its station,
+ *   its number as text, its name where the document gives one, and `added` true. **Every channel of ours is one added
+ *   by hand**, since a document states no line up to take one from: the screens take an added channel's number, name
+ *   and picture from its dial position alone and ask for no picture of it, the way they hold a channel a person adds
+ *   by number on the remote itself (`addUserFavoriteChannel` in the screens' `juniper/favoritechannel.lua`). **It
+ *   holds no `image`**, which is what Logitech's documents hold for a channel with no picture of its own: only a
+ *   channel with an uploaded logo has one. A channel with no picture shows its number large in the picture's place
+ *   of its tile, with the number again under it (`newChannelImage` in the screens' `juniper/style.lua`); its name is
+ *   not drawn on the tile.
+ * * **The line up of our service**, with no channel: a dial position added by hand needs none, and the screens offer the
+ *   ranked channels of a line up as the popular ones when a favourite is added on the remote, so there are none to
+ *   offer. The line up is asked for all the same once the user's document names the service, so it is built rather
+ *   than left to whatever the remote holds under that name.
+ *
+ * Gives nothing for no channel, so a document stating none builds the six alone, as before. **Refuses** more than
+ * `FAVOURITES_LIMIT` channels, which the remote's add screen stops at; two with one number, which its screens refuse
+ * and which its edit screen cannot tell apart; and a channel that is not digits with at most a dot or a dash between
+ * them, the characters the remote sends to an infrared device.
+ */
+export function favouritesOfDocument(
+  channels: RecipeFavourites['channels'],
+  addresses: FavouritesAddresses,
+): Record<string, unknown> {
+
+  if (channels.length === 0) return {};
+  if (channels.length > FAVOURITES_LIMIT) refuse(`${channels.length} favourite channels, where the remote holds ${FAVOURITES_LIMIT}`);
+
+  const seen = new Set<string>();
+  const positions = channels.map((entry): DialPosition => {
+
+    const channel = favouriteChannel(entry);
+
+    if (!/^[0-9]+([.-][0-9]+)?$/.test(channel)) refuse(`the favourite channel ${channel} is not a channel number`);
+    if (seen.has(channel)) refuse(`the favourite channel ${channel} is stated twice, which the remote's screens refuse`);
+    seen.add(channel);
+
+    const name = typeof entry === 'string' ? undefined : entry.name;
+
+    return {
+      station: ourStation(channel),
+      number: channel,
+      ...(name === undefined ? {} : { name }),
+      added: true,
+    };
+
+  });
+
+  const user: ContentUser = {
+    id: OUR_FAVOURITES_ID,
+    preferences: {
+      [String(addresses.profileKey)]: {
+        [OUR_FAVOURITES_SERVICE]: { stations: positions.map((one) => ({ id: one.station! })) },
+      },
+    },
+  };
+  const device: ContentDevice = {
+    id: OUR_FAVOURITES_ID,
+    services: { [OUR_FAVOURITES_SERVICE]: { dialPositions: positions } },
+  };
+  const service: ContentService = { channels: [] };
+
+  return {
+    [`${CONTENT_USER}${addresses.userProfileUri}`]: user,
+    [`${CONTENT_DEVICE}${addresses.deviceProfileUri}`]: device,
+    [`${CONTENT_SERVICE}${OUR_FAVOURITES_SERVICE}`]: service,
+  };
+
 }
 
 // ---------------------------------------------------------------------------------------------------

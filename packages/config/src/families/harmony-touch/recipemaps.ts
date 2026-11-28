@@ -49,7 +49,7 @@ import {
   type ResolvedKey, type ResolvedOwner,
 } from '../maps.ts';
 import {
-  changesChannels, favouritesShownBy, readRecipe, recipeToBuild, refuseEarlierTouchBlock, type BuildRefusal, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeDevice, type RecipeKey,
+  changesChannels, favouriteChannel, favouritesShownBy, readRecipe, recipeToBuild, refuseEarlierTouchBlock, type BuildRefusal, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeDevice, type RecipeKey,
   type RecipeKeyAction, type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSequence, type RecipeSetting,
 } from '../../recipe/recipe.ts';
 import {
@@ -66,6 +66,7 @@ import { touchAlwaysSendRefusals, touchCommandKey } from './archivedevice.ts';
 import { definitionOfRow, isDefinitionRefusal, keyCodeText } from './definition.ts';
 import type { IrProtocol } from './documents.ts';
 import { catalogueOfEarlierSetupFile, setupOfEarlierSetupFile, type EarlierTouchSetupFile } from './earlierform.ts';
+import { FAVOURITES_LIMIT } from './favourites.ts';
 import { HARMONY_TOUCH_MODEL, roleKindsOf } from './fromnothing.ts';
 import { BACKGROUND_COLOUR, backgroundColourRefusal, SETTING_ROWS, settingText, TOUCH_SETTINGS } from './settings.ts';
 import type { SetupButton, SetupChannelTuning, SetupDevice, SetupPress, TouchSetup } from './setup.ts';
@@ -736,26 +737,63 @@ export function touchFavouritesShownNote(document: Recipe): BuildRefusal[] {
 }
 
 /**
- * **Favourite channels a document states for a Harmony Touch**, which its build composes none of: the favourites
- * documents stay the remote's, read off it and given back as they were. One refusal per device the document states
- * them for, or one of the document where it states an empty list, in the words `touchSetupOfDocument` refuses with, so
- * the toolkit's check lists what the build refuses. Only the person can settle it, by taking the channels out.
+ * **What a Harmony Touch's build refuses in the favourite channels a document states, and what it leaves out**, in the
+ * words `touchSetupOfDocument` refuses with, so the toolkit's check lists what the build refuses. The build writes the
+ * favourites of the device the activity showing them changes channels with, `favouritesShownBy`, decision 46, into the
+ * three favourites documents, `favouritesOfDocument`. Of that device's channels it refuses more than the remote holds,
+ * `FAVOURITES_LIMIT`, `over-limit`, and a channel stated twice, which the remote's screens refuse and its edit screen
+ * cannot tell apart, `invalid`, each at the channel. **A device's favourites that no activity shows** are a note,
+ * `unfinished`: they stay in the document and are built for no activity, since an activity shows only those of the
+ * device it changes channels with, and no rule gives them to another; the person marks an activity that changes
+ * channels with that device, or leaves them.
  *
  * @privateRemarks
- * R45; R78.
+ * R45; R78; decision 46.
  */
 export function touchFavouritesRefusals(document: Recipe): BuildRefusal[] {
   if (document.favourites === undefined) return [];
 
-  const message = (what: string): string =>
-    `the document states favourite channels${what}, which nothing here composes: the favourites documents stay the remote's`;
-  if (document.favourites.length === 0) return [{ owner: 'document', code: 'not-on-this-model', message: message('') }];
+  const shown = favouritesShownBy(document.activities);
+  const tuner = shown < 0 ? undefined : document.activities[shown]!.devices.find((used) => used.roles.includes('ChannelChanging'))!.device;
+  const out: BuildRefusal[] = [];
 
-  return document.favourites.map((one): BuildRefusal => ({
-    owner: { favourites: one.device },
-    code: 'not-on-this-model',
-    message: message(` for ${one.device}`),
-  }));
+  for (const one of document.favourites) {
+    if (one.channels.length === 0) continue;
+
+    if (one.device !== tuner) {
+      out.push({
+        owner: { favourites: one.device },
+        code: 'unfinished',
+        severity: 'note',
+        message: `no activity shows the favourite channels of ${one.device}: an activity shows those of the device it `
+          + 'changes channels with, once it is marked to show them',
+      });
+      continue;
+    }
+
+    if (one.channels.length > FAVOURITES_LIMIT) {
+      out.push({
+        owner: { favourites: one.device, favourite: FAVOURITES_LIMIT },
+        code: 'over-limit',
+        message: `${one.device} has ${one.channels.length} favourite channels, where a Harmony Touch holds ${FAVOURITES_LIMIT}`,
+      });
+    }
+
+    const seen = new Set<string>();
+    one.channels.forEach((entry, k) => {
+      const channel = favouriteChannel(entry);
+      if (seen.has(channel)) {
+        out.push({
+          owner: { favourites: one.device, favourite: k },
+          code: 'invalid',
+          message: `the favourite channel ${channel} of ${one.device} is stated twice, which the remote's screens refuse`,
+        });
+      }
+      seen.add(channel);
+    });
+  }
+
+  return out;
 
 }
 
@@ -788,7 +826,8 @@ export function touchFavouritesRefusals(document: Recipe): BuildRefusal[] {
  *
  * **Refuses**: a document carrying the earlier form's block, `refuseEarlierTouchBlock`, as the reader does; a field of
  * version 2 the Touch's build does not read, as not built, `refuseUnbuiltFields`; a document for
- * another model, favourite channels, `touchFavouritesRefusals`, an activity opening on favourites it does not show,
+ * another model, favourite channels the build cannot write, `touchFavouritesRefusals`, an activity opening on favourites
+ * it does not show,
  * `touchOpeningRefusals`, choices; a device key, `refuseDeviceKey`; a key no place takes,
  * `refuseUnplaced`; a start screen the
  * Touch's composer does not write; a step running a sequence; a document stating no
@@ -803,7 +842,8 @@ export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSourc
   // is read: the table says per part which builds read it.
   // An activity switched off or with no device is left out here as every build leaves it out, decision 44, `recipeToBuild`.
   document = recipeToBuild(document, 'the Harmony Touch\'s documents', 'document');
-  const statedFavourites = [...touchFavouritesRefusals(document), ...touchOpeningRefusals(document)][0];
+  const statedFavourites = [...touchFavouritesRefusals(document), ...touchOpeningRefusals(document)]
+    .find((one) => one.severity !== 'note');
   if (statedFavourites !== undefined) refuse(statedFavourites.message);
   if (document.choices !== undefined) refuse('the document states choices, and the Harmony Touch\'s family makes none');
   for (const device of document.devices) refuseDeviceKey(device);

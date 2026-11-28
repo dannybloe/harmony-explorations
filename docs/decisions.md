@@ -1297,7 +1297,13 @@ remote and 2 in the second, which is what section 117 measured as a generator er
 
    * **A Harmony Touch's favourite channels are stated in the document**, each with its name and its picture, so an
      application keeps none of its own, and a sync that leaves and later restores the activity showing them has them
-     to give back. A sync that reads a remote's own changes to them into the document is not built.
+     to give back. A sync that reads a remote's own changes to them into the document is not built. *Added when the
+     build was written:* each channel goes to the remote as a channel added by hand, its number and name under a
+     service of ours, and with no picture until a channel's picture is built, so its tile shows its number. A channel
+     stated twice for one device is refused, since the remote's screens find a favourite by its number and its
+     station and act on the first; so are more than the 50 the remote holds, and an account naming no household,
+     for which the remote asks for none of the three documents. The favourites of a device no activity shows are a
+     note and go nowhere.
    * **A picture of the person's own sits inside the document, as base64**, when pictures are built: a picture for
      these screens is small, and a document complete in one file needs no second thing handed over at a sync and no
      refusal for a picture that is missing. **No picture of a person's own is built now**, on any model.

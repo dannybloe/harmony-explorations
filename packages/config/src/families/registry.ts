@@ -91,16 +91,17 @@ export function buildsActivitySteps(family: AnyFamily): boolean {
 }
 
 /**
- * Whether a family's build from a recipe builds a device's favourite channels, `Recipe.favourites`: a compiled family's
- * where it states so, `Family.buildsFavourites`, the Harmony 300 and 350's. Never a document family's: the Harmony
- * Touch's favourites are documents the remote keeps, and its build refuses a document stating any,
- * `touchFavouritesRefusals`. The one place the question is answered, which the toolkit's change of them asks.
+ * Whether a family's build from a recipe builds a device's favourite channels, `Recipe.favourites`: a family's where it
+ * states so, `Family.buildsFavourites` for a compiled family, the Harmony 300 and 350's, and
+ * `DocumentFamily.buildsFavourites` for a document family, the Harmony Touch's, whose build writes them into its three
+ * favourites documents. The one place the question is answered, which the toolkit's change of them and the reader's
+ * table of who reads a favourite's name ask.
  *
  * @privateRemarks
  * R45.
  */
 export function buildsFavourites(family: AnyFamily): boolean {
-  return family.kind === 'compiled' && family.buildsFavourites === true;
+  return family.buildsFavourites === true;
 }
 
 /**

@@ -16,12 +16,12 @@
  *   requirement the table gives it; this is the control, that a change the table does not mark read is stopped rather
  *   than built and found equal;
  * * **none**: the part waits on no requirement, `highestIds`, the document's id and where a device's definition came
- *   from, and the documents are the reference's; and a favourite channel's name, which the build refuses before it is
- *   reached, `refusedFirst`, below.
+ *   from, and the documents are the reference's.
  *
  * Two rows every build reads, decision 44: an activity switched off is a read part whose documents differ, the activity
  * left out; and an activity's attention mark is a read part whose documents are the reference's, since a mark is a
- * note to a person and changes nothing built, `sameDocuments`.
+ * note to a person and changes nothing built, `sameDocuments`. A device's input sent every time is the one other read
+ * part whose documents are the reference's: the reference's inputs are sent on every start already.
  *
  * What an activity's screen entry shows in place of its text, an icon or nothing, and a colour circle behind it, decision
  * 53, are parts no build of a Harmony Touch reads, its screens being its documents' matter: each is refused as not built.
@@ -31,12 +31,12 @@
  * marks read are found by asking the table of each member alone and must be exactly the members with a read case; a
  * channel tuning is read whole, so each of its five members has a case of its own.
  *
- * **Three cases take care**, each because a rule of the build stands in front of the field: a hold on the favourites
+ * **Four cases take care**, each because a rule of the build stands in front of the field: a hold on the favourites
  * given to a second activity alone is refused by the rule that one activity holds them, so the case moves the hold and
- * the opening screens with it; a sequence needs an id, the toolkit's form; and a double press exists only on a gesture,
- * so the activity's case is a swipe. A fourth cannot be built around: a favourite channel's name waits on nothing, since
- * no build writes one, but a Harmony Touch's build refuses favourite channels whole, its favourites documents staying
- * the remote's, so that case asserts the refusal of the favourites, which is no function not built.
+ * the opening screens with it; a sequence needs an id, the toolkit's form; a double press exists only on a gesture, so
+ * the activity's case is a swipe; and a favourite channel's name exists only on a channel, so that case states the
+ * channel without the name in the reference it compares with, `base`, and the name in its own. The account names a
+ * household, without which the remote is asked for no favourites and the build refuses favourite channels.
  *
  * **What it does not settle.** That the change reaches the remote as the person meant: this says the documents differ,
  * not how. Which documents and fields each change moves is the composer's tests'. **Width**: the Harmony Touch alone,
@@ -54,7 +54,11 @@ type Json = any;
 
 const REFERENCES = new URL('../../references/', import.meta.url);
 const BUILT_AT = '2026-11-09T12:00:00';
-const ACCOUNT = JSON.parse(readFileSync(new URL('john-doe-account.json', REFERENCES), 'utf8')) as unknown;
+/** The invented account with a household address of nobody's put in, which favourite channels are asked for by. */
+const ACCOUNT = ((): unknown => {
+  const account = JSON.parse(readFileSync(new URL('john-doe-account.json', REFERENCES), 'utf8')) as { context: Record<string, unknown> };
+  return { ...account, context: { ...account.context, HouseholdUserProfileUri: 'household-of-nobody' } };
+})();
 const reference = (): Json => JSON.parse(readFileSync(new URL('touch-test.json', REFERENCES), 'utf8'));
 
 /** A row of the table by its owner, its member and, for a form, the form: `device timing`, `activity keys double`. */
@@ -73,15 +77,13 @@ interface Case {
   /** Where the part the case states is, as `versionTwoFields` says it. */
   readonly where: string;
   /**
-   * A part read that changes nothing built by design, an activity's attention mark, decision 44: a note to a person
-   * that every build passes over, so its documents are the reference's.
+   * A part read that changes nothing built: by design, an activity's attention mark, decision 44, a note to a person
+   * that every build passes over; or on this reference, a device's input sent every time. Its documents are the
+   * reference's.
    */
   readonly sameDocuments?: true;
-  /**
-   * A part a rule of the build refuses before the part is reached, a favourite channel's name, since the Touch's build
-   * refuses favourite channels whole: what the refusal says, and it is no function not built.
-   */
-  readonly refusedFirst?: RegExp;
+  /** What the case's own reference states besides the reference's, where the part it states lives in it. */
+  readonly base?: (document: Json) => void;
   readonly change: (document: Json) => void;
 }
 
@@ -119,13 +121,15 @@ const CASES: Case[] = [
   { row: 'document highestIds', label: 'the highest ids given', expect: 'none', where: 'the remote\'s highest ids given', change: (d) => { d.highestIds = { device: 99, activity: 99, sequence: 99 }; } },
   { row: 'document id', label: 'the document\'s own id', expect: 'none', where: 'the remote\'s id', change: (d) => { d.id = '6f1c2b2e3d4a4b5c8d6e7f8091a2b3c4'; } },
   {
-    // No build writes a favourite channel's name. On a Harmony Touch the favourites themselves stand in front: its
-    // favourites documents stay the remote's, so the build refuses a document stating any, named or not.
+    // A name lives on a channel: the case's reference states the channel, and the case gives it a name, which the
+    // Touch's build writes into the tuning device's dial position.
     row: 'document favourites name',
     label: 'a favourite channel\'s name',
-    expect: 'none',
+    expect: 'read',
     where: 'the remote\'s favourite channel 7 of LG TV\'s name',
-    refusedFirst: /the document states favourite channels for LG TV, which nothing here composes/,
+    base: (d) => {
+      d.favourites = [{ device: 'LG TV', channels: ['7'] }];
+    },
     change: (d) => {
       d.favourites = [{ device: 'LG TV', channels: [{ channel: '7', name: 'News' }] }];
     },
@@ -188,6 +192,33 @@ const CASES: Case[] = [
     where: 'the device Blu-ray\'s definition\'s source',
     change: (d) => { device(d, 'Blu-ray').definition.source = 'archive'; },
   },
+  {
+    // Nor the release of the catalogue it was fetched at.
+    row: 'device definition release',
+    label: 'the release a definition was fetched at',
+    expect: 'none',
+    where: 'the device Blu-ray\'s definition\'s release',
+    change: (d) => { device(d, 'Blu-ray').definition.release = '20261201'; },
+  },
+  {
+    // Nor the library entry a device was copied from.
+    row: 'device copiedFrom',
+    label: 'the library entry a device was copied from',
+    expect: 'none',
+    where: 'the device Blu-ray\'s library entry it was copied from',
+    change: (d) => { device(d, 'Blu-ray').copiedFrom = { entry: 'my-blu-ray', version: '1' }; },
+  },
+  {
+    // Read by the Touch's build, and the same documents on this reference: every input of its devices is sent on every
+    // start already, so stating it changes nothing here. A device whose input sets states, where it does, is
+    // `alwayssend.test.ts`'s in `test/compose`.
+    row: 'device alwaysSendInput',
+    label: 'a device\'s input sent every time',
+    expect: 'read',
+    sameDocuments: true,
+    where: 'the device Blu-ray\'s input sent every time',
+    change: (d) => { device(d, 'Blu-ray').alwaysSendInput = true; },
+  },
   { row: 'device keys double', label: 'a double press in a device\'s own map', expect: 'not read', where: 'the device Blu-ray\'s Menu key, pressed twice', change: (d) => { device(d, 'Blu-ray').keys = [{ key: 'Menu', press: 'double', action: { device: 'Blu-ray', command: 'Stop' } }]; } },
   // Which activity key starts an activity: a Harmony Touch has no activity keys, so its build refuses one stated.
   { row: 'activity activityKey', label: 'an activity\'s activity key', expect: 'not read', where: 'the activity Watch TV\'s activity key', change: (d) => { activity(d, 'Watch TV').activityKey = 0; } },
@@ -249,7 +280,7 @@ test('every row of the table has a case and every case names a row, and the memb
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
   const counts = ['read', 'not read', 'none']
     .map((expect) => CASES.filter((one) => one.expect === expect).length);
-  assert.deepEqual(counts, [25, 20, 4]);
+  assert.deepEqual(counts, [27, 20, 5]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -263,23 +294,25 @@ test('each case states the part it says, and the table says of it what the case 
   }
 });
 
-test('a field the table says the Harmony Touch reads changes its six documents, but an attention mark, which changes nothing by design, one marked unread is refused as not built, and a part waiting on nothing, highestIds, the document\'s id or a definition\'s source, changes nothing, and a favourite channel\'s name is refused with the favourites before it is reached', () => {
-  const plain = build(reference());
+test('a field the table says the Harmony Touch reads changes its documents, but an attention mark, which changes nothing by design, one marked unread is refused as not built, and a part waiting on nothing, highestIds, the document\'s id or a definition\'s source, changes nothing', () => {
+  const plainest = build(reference());
   const outcomes: Record<Expect, string[]> = { read: [], 'not read': [], none: [] };
   for (const one of CASES) {
     const document = reference();
+    let plain = plainest;
+    if (one.base !== undefined) {
+      one.base(document);
+      plain = build(document);
+    }
     one.change(document);
     if (one.expect === 'not read') {
       const part = versionTwoFields(readRecipe(document)).find((stated) => stated.where === one.where)!;
       assert.throws(() => build(document), (error: unknown) => error instanceof NotBuiltError && error.requirement === part.requirement
         && error.message.includes(one.where), one.label);
-    } else if (one.refusedFirst !== undefined) {
-      assert.throws(() => build(document), (error: unknown) => !(error instanceof NotBuiltError) && error instanceof Error
-        && one.refusedFirst!.test(error.message), one.label);
     } else {
       assert.equal(build(document) !== plain, one.expect === 'read' && one.sameDocuments !== true, one.label);
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [25, 20, 4]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [27, 20, 5]);
 });

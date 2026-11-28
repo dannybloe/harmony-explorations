@@ -133,8 +133,10 @@ on the next load.
 chooses its family by the model and builds the six documents a sync delivers, with the account's Context, from the
 document alone. What its document states:
 
-* `model.name` `Harmony Touch`; `choices` and `favourites[]` refused, since its family makes no choice and its
-  favourites documents stay the remote's; a device key refused, since a Touch has none;
+* `model.name` `Harmony Touch`; `choices` refused, since its family makes no choice; a device key refused, since a
+  Touch has none;
+* `favourites[]`, those of the device the activity marked to show them changes channels with, each `{ channel, name? }`,
+  built into the three favourites documents below; those of a device no activity shows are a note and built into none;
 * every device and activity, every sequence included, with the toolkit's id, `d`, `a` or `s` and a number, which the
   documents number by, and each device's definition carried or found in the archive given;
 * `settings`, **any of the seven rows a Settings of ours writes, or none**, by the names
@@ -158,7 +160,7 @@ application builds on. `packages/config/test/references/touch-test.json` is the 
 six documents it builds differ from the earlier form's in the control port of five devices, four buttons and the order
 of each map's buttons, `packages/remote/test/touch/touch-version-two-set.test.ts`.
 
-**Favourite channels are built for the Harmony 300 and 350 alone**, `Family.buildsFavourites`. Their build composes
+**Favourite channels are built for the Harmony 300, 350 and Touch**, `Family.buildsFavourites`. Their build composes
 each device's channels onto its map, one channel to a favourite key, `composeNoScreenFavourites`: the 350's five keys,
 and the European Harmony 300's four, the keys printed 1 to 4, `FAVOURITE_SCANS`; a name is kept in the document and
 drawn nowhere, since neither has a screen. What the build refuses, `check` lists in the same words before anything is
@@ -167,8 +169,16 @@ composed, `noScreenFavouritesRefusals`: more channels than the printing has keys
 own map lays its Home or Internet on the 350's fifth favourite key while a fifth channel goes there, and favourites on a
 second device, since every compile read holds one number sender record. **A takeover reads them back** off a
 configuration of either, `Family.deviceFavourites`, a channel spelled digit by digit such as `07` among them, and
-states them through `setFavourites`. The build of the Harmony One, 600, 650 and 700 and
-the Harmony Touch's refuse a recipe that states any, since none of them writes a favourite channel and a
+states them through `setFavourites`. **The Harmony Touch's build writes them into the three documents the remote
+asks for them in**, `favouritesOfDocument`: the user's, holding the order; the tuning device's, each channel a dial
+position added by hand with its number and name and no picture, so its tile shows its number,
+`reference/architectures/harmony-touch/favourites-and-settings.md`; and an empty line up, all under a service of ours,
+`OUR_FAVOURITES_SERVICE`, at the addresses of the account's household and tuning profile, so an account naming no
+household is refused. A document stating none builds the six alone and a sync answers the remote's own favourites
+documents 304, as before. What its build refuses, `check` lists in the same words, `touchFavouritesRefusals`: more
+than 50 and a channel stated twice. `syncDocument` delivers the three when the remote asks for them, and the gate before a
+sync refuses a set holding one at an address the remote does not ask for, or two favourites with one number or one
+station, `refusalsBeforeASync`. The build of the Harmony One, 600, 650 and 700 refuses a recipe that states any, since none of them writes a favourite channel and a
 configuration built without them would be missing what its recipe asked for; `check` lists them for those
 models as the build refuses them, from the same rule, `Family.buildRefusals`.
 `packages/remote/bin/build-setup.ts --stage favourites` gives them to Logitech's service instead, saved
@@ -278,7 +288,7 @@ while the build catches up; `check` lists what the model's build does not read, 
 | `move(document, what, to)` | a device, an activity, or a device within an activity |
 
 `setFavourites(document, device, favourites)` states a device's favourite channels whole and in order, each
-`{ channel, name? }`, an empty list taking them away: built for the Harmony 300 and 350, `Family.buildsFavourites`, and
+`{ channel, name? }`, an empty list taking them away: built for the Harmony 300, 350 and Touch, `Family.buildsFavourites`, and
 not built on every other model, R45; more channels than the model holds is `over-limit` where `capabilitiesOf` states
 how many, which it does not for the Harmony 300 and 350, and an icon is not on this model on a remote with no screen and
 not built elsewhere, R46. What the build cannot send is the check's to list, more channels than the printing has keys
@@ -374,7 +384,7 @@ entry with no fonts supplied the check judges none and says so once, a note, `na
 judgement, the Harmony 300 and 350's and the Harmony Touch's, whose builds were not seen to refuse a name, says
 nothing. **What the build refuses that only the person can settle** is listed as an error at its place, in the
 build's words, asked of the model's family by the rules its build refuses by, `Family.buildRefusals`, of the document
-the build reads: favourite channels on the Harmony One, 600, 650, 700 and Touch, whose builds write none
+the build reads: favourite channels on the Harmony One, 600, 650 and 700, whose builds write none
 (`not-on-this-model`); on the Harmony One, 600, 650 and 700 a document whose drawn texts, `drawnTexts`, hold more
 than 32 letters beyond ASCII, which no configuration has codes for, named on the document, while no name or label is
 judged against a configuration
@@ -386,7 +396,9 @@ and not refused; on the Harmony 600, 650 and 700 an activity's screen entry whos
 cannot draw on two lines, which it never cuts short, on the Harmony One one whose label a pad cannot draw, and on all
 four one whose label or sequence name holds a character our faces do not draw, judged whatever else the document holds
 (`not-on-this-model`); on the Harmony Touch an activity opening on favourites it does not
-show (`invalid`), which a removal of the device it changed channels with settles itself; and on the Harmony 300 and 350 a device with no device key, a place that is none, two devices
+show (`invalid`), which a removal of the device it changed channels with settles itself, a favourite channel stated
+twice for one device (`invalid`) and more than 50 (`over-limit`), and as a note the favourites of a device no activity
+shows; and on the Harmony 300 and 350 a device with no device key, a place that is none, two devices
 on one press of one key, a device on a long press with no device on the short press of its key, and Watch TV with no
 device or two changing channels (`invalid`), and favourite channels more than the printing's keypad has keys for, a
 channel the remote cannot send, a device without every digit, a television's fifth favourite key taken, or favourites on

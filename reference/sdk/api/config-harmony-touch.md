@@ -1562,6 +1562,7 @@ type Rule =
   | 'shared activity order'
   | 'number pad entry on no key'
   | 'favourite number'
+  | 'favourite twice'
   | 'missing list'
   | 'missing type'
   | 'entry not an object'

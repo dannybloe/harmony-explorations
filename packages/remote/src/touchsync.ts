@@ -413,7 +413,8 @@ export interface BuiltTouchDocuments {
  * this function given what that experiment builds, so the bench's set and the one an application syncs are made by the
  * same code. Refuses, each a sentence naming a document or the gate's finding and never quoting a value: an address
  * missing for one of the six or naming another document, a document of the build that is neither one of the six nor a
- * favourites document, and whatever the gate refuses.
+ * favourites document, a favourites document at an address the build's own documents never make the remote ask for,
+ * `favouritesAddressFindings`, and whatever the gate refuses.
  */
 export function touchSetOf(
   built: BuiltTouchDocuments,
@@ -437,6 +438,10 @@ export function touchSetOf(
     const body = { 'body-type': 'application/json' as const, resource: built.documents[key] };
     answers.push({ uri: key, ...body, etag: ourTag(body) });
   }
+  // A favourites document the build holds at an address its own documents never make the remote ask for is never
+  // delivered, and the sync would go through without the favourites it carries; the finding names its kind alone.
+  const unasked = harmonyTouch.favouritesAddressFindings(built.documents);
+  if (unasked.length > 0) return { refusals: unasked.map((f) => `${f.document}: ${f.message}`) };
   for (const picture of built.pictures) {
     const body = { 'body-type': 'image/png' as const, resource: Buffer.from(picture.png).toString('base64') };
     answers.push({ uri: picture.uri, ...body, etag: ourTag(body) });

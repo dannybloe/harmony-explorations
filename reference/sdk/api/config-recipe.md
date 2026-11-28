@@ -502,11 +502,12 @@ channels than the model holds where the capability API states how many, [`capabi
 does not for the Harmony 300 and 350, `over-limit`; and an icon on a model with no screen
 to show one, `not-on-this-model`. **What the model's build cannot send is the check's to list**, as the build refuses
 it, [`Family.buildRefusals`](config-types.md#family): on the Harmony 300 and 350 a dot, a channel of 0 or past 65535, a device with no command
-for a digit, more channels than the printing has keys for, and favourites on a second device.
+for a digit, more channels than the printing has keys for, and favourites on a second device; on the Harmony Touch a
+channel stated twice, and, as a note, the favourites of a device no activity shows, `touchFavouritesRefusals`.
 
 Not built yet, [`NotBuiltError`](config.md#notbuilterror): every model whose build writes no favourite channel, every model but the Harmony
-300 and 350, `buildsFavourites`; a model no family builds for; and an icon on a model with a screen, which the
-document has no field for yet.
+300 and 350 and the Harmony Touch, `buildsFavourites`; a model no family builds for; and an icon on a model with a
+screen, which the document has no field for yet.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](#recipedeviceid), [`recipe.Favourite`](#recipefavourite), [`recipe.Change`](#recipechange).
 

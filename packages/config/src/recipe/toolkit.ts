@@ -47,7 +47,7 @@
  * the Harmony 600, 650 and 700 and the Harmony Touch, read off the maps the build binds by. A key's choice on a model whose family has no maps yet
  * refuses by name, `NotBuiltError`, as does every function and member with no field in the document yet, the look, an
  * activity's icon and activity key and a favourite's icon; a device's favourite channels are set where the model's build
- * writes them, the Harmony 300 and 350, and not built on every other model;
+ * writes them, the Harmony 300 and 350 and the Harmony Touch, and not built on every other model;
  * `test/recipe/toolkit.test.ts` holds the list of those still refusing, which is the measure of what is left.
  *
  * **Ids are never given twice.** The document records the highest number given of each kind, `Recipe.highestIds`, and
@@ -3738,11 +3738,12 @@ function entryLookOf(item: Extract<ScreenItem, { readonly command: string }>, he
  * does not for the Harmony 300 and 350, `over-limit`; and an icon on a model with no screen
  * to show one, `not-on-this-model`. **What the model's build cannot send is the check's to list**, as the build refuses
  * it, `Family.buildRefusals`: on the Harmony 300 and 350 a dot, a channel of 0 or past 65535, a device with no command
- * for a digit, more channels than the printing has keys for, and favourites on a second device.
+ * for a digit, more channels than the printing has keys for, and favourites on a second device; on the Harmony Touch a
+ * channel stated twice, and, as a note, the favourites of a device no activity shows, `touchFavouritesRefusals`.
  *
  * Not built yet, `NotBuiltError`: every model whose build writes no favourite channel, every model but the Harmony
- * 300 and 350, `buildsFavourites`; a model no family builds for; and an icon on a model with a screen, which the
- * document has no field for yet.
+ * 300 and 350 and the Harmony Touch, `buildsFavourites`; a model no family builds for; and an icon on a model with a
+ * screen, which the document has no field for yet.
  *
  * @privateRemarks
  * R45; an icon, R46.

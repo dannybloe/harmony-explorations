@@ -82,6 +82,8 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
     // An input sent every time that the engine cannot be made to send so, as the build refuses it.
     ...touchAlwaysSendRefusals(recipe, catalogue),
   ],
+  // The favourite channels of the device the favourites activity tunes, written into the three favourites documents.
+  buildsFavourites: true,
   // Our background and its small twin, which every set of ours names in its Settings whatever the setup: the picture
   // of ours, or the one colour the document states for it, the same reading the build of Settings takes.
   buildPictures: (setup) => {

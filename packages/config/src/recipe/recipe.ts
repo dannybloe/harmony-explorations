@@ -63,6 +63,7 @@ import {
   buildsAlwaysSentInput,
   buildsActivitySteps,
   buildsDeviceScreens,
+  buildsFavourites,
   buildsLearnedCodes,
   buildsScreenCircles,
   buildsScreenIcons,
@@ -790,6 +791,25 @@ function settingsReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
+ * **Who reads a favourite channel's name**: the build of a model whose family builds favourite channels,
+ * `buildsFavourites`, the Harmony 300 and 350's and the Harmony Touch's; no other, and none where no family serves the
+ * model. Told by the family and not by its kind, as the settings are.
+ *
+ * @privateRemarks
+ * R45.
+ */
+function favouritesReadBy(model: RecipeModel): readonly BuildKind[] {
+  try {
+    const { family } = chooseByModel(model);
+
+    return buildsFavourites(family) ? [family.kind] : [];
+  } catch (error) {
+    if (error instanceof NoFamilyError) return [];
+    throw error;
+  }
+}
+
+/**
  * **Who reads an activity's own sequences**, on a screen entry and on a key: every document family's build, the Harmony
  * Touch's, whatever the document's model, as before; and the build of a model whose compiled family builds them, the
  * Harmony One's and the Harmony 600, 650 and 700's, `buildsSequences`. No build of a model whose compiled family does
@@ -1200,17 +1220,22 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
   // The document's own id changes no byte a remote receives but our record's, which every build that carries one
   // writes, so no build waits on anything to read it.
   { owner: 'document', member: 'id', requirements: ['none'], parts: entire('id', 'none') },
-  // A favourite channel's name: no build writes one, since the one family whose build writes favourite channels, the
-  // Harmony 300 and 350's, has no screen to show it, and every other build refuses favourite channels whole; so it
-  // changes no byte a remote receives, and the document keeps it for the person.
+  // A favourite channel's name: read by the build of a model whose family builds favourite channels, `favouritesReadBy`.
+  // The Harmony Touch's writes it into the tuning device's favourites document, where its screens keep it; the Harmony
+  // 300 and 350's has no screen to show it, so the document keeps it for the person and the build reads it by writing
+  // nothing of it. Every other build refuses favourite channels whole, and a name with them.
   {
     owner: 'document',
     member: 'favourites',
     form: 'name',
-    requirements: ['none'],
-    parts: (value) => (value as readonly RecipeFavourites[]).flatMap((one) => one.channels
+    requirements: [45],
+    parts: (value, model) => (value as readonly RecipeFavourites[]).flatMap((one) => one.channels
       .filter((entry) => typeof entry !== 'string' && entry.name !== undefined)
-      .map((entry) => ({ what: `favourite channel ${favouriteChannel(entry)} of ${one.device}'s name`, requirement: 'none' as const }))),
+      .map((entry) => ({
+        what: `favourite channel ${favouriteChannel(entry)} of ${one.device}'s name`,
+        requirement: 45,
+        readBy: favouritesReadBy(model),
+      }))),
   },
   // The language of the remote's fixed words: every build writes them in English, so English stated waits on nothing
   // and any other language waits on R94, which no build reads yet.

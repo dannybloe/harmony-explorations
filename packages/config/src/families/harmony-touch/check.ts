@@ -52,6 +52,7 @@ export type Rule =
   | 'shared activity order'
   | 'number pad entry on no key'
   | 'favourite number'
+  | 'favourite twice'
   | 'missing list'
   | 'missing type'
   | 'entry not an object'
@@ -1549,7 +1550,7 @@ function powerSteps(a: ReadActivity): readonly (readonly ['powerOnOrder' | 'powe
  * or `ContentService` for one the line up filled in, and `path` the place in it, `ReadFavourite.numberAt`.
  */
 function checkFavourites(c: Configuration): Finding[] {
-  const out: Finding[] = [];
+  const out: Finding[] = [...checkFavouritesTwice(c)];
   for (const f of c.favourites) {
     if (f.device === undefined || !isInfrared(f.device.transport)) continue;
     for (const one of f.favourites) {
@@ -1561,6 +1562,44 @@ function checkFavourites(c: Configuration): Finding[] {
         });
       }
     }
+  }
+  return out;
+}
+
+/**
+ * `favourite twice`, refused: two favourites of one activity with one channel number, or one station listed twice in
+ * the user's favourites document. The screens refuse a second favourite with a number one already has when a person
+ * adds or changes one (`findDuplicate` in the screens' `juniper/favoritechannel.lua`), and they find a favourite's dial
+ * position by its station and remove one by its number, the first that matches (`getFavoriteDialPositionDetails` in
+ * `appscommon/harmony.lua`, `removeEntryInDialPosition` in `juniper/favoritechannel.lua`); so of two favourites sharing
+ * either, the remote shows the one's number and name on both tiles, or removes the other's dial position when a person
+ * removes one, a favourite lost that nobody removed. Read in the screens' source, the lab's copy of the image, and not
+ * seen on a unit. Logitech's own sets down, favourites included, pass the gate with it, `touch-reader.test.ts`.
+ *
+ * The finding names the place by kind and path, `ContentUser` for a station listed twice and the number's own place
+ * otherwise, and never the address, which carries the account's identifiers.
+ */
+function checkFavouritesTwice(c: Configuration): Finding[] {
+  const out: Finding[] = [];
+  for (const f of c.favourites) {
+    const stations = new Set<string>();
+    const numbers = new Set<string>();
+    f.favourites.forEach((one, at) => {
+      if (stations.has(one.station)) {
+        out.push({
+          rule: 'favourite twice', effect: 'refused', document: 'ContentUser', path: `preferences.*.*.stations[${at}]`,
+          message: 'the station is listed twice among the favourites, and the remote finds both by it as one',
+        });
+      } else if (one.number !== undefined && numbers.has(one.number)) {
+        out.push({
+          rule: 'favourite twice', effect: 'refused',
+          document: one.numberAt?.document ?? 'ContentDevice', path: one.numberAt?.path ?? '',
+          message: 'two favourites have one channel number, which the remote\'s screens refuse, and removing either on the remote removes the first',
+        });
+      }
+      stations.add(one.station);
+      if (one.number !== undefined) numbers.add(one.number);
+    });
   }
   return out;
 }
