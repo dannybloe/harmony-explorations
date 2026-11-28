@@ -147,11 +147,15 @@ export interface DeviceModeMap {
  * A device with no infrared codes is absent, because a map that sends nothing cannot be found this
  * way; the Harmony 600 configuration has one such device.
  *
- * **Where that pick finds no mode, the device list's is taken**: the mode the device list's row for the device
- * enters, `devices`, which is read off the row and the pages it reaches and never off a keypad map. A map of ours can
- * send another device's command, R32's receiver volume in the television's device mode, and then the pick fails on
- * the television, whose largest mode sends two devices, and on the receiver where the television's mode is the
- * larger. `test/families/harmony-one/onerecipekeys.test.ts` holds the case it is for.
+ * **The device list's mode is taken first, and the pick only where the list names none that sends the device**: the
+ * mode the device list's row for the device enters, `devices`, which is read off the row and the pages it reaches and
+ * never off a keypad map. On every configuration the lab holds that parses, the list's mode is the pick's for every
+ * device the list names, so the order changes no device's mode in Logitech's compiles. It matters in ours twice. A map of ours can send another device's command, R32's receiver volume in the television's device
+ * mode, and then the pick fails on the television, whose largest mode sends two devices, and on the receiver where
+ * the television's mode is the larger; `test/families/harmony-one/onerecipekeys.test.ts` holds that case. And a
+ * subscreen of a device's screen is a mode of its own with the device's key map, so a subscreen holding more of the
+ * device's commands than its owner's first screen is the larger, and the pick took it for the device's mode;
+ * `test/families/harmony-600-650-700/subscreens.test.ts` holds that case.
  *
  * **A mode's handlers are not keys.** Tag 6 runs when the mode is entered and tag 7 when it is left,
  * `MODE_TAG_ENTER` and `MODE_TAG_LEAVE`, so neither is part of the keypad, even where a handler sends a code. And
@@ -204,9 +208,9 @@ export function deviceModeMaps(c: Container): DeviceModeMap[] {
     return { mode, keypad, screen, groups: groupsOf([...keypad, ...screen]) };
   });
 
-  // The device list's mode per group, read only where the pick fails, since it decodes the list's rows. The list
-  // names the mode by a route that never looks at a keypad, so the mode is taken wherever it sends the device at all,
-  // on its keypad or on its screen: a device whose own map binds every key to nothing is all screen.
+  // The device list's mode per group, which decodes the list's rows once. The list names the mode by a route that
+  // never looks at a keypad, so the mode is taken wherever it sends the device at all, on its keypad or on its
+  // screen: a device whose own map binds every key to nothing is all screen.
   let listed: Map<number, number> | undefined;
   const listedMode = (group: number): (typeof surveyed)[number] | undefined => {
     listed ??= new Map(devices(c).flatMap((one) => (one.group === undefined || one.mode === undefined ? [] : [[one.group, one.mode] as const])));
@@ -224,7 +228,7 @@ export function deviceModeMaps(c: Container): DeviceModeMap[] {
     const largest = mine.length === 0 ? 0 : Math.max(...mine.map(size));
     const top = mine.filter((one) => size(one) === largest);
     const picked = top.length === 1 && (top[0] as (typeof surveyed)[number]).groups.size === 1 ? top[0] : undefined;
-    const found = picked ?? listedMode(group);
+    const found = listedMode(group) ?? picked;
     if (found === undefined) continue;
     out.push({
       group,

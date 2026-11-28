@@ -21,7 +21,8 @@
  *   short with `..` and reported among the names the build cut, as the device's own title is;
  * * every subscreen keeps the key map of its owner's screen, the Denon's device mode or the activity's working screen, as
  *   the favourites page keeps its working screen's;
- * * the device lists still lead to the Denon's own screen and to no subscreen.
+ * * the device lists still lead to the Denon's own screen and to no subscreen, and the inventory reads that screen as
+ *   the Denon's device mode, `deviceModeMaps`, though Inputs holds more of the Denon's commands than the screen itself.
  *
  * **The calibration**: Logitech's compile of a Harmony 650 with a favourites page, read by the same readers, has the same
  * shape: an entry entering the favourites page's mode, a corner going back, and the working screen's key map. Its way
@@ -39,7 +40,9 @@ import { readFileSync } from 'node:fs';
 
 import { require_, skipUnless, slow } from '@freeharmony-sdk/lab';
 import '../../../src/support/resources.node.ts';
-import { buildFromRecipe, type Container, deviceListRows, parse, payloadOf } from '../../../src/node.ts';
+import {
+  buildFromRecipe, type Container, deviceListRows, deviceModeMaps, devices, parse, payloadOf,
+} from '../../../src/node.ts';
 import { modeRecords } from '../../../src/internal.ts';
 import {
   fourSlotDrawsName, fourSlotOpenedScreens, fourSlotPageTitles, fourSlotScreenItems,
@@ -171,6 +174,10 @@ function holds(reference: string): void {
   const listed = new Set(deviceListRows(c).map((row) => row.mode));
   assert.ok(listed.has(denon), reference);
   assert.deepEqual([inputs, tuner, sound].filter((one) => listed.has(one)), [], reference);
+
+  // The inventory reads the Denon's own screen as its device mode, though Inputs holds more of its commands.
+  const group = devices(c).find((one) => one.name === 'Denon')?.group;
+  assert.equal(deviceModeMaps(c).find((one) => one.group === group)?.mode, denon, `${reference}: the Denon's device mode`);
 
   // The activity's working screen opens Extra, whose way back names the activity, with the working screen's key map.
   const name = organised(reference, true).activities[0].name as string;
