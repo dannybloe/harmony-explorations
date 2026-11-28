@@ -1311,8 +1311,8 @@ test('a search finds a shelf entry beside an archive one, and the shelf answers 
   const plasma = library.putOnShelf(reference, idOf(reference, 'Plasma')).entry;
   const shelf = library.shelfSource([lg, variant, plasma]);
 
-  // A stand in for the archive over the network, which does not search by the model alone: it says so for a query
-  // naming no manufacturer.
+  // A stand in for the archive over the network before its model indexes are fetched, which does not search by the
+  // model alone then: it says so for a query naming no manufacturer.
   const archive: DeviceSource = {
     name: 'archive',
     find: async (query) => {

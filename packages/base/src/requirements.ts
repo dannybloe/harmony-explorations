@@ -1485,11 +1485,10 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
 
 /**
  * The written statuses of the requirements about the FHSDK as a whole, one each and shared by every model, for those
- * no proof makes met; R12, R20, R25, R60, R73, R74, R80, R81, R82 and R96 are proven, so they are not here. Each waits on the FHSDK itself, since no
+ * no proof makes met; R9, R12, R20, R25, R60, R73, R74, R80, R81, R82 and R96 are proven, so they are not here. Each waits on the FHSDK itself, since no
  * family and no model has a part in it.
  */
 const WHOLE_STATUSES: Readonly<Record<number, RequirementState>> = {
-  9: open(SHARED, 'findDevices searches the sources it is handed by manufacturer, model and kind and forgives a typing error; the archive read from a folder and a person\'s own library answer a model typed alone, but the archive over the network, which an application without a copy of it reads, wants a manufacturer named, since it offers no index of models across manufacturers and would have to fetch every manufacturer\'s, and so does Logitech\'s service, whose search answered no device for a model typed alone.'),
   57: open(SHARED, 'Code numbers are ranked against the catalogue\'s codesets, but no test identifies a device from a few taught commands.'),
   68: open(SHARED, 'The probe builds a publishable report from a configuration and from a remote on the cable, but no run of it on a remote outside the fourteen bench models is recorded.'),
   75: open(SHARED, 'Every package is private and unpublished, and an application links the folder beside it.'),

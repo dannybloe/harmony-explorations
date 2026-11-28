@@ -400,9 +400,14 @@ itself, as this example does.
 
 A person who types a model number and no manufacturer, `55POS9002` or `avr x2700`, is answered by the library and by
 the archive read from a folder, which reads every manufacturer's list of models for it, once per source. The archive
-over the network does not answer that search: it holds no list of models across manufacturers, so the search would
-fetch every manufacturer's list, and it says so in `failed` instead, while the other sources' results stand. A
-search naming a manufacturer is answered by every source.
+over the network holds no list of models across manufacturers, so that search needs every manufacturer's list, some
+eight thousand small files and about 14 MB, and it never fetches them behind a search. It is a
+download the person asks for: `modelIndex` on the source answers whether the lists of its release are in the cache
+and how large they are, and `fetchModelIndex` fetches them into the cache a few at a time, reporting how many of how
+many and their bytes as it goes, stopping when its `signal` is aborted and taking up where it stopped when called
+again. Until they are all there, the source says in `failed` what is missing and what the download is, while the
+other sources' results stand; once they are, it answers a model typed alone as the archive read from a folder does.
+A search naming a manufacturer is answered by every source.
 
 Logitech's service is a source too, while it still answers, and only when the person asks for it:
 `logitechServiceSource` on `@freeharmony-sdk/remote/logitech` signs in with the person's own Logitech account, which

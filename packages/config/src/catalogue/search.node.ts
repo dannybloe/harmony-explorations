@@ -11,8 +11,9 @@
  *
  * **A search naming the model alone reads every manufacturer's index**, since a folder holds them all at hand: 7908
  * files and 14 MB for the whole archive at its release of 10 November 2026, read once per source and kept: over that
- * release the first such search took 1.4 s and each after it 0.3 s on the machine this was measured on. It is the one
- * search the archive over the network does not do, `networkArchiveSource`, which would have to fetch all of them.
+ * release the first such search took 1.4 s and each after it 0.3 s on the machine this was measured on. The archive
+ * over the network, `networkArchiveSource`, answers it only once the person has fetched all of them into its cache,
+ * `fetchModelIndex`, and says what is missing until then.
  * A query naming neither is refused, `NOTHING_TYPED`, which `findDevices` reports beside the other sources' results.
  */
 import { existsSync } from 'node:fs';

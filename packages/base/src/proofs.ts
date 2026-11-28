@@ -435,6 +435,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 9, models: "every",
+    test: "packages/config/test/catalogue/network.test.ts",
+    title: "the model indexes are fetched when asked: stopped part way, taken up where they stopped, then a search by the model alone answers as the archive on disk",
+    bench: [],
+  },
+  {
     requirement: 12, models: "every",
     test: "packages/config/test/recipe/toolkitchanges.test.ts",
     title: "on both references a device renamed follows it into every field that names it, and renamed back is the document before",

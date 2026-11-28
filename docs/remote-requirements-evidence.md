@@ -146,7 +146,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R9 Find a device in the catalogue by manufacturer, model number and type, with help for typing errors.
 
-* **Every remote**, open, waiting on the FHSDK: findDevices searches the sources it is handed by manufacturer, model and kind and forgives a typing error; the archive read from a folder and a person's own library answer a model typed alone, but the archive over the network, which an application without a copy of it reads, wants a manufacturer named, since it offers no index of models across manufacturers and would have to fetch every manufacturer's, and so does Logitech's service, whose search answered no device for a model typed alone.
+* **Every remote**, proven by `packages/config/test/catalogue/network.test.ts`, "the model indexes are fetched when asked: stopped part way, taken up where they stopped, then a search by the model alone answers as the archive on disk".
 
 ### R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several.
 

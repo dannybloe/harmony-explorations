@@ -20,13 +20,22 @@
  * * Every URL names the release, the newest the publisher lists unless one is given, decision 50, and the cache's keys
  *   carry it; a second source over the same cache fetches nothing, with no network at all. The list of releases is
  *   given newest first, kept for when the network is away, and names no tag that is not a release.
- * * A search by the model alone, no manufacturer named, is not built here and says why, asking for no file at all; the
- *   archive on disk answers the same query in the same search.
+ * * A search by the model alone, no manufacturer named, needs every manufacturer's model index of the release. Until
+ *   the person fetches them it says what is missing and how large the download is, asking for no model index, and
+ *   the archive on disk answers the same query in the same search. The download, `fetchModelIndex`, fetches each
+ *   model index once into the cache, reporting how far it is, stops when told and takes up where it stopped, and a
+ *   model index that does not come stops it with the fetch's words, the others kept; `modelIndex` answers how many
+ *   are held and how large all are. With all held, a search by the model alone answers as the archive on disk does,
+ *   typing errors and a kind among it, and a second source over the same cache answers it with no network.
  * * A file that does not come fails the search for this source in the fetch's own words, and nothing is kept for it;
  *   what is no JSON is refused and not kept; a release of another layout is refused before any index is asked for.
  *
  * **What is not claimed.** That the publisher's server answers: one search and one fetch were run against it by hand
- * when this was written, and nothing in the suite reaches it.
+ * when this was written, and nothing in the suite reaches it. Nor how fast the whole download is: a sample of it was
+ * run against the publisher's server once on 28 November 2026, the release of 10 November 2026 newest, stopped at
+ * twenty model indexes, the first twenty of the top index, four at a time: 6692 bytes in 1.39 s, about 14 model indexes
+ * a second, beside the list of releases, the manifest and the top index, 23 requests in all; the whole is 7908 model
+ * indexes, 14290401 bytes counted over the release on disk, and the source's estimate before any was held 14467440.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -39,10 +48,17 @@ import { proves } from '@freeharmony-sdk/testkit/proof';
 
 import {
   ARCHIVE_RELEASE, ArchiveError, archiveReleases, fetchDevice, findDevices, networkArchiveSource, type DeviceCache,
+  type ModelIndexStatus,
 } from '../../src/index.ts';
 import { archiveSourceAt, folderCache } from '../../src/node.ts';
 import { ARCHIVE_SCHEMA_VERSION } from '../../src/catalogue/archive.ts';
-import { ARCHIVE_NETWORK_BASE, ARCHIVE_RELEASES_URL, archiveUrl, BY_MODEL_ALONE } from '../../src/catalogue/network.ts';
+import {
+  ARCHIVE_NETWORK_BASE,
+  ARCHIVE_RELEASES_URL,
+  archiveUrl,
+  byModelAlone,
+  MODEL_INDEX_BYTES_PER_DEVICE,
+} from '../../src/catalogue/network.ts';
 import { NOTHING_TYPED } from '../../src/catalogue/search.ts';
 
 /** A cache in memory, with what it holds in view. */
@@ -119,27 +135,159 @@ test('the archive over the network finds what the archive on disk finds, and ask
     proves(81, 'every');
   });
 
-test('a search by the model alone is not built over the network and fetches nothing, while the archive on disk answers it',
+/** The sample's top index: every manufacturer of the release, its slug and how many devices it lists. */
+function sampleManufacturers(): { readonly s: string; readonly c: number }[] {
+  return JSON.parse(readFileSync(join(IR_ARCHIVE_SAMPLE!, 'index.json'), 'utf8')) as { s: string; c: number }[];
+}
+
+/** The bytes of every model index of the sample as `sampleFetch` serves them: a manufacturer it does not hold as `[]`. */
+function sampleModelIndexBytes(): number {
+
+  return sampleManufacturers()
+    .map((one) => join(IR_ARCHIVE_SAMPLE!, 'devices', one.s, 'index.json'))
+    .reduce((sum, file) => sum + (existsSync(file) ? readFileSync(file).length : 2), 0);
+
+}
+
+/** The model index paths among what a fetch was asked for. */
+const modelIndexes = (asked: readonly string[]): string[] => asked.filter((path) => /^devices\/[^/]+\/index\.json$/.test(path));
+
+test('a search by the model alone, the model indexes not here, says what is missing and how large it is, asking for none',
   skipWithoutIrArchiveSample(), async () => {
 
     const { asked, fetch } = sampleFetch();
     const network = networkArchiveSource({ fetch, cache: memoryCache() });
     const disk = archiveSourceAt(IR_ARCHIVE_SAMPLE!);
     const query = { model: 'KDL-32W705B', limit: 1 };
+    const makers = sampleManufacturers();
+    const absent: ModelIndexStatus = {
+      release: ARCHIVE_RELEASE,
+      total: makers.length,
+      held: 0,
+      bytesHeld: 0,
+      bytes: makers.reduce((sum, one) => sum + one.c, 0) * MODEL_INDEX_BYTES_PER_DEVICE,
+      complete: false,
+    };
+
+    // The whole release: 7908 manufacturers, about 14.5 MB of model indexes, none held.
+    assert.deepEqual(await network.modelIndex(), absent);
+    assert.deepEqual([absent.total, absent.bytes], [7908, 14467440]);
 
     await assert.rejects(() => network.find(query), (error: unknown) => error instanceof ArchiveError
-      && error.message === BY_MODEL_ALONE);
+      && error.message === byModelAlone(absent));
+    assert.match(byModelAlone(absent), /the cache holds 0 of 7908: fetching them is the source's fetchModelIndex, about 14\.5 MB/);
     await assert.rejects(() => network.find({ model: ' ' }), (error: unknown) => error instanceof ArchiveError
       && error.message === NOTHING_TYPED);
 
-    // Not one file was asked for, not even the list of releases: the refusal costs nothing.
-    assert.deepEqual(asked, []);
+    // What the question and the refusal cost: the list of releases, the manifest and the top index, each once, and
+    // not one model index.
+    assert.deepEqual(asked, ['the list of releases', 'manifest.json', 'index.json']);
 
-    // Both handed to one search: the folder's answer stands and the network's is named as not built.
+    // Both handed to one search: the folder's answer stands and the network's says what is missing.
     const both = await findDevices([network, disk], query);
 
     assert.deepEqual(both.found.map((one) => one.entry), ['Sony/KDL-32W705B']);
-    assert.deepEqual(both.failed, [{ source: 'archive', message: BY_MODEL_ALONE }]);
+    assert.deepEqual(both.failed, [{ source: 'archive', message: byModelAlone(absent) }]);
+
+  });
+
+test('the model indexes are fetched when asked: stopped part way, taken up where they stopped, then a search by the model alone answers as the archive on disk',
+  skipWithoutIrArchiveSample(), async () => {
+
+    proves(9, 'every');
+
+    const cache = memoryCache();
+    const { asked, fetch } = sampleFetch();
+    const network = networkArchiveSource({ fetch, cache });
+    const disk = archiveSourceAt(IR_ARCHIVE_SAMPLE!);
+    const stop = new AbortController();
+    const seen: { done: number; total: number; bytes: number }[] = [];
+
+    // One at a time, stopped once a hundred are held: the hundredth's progress is the last.
+    const stopped = await network.fetchModelIndex({
+      parallel: 1,
+      signal: stop.signal,
+      onProgress: (progress) => {
+        seen.push(progress);
+        if (progress.done === 100) stop.abort();
+      },
+    });
+
+    assert.deepEqual([stopped.held, stopped.total, stopped.complete], [100, 7908, false]);
+    assert.deepEqual(seen.map((one) => one.done), Array.from({ length: 101 }, (_, at) => at));
+    assert.equal(seen.at(-1)!.bytes, stopped.bytesHeld);
+    assert.equal(modelIndexes(asked).length, 100);
+    assert.deepEqual(await network.modelIndex(), stopped);
+    await assert.rejects(() => network.find({ model: 'KDL-32W705B' }), /the cache holds 100 of 7908/);
+
+    // Taken up again, four at a time: the hundred held are not asked for again, and the first progress says so.
+    seen.length = 0;
+
+    const whole = await network.fetchModelIndex({ onProgress: (progress) => seen.push(progress) });
+    const bytes = sampleModelIndexBytes();
+
+    assert.deepEqual(whole, {
+      release: ARCHIVE_RELEASE,
+      total: 7908,
+      held: 7908,
+      bytesHeld: bytes,
+      bytes,
+      complete: true,
+    });
+    assert.equal(seen[0]!.done, 100);
+    assert.equal(seen.at(-1)!.done, 7908);
+    assert.equal(modelIndexes(asked).length, 7908);
+    assert.equal(new Set(modelIndexes(asked)).size, 7908, 'no model index fetched twice');
+
+    // Present and searched: what the archive on disk answers, a model typed with an error and a kind asked for among
+    // it. Each query's first result is a device whose record the sample holds, since over the network a result's
+    // record is fetched for its kind.
+    for (const query of [
+      { model: 'KDL-32W705B', limit: 1 },
+      { model: 'kld 32w705b', limit: 1 },
+      { model: 'BDP-S6500', type: 'DVD', limit: 1 },
+      { model: 'Zzyzzxqq' },
+    ]) {
+      assert.deepEqual(await network.find(query), await disk.find(query), JSON.stringify(query));
+    }
+
+    // The control on the comparison: the first query has a result, the television.
+    assert.equal((await network.find({ model: 'KDL-32W705B', limit: 1 }))[0]!.entry, 'Sony/KDL-32W705B');
+
+    // A second source over the same cache, with no network at all: the index is here, and the search is answered.
+    const refuses = async (): Promise<never> => { throw new Error('the network was asked'); };
+    const again = networkArchiveSource({ fetch: refuses, cache });
+
+    assert.deepEqual(await again.modelIndex(), whole);
+    assert.deepEqual(await again.find({ model: 'KDL-32W705B', limit: 1 }), await disk.find({ model: 'KDL-32W705B', limit: 1 }));
+
+  });
+
+test('a model index that does not come stops the download in the fetch\'s words, keeps the others, and the next one completes',
+  skipWithoutIrArchiveSample(), async () => {
+
+    const cache = memoryCache();
+    const good = sampleFetch();
+    let away = true;
+    const fetch = async (url: string): Promise<Uint8Array> => {
+      if (away && url.endsWith('/devices/Sony/index.json')) throw new Error('no connection');
+      return good.fetch(url);
+    };
+    const network = networkArchiveSource({ fetch, cache });
+
+    // One at a time, so what is held when Sony's does not come is every manufacturer before it in the top index.
+    await assert.rejects(() => network.fetchModelIndex({ parallel: 1 }), /no connection/);
+
+    const left = await network.modelIndex();
+    const before = sampleManufacturers().findIndex((one) => one.s === 'Sony');
+
+    assert.deepEqual([left.complete, left.held], [false, before]);
+    assert.ok(before > 0);
+    assert.equal(cache.held.has(`${ARCHIVE_RELEASE}/devices/Sony/index.json`), false);
+
+    away = false;
+
+    assert.equal((await network.fetchModelIndex()).complete, true);
 
   });
 
@@ -220,8 +368,8 @@ test('what is no JSON is refused and not kept, and a release of another layout i
   await assert.rejects(() => other.find(TELEVISION), /release 20261110 of the archive is not read: archive schema version 99.*an earlier release is/);
   await assert.rejects(() => other.fetch({ source: 'archive', entry: 'Sony/KDL-32W705B', manufacturer: 'Sony', model: 'KDL-32W705B', match: 1 }), /release 20261110 of the archive is not read: archive schema version 99.*an earlier release is/);
   assert.deepEqual(asked, [archiveUrl(ARCHIVE_RELEASE, 'manifest.json')]);
-  // And a query naming no manufacturer is not built and asks for nothing more.
-  await assert.rejects(() => other.find({ model: 'KDL-32W705B' }), /by the model alone is not built/);
+  // And a query naming no manufacturer is refused for the same reason and asks for nothing more.
+  await assert.rejects(() => other.find({ model: 'KDL-32W705B' }), /release 20261110 of the archive is not read/);
   assert.equal(asked.length, 1);
 });
 

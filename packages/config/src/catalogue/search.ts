@@ -19,8 +19,9 @@
  * **Built**: the search over the sources handed in, the fetch, how well a candidate fits what was typed, and which
  * manufacturers and models of the archive fit a query, the one ranking the archive on disk and the archive over the
  * network, `networkArchiveSource` in `network.ts`, both give their results by. A search naming the model alone is
- * answered by the archive on disk, which reads every manufacturer's index for it, and by a person's own library; the
- * archive over the network says it is not built, since it would have to fetch every manufacturer's index.
+ * answered by the archive on disk, which reads every manufacturer's index for it, by a person's own library, and by the
+ * archive over the network once the person has fetched every manufacturer's index into its cache, a download it
+ * offers and never makes behind a search.
  */
 import type { RecipeDefinition } from '../recipe/recipe.ts';
 import { ArchiveError } from './archive.ts';

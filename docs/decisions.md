@@ -1355,6 +1355,13 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      application as a list, newest first. Where the newest gives trouble, the application offers the person an
      earlier one from that list. The measurements over the whole archive stay at the release they were made at,
      decision 42, and bind no application to it.
+   * **A search by the model alone over the network is a download the person sees.** *Added on 28 November 2026, for R9.*
+     The archive offers no list of models across manufacturers, so that search needs every manufacturer's model list
+     of the release read, thousands of small files. They are never fetched behind a search: the source answers whether
+     they are in the application's cache and how large they are, and fetches them only when asked, a few at a time
+     through the application's own fetch, reporting how many of how many and their bytes, stoppable and taken up
+     where it stopped. Until they are all there a search by the model alone says what is missing and what the
+     download is; once they are, it is answered as from a folder.
 
 51. <a id="d51"></a>**The first release covers every model built so far, each with the core loop on a person's own remote, and what was left open about a takeover is decided.** *Taken on 23 November 2026*, for the release held back in `todo.md` 3.2 and requirements R6, R42, R66 and R83.
 

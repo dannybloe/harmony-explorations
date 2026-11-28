@@ -1195,6 +1195,46 @@ What choosing by model found: the skin, the model table's record where it has on
 
 Uses [`Model`](base.md#model), [`AnyFamily`](#anyfamily).
 
+### `ModelIndexOptions`
+
+```ts
+interface ModelIndexOptions {
+  /** Called after each model index held, fetched or found in the cache: how many of how many, and their bytes. */
+  readonly onProgress?: (progress: { readonly done: number; readonly total: number; readonly bytes: number }) => void;
+  /** Stops the fetch: no model index is asked for after it is aborted, and those already asked for are kept. */
+  readonly signal?: AbortSignal;
+  /** How many model indexes are asked for at once, `MODEL_INDEX_PARALLEL` unless given. */
+  readonly parallel?: number;
+}
+```
+
+How the model indexes are fetched: how far it is, when to stop, and how many at a time.
+
+### `ModelIndexStatus`
+
+```ts
+interface ModelIndexStatus {
+  /** The release they are of. */
+  readonly release: string;
+  /** How many manufacturers the release's top index names, each with one model index. */
+  readonly total: number;
+  /** How many of those model indexes the cache holds. */
+  readonly held: number;
+  /** The bytes of the model indexes the cache holds. */
+  readonly bytesHeld: number;
+  /**
+   * About how many bytes all of them are: those held as they are, and each one not held by the number of devices the
+   * top index counts for its manufacturer at `MODEL_INDEX_BYTES_PER_DEVICE`.
+   */
+  readonly bytes: number;
+  /** Every one of them is held, so a search by the model alone is answered. */
+  readonly complete: boolean;
+}
+```
+
+Whether the model indexes of a release are in the cache, and how large they are: what an application shows a person
+before and while they fetch them, [`NetworkArchiveSource.fetchModelIndex`](#networkarchivesource-type).
+
 ### `modelName`
 
 ```ts
@@ -1238,12 +1278,26 @@ Uses [`DeviceCache`](#devicecache).
 interface NetworkArchiveSource extends DeviceSource {
   /** The release this source reads: the one it was given, or the newest the publisher lists, asked once. */
   readonly release: () => Promise<string>;
+  /**
+   * **Whether every manufacturer's model index of the release is in the cache, and how large they are.** Reads the
+   * manifest and the top index, fetched once as any search fetches them, and asks the cache for each model index; it
+   * fetches no model index.
+   */
+  readonly modelIndex: () => Promise<ModelIndexStatus>;
+  /**
+   * **Fetch the model index of every manufacturer of the release into the cache**, the download a search by the
+   * model alone needs, which only a person's asking starts. A model index the cache holds is not fetched again, so a
+   * fetch that was stopped or failed takes up where it was; `options.parallel` are asked for at once, through the
+   * application's own fetch, each kept as it comes. Resolves with where it ended, complete or stopped; a model index
+   * that does not come stops the fetch once those asked for have come, and its refusal is thrown, the others kept.
+   */
+  readonly fetchModelIndex: (options?: ModelIndexOptions) => Promise<ModelIndexStatus>;
 }
 ```
 
 The archive over the network as a source, which also says which release it reads.
 
-Uses [`DeviceSource`](#devicesource).
+Uses [`DeviceSource`](#devicesource), [`ModelIndexStatus`](#modelindexstatus), [`ModelIndexOptions`](#modelindexoptions).
 
 ### `networkArchiveSource`
 
