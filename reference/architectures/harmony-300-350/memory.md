@@ -203,8 +203,14 @@ in one device's mode sends another device's code[^t-noscreen-routing]:
   activity's[^t-noscreen-routing]. **A Harmony 300 configuration disagrees on the receiver**: its video recorder's
   and its DVD recorder's maps send the television's volume and mute, though the account's first receiver is a device
   of its Watch TV, where the compile above sends the same catalogue video recorder's to the receiver[^r-volume-television].
-  Nothing in the two files tells the two apart; the service's saved mode maps, which state the first compile's routing,
-  were not read for the second[^unchecked].
+  The service's saved mode maps for that account say the same: each of the two borrows the volume and mute of the TV
+  key's mode, naming no device, where the first account's name the receiver[^r-volume-maps]. Nothing in the two files
+  tells the two apart, and what differs on the service is the activity: the first account's named the receiver as its
+  volume device, and the second's Watch TV names none, every device of it in a pass through role[^r-volume-maps], the
+  roles Logitech's client gives every device of a Harmony 300's Watch TV[^r-h300-watch-tv-roles]. That is not yet a
+  rule: the first account's maps kept the receiver after its activity was replaced by one naming no volume device, so
+  its later compiles still send to the receiver, and when the service sets these overrides was not read[^unchecked].
+  This said the second account's saved maps were not read<!--superseded--> until they were.
 
 **What a Harmony 350 compile stores and no key sends**, each with a send list nothing calls: a device's
 Teletext, which the service puts on a key the Harmony 350 does not have, 11 of 11 devices with the
@@ -653,6 +659,8 @@ variable walk, the order of the device key maps, the order of the timers, and th
 [^t-harmony-350-clock-c]: Measured in configurations. [The test](../../../tests/harmony_300_350/test_harmony_350_clock.py)
 [^t-state-block]: Read in the firmware. [The test](../../../tests/firmware/test_firmware_state_block.py)
 [^r-volume-television]: Measured in configurations. A Harmony 300 compile of Logitech's holding a television, a receiver, a video recorder and a DVD recorder, its Watch TV switching the television and the receiver and ending in the television's map: each device's map read for the lists its volume up, volume down and mute keys run, and the device those lists send to, held against the same reading of the Harmony 350 compile whose eight devices the service's mode maps state.
+[^r-volume-maps]: Stated by Logitech, by their service. Each account's device mode button maps and its activities with their roles, read from the service: on the first, the video recorder's, set top box's and other devices' volume up, volume down and mute overridden to a mode with the receiver named, and its activity, as first saved, giving the receiver the volume role; on the second, the same three keys of the video recorder and the DVD recorder overridden to the TV key's mode with no device named, each the television's command, and Watch TV giving the television and the receiver a pass through role each.
+[^r-h300-watch-tv-roles]: Stated by Logitech, in their client. MyHarmony's activity store for the Harmony 300's button mapping screens builds Watch TV with one pass through role per device chosen, and no volume, display or channel role.
 [^t-noscreen-routing]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenrouting.test.ts)
 [^t-noscreen-stored]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-300-350/noscreenstored.test.ts)
 [^t-long-press]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_long_press.py)

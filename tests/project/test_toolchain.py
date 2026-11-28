@@ -1749,7 +1749,8 @@ class TheLabRegisterCoversTheSiteAtArtefactLevel(unittest.TestCase):
         # 228 with `work/setups/h300-dvdr/`, a DVD recorder added to the Harmony 300's record and compiled, and 229 with
         # `work/setups/h350-stepped/`, a dry run for a television whose input holds a key. 230 with
         # `work/setups/h650-power-order/`, the dry runs for reading which activities switch on in the stored order.
-        self.assertEqual(len(named), 230, "lab paths the register names")
+        # 232 with `work/setups/h300-volume-reads/` and `h350-volume-reads/`, reads of where each record routes volume.
+        self.assertEqual(len(named), 232, "lab paths the register names")
         for path in sorted(named):
             with self.subTest(path=path):
                 if '*' in path:

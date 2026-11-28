@@ -241,6 +241,14 @@ export interface AccountDevice {
  * and a Marantz network receiver, both on compiles made for earlier owners, where a person may have used the
  * service's volume screen, which offers that choice per key; nothing in the files says. The third is a Harmony
  * 300's KPN, whose map binds no volume at all, for a reason no file states, `noscreenactivity.test.ts`.
+ *
+ * **Not every account's routing.** Logitech's compile of a Harmony 300 holding a receiver sends its video recorder's and
+ * DVD recorder's volume and mute to the television, as the service's mode maps for that account say, an override to the
+ * TV key's mode naming no device. That account's Watch TV names no volume device, each of its devices in the pass
+ * through role Logitech's client gives a Harmony 300's, where the account above named the receiver; but the service kept
+ * the receiver on that account's maps after its activity was replaced by one naming none, and when it sets the
+ * overrides is not read, so no rule of the document's activities fits both, and this keeps the receiver,
+ * `reference/architectures/harmony-300-350/memory.md`. A takeover states the keys it reads either way.
  */
 export function volumeSource(device: AccountDevice, account: readonly AccountDevice[]): string {
   if (device.deviceType === TELEVISION_TYPE || device.deviceType === RECEIVER_TYPE) return device.name;
