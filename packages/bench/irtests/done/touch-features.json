@@ -1,0 +1,13 @@
+{
+  "name": "Harmony Touch, favourites, an activity icon and a sequence at a start",
+  "description": "On the bench Harmony Touch holding the test setup with three favourite channels stated in the document for the LG TV (7 named News, 123 and 07), Watch TV given the icon television-play, and Watch a Blu-ray's start given a step that runs Test Sequence (the Blu-ray's Stop, a pause of one second, its TopMenu). Predicted: the favourites screen shows three tiles in the document's order, News, 123 and 07, each with no logo; a tile pressed from Off starts Watch TV and then sends the LG TV's digits 0 0 7; 123 pressed while Watch TV runs sends 1 2 3 and no start; the activity list and Watch TV's start screen show a television with a play mark where the other activities show their type's picture; Watch a Blu-ray's start sends its devices' power and inputs and then the Blu-ray's Stop and, a second later, its TopMenu. The monitor judges nothing; the screens are checked by eye and the run file read for the codes.",
+  "steps": [
+    { "instruction": "Off the cable, point at the Flirc" },
+    { "instruction": "Off" },
+    { "instruction": "Favourites → News" },
+    { "instruction": "Favourites → 123" },
+    { "instruction": "Off" },
+    { "instruction": "Watch a Blu-ray, wait until the remote is done" },
+    { "instruction": "Off" }
+  ]
+}
