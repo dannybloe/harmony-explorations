@@ -603,6 +603,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit"],
   },
   {
+    requirement: 27, models: ["harmony-one"],
+    test: "packages/bench/test/harmony-one/one-subscreens-icon-runs.test.ts",
+    title: "Muziek's own icon is the gamepad's: the build holds the pictures of Muziek built as a game, its start up screen drawing that icon, and not those of its own type",
+    bench: ["docs/test-notes/harmony-one.md#subscreens-and-an-activitys-own-icon-28-november-2026"],
+  },
+  {
     requirement: 27, models: ["harmony-touch"],
     test: "packages/bench/test/harmony-touch/touch-features-runs.test.ts",
     title: "Watch TV alone names a picture of its own, and the picture and its twin delivered are the codec's drawing of its icon",
@@ -715,6 +721,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/bench/test/harmony-600-650-700/subscreens-runs.test.ts",
     title: "a command inside a subscreen sends the code the document states there, once, and opening, paging and leaving send nothing",
     bench: ["docs/test-notes/harmony-650.md#subscreens-on-the-denons-screen-and-on-tv-kijken-28-november-2026"],
+  },
+  {
+    requirement: 36, models: ["harmony-one"],
+    test: "packages/bench/test/harmony-one/one-subscreens-icon-runs.test.ts",
+    title: "the left key below each subscreen draws the word the run pressed, on every page, and enters the screen above, and each subscreen is titled with its own name",
+    bench: ["docs/test-notes/harmony-one.md#subscreens-and-an-activitys-own-icon-28-november-2026"],
   },
   {
     requirement: 37, models: ["harmony-600"],

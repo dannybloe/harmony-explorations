@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 47, of which 30 its own or its family's work, 5 the FHSDK's work alone and 12 a run on a unit alone.
+Open: 45, of which 30 its own or its family's work, 5 the FHSDK's work alone and 10 a run on a unit alone.
 
 ## The whole configuration
 
@@ -43,7 +43,7 @@ Open: 47, of which 30 its own or its family's work, 5 the FHSDK's work alone and
 - [x] R23 Set each device's input in an activity, or leave it alone.
 - [ ] R24 Include a pass through device in an activity. (waits on its family)
 - [x] R26 Remove an activity.
-- [ ] R27 Give an activity an icon. (waits on a run on a unit)
+- [x] R27 Give an activity an icon.
 - [ ] R28 Order the activity menu and an activity's device list. (waits on its family)
 - [ ] R30 Add steps to an activity's start and end: commands, pauses, a sequence. (waits on a run on a unit)
 - [ ] R90 Choose the order in which an activity switches its devices on and off. (waits on the FHSDK and its family)
@@ -58,7 +58,7 @@ Open: 47, of which 30 its own or its family's work, 5 the FHSDK's work alone and
 - [ ] R33 Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. (waits on a run on a unit)
 - [ ] R34 Put commands on an activity's screen, labelled and ordered, across pages. (waits on its family)
 - [ ] R35 Put commands on a device's screen pages in device mode. (waits on a run on a unit)
-- [ ] R36 A screen button that opens a page of the user's own commands, and a button back. (waits on a run on a unit)
+- [x] R36 A screen button that opens a page of the user's own commands, and a button back.
 - [ ] R37 Make a named sequence with pauses and put it on a key or the screen, within what the remote survives. (waits on a run on a unit)
 - [ ] R40 Give an activity's touch gestures their commands. (find out first)
 - [ ] R41 Show every screen as the remote will draw it, before writing. (waits on a run on a unit)

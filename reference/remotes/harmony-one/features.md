@@ -55,12 +55,21 @@ The keypad map device mode installs is the device's own screen record, and every
 device and no other, 62 of 62[^s271]. The way in and out is [behaviour.md](behaviour.md#device-mode-in-and-out);
 what device mode is for is [how a Harmony works](../../how-a-harmony-works.md).
 
+**A page of a person's own commands behind an entry**, a subscreen, on a device's page or an activity's screen,
+built as the favourites page is compiled, runs on a One: opening it, paging through it and going back from the left
+key below the screen send nothing, a command on it sends its code once, a subscreen opened from inside another
+included, and the subscreen shows its own name as its title and the left key the name of the screen above,
+[the compiler page](../../architectures/harmony-one/compiler.md#a-touch-button-that-opens-another-screen-the-favourites-page)[^t-one-subscreen-icon-runs].
+
 ## Activities
 
 * Activities are started by touching them on the "My Activities" screen[^x-one-manual].
 * How many a One may hold is **not stated** by the service or the manual[^s145][^x-one-manual].
 * The activity menu shows three activities a page and opens a page at the fourth; a menu of ten activities
   paged over four pages on a remote[^s293][^s293b].
+* **An activity's own icon**, one of the icon set in place of its type's, is drawn by a build of ours on its row of
+  the activity menu and on its start up screen, at the type icon's place and size, and a One showed it
+  there[^t-one-subscreen-icon-runs].
 
 ## Favourite channels
 
@@ -117,6 +126,7 @@ are erased on both remotes read[^s150b].
 [^s351]: Stated by Logitech, in their client. [Section 351](../../../docs/findings.md#s351)
 [^x-one-manual]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
 [^unchecked]: Not checked.
+[^t-one-subscreen-icon-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-one/one-subscreens-icon-runs.test.ts)
 [^s271]: Measured in configurations. [Section 271](../../../docs/findings.md#s271)
 [^s293]: Measured in configurations. [Section 293](../../../docs/findings.md#s293)
 [^s293b]: Measured on a unit. [Section 293](../../../docs/findings.md#s293)

@@ -535,6 +535,12 @@ it to. **No compile opens a page from a device's own page**: every pad of a devi
 command[^s404], and the Harmony 600, 650 and 700's favourites page is the same construct behind a corner,
 [a page that opens another](../harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page).
 
+**A subscreen of ours is this construct, and it ran on a Harmony One**: a pad of a device's page or an activity's
+working screen clicking and entering a mode of its own, titled with the subscreen's name, whose left key below the
+screen names the screen above and clicks and enters it. Entering, paging, going back and a subscreen inside another
+sent nothing, and each command on one sent its code once[^t-one-subscreen-icon-runs]. Exit and the other hard keys
+were not pressed on one there[^unchecked].
+
 ### The power off help
 
 `helpscreens.ts`, through the same engine[^s415]. Help pressed while nothing is on; every screen's chrome is the
@@ -949,6 +955,7 @@ described there.
 [^s393]: Measured in configurations. [Section 393](../../../docs/findings.md#s393)
 [^s435]: Measured in configurations. [Section 435](../../../docs/findings.md#s435)
 [^unchecked]: Not checked.
+[^t-one-subscreen-icon-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-one/one-subscreens-icon-runs.test.ts)
 [^r-one-activity-steps]: Measured in configurations. Every activity of 53 distinct Harmony One configurations, Logitech's compiles and ours, read through the takeover's reader of a start and a leave list; their leave lists, 176 of the 262 a list opening with the cancel of every timer and closing with a call, and the other 86 the null handler our builds give; and the one compile holding steps, a Harmony One compile whose activity pauses three seconds and sends a command at its start and sends one at its end, its enter, input, leave and resume lists read instruction by instruction, and the two records its steps send held against the box's key records for 7 and 3, each the key record's first block word for word but its first two words, a gap of 50000 microseconds, which are sixteen words of 500000 there.
 [^t-one-activity-steps]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/oneactivitysteps.test.ts)
 [^t-one-takeover-steps]: Measured in configurations. [The test](../../../packages/config/test/recipe/takeover.test.ts)

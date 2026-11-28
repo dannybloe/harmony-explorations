@@ -443,4 +443,34 @@ built by us and synced to the spare through its adoption record:
 The infrared test `one-takeover`, run
 `20261127T130445Z-ir-test-spare-harmony-one-a-configuration-of-logitech-s-taken-over.json` in the lab's `reads/`,
 judged 61 of 61, every send predicted from the built file, `packages/bench/test/takeover/takeoverone.test.ts`. The
-monitor names several of the KPN box's and the PS3's codes by device alone. The spare keeps this configuration.
+monitor names several of the KPN box's and the PS3's codes by device alone. The spare kept this configuration until
+the subscreens run below.
+
+### Subscreens and an activity's own icon, 28 November 2026
+
+The One's test setup with subscreens and an icon, the lab's `work/subscreens-one-spare/one-subscreens-icon.json`: the
+Denon's own screen Mute, Inputs and Sound, Inputs holding six inputs and Tuner, a subscreen inside it holding the tuner
+input, Sound three sound modes, TV kijken's screen given Extra with the Denon's movie mode, and Muziek, a music
+activity, given the icon `gamepad-variant`. Synced through the adoption record: 956136 bytes, 15 blocks written, read
+back identical with two reads asked for again, restarted. The build and the three journals are beside the document. The
+bench test `packages/bench/irtests/done/one-subscreens-icon.json`, run
+`reads/20261128T180440Z-ir-test-harmony-one-subscreens-and-an-activity-s-own-icon.json`:
+
+| step | seen and heard |
+|---|---|
+| Off | nothing, the remote having nothing on after its restart |
+| Devices, Denon, Inputs | the Inputs subscreen, titled Inputs, "Denon" on the left key below the screen, nothing sent |
+| InputCbl/Sat | the Denon's CBL/SAT, once |
+| page right, Tuner, InputTuner | Inputs' second page and the Tuner subscreen inside it, "Inputs" on the left key; the Denon's tuner input, once |
+| the left key twice | back to Inputs and to the Denon's screen, nothing sent |
+| Sound, ModeStereo, the left key | the Denon's stereo mode, once; back to the Denon's screen, nothing sent |
+| Muziek, Off | the start, Kodi's and the Sony's power and the Sony's Function three times; Off, Kodi and the Sony |
+| TV kijken, Extra, ModeMovie, the left key | the start; the Extra subscreen, "TV kijken" on the left key; the Denon's movie mode, once; back to TV kijken's screen, nothing sent |
+| Off | the LG TV, the Denon and the KPN box |
+
+Seen at the bench: the subscreens, each titled with its own name, the left key below the screen naming the screen
+above, and the game controller on Muziek's row of the activity menu and on its start up screen, where the other
+activities show their type's picture. `packages/bench/test/harmony-one/one-subscreens-icon-runs.test.ts` holds every
+code against the build and the commands the document states on each subscreen, the word the left key draws against the
+key the run pressed, and Muziek's pictures against the same document built with Muziek as a game. Exit and the other
+hard keys were not pressed on a subscreen. The spare holds this configuration.

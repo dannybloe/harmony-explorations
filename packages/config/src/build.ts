@@ -113,6 +113,15 @@ export {
   fourSlotScreenColours,
   fourSlotWayBack,
 } from './families/harmony-600-650-700/screenitems.ts';
+// **A subscreen of a Harmony One configuration as the file holds it**: the screens a mode's pads open, where the left
+// key below the screen goes on each page with the word drawn over it, and each page's title. Beside the build that
+// writes them, so a caller can hold a built configuration's subscreens, or what a person pressed on one, to what the
+// file states.
+export {
+  oneOpenedScreens,
+  onePageTitles,
+  oneWaysBack,
+} from './families/harmony-one/screenitems.ts';
 export {
   buildEmptyOneConfiguration, EmptyOneError, type EmptyOneConfiguration, type EmptyOneOptions,
 } from './families/harmony-one/empty.ts';

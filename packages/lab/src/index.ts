@@ -1837,6 +1837,12 @@ export const IMAGES: Readonly<Record<string, string>> = {
   one_key_choices_document: 'work/sync-skeleton/one-skeleton.json',
   one_key_choices_run: 'reads/20261114T151545Z-ir-test-spare-harmony-one-four-keys-chosen-in-a-document.json',
   one_key_choices_monitor: 'reads/20261114T1513Z-ir-monitor.jsonl',
+  // Subscreens on a device's screen and an activity's, and an activity's own icon, on the spare Harmony One: the test
+  // setup with the Denon's screen and TV kijken's given subscreens and Muziek its own icon, synced through the adoption
+  // record, and the bench run on it. The build is read beside the document. Read by
+  // `packages/bench/test/harmony-one/one-subscreens-icon-runs.test.ts`.
+  one_subscreens_icon_document: 'work/subscreens-one-spare/one-subscreens-icon.json',
+  one_subscreens_icon_run: 'reads/20261128T180440Z-ir-test-harmony-one-subscreens-and-an-activity-s-own-icon.json',
   // Two configs Logitech compiled to a specification we wrote, 13 August 2026: the corpus's only
   // known answer samples. Section 132. Not in the corpus wide lists, on purpose; see tests/lab.py.
   calibration_one: 'calibration-one-spare.bin',

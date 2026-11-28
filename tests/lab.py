@@ -1689,6 +1689,9 @@ IMAGES = {
     'one_key_choices_document': 'work/sync-skeleton/one-skeleton.json',
     'one_key_choices_run': 'reads/20261114T151545Z-ir-test-spare-harmony-one-four-keys-chosen-in-a-document.json',
     'one_key_choices_monitor': 'reads/20261114T1513Z-ir-monitor.jsonl',
+    # Subscreens and an activity's own icon on the spare Harmony One: the document and the run.
+    'one_subscreens_icon_document': 'work/subscreens-one-spare/one-subscreens-icon.json',
+    'one_subscreens_icon_run': 'reads/20261128T180440Z-ir-test-harmony-one-subscreens-and-an-activity-s-own-icon.json',
     # Two configs Logitech compiled to a specification we wrote, 13 August 2026, and the corpus's only
     # **known answer** samples: three devices and two activities chosen by us, on a throwaway account,
     # then compiled by the live service and downloaded without a byte reaching a remote. Section 132.

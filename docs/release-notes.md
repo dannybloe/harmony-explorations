@@ -12,7 +12,7 @@ Outside the release: the Harmony 525, the Harmony 515, the Harmony 885, the Harm
 
 ## Harmony One
 
-Not there yet: 47. Not known to be possible: 3.
+Not there yet: 45. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -35,7 +35,6 @@ Not there yet: 47. Not known to be possible: 3.
 
 * **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *Keys are mapped from roles and the Denon's volume was heard; the learned command part does not exist for the One.*
 * **R24** Include a pass through device in an activity. *The pass through test covers the Harmony 650 only, and no One test note records the switch being driven.*
-* **R27** Give an activity an icon. *A document states an activity's own icon by name and the check holds it to the icon set; the build draws it on the activity's menu row and its start up screen in place of its type's, at that icon's place and size, and reads it back, but no build with one has been written to a One.*
 * **R28** Order the activity menu and an activity's device list. *The menu follows the recipe's order, but an activity's device list always puts its started devices first and cannot be ordered.*
 * **R30** Add steps to an activity's start and end: commands, pauses, a sequence. *The One's build puts commands and pauses at an activity's start and end where Logitech's compile of a One puts them, and a step running one of the activity's sequences as a call of a copy of its list, which their software does not offer, the action queue's limit checked through the call; each is read back off the file, a sequence run taken over as a step running it, and none has been sent to a unit.*
 * **R90** Choose the order in which an activity switches its devices on and off. *The start switches the devices on in the order the activity's device list puts them, a rule of the build; nothing lets a person choose that order or the order off.*
@@ -46,8 +45,7 @@ Not there yet: 47. Not known to be possible: 3.
 * **R31** Change what a key does in an activity: any command of its devices, a sequence, or nothing. *A recipe gives an activity's key a command of one of its devices or nothing, built and heard on the spare; a sequence of the activity's on a key is built too and read back off the file as stated, and has not been heard on the spare.*
 * **R33** Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. *Device mode maps compose as Logitech's and a page command was heard, but no keypad key in device mode was pressed at the bench.*
 * **R34** Put commands on an activity's screen, labelled and ordered, across pages. *Screen commands are placed in order and were heard, and the One's build draws a label of the person's own, an icon or nothing in its place, a colour circle behind it and a command its device's own screen does not show, read back off the file; none has been seen on the spare, and no run showed several pages.*
-* **R35** Put commands on a device's screen pages in device mode. *A device's screen pages are laid out from the catalogue, or as the document states them, an entry's icon and colour circle included, which the One's build reads for the device's own commands; no page of a stated screen has been seen on the spare.*
-* **R36** A screen button that opens a page of the user's own commands, and a button back. *A subscreen of a device's or an activity's screen is built as Logitech's favourites page on the One is compiled, a screen of its own opened from a touch of its entry and left from the left key below the screen, which names the screen above, a subscreen inside another included, and read back off the file; the One's firmware opens every screen on its first page and keeps nothing between them, and none has been seen on the spare. A colour of its own is not built, since every screen of the One draws one black fill under the pad.*
+* **R35** Put commands on a device's screen pages in device mode. *A device's screen pages are laid out from the catalogue, or as the document states them, an entry's icon and colour circle included, which the One's build reads for the device's own commands; the Denon's screen as a document stated it, Mute and two entries opening subscreens, was seen on the spare and the commands of its subscreens heard, but no entry's own icon or colour circle has been seen there.*
 * **R37** Make a named sequence with pauses and put it on a key or the screen, within what the remote survives. *The One's build composes a sequence the toolkit adds to an activity, on a screen entry and on a key, read back off the file as stated; a named sequence was heard on the spare only in a run composed onto Logitech's file, and none of our build's has been.*
 * **R41** Show every screen as the remote will draw it, before writing. *One screens render, but no test note compares a rendered screen with what the spare drew.*
 * **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Letters, inks, box colours, the colour keys' shades and icons are choices; a background picture of the user's own and a theme are not.*
