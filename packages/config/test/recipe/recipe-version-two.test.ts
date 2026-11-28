@@ -507,6 +507,19 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // On the Harmony 350, whose remotes show no screen: who reads a device's own screen is told by the model's family,
   // `buildsDeviceScreens`, and on the Harmony One it is read by its compiled build.
   'device.screen': { on: { top: { model: H350 }, device: { screen: [] } }, requirements: [35] },
+  // A device's subscreen, on the Harmony 350, whose remotes show no screen: who reads one is told by the model's family,
+  // `buildsSubscreens`. Its one entry sends another device's command, the part of a device's screen no compiled family
+  // builds, so the subscreen's entries are listed as the device's own screen's are.
+  'device.subscreens': {
+    on: {
+      top: { model: H350 },
+      device: {
+        screen: [{ subscreen: 'Inputs' }],
+        subscreens: [{ name: 'Inputs', screen: [{ device: 'Receiver', command: 'InputTuner' }] }],
+      },
+    },
+    requirements: [36, 35],
+  },
   // On the Harmony 350, whose family builds no lead in, since it sends digits and inputs as copies that carry none: who
   // reads each value of how a command is sent is told by the model's family, `unbuilt-fields.test.ts`, and on the
   // Harmony One every value is read by its compiled build.
@@ -568,6 +581,30 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   'activity.screen.sequence': {
     on: { top: { model: H350 }, activity: { sequences: FILMS, screen: [{ sequence: 'Films' }] } }, requirements: [37],
     alone: { top: { model: H350 }, activity: { screen: [{ sequence: 'Films' }] } },
+  },
+  // An activity's screen entry opening a subscreen, and the subscreen, on the Harmony 350 for the same reason: who reads
+  // either is told by the model's family, `buildsSubscreens`. The subscreen's entries are listed as the activity's own
+  // screen's are, a label of the person's own and one of its sequences among them.
+  'activity.screen.subscreen': {
+    on: {
+      top: { model: H350 },
+      activity: {
+        screen: [{ subscreen: 'Extra' }],
+        subscreens: [{ name: 'Extra', screen: [{ device: 'Television', command: 'Netflix' }] }],
+      },
+    },
+    requirements: [36],
+  },
+  'activity.subscreens': {
+    on: {
+      top: { model: H350 },
+      activity: {
+        sequences: FILMS,
+        screen: [{ subscreen: 'Extra' }],
+        subscreens: [{ name: 'Extra', screen: [{ device: 'Television', command: 'Netflix', label: 'Films' }, { sequence: 'Films' }] }],
+      },
+    },
+    requirements: [36, 34, 37],
   },
   'activity.keys.double': { on: { activity: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, requirements: [40] },
   // Read by every build, decision 44: a switched off activity is left out, and a mark changes nothing built.

@@ -13,10 +13,9 @@ import {
   DEVICE_PAGE_BACKGROUND_AT, deviceModeKeyMap, FOUR_SLOT_TITLE_XY, fourSlotCounterX, inOurLook, sentFrame,
 } from './chrome.ts';
 import {
-  FOUR_SLOT_MAX_PAGES, fourSlotMenus, fourSlotPageList, fourSlotScreenCells, type FourSlotTemplate, fourSlotTemplate,
-  growFourSlotMenu, menuLayout, openFourSlotMenuPage,
+  FOUR_SLOT_MAX_PAGES, fourSlotMenus, fourSlotPageList, fourSlotScreenCells, fourSlotScreenTitles, type FourSlotTemplate,
+  fourSlotTemplate, growFourSlotMenu, menuLayout, openFourSlotMenuPage,
 } from './menus.ts';
-import { FOUR_SLOT_WORDS } from './words.ts';
 import { type FontSet, fontSets } from '../../screens/font.ts';
 import { archSlot, Container, parse, SCAN_MASK } from '../../container/gspm.ts';
 import {
@@ -344,11 +343,13 @@ export function composeFourSlotDeviceScreen(
   if (inOurLook(c)) c = withStateLook(c, ourStateColours(c).device ?? FOUR_SLOT_CHOICES.stateColours.device);
   const perPage = FOUR_SLOT_ITEMS.length;
   // The device's screen and each subscreen its rows open, R36, each a mode of its own after the device's, laid out as
-  // the device's pages are, its corners `fourSlotScreenCells`. The labels are known before the modes are.
+  // the device's pages are, its corners `fourSlotScreenCells`, each titled `fourSlotScreenTitles`. The labels are known
+  // before the modes are. The device's own title is the one its pages carry, so a way back to it reads as that title.
   const screens = screensOfRows(rows);
-  const screenLabels = fourSlotScreenCells(screens, 0, FOUR_SLOT_WORDS.subscreenBack)
-    .map((cells) => cells.map((cell) => ({ label: cell.label })));
-  const pageCounts = screenLabels.map((cells) => Math.ceil(cells.length / perPage));
+  const ownTitle = options.compiled?.title ?? label;
+  const titles = fourSlotScreenTitles(screens, ownTitle);
+  const screenCells = fourSlotScreenCells(screens, 0, ownTitle);
+  const pageCounts = screenCells.map((cells) => Math.ceil(cells.length / perPage));
   const pageCount = pageCounts[0] as number;
   const commands = screens.flatMap((one) => one.rows.flatMap((row) => ('list' in row ? [row] : [])));
   // The compiler's layout draws a counter of two digits where the compiler does, `pageCounter`; the
@@ -366,10 +367,16 @@ export function composeFourSlotDeviceScreen(
     return set;
   };
   const compiled = options.compiled;
+  // A way back names a device or a subscreen, so where its corner cannot hold the name it is cut short with `..` as a
+  // label is under the compiler's layout, rather than refused; the compiler's layout cuts it in its pages. Every other
+  // label is the person's own, drawn whole or refused under the plain layout.
+  const screenLabels = screenCells.map((cells) => cells.map((cell) => ({
+    label: compiled === undefined && cell.back === true ? cornerLabelCut(c, template, cell.label) : cell.label,
+  })));
   // Under the compiler's layout the title and the rows are spelled by `compiledDeviceModePages`, in the
-  // fonts its rules pick, and only the device list row is spelled here.
+  // fonts its rules pick, and only the device list row is spelled here. Under the plain layout each screen's title.
   const titleCodes = compiled !== undefined ? []
-    : codesFor(map, c, setOf(template.titleFont), label, template.titleFont);
+    : titles.map((title) => codesFor(map, c, setOf(template.titleFont), title, template.titleFont));
   // The device's row on the device lists: its name whole where a corner holds it, and otherwise cut short with `..`,
   // which the build reports, decision 54.
   const menuLabel = deviceListLabel(c, template, label);
@@ -380,9 +387,10 @@ export function composeFourSlotDeviceScreen(
     codesFor(map, c, setOf(template.counterFont), String(n), template.counterFont);
   const slashCodes = compiled !== undefined ? []
     : codesFor(map, c, setOf(template.counterFont), '/', template.counterFont);
-  // Every screen's pages under the compiler's layout, the device's first, each subscreen's titled as the device's are.
+  // Every screen's pages under the compiler's layout, the device's first, each subscreen's titled with its own name and
+  // cut as the device's title is.
   const laidOutAll = compiled === undefined ? undefined
-    : screenLabels.map((cells, k) => compiledDeviceModePages(c, template, compiled.title, cells, pageCounts[k] as number));
+    : screenLabels.map((cells, k) => compiledDeviceModePages(c, template, titles[k] as string, cells, pageCounts[k] as number));
   const laidOut = laidOutAll?.[0];
   // A command's label under the plain layout is drawn whole or refused; under the compiler's layout the pages cut it.
   for (const text of compiled === undefined ? screenLabels.flat().map((row) => row.label) : []) {
@@ -407,6 +415,21 @@ export function composeFourSlotDeviceScreen(
       drawn: [laidOut.title],
     });
   }
+  // Each subscreen's title, its own name, reported where it is cut as the device's is.
+  laidOutAll?.forEach((laid, k) => {
+
+    const name = titles[k] as string;
+
+    if (k === 0 || laid.title === name || !laid.title.endsWith(CUT_MARK)) return;
+    noteCutName({
+      owner: 'device',
+      name: label,
+      place: 'subscreen-title',
+      drawn: [laid.title],
+      subscreen: name,
+    });
+
+  });
 
   // The device lists as `fourSlotMenus` finds them, which finds the idle one with no row too, the only one an
   // empty configuration has, section 375; on a configuration with a device they are `deviceListMenus`'.
@@ -517,7 +540,7 @@ export function composeFourSlotDeviceScreen(
   // `FOUR_SLOT_ITEMS` order and stored in `FOUR_SLOT_STORED_ORDER`, as every page is. Then each subscreen, R36, a mode
   // of its own in the order of `screensOfRows`, with the device mode's key map, as Logitech's favourites page takes its
   // working screen's, so every key does there what it does on the device's own pages.
-  const cells = fourSlotScreenCells(screens, mode, FOUR_SLOT_WORDS.subscreenBack);
+  const cells = fourSlotScreenCells(screens, mode, ownTitle);
   cells.forEach((screen, s) => {
 
     const count = pageCounts[s] as number;
@@ -532,7 +555,7 @@ export function composeFourSlotDeviceScreen(
       const measuring = (fontSets(now) ?? [])[template.labelFont];
       if (measuring === undefined) throw new ComposeError('the label font stopped reading');
       return pageCells.map((onPage, p) => fourSlotPageProgram(now, fresh, measuring, {
-        titleCodes,
+        titleCodes: titleCodes[s] as number[],
         counter: count > 1 ? [digitCodes(p + 1), slashCodes, digitCodes(count)] : undefined,
         labels: onPage.map((_, k) => (rowCodes[s] as number[][])[p * perPage + k] as number[]),
       }));
@@ -582,6 +605,23 @@ export function cornerLabelRefusal(c: Container, template: FourSlotTemplate, tex
   if (set === undefined) throw new ComposeError(`the config does not carry font ${template.labelFont}`);
   const wide = textWidth(c, set, codesFor(map, c, set, text, template.labelFont));
   return wide > LABEL_WIDTH ? `'${text}' is ${wide} pixels wide and a corner holds ${LABEL_WIDTH}: give it a shorter label` : undefined;
+}
+
+/**
+ * **A name in a corner under the plain layout, whole where the corner holds it**, `cornerLabelRefusal`, and otherwise the
+ * longest start of it that does with `..` after it, `longestCut`: a subscreen's way back, which names a device or a
+ * subscreen rather than a label a person wrote for the corner. A letter the font cannot spell is refused by the
+ * speller, as anywhere else.
+ *
+ * @privateRemarks
+ * R36.
+ */
+function cornerLabelCut(c: Container, template: FourSlotTemplate, name: string): string {
+
+  const fits = (text: string): boolean => cornerLabelRefusal(c, template, text) === undefined;
+
+  return fits(name) ? name : longestCut(name, fits) ?? name;
+
 }
 
 /**

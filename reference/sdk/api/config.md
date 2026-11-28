@@ -219,12 +219,14 @@ interface CutName {
   readonly name: string;
   readonly place: CutNamePlace;
   readonly drawn: readonly string[];
+  readonly subscreen?: string;
 }
 ```
 
 **A name the build cut short, and where**: whose name it is, its id where the document gives one, the whole name as
 the document holds it, the place, and the lines the place draws, the last of them ending in `..`. A name cut in two
-places is two of these.
+places is two of these. **A subscreen's title** is the subscreen's own name: `name` and `id` are still its owner's,
+the device or the activity it belongs to, and `subscreen` is the subscreen's whole name, the one cut.
 
 Uses [`CutNamePlace`](#cutnameplace).
 
@@ -237,7 +239,8 @@ type CutNamePlace =
   | 'help-question'
   | 'activity-menu-row'
   | 'start-up-screen'
-  | 'working-screen-title';
+  | 'working-screen-title'
+  | 'subscreen-title';
 ```
 
 **Where a name was cut**, by what a person holding the remote sees:
@@ -247,7 +250,9 @@ type CutNamePlace =
 * `help-question`: a question of the Harmony One's power off help that names the device;
 * `activity-menu-row`: the activity's row on the activity menu;
 * `start-up-screen`: the screen drawn while the activity starts, "Starting" and its name;
-* `working-screen-title`: the title of the activity's own screen while it runs.
+* `working-screen-title`: the title of the activity's own screen while it runs;
+* `subscreen-title`: the title of one of the device's or the activity's subscreens, which is the subscreen's own name,
+  [`CutName.subscreen`](#cutname).
 
 ### `LeftOutActivity`
 

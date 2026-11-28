@@ -12,6 +12,7 @@ import { ComposeError } from '../../shared/core.ts';
 import type { DeviceScreenItem } from '../../compose/activityroles.ts';
 import { FOUR_SLOT_ITEMS, fourSlotCellAt } from './geometry.ts';
 import { labelLayout, type LabelSize, ladderOf } from './devicemode.ts';
+import { FOUR_SLOT_TITLE_XY } from './chrome.ts';
 import { fourSlotWorkingScreens } from './activityscreen.ts';
 
 export function fourSlotScreenItems(c: Container, mode: number): DeviceScreenItem[] {
@@ -29,6 +30,25 @@ export function fourSlotScreenItems(c: Container, mode: number): DeviceScreenIte
  */
 export function fourSlotOpenedScreens(c: Container, mode: number): { label: string; mode: number }[] {
   return fourSlotCorners(c, mode, ENTER_MODE).map((one) => ({ label: one.label, mode: one.operand }));
+}
+
+/**
+ * **The title each page of a mode draws**, page by page, read back where a device page and an activity's working screen
+ * draw it, `FOUR_SLOT_TITLE_XY`; undefined for a page that draws none there. A device's own pages carry its name, a
+ * subscreen's its own name.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function fourSlotPageTitles(c: Container, mode: number): (string | undefined)[] {
+
+  const record = (modeRecords(c) ?? [])[mode];
+  if (record === undefined) throw new ComposeError(`mode ${mode} does not exist`);
+  const drawn = screenStrings(c, characterMap(c));
+
+  return record.pages.map((page) => drawn.find((one) => one.program === page.program
+    && one.x === FOUR_SLOT_TITLE_XY[0] && one.y === FOUR_SLOT_TITLE_XY[1])?.text);
+
 }
 
 /** The corners of a mode's pages bound to `opcode`, page by page, each with its label read back and its operand. */

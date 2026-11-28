@@ -76,7 +76,9 @@ export function activityRowName(name: string, drawnName: string | undefined): st
  * * `help-question`: a question of the Harmony One's power off help that names the device;
  * * `activity-menu-row`: the activity's row on the activity menu;
  * * `start-up-screen`: the screen drawn while the activity starts, "Starting" and its name;
- * * `working-screen-title`: the title of the activity's own screen while it runs.
+ * * `working-screen-title`: the title of the activity's own screen while it runs;
+ * * `subscreen-title`: the title of one of the device's or the activity's subscreens, which is the subscreen's own name,
+ *   `CutName.subscreen`.
  */
 export type CutNamePlace =
   | 'device-list-row'
@@ -84,15 +86,17 @@ export type CutNamePlace =
   | 'help-question'
   | 'activity-menu-row'
   | 'start-up-screen'
-  | 'working-screen-title';
+  | 'working-screen-title'
+  | 'subscreen-title';
 
 /**
  * **A name the build cut short, and where**: whose name it is, its id where the document gives one, the whole name as
  * the document holds it, the place, and the lines the place draws, the last of them ending in `..`. A name cut in two
- * places is two of these.
+ * places is two of these. **A subscreen's title** is the subscreen's own name: `name` and `id` are still its owner's,
+ * the device or the activity it belongs to, and `subscreen` is the subscreen's whole name, the one cut.
  *
  * @privateRemarks
- * Decision 54.
+ * Decision 54; R36.
  */
 export interface CutName {
   readonly owner: 'device' | 'activity';
@@ -100,6 +104,7 @@ export interface CutName {
   readonly name: string;
   readonly place: CutNamePlace;
   readonly drawn: readonly string[];
+  readonly subscreen?: string;
 }
 
 /** What a builder notes of a cut: a `CutName` without the id, which the build finds in the document. */
@@ -122,7 +127,7 @@ export function noteCutName(cut: NotedCut): void {
 }
 
 /**
- * **Run a build and collect the names it cut**, `noteCutName`, each once by its owner, name and place, in the order
+ * **Run a build and collect the names it cut**, `noteCutName`, each once by its owner, name, place and subscreen, in the order
  * first noted. A build inside this one hands its cuts to this one too, so a build that builds another reports both.
  */
 export function collectingCutNames<T>(work: () => T): { readonly result: T; readonly cut: readonly NotedCut[] } {
@@ -140,7 +145,7 @@ export function collectingCutNames<T>(work: () => T): { readonly result: T; read
 
   const seen = new Set<string>();
   const cut = noted.filter((one) => {
-    const key = `${one.owner}\u0000${one.name}\u0000${one.place}`;
+    const key = `${one.owner}\u0000${one.name}\u0000${one.place}\u0000${one.subscreen ?? ''}`;
     if (seen.has(key)) return false;
     seen.add(key);
     return true;

@@ -1128,8 +1128,9 @@ export function assertTextsAtHome(
 }
 
 /**
- * One corner of a screen as `fourSlotScreenCells` lays it: the label drawn in it, and what a press runs, a command's list
- * or the mode it enters straight.
+ * One corner of a screen as `fourSlotScreenCells` lays it: the label drawn in it, what a press runs, a command's list
+ * or the mode it enters straight, and whether it is a subscreen's way back, whose label is a name its composer cuts
+ * short where too wide rather than refusing it.
  *
  * @privateRemarks
  * R36.
@@ -1137,6 +1138,7 @@ export function assertTextsAtHome(
 export interface FourSlotCell {
   readonly label: string;
   readonly bound: number | { readonly mode: number };
+  readonly back?: true;
 }
 
 /**
@@ -1148,14 +1150,16 @@ export interface FourSlotCell {
  * page holds three of its rows, `reference/architectures/harmony-600-650-700/compiler.md`, "A page that opens another".
  * Entered plainly both ways, nothing is kept on the remote, so a subscreen may open another.
  *
- * **The way back names the screen it goes back to**, as the favourites page's "Commands" names its working screen: `back`
- * where that is the owner's own screen, and the subscreen's name where it is another subscreen. Not "Back", which a
- * device's page already draws under its centre key for leaving the device.
+ * **The way back names the screen it goes back to**: `owner`, the device's or the activity's name, where that is the
+ * owner's own screen, and the parent subscreen's name where it is another subscreen, so it reads as the title of the
+ * screen it leads to, `fourSlotScreenTitles`. Logitech's favourites page draws "Commands" there; a subscreen of ours
+ * names the screen above instead, since it is titled with its own name, so a person reads where they are on the title
+ * and where the corner leads on the corner. Not "Back", which a device's page already draws under its centre key for leaving the device.
  *
  * @privateRemarks
  * R36.
  */
-export function fourSlotScreenCells(screens: readonly ScreenOfRows[], first: number, back: string): FourSlotCell[][] {
+export function fourSlotScreenCells(screens: readonly ScreenOfRows[], first: number, owner: string): FourSlotCell[][] {
   return screens.map((screen) => {
 
     const rows = screen.rows.map((row): FourSlotCell => ('opens' in row
@@ -1164,11 +1168,24 @@ export function fourSlotScreenCells(screens: readonly ScreenOfRows[], first: num
 
     if (screen.from === undefined) return rows;
 
-    const to = screen.from === 0 ? back : screens[screen.from]?.name ?? back;
+    const to = fourSlotScreenTitles(screens, owner)[screen.from] ?? owner;
 
-    return [{ label: to, bound: { mode: first + screen.from } }, ...rows];
+    return [{ label: to, bound: { mode: first + screen.from }, back: true }, ...rows];
 
   });
+}
+
+/**
+ * **The title of a screen and of each subscreen its rows open**, in the order `screensOfRows` gives them: the owner's
+ * name, the device's or the activity's, on its own screen, and **its own name on a subscreen**, so a person sees where
+ * they are, where Logitech's favourites page keeps its activity's name. Each is cut short where too wide by the
+ * composer that draws it, as the owner's own title is.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function fourSlotScreenTitles(screens: readonly ScreenOfRows[], owner: string): string[] {
+  return screens.map((screen) => (screen.from === undefined ? owner : screen.name ?? owner));
 }
 
 /**

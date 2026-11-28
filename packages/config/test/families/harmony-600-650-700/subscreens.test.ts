@@ -13,14 +13,19 @@
  *
  * * the Denon's screen draws Mute and opens Inputs and Sound, each a mode after the Denon's own, in the order a person
  *   meets them, Tuner between the two since Inputs opens it;
- * * each subscreen's first corner goes back to the screen that opened it, "Commands" to the Denon's own screen and
- *   "Inputs" to Inputs, on its first page alone, and its other corners draw its commands in order, paged on from there;
+ * * each subscreen's first corner goes back to the screen that opened it and is drawn with that screen's name, "Denon" to
+ *   the Denon's own screen and "Inputs" to Inputs, on its first page alone, and its other corners draw its commands in
+ *   order, paged on from there;
+ * * each subscreen is titled with its own name on every page, "Inputs", "Tuner", "Sound" and "Extra", where the Denon's
+ *   own pages keep "Denon" and the working screen the activity's name; a subscreen's name too wide for the title is cut
+ *   short with `..` and reported among the names the build cut, as the device's own title is;
  * * every subscreen keeps the key map of its owner's screen, the Denon's device mode or the activity's working screen, as
  *   the favourites page keeps its working screen's;
  * * the device lists still lead to the Denon's own screen and to no subscreen.
  *
  * **The calibration**: Logitech's compile of a Harmony 650 with a favourites page, read by the same readers, has the same
- * shape: an entry entering the favourites page's mode, its "Commands" going back, and the working screen's key map.
+ * shape: an entry entering the favourites page's mode, a corner going back, and the working screen's key map. Its way
+ * back reads "Commands" and its title the activity's name, where ours name the screen above and the subscreen itself.
  * **The control**: the same document stating no subscreen opens no mode from any corner of the Denon's or the activity's
  * screen. That a document stating none builds byte for byte as before is the references' fingerprints,
  * `test/recipe/references.test.ts`.
@@ -37,7 +42,7 @@ import '../../../src/support/resources.node.ts';
 import { buildFromRecipe, type Container, deviceListRows, parse, payloadOf } from '../../../src/node.ts';
 import { modeRecords } from '../../../src/internal.ts';
 import {
-  fourSlotDrawsName, fourSlotOpenedScreens, fourSlotScreenItems,
+  fourSlotDrawsName, fourSlotOpenedScreens, fourSlotPageTitles, fourSlotScreenItems,
 } from '../../../src/families/harmony-600-650-700/screenitems.ts';
 import { ENTER_MODE } from '../../../src/inventory/inventory.ts';
 import { taggedList } from '../../../src/container/sections.ts';
@@ -76,13 +81,28 @@ function organised(reference: string, subscreens: boolean): Json {
 
 }
 
-/** The configuration built from a document, our record left out. */
-function built(json: Json): Container {
+/** The configuration built from a document, our record left out, and the names the build cut. */
+function builtWithCuts(json: Json): { readonly c: Container; readonly cut: readonly Json[] } {
 
   const result = buildFromRecipe(json, { builtAt: BUILT_AT, record: false });
   assert.equal(result.kind, 'configuration');
 
-  return parse((result as { bytes: Uint8Array }).bytes);
+  return { c: parse((result as { bytes: Uint8Array }).bytes), cut: result.cutNames };
+
+}
+
+/** The configuration built from a document, our record left out. */
+function built(json: Json): Container {
+  return builtWithCuts(json).c;
+}
+
+/** Whether every page of `mode` is titled `title`. */
+function titled(c: Container, mode: number, title: string, reference: string): void {
+
+  const titles = fourSlotPageTitles(c, mode);
+
+  assert.ok(titles.length > 0, `${reference}: mode ${mode} has pages`);
+  assert.deepEqual(titles, titles.map(() => title), `${reference}: mode ${mode}'s title`);
 
 }
 
@@ -130,15 +150,21 @@ function holds(reference: string): void {
   draws(c, denon, ['Mute']);
   assert.deepEqual(fourSlotOpenedScreens(c, denon), [{ label: 'Inputs', mode: inputs }, { label: 'Sound', mode: sound }], reference);
 
-  // Each subscreen: its way back first, to the screen that opened it, then its commands, paged on.
-  assert.deepEqual(fourSlotOpenedScreens(c, inputs), [{ label: 'Commands', mode: denon }, { label: 'Tuner', mode: tuner }], reference);
+  // Each subscreen: its way back first, to the screen that opened it and under its name, then its commands, paged on.
+  assert.deepEqual(fourSlotOpenedScreens(c, inputs), [{ label: 'Denon', mode: denon }, { label: 'Tuner', mode: tuner }], reference);
   draws(c, inputs, ['InputCbl/Sat', 'InputGame1', 'InputMediaPlayer', 'InputBluetooth']);
   assert.equal(records[inputs]?.pages.length, 2, `${reference}: Inputs, its way back and five entries, is two pages`);
   assert.equal(entersPastFirstPage(c, inputs, denon), false, `${reference}: the way back is on the first page alone`);
   assert.deepEqual(fourSlotOpenedScreens(c, tuner), [{ label: 'Inputs', mode: inputs }], reference);
   draws(c, tuner, ['InputTuner']);
-  assert.deepEqual(fourSlotOpenedScreens(c, sound), [{ label: 'Commands', mode: denon }], reference);
+  assert.deepEqual(fourSlotOpenedScreens(c, sound), [{ label: 'Denon', mode: denon }], reference);
   draws(c, sound, ['ModeMovie', 'ModeMusic', 'ModeStereo']);
+
+  // Each screen titled with its own name: the Denon's pages with the device's, each subscreen's with the subscreen's.
+  titled(c, denon, 'Denon', reference);
+  titled(c, inputs, 'Inputs', reference);
+  titled(c, tuner, 'Tuner', reference);
+  titled(c, sound, 'Sound', reference);
 
   // Every subscreen keeps the Denon's key map, and the device lists lead to the Denon's own screen alone.
   for (const one of [inputs, tuner, sound]) assert.deepEqual(records[one]?.entries, records[denon]?.entries, `${reference}: mode ${one}'s key map`);
@@ -146,17 +172,20 @@ function holds(reference: string): void {
   assert.ok(listed.has(denon), reference);
   assert.deepEqual([inputs, tuner, sound].filter((one) => listed.has(one)), [], reference);
 
-  // The activity's working screen opens Extra, whose way back is Commands, with the working screen's key map.
+  // The activity's working screen opens Extra, whose way back names the activity, with the working screen's key map.
+  const name = organised(reference, true).activities[0].name as string;
   const working = modeOpening(c, 'Extra');
   const extra = fourSlotOpenedScreens(c, working).find((one) => one.label === 'Extra')!.mode;
-  assert.deepEqual(fourSlotOpenedScreens(c, extra), [{ label: 'Commands', mode: working }], reference);
+  assert.deepEqual(fourSlotOpenedScreens(c, extra), [{ label: name, mode: working }], reference);
   draws(c, extra, ['ModeMovie']);
+  titled(c, working, name, reference);
+  titled(c, extra, 'Extra', reference);
   assert.deepEqual(records[extra]?.entries, records[working]?.entries, `${reference}: Extra's key map`);
 
   // The control: stating no subscreen, no corner of any screen enters a mode but Logitech's own screens'.
   const plain = built(organised(reference, false));
   const opening = (modeRecords(plain) ?? []).flatMap((_, mode) => fourSlotOpenedScreens(plain, mode).map((one) => one.label));
-  assert.deepEqual(opening.filter((label) => ['Inputs', 'Sound', 'Tuner', 'Extra', 'Commands'].includes(label)), [], reference);
+  assert.deepEqual(opening.filter((label) => ['Inputs', 'Sound', 'Tuner', 'Extra'].includes(label)), [], reference);
 
 }
 
@@ -166,6 +195,33 @@ test('a Harmony 650\'s subscreens are modes of their own, entered from their ent
 
 test('a Harmony 600\'s, 665\'s and 700\'s subscreens are built alike', slow(), () => {
   for (const reference of ['h600-five', 'h665-test', 'h700-test-bright']) holds(reference);
+});
+
+test('a subscreen\'s name too wide for its title is cut short with two dots and reported, and its way back cut to its corner', () => {
+
+  const long = 'Inputs of the receiver downstairs';
+  const json = organised('h650-test', true);
+  const denon = json.devices[2];
+
+  denon.screen[1] = { subscreen: long };
+  denon.subscreens[0].name = long;
+  const { c, cut } = builtWithCuts(json);
+  const owner = modeOpening(c, 'Sound');
+  const inputs = owner + 1;
+  const tuner = owner + 2;
+  const title = fourSlotPageTitles(c, inputs)[0]!;
+
+  assert.ok(title.endsWith('..') && long.startsWith(title.slice(0, -2)) && title.length < long.length, `Inputs' title ${title}`);
+  assert.deepEqual(fourSlotPageTitles(c, inputs), [title, title]);
+  assert.deepEqual(cut.filter((one) => one.place === 'subscreen-title'), [
+    { owner: 'device', ...(denon.id === undefined ? {} : { id: denon.id }), name: 'Denon', place: 'subscreen-title', drawn: [title], subscreen: long },
+  ]);
+
+  // Tuner's way back names the subscreen it goes back to, cut short as a corner's label is.
+  const back = fourSlotOpenedScreens(c, tuner)[0]!;
+  assert.equal(back.mode, inputs);
+  assert.ok(back.label.endsWith('..') && back.label.length < long.length, `Tuner's way back ${back.label}`);
+
 });
 
 test('the calibration: Logitech\'s favourites page on a Harmony 650 reads as the same shape', skipUnless('h650_favourites_config'), () => {
