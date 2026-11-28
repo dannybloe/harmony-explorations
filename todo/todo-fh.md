@@ -19,3 +19,4 @@ FreeHarmony's own tracker on GitHub, decided then. An item that turned out to be
   - [ ] 1.4.3 The assistant can read what the person sees (what is open, what is selected, what the check says) and can point at a field as well as change it
   - [ ] 1.4.4 Writing to a remote, deleting a setup and overwriting a backup stay actions a person confirms; the assistant prepares them and stops there
   - [ ] 1.4.5 Two ways in over the one command list: a chat panel inside FreeHarmony on the person's own model or key, and FreeHarmony as a local server an outside assistant connects to, switched on by the person; optional, and the application works the same without either
+- [ ] 1.5 Subscreens in the interface one level deep: a device's or an activity's screen may hold subscreens, and a subscreen holds commands only; the SDK builds a subscreen inside another and a document holding one stays valid, shown as it is and not offered for making (decided 28 November 2026)

@@ -7,7 +7,7 @@
     { "instruction": "Devices → Denon" },
     { "instruction": "Inputs" },
     { "instruction": "Page right → < Denon" },
-    { "instruction": "Inputs → Tuner" },
+    { "instruction": "Inputs → Page right → Tuner" },
     { "instruction": "< Inputs → < Denon" },
     { "instruction": "Watch TV, wait until the remote is done" },
     { "instruction": "Extra" },
