@@ -11,7 +11,10 @@
  *   limit, and names a source that failed beside the others' results rather than failing itself. The sources here are
  *   made up, so this half needs no lab.
  * * **The archive on disk** finds a television by its manufacturer and model, typed exactly and with a typing error
- *   in each, states the kind of device, holds a kind that was asked for, and refuses a query naming no manufacturer.
+ *   in each, states the kind of device, and holds a kind that was asked for. **By the model alone**, no manufacturer
+ *   named, it finds a Sony and a Panasonic television across every manufacturer the sample holds, typed exactly and
+ *   with a typing error, the first result the one a search naming the manufacturer gives, cut to its own bound or the
+ *   query's. A query naming neither is refused, and a search reports it for that source and goes on.
  *   What it fetches is a device a document carries: added to a fresh document through the toolkit, the document
  *   checks clean, with no note about a missing definition.
  *
@@ -19,7 +22,8 @@
  * manufacturers' indexes whole; the counts below are that sample's and move only when it is taken again.
  *
  * **What is not claimed.** That the ranking is the best one: it is three rules chosen here, and no person's searches
- * were measured. Nor anything about the network's source or Logitech's service, which are not built.
+ * were measured. Nor how long a search by the model alone takes over the whole archive, which the sample cannot say;
+ * the network's source is `network.test.ts`'s.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -27,7 +31,7 @@ import assert from 'node:assert/strict';
 import { IR_ARCHIVE_SAMPLE, skipWithoutIrArchiveSample } from '@freeharmony-sdk/lab';
 import { ArchiveError, fetchDevice, findDevices, readRecipe, recipe, type DeviceSource, type FoundDevice } from '../../src/index.ts';
 import { archiveSourceAt } from '../../src/node.ts';
-import { LEAST_MATCH, matchOf } from '../../src/catalogue/search.ts';
+import { DEFAULT_ARCHIVE_LIMIT, LEAST_MATCH, matchOf, NOTHING_TYPED } from '../../src/catalogue/search.ts';
 
 test('the fit: punctuation and case say nothing, a start beats a middle beats a typing error, and another model is no result', () => {
   assert.equal(matchOf('KDL-32W705B', 'KDL-32W705B'), 1);
@@ -119,14 +123,51 @@ test('the archive on disk finds a Sony television typed exactly and with a typin
     assert.deepEqual(await archive.find({ manufacturer: 'Zzyzzxqq', model: 'KDL-32W705B' }), []);
   });
 
-test('the archive on disk refuses a query naming no manufacturer, which a search reports for that source and goes on',
+test('the archive on disk finds a device by its model alone across every manufacturer it holds, typing errors forgiven, the results bounded',
+  skipWithoutIrArchiveSample(), async () => {
+
+    const archive = archiveSourceAt(IR_ARCHIVE_SAMPLE!);
+
+    // A Sony and a Panasonic television, each typed exactly and with a typing error, and no manufacturer named.
+    const sony = await archive.find({ model: 'KDL-32W705B' });
+    const panasonic = await archive.find({ model: 'tx p42gt3oe' });
+
+    assert.deepEqual(sony[0], {
+      source: 'archive',
+      entry: 'Sony/KDL-32W705B',
+      manufacturer: 'Sony',
+      model: 'KDL-32W705B',
+      type: 'Television',
+      match: 1,
+    });
+    assert.deepEqual([panasonic[0]!.entry, panasonic[0]!.match], ['Panasonic/TX-P42GT30E', 0.9]);
+    assert.equal((await archive.find({ model: 'kld 32w705b' }))[0]!.entry, 'Sony/KDL-32W705B');
+
+    // The same first result as with the manufacturer named, at the same fit.
+    const named = await archive.find({ manufacturer: 'Sony', model: 'KDL-32W705B', limit: 1 });
+
+    assert.deepEqual(sony[0], named[0]);
+
+    // Bounded: the source's own bound where the query states none, the query's where it does, best first.
+    assert.equal(sony.length, DEFAULT_ARCHIVE_LIMIT);
+    assert.equal((await archive.find({ model: 'KDL', limit: 3 })).length, 3);
+    assert.ok(sony.every((one, at) => at === 0 || sony[at - 1]!.match >= one.match));
+    assert.ok(sony.every((one) => one.match >= LEAST_MATCH));
+
+    // A kind asked for is held here too, and a model nothing fits gives nothing.
+    assert.deepEqual((await archive.find({ model: 'KDL-32W705B', type: 'StereoReceiver' })).map((one) => one.entry), []);
+    assert.deepEqual(await archive.find({ model: 'Zzyzzxqq' }), []);
+
+  });
+
+test('the archive on disk refuses a query naming neither a manufacturer nor a model, which a search reports for that source and goes on',
   skipWithoutIrArchiveSample(), async () => {
     const archive = archiveSourceAt(IR_ARCHIVE_SAMPLE!);
-    await assert.rejects(() => archive.find({ model: 'KDL-32W705B' }), /searched by manufacturer first, and the query names none/);
+    await assert.rejects(() => archive.find({ model: '  ' }), (error: unknown) => error instanceof ArchiveError && error.message === NOTHING_TYPED);
     const other = source('library', [{ entry: 'mine/1', manufacturer: 'Sony', model: 'KDL-32W705B', match: 1 }]);
-    const all = await findDevices([archive, other], { model: 'KDL-32W705B' });
+    const all = await findDevices([archive, other], { type: 'Television' });
     assert.deepEqual(all.found.map((one) => one.entry), ['mine/1']);
-    assert.deepEqual(all.failed, [{ source: 'archive', message: 'the archive is searched by manufacturer first, and the query names none' }]);
+    assert.deepEqual(all.failed, [{ source: 'archive', message: NOTHING_TYPED }]);
   });
 
 test('what the archive fetches is a device a document carries: added to a fresh document it checks clean, and reads back as a recipe',

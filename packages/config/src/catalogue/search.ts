@@ -18,7 +18,9 @@
  *
  * **Built**: the search over the sources handed in, the fetch, how well a candidate fits what was typed, and which
  * manufacturers and models of the archive fit a query, the one ranking the archive on disk and the archive over the
- * network, `networkArchiveSource` in `network.ts`, both give their results by.
+ * network, `networkArchiveSource` in `network.ts`, both give their results by. A search naming the model alone is
+ * answered by the archive on disk, which reads every manufacturer's index for it, and by a person's own library; the
+ * archive over the network says it is not built, since it would have to fetch every manufacturer's index.
  */
 import type { RecipeDefinition } from '../recipe/recipe.ts';
 import { ArchiveError } from './archive.ts';
@@ -81,7 +83,8 @@ export function matchOf(typed: string, candidate: string): number {
 
 /**
  * What a person typed to find a device: the manufacturer and the model number as text, typing errors allowed,
- * and the kind of device where they chose one. A field left out is not asked about.
+ * and the kind of device where they chose one. A field left out is not asked about, so a model typed alone is searched
+ * for under every manufacturer, where a source can.
  *
  * @privateRemarks
  * R9.
@@ -243,6 +246,17 @@ export const MANUFACTURERS_READ = 5;
 /** How many results an archive source gives where the query states no limit. */
 export const DEFAULT_ARCHIVE_LIMIT = 50;
 
+/** Whether a query names no manufacturer, nothing typed or only spaces: a search of the archive by the model alone. */
+export function namesNoManufacturer(query: DeviceQuery): boolean {
+  return query.manufacturer === undefined || query.manufacturer.trim() === '';
+}
+
+/**
+ * **What an archive source answers a query naming neither a manufacturer nor a model**: nothing typed fits nothing, so
+ * the query is refused in these words rather than answered with every device of the archive.
+ */
+export const NOTHING_TYPED = 'the query names neither a manufacturer nor a model of the archive';
+
 /** A manufacturer that fits what was typed, and how well. */
 export interface FittingManufacturer {
   readonly maker: CatalogueManufacturer;
@@ -265,11 +279,21 @@ export interface FittingModel {
  * manufacturer, by name or by slug, at least `LEAST_MATCH`, best first and then by name, the first `MANUFACTURERS_READ`.
  * The archive is laid out by manufacturer, so this is the first step of every search of it, whichever way its files
  * are read.
+ *
+ * **A query naming no manufacturer fits every one alike**, each at 1 and by name, all of them: a search by the model
+ * alone reads every manufacturer's models, which a source does only where it holds them at hand,
+ * `namesNoManufacturer`.
  */
 export function fittingManufacturers(
   query: DeviceQuery,
   manufacturers: readonly CatalogueManufacturer[],
 ): FittingManufacturer[] {
+
+  if (namesNoManufacturer(query)) {
+    return manufacturers
+      .map((maker) => ({ maker, match: 1 }))
+      .sort((a, b) => a.maker.name.localeCompare(b.maker.name));
+  }
 
   const typed = query.manufacturer ?? '';
 

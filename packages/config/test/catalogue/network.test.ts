@@ -20,6 +20,8 @@
  * * Every URL names the release, the newest the publisher lists unless one is given, decision 50, and the cache's keys
  *   carry it; a second source over the same cache fetches nothing, with no network at all. The list of releases is
  *   given newest first, kept for when the network is away, and names no tag that is not a release.
+ * * A search by the model alone, no manufacturer named, is not built here and says why, asking for no file at all; the
+ *   archive on disk answers the same query in the same search.
  * * A file that does not come fails the search for this source in the fetch's own words, and nothing is kept for it;
  *   what is no JSON is refused and not kept; a release of another layout is refused before any index is asked for.
  *
@@ -40,7 +42,8 @@ import {
 } from '../../src/index.ts';
 import { archiveSourceAt, folderCache } from '../../src/node.ts';
 import { ARCHIVE_SCHEMA_VERSION } from '../../src/catalogue/archive.ts';
-import { ARCHIVE_NETWORK_BASE, ARCHIVE_RELEASES_URL, archiveUrl } from '../../src/catalogue/network.ts';
+import { ARCHIVE_NETWORK_BASE, ARCHIVE_RELEASES_URL, archiveUrl, BY_MODEL_ALONE } from '../../src/catalogue/network.ts';
+import { NOTHING_TYPED } from '../../src/catalogue/search.ts';
 
 /** A cache in memory, with what it holds in view. */
 function memoryCache(): DeviceCache & { readonly held: Map<string, Uint8Array> } {
@@ -114,6 +117,30 @@ test('the archive over the network finds what the archive on disk finds, and ask
     assert.ok(asked.every((path) => !path.startsWith('codesets/') && !path.startsWith('protocols/')), 'a search reads no codeset and no definition');
     assert.equal(new Set(asked).size, asked.length, 'no file is fetched twice');
     proves(81, 'every');
+  });
+
+test('a search by the model alone is not built over the network and fetches nothing, while the archive on disk answers it',
+  skipWithoutIrArchiveSample(), async () => {
+
+    const { asked, fetch } = sampleFetch();
+    const network = networkArchiveSource({ fetch, cache: memoryCache() });
+    const disk = archiveSourceAt(IR_ARCHIVE_SAMPLE!);
+    const query = { model: 'KDL-32W705B', limit: 1 };
+
+    await assert.rejects(() => network.find(query), (error: unknown) => error instanceof ArchiveError
+      && error.message === BY_MODEL_ALONE);
+    await assert.rejects(() => network.find({ model: ' ' }), (error: unknown) => error instanceof ArchiveError
+      && error.message === NOTHING_TYPED);
+
+    // Not one file was asked for, not even the list of releases: the refusal costs nothing.
+    assert.deepEqual(asked, []);
+
+    // Both handed to one search: the folder's answer stands and the network's is named as not built.
+    const both = await findDevices([network, disk], query);
+
+    assert.deepEqual(both.found.map((one) => one.entry), ['Sony/KDL-32W705B']);
+    assert.deepEqual(both.failed, [{ source: 'archive', message: BY_MODEL_ALONE }]);
+
   });
 
 test('what it fetches is what the archive on disk fetches: the record, the codeset, and the two definitions the codes name',
@@ -193,8 +220,8 @@ test('what is no JSON is refused and not kept, and a release of another layout i
   await assert.rejects(() => other.find(TELEVISION), /release 20261110 of the archive is not read: archive schema version 99.*an earlier release is/);
   await assert.rejects(() => other.fetch({ source: 'archive', entry: 'Sony/KDL-32W705B', manufacturer: 'Sony', model: 'KDL-32W705B', match: 1 }), /release 20261110 of the archive is not read: archive schema version 99.*an earlier release is/);
   assert.deepEqual(asked, [archiveUrl(ARCHIVE_RELEASE, 'manifest.json')]);
-  // And a query naming no manufacturer is refused before anything is asked for at all.
-  await assert.rejects(() => other.find({ model: 'KDL-32W705B' }), /searched by manufacturer first/);
+  // And a query naming no manufacturer is not built and asks for nothing more.
+  await assert.rejects(() => other.find({ model: 'KDL-32W705B' }), /by the model alone is not built/);
   assert.equal(asked.length, 1);
 });
 

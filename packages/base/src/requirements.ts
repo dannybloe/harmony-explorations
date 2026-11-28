@@ -1489,7 +1489,7 @@ const MODEL_STATUSES: Readonly<Record<BenchModelKey, Readonly<Record<number, Req
  * family and no model has a part in it.
  */
 const WHOLE_STATUSES: Readonly<Record<number, RequirementState>> = {
-  9: open(SHARED, 'The catalogue lists manufacturers and each one\'s models; findDevices searches the sources it is handed and forgives a typing error, but the archive, read from a folder or over the network, is the only catalogue there is, and it wants a manufacturer named; only a person\'s own library answers a search naming none.'),
+  9: open(SHARED, 'findDevices searches the sources it is handed by manufacturer, model and kind and forgives a typing error; the archive read from a folder and a person\'s own library answer a model typed alone, but the archive over the network, which an application without a copy of it reads, wants a manufacturer named, since it offers no index of models across manufacturers and would have to fetch every manufacturer\'s.'),
   57: open(SHARED, 'Code numbers are ranked against the catalogue\'s codesets, but no test identifies a device from a few taught commands.'),
   68: open(SHARED, 'The probe builds a publishable report from a configuration and from a remote on the cable, but no run of it on a remote outside the fourteen bench models is recorded.'),
   75: open(SHARED, 'Every package is private and unpublished, and an application links the folder beside it.'),

@@ -146,7 +146,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R9 Find a device in the catalogue by manufacturer, model number and type, with help for typing errors.
 
-* **Every remote**, open, waiting on the FHSDK: The catalogue lists manufacturers and each one's models; findDevices searches the sources it is handed and forgives a typing error, but the archive, read from a folder or over the network, is the only catalogue there is, and it wants a manufacturer named; only a person's own library answers a search naming none.
+* **Every remote**, open, waiting on the FHSDK: findDevices searches the sources it is handed by manufacturer, model and kind and forgives a typing error; the archive read from a folder and a person's own library answer a model typed alone, but the archive over the network, which an application without a copy of it reads, wants a manufacturer named, since it offers no index of models across manufacturers and would have to fetch every manufacturer's.
 
 ### R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several.
 

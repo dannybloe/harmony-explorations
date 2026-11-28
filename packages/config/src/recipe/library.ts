@@ -677,8 +677,8 @@ export const SOURCE_NAME = 'library';
  * reads no file. `find` fits what was typed against each entry's manufacturer, and its model and the name the person
  * gave it, with the same forgiveness of typing errors as the catalogue's, `matchOf`, and the kind of device its record
  * states; **it needs no manufacturer**, so a search naming only a model or a name finds the person's own devices while
- * the archive, which is laid out by manufacturer, says it cannot. Each result names the shelf as its source and the
- * entry by its id, with the entry's name. `fetch` gives the entry's definition as a catalogue device, for a caller that
+ * the archive over the network, which is laid out by manufacturer, says it cannot. Each result names the shelf as its
+ * source and the entry by its id, with the entry's name. `fetch` gives the entry's definition as a catalogue device, for a caller that
  * adds it as one; `copyOnto` is the route that carries the whole entry and its note, and the one to take.
  */
 export function shelfSource(entries: readonly Entry[]): DeviceSource {

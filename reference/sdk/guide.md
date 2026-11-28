@@ -398,6 +398,12 @@ gives the list. The SDK ships no archive. A person's own library of devices is a
 over the entries the application keeps, below; any other place devices are kept is a source an application writes
 itself, as this example does.
 
+A person who types a model number and no manufacturer, `55POS9002` or `avr x2700`, is answered by the library and by
+the archive read from a folder, which reads every manufacturer's list of models for it, once per source. The archive
+over the network does not answer that search: it holds no list of models across manufacturers, so the search would
+fetch every manufacturer's list, and it says so in `failed` instead, while the other sources' results stand. A
+search naming a manufacturer is answered by every source.
+
 <!-- example:packages/remote/examples/add-device.ts -->
 ```ts
 // A device found in a source of devices, fetched, and added to a document with

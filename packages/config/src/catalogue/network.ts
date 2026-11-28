@@ -10,7 +10,8 @@
  *
  * **Which files a search costs**: the manifest, once, to refuse a layout this reader does not know; the top index of
  * manufacturers, about 300 KiB, once; the model index of each manufacturer that fits what was typed, at most five; and
- * the record of each device it is about to give as a result, for its kind. **Which a fetch costs**: the device's
+ * the record of each device it is about to give as a result, for its kind. **A search naming no manufacturer is not
+ * built here**, `BY_MODEL_ALONE`, since it would cost every manufacturer's index. **Which a fetch costs**: the device's
  * record, its codeset, the index of protocol definitions, once, and each definition a code names, a handful.
  *
  * **One release, stated.** Every URL names a release of the archive by its tag, so what was fetched and cached is one
@@ -37,6 +38,8 @@ import {
   DEFAULT_ARCHIVE_LIMIT,
   fittingManufacturers,
   fittingModels,
+  namesNoManufacturer,
+  NOTHING_TYPED,
   type CarriedDevice,
   type DeviceQuery,
   type DeviceSource,
@@ -120,6 +123,22 @@ export function archiveUrl(release: string, path: string): string {
   return `${ARCHIVE_NETWORK_BASE}/${encodeURIComponent(release)}/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
 
+/**
+ * **What the archive over the network answers a search naming the model alone: not built, and why.** The archive is
+ * laid out by manufacturer, and neither a release nor the publisher offers an index of models across manufacturers:
+ * the release's files are the top index and one model index per manufacturer, and what the publisher attaches to a
+ * release is the raw capture of the service, 13.6 MB compressed for its release of 10 November 2026, with every field
+ * of every device. So such a search would fetch the model index of every manufacturer, 7908 files and 14 MB at that
+ * release, and that whole fetch is not made behind a search. The archive read from a folder answers it,
+ * `archiveSourceAt`, and so does the person's own library.
+ *
+ * @privateRemarks
+ * R9.
+ */
+export const BY_MODEL_ALONE = 'a search of the archive over the network by the model alone is not built: the archive '
+  + 'is laid out by manufacturer and offers no index of models across them, so it would fetch every manufacturer\'s '
+  + 'index; name a manufacturer, or search the archive from a folder';
+
 /** One row of the archive's index of protocol definitions: the definition's name and its file. */
 interface ProtocolRow {
   readonly n: string;
@@ -197,8 +216,8 @@ export function networkArchiveSource(options: NetworkArchiveOptions): NetworkArc
 
     async find(query: DeviceQuery): Promise<FoundDevice[]> {
 
-      if (query.manufacturer === undefined || query.manufacturer.trim() === '') {
-        throw new ArchiveError('the archive is searched by manufacturer first, and the query names none');
+      if (namesNoManufacturer(query)) {
+        throw new ArchiveError(query.model === undefined || query.model.trim() === '' ? NOTHING_TYPED : BY_MODEL_ALONE);
       }
 
       await layoutKnown();

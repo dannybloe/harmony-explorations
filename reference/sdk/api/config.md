@@ -955,7 +955,8 @@ interface DeviceQuery {
 ```
 
 What a person typed to find a device: the manufacturer and the model number as text, typing errors allowed,
-and the kind of device where they chose one. A field left out is not asked about.
+and the kind of device where they chose one. A field left out is not asked about, so a model typed alone is searched
+for under every manufacturer, where a source can.
 
 ### `DeviceSearch`
 

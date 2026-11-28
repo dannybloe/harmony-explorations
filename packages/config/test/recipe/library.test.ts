@@ -1292,11 +1292,12 @@ test('a search finds a shelf entry beside an archive one, and the shelf answers 
   const plasma = library.putOnShelf(reference, idOf(reference, 'Plasma')).entry;
   const shelf = library.shelfSource([lg, variant, plasma]);
 
-  // A stand in for the archive, laid out by manufacturer as the real one is: it refuses a query naming none.
+  // A stand in for the archive over the network, which does not search by the model alone: it says so for a query
+  // naming no manufacturer.
   const archive: DeviceSource = {
     name: 'archive',
     find: async (query) => {
-      if (query.manufacturer === undefined) throw new Error('the archive is searched by manufacturer first, and the query names none');
+      if (query.manufacturer === undefined) throw new Error('a search of the archive by the model alone is not built');
       return [{ source: 'archive', entry: 'LG/OLED65G26LA', manufacturer: 'LG', model: 'OLED65G26LA', type: 'Television', match: 1 }];
     },
     fetch: async () => { throw new Error('not fetched here'); },
@@ -1316,7 +1317,7 @@ test('a search finds a shelf entry beside an archive one, and the shelf answers 
   // A typing error and the person's own name both find it; no manufacturer named, the archive says so and the shelf answers.
   const typed = await findDevices([archive, shelf], { model: 'Bedrom TV' });
 
-  assert.deepEqual(typed.failed, [{ source: 'archive', message: 'the archive is searched by manufacturer first, and the query names none' }]);
+  assert.deepEqual(typed.failed, [{ source: 'archive', message: 'a search of the archive by the model alone is not built' }]);
   assert.equal(typed.found[0]!.entry, variant.id);
   assert.deepEqual((await shelf.find({ manufacturer: 'Panasonic' })).map((one) => one.entry), [plasma.id]);
   assert.deepEqual(await shelf.find({}), []);
