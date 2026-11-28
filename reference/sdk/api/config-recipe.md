@@ -309,6 +309,9 @@ since its model lays that one out and the entry would have no place on it: state
 the document**: whether the model's build makes a subscreen is what [`check`](#recipecheck) lists, the Harmony One's and the Harmony
 600, 650, 665 and 700's builds alone making one.
 
+Not built yet: a label of a sequence's own on one of its entries, which the document has no field for, as for
+[`setScreen`](#recipesetscreen).
+
 Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.NewSubscreen`](#recipenewsubscreen), [`recipe.Change`](#recipechange).
 
 ### `recipe.clearAttention`
@@ -724,6 +727,9 @@ A new name follows it to the entry that opens it, which draws it. A colour is wr
 subscreen's own colour away, so its family derives one again. Refused: a subscreen the owner does not have, a name with
 nothing in it or one another of its subscreens has, and a colour that is no `#rrggbb`. Whether the model's build draws
 the colour, and whether white text reads on it, is what [`check`](#recipecheck) lists.
+
+Not built yet: a label of a sequence's own on one of its entries, which the document has no field for, as for
+[`setScreen`](#recipesetscreen).
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.ScreenItem`](#recipescreenitem), [`recipe.Change`](#recipechange).
 

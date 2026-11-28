@@ -131,6 +131,8 @@ test('every activity\'s Help on a Harmony 600, 650 or 700 reads as the attempt a
         if (help.attempt !== undefined) {
           attempts += 1;
           assert.deepEqual(helpScreenLines(c, help.attempt.mode), ['Attempting to fix', 'the problem...'], `${name} ${help.set}`);
+          // The screen the attempt defers to is the help's fifth kind of screen, counted by whoever counts its screens.
+          assert.deepEqual(helpScreenLines(c, help.attempt.fixed), ['Did that fix the', 'problem?'], `${name} ${help.set}`);
         }
         for (const question of help.questions) {
           questions += 1;
@@ -373,6 +375,7 @@ test('a configuration of ours built from a document gives every activity Help, r
       if (help.attempt !== undefined) {
         // Broken greedily in our letters, as a start up title is, where Logitech's break after "fix".
         assert.deepEqual(helpScreenLines(c, help.attempt.mode), ['Attempting to fix the', 'problem...']);
+        assert.deepEqual(helpScreenLines(c, help.attempt.fixed), ['Did that fix the', 'problem?']);
       }
     }
 

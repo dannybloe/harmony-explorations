@@ -143,7 +143,7 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 2, models: ["harmony-600"],
     test: "packages/config/test/families/harmony-600-650-700/empty.test.ts",
-    title: "the five device test setup assembles on the Harmony 600's empty configuration with every page in its one grey, smaller than the 650's by exactly its two further looks, and the setup comparison finds nothing different from the 650's in 515 slots, nor in the activity keys and the drawn device lists, smoothed letters or not",
+    title: "the five device test setup assembles on the Harmony 600's empty configuration with every page that draws a state's background in its one grey, its help's screens counted apart by the help readers, smaller than the 650's by exactly its two further looks, and the setup comparison finds nothing different from the 650's in 515 slots, nor in the activity keys and the drawn device lists, smoothed letters or not",
     bench: [],
   },
   {
@@ -203,7 +203,7 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 4, models: ["harmony-600"],
     test: "packages/config/test/families/harmony-600-650-700/empty.test.ts",
-    title: "the five device test setup assembles on the Harmony 600's empty configuration with every page in its one grey, smaller than the 650's by exactly its two further looks, and the setup comparison finds nothing different from the 650's in 515 slots, nor in the activity keys and the drawn device lists, smoothed letters or not",
+    title: "the five device test setup assembles on the Harmony 600's empty configuration with every page that draws a state's background in its one grey, its help's screens counted apart by the help readers, smaller than the 650's by exactly its two further looks, and the setup comparison finds nothing different from the 650's in 515 slots, nor in the activity keys and the drawn device lists, smoothed letters or not",
     bench: ["docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit"],
   },
   {

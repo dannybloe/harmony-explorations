@@ -199,6 +199,10 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
     names: ['recipe.setActivity'],
     why: 'an activity key, on a model whose family\'s build puts no activity on a key a document states',
   },
+  [keyOf(TOOLKIT, 'screenEntriesGiven')]: {
+    names: ['recipe.addSubscreen', 'recipe.setScreen', 'recipe.setSubscreen'],
+    why: 'a label of a sequence\'s own on an entry of a screen or a subscreen, which the document has no field for',
+  },
   [keyOf(TOOLKIT, 'openingScreen')]: {
     names: ['recipe.setActivity'],
     why: 'the screen an activity opens on, for a model whose family names no screens yet',
@@ -403,7 +407,7 @@ test('the sites, the names they reach and the table are exactly these, so a chan
     .map((one) => one.shown)
     .sort();
 
-  // 41: the build's three sites among them, the third our record on a model none of whose firmware builds is read
+  // 40: the build's three sites among them, the third our record on a model none of whose firmware builds is read
   // for one, the four that refuse how a command is sent or a code held as pulses on a device kept rather than
   // composed, two per way a setup keeps one, the two that refuse a person's delays or repeat count on such a device,
   // one per way a setup keeps one, the one that refuses a device's own screen stated on a device the setup
@@ -413,23 +417,26 @@ test('the sites, the names they reach and the table are exactly these, so a chan
   // sequence it cannot, the two of a device's favourite channels, on a model whose build writes none and for an icon,
   // the one of a Harmony 300 or 350 device of a type no compile shows the digit copies of, the one of an activity key
   // on a model whose family builds none, in the check of the key a change gives, the one of a document family that takes nothing over, reached from beginTakeover,
-  // the one of an input sent every time on a device the setup keeps rather than composes, and the one of an input
-  // sent every time on a Harmony 300 or 350 device whose input sets its states.
-  assert.equal(sites.length, 41);
+  // the one of an input sent every time on a device the setup keeps rather than composes, the one of an input
+  // sent every time on a Harmony 300 or 350 device whose input sets its states, and the one of a label of a sequence's
+  // own on a screen's entry, in the reader of a screen's or a subscreen's entries that setScreen, addSubscreen and
+  // setSubscreen share. A page of entries stated on a screen is no site: it is a subscreen, which the toolkit takes.
+  assert.equal(sites.length, 40);
   assert.deepEqual(direct, [
     'recipe.setFavourites', 'recipe.setKey',
-    'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
+    'recipe.setLook', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
   ]);
   assert.deepEqual([...internal].sort(), Object.keys(BENEATH).sort());
-  assert.equal(Object.keys(BENEATH).length, 15);
-  // Every name a stranger reads "Not built yet" under: the seven with a site of their own and the thirteen more only a
-  // row reaches, the build, the takeover's beginning and eleven of the toolkit's, setActivity among them since each of
-  // its refusals sits in a function it calls.
+  assert.equal(Object.keys(BENEATH).length, 16);
+  // Every name a stranger reads "Not built yet" under: the six with a site of their own and the sixteen more only a
+  // row reaches, the build, the takeover's beginning and fourteen of the toolkit's, setActivity among them since each
+  // of its refusals sits in a function it calls, and setScreen, addSubscreen and setSubscreen since theirs does.
   assert.deepEqual(claiming, [
-    'beginTakeover', 'buildFromRecipe', 'recipe.addActivity', 'recipe.addDevice', 'recipe.check',
-    'recipe.create', 'recipe.key', 'recipe.keyNames', 'recipe.keys', 'recipe.screen',
+    'beginTakeover', 'buildFromRecipe', 'recipe.addActivity', 'recipe.addDevice', 'recipe.addSubscreen',
+    'recipe.check', 'recipe.create', 'recipe.key', 'recipe.keyNames', 'recipe.keys', 'recipe.screen',
     'recipe.setActivity', 'recipe.setDevice', 'recipe.setFavourites', 'recipe.setKey', 'recipe.setLanguage',
-    'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
+    'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.setSubscreen', 'recipe.settings',
+    'syncDocument',
   ]);
 
 });

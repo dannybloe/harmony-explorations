@@ -148,8 +148,11 @@ export interface ActivityHelpRead {
   readonly set: number;
   /** What Help's release enters: the attempt, or the first question where there is no attempt. */
   readonly first: number;
-  /** The attempt's screen and the lists it calls between raising the start variable and lowering it. */
-  readonly attempt: { readonly mode: number; readonly sends: readonly number[] } | undefined;
+  /**
+   * The attempt's screen, the lists it calls between raising the start variable and lowering it, and the screen it
+   * defers to, "Did that fix the problem?", whose No asks the first question and whose Yes goes back.
+   */
+  readonly attempt: { readonly mode: number; readonly sends: readonly number[]; readonly fixed: number } | undefined;
   readonly questions: readonly HelpQuestionRead[];
   /** The screen every way out of help goes to, the activity's working screen; `OFF_HELP_WAY_OUT` for Off's Help. */
   readonly working: number;
@@ -259,7 +262,7 @@ export function fourSlotActivityHelp(c: Container, off?: { readonly set: number;
   function readHelp(first: number): Omit<ActivityHelpRead, 'set' | 'first'> | undefined {
 
     // The attempt: a screen whose page binds nothing and whose enter handler ends by deferring "Did that fix it?".
-    let attempt: { mode: number; sends: number[] } | undefined;
+    let attempt: { mode: number; sends: number[]; fixed: number } | undefined;
     let fixed: number | undefined;
     let ask: number | undefined;
     let working: number | undefined;
@@ -271,8 +274,12 @@ export function fourSlotActivityHelp(c: Container, off?: { readonly set: number;
       if (defer?.opcode !== DEFERRED.opcode || defer.operand !== DEFERRED.operand || enter?.opcode !== ENTER_MODE) {
         return undefined;
       }
-      attempt = { mode: first, sends: opening.calls };
       fixed = enter.operand;
+      attempt = {
+        mode: first,
+        sends: opening.calls,
+        fixed,
+      };
       ask = step(fixed, NO_TAG)?.to;
       working = step(fixed, YES_TAG)?.to;
     } else {

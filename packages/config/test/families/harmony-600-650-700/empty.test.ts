@@ -47,6 +47,7 @@ import { parse, readRecipe } from '../../../src/index.ts';
 import { archSlot, screenStrings } from '../../../src/internal.ts';
 import { readFileSync } from 'node:fs';
 import { checkFirmwareScreens } from '../../../src/families/harmony-600-650-700/firmwarescreens.ts';
+import { fourSlotActivityHelp, fourSlotOffHelp } from '../../../src/families/harmony-600-650-700/help.ts';
 
 import { stateRecords } from '../../../src/container/sections.ts';
 import type { Recipe } from '../../../src/index.ts';
@@ -688,7 +689,7 @@ function fiveDeviceSetup(): Recipe {
   } as Recipe;
 }
 
-test('the five device test setup assembles on the Harmony 600\'s empty configuration with every page in its one grey, smaller than the 650\'s by exactly its two further looks, and the setup comparison finds nothing different from the 650\'s in 515 slots, nor in the activity keys and the drawn device lists, smoothed letters or not', slow(skipWithoutIrArchiveSample()), () => {
+test('the five device test setup assembles on the Harmony 600\'s empty configuration with every page that draws a state\'s background in its one grey, its help\'s screens counted apart by the help readers, smaller than the 650\'s by exactly its two further looks, and the setup comparison finds nothing different from the 650\'s in 515 slots, nor in the activity keys and the drawn device lists, smoothed letters or not', slow(skipWithoutIrArchiveSample()), () => {
   proves(2, ['harmony-600']);
   proves(4, ['harmony-600'], ['docs/test-notes/harmony-600.md#what-has-been-sent-to-this-unit']);
   const setup = fiveDeviceSetup();
@@ -705,10 +706,20 @@ test('the five device test setup assembles on the Harmony 600\'s empty configura
   assert.ok(h600.allChecksPass);
   assert.ok(inOurLook(h600));
   // Read off every page rather than through `ourStateColours`, which on one look copies the idle colour:
-  // each page's first state background, 61 pages of the 600 in the one grey, the 650's same pages in three.
-  const pageColours = (c: Container): Map<number, number> => {
+  // each page's first state background, 61 pages of the setup's own screens of the 600 in the one grey, the 650's
+  // same pages in three. The help each activity and Off carry is built with the setup and drawn in the same
+  // backgrounds, so its screens are counted apart, found by what the help readers say they are: the attempt's screen
+  // and each question's four.
+  const helpModes = (c: Container): Set<number> => new Set([...fourSlotActivityHelp(c), fourSlotOffHelp(c)]
+    .flatMap((help) => (help === undefined ? [] : [
+      ...(help.attempt === undefined ? [] : [help.attempt.mode, help.attempt.fixed]),
+      ...help.questions.flatMap((question) => question.modes),
+    ])));
+  const pageColours = (c: Container, which: 'setup' | 'help' = 'setup'): Map<number, number> => {
     const counts = new Map<number, number>();
-    for (const record of modeRecords(c) ?? []) {
+    const help = helpModes(c);
+    for (const [mode, record] of (modeRecords(c) ?? []).entries()) {
+      if (help.has(mode) !== (which === 'help')) continue;
       for (const page of record.pages) {
         const draw = (screenProgram(c, page.program) ?? []).find((step) => bitmapReference(step) !== undefined);
         const at = draw === undefined ? undefined : c.blobOffsetOf(bitmapReference(draw) as number);
@@ -724,6 +735,29 @@ test('the five device test setup assembles on the Harmony 600\'s empty configura
   assert.equal(pageColours(h650).get(FOUR_SLOT_CHOICES.iconBackground), 9);
   assert.deepEqual([...states(h600)], [[one, 61]]);
   assert.deepEqual([...states(h650).values()].sort((x, y) => x - y), [4, 4, 53]);
+  // The help's screens, counted by what the readers say: four helps of an activity and Off's, each an attempt with the
+  // screen it defers to, and four screens a question, 5 + 5 + 3 + 3 + 5 questions, so 5 * 2 + 21 * 4 = 94 screens of
+  // one page each. Those that draw a state background draw the one grey on the 600, so every page that draws one does,
+  // and the 650's as many draw one: 68. The other 26 open with a picture that is no state background, and they are
+  // exactly the readers' other screens: each attempt's, drawn as a start's, and Off's Help's, framed by the idle state's
+  // bars.
+  const help600 = helpModes(h600);
+  const helpPages = (c: Container) => [...pageColours(c, 'help')];
+  const unframed = (c: Container): number[] => [...helpModes(c)].filter((mode) => {
+    const page = modeRecords(c)![mode]!.pages[0]!;
+    const draw = (screenProgram(c, page.program) ?? []).find((step) => bitmapReference(step) !== undefined);
+    return draw === undefined || stateBackgroundColour(c.blob.subarray(c.blobOffsetOf(bitmapReference(draw) as number))) === undefined;
+  }).sort((x, y) => x - y);
+  const off = fourSlotOffHelp(h600)!;
+  const offScreens = [off.attempt!.mode, off.attempt!.fixed, ...off.questions.flatMap((question) => question.modes)];
+  const attempts = fourSlotActivityHelp(h600).flatMap((help) => (help.attempt === undefined ? [] : [help.attempt.mode]));
+  assert.equal(help600.size, 94);
+  assert.ok([...help600].every((mode) => modeRecords(h600)![mode]!.pages.length === 1));
+  assert.deepEqual(helpPages(h600), [[one, 68]]);
+  assert.equal(helpPages(h650).reduce((sum, [, n]) => sum + n, 0), 68);
+  assert.deepEqual(unframed(h600), [...new Set([...attempts, ...offScreens])].sort((x, y) => x - y));
+  assert.equal(unframed(h600).length, 26);
+  assert.deepEqual(unframed(h650), unframed(h600));
   const view = setupView(h600);
   assert.equal(view.size, 515);
   assert.deepEqual(compareViews(setupView(h650), view, { menuOrder: true }), []);

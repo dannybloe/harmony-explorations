@@ -3862,6 +3862,9 @@ export interface EntryPlace {
  * the document**: whether the model's build makes a subscreen is what `check` lists, the Harmony One's and the Harmony
  * 600, 650, 665 and 700's builds alone making one.
  *
+ * Not built yet: a label of a sequence's own on one of its entries, which the document has no field for, as for
+ * `setScreen`.
+ *
  * @privateRemarks
  * R36.
  */
@@ -3901,6 +3904,9 @@ export function addSubscreen(document: Recipe, owner: Owner, subscreen: NewSubsc
  * subscreen's own colour away, so its family derives one again. Refused: a subscreen the owner does not have, a name with
  * nothing in it or one another of its subscreens has, and a colour that is no `#rrggbb`. Whether the model's build draws
  * the colour, and whether white text reads on it, is what `check` lists.
+ *
+ * Not built yet: a label of a sequence's own on one of its entries, which the document has no field for, as for
+ * `setScreen`.
  *
  * @privateRemarks
  * R36.
