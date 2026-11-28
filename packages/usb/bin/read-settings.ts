@@ -1,23 +1,34 @@
 /**
- * Read the saved delays out of a running Harmony 600, 650 or 700's settings store, over USB, and
+ * Read the saved delays out of a running Harmony 600, 650, 665 or 700's settings store, over USB, and
  * optionally compare them with a dump of the same unit's internal program memory in the lab. Read only.
  *
  *   node packages/usb/bin/read-settings.ts --product 0xc122
  *   node packages/usb/bin/read-settings.ts --product 0xc122 --compare h600_internal_ff_region
  *
- * Forty one `0x13 0xB2` reads: the two delay tables, settings `0x00` to `0x13` and `0x18` to `0x2B`,
- * and setting `0x80`, sections 303 and 304. The request and its reply are the firmware's statement and
- * this is the first thing to send them, so a reply in any other shape stops the run with its bytes
- * printed rather than being read at a guessed offset.
+ * One `0x13 0xB2` read per setting of the two delay tables in the shape of the build the remote runs,
+ * `delayTablesOf`, and one of setting `0x80`, sections 303 and 304: 49 on a 0.2 build, whose tables are
+ * `0x00` to `0x17` and `0x18` to `0x2F`, and 65 on 0.4, 0.5 and 2.8, `0x00` to `0x1F` and `0x20` to `0x3F`.
+ * A build whose tables nobody read is refused before any setting is read. The request and its reply
+ * are the firmware's statement and this is the first thing to send them, so a reply in any other
+ * shape stops the run with its bytes printed rather than being read at a guessed offset.
  *
- * `--compare` names a lab dump of internal page `0xFF`, read by `read-region.ts`. The three arch 14
+ * `--compare` names a lab dump of internal page `0xFF`, read by `read-region.ts`. The arch 14
  * units enumerate alike, so a comparison against another unit's dump will disagree, which is the
  * signal to check which remote is on the cable. Nothing is written; the settings write is refused by
  * the transport.
  */
 import { require_ } from '@freeharmony-sdk/lab';
-import { HarmonyRemote, delaySlots, latestSettings, listHarmony, openHarmony } from '../src/index.ts';
-import { DELAY_SETTINGS, SETTING_0X80 } from '../src/internal.ts';
+import {
+  HarmonyRemote,
+  architectureFromVersion,
+  delaySlots,
+  delayTablesOf,
+  latestSettings,
+  listHarmony,
+  openHarmony,
+  readVersion,
+} from '../src/index.ts';
+import { SETTING_0X80, delaySettingsOf } from '../src/internal.ts';
 import { commandLine, fail } from '@freeharmony-sdk/lab/cli';
 
 const cli = commandLine({
@@ -56,14 +67,17 @@ const remote = new HarmonyRemote(
 
 try {
   // `getVersion` pins the architecture, which `readSetting` requires to be 14, and retries once on a
-  // remote that has been idle, section 155.
-  await remote.getVersion();
-  const settings = [...DELAY_SETTINGS, SETTING_0X80];
+  // remote that has been idle, section 155. The tables' shape is the build's, so it is read first.
+  const version = await remote.getVersion();
+  const firmware = readVersion(version).firmware;
+  const tables = delayTablesOf(architectureFromVersion(version), firmware);
+  process.stdout.write(`firmware ${firmware}: ${tables.slots} slots a table, from ${hex(tables.powerOn)} and ${hex(tables.interDevice)}\n`);
+  const settings = [...delaySettingsOf(tables), SETTING_0X80];
   const read = new Map<number, number>();
   for (const setting of settings) read.set(setting, await remote.readSetting(setting));
 
   process.stdout.write(`\nread ${read.size} settings\n`);
-  const slots = delaySlots(read);
+  const slots = delaySlots(read, tables);
   if (slots.length === 0) process.stdout.write('no saved delays\n');
   for (const slot of slots) {
     process.stdout.write(

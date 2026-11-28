@@ -62,9 +62,10 @@ export {
 } from './filepipe.ts';
 export type { TouchPowerSource } from './filepipe.ts';
 
-// Saved delays: the delays a remote saved in its settings store, which win over a configuration's at start.
-export { delaySlots, latestSettings } from './settings.ts';
-export type { DelaySlot } from './settings.ts';
+// Saved delays: the delays a remote saved in its settings store, which win over a configuration's at start, read
+// in the tables of the firmware build the remote runs.
+export { delaySlots, delayTablesOf, latestSettings } from './settings.ts';
+export type { DelaySlot, DelayTables } from './settings.ts';
 
 // Before a write: whether a configuration was compiled for this remote, over the six fields a configuration
 // states.

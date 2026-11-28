@@ -79,8 +79,9 @@ pairs. The application is cut out of them as the Harmony 600's was, `docs/findin
   identity block on; page `0xFF` also holds three bytes, at `+0xF6C0`, `+0xF6C2` and `+0xF6C3`, that the external
   copy leaves erased. What any of them is is not read.
 * **The settings store at `+0xEC00` holds seven records** and its second block is erased: setting `0x80` three
-  times, as on the bench 600 and 650, and the four settings `0x20` to `0x23`, one saved delay slot by the reading of
-  section 303.
+  times, as on the bench 600 and 650, and the four settings `0x20` to `0x23`, one saved delay slot: the first of the
+  0.5 build's inter device table, which starts at `0x20`, where section 303's five slots a table from `0x18` read it
+  as the third; the slot is read by `packages/usb/test/transport/settings.test.ts`.
 
 What the write path needs from the image, the cache drop, the restart, the update status byte and our record's
 section seeker, is asserted beside the builds already read, in `test_harmony_700_cache_drop.py`,

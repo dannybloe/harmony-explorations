@@ -32,6 +32,7 @@ import {
   HarmonyRemote,
   architectureFromVersion,
   delaySlots,
+  delayTablesOf,
   latestSettings,
   listHarmony,
   openHarmony,
@@ -41,7 +42,7 @@ import {
 } from '../src/index.ts';
 import { STORE_BLOCK_BYTES, clearSlotWrites, predictStoreAfter } from '../src/internal.ts';
 import { assertUnitIsPermitted } from '../src/rails.ts';
-import type { DelaySlot } from '../src/index.ts';
+import type { DelaySlot, DelayTables } from '../src/index.ts';
 import { commandLine } from '@freeharmony-sdk/lab/cli';
 
 const cli = commandLine({
@@ -95,8 +96,8 @@ function say(line: string): void {
 
 const hex = (n: number, width = 2) => `0x${n.toString(16).padStart(width, '0')}`;
 
-function slotOf(store: Uint8Array): DelaySlot {
-  const found = delaySlots(latestSettings(store)).filter((s) => s.table === table && s.key === key);
+function slotOf(store: Uint8Array, tables: DelayTables): DelaySlot {
+  const found = delaySlots(latestSettings(store), tables).filter((s) => s.table === table && s.key === key);
   if (found.length !== 1) throw new Refusal(`the store holds ${found.length} ${table} slots for key ${hex(key, 4)}`);
   return found[0]!;
 }
@@ -119,6 +120,8 @@ async function main(): Promise<void> {
     const versionBytes = await remote.getVersion();
     const version = readVersion(versionBytes);
     say(`firmware ${version.firmware}, architecture ${architectureFromVersion(versionBytes)}, skin ${version.skin}`);
+    // The tables' shape is the build's; the rail decides afterwards which of their slots a write may name.
+    const tables = delayTablesOf(architectureFromVersion(versionBytes), version.firmware);
     const identityBlock = await remote.readUnitIdentity();
     assertUnitIsPermitted({ identityBlock, permittedUnit });
     say(`unit identity ${unitIdentityText(identityBlock).slice(0, 8)}..., which matches the recorded ${unitLabel}`);
@@ -126,8 +129,8 @@ async function main(): Promise<void> {
     const store = await remote.readSettingsStore();
     writeFileSync(`${base}-before.bin`, store);
     say(`store read, ${store.length} bytes, filed as ${base}-before.bin`);
-    const slot = slotOf(store);
-    const writes = clearSlotWrites(slot.table, slot.slot);
+    const slot = slotOf(store, tables);
+    const writes = clearSlotWrites(tables, slot.table, slot.slot);
     const looked = [];
     for (const { setting } of writes) looked.push(await remote.readSetting(setting));
     say(`slot ${slot.slot}: key ${hex(slot.key, 4)}, value ${slot.value} tenths; the remote's lookup answers `
@@ -138,7 +141,7 @@ async function main(): Promise<void> {
     const plan = predictStoreAfter(store, writes);
     say(`${plan.freeBefore} free records; a clear appends ${plan.appended}: `
       + writes.map((w) => `${hex(w.setting)}=${hex(w.value)}`).join(' '));
-    say(`afterwards the saved delays would be: ${delaySlots(latestSettings(plan.after))
+    say(`afterwards the saved delays would be: ${delaySlots(latestSettings(plan.after), tables)
       .map((s) => `${s.table} slot ${s.slot} key ${hex(s.key, 4)} value ${s.value}`).join('; ') || 'none'}`);
     if (!commit) {
       say('nothing written; pass --commit with HARMONY_ENABLE_WRITES=1 and HARMONY_SETTINGS_WRITE=1 to write');

@@ -494,7 +494,7 @@ The version block, with the fields that have a known meaning named, and every by
 
 ## Saved delays
 
-The delays a remote saved in its settings store, which win over a configuration's at start.
+The delays a remote saved in its settings store, which win over a configuration's at start, read in the tables of the firmware build the remote runs.
 
 ### `DelaySlot`
 
@@ -512,13 +512,47 @@ One saved delay slot: its key and value, or undefined for an empty slot.
 ### `delaySlots`
 
 ```ts
-function delaySlots(settings: ReadonlyMap<number, number>): DelaySlot[]
+function delaySlots(
+  settings: ReadonlyMap<number, number>,
+  tables: DelayTables,
+): DelaySlot[]
 ```
 
 The delay slots that hold a key, read out of any map from setting to value: the store's latest
-values from a read of its page, or what the remote answered over USB. An absent setting reads as erased.
+values from a read of its page, or what the remote answered over USB. `tables` is the build's,
+[`delayTablesOf`](#delaytablesof). An absent setting reads as erased.
 
-Uses [`DelaySlot`](#delayslot).
+Uses [`DelayTables`](#delaytables), [`DelaySlot`](#delayslot).
+
+### `DelayTables`
+
+```ts
+interface DelayTables {
+  /** The first setting of the power on delays' table. */
+  readonly powerOn: number;
+  /** The first setting of the inter device delays' table. */
+  readonly interDevice: number;
+  /** The slots in each table, four settings a slot. */
+  readonly slots: number;
+}
+```
+
+The saved delays' two tables in one firmware build: where each starts and how many slots it has.
+
+### `delayTablesOf`
+
+```ts
+function delayTablesOf(
+  architecture: number | undefined,
+  firmware: string | undefined,
+): DelayTables
+```
+
+The saved delays' tables of a remote running `firmware` on `architecture`, as its version block states
+both. Throws a plain `Error` for an architecture with no settings store and for a build whose tables
+nobody read, since reading another build's would report the wrong slots.
+
+Uses [`DelayTables`](#delaytables).
 
 ### `latestSettings`
 

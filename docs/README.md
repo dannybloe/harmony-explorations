@@ -1725,8 +1725,10 @@ node packages/usb/bin/read-file.ts --file <path> [--product 0xc12b] [--device <p
                        this protocol a path can be an action. **What it prints may identify a unit**,
                        so the output stays on a terminal. Opens the device.
 node packages/usb/bin/read-settings.ts [--product 0xc122] [--compare <lab page ff dump>]
-                       read the saved delays out of a Harmony 600, 650 or 700's settings store,
-                       forty one `0x13 0xB2` reads, and compare them with a lab dump of the same
+                       read the saved delays out of a Harmony 600, 650, 665 or 700's settings
+                       store, one `0x13 0xB2` read per setting of the two tables in the shape of
+                       the build the remote runs, 49 on 0.2 and 65 on 0.4, 0.5 and 2.8, a build
+                       whose tables are not read refused, and compare them with a lab dump of the same
                        unit's internal page `0xFF`. Section 304. All reads; a reply in any shape but
                        the one the firmware states stops the run with its bytes. Opens the device.
 node packages/remote/bin/read-config.ts --label <name> [--product 0xc121]

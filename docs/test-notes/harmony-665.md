@@ -79,7 +79,7 @@ and `-2`, `ff-1` and `-2`, and registered as `h665_internal_fe`, `h665_internal_
 |---|---|
 | the application | cut from program `0x9000` at the length its header states, as the 600's was: 75968 bytes, 0.5, entry `0x1B85E`, its own checksum verifying, the descriptor inside it stating `0x1075` and `Harmony Remote 0-0.5.0`. Filed as `firmware/derived/665-0.5-code-base0x9000.bin` and registered as `h665_code`; its SHA-256 is in `docs/checksums.md` |
 | the safe mode image | 0.5 too, 26688 bytes at `0xFE` `+0x1000`, its checksum verifying |
-| page `0xFF` | the identity block at `+0xF400`, the lab's record, compared without printing; the settings store at `+0xEC00` with seven records, setting `0x80` three times and `0x20` to `0x23` once each, its second block erased |
+| page `0xFF` | the identity block at `+0xF400`, the lab's record, compared without printing; the settings store at `+0xEC00` with seven records, setting `0x80` three times and `0x20` to `0x23` once each, its second block erased; those four are the first slot of the 0.5 build's inter device table, a saved inter device delay of 5 tenths for one device, `packages/usb/test/transport/settings.test.ts` |
 | the 19 bytes past the identity copy in external flash | each equal to the byte at the same distance past the identity block in page `0xFF`; the page holds three more there, at `+0xF6C0`, `+0xF6C2` and `+0xF6C3`, that the external copy leaves erased |
 
 **What a write needs, read in the image**: the cache drop is 2.8's at 2.8's address, setting the 0.4 package's

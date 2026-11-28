@@ -123,14 +123,21 @@ parser and 54 an executor[^s304]. Read so far:
 `hi` must be 0 for `0xB2` and `0xB3`: both store routines refuse a setting of `0xFF` or more[^s304]. A
 settings read answers seven bytes, `0xF0 0x11 0xB2 0x01 0x01 0x01 value`, **measured on a Harmony 600**
 with all 41 delay settings agreeing with a whole read of its store; the fourth byte is 4 for a command
-that clears the firmware's flag, and `0xF0 0x0E` answers a byte outside the ranges[^s304b]. **A settings
+that clears the firmware's flag, and `0xF0 0x0E` answers a byte outside the ranges[^s304b]. **Which settings
+hold the saved delays is the firmware build's**, [the settings store](memory.md#the-settings-store): a host
+reads the two tables in the shape of the build the remote's version block states, six slots a table on the
+0.2 builds and eight on 0.4, 0.5 and 2.8, and refuses a build whose tables are not read, the Harmony 700's
+2.5 among them[^t-store-shape]. **A settings
 write answers `0xF0 0x11 0xB3 0x01 0x01 0x01 0x00` on success**, measured on a Harmony 600 with four
 writes[^s305b]; a failure answers 4 in the fourth byte and the append's code in the seventh, 5 for a
 setting of `0xFF` or more, 6 for no active block, 7 for a read back mismatch, and 4 for a full store only
 after the firmware has copied it, then erased and formatted both blocks, and still found no room. A write
 carrying the value the setting holds writes nothing and answers success, and so does a write onto the
 block's last record, which the firmware follows with a copy and an erase[^s305]. It reaches a remote only
-through `HarmonyRemote.writeSettings`, behind `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`.
+through `HarmonyRemote.writeSettings`, behind `HARMONY_ENABLE_WRITES=1` and `HARMONY_SETTINGS_WRITE=1`,
+and **only into the first five slots of each of a 0.2 build's two tables**, settings `0x00` to `0x13` and
+`0x18` to `0x2B`, on the 0.2 builds alone: narrower than the tables, whose sixth slots and whose other
+builds' slots it refuses[^t-store-shape].
 
 The Harmony One's handler reads no payload. **The transport's allow list passes `0x10` bare and the
 settings read `0x13 0xB2`, and nothing else in the family**, because keying on the high nibble had let
@@ -215,3 +222,4 @@ That is one reading of one build and not settled; the Harmony 700's 2.8 is not r
 [^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)
 [^t-cache-drop]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_cache_drop.py)
 [^t-status-byte]: Read in the firmware. [The test](../../../tests/harmony_600_650_700/test_harmony_700_status_byte.py)
+[^t-store-shape]: Read in the firmware. [The test](../../../packages/usb/test/transport/settings.test.ts)

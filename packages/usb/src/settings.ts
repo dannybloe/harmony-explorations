@@ -4,10 +4,11 @@
  *
  * Two 1 KiB blocks from `0x01EC00`, used one at a time, each a four byte header and then two byte
  * records, setting then value, appended; the latest record for a setting wins. The saved delays are two
- * tables of four byte slots, each a big endian key and then a big endian value: on the 0.2 builds six a
- * table, from `0x00` and `0x18`, and on 0.4, 0.5 and 2.8 eight, from `0x00` and `0x20`,
- * `reference/architectures/harmony-600-650-700/memory.md`. What this reads is the first five slots of a
- * 0.2 build's, which is the range the settings write rail permits. A slot is empty when its key's high byte is `0xFF`,
+ * tables of four byte slots, each a big endian key and then a big endian value, and **their shape is the
+ * firmware build's**: six a table on the 0.2 builds, from `0x00` and `0x18`, and eight on 0.4, 0.5 and
+ * 2.8, from `0x00` and `0x20`, `reference/architectures/harmony-600-650-700/memory.md`. So a reader of the
+ * slots is handed the build's tables, `delayTablesOf`, and a build whose bounds nobody read is refused
+ * rather than read at a guessed offset. A slot is empty when its key's high byte is `0xFF`,
  * which is the test the firmware's save makes, `0xE0D0`, section 305; an empty slot normally reads
  * `0xFFFF`, and a clear interrupted after its first write leaves `0xFFxx`, which is empty all the same.
  *
@@ -19,14 +20,99 @@ export const STORE_OFFSET_IN_PAGE = 0xec00;
 export const STORE_BLOCK_BYTES = 0x400;
 const ERASED = 0xff;
 
-/** The settings that hold saved delays, in the order a slot is laid out, and setting `0x80`. */
-export const POWER_ON_SLOTS = 0x00;
-export const INTER_DEVICE_SLOTS = 0x18;
-export const SLOTS_PER_TABLE = 5;
+/** Setting `0x80`, whose bit 0 decides whether the configuration's checksum is checked at start. */
 export const SETTING_0X80 = 0x80;
+
+/** The saved delays' two tables in one firmware build: where each starts and how many slots it has. */
+export interface DelayTables {
+  /** The first setting of the power on delays' table. */
+  readonly powerOn: number;
+  /** The first setting of the inter device delays' table. */
+  readonly interDevice: number;
+  /** The slots in each table, four settings a slot. */
+  readonly slots: number;
+}
+
+const SIX_A_TABLE: DelayTables = {
+  powerOn: 0x00,
+  interDevice: 0x18,
+  slots: 6,
+};
+
+const EIGHT_A_TABLE: DelayTables = {
+  powerOn: 0x00,
+  interDevice: 0x20,
+  slots: 8,
+};
+
+/**
+ * The saved delays' tables per architecture and firmware build, as the table picker of each build loads
+ * them. Only arch 14 keeps a settings store.
+ *
+ * @privateRemarks
+ * Read in the firmware: the picker of the Harmony 600's and 650's 0.2 builds at `0xDDD4` loads 24 as the
+ * inter device table's first setting, 20 as the power on table's last slot and 44 as the inter device
+ * table's last; the Harmony 650's 0.4 at `0x10374`, the Harmony 665's 0.5 at `0x1058A` and the Harmony
+ * 700's 2.8 at `0x1192C` load 32, 28 and 60, `reference/architectures/harmony-600-650-700/memory.md`. The
+ * Harmony 700's 2.5 is not read, so it has no row and is refused.
+ */
+export const DELAY_TABLES: Readonly<Record<number, Readonly<Record<string, DelayTables>>>> = {
+  14: {
+    '0.2': SIX_A_TABLE,
+    '0.4': EIGHT_A_TABLE,
+    '0.5': EIGHT_A_TABLE,
+    '2.8': EIGHT_A_TABLE,
+  },
+};
+
+/**
+ * The saved delays' tables of a remote running `firmware` on `architecture`, as its version block states
+ * both. Throws a plain `Error` for an architecture with no settings store and for a build whose tables
+ * nobody read, since reading another build's would report the wrong slots.
+ */
+export function delayTablesOf(
+  architecture: number | undefined,
+  firmware: string | undefined,
+): DelayTables {
+
+  const builds = architecture === undefined ? undefined : DELAY_TABLES[architecture];
+  if (builds === undefined) {
+    throw new Error(`architecture ${architecture ?? 'unknown'} keeps no settings store this reads`);
+  }
+
+  const tables = firmware === undefined || !Object.hasOwn(builds, firmware) ? undefined : builds[firmware];
+  if (tables === undefined) {
+    throw new Error(
+      `the saved delays' tables are read on firmware ${Object.keys(builds).join(', ')}, `
+        + `and this remote runs ${firmware ?? 'an unknown build'}`,
+    );
+  }
+
+  return tables;
+
+}
+
+/** Every setting the two tables hold, the power on delays' first. */
+export function delaySettingsOf(tables: DelayTables): number[] {
+
+  const span = tables.slots * 4;
+
+  return [
+    ...Array.from({ length: span }, (_, i) => tables.powerOn + i),
+    ...Array.from({ length: span }, (_, i) => tables.interDevice + i),
+  ];
+
+}
+
+/**
+ * The settings a settings write may name, which is narrower than every build's tables: the first five
+ * slots of each of a 0.2 build's two tables, settings `0x00` to `0x13` and `0x18` to `0x2B`, the slots
+ * whose meaning section 303 read and the range `assertSettingsWriteAllowed` permits on the one build it
+ * permits. A 0.2 table's sixth slot and every slot of the other builds' tables are outside it.
+ */
 export const DELAY_SETTINGS: readonly number[] = [
-  ...Array.from({ length: SLOTS_PER_TABLE * 4 }, (_, i) => POWER_ON_SLOTS + i),
-  ...Array.from({ length: SLOTS_PER_TABLE * 4 }, (_, i) => INTER_DEVICE_SLOTS + i),
+  ...Array.from({ length: 5 * 4 }, (_, i) => 0x00 + i),
+  ...Array.from({ length: 5 * 4 }, (_, i) => 0x18 + i),
 ];
 
 /**
@@ -68,13 +154,18 @@ export interface DelaySlot {
 
 /**
  * The delay slots that hold a key, read out of any map from setting to value: the store's latest
- * values from a read of its page, or what the remote answered over USB. An absent setting reads as erased.
+ * values from a read of its page, or what the remote answered over USB. `tables` is the build's,
+ * `delayTablesOf`. An absent setting reads as erased.
  */
-export function delaySlots(settings: ReadonlyMap<number, number>): DelaySlot[] {
+export function delaySlots(
+  settings: ReadonlyMap<number, number>,
+  tables: DelayTables,
+): DelaySlot[] {
+
   const at = (setting: number) => settings.get(setting) ?? ERASED;
   const out: DelaySlot[] = [];
-  for (const [table, first] of [['power on', POWER_ON_SLOTS], ['inter device', INTER_DEVICE_SLOTS]] as const) {
-    for (let slot = 0; slot < SLOTS_PER_TABLE; slot += 1) {
+  for (const [table, first] of [['power on', tables.powerOn], ['inter device', tables.interDevice]] as const) {
+    for (let slot = 0; slot < tables.slots; slot += 1) {
       const s = first + 4 * slot;
       // Empty by the firmware's own test, the key's high byte alone, section 305.
       if (at(s) === ERASED) continue;
@@ -82,7 +173,9 @@ export function delaySlots(settings: ReadonlyMap<number, number>): DelaySlot[] {
       out.push({ table, slot, key, value: (at(s + 2) << 8) | at(s + 3) });
     }
   }
+
   return out;
+
 }
 
 /** One record a settings write appends: a setting and its new value. */
@@ -147,9 +240,20 @@ export function predictStoreAfter(
   return { after, appended, freeBefore };
 }
 
-/** The four writes that empty a delay slot, in the order the firmware's own purge wrote them. */
-export function clearSlotWrites(table: DelaySlot['table'], slot: number): SettingWrite[] {
-  if (!Number.isInteger(slot) || slot < 0 || slot >= SLOTS_PER_TABLE) throw new Error(`no delay slot ${slot}`);
-  const first = (table === 'power on' ? POWER_ON_SLOTS : INTER_DEVICE_SLOTS) + 4 * slot;
+/**
+ * The four writes that empty a delay slot of the build whose tables are `tables`, in the order the
+ * firmware's own purge wrote them. Whether a remote may be sent them is the settings write rail's,
+ * which permits fewer slots than the tables hold.
+ */
+export function clearSlotWrites(
+  tables: DelayTables,
+  table: DelaySlot['table'],
+  slot: number,
+): SettingWrite[] {
+
+  if (!Number.isInteger(slot) || slot < 0 || slot >= tables.slots) throw new Error(`no delay slot ${slot}`);
+  const first = (table === 'power on' ? tables.powerOn : tables.interDevice) + 4 * slot;
+
   return [0, 1, 2, 3].map((i) => ({ setting: first + i, value: ERASED }));
+
 }
