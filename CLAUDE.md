@@ -172,10 +172,13 @@ nothing flows back.
 
 **Logitech's device database, archived by a third party, is a source**, decision 15, checked out as
 `../logitech-harmony-ir-archive`. Durations and names cross into this repository through our own
-converter only; an entry taken from it is marked stated and unverified; and **an archive sourced
-definition may never be shared**, because only a definition learned from hardware may be (decision
-11: every device definition carries its provenance, a field that cannot be added in hindsight). A
-protocol family is named by Logitech's catalogue and never by their analyser.
+converter only; an entry taken from it is marked stated and unverified; and **every device definition
+carries its provenance**, a field that cannot be added in hindsight (decision 11), kept per code in a
+person's device library, where it is **information and limits nothing**: a device once fetched is the
+person's, on any of their remotes and in any document they hand on (decision 58, which corrected the
+earlier ban on passing an archive sourced definition on). What this repository publishes is another
+matter and stays ruled by "This repository is public". A protocol family is named by Logitech's
+catalogue and never by their analyser.
 
 **Logitech's live service is an optional import and never a dependency**: the user decides, supplies
 their own credentials and sees what is fetched, and the application works identically without it.

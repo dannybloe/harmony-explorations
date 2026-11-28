@@ -986,3 +986,4 @@ it reachable in the same commit and the test comparing the two tables is what ca
 | `which alone may be shared` | as above | as above |
 | `never shared with anyone else` | as above | a definition's source and a code's own source say where each code came from, and gate nothing |
 | `stays on the machine that fetched it` | as above | what this repository publishes is ruled by the copyright reasoning that keeps configurations out of it; a person's own devices are theirs to use as they want |
+| `definition may never be shared` | as above | as above |
