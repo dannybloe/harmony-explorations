@@ -122,6 +122,20 @@ const chains = runChainsCommitted([
   [{ action: 'adopt' }, { action: 'sync', restoreFavourites: true }],
   // 16: a remote holding its pictures under tags, adopted.
   [{ action: 'adopt', pictureTags: true }],
+  // 17: a remote holding favourites and its provider's line up adopted, then synced with two favourite channels stated
+  // and with an empty list stated.
+  [
+    { action: 'adopt', favourites: true },
+    { action: 'sync', accountFromRecord: true, document: 'favourites' },
+    { action: 'sync', accountFromRecord: true, document: 'no-favourites' },
+  ],
+  // 18: the same remote synced with a set showing no favourites, whose commit keeps no favourites document, then with
+  // two favourite channels stated.
+  [
+    { action: 'adopt', favourites: true },
+    { action: 'sync', accountFromRecord: true, document: 'no-favourites-activity' },
+    { action: 'sync', accountFromRecord: true, document: 'favourites' },
+  ],
 ]);
 
 /** What a read back asks of the remote, in order: the hash, the provisioning, the queue, the put, the list, the clearing answer and its announcement, and the hash. */
@@ -585,4 +599,54 @@ test('the pictures a request list asks for: each get at a picture address once, 
   ]);
   assert.deepEqual(picturesAskedIn([]), []);
 
+});
+
+/** The stations of the user's favourites document an answer carries, by service, and the dial numbers of the device's. */
+function filedUnder(run: StepRun): { readonly user: Record<string, number>; readonly device: Record<string, string[]> } {
+
+  const addresses = favouritesAddresses();
+  const answered = (kind: string) => run.favouritesAnswered.find((a) => a.uri === addresses[kind] && a.statusCode === '200')?.resource;
+  const user = answered('user favourites') as { preferences: Record<string, Record<string, { stations: unknown[] }>> };
+  const device = answered('device favourites') as { services: Record<string, { dialPositions: { number: string }[] }> };
+
+  return {
+    user: Object.fromEntries(Object.entries(Object.values(user.preferences)[0]!).map(([service, one]) => [service, one.stations.length])),
+    device: Object.fromEntries(Object.entries(device.services).map(([service, one]) => [service, one.dialPositions.map((d) => d.number)])),
+  };
+
+}
+
+test('favourite channels stated for a remote holding its provider\'s line up are filed under that service, the line up answered 304 so the remote keeps it; an empty list the same, holding none', () => {
+  const [, stated, empty] = chains[17]!;
+  const addresses = favouritesAddresses();
+  const kinds = ['user favourites', 'device favourites', 'line up'];
+
+  assert.equal(stated!.sync?.result, 'written', stated!.sync?.message);
+  assert.deepEqual(stated!.favouritesAnswered.map((a) => [a.uri, a.statusCode]), kinds.map((k) => [addresses[k], k === 'line up' ? '304' : '200']));
+  assert.deepEqual(filedUnder(stated!), { user: { 'lineup-1': 2 }, device: { 'lineup-1': ['7', '123'] } });
+
+  // Stated as an empty list: the two documents holding none, delivered, and the line up still the remote's.
+  assert.equal(empty!.sync?.result, 'written', empty!.sync?.message);
+  assert.deepEqual(empty!.favouritesAnswered.map((a) => [a.uri, a.statusCode]), kinds.map((k) => [addresses[k], k === 'line up' ? '304' : '200']));
+  assert.deepEqual(filedUnder(empty!), { user: { 'lineup-1': 0 }, device: { 'lineup-1': [] } });
+});
+
+test('after a set showing no favourites, favourite channels stated carry the line up the adoption read back, answered 200, since the remote holds no favourites document then', () => {
+  const [adopt, without, stated] = chains[18]!;
+  const addresses = favouritesAddresses();
+
+  // The set with no favourites activity builds, its favourites requests answered 304, as before.
+  assert.equal(without!.sync?.result, 'written', without!.sync?.message);
+  assert.ok(without!.favouritesAnswered.every((a) => a.statusCode === '304'));
+
+  // Its commit keeps no favourites document, so the next set brings all three: ours two, and the record's line up.
+  assert.equal(stated!.sync?.result, 'written', stated!.sync?.message);
+  assert.deepEqual(stated!.favouritesAnswered.map((a) => [a.uri, a.statusCode]), [
+    [addresses['user favourites'], '200'],
+    [addresses['device favourites'], '200'],
+    [addresses['line up'], '200'],
+  ]);
+  const lineUp = favouritesByKind(adopt!.record!)['line up']!;
+  assert.deepEqual(stated!.favouritesAnswered.find((a) => a.uri === addresses['line up'])!.resource, lineUp.resource);
+  assert.deepEqual(filedUnder(stated!), { user: { 'lineup-1': 2 }, device: { 'lineup-1': ['7', '123'] } });
 });

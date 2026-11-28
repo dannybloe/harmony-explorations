@@ -93,7 +93,7 @@ import { ResourceError } from '../support/resources.ts';
 import { activityNameRefusal, deviceNameRefusal, nameNotDrawnMessage } from '../shared/core.ts';
 import { colourChannels } from '../support/colour.ts';
 import {
-  activityKeyHolders, catalogueEntryOf, changesChannels, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, unbuiltFields, type BuildRefusal,
+  activityKeyHolders, catalogueEntryOf, changesChannels, favouritesShownBy, inputsOver, isLanguageCode, statesOver, leftOutBecause, readRecipe, RECIPE_VERSION, RecipeError, removedCommands, showsNoActivityIcon, unbuiltFields, type BuildRefusal,
   type LeftOutReason, SCREEN_COLOUR_KEYS, screenEntryLookRefusal,
   type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommand, type RecipeCommandCode, type RecipeCommandStep,
   type RecipeDefinition, type RecipeDevice, type RecipeDeviceKey, type RecipeDevicePower, type RecipeFavourites, type RecipeKey, type RecipeKeyAction, type RecipeModel,
@@ -2057,7 +2057,8 @@ function mentionsOf(document: Recipe, device: RecipeDevice): Mention[] {
   }
   const channels = (document.favourites ?? []).find((one) => one.device === name)?.channels.length;
   if (channels !== undefined) {
-    found.push({ place: { kind: 'favourite', device: device.id!, favourite: 0 }, kind: 'favourites', where: `${channels} favourite ${channels === 1 ? 'channel' : 'channels'}` });
+    const counted = channels === 0 ? 'no favourite channels' : `${channels} favourite ${channels === 1 ? 'channel' : 'channels'}`;
+    found.push({ place: { kind: 'favourite', device: device.id!, favourite: 0 }, kind: 'favourites', where: counted });
   }
   // The activity showing the favourite channels of the device it changes channels with, where that is this device:
   // the device's favourites go with it, so the activity shows none and its mark goes, decision 46; and where it opens
@@ -3730,8 +3731,8 @@ function entryLookOf(item: Extract<ScreenItem, { readonly command: string }>, he
 
 /**
  * **A device's favourite channels, whole and in order**, `Recipe.favourites`: the order is the remote's favourite keys',
- * an empty list takes the device's favourites away, and a device that had none gains its place after the devices that
- * have some. Each channel is its number **as text**, so `07` keeps its zero, digits with at most one dot or dash between
+ * an empty list states that the device has none, which a Harmony Touch is then given rather than left keeping its own,
+ * `RecipeFavourites`, and a device that had none stated gains its place after the devices that have some. Each channel is its number **as text**, so `07` keeps its zero, digits with at most one dot or dash between
  * them; a name is kept with it, written `{ channel, name }`, and a channel without one as its text alone.
  *
  * Refused where it is asked: a channel that is no channel number written as text, or an empty name, `invalid`; more
@@ -3787,10 +3788,11 @@ export function setFavourites(document: Recipe, device: DeviceId, favourites: re
   const held = document.favourites ?? [];
   const at = held.findIndex((one) => one.device === name);
   const kept = held.filter((one) => one.device !== name);
-  const placed = channels.length === 0 ? kept : at < 0
+  // An empty list stays, stating that the device has none, which a build tells from favourites never stated.
+  const placed = at < 0
     ? [...kept, { device: name, channels }]
     : [...kept.slice(0, at), { device: name, channels }, ...kept.slice(at)];
-  const next: Recipe = { ...without(document, 'favourites'), ...stated('favourites', placed.length === 0 ? undefined : placed) };
+  const next: Recipe = { ...without(document, 'favourites'), ...stated('favourites', placed) };
 
   return { document: finished(next, { kind: 'favourite', device, favourite: 0 }), effects: [] };
 
@@ -4714,6 +4716,13 @@ export function check(document: Recipe, sources?: CheckSources): Problem[] {
       if (!(error instanceof ResourceError)) throw error;
       say('note', 'icons-not-judged', whole, `no icon was held to the icon set, since ${error.message}`);
     }
+  }
+
+  // A model with no place for an activity's own icon builds as if none were stated, so a document stays valid across
+  // models, decision 49: said once, as a note, at the first activity stating one.
+  const iconStated = withIcon[0];
+  if (iconStated !== undefined && showsNoActivityIcon(document.model)) {
+    say('note', 'not-on-this-model', { kind: 'activity', activity: iconStated.id! }, `a ${document.model.name} shows no activity icon, so its build leaves out the icon${withIcon.length === 1 ? '' : 's'} the document states`);
   }
 
   // What the model's build refuses that only the person can settle, asked of its family by the rules its build refuses

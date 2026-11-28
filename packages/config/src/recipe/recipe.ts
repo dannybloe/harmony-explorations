@@ -41,6 +41,7 @@
  * Touch family's reader of it, for the converter and for the tests that rebuild what was sent to a remote from it.
  */
 import type { Model } from '@freeharmony-sdk/base/models';
+import { benchModel, requirementState } from '@freeharmony-sdk/base/requirements';
 import type {
   DeviceChannelTuning,
   DeviceInput,
@@ -793,21 +794,51 @@ function settingsReadBy(model: RecipeModel): readonly BuildKind[] {
 
 /**
  * **Who reads an activity's own icon**: the build of a model whose family draws it, `buildsActivityIcons`, the Harmony
- * One's and the Harmony Touch's; no other, and none where no family serves the model.
+ * One's and the Harmony Touch's; and the build of a model with no place for one, `showsNoActivityIcon`, the Harmony 650,
+ * 300 and 350, which reads it by drawing nothing, so a document stays valid across models, decision 49. No other: the
+ * Harmony 600, 665 and 700, of whose screens no page says whether they could show one, still stop on it as not built,
+ * and none where no family serves the model.
  *
  * @privateRemarks
  * R27; decision 49.
  */
 function activityIconReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
-    const { family } = chooseByModel(model);
+    const { family, skin } = chooseByModel(model);
 
-    return buildsActivityIcons(family) ? [family.kind] : [];
+    return buildsActivityIcons(family) || showsNoActivityIconOn(skin) ? [family.kind] : [];
   } catch (error) {
     if (error instanceof NoFamilyError) return [];
     throw error;
   }
 }
+
+/**
+ * **Whether a model has no place for an activity's own icon**: R27 impossible on it, by a page of the reference, the
+ * Harmony 650's display and the Harmony 300's and 350's, which have no screen. A build of such a model ignores an icon
+ * a document states, decision 49, and the check says so once, as a note. False for a model whose reference says
+ * nothing either way, the Harmony 600, 665 and 700, and for a model no family serves.
+ *
+ * @privateRemarks
+ * R27; decision 49.
+ */
+export function showsNoActivityIcon(model: RecipeModel): boolean {
+  try {
+    return showsNoActivityIconOn(chooseByModel(model).skin);
+  } catch (error) {
+    if (error instanceof NoFamilyError) return false;
+    throw error;
+  }
+}
+
+/** `showsNoActivityIcon` by the skin a model was chosen by: the requirement's status on its bench model. */
+function showsNoActivityIconOn(skin: number): boolean {
+  const bench = benchModel(skin);
+  return bench !== undefined && requirementState(bench.key, ACTIVITY_ICON_REQUIREMENT).status === 'impossible';
+}
+
+/** An activity's own icon, the requirement whose status says which models have no place for one. */
+const ACTIVITY_ICON_REQUIREMENT = 27;
 
 /**
  * **Who reads a favourite channel's name**: the build of a model whose family builds favourite channels,
@@ -1368,8 +1399,9 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     requirements: [29],
     parts: (_value, model) => [{ what: 'activity key', requirement: 29, readBy: activityKeysReadBy(model) }],
   },
-  // An activity's own icon: read by the build of a model whose family draws it, `activityIconReadBy`; every other
-  // build refuses a document stating it rather than draw the icon of its type in its place.
+  // An activity's own icon: read by the build of a model whose family draws it, and by that of a model with no place
+  // for one, which draws nothing, `activityIconReadBy`; every other build refuses a document stating it rather than
+  // draw the icon of its type in its place.
   {
     owner: 'activity',
     member: 'icon',
@@ -2006,10 +2038,16 @@ export function recipeToBuild(recipe: Recipe, route: string, kind: BuildKind): R
  * a favourite is the same thing on each, `reference/how-a-harmony-works.md`, "A favourite channel is a screen button,
  * and the channel is text": a device, the channel it tunes, a name and an order. `favouriteChannel` reads either form.
  *
- * **Built for the Harmony 300 and 350 alone**, whose build composes them onto the device's map and has no screen to
- * show a name on. Every other family's build refuses a recipe that states any, since none of them writes a favourite
- * channel, rather than build a configuration without what the recipe asked for, and `check` lists them for those
- * models from the same rule, `Family.buildRefusals`.
+ * **An empty list states that the device has none**, which is not the same as stating nothing: a remote that keeps its
+ * favourites in documents of its own, the Harmony Touch, is given documents holding none for an empty list, and keeps
+ * the ones it holds where the device's favourites are not stated at all. A build whose configuration holds no
+ * favourite it was not given, every compiled family's, builds an empty list as it builds none.
+ *
+ * **Built for the Harmony 300, 350 and Touch**, the 300 and 350 composing them onto the device's map with no screen to
+ * show a name on, the Touch writing them into its three favourites documents. Every other family's build refuses a
+ * recipe that states a channel, since none of them writes a favourite channel, rather than build a configuration
+ * without what the recipe asked for, and `check` lists them for those models from the same rule,
+ * `Family.buildRefusals`; an empty list asks for nothing and is refused by none.
  *
  * @privateRemarks
  * R45.
@@ -2048,7 +2086,10 @@ export interface Recipe {
   readonly model: RecipeModel;
   readonly devices: readonly RecipeDevice[];
   readonly activities: readonly RecipeActivity[];
-  /** Favourite channels, per device; absent is none. */
+  /**
+   * Favourite channels, per device. A device absent here states none of its own, and a Harmony Touch keeps the ones it
+   * holds; a device with an empty list states that it has none, and a Touch is given none, `RecipeFavourites`.
+   */
   readonly favourites?: readonly RecipeFavourites[];
   /**
    * The model's family's choices over its defaults, the look among them, `FourSlotChoices` for a Harmony 600, 650 or
@@ -3031,7 +3072,8 @@ export function readRecipe(json: unknown): Recipe {
           ...(named.name === undefined ? {} : { name: text(named.name, `${at}'s name`) }),
         };
       });
-      if (channels.length === 0) throw new RecipeError(`${what} has no channel`);
+      // An empty list states that the device has none, which a build whose remote keeps its favourites elsewhere tells
+      // from favourites never stated, `RecipeFavourites`.
       return { device, channels };
     });
   if (favourites !== undefined && new Set(favourites.map((one) => one.device)).size !== favourites.length) {

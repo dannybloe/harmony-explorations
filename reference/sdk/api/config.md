@@ -396,6 +396,14 @@ Uses [`RecipeScreenCommand`](#recipescreencommand), [`ScreenEntryLook`](#screene
 interface TouchAccount {
   readonly context: OwnContext;
   readonly tuning?: { readonly DeviceProfileUri: string; readonly ContentProfileKey: Id };
+  /**
+   * **The provider's service whose line up the remote holds**, where it holds one: the first service the user's
+   * favourites document names under the tuning device's profile key, the one the screens ask the line up of. A build
+   * stating favourite channels files them under it and builds no line up, so a sync answers the remote's own 304 and
+   * its add screen keeps offering the provider's channels; absent, they go under a service of ours with an empty line
+   * up, `favouritesOfDocument`.
+   */
+  readonly lineUpService?: string;
 }
 ```
 
@@ -3204,7 +3212,10 @@ interface Recipe {
   readonly model: RecipeModel;
   readonly devices: readonly RecipeDevice[];
   readonly activities: readonly RecipeActivity[];
-  /** Favourite channels, per device; absent is none. */
+  /**
+   * Favourite channels, per device. A device absent here states none of its own, and a Harmony Touch keeps the ones it
+   * holds; a device with an empty list states that it has none, and a Touch is given none, `RecipeFavourites`.
+   */
   readonly favourites?: readonly RecipeFavourites[];
   /**
    * The model's family's choices over its defaults, the look among them, `FourSlotChoices` for a Harmony 600, 650 or
@@ -3583,10 +3594,16 @@ with a screen may show beside it and one without keeps in the document alone. Th
 a favourite is the same thing on each, [`reference/how-a-harmony-works.md`](../../how-a-harmony-works.md), "A favourite channel is a screen button,
 and the channel is text": a device, the channel it tunes, a name and an order. `favouriteChannel` reads either form.
 
-**Built for the Harmony 300 and 350 alone**, whose build composes them onto the device's map and has no screen to
-show a name on. Every other family's build refuses a recipe that states any, since none of them writes a favourite
-channel, rather than build a configuration without what the recipe asked for, and `check` lists them for those
-models from the same rule, [`Family.buildRefusals`](config-types.md#family).
+**An empty list states that the device has none**, which is not the same as stating nothing: a remote that keeps its
+favourites in documents of its own, the Harmony Touch, is given documents holding none for an empty list, and keeps
+the ones it holds where the device's favourites are not stated at all. A build whose configuration holds no
+favourite it was not given, every compiled family's, builds an empty list as it builds none.
+
+**Built for the Harmony 300, 350 and Touch**, the 300 and 350 composing them onto the device's map with no screen to
+show a name on, the Touch writing them into its three favourites documents. Every other family's build refuses a
+recipe that states a channel, since none of them writes a favourite channel, rather than build a configuration
+without what the recipe asked for, and `check` lists them for those models from the same rule,
+[`Family.buildRefusals`](config-types.md#family); an empty list asks for nothing and is refused by none.
 
 ### `RecipeIds`
 

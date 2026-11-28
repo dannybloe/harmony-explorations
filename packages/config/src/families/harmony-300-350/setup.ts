@@ -67,7 +67,7 @@ import { notBuilt } from '../../support/contract.ts';
 import { type ComposedNoScreenActivity, composeNoScreenActivity, type NoScreenActivityDevice, WATCH_TV_SCAN } from './activity.ts';
 import { composeNoScreenDevice, keyMaps, PRESS } from './devices.ts';
 import { emptyNoScreenForComposing, withAcknowledgingEntry } from './empty.ts';
-import { type ComposedNoScreenFavourites, composeNoScreenFavourites } from './favourites.ts';
+import { type ComposedNoScreenFavourites, composeNoScreenFavourites, statedFavourites } from './favourites.ts';
 import { type AccountDevice, DEVICE_KEYS, FAVOURITE_SCANS, LONG_PRESS_GROUP_BASE, volumeSource } from './keys.ts';
 import { NO_SCREEN_KEYS_BY_SKIN, NO_SCREEN_RECIPE_KEYS } from './recipekeys.ts';
 
@@ -265,7 +265,7 @@ export function composeNoScreenSetup(c: Container, archive: CatalogueSource, req
   }
 
   const favourites: ComposedNoScreenFavourites[] = [];
-  for (const one of recipe.favourites ?? []) {
+  for (const one of statedFavourites(recipe)) {
     const device = recipe.devices.find((d) => d.name === one.device);
     if (device === undefined) throw new ComposeError(`favourite channels on ${one.device}, which is no device of the setup`);
     // The channels' text alone: a name is the person's and these remotes have no screen to show one on.

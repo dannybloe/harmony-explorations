@@ -2541,12 +2541,25 @@ export function syncIsBuilt(model: RecipeModel): boolean {
 
 /**
  * **The account an adoption record's documents state**, `harmonyTouch.touchAccountOf` over the bodies the record holds
- * of what the remote holds now, or why it states none: a record holding no body of Context, which an adoption made
- * before its documents were read back is, and documents whose favourites activity names no favourites address.
+ * of what the remote holds now and of the favourites documents its adoption read back, or why it states none: a record
+ * holding no body of Context, which an adoption made before its documents were read back is, and documents whose
+ * favourites activity names no favourites address.
+ *
+ * **A remote whose last set had no favourites activity** holds no favourites document, since the commit of such a set
+ * keeps none, `favourites-and-settings.md` "Which favourites documents are asked for", and the documents it holds name
+ * no tuning device's favourites address. The address and the provider's service are then the ones the documents the
+ * remote was adopted with state, the record's backup, and the provider's line up the record read back is given back
+ * with them, `lineUp`, since a 304 would keep nothing: a set that brings favourites back carries every favourites
+ * document it makes the remote ask for.
  */
-function accountOfRecord(documents: readonly AdoptedDocument[]): harmonyTouch.TouchAccount | string {
+function accountOfRecord(record: AdoptionRecord, documents: readonly AdoptedDocument[]): RecordAccount | string {
 
-  const bodies = Object.fromEntries(documents.flatMap((d) => (d.resource === undefined ? [] : [[d.key, d.resource]])));
+  const bodiesOf = (held: readonly AdoptedDocument[], key: (d: AdoptedDocument) => string) => Object.fromEntries(held
+    .flatMap((d) => (d.resource === undefined ? [] : [[key(d), d.resource]])));
+  const favourites = favouritesOf(record) ?? [];
+  // A favourites document under the address the remote asks for it at, which is how a set of documents keys one.
+  const asked = bodiesOf(favourites, (d) => d.uri);
+  const bodies = bodiesOf(documents, (d) => d.key);
 
   if (bodies['Context'] === undefined) {
     return 'the adoption record holds no body of Context, which states the account\'s identifiers a build takes: '
@@ -2555,11 +2568,35 @@ function accountOfRecord(documents: readonly AdoptedDocument[]): harmonyTouch.To
 
   try {
     // The record's documents as the remote stores them, which the family reads as a set of its documents.
-    return harmonyTouch.touchAccountOf(bodies as harmonyTouch.SyncDocuments);
+    const now = harmonyTouch.touchAccountOf({ ...bodies, ...asked } as harmonyTouch.SyncDocuments);
+    if (now.tuning !== undefined) return { account: now };
+
+    const adopted = harmonyTouch.touchAccountOf({ ...bodiesOf(documentsOf(record.backup), (d) => d.key), ...asked } as harmonyTouch.SyncDocuments);
+    if (adopted.tuning === undefined) return { account: now };
+
+    const service = adopted.lineUpService;
+    const lineUp = service === undefined ? undefined
+      : favourites.find((d) => d.uri === `${harmonyTouch.CONTENT_SERVICE}${service}`);
+
+    return {
+      account: {
+        ...now,
+        tuning: adopted.tuning,
+        ...(service === undefined ? {} : { lineUpService: service }),
+      },
+      ...(lineUp === undefined ? {} : { lineUp }),
+    };
   } catch (error) {
     return `the adoption record's documents state no account a build takes: ${said(error)}`;
   }
 
+}
+
+/** The account a sync through a record builds with, and the line up to give back with it, `accountOfRecord`. */
+interface RecordAccount {
+  readonly account: harmonyTouch.TouchAccount;
+  /** The provider's line up as the adoption read it back, where the remote holds no favourites document now. */
+  readonly lineUp?: AdoptedDocument;
 }
 
 /**
@@ -2660,10 +2697,12 @@ async function syncAttachedTouch(request: SyncRequest, remote: AttachedRemote): 
 
   // Through a record and with no account given, the build takes the one the record's documents state.
   let sourced = request;
+  let lineUp: AdoptedDocument | undefined;
   if (adopted !== undefined && request.sources.account === undefined) {
-    const account = accountOfRecord(adopted.documents);
-    if (typeof account === 'string') return r.refused(account);
-    sourced = { ...request, sources: { ...request.sources, account } };
+    const stated = accountOfRecord(adopted.record, adopted.documents);
+    if (typeof stated === 'string') return r.refused(stated);
+    sourced = { ...request, sources: { ...request.sources, account: stated.account } };
+    lineUp = stated.lineUp;
   }
 
   const made = checkAndBuild(r, sourced);
@@ -2675,6 +2714,15 @@ async function syncAttachedTouch(request: SyncRequest, remote: AttachedRemote): 
   const delivered = setOf(r, built, addresses);
   if (!('answers' in delivered)) return delivered;
   let set: TouchSet = delivered;
+  // Favourite channels stated for a remote that holds no favourites document now: the provider's line up the build
+  // files them under is the record's copy, answered 200, since a 304 would keep nothing, `accountOfRecord`.
+  const statesFavourites = Object.keys(built.documents).some((key) => key.startsWith(harmonyTouch.CONTENT_USER));
+  if (lineUp !== undefined && statesFavourites) {
+    const given = touchSetWithFavourites(set, [lineUp]);
+    if ('refusals' in given) return r.refused(firstOf(given.refusals, 'reason', 'the line up given back'));
+    r.say('put the line up the adoption read back into the set, to be answered 200, since the remote holds no favourites document now');
+    set = given.set;
+  }
   if (adopted !== undefined && keeper.kind === 'adopted-document' && keeper.restoreFavourites === true) {
     const restored = touchSetWithFavourites(set, favouritesOf(adopted.record));
     if ('refusals' in restored) return r.refused(firstOf(restored.refusals, 'reason', 'the restore of the favourites'));

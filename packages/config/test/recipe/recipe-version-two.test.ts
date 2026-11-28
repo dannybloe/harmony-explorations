@@ -470,6 +470,8 @@ test('the steps, screens and keys of version 2 name what the document holds: the
 const FILMS = [{ name: 'Films', steps: [{ device: 'Television', command: 'Netflix' }] }];
 /** A model whose family's build reads neither the remote's settings nor an activity's own sequences. */
 const H350 = { name: 'Harmony 350', skin: 104 } as const;
+/** A model with a screen no page says could show an activity's icon, whose build stops on one. */
+const H600 = { name: 'Harmony 600 EMEA', skin: 73 } as const;
 /** A model whose family builds nothing from a document yet, so its build reads no device's input sent every time. */
 const H885 = { name: 'Harmony 885', skin: 17 } as const;
 const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document>[0]; readonly requirements: readonly (number | undefined)[]; readonly alone?: Parameters<typeof document>[0]; readonly everyBuild?: true }>> = {
@@ -542,9 +544,10 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // On the Harmony One, which has no activity keys, so its build reads none: who reads it is told by the model's family,
   // `buildsActivityKeys`, and on the Harmony 600, 650 and 700 it is read by their compiled build, `statedactivitykeys.test.ts`.
   'activity.activityKey': { on: { activity: { activityKey: 1 } }, requirements: [29] },
-  // On the Harmony 350, whose family draws no icon: who reads an activity's own icon is told by the model's family,
-  // `buildsActivityIcons`, the Harmony One's and the Touch's, `unbuilt-fields.test.ts`.
-  'activity.icon': { on: { top: { model: H350 }, activity: { icon: 'television-play' } }, requirements: [27] },
+  // On the Harmony 600, whose family draws no icon and of whose screen no page says whether it could show one: who reads
+  // an activity's own icon is told by the model's family, `buildsActivityIcons`, the Harmony One's and the Touch's, and by
+  // the model having no place for one, the Harmony 650's, 300's and 350's, `unbuilt-fields.test.ts`.
+  'activity.icon': { on: { top: { model: H600 }, activity: { icon: 'television-play' } }, requirements: [27] },
   'activity.favourites': { on: { activity: { favourites: true } }, requirements: [45] },
   'activity.powerOrder': { on: { activity: { powerOrder: ['Television', 'Receiver'] } }, requirements: [90] },
   // On the Harmony 350, whose family builds no extra step, as the sequences are: who reads an activity's steps is told

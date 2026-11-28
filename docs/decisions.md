@@ -1303,7 +1303,16 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      stated twice for one device is refused, since the remote's screens find a favourite by its number and its
      station and act on the first; so are more than the 50 the remote holds, and an account naming no household,
      for which the remote asks for none of the three documents. The favourites of a device no activity shows are a
-     note and go nowhere.
+     note and go nowhere. *Added with the follow ups, 28 November 2026:* **an empty list is stated, and is not the same as
+     none**: a device stated with an empty list gives the remote favourites documents holding none, so favourites a
+     person took away are gone from the remote too, where a device stated with no list leaves the remote its own,
+     answered 304; the compiled families build the two alike. **The provider's line up is kept**: the channels are
+     filed under the service of the line up the remote holds, where the account knows it, so the remote is asked for its
+     own line up, answered 304, and its add screen keeps offering the provider's channels; a line up of ours, empty,
+     goes only where the remote holds none, and after a set with no favourites activity, whose commit keeps no
+     favourites document, the line up an adoption read back goes with the channels. **Two channels that send the same
+     digits**, `07` and `7` on a device whose tuning pads to three, are a note of the check naming both, never a
+     refusal.
    * **A picture of the person's own sits inside the document, as base64**, when pictures are built: a picture for
      these screens is small, and a document complete in one file needs no second thing handed over at a sync and no
      refusal for a picture that is missing. **No picture of a person's own is built now**, on any model.
@@ -1312,9 +1321,15 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      picture; a model that shows no icon ignores the field, so a document stays valid across models. *Added when the
      builds were written:* the Touch's picture is drawn at the 70 by 70 of the remote's own activity pictures with a
      twin of 45 by 45, its glyph in the screens' green and the twin's in white, named by the first 32 hexadecimal digits
-     of its bytes' digest under a store of ours, as our background is. A model whose build draws no icon still refuses
-     a document stating one as not built, as its check does for every field its build does not read; ignoring it there
-     is not built.
+     of its bytes' digest under a store of ours, as our background is. **A model with no place for an icon ignores it**,
+     as the first sentence says: the Harmony 650, whose screen draws no activity icon, and the Harmony 300 and 350, which
+     have no screen, build as if none were stated, and the check says once, as a note, that the model shows no activity
+     icon. A model whose reference does not say whether it could show one, the Harmony 600, 665 and 700, refuses a
+     document stating one as not built.
+
+     > This said a model whose build draws no icon still refuses a document stating one as not built, and that ignoring
+     > it there is not built<!--superseded-->, which kept a document stating an icon from building on the models the
+     > first sentence says ignore it, until the follow ups of 28 November 2026 made those builds read it as nothing.
    * **A Harmony Touch's background is one colour the person chooses, and no picture.** Its screens draw their text in
      fixed colours and darken nothing behind it, [the Touch's display](../reference/remotes/harmony-touch/display.md),
      so the colour has to carry white text: the model's capabilities state that, a function answers whether a colour

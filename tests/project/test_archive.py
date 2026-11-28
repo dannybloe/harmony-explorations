@@ -126,7 +126,10 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # holds everything it stores and its file transfer may be tried for its pictures; and a person's device library is a
 # shelf of copies, every code saying where it came from without that limiting anything, with corrections in place under
 # decisions 11 and 15, whose gate on sharing by origin it overturns. The digest before them was af5807cf.
-DECISIONS_DIGEST = "580c0524069e1f76c723538cdf010956c8af99f21620b71cb9876b4fc403e233"
+# Repinned for an addition and a correction in place under decision 49: favourites stated as an empty list are
+# delivered as none and the provider's line up is kept, and a model with no place for an activity's icon builds as if
+# none were stated, with a note, where it was refused. The digest before it was 580c0524.
+DECISIONS_DIGEST = "955a0c0e8fa2b44c55783c4bf946cf21a4154322acaa3b84ec59bdd403ff3798"
 
 SECTIONS = 436
 DECISIONS = 58

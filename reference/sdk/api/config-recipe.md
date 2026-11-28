@@ -493,8 +493,8 @@ function setFavourites(document: Recipe, device: DeviceId, favourites: readonly 
 ```
 
 **A device's favourite channels, whole and in order**, [`Recipe.favourites`](config.md#recipe): the order is the remote's favourite keys',
-an empty list takes the device's favourites away, and a device that had none gains its place after the devices that
-have some. Each channel is its number **as text**, so `07` keeps its zero, digits with at most one dot or dash between
+an empty list states that the device has none, which a Harmony Touch is then given rather than left keeping its own,
+[`RecipeFavourites`](config.md#recipefavourites), and a device that had none stated gains its place after the devices that have some. Each channel is its number **as text**, so `07` keeps its zero, digits with at most one dot or dash between
 them; a name is kept with it, written `{ channel, name }`, and a channel without one as its text alone.
 
 Refused where it is asked: a channel that is no channel number written as text, or an empty name, `invalid`; more

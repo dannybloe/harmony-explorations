@@ -34,7 +34,10 @@ interface Recipe {
   readonly model: RecipeModel;
   readonly devices: readonly RecipeDevice[];
   readonly activities: readonly RecipeActivity[];
-  /** Favourite channels, per device; absent is none. */
+  /**
+   * Favourite channels, per device. A device absent here states none of its own, and a Harmony Touch keeps the ones it
+   * holds; a device with an empty list states that it has none, and a Touch is given none, `RecipeFavourites`.
+   */
   readonly favourites?: readonly RecipeFavourites[];
   /**
    * The model's family's choices over its defaults, the look among them, `FourSlotChoices` for a Harmony 600, 650 or

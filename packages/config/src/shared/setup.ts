@@ -486,14 +486,16 @@ export function composeSetupParts(
  * `composeSetupParts` refuses with: favourite channels are a recipe field Logitech's service is given and no composer
  * of a screen family writes, so a recipe stating some is refused rather than built without them, which would be a
  * configuration missing what its recipe asked for and saying nothing about it. The Harmony 300 and 350's build writes
- * them, and does not ask this. Only the person can settle it, by taking the channels out or choosing a remote that
- * takes them, so it is a refusal and no change makes it for them.
+ * them, and does not ask this. A device stated as having none, an empty list, is refused nothing. Only the person can
+ * settle it, by taking the channels out or choosing a remote that takes them, so it is a refusal and no change makes it
+ * for them.
  *
  * @privateRemarks
  * R45; R78.
  */
 export function unwrittenFavourites(setup: Recipe): BuildRefusal[] {
-  return (setup.favourites ?? []).map((one): BuildRefusal => ({
+  // A device stated as having none asks for nothing, so a document that keeps it builds here as one without it.
+  return (setup.favourites ?? []).filter((one) => one.channels.length > 0).map((one): BuildRefusal => ({
     owner: { favourites: one.device },
     code: 'not-on-this-model',
     message: `no composer writes a favourite channel, and the recipe states some for ${one.device}`,

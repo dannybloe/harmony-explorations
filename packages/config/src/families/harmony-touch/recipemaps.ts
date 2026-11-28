@@ -39,6 +39,7 @@
  * **Which architectures**: the Harmony Touch alone, firmware 4.15.330; its firmware reports 17 and Logitech's templates
  * file it under 18. Nothing here sends anything.
  */
+import { ArchiveError } from '../../catalogue/archive.ts';
 import type { CatalogueSource } from '../../catalogue/catalogue.ts';
 import type { DeviceChannelTuning, DriveStep } from '../../catalogue/driving.ts';
 import { IconError } from '../../drawing/icons.ts';
@@ -50,7 +51,7 @@ import {
   type ResolvedKey, type ResolvedOwner,
 } from '../maps.ts';
 import {
-  changesChannels, favouriteChannel, favouritesShownBy, readRecipe, recipeToBuild, refuseEarlierTouchBlock, type BuildRefusal, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeDevice, type RecipeKey,
+  changesChannels, favouriteChannel, favouritesShownBy, readRecipe, recipeToBuild, refuseEarlierTouchBlock, type BuildRefusal, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeDevice, type RecipeFavourites, type RecipeKey,
   type RecipeKeyAction, type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSequence, type RecipeSetting,
 } from '../../recipe/recipe.ts';
 import {
@@ -766,10 +767,15 @@ export function touchFavouritesShownNote(document: Recipe): BuildRefusal[] {
  * device it changes channels with, and no rule gives them to another; the person marks an activity that changes
  * channels with that device, or leaves them.
  *
+ * **Two favourites that send the same digits** are a note, `unfinished`, naming both, and never a refusal: two channels
+ * of other text, `07` and `7` on a device whose channel tuning pads a number to three digits, are two stations to the
+ * remote, which shows both, and a tap on either sends `0 0 7`, `touchDigitsSent`. Judged where the channel tuning is
+ * known, the document's own or the one `catalogue` gives the device; with neither, nothing is said.
+ *
  * @privateRemarks
  * R45; R78; decision 46.
  */
-export function touchFavouritesRefusals(document: Recipe): BuildRefusal[] {
+export function touchFavouritesRefusals(document: Recipe, catalogue?: CatalogueSource): BuildRefusal[] {
   if (document.favourites === undefined) return [];
 
   const shown = favouritesShownBy(document.activities);
@@ -810,9 +816,77 @@ export function touchFavouritesRefusals(document: Recipe): BuildRefusal[] {
       }
       seen.add(channel);
     });
+
+    out.push(...sameDigitsNotes(document, one, catalogue));
   }
 
   return out;
+
+}
+
+/**
+ * The notes of `touchFavouritesRefusals` for two favourites of one device whose texts differ and whose digits sent are
+ * the same, each pair once, at the later of the two. Nothing where the device's padding is not known.
+ */
+function sameDigitsNotes(document: Recipe, favourites: RecipeFavourites, catalogue: CatalogueSource | undefined): BuildRefusal[] {
+
+  const device = document.devices.find((one) => one.name === favourites.device);
+  const fixedDigits = device === undefined ? undefined : fixedDigitsOf(device, catalogue);
+
+  if (fixedDigits === undefined) return [];
+
+  const out: BuildRefusal[] = [];
+  const channels = favourites.channels.map(favouriteChannel);
+
+  channels.forEach((channel, k) => {
+    const sent = touchDigitsSent(channel, fixedDigits);
+    const earlier = channels.findIndex((other, j) => j < k && other !== channel && touchDigitsSent(other, fixedDigits) === sent);
+    if (earlier < 0) return;
+
+    out.push({
+      owner: { favourites: favourites.device, favourite: k },
+      code: 'unfinished',
+      severity: 'note',
+      message: `the favourite channels ${channels[earlier]} and ${channel} of ${favourites.device} both send ${sent.split('').join(' ')}, `
+        + 'so the remote shows two favourites that tune the same channel',
+    });
+  });
+
+  return out;
+
+}
+
+/**
+ * **The digits a Harmony Touch sends for a favourite channel**, as its engine shapes a number for a device's channel
+ * tuning, `favourites-and-settings.md` "How a favourite becomes key presses": a number of digits alone padded with
+ * leading zeros to `fixedDigits`, and one holding a dot or a dash sent as it stands, without the padding. The start,
+ * finish and prefix presses around them are the same for every channel of one device but the prefixes, which follow
+ * the padded digits, so the digits decide whether two channels send the same.
+ */
+export function touchDigitsSent(channel: string, fixedDigits: number): string {
+  return /[.-]/.test(channel) ? channel : channel.padStart(fixedDigits, '0');
+}
+
+/**
+ * How many digits a device's channel tuning pads a number to: the document's own where it states one, else the
+ * catalogue's, `setupTuningOf`'s order; 0 for none, which pads nothing. Undefined where neither is known, a device whose
+ * definition the catalogue given does not hold, or no catalogue and no padding stated.
+ */
+function fixedDigitsOf(device: RecipeDevice, catalogue: CatalogueSource | undefined): number | undefined {
+
+  const stated = device.channelTuning?.fixedDigits;
+  if (stated !== undefined) return stated;
+  if (catalogue === undefined) return undefined;
+
+  const slash = device.device.indexOf('/');
+  if (slash <= 0) return undefined;
+
+  try {
+    return catalogue.driving(device.device.slice(0, slash), device.device.slice(slash + 1)).channelTuning?.fixedDigits ?? 0;
+  } catch (error) {
+    if (error instanceof ArchiveError) return undefined;
+    throw error;
+  }
 
 }
 

@@ -49,6 +49,10 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+import { sameBytes } from '@freeharmony-sdk/base/bytes';
+import { slow } from '@freeharmony-sdk/lab';
 
 // The control builds as far as the first refusal of the family, which may draw our letters.
 import '../../src/support/resources.node.ts';
@@ -223,6 +227,8 @@ const SENDING_PARTS = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInM
   .map((value) => `the device Television's command VolumeUp's ${value}`);
 const H650 = { name: 'Harmony 650', skin: 72 } as const;
 const H350 = { name: 'Harmony 350', skin: 104 } as const;
+const H300 = { name: 'Harmony 300', skin: 79 } as const;
+const H600 = { name: 'Harmony 600 EMEA', skin: 73 } as const;
 const H885 = { name: 'Harmony 885', skin: 17 } as const;
 
 /**
@@ -397,7 +403,7 @@ test('an activity screen entry\'s label of its own is read by the Touch\'s build
   assert.deepEqual(listed.map((one) => one.severity), ['error']);
 });
 
-test('an activity\'s own icon is read by the build of a model whose family draws it, the Harmony One\'s and the Touch\'s, and stops the build of one whose family draws none, the 650\'s and the 350\'s', () => {
+test('an activity\'s own icon is read by the build of a model whose family draws it, the Harmony One\'s and the Touch\'s, read as nothing by that of a model with no place for one, the 650\'s, 300\'s and 350\'s, and stops the build of one whose screen no page answers for, the 600\'s', () => {
   for (const [model, readBy] of [[ONE, ['compiled']], [TOUCH, ['document']]] as const) {
     const read = readRecipe(document(model, ACTIVITY_ICON));
     const part = versionTwoFields(read).filter((one) => one.where === ACTIVITY_ICON_PART);
@@ -407,15 +413,50 @@ test('an activity\'s own icon is read by the build of a model whose family draws
     const listed = recipe.check(recipe.open(document(model, ACTIVITY_ICON))).filter((one) => one.message.includes(ACTIVITY_ICON_PART));
     assert.deepEqual(listed, [], model.name);
   }
-  // The control: the Harmony 650's and 350's families draw no activity icon, so their builds are stopped on it and their
-  // checks list it.
-  for (const model of [H650, H350]) {
+  // The Harmony 650 draws no activity icon and the 300 and 350 have no screen, by the reference: their builds read the
+  // field by drawing nothing, so a document stays valid across models, and the check says so once, as a note.
+  for (const model of [H650, H300, H350]) {
     const read = readRecipe(document(model, ACTIVITY_ICON));
-    assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[ACTIVITY_ICON_PART, 27, []]], model.name);
-    stopsAsNotBuilt(() => buildFromRecipe(document(model, ACTIVITY_ICON), { builtAt: BUILT_AT }), `buildFromRecipe for ${ACTIVITY_ICON_PART}`, 27, `an activity's icon on the ${model.name}`);
-    const listed = recipe.check(recipe.open(document(model, ACTIVITY_ICON)))
-      .filter((one) => one.message === `the document states ${ACTIVITY_ICON_PART}, which the ${model.name}'s build does not read yet`);
-    assert.deepEqual(listed.map((one) => one.severity), ['error'], model.name);
+    const part = versionTwoFields(read).filter((one) => one.where === ACTIVITY_ICON_PART);
+    assert.deepEqual(part.map((one) => [one.requirement, one.readBy]), [[27, ['compiled']]], model.name);
+    assert.deepEqual(unbuiltFields(read), [], model.name);
+    passesTheGuard(() => buildFromRecipe(document(model, ACTIVITY_ICON), { builtAt: BUILT_AT }), `an activity's icon on the ${model.name}`);
+    const notes = recipe.check(recipe.open(document(model, ACTIVITY_ICON))).filter((one) => one.message.includes('activity icon'));
+    assert.deepEqual(notes.map((one) => [one.severity, one.code, one.place.kind, one.message]), [
+      ['note', 'not-on-this-model', 'activity', `a ${model.name} shows no activity icon, so its build leaves out the icon the document states`],
+    ], model.name);
+  }
+  // The control: the Harmony 600's screen is not answered for by any page, so its build stops on the icon as not built
+  // and its check lists it, with no note.
+  const read = readRecipe(document(H600, ACTIVITY_ICON));
+  assert.deepEqual(unbuiltFields(read).map((one) => [one.where, one.requirement, one.readBy]), [[ACTIVITY_ICON_PART, 27, []]]);
+  stopsAsNotBuilt(() => buildFromRecipe(document(H600, ACTIVITY_ICON), { builtAt: BUILT_AT }), `buildFromRecipe for ${ACTIVITY_ICON_PART}`, 27, 'an activity\'s icon on the 600');
+  const listed = recipe.check(recipe.open(document(H600, ACTIVITY_ICON)));
+  assert.deepEqual(
+    listed.filter((one) => one.message.includes('icon')).map((one) => [one.severity, one.message]),
+    [['error', `the document states ${ACTIVITY_ICON_PART}, which the Harmony 600 EMEA's build does not read yet`]],
+  );
+});
+
+/**
+ * Our record left out of both builds, since the record holds the document and so differs whenever the document does:
+ * what is compared is everything the remote is given for the setup.
+ */
+test('a Harmony 650\'s and a Harmony 350\'s test setup with an activity\'s own icon stated build byte for byte as without it, our record left out', slow(), () => {
+  const references = new URL('../references/', import.meta.url);
+  const recorded = JSON.parse(readFileSync(new URL('references.json', references), 'utf8')) as { name: string; builtAt: string }[];
+  for (const name of ['h650-test', 'h350-test']) {
+    const raw: Json = { ...JSON.parse(readFileSync(new URL(`${name}.json`, references), 'utf8')) as Json, version: 2 };
+    const activities = raw['activities'] as Json[];
+    const withIcon = { ...raw, activities: activities.map((one, k) => (k === 0 ? { ...one, icon: 'television-play' } : one)) };
+    const builtAt = recorded.find((one) => one.name === name)!.builtAt;
+    const bytes = (json: Json) => {
+      const built = buildFromRecipe(recipe.open(json as unknown as Recipe), { builtAt, record: false });
+      assert.equal(built.kind, 'configuration', name);
+      return (built as { bytes: Uint8Array }).bytes;
+    };
+    // Compared as a whole and never printed: a configuration is tens of kilobytes.
+    assert.ok(sameBytes(bytes(withIcon), bytes(raw)), `${name}: the build with the icon differs from the one without`);
   }
 });
 

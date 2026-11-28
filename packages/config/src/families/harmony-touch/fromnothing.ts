@@ -56,8 +56,9 @@
  * **What it leaves out**, each named in the comparison with the set `setup.ts` composes,
  * `packages/remote/experiments/touchnothingset.ts`: a command's `FunctionId-`, which the archive does not hold and by
  * which the screens draw an entry's icon; Context's fourteen fields a Touch synced through a computer does not read;
- * the favourites documents where the document states no favourite channel of the device its favourites activity tunes,
- * which then stay the remote's; and a favourite channel's picture, which is not built.
+ * the favourites documents where the document states no list of favourite channels for the device its favourites
+ * activity tunes, which then stay the remote's; the provider's line up where the account states the remote holds one,
+ * which stays the remote's too; and a favourite channel's picture, which is not built.
  *
  * **Nothing here is about one remote's family of configurations**: the Harmony Touch reads these documents and nothing
  * else does, so this folder is the Touch's own. Which architectures: the Harmony Touch alone, firmware 4.15.330; its
@@ -72,7 +73,7 @@ import { resource } from '../../support/resources.ts';
 import { deviceRecordOfArchive } from './archivedevice.ts';
 import { ComposeRefusal, type ActivityRoleKind } from './compose.ts';
 import type { Context, DeviceWithFeatures, Id, IrProtocol, Settings, SyncDocuments } from './documents.ts';
-import { BACKGROUND_BOX, BACKGROUND_TWIN_BOX, favouritesOfDocument } from './favourites.ts';
+import { BACKGROUND_BOX, BACKGROUND_TWIN_BOX, favouritesOfDocument, OUR_FAVOURITES_SERVICE } from './favourites.ts';
 import { readConfiguration } from './read.ts';
 import { touchSetupOfDocument } from './recipemaps.ts';
 import { composeTouchContext, describeTouchContext, settingText, type OwnContext } from './settings.ts';
@@ -307,14 +308,26 @@ export function settingsOfRows(values: Readonly<Record<string, string>>, remoteN
 export interface TouchAccount {
   readonly context: OwnContext;
   readonly tuning?: { readonly DeviceProfileUri: string; readonly ContentProfileKey: Id };
+  /**
+   * **The provider's service whose line up the remote holds**, where it holds one: the first service the user's
+   * favourites document names under the tuning device's profile key, the one the screens ask the line up of. A build
+   * stating favourite channels files them under it and builds no line up, so a sync answers the remote's own 304 and
+   * its add screen keeps offering the provider's channels; absent, they go under a service of ours with an empty line
+   * up, `favouritesOfDocument`.
+   */
+  readonly lineUpService?: string;
 }
 
 /**
  * **The account a remote's own documents state**: Context's seven fields a Touch reads, `describeTouchContext`, and the
  * favourites address and key on the tuning device of its favourites activity, where it has one, the device the screens
  * take them from. So an application that holds a Touch's documents, as an adoption record does once they are read
- * back, builds for that remote with no account handed in. **Refuses** documents with no Context, and a favourites
- * activity whose tuning device states no favourites address and key. Which architectures: the Harmony Touch alone.
+ * back, builds for that remote with no account handed in. **And the provider's service whose line up the remote
+ * holds**, `TouchAccount.lineUpService`, where the documents hold the favourites documents too, keyed by the addresses
+ * the remote asks for them at, and among them the line up of the service the user's document names: a remote whose
+ * favourites name a service of ours, or whose line up the documents do not hold, states none. **Refuses** documents
+ * with no Context, and a favourites activity whose tuning device states no favourites address and key. Which
+ * architectures: the Harmony Touch alone.
  */
 export function touchAccountOf(documents: SyncDocuments): TouchAccount {
 
@@ -334,9 +347,15 @@ export function touchAccountOf(documents: SyncDocuments): TouchAccount {
     return refuse('the favourites activity\'s tuning device states no favourites address and key');
   }
 
+  // The line up the user's document makes the remote ask for, where the documents hold it: the provider's, kept by a
+  // build of ours. Our own service's is no provider's, and a build makes it again.
+  const service = favourites.serviceId;
+  const held = service !== undefined && service !== OUR_FAVOURITES_SERVICE && favourites.service !== undefined;
+
   return {
     context: describeTouchContext(context),
     tuning: { DeviceProfileUri: address, ContentProfileKey: key },
+    ...(held ? { lineUpService: service } : {}),
   };
 
 }
@@ -439,12 +458,14 @@ export function buildTouchDocuments(document: Recipe, options: { readonly archiv
 /**
  * **The favourites documents of the favourite channels a document states**, by their addresses, `favouritesOfDocument`:
  * those of the device the favourites activity changes channels with, the one activity marked `tuningDefault`, since an
- * activity shows the favourites of that device and of no other, decision 46. Nothing where no activity shows them or
- * the document states none for that device, so the remote keeps its own favourites documents as a set of ours always
- * left it, answered 304. A device's favourites that no activity shows are the check's note, `touchFavouritesRefusals`.
- * **Refuses** an account that states no household user profile, without which the remote asks for no favourites
- * document at all, Context's `HouseholdUserProfileUri`; the tuning device's address and key are refused missing
- * already, `withTuningAddress`.
+ * activity shows the favourites of that device and of no other, decision 46. **Two cases told apart**: nothing where no
+ * activity shows them or the document states no list for that device, so the remote keeps its own favourites
+ * documents as a set of ours always left it, answered 304; and documents holding none where the document states an
+ * empty list for it, so favourites a person took away are gone from the remote too. A device's favourites that no
+ * activity shows are the check's note, `touchFavouritesRefusals`. Filed under the provider's service where the account
+ * states the line up the remote holds, `TouchAccount.lineUpService`. **Refuses** an account that states no household
+ * user profile, without which the remote asks for no favourites document at all, Context's `HouseholdUserProfileUri`;
+ * the tuning device's address and key are refused missing already, `withTuningAddress`.
  */
 function statedFavourites(document: Recipe, setup: TouchSetup, account: TouchAccount): Record<string, unknown> {
 
@@ -452,7 +473,7 @@ function statedFavourites(document: Recipe, setup: TouchSetup, account: TouchAcc
   const tuner = shown?.devices.find((u) => u.roles.includes('ChannelChangingActivityRole'))?.device;
   const stated = tuner === undefined ? undefined : document.favourites?.find((one) => one.device === tuner);
 
-  if (stated === undefined || stated.channels.length === 0) return {};
+  if (stated === undefined) return {};
 
   const household = account.context.HouseholdUserProfileUri;
 
@@ -464,6 +485,7 @@ function statedFavourites(document: Recipe, setup: TouchSetup, account: TouchAcc
     userProfileUri: household,
     deviceProfileUri: account.tuning!.DeviceProfileUri,
     profileKey: account.tuning!.ContentProfileKey,
+    ...(account.lineUpService === undefined ? {} : { lineUpService: account.lineUpService }),
   });
 
 }

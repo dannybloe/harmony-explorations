@@ -227,6 +227,12 @@ export interface FavouritesAddresses {
   readonly deviceProfileUri: string;
   /** The tuning device's `ContentProfileKey`, the key the user's document files its stations under. */
   readonly profileKey: Id;
+  /**
+   * **The provider's service whose line up the remote holds**, `TouchAccount.lineUpService`: the channels are filed
+   * under it and no line up is built, so the remote is asked for its own and keeps it. Absent, they are filed under
+   * ours, `OUR_FAVOURITES_SERVICE`, with an empty line up of ours.
+   */
+  readonly lineUpService?: string;
 }
 
 /**
@@ -235,9 +241,14 @@ export interface FavouritesAddresses {
  * reader of Logitech's documents reads them, `readFavourites`, so the screens show the channels in the document's order
  * and a tap sends each one's number through the tuning device's channel tuning.
  *
- * * **The user's document**: under the tuning device's profile key and our service, `OUR_FAVOURITES_SERVICE`, one
- *   station per channel in the document's order, each its `id` alone, as Logitech's documents hold them.
- * * **The tuning device's document**: under our service one dial position per channel in the same order, its station,
+ * * **The user's document**: under the tuning device's profile key and the service, one station per channel in the
+ *   document's order, each its `id` alone, as Logitech's documents hold them. **The service is the provider's where the
+ *   remote holds its line up**, `FavouritesAddresses.lineUpService`, and ours otherwise, `OUR_FAVOURITES_SERVICE`: the
+ *   screens ask for the line up of the first service the user's document names, so filing under the provider's keeps
+ *   the remote asking for the line up it holds, which a sync answers 304 and the remote keeps, and its add screen still
+ *   offers the provider's channels. Filed under ours, the commit would keep no line up but ours, since it keeps only
+ *   what its sync asked for, `favourites-and-settings.md` "Which favourites documents are asked for".
+ * * **The tuning device's document**: under the same service one dial position per channel in the same order, its station,
  *   its number as text, its name where the document gives one, and `added` true. **Every channel of ours is one added
  *   by hand**, since a document states no line up to take one from: the screens take an added channel's number, name
  *   and picture from its dial position alone and ask for no picture of it, the way they hold a channel a person adds
@@ -246,12 +257,15 @@ export interface FavouritesAddresses {
  *   channel with an uploaded logo has one. A channel with no picture shows its number large in the picture's place
  *   of its tile, with the number again under it (`newChannelImage` in the screens' `juniper/style.lua`); its name is
  *   not drawn on the tile.
- * * **The line up of our service**, with no channel: a dial position added by hand needs none, and the screens offer the
- *   ranked channels of a line up as the popular ones when a favourite is added on the remote, so there are none to
- *   offer. The line up is asked for all the same once the user's document names the service, so it is built rather
- *   than left to whatever the remote holds under that name.
+ * * **The line up of our service**, with no channel, only where the remote holds no line up of a provider's: a dial
+ *   position added by hand needs none, and the screens offer the ranked channels of a line up as the popular ones when
+ *   a favourite is added on the remote, so there are none to offer. The line up is asked for all the same once the
+ *   user's document names the service, so it is built rather than left to whatever the remote holds under that name.
  *
- * Gives nothing for no channel, so a document stating none builds the six alone, as before. **Refuses** more than
+ * **No channel is the documents holding none**, the user's an empty list of stations and the device's an empty list of
+ * dial positions: what a document stating an empty list for the device asks for, the remote then showing no favourite
+ * and offering to add one, its screens' `#channelList == 0` case in `juniper/favoritechannel.lua`. A document stating
+ * no list for the device builds none of the three, `statedFavourites` in `fromnothing.ts`. **Refuses** more than
  * `FAVOURITES_LIMIT` channels, which the remote's add screen stops at; two with one number, which its screens refuse
  * and which its edit screen cannot tell apart; and a channel that is not digits with at most a dot or a dash between
  * them, the characters the remote sends to an infrared device.
@@ -261,7 +275,6 @@ export function favouritesOfDocument(
   addresses: FavouritesAddresses,
 ): Record<string, unknown> {
 
-  if (channels.length === 0) return {};
   if (channels.length > FAVOURITES_LIMIT) refuse(`${channels.length} favourite channels, where the remote holds ${FAVOURITES_LIMIT}`);
 
   const seen = new Set<string>();
@@ -284,24 +297,26 @@ export function favouritesOfDocument(
 
   });
 
+  const service = addresses.lineUpService ?? OUR_FAVOURITES_SERVICE;
   const user: ContentUser = {
     id: OUR_FAVOURITES_ID,
     preferences: {
       [String(addresses.profileKey)]: {
-        [OUR_FAVOURITES_SERVICE]: { stations: positions.map((one) => ({ id: one.station! })) },
+        [service]: { stations: positions.map((one) => ({ id: one.station! })) },
       },
     },
   };
   const device: ContentDevice = {
     id: OUR_FAVOURITES_ID,
-    services: { [OUR_FAVOURITES_SERVICE]: { dialPositions: positions } },
+    services: { [service]: { dialPositions: positions } },
   };
-  const service: ContentService = { channels: [] };
+  // The provider's line up stays the remote's, answered 304; ours, where the remote holds none, holds no channel.
+  const lineUp: ContentService = { channels: [] };
 
   return {
     [`${CONTENT_USER}${addresses.userProfileUri}`]: user,
     [`${CONTENT_DEVICE}${addresses.deviceProfileUri}`]: device,
-    [`${CONTENT_SERVICE}${OUR_FAVOURITES_SERVICE}`]: service,
+    ...(addresses.lineUpService === undefined ? { [`${CONTENT_SERVICE}${OUR_FAVOURITES_SERVICE}`]: lineUp } : {}),
   };
 
 }

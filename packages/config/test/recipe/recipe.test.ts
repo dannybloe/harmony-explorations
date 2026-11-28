@@ -122,7 +122,7 @@ test('a key a recipe chooses is named by a word: a number, the scan code a docum
   assert.equal(readRecipe(withKeys([{ key: 'Info', action: { nothing: true } }, { key: 'Info', press: 'held', action: { nothing: true } }])).devices[0]!.keys!.length, 2);
 });
 
-test('favourite channels are read as text per device, and a number, an unknown device or a device named twice is refused', () => {
+test('favourite channels are read as text per device, an empty list as stated, and a number, an unknown device or a device named twice is refused', () => {
   const h350 = raw('h350-test.json');
   assert.deepEqual(readRecipe(h350).favourites, [{ device: 'KPN', channels: ['1', '2', '3', '666', '07'] }]);
   // Only the Harmony 350's setup states any.
@@ -134,7 +134,8 @@ test('favourite channels are read as text per device, and a number, an unknown d
   // A number would lose a leading zero, so a channel is text or it is refused.
   refuses([{ device: 'KPN', channels: [7] }], /channel 1 is not a channel number written as text/);
   refuses([{ device: 'KPN', channels: ['seven'] }], /channel 1 is not a channel number written as text/);
-  refuses([{ device: 'KPN', channels: [] }], /favourites 1 has no channel/);
+  // An empty list is read as stated, the device having none, which is not the same as favourites never stated.
+  assert.deepEqual(readRecipe({ ...h350, favourites: [{ device: 'KPN', channels: [] }] }).favourites, [{ device: 'KPN', channels: [] }]);
   refuses([{ device: 'Radio', channels: ['1'] }], /names Radio, which is no device of the recipe/);
   refuses([{ device: 'KPN', channels: ['1'] }, { device: 'KPN', channels: ['2'] }], /name one device twice/);
   refuses([{ device: 'KPN', channels: ['1'], label: 'x' }], /favourites 1 has a field label no recipe has/);

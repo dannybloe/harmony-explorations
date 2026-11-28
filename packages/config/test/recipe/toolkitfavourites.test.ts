@@ -5,7 +5,8 @@
  *
  * **What is claimed.** That the reader answers what the document states, each channel's number as text and its name
  * where it has one, on every model; that a change replaces one device's list whole and in order, keeps it where it was
- * among the devices' lists, places a device that had none after the others and takes the list away when it is empty;
+ * among the devices' lists, places a device that had none after the others and keeps an empty list, stating that the
+ * device has none, which a 350 builds byte for byte as favourites never stated, our record left out;
  * that what is no channel or no name and an icon on a model with no screen are refused at the favourite they concern,
  * and more channels than the printing has keys for listed by the check; that a model whose build writes no favourite answers that the function is not
  * built for it, naming the model and the requirement; and that the document a change returns is untouched as given,
@@ -77,7 +78,7 @@ test('the reader answers each device\'s favourite channels as the document state
   assert.deepEqual(recipe.favourites(one, idOf(one, 'KPN')).length, 5);
 });
 
-test('a change replaces one device\'s list whole and in order, keeps it where it was, puts a new one after the others and takes an empty one away', () => {
+test('a change replaces one device\'s list whole and in order, keeps it where it was, puts a new one after the others and keeps an empty one, which builds as none', () => {
   const document = opened('h350-test');
   const kpn = idOf(document, 'KPN');
   const denon = idOf(document, 'Denon');
@@ -97,10 +98,24 @@ test('a change replaces one device\'s list whole and in order, keeps it where it
   const again = recipe.setFavourites(two, kpn, [{ channel: '2' }]).document;
   assert.deepEqual(again.favourites, [{ device: 'KPN', channels: ['2'] }, { device: 'Denon', channels: ['5'] }]);
 
-  // An empty list takes the device's away, and the last one taken away leaves no favourites at all.
+  // An empty list stays where the device's was, stating that it has none, which a Harmony Touch is given as documents
+  // holding none rather than left keeping its own; it reads back as a recipe.
   const fewer = recipe.setFavourites(again, kpn, []).document;
-  assert.deepEqual(fewer.favourites, [{ device: 'Denon', channels: ['5'] }]);
-  assert.equal('favourites' in recipe.setFavourites(fewer, denon, []).document, false);
+  assert.deepEqual(fewer.favourites, [{ device: 'KPN', channels: [] }, { device: 'Denon', channels: ['5'] }]);
+  const none = recipe.setFavourites(fewer, denon, []).document;
+  assert.deepEqual(none.favourites, [{ device: 'KPN', channels: [] }, { device: 'Denon', channels: [] }]);
+  assert.deepEqual(readRecipe(JSON.parse(JSON.stringify(none))), none);
+  assert.deepEqual(recipe.favourites(none, kpn), []);
+
+  // A Harmony 350 holds no favourite it was not given, so the list stated empty builds as favourites never stated, with
+  // our record left out, since the record holds the document; the check lists nothing for either.
+  const { favourites: _, ...rest } = document;
+  const never = rest as Recipe;
+  const bytes = (one: Recipe) => (buildFromRecipe(one, { builtAt: BUILT_AT, record: false }) as { bytes: Uint8Array }).bytes;
+  const stated = recipe.setFavourites(never, kpn, []).document;
+  assert.deepEqual(stated.favourites, [{ device: 'KPN', channels: [] }]);
+  assert.deepEqual(recipe.check(stated), recipe.check(never));
+  assert.ok(Buffer.from(bytes(stated)).equals(Buffer.from(bytes(never))), 'the 350\'s build of an empty list differs from its build of none');
 });
 
 test('a channel that is no number written as text, an empty name and an icon are refused at the favourite they concern', () => {

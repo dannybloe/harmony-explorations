@@ -301,6 +301,12 @@ Measured: one device key, one service, and the stations in exactly the order of 
 dial positions; no dial position in the user's document[^t-touch-favourites]. The rest is the remote's
 code[^t-touch-favourites-firmware].
 
+**An empty list of stations is no favourite, and the line up is still asked for.** The screens take a missing list of
+stations or of dial positions as an empty one, and a favourites screen whose list is empty shows that there are no
+favourite channels, with an entry in its menu to add one; the service is still the first key under the device's
+profile key, so the line up of that service is still asked for and offered when one is
+added[^r-touch-empty-favourites]. Not checked on a unit[^unchecked].
+
 ### A device's favourites document
 
 | field | what the remote does with it |
@@ -452,6 +458,7 @@ to the remote in the sync measured carried the field[^t-touch-favourites].
 [^t-touch-no-favourites-activity]: Measured on a unit. [The test](../../../packages/config/test/families/harmony-touch/touch-no-favourites-activity.test.ts)
 [^t-touch-document-favourites]: Read in the firmware. [The test](../../../packages/config/test/families/harmony-touch/touch-document-favourites.test.ts)
 [^r-touch-channel-tile]: Read in the firmware. The screens' `newChannelImage` in `opt/luadraws/juniper/style.lua`, which takes the dial position from `getFavoriteDialPositionDetails` in `opt/luadraws/appscommon/harmony.lua`, draws a label of the dial number where the picture's path resolves to nothing, and adds the small number label under the tile on the favourites screen; the name is the text of `newMenuItem` in the edit list beside it.
+[^r-touch-empty-favourites]: Read in the firmware. `getStations` and `getContentDeviceDialPositions` in `opt/luadraws/appscommon/favoritesmanager.lua` give an empty table for a service holding no list, and the favourites screen of `opt/luadraws/juniper/favoritechannel.lua`, for a list of length 0, shows `noFavoritesScreen` with an `add` entry in its menu; `updateInfoFromContentUser` takes the first service key under the profile key whatever its list holds.
 [^r-touch-dial-twice]: Read in the firmware. `getFavoriteDialPositionDetails` in `opt/luadraws/appscommon/harmony.lua` returns at the first added dial position with the station; `findDuplicate` and `removeEntryInDialPosition` in `opt/luadraws/juniper/favoritechannel.lua` compare the number and act on the first match.
 
 [^t-touch-empty]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-empty-runs.test.ts)

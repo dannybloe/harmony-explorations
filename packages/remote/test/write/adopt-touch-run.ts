@@ -146,8 +146,11 @@ export interface Step {
   /** The identity file's `skin` and `fw_ver` from this step on, the Touch's own when absent. */
   readonly skin?: string;
   readonly firmware?: string;
-  /** The document a sync delivers: the Touch's reference recipe, or the same with its third activity switched off. */
-  readonly document?: 'touch' | 'switched-off';
+  /**
+   * The document a sync delivers: the Touch's reference recipe; the same with its third activity switched off; with the
+   * LG TV's favourite channels stated, 7 and 123, or stated as an empty list; or with no activity showing favourites.
+   */
+  readonly document?: 'touch' | 'switched-off' | 'favourites' | 'no-favourites' | 'no-favourites-activity';
   /** On a chain's first step: the remote holds favourites documents and its sync down asks for them, the header. */
   readonly favourites?: boolean;
   /** On a chain's first step: the remote holds its two pictures under `PICTURE_TAGS`, and is asked for them so. */
@@ -213,7 +216,16 @@ function sysinfoOf(serial: string, skin: string, firmware: string): string {
 function documentOf(which: Step['document']): Recipe {
   if (which === 'switched-off') return switchedOffTouchDocument();
   const references = new URL('../../../config/test/references/', import.meta.url);
-  return recipe.open(JSON.parse(readFileSync(new URL('touch-test.json', references), 'utf8')));
+  const reference = recipe.open(JSON.parse(readFileSync(new URL('touch-test.json', references), 'utf8')));
+  const lg = reference.devices.find((one) => one.name === 'LG TV')!.id!;
+  if (which === 'favourites') return recipe.setFavourites(reference, lg, [{ channel: '7' }, { channel: '123' }]).document;
+  if (which === 'no-favourites') return recipe.setFavourites(reference, lg, []).document;
+  if (which === 'no-favourites-activity') {
+    // Watch TV no longer marked to show favourites, so the set has no favourites activity.
+    const watch = reference.activities.find((one) => one.favourites === true)!.id!;
+    return recipe.setActivity(reference, watch, { favourites: false, opensOn: 'default' }).document;
+  }
+  return reference;
 }
 
 /** A Settings document as the remote hands one up, the reference recipe's own: its JSON, URL encoded. */

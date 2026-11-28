@@ -75,7 +75,7 @@ export const HARMONY_TOUCH_FAMILY: DocumentFamily<TouchTypes> = {
   readSetup: (json) => readTouchDocument(json),
   build: (setup, sources) => buildTouchDocuments(setup, sources),
   buildRefusals: (recipe, _skin, catalogue) => [
-    ...touchFavouritesRefusals(recipe),
+    ...touchFavouritesRefusals(recipe, catalogue),
     ...touchOpeningRefusals(recipe),
     ...touchFavouritesShownNote(recipe),
     // Two codes held as pulses whose names differ only in case, which the device's record refuses, `touchCommandKey`.

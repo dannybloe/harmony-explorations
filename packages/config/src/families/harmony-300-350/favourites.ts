@@ -48,7 +48,7 @@ import { ACCUMULATOR_LOAD_OPCODE } from '../../infrared/ir.ts';
 import { devices } from '../../inventory/inventory.ts';
 import { relocate } from '../../edit/relocate.ts';
 import { ACTION_LIST_INDEX_OPCODE, stateRecords } from '../../container/sections.ts';
-import { type BuildRefusal, favouriteChannel, type Recipe, type RecipeDevice } from '../../recipe/recipe.ts';
+import { type BuildRefusal, favouriteChannel, type Recipe, type RecipeDevice, type RecipeFavourites } from '../../recipe/recipe.ts';
 import { appendActionLists, ComposeError, nameOfLabel, restamped } from '../../shared/core.ts';
 import { appendTableEntries } from '../../shared/infrared.ts';
 import {
@@ -306,8 +306,10 @@ function channelOfList(
 export function noScreenFavouritesRefusals(recipe: Recipe, skin: number, catalogue?: CatalogueSource): BuildRefusal[] {
 
   const refused: BuildRefusal[] = [];
+  // A device stated as having none asks for nothing here, a build holding no favourite it was not given.
+  const stated = statedFavourites(recipe);
 
-  for (const [k, one] of (recipe.favourites ?? []).entries()) {
+  for (const [k, one] of stated.entries()) {
 
     const say = (message: string, code: BuildRefusal['code'], favourite?: number): void => {
       refused.push({
@@ -338,13 +340,22 @@ export function noScreenFavouritesRefusals(recipe: Recipe, skin: number, catalog
     for (const why of catalogueRefusals(device, one.channels.length, skin, catalogue)) say(why, 'not-on-this-model');
 
     if (k > 0) {
-      say(`${recipe.favourites![0]!.device} holds favourite channels already, and the number sender holds one record in every compile read, so how a second device's are sent is not read`, 'not-on-this-model');
+      say(`${stated[0]!.device} holds favourite channels already, and the number sender holds one record in every compile read, so how a second device's are sent is not read`, 'not-on-this-model');
     }
 
   }
 
   return refused;
 
+}
+
+/**
+ * **The devices a document states favourite channels for**, in its order, leaving out a device stated as having none,
+ * `RecipeFavourites`: a configuration of the Harmony 300 and 350 holds no favourite it was not given, so an empty list
+ * builds as favourites never stated, byte for byte.
+ */
+export function statedFavourites(recipe: Recipe): readonly RecipeFavourites[] {
+  return (recipe.favourites ?? []).filter((one) => one.channels.length > 0);
 }
 
 /**
