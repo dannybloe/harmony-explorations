@@ -1,0 +1,11 @@
+{
+  "name": "Harmony 350, a held key's wait and pace",
+  "description": "On the bench Harmony 350 holding its test setup with the Denon's VolumeUp tuned in the document: a held key waits 600 ms before it repeats and then repeats every 200 ms. Predicted: a short tap of Volume Up in the Denon's device mode gives the code's press, as untuned; holding it gives the first repeat about 600 ms after the press and the following ones about 200 ms apart, as heard on the Harmony 650 with the same values; Volume Down, not tuned, held the same way repeats at the code's own wait and pace, which is the control. The monitor judges nothing; the run file and the monitor's log are read for the counts and the gaps.",
+  "steps": [
+    { "instruction": "Off the cable, point at the Flirc" },
+    { "instruction": "Denon (the third device key, short press)" },
+    { "instruction": "Volume Up, a short tap" },
+    { "instruction": "Hold Volume Up for three seconds" },
+    { "instruction": "Hold Volume Down for three seconds" }
+  ]
+}
