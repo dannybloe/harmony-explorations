@@ -329,7 +329,7 @@ private transfer, so a description gets recorded on arrival, while the contribut
 
 ## Never write to a remote
 
-Read paths only, except on **sixteen units**, deliberately and behind two flags. These devices are
+Read paths only, except on **seventeen units**, deliberately and behind two flags. These devices are
 irreplaceable. One line each here; what was written to each, block by block, is its file in
 `docs/test-notes/`, and `docs/test-notes/README.md` lists every unit on the bench.
 
@@ -347,6 +347,7 @@ irreplaceable. One line each here; what was written to each, block by block, is 
 | the two bench **Harmony 885s**, `h885_a` and `h885_b` | permitted 5 November 2026, decision 30, A first. Arch 8 is a flash block target since `todo/done/todo-compile-885.md` 1.2, through `rehearse-block.ts`, unit A and since 1.8 unit B; in 1.3 A's whole flash went into the lab twice and one block of remains at `0x0C0000` was written back unchanged, the first write to arch 8; in 1.8 B's whole flash went into the lab twice and one block at `0x0D0000` was written back unchanged. Since 1.4 `write-config.ts` writes whole configurations to both units, ending with the cache drop and the restart `E1 02` and reading the install status at data `0x100` before the first erase and before the restart; its first run, unit B's own configuration restamped, was performed in 1.4 and B took it up across the restart. The configuration at `0x020000` only, base slot 2 kept as every configuration states it |
 | the two bench **Harmony 785s**, `h785_a` and `h785_b` | permitted 13 November 2026, decision 34; nothing written. Each unit's identity, configuration and whole flash, twice and identical, are in the lab. No write path names a 785 yet: they run the Harmony 720's application 4.5 and two different bootloaders, so the write end, the install status and the bootloader's refusal below the application are read in those builds first |
 | the bench **Harmony 515**, `h515` | permitted 13 November 2026, decision 35; nothing written. Its configuration region, twice and identical, and both stored firmware images are in the lab. No write path names a 515 yet: it runs its own application 3.4 on the Harmony 525's platform, so the 525's write rails and addresses are checked against it first, and safe mode is never entered |
+| the bench **Harmony 880**, `h880` | permitted 28 November 2026, decision 59; nothing written. Its identity, configuration and whole flash, twice and identical, are in the lab, and every key was read with the key page. No write path names it yet: it runs the 885's application 4.4 with skin 15 and a bootloader build of its own, so the end of a write is read in that bootloader first, `docs/test-notes/harmony-880.md` |
 
 **No other remote may be written from this bench.** The exclusion is the point: the everyday Harmony One. **An
 application writes a user's own remote through one other door, the adoption record of decision 47**: the unit's
@@ -508,7 +509,7 @@ architecture numbers are this project's internal handle and map to nothing on th
 | 9 | Harmony 525, 515 or 555; one of each on the bench, the 555 read only | `reference/architectures/harmony-5xx/` |
 | 12 | Harmony One, or the spare Harmony One | `reference/architectures/harmony-one/` |
 | 14 | Harmony 600, Harmony 650, Harmony 665 or Harmony 700. All four are on the bench and they enumerate alike, so name which; the 665 runs an application 0.5 of its own, closest to the 650's 0.4, and our test setup has been written to it | `reference/architectures/harmony-600-650-700/` |
-| 8 | Harmony 880, 885 or 785; two 885s are on the bench, permitted write targets by decision 30, one block written back on unit A, two 785s since decision 34, read only so far, and the rest is contributed configurations and images | `reference/architectures/harmony-880-885/` |
+| 8 | Harmony 880, 885 or 785; an 880 is on the bench since decision 59, read only so far, two 885s are on the bench, permitted write targets by decision 30, one block written back on unit A, two 785s since decision 34, read only so far, and the rest is contributed configurations and images | `reference/architectures/harmony-880-885/` |
 | 10 | Harmony 890 or 895, known from contributed configurations only | `reference/architectures/harmony-890-895/` |
 | 16 | Harmony 300 or Harmony 350, the file based family; never opened by `openHarmony` | `reference/architectures/harmony-300-350/` |
 | 17 | the number a Harmony Touch reports for itself, and the hub family in Logitech's own template map | `reference/architectures/harmony-touch/` |
