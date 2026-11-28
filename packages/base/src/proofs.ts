@@ -1451,6 +1451,12 @@ export const PROOFS: readonly Proof[] = [
   {
     requirement: 96, models: "every",
     test: "packages/config/test/recipe/library.test.ts",
+    title: "a replacement keeps the keys and screen the document arranged for the device, matched by command name",
+    bench: [],
+  },
+  {
+    requirement: 96, models: "every",
+    test: "packages/config/test/recipe/library.test.ts",
     title: "an entry mixing the archive's codes, a learned code and a typed one keeps each code's origin through a document",
     bench: [],
   },

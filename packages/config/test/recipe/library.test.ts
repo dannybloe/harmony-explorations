@@ -53,8 +53,14 @@
  *   alone named, the entry's layout changed is behind, a code and the layout changed name both, and a change of the
  *   layout on another model moves no Harmony One document. A foreign document's device arranged otherwise is not on the
  *   shelf, its nearest entry differing in the layout alone. An entry with no layout behaves as before: none kept, none
- *   laid, the document's own keys kept by a replacement, and the arranged entry's layout laid by one. The check lists a
- *   layout naming a command the device has not and a member a layout has not.
+ *   laid, the document's own keys kept by a replacement; the arranged entry replacing that device keeps its key and lays
+ *   its screen, and on a device stating neither lays the whole layout. The check lists a layout naming a command the
+ *   device has not and a member a layout has not.
+ * * **A replacement keeps the arrangement the setup made**: the Denon given its own Info key and a screen in the setup,
+ *   replaced by the arranged entry, keeps both, nothing of the entry's laid, and differs from the entry in its layout
+ *   alone, changed here and not behind. A newer version of the entry a device notes, taken onto the device as that entry
+ *   laid it, lays the newer layout; a duplicate of the same content keeps the keys. The LG TV's own Info key on Netflix
+ *   stays when the Denon's entry replaces it, listed as what the entry cannot serve, and the entry's screen is laid.
  *
  * **What is not claimed**: anything about a remote. The library is plain data; nothing here builds but the one slow
  * test, and nothing is written to a remote.
@@ -894,12 +900,100 @@ test('an entry with no layout behaves as before: no layout kept, the default lai
   assert.equal(library.compare(keyed, copied.device, plain).outcome, 'equal');
   assert.deepEqual(library.replace(keyed, copied.device, plain).document.devices.at(-1)!.keys, deviceOf(keyed, copied.device).keys);
 
-  // Replaced by the arranged entry the device takes its layout; the plain one leaves the arranged device's keys alone.
+  // Replaced by the arranged entry the device keeps the key the document states and takes the entry's screen, of which
+  // the document states none.
   const replaced = library.replace(keyed, copied.device, arranged);
 
-  assert.deepEqual(replaced.laid, { from: 'Harmony One', keysLeft: [], screenLeft: false });
-  assert.deepEqual(keysOf(replaced.document, copied.device), [['Info', '+10'], ['Menu', 'nothing'], ['SkipBack', '0']]);
-  assert.equal(library.compare(replaced.document, copied.device, arranged).outcome, 'equal');
+  assert.deepEqual(replaced.laid, {
+    from: 'Harmony One',
+    keysLeft: [],
+    screenLeft: false,
+    kept: ['keys'],
+  });
+  assert.deepEqual(keysOf(replaced.document, copied.device), [['Info', '+10']]);
+  assert.equal(deviceOf(replaced.document, copied.device).screen?.length, 2);
+
+  // A device stating no key and no screen of its own takes the whole layout.
+  const bare = library.replace(copied.document, copied.device, arranged);
+
+  assert.deepEqual(bare.laid, { from: 'Harmony One', keysLeft: [], screenLeft: false });
+  assert.deepEqual(keysOf(bare.document, copied.device), [['Info', '+10'], ['Menu', 'nothing'], ['SkipBack', '0']]);
+  assert.equal(library.compare(bare.document, copied.device, arranged).outcome, 'equal');
+
+});
+
+test('a replacement keeps the keys and screen the document arranged for the device, matched by command name', () => {
+
+  proves(96, 'every');
+
+  const { entry: arranged } = arrangedDenon();
+
+  // The reference's Denon with an arrangement of its own in this setup: its Info key on Eco and a screen of one entry.
+  let document = oneTest();
+  const denon = idOf(document, 'Denon');
+
+  document = recipe.setKey(document, { owner: { device: denon }, key: 'Info' }, { device: denon, command: 'Eco' }).document;
+  document = recipe.setScreen(document, { device: denon }, [{ device: denon, command: 'Dimmer' }]).document;
+
+  const replaced = library.replace(document, denon, arranged);
+
+  // Both kept, so nothing of the entry's layout was laid, and the device as the setup arranged it.
+  assert.deepEqual(replaced.laid, {
+    from: 'Harmony One',
+    keysLeft: [],
+    screenLeft: false,
+    kept: ['keys', 'screen'],
+  });
+  assert.deepEqual(deviceOf(replaced.document, denon).keys, deviceOf(document, denon).keys);
+  assert.deepEqual(deviceOf(replaced.document, denon).screen, deviceOf(document, denon).screen);
+  assert.deepEqual(replaced.lacks, []);
+
+  // The arrangement is the document's own: the device differs from the entry in its layout alone, and since taking
+  // the entry again would keep it, the device is not behind the entry it now notes.
+  assert.deepEqual(library.compare(replaced.document, denon, arranged), {
+    outcome: 'changed-here',
+    differences: [{ part: 'layout' }],
+  });
+  assert.deepEqual(library.behind([replaced.document], [arranged]), []);
+
+  // A newer version of the entry a device notes, taken onto the device as that entry laid it, lays the newer layout:
+  // the keys there are the entry's and no arrangement of the setup. Another entry, a duplicate of the same content,
+  // keeps those same keys and screen, which are then what this setup holds.
+  const copied = library.copyOnto(recipe.create(ONE), arranged);
+  const menuBack = recipe.setKey(copied.document, { owner: { device: copied.device }, key: 'Menu' }, 'default').document;
+  const newer = library.putOnShelf(menuBack, copied.device, { entry: arranged }).entry;
+  const followed = library.replace(copied.document, copied.device, newer);
+
+  assert.deepEqual(followed.laid, { from: 'Harmony One', keysLeft: [], screenLeft: false });
+  assert.deepEqual(keysOf(followed.document, copied.device), [['Info', '+10'], ['SkipBack', '0']]);
+  assert.equal(library.compare(followed.document, copied.device, newer).outcome, 'equal');
+
+  const other = library.replace(copied.document, copied.device, library.duplicate(newer, 'Denon again'));
+
+  assert.deepEqual(other.laid?.kept, ['keys', 'screen']);
+  assert.deepEqual(keysOf(other.document, copied.device), [['Info', '+10'], ['Menu', 'nothing'], ['SkipBack', '0']]);
+
+  // Another device whose own key sends a command the entry has not: the key stays and is what the entry cannot serve,
+  // and the entry's screen is laid, the setup stating none for that device.
+  let lgKeyed = oneTest();
+  const lg = idOf(lgKeyed, 'LG TV');
+
+  lgKeyed = recipe.setKey(lgKeyed, { owner: { device: lg }, key: 'Info' }, { device: lg, command: 'Netflix' }).document;
+
+  const onLg = library.replace(lgKeyed, lg, arranged);
+
+  assert.deepEqual(onLg.laid, {
+    from: 'Harmony One',
+    keysLeft: [],
+    screenLeft: false,
+    kept: ['keys'],
+  });
+  assert.deepEqual(deviceOf(onLg.document, lg).keys, deviceOf(lgKeyed, lg).keys);
+  assert.equal(deviceOf(onLg.document, lg).screen?.length, 2);
+  // The Denon has not the LG TV's inputs either, which the activities select, so those are listed too.
+  assert.deepEqual(onLg.lacks.filter((one) => one.place.kind === 'key').map((one) => [one.code, one.place]), [
+    ['unknown-command', { kind: 'key', owner: { device: lg }, key: 'Info' }],
+  ]);
 
 });
 

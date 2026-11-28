@@ -324,12 +324,20 @@ export interface Copied {
  * own or the nearest the entry holds, the keys of it the document's model did not take, each left to the model's
  * default, and whether its screen was left to the default too, as on a model with no screen. A start the person
  * reviews: nothing of it is refused.
+ *
+ * `kept`, on a replacement alone: what the document arranged for the device itself and kept instead of the entry's,
+ * its own keys, its screen or both, `replace`. Nothing of the entry's layout is laid where the document's is kept, so
+ * `keysLeft` holds no key the document kept. Absent where the whole layout was laid.
  */
 export interface Laid {
   readonly from: string;
   readonly keysLeft: readonly LayoutKey[];
   readonly screenLeft: boolean;
+  readonly kept?: readonly ('keys' | 'screen')[];
 }
+
+/** A part of a device's own map a replacement kept as the document arranged it: its keys, or its screen. */
+type LaidKept = NonNullable<Laid['kept']>[number];
 
 /**
  * **Copy an entry onto a document**: a device added last, under the entry's name or `options.name`, holding the
@@ -820,10 +828,13 @@ export interface Replacement {
  * the entry's, `EntryDevice`, and the device then notes the entry and its version. The protocol definitions follow, the
  * entry's added and those no device names any more taken out.
  *
- * **Where the entry carries a layout of the device's own map**, `Entry.layouts`, the keys and screen of the device's
- * own map are the entry's instead, laid as `copyOnto` lays them, a start the person reviews; a key the document gives
- * another device's command stays, being the document's. An entry carrying no layout leaves them as the document has
- * them.
+ * **The arrangement the document made stays.** Where the document states keys of the device's own map, one of its
+ * commands or nothing, those keys stay, and where it states the device's screen, the screen stays: each names a command
+ * by name, so it is matched against the entry's, and a command the entry has not is among `lacks`. **The entry's layout
+ * is laid only where the document stated none**, `Entry.layouts`, its keys where the document states no key of the
+ * device's own and its screen where it states no screen, as `copyOnto` lays them, a start the person reviews; what was
+ * kept instead is `Laid.kept`. A key the document gives another device's command stays whatever is laid, being the
+ * document's. An entry carrying no layout leaves the keys and screen as the document has them.
  *
  * **What the entry cannot serve** is `lacks`: every problem the ordinary check finds in the changed document that it did
  * not find before, a command a key, a screen entry or a step sends that the entry lacks, an input an activity puts the
@@ -846,8 +857,9 @@ export function replace(
 
   valid(entry, place);
 
-  const swapped = swappedIn(document, now, entry);
-  const next = noting(swapped.document, device, entry);
+  const kept = arrangedIn(document, now, entry);
+  const swapped = swappedIn(document, now, entry, kept);
+  const next = noting(swapped.document, device, entry, kept);
 
   const before = new Set(checkDocument(document).map((one) => canonicalJson(one)));
   const lacks = checkDocument(next).filter((one) => !before.has(canonicalJson(one)));
@@ -863,10 +875,16 @@ export function replace(
 /**
  * **A document's device with an entry's content in its place**, as `replace` leaves it but for the note: the entry's
  * content under a name a build serves it by, the device's place kept, the protocol definitions following, and the
- * entry's layout laid where it carries one, `layingOut`. What a comparison holds a device against too, so an entry is
- * compared with a device as it would be laid on the device's document.
+ * entry's layout laid where it carries one, `layingOut`, but for the parts of the device's own map in `kept`, which
+ * stay as the document has them. With nothing kept it is what a comparison holds a device against, so an entry is compared
+ * with a device as copying it would lay it on the device's document.
  */
-function swappedIn(document: Recipe, now: RecipeDevice, entry: Entry): { readonly document: Recipe; readonly laid?: Laid } {
+function swappedIn(
+  document: Recipe,
+  now: RecipeDevice,
+  entry: Entry,
+  kept: readonly LaidKept[] = [],
+): { readonly document: Recipe; readonly laid?: Laid } {
 
   const device = now.id!;
   const content = placed(document, entry.device, device);
@@ -880,7 +898,35 @@ function swappedIn(document: Recipe, now: RecipeDevice, entry: Entry): { readonl
   const { protocols: _protocols, ...rest } = document;
   const next = finished({ ...rest, devices, ...(protocols.length === 0 ? {} : { protocols }) }, { kind: 'device', device });
 
-  return layingOut(next, device, entry);
+  return layingOut(next, device, entry, kept);
+
+}
+
+/**
+ * **The parts of a device's own map the document arranged**, which a replacement by `entry` keeps: its keys where it
+ * states a key of the device's own map, one of its commands or nothing, and its screen where it states one. A key
+ * giving another device's command is no arrangement of this device's map; it stays whatever is laid.
+ *
+ * **But for a newer version of the entry the device notes, taken onto a device as that entry laid it**: a device whose
+ * own map is as it stood when the note was taken, `RecipeCopiedFrom.asCopied`, holds the entry's layout and no
+ * arrangement of the document's, so it follows the entry and the newer layout is laid. Taken onto a device of another
+ * entry, the same keys are the arrangement this setup holds and stay.
+ */
+function arrangedIn(document: Recipe, device: RecipeDevice, entry: Entry): LaidKept[] {
+
+  const note = device.copiedFrom;
+  const asCopied = note?.asCopied !== undefined
+    && note.entry === entry.id
+    && sideOf(device, document.protocols ?? [], ownLayout(device))?.version === note.asCopied;
+
+  if (asCopied) return [];
+
+  const keys = (device.keys ?? []).some((one) => layoutAction(one, device.name) !== undefined);
+
+  return [
+    ...(keys ? ['keys' as const] : []),
+    ...(device.screen === undefined ? [] : ['screen' as const]),
+  ];
 
 }
 
@@ -1043,23 +1089,36 @@ function familyOf(model: { readonly name: string; readonly skin?: number }): unk
  * for its commands and for nothing and its screen given back to the model's default, then each key of the layout chosen
  * as `recipe.setKey` chooses it and the screen as `recipe.setScreen` states it, each where the model takes it and left
  * at the default where it is refused or not built, which is what `Laid` reports. A key giving another device's command
- * is the document's and stays. The document as it was, and no `Laid`, for an entry carrying no layout.
+ * is the document's and stays. **A part named in `kept`**, the device's own keys or its screen, is neither given back
+ * nor laid and stays as the document has it, `Laid.kept`. The document as it was, and no `Laid`, for an entry carrying
+ * no layout.
  */
-function layingOut(document: Recipe, device: DeviceId, entry: Entry): { readonly document: Recipe; readonly laid?: Laid } {
+function layingOut(
+  document: Recipe,
+  device: DeviceId,
+  entry: Entry,
+  kept: readonly LaidKept[] = [],
+): { readonly document: Recipe; readonly laid?: Laid } {
 
   if (entry.layouts === undefined) return { document };
 
   const chosen = layoutFor(document, entry);
   const layout = chosen?.layout ?? {};
+  const keepKeys = kept.includes('keys');
+  const keepScreen = kept.includes('screen');
   const now = deviceOf(document, device);
-  const others = (now.keys ?? []).filter((one) => layoutAction(one, now.name) === undefined);
+  const others = (now.keys ?? []).filter((one) => keepKeys || layoutAction(one, now.name) === undefined);
   const { keys: _keys, screen: _screen, ...rest } = now;
-  const cleared: RecipeDevice = { ...rest, ...(others.length === 0 ? {} : { keys: others }) };
+  const cleared: RecipeDevice = {
+    ...rest,
+    ...(others.length === 0 ? {} : { keys: others }),
+    ...(keepScreen && now.screen !== undefined ? { screen: now.screen } : {}),
+  };
 
   let next = finished({ ...document, devices: document.devices.map((one) => (one.id === device ? cleared : one)) }, { kind: 'device', device });
   const keysLeft: LayoutKey[] = [];
 
-  for (const key of layout.keys ?? []) {
+  for (const key of keepKeys ? [] : layout.keys ?? []) {
 
     const action = 'nothing' in key.action ? { nothing: true as const } : { device, command: key.action.command };
     const place = {
@@ -1079,7 +1138,7 @@ function layingOut(document: Recipe, device: DeviceId, entry: Entry): { readonly
 
   let screenLeft = false;
 
-  if (layout.screen !== undefined) {
+  if (layout.screen !== undefined && !keepScreen) {
 
     try {
       next = setScreen(next, { device }, layout.screen.map((one) => ({ ...one, device }))).document;
@@ -1090,21 +1149,37 @@ function layingOut(document: Recipe, device: DeviceId, entry: Entry): { readonly
 
   }
 
+  const laid: Laid | undefined = chosen === undefined ? undefined : {
+    from: chosen.from,
+    keysLeft,
+    screenLeft,
+    ...(kept.length === 0 ? {} : { kept: [...kept] }),
+  };
+
   return {
     document: next,
-    ...(chosen === undefined ? {} : { laid: { from: chosen.from, keysLeft, screenLeft } }),
+    ...(laid === undefined ? {} : { laid }),
   };
 
 }
 
 /**
- * **A document whose device notes the entry it now holds**: its id and version, and where the entry carries a layout,
- * the fingerprint of the device as it now stands, its content and its own layout, `RecipeCopiedFrom.asCopied`.
+ * **A document whose device notes the entry it now holds**: its id and version, and where the entry carries a layout
+ * and its own map holds the entry's, the fingerprint of the device as it now stands, its content and its own layout,
+ * `RecipeCopiedFrom.asCopied`. A device that kept the arrangement the document made, `kept`, holds no layout of the
+ * entry's to follow, so its note is taken of its content alone, as for an entry carrying no layout.
  */
-function noting(document: Recipe, device: DeviceId, entry: Entry): Recipe {
+function noting(
+  document: Recipe,
+  device: DeviceId,
+  entry: Entry,
+  kept: readonly LaidKept[] = [],
+): Recipe {
 
   const now = deviceOf(document, device);
-  const asCopied = entry.layouts === undefined ? undefined : sideOf(now, document.protocols ?? [], ownLayout(now))?.version;
+  const asCopied = entry.layouts === undefined || kept.length > 0
+    ? undefined
+    : sideOf(now, document.protocols ?? [], ownLayout(now))?.version;
   const noted: RecipeDevice = {
     ...now,
     copiedFrom: {
@@ -1193,8 +1268,11 @@ function layoutProblems(value: unknown, content: EntryDevice): string[] {
  * * `equal`: the device's content is the entry's, and where the entry carries a layout of the device's own map, its
  *   keys and screen are what copying the entry onto this document lays.
  * * `behind`: the device notes this entry, is as it was copied, and the entry has moved on, so the person may take the
- *   newer version. A change of the entry's layout on another model that lays nothing else on this one is no move.
- * * `changed-here`: the device notes this entry, the entry is as it was, and the device was changed in the document.
+ *   newer version. A change of the entry's layout on another model that lays nothing else on this one is no move, and
+ *   neither is a change of its layout where taking it, `replace`, keeps the arrangement the document made.
+ * * `changed-here`: the device notes this entry, the entry is as it was, and the device was changed in the document;
+ *   or the device differs from the entry in the arrangement of its own map alone, which the document made and taking
+ *   the entry keeps.
  * * `changed-on-both-sides`: the device notes this entry, and both moved on since the copy.
  * * `different`: the device notes another entry or none, and its content is not this entry's.
  *
@@ -1282,12 +1360,36 @@ export function compare(
   const unchangedThere = entry.version === note.version
     || (note.asCopied !== undefined && entry.layouts !== undefined && theirs.version === note.asCopied);
 
-  if (unchangedHere && !unchangedThere) return { outcome: 'behind', differences };
   if (!unchangedHere && unchangedThere) return { outcome: 'changed-here', differences };
-  // Both as they were and still not equal: taking the entry again would lay something else, so it is ahead.
-  if (unchangedHere && unchangedThere) return { outcome: 'behind', differences };
+
+  // As it was copied, and the entry moved on or would lay something else: behind, unless taking the entry again as
+  // `replace` takes it keeps the device as it is, which is a difference in the arrangement the document made alone.
+  if (unchangedHere) {
+
+    const outcome = changedByTaking(document, now, entry) ? 'behind' : 'changed-here';
+
+    return { outcome, differences };
+
+  }
 
   return { outcome: 'changed-on-both-sides', differences };
+
+}
+
+/**
+ * Whether taking an entry onto a document's device again, as `replace` takes it, keeping the arrangement the document
+ * made for the device's own map, would change the device: its content, or its own keys and screen.
+ */
+function changedByTaking(document: Recipe, now: RecipeDevice, entry: Entry): boolean {
+
+  if (entry.layouts === undefined || now.id === undefined) return true;
+
+  const swapped = swappedIn(document, now, entry, arrangedIn(document, now, entry)).document;
+  const taken = deviceOf(swapped, now.id);
+  const after = sideOf(taken, swapped.protocols ?? [], ownLayout(taken));
+  const before = sideOf(now, document.protocols ?? [], ownLayout(now));
+
+  return after?.version !== before?.version;
 
 }
 

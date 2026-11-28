@@ -525,7 +525,10 @@ were arranged on, and come back as a start when the entry is copied or replaces 
 model has that key, the screen where it has one, and the model's default for the rest, with what was not taken
 reported in `laid` for the person to review. A Harmony One's arrangement carries whole to a Harmony 600, 650, 665 and
 700, which have every key of its device mode; their colour keys go nowhere on a Harmony One; and a Harmony Touch has no
-SkipBack, SkipForward or arrow keys. The arrangement is part of the entry, so changing it makes a new version and a
+SkipBack, SkipForward or arrow keys. A replacement keeps what the setup arranged: where the document states the
+device's own keys or its screen, those stay, matched by command name against the new entry, and the entry's are laid
+only where the document states none, with what was kept named in `laid.kept`. A device as a copy of an entry laid it
+follows a newer version of that same entry, since its keys are the entry's and not the setup's. The arrangement is part of the entry, so changing it makes a new version and a
 comparison names it apart from the codes. The note on a document's device is no change to the setup: shelving a device from a setup
 already synced, renaming its entry or taking the same content under another note leaves the remote holding the same
 document, with nothing to write.

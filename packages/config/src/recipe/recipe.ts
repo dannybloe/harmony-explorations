@@ -275,7 +275,9 @@ export interface RecipeCopiedFrom {
    * **The fingerprint of the device as the copy left it in this document**, its content and its own keys and screen,
    * where the entry carried a layout of the device's own map: the version names the entry's content on every model,
    * and this what the copy laid on this document's model, so a later comparison tells a device changed here from an
-   * entry changed on another model's layout. Absent where the entry carried no layout, the version saying it all.
+   * entry changed on another model's layout. Absent where the entry carried no layout, the version saying it all, and
+   * where a replacement kept the arrangement the document made for the device's own map, which is the document's and
+   * no layout of the entry's to follow.
    */
   readonly asCopied?: string;
 }

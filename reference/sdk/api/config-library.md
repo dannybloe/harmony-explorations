@@ -93,6 +93,7 @@ interface Laid {
   readonly from: string;
   readonly keysLeft: readonly LayoutKey[];
   readonly screenLeft: boolean;
+  readonly kept?: readonly ('keys' | 'screen')[];
 }
 ```
 
@@ -100,6 +101,10 @@ interface Laid {
 own or the nearest the entry holds, the keys of it the document's model did not take, each left to the model's
 default, and whether its screen was left to the default too, as on a model with no screen. A start the person
 reviews: nothing of it is refused.
+
+`kept`, on a replacement alone: what the document arranged for the device itself and kept instead of the entry's,
+its own keys, its screen or both, [`replace`](#libraryreplace). Nothing of the entry's layout is laid where the document's is kept, so
+`keysLeft` holds no key the document kept. Absent where the whole layout was laid.
 
 Uses [`library.LayoutKey`](#librarylayoutkey).
 
@@ -236,8 +241,11 @@ interface Comparison {
 * `equal`: the device's content is the entry's, and where the entry carries a layout of the device's own map, its
   keys and screen are what copying the entry onto this document lays.
 * [`behind`](#librarybehind): the device notes this entry, is as it was copied, and the entry has moved on, so the person may take the
-  newer version. A change of the entry's layout on another model that lays nothing else on this one is no move.
-* `changed-here`: the device notes this entry, the entry is as it was, and the device was changed in the document.
+  newer version. A change of the entry's layout on another model that lays nothing else on this one is no move, and
+  neither is a change of its layout where taking it, [`replace`](#libraryreplace), keeps the arrangement the document made.
+* `changed-here`: the device notes this entry, the entry is as it was, and the device was changed in the document;
+  or the device differs from the entry in the arrangement of its own map alone, which the document made and taking
+  the entry keeps.
 * `changed-on-both-sides`: the device notes this entry, and both moved on since the copy.
 * `different`: the device notes another entry or none, and its content is not this entry's.
 
@@ -417,10 +425,13 @@ all of which name its commands and inputs by name and so are matched by name. Wh
 the entry's, [`EntryDevice`](#libraryentrydevice), and the device then notes the entry and its version. The protocol definitions follow, the
 entry's added and those no device names any more taken out.
 
-**Where the entry carries a layout of the device's own map**, [`Entry.layouts`](#libraryentry), the keys and screen of the device's
-own map are the entry's instead, laid as [`copyOnto`](#librarycopyonto) lays them, a start the person reviews; a key the document gives
-another device's command stays, being the document's. An entry carrying no layout leaves them as the document has
-them.
+**The arrangement the document made stays.** Where the document states keys of the device's own map, one of its
+commands or nothing, those keys stay, and where it states the device's screen, the screen stays: each names a command
+by name, so it is matched against the entry's, and a command the entry has not is among `lacks`. **The entry's layout
+is laid only where the document stated none**, [`Entry.layouts`](#libraryentry), its keys where the document states no key of the
+device's own and its screen where it states no screen, as [`copyOnto`](#librarycopyonto) lays them, a start the person reviews; what was
+kept instead is [`Laid.kept`](#librarylaid). A key the document gives another device's command stays whatever is laid, being the
+document's. An entry carrying no layout leaves the keys and screen as the document has them.
 
 **What the entry cannot serve** is `lacks`: every problem the ordinary check finds in the changed document that it did
 not find before, a command a key, a screen entry or a step sends that the entry lacks, an input an activity puts the

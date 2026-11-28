@@ -1626,3 +1626,16 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      compare of what it built with what the remote holds both rest on; the note is left out there and nothing else of
      the document is. A Harmony Touch's documents carry no record and no build reads the note, so its documents were
      already the same with a note as without.
+   * **A replacement keeps the arrangement the person made in the setup.** *Decided on 28 November 2026*: a device
+     replaced by another entry keeps its place in the document, its key assignments among them, and since the entry's
+     layout travels with it, a replacement had come to overwrite the setup's arrangement of that device with the
+     entry's. Where the document states the device's own keys or its screen, those stay, matched by command name
+     against the new entry, and what the new entry cannot serve is reported as before; the entry's layout is laid only
+     where the document stated none. Copying an entry onto a document is unchanged, since a new device has no
+     arrangement. *The design that follows*: the keys and the screen are judged apart, so a document stating keys and
+     no screen keeps its keys and takes the entry's screen, and what was kept is reported beside what was laid. A
+     device whose own map is as a copy of the entry it notes laid it holds that entry's layout and no arrangement of the
+     setup's, so a newer version of that same entry lays its newer layout there, which is what keeps such a device
+     behind when only the layout moved; another entry keeps the same keys. A device that kept the setup's arrangement
+     notes its content alone, as for an entry with no layout, and differs from the entry in its layout as changed here
+     and never as behind, since taking the entry again would keep it.
