@@ -93,9 +93,32 @@ its kind is the catalogue's own number for the kind of device, the one a catalog
 **A command's code is written in a small grammar**, `G:<family>:(<A>)(<B>)(<C>):<n>`, which
 [the families](../infrared/families.md#how-the-catalogue-writes-a-code) sets out whole[^s159].
 
-**A catalogue device's features** are its power behaviour, its inputs and how long a power command is
-held. `CopyFeaturesFromGlobalDevice` returns them, asked with device 0 and the catalogue entry's own
-version identifier, and it changes nothing on the account[^s305].
+**A catalogue device's features** are its power behaviour, its inputs, its channel entry, its states
+and how long a power command is held. `CopyFeaturesFromGlobalDevice` returns them, asked with device 0
+and the catalogue device's own id, the one a search match states; asked with the identifier of the
+device's version instead it is refused[^s305]. Each feature names that version, and the call changes
+nothing on the account: the account's device list read before and after it was the same, device for
+device[^s305][^t-logitech-source].
+
+> *Corrected on 28 November 2026*: this said the features are asked for with the catalogue entry's own
+> version identifier<!--superseded-->, where the reading it rests on asked with the catalogue device's id
+> and was refused with the version's.
+
+**A catalogue device's delays and repeat counts are its catalogue row.** `GetGlobalDevices` on the
+global device manager, asked with the version the features name, returns the row: the delays between two
+presses and between two devices, and two repeat counts, `PressMinRepeats` and `MinRepeats`. The power on
+delay and the delay after an input change are the power and input features'[^t-service-driving].
+**How many times a press sends its code is stated by no read.** `PressMinRepeats` is 0 on every row;
+the count is stated in the device profile the service makes when a device is put on an account, and it is
+the row's `MinRepeats` up to 3, and 3 where the row states more or none, on 278199 of 278220 catalogue
+devices[^t-service-driving]. `GetInputInfo` on the same manager states a device's kind of inputs and
+their names, which its input feature holds as well[^r-input-info].
+
+**The catalogue moves, a little.** Read again for a television and a receiver, the television's row
+states a `MinRepeats` where an earlier read of the whole catalogue found none, as another television's
+row did when it was read before that, and two of the receiver's 19 inputs are stated otherwise than that
+earlier read found them; everything else of the two, their 73 and 118 commands among it, is stated
+alike[^t-logitech-source].
 
 **A device on an account keeps its delays in its features, not on its record**: `GetUserFeatures`
 returns a power feature per device with a `PowerOnDelay` and a `DefaultPowerOnDelay` in milliseconds,
@@ -321,6 +344,8 @@ accounts[^unchecked].
 [^s305]: Stated by Logitech, by their service. [Section 305](../../docs/findings.md#s305)
 [^unchecked]: Not checked.
 [^t-logitech-source]: Stated by Logitech, by their service. [The test](../../packages/remote/test/service/logitech-source.test.ts)
+[^t-service-driving]: Stated by Logitech, by their service. [The test](../../packages/config/test/catalogue/catalogueraw.test.ts)
+[^r-input-info]: Stated by Logitech, by their service. Read in the replies of both calls for one television, whose input feature and `GetInputInfo` state the same kind of inputs and the same twelve names in the same order.
 [^s154]: Stated by Logitech, by their service. [Section 154](../../docs/findings.md#s154)
 [^r-power-order]: Measured in configurations. Two compiles of one Harmony 650 account, one before and one after a single activity was saved again unchanged through `SaveActivities`, with the account's activity list read before each, and every activity's devices as each compile switches them on, read off its start lists; and one Harmony One compile, with its account's activity list read just before it. An activity counts as listed otherwise than stored where the order of its roles and their `PowerOnOrder` put two devices it switches on the other way round.
 [^s202]: Stated by Logitech, in their client. [Section 202](../../docs/findings.md#s202)

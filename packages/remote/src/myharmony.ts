@@ -28,6 +28,8 @@ export const ACCOUNT_DIRECTOR = `${SVCS}/UserAccountDirectorPlatform/UserAccount
 export const COMPILE_MANAGER = `${SVCS}/SyncPlatform/CompileManager.svc/json/`;
 export const DELETION_MANAGER = `${SVCS}/SyncPlatform/DeletionManager.svc/json/`;
 export const BUTTON_MAPPING_MANAGER = `${SVCS}/UserButtonMappingPlatform/UserButtonMappingManager.svc/json/`;
+export const GLOBAL_DEVICE_MANAGER = `${SVCS}/HarmonyPlatform/GlobalDeviceManager.svc/json/`;
+export const USER_FEATURE_MANAGER = `${SVCS}/UserFeaturePlatform/UserFeatureManager.svc/json/`;
 
 /** Refused before sending, from the lab client's list: the account is evidence, so this is a rail. */
 const MUTATING = [

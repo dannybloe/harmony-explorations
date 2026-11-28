@@ -8,18 +8,37 @@
  * the lab's `SHA256SUMS` or failing loudly, a device fetched without a scan, and the fields the archive
  * drops arriving through the one door on the calibration devices of section 321.
  *
+ * **And what Logitech's service answers for a device, as the archive's record states it**, `serviceDriving`: the
+ * features and the catalogue row turned into the record's driving blocks by the one projection, on a device made up
+ * here, and over every device of the archive's sample, decision 42, each held to the sample's record field by field
+ * from the capture's own answers for it. The archive's author built the record from those answers, so this is the
+ * closure: the archive's projection on one side, ours on the other, the same service answers under both.
+ *
+ * **The repeat count of a press** is the one value the read answers do not state as the record does: the catalogue
+ * row's `PressMinRepeats` is 0 on every row of the capture, and the record's `pressMinRepeats` is the service's
+ * resolved count, which it states only in the device profile of a device put on an account. Over the whole capture of
+ * the release of 10 November 2026 the resolved count is the row's `MinRepeats` up to 3, and 3 where the row states
+ * more or none, on 278199 of 278220 devices, and the record's count is the resolved one on all of them, measured
+ * outside the suite. Measured the same way, the projection states all five blocks of 278166 of the 278220 records
+ * alike; of the other 54, 53 hold a timing the device profile states otherwise than the catalogue row, the 21 press
+ * counts among them, and one a state stated twice differently, which the projection names and does not carry. The
+ * sample holds none of the 54.
+ *
  * **Token rule: never print a raw line or a whole device**, here or while debugging one of these tests.
  * One line is up to 130 KB.
  */
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createReadStream, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createInterface } from 'node:readline';
+import { createGunzip } from 'node:zlib';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { imagePath, needing, slow } from '@freeharmony-sdk/lab';
+import { IR_ARCHIVE_SAMPLE, imagePath, needing, skipWithoutIrArchiveSample, slow } from '@freeharmony-sdk/lab';
 import { deviceDriving } from '../../src/catalogue/driving.ts';
 import {
   RAW_BLOCKS_FILE,
+  RAW_CATALOGUE_FILE,
   RAW_DERIVED_DIRECTORY,
   RAW_FIELDS,
   RAW_FIELDS_FILE,
@@ -31,6 +50,7 @@ import {
   alignDevice,
   rawFieldsEntry,
   rawProjection,
+  serviceDriving,
 } from '../../src/catalogue/catalogueraw.ts';
 import { rawCaptureDevice, rawDerivedState } from '../../src/catalogue/catalogueraw.node.ts';
 
@@ -195,3 +215,203 @@ test('one device is fetched out of the capture without a scan', needing(skipWith
   assert.ok(cold < 250, `cold lookup took ${cold.toFixed(0)} ms`);
   assert.ok(warm < 100, `warm lookup took ${warm.toFixed(0)} ms`);
 });
+
+// ---------------------------------------------------------------------------------------------------
+// What Logitech's service answers for a device, as the archive's record states it
+// ---------------------------------------------------------------------------------------------------
+
+/** A made up catalogue row of the service: its delays and its two repeat counts. */
+const ROW = {
+  InterKeyDelay: 100,
+  InterDeviceDelay: 500,
+  HoldInterDeviceDelay: 0,
+  PressMinRepeats: 0,
+  MinRepeats: null,
+  IsInterKeyDelayOptimized: null,
+};
+
+/** The power and input features the made up row's timing takes the rest of its delays from. */
+const POWER = {
+  __type: 'PowerFeature:#x',
+  PowerTypeId: 2,
+  PowerToggleActions: [press('Power', 2), { __type: 'IRDelayAction', Order: 1, Delay: 500 }],
+  PowerOnDelay: 3000,
+  ConnectedAppPowerOnDelay: 0,
+  PowerOnResetInputName: null,
+};
+const INPUTS = {
+  __type: 'InputFeature:#x',
+  InputType: 0,
+  InputDelay: 0,
+  CanSkipInputs: 0,
+  Inputs: RAW.features![1]!['Inputs'],
+};
+
+test('the service\'s features and catalogue row become the record\'s driving blocks, written as the archive writes them', () => {
+
+  const driving = serviceDriving({
+    features: [POWER, INPUTS, SCREEN, SCREEN, { __type: 'ChannelTuningFeature:#x', FixedDigits: null, FinishActions: null }],
+    row: ROW,
+  });
+
+  // The archive's projection of the same device, with the timing the row and the two features state; a channel entry
+  // stating nothing is no block, as in the archive.
+  assert.deepEqual(driving, {
+    blocks: {
+      ...ARCHIVED,
+      timing: { ...TIMING, powerOnDelay: 3000 },
+    },
+    notCarried: [],
+  });
+  assert.deepEqual(deviceDriving(driving.blocks).power?.toggle, [{ kind: 'wait', ms: 500 }, { kind: 'send', command: 'Power' }]);
+
+  // The press count is the row's MinRepeats up to 3, and 3 where it states more or none.
+  const press = (minRepeats: number | null) => (serviceDriving({ features: [POWER, INPUTS], row: { ...ROW, MinRepeats: minRepeats } })
+    .blocks['timing'] as { pressMinRepeats: number; minRepeats?: number });
+
+  assert.deepEqual([null, 0, 1, 2, 3, 4, 5].map((one) => press(one).pressMinRepeats), [3, 0, 1, 2, 3, 3, 3]);
+  assert.deepEqual([null, 1, 5].map((one) => press(one).minRepeats), [undefined, 1, 5]);
+
+  // A device switched by nothing and stating only its kind of inputs has neither block, as in the archive.
+  const bare = serviceDriving({
+    features: [{ ...POWER, PowerTypeId: 3, PowerToggleActions: [] }, { ...INPUTS, InputType: 6, Inputs: [] }],
+    row: ROW,
+  });
+
+  assert.deepEqual(Object.keys(bare.blocks), ['timing']);
+
+});
+
+test('what the service states and the archive\'s record has no place for is named and not carried, and nothing is guessed', () => {
+
+  // A row with no features: no timing, since its delays after power on and after an input change are the features';
+  // features with no row: the blocks and no timing. Saying why a part was not given is the caller's.
+  assert.deepEqual(serviceDriving({ row: ROW }), {
+    blocks: {},
+    notCarried: ['its timing: the catalogue row and the power and input features do not state every delay and count of it'],
+  });
+  assert.deepEqual(Object.keys(serviceDriving({ features: [POWER, INPUTS] }).blocks), ['power', 'inputs']);
+
+  // A state stated twice differently, a reset of a state, an input the power on reset names, an output that acts and
+  // a kind of feature nobody has seen.
+  const odd = serviceDriving({
+    features: [
+      { ...POWER, PowerOnResetInputName: 'HDMI 1' },
+      INPUTS,
+      SCREEN,
+      { ...SCREEN, NextActions: [press('Blue', 1)] },
+      { __type: 'InternalStateFeature:#x', StateName: 'Mode', StateValues: [], ResetActions: [press('Reset', 1)] },
+      { __type: 'OutputFeature:#x', Outputs: [{ Name: 'HDMI', Actions: [press('Out', 1)] }] },
+      { __type: 'LightingFeature:#x' },
+    ],
+    row: ROW,
+  });
+
+  assert.deepEqual(odd.notCarried, [
+    'its LightingFeature: a kind of feature the archive\'s record has no place for',
+    'its states["Screen"]: stated twice, differently, where the archive keeps one',
+    'the input its power on reset names: the archive\'s record has no place for it',
+    'the reset of its state Mode: the archive\'s record has no place for it',
+    'the actions of its outputs: the archive\'s record has no place for them',
+  ]);
+  assert.deepEqual(Object.keys(odd.blocks['states'] as object), ['Mode']);
+
+  // An action of a kind the archive has no step for: nothing of the driving is carried, and the reason says why.
+  const unknown = serviceDriving({
+    features: [{ ...POWER, PowerToggleActions: [{ __type: 'IRBlinkAction', Order: 1 }] }, INPUTS],
+    row: ROW,
+  });
+
+  assert.deepEqual(unknown, {
+    blocks: {},
+    notCarried: ['its power, inputs, channel entry and states: unknown action IRBlinkAction, which the archive has no step for'],
+  });
+
+});
+
+/**
+ * Skip unless the capture's derived files are fresh and were aligned against the archive build the sample was taken
+ * from, so the two sides of the comparison are one release.
+ */
+function skipUnlessSampleRelease(): { skip: string | false } {
+
+  const derived = skipWithoutDerived();
+
+  if (derived.skip !== false) return derived;
+
+  const sample = skipWithoutIrArchiveSample();
+
+  if (sample.skip !== false) return sample;
+
+  const state = rawDerivedState(RAW_DIRECTORY!);
+  const generated = (JSON.parse(readFileSync(join(IR_ARCHIVE_SAMPLE!, 'manifest.json'), 'utf8')) as { generated?: string }).generated;
+
+  if (state.state !== 'fresh' || state.manifest.archive.generated !== generated) {
+    return { skip: `the raw capture in the lab is not of the archive build the sample was taken from, ${generated}` };
+  }
+
+  return { skip: false };
+
+}
+
+test('every device of the archive\'s sample is stated by the service\'s answers for it as the archive\'s record states it, block by block',
+  needing(skipUnlessSampleRelease(), slow()), async () => {
+
+    // The sample's records by catalogue id: their driving blocks, the identity and the codeset left to the archive.
+    const records = new Map<number, Record<string, unknown>>();
+
+    for (const maker of readdirSync(join(IR_ARCHIVE_SAMPLE!, 'devices'))) {
+      for (const file of readdirSync(join(IR_ARCHIVE_SAMPLE!, 'devices', maker))) {
+        if (file === 'index.json') continue;
+        const record = JSON.parse(readFileSync(join(IR_ARCHIVE_SAMPLE!, 'devices', maker, file), 'utf8')) as Record<string, unknown>;
+        records.set(record['globalDeviceId'] as number, record);
+      }
+    }
+
+    // Their catalogue rows out of the capture, one line per device, scanned once.
+    const rows = new Map<number, Record<string, unknown>>();
+    const lines = createInterface({ input: createReadStream(join(RAW_DIRECTORY!, RAW_CATALOGUE_FILE)).pipe(createGunzip()) });
+
+    for await (const line of lines) {
+      const id = Number(/"Id":\s*(\d+)/.exec(line)?.[1]);
+      if (records.has(id)) rows.set(id, JSON.parse(line) as Record<string, unknown>);
+    }
+
+    const differing: string[] = [];
+
+    for (const [id, record] of records) {
+
+      const features = rawCaptureDevice(RAW_DIRECTORY!, id)?.features ?? undefined;
+      const row = rows.get(id);
+      const driving = serviceDriving({
+        ...(features === undefined || features === null ? {} : { features }),
+        ...(row === undefined ? {} : { row }),
+      });
+
+      for (const block of ['timing', 'power', 'inputs', 'channelTuning', 'states']) {
+        if (JSON.stringify(sorted(driving.blocks[block])) !== JSON.stringify(sorted(record[block]))) differing.push(`${id} ${block}`);
+      }
+
+      if (driving.notCarried.length > 0) differing.push(`${id} not carried: ${driving.notCarried.join('; ')}`);
+
+    }
+
+    // Named by id and block only, never by content: the token rule.
+    assert.equal(records.size, 87);
+    assert.equal(rows.size, 87);
+    assert.deepEqual(differing, []);
+
+  });
+
+/** A value with every object's keys sorted, so two blocks compare by content and not by the order keys were written. */
+function sorted(value: unknown): unknown {
+
+  if (Array.isArray(value)) return value.map(sorted);
+
+  if (typeof value !== 'object' || value === null) return value ?? null;
+
+  return Object.fromEntries(Object.keys(value)
+    .sort()
+    .map((key) => [key, sorted((value as Record<string, unknown>)[key])]));
+
+}

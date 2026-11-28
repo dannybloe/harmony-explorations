@@ -10,11 +10,12 @@
  * first signs in and not kept: the session keeps the service's cookie and nothing else, and nothing here prints or
  * logs a credential, a reply or an account's identity.
  *
- * **Reads only, two of them**, `reference/logitech/service.md`: a search is `SearchGlobalDevices`, a fetch is
- * `GetGlobalLanguageCommands` for the language of the device found, and the first request of a source signs in. Every
- * request goes through the repository's client, `MyHarmonySession`, which refuses a write by its operation's name and
- * keeps the least gap between two requests; a reply carrying `ErrorCode` 5 stops the source for good, since that is
- * the service's warning before it blocks.
+ * **Reads only**, `reference/logitech/service.md`: a search is `SearchGlobalDevices`; a fetch is three,
+ * `GetGlobalLanguageCommands` for the language of the device found, `CopyFeaturesFromGlobalDevice` for its features
+ * and `GetGlobalDevices` for the catalogue row of the version the features name; and the first request of a source
+ * signs in. Every request goes through the repository's client, `MyHarmonySession`, which refuses a write by its
+ * operation's name and keeps the least gap between two requests; a reply carrying `ErrorCode` 5 stops the source for
+ * good, since that is the service's warning before it blocks.
  *
  * **What the service serves is symbolic**, a family's name and a value per command and no rhythm and no definition of
  * the family, which no name or verb tried has fetched. So a command is carried where our rhythm table rebuilds its
@@ -23,11 +24,12 @@
  * table rebuilds 1692037 of its 2087266 commands with no definition, and every command of 43869 of its 54610 code
  * sets.
  *
- * **Not built: a device's timing, power and inputs.** The service states them in a device's features and its
- * catalogue row, `CopyFeaturesFromGlobalDevice` and `GetGlobalDevices`, which this source does not read, and turning
- * the features into the archive's shape is a converter of its own. So a device from the service carries its record
- * and its commands, its record holds no timing, and a build refuses it until the device's driving is stated; the same
- * device fetched from the archive has all three. `notCarried` says so on every device fetched.
+ * **A device's timing, power, inputs, channel entry and states** are its features and its catalogue row, turned into
+ * the blocks the archive's record of the same device holds by the one projection of the service's features onto the
+ * archive's, `serviceDriving`, so a device from the service builds as the archive's does. What the replies do not hold
+ * is named in `notCarried` and the device is still given: a features or row read that answers with no result, a
+ * feature of a kind the archive has no place for. `GetInputInfo`, which states a device's kind of inputs and their
+ * names, is not asked, since the input feature holds both.
  *
  * @privateRemarks
  * R82 and R72; decisions 11 and 58.
@@ -41,9 +43,16 @@ import {
   type FoundDevice,
 } from '@freeharmony-sdk/config';
 import { composableKeycode } from '@freeharmony-sdk/config/build';
-import { DEFAULT_ARCHIVE_LIMIT, LEAST_MATCH, matchOf } from '@freeharmony-sdk/config/internal';
+import { DEFAULT_ARCHIVE_LIMIT, LEAST_MATCH, matchOf, serviceDriving } from '@freeharmony-sdk/config/internal';
 
-import { DEVICE_MANAGER, MINIMUM_GAP_MS, MyHarmonySession, type Reply } from './myharmony.ts';
+import {
+  DEVICE_MANAGER,
+  GLOBAL_DEVICE_MANAGER,
+  MINIMUM_GAP_MS,
+  MyHarmonySession,
+  USER_FEATURE_MANAGER,
+  type Reply,
+} from './myharmony.ts';
 
 /** The name the service's results carry as their origin, `FoundDevice.source`, and its codes on the shelf. */
 export const LOGITECH_SOURCE_NAME = 'logitech';
@@ -97,9 +106,13 @@ interface ServiceCommand {
 const BY_MODEL_ALONE = 'a search of Logitech\'s service by the model alone is not built: its search answered no device '
   + 'for a model with no manufacturer when it was tried; name a manufacturer';
 
-/** Why a device from the service carries no timing, power or inputs, said on every device fetched. */
-const DRIVING_NOT_CARRIED = 'its timing, power and inputs: the service states them in the device\'s features, which '
-  + 'this source does not read yet, so a build refuses the device until they are stated';
+/** The version of a catalogue device the service's features name, by the service's own field names. */
+interface ServiceVersion {
+  readonly IsPersisted?: unknown;
+  readonly Value?: unknown;
+  readonly IsDefault?: unknown;
+  readonly VersionId?: unknown;
+}
 
 /**
  * **Logitech's service as a source**: `find` asks its search for what was typed and ranks each match by the same fit
@@ -147,14 +160,21 @@ export function logitechServiceSource(options: LogitechServiceOptions): DeviceSo
 
   };
 
-  /** One read of the device manager, its reply's result, or the refusal of a reply that is not one. */
-  const read = async (operation: string, body: unknown): Promise<unknown> => {
+  /**
+   * One read, its reply's result, or the refusal of a reply that is not one. `base` is the manager the operation is
+   * on, the device manager unless given.
+   */
+  const read = async (
+    operation: string,
+    body: unknown,
+    base = DEVICE_MANAGER,
+  ): Promise<unknown> => {
 
     if (stopped !== undefined) throw new ArchiveError(stopped);
 
     await signIn();
 
-    const reply = await session.call(operation, DEVICE_MANAGER, body);
+    const reply = await session.call(operation, base, body);
 
     stopped = stopsAt(operation, reply);
 
@@ -167,6 +187,82 @@ export function logitechServiceSource(options: LogitechServiceOptions): DeviceSo
     }
 
     return json[`${operation}Result`];
+
+  };
+
+  /**
+   * A read a fetched device can do without: its result, or why there is none, said in the words of the refusal. A stop
+   * at `ErrorCode` 5 and a request that did not go out are thrown as any read's are.
+   */
+  const readOrWhy = async (
+    operation: string,
+    body: unknown,
+    base: string,
+  ): Promise<{ readonly result: unknown } | { readonly why: string }> => {
+
+    try {
+      return { result: await read(operation, body, base) };
+    } catch (error) {
+      if (!(error instanceof ArchiveError) || stopped !== undefined) throw error;
+      return { why: error.message };
+    }
+
+  };
+
+  /**
+   * **The features and the catalogue row of a device**, the two reads its driving is made of: the features asked for
+   * as MyHarmony's add device flow asks, device 0 and the catalogue device's own id, and the row of the version the
+   * features name. Each that does not come is left out with why.
+   */
+  const drivingOf = async (id: number): Promise<{
+    readonly features?: readonly Record<string, unknown>[];
+    readonly row?: Record<string, unknown>;
+    readonly why: readonly string[];
+  }> => {
+
+    const why: string[] = [];
+    const copied = await readOrWhy(
+      'CopyFeaturesFromGlobalDevice',
+      {
+        deviceId: { IsPersisted: false, Value: 0 },
+        globalDeviceVersionId: { IsPersisted: true, Value: id },
+      },
+      USER_FEATURE_MANAGER,
+    );
+
+    if ('why' in copied) return { why: [`its power, inputs, channel entry, states and timing: ${copied.why}`] };
+
+    if (!Array.isArray(copied.result)) {
+      return { why: ['its power, inputs, channel entry, states and timing: the service\'s features are no list'] };
+    }
+
+    const features = copied.result as Record<string, unknown>[];
+    const version = features
+      .map((one) => one['GlobalDeviceVersionId'] as ServiceVersion | undefined)
+      .find((one) => Number.isInteger(one?.Value) && Number.isInteger(one?.VersionId));
+
+    if (version === undefined) {
+      return { features, why: ['its timing: the service\'s features name no version of the device'] };
+    }
+
+
+    const rows = await readOrWhy(
+      'GetGlobalDevices',
+      { deviceVersionIds: [version] },
+      GLOBAL_DEVICE_MANAGER,
+    );
+
+    if ('why' in rows) return { features, why: [`its timing: ${rows.why}`] };
+
+    const row = (Array.isArray(rows.result) ? rows.result as Record<string, unknown>[] : [])
+      .find((one) => (one['GlobalDeviceVersionId'] as ServiceVersion | undefined)?.Value === version.Value);
+
+    if (row === undefined) {
+      return { features, why: ['its timing: the service gave no catalogue row of the version its features name'] };
+    }
+
+
+    return { features, row, why };
 
   };
 
@@ -262,7 +358,14 @@ export function logitechServiceSource(options: LogitechServiceOptions): DeviceSo
         },
       });
 
-      return carriedOf(one, match, Array.isArray(commands) ? commands as ServiceCommand[] : []);
+      const driving = await drivingOf(match.Id!.Value as number);
+
+      return carriedOf(
+        one,
+        match,
+        Array.isArray(commands) ? commands as ServiceCommand[] : [],
+        driving,
+      );
 
     },
   };
@@ -317,14 +420,20 @@ function idOf(entry: string): number | undefined {
 
 /**
  * **A device of the service as a document carries it**: a record of its manufacturer, model, kind and id, as the
- * archive's record names them, and a codeset named after its language, `logitech/<language>`; its commands whose codes
- * our rhythm table rebuilds, each a name and a keycode as the archive's codeset holds them; no protocol definition,
- * since the service serves none; and what was not carried, each command left with why and the driving rules.
+ * archive's record names them, a codeset named after its language, `logitech/<language>`, and its driving, the blocks
+ * `serviceDriving` makes of its features and its catalogue row; its commands whose codes our rhythm table rebuilds,
+ * each a name and a keycode as the archive's codeset holds them; no protocol definition, since the service serves
+ * none; and what was not carried, each command left with why and each part of its driving the replies did not hold.
  */
 function carriedOf(
   one: Omit<FoundDevice, 'match'>,
   match: ServiceMatch,
   commands: readonly ServiceCommand[],
+  driving: {
+    readonly features?: readonly Record<string, unknown>[];
+    readonly row?: Record<string, unknown>;
+    readonly why: readonly string[];
+  },
 ): CarriedDevice {
 
   const carried: { name: string; keycode: string }[] = [];
@@ -354,7 +463,15 @@ function carriedOf(
 
   }
 
-  notCarried.push({ reason: DRIVING_NOT_CARRIED });
+  // What the reads that did not come leave out, and what the replies hold that the archive's record has no place for.
+  const { blocks, notCarried: left } = driving.features === undefined
+    ? { blocks: {}, notCarried: [] }
+    : serviceDriving({
+      features: driving.features,
+      ...(driving.row === undefined ? {} : { row: driving.row }),
+    });
+
+  for (const reason of [...driving.why, ...left]) notCarried.push({ reason });
 
   const record = {
     manufacturer: one.manufacturer,
@@ -362,6 +479,7 @@ function carriedOf(
     deviceType: match.DeviceType,
     globalDeviceId: match.Id!.Value,
     codeset: `${LOGITECH_SOURCE_NAME}/${String(match.GlobalLanguageVersionId!.Value)}`,
+    ...blocks,
   };
 
   return {
@@ -369,7 +487,7 @@ function carriedOf(
     entry: one.entry,
     definition: { record, commands: carried },
     protocols: [],
-    notCarried,
+    ...(notCarried.length === 0 ? {} : { notCarried }),
   };
 
 }

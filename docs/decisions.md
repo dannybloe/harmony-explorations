@@ -1585,6 +1585,14 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      origin was never recorded says so and is never guessed, decision 11.
    * **The release a catalogue definition was fetched at is a field of the definition**, written by the archive over
      the network; the archive read from a folder states none.
+   * **A device fetched from Logitech's service carries its driving as the archive's copy of it does.** *Added on 28
+     November 2026.* Its features and the catalogue row of the version they name are read, reads only, and written into
+     the definition's record by the one projection of the service's answers onto the archive's record that the raw
+     capture is aligned with, never by a second reading. What the replies do not hold is said per device and the
+     device is still fetched. The repeat count of a press, which no read states, is taken as the service resolves it
+     for a device put on an account, the row's `MinRepeats` up to 3 and 3 where it states more or none, measured to
+     hold on all but 21 of the catalogue's devices; where the service today states a value otherwise than the archive
+     was captured with, the definition holds the service's.
    * **No code reads an earlier shape of an entry**, since nothing is published yet.
 
    **Agreed on 28 November 2026, after the first build of the library**, each decided by the person and each a case the

@@ -410,10 +410,12 @@ the application asks them for through the `credentials` it hands in, and keeps n
 results name `logitech` as their source, and a device fetched from it goes into a document and onto the shelf with
 every code saying it came from Logitech's service. The service gives each code as a family and a value, with no
 definition of the family, so a command whose family the SDK's own table of infrared rhythms does not rebuild is left
-out, and `notCarried` on what was fetched names each such command with why. Two things a device from the service
-does not have yet: its timing, power and inputs, which the service keeps elsewhere, so a document holding such a
-device does not build until they are stated; and a search by the model alone, which the service's search answered
-with nothing when it was tried, so it needs the manufacturer. The application works the same without it.
+out, and `notCarried` on what was fetched names each such command with why. A device fetched from the service
+carries its timing, power, inputs, channel entry and states too, read from the device's features and its catalogue
+row and written as the archive writes them, so it builds as the archive's copy of the same device does; where the
+service does not answer one of those reads, the device is still fetched and `notCarried` says what it lacks, and a
+document holding it does not build until its timing is stated. A search by the model alone the service does not
+answer, so it needs the manufacturer. The application works the same without it.
 
 <!-- example:packages/remote/examples/add-device.ts -->
 ```ts

@@ -45,14 +45,22 @@
  * **The files are read in `catalogueraw.node.ts`**, plan 013 decision 5: the derived files' state, the single device
  * fetch and `catalogueRules`, which hands the side file's entry to `rawDrivingFields` here. What stays here is pure.
  *
+ * **The same projection turns what Logitech's service answers today into a record**, `serviceDriving`: a device's
+ * features and its catalogue row, which the capture holds per device as the service answered them, written as the
+ * archive writes its driving blocks. It is how a device fetched from the service builds as the archive's copy does,
+ * and the capture is what holds it to the archive: over the whole capture the two state 278166 of 278220 devices
+ * alike, the rest named in the test.
+ *
  * Decision 15 applies as it does to the archive's readers: this is Logitech's data, and it crosses
  * into this repository only through readers like this one. The derived files live in the lab, never here.
  */
 import { ArchiveError } from './archive.ts';
-import type { DeviceDriving, DriveStep } from './driving.ts';
+import { archiveSteps, deviceDriving, type DeviceDriving, type DriveStep } from './driving.ts';
 
 /** The capture's own file names, as the release publishes them. */
 export const RAW_FEATURES_FILE = 'device_features_raw.jsonl.gz';
+/** The capture's catalogue rows, one `GetGlobalDevices` row per device, as the release publishes them. */
+export const RAW_CATALOGUE_FILE = 'catalog_raw.jsonl.gz';
 export const RAW_SUMS_FILE = 'SHA256SUMS';
 /** Where the derived files go, inside the capture's directory, so they travel with what they describe. */
 export const RAW_DERIVED_DIRECTORY = 'derived';
@@ -499,4 +507,327 @@ export function rawDrivingFields(archive: DeviceDriving, globalDeviceId: number,
     if (!steps.has(path)) throw new ArchiveError(`device ${globalDeviceId}: the side file names ${path}, which the archive has no such step for`);
   }
   return { inputs, steps, unaligned };
+}
+
+// ---------------------------------------------------------------------------------------------------
+// What Logitech's service answers for a device, as the archive's record states it
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * What Logitech's service answers for one catalogue device that a device's driving is made of, each by the service's
+ * own field names: its features, and the catalogue row of the version the features name.
+ */
+export interface ServiceStatement {
+  /** The device's features, `CopyFeaturesFromGlobalDevice`'s result: power, inputs, channel entry and states. */
+  readonly features?: readonly RawObject[];
+  /** The device's catalogue row, one of `GetGlobalDevices`'s results: its delays and its repeat counts. */
+  readonly row?: RawObject;
+}
+
+/** A device's driving as the archive's record states it, out of what the service answered, and what it left out. */
+export interface ServiceDriving {
+  /**
+   * The record's driving blocks, `timing`, `power`, `inputs`, `channelTuning` and `states`, written as the archive
+   * writes them, each absent where the archive's record of the same device would hold none or where the service's
+   * answer did not hold it. A record carrying them is read by `deviceDriving`, as the archive's is.
+   */
+  readonly blocks: Readonly<Record<string, unknown>>;
+  /** What the answer holds or lacks that the blocks do not carry, each in plain words. */
+  readonly notCarried: readonly string[];
+}
+
+/** The service's number for how a device is switched, `PowerTypeId`, as the archive names it. */
+const POWER_TYPE_NAMES: ReadonlyMap<number, string> = new Map([
+  [0, 'unknown'],
+  [1, 'discrete'],
+  [2, 'toggle'],
+  [3, 'none'],
+]);
+
+/** The kinds of feature the service states, by the part of `__type` before the colon; the rest are named. */
+const FEATURE_KINDS = [
+  'PowerFeature',
+  'InputFeature',
+  'ChannelTuningFeature',
+  'InternalStateFeature',
+  'OutputFeature',
+];
+
+/** A feature's kind, the part of its `__type` before the colon. */
+function featureKind(feature: RawObject): string {
+  return String(feature['__type']).split(':')[0]!;
+}
+
+/** An integer the service states, or undefined for null, absent or anything else. */
+function stated(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isInteger(value) ? value : undefined;
+}
+
+/**
+ * **A catalogue device's driving out of what Logitech's service answers for it**, as the archive's record states the
+ * same device: the one projection of the service's features onto the archive's coordinates, `rawProjection`, written
+ * back as the archive writes its lists, `archiveSteps`, with the scalars beside them, and the timing out of the
+ * catalogue row and the two features that hold the rest of it. The archive's author built the archive's records from
+ * the same answers, so a device stated both ways is held to be stated alike, field by field.
+ *
+ * **Nothing is guessed.** A block whose feature the answer lacks is left out, and so is the timing where the row or a
+ * feature it is made of is missing, since a timing with a part missing would build a device driven at delays nobody
+ * stated; a part not given is the caller's to name, since the caller knows why it did not come, and a part given that
+ * does not state the timing whole is named here. A feature stated twice differently, an action of a kind the archive
+ * has no step for, a feature or a list the archive's record has no place for, and a kind of feature the archive drops
+ * with an action in it are named and not carried. The blocks are read by `deviceDriving` before they are given, so
+ * what is given reads as the archive's does.
+ *
+ * @privateRemarks
+ * R82; decision 58. The archive's own projection is its README's and `rawProjection`'s, section 305.
+ */
+export function serviceDriving(statement: ServiceStatement): ServiceDriving {
+
+  const features = statement.features ?? [];
+  const notCarried: string[] = [];
+
+  for (const kind of new Set(features.map(featureKind))) {
+    if (FEATURE_KINDS.includes(kind)) continue;
+    notCarried.push(`its ${kind}: a kind of feature the archive's record has no place for`);
+  }
+
+  let projection: RawProjection;
+
+  try {
+    projection = rawProjection({ id: 0, features });
+  } catch (error) {
+    if (!(error instanceof ArchiveError)) throw error;
+    notCarried.push(`its power, inputs, channel entry and states: ${error.message}, which the archive has no step for`);
+    return { blocks: {}, notCarried };
+  }
+
+  const lists = new Map(projection.lists.map((one) => [one.path, one]));
+  const first = (kind: string): RawObject | undefined => features.find((one) => featureKind(one) === kind);
+  const blocks: Record<string, unknown> = {};
+
+  // A list at its archive path, written as the archive writes it, under the archive's own name for it.
+  const list = (path: string, name: string): Record<string, unknown> => {
+
+    const one = lists.get(path);
+
+    return one === undefined ? {} : { [name]: archiveSteps(one.steps) };
+
+  };
+
+  for (const path of projection.duplicated) {
+    notCarried.push(`its ${path}: stated twice, differently, where the archive keeps one`);
+  }
+
+  const power = projection.duplicated.includes('power') ? undefined : first('PowerFeature');
+  const input = projection.duplicated.includes('inputs') ? undefined : first('InputFeature');
+  const tuning = projection.duplicated.includes('channelTuning') ? undefined : first('ChannelTuningFeature');
+
+  const timing = timingOf(statement.row, power, input);
+
+  if (timing === undefined && statement.row !== undefined) {
+    notCarried.push('its timing: the catalogue row and the power and input features do not state every delay and '
+      + 'count of it');
+  }
+
+  if (timing !== undefined) blocks['timing'] = timing;
+
+  if (power !== undefined) {
+
+    const type = POWER_TYPE_NAMES.get(stated(power['PowerTypeId']) ?? -1);
+
+    if (type === undefined) {
+      notCarried.push('its power: a kind of switching the archive has no name for');
+    } else {
+      const block = {
+        type,
+        ...list('power.on', 'on'),
+        ...list('power.off', 'off'),
+        ...list('power.toggle', 'toggle'),
+        ...list('power.onReset', 'onReset'),
+      };
+
+      // A device with no power control and no list has no power block in the archive.
+      if (type !== 'none' || Object.keys(block).length > 1) blocks['power'] = block;
+    }
+
+    if (typeof power['PowerOnResetInputName'] === 'string') {
+      notCarried.push('the input its power on reset names: the archive\'s record has no place for it');
+    }
+
+  }
+
+  if (input !== undefined) {
+
+    const named = projection.inputs.map((one, at) => {
+
+      const ports = (Array.isArray(one['PortTypes']) ? one['PortTypes'] as RawObject[] : [])
+        .map((port) => port['Name'])
+        .filter((name): name is string => typeof name === 'string');
+
+      return {
+        name: one['InputName'],
+        ...list(`inputs.list[${at}].commands`, 'commands'),
+        ...(ports.length === 0 ? {} : { ports }),
+      };
+
+    });
+
+    const block = {
+      type: stated(input['InputType']) ?? 0,
+      ...(named.length === 0 ? {} : { list: named }),
+      ...list('inputs.next', 'next'),
+      ...list('inputs.previous', 'previous'),
+      ...list('inputs.start', 'start'),
+      ...list('inputs.finish', 'finish'),
+      ...(stated(input['CanSkipInputs']) ? { canSkip: true } : {}),
+    };
+
+    // A device stating its kind of inputs and nothing else has no inputs block in the archive.
+    if (Object.keys(block).length > 1) blocks['inputs'] = block;
+
+  }
+
+  if (tuning !== undefined) {
+
+    const digits = stated(tuning['FixedDigits']);
+
+    const block = {
+      ...(digits === undefined || digits === 0 ? {} : { fixedDigits: digits }),
+      ...list('channelTuning.start', 'start'),
+      ...list('channelTuning.finish', 'finish'),
+      ...list('channelTuning.greaterTen', 'greaterTen'),
+      ...list('channelTuning.greaterHundred', 'greaterHundred'),
+    };
+
+    // A channel entry stating nothing, no number of digits and no list, is no block in the archive.
+    if (Object.keys(block).length > 0) blocks['channelTuning'] = block;
+
+  }
+
+  const states: Record<string, unknown> = {};
+
+  for (const [name, values] of projection.stateValues) {
+
+    const path = statePath(name);
+
+    if (projection.duplicated.includes(path)) continue;
+
+    const feature = features.find((one) => featureKind(one) === 'InternalStateFeature' && one['StateName'] === name)!;
+    const delay = stated(feature['ValueDelay']);
+
+    if (Array.isArray(feature['ResetActions']) && feature['ResetActions'].length > 0) {
+      notCarried.push(`the reset of its state ${name}: the archive's record has no place for it`);
+    }
+
+    states[name] = {
+      values: values.map((value, v) => {
+
+        const select: unknown[] = [];
+
+        for (let r = 0; lists.has(`${path}.values[${v}].select[${r}]`); r++) {
+          const route = lists.get(`${path}.values[${v}].select[${r}]`)!;
+          select.push({ setType: route.setType, commands: archiveSteps(route.steps) });
+        }
+
+        return select.length === 0 ? { name: value } : { name: value, select };
+
+      }),
+      ...list(`${path}.next`, 'next'),
+      ...list(`${path}.previous`, 'previous'),
+      ...list(`${path}.start`, 'start'),
+      ...list(`${path}.finish`, 'finish'),
+      ...(delay === undefined ? {} : { valueDelay: delay }),
+    };
+
+  }
+
+  if (Object.keys(states).length > 0) blocks['states'] = states;
+
+  for (const output of features.filter((one) => featureKind(one) === 'OutputFeature')) {
+
+    const acting = (Array.isArray(output['Outputs']) ? output['Outputs'] as RawObject[] : [])
+      .some((one) => Array.isArray(one['Actions']) && one['Actions'].length > 0);
+
+    if (acting) notCarried.push('the actions of its outputs: the archive\'s record has no place for them');
+
+  }
+
+  // Read as the archive's records are read, so a block this wrote that the reader would refuse is found here, before
+  // a document carries it, and named rather than given.
+  if (blocks['timing'] !== undefined) {
+    deviceDriving(blocks);
+  } else if (Object.keys(blocks).length > 0) {
+    deviceDriving({ ...blocks, timing: PLACEHOLDER_TIMING });
+  }
+
+  return { blocks, notCarried };
+
+}
+
+/**
+ * A timing the reader accepts, put beside blocks with no timing of their own only so that the reader judges those
+ * blocks; it is never given.
+ */
+const PLACEHOLDER_TIMING = {
+  interKeyDelay: 0,
+  interDeviceDelay: 0,
+  holdInterDeviceDelay: 0,
+  inputDelay: 0,
+  connectedAppPowerOnDelay: 0,
+  pressMinRepeats: 0,
+  isInterKeyDelayOptimized: false,
+};
+
+/**
+ * **The timing block out of the catalogue row and the two features**, as the archive's README says it is made: the
+ * delays and the repeat counts from the catalogue, the power on delay, the connected app's and the input delay from
+ * the device's own features. Undefined where any of the three did not come, or a delay the archive always states is
+ * not stated.
+ *
+ * **The press count is the one value no read states.** The row's `PressMinRepeats` is 0 on every row of the capture;
+ * the record's `pressMinRepeats` is the count the service resolves into the device profile of a device put on an
+ * account, and that is the row's `MinRepeats` up to 3, and 3 where the row states more or none, on 278199 of the
+ * capture's 278220 devices. So it is taken so here; the 21 others are among the 53 devices whose profile states
+ * their timing otherwise than their row, where a device read from the service carries what the row and this rule
+ * give.
+ */
+function timingOf(
+  row: RawObject | undefined,
+  power: RawObject | undefined,
+  input: RawObject | undefined,
+): Record<string, unknown> | undefined {
+
+  if (row === undefined || power === undefined || input === undefined) return undefined;
+
+  const interKeyDelay = stated(row['InterKeyDelay']);
+  const interDeviceDelay = stated(row['InterDeviceDelay']);
+  const holdInterDeviceDelay = stated(row['HoldInterDeviceDelay']);
+  const inputDelay = stated(input['InputDelay']);
+  const connectedAppPowerOnDelay = stated(power['ConnectedAppPowerOnDelay']);
+  const powerOnDelay = stated(power['PowerOnDelay']);
+  const minRepeats = stated(row['MinRepeats']);
+  const pressMinRepeats = Math.min(minRepeats ?? 3, 3);
+
+  const needed = [
+    interKeyDelay,
+    interDeviceDelay,
+    holdInterDeviceDelay,
+    inputDelay,
+    connectedAppPowerOnDelay,
+  ];
+
+  if (needed.some((one) => one === undefined)) return undefined;
+
+  return {
+    interKeyDelay,
+    interDeviceDelay,
+    holdInterDeviceDelay,
+    ...(powerOnDelay === undefined ? {} : { powerOnDelay }),
+    inputDelay,
+    connectedAppPowerOnDelay,
+    pressMinRepeats,
+    ...(minRepeats === undefined ? {} : { minRepeats }),
+    isInterKeyDelayOptimized: row['IsInterKeyDelayOptimized'] === true,
+  };
+
 }

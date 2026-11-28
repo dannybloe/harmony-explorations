@@ -223,6 +223,31 @@ export function driveSteps(value: unknown, where: string): DriveStep[] {
   });
 }
 
+/**
+ * **One action list written the way the archive writes it**, the inverse of `driveSteps`: a press with no hold a bare
+ * string, a held press `{command, durationMs}`, and the other three kinds their own one or two keys. A list stated
+ * somewhere else than in the archive, Logitech's service's own features, becomes a record `deviceDriving` reads by
+ * this, so both are read by one reader.
+ */
+export function archiveSteps(steps: readonly DriveStep[]): unknown[] {
+
+  return steps.map((step): unknown => {
+
+    switch (step.kind) {
+      case 'send':
+        return step.holdMs === undefined ? step.command : { command: step.command, durationMs: step.holdMs };
+      case 'hold':
+        return { hold: step.command };
+      case 'wait':
+        return { delayMs: step.ms };
+      case 'state':
+        return { set: step.state, to: step.value };
+    }
+
+  });
+
+}
+
 /** An optional action list: absent stays absent, so the archive's convention survives the reading. */
 function maybeSteps(raw: Raw, key: string, where: string): { readonly [k: string]: DriveStep[] } {
   return key in raw ? { [key]: driveSteps(raw[key], `${where}.${key}`) } : {};
