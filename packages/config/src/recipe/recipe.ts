@@ -1170,11 +1170,13 @@ function screenLabelsReadBy(model: RecipeModel): readonly BuildKind[] {
 }
 
 /**
- * **Who reads an activity's extra step running one of its sequences**: the build of a model whose compiled family builds
- * both an activity's extra steps and its sequences, `buildsActivitySteps` and `buildsSequences`, the Harmony One's and
- * the Harmony 600, 650 and 700's, which call a copy of the sequence's list. No document family's, since a Touch's
- * activity holds no step of any kind but a command, a pause or a channel,
- * `reference/architectures/harmony-touch/activities-and-buttons.md`; none where no family serves the model.
+ * **Who reads an activity's extra step running one of its sequences**: every document family's build, the Harmony
+ * Touch's, which lays the step out as the sequence's own commands and pauses, since its activity holds no step of any
+ * kind but a command, a pause or a channel, `reference/architectures/harmony-touch/activities-and-buttons.md`; and the
+ * build of a model whose compiled family builds both an activity's extra steps and its sequences, `buildsActivitySteps`
+ * and `buildsSequences`, the Harmony One's and the Harmony 600, 650, 665 and 700's, which call a copy of the sequence's
+ * list. Only the document families where no family serves the model, as an activity's other steps,
+ * `activityStepsReadBy`.
  *
  * @privateRemarks
  * R30; R37.
@@ -1183,9 +1185,9 @@ function sequenceStepsReadBy(model: RecipeModel): readonly BuildKind[] {
   try {
     const { family } = chooseByModel(model);
 
-    return family.kind === 'compiled' && buildsActivitySteps(family) && buildsSequences(family) ? COMPILED : [];
+    return family.kind === 'compiled' && buildsActivitySteps(family) && buildsSequences(family) ? EVERY_BUILD : DOCUMENTS;
   } catch (error) {
-    if (error instanceof NoFamilyError) return [];
+    if (error instanceof NoFamilyError) return DOCUMENTS;
     throw error;
   }
 }
@@ -1194,8 +1196,8 @@ function sequenceStepsReadBy(model: RecipeModel): readonly BuildKind[] {
  * An activity's extra steps at its start or end, `which` naming them: its commands and pauses as one part, read by a
  * Touch's build and by the build of a model whose compiled family builds them, `activityStepsReadBy`; each step tuning
  * a channel a part of its own, read by a Touch's build alone, since no compiled family builds one; and each step running
- * a sequence a part of its own, read by the build of a model whose compiled family builds it, `sequenceStepsReadBy`,
- * and by no Touch's.
+ * a sequence a part of its own, read by a Touch's build and by the build of a model whose compiled family builds it,
+ * `sequenceStepsReadBy`.
  */
 const extraSteps = (which: string) => (value: unknown, model: RecipeModel): VersionTwoPart[] => {
   const steps = value as readonly RecipeActivityStep[];
@@ -1204,7 +1206,7 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
     ? [{
       what: `step ${at + 1} ${which}, running the sequence ${step.sequence}`,
       requirement: 30,
-      ...(runner.length === 0 ? {} : { readBy: runner }),
+      readBy: runner,
     }]
     : []));
   const tuning = steps.flatMap((step, at) => ('channel' in step
@@ -1228,8 +1230,8 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  *
  * **What a Harmony Touch's build reads**, `touchSetupOfDocument` in `families/harmony-touch/recipemaps.ts`, decision 43:
  * the settings; a device's timing in the members its composer writes, `TIMING_READ_BY_DOCUMENTS`, its being
- * always on, its channel tuning and its screen; an activity's opening screen, favourites, power order, extra steps but
- * one running a sequence, sequences, a screen entry's label and a sequence named on its screen, and a double press,
+ * always on, its channel tuning and its screen; an activity's opening screen, favourites, power order, extra steps, one
+ * running a sequence laid out as its commands and pauses, sequences, a screen entry's label and a sequence named on its screen, and a double press,
  * which its gestures have. **What it does not**: the rest of a device's timing and power, a person's inputs and
  * states, a command's code, how it is sent and a command taken away, which its composer writes nothing of, and a
  * device key's double press, which no key of a device's map has. A definition's source is read by no build and refused by none,
@@ -1241,7 +1243,7 @@ const extraSteps = (which: string) => (value: unknown, model: RecipeModel): Vers
  * sequences with a screen entry naming one, which the build of a model whose family builds them reads, the same two
  * families', `sequencesReadBy`; an activity's extra steps that send a command or pause, which the build of a model whose
  * family builds them reads, the same two families', `activityStepsReadBy`, and each of its steps running a sequence,
- * which those two families' builds read and no document family's, `sequenceStepsReadBy`; a device's own screen of its
+ * which those two families' builds read as the Touch's does, `sequenceStepsReadBy`; a device's own screen of its
  * own commands, which the same two families' builds read, `deviceScreen`; an activity's screen entry's label of its
  * own, which the same two families' builds read, `screenLabelsReadBy`; each value of how a command is sent, read
  * by the build of a model whose family states it builds that value, `sendingReadBy`; and what a screen entry shows in

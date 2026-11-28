@@ -1757,15 +1757,21 @@ for (const name of ['h650-test', 'one-test']) {
 }
 
 /**
- * **A step running a sequence keeps the sequence**, on the Harmony 650 and the Harmony One: the first activity of the
- * test setup given a sequence the screen runs under the label Films and its start a step running it and a pause, and a
- * second sequence its end runs and nothing else does. Built and taken over, the start runs the activity's sequence of
+ * The test setups of the Harmony 600, 665 and 700, whose family is the Harmony 650's: the 650's runs below hold its
+ * sequence steps already, so theirs, a build of seconds each, run in the slow tier.
+ */
+const ALSO_FAMILY = ['h600-five', 'h665-test', 'h700-test-bright'];
+
+/**
+ * **A step running a sequence keeps the sequence**, on the Harmony One and the Harmony 600, 650, 665 and 700: the first
+ * activity of each test setup given a sequence the screen runs under the label Films and its start a step running it and
+ * a pause, and a second sequence its end runs and nothing else does. Built and taken over, the start runs the activity's sequence of
  * the same steps, Films, by the label the screen draws for it; the end's runs a sequence under a name of the takeover's
  * own, `Sequence`, which it says it made up, since nothing in a configuration names it. Built and taken over again, the
  * same document. Before, both steps came back as the commands and pauses they run and the end's sequence was gone.
  */
-for (const name of ['h650-test', 'one-test']) {
-  test(`${name}: a step running a sequence comes back as running it, under the label an entry draws for it or a name said to be made up`, () => {
+for (const name of ['h650-test', 'one-test', 'h600-five', 'h665-test', 'h700-test-bright']) {
+  test(`${name}: a step running a sequence comes back as running it, under the label an entry draws for it or a name said to be made up`, ALSO_FAMILY.includes(name) ? slow() : {}, () => {
 
     const { document } = taken(name);
     const activity = document.activities[0]!;
@@ -1830,8 +1836,8 @@ for (const name of ['h650-test', 'one-test']) {
 }
 
 /**
- * **A step running a sequence of one command and no pause is told from a step sending that command**, on the Harmony 650
- * and the Harmony One. Both send one code. A command step is a call of the command's send list, which holds the send;
+ * **A step running a sequence of one command and no pause is told from a step sending that command**, on the Harmony One
+ * and the Harmony 600, 650, 665 and 700. Both send one code. A command step is a call of the command's send list, which holds the send;
  * a step running a sequence is a call of a copy of the sequence's list, which holds a call of that send list and no send
  * of its own. So the first activity's start, a command step and then a step running a sequence of one other command,
  * comes back as the two, the sequence under a name the takeover says it made up, and again the same from a build of
@@ -1839,8 +1845,8 @@ for (const name of ['h650-test', 'one-test']) {
  * lab holds, a start's and an end's on a Harmony 650 and on a Harmony One, each call a send list that holds its send, so
  * they read as command steps as before.
  */
-for (const name of ['h650-test', 'one-test']) {
-  test(`${name}: a step running a sequence of one command and no pause comes back as running it, beside a step sending a command`, () => {
+for (const name of ['h650-test', 'one-test', 'h600-five', 'h665-test', 'h700-test-bright']) {
+  test(`${name}: a step running a sequence of one command and no pause comes back as running it, beside a step sending a command`, ALSO_FAMILY.includes(name) ? slow() : {}, () => {
 
     const { document } = taken(name);
     const activity = document.activities[0]!;

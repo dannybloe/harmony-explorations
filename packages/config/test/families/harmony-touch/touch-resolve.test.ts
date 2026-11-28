@@ -570,7 +570,7 @@ test('settings are checked on this route as on the block\'s, one check: a number
   assert.equal(refusalOf((j) => { j.settings.ScreenBrightness = 10; j.settings.AccelFlag = false; }), undefined);
 });
 
-test('refused: a device with no id of the toolkit\'s form or one with a leading zero, a document with a block, a key no place takes, a step running a sequence, a timing the Touch does not carry, a setting the Touch does not have and one not built yet', () => {
+test('refused: a device with no id of the toolkit\'s form or one with a leading zero, a document with a block, a key no place takes, a step running a sequence the activity does not hold, a timing the Touch does not carry, a setting the Touch does not have and one not built yet', () => {
   said(refusalOf((j) => { delete j.devices[2].id; }), ComposeRefusal, /the device Blu-ray has no id of the toolkit's form, d1 to d99/);
   said(refusalOf((j) => { j.devices[2].id = 'player'; }), ComposeRefusal, /the device Blu-ray has the id player, which is not of the toolkit's form/);
   // d01 would be the same number as d1, so it is refused where the id becomes one, naming it.
@@ -582,7 +582,8 @@ test('refused: a device with no id of the toolkit\'s form or one with a leading 
   said(refusalOf((j) => { j.devices[0].keys = [{ key: 'SwipeUp', action: { nothing: true } }]; }), ComposeRefusal, /chooses SwipeUp, which a device's map does not bind/);
   said(refusalOf((j) => { j.activities[0].keys = [{ key: 'Number1', press: 'held', action: { nothing: true } }]; }), ComposeRefusal, /Number1 held, a press that place does not have/);
   said(refusalOf((j) => { j.activities[0].keys = [{ key: 'DVR', action: { nothing: true } }]; }), ComposeRefusal, /the key DVR, which is no place of a Harmony Touch/);
-  said(refusalOf((j) => { j.activities[1].start = [{ sequence: 'Test Sequence' }]; }), NotBuiltError, /step 1 at its start, running the sequence Test Sequence/);
+  // A step running another activity's sequence: the reader refuses it before the build, which refuses it as well.
+  said(refusalOf((j) => { j.activities[0].start = [{ sequence: 'Test Sequence' }]; }), RecipeError, /Watch TV's start step 1 runs the sequence Test Sequence, which is not one of the activity's/);
   said(refusalOf((j) => { j.devices[0].timing = { holdInterDeviceDelay: 100 }; }), NotBuiltError, /holdInterDeviceDelay.*R16/);
   said(refusalOf((j) => { j.settings.TouchSound = true; }), ComposeRefusal, /a Harmony Touch has no setting TouchSound/);
   said(refusalOf((j) => { j.settings.HapticFlag = true; }), NotBuiltError, /the setting HapticFlag.*R47/);

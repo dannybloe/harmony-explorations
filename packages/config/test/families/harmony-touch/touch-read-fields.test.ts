@@ -235,7 +235,7 @@ const CASES: Case[] = [
   { row: 'activity powerOrder', label: 'the power order reversed', expect: 'read', where: 'the activity Watch a Blu-ray\'s power order', change: (d) => { activity(d, 'Watch a Blu-ray').powerOrder = ['Denon AV Receiver', 'Blu-ray', 'LG TV']; } },
   { row: 'activity start', label: 'a step at an activity\'s start', expect: 'read', where: 'the activity Listen to Music\'s steps at its start', change: (d) => { activity(d, 'Listen to Music').start = [{ device: 'Plex', command: 'Info' }]; } },
   {
-    row: 'activity start', label: 'a step at an activity\'s start running a sequence', expect: 'not read', where: 'the activity Listen to Music\'s step 1 at its start, running the sequence Q',
+    row: 'activity start', label: 'a step at an activity\'s start running a sequence', expect: 'read', where: 'the activity Listen to Music\'s step 1 at its start, running the sequence Q',
     change: (d) => { const a = activity(d, 'Listen to Music'); a.sequences = [{ id: 's9', name: 'Q', steps: [{ device: 'Plex', command: 'Info' }] }]; a.start = [{ sequence: 'Q' }]; },
   },
   { row: 'activity end', label: 'a step at an activity\'s end', expect: 'read', where: 'the activity Listen to Music\'s steps at its end', change: (d) => { activity(d, 'Listen to Music').end = [{ device: 'Plex', command: 'Info' }]; } },
@@ -280,7 +280,7 @@ test('every row of the table has a case and every case names a row, and the memb
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
   const counts = ['read', 'not read', 'none']
     .map((expect) => CASES.filter((one) => one.expect === expect).length);
-  assert.deepEqual(counts, [28, 19, 5]);
+  assert.deepEqual(counts, [29, 18, 5]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -314,5 +314,5 @@ test('a field the table says the Harmony Touch reads changes its documents, but 
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [28, 19, 5]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [29, 18, 5]);
 });

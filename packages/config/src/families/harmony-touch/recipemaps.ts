@@ -51,7 +51,7 @@ import {
   type ResolvedKey, type ResolvedOwner,
 } from '../maps.ts';
 import {
-  changesChannels, favouriteChannel, favouritesShownBy, readRecipe, recipeToBuild, refuseEarlierTouchBlock, type BuildRefusal, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeDevice, type RecipeFavourites, type RecipeKey,
+  changesChannels, favouriteChannel, favouritesShownBy, readRecipe, recipeToBuild, refuseEarlierTouchBlock, type BuildRefusal, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeChannelStep, type RecipeCommandStep, type RecipeDevice, type RecipeFavourites, type RecipeKey,
   type RecipeKeyAction, type RecipePress, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSequence, type RecipeSetting,
 } from '../../recipe/recipe.ts';
 import {
@@ -598,11 +598,37 @@ function entriesOf(owner: ResolvedOwner, own: string | undefined, sequences: Rea
   });
 }
 
+/** A step an activity of a Harmony Touch can hold: a command, a pause or a channel, and never one running a sequence. */
+type HeldStep = RecipeCommandStep | RecipeChannelStep;
+
+/**
+ * **An activity's steps with each step running one of its sequences laid out in its place as the sequence's own
+ * commands and pauses.** A Harmony Touch's activity holds a command, a channel or a delay as a step and nothing that runs
+ * a sequence, `reference/architectures/harmony-touch/activities-and-buttons.md` "An activity: what it is made of", while
+ * a sequence is itself a list of commands and delays the engine sends in order, "Sequences". So the start or end sends
+ * the codes the sequence's key sends, with the same pauses, at the step's place among the others. Read back, they are
+ * those commands and pauses, since nothing in the documents says they came from a sequence.
+ *
+ * **Refuses** a step naming a sequence the activity does not hold.
+ */
+function laidOut(
+  steps: readonly RecipeActivityStep[],
+  sequences: readonly RecipeSequence[],
+  what: string,
+): HeldStep[] {
+
+  return steps.flatMap((step, at): HeldStep[] => {
+    if (!('sequence' in step)) return [step];
+    const sequence = sequences.find((one) => one.name === step.sequence)
+      ?? refuse(`${what}'s step ${at + 1} runs the sequence ${step.sequence}, which the activity does not hold`);
+
+    return [...sequence.steps];
+  });
+
+}
+
 /** An activity's step as the setup states it: a pause in tenths as seconds, the order the family numbers it by. */
-function stepOf(step: RecipeActivityStep, order: number, what: string): OwnActivityStep {
-  // A step running a sequence is refused by the guard first, `VERSION_TWO`; this stays as the last word for a caller
-  // that builds a setup without it.
-  if ('sequence' in step) return notBuilt(`the Harmony Touch's documents for ${what}, a step running the sequence ${step.sequence}`, 30);
+function stepOf(step: HeldStep, order: number): OwnActivityStep {
   if ('pause' in step) return { delaySeconds: step.pause / 10, order };
   if ('channel' in step) return { device: step.device, channel: step.channel, order };
   return { device: step.device, command: step.command, order };
@@ -908,7 +934,8 @@ function fixedDigitsOf(device: RecipeDevice, catalogue: CatalogueSource | undefi
  * * **An activity's place** is its place in the document; **the screen it opens on** its `opensOn`, the command list
  *   where absent; **the favourites** on the activity the document marks while it has a device changing channels, and
  *   on none otherwise, `favouritesShownBy`, decision 46; **the power on order** its `powerOrder` or
- *   `defaultPowerOrder`; **its list, its sequences and its extra steps** the document's.
+ *   `defaultPowerOrder`; **its list, its sequences and its extra steps** the document's, a step running one of its
+ *   sequences laid out as that sequence's commands and pauses, `laidOut`.
  *
  * **How the steps and power places are numbered**, which only orders each list, the engine sorting each by number,
  * `activities-and-buttons.md` "An activity: what it is made of": the power on places 1 to n in the power order, the start
@@ -923,7 +950,7 @@ function fixedDigitsOf(device: RecipeDevice, catalogue: CatalogueSource | undefi
  * it does not show,
  * `touchOpeningRefusals`, choices; a device key, `refuseDeviceKey`; a key no place takes,
  * `refuseUnplaced`; a start screen the
- * Touch's composer does not write; a step running a sequence; a document stating no
+ * Touch's composer does not write; a step running a sequence the activity does not hold, `laidOut`; a document stating no
  * settings or not every row; and whatever `resolveMaps` and the family's maps refuse.
  */
 export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSource): TouchDocumentParts {
@@ -995,8 +1022,10 @@ export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSourc
     const opensOn = activity.opensOn ?? DEFAULT_OPENS_ON;
     if (!(ACTIVITY_START_SCREENS as readonly string[]).includes(opensOn)) refuse(`${what} opens on ${opensOn}, and a Harmony Touch's activity of ours opens on ${ACTIVITY_START_SCREENS.join(', ')}`);
     const order = activity.powerOrder ?? defaultPowerOrder(activity);
-    const start = activity.start ?? [];
-    const end = activity.end ?? [];
+    // A step running one of the activity's sequences becomes the sequence's commands and pauses, so the numbering
+    // below counts what the activity holds.
+    const start = laidOut(activity.start ?? [], activity.sequences ?? [], `${what}'s start`);
+    const end = laidOut(activity.end ?? [], activity.sequences ?? [], `${what}'s end`);
     const sequences = (activity.sequences ?? []).map((one) => sequenceOf(one, what));
     return {
       id: ourId('activity', activity.id, what),
@@ -1015,8 +1044,8 @@ export function touchSetupOfDocument(document: Recipe, catalogue: CatalogueSourc
         powerOff: end.length + order.indexOf(u.device) + 1,
         ...(u.input === undefined ? {} : { input: u.input }),
       })),
-      ...(start.length === 0 ? {} : { enter: start.map((step, j) => stepOf(step, order.length + j + 1, `${what}'s start`)) }),
-      ...(end.length === 0 ? {} : { leave: end.map((step, j) => stepOf(step, j + 1, `${what}'s end`)) }),
+      ...(start.length === 0 ? {} : { enter: start.map((step, j) => stepOf(step, order.length + j + 1)) }),
+      ...(end.length === 0 ? {} : { leave: end.map((step, j) => stepOf(step, j + 1)) }),
       buttons: [...buttonsOf(owner, undefined, spellingOf), ...entriesOf(owner, undefined, new Set(sequences.map((one) => one.name)))] as OwnButton[],
       ...(sequences.length === 0 ? {} : { sequences }),
     };

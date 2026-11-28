@@ -249,10 +249,6 @@ const BENEATH: Readonly<Record<string, Beneath>> = {
     why: 'the takeover of a document family that takes nothing over, which no model meets while the Harmony Touch\'s '
       + 'is the one family given documents and takes them over',
   },
-  [keyOf('packages/config/src/families/harmony-touch/recipemaps.ts', 'stepOf')]: {
-    names: ['buildFromRecipe'],
-    why: 'a sequence as a step of a Harmony Touch activity\'s start or end',
-  },
   [keyOf('packages/config/src/families/harmony-touch/recipemaps.ts', 'settingsOf')]: {
     names: ['buildFromRecipe'],
     why: 'a Harmony Touch setting its build does not write yet',
@@ -407,7 +403,7 @@ test('the sites, the names they reach and the table are exactly these, so a chan
     .map((one) => one.shown)
     .sort();
 
-  // 42: the build's three sites among them, the third our record on a model none of whose firmware builds is read
+  // 41: the build's three sites among them, the third our record on a model none of whose firmware builds is read
   // for one, the four that refuse how a command is sent or a code held as pulses on a device kept rather than
   // composed, two per way a setup keeps one, the two that refuse a person's delays or repeat count on such a device,
   // one per way a setup keeps one, the one that refuses a device's own screen stated on a device the setup
@@ -419,13 +415,13 @@ test('the sites, the names they reach and the table are exactly these, so a chan
   // on a model whose family builds none, in the check of the key a change gives, the one of a document family that takes nothing over, reached from beginTakeover,
   // the one of an input sent every time on a device the setup keeps rather than composes, and the one of an input
   // sent every time on a Harmony 300 or 350 device whose input sets its states.
-  assert.equal(sites.length, 42);
+  assert.equal(sites.length, 41);
   assert.deepEqual(direct, [
     'recipe.setFavourites', 'recipe.setKey',
     'recipe.setLook', 'recipe.setScreen', 'recipe.setSetting', 'recipe.settings', 'syncDocument',
   ]);
   assert.deepEqual([...internal].sort(), Object.keys(BENEATH).sort());
-  assert.equal(Object.keys(BENEATH).length, 16);
+  assert.equal(Object.keys(BENEATH).length, 15);
   // Every name a stranger reads "Not built yet" under: the seven with a site of their own and the thirteen more only a
   // row reaches, the build, the takeover's beginning and eleven of the toolkit's, setActivity among them since each of
   // its refusals sits in a function it calls.

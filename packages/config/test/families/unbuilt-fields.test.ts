@@ -209,7 +209,8 @@ const STEP_PARTS = ['the activity Watch TV\'s steps at its start', 'the activity
 
 /**
  * A step running one of the activity's sequences, at its start, held apart as `STEPS` is: a part of its own, which the
- * build of a model whose compiled family builds both steps and sequences reads, and no Touch's.
+ * build of a model whose compiled family builds both steps and sequences reads, and a Touch's, which lays it out as the
+ * sequence's commands and pauses.
  */
 const SEQUENCE_STEP: Parameters<typeof document>[1] = {
   activity: { sequences: [{ name: 'Films', steps: [{ device: 'Television', command: 'Netflix' }] }], start: [{ sequence: 'Films' }] },
@@ -229,6 +230,8 @@ const H650 = { name: 'Harmony 650', skin: 72 } as const;
 const H350 = { name: 'Harmony 350', skin: 104 } as const;
 const H300 = { name: 'Harmony 300', skin: 79 } as const;
 const H600 = { name: 'Harmony 600 EMEA', skin: 73 } as const;
+const H665 = { name: 'Harmony 665', skin: 75 } as const;
+const H700 = { name: 'Harmony 700', skin: 66 } as const;
 const H885 = { name: 'Harmony 885', skin: 17 } as const;
 
 /**
@@ -571,34 +574,33 @@ test('an activity\'s extra commands and pauses at its start and end are read by 
   stopsAsNotBuilt(() => buildFromRecipe(document(H650, tuning), { builtAt: BUILT_AT }), `buildFromRecipe for ${where}`, 30, 'a channel step on the 650');
 });
 
-test('an activity\'s extra step running one of its sequences is read by the build of a model whose compiled family builds steps and sequences, and stops the Touch\'s build and the 350\'s', () => {
+test('an activity\'s extra step running one of its sequences is read by the build of a model whose compiled family builds steps and sequences and by the Touch\'s, and stops the 350\'s', () => {
   const SEQUENCE_PART = 'the activity Watch TV\'s sequences';
-  for (const model of [ONE, H650]) {
+  for (const model of [ONE, H600, H650, H665, H700, TOUCH]) {
     const read = readRecipe(document(model, SEQUENCE_STEP));
+    // A Touch's sequences and its steps are read by the document families' build, the only kind that builds for it.
+    const readBy = model === TOUCH ? ['document'] : ['compiled', 'document'];
     assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [
-      [SEQUENCE_STEP_PART, 30, ['compiled']],
-      [SEQUENCE_PART, 37, ['compiled', 'document']],
+      [SEQUENCE_STEP_PART, 30, readBy],
+      [SEQUENCE_PART, 37, readBy],
     ], model.name);
     assert.deepEqual(unbuiltFields(read), [], model.name);
     passesTheGuard(() => buildFromRecipe(document(model, SEQUENCE_STEP), { builtAt: BUILT_AT }), `a sequence step on the ${model.name}`);
     const listed = recipe.check(recipe.open(document(model, SEQUENCE_STEP))).filter((one) => one.message.includes(SEQUENCE_STEP_PART));
     assert.deepEqual(listed, [], model.name);
   }
-  // The control: the Touch's activity holds no such step, and the 350's family builds no step at all, so each build stops
-  // on it and each check lists it.
-  for (const [model, sequencesReadBy] of [[TOUCH, ['document']], [H350, ['document']]] as const) {
-    const read = readRecipe(document(model, SEQUENCE_STEP));
-    assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [
-      [SEQUENCE_STEP_PART, 30, []],
-      [SEQUENCE_PART, 37, sequencesReadBy],
-    ], model.name);
-    const unread = model === TOUCH ? [SEQUENCE_STEP_PART] : [SEQUENCE_STEP_PART, SEQUENCE_PART];
-    assert.deepEqual(unbuiltFields(read).map((one) => one.where), unread, model.name);
-    stopsAsNotBuilt(() => buildFromRecipe(document(model, SEQUENCE_STEP), { builtAt: BUILT_AT }), `buildFromRecipe for ${SEQUENCE_STEP_PART}`, 30, `a sequence step on the ${model.name}`);
-    const listed = recipe.check(recipe.open(document(model, SEQUENCE_STEP)))
-      .filter((one) => one.message === `the document states ${SEQUENCE_STEP_PART}, which the ${model.name}'s build does not read yet`);
-    assert.deepEqual(listed.map((one) => one.severity), ['error'], model.name);
-  }
+  // The control: the 350's family builds no step at all and no sequence, so its build stops on the step and its check
+  // lists both.
+  const read = readRecipe(document(H350, SEQUENCE_STEP));
+  assert.deepEqual(versionTwoFields(read).map((one) => [one.where, one.requirement, one.readBy]), [
+    [SEQUENCE_STEP_PART, 30, ['document']],
+    [SEQUENCE_PART, 37, ['document']],
+  ]);
+  assert.deepEqual(unbuiltFields(read).map((one) => one.where), [SEQUENCE_STEP_PART, SEQUENCE_PART]);
+  stopsAsNotBuilt(() => buildFromRecipe(document(H350, SEQUENCE_STEP), { builtAt: BUILT_AT }), `buildFromRecipe for ${SEQUENCE_STEP_PART}`, 30, 'a sequence step on the Harmony 350');
+  const listed = recipe.check(recipe.open(document(H350, SEQUENCE_STEP)))
+    .filter((one) => one.message === `the document states ${SEQUENCE_STEP_PART}, which the Harmony 350's build does not read yet`);
+  assert.deepEqual(listed.map((one) => one.severity), ['error']);
 });
 
 test('a device\'s own screen is read by the Touch\'s build and by the build of a model whose family builds it, an entry of another device\'s command by the Touch\'s alone, and the screen stops the build of one whose family builds none', () => {

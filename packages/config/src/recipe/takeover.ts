@@ -457,8 +457,8 @@ export type TakeoverStep =
 /**
  * **One extra step of an activity's start or end**, `TakeoverActivity.start`: a step as a key's are, `TakeoverStep`, or
  * a run of a sequence, `runs`, the steps of a list the step calls that runs more than one code, or a pause: what a step
- * running one of the activity's sequences builds to on the Harmony One and the 600, 650 and 700, a call of a copy of the
- * sequence's list. The sequence's name is in no configuration; a takeover gives the run the name of the activity's
+ * running one of the activity's sequences builds to on the Harmony One and the 600, 650, 665 and 700, a call of a copy of
+ * the sequence's list. The sequence's name is in no configuration; a takeover gives the run the name of the activity's
  * sequence of the same steps where its keys or screen run one, and a name of its own otherwise, which it says it made
  * up, `sequence-name-made-up`. A sequence of one command and no pause is told from a step sending the command by the
  * list called: the copy holds a call of the command's send list, where a command step calls that send list itself.
