@@ -346,12 +346,11 @@ export function runOfPulses(pulses: readonly Pulse[]): number[] {
 /**
  * **The source of a code kept from a configuration other software built**, `RecipeLearnedCode.source`: what a takeover
  * writes on every code it keeps, so the code says where it came from for as long as a document holds it. Such a code
- * is what that software compiled, from Logitech's database where Logitech's compiler built it, so it is held as an
- * archive definition is: usable on the machine that took it over and on the person's own remote, and never shared
- * with anyone else. It is no code learned from hardware, which alone may be shared.
+ * is what that software compiled, from Logitech's database where Logitech's compiler built it: no code learned from
+ * hardware. The origin is information, kept per code, and limits nothing a person does with the code.
  *
  * @privateRemarks
- * Decision 11; decision 15; decision 51.
+ * Decision 11; decision 51; decision 58.
  */
 export const CODE_FROM_A_CONFIGURATION = 'configuration';
 
@@ -554,15 +553,15 @@ export interface RecipeDefinition {
   readonly commands: readonly { readonly name: string; readonly keycode: string }[];
   /**
    * **Where the definition came from**: the name of the source it was fetched from, as the search names a result's
-   * origin, `DeviceSource.name`. `archive` names `archiveSourceAt`'s results, Logitech's own device definitions, which
-   * are Logitech's data: usable on the machine that fetched them and on the person's own remote, and never shared with
-   * anyone else. Written by `recipe.addDevice` and `recipe.refreshDevice` from the device they are given. **Absent means
-   * not known**, as in a document saved before the field existed: nothing fills it in by guessing, since a guess is
-   * exactly what the field is there to rule out. Version 2.
+   * origin, `DeviceSource.name`. `archive` names `archiveSourceAt`'s results, Logitech's own device definitions. It is
+   * the origin of every code of the definition, information that limits nothing. Written by `recipe.addDevice` and
+   * `recipe.refreshDevice` from the device they are given. **Absent means not known**, as in a document saved before
+   * the field existed: nothing fills it in by guessing, since a guess is exactly what the field is there to rule out.
+   * Version 2.
    *
    * @privateRemarks
-   * Decision 11 asks every definition to carry its provenance from the first version; decision 15 rules that one taken
-   * from the archive is never shared.
+   * Decision 11 asks every definition to carry its provenance from the first version; decision 58 keeps it per code,
+   * as information only.
    */
   readonly source?: string;
 }

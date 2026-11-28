@@ -45,9 +45,8 @@
  * **The files are read in `catalogueraw.node.ts`**, plan 013 decision 5: the derived files' state, the single device
  * fetch and `catalogueRules`, which hands the side file's entry to `rawDrivingFields` here. What stays here is pure.
  *
- * Decisions 15 and 11 apply as they do to the archive's readers: this is Logitech's data, it crosses
- * into this repository only through readers like this one, and nothing read here may be shared through
- * a community device database. The derived files live in the lab, never here.
+ * Decision 15 applies as it does to the archive's readers: this is Logitech's data, and it crosses
+ * into this repository only through readers like this one. The derived files live in the lab, never here.
  */
 import { ArchiveError } from './archive.ts';
 import type { DeviceDriving, DriveStep } from './driving.ts';

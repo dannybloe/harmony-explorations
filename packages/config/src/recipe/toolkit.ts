@@ -2273,8 +2273,8 @@ function activitySteps(document: Recipe, activity: RecipeActivity, steps: readon
 
 /**
  * What was given for a device's definition, held to the shape a search fetches, or the refusal naming the device. **The
- * source is required**: a definition kept without saying where it came from could never be told apart later from one
- * that may be shared, so a device arriving without one is refused rather than written as not known.
+ * source is required**: where a code came from is written when it enters a document and never in hindsight, decision
+ * 11, so a device arriving without one is refused rather than written as not known.
  */
 function carriedDefinition(carried: CarriedDevice, name: string, place: Place): CarriedDevice {
   const commands = carried?.definition?.commands;

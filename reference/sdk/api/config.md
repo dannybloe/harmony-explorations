@@ -198,9 +198,8 @@ const CODE_FROM_A_CONFIGURATION = 'configuration'
 
 **The source of a code kept from a configuration other software built**, [`RecipeLearnedCode.source`](#recipelearnedcode): what a takeover
 writes on every code it keeps, so the code says where it came from for as long as a document holds it. Such a code
-is what that software compiled, from Logitech's database where Logitech's compiler built it, so it is held as an
-archive definition is: usable on the machine that took it over and on the person's own remote, and never shared
-with anyone else. It is no code learned from hardware, which alone may be shared.
+is what that software compiled, from Logitech's database where Logitech's compiler built it: no code learned from
+hardware. The origin is information, kept per code, and limits nothing a person does with the code.
 
 ### `CutName`
 

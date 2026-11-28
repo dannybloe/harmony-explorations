@@ -122,10 +122,14 @@ FINDINGS_DIGEST = "c4bc62336900cb13eee50b2c375c7a11ca399e67ad9183a44830b8799aa74
 # Logitech's compile does. The digest before it was 4c4eaf72.
 # Repinned for decision 56, a new entry: the Harmony 665 joins the first release and the bench models as a model of
 # its own in the family of the 600, 650 and 700, and the bench unit may be written. The digest before it was 2f720b24.
-DECISIONS_DIGEST = "af5807cf0d05060d14d8b261a6cb270b1fd5756c1c92e10786bfb2c76f42a959"
+# Repinned for decisions 57 and 58, two new entries, 57 having been added without a repin: a Harmony Touch's backup
+# holds everything it stores and its file transfer may be tried for its pictures; and a person's device library is a
+# shelf of copies, every code saying where it came from without that limiting anything, with corrections in place under
+# decisions 11 and 15, whose gate on sharing by origin it overturns. The digest before them was af5807cf.
+DECISIONS_DIGEST = "580c0524069e1f76c723538cdf010956c8af99f21620b71cb9876b4fc403e233"
 
 SECTIONS = 436
-DECISIONS = 56
+DECISIONS = 58
 
 
 def anchor_problems(findings, decisions):

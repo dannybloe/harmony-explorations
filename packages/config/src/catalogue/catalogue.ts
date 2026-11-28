@@ -13,8 +13,8 @@
  *
  * **Decision 15 in `docs/decisions.md` governs what may cross.** Names and durations come through our own
  * readers; the archive's own JSON never enters this repository, and neither does its 13.29 million
- * rendered waveforms. **And decision 11**: a definition taken from here is Logitech's data, so it may
- * never be shared through a community device database, whatever else is done with it.
+ * rendered waveforms. **And decision 11**: a definition taken from here says so, per code since decision 58, as
+ * information that limits nothing a person does with it.
  *
  * **The layout, from the manifest.** `index.json` lists the manufacturers; `devices/<slug>/index.json`
  * lists that manufacturer's models; `devices/<slug>/<file>.json` is one device, naming the codeset it

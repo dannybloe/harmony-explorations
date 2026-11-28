@@ -240,8 +240,8 @@ The name must be taken from the identified device's **own** codeset and never fr
 large, since a number alone is held by several manufacturers.[^s229] And the identification's margin is
 part of its answer: the catalogue holds ranges of near identical codesets, so a device matching 108 of
 108 often has a runner up at 105, and the honest answer is a model range.[^s229] `catalogue.ts` in
-`packages/config/src` is the reader, and anything derived from Logitech's data stays on the machine that
-read it.[^d11]
+`packages/config/src` is the reader, and a definition taken from it says so, per code, as information that limits
+nothing.[^d11]
 
 [^t-touch-engine]: Read in the firmware. [The test](../../tests/harmony_touch/test_harmony_touch_devices.py)
 [^s227]: Stated by Logitech, in their catalogue. [Section 227](../../docs/findings.md#s227)

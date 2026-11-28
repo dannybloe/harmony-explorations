@@ -142,9 +142,10 @@ compiler; the three that disagree are ours, being the three fitted to the corpus
 Three things follow. **Durations and names cross into this repository through our own converter**, never
 his JSON and never the 13.3 million rendered waveforms, on decision 1's basis that protocol facts are
 not expression. **An entry taken from it is marked stated and unverified**, since our corpus holds 3017
-codes and every one belongs to the 37 we already have. And **an archive sourced definition may never be
-shared**, because decision 11's rule is that only a definition learned from hardware may be, so without
-that the archive contaminates the shareable pool.
+codes and every one belongs to the 37 we already have. And **a definition taken from it says so**, per code since
+[decision 58](decisions.md#d58). This said that an archive sourced definition may never be shared<!--superseded-->,
+on decision 11's earlier rule that only a definition learned from hardware may be<!--superseded-->; decision 58
+overturned both, and the origin of a code is information that limits nothing a person does with their own devices.
 
 **Its device half is read too, section 229, and what it buys is the naming layer.** A configuration
 numbers its infrared codes and names none of them, and the copy names every command locally, which
@@ -160,12 +161,14 @@ is lazy except the code index, because the copy is 2.2 GB.
 it is still undecided**: its shape, its licence, where it lives, how an upload is reviewed. That is
 deliberate and it gets worked out when FreeHarmony needs it.
 
-**One part of it cannot wait, and it is one field.** A device definition carries its **provenance**,
-and only a definition **learned from hardware** may ever be shared. Anything derived from Logitech's
-own data stays on the machine that fetched it, which is the same copyright reasoning that keeps configs
-out of this repository. The reason to decide it before the format exists is that provenance is not
-enforceable in hindsight: add the field later and there is a database whose origins nobody kept, where
-the only safe action is to discard it.
+**One part of it cannot wait, and it is one field.** A device definition carries its **provenance**, kept per
+code since [decision 58](decisions.md#d58): the archive, Logitech's service, a configuration taken over, learned from
+hardware, typed by hand. The reason to decide it before the format exists is that provenance is not recorded in
+hindsight: add the field later and there is a database whose origins nobody kept. It is information and gates
+nothing. This said that only a definition learned from hardware may ever be shared<!--superseded--> and that anything
+derived from Logitech's own data stays on the machine that fetched it<!--superseded-->, until decision 58. What
+this repository publishes is the separate matter of the copyright reasoning that keeps configurations out of it, and
+that is unchanged.
 
 **Logitech's live service is an optional import and never a dependency.** Section 56 measured it
 answering and section 58 watched it compile a config for a device chosen that day, so its device data
@@ -198,7 +201,7 @@ copy is marked `source: 'stated'` and carries the honest zeroes, no code reprodu
 every count of what reproduces a recorded code filters on `source`, because a row generated out of the
 catalogue agrees with the catalogue by construction. The generator refuses to write the table without the
 copy, since a regeneration elsewhere would silently restore the analyser's names, and a definition sourced
-from the copy is never shared, decision 11. **Where a stated count was not given, it is not defaulted**:
+from the copy says so, decision 11. **Where a stated count was not given, it is not defaulted**:
 three repetitions would fit most measured families that state none, and fitting the corpus is what once
 put three wrong names in the table.
 

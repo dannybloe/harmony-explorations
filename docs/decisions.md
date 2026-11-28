@@ -215,9 +215,11 @@ image is a second sample rather than a stand in. Other models are iterated on la
    never attached to an issue, since this repository cannot publish one: the issue names the model and
    the transfer is arranged privately. The probe of step 8 stays unadvertised.
 
-11. <a id="d11"></a>**Offline is the floor, Logitech's live service is an optional import, and provenance decides what
-   may be shared.** *Taken 12 August 2026, and it is the first decision here about the
-   product rather than about the format.* Three parts, in the order they constrain each other.
+11. <a id="d11"></a>**Offline is the floor, Logitech's live service is an optional import, and every definition carries
+   its provenance.** *Taken 12 August 2026, and it is the first decision here about the
+   product rather than about the format.* Three parts, in the order they constrain each other. *Corrected in place on
+   28 November 2026 by [decision 58](#d58)*: the title said that provenance decides what may be
+   shared<!--superseded-->, and the last paragraph below says what stands of that.
 
    **FreeHarmony works with no server and, ideally, with no network at all.** Not a preference: it is
    the entire reason the project exists, since Logitech's software needed a server for everything and
@@ -297,12 +299,16 @@ image is a second sample rather than a stand in. Other models are iterated on la
    plausibly carry them returns 502 on an account with content. The **value still decays**, so a
    measurement that is worth having is worth making now.
 
-   **A community database is a direction now rather than an idea, and it has one hard rule**: a
-   definition carries its **provenance**, and only a definition learned from hardware may be shared.
-   Anything derived from Logitech's data stays on the machine that fetched it. That is the same
-   copyright reasoning that keeps configs out of this repository, and the reason to record it before a
-   line of the format is written: provenance has to be a field in the definition from the first
-   version, because retrofitting it means auditing a database whose origins nobody kept.
+   **A community database is a direction now rather than an idea, and it has one rule that stands**: a
+   definition carries its **provenance**, and it has to be a field in the definition from the first version,
+   because retrofitting it means auditing a database whose origins nobody kept.
+
+   *Corrected in place on 28 November 2026 by [decision 58](#d58).* This paragraph went on to say that only a
+   definition learned from hardware may be shared<!--superseded-->, and that anything derived from Logitech's data
+   stays on the machine that fetched it<!--superseded-->, on the copyright reasoning that keeps configurations out of
+   this repository. That gate is lifted: the provenance is kept per code, as information, and limits nothing a person
+   does with a device of their own library, on any of their remotes. What this repository publishes is unchanged and
+   still ruled by that reasoning.
 
 12. <a id="d12"></a>**The lab is an archaeology site, and its knowledge is not knowledge until it is in this
    repository.** *Taken 28 August 2026, by Danny, after the fourth time a session discovered that
@@ -401,12 +407,16 @@ image is a second sample rather than a stand in. Other models are iterated on la
    conversion against his own rendered waveforms, which tests our reading of his format rather than
    the definition's truth, over millions of commands instead of 37 families.
 
-   **It interacts with decision 11 and the interaction is a refusal.** That decision's hard rule is
-   that only a device definition **learned from hardware** may ever be shared, and nothing out of this
-   archive is. So an archive sourced definition is usable locally and is **never** uploadable to a
-   community database, and its provenance field has to say so from the first version rather than being
-   audited in later. Without this paragraph the archive would quietly contaminate the shareable pool,
-   which is the exact failure decision 11 exists to prevent.
+   **It interacts with decision 11, and the provenance field is what remains of that interaction.** A definition
+   out of this archive says so from the first version rather than being audited in later, per code since
+   [decision 58](#d58).
+
+   *Corrected in place on 28 November 2026 by [decision 58](#d58).* This paragraph was a refusal: it said that only a
+   device definition learned from hardware may ever be shared<!--superseded-->, that an archive sourced definition is
+   therefore usable locally and never uploadable to a community database<!--superseded-->, and that without it the
+   archive would contaminate the shareable pool. That refusal is overturned. Where a code came from is information
+   and limits nothing a person does with a device of their own library. What crosses into this repository, the
+   paragraphs above, is unchanged.
 
    **Added on 3 November 2026: putting a definition on the user's own remote is local use, not sharing.**
    A Harmony Touch takes Logitech's protocol definitions as they are, inside the documents of a sync, and
@@ -1502,3 +1512,76 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      are not in the backup, names what is and is not kept, and asks whether that is acceptable before it adopts. So
      the FHSDK states, as data an application can show, what a model's backup does not hold before an adoption, and
      an adoption's record lists the pictures the remote asked for by address and tag.
+
+58. <a id="d58"></a>**A person's device library is a shelf of copies: a document carries each device whole and notes the
+    entry and version it was copied from, and every code says where it came from without that limiting anything.**
+    *Taken on 28 November 2026*, for requirements R9, R10, R11, R82 and R96, changing [decision 11](#d11) and
+    [decision 15](#d15), and superseding the library FreeHarmony had, in which a document referred to a definition
+    in the library by its id.
+
+   **What was decided, on 28 November 2026, one by one:**
+
+   * **Copies, and a document complete on its own.** A shelf entry is a device definition: its record, its commands
+     and codes, its driving rules, and where each part came from. Adding a device to a setup copies the entry into the
+     document, which stays complete on its own, [decision 41](#d41): nothing in a document is resolved through the
+     library when it is built or synced.
+   * **The note of entry and version.** Changing a shelf entry changes no document. A document's device notes which
+     shelf entry it was copied from and which version of that entry.
+   * **Which setups are behind.** From that note an application shows which setups hold a device copied from an
+     earlier version of an entry, and the person chooses per setup whether to take the newer one.
+   * **Any device of any document can be put on the shelf, wherever the document or the device came from**: one of
+     the person's own setups, a document another person handed over, a setup taken over from a second hand remote. It
+     goes on as a new entry or as a new version of the entry it came from. A device is recognised as already on the
+     shelf by its content, not only by its note, so the same device arriving in somebody else's document is not
+     shelved twice; where it differs from an entry, the person sees what differs and chooses to keep theirs, take the
+     other as a new version, or keep both.
+   * **Recognising equal content is an offer, never a block.** Two devices of one make and model can differ in
+     practice, one needing a learned code the other does not, so a person may hold several entries of one model on
+     purpose. Every entry has a name the person chooses, apart from its manufacturer and model, and can be renamed. An
+     entry can be duplicated into a new entry with an id and a name of its own, which notes the entry it was made
+     from as information only and changes independently from then on. An entry of content equal to another may be
+     added when the person asks for it. A document's device follows the entry it notes and no other: it is behind
+     when that entry changes, not when the entry that one was duplicated from does.
+   * **A device in a document can be replaced by any shelf entry**, not only by a newer version of the entry it
+     notes: another variant, the original a variant was made from, a device freshly fetched from a catalogue. The
+     device keeps its place in the document: its name there, the activities and roles that use it, its inputs, key
+     assignments, favourites, sequences and settings, matched by command and input name. What the new entry cannot
+     serve, a command a key or a step sends, an input an activity selects, is reported before anything changes and
+     never dropped silently, and the result is a document the ordinary check judges. Afterwards the device notes the
+     new entry.
+   * **An entry fetched from a catalogue notes which catalogue device and which release it came from.** The FHSDK
+     answers whether the source now holds a different one, and taking it makes a new version of the entry in which
+     codes of another origin, learned or typed, stay on top. Deleting an entry is the application's and changes no
+     document.
+   * **The origin is kept per code, not per device**, and is written when the code enters the library: from the
+     archive, from Logitech's service, taken over from a configuration, learned from hardware, typed by hand. **It is
+     information only and limits nothing**: once a device is on the shelf the person does with it what they want, on
+     any of their remotes. Nothing in the FHSDK, no function, no check and no wording, judges what may be shared.
+   * **This overturns [decision 15](#d15)'s sentence that a definition taken from the archive may not be shared, and
+     [decision 11](#d11)'s wording where it made sharing depend on origin.** Both are corrected in place and point
+     here. What this repository publishes is a separate matter and is unchanged: Logitech's files do not enter it,
+     decisions 15 and 42.
+   * **The application keeps the shelf's files.** The FHSDK defines the shape of an entry and the functions over it,
+     and touches no disk.
+
+   **The design that follows**, the libraries' own, which a later step may change with a stated reason:
+
+   * **An entry's version is a fingerprint of its content**, the SHA-256 of its canonical JSON, written as
+     [decision 52](#d52) writes a document's checksum, and not a counter, so two shelves agree on a version without a
+     clock. Its id, its name, its manufacturer and model and the entry it was made from are not its content, so a
+     rename makes no new version and a duplicate starts at its original's version.
+   * **An entry has an id of its own** that survives its versions. The note on a document's device is that id and a
+     version, and no build reads it: it changes no byte a remote receives outside our record, whose checksum is of the
+     whole document as decision 52 states it.
+   * **What is the entry's and what is the document's.** The entry holds what describes the device: the catalogue
+     device it is, its definition with its source and release, the protocol definitions its codes are written in, its
+     timing, power, inputs, states and channel tuning, and the commands a person changed. The document keeps what
+     describes the device's place in one setup: its name there, its device key, the keys and screen of its own map,
+     whether it stays on between activities and whether its input is sent every time, and everything activities,
+     sequences and favourites say of it.
+   * **The origin of a code is stored where the code is**: the definition's source for every code of the definition,
+     and a source on each code a person's command holds, a learned one as before and a keycode as well. A code whose
+     origin was never recorded says so and is never guessed, decision 11.
+   * **The release a catalogue definition was fetched at is a field of the definition**, written by the archive over
+     the network; the archive read from a folder states none.
+   * **No code reads an earlier shape of an entry**, since nothing is published yet.

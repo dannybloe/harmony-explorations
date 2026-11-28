@@ -502,6 +502,24 @@ assert.ok(commands.some((command) => command.name === 'Mute'));
 ```
 <!-- /example -->
 
+## The person's own device library
+
+Beside the catalogue a person keeps a library of their own devices, a shelf of copies. An entry on the shelf is a whole device definition: its record, its
+commands and codes, its driving rules, and where each code came from. Adding an entry to a document copies it in, so a
+document stays complete on its own and nothing in it is looked up in the library when it is built or synced; the
+device notes which entry and which version it was copied from. Changing an entry changes no document, and from the
+note an application shows which documents hold a device copied from an earlier version, for the person to take the
+newer one or not.
+
+The other direction is there too: any device of any document can be put on the shelf, as a new entry or as a new
+version of the entry it came from, whoever made the document. A device is recognised by its content, so the same
+device arriving in somebody else's document is offered as one already on the shelf, never refused. A person may keep
+several entries of one model on purpose, each with a name of their own; an entry can be duplicated, renamed, and a
+device in a document replaced by any entry, with what the new entry cannot serve reported before anything changes.
+Where each code came from, the archive, Logitech's service, a configuration taken over, learned from hardware or
+typed by hand, is kept per code as information and limits nothing. The application keeps the shelf's files; the SDK
+defines the entry and the functions over it and reads no file.
+
 ## Changing a key, a screen and an activity
 
 Changes are how a person's edits reach the document.

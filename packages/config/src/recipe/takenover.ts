@@ -1087,7 +1087,7 @@ function keptOnBetween(activities: readonly TakeoverActivity[], device: number):
 /**
  * **A device kept on the codes the remote stored**, as a definition the document carries: no command of a codeset, the
  * codes being the document's own commands, `keptNames`, and a record stating only what the configuration shows, its
- * source `CODE_FROM_A_CONFIGURATION`, never an archive's and never shared, decision 11.
+ * source `CODE_FROM_A_CONFIGURATION`, never an archive's, decision 11.
  *
  * * **Its power** is the codes its power sends, `TakeoverDevice.power`, by their names: a toggle where the same codes
  *   switch it on and off, both lists otherwise, a code that also puts it on an input left out of them where any other
