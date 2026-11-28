@@ -69,9 +69,15 @@ Two 1 KiB blocks at `0xFF` `+0xEC00` and `+0xF000`, used one at a time. Each ope
 header, `fc ff 00 00`, and then holds two byte records, a setting and its value, appended in order; the
 latest record for a setting wins[^s282].
 
-* **Settings `0x00` to `0x13` and `0x18` to `0x2B`** are two tables of five saved delays, power on and
-  inter device, each slot a key naming a device and a value. At start the firmware copies a saved value
-  over the configuration's own, so a delay saved on the remote wins over the file[^s303].
+* **The saved delays are two tables of four byte slots**, power on delays and then inter device delays,
+  each slot four settings, a big endian key naming a device and a big endian value: six slots a table on
+  the 0.2 builds, settings `0x00` to `0x17` and `0x18` to `0x2F`, and eight on 0.4, 0.5 and 2.8, `0x00` to
+  `0x1F` and `0x20` to `0x3F`[^r-store-slots]. At start the firmware copies a saved value over the
+  configuration's own, so a delay saved on the remote wins over the file[^s303]. A save writes into the
+  slot whose key matches, else the first free one, and writes nothing where the table has none
+  free[^r-store-slots].
+* *Corrected:* this page said two tables of five, settings `0x00` to `0x13` and `0x18` to `0x2B`, which
+  section 303 read off the slots in use on a Harmony 600 rather than off the bounds the firmware loads.
 * **Setting `0x80`'s bit 0 decides whether the configuration's checksum is checked at start.** It is
   copied at start to `0x744` on the 0.2 builds and `0x3A9` on the 700's 2.8[^s354]. Its other bits are
   not read.
@@ -208,3 +214,4 @@ rest is on [the Harmony 700's memory page](../../remotes/harmony-700/memory.md)[
 [^s109]: Measured on a unit. [Section 109](../../../docs/findings.md#s109)
 [^t-885-log]: Read in the firmware. [The test](../../../tests/harmony_880_885/test_harmony_885_log_area.py)
 [^t-harmony-665]: Measured on a unit. [The test](../../../tests/harmony_600_650_700/test_harmony_665.py)
+[^r-store-slots]: Read in the firmware. The table picker of the Harmony 600's and 650's 0.2 builds, `0xDDD4`, loads 24 as the inter device table's first setting, 20 as the power on table's last slot and 44 as the inter device table's last; the Harmony 650's 0.4 at `0x10374`, the Harmony 665's 0.5 at `0x1058A` and the Harmony 700's 2.8 at `0x1192C` load 32, 28 and 60, in routines otherwise the same instruction for instruction but for their RAM banks. The keyed write, `0xE03A` on 0.2, walks the slots from the table's first to its last for one whose four settings are erased and returns without writing when it reaches the end.

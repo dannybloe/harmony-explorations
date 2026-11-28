@@ -23,8 +23,9 @@ is the 600's own: the lengths measured on it and where it differs from the 650 a
 ## The settings store
 
 Internal page `0xFF` `+0xEC00`, the architecture's layout. The 600 is the unit on which **saved delays
-were found**: settings `0x00` to `0x13` and `0x18` to `0x2B` are two tables of five power on and five
-inter device delays, keyed per device, which the configuration copies over its own at start, read in the
+were found**: two tables of six slots on its 0.2 build, settings `0x00` to `0x17` for power on delays and
+`0x18` to `0x2F` for inter device delays, keyed per device,
+[the architecture's memory page](../../architectures/harmony-600-650-700/memory.md#the-settings-store), which the configuration copies over its own at start, read in the
 600's 0.2 image and measured, section 303. One was cleared over USB, section 305. The 650's and 700's
 stores held only setting `0x80`. A saved inter device delay was still in the store after this project's
 configuration writes, and a configuration that does not restore it runs its own value, measured, sections

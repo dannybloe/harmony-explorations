@@ -3,9 +3,11 @@
  * be compared with what the lab already holds. Sections 282 and 303.
  *
  * Two 1 KiB blocks from `0x01EC00`, used one at a time, each a four byte header and then two byte
- * records, setting then value, appended; the latest record for a setting wins. Settings `0x00` to
- * `0x13` are five power on delay slots and `0x18` to `0x2B` five inter device ones, each slot four
- * settings: a big endian key, then a big endian value. A slot is empty when its key's high byte is `0xFF`,
+ * records, setting then value, appended; the latest record for a setting wins. The saved delays are two
+ * tables of four byte slots, each a big endian key and then a big endian value: on the 0.2 builds six a
+ * table, from `0x00` and `0x18`, and on 0.4, 0.5 and 2.8 eight, from `0x00` and `0x20`,
+ * `reference/architectures/harmony-600-650-700/memory.md`. What this reads is the first five slots of a
+ * 0.2 build's, which is the range the settings write rail permits. A slot is empty when its key's high byte is `0xFF`,
  * which is the test the firmware's save makes, `0xE0D0`, section 305; an empty slot normally reads
  * `0xFFFF`, and a clear interrupted after its first write leaves `0xFFxx`, which is empty all the same.
  *

@@ -12,6 +12,8 @@ covered here yet.
   - [x] 1.1 Read on 78 activities of 22 compiles and built from a document on the 600, 650, 665 and 700, one question per input in the document's words, read back by the same reader (`compiler.md`, "An activity's Help")
   - [x] 1.2 Run `650-activity-help.json` on the bench 650 with the test setup built with the help: in TV kijken the attempt, three questions and each answer's codes as the build states them, in Muziek no attempt and nothing sent (`docs/test-notes/harmony-650.md`)
 - [ ] 2 Help held five seconds: the delay fixing menu, with a picker row and five delay screens per device
+  - [x] 2.1 Read: Help's repeat opens it, five screens a device, Done and "Set to default" save through `0x6C`, bounded on the 0.2, 0.4, 0.5 and 2.8 builds, six or eight slots a table (`compiler.md`, "Help held: the delay fixing menu")
+  - [ ] 2.2 Build it from a document with the save records, the restore in `start.reset` and a key per device that survives a device being removed (item 5.1), and the counters and the offer of 3.3 with it
 - [ ] 3 Help's per device parts: the "Is the X off?" question for Off, the four counters the answers bump, and the "Fix it now" wizards All Off offers once a counter is high enough; Off's Help is reached through the leftover entry's map on the activity counter, the wiring's `help`, and the counters are two variables a device read only by the advanced help and the wizards
   - [x] 3.1 Off's Help read on 22 compiles, 131 questions, and built from a document on the 600, 650, 665 and 700 after every activity's help, the questions in the document's words, read back by the same reader (`compiler.md`, "Off's Help")
   - [ ] 3.2 Run `650-off-help.json` on the bench 650 with the test setup built with Off's Help

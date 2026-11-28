@@ -1287,8 +1287,9 @@ class TheHarmony600sDelayWriteWasOverriddenByItsSettingsStore(unittest.TestCase)
     def test_the_store_held_those_two_values_before_any_write_and_the_other_two_units_hold_none(self):
         lab.require('h600_internal_ff_region', 'h650_page_ff', 'h700_28_internal_ff')
         latest = _store_slots(lab.load('h600_internal_ff_region'))
-        # Two tables of five four byte slots, settings 0x00 to 0x13 for power on delays and 0x18 to
-        # 0x2B for inter device delays, each a big endian key and a big endian value.
+        # The first five four byte slots of each of the 0.2 build's two tables of six, settings 0x00 for
+        # power on delays and 0x18 for inter device delays, each a big endian key and a big endian value;
+        # the sixth slot of each is not looked at here.
         slots = {}
         for table, base in (('power on', 0x00), ('inter device', 0x18)):
             for slot in range(5):
