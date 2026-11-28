@@ -650,8 +650,8 @@ test('a device\'s own screen is read by the Touch\'s build and by the build of a
 });
 
 test('a subscreen and the entry opening it are read by the build of a model whose family builds one, and stop every other build, its check listing them', () => {
-  // Who builds a subscreen, per model: the Harmony 650's family alone among these.
-  const readers: readonly (readonly [Json, readonly string[]])[] = [[ONE, []], [H650, ['compiled']], [H350, []], [TOUCH, []]];
+  // Who builds a subscreen, per model: the Harmony One's and the Harmony 650's families among these.
+  const readers: readonly (readonly [Json, readonly string[]])[] = [[ONE, ['compiled']], [H650, ['compiled']], [H350, []], [TOUCH, []]];
   for (const [model, readBy] of readers) {
     const read = readRecipe(document(model, SUBSCREENS));
     const parts = versionTwoFields(read).filter((one) => one.requirement === 36);

@@ -238,7 +238,8 @@ export interface ComposedScreen {
   /** Harmony 600, 650 and 700 only: how many pages the new device mode has. */
   pages?: number;
   /**
-   * Harmony 600, 650 and 700 only, where a row opens a subscreen: each subscreen's mode, in the order of `screensOfRows`.
+   * Harmony One, 600, 650, 665 and 700, where a row opens a subscreen: each subscreen's mode, in the order of
+   * `screensOfRows`.
    *
    * @privateRemarks
    * R36.
@@ -735,7 +736,8 @@ export interface ComposedActivityScreen {
   /** Harmony 600, 650 and 700 only: how many pages the working screen has. */
   pages?: number;
   /**
-   * Harmony 600, 650 and 700 only, where a row opens a subscreen: each subscreen's mode, in the order of `screensOfRows`.
+   * Harmony One, 600, 650, 665 and 700, where a row opens a subscreen: each subscreen's mode, in the order of
+   * `screensOfRows`.
    *
    * @privateRemarks
    * R36.

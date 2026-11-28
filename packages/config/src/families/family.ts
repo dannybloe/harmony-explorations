@@ -457,14 +457,18 @@ export type WithChoices<Options, Choices> = Options & { readonly choices?: Choic
  * **The screen entries a setup states, for a family's look to draw**: what each entry shows and what stands behind
  * it, which the composers do not carry since they lay out a text. Per device by its name, its own screen as stated, in
  * order, absent where the setup states none; per activity by its name, each entry of its working screen in order, a
- * command entry or undefined for a sequence. `composeSetup` gathers it, `screenEntriesOf`.
+ * command entry or undefined for a sequence. An entry opening a subscreen is undefined on either. Per owner by its
+ * name too, its subscreens' entries, each subscreen's list in the order `screensOfRows` lays the subscreens out.
+ * `composeSetup` gathers it, `screenEntriesOf`.
  *
  * @privateRemarks
- * decision 53.
+ * decision 53; R36.
  */
 export interface ScreenEntriesStated {
-  readonly devices: ReadonlyMap<string, readonly RecipeScreenCommand[]>;
+  readonly devices: ReadonlyMap<string, readonly (RecipeScreenCommand | undefined)[]>;
   readonly activities: ReadonlyMap<string, readonly (RecipeScreenCommand | undefined)[]>;
+  readonly deviceSubscreens?: ReadonlyMap<string, readonly (readonly (RecipeScreenCommand | undefined)[])[]>;
+  readonly activitySubscreens?: ReadonlyMap<string, readonly (readonly (RecipeScreenCommand | undefined)[])[]>;
 }
 
 export interface Family<Choices extends CommonChoices = CommonChoices> {
@@ -569,8 +573,9 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
   /**
    * **Whether the family's build from a recipe builds a subscreen**, version 2's `RecipeDevice.subscreens` and
    * `RecipeActivity.subscreens`: an entry of a device's or an activity's screen opening a subscreen of entries, with
-   * an entry on that subscreen going back, as Logitech's favourites page is compiled. True on the Harmony 600, 650, 665 and 700's,
-   * whose screens are entered plainly both ways, `reference/config-format/modes-and-keys.md`, "Entering a mode". Absent
+   * an entry on that subscreen going back, as Logitech's favourites page is compiled. True on the Harmony One's and the
+   * Harmony 600, 650, 665 and 700's, whose screens are entered plainly both ways, `reference/config-format/modes-and-keys.md`,
+   * "Entering a mode". Absent
    * where the build does not, and then every route refuses a document stating a subscreen as not built, `VERSION_TWO`. The
    * question is the registry's, `buildsSubscreens`.
    *

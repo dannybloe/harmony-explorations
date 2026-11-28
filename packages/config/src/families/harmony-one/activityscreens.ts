@@ -63,6 +63,13 @@
  * activity's help screen and its own device list, the other two modes an activity enters, are not built here; the
  * device list is `devicelists.ts`', section 424. Read
  * only towards hardware: the result is pieces.
+ *
+ * **A subscreen of a working screen is a working screen's shape**, R36: a mode of its own, titled with its own name,
+ * with no start up screen, its left key below the screen drawn with the name of the screen above and clicking and
+ * entering it where an activity with favourites draws "Favorites" and enters the favourites page, lighting that key's
+ * light as such an activity does, and its pads, a pad opening a further subscreen clicking and entering its mode. Its
+ * own key map is the working screen's, so every hard key falls through to the activity's map. Found by
+ * `oneActivityScreenModes` through the pads that open them; Logitech's compiles hold none.
  */
 import { u24 } from '../../support/bytes.ts';
 import { type Container, parse } from '../../container/gspm.ts';
@@ -83,9 +90,10 @@ import { ONE_PAD_HEIGHT, ONE_PAD_WIDTH, padLineY } from './labels.ts';
 import { TITLE_JOINER, oneCharacterMap } from './screentexts.ts';
 import { oneValueMapRoles } from './caseprograms.ts';
 import { DEVICE_PAGE_SLOTS } from './menus.ts';
+import { touchOwner, touchPageOf } from '../../inventory/touch.ts';
 import {
   ARROWS, type BuiltTemplateScreens, CALL, CLICK, ENTER, type Entry, HEADER, LIGHT_5_OFF, LIGHT_7_OFF, LIST, PAGE_KEYS_OFF,
-  type Part, SCREEN_WIDTH, SWALLOW, TAG_ENTER, TAG_HEADER, TAG_LEAVE, TIMER_CANCEL, TIMER_START, type TemplateScreen,
+  type Part, SCREEN_WIDTH, type Step, SWALLOW, TAG_ENTER, TAG_HEADER, TAG_LEAVE, TIMER_CANCEL, TIMER_START, type TemplateScreen,
   type TemplateScreensDescribed, type TemplateScreensSpec, buildTemplateScreens, centred, chrome, describeTemplateScreens,
   font, leftHalf, n, named, owns, picture, press, rightHalf, RUN, text,
 } from './screentemplate.ts';
@@ -184,8 +192,11 @@ export interface ActivityPad {
   lines: string[];
   /** A second picture over the pad's own, where the pad shows a picture rather than words. */
   icon: boolean;
-  /** What the pad's list runs after the click, in order: a call of a list, or a `0x7C` pause. */
-  runs: ('call' | 'pause')[];
+  /**
+   * What the pad's list runs after the click, in order: a call of a list, or a `0x7C` pause; or, for a pad opening a
+   * subscreen, the one `0x7E` entering its mode, R36.
+   */
+  runs: ('call' | 'pause' | 'enter')[];
 }
 
 /** A sequence's pause in a pad's list, `0x7C` with the device and the wait as its operand, section 327. */
@@ -211,15 +222,28 @@ export interface ActivityWorking {
   wholeScreen: boolean;
   /** Whether every pad drawing a label selects the pad font, our look, or the first alone, Logitech's. */
   selectEach: boolean;
+  /**
+   * Where the screen is a subscreen of the working screen, the word its left key below the screen draws: the name of the
+   * screen it goes back to, which the key clicks and enters, where an activity with favourites draws "Favorites" and
+   * enters the favourites page, as Logitech's favourites page on the One goes back from that key. A subscreen has no
+   * favourites and no start up screen.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  back?: string;
 }
 
 export type ActivityScreen = ActivityStartup | ActivityWorking;
+
+/** Whether a working screen's left key below the screen is live: the Favorites key, or a subscreen's way back. */
+const hasLeftKey = (screen: ActivityWorking): boolean => screen.favourites || screen.back !== undefined;
 
 /** The font roles a screen selects. */
 function fontRoles(screen: ActivityScreen, at: number): ActivityScreenFont[] {
   const parts: FontPart[] = screen.kind === 'start up' ? ['start title', 'start lines'] : [
     'title', 'devices', ...(screen.pages.length > 1 ? ['total' as const, 'count' as const] : []),
-    ...(screen.favourites ? ['favourites' as const] : []),
+    ...(hasLeftKey(screen) ? ['favourites' as const] : []),
     ...(screen.pages.some((page) => page.some((pad) => pad.lines.length > 0)) ? ['row' as const] : []),
   ];
   return parts.map((part) => role(part, at));
@@ -259,25 +283,26 @@ function workingScreen(screen: ActivityWorking, at: number): TemplateScreen<Acti
   const own: Entry[] = [
     // A screen of one page swallows the page arrows, section 275's rail; one of several leaves them to the firmware.
     ...(pages === 1 ? ARROWS : []),
-    [TAG_ENTER, owns(TIMER_START, ...(screen.favourites ? [LIST] : []), LIST, ...(pages > 1 ? [LIST] : []))],
-    [TAG_LEAVE, owns(TIMER_CANCEL, ...(screen.favourites ? [LIGHT_5_OFF] : []), LIGHT_7_OFF, PAGE_KEYS_OFF)],
+    [TAG_ENTER, owns(TIMER_START, ...(hasLeftKey(screen) ? [LIST] : []), LIST, ...(pages > 1 ? [LIST] : []))],
+    [TAG_LEAVE, owns(TIMER_CANCEL, ...(hasLeftKey(screen) ? [LIGHT_5_OFF] : []), LIGHT_7_OFF, PAGE_KEYS_OFF)],
     [TAG_HEADER, HEADER],
   ];
   // `chrome` with screen instruction 1 before the full screen picture, where the activity carries it.
   const head = chrome<ActivityScreenFont>(screen.name, pages, { title: role('title', at), count: role('total', at) });
   const backdrop = head.findIndex((part) => part.op === 'picture');
   if (screen.wholeScreen) head.splice(backdrop, 0, WHOLE_SCREEN);
-  const keys = screen.favourites ? 2 : 1;
+  const keys = hasLeftKey(screen) ? 2 : 1;
+  const runStep = (one: ActivityPad['runs'][number]): Step => (one === 'call' ? LIST : one === 'pause' ? PAUSE : ENTER);
   return {
-    name: `Working ${screen.name}`,
+    name: `${screen.back === undefined ? 'Working' : 'Subscreen'} ${screen.name}`,
     own,
     chrome: head,
     pages: screen.pages.map((pads, p) => {
       if (keys + pads.length > CODES.length) throw new ScreenRecordError(`${screen.name}'s page ${p + 1} holds more pads than a page has codes`);
       const list: Entry[] = [
-        ...(screen.favourites ? [[press(CODES[0] as number), owns(CLICK, ENTER)] as Entry] : []),
+        ...(hasLeftKey(screen) ? [[press(CODES[0] as number), owns(CLICK, ENTER)] as Entry] : []),
         [press(CODES[keys - 1] as number), owns(CLICK, ENTER)],
-        ...pads.map((pad, k): Entry => [press(CODES[keys + k] as number), owns(CLICK, ...pad.runs.map((one) => (one === 'call' ? LIST : PAUSE)))]),
+        ...pads.map((pad, k): Entry => [press(CODES[keys + k] as number), owns(CLICK, ...pad.runs.map(runStep))]),
       ];
       let selected = false;
       const padParts: Part<ActivityScreenFont>[] = pads.flatMap((pad, k) => {
@@ -295,7 +320,7 @@ function workingScreen(screen: ActivityWorking, at: number): TemplateScreen<Acti
         list,
         parts: [
           { op: 'chrome' },
-          ...(screen.favourites ? [font(role('favourites', at)), leftHalf(FAVOURITES_WORD, KEY_WORD_Y)] : []),
+          ...(hasLeftKey(screen) ? [font(role('favourites', at)), leftHalf(screen.back ?? FAVOURITES_WORD, KEY_WORD_Y)] : []),
           font(role('devices', at)), rightHalf(DEVICES_WORD, KEY_WORD_Y), ...padParts, ...counter,
         ],
       };
@@ -313,7 +338,7 @@ function pageHitParts(screen: ActivityScreen, page: number): HitPart[] {
   if (screen.kind === 'start up') return [{ stated: [1257, 2791, 885, 2470] }];
   const pads = screen.pages[page] ?? [];
   return [
-    ...(screen.favourites ? ['left' as const] : []), 'right',
+    ...(hasLeftKey(screen) ? ['left' as const] : []), 'right',
     ...pads.map((_, k): HitPart => {
       const [x, y] = DEVICE_PAGE_SLOTS[k] as readonly [number, number];
       return { button: [x, y, ONE_PAD_WIDTH] };
@@ -332,7 +357,7 @@ function pageHitParts(screen: ActivityScreen, page: number): HitPart[] {
  * composer lays an activity's screens out before its row is on the menu; the two agree on every compile with an
  * activity. Refuses a configuration holding other than one start up screen per working screen.
  */
-export function oneActivityScreenModes(c: Container): { startups: number[]; workings: number[] } {
+export function oneActivityScreenModes(c: Container): { startups: number[]; workings: number[]; subscreens: number[] } {
   const roles = oneValueMapRoles(c);
   const working = roles.records.get('working');
   const cases = working === undefined ? undefined : valueMaps(c)?.[working];
@@ -348,8 +373,49 @@ export function oneActivityScreenModes(c: Container): { startups: number[]; work
   if (startups.length !== workings.length) {
     throw new ScreenRecordError(`the configuration holds ${startups.length} start up screens and ${workings.length} working screens`);
   }
-  return { startups, workings };
+  return { startups, workings, subscreens: activitySubscreens(c, workings) };
 }
+
+/**
+ * **The subscreens the working screens open**, R36: each a mode a pad of a working screen or of another subscreen clicks
+ * and enters, found depth first in the order the pads stand, which is the order a composer adds them. A pad is found by
+ * where it is touched on its page's hit page, `PAD_HITS`' places, so the codes moving one along on a screen with a left
+ * key do not matter. No pad of Logitech's working screens enters a mode, a pad clicking and calling its command or a
+ * sequence's, section 423, so on their compiles there are none; their Favorites key below the screen enters the
+ * favourites page and is no pad.
+ */
+function activitySubscreens(c: Container, workings: readonly number[]): number[] {
+
+  const records = modeRecords(c) ?? [];
+  const lists = c.actionLists() ?? [];
+  const found: number[] = [];
+  const seen = new Set(workings);
+
+  const visit = (mode: number): void => {
+    for (const page of records[mode]?.pages ?? []) {
+      const areas = touchPageOf(c, page)?.areas ?? [];
+      const bound = taggedList(c, page.list)?.entries ?? [];
+      for (const [x, y] of DEVICE_PAGE_SLOTS) {
+        const area = touchOwner(areas, x + ONE_PAD_WIDTH / 2, y + ONE_PAD_HEIGHT / 2);
+        const entry = area === undefined ? undefined : bound.find((one) => one.tag === press(area.code) && one.opcode === CALL);
+        const body = entry === undefined ? undefined : lists[entry.operand];
+        const to = body?.length === 2 && body[0]?.opcode === CLICK_OPCODE && body[1]?.opcode === ENTER_MODE ? body[1].operand : undefined;
+        if (to === undefined || to >= records.length || seen.has(to)) continue;
+        seen.add(to);
+        found.push(to);
+        visit(to);
+      }
+    }
+  };
+
+  for (const mode of workings) visit(mode);
+
+  return found;
+
+}
+
+/** The click every touch button's list opens with, `CLICK`'s opcode. */
+const CLICK_OPCODE = 0x75;
 
 /** A text's words, its glyph codes read through `read` and each offset added to `at`. */
 function spelledBy(c: Container, read: ValueReader, at: Set<number>, what: string) {
@@ -398,14 +464,15 @@ function readStartup(c: Container, mode: number, read: ValueReader, at: Set<numb
  * glyph codes read are the description's, `at` collecting every offset; the template then holds the rest of the
  * screen to section 423's shape.
  */
-function readWorking(c: Container, mode: number, read: ValueReader, at: Set<number>): ActivityWorking {
-  const what = `the working screen, mode ${mode},`;
+function readWorking(c: Container, mode: number, read: ValueReader, at: Set<number>, subscreen = false): ActivityWorking {
+  const what = `${subscreen ? 'the subscreen' : 'the working screen'}, mode ${mode},`;
   const record = modeRecords(c)?.[mode];
   if (record === undefined || record.pages.length === 0) throw new ScreenRecordError(`${what} does not read`);
   const spelled = spelledBy(c, read, at, what);
   let name: string | undefined;
   let wholeScreen = false;
   let favourites: boolean | undefined;
+  let back: string | undefined;
   let selects = 0;
   let labelled = 0;
   const pages = record.pages.map((page, p) => {
@@ -418,19 +485,27 @@ function readWorking(c: Container, mode: number, read: ValueReader, at: Set<numb
     const first = program.findIndex((one) => one.opcode === SCREEN_DRAW_IMAGE);
     const words = program.slice(0, first < 0 ? program.length : first).filter(isText).length;
     if (words !== 1 && words !== 2) throw new ScreenRecordError(`${what} page ${p + 1} draws ${words} words over its keys`);
-    if (favourites !== undefined && favourites !== (words === 2)) throw new ScreenRecordError(`${what} has favourites on some pages only`);
-    favourites = words === 2;
+    if (favourites !== undefined && favourites !== (words === 2) && !subscreen) throw new ScreenRecordError(`${what} has favourites on some pages only`);
+    // On a subscreen the first word is its way back's, the name of the screen above, and it is the description's.
+    if (subscreen) {
+      if (words !== 2) throw new ScreenRecordError(`${what} page ${p + 1} draws no way back`);
+      const word = spelled(program.slice(0, first).filter(isText)[0] as ScreenInstruction);
+      if (back !== undefined && back !== word) throw new ScreenRecordError(`${what} draws two ways back`);
+      back = word;
+    }
+    favourites = words === 2 && !subscreen;
     // What each pad's list runs after the click, read off the page list by the pad's code: the structure, opcodes
     // only, the values being the template engine's to read.
-    const keys = favourites ? 2 : 1;
+    const keys = words;
     const bound = new Map((taggedList(c, page.list)?.entries ?? []).map((one) => [one.tag, one]));
     const lists = c.actionLists() ?? [];
-    const runsOf = (k: number): ('call' | 'pause')[] => {
+    const runsOf = (k: number): ActivityPad['runs'] => {
       const binding = bound.get(press(CODES[keys + k] as number));
       const body = binding?.opcode === CALL ? lists[binding.operand] ?? [] : [];
       return body.slice(1).map((one) => {
         if (one.opcode === CALL) return 'call';
         if (one.opcode === PAUSE_OPCODE) return 'pause';
+        if (one.opcode === ENTER_MODE && body.length === 2) return 'enter';
         throw new ScreenRecordError(`${what} page ${p + 1}'s pad ${k + 1} runs opcode ${one.opcode.toString(16)}`);
       });
     };
@@ -463,7 +538,15 @@ function readWorking(c: Container, mode: number, read: ValueReader, at: Set<numb
   if (name === undefined || favourites === undefined) throw new ScreenRecordError(`${what} draws no title`);
   // A screen whose labelled pads each select the font is our look; one whose first alone does is Logitech's, and a
   // screen of one labelled pad says nothing about it and is read as Logitech's, which builds the same bytes.
-  return { kind: 'working', name, pages, favourites, wholeScreen, selectEach: labelled > 1 && selects === labelled };
+  return {
+    kind: 'working',
+    name,
+    pages,
+    favourites,
+    wholeScreen,
+    selectEach: labelled > 1 && selects === labelled,
+    ...(back === undefined ? {} : { back }),
+  };
 }
 
 export interface OneActivityScreensSpec {
@@ -496,10 +579,12 @@ export interface OneActivityScreensDescribed {
 export function describeOneActivityScreens(
   c: Container, layout: ContainerLayout, read: ValueReader = blobReader(c),
 ): OneActivityScreensDescribed {
-  const { startups, workings } = oneActivityScreenModes(c);
+  const { startups, workings, subscreens } = oneActivityScreenModes(c);
   const names = new Set<number>();
-  const modes = [...startups, ...workings].sort((a, b) => a - b);
-  const found = modes.map((mode) => (startups.includes(mode) ? readStartup(c, mode, read, names) : readWorking(c, mode, read, names)));
+  const modes = [...startups, ...workings, ...subscreens].sort((a, b) => a - b);
+  const found = modes.map((mode) => (startups.includes(mode)
+    ? readStartup(c, mode, read, names)
+    : readWorking(c, mode, read, names, subscreens.includes(mode))));
   const roles = [...new Set(found.flatMap((one, k) => fontRoles(one, k)))];
   const d: TemplateScreensDescribed<ActivityScreenFont> = describeTemplateScreens(c, layout, found.map((one, k) => activityTemplateScreen(one, k)), modes, roles, read);
   for (const at of names) d.described.add(at);
@@ -569,9 +654,11 @@ export function checkOneActivityScreens(c: Container, read?: ValueReader): {
   const d = describeOneActivityScreens(c, layout, read);
   const built = buildOneActivityScreenSet(c, d.spec);
   assertRebuilt(layOutContainer(withOneActivityScreenSet(layout, built, d.place)).bytes, c, d.regions);
+  // A subscreen is laid out as a working screen with a way back, so it is counted with the pages and not as an activity.
   const workings = d.spec.screens.filter((one): one is ActivityWorking => one.kind === 'working');
+  const activities = workings.filter((one) => one.back === undefined);
   return {
-    activities: workings.length,
+    activities: activities.length,
     pages: workings.reduce((sum, one) => sum + one.pages.length, 0),
     pads: workings.reduce((sum, one) => sum + one.pages.reduce((n, page) => n + page.length, 0), 0),
     lists: built.screens.lists.size, hitPages: built.hits.size, described: d.described.size, structure: d.structure.size,

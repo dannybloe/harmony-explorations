@@ -58,6 +58,14 @@
  * from the configuration's own device modes by role, so nothing of the frame is copied off the donor's page, and
  * the builder on the path, `builders.ts`, rebuilds every device mode the configuration holds, the donor's too.
  *
+ * **A subscreen of a device's page is the same template**, R36: a mode of its own with the device's own key map,
+ * titled with the subscreen's name, a pad opening it clicking and entering its mode, and its left key below the
+ * screen clicking and entering the screen above and drawn with that screen's name where a device's own page draws
+ * "Activities" or "Current Activity", as Logitech's favourites page on the One goes back from that key,
+ * `reference/architectures/harmony-one/compiler.md`, "A touch button that opens another screen". No device page of
+ * Logitech's has either, so their compiles read and build as before; `oneDeviceModes` reaches a subscreen through
+ * the pad that opens it, so the builder on the path rebuilds it with the device pages.
+ *
  * English only, skin 54 and the European skin 59; the Dutch compile is refused by its words. The Harmony One
  * alone, the One family's; the Harmony 600, 650 and 700 draw their device pages with `screenrecords.ts`.
  * Read only towards hardware: the result is pieces.
@@ -74,7 +82,8 @@ import {
 import {
   type BuiltScreen, type ModeRecordsPlace, ScreenRecordError, assertRebuilt, recordReading, withModeRecords,
 } from '../../compose/screenrecords.ts';
-import { modeRecords } from '../../container/sections.ts';
+import { ACTION_LIST_INDEX_OPCODE as CALL_OPCODE, modeRecords, taggedList } from '../../container/sections.ts';
+import { ENTER_MODE } from '../../inventory/inventory.ts';
 import { appendActionLists, ComposeError } from '../../shared/core.ts';
 import { appendMode } from '../../shared/modes.ts';
 import { type ValueReader, blobReader, codesFor, fontThatSpells, textGlyphs, textWidth } from '../../shared/spelling.ts';
@@ -82,7 +91,7 @@ import { CUT_MARK, longestCut, noteCutName } from '../../shared/cutnames.ts';
 import { TOUCH_AREA_LENGTH, touchPages } from '../../container/tables.ts';
 import { characterMap, decode } from '../../screens/text.ts';
 import { type HitPart, hitPageAreasOf, hitPageRunOf, oneHitPagesPlace, withOneHitPages } from './hitpages.ts';
-import { ONE_PAD_HEIGHT, ONE_PAD_WIDTH, padLineY } from './labels.ts';
+import { BACK_WORD_WIDTH, ONE_PAD_HEIGHT, ONE_PAD_WIDTH, padLineY } from './labels.ts';
 import { DEVICE_PAGE_SLOTS, MODE_TITLE_WIDTH, pagingStyle, withHitPage } from './menus.ts';
 import { describeOneActivityMenu, pageKeysOn } from './activitymenu.ts';
 import { STATE_WRITE_BASE } from '../../container/actions.ts';
@@ -101,7 +110,7 @@ import { appendOneRedrawTimer } from './emptywiring.ts';
 import { describeOneFixedScreens } from './fixedscreens.ts';
 import { describeOneWiring } from './wiring.ts';
 import {
-  ARROWS, type BuiltTemplateScreens, CLICK, type Entry, HEADER, LIST, MAP, lightOff,
+  ARROWS, type BuiltTemplateScreens, CLICK, ENTER, type Entry, HEADER, LIST, MAP, lightOff,
   type Part, type Step, SWALLOW, TAG_ENTER, TAG_HEADER, TAG_LEAVE, TIMER_CANCEL, TIMER_START, type TemplateScreen,
   type TemplateScreensDescribed, type TemplateScreensSpec, buildTemplateScreens, chrome, describeTemplateScreens,
   font, leftHalf, named, owns, picture, press, rightHalf, templateNumberSlots, text,
@@ -128,6 +137,8 @@ export const DEVICE_MODE_SCANS: readonly number[] = [
 
 /** The words of the keys below the screen, in the language's words: Logitech's English on every English compile. */
 const IDLE_WORD = ONE_WORDS.activitiesKey;
+/** The click every touch button's list opens with, `0x75` with `0x0FCA`, `CLICK`'s opcode. */
+const CLICK_OPCODE = 0x75;
 const RUNNING_WORDS = ONE_WORDS.currentActivityKey;
 const RIGHT_WORD = ONE_WORDS.devicesKey;
 /** The rows the key words sit on: one line at 202, two lines at 196 and 207. */
@@ -159,6 +170,23 @@ export interface DevicePageDevice {
   keys: number[];
   /** Whether every pad selects the pad font, our look, or the first pad alone, Logitech's. */
   selectEach: boolean;
+  /**
+   * Per page, per pad, whether the pad opens a subscreen, clicking and entering its mode, rather than clicking and
+   * calling a command's list; absent where no pad does, which is every device page of Logitech's.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  opens?: boolean[][];
+  /**
+   * Where the mode is a subscreen, the word its left key below the screen draws: the name of the screen it goes back
+   * to, which the key clicks and enters, as Logitech's favourites page on the One goes back from that key. Absent on a
+   * device's own pages, whose left key goes back to the activities.
+   *
+   * @privateRemarks
+   * R36.
+   */
+  back?: string;
 }
 
 /** The font roles a device of `pages` pages selects: the counter's only on a mode of several. */
@@ -251,17 +279,25 @@ export function devicePageScreen(device: DevicePageDevice): TemplateScreen<Devic
   for (const part of head) if (part.op === 'queue' && part.step.kind === 'owns') roled(part.step, 'chrome list');
   const padsOf = (p: number): string[][] => device.pages[p] ?? [];
   return {
-    name: `Device ${device.name}`,
+    name: `${device.back === undefined ? 'Device' : 'Subscreen'} ${device.name}`,
     own,
     ownInserted: true,
     chrome: head,
     pages: Array.from({ length: pages }, (_, p) => {
       const pads = padsOf(p);
       const codes = [48, 49, 50, 51, 52, 53, 43, 44];
+      // A pad clicks and calls its command, or, opening a subscreen, clicks and enters the subscreen's mode, as a
+      // touch button of Logitech's opens a screen, with nothing in between.
+      const padStep = (k: number): Step => (device.opens?.[p]?.[k] === true
+        ? owns(CLICK, named(ENTER, `opens ${p} ${k}`))
+        : owns(CLICK, named(LIST, `command ${p} ${k}`)));
       const list: Entry[] = [
-        ...pads.map((_, k): Entry => [press(codes[k] as number), roled(owns(CLICK, named(LIST, `command ${p} ${k}`)), `pad ${p} ${k}`)]),
-        // The left key bound straight to the value map that says which screen it goes back to, section 401.
-        [press(codes[pads.length] as number), named(MAP, 'activities')],
+        ...pads.map((_, k): Entry => [press(codes[k] as number), roled(padStep(k), `pad ${p} ${k}`)]),
+        // The left key bound straight to the value map that says which screen it goes back to, section 401; on a
+        // subscreen it clicks and enters the screen it goes back to, as the favourites page's "Commands" does.
+        device.back === undefined
+          ? [press(codes[pads.length] as number), named(MAP, 'activities')]
+          : [press(codes[pads.length] as number), roled(owns(CLICK, named(ENTER, 'back')), `back key ${p}`)],
         [press(codes[pads.length + 1] as number), roled(owns(CLICK, named(MAP, 'devices')), `devices key ${p}`)],
       ];
       const padParts: Part<DevicePageFont>[] = pads.flatMap((lines, k) => {
@@ -276,6 +312,10 @@ export function devicePageScreen(device: DevicePageDevice): TemplateScreen<Devic
         font('right'), rightHalf(RIGHT_WORD, KEY_WORD_Y),
         ...(pages > 1 ? [font<DevicePageFont>('count'), text(String(p + 1), { endAt: SLASH_X }, COUNTER_Y), text('/', SLASH_X, COUNTER_Y)] : []),
       ];
+      // A subscreen's left key draws the name of the screen it goes back to, whatever runs.
+      if (device.back !== undefined) {
+        return { list, parts: [{ op: 'chrome' }, ...padParts, font<DevicePageFont>('left'), leftHalf(device.back, KEY_WORD_Y), ...tail] };
+      }
       const below: Part<DevicePageFont> = {
         op: 'switch', role: 'running',
         arms: [
@@ -303,9 +343,59 @@ function pageHitParts(pads: number): HitPart[] {
 // ---------------------------------------------------------------------------------------------------------
 // The description.
 
-/** The device modes of a configuration, ascending, each with the device's name as the inventory has it. */
+/** A page's touch codes in the order its pads and then its two keys take them, section 417's. */
+const PAGE_CODES: readonly number[] = [48, 49, 50, 51, 52, 53, 43, 44];
+
+/** The mode a page's list enters on `code`: where the list it binds there is the click and an `0x7E`, and nothing else. */
+function enteredOn(c: Container, list: number, code: number): number | undefined {
+  const entry = (taggedList(c, list)?.entries ?? []).find((one) => one.tag === press(code) && one.opcode === CALL_OPCODE);
+  const body = entry === undefined ? undefined : (c.actionLists() ?? [])[entry.operand];
+  if (body?.length !== 2 || body[0]?.opcode !== CLICK_OPCODE || body[1]?.opcode !== ENTER_MODE) return undefined;
+  return body[1].operand;
+}
+
+/**
+ * The device modes of a configuration, ascending: the modes its device lists enter, one per device, `devices`, and the
+ * subscreens their pages open, each a mode a pad of a device page or of another subscreen clicks and enters, R36. No pad
+ * of Logitech's device pages enters a mode, every one clicking and calling its command, section 404, so on their compiles
+ * these are the device lists' modes alone. A subscreen whose mode the table does not hold yet, one a composer is about to
+ * add, is left out.
+ */
 export function oneDeviceModes(c: Container): number[] {
-  return [...new Set(devices(c).flatMap((one) => (one.mode === undefined ? [] : [one.mode])))].sort((a, b) => a - b);
+
+  const found = new Set(devices(c).flatMap((one) => (one.mode === undefined ? [] : [one.mode])));
+  const records = modeRecords(c) ?? [];
+  const walk = [...found];
+
+  while (walk.length > 0) {
+
+    const mode = walk.shift() as number;
+
+    for (const page of records[mode]?.pages ?? []) {
+      for (const code of PAGE_CODES) {
+        const entered = enteredOn(c, page.list, code);
+        if (entered === undefined || entered >= records.length || found.has(entered)) continue;
+        found.add(entered);
+        walk.push(entered);
+      }
+    }
+
+  }
+
+  return [...found].sort((a, b) => a - b);
+
+}
+
+/**
+ * **The subscreens of a configuration's device pages**, ascending: the modes `oneDeviceModes` reaches through a pad that
+ * clicks and enters a mode, beyond the device lists' own. None on Logitech's compiles.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function oneDeviceSubscreens(c: Container): number[] {
+  const listed = new Set(devices(c).flatMap((one) => (one.mode === undefined ? [] : [one.mode])));
+  return oneDeviceModes(c).filter((mode) => !listed.has(mode));
 }
 
 /**
@@ -331,6 +421,9 @@ function readDevice(c: Container, mode: number, read: ValueReader, at: Set<numbe
   let name: string | undefined;
   let selectEach = true;
   let pads = 0;
+  // A subscreen's pages draw the word of its way back where a device's own switch on the running activity: the first
+  // text below the pads, on the keys' row, R36.
+  const backs: (string | undefined)[] = [];
   const pages = record.pages.map((page) => {
     const program = screenProgram(c, page.program) ?? [];
     const call = program.find((one) => one.opcode === SCREEN_CALL);
@@ -338,10 +431,16 @@ function readDevice(c: Container, mode: number, read: ValueReader, at: Set<numbe
       const title = screenProgram(c, call.targets[0])?.find((one) => one.opcode === SCREEN_TEXT_INLINE || one.opcode === SCREEN_TEXT_AT);
       if (title !== undefined) name = spelled(title);
     }
+    const switched = program.some((one) => one.opcode === SCREEN_SWITCH_NARROW);
+    let back: string | undefined;
     // Every text inside the pad drawn last is a line of its label, up to the switch that draws the keys' words.
     const out: string[][] = [];
     for (const one of program) {
       if (one.opcode === SCREEN_SWITCH_NARROW) break;
+      if (!switched && (one.opcode === SCREEN_TEXT_INLINE || one.opcode === SCREEN_TEXT_AT) && one.operands[1] === KEY_WORD_Y) {
+        back = spelled(one);
+        break;
+      }
       if (one.opcode === SCREEN_DRAW_IMAGE) {
         const k = DEVICE_PAGE_SLOTS.findIndex(([x, y]) => one.operands[0] === x && one.operands[1] === y);
         if (k !== out.length) throw new ScreenRecordError(`device mode ${mode} draws a picture at (${one.operands[0]}, ${one.operands[1]}) where pad ${out.length + 1} goes`);
@@ -362,14 +461,27 @@ function readDevice(c: Container, mode: number, read: ValueReader, at: Set<numbe
       }
     }
     pads += out.length;
+    backs.push(back);
     return out;
   });
   if (name === undefined) throw new ScreenRecordError(`device mode ${mode} draws no title`);
+  const back = backs[0];
+  if (backs.some((one) => one !== back)) throw new ScreenRecordError(`device mode ${mode} draws a way back on some pages only`);
   const keys = record.entries.filter((one) => one.tag >= 0x80 && DEVICE_MODE_SCANS.includes(one.tag & 0x3f) && one.opcode !== 0)
     .map((one) => one.tag & 0x3f).sort((a, b) => a - b);
+  // Which pads open a subscreen, read off each page's list by the pad's code: the structure, opcodes only, the mode each
+  // enters being the template engine's to read.
+  const opens = pages.map((onPage, p) => onPage.map((_, k) => enteredOn(c, (record.pages[p] as { list: number }).list, PAGE_CODES[k] as number) !== undefined));
   // A mode whose every page holds one pad at most says nothing about the selects; it is read as Logitech's, which
   // builds the same bytes.
-  return { name, pages, keys, selectEach: selectEach && pages.some((page) => page.length > 1) };
+  return {
+    name,
+    pages,
+    keys,
+    selectEach: selectEach && pages.some((page) => page.length > 1),
+    ...(opens.some((onPage) => onPage.includes(true)) ? { opens } : {}),
+    ...(back === undefined ? {} : { back }),
+  };
 }
 
 export interface OneDevicePagesSpec {
@@ -529,8 +641,26 @@ function sharedRoles(spec: OneDevicePagesSpec): Map<string, number> {
 // ---------------------------------------------------------------------------------------------------------
 // A device's pages added on the composed path, section 420.
 
-/** A pad of a composed device: its label laid out in lines, `oneLabelLines`, and the list of the command it sends. */
-export interface ComposedPad { lines: string[]; command: number }
+/**
+ * A pad of a composed device: its label laid out in lines, `oneLabelLines`, and the list of the command it sends, or the
+ * mode of the subscreen it opens.
+ */
+export type ComposedPad =
+  | { lines: string[]; command: number }
+  | { lines: string[]; opens: number };
+
+/**
+ * Where a page `withOneDevicePage` builds is a subscreen of a device's page: the name of the device it is a subscreen
+ * of, which a cut title is reported under, and the screen its left key goes back to, by the name that key draws and by
+ * its mode.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export interface OneSubscreenPlace {
+  readonly owner: string;
+  readonly back: { readonly name: string; readonly mode: number };
+}
 
 /** A stand in page program's length: the chrome's call, a switch of two arms, its join and its two arms. */
 const STAND_IN_PAGE = 4 + 12 + 1 + 4 + 4;
@@ -561,7 +691,7 @@ const STAND_IN_PAGE = 4 + 12 + 1 + 4 + 4;
  */
 export function withOneDevicePage(
   into: Container, mode: number, label: string, pads: readonly ComposedPad[], keys: ReadonlyMap<number, number>,
-  choices: OneChoices = ONE_CHOICES,
+  choices: OneChoices = ONE_CHOICES, subscreen?: OneSubscreenPlace,
 ): Container {
   // 1. The device pages as they are; on a configuration holding none, the empty One, what the first one takes from the
   // configuration's other screens, `firstDevicePage`, section 435, with the timer and the pad
@@ -581,7 +711,9 @@ export function withOneDevicePage(
   // 2. The device.
   const pages: string[][][] = [];
   for (let first = 0; first < pads.length; first += DEVICE_PAGE_PADS) pages.push(pads.slice(first, first + DEVICE_PAGE_PADS).map((pad) => [...pad.lines]));
-  if (pages.length === 0) throw new ComposeError('a device page has at least one pad');
+  // A subscreen of no entry is a page of its two keys alone, as a device page of no pad is; a device's own has one.
+  if (pages.length === 0 && subscreen === undefined) throw new ComposeError('a device page has at least one pad');
+  if (pages.length === 0) pages.push([]);
   const unknown = [...keys.keys()].filter((scan) => !DEVICE_MODE_SCANS.includes(scan));
   if (unknown.length > 0) throw new ComposeError(`a device mode binds no key of scan ${unknown.join(', ')}`);
   // The title in the device pages' title font where it spells the name, and otherwise in another of its height
@@ -594,11 +726,16 @@ export function withOneDevicePage(
   if (map === undefined || heldTitle === undefined) throw new ComposeError('no device page shows which font a title is drawn in');
   const title = devicePageTitle(start, map, label, fonts[titleRole(label)] ?? fontThatSpells(start, map, label, heldTitle), heldTitle);
   fonts[titleRole(title.text)] ??= title.font;
+  // A subscreen's way back draws the name of the screen above on the left key, cut short where wider than the key holds.
+  const back = subscreen === undefined ? undefined : backWord(start, map, subscreen.back.name, fonts.left);
+  const opens = pages.map((page, p) => page.map((_, k) => 'opens' in (pads[DEVICE_PAGE_PADS * p + k] as ComposedPad)));
   const device: DevicePageDevice = {
     name: title.text,
     pages,
     keys: [...keys.keys()].sort((a, b) => a - b),
     selectEach: true,
+    ...(opens.some((page) => page.includes(true)) ? { opens } : {}),
+    ...(back === undefined ? {} : { back }),
   };
   if (pages.length > 1 && !roles.has('page keys on')) {
     const variable = roles.get('page keys variable');
@@ -621,8 +758,12 @@ export function withOneDevicePage(
     if (shared !== undefined) return shared;
     const key = /^key (\d+)$/.exec(role);
     if (key !== null) return keys.get(Number(key[1])) as number;
-    const command = /^command (\d+) (\d+)$/.exec(role);
-    if (command !== null) return (pads[DEVICE_PAGE_PADS * Number(command[1]) + Number(command[2])] as ComposedPad).command;
+    const command = /^(command|opens) (\d+) (\d+)$/.exec(role);
+    if (command !== null) {
+      const pad = pads[DEVICE_PAGE_PADS * Number(command[2]) + Number(command[3])] as ComposedPad;
+      return 'opens' in pad ? pad.opens : pad.command;
+    }
+    if (role === 'back' && subscreen !== undefined) return subscreen.back.mode;
     const made = given.get(role);
     if (made !== undefined) return made;
     // A shared role is the configuration's, except an off list the first device finds nowhere else, which it numbers
@@ -672,12 +813,16 @@ export function withOneDevicePage(
     opcode: ownBytes[4 + 4 * k] as number,
   }));
   const running = roles.get('running');
-  if (running === undefined) throw new ComposeError('no device page says which variable tells an activity is running');
+  if (running === undefined && back === undefined) throw new ComposeError('no device page says which variable tells an activity is running');
   c = appendMode(c, mode, entries, made.lists.map((one) => one.bytes), (_, headAt) => ({
     // The stand in chrome returns at once; each page calls it, then switches on the running variable, whose two
-    // arms jump to the join, which ends: the built page's pieces one for one, so `withModeRecords` replaces them.
+    // arms jump to the join, which ends: the built page's pieces one for one, so `withModeRecords` replaces them. A
+    // subscreen's page draws no switch, so its stand in calls the chrome and ends.
     head: { length: 1, build: () => Uint8Array.of(SCREEN_RETURN) },
-    pages: pages.map((_, p) => {
+    pages: back !== undefined ? pages.map(() => ({
+      length: 5,
+      build: () => Uint8Array.from([SCREEN_CALL, headAt & 0xff, (headAt >> 8) & 0xff, headAt >> 16, SCREEN_END]),
+    })) : pages.map((_, p) => {
       const at = headAt + 1 + p * (STAND_IN_PAGE + 7);
       const join = at + 16;
       const u = (address: number): number[] => [address & 0xff, (address >> 8) & 0xff, address >> 16];
@@ -685,7 +830,7 @@ export function withOneDevicePage(
         length: STAND_IN_PAGE,
         build: () => Uint8Array.from([
           SCREEN_CALL, ...u(headAt),
-          SCREEN_SWITCH_NARROW, running, 2, 0, ...u(join + 1), 1, ...u(join + 5), 0,
+          SCREEN_SWITCH_NARROW, running as number, 2, 0, ...u(join + 1), 1, ...u(join + 5), 0,
           SCREEN_END,
           SCREEN_JUMP, ...u(join), SCREEN_JUMP, ...u(join),
         ]),
@@ -701,7 +846,7 @@ export function withOneDevicePage(
   const again = describeOneDevicePages(c, layout, blobReader(c), heldModes);
   const reading = recordReading(c, layout, blobReader(c));
   const f = reading.frame(screen.name, mode);
-  const extras = f.pages.flatMap((page) => {
+  const extras = back !== undefined ? [] : f.pages.flatMap((page) => {
     const call = page.program.at(-1);
     if (call?.opcode !== SCREEN_SWITCH_NARROW) throw new ComposeError('a stand in device page does not end on its switch');
     const join = call.targets[0] === undefined ? undefined : screenProgram(c, call.targets[0])?.at(-1)?.targets[0];
@@ -755,8 +900,9 @@ export function withOneDevicePage(
   };
   const out = layOutContainer(withModeRecords(layout, built, place)).container;
 
-  // Every refusal is behind us, so the title cut short is the one built, and the build reports it, decision 54.
-  if (title.text !== label) {
+  // Every refusal is behind us, so the title cut short is the one built, and the build reports it, decision 54: a
+  // subscreen's under the device it is a subscreen of.
+  if (title.text !== label && subscreen === undefined) {
     noteCutName({
       owner: 'device',
       name: label,
@@ -765,7 +911,43 @@ export function withOneDevicePage(
     });
   }
 
+  if (title.text !== label && subscreen !== undefined) {
+    noteCutName({
+      owner: 'device',
+      name: subscreen.owner,
+      place: 'subscreen-title',
+      drawn: [title.text],
+      subscreen: label,
+    });
+  }
+
   return out;
+
+}
+
+/**
+ * **The name of the screen a subscreen goes back to, as its left key draws it**: the name whole in the left key's
+ * font where it is no wider than `BACK_WORD_WIDTH`, and otherwise the longest start of it with `..` after it that is,
+ * `longestCut`, as an entry's label is cut. Refused where the font does not spell it or not even a first letter fits.
+ *
+ * @privateRemarks
+ * R36; decision 54.
+ */
+function backWord(
+  c: Container,
+  map: NonNullable<ReturnType<typeof characterMap>>,
+  name: string,
+  font: number | undefined,
+): string {
+
+  const set = font === undefined ? undefined : (fontSets(c) ?? [])[font];
+  if (font === undefined || set === undefined) throw new ComposeError('no device page shows which font its left key draws in');
+
+  const fits = (text: string): boolean => textWidth(c, set, codesFor(map, c, set, text, font)) <= BACK_WORD_WIDTH;
+  const drawn = fits(name) ? name : longestCut(name, fits);
+  if (drawn === undefined) throw new ComposeError(`no start of '${name}' fits a way back of ${BACK_WORD_WIDTH} pixels`);
+
+  return drawn;
 
 }
 

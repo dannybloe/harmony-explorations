@@ -31,6 +31,12 @@
  * "LG WebOS" and "Chromecast" activities carry over the whole screen and which is unread, section 402. The
  * activity's Devices key enters the idle device list, the one every device is on, where Logitech's enters a
  * list of the activity's own holding every device too, some first and the rest in the idle order, section 402.
+ *
+ * **A row may open a subscreen**, R36: each subscreen is a mode after the working screen in the order `screensOfRows`
+ * gives, of the working screen's shape and keys, titled with its own name, its left key below the screen clicking and
+ * entering the screen above and drawn with that screen's name, and its own handlers lighting that key as well, as
+ * Logitech's favourites page on the One is compiled, `reference/architectures/harmony-one/compiler.md`, "A touch button
+ * that opens another screen". A pad opening one clicks and enters its mode, with nothing in between.
  */
 import { u24 } from '../../support/bytes.ts';
 import { Writer } from '../../container/emit.ts';
@@ -55,8 +61,10 @@ import { activityKeyedMaps } from '../../shared/activities.ts';
 import { appendActionLists, ComposeError, restamped } from '../../shared/core.ts';
 import { longestCut, noteCutName } from '../../shared/cutnames.ts';
 import {
-  activityMenuByRows, appendValueMapCase, caseProgram, type ComposeActivityScreenOptions, type ComposedActivityScreen, type ComposeRow,
+  activityMenuByRows, appendValueMapCase, caseProgram, type ComposeActivityScreenOptions, type ComposedActivityScreen,
+  type ComposeScreenRow, type ScreenOfRows, type ScreenRowOf, screensOfRows,
 } from '../../shared/menus.ts';
+import { type HitPart, hitPageAreasOf } from './hitpages.ts';
 import { appendMode, type ModeProgram } from '../../shared/modes.ts';
 import { codesFor, textGlyphs, textWidth } from '../../shared/spelling.ts';
 import type { TouchArea } from '../../container/tables.ts';
@@ -73,8 +81,8 @@ import { ONE_CHOICES, type OneChoices } from './choices.ts';
 import { oneValueMapRoles, withOneScreenTable } from './caseprograms.ts';
 import { ScreenRecordError } from '../../compose/screenrecords.ts';
 import {
-  fontOfFace, fontsOfFace, padFontOf, ONE_PAD_HEIGHT, ONE_PAD_WIDTH, type OneLabelLine, oneLabelLength, oneLabelLines,
-  oneDevicePageModes,
+  BACK_WORD_WIDTH, fontOfFace, fontsOfFace, padFontOf, ONE_PAD_HEIGHT, ONE_PAD_WIDTH, type OneLabelLine, oneLabelLength,
+  oneLabelLines, oneDevicePageModes,
 } from './labels.ts';
 import {
   DEVICE_PAGE_SLOTS,
@@ -135,6 +143,25 @@ export const PAD_HITS: readonly Omit<TouchArea, 'self' | 'address'>[] = [
   { x: 2422, width: 1134, y: 1272, height: 807, code: 43 },
 ];
 const DEVICES_SCAN = DEVICES_AREA.code;
+
+/**
+ * A subscreen's page's hit page by section 417's rules, as an activity's working screen with favourites has it: the left
+ * key below the screen, the right key, then `pads` pads in the order they fill `DEVICE_PAGE_SLOTS`, then the edges, each
+ * with the code the rules give it.
+ *
+ * @privateRemarks
+ * R36.
+ */
+function subscreenHitAreas(pads: number): { area: ReturnType<typeof hitPageAreasOf>[number]['area']; code: number }[] {
+  return hitPageAreasOf([
+    'left',
+    'right',
+    ...DEVICE_PAGE_SLOTS.slice(0, pads).map(([x, y]): HitPart => ({ button: [x, y, ONE_PAD_WIDTH] })),
+  ], `a subscreen page of ${pads} pads`);
+}
+
+/** Twice the middle of the left half of the screen, which a way back's word is centred on. */
+const HALF_TWICE = 88;
 
 /** The picture of the remote's signal a start up screen's chrome draws, 62 by 33, at `SIGNAL_AT`. */
 const SIGNAL_SIZE: readonly [number, number] = [62, 33];
@@ -393,6 +420,25 @@ function lightList(c: Container, lights: readonly number[], on: boolean): number
   return found[0] as number;
 }
 
+/**
+ * The light of the left key below the screen, light 5: the wiring's list switching it on, and the body of the list
+ * switching it off, the same write of its variable with 0, which a screen leaving it lit runs, as an activity's with
+ * favourites does, section 400. The off list is found where the configuration holds it and appended otherwise.
+ *
+ * @privateRemarks
+ * R36.
+ */
+interface LeftKeyLight {
+  on: number;
+  off: readonly (readonly [number, number])[];
+}
+
+function leftKeyLight(c: Container): LeftKeyLight {
+  const on = lightList(c, [5], true);
+  const write = (c.actionLists() ?? [])[on]?.[1] as Instruction;
+  return { on, off: [[0xc000 | (5 << 4), 0x3f], [0, write.opcode]] };
+}
+
 /** The first list holding exactly `body`, or undefined. */
 function listOf(c: Container, body: readonly (readonly [number, number])[]): number | undefined {
   const k = (c.actionLists() ?? []).findIndex((list) => list.length === body.length
@@ -516,10 +562,15 @@ export function oneStartTitleRefusal(c: Container, label: string, choices: OneCh
  * base slot 9 entry, which `composeActivity` checks.
  */
 export function buildOneActivityScreens(
-  c: Container, activity: number, label: string, rows: readonly ComposeRow[],
+  c: Container, activity: number, label: string, screenRows: readonly ComposeScreenRow[],
   options: WithChoices<ComposeActivityScreenOptions, OneChoices> = {},
 ): ComposedActivityScreen {
   const choices = options.choices ?? ONE_CHOICES;
+  // The working screen and each subscreen its rows open, R36: the working screen's rows first, each subscreen a mode
+  // after it in the order `screensOfRows` gives.
+  const screens = screensOfRows(screenRows);
+  const rows = (screens[0] as ScreenOfRows).rows;
+  const subscreens = screens.slice(1);
   if (options.startupLike !== undefined) {
     throw new ComposeError('a built start up screen draws the type\'s icon, so there is no other activity\'s to show');
   }
@@ -599,28 +650,60 @@ export function buildOneActivityScreens(
   const devicesWord = spelled(fonts.devices, DEVICES_WORD);
   const devicesX = Math.floor((DEVICES_CENTRE_TWICE - width(fonts.devices, devicesWord)) / 2);
   const perPage = PAD_HITS.length;
-  const pageRows = rows.length === 0 ? [[]] as ComposeRow[][]
-    : Array.from({ length: Math.ceil(rows.length / perPage) }, (_, p) => rows.slice(p * perPage, (p + 1) * perPage));
+  const pagedRows = (own: readonly ScreenRowOf[]): ScreenRowOf[][] => (own.length === 0 ? [[]]
+    : Array.from({ length: Math.ceil(own.length / perPage) }, (_, p) => own.slice(p * perPage, (p + 1) * perPage)));
+  const pageRows = pagedRows(rows);
   const paged = pageRows.length > 1;
-  if (pageRows.length > 9) throw new ComposeError('a page counter of two digits is not composed');
-  const paging = paged ? pagingStyle(c) : undefined;
+  if (screens.some((one) => pagedRows(one.rows).length > 9)) throw new ComposeError('a page counter of two digits is not composed');
+  const paging = screens.some((one) => pagedRows(one.rows).length > 1) ? pagingStyle(c) : undefined;
   const padSet = setOf(fonts.pad);
-  const labels = pageRows.map((onPage) => onPage.map((row, k) => {
+  const labelsOf = (own: readonly ScreenRowOf[][]): OneLabelLine[][][] => own.map((onPage) => onPage.map((row, k) => {
     const [x, y] = DEVICE_PAGE_SLOTS[k] as readonly [number, number];
     return oneLabelLines(c, map, padSet, fonts.pad as number, row.label, { x, y });
   }));
-  const counter_ = paging === undefined ? undefined : {
-    total: codesFor(map, c, setOf(paging.totalFont), String(pageRows.length), paging.totalFont),
+  const labels = labelsOf(pageRows);
+  const counterOf = (pages: number) => (paging === undefined || pages < 2 ? undefined : {
+    total: codesFor(map, c, setOf(paging.totalFont), String(pages), paging.totalFont),
     word: codesFor(map, c, setOf(paging.totalFont), paging.word, paging.totalFont),
     slash: codesFor(map, c, setOf(paging.counterFont), '/', paging.counterFont),
-    numbers: pageRows.map((_, p) => codesFor(map, c, setOf(paging.counterFont), String(p + 1), paging.counterFont)),
-  };
+    numbers: Array.from({ length: pages }, (_, p) => codesFor(map, c, setOf(paging.counterFont), String(p + 1), paging.counterFont)),
+  });
+  const counter_ = counterOf(pageRows.length);
   const existing = c.actionLists()?.length ?? 0;
-  for (const row of rows) {
+  for (const row of screens.flatMap((one) => one.rows)) {
+    if ('opens' in row) continue;
     if (!Number.isInteger(row.list) || row.list < 0 || row.list >= existing) {
       throw new ComposeError(`'${row.label}' names list ${row.list} of ${existing} that exist`);
     }
   }
+  // Each subscreen: its title, its own name cut short where wider than the title's place, as the working screen's is;
+  // its way back's word, the name of the screen above as that screen draws it, cut short where wider than the left key
+  // holds, `BACK_WORD_WIDTH`; its pages, labels and counter.
+  const drawnTitles: string[] = [drawnName];
+  const subs = subscreens.map((screen, k) => {
+    const name = screen.name as string;
+    const titleText = titleFits(name) ? name : longestCut(name, titleFits);
+    if (titleText === undefined) throw new ComposeError(`no start of '${name}' fits a subscreen's title of ${MODE_TITLE_WIDTH} pixels`);
+    drawnTitles.push(titleText);
+    const above = drawnTitles[screen.from as number] as string;
+    const backFits = (text: string): boolean => width(fonts.devices, spelled(fonts.devices, text)) <= BACK_WORD_WIDTH;
+    const backText = backFits(above) ? above : longestCut(above, backFits);
+    if (backText === undefined) throw new ComposeError(`no start of '${above}' fits a way back of ${BACK_WORD_WIDTH} pixels`);
+    const back = spelled(fonts.devices, backText);
+    const pages = pagedRows(screen.rows);
+    return {
+      at: k + 1,
+      name,
+      titleText,
+      title: spelled(fonts.title, titleText),
+      back,
+      backX: Math.floor((HALF_TWICE - width(fonts.devices, back)) / 2),
+      from: screen.from as number,
+      pages,
+      labels: labelsOf(pages),
+      counter: counterOf(pages.length),
+    };
+  });
   const signal = bitmaps(c).filter((one) => one.stride === SIGNAL_SIZE[0] && one.rows === SIGNAL_SIZE[1]);
   const signals = new Set(signal.map((one) => contentKeyAt(c, one.address)));
   if (signals.size !== 1) throw new ComposeError(`the config holds ${signals.size} pictures of the remote's signal, not one`);
@@ -639,6 +722,17 @@ export function buildOneActivityScreens(
       name: label,
       place: 'working-screen-title',
       drawn: [drawnName],
+    });
+  }
+
+  for (const sub of subs) {
+    if (sub.titleText === sub.name) continue;
+    noteCutName({
+      owner: 'activity',
+      name: label,
+      place: 'subscreen-title',
+      drawn: [sub.titleText],
+      subscreen: sub.name,
     });
   }
 
@@ -687,11 +781,34 @@ export function buildOneActivityScreens(
   const running = index([[RUNNING_FIRST.operand, RUNNING_FIRST.opcode], [1, 0x80 + idle_.flag]], true);
   const beep = [SCREEN_ITEM_BEEP.operand, SCREEN_ITEM_BEEP.opcode] as const;
   const devicesKey = index([beep, [devicesMode, ENTER_MODE]], false);
-  const pads = rows.map((row) => index([beep, [row.list, ACTION_LIST_INDEX_OPCODE]], false));
+  // A pad clicks and calls its command's list, or, opening a subscreen, clicks and enters the subscreen's mode, as a
+  // touch button of Logitech's opens a screen; the subscreens are the modes after the working screen's.
+  // The working screen's mode, after the start up screen's at the end of the table, which nothing below adds a mode to
+  // before them; the subscreens follow it.
+  const working = (modeTable(c)?.addresses.length ?? 0) + 1;
+  const padOf = (row: ScreenRowOf): number => index([
+    beep,
+    'opens' in row ? [working + row.opens, ENTER_MODE] as const : [row.list, ACTION_LIST_INDEX_OPCODE] as const,
+  ], false);
+  const pads = rows.map(padOf);
   const entering = index([[TIMER_START | header.timer, STATE_BAND], [lights.on, ACTION_LIST_INDEX_OPCODE],
     ...(paged ? [[lights.pagedOn, ACTION_LIST_INDEX_OPCODE] as const] : [])], false);
   const leaving = index([[TIMER_CANCEL | header.timer, STATE_BAND], [lights.off, ACTION_LIST_INDEX_OPCODE],
     [lights.pagedOff, ACTION_LIST_INDEX_OPCODE]], false);
+  // Each subscreen's lists: its pads, its way back clicking and entering the screen above, and its two handlers, which
+  // light the left key's light 5 as well, as an activity's with favourites do and the favourites page does.
+  const left = subs.length === 0 ? undefined : leftKeyLight(c);
+  const subLists = subs.map((sub) => {
+    const light = left as LeftKeyLight;
+    return {
+      pads: sub.pages.flat().map(padOf),
+      back: index([beep, [working + sub.from, ENTER_MODE]], false),
+      entering: index([[TIMER_START | header.timer, STATE_BAND], [light.on, ACTION_LIST_INDEX_OPCODE],
+        [lights.on, ACTION_LIST_INDEX_OPCODE], ...(sub.pages.length > 1 ? [[lights.pagedOn, ACTION_LIST_INDEX_OPCODE] as const] : [])], false),
+      leaving: index([[TIMER_CANCEL | header.timer, STATE_BAND], [index(light.off, true), ACTION_LIST_INDEX_OPCODE],
+        [lights.off, ACTION_LIST_INDEX_OPCODE], [lights.pagedOff, ACTION_LIST_INDEX_OPCODE]], false),
+    };
+  });
   if (bodies.length > 0) {
     const appended = appendActionLists(current, bodies.map((body) => body.map(([operand, opcode]) => [operand, opcode] as [number, number])));
     if (appended.first !== existing) throw new ComposeError(`the lists went in at ${appended.first}, not ${existing}`);
@@ -710,11 +827,19 @@ export function buildOneActivityScreens(
     workingLeads.push(made.lead);
   }
 
+  // A subscreen's pages' hit pages: the left and the right key below the screen, then its pads, by section 417's rules.
+  const subLeads = subs.map((sub) => sub.pages.map((onPage) => {
+    const made = withHitPage(current, subscreenHitAreas(onPage.length).map(({ area: one, code }) => [code, { ...one, code, self: 0, address: 0 }] as const));
+    current = made.container;
+    return made.lead;
+  }));
+
   // 4. The start up screen.
   const table = modeTable(current);
   if (table === undefined) throw new ComposeError('base slot 6 states no table');
   const startupMode = table.addresses.length;
   const mode = startupMode + 1;
+  if (mode !== working) throw new ComposeError(`the working screen goes in at mode ${mode}, not ${working} as its subscreens were numbered`);
   const startupOwn = STARTUP_TAGS.map((tag) => {
     if (tag === TAG_ENTERING) return { tag, operand: TIMER_START | header.timer, opcode: STATE_BAND };
     if (tag === TAG_LEAVING) return { tag, operand: TIMER_CANCEL | header.timer, opcode: STATE_BAND };
@@ -755,56 +880,59 @@ export function buildOneActivityScreens(
     return { head: startChrome, pages: [page] };
   }, { leads: [startHit.lead] });
 
-  // 5. The working screen.
-  const workingOwn = [
-    ...(paged ? [] : [...MENU_EDGE_SCANS].reverse().map((scan) => ({ tag: pressOf(scan), operand: 0, opcode: 0 }))),
-    { tag: TAG_ENTERING, operand: entering, opcode: ACTION_LIST_INDEX_OPCODE },
-    { tag: TAG_LEAVING, operand: leaving, opcode: ACTION_LIST_INDEX_OPCODE },
-    { tag: TAG_HEADER, operand: header.header, opcode: ACTION_LIST_INDEX_OPCODE },
-  ];
-  // Each page's list binds the Devices key and its pads, stored in the compiler's case order, all 64.
-  let padAt = 0;
-  const pageLists = pageRows.map((onPage) => {
-    const bound = new Map<number, number>([[pressOf(DEVICES_SCAN), devicesKey]]);
-    onPage.forEach((_, k) => bound.set(pressOf((PAD_HITS[k] as { code: number }).code), pads[padAt + k] as number));
-    padAt += onPage.length;
-    return taggedListBytes(compilerTagOrder([...bound.keys()])
-      .map((tag) => ({ tag, operand: bound.get(tag) as number, opcode: ACTION_LIST_INDEX_OPCODE })));
-  });
-  current = appendMode(current, mode, workingOwn, pageLists, (now, chromeAt) => {
+  // A mode of the working screen's shape: its own key map and page lists as given, its chrome titled `title` with the
+  // page total on several pages, and each page the right key's "Devices", on a subscreen the way back's word on the left
+  // key before it, its pads in our boxes with their labels and its page number.
+  interface WorkingMode {
+    own: { tag: number; operand: number; opcode: number }[];
+    pageLists: Uint8Array[];
+    leads: number[];
+    title: number[];
+    pages: ScreenRowOf[][];
+    labels: OneLabelLine[][][];
+    counter: ReturnType<typeof counterOf>;
+    back?: { codes: number[]; x: number };
+  }
+  const appendWorking = (into: Container, at: number, screen: WorkingMode): Container => appendMode(into, at, screen.own, screen.pageLists, (now, chromeAt) => {
+    const counter = screen.counter;
     const chrome: ModeProgram = {
-      length: 2 + inlineLength(title) + backgroundLength + 4
-        + (counter_ === undefined ? 0 : 2 + inlineLength(counter_.total) + inlineLength(counter_.word))
-        + 4 + (counter_ === undefined ? 0 : 2) + 6 + 1 + 1,
+      length: 2 + inlineLength(screen.title) + backgroundLength + 4
+        + (counter === undefined ? 0 : 2 + inlineLength(counter.total) + inlineLength(counter.word))
+        + 4 + (counter === undefined ? 0 : 2) + 6 + 1 + 1,
       build: (shifted) => {
         const out = new Writer(chrome.length);
         out.u8(SCREEN_SELECT_FONT).u8(fonts.title);
-        inline(out, MODE_TITLE_X, MODE_TITLE_Y, title);
+        inline(out, MODE_TITLE_X, MODE_TITLE_Y, screen.title);
         drawBackground(out, shifted, now);
         queue(out, header.queued[0]);
-        if (counter_ !== undefined && paging !== undefined) {
+        if (counter !== undefined && paging !== undefined) {
           out.u8(SCREEN_SELECT_FONT).u8(paging.totalFont);
-          inline(out, TOTAL_X, COUNTER_Y, counter_.total);
-          inline(out, TOTAL_WORD_X, COUNTER_Y, counter_.word);
+          inline(out, TOTAL_X, COUNTER_Y, counter.total);
+          inline(out, TOTAL_WORD_X, COUNTER_Y, counter.word);
         }
         queue(out, header.queued[1]);
-        if (counter_ !== undefined) out.u8(SCREEN_SELECT_FONT).u8(fonts.title);
+        if (counter !== undefined) out.u8(SCREEN_SELECT_FONT).u8(fonts.title);
         out.u8(SCREEN_TEXT_AT).u8(MODE_TITLE_X).u8(MODE_TITLE_Y).u24(chromeAt + 2 + 3);
         out.u8(SCREEN_RETURN).u8(SCREEN_END);
         return out.bytes;
       },
     };
-    const pages = pageRows.map((onPage, p): ModeProgram => {
-      const lines = labels[p] as OneLabelLine[][];
-      const number = counter_?.numbers[p];
-      const length = 4 + 2 + inlineLength(devicesWord)
+    const back = screen.back;
+    const pages = screen.pages.map((onPage, p): ModeProgram => {
+      const lines = screen.labels[p] as OneLabelLine[][];
+      const number = counter?.numbers[p];
+      const length = 4 + (back === undefined ? 0 : 2 + inlineLength(back.codes)) + 2 + inlineLength(devicesWord)
         + onPage.reduce((sum, _, k) => sum + 6 + 2 + oneLabelLength(lines[k] as OneLabelLine[]), 0)
-        + (counter_ === undefined || number === undefined ? 0 : 2 + inlineLength(number) + inlineLength(counter_.slash)) + 1;
+        + (counter === undefined || number === undefined ? 0 : 2 + inlineLength(number) + inlineLength(counter.slash)) + 1;
       return {
         length,
         build: (shifted) => {
           const out = new Writer(length);
           out.u8(SCREEN_CALL).u24(chromeAt);
+          if (back !== undefined) {
+            out.u8(SCREEN_SELECT_FONT).u8(fonts.devices);
+            inline(out, back.x, DEVICES_Y, back.codes);
+          }
           out.u8(SCREEN_SELECT_FONT).u8(fonts.devices);
           inline(out, devicesX, DEVICES_Y, devicesWord);
           const box = shifted(pictureOf(now, contentKey(padBox)));
@@ -816,10 +944,10 @@ export function buildOneActivityScreens(
             out.u8(SCREEN_SELECT_FONT).u8(fonts.pad as number);
             for (const line of lines[k] as OneLabelLine[]) inline(out, line.x, line.y, line.codes);
           });
-          if (counter_ !== undefined && number !== undefined && paging !== undefined) {
+          if (counter !== undefined && number !== undefined && paging !== undefined) {
             out.u8(SCREEN_SELECT_FONT).u8(paging.counterFont);
             inline(out, COUNTER_SLASH_X - width(paging.counterFont, number), COUNTER_Y, number);
-            inline(out, COUNTER_SLASH_X, COUNTER_Y, counter_.slash);
+            inline(out, COUNTER_SLASH_X, COUNTER_Y, counter.slash);
           }
           out.u8(SCREEN_END);
           return out.bytes;
@@ -827,7 +955,59 @@ export function buildOneActivityScreens(
       };
     });
     return { head: chrome, pages };
-  }, { leads: workingLeads });
+  }, { leads: screen.leads });
+
+  // 5. The working screen, then each subscreen after it: a mode of the working screen's shape, titled with its own
+  // name, with its way back on the left key below the screen, its pads, its counter, and the working screen's keys.
+  const ownOf = (pages: number, enter: number, leave: number): { tag: number; operand: number; opcode: number }[] => [
+    ...(pages > 1 ? [] : [...MENU_EDGE_SCANS].reverse().map((scan) => ({ tag: pressOf(scan), operand: 0, opcode: 0 }))),
+    { tag: TAG_ENTERING, operand: enter, opcode: ACTION_LIST_INDEX_OPCODE },
+    { tag: TAG_LEAVING, operand: leave, opcode: ACTION_LIST_INDEX_OPCODE },
+    { tag: TAG_HEADER, operand: header.header, opcode: ACTION_LIST_INDEX_OPCODE },
+  ];
+  const workingOwn = ownOf(pageRows.length, entering, leaving);
+  // Each page's list binds the Devices key and its pads, stored in the compiler's case order, all 64.
+  let padAt = 0;
+  const pageLists = pageRows.map((onPage) => {
+    const bound = new Map<number, number>([[pressOf(DEVICES_SCAN), devicesKey]]);
+    onPage.forEach((_, k) => bound.set(pressOf((PAD_HITS[k] as { code: number }).code), pads[padAt + k] as number));
+    padAt += onPage.length;
+    return taggedListBytes(compilerTagOrder([...bound.keys()])
+      .map((tag) => ({ tag, operand: bound.get(tag) as number, opcode: ACTION_LIST_INDEX_OPCODE })));
+  });
+  current = appendWorking(current, mode, {
+    own: workingOwn,
+    pageLists,
+    leads: workingLeads,
+    title,
+    pages: pageRows,
+    labels,
+    counter: counter_,
+  });
+  subs.forEach((sub, k) => {
+    const lists_ = subLists[k] as (typeof subLists)[number];
+    let at = 0;
+    // Each page's list binds the way back and the Devices key, the two keys below the screen, and its pads, by the
+    // codes the page's hit page gives them in its order, the left key first.
+    const subPageLists = sub.pages.map((onPage) => {
+      const codes = subscreenHitAreas(onPage.length).map((one) => one.code);
+      const bound = new Map<number, number>([[pressOf(codes[0] as number), lists_.back], [pressOf(codes[1] as number), devicesKey]]);
+      onPage.forEach((_, j) => bound.set(pressOf(codes[2 + j] as number), lists_.pads[at + j] as number));
+      at += onPage.length;
+      return taggedListBytes(compilerTagOrder([...bound.keys()])
+        .map((tag) => ({ tag, operand: bound.get(tag) as number, opcode: ACTION_LIST_INDEX_OPCODE })));
+    });
+    current = appendWorking(current, mode + sub.at, {
+      own: ownOf(sub.pages.length, lists_.entering, lists_.leaving),
+      pageLists: subPageLists,
+      leads: subLeads[k] as number[],
+      title: sub.title,
+      pages: sub.pages,
+      labels: sub.labels,
+      counter: sub.counter,
+      back: { codes: sub.back, x: sub.backX },
+    });
+  });
 
   // 6. The activity's cases: its working screen, its device list under Devices, its keypad map. Under Devices
   // that is every record `devicesRecords` names, the unread copy among them, as Logitech's compiles give it.
@@ -864,6 +1044,7 @@ export function buildOneActivityScreens(
     devicesList: devicesKey, scans: rows.map((_, k) => (PAD_HITS[k % perPage] as { code: number }).code), set,
     keys: [{ scan: SCAN_DEVICES_KEY, list: idle_.scan55 }],
     drawnName,
+    ...(subs.length === 0 ? {} : { subscreens: subs.map((sub) => mode + sub.at) }),
   };
 }
 

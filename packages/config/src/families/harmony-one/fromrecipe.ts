@@ -227,7 +227,11 @@ export function oneScreenLabelRefusals(
   catalogue: CatalogueSource | undefined,
 ): BuildRefusal[] {
 
-  const items = recipe.activities.flatMap((activity) => (activity.screen ?? []).map((item) => ({ activity, item })));
+  // The working screen's entries and each subscreen's, where the subscreen's entries are drawn on the same pads, R36.
+  const items = recipe.activities.flatMap((activity) => [
+    ...(activity.screen ?? []).map((item) => ({ activity, item, subscreen: undefined as string | undefined })),
+    ...(activity.subscreens ?? []).flatMap((subscreen) => subscreen.screen.map((item) => ({ activity, item, subscreen: subscreen.name as string | undefined }))),
+  ]);
 
   // A character our faces do not draw is refused whatever the configuration; the pad is judged where a label is drawn
   // on one and the document is not refused for its letters, `lettersStand`, as `oneNameRefusal` judges no name there.
@@ -240,15 +244,27 @@ export function oneScreenLabelRefusals(
 
   for (const one of items) {
     const activity = one.activity.name;
-    // An entry opening a subscreen is not built on this model, so it is judged nowhere here.
-    if ('subscreen' in one.item) continue;
+    const screen = one.subscreen === undefined ? `activity ${activity}'s screen` : `activity ${activity}'s subscreen ${one.subscreen}`;
+    const owner = one.subscreen === undefined ? { activity } : { activity, subscreen: one.subscreen };
+    // An entry opening a subscreen is drawn with the subscreen's name on a pad.
+    if ('subscreen' in one.item) {
+      const why = judge(one.item.subscreen);
+      if (why !== undefined) {
+        refused.push({
+          owner,
+          code: 'not-on-this-model',
+          message: `${screen} opens the subscreen ${one.item.subscreen}, whose name it cannot draw: ${why}`,
+        });
+      }
+      continue;
+    }
     if (!('device' in one.item)) {
       const why = judge(one.item.sequence);
       if (why !== undefined) {
         refused.push({
-          owner: { activity },
+          owner,
           code: 'not-on-this-model',
-          message: `activity ${activity}'s screen shows the sequence ${one.item.sequence}, whose label it cannot draw: ${why}`,
+          message: `${screen} shows the sequence ${one.item.sequence}, whose label it cannot draw: ${why}`,
         });
       }
       continue;
@@ -259,11 +275,11 @@ export function oneScreenLabelRefusals(
     const why = judge(label);
     if (why !== undefined) {
       refused.push({
-        owner: { activity },
+        owner,
         code: 'not-on-this-model',
         message: label === command
-          ? `activity ${activity}'s screen shows ${device}'s ${command}, whose label it cannot draw: ${why}`
-          : `activity ${activity}'s screen shows ${device}'s ${command} as '${label}', which it cannot draw: ${why}`,
+          ? `${screen} shows ${device}'s ${command}, whose label it cannot draw: ${why}`
+          : `${screen} shows ${device}'s ${command} as '${label}', which it cannot draw: ${why}`,
       });
     }
   }

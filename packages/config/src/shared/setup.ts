@@ -1854,16 +1854,57 @@ function catalogueTypes(setup: Recipe, archive: CatalogueSource | undefined): (n
  */
 function screenEntriesOf(setup: Recipe): ScreenEntriesStated {
 
-  // A subscreen is built by no family that draws a look, so an entry opening one is left out here.
-  const devices = new Map(setup.devices.flatMap((device): [string, readonly RecipeScreenCommand[]][] => (device.screen === undefined
+  // An entry opening a subscreen is undefined, so each entry keeps its place among the pads a composer lays out.
+  const commandOf = (item: object): RecipeScreenCommand | undefined => ('device' in item && !isSubscreenEntry(item) ? item as RecipeScreenCommand : undefined);
+  const devices = new Map(setup.devices.flatMap((device): [string, readonly (RecipeScreenCommand | undefined)[]][] => (device.screen === undefined
     ? []
-    : [[device.name, device.screen.filter((one): one is RecipeScreenCommand => !isSubscreenEntry(one))]])));
+    : [[device.name, device.screen.map(commandOf)]])));
   const activities = new Map(setup.activities.map((activity): [string, readonly (RecipeScreenCommand | undefined)[]] => [
     activity.name,
-    (activity.screen ?? []).map((item) => ('device' in item ? item : undefined)),
+    (activity.screen ?? []).map(commandOf),
   ]));
+  const deviceSubscreens = new Map(setup.devices.flatMap((device) => (device.subscreens === undefined
+    ? []
+    : [[device.name, subscreenEntriesOf(device.screen ?? [], device.subscreens, commandOf)] as const])));
+  const activitySubscreens = new Map(setup.activities.flatMap((activity) => (activity.subscreens === undefined
+    ? []
+    : [[activity.name, subscreenEntriesOf(activity.screen ?? [], activity.subscreens, commandOf)] as const])));
 
-  return { devices, activities };
+  return { devices, activities, deviceSubscreens, activitySubscreens };
+
+}
+
+/**
+ * **An owner's subscreens' entries in the order `screensOfRows` lays the subscreens out**: depth first from the owner's
+ * screen, each subscreen where the entry opening it stands and then the subscreens it opens, each entry passed through
+ * `commandOf`. A subscreen opened twice is taken once, as the check refuses it anyway.
+ *
+ * @privateRemarks
+ * R36.
+ */
+function subscreenEntriesOf<Item extends object>(
+  screen: readonly Item[],
+  subscreens: readonly { readonly name: string; readonly screen: readonly Item[] }[],
+  commandOf: (item: Item) => RecipeScreenCommand | undefined,
+): (RecipeScreenCommand | undefined)[][] {
+
+  const out: (RecipeScreenCommand | undefined)[][] = [];
+  const seen = new Set<string>();
+
+  const visit = (items: readonly Item[]): void => {
+    for (const item of items) {
+      if (!isSubscreenEntry(item)) continue;
+      const subscreen = subscreens.find((one) => one.name === item.subscreen);
+      if (subscreen === undefined || seen.has(subscreen.name)) continue;
+      seen.add(subscreen.name);
+      out.push(subscreen.screen.map(commandOf));
+      visit(subscreen.screen);
+    }
+  };
+
+  visit(screen);
+
+  return out;
 
 }
 

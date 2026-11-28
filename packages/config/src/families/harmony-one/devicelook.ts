@@ -38,6 +38,7 @@ import {
 } from './activitypictures.ts';
 import { activityPadBehind, activityTitleFont, headerCounterFont } from './activityscreen.ts';
 import type { OneChoices } from './choices.ts';
+import { oneDeviceSubscreens } from './devicepages.ts';
 import {
   DEVICE_PAGE_SLOTS, MENU_COUNTER_XY, MENU_ICON_OFFSET, MENU_ROW1_BG, MENU_ROW_PITCH, MENU_ROW_SCAN, MODE_TITLE_X, MODE_TITLE_Y,
 } from './menus.ts';
@@ -150,7 +151,8 @@ function deviceLookDraws(
   headerSelects: { at: number; role: 'title' | 'counter' }[];
 } {
   const records = modeRecords(c) ?? [];
-  const deviceModes = new Set(deviceModeMaps(c).map((one) => one.mode));
+  // The device modes and the subscreens their pages open, which draw the same pads and header, R36.
+  const deviceModes = new Set([...deviceModeMaps(c).map((one) => one.mode), ...oneDeviceSubscreens(c)]);
   const slots = new Set(DEVICE_PAGE_SLOTS.map(([x, y]) => `${x},${y}`));
 
   const padPictures = new Set<number>();

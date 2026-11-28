@@ -35,6 +35,7 @@
 import { Writer } from '../../container/emit.ts';
 import { type Container, parse } from '../../container/gspm.ts';
 import { activities, activityScreens, deviceModeMaps, devices } from '../../inventory/inventory.ts';
+import { oneOpenedScreens } from './screenitems.ts';
 import { iconOverRows, picturesByContent, withBankPictures } from '../../drawing/pictures.ts';
 import { type SetFace, withLetteredCopy } from '../../drawing/fonttable.ts';
 import { rgb565, rgbTo565 } from '../../screens/png.ts';
@@ -193,6 +194,30 @@ function padsOf(c: Container, choices: OneChoices, stated: ScreenEntriesStated |
   for (const [activity, mode] of activityScreens(c)?.screens ?? []) {
     const name = activityNames.get(activity);
     owners.set(mode, { look: 'activity', entries: name === undefined ? undefined : statedActivities.get(nameOfLabel(name)) });
+  }
+
+  // Each owner's subscreens, R36: the modes its pads open, depth first in the order the pads stand, which is the order the
+  // document's subscreens are laid out in, `ScreenEntriesStated`, each drawn in its owner's look.
+  const statedSubscreens = {
+    device: new Map([...(stated?.deviceSubscreens ?? [])].map(([name, entries]) => [nameOfLabel(name), entries])),
+    activity: new Map([...(stated?.activitySubscreens ?? [])].map(([name, entries]) => [nameOfLabel(name), entries])),
+  };
+  const ownerNames = new Map<number, string | undefined>([
+    ...deviceModeMaps(c).map(({ mode }): [number, string | undefined] => [mode, deviceNames.get(mode)]),
+    ...[...activityScreens(c)?.screens ?? []].map(([activity, mode]): [number, string | undefined] => [mode, activityNames.get(activity)]),
+  ]);
+  for (const [mode, owner] of [...owners]) {
+    const seen = new Set([mode]);
+    const opened = (from: number): number[] => oneOpenedScreens(c, from).flatMap((one) => {
+      if (seen.has(one.mode)) return [];
+      seen.add(one.mode);
+      return [one.mode, ...opened(one.mode)];
+    });
+    const name = ownerNames.get(mode);
+    const entries = name === undefined ? undefined : statedSubscreens[owner.look].get(nameOfLabel(name));
+    opened(mode).forEach((sub, k) => {
+      if (!owners.has(sub)) owners.set(sub, { look: owner.look, entries: entries?.[k] });
+    });
   }
 
   const out: Pad[] = [];

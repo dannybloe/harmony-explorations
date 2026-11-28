@@ -68,6 +68,16 @@ export const ONE_LABEL_MAX_LINES = 3;
 /** Every pad of the six places is this wide, on device pages, activity screens and the rest alike. */
 export const ONE_PAD_WIDTH = 81;
 
+/**
+ * The widest a subscreen's way back is drawn on the left key below the screen: the 72 pixels a line of a pad's label
+ * holds, `oneLabelLines`, our choice, since no compile draws a name there. A wider name is cut short with `..`, as an
+ * entry's label is, on a device's subscreen and an activity's alike.
+ *
+ * @privateRemarks
+ * R36; decision 54.
+ */
+export const BACK_WORD_WIDTH = 72;
+
 /** And this high. */
 export const ONE_PAD_HEIGHT = 50;
 

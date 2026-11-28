@@ -3848,8 +3848,8 @@ export interface EntryPlace {
  * Refused: on a model with no screen, `not-on-this-model`; a name with nothing in it, or one another of the owner's
  * subscreens has; and, where the opening entry would go on the owner's own screen, a screen the owner does not state,
  * since its model lays that one out and the entry would have no place on it: state it first, `setScreen`. **This writes
- * the document**: whether the model's build makes a subscreen is what `check` lists, the Harmony 600, 650, 665 and 700's
- * build alone making one.
+ * the document**: whether the model's build makes a subscreen is what `check` lists, the Harmony One's and the Harmony
+ * 600, 650, 665 and 700's builds alone making one.
  *
  * @privateRemarks
  * R36.

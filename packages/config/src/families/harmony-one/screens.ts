@@ -32,8 +32,8 @@ import { ACTION_TABLE_SLOT, ComposeError, restamped } from '../../shared/core.ts
 import { appendTableEntries } from '../../shared/infrared.ts';
 import {
   ACTIVITY_MENU_MARKER_VALUE, appendValueMapCase, type ComposeActivityRowOptions, type ComposeActivityScreenOptions,
-  type ComposedActivityRow, type ComposedActivityScreen, type ComposedScreen, type ComposeRow,
-  type ComposeScreenOptions, deviceListMenus,
+  type ComposedActivityRow, type ComposedActivityScreen, type ComposedScreen, type ComposeRow, type ComposeScreenOptions,
+  type ComposeScreenRow, deviceListMenus, isSubscreenRow, type ScreenOfRows, screensOfRows,
 } from '../../shared/menus.ts';
 import { codesFor, fontThatSpells, headerOf, textWidth } from '../../shared/spelling.ts';
 import { longestCut, noteCutName } from '../../shared/cutnames.ts';
@@ -42,7 +42,7 @@ import { type TouchArea, type TouchPage, touchPages } from '../../container/tabl
 import { characterMap } from '../../screens/text.ts';
 import { EDGE_CODES, LIST_ROW_PITCH, PANEL_LEFT, touchOwner, touchPageOf } from '../../inventory/touch.ts';
 import { activityRowFont, buildOneActivityScreens } from './activityscreen.ts';
-import { firstDevicePageFonts, oneDeviceModes, withOneDevicePage } from './devicepages.ts';
+import { type ComposedPad, firstDevicePageFonts, oneDeviceModes, withOneDevicePage } from './devicepages.ts';
 import { oneDeviceLists, withOneDeviceListRow } from './devicelists.ts';
 import { activityPadBox } from './activitypictures.ts';
 import { activityPadBehind } from './activityscreen.ts';
@@ -62,23 +62,33 @@ import { contentKey } from '../../screens/screencategories.ts';
  * **The device lists are built too**: every list is described and built again
  * with the device's row at its end, `withOneDeviceListRow` in `devicelists.ts`, in place of a row appended to each
  * list's last page, a list every row shared and a new page where the last was full, findings section 424.
+ *
+ * **A row may open a subscreen**, R36: each subscreen is a mode of its own after the device's, in the order
+ * `screensOfRows` gives them, built by the same template with the device's key map, titled with its own name, the pad
+ * opening it clicking and entering its mode and its left key below the screen clicking and entering the screen above,
+ * drawn with that screen's name, as Logitech's favourites page on the One opens from a touch and goes back from that
+ * key, `reference/architectures/harmony-one/compiler.md`, "A touch button that opens another screen". Entered plainly
+ * both ways, it keeps nothing on the remote, and every entry opens on the first page,
+ * `reference/config-format/modes-and-keys.md`, "Entering a mode". The device's row goes on the device lists before
+ * its subscreens are built, so each is built with the device's pages it hangs under.
  */
 export function composeOneDeviceScreen(
-  c: Container, label: string, rows: readonly ComposeRow[], options: WithChoices<ComposeScreenOptions, OneChoices> = {},
+  c: Container, label: string, rows: readonly ComposeScreenRow[], options: WithChoices<ComposeScreenOptions, OneChoices> = {},
 ): ComposedScreen {
   if (rows.length === 0) throw new ComposeError('a device page has at least one row');
+  const screens = screensOfRows(rows);
   // A pad clicks and calls its command, as every pad of Logitech's One device pages does, 3545 of 3545 over
   // nineteen compiles, findings section 404: the template builds that list, so the command is what a row names. A
   // row handed a list that clicks already, the click and a call, names the list it calls; any other list opening
   // with the click would click twice and is refused.
   const lists = c.actionLists() ?? [];
-  const commands = rows.map((row) => {
+  const commandOf = (row: ComposeRow): number => {
     const body = lists[row.list];
     if (body?.[0]?.opcode !== BEEP_OPCODE) return row.list;
     const call = body[1];
     if (body.length !== 2 || call?.opcode !== ACTION_LIST_INDEX_OPCODE) throw new ComposeError(`${row.label}'s list clicks and does more than call its command`);
     return call.operand;
-  });
+  };
   const map = characterMap(c);
   if (map === undefined) throw new ComposeError('the config draws no text this can spell from');
   const sets = fontSets(c) ?? [];
@@ -93,12 +103,19 @@ export function composeOneDeviceScreen(
   if (padFont === undefined) throw new ComposeError('no device page shows which font a pad is drawn in');
   const rowSet = sets[padFont];
   if (rowSet === undefined) throw new ComposeError('the config does not carry the fonts the layout uses');
+  // The menus and the new mode's index first, which a subscreen's mode is numbered from.
+  const table = modeTable(c);
+  if (table === undefined) throw new ComposeError('base slot 6 states no table');
+  const mode = table.addresses.length;
   // Every label laid out now, against the container its font set was read from, section 242: the lines are the
-  // content's, so no insertion below changes them, and the template places them by the same rule.
-  const pads = rows.map((row, k) => {
+  // content's, so no insertion below changes them, and the template places them by the same rule. A row opening a
+  // subscreen is drawn with the subscreen's name and enters its mode, the screen's place in `screens` after the device's.
+  const padsOf = (screen: ScreenOfRows): ComposedPad[] => screen.rows.map((row, k) => {
     const [x, y] = DEVICE_PAGE_SLOTS[k % DEVICE_PAGE_SLOTS.length] as readonly [number, number];
-    return { lines: oneLabelLines(c, map, rowSet, padFont, row.label, { x, y }).map((line) => line.text), command: commands[k] as number };
+    const lines = oneLabelLines(c, map, rowSet, padFont, row.label, { x, y }).map((line) => line.text);
+    return 'opens' in row ? { lines, opens: mode + row.opens } : { lines, command: commandOf(row) };
   });
+  const pads = screens.map(padsOf);
 
   // The menus and the new mode's index, refused before anything moves.
   // The device lists are found by their rows, `deviceListMenus`; a configuration with no device has no row to find
@@ -109,13 +126,12 @@ export function composeOneDeviceScreen(
   if (menus.length === 0 || (found.menus.length > 0 && found.marker === undefined)) {
     throw new ComposeError('no device list menu found to grow');
   }
-  const table = modeTable(c);
-  if (table === undefined) throw new ComposeError('base slot 6 states no table');
-  const mode = table.addresses.length;
 
   // 1. The mode, its pages, their lists, copies and hit pages, built by the device page template. The key map is
   // `compiled.keys`, a list per scan, every other key bound to nothing, section 271's device mode map.
-  let current = withOneDevicePage(c, mode, label, pads, options.compiled?.keys ?? new Map(), options.choices ?? ONE_CHOICES);
+  const keys = options.compiled?.keys ?? new Map<number, number>();
+  const choices = options.choices ?? ONE_CHOICES;
+  let current = withOneDevicePage(c, mode, label, pads[0] as ComposedPad[], keys, choices);
 
   // 2. A row on every device list, by building the lists again, `withOneDeviceListRow`:
   // each row runs a list of its own, click, enter the mode, mark device mode, as on Logitech's lists, section
@@ -123,10 +139,29 @@ export function composeOneDeviceScreen(
   // every row shared, as this step once did, left the lists in a shape no compile of Logitech's has.
   const pagesBefore = menus.map((menu) => modeRecords(current)?.[menu]?.pages.length ?? 0);
   const rowList = (current.actionLists() ?? []).length;
-  current = withOneDeviceListRow(current, mode, label, options.iconLike, options.choices ?? ONE_CHOICES);
+  current = withOneDeviceListRow(current, mode, label, options.iconLike, choices);
   const pagesAdded = menus.filter((menu, k) => (modeRecords(current)?.[menu]?.pages.length ?? 0) > (pagesBefore[k] as number));
 
-  return { bytes: restamped(current.blob), mode, menus, rowList, pagesAdded };
+  // 3. Each subscreen, a mode after the device's in the order of `screensOfRows`, with the device's key map, its way
+  // back drawn with the name of the screen it returns to: the device's for one its own screen opens, and the
+  // subscreen's above for one opened from another.
+  const names = screens.map((screen, s) => (s === 0 ? label : screen.name as string));
+  screens.forEach((screen, s) => {
+    if (s === 0) return;
+    const from = screen.from as number;
+    const back = { name: names[from] as string, mode: mode + from };
+    current = withOneDevicePage(current, mode + s, names[s] as string, pads[s] as ComposedPad[], keys, choices, { owner: label, back });
+  });
+  const subscreens = screens.slice(1).map((_, s) => mode + 1 + s);
+
+  return {
+    bytes: restamped(current.blob),
+    mode,
+    menus,
+    rowList,
+    pagesAdded,
+    ...(subscreens.length === 0 ? {} : { subscreens }),
+  };
 }
 
 /**
@@ -716,7 +751,7 @@ function allWorkingScreensOurs(c: Container, choices: OneChoices): boolean {
  * The Harmony One's half of `composeActivityScreen`, whose docstring describes it.
  */
 export function composeOneActivityScreen(
-  c: Container, activity: number, label: string, rows: readonly ComposeRow[],
+  c: Container, activity: number, label: string, screenRows: readonly ComposeScreenRow[],
   options: WithChoices<ComposeActivityScreenOptions, OneChoices> = {},
 ): ComposedActivityScreen {
   // A configuration with no activity has no screen to copy the frame from, and its screens are built.
@@ -724,8 +759,14 @@ export function composeOneActivityScreen(
   // Any other configuration with activities still takes this copying path, though the builder rebuilt 52 of
   // Logitech's 64 activities part for part when checked against them, section 402.
   if (activityBindings(c).length === 0 || allWorkingScreensOurs(c, options.choices ?? ONE_CHOICES)) {
-    return buildOneActivityScreens(c, activity, label, rows, options);
+    return buildOneActivityScreens(c, activity, label, screenRows, options);
   }
+  // The copying path takes its frame off a working screen of Logitech's, which opens no subscreen, R36.
+  const opener = screenRows.find(isSubscreenRow);
+  if (opener !== undefined) {
+    throw new ComposeError(`a subscreen of an activity, '${opener.label}', is built only where the activity screens are built in our look, and this configuration's are Logitech's`);
+  }
+  const rows = screenRows as readonly ComposeRow[];
   const screens = activityScreens(c);
   if (screens === undefined) throw new ComposeError('no record says which screen an activity shows');
   if (screens.screens.has(activity)) {

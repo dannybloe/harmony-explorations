@@ -701,8 +701,8 @@ A device with many commands is easier to use organised by kind than paged throug
 
 A subscreen is a screen of entries a person chooses, opened by an entry on a device's or an activity's screen, with a
 way back. A document states it the same way on every model, and the model's family says whether its build makes one:
-the Harmony 600, 650, 665 and 700 do, the check lists it as not built on the Harmony One and the Harmony Touch, and the
-Harmony 300 and 350 have no screen to hold one. The toolkit adds, renames, reorders and removes subscreens and moves
+the Harmony One, 600, 650, 665 and 700 do, the check lists it as not built on the Harmony Touch, and the Harmony 300
+and 350 have no screen to hold one. The toolkit adds, renames, reorders and removes subscreens and moves
 an entry from one to another, and refuses a subscreen with no way back.
 
 <!-- example:packages/remote/examples/subscreens.ts -->
@@ -782,26 +782,26 @@ const subscreens = recipe.check(document).filter((problem) => {
 
 assert.deepEqual(subscreens, []);
 
-// A Harmony One's build makes none, and the check says so before anything is
-// built.
-const one = livingRoom({
-  name: 'Harmony One',
+// A Harmony Touch's build makes none, and the check says so before anything
+// is built.
+const touch = livingRoom({
+  name: 'Harmony Touch',
 });
 
-const [, oneReceiver] = recipe.devices(one);
+const [, touchReceiver] = recipe.devices(touch);
 
-const oneOwner = {
-  device: oneReceiver!.id,
+const touchOwner = {
+  device: touchReceiver!.id,
 };
 
-let organised = recipe.setScreen(one, oneOwner, [
+let organised = recipe.setScreen(touch, touchOwner, [
   {
-    device: oneReceiver!.id,
+    device: touchReceiver!.id,
     command: 'Mute',
   },
 ]).document;
 
-organised = recipe.addSubscreen(organised, oneOwner, {
+organised = recipe.addSubscreen(organised, touchOwner, {
   name: 'Inputs',
 }).document;
 

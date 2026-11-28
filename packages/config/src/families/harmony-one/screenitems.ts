@@ -13,10 +13,11 @@ import { ACTION_LIST_INDEX_OPCODE, type ModePage, modeRecords, taggedList } from
 import { characterMap, screenStrings } from '../../screens/text.ts';
 import { ComposeError } from '../../shared/core.ts';
 import type { DeviceScreenItem } from '../../compose/activityroles.ts';
-import { DEVICE_PAGE_SCANS, DEVICE_PAGE_SLOTS } from './menus.ts';
+import { DEVICE_PAGE_SCANS, DEVICE_PAGE_SLOTS, MODE_TITLE_X, MODE_TITLE_Y } from './menus.ts';
+import { SCREEN_CALL, screenProgram } from '../../screens/screen.ts';
 import { padFontOf, ONE_PAD_HEIGHT, ONE_PAD_WIDTH, oneLabelLines } from './labels.ts';
-import { activityScreens } from '../../inventory/inventory.ts';
-import { touchPageOf } from '../../inventory/touch.ts';
+import { activityScreens, ENTER_MODE } from '../../inventory/inventory.ts';
+import { touchOwner, touchPageOf } from '../../inventory/touch.ts';
 import { PAD_HITS } from './activityscreen.ts';
 import { renderBackdrop } from '../../screens/render.ts';
 import { padLook } from './padlooks.ts';
@@ -82,7 +83,8 @@ function padItems(
     scansOf(page).forEach((scan, k) => {
       if (scan === undefined) return;
       const entry = entries.find((one) => (one.tag & 0x3f) === scan && one.opcode === ACTION_LIST_INDEX_OPCODE);
-      if (entry === undefined) return;
+      // A pad opening a subscreen sends no command, so it is no item; `oneOpenedScreens` reads it.
+      if (entry === undefined || entered(c, entry.operand) !== undefined) return;
       const [x, y] = DEVICE_PAGE_SLOTS[k] as readonly [number, number];
       const lines = drawn.filter((one) => one.program === page.program
         && one.x >= x && one.x < x + ONE_PAD_WIDTH && one.y >= y && one.y < y + ONE_PAD_HEIGHT)
@@ -114,4 +116,98 @@ export function oneDrawsName(c: Container, item: DeviceScreenItem, name: string)
     throw error;
   }
   return lines.length === item.lines.length && lines.every((one, k) => one === item.lines![k]);
+}
+
+/** The click every touch button's list opens with, `0x75` with `0x0FCA`. */
+const CLICK_OPCODE = 0x75;
+
+/** The row the words of the two keys below the screen are drawn on, and the middle of the screen between them. */
+const KEY_WORD_Y = 202;
+const HALF = 88;
+
+/** The mode the list `list` enters, where it is the click and an `0x7E` and nothing else, as a touch button opening a screen. */
+function entered(c: Container, list: number): number | undefined {
+  const body = (c.actionLists() ?? [])[list];
+  if (body?.length !== 2 || body[0]?.opcode !== CLICK_OPCODE || body[1]?.opcode !== ENTER_MODE) return undefined;
+  return body[1].operand;
+}
+
+/** The mode a page's touch at `x`, `y` enters, found by the area of its hit page the touch lands in. */
+function enteredAt(c: Container, page: ModePage, x: number, y: number): number | undefined {
+  const area = touchOwner(touchPageOf(c, page)?.areas ?? [], x, y);
+  const entry = area === undefined ? undefined
+    : (taggedList(c, page.list)?.entries ?? []).find((one) => one.tag === (0x80 | area.code) && one.opcode === ACTION_LIST_INDEX_OPCODE);
+  return entry === undefined ? undefined : entered(c, entry.operand);
+}
+
+/**
+ * **The pads of a mode's pages that open another screen**, each with its label and the mode it enters, page by page in
+ * the order the pads fill: an entry opening a subscreen, a touch whose list is the click and an `0x7E`, as Logitech's
+ * touch buttons on the One open a screen, `reference/architectures/harmony-one/compiler.md`, "A touch button that opens
+ * another screen". Each pad found by where it is touched on its page's hit page, so a device page and a working screen
+ * read alike.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function oneOpenedScreens(c: Container, mode: number): { label: string; mode: number }[] {
+
+  const record = (modeRecords(c) ?? [])[mode];
+  if (record === undefined) throw new ComposeError(`mode ${mode} does not exist`);
+  // The texts are read only once a pad is found to open a screen, since reading them reads every program.
+  let drawn: ReturnType<typeof screenStrings> | undefined;
+  const out: { label: string; mode: number }[] = [];
+
+  for (const page of record.pages) {
+    for (const [x, y] of DEVICE_PAGE_SLOTS) {
+      const to = enteredAt(c, page, x + ONE_PAD_WIDTH / 2, y + ONE_PAD_HEIGHT / 2);
+      if (to === undefined) continue;
+      drawn ??= screenStrings(c, characterMap(c));
+      const lines = drawn.filter((one) => one.program === page.program
+        && one.x >= x && one.x < x + ONE_PAD_WIDTH && one.y >= y && one.y < y + ONE_PAD_HEIGHT)
+        .sort((a, b) => a.y - b.y).map((one) => one.text);
+      out.push({ label: lines.join(' '), mode: to });
+    }
+  }
+
+  return out;
+
+}
+
+/**
+ * **Where the left key below the screen goes on each page of a mode**, with the word drawn over it, where it clicks and
+ * enters a mode: a subscreen's way back, drawn with the name of the screen above, as the favourites page's "Commands"
+ * goes back on the One, and the Favorites key of a working screen with favourites. Undefined for a page whose left key
+ * enters no mode, as a device's own pages', which go back to the activities through a value map.
+ *
+ * @privateRemarks
+ * R36.
+ */
+export function oneWaysBack(c: Container, mode: number): ({ label: string; mode: number } | undefined)[] {
+
+  const record = (modeRecords(c) ?? [])[mode];
+  if (record === undefined) throw new ComposeError(`mode ${mode} does not exist`);
+  const drawn = screenStrings(c, characterMap(c));
+
+  return record.pages.map((page) => {
+    const to = enteredAt(c, page, HALF / 2, KEY_WORD_Y + 4);
+    const word = drawn.find((one) => one.program === page.program && one.y === KEY_WORD_Y && one.x < HALF);
+    return to === undefined || word === undefined ? undefined : { label: word.text, mode: to };
+  });
+
+}
+
+/** The title each page of a mode draws, at the title's place, `MODE_TITLE_X` and `MODE_TITLE_Y`, in the chrome it calls. */
+export function onePageTitles(c: Container, mode: number): (string | undefined)[] {
+
+  const record = (modeRecords(c) ?? [])[mode];
+  if (record === undefined) throw new ComposeError(`mode ${mode} does not exist`);
+  const drawn = screenStrings(c, characterMap(c));
+
+  return record.pages.map((page) => {
+    const call = screenProgram(c, page.program)?.find((one) => one.opcode === SCREEN_CALL);
+    const chrome = call?.targets[0];
+    return drawn.find((one) => one.program === chrome && one.x === MODE_TITLE_X && one.y === MODE_TITLE_Y)?.text;
+  });
+
 }
