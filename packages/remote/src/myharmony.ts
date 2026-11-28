@@ -123,12 +123,22 @@ export class MyHarmonySession {
   private readonly jar = new Map<string, string>();
   private readonly onReply: (operation: string, reply: Reply) => void;
   private readonly gapMs: number;
+  private readonly sendRequest: typeof fetch;
   /** When the previous request was sent, so the next one waits out the gap from there. */
   private lastSent = 0;
 
-  constructor(onReply: (operation: string, reply: Reply) => void = () => {}, gapMs = MINIMUM_GAP_MS) {
+  /**
+   * `sendRequest` is the way a request goes out, the platform's `fetch` unless a caller gives its own: an application
+   * whose fetch is another, or a test that answers with replies built by hand and reaches no network.
+   */
+  constructor(
+    onReply: (operation: string, reply: Reply) => void = () => {},
+    gapMs = MINIMUM_GAP_MS,
+    sendRequest: typeof fetch = (input, init) => fetch(input, init),
+  ) {
     this.onReply = onReply;
     this.gapMs = gapMs;
+    this.sendRequest = sendRequest;
   }
 
   /** Log in. A refusal names only the status: their reply quotes the address and an account id. */
@@ -163,7 +173,7 @@ export class MyHarmonySession {
     const wait = this.lastSent + this.gapMs - Date.now();
     if (wait > 0) await new Promise((resolve) => setTimeout(resolve, wait));
     this.lastSent = Date.now();
-    const answer = await fetch(url, {
+    const answer = await this.sendRequest(url, {
       method, headers, signal: AbortSignal.timeout(90_000),
       ...(method === 'POST' ? { body: JSON.stringify(body ?? {}) } : {}),
     });

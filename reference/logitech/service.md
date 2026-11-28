@@ -84,6 +84,12 @@ pulse field empty on every command fetched[^s132]. A frame becomes a pulse train
 rhythm, [Infrared](../infrared/README.md). How the catalogue names devices and commands is
 [the device catalogue](device-catalogue.md).
 
+**The search wants a manufacturer.** `SearchGlobalDevices` with its manufacturer left empty and a
+television's model typed, search type 3, answered with no device, where the same search naming the
+manufacturer listed that television among its matches[^t-logitech-source]. A match names the device's
+manufacturer, model and kind, its catalogue id and the language `GetGlobalLanguageCommands` takes, and
+its kind is the catalogue's own number for the kind of device, the one a catalogue record states[^t-logitech-source].
+
 **A command's code is written in a small grammar**, `G:<family>:(<A>)(<B>)(<C>):<n>`, which
 [the families](../infrared/families.md#how-the-catalogue-writes-a-code) sets out whole[^s159].
 
@@ -314,6 +320,7 @@ accounts[^unchecked].
 [^s159]: Stated by Logitech, in their catalogue. [Section 159](../../docs/findings.md#s159)
 [^s305]: Stated by Logitech, by their service. [Section 305](../../docs/findings.md#s305)
 [^unchecked]: Not checked.
+[^t-logitech-source]: Stated by Logitech, by their service. [The test](../../packages/remote/test/service/logitech-source.test.ts)
 [^s154]: Stated by Logitech, by their service. [Section 154](../../docs/findings.md#s154)
 [^r-power-order]: Measured in configurations. Two compiles of one Harmony 650 account, one before and one after a single activity was saved again unchanged through `SaveActivities`, with the account's activity list read before each, and every activity's devices as each compile switches them on, read off its start lists; and one Harmony One compile, with its account's activity list read just before it. An activity counts as listed otherwise than stored where the order of its roles and their `PowerOnOrder` put two devices it switches on the other way round.
 [^s202]: Stated by Logitech, in their client. [Section 202](../../docs/findings.md#s202)

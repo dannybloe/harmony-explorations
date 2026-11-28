@@ -404,6 +404,17 @@ over the network does not answer that search: it holds no list of models across 
 fetch every manufacturer's list, and it says so in `failed` instead, while the other sources' results stand. A
 search naming a manufacturer is answered by every source.
 
+Logitech's service is a source too, while it still answers, and only when the person asks for it:
+`logitechServiceSource` on `@freeharmony-sdk/remote/logitech` signs in with the person's own Logitech account, which
+the application asks them for through the `credentials` it hands in, and keeps nothing of it but the session. Its
+results name `logitech` as their source, and a device fetched from it goes into a document and onto the shelf with
+every code saying it came from Logitech's service. The service gives each code as a family and a value, with no
+definition of the family, so a command whose family the SDK's own table of infrared rhythms does not rebuild is left
+out, and `notCarried` on what was fetched names each such command with why. Two things a device from the service
+does not have yet: its timing, power and inputs, which the service keeps elsewhere, so a document holding such a
+device does not build until they are stated; and a search by the model alone, which the service's search answered
+with nothing when it was tried, so it needs the manufacturer. The application works the same without it.
+
 <!-- example:packages/remote/examples/add-device.ts -->
 ```ts
 // A device found in a source of devices, fetched, and added to a document with

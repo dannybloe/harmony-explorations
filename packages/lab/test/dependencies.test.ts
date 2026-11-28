@@ -392,10 +392,9 @@ test('every module of a library\'s src is reached from one of its entries, or li
   // first walk also found the Harmony 600 family's build from a setup and the Harmony One's build from nothing on
   // no entry, which left an application unable to build either; both are on `./build` since, and off this list.
   const LISTED: Readonly<Record<string, string>> = {
-    // The client of Logitech's service that gathers what it still serves while it still serves it, used by
-    // harvest.ts and build-setup.ts.
+    // The gathering of what Logitech's service still serves while it still serves it, used by harvest.ts and
+    // build-setup.ts. The session itself is reached since `./logitech` offers the service as a source of devices.
     'remote/src/harvest.ts': 'a harvest\'s pieces that need no network',
-    'remote/src/myharmony.ts': 'a session with Logitech\'s service',
     'remote/src/record.ts': 'the calls on one remote record the two scripts share',
     'remote/src/setup.ts': 'a setup as data and the payload that puts an activity on a record',
     // A staged try on the bench Touch, run by its script alone: no application offers the file transfer until a run
@@ -408,11 +407,13 @@ test('every module of a library\'s src is reached from one of its entries, or li
 
 test('the control: a module only a script imports is unreached, and the walk follows an entry down', () => {
   // Live: the walk reaches the container reader below the codec's entries, and the Harmony One's empty build since
-  // `./build` names it; in the corpus it does not reach the gathering track's client, which only its scripts import.
+  // `./build` names it; in the corpus it does not reach the gathering track's harvest, which only its scripts import,
+  // and does reach the service's session, which `./logitech` imports.
   const codec = unreached('config');
   assert.ok(!codec.includes('config/src/container/gspm.ts'), 'the container reader, which every entry reaches');
   assert.ok(!codec.includes('config/src/families/harmony-one/empty.ts'), 'the One built from nothing, on ./build');
-  assert.ok(unreached('remote').includes('remote/src/myharmony.ts'));
+  assert.ok(unreached('remote').includes('remote/src/harvest.ts'));
+  assert.ok(!unreached('remote').includes('remote/src/myharmony.ts'));
   assert.ok(statSync(join(PACKAGES, 'config', 'src', 'container', 'gspm.ts')).isFile());
   // And every package with entries had them found, rather than an empty walk listing everything as unreached.
   for (const name of PACKAGE_NAMES) assert.ok(entriesOf(name).length > 0 || name === 'testkit', name);

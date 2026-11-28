@@ -37,12 +37,24 @@ const ADOPT_TYPES = [
 ];
 
 /**
+ * The service's subpath, `./logitech`: Logitech's service as a source of devices, an explicit list, off the main entry
+ * since it reaches the network with the person's own sign in.
+ */
+const LOGITECH = new URL('../../src/logitech.ts', import.meta.url);
+const LOGITECH_VALUES = [
+  'LOGITECH_SOURCE_NAME', 'logitechServiceSource',
+];
+const LOGITECH_TYPES = [
+  'LogitechCredentials', 'LogitechServiceOptions',
+];
+
+/**
  * Every subpath `package.json` exports, `.` the main entry. `./adopt`: adopting a user's own remote, held to its list
  * here. `./write`: the configuration write and the Touch's sync as functions an application calls, held to their own
- * list in `write-surface.test.ts`.
+ * list in `write-surface.test.ts`. `./logitech`: Logitech's service as a source of devices, held to its list here.
  */
 const SUBPATHS = [
-  '.', './read', './adopt', './file', './write',
+  '.', './read', './adopt', './file', './write', './logitech',
 ];
 
 test('the main entry exports exactly its list, by explicit names', async () => {
@@ -63,6 +75,18 @@ test('the adoption subpath exports exactly its list, by explicit names, and the 
   // Off the main entry, which an application loads to read without what adopting needs.
   const main = entryNames(ENTRY);
   for (const name of [...ADOPT_VALUES, ...ADOPT_TYPES]) {
+    assert.ok(!main.values.includes(name) && !main.types.includes(name), name);
+  }
+});
+
+test('the service subpath exports exactly its list, by explicit names, and the main entry none of them', async () => {
+  const names = entryNames(LOGITECH);
+  assert.deepEqual(names.starExports, []);
+  assert.deepEqual(names.values, LOGITECH_VALUES);
+  assert.deepEqual(names.types, LOGITECH_TYPES);
+  assert.deepEqual(Object.keys(await import(LOGITECH.href)).sort(), LOGITECH_VALUES);
+  const main = entryNames(ENTRY);
+  for (const name of [...LOGITECH_VALUES, ...LOGITECH_TYPES]) {
     assert.ok(!main.values.includes(name) && !main.types.includes(name), name);
   }
 });

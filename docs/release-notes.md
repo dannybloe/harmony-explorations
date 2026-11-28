@@ -91,7 +91,7 @@ Not there yet: 47. Not known to be possible: 3.
 
 ### Logitech's service
 
-* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service serves the One, but its client is tied to test accounts and is on no public entry.*
+* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service serves the One, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.*
 
 ### An existing setup
 
@@ -181,7 +181,7 @@ Not there yet: 47. Not known to be possible: 4.
 
 ### Logitech's service
 
-* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service serves the 600, but the FHSDK's account client is on no public entry.*
+* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service serves the 600, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.*
 
 ### An existing setup
 
@@ -277,7 +277,7 @@ Not there yet: 49. Not known to be possible: 3.
 
 ### Logitech's service
 
-* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service still serves the 650, but our client is tied to the test accounts and is on no public entry.*
+* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service still serves the 650, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.*
 
 ### An existing setup
 
@@ -365,7 +365,7 @@ Not there yet: 45. Not known to be possible: 5.
 
 ### Logitech's service
 
-* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service places skin 75, but our client is tied to the test accounts and is on no public entry.*
+* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service places skin 75, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.*
 
 ### An existing setup
 
@@ -457,7 +457,7 @@ Not there yet: 47. Not known to be possible: 5.
 
 ### Logitech's service
 
-* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service still answers for the 700, but its client is bound to test accounts and on no public entry.*
+* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service still answers for the 700, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.*
 
 ### An existing setup
 
@@ -535,7 +535,7 @@ Not there yet: 33. Not known to be possible: 7.
 
 ### Logitech's service
 
-* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service still compiles for the 300, but the client is bound to test accounts and on no public entry.*
+* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service still compiles for the 300, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.*
 
 ### An existing setup
 
@@ -613,7 +613,7 @@ Not there yet: 34. Not known to be possible: 6.
 
 ### Logitech's service
 
-* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service serves the 350, but the service client is not on any public entry.*
+* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service serves the 350, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.*
 
 ### An existing setup
 
@@ -700,7 +700,7 @@ Not there yet: 38. Not known to be possible: 6.
 
 ### Logitech's service
 
-* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service serves the Touch, but the service client is on no public entry, so no import is offered.*
+* **R72** Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it. *Logitech's service serves the Touch, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.*
 
 ### An existing setup
 

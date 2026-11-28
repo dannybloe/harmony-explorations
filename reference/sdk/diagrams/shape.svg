@@ -1,163 +1,172 @@
-<!-- drawn by graphviz 15.1.1 from shape.dot, sha256 3d67ae926eeb21334c2ec619263e4a43fd705072484d028e610a4606028ff843. Generated: do not edit. -->
+<!-- drawn by graphviz 15.1.1 from shape.dot, sha256 495171716050e62cea82b98d97b238f102ede784a12ef77b467adc9a80ef8cd9. Generated: do not edit. -->
 <!-- Title: shape Pages: 1 -->
 <svg
- viewBox="0.00 0.00 1009.00 1147.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 1125.6)">
+ viewBox="0.00 0.00 1009.00 1171.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(21.6 1149.85)">
 <title>shape</title>
-<polygon fill="#ffffff" stroke="none" points="-21.6,21.6 -21.6,-1125.6 987.35,-1125.6 987.35,21.6 -21.6,21.6"/>
+<polygon fill="#ffffff" stroke="none" points="-21.6,21.6 -21.6,-1149.85 987.35,-1149.85 987.35,21.6 -21.6,21.6"/>
 <!-- Recipe -->
 <g id="node1" class="node">
 <title>Recipe</title>
-<polygon fill="#d6e4f5" stroke="none" points="291.38,-1077.25 291.38,-1100 647.88,-1100 647.88,-1077.25 291.38,-1077.25"/>
-<polygon fill="none" stroke="#57606a" points="291.38,-1077.25 291.38,-1100 647.88,-1100 647.88,-1077.25 291.38,-1077.25"/>
-<text xml:space="preserve" text-anchor="start" x="449.75" y="-1084.6" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">Recipe</text>
+<polygon fill="#d6e4f5" stroke="none" points="291.38,-1101.5 291.38,-1124.25 647.88,-1124.25 647.88,-1101.5 291.38,-1101.5"/>
+<polygon fill="none" stroke="#57606a" points="291.38,-1101.5 291.38,-1124.25 647.88,-1124.25 647.88,-1101.5 291.38,-1101.5"/>
+<text xml:space="preserve" text-anchor="start" x="449.75" y="-1108.85" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">Recipe</text>
+<polygon fill="none" stroke="#57606a" points="291.38,-1077.25 291.38,-1101.5 647.88,-1101.5 647.88,-1077.25 291.38,-1077.25"/>
+<text xml:space="preserve" text-anchor="start" x="296.38" y="-1086.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">version? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="348.12" y="-1086.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">number</text>
 <polygon fill="none" stroke="#57606a" points="291.38,-1053 291.38,-1077.25 647.88,-1077.25 647.88,-1053 291.38,-1053"/>
-<text xml:space="preserve" text-anchor="start" x="296.38" y="-1061.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">version? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="348.12" y="-1061.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">number</text>
+<text xml:space="preserve" text-anchor="start" x="296.38" y="-1061.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">id? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="318.88" y="-1061.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
 <polygon fill="none" stroke="#57606a" points="291.38,-1028.75 291.38,-1053 647.88,-1053 647.88,-1028.75 291.38,-1028.75"/>
-<text xml:space="preserve" text-anchor="start" x="296.38" y="-1037.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">id? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="318.88" y="-1037.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<text xml:space="preserve" text-anchor="start" x="296.38" y="-1037.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">about? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="339.12" y="-1037.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<polygon fill="#eef4fb" stroke="none" points="291.38,-1004.5 291.38,-1028.75 647.88,-1028.75 647.88,-1004.5 291.38,-1004.5"/>
 <polygon fill="none" stroke="#57606a" points="291.38,-1004.5 291.38,-1028.75 647.88,-1028.75 647.88,-1004.5 291.38,-1004.5"/>
-<text xml:space="preserve" text-anchor="start" x="296.38" y="-1013.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">about? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="339.12" y="-1013.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<text xml:space="preserve" text-anchor="start" x="296.38" y="-1013.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">model &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="335.38" y="-1013.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeModel</text>
 <polygon fill="#eef4fb" stroke="none" points="291.38,-980.25 291.38,-1004.5 647.88,-1004.5 647.88,-980.25 291.38,-980.25"/>
 <polygon fill="none" stroke="#57606a" points="291.38,-980.25 291.38,-1004.5 647.88,-1004.5 647.88,-980.25 291.38,-980.25"/>
-<text xml:space="preserve" text-anchor="start" x="296.38" y="-989.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">model &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="335.38" y="-989.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeModel</text>
+<text xml:space="preserve" text-anchor="start" x="296.38" y="-989.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">devices &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="343.62" y="-989.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeDevice[]</text>
 <polygon fill="#eef4fb" stroke="none" points="291.38,-956 291.38,-980.25 647.88,-980.25 647.88,-956 291.38,-956"/>
 <polygon fill="none" stroke="#57606a" points="291.38,-956 291.38,-980.25 647.88,-980.25 647.88,-956 291.38,-956"/>
-<text xml:space="preserve" text-anchor="start" x="296.38" y="-964.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">devices &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="343.62" y="-964.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeDevice[]</text>
-<polygon fill="#eef4fb" stroke="none" points="291.38,-931.75 291.38,-956 647.88,-956 647.88,-931.75 291.38,-931.75"/>
+<text xml:space="preserve" text-anchor="start" x="296.38" y="-964.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">activities &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="348.88" y="-964.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeActivity[]</text>
 <polygon fill="none" stroke="#57606a" points="291.38,-931.75 291.38,-956 647.88,-956 647.88,-931.75 291.38,-931.75"/>
-<text xml:space="preserve" text-anchor="start" x="296.38" y="-940.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">activities &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="348.88" y="-940.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeActivity[]</text>
+<text xml:space="preserve" text-anchor="start" x="296.38" y="-940.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">favourites? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="360.88" y="-940.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeFavourites[]</text>
 <polygon fill="none" stroke="#57606a" points="291.38,-907.5 291.38,-931.75 647.88,-931.75 647.88,-907.5 291.38,-907.5"/>
-<text xml:space="preserve" text-anchor="start" x="296.38" y="-916.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">favourites? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="360.88" y="-916.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeFavourites[]</text>
+<text xml:space="preserve" text-anchor="start" x="296.38" y="-916.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">choices? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="350.38" y="-916.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Readonly&lt;Record&lt;string, unknown&gt;&gt;</text>
 <polygon fill="none" stroke="#57606a" points="291.38,-883.25 291.38,-907.5 647.88,-907.5 647.88,-883.25 291.38,-883.25"/>
-<text xml:space="preserve" text-anchor="start" x="296.38" y="-892.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">choices? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="350.38" y="-892.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Readonly&lt;Record&lt;string, unknown&gt;&gt;</text>
+<text xml:space="preserve" text-anchor="start" x="296.38" y="-892.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">protocols? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="357.88" y="-892.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Readonly&lt;Record&lt;string, unknown&gt;&gt;[]</text>
+<polygon fill="#eef4fb" stroke="none" points="291.38,-859 291.38,-883.25 647.88,-883.25 647.88,-859 291.38,-859"/>
 <polygon fill="none" stroke="#57606a" points="291.38,-859 291.38,-883.25 647.88,-883.25 647.88,-859 291.38,-859"/>
-<text xml:space="preserve" text-anchor="start" x="296.38" y="-867.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">protocols? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="357.88" y="-867.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Readonly&lt;Record&lt;string, unknown&gt;&gt;[]</text>
-<polygon fill="#eef4fb" stroke="none" points="291.38,-834.75 291.38,-859 647.88,-859 647.88,-834.75 291.38,-834.75"/>
+<text xml:space="preserve" text-anchor="start" x="296.38" y="-867.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">settings? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="350.38" y="-867.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Readonly&lt;Record&lt;string, RecipeSetting&gt;&gt;</text>
 <polygon fill="none" stroke="#57606a" points="291.38,-834.75 291.38,-859 647.88,-859 647.88,-834.75 291.38,-834.75"/>
-<text xml:space="preserve" text-anchor="start" x="296.38" y="-843.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">settings? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="350.38" y="-843.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Readonly&lt;Record&lt;string, RecipeSetting&gt;&gt;</text>
+<text xml:space="preserve" text-anchor="start" x="296.38" y="-843.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">highestIds? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="363.88" y="-843.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeIds</text>
 <polygon fill="none" stroke="#57606a" points="291.38,-810.5 291.38,-834.75 647.88,-834.75 647.88,-810.5 291.38,-810.5"/>
-<text xml:space="preserve" text-anchor="start" x="296.38" y="-819.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">highestIds? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="363.88" y="-819.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeIds</text>
-<polygon fill="none" stroke="#57606a" points="291.38,-786.25 291.38,-810.5 647.88,-810.5 647.88,-786.25 291.38,-786.25"/>
-<text xml:space="preserve" text-anchor="start" x="296.38" y="-795.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">language? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="359.38" y="-795.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<text xml:space="preserve" text-anchor="start" x="296.38" y="-819.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">language? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="359.38" y="-819.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
 </g>
 <!-- RecipeModel -->
 <g id="node2" class="node">
 <title>RecipeModel</title>
-<polygon fill="#d6e4f5" stroke="none" points="57.12,-561.88 57.12,-584.62 148.12,-584.62 148.12,-561.88 57.12,-561.88"/>
-<polygon fill="none" stroke="#57606a" points="57.12,-561.88 57.12,-584.62 148.12,-584.62 148.12,-561.88 57.12,-561.88"/>
-<text xml:space="preserve" text-anchor="start" x="65.5" y="-569.23" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">RecipeModel</text>
-<polygon fill="none" stroke="#57606a" points="57.12,-537.62 57.12,-561.88 148.12,-561.88 148.12,-537.62 57.12,-537.62"/>
-<text xml:space="preserve" text-anchor="start" x="62.12" y="-546.48" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">name &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="98.12" y="-546.48" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
-<polygon fill="none" stroke="#57606a" points="57.12,-513.38 57.12,-537.62 148.12,-537.62 148.12,-513.38 57.12,-513.38"/>
-<text xml:space="preserve" text-anchor="start" x="62.12" y="-522.23" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">skin? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="96.62" y="-522.23" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">number</text>
+<polygon fill="#d6e4f5" stroke="none" points="57.12,-574 57.12,-596.75 148.12,-596.75 148.12,-574 57.12,-574"/>
+<polygon fill="none" stroke="#57606a" points="57.12,-574 57.12,-596.75 148.12,-596.75 148.12,-574 57.12,-574"/>
+<text xml:space="preserve" text-anchor="start" x="65.5" y="-581.35" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">RecipeModel</text>
+<polygon fill="none" stroke="#57606a" points="57.12,-549.75 57.12,-574 148.12,-574 148.12,-549.75 57.12,-549.75"/>
+<text xml:space="preserve" text-anchor="start" x="62.12" y="-558.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">name &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="98.12" y="-558.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<polygon fill="none" stroke="#57606a" points="57.12,-525.5 57.12,-549.75 148.12,-549.75 148.12,-525.5 57.12,-525.5"/>
+<text xml:space="preserve" text-anchor="start" x="62.12" y="-534.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">skin? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="96.62" y="-534.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">number</text>
 </g>
 <!-- Recipe&#45;&gt;RecipeModel -->
 <g id="edge1" class="edge">
 <title>Recipe:r3&#45;&gt;RecipeModel</title>
-<path fill="none" stroke="#57606a" d="M290.38,-992.38C119.85,-992.38 101.94,-710.4 101.65,-596.7"/>
-<polygon fill="#57606a" stroke="#57606a" points="104.1,-597 101.66,-590 99.2,-596.99 104.1,-597"/>
+<path fill="none" stroke="#57606a" d="M290.38,-1016.62C115.26,-1016.62 100.23,-724.84 101.17,-608.85"/>
+<polygon fill="#57606a" stroke="#57606a" points="103.62,-609.03 101.25,-602 98.72,-608.97 103.62,-609.03"/>
 </g>
 <!-- RecipeDevice -->
 <g id="node3" class="node">
 <title>RecipeDevice</title>
-<polygon fill="#d6e4f5" stroke="none" points="452.75,-707.38 452.75,-730.12 826.5,-730.12 826.5,-707.38 452.75,-707.38"/>
-<polygon fill="none" stroke="#57606a" points="452.75,-707.38 452.75,-730.12 826.5,-730.12 826.5,-707.38 452.75,-707.38"/>
-<text xml:space="preserve" text-anchor="start" x="600.25" y="-714.73" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">RecipeDevice</text>
-<polygon fill="none" stroke="#57606a" points="452.75,-683.12 452.75,-707.38 826.5,-707.38 826.5,-683.12 452.75,-683.12"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-691.98" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">id? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="480.25" y="-691.98" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
-<polygon fill="none" stroke="#57606a" points="452.75,-658.88 452.75,-683.12 826.5,-683.12 826.5,-658.88 452.75,-658.88"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-667.73" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">name &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="493.75" y="-667.73" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
-<polygon fill="none" stroke="#57606a" points="452.75,-634.62 452.75,-658.88 826.5,-658.88 826.5,-634.62 452.75,-634.62"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-643.48" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">device &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="499" y="-643.48" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
-<polygon fill="none" stroke="#57606a" points="452.75,-610.38 452.75,-634.62 826.5,-634.62 826.5,-610.38 452.75,-610.38"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-619.23" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">poweredOnBetweenActivities? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="628" y="-619.23" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">boolean</text>
-<polygon fill="none" stroke="#57606a" points="452.75,-586.12 452.75,-610.38 826.5,-610.38 826.5,-586.12 452.75,-586.12"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-594.98" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">key? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="489.25" y="-594.98" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeDeviceKey</text>
-<polygon fill="#eef4fb" stroke="none" points="452.75,-561.88 452.75,-586.12 826.5,-586.12 826.5,-561.88 452.75,-561.88"/>
-<polygon fill="none" stroke="#57606a" points="452.75,-561.88 452.75,-586.12 826.5,-586.12 826.5,-561.88 452.75,-561.88"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-570.73" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">keys? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="495.25" y="-570.73" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeKey[]</text>
-<polygon fill="none" stroke="#57606a" points="452.75,-537.62 452.75,-561.88 826.5,-561.88 826.5,-537.62 452.75,-537.62"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-546.48" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">definition? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="519.25" y="-546.48" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeDefinition</text>
-<polygon fill="none" stroke="#57606a" points="452.75,-513.38 452.75,-537.62 826.5,-537.62 826.5,-513.38 452.75,-513.38"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-522.23" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">timing? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="502.75" y="-522.23" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Partial&lt;DeviceTiming&gt;</text>
-<polygon fill="none" stroke="#57606a" points="452.75,-489.12 452.75,-513.38 826.5,-513.38 826.5,-489.12 452.75,-489.12"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-497.98" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">inputs? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="502.75" y="-497.98" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Partial&lt;DeviceInputs&gt;</text>
-<polygon fill="none" stroke="#57606a" points="452.75,-464.88 452.75,-489.12 826.5,-489.12 826.5,-464.88 452.75,-464.88"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-473.73" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">states? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="502" y="-473.73" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Readonly&lt;Record&lt;string, DeviceState&gt;&gt;</text>
-<polygon fill="none" stroke="#57606a" points="452.75,-440.62 452.75,-464.88 826.5,-464.88 826.5,-440.62 452.75,-440.62"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-449.48" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">power? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="503.5" y="-449.48" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeDevicePower</text>
-<polygon fill="none" stroke="#57606a" points="452.75,-416.38 452.75,-440.62 826.5,-440.62 826.5,-416.38 452.75,-416.38"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-425.23" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">channelTuning? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="550" y="-425.23" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">DeviceChannelTuning</text>
-<polygon fill="#eef4fb" stroke="none" points="452.75,-392.12 452.75,-416.38 826.5,-416.38 826.5,-392.12 452.75,-392.12"/>
-<polygon fill="none" stroke="#57606a" points="452.75,-392.12 452.75,-416.38 826.5,-416.38 826.5,-392.12 452.75,-392.12"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-400.98" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">screen? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="506.5" y="-400.98" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeScreenCommand[]</text>
-<polygon fill="none" stroke="#57606a" points="452.75,-367.88 452.75,-392.12 826.5,-392.12 826.5,-367.88 452.75,-367.88"/>
-<text xml:space="preserve" text-anchor="start" x="457.75" y="-376.73" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">commands? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="529" y="-376.73" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Readonly&lt;Record&lt;string, RecipeCommand&gt;&gt;</text>
+<polygon fill="#d6e4f5" stroke="none" points="452.75,-743.75 452.75,-766.5 826.5,-766.5 826.5,-743.75 452.75,-743.75"/>
+<polygon fill="none" stroke="#57606a" points="452.75,-743.75 452.75,-766.5 826.5,-766.5 826.5,-743.75 452.75,-743.75"/>
+<text xml:space="preserve" text-anchor="start" x="600.25" y="-751.1" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">RecipeDevice</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-719.5 452.75,-743.75 826.5,-743.75 826.5,-719.5 452.75,-719.5"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-728.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">id? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="480.25" y="-728.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-695.25 452.75,-719.5 826.5,-719.5 826.5,-695.25 452.75,-695.25"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-704.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">name &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="493.75" y="-704.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-671 452.75,-695.25 826.5,-695.25 826.5,-671 452.75,-671"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-679.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">device &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="499" y="-679.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-646.75 452.75,-671 826.5,-671 826.5,-646.75 452.75,-646.75"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-655.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">poweredOnBetweenActivities? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="628" y="-655.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">boolean</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-622.5 452.75,-646.75 826.5,-646.75 826.5,-622.5 452.75,-622.5"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-631.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">key? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="489.25" y="-631.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeDeviceKey</text>
+<polygon fill="#eef4fb" stroke="none" points="452.75,-598.25 452.75,-622.5 826.5,-622.5 826.5,-598.25 452.75,-598.25"/>
+<polygon fill="none" stroke="#57606a" points="452.75,-598.25 452.75,-622.5 826.5,-622.5 826.5,-598.25 452.75,-598.25"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-607.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">keys? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="495.25" y="-607.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeKey[]</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-574 452.75,-598.25 826.5,-598.25 826.5,-574 452.75,-574"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-582.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">definition? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="519.25" y="-582.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeDefinition</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-549.75 452.75,-574 826.5,-574 826.5,-549.75 452.75,-549.75"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-558.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">timing? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="502.75" y="-558.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Partial&lt;DeviceTiming&gt;</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-525.5 452.75,-549.75 826.5,-549.75 826.5,-525.5 452.75,-525.5"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-534.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">inputs? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="502.75" y="-534.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Partial&lt;DeviceInputs&gt;</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-501.25 452.75,-525.5 826.5,-525.5 826.5,-501.25 452.75,-501.25"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-510.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">states? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="502" y="-510.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Readonly&lt;Record&lt;string, DeviceState&gt;&gt;</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-477 452.75,-501.25 826.5,-501.25 826.5,-477 452.75,-477"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-485.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">power? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="503.5" y="-485.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeDevicePower</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-452.75 452.75,-477 826.5,-477 826.5,-452.75 452.75,-452.75"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-461.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">alwaysSendInput? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="562.75" y="-461.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">boolean</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-428.5 452.75,-452.75 826.5,-452.75 826.5,-428.5 452.75,-428.5"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-437.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">channelTuning? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="550" y="-437.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">DeviceChannelTuning</text>
+<polygon fill="#eef4fb" stroke="none" points="452.75,-404.25 452.75,-428.5 826.5,-428.5 826.5,-404.25 452.75,-404.25"/>
+<polygon fill="none" stroke="#57606a" points="452.75,-404.25 452.75,-428.5 826.5,-428.5 826.5,-404.25 452.75,-404.25"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-413.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">screen? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="506.5" y="-413.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeScreenCommand[]</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-380 452.75,-404.25 826.5,-404.25 826.5,-380 452.75,-380"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-388.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">commands? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="529" y="-388.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">Readonly&lt;Record&lt;string, RecipeCommand&gt;&gt;</text>
+<polygon fill="none" stroke="#57606a" points="452.75,-355.75 452.75,-380 826.5,-380 826.5,-355.75 452.75,-355.75"/>
+<text xml:space="preserve" text-anchor="start" x="457.75" y="-364.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">copiedFrom? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="534.25" y="-364.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeCopiedFrom</text>
 </g>
 <!-- Recipe&#45;&gt;RecipeDevice -->
 <g id="edge2" class="edge">
 <title>Recipe:r4&#45;&gt;RecipeDevice</title>
-<path fill="none" stroke="#57606a" d="M648.88,-968.12C746.9,-968.12 738.96,-851.83 709.56,-741.91"/>
-<polygon fill="#57606a" stroke="#57606a" points="712.01,-741.57 707.81,-735.46 707.28,-742.86 712.01,-741.57"/>
+<path fill="none" stroke="#57606a" d="M648.88,-992.38C744.18,-992.38 742.21,-885.55 716.25,-778.36"/>
+<polygon fill="#57606a" stroke="#57606a" points="718.68,-777.99 714.62,-771.79 713.92,-779.17 718.68,-777.99"/>
 </g>
 <!-- RecipeActivity -->
 <g id="node4" class="node">
 <title>RecipeActivity</title>
-<polygon fill="#d6e4f5" stroke="none" points="189.5,-719.5 189.5,-742.25 411.75,-742.25 411.75,-719.5 189.5,-719.5"/>
-<polygon fill="none" stroke="#57606a" points="189.5,-719.5 189.5,-742.25 411.75,-742.25 411.75,-719.5 189.5,-719.5"/>
-<text xml:space="preserve" text-anchor="start" x="259.38" y="-726.85" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">RecipeActivity</text>
+<polygon fill="#d6e4f5" stroke="none" points="189.5,-743.75 189.5,-766.5 411.75,-766.5 411.75,-743.75 189.5,-743.75"/>
+<polygon fill="none" stroke="#57606a" points="189.5,-743.75 189.5,-766.5 411.75,-766.5 411.75,-743.75 189.5,-743.75"/>
+<text xml:space="preserve" text-anchor="start" x="259.38" y="-751.1" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">RecipeActivity</text>
+<polygon fill="none" stroke="#57606a" points="189.5,-719.5 189.5,-743.75 411.75,-743.75 411.75,-719.5 189.5,-719.5"/>
+<text xml:space="preserve" text-anchor="start" x="194.5" y="-728.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">id? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="217" y="-728.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
 <polygon fill="none" stroke="#57606a" points="189.5,-695.25 189.5,-719.5 411.75,-719.5 411.75,-695.25 189.5,-695.25"/>
-<text xml:space="preserve" text-anchor="start" x="194.5" y="-704.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">id? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="217" y="-704.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<text xml:space="preserve" text-anchor="start" x="194.5" y="-704.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">name &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="230.5" y="-704.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
 <polygon fill="none" stroke="#57606a" points="189.5,-671 189.5,-695.25 411.75,-695.25 411.75,-671 189.5,-671"/>
-<text xml:space="preserve" text-anchor="start" x="194.5" y="-679.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">name &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="230.5" y="-679.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<text xml:space="preserve" text-anchor="start" x="194.5" y="-679.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">type &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="223" y="-679.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<polygon fill="#eef4fb" stroke="none" points="189.5,-646.75 189.5,-671 411.75,-671 411.75,-646.75 189.5,-646.75"/>
 <polygon fill="none" stroke="#57606a" points="189.5,-646.75 189.5,-671 411.75,-671 411.75,-646.75 189.5,-646.75"/>
-<text xml:space="preserve" text-anchor="start" x="194.5" y="-655.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">type &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="223" y="-655.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<text xml:space="preserve" text-anchor="start" x="194.5" y="-655.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">devices &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="241.75" y="-655.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeActivityDevice[]</text>
 <polygon fill="#eef4fb" stroke="none" points="189.5,-622.5 189.5,-646.75 411.75,-646.75 411.75,-622.5 189.5,-622.5"/>
 <polygon fill="none" stroke="#57606a" points="189.5,-622.5 189.5,-646.75 411.75,-646.75 411.75,-622.5 189.5,-622.5"/>
-<text xml:space="preserve" text-anchor="start" x="194.5" y="-631.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">devices &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="241.75" y="-631.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeActivityDevice[]</text>
+<text xml:space="preserve" text-anchor="start" x="194.5" y="-631.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">screen? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="243.25" y="-631.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeScreenItem[]</text>
 <polygon fill="#eef4fb" stroke="none" points="189.5,-598.25 189.5,-622.5 411.75,-622.5 411.75,-598.25 189.5,-598.25"/>
 <polygon fill="none" stroke="#57606a" points="189.5,-598.25 189.5,-622.5 411.75,-622.5 411.75,-598.25 189.5,-598.25"/>
-<text xml:space="preserve" text-anchor="start" x="194.5" y="-607.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">screen? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="243.25" y="-607.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeScreenItem[]</text>
-<polygon fill="#eef4fb" stroke="none" points="189.5,-574 189.5,-598.25 411.75,-598.25 411.75,-574 189.5,-574"/>
+<text xml:space="preserve" text-anchor="start" x="194.5" y="-607.1" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">keys? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="232" y="-607.1" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeKey[]</text>
 <polygon fill="none" stroke="#57606a" points="189.5,-574 189.5,-598.25 411.75,-598.25 411.75,-574 189.5,-574"/>
-<text xml:space="preserve" text-anchor="start" x="194.5" y="-582.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">keys? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="232" y="-582.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">RecipeKey[]</text>
+<text xml:space="preserve" text-anchor="start" x="194.5" y="-582.85" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">opensOn? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="256" y="-582.85" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
 <polygon fill="none" stroke="#57606a" points="189.5,-549.75 189.5,-574 411.75,-574 411.75,-549.75 189.5,-549.75"/>
-<text xml:space="preserve" text-anchor="start" x="194.5" y="-558.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">opensOn? &#160;</text>
-<text xml:space="preserve" text-anchor="start" x="256" y="-558.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<text xml:space="preserve" text-anchor="start" x="194.5" y="-558.6" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">activityKey? &#160;</text>
+<text xml:space="preserve" text-anchor="start" x="265" y="-558.6" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">number | &#39;none&#39;</text>
 <polygon fill="none" stroke="#57606a" points="189.5,-525.5 189.5,-549.75 411.75,-549.75 411.75,-525.5 189.5,-525.5"/>
 <text xml:space="preserve" text-anchor="start" x="194.5" y="-534.35" font-family="Helvetica,sans-Serif" font-size="12.00" fill="#1f2328">icon? &#160;</text>
 <text xml:space="preserve" text-anchor="start" x="229.75" y="-534.35" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
@@ -186,27 +195,27 @@
 <!-- Recipe&#45;&gt;RecipeActivity -->
 <g id="edge3" class="edge">
 <title>Recipe:r5&#45;&gt;RecipeActivity</title>
-<path fill="none" stroke="#57606a" d="M290.38,-943.88C204.96,-943.88 205.31,-850.17 228.08,-754.17"/>
-<polygon fill="#57606a" stroke="#57606a" points="230.41,-754.92 229.69,-747.54 225.65,-753.76 230.41,-754.92"/>
+<path fill="none" stroke="#57606a" d="M290.38,-968.12C204.13,-968.12 202.64,-875.45 224.6,-778.65"/>
+<polygon fill="#57606a" stroke="#57606a" points="226.96,-779.32 226.16,-771.95 222.19,-778.21 226.96,-779.32"/>
 </g>
 <!-- RecipeSetting -->
 <g id="node10" class="node">
 <title>RecipeSetting</title>
-<polygon fill="#d6e4f5" stroke="none" points="867.5,-574 867.5,-596.75 957.75,-596.75 957.75,-574 867.5,-574"/>
-<polygon fill="none" stroke="#57606a" points="867.5,-574 867.5,-596.75 957.75,-596.75 957.75,-574 867.5,-574"/>
-<text xml:space="preserve" text-anchor="start" x="872.5" y="-581.35" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">RecipeSetting</text>
-<polygon fill="none" stroke="#57606a" points="867.5,-549.75 867.5,-574 957.75,-574 957.75,-549.75 867.5,-549.75"/>
-<text xml:space="preserve" text-anchor="start" x="872.5" y="-558.5" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
-<polygon fill="none" stroke="#57606a" points="867.5,-525.5 867.5,-549.75 957.75,-549.75 957.75,-525.5 867.5,-525.5"/>
-<text xml:space="preserve" text-anchor="start" x="872.5" y="-534.25" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">number</text>
-<polygon fill="none" stroke="#57606a" points="867.5,-501.25 867.5,-525.5 957.75,-525.5 957.75,-501.25 867.5,-501.25"/>
-<text xml:space="preserve" text-anchor="start" x="872.5" y="-510" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">boolean</text>
+<polygon fill="#d6e4f5" stroke="none" points="867.5,-586.12 867.5,-608.88 957.75,-608.88 957.75,-586.12 867.5,-586.12"/>
+<polygon fill="none" stroke="#57606a" points="867.5,-586.12 867.5,-608.88 957.75,-608.88 957.75,-586.12 867.5,-586.12"/>
+<text xml:space="preserve" text-anchor="start" x="872.5" y="-593.48" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="12.00" fill="#1f2328">RecipeSetting</text>
+<polygon fill="none" stroke="#57606a" points="867.5,-561.88 867.5,-586.12 957.75,-586.12 957.75,-561.88 867.5,-561.88"/>
+<text xml:space="preserve" text-anchor="start" x="872.5" y="-570.62" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">string</text>
+<polygon fill="none" stroke="#57606a" points="867.5,-537.62 867.5,-561.88 957.75,-561.88 957.75,-537.62 867.5,-537.62"/>
+<text xml:space="preserve" text-anchor="start" x="872.5" y="-546.38" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">number</text>
+<polygon fill="none" stroke="#57606a" points="867.5,-513.38 867.5,-537.62 957.75,-537.62 957.75,-513.38 867.5,-513.38"/>
+<text xml:space="preserve" text-anchor="start" x="872.5" y="-522.12" font-family="Courier,monospace" font-size="12.00" fill="#1f2328">boolean</text>
 </g>
 <!-- Recipe&#45;&gt;RecipeSetting -->
 <g id="edge4" class="edge">
 <title>Recipe:r9&#45;&gt;RecipeSetting</title>
-<path fill="none" stroke="#57606a" d="M648.88,-846.88C747.49,-846.88 782.18,-820.89 846.62,-746.25 880.1,-707.48 896.76,-651.06 904.95,-608.66"/>
-<polygon fill="#57606a" stroke="#57606a" points="907.34,-609.19 906.2,-601.86 902.52,-608.3 907.34,-609.19"/>
+<path fill="none" stroke="#57606a" d="M648.88,-871.12C747.49,-871.12 782.84,-845.71 846.62,-770.5 882.56,-728.13 898.98,-666.08 906.45,-620.72"/>
+<polygon fill="#57606a" stroke="#57606a" points="908.85,-621.24 907.51,-613.94 904.01,-620.48 908.85,-621.24"/>
 </g>
 <!-- RecipeKey -->
 <g id="node6" class="node">
@@ -228,8 +237,8 @@
 <!-- RecipeDevice&#45;&gt;RecipeKey -->
 <g id="edge5" class="edge">
 <title>RecipeDevice:r5&#45;&gt;RecipeKey</title>
-<path fill="none" stroke="#57606a" d="M451.75,-574C428.4,-574 446.84,-386.46 452.75,-363.88 456.42,-349.85 462.53,-335.69 469.38,-322.65"/>
-<polygon fill="#57606a" stroke="#57606a" points="471.34,-324.17 472.53,-316.85 467.03,-321.83 471.34,-324.17"/>
+<path fill="none" stroke="#57606a" d="M451.75,-610.38C423.01,-610.38 444.7,-379.34 452.75,-351.75 455.63,-341.9 459.99,-332.08 465.02,-322.79"/>
+<polygon fill="#57606a" stroke="#57606a" points="467.1,-324.08 468.43,-316.78 462.84,-321.66 467.1,-324.08"/>
 </g>
 <!-- RecipeScreenCommand -->
 <g id="node9" class="node">
@@ -258,9 +267,9 @@
 </g>
 <!-- RecipeDevice&#45;&gt;RecipeScreenCommand -->
 <g id="edge6" class="edge">
-<title>RecipeDevice:r12&#45;&gt;RecipeScreenCommand</title>
-<path fill="none" stroke="#57606a" d="M827.5,-404.25C879.59,-404.25 788.41,-275.59 715.78,-182.69"/>
-<polygon fill="#57606a" stroke="#57606a" points="717.77,-181.26 711.52,-177.26 713.91,-184.28 717.77,-181.26"/>
+<title>RecipeDevice:r13&#45;&gt;RecipeScreenCommand</title>
+<path fill="none" stroke="#57606a" d="M827.5,-416.38C881.77,-416.38 787.09,-279.28 713.53,-182.56"/>
+<polygon fill="#57606a" stroke="#57606a" points="715.61,-181.25 709.41,-177.17 711.71,-184.22 715.61,-181.25"/>
 </g>
 <!-- RecipeActivityDevice -->
 <g id="node5" class="node">
@@ -281,14 +290,14 @@
 <!-- RecipeActivity&#45;&gt;RecipeActivityDevice -->
 <g id="edge7" class="edge">
 <title>RecipeActivity:r3&#45;&gt;RecipeActivityDevice</title>
-<path fill="none" stroke="#57606a" d="M188.5,-634.62C156.99,-634.62 180.35,-380.99 168.62,-351.75 164.52,-341.52 158.74,-331.59 152.21,-322.32"/>
-<polygon fill="#57606a" stroke="#57606a" points="154.36,-321.11 148.24,-316.92 150.41,-324.01 154.36,-321.11"/>
+<path fill="none" stroke="#57606a" d="M188.5,-658.88C154.3,-658.88 181.27,-383.52 168.62,-351.75 164.55,-341.51 158.78,-331.57 152.26,-322.3"/>
+<polygon fill="#57606a" stroke="#57606a" points="154.41,-321.09 148.29,-316.9 150.46,-323.99 154.41,-321.09"/>
 </g>
 <!-- RecipeActivity&#45;&gt;RecipeKey -->
 <g id="edge9" class="edge">
 <title>RecipeActivity:r5&#45;&gt;RecipeKey</title>
-<path fill="none" stroke="#57606a" d="M412.75,-586.12C438.89,-586.12 422.48,-375.83 432.62,-351.75 436.98,-341.42 443.05,-331.43 449.87,-322.14"/>
-<polygon fill="#57606a" stroke="#57606a" points="451.72,-323.75 454.03,-316.7 447.83,-320.77 451.72,-323.75"/>
+<path fill="none" stroke="#57606a" d="M412.75,-610.38C441.57,-610.38 421.54,-378.35 432.62,-351.75 436.94,-341.4 442.98,-331.4 449.79,-322.11"/>
+<polygon fill="#57606a" stroke="#57606a" points="451.64,-323.72 453.95,-316.67 447.75,-320.74 451.64,-323.72"/>
 </g>
 <!-- RecipeScreenItem -->
 <g id="node8" class="node">
@@ -305,8 +314,8 @@
 <!-- RecipeActivity&#45;&gt;RecipeScreenItem -->
 <g id="edge8" class="edge">
 <title>RecipeActivity:r4&#45;&gt;RecipeScreenItem</title>
-<path fill="none" stroke="#57606a" d="M412.75,-610.38C441.49,-610.38 424.05,-377.72 411.75,-351.75 403.98,-335.34 391.42,-320.97 377.64,-308.89"/>
-<polygon fill="#57606a" stroke="#57606a" points="379.32,-307.11 372.39,-304.48 376.17,-310.86 379.32,-307.11"/>
+<path fill="none" stroke="#57606a" d="M412.75,-634.62C444.18,-634.62 425.2,-380.16 411.75,-351.75 403.98,-335.34 391.42,-320.97 377.64,-308.89"/>
+<polygon fill="#57606a" stroke="#57606a" points="379.33,-307.11 372.39,-304.48 376.18,-310.86 379.33,-307.11"/>
 </g>
 <!-- RecipeKeyAction -->
 <g id="node7" class="node">

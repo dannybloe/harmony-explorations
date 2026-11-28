@@ -682,7 +682,11 @@ packages/remote/                TS: read a config off a remote and file it, read
                                 without the transport; `./write` the configuration write and the
                                 Touch's sync, `writeConfiguration` and `answerTouchSync`, as functions
                                 an application calls, `todo/done/todo-sequence.md` 7.3.10, test/package/write-surface.test.ts;
-                                `./file` filing a read in the lab corpus
+                                `./file` filing a read in the lab corpus; and `./logitech`,
+                                `src/logitech.ts`, Logitech's service as a source of devices for
+                                `findDevices`, reads only through the session of `src/myharmony.ts`
+                                with the person's own sign in, R82,
+                                test/service/logitech-source.test.ts
 packages/remote/examples/       TS: the guide's worked examples, small programs an application could
                                 be: create a document, add a device, change keys, screens and
                                 activities, ask what every key does, check, build, sync to the

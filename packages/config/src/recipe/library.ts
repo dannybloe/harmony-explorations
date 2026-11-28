@@ -44,6 +44,7 @@
  * never added in hindsight.
  */
 import { catalogueProtocol } from '../compose/cataloguecodes.ts';
+import { composableKeycode } from '../compose/devicemode.ts';
 import { ArchiveError, type ArchiveProtocol } from '../catalogue/archive.ts';
 import { DEVICE_TYPE_NAMES } from '../catalogue/catalogue.ts';
 import {
@@ -192,7 +193,8 @@ const READ_AS = { name: 'library entry' };
  * document's, each in plain words. What is checked: the members of an entry and nothing else; an id, a name and a
  * version that are texts, the name not empty, a manufacturer and a model that are texts; the device as the document's
  * own reader reads a device, so an entry holds nothing a document could not; a definition carried; every keycode
- * naming a protocol definition the entry carries; each layout a model's name over keys and a screen of the device's
+ * naming a protocol definition the entry carries or one our rhythm table rebuilds, as a code of Logitech's service is;
+ * each layout a model's name over keys and a screen of the device's
  * own commands, `Layout`; the version being the fingerprint of the content; and what it was made from, an entry and a
  * version. Where each code came from is not judged, since it limits nothing, and whether a model has a layout's keys
  * is not judged either, since a layout is a start a model takes what it can of.
@@ -275,9 +277,11 @@ export function check(entry: unknown): EntryProblem[] {
   const protocols = one['protocols'] as readonly Readonly<Record<string, unknown>>[];
   const byName = protocolsByName(protocols);
 
+  // A code with no definition carried is built from our rhythm table where the table rebuilds its family, as a code
+  // Logitech's service gives is, the service serving no definitions; only a code neither serves is a problem.
   for (const [command, keycode] of keycodesOf(content)) {
-    if (catalogueProtocol(keycode, byName) === undefined) {
-      say(`command ${command}`, `its code ${keycode} names no protocol definition the entry carries`);
+    if (catalogueProtocol(keycode, byName) === undefined && !composableKeycode(keycode)) {
+      say(`command ${command}`, `its code ${keycode} names no protocol definition the entry carries, and our rhythm table does not rebuild it`);
     }
   }
 

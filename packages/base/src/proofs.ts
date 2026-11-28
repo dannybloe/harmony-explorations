@@ -1407,6 +1407,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 82, models: "every",
+    test: "packages/remote/test/service/logitech-source.test.ts",
+    title: "one search asks the archive, Logitech's service and the person's own shelf at once, each result naming its source",
+    bench: [],
+  },
+  {
     requirement: 92, models: ["harmony-touch"],
     test: "packages/remote/test/write/touch-toolkit-path.test.ts",
     title: "a Harmony Touch document created, filled, changed, asked, checked, built, read back and synced to a pretend remote, then a device removed and another added, built, its ids and one key read back, and synced to the same pretend remote, then an activity switched off and on again",

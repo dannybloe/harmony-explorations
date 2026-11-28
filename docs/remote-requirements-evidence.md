@@ -146,7 +146,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R9 Find a device in the catalogue by manufacturer, model number and type, with help for typing errors.
 
-* **Every remote**, open, waiting on the FHSDK: findDevices searches the sources it is handed by manufacturer, model and kind and forgives a typing error; the archive read from a folder and a person's own library answer a model typed alone, but the archive over the network, which an application without a copy of it reads, wants a manufacturer named, since it offers no index of models across manufacturers and would have to fetch every manufacturer's.
+* **Every remote**, open, waiting on the FHSDK: findDevices searches the sources it is handed by manufacturer, model and kind and forgives a typing error; the archive read from a folder and a person's own library answer a model typed alone, but the archive over the network, which an application without a copy of it reads, wants a manufacturer named, since it offers no index of models across manufacturers and would have to fetch every manufacturer's, and so does Logitech's service, whose search answered no device for a model typed alone.
 
 ### R10 Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several.
 
@@ -1263,20 +1263,20 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R72 Import devices and activities from the user's own Logitech account, if they ask and give their own credentials; the app works the same without it.
 
-* **Harmony One**, open, waiting on the FHSDK: Logitech's service serves the One, but its client is tied to test accounts and is on no public entry.
-* **Harmony 600**, open, waiting on the FHSDK: Logitech's service serves the 600, but the FHSDK's account client is on no public entry.
-* **Harmony 650**, open, waiting on the FHSDK: Logitech's service still serves the 650, but our client is tied to the test accounts and is on no public entry.
-* **Harmony 665**, open, waiting on the FHSDK: Logitech's service places skin 75, but our client is tied to the test accounts and is on no public entry.
-* **Harmony 700**, open, waiting on the FHSDK: Logitech's service still answers for the 700, but its client is bound to test accounts and on no public entry.
+* **Harmony One**, open, waiting on the FHSDK: Logitech's service serves the One, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.
+* **Harmony 600**, open, waiting on the FHSDK: Logitech's service serves the 600, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.
+* **Harmony 650**, open, waiting on the FHSDK: Logitech's service still serves the 650, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.
+* **Harmony 665**, open, waiting on the FHSDK: Logitech's service places skin 75, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.
+* **Harmony 700**, open, waiting on the FHSDK: Logitech's service still answers for the 700, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.
 * **Harmony 525**, impossible: Logitech's service has the 525 switched off and compiles nothing for it. `reference/remotes/harmony-525/features.md#logitechs-service-has-the-product-switched-off`.
 * **Harmony 515**, unknown: Whether Logitech's service still serves the 515's skin is not checked.
 * **Harmony 885**, impossible: Logitech's service has the 885's skins switched off and refuses its serial, so it serves no 885 account. `reference/remotes/harmony-885/features.md#logitechs-service`.
 * **Harmony 785**, unknown: Whether Logitech's service still serves the 785's skin is not checked.
-* **Harmony 300**, open, waiting on the FHSDK: Logitech's service still compiles for the 300, but the client is bound to test accounts and on no public entry.
-* **Harmony 350**, open, waiting on the FHSDK: Logitech's service serves the 350, but the service client is not on any public entry.
-* **Harmony Touch**, open, waiting on the FHSDK: Logitech's service serves the Touch, but the service client is on no public entry, so no import is offered.
-* **Harmony Elite**, open, waiting on the FHSDK and the remote itself: The service client is on no public entry, so no import is offered; Logitech's product table does not enable the Elite, and whether its service still sets one up is not tried.
-* **Harmony Hub**, open, waiting on the FHSDK: The service client is on no public entry, so no import is offered.
+* **Harmony 300**, open, waiting on the FHSDK: Logitech's service still compiles for the 300, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.
+* **Harmony 350**, open, waiting on the FHSDK: Logitech's service serves the 350, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.
+* **Harmony Touch**, open, waiting on the FHSDK: Logitech's service serves the Touch, and it is offered as a source of catalogue devices with the person's own sign in, but nothing reads a person's own account, so no import of their devices and activities is offered.
+* **Harmony Elite**, open, waiting on the FHSDK and the remote itself: Logitech's service is offered as a source of catalogue devices, but nothing reads a person's own account, so no import is offered; Logitech's product table does not enable the Elite, and whether its service still sets one up is not tried.
+* **Harmony Hub**, open, waiting on the FHSDK: Logitech's service is offered as a source of catalogue devices, but nothing reads a person's own account, so no import is offered.
 
 ## The FHSDK as a whole
 
@@ -1320,7 +1320,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R82 Find a device across every source at once, the archive and Logitech's service, each result saying where it came from.
 
-* **Every remote**, open, waiting on the FHSDK: The archive, read from a folder or over the network, and a person's own library are asked at once, each result saying where it came from, but no source for Logitech's service exists beside them.
+* **Every remote**, proven by `packages/remote/test/service/logitech-source.test.ts`, "one search asks the archive, Logitech's service and the person's own shelf at once, each result naming its source".
 
 ### R96 Keep a library of the person's own devices as whole copies: put any device of any document on it, copy an entry onto a document, see which documents hold a device copied from an earlier version of an entry, and replace a device by any entry, each code saying where it came from.
 

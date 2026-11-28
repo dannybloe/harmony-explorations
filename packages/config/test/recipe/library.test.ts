@@ -31,8 +31,9 @@
  *   note was left out of the checksum too, since no build reads the note.
  * * **The check's refusals**, each in plain words: a member an entry has not, a member of the document's own on the
  *   entry's device, no definition, a version that is not the fingerprint, a keycode naming no protocol the entry
- *   carries, a name that is not a text, and a device the document's reader refuses; a valid entry checks clean, and
- *   `open` refuses an invalid one naming its first problem.
+ *   carries of a family our rhythm table does not rebuild, while one it rebuilds is no problem, a name that is not a
+ *   text, and a device the document's reader refuses; a valid entry checks clean, and `open` refuses an invalid one
+ *   naming its first problem.
  * * **A device kept on a configuration's own codes** is named by its place in that configuration: copied onto a
  *   document that already holds another device of that place name, it is given the next free one and still compares
  *   equal to its entry.
@@ -432,9 +433,27 @@ test('the check lists each problem of an entry in plain words, and a valid one h
   assert.deepEqual(problems({ ...entry, version: '0'.repeat(64) }), [
     'version: the version is not the fingerprint of the entry\'s content, so the content changed without a new version',
   ]);
-  assert.deepEqual(problems({ ...entry, protocols: [] }), entry.device.definition.commands.map((one) => (
-    `command ${one.name}: its code ${one.keycode} names no protocol definition the entry carries`
-  )));
+  // With no definition carried, a code our rhythm table rebuilds is no problem, as a code of Logitech's service is,
+  // which comes with none: every code of the LG TV is of a family the table rebuilds, so only the fingerprint, which
+  // covers the definitions carried, is wrong.
+  assert.deepEqual(problems({ ...entry, protocols: [] }), [
+    'version: the version is not the fingerprint of the entry\'s content, so the content changed without a new version',
+  ]);
+
+  // A code of a family the table does not rebuild and no definition carried is listed.
+  const strange = { name: 'Strange', keycode: 'G:Nowhere 9 Bit:(0x1)()():1' };
+  const definition = entry.device.definition;
+  const withStrange = {
+    ...entry,
+    device: {
+      ...entry.device,
+      definition: { ...definition, commands: [...definition.commands, strange] },
+    },
+  };
+
+  assert.deepEqual(problems(withStrange), [
+    'command Strange: its code G:Nowhere 9 Bit:(0x1)()():1 names no protocol definition the entry carries, and our rhythm table does not rebuild it',
+  ]);
   assert.deepEqual(problems({ ...entry, device: { ...entry.device, timing: { interKeyDelay: -1 } } }).length, 1);
 
   assert.throws(() => library.open({ ...entry, colour: 'red' }), (error: unknown) => error instanceof RecipeError

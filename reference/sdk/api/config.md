@@ -908,6 +908,13 @@ interface CarriedDevice {
    * network names its release by its tag. Kept with the definition, `RecipeDefinition.release`.
    */
   readonly release?: string;
+  /**
+   * **What the source holds of the device and did not carry, each with why**, in plain words: a command by its name,
+   * or with no command a part of the device's definition. Absent where everything was carried, as from the archive.
+   * Logitech's service serves a code with no definition of its family, so a command whose family our rhythm table does
+   * not rebuild is not carried and named here, and never guessed.
+   */
+  readonly notCarried?: readonly { readonly command?: string; readonly reason: string }[];
 }
 ```
 
