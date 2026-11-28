@@ -265,6 +265,65 @@ somebody else's document is recognised. Empty for a device carrying no definitio
 
 Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](config-recipe.md#recipedeviceid), [`library.Entry`](#libraryentry).
 
+## Replacing a device by an entry
+
+### `library.replace`
+
+```ts
+function replace(
+  document: Recipe,
+  device: DeviceId,
+  entry: Entry,
+): Replacement
+```
+
+**Replace a document's device by any entry of the shelf**: a newer version of the entry it notes, another variant,
+the original a variant was made from, a device freshly fetched from a catalogue. The device keeps its place in the
+document: its id and its name there, its device key, the keys and screen of its own map, whether it stays on between
+activities and whether its input is sent every time, and everything activities, sequences and favourites say of it,
+all of which name its commands and inputs by name and so are matched by name. What describes the device itself is
+the entry's, [`EntryDevice`](#libraryentrydevice), and the device then notes the entry and its version. The protocol definitions follow, the
+entry's added and those no device names any more taken out.
+
+**What the entry cannot serve** is `lacks`: every problem the ordinary check finds in the changed document that it did
+not find before, a command a key, a screen entry or a step sends that the entry lacks, an input an activity puts the
+device on that it does not have, each at its place. Nothing is dropped: each stays in the document as the person
+left it, and the check lists it until they choose again. [`replacing`](#libraryreplacing) gives the same list without the document, to
+show before anything changes.
+
+Refused, `ChangeRefused`, for a device the document does not hold, an entry that does not check, and an entry of a
+catalogue device another device of the document carries with another definition, as [`copyOnto`](#librarycopyonto) refuses it.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](config-recipe.md#recipedeviceid), [`library.Entry`](#libraryentry), [`library.Replacement`](#libraryreplacement).
+
+### `library.Replacement`
+
+```ts
+interface Replacement {
+  readonly document: Recipe;
+  readonly lacks: readonly Problem[];
+}
+```
+
+What replacing a device by an entry gives: the changed document, and what the entry cannot serve in it.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.Problem`](config-recipe.md#recipeproblem).
+
+### `library.replacing`
+
+```ts
+function replacing(
+  document: Recipe,
+  device: DeviceId,
+  entry: Entry,
+): Problem[]
+```
+
+**What replacing a document's device by an entry would leave unserved**, [`Replacement.lacks`](#libraryreplacement), with nothing changed:
+the dry answer an application shows before the person chooses.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](config-recipe.md#recipedeviceid), [`library.Entry`](#libraryentry), [`recipe.Problem`](config-recipe.md#recipeproblem).
+
 ## The entry
 
 ### `library.check`
@@ -350,5 +409,32 @@ function open(json: unknown): Entry
 
 **An entry out of parsed JSON**, as an application reads one off its own file: checked, [`check`](#librarycheck), and refused as a
 [`RecipeError`](config.md#recipeerror) naming the first problem where it has one; a copy, sharing nothing with the value given.
+
+Uses [`library.Entry`](#libraryentry).
+
+## Variants of an entry
+
+### `library.duplicate`
+
+```ts
+function duplicate(entry: Entry, name: string): Entry
+```
+
+**A new entry made from an entry**: the same content and so the same version, an id of its own and `name`, noting
+the entry and the version it was made from as information only. From then on the two change apart, and a document's
+device follows the one it notes and no other. Refused, as a [`RecipeError`](config.md#recipeerror), for an entry that does not check and for
+a name that is not a text.
+
+Uses [`library.Entry`](#libraryentry).
+
+### `library.rename`
+
+```ts
+function rename(entry: Entry, name: string): Entry
+```
+
+**An entry under another name**: the name is the person's and no part of the content, so the version stays and every
+document holding a copy of the entry is as it was. Refused, as a [`RecipeError`](config.md#recipeerror), for an entry that does not check and
+for a name that is not a text.
 
 Uses [`library.Entry`](#libraryentry).

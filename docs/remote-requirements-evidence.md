@@ -1324,7 +1324,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R96 Keep a library of the person's own devices as whole copies: put any device of any document on it, copy an entry onto a document, see which documents hold a device copied from an earlier version of an entry, and replace a device by any entry, each code saying where it came from.
 
-* **Every remote**, open, waiting on the FHSDK: An entry's shape, its check and its version, copying an entry onto a document, putting a document's device on the shelf, comparing the two, which documents are behind and which devices are not on the shelf are built; duplicating, renaming and replacing, an entry made from the catalogue and refreshed from it, and the shelf as a source of a search are not.
+* **Every remote**, open, waiting on the FHSDK: An entry's shape, its check and its version, copying an entry onto a document, putting a document's device on the shelf, comparing the two, which documents are behind, which devices are not on the shelf, duplicating, renaming and replacing a device by any entry are built; an entry made from the catalogue and refreshed from it, and the shelf as a source of a search, are not.
 
 ## An existing setup
 

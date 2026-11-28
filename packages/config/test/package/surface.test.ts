@@ -103,12 +103,14 @@ const RECIPE_TYPES = [
 
 /** A person's device library, `library` on the main entry: the names that exist at run time. */
 const LIBRARY_VALUES = [
-  'behind', 'check', 'compare', 'copyOnto', 'notOnShelf', 'onShelf', 'open', 'putOnShelf',
+  'behind', 'check', 'compare', 'copyOnto', 'duplicate', 'notOnShelf', 'onShelf', 'open', 'putOnShelf', 'rename', 'replace',
+  'replacing',
 ];
 
 /** A person's device library, `library` on the main entry: the types and interfaces. */
 const LIBRARY_TYPES = [
   'BehindDevice', 'Comparison', 'Copied', 'Difference', 'Entry', 'EntryDevice', 'EntryProblem', 'NotOnShelf', 'Put', 'PutOptions',
+  'Replacement',
 ];
 
 /** What the Node entry adds to the main entry: the names that exist at run time. */

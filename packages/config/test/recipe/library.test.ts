@@ -390,3 +390,134 @@ test('a device kept on a configuration\'s codes is given a free place name in a 
     && error.message === `${lgEntry.name} is ${lgEntry.device.device} in the catalogue with another definition, and a document carries one definition per catalogue device`);
 
 });
+
+// ---------------------------------------------------------------------------------------------------
+// Variants: a duplicate and a rename
+// ---------------------------------------------------------------------------------------------------
+
+test('a duplicate changes without its original, and a document follows the entry it notes alone', () => {
+
+  const { entry: original } = lgOnShelf();
+  const variant = library.duplicate(original, 'LG TV with Ambilight');
+
+  assert.notEqual(variant.id, original.id);
+  assert.equal(variant.name, 'LG TV with Ambilight');
+  assert.equal(variant.version, original.version, 'the same content is the same version');
+  assert.deepEqual(variant.madeFrom, { entry: original.id, version: original.version });
+  assert.deepEqual(library.check(variant), []);
+
+  // One document copied from the original, one from the duplicate.
+  const fromOriginal = library.copyOnto(recipe.create(ONE), original);
+  const fromVariant = library.copyOnto(recipe.create(ONE), variant);
+
+  // The duplicate is taught a code, and only it gets a new version.
+  const taught = recipe.setDeviceCommand(fromVariant.document, fromVariant.device, 'Ambilight', { code: LEARNED }).document;
+  const newer = library.putOnShelf(taught, fromVariant.device, { entry: variant }).entry;
+
+  assert.equal(newer.id, variant.id);
+  assert.notEqual(newer.version, variant.version);
+  assert.deepEqual(newer.madeFrom, variant.madeFrom, 'what it was made from stays as information');
+
+  // The document copied from the original is not behind: the entry it follows did not change.
+  assert.equal(library.compare(fromOriginal.document, fromOriginal.device, original).outcome, 'equal');
+  assert.deepEqual(library.behind([fromOriginal.document, fromVariant.document], [original, newer]), [{
+    document: 1,
+    documentId: fromVariant.document.id!,
+    device: fromVariant.device,
+    entry: variant.id,
+    outcome: 'behind',
+  }]);
+
+  // Against the duplicate the original's copy is merely different: it notes another entry.
+  assert.equal(library.compare(fromOriginal.document, fromOriginal.device, newer).outcome, 'different');
+
+});
+
+test('a rename keeps the version, so no document is behind it, and a name with nothing in it is refused', () => {
+
+  const { entry } = lgOnShelf();
+  const copied = library.copyOnto(recipe.create(ONE), entry);
+  const renamed = library.rename(entry, 'Bedroom TV');
+
+  assert.equal(renamed.name, 'Bedroom TV');
+  assert.equal(renamed.version, entry.version);
+  assert.equal(renamed.id, entry.id);
+  assert.equal(library.compare(copied.document, copied.device, renamed).outcome, 'equal');
+  assert.deepEqual(library.behind([copied.document], [renamed]), []);
+  assert.throws(() => library.rename(entry, '  '), (error: unknown) => error instanceof RecipeError
+    && error.message === 'an entry\'s name is a text with something in it');
+
+});
+
+// ---------------------------------------------------------------------------------------------------
+// Replacing a device by an entry
+// ---------------------------------------------------------------------------------------------------
+
+test('a device replaced by another entry keeps its place, and what the entry cannot serve is said first and kept', () => {
+
+  // The reference with the LG TV's own Info key on its Netflix and Watch TV putting it on its Smart TV input, two
+  // things the Panasonic plasma has not.
+  let document = oneTest();
+  const lg = idOf(document, 'LG TV');
+  const watch = document.activities[0]!;
+
+  document = recipe.setActivity(document, watch.id!, {
+    devices: watch.devices.map((one) => ({
+      device: idOf(document, one.device),
+      roles: one.roles,
+      ...(one.device === 'LG TV' ? { input: 'Smart TV' } : one.input === undefined ? {} : { input: one.input }),
+    })),
+  }).document;
+  document = recipe.setKey(document, { owner: { device: lg }, key: 'Info' }, { device: lg, command: 'Netflix' }).document;
+
+  assert.deepEqual(recipe.check(document).filter((one) => one.severity === 'error'), []);
+
+  const plasma = library.putOnShelf(oneTest(), idOf(oneTest(), 'Plasma')).entry;
+  const expected = [
+    {
+      severity: 'error',
+      code: 'unknown-command',
+      place: { kind: 'key', owner: { device: lg }, key: 'Info' },
+      message: 'LG TV\'s own map gives the Info key LG TV\'s Netflix, which LG TV does not have',
+    },
+    {
+      severity: 'error',
+      code: 'unknown-input',
+      place: { kind: 'activity-device', activity: watch.id!, device: lg },
+      message: 'activity TV kijken switches LG TV to Smart TV, which is not one of its inputs',
+    },
+  ];
+
+  // The dry answer, with nothing changed.
+  const before = JSON.stringify(document);
+
+  assert.deepEqual(library.replacing(document, lg, plasma), expected);
+  assert.equal(JSON.stringify(document), before);
+
+  const { document: replaced, lacks } = library.replace(document, lg, plasma);
+  const device = deviceOf(replaced, lg);
+
+  assert.deepEqual(lacks, expected);
+  // Its place: the same id, name and own key; every activity, its roles and inputs, as they were.
+  assert.equal(device.name, 'LG TV');
+  assert.deepEqual(device.keys, deviceOf(document, lg).keys);
+  assert.deepEqual(replaced.activities, document.activities);
+  // Itself: the plasma's, noting the entry.
+  assert.equal(device.device, 'Panasonic/TX-P42GT30E');
+  assert.deepEqual(device.copiedFrom, { entry: plasma.id, version: plasma.version });
+  assert.equal(library.compare(replaced, lg, plasma).outcome, 'equal');
+  // The protocol definitions follow: the LG TV's stays, since the KPN, the Kodi player and the switch write theirs in it.
+  assert.deepEqual((replaced.protocols ?? []).map((one) => one['name']), (document.protocols ?? []).map((one) => one['name']));
+  // The other way round the plasma's own goes, since no other device names it.
+  const reference = oneTest();
+  const lgEntry = library.putOnShelf(reference, lg).entry;
+  const plasmaGone = library.replace(reference, idOf(reference, 'Plasma'), lgEntry).document;
+
+  assert.deepEqual(
+    (plasmaGone.protocols ?? []).map((one) => one['name']),
+    ['Sharp 15 Bit 2', 'Sharp 48 Bit 2', 'Sony 12 Bit', 'Sony 15 Bit', 'Sony 20 Bit', 'Toshiba 32 Bit'],
+  );
+  // What it cannot serve stays, for the check to list until the person chooses again.
+  assert.deepEqual(recipe.check(replaced).filter((one) => one.severity === 'error'), expected);
+
+});

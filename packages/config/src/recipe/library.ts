@@ -53,8 +53,10 @@ import {
 import {
   addDevice,
   ChangeRefused,
+  check as checkDocument,
   type DeviceId,
   type Place,
+  type Problem,
 } from './toolkit.ts';
 
 // ---------------------------------------------------------------------------------------------------
@@ -230,12 +232,7 @@ export function check(entry: unknown): EntryProblem[] {
  */
 export function open(json: unknown): Entry {
 
-  const problems = check(json);
-
-  if (problems.length > 0) {
-    const first = problems[0]!;
-    throw new RecipeError(`the entry's ${first.where}: ${first.message}`);
-  }
+  validEntry(json as Entry);
 
   return plain(json as Entry);
 
@@ -380,6 +377,140 @@ export interface PutOptions {
   readonly name?: string;
   readonly manufacturer?: string;
   readonly model?: string;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Variants of an entry
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * **A new entry made from an entry**: the same content and so the same version, an id of its own and `name`, noting
+ * the entry and the version it was made from as information only. From then on the two change apart, and a document's
+ * device follows the one it notes and no other. Refused, as a `RecipeError`, for an entry that does not check and for
+ * a name that is not a text.
+ */
+export function duplicate(entry: Entry, name: string): Entry {
+
+  validEntry(entry);
+
+  return plain({
+    ...entry,
+    id: newEntryId(),
+    name: named(name),
+    madeFrom: { entry: entry.id, version: entry.version },
+  });
+
+}
+
+/**
+ * **An entry under another name**: the name is the person's and no part of the content, so the version stays and every
+ * document holding a copy of the entry is as it was. Refused, as a `RecipeError`, for an entry that does not check and
+ * for a name that is not a text.
+ */
+export function rename(entry: Entry, name: string): Entry {
+
+  validEntry(entry);
+
+  return plain({ ...entry, name: named(name) });
+
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Replacing a device by an entry
+// ---------------------------------------------------------------------------------------------------
+
+/** What replacing a device by an entry gives: the changed document, and what the entry cannot serve in it. */
+export interface Replacement {
+  readonly document: Recipe;
+  readonly lacks: readonly Problem[];
+}
+
+/**
+ * **Replace a document's device by any entry of the shelf**: a newer version of the entry it notes, another variant,
+ * the original a variant was made from, a device freshly fetched from a catalogue. The device keeps its place in the
+ * document: its id and its name there, its device key, the keys and screen of its own map, whether it stays on between
+ * activities and whether its input is sent every time, and everything activities, sequences and favourites say of it,
+ * all of which name its commands and inputs by name and so are matched by name. What describes the device itself is
+ * the entry's, `EntryDevice`, and the device then notes the entry and its version. The protocol definitions follow, the
+ * entry's added and those no device names any more taken out.
+ *
+ * **What the entry cannot serve** is `lacks`: every problem the ordinary check finds in the changed document that it did
+ * not find before, a command a key, a screen entry or a step sends that the entry lacks, an input an activity puts the
+ * device on that it does not have, each at its place. Nothing is dropped: each stays in the document as the person
+ * left it, and the check lists it until they choose again. `replacing` gives the same list without the document, to
+ * show before anything changes.
+ *
+ * Refused, `ChangeRefused`, for a device the document does not hold, an entry that does not check, and an entry of a
+ * catalogue device another device of the document carries with another definition, as `copyOnto` refuses it.
+ */
+export function replace(
+  document: Recipe,
+  device: DeviceId,
+  entry: Entry,
+): Replacement {
+
+  const now = deviceOf(document, device);
+  const place: Place = { kind: 'device', device };
+
+  valid(entry, place);
+
+  const content = placed(document, entry.device, device, place);
+  const replaced: RecipeDevice = {
+    ...placeOf(now),
+    ...content,
+    copiedFrom: { entry: entry.id, version: entry.version },
+  } as RecipeDevice;
+
+  const devices = document.devices.map((one) => (one.id === device ? replaced : one));
+  const protocols = protocolsNamedBy(devices, [...(document.protocols ?? []), ...entry.protocols]);
+  const { protocols: _protocols, ...rest } = document;
+  const next = finished({ ...rest, devices, ...(protocols.length === 0 ? {} : { protocols }) }, place);
+
+  const before = new Set(checkDocument(document).map((one) => canonicalJson(one)));
+  const lacks = checkDocument(next).filter((one) => !before.has(canonicalJson(one)));
+
+  return { document: next, lacks };
+
+}
+
+/**
+ * **What replacing a document's device by an entry would leave unserved**, `Replacement.lacks`, with nothing changed:
+ * the dry answer an application shows before the person chooses.
+ */
+export function replacing(
+  document: Recipe,
+  device: DeviceId,
+  entry: Entry,
+): Problem[] {
+  return [...replace(document, device, entry).lacks];
+}
+
+/** The members of a document's device that describe its place in the setup: every member but the entry's and its note. */
+function placeOf(device: RecipeDevice): Partial<RecipeDevice> {
+  return Object.fromEntries(Object
+    .entries(device)
+    .filter((one) => !(CONTENT_MEMBERS as readonly string[]).includes(one[0]) && one[0] !== 'copiedFrom'));
+}
+
+/**
+ * **The protocol definitions among `held` some device's codes are written in**, each once by name, the first of a
+ * name kept, in the order `held` lists them.
+ */
+function protocolsNamedBy(
+  devices: readonly RecipeDevice[],
+  held: readonly Readonly<Record<string, unknown>>[],
+): Readonly<Record<string, unknown>>[] {
+
+  const unique = held.filter((one, at) => held.findIndex((other) => other['name'] === one['name']) === at);
+  const used = new Set<unknown>();
+
+  for (const device of devices) {
+    if (device.definition === undefined) continue;
+    for (const one of protocolsOf(contentOf(device), unique)) used.add(one['name']);
+  }
+
+  return unique.filter((one) => used.has(one['name']));
+
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -934,6 +1065,24 @@ function placed(
       record: { ...content.definition.record, codeset: `${CODE_FROM_A_CONFIGURATION} ${n}` },
     },
   };
+
+}
+
+/** Refuse an entry that does not check, as a `RecipeError` naming its first problem. */
+function validEntry(entry: Entry): void {
+
+  const problems = check(entry);
+
+  if (problems.length > 0) throw new RecipeError(`the entry's ${problems[0]!.where}: ${problems[0]!.message}`);
+
+}
+
+/** A name an entry is given: a text with something in it, or the refusal. */
+function named(name: string): string {
+
+  if (typeof name !== 'string' || name.trim() === '') throw new RecipeError('an entry\'s name is a text with something in it');
+
+  return name;
 
 }
 
