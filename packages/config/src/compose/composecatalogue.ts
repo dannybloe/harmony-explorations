@@ -235,9 +235,11 @@ export function drivingStated(driving: DeviceDriving, stated: StatedDriving | un
  *
  * * `copies`, how many times one press sends the code: the count `catalogueCommandBlocks` builds a press at, standing
  *   over the device's and the family's, `reference/infrared/sending.md`, "How many times a press sends a code".
- * * `holdMs`, a press that sends for that long: the record becomes the long press version, its frames counted for the
- *   hold and no held block, `ComposeCommand.holdMs`, "Holding the power key for a stated time" on the same page. So a
- *   command held for a time no longer repeats while its key is down, which is what holding for a time means.
+ * * `holdMs`, a press that sends for that long: the record becomes the long press version with no held block,
+ *   `ComposeCommand.holdMs`, "Holding the power key for a stated time" on the same page, its frames counted at the
+ *   length the code is played, `ComposeCommand.holdAsPlayed`, so the remote sends the hold at least and less than one
+ *   frame more. So a command held for a time no longer repeats while its key is down, which is what holding for a time
+ *   means.
  * * `leadInUs`, the silence in front of the first block, in microseconds, the unit a block's words store:
  *   `ComposeCommand.leadInUs`, "How Logitech's compiler spells a block" on the same page.
  * * `heldDelayUs`, how long a held key waits before its first repeat, counted from the press's first frame, and
@@ -389,6 +391,7 @@ interface CatalogueCodes {
 type TunableCommand = {
   readonly stated: string;
   readonly holdMs?: number;
+  readonly holdAsPlayed?: true;
   readonly leadInUs?: number;
   readonly heldDelayUs?: number;
   readonly heldPaceUs?: number;
@@ -519,7 +522,8 @@ function catalogueCodes(
     // power step. A power step is handed no wait or pace, `tunedPower`.
     return {
       ...blocked,
-      ...(sending.holdMs === undefined ? {} : { holdMs: sending.holdMs }),
+      // A person's hold is counted at the length the code is played, so it is the least the remote sends.
+      ...(sending.holdMs === undefined ? {} : { holdMs: sending.holdMs, holdAsPlayed: true }),
       ...(sending.leadInUs === undefined ? {} : { leadInUs: sending.leadInUs }),
       ...(sending.heldDelayUs === undefined ? {} : { heldDelayUs: sending.heldDelayUs }),
       ...(sending.heldPaceUs === undefined ? {} : { heldPaceUs: sending.heldPaceUs }),

@@ -512,19 +512,17 @@ export function blockCopies(words: readonly number[]): number {
 }
 
 /**
- * How many times a press sends the code, or undefined where the record cannot say.
+ * **How many times one press repeats a code, read off a record's two blocks**, or undefined where they do not say: how
+ * many copies of the held block end the first block, `pressRepetitions`. A record's first block is what one press sends
+ * and its second what repeats while the key is down, `reference/config-format/infrared-records.md`, "Once, held and
+ * tail".
  *
- * **It is a ratio and not the first block's copy count, and that is the whole finding.** A record's
- * first block is what one press sends and its second is what repeats while the key is down, so the second block holds exactly one press's worth. Dividing removes whatever the **family**
- * puts in a press: `Sharp 15 Bit` sends a frame and its complement, so its blocks hold six copies and
- * two, and the ratio is three, which is the same answer `PanasonicV2 48 Bit` gives from three copies
- * and one. Reading the first block alone would have called those two devices different.
- *
- * Undefined where the record names no second block, which is 1927 of the corpus's 3387 records, since
- * the count is then not stated by anything a reader can divide.
+ * Undefined where the record names no second block, which is 1927 of the corpus's 3387 records, since the count is then
+ * not stated by anything a reader can match; and where the first block does not end in a copy of the held one, which on
+ * the configurations read is the Harmony 525's records alone, whose blocks are not durations.
  *
  * @privateRemarks
- * section 258; section 127.
+ * section 258; section 127; section 228; section 348.
  */
 export function irSendsPerPress(c: Container, record: number): number | undefined {
   const pointers = irHeaderPointers(c, record);
@@ -534,12 +532,54 @@ export function irSendsPerPress(c: Container, record: number): number | undefine
   const onceWords = irBlockWords(c, once);
   const heldWords = irBlockWords(c, held);
   if (onceWords === undefined || heldWords === undefined) return undefined;
-  const perPress = blockCopies(heldWords);
-  const sent = blockCopies(onceWords);
-  // A ratio that does not divide is a reading this cannot make rather than a fractional send count.
-  // It happens nowhere in the corpus, so the arm is a refusal and not a fallback.
-  if (perPress === 0 || sent % perPress !== 0) return undefined;
-  return sent / perPress;
+
+  return pressRepetitions(pulses(onceWords), pulses(heldWords));
+}
+
+/**
+ * **How many times a press repeats a code, its first block against its held block**: the number of copies of the held
+ * block that end the first, each copy the held block's frames from its first mark to its last, a silence of any length
+ * between two copies and after the last. Undefined where the first block does not end in one.
+ *
+ * **It reads the count the way the count is written**: Logitech's definition sends a code's start once, then its
+ * repetition as many times as a press repeats it, and the held block is one repetition, `blockOfDefinition` in
+ * `catalogue/archiveblock.ts`, which builds both blocks at a count. So a frame sent once and followed by a short repeat
+ * frame, `Toshiba 32 Bit`'s, reads as the number of repeat frames; a family whose start is a frame of its own, a dual
+ * family's first frame or `Kreatel IP 22 Bit`'s intro, reads its repetitions without the start; and a family whose
+ * repetition is a frame and its complement, `Sharp 15 Bit`'s, reads one repetition per pair. The silence after a copy
+ * is left out, since a person's wait for a held key and its pace set the silence after the first block's last copy and
+ * after the held block, `withLength` in `shared/infrared.ts`.
+ *
+ * Over the configurations read it agrees with the first block's copies divided by the held block's, `blockCopies`,
+ * on every record but three kinds: a short repeat frame, which the copies do not count
+ * since it holds fewer than half a frame's pulses, a start that is a frame of its own, which the copies count as a
+ * repetition, and the Harmony 525's records, whose blocks are not durations.
+ *
+ * @privateRemarks
+ * section 228; section 258; section 348.
+ */
+export function pressRepetitions(once: readonly Pulse[], held: readonly Pulse[]): number | undefined {
+
+  const first = mergedIntervals(once);
+  const repeated = mergedIntervals(held);
+  const opens = repeated.findIndex((one) => one.mark);
+  const closes = repeated.findLastIndex((one) => one.mark);
+  if (opens < 0) return undefined;
+
+  const copy = repeated.slice(opens, closes + 1);
+  let end = first.findLastIndex((one) => one.mark) + 1;
+  let count = 0;
+  while (end >= copy.length) {
+    const at = end - copy.length;
+    const same = copy.every((one, k) => first[at + k]!.mark === one.mark && first[at + k]!.us === one.us);
+    if (!same) break;
+    count += 1;
+    end = at;
+    while (end > 0 && !first[end - 1]!.mark) end -= 1;
+  }
+
+  return count === 0 ? undefined : count;
+
 }
 
 /**

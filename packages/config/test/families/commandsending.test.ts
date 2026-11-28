@@ -11,13 +11,11 @@
  *    tuned: VolumeUp sent twice a press where its device states three, Info led in by half a second, Mute held for a
  *    second, and PowerOn led in by 200 ms. The records are found by what the device's own keys send, `deviceModeMaps`,
  *    by the family's scan for each key word, so the command is named by a route other than the composer's: the
- *    VolumeUp key's record sends 2 per press, `irSendsPerPress`, the ratio of its first block's copies to its held
- *    block's; the Info key's first block opens with 500000 microseconds of silence, summed off its words; the mute key's
- *    record has no held block and no lead in, and its one block, cut at every silence over 10 ms, holds seven frames
- *    where the press holds three, every one starting inside the second, which is what a key held for that time sends,
- *    `reference/infrared/sending.md`. The composer counts the frames at the length the definition states, which runs
- *    longer than the code as played: the frames start 131135 us apart and the block ends at 917946 us, so an eighth
- *    at the played pace would still have started inside the second. The values are measured and asserted exactly.
+ *    VolumeUp key's record sends 2 per press, `irSendsPerPress`, the copies of its held block that end its first
+ *    block; the Info key's first block opens with 500000 microseconds of silence, summed off its words; the mute key's
+ *    record has no held block and no lead in, and its one block, cut at every silence over 10 ms, holds eight frames
+ *    where the press holds three, 131135 us apart, ending at 1049081 us: the fewest frames, at the length they are
+ *    played, that last the second, `reference/infrared/sending.md`. The values are measured and asserted exactly.
  * 2. **A value reaches every record built from the command.** PowerOn is two records, the command's own and the power
  *    step the activities switch the plasma on with, which the catalogue holds for a second: both open with 200 ms of
  *    silence where the build without the tuning gives the first 50 ms and the step none.
@@ -30,9 +28,10 @@
  *    device mode, so there the record is the one that differs, held to the plasma's own group by the device list.
  * 5. **What the stored form cannot hold is listed by the check and refused by the build, in the same words**: a lead
  *    in of a part of a microsecond, a hold shorter than one press of the code, a count on a command the device does not
- *    have, and on the Harmony 600, 650 and 700 a lead in on a command a sequence sends, which there sends the command's
- *    one block copy with no silence in front. The control for the last: the same lead in on the Harmony One, whose
- *    sequences send the command's own record, is neither listed nor refused.
+ *    have, and on the Harmony 600, 650 and 700 a lead in on a command a sequence or an activity's steps at its start
+ *    send, which there send the command's one block copy with no silence in front. The controls for the last: the same
+ *    lead in on the Harmony One, whose sequences and steps send the command's own record, is neither listed nor
+ *    refused, and neither is one on another command of the same device that no sequence or step sends.
  * 6. **A document stating no tuning builds what it built before**: every reference's fingerprint is held by
  *    `test/recipe/references.test.ts`, unchanged by this, and the untuned builds here are those references' builds.
  * 7. **A held key's wait and pace land as the lengths of the record's first block and of its held block**, on the
@@ -50,11 +49,32 @@
  *    of a part of a microsecond, and either on a command held for a time, whose record has no held block. And a block
  *    longer than this library's reader walks to find a block's end, which the format does not bound and a long enough
  *    silence reaches. The control is the boundary: a microsecond longer than the frames is neither listed nor refused.
+ * 9. **A hold is the least the remote sends and less than one frame more**, on a code of each kind the test setups
+ *    hold: the plasma's mute, a pulse distance code whose frame lasts as long as its bits make it, 131135 us where its
+ *    definition states 143315; the home theatre's volume, `Sony 20 Bit`, a frame padded to 45000 us; and the
+ *    television's volume, `Toshiba 32 Bit`, a frame and then a short repeat frame. Held for one and for two seconds,
+ *    each record's one block lasts the hold or more, and less than the hold and its last frame. The frames are counted
+ *    at the length they are played, read here off the built block, where the catalogue's held power steps are counted
+ *    as Logitech's compiler counts them, at the lengths the definition states, which the references' fingerprints hold.
+ * 10. **On a code with a short repeat frame the count is the number of repeat frames, and it reads back.** A
+ *    `Toshiba 32 Bit` code is its frame once and then a repeat frame as many times as a press repeats, as Logitech's
+ *    compile writes it for a catalogue device stating a count of 3 on such a code: the frame and three repeat frames,
+ *    `test/compose/pressrepeats.test.ts`. The television's VolumeUp at 2 and at 5 a press holds the frame and two and
+ *    five repeat frames, and `irSendsPerPress` reads 2 and 5 off the record, where the untuned code reads the family's 1.
+ * 11. **The Harmony 350 builds a held key's wait and pace**, as the lengths of the record's first and held blocks, read
+ *    back as on the Harmony 650: its record player steps between the two at a block's end while a key is down, as theirs
+ *    does, `reference/config-format/infrared-records.md`, "Once, held and tail". Read in the Harmony 350's 1.4 image,
+ *    loaded at `0x9000`: the record setup at `0x173C8` seeks raw slot 4, the infrared table, and clears the player's
+ *    state; the record streamer at `0x1767A` switches at each block's end, from `0x17772`, on that state and on bit 3 of
+ *    `0x08A`, the key down flag: from the first block it skips two pointers on a key up, past the held block, and one on
+ *    a key down, into it; from the held block it skips none while the key is down, so the held block plays again, and
+ *    one once it is up, on to the tail, or stops where the tail is NULL. Its keypad caller at `0x12A0E` tests four
+ *    sense lines of `PORTB` active low and sets that flag at `0x12A30` before its call at `0x12A32`, the shape of the
+ *    Harmony 700's 2.8 streamer and caller. The Harmony 300's application is the same code ten bytes lower,
+ *    `reference/architectures/harmony-300-350/firmware.md`, "The two models' images compared".
  *
  * **Not checked**: what a remote does with any of it. Nothing tuned has been written to a unit or heard on the infrared
  * monitor, so R89 stays open on every model until a held code is heard on each, and no proof of it is recorded here.
- * The count read back for a family whose code is sent once and followed by a short repeat frame, NEC's `Repeat`, is the
- * number of those frames, which `irSendsPerPress` does not count, so the count is read back here on Panasonic codes.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -229,18 +249,16 @@ test('on the Harmony 650 each tuned value lands in its command\'s records, read 
   assert.equal(openingSilence(blocks(tunedBuild, info)[0]!), 500000);
   assert.equal(openingSilence(blocks(base, info)[0]!), 50000);
 
-  // The hold: one block and no held one, seven frames where a press sends three, every one starting inside the second.
-  // The composer counts frames at the length the definition states, which runs longer than the code as played: the
-  // frames start 131135 us apart, so the block ends at 917946 us, and an eighth frame at that pace would still have
-  // started inside the second. Measured, and asserted as it is.
+  // The hold: one block and no held one, eight frames where a press sends three, 131135 us apart as the code plays them,
+  // so the block lasts 1049081 us: the second at least, and seven frames, 917946 us, would have fallen short of it.
   const mute = keyRecord(tunedBuild, H650, PLASMA, 'VolumeMute');
   const [once, held] = blocks(tunedBuild, mute);
   assert.equal(held, undefined);
   const { starts, length } = frameStarts(once!);
   const press = frameStarts(blocks(base, mute)[0]!).starts.length;
   assert.equal(press, 3);
-  assert.deepEqual(starts, [0, 131135, 262270, 393405, 524540, 655675, 786810]);
-  assert.equal(length, 917946);
+  assert.deepEqual(starts, [0, 131135, 262270, 393405, 524540, 655675, 786810, 917945]);
+  assert.equal(length, 1049081);
   assert.equal(openingSilence(once!), 0, 'a held record has no lead in');
   assert.notEqual(blocks(base, mute)[1], undefined, 'the untuned command repeats while held');
 
@@ -365,6 +383,17 @@ test('on the Harmony 350 a tuned count lands in one record of the device\'s own,
 
 });
 
+/** A document with the box's 3 sent as a step at the start of Plasma kijken, the activity whose devices hold the box. */
+function withStartStep(json: Json): Json {
+
+  const own = structuredClone(json);
+  const activity = (own.activities as Json[]).find((one) => one.name === 'Plasma kijken')!;
+  activity.start = [{ device: 'KPN', command: '3' }];
+
+  return own;
+
+}
+
 /** What the check lists of a document, each problem's message, and what the build refuses it with. */
 function listedAndRefused(json: Json, at: string): { listed: string[]; refused: string | undefined } {
 
@@ -392,7 +421,9 @@ test('what a record cannot hold is listed by the check and refused by the build,
     ['a hold shorter than one press', tuned('h650-test', PLASMA, { Mute: { holdMs: 10 } }), /cannot be composed held for 10 ms/],
     ['a command the device does not have', tuned('h650-test', PLASMA, { Teleport: { copies: 2 } }), /has no command called Teleport/],
     // The box's 1 is sent by the Radio sequence Plasma kijken's screen runs, written by the box's keys.
-    ['a lead in on a command a sequence sends', tuned('h650-test', 'KPN', { 1: { leadInMs: 100 } }), /sequence Radio sends it on a Harmony 650, which sends a command in a sequence as its copy/],
+    ['a lead in on a command a sequence sends', tuned('h650-test', 'KPN', { 1: { leadInMs: 100 } }), /sequence Radio sends it on a Harmony 650, which sends a command in a sequence or an activity's steps as a copy/],
+    // An activity's own step is composed as a sequence's step, so its command is sent as the same copy.
+    ['a lead in on a command an activity\'s start sends', withStartStep(tuned('h650-test', 'KPN', { 3: { leadInMs: 100 } })), /activity Plasma kijken's steps at its start send it on a Harmony 650/],
     // VolumeUp's three frames take 308.165 ms from the first to the end of the last, and one repeat's frame 52.855 ms.
     ['a wait no longer than the press\'s frames', tuned('h650-test', PLASMA, { VolumeUp: { heldDelayMs: 308.165 } }), /cannot wait 308\.165 ms before a held key repeats: the frames of its first block take 308\.165 ms from the first/],
     ['a pace no longer than one repeat\'s frames', tuned('h650-test', PLASMA, { VolumeUp: { heldPaceMs: 50 } }), /cannot repeat every 50 ms while its key is held: the frames of its held block take 52\.855 ms/],
@@ -413,8 +444,85 @@ test('what a record cannot hold is listed by the check and refused by the build,
   // sequences send the command's own record, are neither listed nor refused.
   assert.deepEqual(listedAndRefused(tuned('h650-test', PLASMA, { Info: { leadInMs: 12.345 } }), at).listed, []);
   assert.deepEqual(listedAndRefused(tuned('one-test', 'KPN', { 1: { leadInMs: 100 } }), builtAt('one-test')), { listed: [], refused: undefined });
+  assert.deepEqual(listedAndRefused(withStartStep(tuned('one-test', 'KPN', { 3: { leadInMs: 100 } })), builtAt('one-test')), { listed: [], refused: undefined });
+  // And a command of the same device no step sends keeps its lead in on the Harmony 650.
+  assert.deepEqual(listedAndRefused(withStartStep(tuned('h650-test', 'KPN', { 4: { leadInMs: 100 } })), at), { listed: [], refused: undefined });
   // And the boundary of the frames: a microsecond longer than them is a silence the block can hold.
   const longer = tuned('h650-test', PLASMA, { VolumeUp: { heldDelayMs: 308.166, heldPaceMs: 52.856 } });
   assert.deepEqual(listedAndRefused(longer, at), { listed: [], refused: undefined });
+
+});
+
+/**
+ * A record's one block as its frames played: where each starts from the first, the block's length, and the last
+ * frame's length, a frame ending at any silence over 10 ms.
+ */
+function heldBlock(c: Container, index: number): { frames: number; length: number; last: number } {
+
+  const [once, held] = blocks(c, index);
+  assert.equal(held, undefined, 'a command held for a time has no held block');
+  const { starts, length } = frameStarts(once!);
+
+  return {
+    frames: starts.length,
+    length,
+    last: length - starts.at(-1)!,
+  };
+
+}
+
+test('a hold is the least the remote sends and less than one frame more, on a code of each kind the test setups hold', slow(), () => {
+
+  const at = builtAt('h650-test');
+  // The device, its key's word, the command, and what each hold reads back as, frames and microseconds.
+  const codes: readonly (readonly [string, string, string, Record<number, readonly [number, number]>])[] = [
+    [PLASMA, 'VolumeMute', 'Mute', { 1000: [8, 1049081], 2000: [16, 2098161] }],
+    ['Sony HT', 'VolumeUp', 'VolumeUp', { 1000: [23, 1035001], 2000: [45, 2025001] }],
+    ['LG TV', 'VolumeUp', 'VolumeUp', { 1000: [10, 1078656], 2000: [19, 2049441] }],
+  ];
+  for (const [device, word, command, holds] of codes) {
+    for (const [hold, [frames, length]] of Object.entries(holds)) {
+      const holdUs = Number(hold) * 1000;
+      const c = configuration(tuned('h650-test', device, { [command]: { holdMs: Number(hold) } }), at);
+      const played = heldBlock(c, keyRecord(c, H650, device, word));
+      assert.deepEqual([played.frames, played.length], [frames, length], `${device} ${command} held ${hold} ms`);
+      assert.ok(played.length >= holdUs, `${device} ${command} lasts the hold`);
+      assert.ok(played.length - played.last < holdUs, `${device} ${command} lasts less than one frame over the hold`);
+    }
+  }
+
+});
+
+test('a count on a code with a short repeat frame is its frame and as many repeat frames, and reads back', slow(), () => {
+
+  const at = builtAt('h650-test');
+  const base = configuration(recipeJson('h650-test'), at);
+  const untuned = keyRecord(base, H650, 'LG TV', 'VolumeUp');
+  assert.equal(irSendsPerPress(base, recordAt(base, untuned)), 1);
+  assert.equal(frameStarts(blocks(base, untuned)[0]!).starts.length, 2);
+  for (const copies of [2, 5]) {
+    const c = configuration(tuned('h650-test', 'LG TV', { VolumeUp: { copies } }), at);
+    const volume = keyRecord(c, H650, 'LG TV', 'VolumeUp');
+    assert.equal(irSendsPerPress(c, recordAt(c, volume)), copies);
+    assert.equal(frameStarts(blocks(c, volume)[0]!).starts.length, 1 + copies, 'the frame once and a repeat frame per copy');
+    assert.deepEqual(differing(base, c), [untuned]);
+  }
+
+});
+
+test('on the Harmony 350 a held key\'s wait and pace land in one record of the device\'s own, and nothing else moves', slow(), () => {
+
+  const at = builtAt('h350-test');
+  const base = configuration(recipeJson('h350-test'), at);
+  const tunedBuild = configuration(tuned('h350-test', PLASMA, { VolumeUp: HELD_TUNED.VolumeUp }), at);
+  const changed = differing(base, tunedBuild);
+  assert.equal(changed.length, 1, JSON.stringify(changed));
+  const [volume] = changed as [number];
+  assert.ok(recordsOfGroup(tunedBuild, groupOf(tunedBuild, PLASMA)).includes(volume));
+  assert.equal(heldWait(tunedBuild, volume), 600000);
+  assert.equal(heldPace(tunedBuild, volume), 200000);
+  assert.equal(heldWait(base, volume), 382966);
+  assert.equal(heldPace(base, volume), 127656);
+  assert.deepEqual(tunedBuild.actionLists(), base.actionLists());
 
 });

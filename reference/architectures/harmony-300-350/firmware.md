@@ -110,6 +110,7 @@ shift above.
 | the keypad scan at `0x1892A`, its returns at `0x188C8`, and the key events it raises: press at `0x18B4A`, release at `0x18B84` and `0x18BCE`, held at `0x18AEA`; the firmware's own events at `0x145E2` and `0x11EA6`, [below](#the-keypad-scan) | [^t-harmony-350-keys] |
 | the keypad's three events, raised at `0x18AEA`, `0x18B4A`, `0x18B84` and `0x18BCE`; the hold counter at `0x312`, started at `0x1959E` and decremented from `0x19708`; parameter 0, the hold time, written by `0x3F` band `0xF0` at `0x117C4`, [below](#a-held-key) | [^t-long-press] |
 | the month end routine of the clock, at `0x14382` | [^s322] |
+| the infrared record player: the record setup at `0x173C8`, which seeks raw slot 4, the infrared table, and clears the player's state; the record streamer at `0x1767A`, whose switch at a block's end, from `0x17772`, steps once, held and tail by the key down flag as on the Harmony 600, 650, 700 and One, [once, held and tail](../../config-format/infrared-records.md#once-held-and-tail); and its keypad caller at `0x12A0E`, which tests four sense lines active low and sets that flag before its call at `0x12A32`. So a record's first block is the wait before a held key's first repeat and its held block the pace, as there | [^t-command-sending] |
 | the state variables: the reader at `0x17302` and the store at `0x172B2`, from data memory `0x108`; the tick at `0x13C12`, which adds the time elapsed to the second; the minute's step queued at `0x13E52`; bands `0xF2` and `0xF1` of `0x1F` at `0x11984`, one added to a variable or taken off it, wrapping through its `max` at `0x171E8`; the reply carrying the clock at `0x0F3BE`. What they add up to, [memory.md](memory.md#the-state-variables) | [^t-harmony-350-clock] |
 | the state variable bound | [^s276] |
 | the skin: its getter at `0x14626`, reading byte 2 of the `/sys/sku` record at internal `0x01F4C0`; the three places that report it, `0x13216`, `0x1389A` and `0x0F258`; the record writer at `0x15288`, which nothing calls; the device descriptor, a constant at `0x1AC04`. What they add up to, [below](#the-skin) | [^t-harmony-350-skin] |
@@ -386,6 +387,7 @@ off a Harmony 350, with the PIC18F67J50 register map[^t-harmony-300-350-images-u
 [^s295]: Stated by Logitech, in their client. [Section 295](../../../docs/findings.md#s295)
 [^s259]: Read in the firmware. [Section 259](../../../docs/findings.md#s259)
 [^t-harmony-350-firmware]: Read in the firmware. [The test](../../../tests/harmony_300_350/test_harmony_350_firmware.py)
+[^t-command-sending]: Read in the firmware. [The test](../../../packages/config/test/families/commandsending.test.ts)
 [^s322]: Read in the firmware. [Section 322](../../../docs/findings.md#s322)
 [^s276]: Read in the firmware. [Section 276](../../../docs/findings.md#s276)
 [^unchecked]: Not checked.

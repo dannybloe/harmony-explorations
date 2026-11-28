@@ -1341,7 +1341,14 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    * **A command's own parameters live on the command in the document**: how many times a press sends it, how long
      one press holds it, how long a held key waits before it repeats and how fast it then repeats (R89). A person's
      value wins over the catalogue's and holds wherever the command is sent. The Harmony Touch's hold time on a step
-     is how its build carries the second out, and is no field of its own.
+     is how its build carries the second out, and is no field of its own. *Added when the compiled families' leftovers
+     were built, 28 November 2026:* **a hold is the least the remote sends and less than one frame more**, its frames
+     counted at the length the code plays and not the length its definition states, which Logitech's compiler uses
+     for the catalogue's held power steps and which the builds keep for those; **a count on a code sent once and then
+     followed by short repeat frames is that many repeat frames**, as Logitech's compiles write a device's count on
+     such a code; and **a lead in is refused for the one command where it cannot be sent**, a command a sequence or an
+     activity's steps send on the Harmony 600, 650, 665 and 700, which send it there as a copy with no silence in
+     front, and built wherever else a family builds one.
    * **A key that starts another activity and a hidden activity are not built**, on the Harmony Touch or elsewhere,
      until a requirement asks for them.
    * **The document states a language, and every fixed word a build writes comes from a language file.** The

@@ -7,7 +7,7 @@
  * activity keys and the delays.
  */
 import {
-  activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, isSubscreenEntry, type Recipe, type RecipeActivity, type RecipeCommandStep, type RecipeDevice, type RecipeDeviceScreenItem, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending,
+  activityEntryLabel, activityKeyHolders, type BuildRefusal, deviceEntryLabel, isSubscreenEntry, type Recipe, type RecipeActivity, type RecipeActivityStep, type RecipeCommandStep, type RecipeDevice, type RecipeDeviceScreenItem, type RecipeScreenCommand, type RecipeScreenItem, type RecipeSending,
   type RecipeTarget, recipeTarget, recipeToBuild, screenAndSubscreenEntries, SENDING_VALUES, type StatedKey, statedKeys,
 } from '../recipe/recipe.ts';
 import { buildsActivitySteps, buildsSequences, familyOf, sendsOf } from '../families/registry.ts';
@@ -1168,11 +1168,11 @@ export function commandSendingOf(device: RecipeDevice): Readonly<Record<string, 
  *   press or on a family with no stated segment lengths, a held key's wait or pace on a command whose record does not
  *   repeat, a command held for a time among them, or not longer than the frames it is counted over, and a command the
  *   device does not have or cannot send;
- * - a lead in on a command a sequence sends, where the family's sequences send a command as its one block copy,
- *   `SendShape.sequenceRecords`, the Harmony 600, 650 and 700's: a copy is the record's first block less its opening
- *   silence, section 349, so the lead in would not reach the sequence. A step written by a device's key rather than a
- *   command names no command, so a lead in on any command of that device is refused there, which may refuse one the key
- *   does not send rather than send one without its lead in.
+ * - a lead in on a command a sequence or an activity's own steps send, where the family's sequences send a command as
+ *   its one block copy, `SendShape.sequenceRecords`, the Harmony 600, 650 and 700's: a copy is the record's first block
+ *   less its opening silence, section 349, so the lead in would not reach that send. Only that command is refused, a
+ *   step naming its command; the same command sent by a key or a screen entry would carry it, but a value holds
+ *   wherever the command is sent or the document is not built as stated.
  *
  * Says nothing of a device it cannot read, one `catalogue` does not hold or one with no catalogue at all, since the
  * build refuses on the missing source first. Only the person can settle any of them, by another value or none.
@@ -1224,8 +1224,8 @@ export function commandSendingRefusals(
       if (built.leadInMs !== undefined && family.sends.sequenceRecords === 'copy') {
         const sequence = sequenceSending(recipe, device.name, name);
         if (sequence !== undefined) {
-          say(`${sequence} on a ${recipe.model.name}, which sends a command in a sequence as its copy with no silence in front, so its `
-            + `lead in of ${built.leadInMs} ms would not reach the sequence`, 'not-on-this-model');
+          say(`${sequence} on a ${recipe.model.name}, which sends a command in a sequence or an activity's steps as a copy of its code `
+            + `with no silence in front, so its lead in of ${built.leadInMs} ms would not be sent there`, 'not-on-this-model');
         }
       }
 
@@ -1349,11 +1349,16 @@ function sendingOnTheCode(
 }
 
 /**
- * The first sequence a build composes that sends the device's command, as "activity A's sequence S", or undefined: the
- * sequences each screen entry and each activity's key runs, `sequenceNamed`, whose steps name the command, or name a key
- * of the device, which names no command.
+ * **The first place a build sends the device's command as a sequence's step**, in words, or undefined: the sequences
+ * each screen entry and each activity's key runs, `sequenceNamed`, and each activity's own steps at its start and at
+ * its end, a command step or a sequence the step runs, since the composer builds those as a sequence's steps,
+ * `composeSetupActivity`. A step names its device's command by name, `RecipeCommandStep`, so only that command is
+ * meant; a channel step tunes through the number sender and is not composed by any family that sends a copy.
  */
 function sequenceSending(recipe: Recipe, device: string, command: string): string | undefined {
+
+  const sends = (steps: readonly RecipeActivityStep[]): boolean => steps
+    .some((step) => 'command' in step && step.device === device && step.command === command);
 
   for (const activity of recipe.activities) {
 
@@ -1364,9 +1369,18 @@ function sequenceSending(recipe: Recipe, device: string, command: string): strin
         .flatMap((one) => ('sequence' in one.key.action ? [one.key.action.sequence] : [])),
     ];
     for (const name of new Set(named)) {
-      const steps = sequenceNamed(activity, name) ?? [];
-      const sends = steps.some((step) => 'device' in step && step.device === device && (!('command' in step) || step.command === command));
-      if (sends) return `activity ${activity.name}'s sequence ${name} sends it`;
+      if (sends(sequenceNamed(activity, name) ?? [])) return `activity ${activity.name}'s sequence ${name} sends it`;
+    }
+
+    for (const when of ['start', 'end'] as const) {
+      const steps = activity[when] ?? [];
+      if (sends(steps)) return `activity ${activity.name}'s steps at its ${when} send it`;
+      const run = steps.flatMap((step) => ('sequence' in step ? [step.sequence] : []));
+      for (const name of new Set(run)) {
+        if (sends(sequenceNamed(activity, name) ?? [])) {
+          return `activity ${activity.name}'s sequence ${name}, which its steps at its ${when} run, sends it`;
+        }
+      }
     }
 
   }

@@ -15,26 +15,40 @@ the processor makes the carrier. How the durations sit in a configuration is
 
 ## How many times a press sends a code
 
-**How many times a press sends the code is the ratio of a record's two blocks.**[^s258] A record holds a
-first block, sent once on a press, and a held block, repeated while the key stays down, and the second
-one is the repeat rate a person feels.[^s127] The first block holds the code as many times as one press
-sends it and the held block holds exactly one press's worth, so the count is the first block's copies
-divided by the held block's. A copy is a segment of `frameSegments` holding at least half the pulses of
-the block's longest segment, which excludes the short trailing segment a block ending in a long silence
-is cut into. 1913 of 1913 records that name both blocks divide whole, there is one value per device group
-on 60 of 62 groups, and it is 3 on all six device groups of the two configurations Logitech compiled for
-chosen devices, where their service states 3 for each.[^s258] The values measured are 1, 2, 3 and 4.
-`irSendsPerPress` in `irframe.ts`.
+**How many times a press sends the code is how many copies of its held block end its first
+block.**[^t-press-repetitions] A record holds a first block, sent once on a press, and a held block,
+repeated while the key stays down, and the second one is the repeat rate a person feels.[^s127] Logitech's
+definition writes a press as the code's start once and its repetition as many times as a press repeats it,
+and the held block is one repetition,[^s228] so the count is the number of copies of the held block, from
+its first pulse to its last with a silence of any length after each, that close the first block. Of the
+1913 records that name both blocks 1808 answer, one value to a device group on all 60 groups they fall in,
+1 on 1351 records and 3 on 457; the other 105 are every such record of the Harmony 525, whose blocks are
+not durations.[^t-press-repetitions] It is 3 on all six device groups of the two configurations Logitech
+compiled for chosen devices, where their service states 3 for each.[^s258] `irSendsPerPress` in
+`irframe.ts`.
 
-Dividing is what makes it a device's count rather than a family's spelling: a family sending a frame and
-its complement stores six copies and two, and one sending a single frame stores three and one, and both
-are three sends.[^s258] **A family whose definition states an intro section of a different code word**
-holds one copy more than the count, the intro: `Kreatel IP 22 Bit`.[^s348] There the intro is the
-number a command's keycode states first and every copy after it, the held block's too, the number it states
-second, as the family's definition has its start sequence send the one and its repeat sequence the
-other.[^r-kreatel-intro]
+This page said the count is the ratio of a record's two blocks<!--superseded-->, the first block's copies
+divided by the held block's, with 1, 2, 3 and 4 measured: the two readings differ on three kinds of record
+and agree on every other.[^t-press-repetitions] A code sent once and then followed by a short repeat
+frame, `Toshiba 32 Bit`'s, holds the frame and a repeat frame for each repetition, and the short frame is
+no copy by a count of segments, so the ratio read 1 at any count; a start that is a frame of its own, the
+`Kreatel IP 22 Bit` intro below and a dual family's first frame, was counted as one more copy; and the
+Harmony 525's words read 1 though they are not intervals.
 
-**The count is stated twice outside the file, and both agree with the ratio**:[^s258] `pressMinimumRepeats`
+Matching the held block is what makes it a device's count rather than a family's spelling: a family
+sending a frame and its complement stores six copies and two, and one sending a single frame stores three
+and one, and both are three sends.[^s258] **A family whose definition states an intro section of a
+different code word** holds one copy more than the count, the intro, which the count leaves out:
+`Kreatel IP 22 Bit`.[^s348] There the intro is the number a command's keycode states first and every copy
+after it, the held block's too, the number it states second, as the family's definition has its start
+sequence send the one and its repeat sequence the other.[^r-kreatel-intro]
+
+**On a code with a short repeat frame the count is its repeat frames**: Logitech's compile of a device
+stating 3 on a `Toshiba 32 Bit` code writes the frame once and three repeat frames,[^s348] and a count a
+document states for such a command is built and read back the same way, the frame and that many repeat
+frames.[^d49]
+
+**The count is stated twice outside the file, and both agree with it**:[^s258] `pressMinimumRepeats`
 on 39 of the 684 protocol definitions in Logitech's catalogue, values 0, 1 and 3; and `PressMinRepeats`
 with `DefaultPressMinRepeats` per device on their service, the same values.[^s258b] `HoldMinRepeats` is 0
 on all 24 device records read from their service and `HoldMinimumRepeats` is null on all 684
@@ -119,6 +133,14 @@ lead in, the frames carrying the code's first slot once and the second slot's cy
 followed by the gap the press gives it, the last gap getting back the microsecond the press ends in. 26 of
 27 rebuild word for word, on the Harmony 650 and 700 only; `longPressBlockOfStatedCode` assumes the
 press's frames are the code's walk in order.
+
+**A hold a person states for a command is counted at the length the code plays**, where the catalogue's
+held power steps are counted at the lengths the definition states, as Logitech's compiler counts them: the
+same frames cycled, as many as it takes for the block to last the hold, so it lasts the hold or more and
+less than the hold and its last frame.[^d49] A second on a pulse distance code whose frame
+plays 131135 us, where its definition states 143315, is eight frames and 1049081 us; counted as the
+compiler counts, it would be seven and 917946 us, short of the second. Read back on a code of each kind:
+that one, a frame padded to a fixed length, and a frame followed by short repeat frames.[^d49]
 
 **On the Harmony 880 and 885 the long press version opens with the device's delay between devices**, as every
 code a switch of a device sends there does, [below](#the-delay-between-devices-on-the-harmony-880-and-885), and is
@@ -318,4 +340,6 @@ spelled and placed, not what value an account gives it, which stays inferred.[^u
 [^t-885-delay]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_delay.py)
 [^t-885-delay-corpus]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_delay.py)
 [^t-885-power]: Measured in configurations. [The test](../../packages/config/test/families/harmony-880-885/sidekeysdevice.test.ts)
+[^t-press-repetitions]: Measured in configurations. [The test](../../packages/config/test/infrared/irframe.test.ts)
+[^d49]: Chosen by this project. [Decision 49](../../docs/decisions.md#d49)
 [^t-touch-engine]: Read in the firmware. [The test](../../tests/harmony_touch/test_harmony_touch_devices.py)

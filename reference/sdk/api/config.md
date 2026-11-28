@@ -1840,16 +1840,14 @@ Uses [`Container`](#container), [`IrGroup`](#irgroup).
 function irSendsPerPress(c: Container, record: number): number | undefined
 ```
 
-How many times a press sends the code, or undefined where the record cannot say.
+**How many times one press repeats a code, read off a record's two blocks**, or undefined where they do not say: how
+many copies of the held block end the first block, `pressRepetitions`. A record's first block is what one press sends
+and its second what repeats while the key is down, [`reference/config-format/infrared-records.md`](../../config-format/infrared-records.md), "Once, held and
+tail".
 
-**It is a ratio and not the first block's copy count, and that is the whole finding.** A record's
-first block is what one press sends and its second is what repeats while the key is down, so the second block holds exactly one press's worth. Dividing removes whatever the **family**
-puts in a press: `Sharp 15 Bit` sends a frame and its complement, so its blocks hold six copies and
-two, and the ratio is three, which is the same answer `PanasonicV2 48 Bit` gives from three copies
-and one. Reading the first block alone would have called those two devices different.
-
-Undefined where the record names no second block, which is 1927 of the corpus's 3387 records, since
-the count is then not stated by anything a reader can divide.
+Undefined where the record names no second block, which is 1927 of the corpus's 3387 records, since the count is then
+not stated by anything a reader can match; and where the first block does not end in a copy of the held one, which on
+the configurations read is the Harmony 525's records alone, whose blocks are not durations.
 
 Uses [`Container`](#container).
 
@@ -3787,9 +3785,17 @@ Uses [`RecipeScreenCommand`](#recipescreencommand), [`RecipeSubscreenEntry`](#re
 
 ```ts
 interface RecipeSending {
-  /** How many times one press sends the code, from 1. */
+  /**
+   * How many times one press sends the code, from 1: how many times it repeats what a held key repeats. On a code that
+   * is sent once and then followed by a short repeat frame, the frame and as many repeat frames, as Logitech's compiler
+   * writes such a code for a device stating a count, `reference/infrared/sending.md`, "How many times a press sends a
+   * code".
+   */
   readonly copies?: number;
-  /** How long one press holds the code, in milliseconds: a press that sends for that long whatever the finger does. */
+  /**
+   * How long one press holds the code, in milliseconds: a press that sends for that long whatever the finger does, the
+   * least the remote sends and less than one frame more, its frames counted at the length the code plays them.
+   */
   readonly holdMs?: number;
   /**
    * How long a held key waits after its first send before it repeats, in milliseconds: from the start of the press's

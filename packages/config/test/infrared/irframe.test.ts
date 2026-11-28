@@ -1500,27 +1500,30 @@ test('a block solves its pads from the total, and refuses what does not come out
 });
 
 /**
- * A press's send count is the ratio between a record's two blocks, section 258.
+ * A press's send count is how many copies of the held block end the first block, sections 228, 258 and 348.
  *
- * **Why a ratio and not the first block's copy count.** The first block is what one press sends and
- * the second is what repeats while the key is down, section 127, so the second holds exactly one
- * press's worth. Dividing removes what the family puts in a press rather than what the setting does:
- * the Harmony One receiver carries a 48 bit family whose blocks hold three copies and one, and a
- * 15 bit Sharp one whose blocks hold six and two, and both come out at three. Reading the first block
- * alone would have called one device two.
+ * **Why the copies of the held block and not the first block's copy count.** The first block is what one press
+ * sends and the second is what repeats while the key is down, section 127, so the second holds exactly one
+ * repetition, and Logitech's definition writes the first as the start once and the repetition as many times as a
+ * press repeats, section 228. Matching the held block against the end of the first removes what the family puts
+ * in a press rather than what the setting does: the Harmony One receiver carries a 48 bit family whose blocks hold
+ * three copies and one, and a 15 bit Sharp one whose blocks hold six and two, and both come out at three. And it
+ * leaves out a start that is a frame of its own: the set top box's `Kreatel IP 22 Bit` intro, which the first block's
+ * copies divided by the held block's read as a fourth copy, is the three section 348 rebuilds it at,
+ * and the Harmony 700's dual family, whose start is its first frame and whose repetition its second, reads one.
  *
- * The exception is named rather than tolerated: one record of the Harmony 700's first group is a
- * 643717 microsecond block the segmenter finds no boundary in, so both its blocks read as one copy
- * where its eighteen siblings read as two and one. It is the same record in both reads of that
- * remote, which is why the group count below is 60 of 62 rather than 61 of 62.
+ * **The records that do not answer are named rather than tolerated**: every one is the Harmony 525's, whose class 5
+ * blocks are not durations, so no copy of a held block is found in them. The first block's copies divided by the
+ * held block's read 1 off them, a reading of words that are not intervals.
  */
-test('a press sends the code as many times as the once block holds copies of the held one',
+test('a press repeats the code as many times as copies of the held block end the first block',
   skipWithoutLab(), () => {
   let records = 0;
   let withBothBlocks = 0;
   let answered = 0;
   let groups = 0;
   let oneCount = 0;
+  const unanswered = new Map<string, number>();
   const counts = new Map<number, number>();
   for (const name of SECTION_32_CONFIGS) {
     const c = mustLoad(name);
@@ -1535,8 +1538,10 @@ test('a press sends the code as many times as the once block holds copies of the
           && irBlockWords(c, once) !== undefined && irBlockWords(c, held) !== undefined;
         if (both) withBothBlocks += 1;
         const sends = irSendsPerPress(c, record);
-        if (sends === undefined) continue;
-        // Every record that names both blocks answers, so no ratio in the corpus is fractional.
+        if (sends === undefined) {
+          if (both) unanswered.set(name, (unanswered.get(name) ?? 0) + 1);
+          continue;
+        }
         assert.ok(both, `0x${record.toString(16)} of ${name} answered without both blocks`);
         answered += 1;
         seen.add(sends);
@@ -1549,13 +1554,16 @@ test('a press sends the code as many times as the once block holds copies of the
   }
   assert.equal(records, 4147);
   assert.equal(withBothBlocks, 1913);
-  // The claim with teeth: a whole ratio on every record that can state one, none dropped.
-  assert.equal(answered, withBothBlocks);
+  // The claim with teeth: every record naming both blocks answers but the Harmony 525's, all of them named here.
+  assert.deepEqual([...unanswered], [['h525_config', 105]]);
+  assert.equal(answered, withBothBlocks - 105);
+  // One count per device group, on every group that answers: the Harmony 700's record of 643717 microseconds, in
+  // which no boundary between frames is found, reads as its siblings do, since a copy is matched and not cut.
+  assert.equal(groups, 60);
   assert.equal(oneCount, 60);
-  assert.equal(groups, 62);
-  // Four values, and they are the four Logitech's own data uses: their per device field reads 0, 1 or
-  // 3 and their protocol definitions state 0, 1 or 3.
-  assert.deepEqual([...counts].sort((a, b) => a[0] - b[0]), [[1, 1420], [2, 36], [3, 394], [4, 63]]);
+  // Two values, the two Logitech's own data uses for a count it states: their per device field reads 0, 1 or 3 and
+  // their protocol definitions state 0, 1 or 3.
+  assert.deepEqual([...counts].sort((a, b) => a[0] - b[0]), [[1, 1351], [3, 457]]);
 });
 
 /**

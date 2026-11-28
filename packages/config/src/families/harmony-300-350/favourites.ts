@@ -82,8 +82,9 @@ export interface NoScreenFavouritesRequest {
   readonly channels: readonly string[];
   /**
    * How the device's commands are sent where a person tuned them, by command name, `CatalogueDeviceRequest.sending`:
-   * this family builds the count alone, `NO_SCREEN_SENDING`, handed to every plan of the device's records so a copy
-   * made of a command carries the count its own record does. R89.
+   * this family builds the count and a held key's wait and pace, `NO_SCREEN_SENDING`, handed to every plan of the
+   * device's records so a copy made of a command carries the count and the first block's length its own record does.
+   * R89.
    */
   readonly sending?: Readonly<Record<string, CommandSending>>;
   /**

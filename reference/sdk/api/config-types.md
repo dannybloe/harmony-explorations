@@ -696,6 +696,13 @@ interface ComposeCommand {
    */
   readonly holdMs?: number;
   /**
+   * **Whether `holdMs` is a person's**, `RecipeSending.holdMs`: its frames are then counted at the length the code is
+   * played, so the block lasts the hold at least and less than one frame more, where a catalogue power step's hold is
+   * counted as Logitech's compiler counts it, at the lengths the definition states, `longPressBlockOfStatedCode`.
+   * Absent, the catalogue's count, so a command nobody tuned is built as before.
+   */
+  readonly holdAsPlayed?: true;
+  /**
    * **How long a held key waits before its first repeat**, in microseconds, counted from the first frame of the press:
    * the first block's length after its lead in, `RecipeSending.heldDelayMs`. The firmware plays the first block whole
    * and only then looks at the keypad, stepping to the held block while a key is down, so the first repeat starts
@@ -1022,6 +1029,8 @@ interface ComposePowerStep {
   /** `stated` as its family's definition reads it, `ComposeCommand.read`. */
   readonly read?: StatedCode;
   readonly holdMs?: number;
+  /** Whether `holdMs` is a person's, counted at the length the code is played, `ComposeCommand.holdAsPlayed`. */
+  readonly holdAsPlayed?: true;
   /** The press's blocks where the rhythm table has none for its family, `ComposeCommand.blocks`. */
   readonly blocks?: StatedBlocks;
   /** The code with its toggle bit flipped, the record's second group, `ComposeCommand.toggled`. */

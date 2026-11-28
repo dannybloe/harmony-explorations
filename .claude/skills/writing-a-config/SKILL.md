@@ -59,7 +59,7 @@ checklist that argues each.
 | a queued screen program runs entry `operand & 0xff` | so a program of ours takes a free base slot 11 entry below 256 and is never appended; entry 6653 ran as 253 and stalled a Harmony 650 in a loop. Read on the Harmony 600, 650, 700 and One images, section 369 |
 | infrared duration blocks are shared | check who else names a block before editing it in place |
 | a record's three block pointers are once, held and tail | slot 1 repeats for as long as the key is down, so its trailing gap **is** the repeat rate. A duration word caps at 32767 us |
-| how many times a press sends the code is the **ratio** of the first two blocks | so changing it adds or removes a whole copy and its gap, which is a length change and goes through `relocate.ts`. Reading the first block's copies alone gets a two code family wrong: 6 copies and 2 is the same 3 sends as 3 copies and 1 |
+| how many times a press sends the code is how many **copies of the held block end the first block** | so changing it adds or removes a whole copy and its gap, which is a length change and goes through `relocate.ts`. Reading the first block's copies alone gets a two code family wrong: 6 copies and 2 is the same 3 sends as 3 copies and 1. Dividing the two, as this said<!--superseded-->, reads 1 on a code followed by short repeat frames at any count and counts a start that is a frame of its own as one more, `pressRepetitions` |
 | a power on delay holds back one device, not the sequence | so raising it does nothing at all unless that activity sends the same device a later command, which 37<!--fact:delay_unfelt--> of 129<!--fact:delay_pairs--> activity and device pairs here do not. An editor that presents it as a pause in the activity is wrong about most of them |
 | on arch 14 a delay saved on the remote wins at start | the configuration copies a saved value over its own `first` at start, seen across three on the Harmony 600, so a changed delay does nothing on a unit with one saved for it, and only the remote's settings store says which have one. The Harmony 600 had two, section 303 |
 | a frame can be written, and its tail is emitted for the families that have a rule and copied otherwise | 140 distinct tail shapes, a rule for 29<!--fact:protocol_tails--> of the rhythm table's 37<!--fact:protocol_measured--> measured entries plus 33<!--fact:protocol_tails_stated--> derived from Logitech's own statement, and none for the rest. 226 records hold a second, different code in the tail |
@@ -230,8 +230,8 @@ checklist that argues each.
 * **Duration blocks, class 5 bodies, symbol tables and symbols are shared**: check who else names one.
 * **Once, held and tail**: the held block's trailing gap is the repeat rate, and a duration word caps at
   32767 us. `0x7C` is not what repeats a held key.
-* **How many times a press sends is the ratio of the first two blocks**, a length change through
-  `relocate.ts`; the first block's copies alone are wrong for a two code word family.
+* **How many times a press sends is the copies of the held block that end the first block**, a length change
+  through `relocate.ts`; the first block's copies alone are wrong for a two code word family.
 * **A toggling code needs both pointer groups**, the code as stated first.
 * **On arch 8 (Harmony 880 and 885) the player reads through the own start**, "A record states its own address"
   and "For a writer": the own start exact, one or two groups, a carrier from about 15.6 kHz up, a `0x0001` word

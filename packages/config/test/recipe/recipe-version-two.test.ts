@@ -507,10 +507,10 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
   // On the Harmony 350, whose remotes show no screen: who reads a device's own screen is told by the model's family,
   // `buildsDeviceScreens`, and on the Harmony One it is read by its compiled build.
   'device.screen': { on: { top: { model: H350 }, device: { screen: [] } }, requirements: [35] },
-  // On the Harmony 350, whose family builds the count alone, so its build reads no pace for a held key: who reads each
-  // value of how a command is sent is told by the model's family, `unbuilt-fields.test.ts`, and on the Harmony One every
-  // value is read by its compiled build.
-  'device.commands': { on: { top: { model: H350 }, device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { heldPaceMs: 110 } } } } }, requirements: [19, 89] },
+  // On the Harmony 350, whose family builds no lead in, since it sends digits and inputs as copies that carry none: who
+  // reads each value of how a command is sent is told by the model's family, `unbuilt-fields.test.ts`, and on the
+  // Harmony One every value is read by its compiled build.
+  'device.commands': { on: { top: { model: H350 }, device: { commands: { Netflix: { code: { keycode: 'NEC1:4:0:12' }, sending: { leadInMs: 40 } } } } }, requirements: [19, 89] },
   'device.keys.double': { on: { device: { keys: [{ key: 'Play', press: 'double', action: { nothing: true } }] } }, requirements: [40] },
   // Where a definition came from changes no byte a remote receives, so no build has anything to refuse in it.
   'device.definition.source': {

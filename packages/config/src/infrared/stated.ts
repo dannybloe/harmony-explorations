@@ -1499,18 +1499,31 @@ const HELD_FRAME_GAP_US = 10000;
  * wins over the table's press where given. No held power record of such a family has been compared with a
  * compile, so that path rests on the press being right and the cutting being the family independent
  * rule section 309 measured.
+ *
+ * **`counted` says whose hold it is.** `'stated'`, the default, is Logitech's count, the frames that start inside the
+ * hold at the lengths the definition states, `longPressFramesOfStatedCode`, which is what their compiles hold for a
+ * catalogue power step. `'played'` is a person's hold, R89: the frames counted at the length they are played, each
+ * frame of the press with the gap the press gives it, as many as it takes for the block to last the hold from its
+ * first frame, so the hold stated is the least the remote sends and never more than one frame over it. The two
+ * differ wherever a definition states a frame longer than the code plays it: a Panasonic plasma's mute plays a frame
+ * every 131135 microseconds where its definition states 143315, so a second counted as stated is seven frames and
+ * 917946 microseconds, and counted as played eight and 1049081. Every other rule above holds for both.
  */
 export function longPressBlockOfStatedCode(
-  code: string | StatedCode, holdMs: number, periodNs?: number, given?: readonly Pulse[],
+  code: string | StatedCode,
+  holdMs: number,
+  periodNs?: number,
+  given?: readonly Pulse[],
+  counted: 'stated' | 'played' = 'stated',
 ): Pulse[] | undefined {
   const read = typeof code === 'string' ? statedCode(code) : code;
   if (read === undefined) return undefined;
-  const count = longPressFramesOfStatedCode(read, holdMs);
+  const stated = longPressFramesOfStatedCode(read, holdMs);
   const walk = segmentWalkOf(read);
   // The caller's press where it gives one, else the table's: a family whose definition states no repeat
   // count has its press derived at the device's count, sections 348 and 350, and the hold is cut from that.
   const press = given === undefined ? blockOfStatedCode(read, periodNs, 'once') : [...given];
-  if (count === undefined || walk === undefined || press === undefined) return undefined;
+  if (stated === undefined || walk === undefined || press === undefined) return undefined;
   // How many frames carry part of the first slot, a segment that closes none joining the frame after it,
   // and how many the second slot's cycle is.
   const startCloses = walk.start.filter((one) => one[1]).length;
@@ -1544,12 +1557,33 @@ export function longPressBlockOfStatedCode(
   const tail = frames.at(-1)?.at(-1);
   if (tail === undefined || tail.mark) return undefined;
   frames[frames.length - 1]![frames.at(-1)!.length - 1] = { mark: false, us: tail.us - 1 };
-  if (frames.length < once + cycle || count < frames.length) return undefined;
+  if (frames.length < once + cycle) return undefined;
+  const frameAt = (i: number): Pulse[] => (i < once ? frames[i]! : frames[once + ((i - once) % cycle)]!);
+  const count = counted === 'stated' ? stated : playedFrames(frameAt, holdMs * 1000);
+  if (count < frames.length) return undefined;
   const out: Pulse[] = [];
   for (let i = 0; i < count; i += 1) {
-    out.push(...(i < once ? frames[i]! : frames[once + ((i - once) % cycle)]!).map((one) => ({ ...one })));
+    out.push(...frameAt(i).map((one) => ({ ...one })));
   }
   const last = out.at(-1)!;
   out[out.length - 1] = { mark: false, us: last.us + 1 };
   return out;
+}
+
+/**
+ * **How many frames a hold of `holdUs` takes counted at the length they are played**, `frameAt` giving each frame in
+ * the order the block sends it with the gap after it: the fewest whose lengths, with the one microsecond every block
+ * ends in, reach the hold. So the block lasts the hold at least, and less than one frame more.
+ */
+function playedFrames(frameAt: (i: number) => readonly Pulse[], holdUs: number): number {
+
+  let lasts = 1;
+  let count = 0;
+  while (lasts < holdUs) {
+    lasts += frameAt(count).reduce((sum, one) => sum + one.us, 0);
+    count += 1;
+  }
+
+  return count;
+
 }

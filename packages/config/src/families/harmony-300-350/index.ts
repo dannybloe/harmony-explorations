@@ -101,8 +101,9 @@ export const NO_SCREEN_FAMILY: Family = {
     refusal: () => `${NO_SCREEN}, so nothing is lettered`,
   } satisfies FamilyFonts,
   sends: NO_SCREEN_SENDS,
-  // How one command is sent, R89: the count, which reaches every record and every copy built from the command; the
-  // hold and the lead in would not reach the one block copies these remotes send digits and inputs as, `sends.ts`.
+  // How one command is sent, R89: the count and a held key's wait and pace, which reach every record and every copy
+  // built from the command; the hold and the lead in would not reach the one block copies these remotes send digits and
+  // inputs as, `sends.ts`.
   buildsSending: NO_SCREEN_SENDING,
   // A device's delays and repeat count a person states, R16 and R17, where the family keeps each, `sends.ts`.
   buildsTiming: NO_SCREEN_TIMING,

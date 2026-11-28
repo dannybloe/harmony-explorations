@@ -444,9 +444,17 @@ export function catalogueEntryOf(name: string): string {
  * R89; decision 49.
  */
 export interface RecipeSending {
-  /** How many times one press sends the code, from 1. */
+  /**
+   * How many times one press sends the code, from 1: how many times it repeats what a held key repeats. On a code that
+   * is sent once and then followed by a short repeat frame, the frame and as many repeat frames, as Logitech's compiler
+   * writes such a code for a device stating a count, `reference/infrared/sending.md`, "How many times a press sends a
+   * code".
+   */
   readonly copies?: number;
-  /** How long one press holds the code, in milliseconds: a press that sends for that long whatever the finger does. */
+  /**
+   * How long one press holds the code, in milliseconds: a press that sends for that long whatever the finger does, the
+   * least the remote sends and less than one frame more, its frames counted at the length the code plays them.
+   */
   readonly holdMs?: number;
   /**
    * How long a held key waits after its first send before it repeats, in milliseconds: from the start of the press's

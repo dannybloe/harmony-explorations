@@ -133,7 +133,10 @@ caller byte for byte, and its 0.4 the same four sense line tests in front of its
 
 The Harmony 880 and 885 step the same way, by the key being down at the end of the block, and stop a
 released key at the one microsecond word that ends every once and held block,
-[sending](../infrared/sending.md#how-the-harmony-880-and-885-play-a-record)[^t-885-infrared].
+[sending](../infrared/sending.md#how-the-harmony-880-and-885-play-a-record)[^t-885-infrared]. The Harmony 300 and 350
+step the same way too: the record streamer of the Harmony 350's 1.4 image switches on the key down flag at a block's
+end exactly as the table says, and its keypad caller sets that flag after testing four sense lines, as the Harmony
+600 and 700 do[^t-command-sending].
 
 So slot 0, **once**, is what a tap sends; slot 1, **held**, plays only while the key is still down and then
 repeats for as long as it is; slot 2, **tail**, plays at the end either way. A NULL pointer reads as a
@@ -302,10 +305,11 @@ Each of these is a way to write a configuration that the remote accepts and that
   32767 microseconds, so a gap already spelled over three words can be raised to 98301 microseconds without
   changing the block's length, and anything slower lengthens the block, which moves everything above it,
   [relocation](relocation.md)[^s127b].
-* **How many times a press sends the code is the ratio of the first two blocks**, so changing it adds or removes
-  a whole copy and its gap: a length change, not a same length edit. Reading the first block's copies alone is
-  wrong for a family that sends two code words per repetition. [Sending](../infrared/sending.md) has the
-  rule[^s258].
+* **How many times a press sends the code is how many copies of the held block end the first**, so changing it
+  adds or removes a whole copy and its gap: a length change, not a same length edit. Reading the first block's
+  copies alone is wrong for a family that sends two code words per repetition, and dividing them by the held
+  block's, as this said<!--superseded-->, is wrong for a code followed by short repeat frames and for a start that
+  is a frame of its own. [Sending](../infrared/sending.md) has the rule[^t-press-repetitions].
 * **A class 1 record comes back whole from its carrier, its pointers and its durations word by word**: written
   again from those, every record of nine configurations of the Harmony One, 600, 650, 700, 300, 350 and 880 and
   885 gives its bytes back, the byte at `+0x00` zero and the on time half the period on each[^t-record-roundtrip],
@@ -360,6 +364,8 @@ Each of these is a way to write a configuration that the remote accepts and that
 [^s127b]: Measured in configurations. [Section 127](../../docs/findings.md#s127)
 [^s338]: Measured in configurations. [Section 338](../../docs/findings.md#s338)
 [^s340]: Read in the firmware. [Section 340](../../docs/findings.md#s340)
+[^t-command-sending]: Read in the firmware. [The test](../../packages/config/test/families/commandsending.test.ts)
+[^t-press-repetitions]: Measured in configurations. [The test](../../packages/config/test/infrared/irframe.test.ts)
 [^r-650-streamer]: Read in the firmware. The Harmony 650's 0.2 image against the Harmony 600's 0.2: the streamer's caller, its four tests of the keypad's sense lines at `0x12674` and its call, and the 768 bytes of the streamer from `0x1683C`, the same bytes in both; the Harmony 650's 0.4 makes the same four tests at `0x12A3E` and calls its streamer at `0x17F78`.
 [^s309]: Measured in configurations. [Section 309](../../docs/findings.md#s309)
 [^s134]: Measured in configurations. [Section 134](../../docs/findings.md#s134)
@@ -373,5 +379,4 @@ Each of these is a way to write a configuration that the remote accepts and that
 [^s82]: Measured in configurations. [Section 82](../../docs/findings.md#s82)
 [^s65]: Measured in configurations. [Section 65](../../docs/findings.md#s65)
 [^s82b]: Read in the firmware. [Section 82](../../docs/findings.md#s82)
-[^s258]: Measured in configurations. [Section 258](../../docs/findings.md#s258)
 [^s152]: Measured in configurations. [Section 152](../../docs/findings.md#s152)

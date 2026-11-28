@@ -12,7 +12,7 @@
  *    stated on the 650 alone, and the input delay on the One and on the 650 alone, on the device whose inputs are sent,
  *    the Denon, since those are the families keeping a place for them.
  * 2. **A stated repeat count reaches every code the device's family states no count for**, read off each record as
- *    the ratio of its first block to its held block, `irSendsPerPress`: every one of the plasma's records that says
+ *    the copies of its held block that end its first block, `irSendsPerPress`: every one of the plasma's records that says
  *    sends 2 per press where the build stating nothing gives 3, on all three families, and no other device's record
  *    moves.
  * 3. **What a family cannot store is listed by the check and refused by the build, in the same words**: a delay not

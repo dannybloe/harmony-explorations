@@ -671,13 +671,13 @@ test('a subscreen and the entry opening it are read by the build of a model whos
 });
 
 test('how a command is sent is read value by value by the build of a model whose family builds the value, and stops every other build on the first it does not', () => {
-  // Per model, the values its family states it builds: all five on the Harmony One and the 650, the count alone on the
-  // 350, none on the Touch, whose composer writes nothing of how one command is sent.
+  // Per model, the values its family states it builds: all five on the Harmony One and the 650, the count and a held
+  // key's wait and pace on the 350, none on the Touch, whose composer writes nothing of how one command is sent.
   const every = ['copies', 'holdMs', 'heldDelayMs', 'heldPaceMs', 'leadInMs'];
   const built: readonly (readonly [typeof ONE | typeof H650 | typeof H350 | typeof TOUCH, 'compiled' | 'document', readonly string[]])[] = [
     [ONE, 'compiled', every],
     [H650, 'compiled', every],
-    [H350, 'compiled', ['copies']],
+    [H350, 'compiled', ['copies', 'heldDelayMs', 'heldPaceMs']],
     [TOUCH, 'document', []],
   ];
   for (const [model, kind, values] of built) {

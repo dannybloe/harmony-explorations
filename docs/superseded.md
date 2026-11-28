@@ -988,3 +988,7 @@ it reachable in the same commit and the test comparing the two tables is what ca
 | `stays on the machine that fetched it` | as above | what this repository publishes is ruled by the copyright reasoning that keeps configurations out of it; a person's own devices are theirs to use as they want |
 | `definition may never be shared` | as above | as above |
 | `the catalogue entry's own version identifier` | the reading of section 305, which asked with the catalogue device's id and was refused with its version's | `CopyFeaturesFromGlobalDevice` is asked with device 0 and the catalogue device's own id, the one a search match states |
+| `is the ratio of a record's two blocks` | the count read as copies of the held block ending the first block, `pressRepetitions` in `irframe.ts` and its corpus test in `packages/config/test/infrared/irframe.test.ts`, correcting section 258 | a press's count is how many copies of the held block close the first block: 1 or 3 on every record of the corpus that answers, where the first block's copies divided by the held block's read 1 on a code followed by short repeat frames at any count and one more on a start that is a frame of its own |
+| `is the ratio of the first two blocks` | as above | as above |
+| `both agree with the ratio` | as above | Logitech's stated counts agree with the count read as copies of the held block |
+| `The values measured are 1, 2, 3 and 4` | as above | 1 on 1351 records and 3 on 457 of the 1808 that answer |

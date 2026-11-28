@@ -59,22 +59,27 @@ const notThis = (what: string) => (): never => {
 };
 
 /**
- * **Which values of how one command is sent this family's build builds**, `Family.buildsSending`: the count alone, of
- * the three the shared composer of a catalogue device's records takes per command, `CommandSending`. These remotes send
- * a device's digits, through the number sender, and Watch TV's input commands as one block copies, the record's first
- * block less its opening silence and with no held block, `activity.ts` and `digits.ts`, made from a plan of the device
- * that carries the person's count. A copy holds no lead in, so a lead in would not reach those sends, and a command held
- * for a time has no held block to copy from, which the copy's composer refuses, so the hold and the lead in are not
- * built here and every build refuses a document stating either, `VERSION_TWO`. **How long a held key waits before it
- * repeats and how fast it then repeats are not built here either**: on the remotes that build them they are the lengths
- * of a record's first block and of its held block, because their record player steps between the two only at a block's
- * end, and that player has not been read in a Harmony 300 or 350 image, so the stored form of either here is known by
- * analogy alone.
+ * **Which values of how one command is sent this family's build builds**, `Family.buildsSending`: the count, and how
+ * long a held key waits before it repeats and how fast it then repeats, of the five the shared composer of a catalogue
+ * device's records takes per command, `CommandSending`. These remotes send a device's digits, through the number
+ * sender, and Watch TV's input commands as one block copies, the record's first block less its opening silence and
+ * with no held block, `activity.ts` and `digits.ts`, made from a plan of the device that carries the person's values. A
+ * copy holds no lead in, so a lead in would not reach those sends, and a command held for a time has no held block to
+ * copy from, which the copy's composer refuses, so the hold and the lead in are not built here and every build refuses
+ * a document stating either, `VERSION_TWO`.
+ *
+ * **The wait and the pace are the lengths of the record's first block and of its held block**, as on the Harmony One
+ * and the 600, 650 and 700, because this family's record player steps the same way: at the end of every block, and
+ * only there, it looks at a flag its caller sets while one of the keypad's four sense lines is low, and steps from the
+ * first block to the held one while a key is down and from the held block to itself, read in the Harmony 350's 1.4
+ * application, `reference/config-format/infrared-records.md`, "Once, held and tail". A copy carries the first block's
+ * length, so a longer wait makes a digit or an input sent as a copy that much longer, and no pace, having no held
+ * block. Nothing tuned has been heard on a unit.
  *
  * @privateRemarks
  * R89.
  */
-export const NO_SCREEN_SENDING: readonly RecipeSendingValue[] = ['copies'];
+export const NO_SCREEN_SENDING: readonly RecipeSendingValue[] = ['copies', 'heldDelayMs', 'heldPaceMs'];
 
 /**
  * **Which of a device's delays and repeat counts this family's build writes where a person states them**,
