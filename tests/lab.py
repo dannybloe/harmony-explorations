@@ -934,6 +934,13 @@ IMAGES = {
     'touch_document_sync_answers_8': 'reads/20261114T1952Z-touch-sync-document/019-answers-request.txt',
     'touch_document_sync_reply_1': 'reads/20261114T1952Z-touch-sync-document/007-answers-answer.txt',
     'touch_document_sync_reply_7': 'reads/20261114T1952Z-touch-sync-document/017-answers-answer.txt',
+    # A stated device state and a device's input sent on every start, on the bench Touch, both ways.
+    'touch_always_send_off_document': 'work/always-send-touch/touch-on-a-change.json',
+    'touch_always_send_off_set': 'work/always-send-touch/touch-on-a-change.json.built-set.json',
+    'touch_always_send_off_run': 'reads/20261128T084624Z-ir-test-harmony-touch-a-switch-that-keeps-the-tv-s-input-setting-off.json',
+    'touch_always_send_on_document': 'work/always-send-touch/touch-always-send.json',
+    'touch_always_send_on_set': 'work/always-send-touch/touch-always-send.json.built-set.json',
+    'touch_always_send_on_run': 'reads/20261128T084918Z-ir-test-harmony-touch-a-switch-that-keeps-the-tv-s-input-setting-on.json',
     # The six stored documents read back off the bench Touch: the set the last sync delivered, whose documents the six
     # are compared with, a config hash read between the stopped run and its resumption, and every exchange of the eight
     # runs, one per document, the activity list's stopped run and its two resumptions among them, numbered as the run
@@ -1266,6 +1273,11 @@ IMAGES = {
     'h650_gap_ir_all5': '20261007T054551Z-ir-test-harmony-650-help-does-nothing-and-the-gap-between-devices.json',
     'h650_gap_ir_kpn20': '20261007T060756Z-ir-test-harmony-650-the-kpn-box-s-delay-between-devices-at-2-s.json',
     'h650_gap_ir_denon20': '20261007T061443Z-ir-test-harmony-650-the-denon-s-delay-between-devices-at-2-s.json',
+    # A device's input sent on every start, on the bench Harmony 650, both ways: the two documents and their runs.
+    'h650_always_send_document': 'work/always-send-650/h650-always-send.json',
+    'h650_always_send_plain_document': 'work/always-send-650/h650-plain.json',
+    'h650_always_send_run': 'reads/20261128T083615Z-ir-test-harmony-650-a-device-s-input-sent-on-every-start.json',
+    'h650_always_send_plain_run': 'reads/20261128T084152Z-ir-test-harmony-650-the-same-two-presses-with-the-setting-off.json',
     # The bench Harmony 700 as it arrived, in safe mode, section 295.
     'h700_internal_fe': '20260929T1243Z-h700-internal-fe-region.bin',
     'h700_internal_ff': '20260929T1243Z-h700-internal-ff-region.bin',
@@ -1340,6 +1352,9 @@ IMAGES = {
     # The final build from nothing on the bench 350 and the bench 300.
     'h350_final_ir': '20261102T063358Z-ir-test-harmony-350-the-final-test-setup-with-event-0xff-bound.json',
     'h300_final_ir': '20261102T064721Z-ir-test-harmony-300-the-final-test-setup-with-event-0xff-bound.json',
+    # An input that holds a key and steps, on the bench Harmony 300: the document and the run.
+    'h300_held_input_document': 'work/held-input-300/h300-held-input.json',
+    'h300_held_input_run': 'reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json',
     # The bench 350's TV power on delay at 3 s and at 10 s; the first file is named for 10 s and holds the 3 s
     # run, packages/lab says why.
     'h350_delay_ir_3s': '20261030T094935Z-ir-test-harmony-350-the-tv-s-power-on-delay-at-10-s.json',

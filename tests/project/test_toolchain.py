@@ -1883,8 +1883,9 @@ class TheRegisterQueryAnswersForThePathThatWasOpened(unittest.TestCase):
         # 190 with `work/adoption-665/`, 194 with `work/activity-keys-600/`, `-650/`, `-665/` and `-700/`, 195 with
         # `work/watch-tv-no-channel/`, 196 with `work/takeover-300/`, 197 with `work/touch-read-back/`, 199 with
         # `work/takeover-650/` and `work/takeover-one/`, and 201 with `work/touch-backup-all/`.
-        self.assertEqual(len(rows), 201)
-        self.assertEqual(len(dict(rows)), 201, 'a duplicated path would make a query ambiguous')
+        # 204 with `work/always-send-650/`, `work/always-send-touch/` and `work/held-input-300/`, three bench runs.
+        self.assertEqual(len(rows), 204)
+        self.assertEqual(len(dict(rows)), 204, 'a duplicated path would make a query ambiguous')
         self.assertNotIn('unseen', dict(rows), 'the status legend is not an artefact')
 
     def test_a_query_is_answered_by_ancestors_and_by_descendants(self):

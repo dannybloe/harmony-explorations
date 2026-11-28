@@ -38,6 +38,10 @@ export const HELD = 0xC0;
 /** One instruction, as raw slot 7 and the key maps hold it: a `u16` operand, low byte first, and an opcode. */
 export interface Instruction { readonly operand: number; readonly opcode: number }
 
+/** The start up event table's raw slot, and the one entry of it the firmware raises. */
+const START_UP_SLOT = 5;
+const START_UP_ENTRY = 1;
+
 /** A code the remote sends: its infrared group, which is the device, and its number in that group. */
 export interface Send { readonly group: number; readonly code: number }
 
@@ -70,6 +74,35 @@ export class Remote {
     this.values = this.records.map((one) => one.first);
     this.maps = c.pointerArray(6)!.map((address) => new Map(taggedList(c, address)!.entries
       .map((one) => [one.tag, { operand: one.operand, opcode: one.opcode }] as const)));
+  }
+
+  /**
+   * What the configuration does when it starts: entry 1 of the start up event table, raw slot 5, the one entry the
+   * firmware queues, once, when a configuration passes its validator at start. In every configuration of the family
+   * read its list installs the key maps, sets the hold time and selects the map of the device on the lowest group
+   * that holds one, `reference/architectures/harmony-300-350/memory.md`, the start up event table; so after it a key
+   * is looked up in that device's map first, which is where the remote starts.
+   */
+  start(): Send[] {
+
+    this.writes = [];
+
+    const section = this.c.sections[START_UP_SLOT];
+    assert.ok(section !== undefined && section.address !== 0, 'raw slot 5 holds the start up events');
+
+    const at = this.c.blobOffsetOf(section.address)!;
+    const entry = START_UP_ENTRY;
+    assert.ok(entry < bytes.u8(this.c.blob, at), `the start up table has an entry ${entry}`);
+
+    const one = {
+      operand: bytes.u16(this.c.blob, at + 1 + 3 * entry),
+      opcode: bytes.u8(this.c.blob, at + 3 + 3 * entry),
+    };
+    const out: Send[] = [];
+    this.run([one], out);
+
+    return out;
+
   }
 
   /** A key's events in the order the firmware raises them, and what they sent. */
@@ -132,6 +165,10 @@ export class Remote {
     else if (opcode === 0x1F && band === 0xFB) this.register = operand & 0xFF;
     else if (opcode === 0x1F && band === 0xFF) this.map = operand & 0xFF;
     else if (opcode === 0x1F && (band === 0xE9 || band === 0xEB)) return;
+    // The start up's own two, which send nothing: `3F F00A` sets the hold time, `1F FE00` and `1F FEFE` install the
+    // key maps, the reference's start up event table.
+    else if (opcode === 0x3F && band === 0xF0) return;
+    else if (opcode === 0x1F && band === 0xFE) return;
     else if (opcode === 0x7A) this.accumulator = operand;
     else if (opcode === 0x1F && band === 0xF3) this.sendNumber(operand & 0xFF, out);
     else if (opcode >= 0x80) this.write(opcode & 0x7F, operand, out);

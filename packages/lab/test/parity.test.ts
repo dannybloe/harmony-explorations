@@ -190,8 +190,9 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // adoption's sync that asked for them, and every exchange of the three runs with the document each decoded. 1294 with
   // Logitech's compile of the Harmony 300's record once a DVD recorder joined it. 1295 with the Harmony 350's record once
   // a television whose input holds a key joined it. 1296 with the same record once its activity was saved again with
-  // that television changing channels as well.
-  assert.equal(Object.keys(pythonImages()).length, 1296, 'every fixture tests/lab.py names');
+  // that television changing channels as well. 1308 with three bench runs' documents and run files: a device's input
+  // sent on every start on the Harmony 650 and the Touch, both ways, the Touch's two sets, and a held input on the 300.
+  assert.equal(Object.keys(pythonImages()).length, 1308, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {

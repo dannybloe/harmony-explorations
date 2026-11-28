@@ -954,6 +954,15 @@ export const IMAGES: Readonly<Record<string, string>> = {
   touch_document_sync_answers_8: 'reads/20261114T1952Z-touch-sync-document/019-answers-request.txt',
   touch_document_sync_reply_1: 'reads/20261114T1952Z-touch-sync-document/007-answers-answer.txt',
   touch_document_sync_reply_7: 'reads/20261114T1952Z-touch-sync-document/017-answers-answer.txt',
+  // A device state stated in a document and a device's input sent on every start, on the bench Touch, both ways: the
+  // two documents, the set each build kept beside it and the bench run on each. Read by
+  // `packages/bench/test/harmony-touch/touch-always-send-runs.test.ts`.
+  touch_always_send_off_document: 'work/always-send-touch/touch-on-a-change.json',
+  touch_always_send_off_set: 'work/always-send-touch/touch-on-a-change.json.built-set.json',
+  touch_always_send_off_run: 'reads/20261128T084624Z-ir-test-harmony-touch-a-switch-that-keeps-the-tv-s-input-setting-off.json',
+  touch_always_send_on_document: 'work/always-send-touch/touch-always-send.json',
+  touch_always_send_on_set: 'work/always-send-touch/touch-always-send.json.built-set.json',
+  touch_always_send_on_run: 'reads/20261128T084918Z-ir-test-harmony-touch-a-switch-that-keeps-the-tv-s-input-setting-on.json',
   // The six stored documents read back off the bench Touch: the set the last sync delivered, whose documents the six
   // are compared with, a config hash read between the stopped run and its resumption, and every exchange of the eight
   // runs, one per document, the activity list's stopped run and its two resumptions among them, numbered as the run
@@ -1323,6 +1332,14 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h650_gap_ir_all5: '20261007T054551Z-ir-test-harmony-650-help-does-nothing-and-the-gap-between-devices.json',
   h650_gap_ir_kpn20: '20261007T060756Z-ir-test-harmony-650-the-kpn-box-s-delay-between-devices-at-2-s.json',
   h650_gap_ir_denon20: '20261007T061443Z-ir-test-harmony-650-the-denon-s-delay-between-devices-at-2-s.json',
+  // A device's input sent on every start, on the bench Harmony 650, both ways: the test setup with the setting on for
+  // the Plasma and the plain test setup, each synced through the adoption record, and the bench run on each. The two
+  // builds are read beside the documents, by their path in the lab, since a build is a container and stays out of
+  // every corpus population. Read by `packages/bench/test/harmony-600-650-700/always-send-input-runs.test.ts`.
+  h650_always_send_document: 'work/always-send-650/h650-always-send.json',
+  h650_always_send_plain_document: 'work/always-send-650/h650-plain.json',
+  h650_always_send_run: 'reads/20261128T083615Z-ir-test-harmony-650-a-device-s-input-sent-on-every-start.json',
+  h650_always_send_plain_run: 'reads/20261128T084152Z-ir-test-harmony-650-the-same-two-presses-with-the-setting-off.json',
   // The bench Harmony 700 as it arrived, in safe mode, section 295: both internal program memory pages,
   // whose application at 0x9000 fails its checksum with the 1 KiB page at 0x10000 erased, and the
   // external flash below its configuration, whose staged application at 0x000000 verifies. The same two
@@ -1426,6 +1443,12 @@ export const IMAGES: Readonly<Record<string, string>> = {
   // `packages/config/test/families/harmony-300-350/noscreenfinalunits.test.ts`.
   h350_final_ir: '20261102T063358Z-ir-test-harmony-350-the-final-test-setup-with-event-0xff-bound.json',
   h300_final_ir: '20261102T064721Z-ir-test-harmony-300-the-final-test-setup-with-event-0xff-bound.json',
+  // An input that holds a key and steps, on the bench Harmony 300: the test setup with a Philips television whose
+  // Satellite input is Source, a pause, Up held, Down and OK, synced through the adoption record, and the bench run.
+  // Its build is read beside the document, by its path in the lab. Read by
+  // `packages/bench/test/harmony-300-350/heldinput300.test.ts`.
+  h300_held_input_document: 'work/held-input-300/h300-held-input.json',
+  h300_held_input_run: 'reads/20261128T090523Z-ir-test-harmony-300-an-input-that-holds-a-key-and-steps.json',
   h350_delay_ir_3s: '20261030T094935Z-ir-test-harmony-350-the-tv-s-power-on-delay-at-10-s.json',
   h350_delay_ir_10s: '20261030T095433Z-ir-test-harmony-350-the-tv-s-power-on-delay-at-10-s.json',
   h600_delay_ir_before: '20261001T093603Z-ir-test-harmony-600-the-kpn-box-s-power-on-delay.json',

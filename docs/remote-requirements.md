@@ -83,7 +83,7 @@ Over the 78 requirements that have a status per model. Possible is every one but
 |---|---|---|---|---|---|---|
 | Harmony One | 18 | 47 | 3 | 10 | 18 of 68 | [todo-harmony-one.md](../todo/todo-harmony-one.md) |
 | Harmony 600 | 19 | 47 | 4 | 8 | 19 of 70 | [todo-harmony-600.md](../todo/todo-harmony-600.md) |
-| Harmony 650 | 17 | 49 | 3 | 9 | 17 of 69 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
+| Harmony 650 | 18 | 48 | 3 | 9 | 18 of 69 | [todo-harmony-650.md](../todo/todo-harmony-650.md) |
 | Harmony 665 | 20 | 45 | 5 | 8 | 20 of 70 | [todo-harmony-665.md](../todo/todo-harmony-665.md) |
 | Harmony 700 | 18 | 47 | 5 | 8 | 18 of 70 | [todo-harmony-700.md](../todo/todo-harmony-700.md) |
 | Harmony 525 | 6 | 52 | 10 | 10 | 6 of 68 | [todo-harmony-525.md](../todo/todo-harmony-525.md) |
@@ -92,7 +92,7 @@ Over the 78 requirements that have a status per model. Possible is every one but
 | Harmony 785 | 3 | 61 | 8 | 6 | 3 of 72 | [todo-harmony-785.md](../todo/todo-harmony-785.md) |
 | Harmony 300 | 14 | 33 | 7 | 24 | 14 of 54 | [todo-harmony-300.md](../todo/todo-harmony-300.md) |
 | Harmony 350 | 15 | 34 | 6 | 23 | 15 of 55 | [todo-harmony-350.md](../todo/todo-harmony-350.md) |
-| Harmony Touch | 26 | 38 | 6 | 8 | 26 of 70 | [todo-harmony-touch.md](../todo/todo-harmony-touch.md) |
+| Harmony Touch | 27 | 37 | 6 | 8 | 27 of 70 | [todo-harmony-touch.md](../todo/todo-harmony-touch.md) |
 | Harmony Elite | 0 | 62 | 10 | 6 | 0 of 72 | [todo-harmony-elite.md](../todo/todo-harmony-elite.md) |
 | Harmony Hub | 0 | 55 | 14 | 9 | 0 of 69 | [todo-harmony-hub.md](../todo/todo-harmony-hub.md) |
 
@@ -104,7 +104,7 @@ Each remote's open requirements by whose work is missing, every one counted once
 |---|---|---|---|---|
 | Harmony One | 47 | 31 | 6 | 10 |
 | Harmony 600 | 47 | 26 | 8 | 13 |
-| Harmony 650 | 49 | 25 | 9 | 15 |
+| Harmony 650 | 48 | 25 | 9 | 14 |
 | Harmony 665 | 45 | 27 | 6 | 12 |
 | Harmony 700 | 47 | 24 | 9 | 14 |
 | Harmony 525 | 52 | 50 | 2 | 0 |
@@ -113,7 +113,7 @@ Each remote's open requirements by whose work is missing, every one counted once
 | Harmony 785 | 61 | 59 | 1 | 1 |
 | Harmony 300 | 33 | 20 | 6 | 7 |
 | Harmony 350 | 34 | 21 | 7 | 6 |
-| Harmony Touch | 38 | 19 | 9 | 10 |
+| Harmony Touch | 37 | 19 | 9 | 9 |
 | Harmony Elite | 62 | 60 | 1 | 1 |
 | Harmony Hub | 55 | 52 | 2 | 1 |
 

@@ -1437,6 +1437,18 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 95, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/always-send-input-runs.test.ts",
+    title: "on the second press of Watch a Movie the Plasma's HDMI 2 is heard with the setting on and not with it off, the Denon's Media Player both ways",
+    bench: ["docs/test-notes/harmony-650.md#a-devices-input-sent-on-every-start-heard-both-ways-28-november-2026"],
+  },
+  {
+    requirement: 95, models: ["harmony-touch"],
+    test: "packages/bench/test/harmony-touch/touch-always-send-runs.test.ts",
+    title: "on the switch to Watch a Blu-ray the LG TV's HDMI 1 is heard with the setting on and not with it off, the Blu-ray's power on and the Denon's Blu-ray input both ways",
+    bench: ["docs/test-notes/harmony-touch.md#a-stated-device-state-and-a-devices-input-sent-on-every-start-heard-both-ways-28-november-2026"],
+  },
+  {
     requirement: 96, models: "every",
     test: "packages/config/test/recipe/library.test.ts",
     title: "a device put on the shelf, copied onto a document and put on again is the same entry, equal to its copy",

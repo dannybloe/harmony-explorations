@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 38, of which 19 its own or its family's work, 9 the FHSDK's work alone and 10 a run on a unit alone.
+Open: 37, of which 19 its own or its family's work, 9 the FHSDK's work alone and 9 a run on a unit alone.
 
 ## The whole configuration
 
@@ -34,7 +34,7 @@ Open: 38, of which 19 its own or its family's work, 9 the FHSDK's work alone and
 - [ ] R18 Set how a device tunes a channel number. (waits on a run on a unit)
 - [ ] R19 Add, fix and remove a device's command, and put a fixed one back to its original code. (waits on the FHSDK)
 - [ ] R89 Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. (waits on the FHSDK and the remote itself)
-- [ ] R95 Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input. (waits on a run on a unit)
+- [x] R95 Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input.
 
 ## Activities
 

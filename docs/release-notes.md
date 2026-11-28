@@ -196,7 +196,7 @@ Not there yet: 47. Not known to be possible: 4.
 
 ## Harmony 650
 
-Not there yet: 49. Not known to be possible: 3.
+Not there yet: 48. Not known to be possible: 3.
 
 ### The whole configuration
 
@@ -208,13 +208,12 @@ Not there yet: 49. Not known to be possible: 3.
 * **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *Teaching commands from an original remote needs learning, and nothing in the FHSDK learns through a 650.*
 * **R13** Remove a device, and say and settle what happens to the activities and favourites that used it. *The toolkit removes a device, settles everything that used it and marks each activity that used it, tested on the 650's reference document; no document a removal returned has been built and sent to the 650.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *The held power code ran on the 650, and a device with no power is built with no power variable, read back off the file, as are a person's power type and steps in a recipe; keep on, always on and no power have no test note.*
-* **R15** Set how a device changes inputs and which inputs it has. *Direct and stepped inputs compose, inputs chosen through a menu are refused, and no test note shows an input on the 650. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.*
+* **R15** Set how a device changes inputs and which inputs it has. *Direct and stepped inputs compose, inputs chosen through a menu are refused, and direct inputs were heard on the 650 as an activity started, one of them sent again on every start. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.*
 * **R16** Set a device's delays, and put them back to their defaults. *A power on delay edit ran on the 650; every delay of a device, between devices and after an input change too, is built from a document and read back off the file, not run, and a member taken out is the default again.*
 * **R17** Set how many times a device's commands repeat. *A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the 650.*
 * **R18** Set how a device tunes a channel number. *Channel tuning is composed for the Harmony 300, 350 and Touch, not for the 650's family.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *Commands can be chosen when composing a device; the toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file, a lead in refused on a command a sequence sends, whose copy carries none; nothing tuned has been heard on the 650.*
-* **R95** Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input. *A device's input sent every time is built: each state its inputs set, which the remote sends only when it changes, is written to be sent on every write, and read back off the file; a device that steps through its inputs, or reaches one by holding a key, is refused, and the firmware that fires those writes is located on the 0.4 build and not compared; nothing has been heard on the 650.*
 
 ### Activities
 
@@ -484,7 +483,7 @@ Not there yet: 33. Not known to be possible: 7.
 * **R10** Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. *Catalogue devices with power and inputs were built and heard on the unit, but no code set version can be chosen, and a device of a type no compile shows digit copies for is not built yet.*
 * **R13** Remove a device, and say and settle what happens to the activities and favourites that used it. *The toolkit removes a device and settles what used it, and the check lists what a removal leaves for the person as the build refuses it, a long press device alone on its key or Watch TV with no device changing channels and no display, tested on the 350's reference for the 300; no document a removal returned has been built and sent to the 300.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *Power comes from the catalogue; one or two keys, none, always on, extra commands and a held power code cannot be set.*
-* **R15** Set how a device changes inputs and which inputs it has. *Inputs come from the catalogue only; how a device changes input cannot be set. An input of one code, or of several codes with pauses and a code held for a time among them, is built as Logitech's compile of the 350 holds it; an input that steps from one to the next, mixes codes and states or holds one code on its own is refused, since no compile of Logitech's for this family shows one, which the check lists before a build. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.*
+* **R15** Set how a device changes inputs and which inputs it has. *Inputs come from the catalogue only; how a device changes input cannot be set. An input of one code, or of several codes with pauses and a code held for a time among them, is built as Logitech's compile of the 350 holds it, and one of several codes holding a key was heard on the 300 as built; an input that steps from one to the next, mixes codes and states or holds one code on its own is refused, since no compile of Logitech's for this family shows one, which the check lists before a build. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet.*
 * **R16** Set a device's delays, and put them back to their defaults. *The power on delay was set and heard on the unit; a device's power on and key delays are built from a document and read back off the file, and a member taken out is the default again, but the family's build has no place for a delay between devices or after an input change.*
 * **R17** Set how many times a device's commands repeat. *A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the 300.*
 * **R18** Set how a device tunes a channel number. *Channel digits and the tuning finish follow the catalogue; how a device tunes a number cannot be chosen.*
@@ -630,7 +629,7 @@ Not there yet: 34. Not known to be possible: 6.
 
 ## Harmony Touch
 
-Not there yet: 38. Not known to be possible: 6.
+Not there yet: 37. Not known to be possible: 6.
 
 ### The whole configuration
 
@@ -645,13 +644,12 @@ Not there yet: 38. Not known to be possible: 6.
 * **R10** Add a device from the catalogue with its commands, power and inputs, choosing the code set version where a device has several. *Devices are built from catalogue entries and heard, but the builder takes the entry's one code set and offers no version choice.*
 * **R11** Add a device the catalogue does not know, from its type and commands taught from its original remote, its definition saying it was learned. *A learned code becomes a definition in tests, but no device of taught commands has been composed and sent on the unit.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *Kept on and a held power code compose, but always on, no power, one or two keys and extra power commands are not set or shown.*
-* **R15** Set how a device changes inputs and which inputs it has. *A device's inputs and how it changes them come only from its catalogue entry in a build. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet. A person's states are written into the device's record over the entry's, and taken over from the documents, but none was sent to the unit.*
+* **R15** Set how a device changes inputs and which inputs it has. *A device's inputs and how it changes them come only from its catalogue entry in a build. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet. A person's states are written into the device's record over the entry's, and taken over from the documents; one was sent to the unit and heard to act, a television's input state stated as sent only on a change, where its entry sends it on every write.*
 * **R16** Set a device's delays, and put them back to their defaults. *Delays a setup states are composed and their pauses heard in band, but putting them back to defaults is not shown.*
 * **R17** Set how many times a device's commands repeat. *A repeat count is composed, but six taps sent four or five frames where three were predicted, unexplained.*
 * **R18** Set how a device tunes a channel number. *A channel tuning setting composes, but no composed tuning was heard; the favourites heard ran on Logitech's carried tuning.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A command has no timing field in the documents, and how the remote plays a held code has not been read, so nothing tunes one command.*
-* **R95** Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input. *Each state an input sets that the remote sends only when it changes is first forced to another of its values, which sends nothing, at the head of the input's actions, so the set that follows sends; read back off the documents and predicted by our model of the remote's engine, and not heard on the Touch.*
 
 ### Activities
 
