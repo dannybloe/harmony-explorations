@@ -70,12 +70,14 @@ Which of the held and double forms a button map can bind is the map's question,
   last of six on the list with the picture of a custom activity, and its command list, the screen it opens on,
   listed its four entries in the order of their places in the map, each a label with no icon, none of them naming a
   function[^t-touch-activity-of-ours]. The default picture of a type other than Custom is not
-  checked[^unchecked].
+  checked[^unchecked]. **One given a picture of its own shows it there and on its start up
+  screen**[^t-touch-features-run].
 * **The favourite channels**, under Favorites, as pictures, up to 50, editable and reorderable on the
   remote[^x-touch-manual]. **The tiles follow the user's favourites document**: delivered by a program with a
   channel added first and the rest reversed, the screen showed the six in that order, the added channel's tile
   with its number, 61, and a logo drawn by the program, a 54 by 54 picture at the address of the station's logo, in
-  place of the station's own[^t-touch-favourites-of-ours].
+  place of the station's own[^t-touch-favourites-of-ours]. **A channel with no picture shows its number twice**, large
+  in the picture's place and small under it, and not its name[^t-touch-features-run].
 * **A device's commands**, from the device list[^x-touch-manual]; [behaviour.md](behaviour.md). **A device whose
   type has no picture of its own is drawn in the device list with the default picture**, and **a screen entry
   that names no function is drawn without an icon**: a projector added by a program, a type the remote holds no
@@ -160,3 +162,4 @@ screen, field by field, is [favourites-and-settings.md](../../architectures/harm
 [^t-touch-empty-screens]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_empty_screens.py)
 [^r-touch-fixed-colours]: Read in the firmware. The screens' source in the 4.15.330 root file system, its style module: the text colours are constants there, the one handler of a changed setting reloads the background picture and sets it as the screens' background, and the settings the screens read are ten names, the background, the two brightnesses, the timeout, the clock's form, the lock, the edit lock, the activity press time and three of the vibration and tilt, none of them a colour. The dark layers are a constant of 60% black on the footer and 40% black on dialogues.
 [^r-touch-languages]: Read in the firmware. The screens' source in the 4.15.330 root file system holds one file of texts per language in its common folder, thirteen of them, the Dutch one with as many entries as the English one.
+[^t-touch-features-run]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-features-runs.test.ts)

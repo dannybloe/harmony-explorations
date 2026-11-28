@@ -218,7 +218,9 @@ added by hand, `EnterActions` at the start and `LeaveActions` at the end.
   one activity's start steps from 4. A `ChannelActivityAction` tunes its `ChannelNumber`, digits, through the device
   it names, which needs channel tuning[^t-touch-setup-firmware]. Start steps composed by this project in Logitech's
   numbering, a command, a pause of 2 seconds and a channel, were sent in that order with the pause, the channel as its
-  digits[^t-touch-setup-of-ours].
+  digits[^t-touch-setup-of-ours]. **A step running one of the activity's sequences has no form here**: this project lays the sequence's
+  commands and pauses out as such steps in its place, and a start given one, a Blu-ray player's Stop, a pause of 1 second
+  and its TopMenu, sent the two after its devices' power and inputs, TopMenu 1212 ms after Stop[^t-touch-features-run].
 
 **`Type` is the activity kind the Touch acts on, and `ActivityGroup` is not.** `Type` picks the default
 picture, the gesture screen's play and pause target, and the paths for Roku, Sonos and speaker
@@ -289,8 +291,10 @@ pictures built into the remote is not asked for, the built in one being drawn in
 * **With a key and no picture held**, the screens look for a built in picture of the key's name, and otherwise draw
   the default picture of the activity's type[^t-touch-activity-picture].
 
-Not checked on a unit: no activity measured names a picture of its own, every recorded `ImageKey` being
-null[^unchecked].
+**On a unit, an activity given a picture of its own showed it** on the activity list and on its start up screen, where
+the others showed their type's: the picture and its twin delivered at the two addresses its `ImageKey` names under a
+`BaseImageUri` of this project's, in the built in pictures' form[^t-touch-features-run]. Every `ImageKey` of Logitech's
+recorded is null, so this is the one measured.
 
 ## Starting, switching and stopping
 
@@ -534,3 +538,4 @@ themselves, `Numpad` opening the number pad[^t-touch-activities-firmware].
 [^t-touch-from-nothing]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-from-nothing-runs.test.ts)
 [^t-touch-activity-picture]: Read in the firmware. [The test](../../../packages/config/test/families/harmony-touch/touch-activity-picture.test.ts)
 [^r-touch-builtin-activity-pictures]: Read in the firmware. The PNG files of `opt/luadraws/appscommon/asset/juniperactivity/` in the root file system of firmware 4.15.330, counted by their headers: of 116 pictures 113 are 70 by 70, two 82 by 80 and one 70 by 33; of 112 twins 107 are 45 by 45 and five 40 by 40. The commonest opaque colour is a green on 108 of the 70 by 70 pictures, `#20bba1` on 95 of them, and white on 108 of the twins.
+[^t-touch-features-run]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-features-runs.test.ts)

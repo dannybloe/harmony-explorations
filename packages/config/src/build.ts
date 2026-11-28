@@ -102,6 +102,15 @@ export {
   type ActivityHelpRead,
   type HelpQuestionRead,
 } from './families/harmony-600-650-700/help.ts';
+// **A subscreen of a Harmony 600, 650 or 700 configuration as the file holds it**: the screens a mode's corners open,
+// the word its bottom line draws on each page, and where the key under the screen goes straight from it. Beside the
+// build that writes them, so a caller can hold a built configuration's subscreens, or what a person pressed on one, to
+// what the file states.
+export {
+  fourSlotBottomWords,
+  fourSlotOpenedScreens,
+  fourSlotWayBack,
+} from './families/harmony-600-650-700/screenitems.ts';
 export {
   buildEmptyOneConfiguration, EmptyOneError, type EmptyOneConfiguration, type EmptyOneOptions,
 } from './families/harmony-one/empty.ts';

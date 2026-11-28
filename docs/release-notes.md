@@ -628,7 +628,7 @@ Not there yet: 34. Not known to be possible: 6.
 
 ## Harmony Touch
 
-Not there yet: 37. Not known to be possible: 6.
+Not there yet: 35. Not known to be possible: 6.
 
 ### The whole configuration
 
@@ -646,14 +646,12 @@ Not there yet: 37. Not known to be possible: 6.
 * **R15** Set how a device changes inputs and which inputs it has. *A device's inputs and how it changes them come only from its catalogue entry in a build. The toolkit keeps a person's inputs in a recipe, which this model's build does not read yet. A person's states are written into the device's record over the entry's, and taken over from the documents; one was sent to the unit and heard to act, a television's input state stated as sent only on a change, where its entry sends it on every write.*
 * **R16** Set a device's delays, and put them back to their defaults. *Delays a setup states are composed and their pauses heard in band, but putting them back to defaults is not shown.*
 * **R17** Set how many times a device's commands repeat. *A repeat count is composed, but six taps sent four or five frames where three were predicted: the engine starts a key's code on the press and stops it on the release, so a longer tap may send more, which fits, but how the remote's own program plays the frames is not read and another device's taps gave three each, so it is not explained.*
-* **R18** Set how a device tunes a channel number. *A channel tuning setting composes, but no composed tuning was heard; the favourites heard ran on Logitech's carried tuning.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *The toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
 * **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *No form for it in the documents: the engine holds a code for a time only on a step of a device's own lists, its power, inputs, states and channel tuning, never where a key, a screen entry, a sequence or an activity's own steps send it, so a command's hold, which holds wherever the command is sent, is not built; a press's count is the device's alone, a held key's wait and pace are the remote's own program's, and the silence before a code is the device's, none of them stated per command.*
 
 ### Activities
 
 * **R22** Say which device has which role in an activity, and map its keys from that, a learned command with a standard name landing on its usual key. *An activity's keys are mapped from its devices' roles and their default maps and read back from the documents built, but a learned command lands on no key until a build reads a command's own code, R19, and no activity mapped that way has been sent to the unit.*
-* **R27** Give an activity an icon. *A document states an activity's own icon by name and the check holds it to the icon set; the build draws it into a picture of the activity's own at the 70 by 70 of the remote's own pictures with its 45 by 45 twin, names it in the activity list and delivers both when the remote asks, but none has been sent to the unit.*
 * **R28** Order the activity menu and an activity's device list. *Places are composed and renumbered after a removal, but reordering the activity list or an activity's devices was never shown.*
 * **R90** Choose the order in which an activity switches its devices on and off. *A recipe's power order for an activity is set by the toolkit and read by the Touch's build into the documents, but no document built from one has been sent to the unit.*
 * **R91** Choose the screen an activity opens on, where the remote has more than one. *A recipe's opening screen for an activity is set by the toolkit, held to the three screens the build takes, and read by the build into the documents; a set built from one was sent to the unit and ran, but nobody looked at which screen an activity opened on.*
@@ -669,7 +667,7 @@ Not there yet: 37. Not known to be possible: 6.
 
 ### Favourites
 
-* **R45** Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed. *A document states favourite channels kept as text, each with a name, for the device the favourites activity changes channels with, or an empty list for none; the toolkit sets, reorders and removes them, and the build writes them into the user's and the device's favourites documents, each a channel added by hand with no picture, under the service of the provider's line up the remote holds, which a sync leaves the remote, or with an empty line up of ours where it holds none; the reader reads them back in order and a sync delivers them when the remote asks. Adding and reordering were shown in the remote's own favourites documents, but none built from a document has been sent to the unit; a tile with no picture shows its number, and the name is not drawn on it.*
+* **R45** Favourite channels: the number kept as text, a name, on keys or screen pages, ordered and removed. *A document states favourite channels kept as text, each with a name, for the device the favourites activity changes channels with, or an empty list for none; the toolkit sets, reorders and removes them, and the build writes them into the user's and the device's favourites documents, each a channel added by hand with no picture, under the service of the provider's line up the remote holds, which a sync leaves the remote, or with an empty line up of ours where it holds none; the reader reads them back in order and a sync delivers them when the remote asks. Three from a document ran on the unit, shown in the document's order and each tapped favourite sending its number, and an empty list emptied the screen; a tile with no picture shows its number, so the name is drawn only in the list favourites are reordered and removed in, which no run has looked at, and a channel with a leading zero was not tapped.*
 
 ### Settings
 

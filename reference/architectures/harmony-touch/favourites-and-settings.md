@@ -315,7 +315,7 @@ added[^r-touch-empty-favourites]. Not checked on a unit[^unchecked].
 | `services.<service>.dialPositions` | one per favourite: |
 | `station` | which station it is |
 | `number` | **the channel number that is sent**, as text of digits |
-| `name` | the name shown, before the line up's short name |
+| `name` | the name, before the line up's short name, shown in the list favourites are reordered and removed in and on no tile |
 | `image` | an uploaded logo, shown in place of the station's |
 | `added` | true for a channel added by hand: its number, name and picture come from here alone and it gets no station logo |
 | `device_profile_uri` | nothing, it occurs nowhere in the remote's software |
@@ -329,7 +329,10 @@ from the dial position its station finds: the channel's own uploaded picture, or
 the remote holds neither, the dial number in a large face where the picture would be. Under every tile the number
 again, small. The name is drawn on no tile; it is the text of the list the favourites are reordered and removed
 in[^r-touch-channel-tile]. So a channel added by hand with no `image`, which asks for no picture, is a tile showing
-its number twice[^r-touch-channel-tile]. Not checked on a unit[^unchecked].
+its number twice[^r-touch-channel-tile]. **On a unit a channel added by hand as 7 with the name News showed 7 twice, large
+and small, and no name**, beside two more in the order of the documents, and a tap from no activity started the
+favourites activity and then sent the number padded to the three digits the device's tuning stated, 0, 0 and
+7[^t-touch-features-run]. The list the name is drawn in was not looked at[^unchecked].
 
 **Two dial positions with one station, or two with one number, are read as one.** For a channel added by hand the
 details shown and sent are those of the first dial position naming its station; the add screen refuses a number a
@@ -464,3 +467,4 @@ to the remote in the sync measured carried the field[^t-touch-favourites].
 [^t-touch-empty]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-empty-runs.test.ts)
 [^t-touch-from-nothing]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-from-nothing-runs.test.ts)
 [^t-touch-empty-reading]: Read in the firmware. [The test](../../../packages/config/test/families/harmony-touch/touch-empty.test.ts)
+[^t-touch-features-run]: Measured on a unit. [The test](../../../packages/bench/test/harmony-touch/touch-features-runs.test.ts)

@@ -459,6 +459,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit"],
   },
   {
+    requirement: 18, models: ["harmony-touch"],
+    test: "packages/bench/test/harmony-touch/touch-features-runs.test.ts",
+    title: "the LG TV tuned as the document states, three digits and no OK, where its catalogue entry sends the number and then OK",
+    bench: ["docs/test-notes/harmony-touch.md#favourites-an-activitys-own-icon-and-a-sequence-at-a-start-28-november-2026"],
+  },
+  {
     requirement: 20, models: "every",
     test: "packages/config/test/infrared/pronto.test.ts",
     title: "a Pronto header states the carrier as a count and the sections as pairs",
@@ -597,6 +603,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit"],
   },
   {
+    requirement: 27, models: ["harmony-touch"],
+    test: "packages/bench/test/harmony-touch/touch-features-runs.test.ts",
+    title: "Watch TV alone names a picture of its own, and the picture and its twin delivered are the codec's drawing of its icon",
+    bench: ["docs/test-notes/harmony-touch.md#favourites-an-activitys-own-icon-and-a-sequence-at-a-start-28-november-2026"],
+  },
+  {
     requirement: 29, models: ["harmony-600"],
     test: "packages/config/test/families/harmony-600-650-700/statedactivitykeys.test.ts",
     title: "the ${model.name} reference built puts each activity on its type's key, and with the bench run's swap stated on the key the document states",
@@ -619,6 +631,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/config/test/families/harmony-600-650-700/statedactivitykeys.test.ts",
     title: "the ${model.name} reference built puts each activity on its type's key, and with the bench run's swap stated on the key the document states",
     bench: ["docs/test-notes/harmony-700.md#the-activity-keys-a-person-chose"],
+  },
+  {
+    requirement: 30, models: ["harmony-touch"],
+    test: "packages/bench/test/harmony-touch/touch-features-runs.test.ts",
+    title: "the sequence at Watch a Blu-ray's start: Stop and TopMenu after the start's inputs, TopMenu 1212 ms after Stop, past the second its pause states",
+    bench: ["docs/test-notes/harmony-touch.md#favourites-an-activitys-own-icon-and-a-sequence-at-a-start-28-november-2026"],
   },
   {
     requirement: 30, models: ["harmony-touch"],
@@ -685,6 +703,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/config/test/families/harmony-touch/touch-device-add.test.ts",
     title: "a device of a row and numbers composes and reads back: one definition, every command its key code, its map by the engine's identifier, no finding",
     bench: ["packages/bench/test/harmony-touch/touch-device-runs.test.ts", "docs/test-notes/harmony-touch.md"],
+  },
+  {
+    requirement: 36, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/subscreen-way-back-runs.test.ts",
+    title: "the key under the screen on each subscreen draws the word the run pressed, on every page, and enters the screen above",
+    bench: ["docs/test-notes/harmony-650.md#a-subscreens-way-back-on-the-key-under-the-screen-28-november-2026"],
   },
   {
     requirement: 36, models: ["harmony-650"],

@@ -339,6 +339,28 @@ in the monitor's log after it. `packages/bench/test/harmony-600-650-700/tuned-co
 hold on the plasma's Mute was not run. The unit holds this configuration.
 
 
+## A subscreen's way back on the key under the screen, 28 November 2026
+
+The same document as the subscreens run, built again as a subscreen is built now: each subscreen titled with its own
+name, every corner one of its entries, and its way back on the key under the screen, drawn `<` and the name of the
+screen above, the lab's `work/subscreen-way-back-650/h650-way-back.json`. Synced through the adoption record. The bench
+test `packages/bench/irtests/done/650-subscreen-way-back.json`, run
+`reads/20261128T174821Z-ir-test-harmony-650-a-subscreen-s-way-back-on-the-key-under-the-screen.json`:
+
+| step | seen and heard |
+|---|---|
+| Devices, Denon, Inputs | the Inputs subscreen, "< Denon" under the screen, nothing sent |
+| page right, "< Denon" | Inputs' second page, then the Denon's own screen, nothing sent |
+| Inputs, page right, Tuner | the Tuner subscreen inside Inputs, "< Inputs" under the screen, nothing sent |
+| "< Inputs", "< Denon" | back to Inputs and to the Denon's screen, nothing sent |
+| Watch TV, Extra, "< TV kijken" | the start; the Extra subscreen; back to TV kijken's screen, nothing sent |
+| All Off | the LG TV, the Denon and the KPN box |
+
+The way back worked as the description predicts, seen at the bench. The first All Off sent nothing, the remote having
+nothing on. `packages/bench/test/harmony-600-650-700/subscreen-way-back-runs.test.ts` holds every code against the build
+and the word each way back draws against the key the run pressed. The unit holds this configuration.
+
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

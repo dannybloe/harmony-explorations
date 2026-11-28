@@ -9,7 +9,7 @@ What each requirement means is [the requirements](../docs/remote-requirements.md
 [the evidence](../docs/remote-requirements-evidence.md).
 
 <!-- checklist -->
-Open: 37, of which 17 its own or its family's work, 9 the FHSDK's work alone and 11 a run on a unit alone.
+Open: 35, of which 17 its own or its family's work, 9 the FHSDK's work alone and 9 a run on a unit alone.
 
 ## The whole configuration
 
@@ -31,7 +31,7 @@ Open: 37, of which 17 its own or its family's work, 9 the FHSDK's work alone and
 - [ ] R15 Set how a device changes inputs and which inputs it has. (waits on the FHSDK)
 - [ ] R16 Set a device's delays, and put them back to their defaults. (waits on a run on a unit)
 - [ ] R17 Set how many times a device's commands repeat. (waits on the remote itself)
-- [ ] R18 Set how a device tunes a channel number. (waits on a run on a unit)
+- [x] R18 Set how a device tunes a channel number.
 - [ ] R19 Add, fix and remove a device's command, and put a fixed one back to its original code. (waits on the FHSDK)
 - [ ] R89 Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. (waits on the FHSDK and the remote itself)
 - [x] R95 Send a device's input every time an activity puts it on one, whatever the remote remembers of it, for a device with a code of its own per input.
@@ -43,7 +43,7 @@ Open: 37, of which 17 its own or its family's work, 9 the FHSDK's work alone and
 - [x] R23 Set each device's input in an activity, or leave it alone.
 - [x] R24 Include a pass through device in an activity.
 - [x] R26 Remove an activity.
-- [ ] R27 Give an activity an icon. (waits on a run on a unit)
+- [x] R27 Give an activity an icon.
 - [ ] R28 Order the activity menu and an activity's device list. (waits on a run on a unit)
 - [x] R30 Add steps to an activity's start and end: commands, pauses, a sequence.
 - [ ] R90 Choose the order in which an activity switches its devices on and off. (waits on a run on a unit)

@@ -82,7 +82,9 @@ its inputs, so the device count binds first on every configuration measured[^s33
 * **A page of a person's own commands behind an entry**, a subscreen, on a device's page or an
   activity's screen, built as the favourites page is compiled, runs on a 650: opening, paging and going
   back send nothing and a command on it sends its code once,
-  [the compiler page](../../architectures/harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page)[^t-650-subscreen-runs].
+  [the compiler page](../../architectures/harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page)[^t-650-subscreen-runs];
+  its way back on the key under the screen, labelled `<` and the name of the screen above, shows that
+  screen[^t-650-way-back-runs].
 
 ## Help and the Remote Assistant
 
@@ -168,6 +170,7 @@ configuration is **not checked**[^unchecked].
 [^unchecked]: Not checked.
 [^t-650-help-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/activity-help-runs.test.ts)
 [^t-650-subscreen-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreens-runs.test.ts)
+[^t-650-way-back-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreen-way-back-runs.test.ts)
 [^t-650-tuned-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/tuned-commands-runs.test.ts)
 [^t-capabilities]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_product_capabilities.py)
 [^x-manual]: Stated by Logitech, in the manual. [The Harmony 650 user manual](https://www.logitech.com/assets/44635/3/harmony650-user-guide.pdf)

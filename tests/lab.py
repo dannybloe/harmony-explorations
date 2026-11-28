@@ -941,6 +941,12 @@ IMAGES = {
     'touch_always_send_on_document': 'work/always-send-touch/touch-always-send.json',
     'touch_always_send_on_set': 'work/always-send-touch/touch-always-send.json.built-set.json',
     'touch_always_send_on_run': 'reads/20261128T084918Z-ir-test-harmony-touch-a-switch-that-keeps-the-tv-s-input-setting-on.json',
+    # Favourite channels, an activity's own icon and a sequence at a start, on the bench Touch, and the favourites put to none.
+    'touch_features_document': 'work/features-touch/touch-features.json',
+    'touch_features_set': 'work/features-touch/touch-features.json.built-set.json',
+    'touch_features_run': 'reads/20261128T163231Z-ir-test-harmony-touch-favourites-an-activity-icon-and-a-sequence-at-a-start.json',
+    'touch_features_no_favourites_document': 'work/features-touch/touch-features-no-favourites.json',
+    'touch_features_no_favourites_set': 'work/features-touch/touch-features-no-favourites.json.built-set.json',
     # The six stored documents read back off the bench Touch: the set the last sync delivered, whose documents the six
     # are compared with, a config hash read between the stopped run and its resumption, and every exchange of the eight
     # runs, one per document, the activity list's stopped run and its two resumptions among them, numbered as the run
@@ -1289,6 +1295,9 @@ IMAGES = {
     'h650_takeover_document': 'work/takeover-650/h650-takeover.json',
     'h650_takeover_run': 'reads/20261127T124702Z-ir-test-harmony-650-logitech-s-compile-of-the-test-setup-taken-over.json',
     'h650_takeover_monitor_log': 'reads/20261127T1129Z-ir-monitor.jsonl',
+    # A subscreen's way back on the key under the screen, on the bench Harmony 650: the document and the run.
+    'h650_way_back_document': 'work/subscreen-way-back-650/h650-way-back.json',
+    'h650_way_back_run': 'reads/20261128T174821Z-ir-test-harmony-650-a-subscreen-s-way-back-on-the-key-under-the-screen.json',
     # The bench Harmony 700 as it arrived, in safe mode, section 295.
     'h700_internal_fe': '20260929T1243Z-h700-internal-fe-region.bin',
     'h700_internal_ff': '20260929T1243Z-h700-internal-ff-region.bin',

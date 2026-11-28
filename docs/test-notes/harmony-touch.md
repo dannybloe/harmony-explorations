@@ -1180,6 +1180,45 @@ change only is not sent, and the setting sends it. The runs are the lab's
 unit holds `touch-always-send.json`'s set.
 
 
+## Favourites, an activity's own icon and a sequence at a start, 28 November 2026
+
+The test setup with three changes, the lab's `work/features-touch/touch-features.json`: the LG TV's favourite channels
+stated as `7` named News, `123` and `07`; Watch TV given the icon `television-play`; and Watch a Blu-ray's start given a
+step running Test Sequence, the Blu-ray's Stop, a pause of one second and its TopMenu. Synced through the adoption
+record with `touch-sync.ts --document ... --adopted touch`, a clean dry run first, finished and committed by the remote;
+the sync's kept exchanges are `reads/20261128T1631Z-touch-sync-document`. The bench test
+`packages/bench/irtests/done/touch-features.json`, run
+`reads/20261128T163231Z-ir-test-harmony-touch-favourites-an-activity-icon-and-a-sequence-at-a-start.json`:
+
+| step | heard | seen |
+|---|---|---|
+| Favourites, the first tile, from Off | Watch TV's start, the LG TV and the Denon on, the Denon's TV audio input, the LG TV's HDMI 1, then 0, 0, 7 to the LG TV | three tiles in the document's order |
+| Favourites, 123, while Watch TV runs | 1, 2, 3 to the LG TV, no start | |
+| Off | the LG TV and the Denon off | |
+| Watch a Blu-ray | the three devices on, the Denon's Blu-ray input, the LG TV's HDMI 2, then the Blu-ray's Stop and, 1212 ms later, its TopMenu | |
+| Off | the three devices off | |
+
+Watch TV showed its own icon, a television with a play mark, on the activity list and on its start screen.
+
+**One thing differed from the test's description: the first tile read "7" twice, large and small, and not "News".**
+That is the firmware's drawing and not a fault of the build: a tile draws the channel's picture, and where it has none
+the dial number in the picture's place, with the number again under it; the name a dial position holds is drawn on no
+tile, only in the list favourites are reordered and removed in, which was not looked at,
+`reference/architectures/harmony-touch/favourites-and-settings.md`. The build wrote News into the LG TV's favourites
+document as the dial position's name, where Logitech's documents keep the name of a channel added by hand. A name on a
+tile would need a picture of the name in the dial position's `image`, a picture from the document, which is not built.
+
+One frame of six short marks was heard about a minute before the first tile's start and matches no code of the set;
+nothing records what sent it.
+
+Then `touch-features-no-favourites.json`, the same document with the LG TV's favourites stated as an empty list, synced
+the same way and committed (`reads/20261128T1636Z-touch-sync-document`): the favourites screen showed none.
+
+`packages/bench/test/harmony-touch/touch-features-runs.test.ts` holds every press against the set and the engine's
+prediction, and the icon against the codec's drawing. Nothing was put back: the unit holds
+`touch-features-no-favourites.json`'s set, so its own favourites are not on it.
+
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been
