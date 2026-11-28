@@ -45,12 +45,14 @@ Uses [`library.Entry`](#libraryentry), [`library.CodeOrigin`](#librarycodeorigin
 interface Copied {
   readonly document: Recipe;
   readonly device: DeviceId;
+  readonly laid?: Laid;
 }
 ```
 
-What copying an entry onto a document gives: the new document, and the id of the device it now holds.
+What copying an entry onto a document gives: the new document, the id of the device it now holds, and where the entry
+carries a layout of the device's own map, what of it was laid, [`Laid`](#librarylaid).
 
-Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](config-recipe.md#recipedeviceid).
+Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](config-recipe.md#recipedeviceid), [`library.Laid`](#librarylaid).
 
 ### `library.copyOnto`
 
@@ -72,10 +74,34 @@ definition: where another device of the document carries the same catalogue devi
 build otherwise, the copy is carried under a name of its own, `placed`, and is built and synced as a device of its
 own. A device kept on a configuration's own codes is given the next free place name the same way.
 
+**The device's own layout in device mode, where the entry carries one**, [`Entry.layouts`](#libraryentry), is laid as a start the
+person reviews: the layout arranged on the document's model, or else the nearest the entry holds, `layoutFor`, each
+key where the model has that key for a device's own map and that press, `recipe.setKey`, and its screen where the
+model has one, `recipe.setScreen`; everything else is the model's default, and what was not taken is [`Copied.laid`](#librarycopied).
+The note then also holds the fingerprint of the device as laid, [`RecipeCopiedFrom.asCopied`](config.md#recipecopiedfrom). An entry carrying no
+layout leaves the model's default, as a device added any other way.
+
 Refused as `addDevice` refuses a device, with its reasons: a name another device has, a device past the model's
 count, a model no family builds for. Refused too for an entry that does not check, naming its first problem.
 
 Uses [`Recipe`](config.md#recipe), [`library.Entry`](#libraryentry), [`library.Copied`](#librarycopied).
+
+### `library.Laid`
+
+```ts
+interface Laid {
+  readonly from: string;
+  readonly keysLeft: readonly LayoutKey[];
+  readonly screenLeft: boolean;
+}
+```
+
+**What of an entry's layout was laid on a document's device**: the model the layout was arranged on, the document's
+own or the nearest the entry holds, the keys of it the document's model did not take, each left to the model's
+default, and whether its screen was left to the default too, as on a model with no screen. A start the person
+reviews: nothing of it is refused.
+
+Uses [`library.LayoutKey`](#librarylayoutkey).
 
 ### `library.Put`
 
@@ -108,8 +134,14 @@ wherever its codes came from: the origin of each code goes onto the shelf as the
 A new entry gets an id of its own, the device's name in the document or `options.name`, and the manufacturer and
 model its definition's record states or `options.manufacturer` and `options.model`; a device kept on a
 configuration's own codes states neither, its record naming the configuration instead, so both are empty unless
-given. A new version keeps the entry's id, name, manufacturer, model and what it was made from, but for what
-`options` states. **The document's device then notes the entry and the version**, since it now equals it.
+given. A new version keeps the entry's id, name, manufacturer, model, what it was made from and its layouts, but for
+what `options` states. **The document's device then notes the entry and the version**, since it now equals it.
+
+**The device's own layout in device mode goes with it**, [`Entry.layouts`](#libraryentry), under the document's model: the keys the
+document chose otherwise for the device's own commands and for nothing, and its screen where the document states
+one, [`Layout`](#librarylayout). A new version keeps the layouts of the other models and replaces this model's, an empty one where the
+document leaves the device's map to the model's default. A device whose map the document leaves to the default goes
+on a new entry, or on a version of an entry with no layout, with none, so the entry says nothing about its keys.
 
 Nothing is refused for being on the shelf already: whether a device's content equals an entry's is [`onShelf`](#libraryonshelf)'s
 answer, an offer an application makes before asking. Refused, `ChangeRefused`, for a device the document does not
@@ -178,7 +210,10 @@ function compare(
 **Hold a document's device against an entry**, [`Comparison`](#librarycomparison): equal, behind, changed here, changed on both sides,
 or different, with what differs. Judged by content and by the note the device carries, [`RecipeDevice.copiedFrom`](config.md#recipedevice):
 a device follows the entry it notes and no other, so a device copied from an entry that was duplicated is not behind
-when the duplicate changes. Refused, `ChangeRefused`, for a device the document does not hold.
+when the duplicate changes. **Where the entry carries a layout**, the device's own keys and screen are held against
+what copying the entry onto this document lays, [`copyOnto`](#librarycopyonto), and whether the device changed since its copy against
+the fingerprint the note took of it then, [`RecipeCopiedFrom.asCopied`](config.md#recipecopiedfrom). Refused, `ChangeRefused`, for a device the
+document does not hold.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](config-recipe.md#recipedeviceid), [`library.Entry`](#libraryentry), [`library.Comparison`](#librarycomparison).
 
@@ -198,9 +233,10 @@ interface Comparison {
 
 **A document's device held against an entry.**
 
-* `equal`: the device's content is the entry's.
+* `equal`: the device's content is the entry's, and where the entry carries a layout of the device's own map, its
+  keys and screen are what copying the entry onto this document lays.
 * [`behind`](#librarybehind): the device notes this entry, is as it was copied, and the entry has moved on, so the person may take the
-  newer version.
+  newer version. A change of the entry's layout on another model that lays nothing else on this one is no move.
 * `changed-here`: the device notes this entry, the entry is as it was, and the device was changed in the document.
 * `changed-on-both-sides`: the device notes this entry, and both moved on since the copy.
 * `different`: the device notes another entry or none, and its content is not this entry's.
@@ -235,7 +271,8 @@ type Difference =
       | 'inputs'
       | 'states'
       | 'channelTuning'
-      | 'protocols';
+      | 'protocols'
+      | 'layout';
   };
 ```
 
@@ -243,8 +280,9 @@ type Difference =
 device has and the entry does not, `only-in-document`, or the other way round, `only-on-the-shelf`; a command both
 have whose code differs, whose code came from somewhere else, whose sending differs, or that one of them takes away;
 or a part of the device that is no command: which catalogue device it is, its record, where its definition came from
-and at which release, its timing, power, inputs, states and channel tuning, and the protocol definitions its codes
-are written in where the codes agree and the definitions do not.
+and at which release, its timing, power, inputs, states and channel tuning, the protocol definitions its codes are
+written in where the codes agree and the definitions do not, and the device's own keys and screen in device mode,
+`layout`, where the entry carries a layout and the document's differ from what copying it would lay.
 
 ### `library.NotOnShelf`
 
@@ -379,6 +417,11 @@ all of which name its commands and inputs by name and so are matched by name. Wh
 the entry's, [`EntryDevice`](#libraryentrydevice), and the device then notes the entry and its version. The protocol definitions follow, the
 entry's added and those no device names any more taken out.
 
+**Where the entry carries a layout of the device's own map**, [`Entry.layouts`](#libraryentry), the keys and screen of the device's
+own map are the entry's instead, laid as [`copyOnto`](#librarycopyonto) lays them, a start the person reviews; a key the document gives
+another device's command stays, being the document's. An entry carrying no layout leaves them as the document has
+them.
+
 **What the entry cannot serve** is `lacks`: every problem the ordinary check finds in the changed document that it did
 not find before, a command a key, a screen entry or a step sends that the entry lacks, an input an activity puts the
 device on that it does not have, each at its place. Nothing is dropped: each stays in the document as the person
@@ -397,12 +440,14 @@ Uses [`Recipe`](config.md#recipe), [`recipe.DeviceId`](config-recipe.md#recipede
 interface Replacement {
   readonly document: Recipe;
   readonly lacks: readonly Problem[];
+  readonly laid?: Laid;
 }
 ```
 
-What replacing a device by an entry gives: the changed document, and what the entry cannot serve in it.
+What replacing a device by an entry gives: the changed document, what the entry cannot serve in it, and where the
+entry carries a layout of the device's own map, what of it was laid, [`Laid`](#librarylaid).
 
-Uses [`Recipe`](config.md#recipe), [`recipe.Problem`](config-recipe.md#recipeproblem).
+Uses [`Recipe`](config.md#recipe), [`recipe.Problem`](config-recipe.md#recipeproblem), [`library.Laid`](#librarylaid).
 
 ### `library.replacing`
 
@@ -431,8 +476,10 @@ function check(entry: unknown): EntryProblem[]
 document's, each in plain words. What is checked: the members of an entry and nothing else; an id, a name and a
 version that are texts, the name not empty, a manufacturer and a model that are texts; the device as the document's
 own reader reads a device, so an entry holds nothing a document could not; a definition carried; every keycode
-naming a protocol definition the entry carries; the version being the fingerprint of the content; and what it was
-made from, an entry and a version. Where each code came from is not judged, since it limits nothing.
+naming a protocol definition the entry carries; each layout a model's name over keys and a screen of the device's
+own commands, [`Layout`](#librarylayout); the version being the fingerprint of the content; and what it was made from, an entry and a
+version. Where each code came from is not judged, since it limits nothing, and whether a model has a layout's keys
+is not judged either, since a layout is a start a model takes what it can of.
 
 Uses [`library.EntryProblem`](#libraryentryproblem).
 
@@ -448,6 +495,7 @@ interface Entry {
   readonly device: EntryDevice;
   readonly protocols: readonly Readonly<Record<string, unknown>>[];
   readonly madeFrom?: RecipeCopiedFrom;
+  readonly layouts?: Readonly<Record<string, Layout>>;
 }
 ```
 
@@ -460,8 +508,11 @@ interface Entry {
 * `device`, the device itself, [`EntryDevice`](#libraryentrydevice), and `protocols`, the protocol definitions its codes are written in, as
   the archive's protocol files hold them.
 * `madeFrom`, for a duplicate: the entry and version it was made from, as information only. It follows nothing.
+* `layouts`, the device's own layout in device mode, [`Layout`](#librarylayout), per model it was arranged on, by Logitech's name for
+  the model: content, so a change of it is a new version. Absent where no document put a layout on the shelf, and
+  then the entry says nothing about the device's keys and screen.
 
-Uses [`library.EntryDevice`](#libraryentrydevice), [`RecipeCopiedFrom`](config.md#recipecopiedfrom).
+Uses [`library.EntryDevice`](#libraryentrydevice), [`RecipeCopiedFrom`](config.md#recipecopiedfrom), [`library.Layout`](#librarylayout).
 
 ### `library.EntryDevice`
 
@@ -495,6 +546,51 @@ interface EntryProblem {
 ```
 
 One problem [`check`](#librarycheck) finds in an entry: where, in plain words, and what is wrong there.
+
+### `library.Layout`
+
+```ts
+interface Layout {
+  readonly keys?: readonly LayoutKey[];
+  readonly screen?: readonly LayoutScreenEntry[];
+}
+```
+
+**A device's own layout in device mode on one model**, as a document of that model states it: the keys a person chose
+otherwise, and the screen stated whole. A member left out is the model's default, so an empty layout is the default
+map of the device on that model, which an entry keeps where a person gave it back.
+
+Uses [`library.LayoutKey`](#librarylayoutkey), [`library.LayoutScreenEntry`](#librarylayoutscreenentry).
+
+### `library.LayoutKey`
+
+```ts
+interface LayoutKey {
+  readonly key: string;
+  readonly press?: RecipePress;
+  readonly action: { readonly command: string } | { readonly nothing: true };
+}
+```
+
+**One key of a device's own map as an entry keeps it**: the key by Logitech's word for it, as `recipe.setKey` takes
+one, its press where it is not the short one, and what it does, one of the device's own commands by its name or
+nothing. A key a document gives another device's command is the document's, not the device's, and is not kept.
+
+Uses [`RecipePress`](config.md#recipepress).
+
+### `library.LayoutScreenEntry`
+
+```ts
+interface LayoutScreenEntry {
+  readonly command: string;
+  readonly label?: string;
+  readonly icon?: string;
+  readonly blank?: true;
+  readonly circle?: string | false;
+}
+```
+
+One entry of a device's own screen as an entry keeps it: one of the device's commands, with what it shows.
 
 ### `library.open`
 

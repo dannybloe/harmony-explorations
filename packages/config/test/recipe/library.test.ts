@@ -39,6 +39,17 @@
  *   as many codes as it holds built alone, and the Harmony Touch's device list holds each with its own commands, the
  *   variant's Info sending the code of Exit. A document written by hand with two definitions under one name is listed
  *   by the check and refused by the build in the same words. Slow tier for the builds.
+ * * **A device's own layout travels with its entry, as a start**: the Denon arranged on the Harmony One, three keys and
+ *   a screen of two entries, goes on the shelf with that layout under the model's name and comes back whole on a Harmony
+ *   One, the copy equal to its entry and the entry the same version when put on again. On a Harmony 650 the three keys
+ *   and the screen carry and its colour keys stay its default; on a Harmony Touch the SkipBack key it has not is left
+ *   and reported. Arranged again on the 650 with a colour key, a Harmony 700 takes the 650's layout, the same family's,
+ *   and a Harmony One its own. The layout is content: a key given back in the document is changed here with the layout
+ *   alone named, the entry's layout changed is behind, a code and the layout changed name both, and a change of the
+ *   layout on another model moves no Harmony One document. A foreign document's device arranged otherwise is not on the
+ *   shelf, its nearest entry differing in the layout alone. An entry with no layout behaves as before: none kept, none
+ *   laid, the document's own keys kept by a replacement, and the arranged entry's layout laid by one. The check lists a
+ *   layout naming a command the device has not and a member a layout has not.
  *
  * **What is not claimed**: anything about a remote. The library is plain data; nothing here builds but the one slow
  * test, and nothing is written to a remote.
@@ -334,7 +345,7 @@ test('the check lists each problem of an entry in plain words, and a valid one h
   assert.deepEqual(problems({ ...entry, colour: 'red' }), ['colour: an entry has no member colour']);
   assert.deepEqual(problems({ ...entry, name: '' }), ['name: the entry\'s name is not a text']);
   assert.deepEqual(problems({ ...entry, device: { ...entry.device, keys: [] } }), [
-    'device: an entry\'s device has no member keys: it is the document\'s, or no member of a device',
+    'device: an entry\'s device has no member keys: its place in a setup is the document\'s, its own keys and screen are the entry\'s layouts, and anything else is no member of a device',
   ]);
 
   const { definition: _definition, ...bare } = entry.device;
@@ -619,6 +630,225 @@ test('two entries of one catalogue device build as two devices with their own co
   assert.equal(keyCodeOf('Bedroom TV', 'Ambilight'), keyCodeOf('Living TV', 'Home'));
   assert.equal(keyCodeOf('Bedroom TV', 'Info'), keyCodeOf('Living TV', 'Exit'));
   assert.notEqual(keyCodeOf('Living TV', 'Info'), keyCodeOf('Living TV', 'Exit'));
+
+});
+
+// ---------------------------------------------------------------------------------------------------
+// The device's own layout in device mode
+// ---------------------------------------------------------------------------------------------------
+
+const H650 = { name: 'Harmony 650' };
+const H700 = { name: 'Harmony 700' };
+const TOUCH = { name: 'Harmony Touch' };
+
+/**
+ * The reference's Denon with its own map arranged on the Harmony One: its Info key on +10, its SkipBack on 0, its Menu
+ * key on nothing, and a screen of two entries, the first labelled; put on the shelf with that layout.
+ */
+function arrangedDenon(): { readonly entry: library.Entry; readonly document: Recipe; readonly denon: string } {
+
+  let document = oneTest();
+  const denon = idOf(document, 'Denon');
+
+  document = recipe.setKey(document, { owner: { device: denon }, key: 'Info' }, { device: denon, command: '+10' }).document;
+  document = recipe.setKey(document, { owner: { device: denon }, key: 'SkipBack' }, { device: denon, command: '0' }).document;
+  document = recipe.setKey(document, { owner: { device: denon }, key: 'Menu' }, { nothing: true }).document;
+  document = recipe.setScreen(document, { device: denon }, [
+    { device: denon, command: 'Dimmer', label: 'Light' },
+    { device: denon, command: 'Eco' },
+  ]).document;
+
+  const put = library.putOnShelf(document, denon);
+
+  return { entry: put.entry, document: put.document, denon };
+
+}
+
+/** A device's own keys as `[key, command or nothing]`, in the order of the keys' words. */
+const keysOf = (document: Recipe, id: string): string[][] => (deviceOf(document, id).keys ?? [])
+  .map((one) => [one.key, 'command' in one.action ? one.action.command : 'nothing'])
+  .sort((a, b) => a[0]!.localeCompare(b[0]!));
+
+test('a device\'s own layout goes on the shelf with it and comes back whole on the same model', () => {
+
+  proves(96, 'every');
+
+  const { entry, document, denon } = arrangedDenon();
+
+  assert.deepEqual(entry.layouts, {
+    'Harmony One': {
+      keys: [
+        { key: 'Info', action: { command: '+10' } },
+        { key: 'Menu', action: { nothing: true } },
+        { key: 'SkipBack', action: { command: '0' } },
+      ],
+      screen: [{ command: 'Dimmer', label: 'Light' }, { command: 'Eco' }],
+    },
+  });
+  assert.deepEqual(library.check(entry), []);
+  // The device put on the shelf notes the fingerprint of itself with its layout beside the entry's version.
+  assert.match(deviceOf(document, denon).copiedFrom!.asCopied!, /^[0-9a-f]{64}$/);
+  assert.equal(library.compare(document, denon, entry).outcome, 'equal');
+
+  const copied = library.copyOnto(recipe.create(ONE), entry);
+
+  assert.deepEqual(copied.laid, { from: 'Harmony One', keysLeft: [], screenLeft: false });
+  assert.deepEqual(keysOf(copied.document, copied.device), [['Info', '+10'], ['Menu', 'nothing'], ['SkipBack', '0']]);
+  assert.deepEqual(deviceOf(copied.document, copied.device).screen, [
+    { device: 'Denon', command: 'Dimmer', label: 'Light' },
+    { device: 'Denon', command: 'Eco' },
+  ]);
+  assert.deepEqual(recipe.check(copied.document).filter((one) => one.severity === 'error'), []);
+  assert.equal(library.compare(copied.document, copied.device, entry).outcome, 'equal');
+
+  // Put on again, the same version: the layout went round unchanged.
+  assert.equal(library.putOnShelf(copied.document, copied.device, { entry }).entry.version, entry.version);
+
+});
+
+test('a Harmony One layout copied onto a Harmony 650 carries the keys both have, and the rest is the 650\'s default', () => {
+
+  const { entry } = arrangedDenon();
+  const copied = library.copyOnto(recipe.create(H650), entry);
+
+  // The three keys are on the 650 too, and so is a screen; its colour keys, which the One has not, stay its default.
+  assert.deepEqual(copied.laid, { from: 'Harmony One', keysLeft: [], screenLeft: false });
+  assert.deepEqual(keysOf(copied.document, copied.device), [['Info', '+10'], ['Menu', 'nothing'], ['SkipBack', '0']]);
+  assert.equal(deviceOf(copied.document, copied.device).screen?.length, 2);
+  const red = recipe.keys(copied.document, { device: copied.device }).find((one) => one.key === 'Red')!;
+
+  assert.ok(red.presses.length > 0 && red.presses.every((one) => one.isDefault));
+  assert.equal(library.compare(copied.document, copied.device, entry).outcome, 'equal');
+
+  // The Harmony Touch has no SkipBack key, so that one is left to its default and reported.
+  const touch = library.copyOnto(recipe.create(TOUCH), entry);
+
+  assert.deepEqual(touch.laid, {
+    from: 'Harmony One',
+    keysLeft: [{ key: 'SkipBack', action: { command: '0' } }],
+    screenLeft: false,
+  });
+  assert.deepEqual(keysOf(touch.document, touch.device), [['Info', '+10'], ['Menu', 'nothing']]);
+  assert.equal(library.compare(touch.document, touch.device, entry).outcome, 'equal');
+
+  // Arranged on the 650 with a colour key and put back as a new version, it goes onto a Harmony 700 from the 650's,
+  // the same family's, and onto a Harmony One from its own, the One having no colour key either way.
+  let arranged = recipe.setKey(copied.document, { owner: { device: copied.device }, key: 'Red' }, { device: copied.device, command: 'Eco' }).document;
+
+  arranged = recipe.setKey(arranged, { owner: { device: copied.device }, key: 'SkipBack' }, 'default').document;
+
+  const both = library.putOnShelf(arranged, copied.device, { entry }).entry;
+
+  assert.deepEqual(Object.keys(both.layouts ?? {}).sort(), ['Harmony 650', 'Harmony One']);
+  assert.notEqual(both.version, entry.version);
+
+  const seven = library.copyOnto(recipe.create(H700), both);
+
+  assert.equal(seven.laid?.from, 'Harmony 650');
+  assert.deepEqual(keysOf(seven.document, seven.device), [['Info', '+10'], ['Menu', 'nothing'], ['Red', 'Eco']]);
+
+  const one = library.copyOnto(recipe.create(ONE), both);
+
+  assert.equal(one.laid?.from, 'Harmony One');
+  assert.deepEqual(keysOf(one.document, one.device), [['Info', '+10'], ['Menu', 'nothing'], ['SkipBack', '0']]);
+
+});
+
+test('the layout is content: a change is a new version, compared as a difference of its own apart from the codes', () => {
+
+  const { entry } = arrangedDenon();
+  const copied = library.copyOnto(recipe.create(ONE), entry);
+  const id = copied.device;
+
+  // Changed in the document: one key given back to the default.
+  const changed = recipe.setKey(copied.document, { owner: { device: id }, key: 'Menu' }, 'default').document;
+
+  assert.deepEqual(library.compare(changed, id, entry), { outcome: 'changed-here', differences: [{ part: 'layout' }] });
+
+  // The entry's layout changed on the shelf: the copy as it was is behind, and the layout alone differs.
+  const newer = library.putOnShelf(changed, id, { entry }).entry;
+
+  assert.notEqual(newer.version, entry.version);
+  assert.deepEqual(newer.device, entry.device, 'the codes are as they were');
+  assert.deepEqual(library.compare(copied.document, id, newer), { outcome: 'behind', differences: [{ part: 'layout' }] });
+  assert.deepEqual(library.behind([copied.document], [newer]).map((one) => one.outcome), ['behind']);
+
+  // A device changed in a code and in its layout on both sides.
+  const taught = recipe.setDeviceCommand(changed, id, 'Eco', { code: LEARNED }).document;
+
+  assert.deepEqual(library.compare(taught, id, entry), {
+    outcome: 'changed-here',
+    differences: [{ part: 'layout' }, { part: 'command', command: 'Eco', change: 'code' }],
+  });
+
+  // A layout arranged on another model, which lays nothing else here, moves no Harmony One document.
+  const onTouch = library.copyOnto(recipe.create(TOUCH), entry);
+  const touchArranged = recipe.setKey(onTouch.document, { owner: { device: onTouch.device }, key: 'Dvr' }, { device: onTouch.device, command: 'Eco' }).document;
+  const withTouch = library.putOnShelf(touchArranged, onTouch.device, { entry }).entry;
+
+  assert.notEqual(withTouch.version, entry.version);
+  assert.equal(library.compare(copied.document, id, withTouch).outcome, 'equal');
+  assert.deepEqual(library.behind([copied.document], [withTouch]), []);
+
+  // A foreign document holding the same device arranged otherwise is not on the shelf, the entry nearest by its layout.
+  const foreign = recipe.setKey(oneTest(), { owner: { device: idOf(oneTest(), 'Denon') }, key: 'Info' }, { device: idOf(oneTest(), 'Denon'), command: '+10' }).document;
+  const denon = idOf(foreign, 'Denon');
+
+  assert.deepEqual(library.onShelf(foreign, denon, [entry]), []);
+  assert.deepEqual(library.notOnShelf(foreign, [entry]).find((one) => one.device === denon), {
+    device: denon,
+    nearest: { entry: entry.id, differences: [{ part: 'layout' }] },
+  });
+
+});
+
+test('an entry with no layout behaves as before: no layout kept, the default laid, the document\'s own keys kept by a replacement', () => {
+
+  const { entry: arranged } = arrangedDenon();
+  const reference = oneTest();
+  const plain = library.putOnShelf(reference, idOf(reference, 'Denon')).entry;
+
+  assert.equal(plain.layouts, undefined);
+  assert.equal(plain.version, library.duplicate(plain, 'Again').version);
+
+  const copied = library.copyOnto(recipe.create(ONE), plain);
+
+  assert.equal(copied.laid, undefined);
+  assert.equal(deviceOf(copied.document, copied.device).keys, undefined);
+  assert.equal(deviceOf(copied.document, copied.device).screen, undefined);
+  assert.deepEqual(deviceOf(copied.document, copied.device).copiedFrom, { entry: plain.id, version: plain.version });
+
+  // A key the person then arranges in the document is the document's, as it was: the entry says nothing about keys.
+  const keyed = recipe.setKey(copied.document, { owner: { device: copied.device }, key: 'Info' }, { device: copied.device, command: '+10' }).document;
+
+  assert.equal(library.compare(keyed, copied.device, plain).outcome, 'equal');
+  assert.deepEqual(library.replace(keyed, copied.device, plain).document.devices.at(-1)!.keys, deviceOf(keyed, copied.device).keys);
+
+  // Replaced by the arranged entry the device takes its layout; the plain one leaves the arranged device's keys alone.
+  const replaced = library.replace(keyed, copied.device, arranged);
+
+  assert.deepEqual(replaced.laid, { from: 'Harmony One', keysLeft: [], screenLeft: false });
+  assert.deepEqual(keysOf(replaced.document, copied.device), [['Info', '+10'], ['Menu', 'nothing'], ['SkipBack', '0']]);
+  assert.equal(library.compare(replaced.document, copied.device, arranged).outcome, 'equal');
+
+});
+
+test('the check lists a layout naming a command the device has not, or a member a layout has not', () => {
+
+  const { entry } = arrangedDenon();
+  const problems = (layouts: unknown): string[] => library.check({ ...entry, layouts }).map((one) => `${one.where}: ${one.message}`);
+
+  assert.deepEqual(problems({ 'Harmony One': { keys: [{ key: 'Info', action: { command: 'Teleport' } }] } }), [
+    'layouts: the Harmony One\'s Info key names Teleport, which is no command of the device',
+  ]);
+  assert.deepEqual(problems({ 'Harmony One': { screen: [{ command: 'Teleport' }], colour: 'red' } }), [
+    'layouts: the layout on the Harmony One has no member colour',
+    'layouts: entry 1 of the Harmony One\'s screen names Teleport, which is no command of the device',
+  ]);
+  // A layout changed without a new version is caught by the version, as any content is.
+  assert.deepEqual(problems({ 'Harmony One': {} }), [
+    'version: the version is not the fingerprint of the entry\'s content, so the content changed without a new version',
+  ]);
 
 });
 

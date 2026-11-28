@@ -322,7 +322,8 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
   // Every field of the table reaches one sample here, so a field added to the table without a sample fails. The rows
   // waiting on nothing, the highest ids given and a definition's source, are held by the control below instead; the
   // document's id and a favourite channel's name wait on nothing too, the name since no build writes one, and each is a
-  // case of `touch-read-fields.test.ts`.
+  // case of `touch-read-fields.test.ts`; and so do a definition's release and the library entry a device was copied
+  // from, which no build reads, `library.test.ts`.
   const samples = [
     ...KINDS,
     ...EVERY_BUILD_READS,
@@ -349,6 +350,8 @@ test('the table says per part which kind of family reads it: the Harmony Touch\'
     'id',
     'favourites',
     'definition',
+    'definition',
+    'copiedFrom',
   ]);
   for (const model of [ONE, TOUCH]) {
     const read = readRecipe(document(model, DEFINITION_WITH_A_SOURCE));

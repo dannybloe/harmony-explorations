@@ -1576,9 +1576,9 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    * **What is the entry's and what is the document's.** The entry holds what describes the device: the catalogue
      device it is, its definition with its source and release, the protocol definitions its codes are written in, its
      timing, power, inputs, states and channel tuning, and the commands a person changed. The document keeps what
-     describes the device's place in one setup: its name there, its device key, the keys and screen of its own map,
-     whether it stays on between activities and whether its input is sent every time, and everything activities,
-     sequences and favourites say of it.
+     describes the device's place in one setup: its name there, its device key, whether it stays on between activities
+     and whether its input is sent every time, and everything activities, sequences and favourites say of it. The keys
+     and screen of its own map were the document's alone until the follow up below made them travel as a start.
    * **The origin of a code is stored where the code is**: the definition's source for every code of the definition,
      and a source on each code a person's command holds, a learned one as before and a keycode as well. A code whose
      origin was never recorded says so and is never guessed, decision 11.
@@ -1601,3 +1601,18 @@ remote and 2 in the second, which is what section 117 measured as a generator er
      hand, is listed by the check and refused by the build, since both devices would otherwise be served one of them. The
      Harmony Touch looked a device's record up by make and model and so could not hold two devices of one model at
      all; it now takes the record written for the device under its own id.
+   * **A device's own key layout travels with the entry, as a start.** A person who arranged a receiver's own keys and
+     screen in device mode in one remote's setup and puts it on the shelf gets that arrangement again when copying it
+     into another setup, where that remote has those keys and a screen, and the model's default for the rest; the
+     person reviews it, and nothing is refused for it. The layout is content: changing it makes a new version, and a
+     comparison names it as a difference of its own, apart from the codes. *The design that follows*: an entry keeps
+     the layout per model it was arranged on, by Logitech's name for the model, as the document states it: the keys the
+     device's own map gives one of its commands or nothing, and its screen where the document states one. A key giving
+     another device's command is the document's and does not travel, and no activity's key does, since a device's map
+     says nothing about activities. A copy takes the layout of its own model, else the nearest the entry holds, one of
+     the same family first and then the one with most keys the model has, and lays each key and the screen as the
+     toolkit's own changes take them, so the family says what a model's places are. An entry with no layout says
+     nothing about the keys and behaves as before: the default on a copy, the document's own keys kept by a
+     replacement, its version unchanged. Since the version covers every model's layout, the note on a document's device
+     also takes the fingerprint of the device as the copy laid it, so a change to another model's layout that lays
+     nothing else here does not make the document behind.

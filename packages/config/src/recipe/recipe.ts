@@ -270,6 +270,13 @@ export interface RecipeDevice {
 export interface RecipeCopiedFrom {
   readonly entry: string;
   readonly version: string;
+  /**
+   * **The fingerprint of the device as the copy left it in this document**, its content and its own keys and screen,
+   * where the entry carried a layout of the device's own map: the version names the entry's content on every model,
+   * and this what the copy laid on this document's model, so a later comparison tells a device changed here from an
+   * entry changed on another model's layout. Absent where the entry carried no layout, the version saying it all.
+   */
+  readonly asCopied?: string;
 }
 
 /** `RecipeDevice.power`: the catalogue's power members a person states, and whether the device is always on. */
@@ -2613,14 +2620,18 @@ function attentionOf(value: unknown, what: string): RecipeAttention[] {
   });
 }
 
-/** The library entry a device was copied from, `RecipeCopiedFrom`: an entry's id and a version, each a text. */
+/**
+ * The library entry a device was copied from, `RecipeCopiedFrom`: an entry's id and a version, each a text, and the
+ * fingerprint of the device as copied where the note states one.
+ */
 function copiedFromOf(value: unknown, what: string): RecipeCopiedFrom {
 
-  const c = fields(value, what, ['entry', 'version']);
+  const c = fields(value, what, ['entry', 'version'], ['asCopied']);
 
   return {
     entry: text(c.entry, `${what}'s entry`),
     version: text(c.version, `${what}'s version`),
+    ...(c.asCopied === undefined ? {} : { asCopied: text(c.asCopied, `${what}'s asCopied`) }),
   };
 
 }

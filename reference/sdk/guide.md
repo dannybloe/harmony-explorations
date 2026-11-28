@@ -519,6 +519,14 @@ several entries of one model on purpose, each with a name of their own, and use 
 keeps its own definition and is built as a device of its own, the second carried under the catalogue device with a
 number, `LG/OLED65G26LA#2`, which says nothing about the device. An entry can be duplicated, renamed, and a device in
 a document replaced by any entry, with what the new entry cannot serve reported before anything changes.
+
+The keys and screen a person arranged for the device's own map in device mode go on the shelf with it, per model they
+were arranged on, and come back as a start when the entry is copied or replaces a device: each key where the document's
+model has that key, the screen where it has one, and the model's default for the rest, with what was not taken
+reported in `laid` for the person to review. A Harmony One's arrangement carries whole to a Harmony 600, 650, 665 and
+700, which have every key of its device mode; their colour keys go nowhere on a Harmony One; and a Harmony Touch has no
+SkipBack, SkipForward or arrow keys. The arrangement is part of the entry, so changing it makes a new version and a
+comparison names it apart from the codes.
 Where each code came from, the archive, Logitech's service, a configuration taken over, learned from hardware or
 typed by hand, is kept per code as information and limits nothing. The application keeps the shelf's files; the SDK
 defines the entry and the functions over it and reads no file.

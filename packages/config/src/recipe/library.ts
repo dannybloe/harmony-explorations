@@ -5,8 +5,14 @@
  * protocol definitions its codes are written in, its driving rules, a person's own timing, power, inputs, states and
  * channel tuning over the definition's, and the commands a person changed. That is the part of a document's device that
  * describes the device itself. What describes its place in one setup stays with the document and is never on the
- * shelf: its name there, its device key, the keys and screen of its own map, whether it stays on between activities and
- * whether its input is sent every time, and everything activities, sequences and favourites say of it.
+ * shelf: its name there, its device key, whether it stays on between activities and whether its input is sent every
+ * time, and everything activities, sequences and favourites say of it.
+ *
+ * **The keys and screen of the device's own map travel as a start**, `Entry.layouts`: per model a document arranged
+ * them on, laid on a copy where the copy's model has those keys and a screen, the model's default elsewhere, for the
+ * person to review, and never a refusal. A device's map says nothing about activities, `reference/how-a-harmony-works.md`,
+ * so no activity's keys go with it. The layout is content: changing it is a new version, and a comparison names it apart
+ * from the codes.
  *
  * **Copies, never pointers.** Copying an entry onto a document puts the whole of it into the document's device, so the
  * document stays complete on its own: nothing in a document is looked up in the library when it is built
@@ -51,7 +57,9 @@ import {
 } from '../catalogue/search.ts';
 import { carriedName } from '../catalogue/carried.ts';
 import { canonicalJson } from '../container/ourrecord.ts';
+import { familyOfModel } from '../families/registry.ts';
 import { sha256Hex } from '../support/bytes.ts';
+import { NotBuiltError } from '../support/contract.ts';
 import {
   catalogueEntryOf,
   CODE_FROM_A_CONFIGURATION,
@@ -62,12 +70,18 @@ import {
   type RecipeCopiedFrom,
   type RecipeDefinition,
   type RecipeDevice,
+  type RecipeKey,
+  type RecipePress,
 } from './recipe.ts';
 import {
   addDevice,
   ChangeRefused,
   check as checkDocument,
+  keyNames,
+  setKey,
+  setScreen,
   type DeviceId,
+  type KeyPlaceSummary,
   type Place,
   type Problem,
 } from './toolkit.ts';
@@ -94,6 +108,36 @@ export interface EntryDevice {
 }
 
 /**
+ * **One key of a device's own map as an entry keeps it**: the key by Logitech's word for it, as `recipe.setKey` takes
+ * one, its press where it is not the short one, and what it does, one of the device's own commands by its name or
+ * nothing. A key a document gives another device's command is the document's, not the device's, and is not kept.
+ */
+export interface LayoutKey {
+  readonly key: string;
+  readonly press?: RecipePress;
+  readonly action: { readonly command: string } | { readonly nothing: true };
+}
+
+/** One entry of a device's own screen as an entry keeps it: one of the device's commands, with what it shows. */
+export interface LayoutScreenEntry {
+  readonly command: string;
+  readonly label?: string;
+  readonly icon?: string;
+  readonly blank?: true;
+  readonly circle?: string | false;
+}
+
+/**
+ * **A device's own layout in device mode on one model**, as a document of that model states it: the keys a person chose
+ * otherwise, and the screen stated whole. A member left out is the model's default, so an empty layout is the default
+ * map of the device on that model, which an entry keeps where a person gave it back.
+ */
+export interface Layout {
+  readonly keys?: readonly LayoutKey[];
+  readonly screen?: readonly LayoutScreenEntry[];
+}
+
+/**
  * **One entry of a person's device library.**
  *
  * * `id`, the entry's own, made when the entry is made and kept through every version.
@@ -103,6 +147,9 @@ export interface EntryDevice {
  * * `device`, the device itself, `EntryDevice`, and `protocols`, the protocol definitions its codes are written in, as
  *   the archive's protocol files hold them.
  * * `madeFrom`, for a duplicate: the entry and version it was made from, as information only. It follows nothing.
+ * * `layouts`, the device's own layout in device mode, `Layout`, per model it was arranged on, by Logitech's name for
+ *   the model: content, so a change of it is a new version. Absent where no document put a layout on the shelf, and
+ *   then the entry says nothing about the device's keys and screen.
  */
 export interface Entry {
   readonly id: string;
@@ -113,6 +160,7 @@ export interface Entry {
   readonly device: EntryDevice;
   readonly protocols: readonly Readonly<Record<string, unknown>>[];
   readonly madeFrom?: RecipeCopiedFrom;
+  readonly layouts?: Readonly<Record<string, Layout>>;
 }
 
 /** One problem `check` finds in an entry: where, in plain words, and what is wrong there. */
@@ -133,8 +181,8 @@ const CONTENT_MEMBERS = [
   'commands',
 ] as const;
 
-/** The members of an entry, the optional one last. */
-const ENTRY_MEMBERS = ['id', 'name', 'manufacturer', 'model', 'version', 'device', 'protocols', 'madeFrom'];
+/** The members of an entry, the optional ones last. */
+const ENTRY_MEMBERS = ['id', 'name', 'manufacturer', 'model', 'version', 'device', 'protocols', 'madeFrom', 'layouts'];
 
 /** The name a model is given in the one device document an entry's content is read through; nothing builds it. */
 const READ_AS = { name: 'library entry' };
@@ -144,8 +192,10 @@ const READ_AS = { name: 'library entry' };
  * document's, each in plain words. What is checked: the members of an entry and nothing else; an id, a name and a
  * version that are texts, the name not empty, a manufacturer and a model that are texts; the device as the document's
  * own reader reads a device, so an entry holds nothing a document could not; a definition carried; every keycode
- * naming a protocol definition the entry carries; the version being the fingerprint of the content; and what it was
- * made from, an entry and a version. Where each code came from is not judged, since it limits nothing.
+ * naming a protocol definition the entry carries; each layout a model's name over keys and a screen of the device's
+ * own commands, `Layout`; the version being the fingerprint of the content; and what it was made from, an entry and a
+ * version. Where each code came from is not judged, since it limits nothing, and whether a model has a layout's keys
+ * is not judged either, since a layout is a start a model takes what it can of.
  */
 export function check(entry: unknown): EntryProblem[] {
 
@@ -195,7 +245,7 @@ export function check(entry: unknown): EntryProblem[] {
 
   for (const member of Object.keys(device)) {
     if (!(CONTENT_MEMBERS as readonly string[]).includes(member)) {
-      say('device', `an entry's device has no member ${member}: it is the document's, or no member of a device`);
+      say('device', `an entry's device has no member ${member}: its place in a setup is the document's, its own keys and screen are the entry's layouts, and anything else is no member of a device`);
     }
   }
 
@@ -231,7 +281,11 @@ export function check(entry: unknown): EntryProblem[] {
     }
   }
 
-  if (problems.length === 0 && one['version'] !== fingerprint(content, protocolsOf(content, protocols))) {
+  for (const problem of layoutProblems(one['layouts'], content)) say('layouts', problem);
+
+  const layouts = one['layouts'] as Entry['layouts'];
+
+  if (problems.length === 0 && one['version'] !== fingerprint(content, protocolsOf(content, protocols), layouts)) {
     say('version', 'the version is not the fingerprint of the entry\'s content, so the content changed without a new version');
   }
 
@@ -255,10 +309,26 @@ export function open(json: unknown): Entry {
 // Between an entry and a document
 // ---------------------------------------------------------------------------------------------------
 
-/** What copying an entry onto a document gives: the new document, and the id of the device it now holds. */
+/**
+ * What copying an entry onto a document gives: the new document, the id of the device it now holds, and where the entry
+ * carries a layout of the device's own map, what of it was laid, `Laid`.
+ */
 export interface Copied {
   readonly document: Recipe;
   readonly device: DeviceId;
+  readonly laid?: Laid;
+}
+
+/**
+ * **What of an entry's layout was laid on a document's device**: the model the layout was arranged on, the document's
+ * own or the nearest the entry holds, the keys of it the document's model did not take, each left to the model's
+ * default, and whether its screen was left to the default too, as on a model with no screen. A start the person
+ * reviews: nothing of it is refused.
+ */
+export interface Laid {
+  readonly from: string;
+  readonly keysLeft: readonly LayoutKey[];
+  readonly screenLeft: boolean;
 }
 
 /**
@@ -271,6 +341,13 @@ export interface Copied {
  * definition: where another device of the document carries the same catalogue device with a definition that serves a
  * build otherwise, the copy is carried under a name of its own, `placed`, and is built and synced as a device of its
  * own. A device kept on a configuration's own codes is given the next free place name the same way.
+ *
+ * **The device's own layout in device mode, where the entry carries one**, `Entry.layouts`, is laid as a start the
+ * person reviews: the layout arranged on the document's model, or else the nearest the entry holds, `layoutFor`, each
+ * key where the model has that key for a device's own map and that press, `recipe.setKey`, and its screen where the
+ * model has one, `recipe.setScreen`; everything else is the model's default, and what was not taken is `Copied.laid`.
+ * The note then also holds the fingerprint of the device as laid, `RecipeCopiedFrom.asCopied`. An entry carrying no
+ * layout leaves the model's default, as a device added any other way.
  *
  * Refused as `addDevice` refuses a device, with its reasons: a name another device has, a device past the model's
  * count, a model no family builds for. Refused too for an entry that does not check, naming its first problem.
@@ -304,12 +381,16 @@ export function copyOnto(
     id: fresh.id!,
     name: fresh.name,
     ...content,
-    copiedFrom: { entry: entry.id, version: entry.version },
   };
 
-  const next: Recipe = { ...added, devices: [...added.devices.slice(0, -1), device] };
+  const next = finished({ ...added, devices: [...added.devices.slice(0, -1), device] }, whole);
+  const { document: laidOut, laid } = layingOut(next, device.id!, entry);
 
-  return { document: finished(next, whole), device: fresh.id! };
+  return {
+    document: noting(laidOut, device.id!, entry),
+    device: fresh.id!,
+    ...(laid === undefined ? {} : { laid }),
+  };
 
 }
 
@@ -328,8 +409,14 @@ export interface Put {
  * A new entry gets an id of its own, the device's name in the document or `options.name`, and the manufacturer and
  * model its definition's record states or `options.manufacturer` and `options.model`; a device kept on a
  * configuration's own codes states neither, its record naming the configuration instead, so both are empty unless
- * given. A new version keeps the entry's id, name, manufacturer, model and what it was made from, but for what
- * `options` states. **The document's device then notes the entry and the version**, since it now equals it.
+ * given. A new version keeps the entry's id, name, manufacturer, model, what it was made from and its layouts, but for
+ * what `options` states. **The document's device then notes the entry and the version**, since it now equals it.
+ *
+ * **The device's own layout in device mode goes with it**, `Entry.layouts`, under the document's model: the keys the
+ * document chose otherwise for the device's own commands and for nothing, and its screen where the document states
+ * one, `Layout`. A new version keeps the layouts of the other models and replaces this model's, an empty one where the
+ * document leaves the device's map to the model's default. A device whose map the document leaves to the default goes
+ * on a new entry, or on a version of an entry with no layout, with none, so the entry says nothing about its keys.
  *
  * Nothing is refused for being on the shelf already: whether a device's content equals an entry's is `onShelf`'s
  * answer, an offer an application makes before asking. Refused, `ChangeRefused`, for a device the document does not
@@ -352,7 +439,12 @@ export function putOnShelf(
 
   const content = contentOf(now);
   const protocols = protocolsOf(content, document.protocols ?? []);
-  const version = fingerprint(content, protocols);
+  const base = options.entry;
+  const own = ownLayout(now);
+  const layouts = base?.layouts === undefined && own.keys === undefined && own.screen === undefined
+    ? undefined
+    : { ...base?.layouts, [document.model.name]: own };
+  const version = fingerprint(content, protocols, layouts);
   const record = content.definition.record;
   const kept = isKept(content);
   const stated = (key: 'manufacturer' | 'model'): string => {
@@ -360,7 +452,6 @@ export function putOnShelf(
     return kept || typeof value !== 'string' ? '' : value;
   };
 
-  const base = options.entry;
   const entry: Entry = {
     id: base?.id ?? newEntryId(),
     name: options.name ?? base?.name ?? now.name,
@@ -370,16 +461,10 @@ export function putOnShelf(
     device: content,
     protocols,
     ...(base?.madeFrom === undefined ? {} : { madeFrom: base.madeFrom }),
+    ...(layouts === undefined ? {} : { layouts }),
   };
 
-  const noted: RecipeDevice = {
-    ...now,
-    copiedFrom: { entry: entry.id, version },
-  };
-
-  const next: Recipe = { ...document, devices: document.devices.map((one) => (one.id === device ? noted : one)) };
-
-  return { entry: plain(entry), document: finished(next, place) };
+  return { entry: plain(entry), document: noting(document, device, entry) };
 
 }
 
@@ -565,7 +650,7 @@ export function takeFromSource(entry: Entry, carried: CarriedDevice): Entry {
 
   return plain({
     ...entry,
-    version: fingerprint(content, protocols),
+    version: fingerprint(content, protocols, entry.layouts),
     device: content,
     protocols,
   });
@@ -716,10 +801,14 @@ export function rename(entry: Entry, name: string): Entry {
 // Replacing a device by an entry
 // ---------------------------------------------------------------------------------------------------
 
-/** What replacing a device by an entry gives: the changed document, and what the entry cannot serve in it. */
+/**
+ * What replacing a device by an entry gives: the changed document, what the entry cannot serve in it, and where the
+ * entry carries a layout of the device's own map, what of it was laid, `Laid`.
+ */
 export interface Replacement {
   readonly document: Recipe;
   readonly lacks: readonly Problem[];
+  readonly laid?: Laid;
 }
 
 /**
@@ -730,6 +819,11 @@ export interface Replacement {
  * all of which name its commands and inputs by name and so are matched by name. What describes the device itself is
  * the entry's, `EntryDevice`, and the device then notes the entry and its version. The protocol definitions follow, the
  * entry's added and those no device names any more taken out.
+ *
+ * **Where the entry carries a layout of the device's own map**, `Entry.layouts`, the keys and screen of the device's
+ * own map are the entry's instead, laid as `copyOnto` lays them, a start the person reviews; a key the document gives
+ * another device's command stays, being the document's. An entry carrying no layout leaves them as the document has
+ * them.
  *
  * **What the entry cannot serve** is `lacks`: every problem the ordinary check finds in the changed document that it did
  * not find before, a command a key, a screen entry or a step sends that the entry lacks, an input an activity puts the
@@ -752,22 +846,41 @@ export function replace(
 
   valid(entry, place);
 
+  const swapped = swappedIn(document, now, entry);
+  const next = noting(swapped.document, device, entry);
+
+  const before = new Set(checkDocument(document).map((one) => canonicalJson(one)));
+  const lacks = checkDocument(next).filter((one) => !before.has(canonicalJson(one)));
+
+  return {
+    document: next,
+    lacks,
+    ...(swapped.laid === undefined ? {} : { laid: swapped.laid }),
+  };
+
+}
+
+/**
+ * **A document's device with an entry's content in its place**, as `replace` leaves it but for the note: the entry's
+ * content under a name a build serves it by, the device's place kept, the protocol definitions following, and the
+ * entry's layout laid where it carries one, `layingOut`. What a comparison holds a device against too, so an entry is
+ * compared with a device as it would be laid on the device's document.
+ */
+function swappedIn(document: Recipe, now: RecipeDevice, entry: Entry): { readonly document: Recipe; readonly laid?: Laid } {
+
+  const device = now.id!;
   const content = placed(document, entry.device, device);
-  const replaced: RecipeDevice = {
+  const replaced = {
     ...placeOf(now),
     ...content,
-    copiedFrom: { entry: entry.id, version: entry.version },
   } as RecipeDevice;
 
   const devices = document.devices.map((one) => (one.id === device ? replaced : one));
   const protocols = protocolsNamedBy(devices, [...(document.protocols ?? []), ...entry.protocols]);
   const { protocols: _protocols, ...rest } = document;
-  const next = finished({ ...rest, devices, ...(protocols.length === 0 ? {} : { protocols }) }, place);
+  const next = finished({ ...rest, devices, ...(protocols.length === 0 ? {} : { protocols }) }, { kind: 'device', device });
 
-  const before = new Set(checkDocument(document).map((one) => canonicalJson(one)));
-  const lacks = checkDocument(next).filter((one) => !before.has(canonicalJson(one)));
-
-  return { document: next, lacks };
+  return layingOut(next, device, entry);
 
 }
 
@@ -812,15 +925,275 @@ function protocolsNamedBy(
 }
 
 // ---------------------------------------------------------------------------------------------------
+// The device's own layout in device mode
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * **A document's device's own layout in device mode**, `Layout`, as the document states it: each key its own map gives
+ * one of the device's commands or nothing, in the order of the keys' words and presses, so two documents stating the
+ * same choices state the same layout; and its screen where the document states one, the entries of its own commands.
+ * A key or a screen entry naming another device of the document is the document's and left out. A device's map says
+ * nothing about activities, `reference/how-a-harmony-works.md`, and none of an activity's keys is read.
+ */
+function ownLayout(device: RecipeDevice): Layout {
+
+  const keys = (device.keys ?? [])
+    .flatMap((one): LayoutKey[] => {
+      const action = layoutAction(one, device.name);
+      return action === undefined ? [] : [{ key: one.key, ...(one.press === undefined || one.press === 'short' ? {} : { press: one.press }), action }];
+    })
+    .sort((a, b) => byText(a.key, b.key) || byText(a.press ?? 'short', b.press ?? 'short'));
+
+  const screen = device.screen
+    ?.filter((one) => one.device === device.name)
+    .map((one): LayoutScreenEntry => {
+      const { device: _device, ...rest } = one;
+      return rest;
+    });
+
+  return {
+    ...(keys.length === 0 ? {} : { keys }),
+    ...(screen === undefined ? {} : { screen }),
+  };
+
+}
+
+/** What a key of a device's own map does as a layout keeps it, or undefined for another device's command. */
+function layoutAction(key: RecipeKey, name: string): LayoutKey['action'] | undefined {
+
+  const action = key.action;
+
+  if ('nothing' in action) return { nothing: true };
+  if ('device' in action && action.device === name) return { command: action.command };
+
+  return undefined;
+
+}
+
+/** Two texts in the order of their code units, the same on every computer. */
+function byText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+/**
+ * **The layout of an entry a document's model is given**, and the model it was arranged on: the one arranged on the
+ * document's model; else the nearest the entry holds, the one arranged on a model of the same family first, then the
+ * one with the most keys the document's model has for a device's own map with that press, `recipe.keyNames`, then by
+ * the model's name, since the keys are named alike on every model and a family's models share most of them. Undefined
+ * for an entry carrying no layout, which says nothing about the device's keys and screen.
+ */
+function layoutFor(document: Recipe, entry: Entry): { readonly from: string; readonly layout: Layout } | undefined {
+
+  const layouts = entry.layouts;
+
+  if (layouts === undefined) return undefined;
+
+  const model = document.model.name;
+  const own = layouts[model];
+
+  if (own !== undefined) return { from: model, layout: own };
+
+  const places = placesOf(document);
+  const takes = (key: LayoutKey): boolean => places.some((one) => one.key === key.key
+    && one.built
+    && (one.boundBy === 'device' || one.boundBy === 'both')
+    && one.presses.includes(key.press ?? 'short'));
+  const family = familyOf(document.model);
+
+  const nearest = Object
+    .entries(layouts)
+    .map(([from, layout]) => ({
+      from,
+      layout,
+      same: family !== undefined && familyOf({ name: from }) === family ? 1 : 0,
+      taken: (layout.keys ?? []).filter(takes).length,
+    }))
+    .sort((a, b) => b.same - a.same || b.taken - a.taken || byText(a.from, b.from))[0];
+
+  return nearest === undefined ? undefined : { from: nearest.from, layout: nearest.layout };
+
+}
+
+/** The places of a document's model, or none where its family states none yet. */
+function placesOf(document: Recipe): KeyPlaceSummary[] {
+
+  try {
+    return keyNames(document);
+  } catch (error) {
+    if (error instanceof NotBuiltError || error instanceof RecipeError) return [];
+    throw error;
+  }
+
+}
+
+/** The family that builds for a model, or undefined for a model none serves. */
+function familyOf(model: { readonly name: string; readonly skin?: number }): unknown {
+
+  try {
+    return familyOfModel(model);
+  } catch (error) {
+    if (error instanceof Error) return undefined;
+    throw error;
+  }
+
+}
+
+/**
+ * **An entry's layout laid on a document's device**, `layoutFor`, where the entry carries one: the device's own keys
+ * for its commands and for nothing and its screen given back to the model's default, then each key of the layout chosen
+ * as `recipe.setKey` chooses it and the screen as `recipe.setScreen` states it, each where the model takes it and left
+ * at the default where it is refused or not built, which is what `Laid` reports. A key giving another device's command
+ * is the document's and stays. The document as it was, and no `Laid`, for an entry carrying no layout.
+ */
+function layingOut(document: Recipe, device: DeviceId, entry: Entry): { readonly document: Recipe; readonly laid?: Laid } {
+
+  if (entry.layouts === undefined) return { document };
+
+  const chosen = layoutFor(document, entry);
+  const layout = chosen?.layout ?? {};
+  const now = deviceOf(document, device);
+  const others = (now.keys ?? []).filter((one) => layoutAction(one, now.name) === undefined);
+  const { keys: _keys, screen: _screen, ...rest } = now;
+  const cleared: RecipeDevice = { ...rest, ...(others.length === 0 ? {} : { keys: others }) };
+
+  let next = finished({ ...document, devices: document.devices.map((one) => (one.id === device ? cleared : one)) }, { kind: 'device', device });
+  const keysLeft: LayoutKey[] = [];
+
+  for (const key of layout.keys ?? []) {
+
+    const action = 'nothing' in key.action ? { nothing: true as const } : { device, command: key.action.command };
+    const place = {
+      owner: { device },
+      key: key.key,
+      ...(key.press === undefined ? {} : { press: key.press }),
+    };
+
+    try {
+      next = setKey(next, place, action).document;
+    } catch (error) {
+      if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+      keysLeft.push(key);
+    }
+
+  }
+
+  let screenLeft = false;
+
+  if (layout.screen !== undefined) {
+
+    try {
+      next = setScreen(next, { device }, layout.screen.map((one) => ({ ...one, device }))).document;
+    } catch (error) {
+      if (!(error instanceof ChangeRefused) && !(error instanceof NotBuiltError)) throw error;
+      screenLeft = true;
+    }
+
+  }
+
+  return {
+    document: next,
+    ...(chosen === undefined ? {} : { laid: { from: chosen.from, keysLeft, screenLeft } }),
+  };
+
+}
+
+/**
+ * **A document whose device notes the entry it now holds**: its id and version, and where the entry carries a layout,
+ * the fingerprint of the device as it now stands, its content and its own layout, `RecipeCopiedFrom.asCopied`.
+ */
+function noting(document: Recipe, device: DeviceId, entry: Entry): Recipe {
+
+  const now = deviceOf(document, device);
+  const asCopied = entry.layouts === undefined ? undefined : sideOf(now, document.protocols ?? [], ownLayout(now))?.version;
+  const noted: RecipeDevice = {
+    ...now,
+    copiedFrom: {
+      entry: entry.id,
+      version: entry.version,
+      ...(asCopied === undefined ? {} : { asCopied }),
+    },
+  };
+
+  return finished({ ...document, devices: document.devices.map((one) => (one.id === device ? noted : one)) }, { kind: 'device', device });
+
+}
+
+/**
+ * The problems of an entry's layouts, `Layout`, each in plain words: what is not an object of models' names, a layout
+ * holding another member, a key without a word or with a press there is none of, an action that is neither a command
+ * nor nothing, a screen that is not a list, and a key or a screen entry naming a command the entry's device does not
+ * have. Empty where there are none, as for an entry carrying no layout.
+ */
+function layoutProblems(value: unknown, content: EntryDevice): string[] {
+
+  if (value === undefined) return [];
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return ['the layouts are not an object of models\' names'];
+
+  const problems: string[] = [];
+  const commands = new Set([
+    ...content.definition.commands.map((one) => one.name),
+    ...Object.entries(content.commands ?? {}).filter((one) => one[1].removed !== true).map((one) => one[0]),
+  ]);
+  const command = (name: unknown, where: string): void => {
+    if (typeof name !== 'string' || !commands.has(name)) problems.push(`${where} names ${String(name)}, which is no command of the device`);
+  };
+
+  for (const [model, layout] of Object.entries(value)) {
+
+    const one = layout as Record<string, unknown> | null;
+
+    if (typeof one !== 'object' || one === null || Array.isArray(one)) {
+      problems.push(`the layout on the ${model} is not an object of keys and a screen`);
+      continue;
+    }
+
+    for (const member of Object.keys(one)) {
+      if (member !== 'keys' && member !== 'screen') problems.push(`the layout on the ${model} has no member ${member}`);
+    }
+
+    const keys = one['keys'];
+
+    if (keys !== undefined && !Array.isArray(keys)) problems.push(`the layout on the ${model} has keys that are not a list`);
+
+    for (const key of Array.isArray(keys) ? keys as Record<string, unknown>[] : []) {
+
+      const where = `the ${model}'s ${String(key?.['key'])} key`;
+      const action = key?.['action'] as Record<string, unknown> | undefined;
+
+      if (typeof key?.['key'] !== 'string' || key['key'] === '') problems.push(`a key of the layout on the ${model} has no word`);
+      if (key?.['press'] !== undefined && !['short', 'held', 'double'].includes(key['press'] as string)) problems.push(`${where} has no press ${String(key['press'])}`);
+
+      if (action?.['nothing'] === true) continue;
+      if (typeof action !== 'object' || action === null || !('command' in action)) problems.push(`${where} does neither a command nor nothing`);
+      else command(action['command'], where);
+
+    }
+
+    const screen = one['screen'];
+
+    if (screen !== undefined && !Array.isArray(screen)) problems.push(`the layout on the ${model} has a screen that is not a list`);
+
+    for (const [at, entry] of (Array.isArray(screen) ? screen as Record<string, unknown>[] : []).entries()) {
+      command(entry?.['command'], `entry ${at + 1} of the ${model}'s screen`);
+    }
+
+  }
+
+  return problems;
+
+}
+
+// ---------------------------------------------------------------------------------------------------
 // Comparing
 // ---------------------------------------------------------------------------------------------------
 
 /**
  * **A document's device held against an entry.**
  *
- * * `equal`: the device's content is the entry's.
+ * * `equal`: the device's content is the entry's, and where the entry carries a layout of the device's own map, its
+ *   keys and screen are what copying the entry onto this document lays.
  * * `behind`: the device notes this entry, is as it was copied, and the entry has moved on, so the person may take the
- *   newer version.
+ *   newer version. A change of the entry's layout on another model that lays nothing else on this one is no move.
  * * `changed-here`: the device notes this entry, the entry is as it was, and the device was changed in the document.
  * * `changed-on-both-sides`: the device notes this entry, and both moved on since the copy.
  * * `different`: the device notes another entry or none, and its content is not this entry's.
@@ -842,8 +1215,9 @@ export interface Comparison {
  * device has and the entry does not, `only-in-document`, or the other way round, `only-on-the-shelf`; a command both
  * have whose code differs, whose code came from somewhere else, whose sending differs, or that one of them takes away;
  * or a part of the device that is no command: which catalogue device it is, its record, where its definition came from
- * and at which release, its timing, power, inputs, states and channel tuning, and the protocol definitions its codes
- * are written in where the codes agree and the definitions do not.
+ * and at which release, its timing, power, inputs, states and channel tuning, the protocol definitions its codes are
+ * written in where the codes agree and the definitions do not, and the device's own keys and screen in device mode,
+ * `layout`, where the entry carries a layout and the document's differ from what copying it would lay.
  */
 export type Difference =
   | {
@@ -868,14 +1242,18 @@ export type Difference =
       | 'inputs'
       | 'states'
       | 'channelTuning'
-      | 'protocols';
+      | 'protocols'
+      | 'layout';
   };
 
 /**
  * **Hold a document's device against an entry**, `Comparison`: equal, behind, changed here, changed on both sides,
  * or different, with what differs. Judged by content and by the note the device carries, `RecipeDevice.copiedFrom`:
  * a device follows the entry it notes and no other, so a device copied from an entry that was duplicated is not behind
- * when the duplicate changes. Refused, `ChangeRefused`, for a device the document does not hold.
+ * when the duplicate changes. **Where the entry carries a layout**, the device's own keys and screen are held against
+ * what copying the entry onto this document lays, `copyOnto`, and whether the device changed since its copy against
+ * the fingerprint the note took of it then, `RecipeCopiedFrom.asCopied`. Refused, `ChangeRefused`, for a device the
+ * document does not hold.
  */
 export function compare(
   document: Recipe,
@@ -884,8 +1262,7 @@ export function compare(
 ): Comparison {
 
   const now = deviceOf(document, device);
-  const mine = sideOf(now, document.protocols ?? []);
-  const theirs = sideOfEntry(entry);
+  const { mine, theirs } = heldAgainst(document, now, entry);
 
   const differences = mine === undefined ? [{ part: 'record' as const }] : differencesBetween(mine, theirs);
 
@@ -895,13 +1272,45 @@ export function compare(
 
   if (note === undefined || note.entry !== entry.id || mine === undefined) return { outcome: 'different', differences };
 
-  const unchangedHere = mine.version === note.version;
-  const unchangedThere = theirs.version === note.version;
+  const held = document.protocols ?? [];
+
+  // As copied: where the copy laid a layout, the device with its own layout against the fingerprint the note took of
+  // it; otherwise its content against the version, which said it all.
+  const unchangedHere = note.asCopied === undefined
+    ? sideOf(now, held)!.version === note.version
+    : sideOf(now, held, ownLayout(now))!.version === note.asCopied;
+  const unchangedThere = entry.version === note.version
+    || (note.asCopied !== undefined && entry.layouts !== undefined && theirs.version === note.asCopied);
 
   if (unchangedHere && !unchangedThere) return { outcome: 'behind', differences };
   if (!unchangedHere && unchangedThere) return { outcome: 'changed-here', differences };
+  // Both as they were and still not equal: taking the entry again would lay something else, so it is ahead.
+  if (unchangedHere && unchangedThere) return { outcome: 'behind', differences };
 
   return { outcome: 'changed-on-both-sides', differences };
+
+}
+
+/**
+ * **A document's device and an entry as the two sides of a comparison**: the device's content, and the entry's; where
+ * the entry carries a layout, each with the device's own layout, the device's as the document states it and the
+ * entry's as copying it onto this document would lay it, `swappedIn`. `mine` is undefined for a device carrying no
+ * definition.
+ */
+function heldAgainst(document: Recipe, now: RecipeDevice, entry: Entry): { readonly mine?: Side; readonly theirs: Side } {
+
+  const held = document.protocols ?? [];
+
+  if (entry.layouts === undefined || now.id === undefined) {
+    const mine = sideOf(now, held);
+    return { ...(mine === undefined ? {} : { mine }), theirs: sideOfEntry(entry) };
+  }
+
+  const laid = deviceOf(swappedIn(document, now, entry).document, now.id);
+  const mine = sideOf(now, held, ownLayout(now));
+  const theirs = sideOfEntry(entry, ownLayout(laid));
+
+  return { ...(mine === undefined ? {} : { mine }), theirs };
 
 }
 
@@ -965,12 +1374,15 @@ export function onShelf(
   shelf: readonly Entry[],
 ): string[] {
 
-  const mine = sideOf(deviceOf(document, device), document.protocols ?? []);
+  const now = deviceOf(document, device);
 
-  if (mine === undefined) return [];
+  if (now.definition === undefined) return [];
 
   return shelf
-    .filter((entry) => sideOfEntry(entry).version === mine.version)
+    .filter((entry) => {
+      const { mine, theirs } = heldAgainst(document, now, entry);
+      return mine?.version === theirs.version;
+    })
     .map((entry) => entry.id);
 
 }
@@ -996,27 +1408,27 @@ export interface NotOnShelf {
  */
 export function notOnShelf(document: Recipe, shelf: readonly Entry[]): NotOnShelf[] {
 
-  const sides = shelf.map((entry) => ({ entry, side: sideOfEntry(entry) }));
   const out: NotOnShelf[] = [];
 
   for (const device of document.devices) {
 
     if (device.id === undefined) continue;
 
-    const mine = sideOf(device, document.protocols ?? []);
-
-    if (mine === undefined) {
+    if (device.definition === undefined) {
       out.push({ device: device.id });
       continue;
     }
 
-    if (sides.some((one) => one.side.version === mine.version)) continue;
+    // Each entry held against the device as `compare` holds it, its layout counted where the entry carries one.
+    const sides = shelf.map((entry) => ({ entry, ...heldAgainst(document, device, entry) }));
+
+    if (sides.some((one) => one.mine?.version === one.theirs.version)) continue;
 
     const near = sides
       .filter((one) => device.copiedFrom?.entry === one.entry.id
-        || (!isKept(mine.content) && !isKept(one.side.content) && mine.content.device === one.side.content.device)
-        || sharesCodes(mine, one.side))
-      .map((one) => ({ entry: one.entry, differences: differencesBetween(mine, one.side) }))
+        || (!isKept(one.mine!.content) && !isKept(one.theirs.content) && one.mine!.content.device === one.theirs.content.device)
+        || sharesCodes(one.mine!, one.theirs))
+      .map((one) => ({ entry: one.entry, differences: differencesBetween(one.mine!, one.theirs) }))
       .sort((a, b) => a.differences.length - b.differences.length
         || a.entry.name.localeCompare(b.entry.name)
         || a.entry.id.localeCompare(b.entry.id));
@@ -1038,31 +1450,65 @@ export function notOnShelf(document: Recipe, shelf: readonly Entry[]): NotOnShel
 // The content and its fingerprint
 // ---------------------------------------------------------------------------------------------------
 
-/** One side of a comparison: the content, the protocol definitions its codes are written in, and its fingerprint. */
+/**
+ * One side of a comparison: the content, the protocol definitions its codes are written in, the device's own layout on
+ * the document's model where it is counted, and its fingerprint.
+ */
 interface Side {
   readonly content: EntryDevice;
   readonly protocols: readonly Readonly<Record<string, unknown>>[];
+  readonly layout?: Layout;
   readonly version: string;
 }
 
-/** A document's device as one side, or undefined for one carrying no definition. */
-function sideOf(device: RecipeDevice, held: readonly Readonly<Record<string, unknown>>[]): Side | undefined {
+/**
+ * A document's device as one side, with its own layout where `layout` is given, or undefined for one carrying no
+ * definition.
+ */
+function sideOf(
+  device: RecipeDevice,
+  held: readonly Readonly<Record<string, unknown>>[],
+  layout?: Layout,
+): Side | undefined {
 
   if (device.definition === undefined) return undefined;
 
   const content = contentOf(device);
   const protocols = protocolsOf(content, held);
 
-  return { content, protocols, version: fingerprint(content, protocols) };
+  return sideWith(content, protocols, layout);
 
 }
 
-/** An entry as one side, its fingerprint computed from its content rather than read off its version. */
-function sideOfEntry(entry: Entry): Side {
+/**
+ * An entry as one side, its content's fingerprint computed rather than read off its version, with the layout copying it
+ * lays where `layout` is given.
+ */
+function sideOfEntry(entry: Entry, layout?: Layout): Side {
+  return sideWith(entry.device, protocolsOf(entry.device, entry.protocols), layout);
+}
 
-  const protocols = protocolsOf(entry.device, entry.protocols);
+/** One side of its parts, its fingerprint over the content and the protocols, and the layout where one is given. */
+function sideWith(
+  content: EntryDevice,
+  protocols: readonly Readonly<Record<string, unknown>>[],
+  layout: Layout | undefined,
+): Side {
 
-  return { content: entry.device, protocols, version: fingerprint(entry.device, protocols) };
+  const version = layout === undefined
+    ? fingerprint(content, protocols)
+    : hashOf({
+      device: hashedContent(content),
+      protocols: sortedByName(protocols),
+      layout,
+    });
+
+  return {
+    content,
+    protocols,
+    ...(layout === undefined ? {} : { layout }),
+    version,
+  };
 
 }
 
@@ -1097,19 +1543,28 @@ function isKept(content: EntryDevice): boolean {
 
 /**
  * **The fingerprint of a device's content**: the SHA-256 of the canonical JSON of the content and the protocol
- * definitions its codes are written in, sorted by name, as 64 hexadecimal digits. A device kept on a configuration's
- * own codes is named by its place in that configuration, which says nothing about the device, so its catalogue device
- * and its record's codeset are left out of what is hashed.
+ * definitions its codes are written in, sorted by name, and the layouts of its own map where an entry carries any, as
+ * 64 hexadecimal digits. A device kept on a configuration's own codes is named by its place in that configuration,
+ * which says nothing about the device, so its catalogue device and its record's codeset are left out of what is hashed.
+ * An entry carrying no layout is hashed as it was before layouts were kept, so its version stays.
  */
-function fingerprint(content: EntryDevice, protocols: readonly Readonly<Record<string, unknown>>[]): string {
+function fingerprint(
+  content: EntryDevice,
+  protocols: readonly Readonly<Record<string, unknown>>[],
+  layouts?: Entry['layouts'],
+): string {
 
-  const hashed = {
+  return hashOf({
     device: hashedContent(content),
     protocols: sortedByName(protocols),
-  };
+    ...(layouts === undefined ? {} : { layouts }),
+  });
 
-  return sha256Hex(new TextEncoder().encode(canonicalJson(hashed)));
+}
 
+/** The SHA-256 of a value's canonical JSON, as 64 hexadecimal digits. */
+function hashOf(value: unknown): string {
+  return sha256Hex(new TextEncoder().encode(canonicalJson(value)));
 }
 
 /** The content as it is hashed and compared: a kept device without the names of its place. */
@@ -1239,6 +1694,9 @@ function differencesBetween(mine: Side, theirs: Side): Difference[] {
   for (const part of ['timing', 'power', 'inputs', 'states', 'channelTuning'] as const) {
     if (!same(a[part], b[part])) out.push({ part });
   }
+
+  // The device's own keys and screen, where both sides count them: apart from the codes, since a layout sends nothing.
+  if ((mine.layout !== undefined || theirs.layout !== undefined) && !same(mine.layout, theirs.layout)) out.push({ part: 'layout' });
 
   const views = [commandViews(a), commandViews(b)] as const;
   const names = [...new Set([...views[0].keys(), ...views[1].keys()])].sort();

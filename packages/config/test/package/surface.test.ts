@@ -109,8 +109,8 @@ const LIBRARY_VALUES = [
 
 /** A person's device library, `library` on the main entry: the types and interfaces. */
 const LIBRARY_TYPES = [
-  'AtSource', 'BehindDevice', 'CodeOrigin', 'Comparison', 'Copied', 'Difference', 'Entry', 'EntryDevice', 'EntryProblem', 'NotOnShelf',
-  'Put', 'PutOptions', 'Replacement',
+  'AtSource', 'BehindDevice', 'CodeOrigin', 'Comparison', 'Copied', 'Difference', 'Entry', 'EntryDevice', 'EntryProblem', 'Laid',
+  'Layout', 'LayoutKey', 'LayoutScreenEntry', 'NotOnShelf', 'Put', 'PutOptions', 'Replacement',
 ];
 
 /** What the Node entry adds to the main entry: the names that exist at run time. */
