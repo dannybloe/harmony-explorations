@@ -4,8 +4,8 @@
  * `@freeharmony-sdk/testkit/surface`, which shows the types a loaded module does not, and each loaded module is held to the
  * same values, so a reading of the source that missed a name fails here.
  *
- * Four lists: the main entry, what an application reads, names, edits, starts a build with, checks before a write
- * and learns codes with; the Harmony Touch's view on it, the namespace `harmonyTouch`; the document toolkit on it, the namespace `recipe`; and what the Node entry adds
+ * Five lists: the main entry, what an application reads, names, edits, starts a build with, checks before a write
+ * and learns codes with; the Harmony Touch's view on it, the namespace `harmonyTouch`; the document toolkit on it, the namespace `recipe`; a person's device library on it, the namespace `library`; and what the Node entry adds
  * to the main entry, which it carries whole. The composers are `./build` and the format's parts `./internal`, each
  * module whole and held by no list, since they are not the designed surface.
  */
@@ -17,6 +17,7 @@ import { entryNames } from '@freeharmony-sdk/testkit/surface';
 const ENTRY = new URL('../../src/index.ts', import.meta.url);
 const TOUCH = new URL('../../src/families/harmony-touch/view.ts', import.meta.url);
 const RECIPE = new URL('../../src/recipe/toolkit.ts', import.meta.url);
+const LIBRARY = new URL('../../src/recipe/library.ts', import.meta.url);
 const NODE = new URL('../../src/node.ts', import.meta.url);
 const MANIFEST = new URL('../../package.json', import.meta.url);
 
@@ -30,7 +31,7 @@ const VALUES = [
   'configLanguage', 'contrastWithWhite', 'copyIntoDocument', 'decodePayload', 'describeChoices', 'deviceCount', 'deviceDelays', 'deviceDriving',
   'deviceListRows', 'deviceModeMaps', 'deviceOfRecord', 'devices', 'encodePng', 'familyKind', 'familyOfModel',
   'fetchDevice', 'findDevices', 'finishTakeover', 'framesOfPulses', 'fromFirstMark', 'harmonyTouch', 'identifyCodeset', 'introductionTour', 'inventory', 'irFrame',
-  'irFrames', 'irGroups', 'irSendsPerPress', 'keyCodes', 'keyLabels', 'localTimestamp', 'longPressVersions', 'manufacturersOfIndex', 'matchRecord',
+  'irFrames', 'irGroups', 'irSendsPerPress', 'keyCodes', 'keyLabels', 'library', 'localTimestamp', 'longPressVersions', 'manufacturersOfIndex', 'matchRecord',
   'metadataArchive', 'modelName', 'modelsOfIndex', 'moveToModel', 'networkArchiveSource', 'ourRecord', 'pageScans', 'parse', 'parseEzhex', 'payloadOf',
   'pointPowerKeysAtLongPress', 'powerOnDelays', 'pulsesOfFrame', 'pulsesOfStatedCode', 'rasterPng', 'readPng', 'readPronto', 'readRecipe',
   'recipe', 'recipeTarget', 'renderPage', 'renderPages', 'renderVariants', 'saveEdits', 'screenEntryLook', 'setPageListEntry', 'setParameter',
@@ -50,7 +51,7 @@ const TYPES = [
   'KeyCode', 'KeyLabel', 'LeftOutActivity', 'LeftOutReason', 'LongPressDirection', 'LongPressVersion', 'Metadata', 'MetadataCommand', 'MetadataDevice', 'ModelCapabilities', 'ModelChoice', 'ModelNamed',
   'ModelProperties', 'NetworkArchiveOptions', 'NetworkArchiveSource', 'OurRecord', 'OurRecordOfAnotherVersion', 'PngHeader',
   'PowerKeyLeft', 'PowerKeyPointed', 'PowerKeysPointed', 'PowerOnDelay', 'ProntoCode', 'Proof', 'Pulse', 'Raster', 'Recipe', 'RecipeActivity', 'RecipeActivityDevice',
-  'RecipeActivityStep', 'RecipeChannelStep', 'RecipeCommand', 'RecipeCommandCode', 'RecipeCommandStep', 'RecipeDevice', 'RecipeDeviceKey', 'RecipeDevicePower',
+  'RecipeActivityStep', 'RecipeChannelStep', 'RecipeCommand', 'RecipeCommandCode', 'RecipeCommandStep', 'RecipeCopiedFrom', 'RecipeDevice', 'RecipeDeviceKey', 'RecipeDevicePower',
   'RecipeFavourites', 'RecipeIds', 'RecipeKey', 'RecipeKeyAction', 'RecipeLearnedCode', 'RecipeModel', 'RecipePress', 'RecipeScreenCommand', 'RecipeScreenItem',
   'RecipeSending', 'RecipeSequence', 'RecipeSetting', 'RecipeTarget',
   'RenderedPage', 'Requirement', 'RequirementAnswer', 'RequirementState', 'RequirementStatus', 'RequirementWait', 'ScreenChoice', 'ScreenColourKey', 'ScreenEntryLook', 'ScreenVariant', 'StatedCode', 'StatedProtocol',
@@ -98,6 +99,16 @@ const RECIPE_TYPES = [
   'NewActivity', 'NewDevice', 'NewSequence', 'Owner', 'Place', 'PressAnswer', 'Problem', 'ProblemCode', 'QuestionSources',
   'RefusalReason', 'RemoteSettingAnswer', 'Removable', 'ScreenAnswer', 'ScreenEntryAnswer', 'ScreenItem', 'SendingAnswer', 'SequenceAnswer', 'SequenceId',
   'SequenceStep', 'SequenceStepAnswer', 'SequenceSummary', 'SettingAnswer', 'SettingKind',
+];
+
+/** A person's device library, `library` on the main entry: the names that exist at run time. */
+const LIBRARY_VALUES = [
+  'behind', 'check', 'compare', 'copyOnto', 'notOnShelf', 'onShelf', 'open', 'putOnShelf',
+];
+
+/** A person's device library, `library` on the main entry: the types and interfaces. */
+const LIBRARY_TYPES = [
+  'BehindDevice', 'Comparison', 'Copied', 'Difference', 'Entry', 'EntryDevice', 'EntryProblem', 'NotOnShelf', 'Put', 'PutOptions',
 ];
 
 /** What the Node entry adds to the main entry: the names that exist at run time. */
@@ -163,6 +174,15 @@ test('the document toolkit on the main entry is its own list, by explicit names'
   assert.deepEqual(names.types, RECIPE_TYPES);
   const { recipe } = await import(ENTRY.href) as { recipe: Record<string, unknown> };
   assert.deepEqual(Object.keys(recipe).sort(), RECIPE_VALUES);
+});
+
+test('a person\'s device library on the main entry is its namespace, by explicit names', async () => {
+  const names = entryNames(LIBRARY);
+  assert.deepEqual(names.starExports, []);
+  assert.deepEqual(names.values, LIBRARY_VALUES);
+  assert.deepEqual(names.types, LIBRARY_TYPES);
+  const { library } = await import(ENTRY.href) as { library: Record<string, unknown> };
+  assert.deepEqual(Object.keys(library).sort(), LIBRARY_VALUES);
 });
 
 test('the Node entry is the main entry whole and its own list', async () => {

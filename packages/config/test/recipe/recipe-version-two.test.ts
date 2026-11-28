@@ -523,6 +523,21 @@ const SAMPLES: Readonly<Record<string, { readonly on: Parameters<typeof document
     },
     requirements: [undefined],
   },
+  // Nor the release of the catalogue it was fetched at.
+  'device.definition.release': {
+    on: {
+      device: {
+        definition: {
+          record: { codeset: 'codesets/aa/bb.json' },
+          commands: [],
+          release: '20261110',
+        },
+      },
+    },
+    requirements: [undefined],
+  },
+  // Nor the entry of a person's device library a device was copied from, decision 58.
+  'device.copiedFrom': { on: { device: { copiedFrom: { entry: 'e1', version: 'v1' } } }, requirements: [undefined] },
   'activity.opensOn': { on: { activity: { opensOn: 'Favorites' } }, requirements: [91] },
   // On the Harmony One, which has no activity keys, so its build reads none: who reads it is told by the model's family,
   // `buildsActivityKeys`, and on the Harmony 600, 650 and 700 it is read by their compiled build, `statedactivitykeys.test.ts`.

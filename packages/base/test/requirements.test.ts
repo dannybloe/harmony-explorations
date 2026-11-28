@@ -70,28 +70,28 @@ function everyState(): { label: string; state: RequirementState; needsBench: boo
   })));
 }
 
-test('the requirements are numbered from 1 with no gap and no repeat, 95 of them under fifteen subjects', () => {
+test('the requirements are numbered from 1 with no gap and no repeat, 96 of them under fifteen subjects', () => {
   // Exact, so a requirement added or taken out shows in this diff; a dropped one stays, withdrawn.
-  assert.equal(REQUIREMENTS.length, 95);
-  assert.deepEqual(REQUIREMENTS.map((one) => one.number), Array.from({ length: 95 }, (_, i) => i + 1));
+  assert.equal(REQUIREMENTS.length, 96);
+  assert.deepEqual(REQUIREMENTS.map((one) => one.number), Array.from({ length: 96 }, (_, i) => i + 1));
   assert.equal(REQUIREMENT_SUBJECTS.length, 15);
   // The subjects are listed in the order of their first requirement, and each subject's requirements are in number
   // order. A requirement added to a subject after a later one was numbered takes the next free number, since a number
   // is never moved, so a subject's numbers are one run but for those: R89, the devices' latest, R90 to R93, the activities',
-  // R94, the settings', and R95, the devices' again.
+  // R94, the settings', R95, the devices' again, and R96, what an application builds on again.
   const firsts = REQUIREMENT_SUBJECTS.map((subject) => REQUIREMENTS.find((one) => one.subject === subject)!.number);
   assert.deepEqual(firsts, [...firsts].sort((a, b) => a - b));
   const late = REQUIREMENTS.filter((one, i, all) => i > 0 && one.subject !== all[i - 1]!.subject
     && REQUIREMENTS.some((other) => other.number < one.number && other.subject === one.subject));
-  assert.deepEqual(late.map((one) => [one.number, one.subject]), [[89, 'Devices and codes'], [90, 'Activities'], [94, 'Settings'], [95, 'Devices and codes']]);
+  assert.deepEqual(late.map((one) => [one.number, one.subject]), [[89, 'Devices and codes'], [90, 'Activities'], [94, 'Settings'], [95, 'Devices and codes'], [96, 'What an application builds on']]);
   for (const one of REQUIREMENTS) assert.ok(one.text.length > 0 && one.text.endsWith('.'), `R${one.number}`);
 });
 
 test('two subjects are the FHSDK\'s as a whole, and of the others the seven that work on a recipe or the catalogue alone', () => {
   const whole = REQUIREMENTS.filter((one) => one.scope === 'whole').map((one) => one.number);
   // Finding a device, renaming a device and an activity, Pronto Hex, identifying a device from taught codes, moving
-  // a setup and the report about an unsupported remote reach no remote; then the two subjects, R73 to R82.
-  assert.deepEqual(whole, [9, 12, 20, 25, 57, 60, 68, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82]);
+  // a setup and the report about an unsupported remote reach no remote; then the two subjects, R73 to R82 and R96.
+  assert.deepEqual(whole, [9, 12, 20, 25, 57, 60, 68, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 96]);
   // None of them shows on a remote, so a test proves one whole, but for the report, which is made on a remote.
   assert.deepEqual(REQUIREMENTS.filter((one) => one.scope === 'whole' && one.needsBench).map((one) => one.number), [68]);
   // Removing a device or an activity stays a model's: the Harmony Touch has both proven on a unit.

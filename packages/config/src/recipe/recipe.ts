@@ -239,6 +239,30 @@ export interface RecipeDevice {
    * R19.
    */
   readonly commands?: Readonly<Record<string, RecipeCommand>>;
+  /**
+   * **The library entry the device was copied from, and which version of it**, `RecipeCopiedFrom`, written when an
+   * entry of a person's device library is copied onto the document or the device is put on the shelf, and read by
+   * nothing that builds: an application holds it against the shelf to tell which documents hold a device copied from
+   * an earlier version of an entry. Absent for a device that came from no entry. Version 2.
+   *
+   * @privateRemarks
+   * R96; decision 58.
+   */
+  readonly copiedFrom?: RecipeCopiedFrom;
+}
+
+/**
+ * **Which entry of a person's device library a device was copied from**, `RecipeDevice.copiedFrom`: the entry's id,
+ * which it keeps through every version, and the version copied, the fingerprint of the entry's content at the time.
+ * The device follows that entry and no other: it is behind where the entry's version has moved on and the device is
+ * as it was copied.
+ *
+ * @privateRemarks
+ * R96; decision 58.
+ */
+export interface RecipeCopiedFrom {
+  readonly entry: string;
+  readonly version: string;
 }
 
 /** `RecipeDevice.power`: the catalogue's power members a person states, and whether the device is always on. */
@@ -248,12 +272,14 @@ export interface RecipeDevicePower extends Partial<DevicePower> {
 
 /**
  * A code for one command: the catalogue's own notation, or a code held as pulses, `RecipeLearnedCode`. The toolkit's
- * `CommandCode` is this.
+ * `CommandCode` is this. **Either form may say where the code came from**, `source`, as a carried definition says it of
+ * its own codes, `RecipeDefinition.source`: the archive, Logitech's service, a configuration taken over, learned from
+ * hardware, typed by hand. Absent is not known, and nothing fills it in. Information only, which limits nothing.
  *
  * @privateRemarks
- * R19 and R11.
+ * R19 and R11; decision 58.
  */
-export type RecipeCommandCode = { readonly keycode: string } | RecipeLearnedCode;
+export type RecipeCommandCode = { readonly keycode: string; readonly source?: string } | RecipeLearnedCode;
 
 /**
  * **A code held as pulses**: how fast the lamp flickers and how long it is lit and dark, in turn, and nothing of any
@@ -564,6 +590,16 @@ export interface RecipeDefinition {
    * as information only.
    */
   readonly source?: string;
+  /**
+   * **The release of the catalogue the definition was fetched at**, where the source states one: the archive over the
+   * network names its release by its tag, `networkArchiveSource`. With `source` and the catalogue device, `device`, it
+   * says which catalogue device of which release a device of a person's library came from, so whether the source now
+   * holds a different one can be asked. Absent is not stated, as for the archive read from a folder. Version 2.
+   *
+   * @privateRemarks
+   * R96; decision 58.
+   */
+  readonly release?: string;
 }
 
 /**
@@ -1237,6 +1273,16 @@ export const VERSION_TWO: readonly VersionTwoField[] = [
     requirements: ['none'],
     parts: (value) => ((value as RecipeDefinition).source === undefined ? [] : [{ what: 'definition\'s source', requirement: 'none' }]),
   },
+  // Nor the release of the catalogue it was fetched at.
+  {
+    owner: 'device',
+    member: 'definition',
+    form: 'release',
+    requirements: ['none'],
+    parts: (value) => ((value as RecipeDefinition).release === undefined ? [] : [{ what: 'definition\'s release', requirement: 'none' }]),
+  },
+  // The library entry a device was copied from changes no byte a remote receives, so no build has anything to read in it.
+  { owner: 'device', member: 'copiedFrom', requirements: ['none'], parts: entire('library entry it was copied from', 'none') },
   { owner: 'activity', member: 'opensOn', requirements: [91], parts: entire('opening screen', 91, DOCUMENTS) },
   // The activity key an activity states, a place or none: read by the build of a model whose family puts an activity on
   // a given key, `activityKeysReadBy`.
@@ -2310,8 +2356,11 @@ function commandCodeOf(value: unknown, what: string): RecipeCommandCode {
       ...(c.source === undefined ? {} : { source: text(c.source, `${what}'s source`) }),
     };
   }
-  fields(c, what, ['keycode']);
-  return { keycode: text(c.keycode, `${what}'s keycode`) };
+  fields(c, what, ['keycode'], ['source']);
+  return {
+    keycode: text(c.keycode, `${what}'s keycode`),
+    ...(c.source === undefined ? {} : { source: text(c.source, `${what}'s source`) }),
+  };
 }
 
 /** How one command is sent, `RecipeSending`. */
@@ -2542,12 +2591,24 @@ function attentionOf(value: unknown, what: string): RecipeAttention[] {
   });
 }
 
+/** The library entry a device was copied from, `RecipeCopiedFrom`: an entry's id and a version, each a text. */
+function copiedFromOf(value: unknown, what: string): RecipeCopiedFrom {
+
+  const c = fields(value, what, ['entry', 'version']);
+
+  return {
+    entry: text(c.entry, `${what}'s entry`),
+    version: text(c.version, `${what}'s version`),
+  };
+
+}
+
 /**
  * A carried definition: a record naming its codeset, commands each a name and a keycode, and in version 2 the name of
  * the source it came from, a form of version 2 inside a member version 1 has, gated where it is read.
  */
 function definitionOf(value: unknown, what: string, version: number): RecipeDefinition {
-  const d = fields(value, what, ['record', 'commands'], ['source']);
+  const d = fields(value, what, ['record', 'commands'], ['source', 'release']);
   const record = object(d.record, `${what}'s record`);
   text(record.codeset, `${what}'s record's codeset`);
   const commands = list(d.commands, `${what}'s commands`).map((one, k) => {
@@ -2555,14 +2616,14 @@ function definitionOf(value: unknown, what: string, version: number): RecipeDefi
     return { name: text(c.name, `${what}'s command ${k + 1}'s name`), keycode: text(c.keycode, `${what}'s command ${k + 1}'s keycode`) };
   });
 
-  if (d.source === undefined) return { record, commands };
-
-  formOfVersionTwo(version, 'device', 'definition', 'source', `${what}'s source`);
+  if (d.source !== undefined) formOfVersionTwo(version, 'device', 'definition', 'source', `${what}'s source`);
+  if (d.release !== undefined) formOfVersionTwo(version, 'device', 'definition', 'release', `${what}'s release`);
 
   return {
     record,
     commands,
-    source: text(d.source, `${what}'s source`),
+    ...(d.source === undefined ? {} : { source: text(d.source, `${what}'s source`) }),
+    ...(d.release === undefined ? {} : { release: text(d.release, `${what}'s release`) }),
   };
 
 }
@@ -2778,6 +2839,7 @@ export function readRecipe(json: unknown): Recipe {
         screen: list(d.screen, `${what}'s screen`).map((item, j) => screenCommand(object(item, `${what}'s screen item ${j + 1}`), `${what}'s screen item ${j + 1}`)),
       }),
       ...(d.commands === undefined ? {} : { commands: commandsOf(d.commands, what) }),
+      ...(d.copiedFrom === undefined ? {} : { copiedFrom: copiedFromOf(d.copiedFrom, `${what}'s copiedFrom`) }),
     };
   });
   const activities = list(top.activities, 'the activities').map((value, k): RecipeActivity => {

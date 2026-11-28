@@ -402,6 +402,7 @@ nav:
           - base/models: sdk/api/base-models.md
           - config: sdk/api/config.md
           - "config: harmonyTouch": sdk/api/config-harmony-touch.md
+          - "config: library": sdk/api/config-library.md
           - "config: recipe": sdk/api/config-recipe.md
           - config/node: sdk/api/config-node.md
           - remote: sdk/api/remote.md

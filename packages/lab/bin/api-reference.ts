@@ -72,7 +72,7 @@ export interface PageSpec {
  * The pages, in the order the website's menu lists them, which is alphabetical by package and then by entry, a
  * namespace of an entry directly after it; a name documented on two is documented on the first and linked from the
  * second. Only what an application builds on: each package's main entry, the config's Node entry, the
- * remote's read, adopt and write subpaths and the two namespaces of the config's main entry. Not `./internal`, `./build`,
+ * remote's read, adopt and write subpaths and the three namespaces of the config's main entry. Not `./internal`, `./build`,
  * `usb`'s other subpaths or `remote/file`, which serve this repository's scripts, tests and bench; each page's
  * introduction says in a line what those are for.
  */
@@ -83,6 +83,10 @@ export const PAGES: readonly PageSpec[] = [
   {
     page: 'config-harmony-touch.md', title: 'harmonyTouch', module: 'packages/config/src/families/harmony-touch/view.ts',
     namespace: { entry: '@freeharmony-sdk/config', name: 'harmonyTouch' },
+  },
+  {
+    page: 'config-library.md', title: 'library', module: 'packages/config/src/recipe/library.ts',
+    namespace: { entry: '@freeharmony-sdk/config', name: 'library' },
   },
   {
     page: 'config-recipe.md', title: 'recipe', module: 'packages/config/src/recipe/toolkit.ts',

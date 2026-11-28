@@ -141,6 +141,7 @@ export type {
   RecipeCommand,
   RecipeCommandCode,
   RecipeCommandStep,
+  RecipeCopiedFrom,
   RecipeDevice,
   RecipeDeviceKey,
   RecipeDevicePower,
@@ -164,6 +165,10 @@ export type {
 // compiled configuration above. What is not built yet refuses by name, `NotBuiltError`.
 export * as recipe from './recipe/toolkit.ts';
 export { NotBuiltError } from './support/contract.ts';
+// A person's own device library, a shelf of copies: an entry is a whole device definition, copied onto a document
+// rather than pointed at, and a document's device notes the entry and version it was copied from. One namespace,
+// `library`, beside the toolkit's, since its short names, `check`, `open`, `compare`, are of an entry and not a document.
+export * as library from './recipe/library.ts';
 // Taking over a setup made with other software: what a configuration read, or the documents a Harmony Touch was given,
 // says of its devices and activities, what it leaves for a person to say, and a chosen device held against the codes
 // the remote sends for it.

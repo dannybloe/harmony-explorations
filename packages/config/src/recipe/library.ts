@@ -1,0 +1,965 @@
+/**
+ * **A person's own device library, a shelf of copies**, decision 58. On the main entry as the namespace `library`.
+ *
+ * **An entry is a whole device definition**: the catalogue device it is, its definition with where it came from, the
+ * protocol definitions its codes are written in, its driving rules, a person's own timing, power, inputs, states and
+ * channel tuning over the definition's, and the commands a person changed. That is the part of a document's device that
+ * describes the device itself. What describes its place in one setup stays with the document and is never on the
+ * shelf: its name there, its device key, the keys and screen of its own map, whether it stays on between activities and
+ * whether its input is sent every time, and everything activities, sequences and favourites say of it.
+ *
+ * **Copies, never pointers.** Copying an entry onto a document puts the whole of it into the document's device, so the
+ * document stays complete on its own, decision 41: nothing in a document is looked up in the library when it is built
+ * or synced. The device notes the entry and the version it was copied from, `RecipeDevice.copiedFrom`, which no build
+ * reads, and changing an entry changes no document. FreeHarmony's earlier library, where a document named a definition
+ * by its id, is the model this replaces.
+ *
+ * **A version is a fingerprint of the content**, the SHA-256 of its canonical JSON, as our record's checksum of a
+ * document is written, `canonicalJson`: two shelves agree on a version without a clock, and the same content is the
+ * same version wherever it was made. An entry's id, name, manufacturer and model and the entry it was made from are not
+ * its content, so a rename is no new version and a duplicate starts at its original's version. **A device kept on the
+ * codes a configuration stored** is named in the document by its place in that configuration, `configuration/<n>`,
+ * which says nothing about the device, so the fingerprint leaves that name and its codeset's out.
+ *
+ * **Where each code came from is information and limits nothing.** It is stored where the code is: a definition's
+ * source for every code of the definition, `RecipeDefinition.source`, and a source on each code a person's command
+ * holds, `RecipeCommandCode`. Nothing here judges what may be done with a device because of where its codes came from,
+ * and an origin never recorded stays unrecorded rather than guessed, decision 11.
+ *
+ * **Recognising equal content is an offer, never a block.** A device whose content equals an entry's is that entry's
+ * content wherever the document came from, so an application can offer it as already on the shelf; nothing refuses to
+ * put it on again, since a person may keep several entries of one model on purpose.
+ *
+ * **The application keeps the shelf.** Every function here takes entries and documents as values and gives new ones
+ * back; none reads or writes a file. Loads anywhere, like the rest of the main entry.
+ *
+ * @privateRemarks
+ * R96; decision 58.
+ */
+import { catalogueProtocol } from '../compose/cataloguecodes.ts';
+import type { ArchiveProtocol } from '../catalogue/archive.ts';
+import { canonicalJson } from '../container/ourrecord.ts';
+import { sha256Hex } from '../support/bytes.ts';
+import {
+  CODE_FROM_A_CONFIGURATION,
+  readRecipe,
+  RecipeError,
+  type Recipe,
+  type RecipeCommand,
+  type RecipeCopiedFrom,
+  type RecipeDefinition,
+  type RecipeDevice,
+} from './recipe.ts';
+import {
+  addDevice,
+  ChangeRefused,
+  type DeviceId,
+  type Place,
+} from './toolkit.ts';
+
+// ---------------------------------------------------------------------------------------------------
+// The entry
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * **What an entry holds of a device**: the members of a document's device that describe the device itself, as the
+ * document states them. `device` is the catalogue device it is, `<manufacturer>/<file>`; `definition` its record and
+ * commands with where they came from, always present on the shelf; the rest a person's own statements over the
+ * definition, each as `RecipeDevice` describes it.
+ */
+export interface EntryDevice {
+  readonly device: string;
+  readonly definition: RecipeDefinition;
+  readonly timing?: NonNullable<RecipeDevice['timing']>;
+  readonly power?: NonNullable<RecipeDevice['power']>;
+  readonly inputs?: NonNullable<RecipeDevice['inputs']>;
+  readonly states?: NonNullable<RecipeDevice['states']>;
+  readonly channelTuning?: NonNullable<RecipeDevice['channelTuning']>;
+  readonly commands?: NonNullable<RecipeDevice['commands']>;
+}
+
+/**
+ * **One entry of a person's device library.**
+ *
+ * * `id`, the entry's own, made when the entry is made and kept through every version.
+ * * `name`, what the person calls the entry; `manufacturer` and `model`, as they read, each possibly empty where
+ *   nothing states one, as for a device kept on a configuration's own codes.
+ * * `version`, the fingerprint of `device` and `protocols`, which `check` holds to the content.
+ * * `device`, the device itself, `EntryDevice`, and `protocols`, the protocol definitions its codes are written in, as
+ *   the archive's protocol files hold them.
+ * * `madeFrom`, for a duplicate: the entry and version it was made from, as information only. It follows nothing.
+ */
+export interface Entry {
+  readonly id: string;
+  readonly name: string;
+  readonly manufacturer: string;
+  readonly model: string;
+  readonly version: string;
+  readonly device: EntryDevice;
+  readonly protocols: readonly Readonly<Record<string, unknown>>[];
+  readonly madeFrom?: RecipeCopiedFrom;
+}
+
+/** One problem `check` finds in an entry: where, in plain words, and what is wrong there. */
+export interface EntryProblem {
+  readonly where: string;
+  readonly message: string;
+}
+
+/** The members of a document's device that are an entry's, `EntryDevice`, in the order a document states them. */
+const CONTENT_MEMBERS = [
+  'device',
+  'definition',
+  'timing',
+  'power',
+  'inputs',
+  'states',
+  'channelTuning',
+  'commands',
+] as const;
+
+/** The members of an entry, the optional one last. */
+const ENTRY_MEMBERS = ['id', 'name', 'manufacturer', 'model', 'version', 'device', 'protocols', 'madeFrom'];
+
+/** The name a model is given in the one device document an entry's content is read through; nothing builds it. */
+const READ_AS = { name: 'library entry' };
+
+/**
+ * **The problems of an entry, every one, as a list**, empty where it is a valid entry: as a document's check lists a
+ * document's, each in plain words. What is checked: the members of an entry and nothing else; an id, a name and a
+ * version that are texts, the name not empty, a manufacturer and a model that are texts; the device as the document's
+ * own reader reads a device, so an entry holds nothing a document could not; a definition carried; every keycode
+ * naming a protocol definition the entry carries; the version being the fingerprint of the content; and what it was
+ * made from, an entry and a version. Where each code came from is not judged, since it limits nothing.
+ */
+export function check(entry: unknown): EntryProblem[] {
+
+  const problems: EntryProblem[] = [];
+  const say = (where: string, message: string): void => {
+    problems.push({ where, message });
+  };
+
+  if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
+    say('the entry', 'it is not an entry: an object with an id, a name, a manufacturer, a model, a version, a device and its protocols');
+    return problems;
+  }
+
+  const one = entry as Record<string, unknown>;
+
+  for (const member of Object.keys(one)) {
+    if (!ENTRY_MEMBERS.includes(member)) say(member, `an entry has no member ${member}`);
+  }
+
+  for (const member of ['id', 'name', 'version'] as const) {
+    if (typeof one[member] !== 'string' || one[member] === '') say(member, `the entry's ${member} is not a text`);
+  }
+
+  for (const member of ['manufacturer', 'model'] as const) {
+    if (typeof one[member] !== 'string') say(member, `the entry's ${member} is not a text, an empty one where none is known`);
+  }
+
+  if (one['madeFrom'] !== undefined) {
+    const from = one['madeFrom'] as Record<string, unknown> | null;
+    const shaped = typeof from === 'object' && from !== null && Object.keys(from).every((key) => key === 'entry' || key === 'version')
+      && typeof from['entry'] === 'string' && from['entry'] !== ''
+      && typeof from['version'] === 'string' && from['version'] !== '';
+    if (!shaped) say('madeFrom', 'what the entry was made from is not an entry\'s id and a version');
+  }
+
+  if (!Array.isArray(one['protocols'])) {
+    say('protocols', 'the entry\'s protocols are not a list of protocol definitions');
+    return problems;
+  }
+
+  const device = one['device'];
+
+  if (typeof device !== 'object' || device === null || Array.isArray(device)) {
+    say('device', 'the entry holds no device');
+    return problems;
+  }
+
+  for (const member of Object.keys(device)) {
+    if (!(CONTENT_MEMBERS as readonly string[]).includes(member)) {
+      say('device', `an entry's device has no member ${member}: it is the document's, or no member of a device`);
+    }
+  }
+
+  if ((device as Record<string, unknown>)['definition'] === undefined) {
+    say('device', 'the entry\'s device carries no definition, and an entry is a whole definition');
+    return problems;
+  }
+
+  // The device read as the document's own reader reads one, so an entry holds nothing a document could not.
+  let read: RecipeDevice;
+
+  try {
+    read = readRecipe({
+      version: 2,
+      model: READ_AS,
+      devices: [{ name: typeof one['name'] === 'string' && one['name'] !== '' ? one['name'] : 'entry', ...device }],
+      activities: [],
+      protocols: one['protocols'],
+    }).devices[0]!;
+  } catch (error) {
+    if (!(error instanceof RecipeError)) throw error;
+    say('device', error.message.replace(/^device 1('s)?/, 'the entry\'s device$1'));
+    return problems;
+  }
+
+  const content = contentOf(read);
+  const protocols = one['protocols'] as readonly Readonly<Record<string, unknown>>[];
+  const byName = protocolsByName(protocols);
+
+  for (const [command, keycode] of keycodesOf(content)) {
+    if (catalogueProtocol(keycode, byName) === undefined) {
+      say(`command ${command}`, `its code ${keycode} names no protocol definition the entry carries`);
+    }
+  }
+
+  if (problems.length === 0 && one['version'] !== fingerprint(content, protocolsOf(content, protocols))) {
+    say('version', 'the version is not the fingerprint of the entry\'s content, so the content changed without a new version');
+  }
+
+  return problems;
+
+}
+
+/**
+ * **An entry out of parsed JSON**, as an application reads one off its own file: checked, `check`, and refused as a
+ * `RecipeError` naming the first problem where it has one; a copy, sharing nothing with the value given.
+ */
+export function open(json: unknown): Entry {
+
+  const problems = check(json);
+
+  if (problems.length > 0) {
+    const first = problems[0]!;
+    throw new RecipeError(`the entry's ${first.where}: ${first.message}`);
+  }
+
+  return plain(json as Entry);
+
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Between an entry and a document
+// ---------------------------------------------------------------------------------------------------
+
+/** What copying an entry onto a document gives: the new document, and the id of the device it now holds. */
+export interface Copied {
+  readonly document: Recipe;
+  readonly device: DeviceId;
+}
+
+/**
+ * **Copy an entry onto a document**: a device added last, under the entry's name or `options.name`, holding the
+ * whole of the entry, its definition and every code's origin as the entry states them, with the protocol definitions
+ * its codes are written in, and noting the entry and the version it was copied from. Nothing else in the document
+ * changes, and the entry is not read again by anything the document does.
+ *
+ * Refused as `addDevice` refuses a device, with its reasons: a name another device has, a device past the model's
+ * count, a model no family builds for. Refused too for an entry that does not check, naming its first problem, and
+ * where the document already holds a device of the same catalogue device with another definition, since a document
+ * serves one definition per catalogue device to its build; a device kept on a configuration's own codes is instead
+ * given the next free place name, which says nothing about the device.
+ */
+export function copyOnto(
+  document: Recipe,
+  entry: Entry,
+  options: { readonly name?: string } = {},
+): Copied {
+
+  const whole: Place = { kind: 'document' };
+
+  valid(entry, whole);
+
+  const content = placed(document, entry.device, undefined, whole);
+
+  // The toolkit's own addition, for its refusals and the id it gives; the definition it was handed for that is then
+  // replaced whole by the entry's, so a definition whose source was never recorded stays unrecorded.
+  const added = addDevice(document, {
+    name: options.name ?? entry.name,
+    device: {
+      source: content.definition.source ?? 'library',
+      entry: content.device,
+      definition: content.definition,
+      protocols: entry.protocols,
+    },
+  }).document;
+
+  const fresh = added.devices[added.devices.length - 1]!;
+  const device: RecipeDevice = {
+    id: fresh.id!,
+    name: fresh.name,
+    ...content,
+    copiedFrom: { entry: entry.id, version: entry.version },
+  };
+
+  const next: Recipe = { ...added, devices: [...added.devices.slice(0, -1), device] };
+
+  return { document: finished(next, whole), device: fresh.id! };
+
+}
+
+/** What putting a document's device on the shelf gives: the entry, and the document whose device now notes it. */
+export interface Put {
+  readonly entry: Entry;
+  readonly document: Recipe;
+}
+
+/**
+ * **Put a document's device on the shelf**, as a new entry or, given `options.entry`, as a new version of that entry:
+ * the device's content as the document states it, `EntryDevice`, with the protocol definitions its codes are written
+ * in, and its version the fingerprint of that content. **Any device of any document**, whoever made the document and
+ * wherever its codes came from: the origin of each code goes onto the shelf as the document states it.
+ *
+ * A new entry gets an id of its own, the device's name in the document or `options.name`, and the manufacturer and
+ * model its definition's record states or `options.manufacturer` and `options.model`; a device kept on a
+ * configuration's own codes states neither, its record naming the configuration instead, so both are empty unless
+ * given. A new version keeps the entry's id, name, manufacturer, model and what it was made from, but for what
+ * `options` states. **The document's device then notes the entry and the version**, since it now equals it.
+ *
+ * Nothing is refused for being on the shelf already: whether a device's content equals an entry's is `onShelf`'s
+ * answer, an offer an application makes before asking. Refused, `ChangeRefused`, for a device the document does not
+ * hold and for one carrying no definition, which has nothing to put on a shelf until a definition is fetched for it.
+ */
+export function putOnShelf(
+  document: Recipe,
+  device: DeviceId,
+  options: PutOptions = {},
+): Put {
+
+  const now = deviceOf(document, device);
+  const place: Place = { kind: 'device', device };
+
+  if (now.definition === undefined) {
+    throw new ChangeRefused('invalid', place, `${now.name} carries no definition, so there is nothing to put on the shelf until one is fetched for it`);
+  }
+
+  if (options.entry !== undefined) valid(options.entry, place);
+
+  const content = contentOf(now);
+  const protocols = protocolsOf(content, document.protocols ?? []);
+  const version = fingerprint(content, protocols);
+  const record = content.definition.record;
+  const kept = isKept(content);
+  const stated = (key: 'manufacturer' | 'model'): string => {
+    const value = record[key];
+    return kept || typeof value !== 'string' ? '' : value;
+  };
+
+  const base = options.entry;
+  const entry: Entry = {
+    id: base?.id ?? newEntryId(),
+    name: options.name ?? base?.name ?? now.name,
+    manufacturer: options.manufacturer ?? base?.manufacturer ?? stated('manufacturer'),
+    model: options.model ?? base?.model ?? stated('model'),
+    version,
+    device: content,
+    protocols,
+    ...(base?.madeFrom === undefined ? {} : { madeFrom: base.madeFrom }),
+  };
+
+  const noted: RecipeDevice = {
+    ...now,
+    copiedFrom: { entry: entry.id, version },
+  };
+
+  const next: Recipe = { ...document, devices: document.devices.map((one) => (one.id === device ? noted : one)) };
+
+  return { entry: plain(entry), document: finished(next, place) };
+
+}
+
+/**
+ * What `putOnShelf` is given beyond the device: the entry it is a new version of, where it is one, and the name,
+ * manufacturer and model the entry is given, where the person states them.
+ */
+export interface PutOptions {
+  readonly entry?: Entry;
+  readonly name?: string;
+  readonly manufacturer?: string;
+  readonly model?: string;
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Comparing
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * **A document's device held against an entry.**
+ *
+ * * `equal`: the device's content is the entry's.
+ * * `behind`: the device notes this entry, is as it was copied, and the entry has moved on, so the person may take the
+ *   newer version.
+ * * `changed-here`: the device notes this entry, the entry is as it was, and the device was changed in the document.
+ * * `changed-on-both-sides`: the device notes this entry, and both moved on since the copy.
+ * * `different`: the device notes another entry or none, and its content is not this entry's.
+ *
+ * `differences` names what differs, by command where a command is what differs, empty where the two are equal.
+ */
+export interface Comparison {
+  readonly outcome:
+    | 'equal'
+    | 'behind'
+    | 'changed-here'
+    | 'changed-on-both-sides'
+    | 'different';
+  readonly differences: readonly Difference[];
+}
+
+/**
+ * **One thing that differs between a device and an entry**, said from the document's side: a command the document's
+ * device has and the entry does not, `only-in-document`, or the other way round, `only-on-the-shelf`; a command both
+ * have whose code differs, whose code came from somewhere else, whose sending differs, or that one of them takes away;
+ * or a part of the device that is no command: which catalogue device it is, its record, where its definition came from
+ * and at which release, its timing, power, inputs, states and channel tuning, and the protocol definitions its codes
+ * are written in where the codes agree and the definitions do not.
+ */
+export type Difference =
+  | {
+    readonly part: 'command';
+    readonly command: string;
+    readonly change:
+      | 'only-in-document'
+      | 'only-on-the-shelf'
+      | 'code'
+      | 'origin'
+      | 'sending'
+      | 'taken-away';
+  }
+  | {
+    readonly part:
+      | 'catalogue-device'
+      | 'record'
+      | 'source'
+      | 'release'
+      | 'timing'
+      | 'power'
+      | 'inputs'
+      | 'states'
+      | 'channelTuning'
+      | 'protocols';
+  };
+
+/**
+ * **Hold a document's device against an entry**, `Comparison`: equal, behind, changed here, changed on both sides,
+ * or different, with what differs. Judged by content and by the note the device carries, `RecipeDevice.copiedFrom`:
+ * a device follows the entry it notes and no other, so a device copied from an entry that was duplicated is not behind
+ * when the duplicate changes. Refused, `ChangeRefused`, for a device the document does not hold.
+ */
+export function compare(
+  document: Recipe,
+  device: DeviceId,
+  entry: Entry,
+): Comparison {
+
+  const now = deviceOf(document, device);
+  const mine = sideOf(now, document.protocols ?? []);
+  const theirs = sideOfEntry(entry);
+
+  const differences = mine === undefined ? [{ part: 'record' as const }] : differencesBetween(mine, theirs);
+
+  if (mine !== undefined && mine.version === theirs.version) return { outcome: 'equal', differences: [] };
+
+  const note = now.copiedFrom;
+
+  if (note === undefined || note.entry !== entry.id || mine === undefined) return { outcome: 'different', differences };
+
+  const unchangedHere = mine.version === note.version;
+  const unchangedThere = theirs.version === note.version;
+
+  if (unchangedHere && !unchangedThere) return { outcome: 'behind', differences };
+  if (!unchangedHere && unchangedThere) return { outcome: 'changed-here', differences };
+
+  return { outcome: 'changed-on-both-sides', differences };
+
+}
+
+/**
+ * One device of one document that holds a copy of an earlier version of the entry it notes: the document by its place
+ * in the list given and its id where it has one, the device by its id, the entry's id, and whether the device was
+ * also changed in the document since, `changed-on-both-sides`, or not, `behind`.
+ */
+export interface BehindDevice {
+  readonly document: number;
+  readonly documentId?: string;
+  readonly device: DeviceId;
+  readonly entry: string;
+  readonly outcome: 'behind' | 'changed-on-both-sides';
+}
+
+/**
+ * **Which devices in which documents hold a copy of an earlier version of the entry they note**, over the documents
+ * and the shelf an application holds, in the documents' order and each document's device order. A device noting an
+ * entry the shelf no longer holds is not listed: deleting an entry changes no document, and there is nothing newer.
+ */
+export function behind(documents: readonly Recipe[], shelf: readonly Entry[]): BehindDevice[] {
+
+  const byId = new Map(shelf.map((entry) => [entry.id, entry]));
+  const out: BehindDevice[] = [];
+
+  documents.forEach((document, at) => {
+
+    for (const device of document.devices) {
+
+      const entry = device.copiedFrom === undefined ? undefined : byId.get(device.copiedFrom.entry);
+      if (entry === undefined || device.id === undefined) continue;
+
+      const { outcome } = compare(document, device.id, entry);
+      if (outcome !== 'behind' && outcome !== 'changed-on-both-sides') continue;
+
+      out.push({
+        document: at,
+        ...(document.id === undefined ? {} : { documentId: document.id }),
+        device: device.id,
+        entry: entry.id,
+        outcome,
+      });
+
+    }
+
+  });
+
+  return out;
+
+}
+
+/**
+ * **The entries whose content equals a document's device**, by their ids in the shelf's order: what an application
+ * offers as already on the shelf, whether or not the device notes one of them, so the same device arriving in
+ * somebody else's document is recognised. Empty for a device carrying no definition. An offer, never a block.
+ */
+export function onShelf(
+  document: Recipe,
+  device: DeviceId,
+  shelf: readonly Entry[],
+): string[] {
+
+  const mine = sideOf(deviceOf(document, device), document.protocols ?? []);
+
+  if (mine === undefined) return [];
+
+  return shelf
+    .filter((entry) => sideOfEntry(entry).version === mine.version)
+    .map((entry) => entry.id);
+
+}
+
+/**
+ * One device of a document with no entry of equal content on the shelf, and the entry nearest to it where one is near:
+ * its id and what differs, `Difference`.
+ */
+export interface NotOnShelf {
+  readonly device: DeviceId;
+  readonly nearest?: {
+    readonly entry: string;
+    readonly differences: readonly Difference[];
+  };
+}
+
+/**
+ * **Each device of a document that has no entry of equal content on the shelf**, in the document's order, with the
+ * entry nearest to it where one is near. An entry is near where the device notes it, where it is the same catalogue
+ * device, or where at least half of the device's codes are among the entry's; the nearest of those is the one with
+ * the fewest differences, then by name and id. A device carrying no definition is listed with none near, since it has
+ * no content to hold against an entry.
+ */
+export function notOnShelf(document: Recipe, shelf: readonly Entry[]): NotOnShelf[] {
+
+  const sides = shelf.map((entry) => ({ entry, side: sideOfEntry(entry) }));
+  const out: NotOnShelf[] = [];
+
+  for (const device of document.devices) {
+
+    if (device.id === undefined) continue;
+
+    const mine = sideOf(device, document.protocols ?? []);
+
+    if (mine === undefined) {
+      out.push({ device: device.id });
+      continue;
+    }
+
+    if (sides.some((one) => one.side.version === mine.version)) continue;
+
+    const near = sides
+      .filter((one) => device.copiedFrom?.entry === one.entry.id
+        || (!isKept(mine.content) && !isKept(one.side.content) && mine.content.device === one.side.content.device)
+        || sharesCodes(mine, one.side))
+      .map((one) => ({ entry: one.entry, differences: differencesBetween(mine, one.side) }))
+      .sort((a, b) => a.differences.length - b.differences.length
+        || a.entry.name.localeCompare(b.entry.name)
+        || a.entry.id.localeCompare(b.entry.id));
+
+    const nearest = near[0];
+
+    out.push({
+      device: device.id,
+      ...(nearest === undefined ? {} : { nearest: { entry: nearest.entry.id, differences: nearest.differences } }),
+    });
+
+  }
+
+  return out;
+
+}
+
+// ---------------------------------------------------------------------------------------------------
+// The content and its fingerprint
+// ---------------------------------------------------------------------------------------------------
+
+/** One side of a comparison: the content, the protocol definitions its codes are written in, and its fingerprint. */
+interface Side {
+  readonly content: EntryDevice;
+  readonly protocols: readonly Readonly<Record<string, unknown>>[];
+  readonly version: string;
+}
+
+/** A document's device as one side, or undefined for one carrying no definition. */
+function sideOf(device: RecipeDevice, held: readonly Readonly<Record<string, unknown>>[]): Side | undefined {
+
+  if (device.definition === undefined) return undefined;
+
+  const content = contentOf(device);
+  const protocols = protocolsOf(content, held);
+
+  return { content, protocols, version: fingerprint(content, protocols) };
+
+}
+
+/** An entry as one side, its fingerprint computed from its content rather than read off its version. */
+function sideOfEntry(entry: Entry): Side {
+
+  const protocols = protocolsOf(entry.device, entry.protocols);
+
+  return { content: entry.device, protocols, version: fingerprint(entry.device, protocols) };
+
+}
+
+/** The members of a document's device that are an entry's, `EntryDevice`, each as the document states it. */
+function contentOf(device: RecipeDevice): EntryDevice {
+
+  const out: Record<string, unknown> = {};
+
+  for (const member of CONTENT_MEMBERS) {
+    if (device[member] !== undefined) out[member] = device[member];
+  }
+
+  return out as unknown as EntryDevice;
+
+}
+
+/** Whether a device is kept on the codes a configuration stored, which its definition's source says. */
+function isKept(content: EntryDevice): boolean {
+  return content.definition.source === CODE_FROM_A_CONFIGURATION;
+}
+
+/**
+ * **The fingerprint of a device's content**: the SHA-256 of the canonical JSON of the content and the protocol
+ * definitions its codes are written in, sorted by name, as 64 hexadecimal digits. A device kept on a configuration's
+ * own codes is named by its place in that configuration, which says nothing about the device, so its catalogue device
+ * and its record's codeset are left out of what is hashed.
+ */
+function fingerprint(content: EntryDevice, protocols: readonly Readonly<Record<string, unknown>>[]): string {
+
+  const hashed = {
+    device: hashedContent(content),
+    protocols: sortedByName(protocols),
+  };
+
+  return sha256Hex(new TextEncoder().encode(canonicalJson(hashed)));
+
+}
+
+/** The content as it is hashed and compared: a kept device without the names of its place. */
+function hashedContent(content: EntryDevice): Record<string, unknown> {
+
+  if (!isKept(content)) return { ...content };
+
+  const { device: _device, ...rest } = content;
+  const { codeset: _codeset, ...record } = content.definition.record;
+
+  return { ...rest, definition: { ...content.definition, record } };
+
+}
+
+/** Protocol definitions by name, as the one reading of a keycode's family takes them. */
+function protocolsByName(protocols: readonly Readonly<Record<string, unknown>>[]): Map<string, ArchiveProtocol> {
+  return new Map(protocols.map((one) => [String(one['name']), one as unknown as ArchiveProtocol]));
+}
+
+/** Every keycode a device's content sends, by command: its definition's and a person's own, in that order. */
+function keycodesOf(content: EntryDevice): [string, string][] {
+
+  const out: [string, string][] = content.definition.commands.map((one) => [one.name, one.keycode]);
+
+  for (const [name, command] of Object.entries(content.commands ?? {})) {
+    if (command.code !== undefined && 'keycode' in command.code) out.push([name, command.code.keycode]);
+  }
+
+  return out;
+
+}
+
+/**
+ * **The protocol definitions among `held` that a device's codes are written in**, by the one reading of a keycode's
+ * family, `catalogueProtocol`, in the order `held` lists them, each once.
+ */
+function protocolsOf(
+  content: EntryDevice,
+  held: readonly Readonly<Record<string, unknown>>[],
+): Readonly<Record<string, unknown>>[] {
+
+  const byName = protocolsByName(held);
+  const used = new Set<string>();
+
+  for (const [, keycode] of keycodesOf(content)) {
+    const found = catalogueProtocol(keycode, byName);
+    if (found !== undefined) used.add(found.name);
+  }
+
+  return held.filter((one) => used.has(String(one['name'])));
+
+}
+
+/** One command of a device as a comparison sees it: its code, where the code came from, its sending, whether taken away. */
+interface CommandView {
+  readonly code?: string;
+  readonly origin?: string;
+  readonly sending?: string;
+  readonly removed: boolean;
+}
+
+/**
+ * **A device's commands as a comparison sees them**, by name: each of its definition with its keycode and the
+ * definition's source, and over them each command a person changed, its own code with that code's source, its
+ * sending, or the mark that it is taken away.
+ */
+function commandViews(content: EntryDevice): Map<string, CommandView> {
+
+  const out = new Map<string, CommandView>();
+  const source = content.definition.source;
+
+  for (const one of content.definition.commands) {
+    out.set(one.name, {
+      code: canonicalJson({ keycode: one.keycode }),
+      ...(source === undefined ? {} : { origin: source }),
+      removed: false,
+    });
+  }
+
+  for (const [name, command] of Object.entries(content.commands ?? {})) {
+    out.set(name, viewOver(out.get(name), command));
+  }
+
+  return out;
+
+}
+
+/** A command a person changed, over what the definition says of it. */
+function viewOver(defined: CommandView | undefined, command: RecipeCommand): CommandView {
+
+  if (command.removed === true) return { ...defined, removed: true };
+
+  const own = command.code === undefined ? undefined : withoutSource(command.code);
+  const origin = command.code === undefined ? defined?.origin : command.code.source;
+
+  return {
+    ...(own === undefined ? (defined?.code === undefined ? {} : { code: defined.code }) : { code: own }),
+    ...(origin === undefined ? {} : { origin }),
+    ...(command.sending === undefined ? {} : { sending: canonicalJson(command.sending) }),
+    removed: false,
+  };
+
+}
+
+/** A code as it sends, without where it came from. */
+function withoutSource(code: NonNullable<RecipeCommand['code']>): string {
+
+  const { source: _source, ...rest } = code;
+
+  return canonicalJson(rest);
+
+}
+
+/** What differs between two sides, `Difference`: the parts that are no command first, then the commands by name. */
+function differencesBetween(mine: Side, theirs: Side): Difference[] {
+
+  const out: Difference[] = [];
+  const a = mine.content;
+  const b = theirs.content;
+  const same = (x: unknown, y: unknown): boolean => canonicalJson(x ?? null) === canonicalJson(y ?? null);
+
+  if (!(isKept(a) && isKept(b)) && a.device !== b.device) out.push({ part: 'catalogue-device' });
+  if (!same(recordOf(a), recordOf(b))) out.push({ part: 'record' });
+  if (a.definition.source !== b.definition.source) out.push({ part: 'source' });
+  if (a.definition.release !== b.definition.release) out.push({ part: 'release' });
+
+  for (const part of ['timing', 'power', 'inputs', 'states', 'channelTuning'] as const) {
+    if (!same(a[part], b[part])) out.push({ part });
+  }
+
+  const views = [commandViews(a), commandViews(b)] as const;
+  const names = [...new Set([...views[0].keys(), ...views[1].keys()])].sort();
+  const commands: Difference[] = [];
+
+  for (const command of names) {
+
+    const here = views[0].get(command);
+    const there = views[1].get(command);
+
+    if (there === undefined) {
+      commands.push({ part: 'command', command, change: 'only-in-document' });
+    } else if (here === undefined) {
+      commands.push({ part: 'command', command, change: 'only-on-the-shelf' });
+    } else if (here.removed !== there.removed) {
+      commands.push({ part: 'command', command, change: 'taken-away' });
+    } else if (here.code !== there.code) {
+      commands.push({ part: 'command', command, change: 'code' });
+    } else if (here.origin !== there.origin) {
+      commands.push({ part: 'command', command, change: 'origin' });
+    } else if (here.sending !== there.sending) {
+      commands.push({ part: 'command', command, change: 'sending' });
+    }
+
+  }
+
+  // The protocol definitions are named by the codes, so they differ on their own only where the codes agree.
+  if (commands.length === 0 && !same(sortedByName(mine.protocols), sortedByName(theirs.protocols))) {
+    out.push({ part: 'protocols' });
+  }
+
+  return [...out, ...commands];
+
+}
+
+/** A definition's record as it is compared: a kept device's without its codeset, which names its place. */
+function recordOf(content: EntryDevice): Readonly<Record<string, unknown>> {
+  return (hashedContent(content)['definition'] as RecipeDefinition).record;
+}
+
+/**
+ * Protocol definitions in the order of their names, by code unit and not by a locale's collation, so the order and the
+ * fingerprint it goes into are the same on every computer.
+ */
+function sortedByName(protocols: readonly Readonly<Record<string, unknown>>[]): Readonly<Record<string, unknown>>[] {
+
+  const nameOf = (one: Readonly<Record<string, unknown>>): string => String(one['name']);
+
+  return [...protocols].sort((a, b) => (nameOf(a) < nameOf(b) ? -1 : nameOf(a) > nameOf(b) ? 1 : 0));
+
+}
+
+/** Whether at least half of a device's codes are among another's, by what they send. */
+function sharesCodes(mine: Side, theirs: Side): boolean {
+
+  const codes = (side: Side): string[] => [...commandViews(side.content).values()]
+    .filter((one) => !one.removed && one.code !== undefined)
+    .map((one) => one.code!);
+
+  const own = codes(mine);
+  const other = new Set(codes(theirs));
+
+  if (own.length === 0) return false;
+
+  return own.filter((code) => other.has(code)).length * 2 >= own.length;
+
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------------------------------
+
+/** A document's device by its id, or the refusal naming the id. */
+function deviceOf(document: Recipe, device: DeviceId): RecipeDevice {
+
+  const found = document.devices.find((one) => one.id === device);
+
+  if (found === undefined) throw new ChangeRefused('unknown', { kind: 'device', device }, `the document holds no device ${String(device)}`);
+
+  return found;
+
+}
+
+/** Refuse an entry that does not check, naming its first problem, at `place`. */
+function valid(entry: Entry, place: Place): void {
+
+  const problems = check(entry);
+
+  if (problems.length > 0) {
+    throw new ChangeRefused('invalid', place, `the entry's ${problems[0]!.where}: ${problems[0]!.message}`);
+  }
+
+}
+
+/**
+ * **An entry's device as it is placed in a document**, beside the devices `document` holds but `replacing`: where
+ * another device of the document is the same catalogue device with another definition, a device kept on a
+ * configuration's own codes is given the next free place name, `configuration/<n>`, with its codeset to match; any
+ * other is refused, since the document serves its build one definition per catalogue device.
+ */
+function placed(
+  document: Recipe,
+  content: EntryDevice,
+  replacing: DeviceId | undefined,
+  place: Place,
+): EntryDevice {
+
+  const others = document.devices.filter((one) => one.id !== replacing);
+  const clash = others.find((one) => one.device === content.device
+    && canonicalJson(one.definition ?? null) !== canonicalJson(content.definition));
+
+  if (clash === undefined) return content;
+
+  if (!isKept(content)) {
+    throw new ChangeRefused(
+      'invalid',
+      place,
+      `${clash.name} is ${content.device} in the catalogue with another definition, and a document carries one definition per catalogue device`,
+    );
+  }
+
+  const prefix = `${CODE_FROM_A_CONFIGURATION}/`;
+  const taken = new Set(others.map((one) => one.device));
+  let n = 0;
+
+  while (taken.has(`${prefix}${n}`)) n++;
+
+  return {
+    ...content,
+    device: `${prefix}${n}`,
+    definition: {
+      ...content.definition,
+      record: { ...content.definition.record, codeset: `${CODE_FROM_A_CONFIGURATION} ${n}` },
+    },
+  };
+
+}
+
+/** A changed document read as the toolkit reads one, refused at `place` in the reader's words where it does not read. */
+function finished(next: Recipe, place: Place): Recipe {
+
+  try {
+    readRecipe(next);
+  } catch (error) {
+    if (error instanceof RecipeError) throw new ChangeRefused('invalid', place, error.message);
+    throw error;
+  }
+
+  return plain(next);
+
+}
+
+/** A copy of plain data, sharing nothing with the value given. */
+function plain<T>(value: T): T {
+  return JSON.parse(JSON.stringify(value)) as T;
+}
+
+/**
+ * **A new entry's id**: 32 hexadecimal digits, the random bits of a UUID from the host's own source of randomness,
+ * written without its hyphens, as a document's id is made, so two entries made on two computers never share one.
+ */
+function newEntryId(): string {
+  return globalThis.crypto.randomUUID().replaceAll('-', '');
+}

@@ -26,7 +26,7 @@ hands it to a build or a sync. It never needs to know how a remote's files are l
 
 | package | what an application takes from it |
 |---|---|
-| [`@freeharmony-sdk/config`](api/config.md) | the document and its toolkit, [`recipe`](api/config-recipe.md); the build; finding a device; what each model can do; reading a configuration file. It loads in a browser or a renderer as well as Node, and its [Node entry](api/config-node.md) adds what reads the disk |
+| [`@freeharmony-sdk/config`](api/config.md) | the document and its toolkit, [`recipe`](api/config-recipe.md); a person's own device library, [`library`](api/config-library.md); the build; finding a device; what each model can do; reading a configuration file. It loads in a browser or a renderer as well as Node, and its [Node entry](api/config-node.md) adds what reads the disk |
 | [`@freeharmony-sdk/remote`](api/remote.md) | reading a remote's configuration; on [its adopt subpath](api/remote-adopt.md) the record of a user's own remote a sync writes it through; and on [its write subpath](api/remote-write.md) the sync of a document to a remote and a pretend remote to try it against |
 | [`@freeharmony-sdk/usb`](api/usb.md) | finding a remote on the USB cable and opening it to read. It depends on `node-hid`, a native module, so it runs where Node does and not in a browser |
 | [`@freeharmony-sdk/base`](api/base.md) | the table of models, the key codes, and the list of what the SDK must do for an application, with each model's status |

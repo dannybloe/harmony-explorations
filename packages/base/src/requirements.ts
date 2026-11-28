@@ -306,6 +306,8 @@ const GROUPS: readonly {
       [80, TESTED, 'A pretend remote an application reads and writes with nothing attached, its progress and its failures included.'],
       [81, TESTED, 'Read the catalogue over the network a device at a time, from its index, kept in a local cache; the whole archive on disk is the other source.'],
       [82, TESTED, 'Find a device across every source at once, the archive and Logitech\'s service, each result saying where it came from.'],
+      // Numbered after R95, decision 58, and listed with what an application builds on.
+      [96, TESTED, 'Keep a library of the person\'s own devices as whole copies: put any device of any document on it, copy an entry onto a document, see which documents hold a device copied from an earlier version of an entry, and replace a device by any entry, each code saying where it came from.'],
     ],
   },
   {
@@ -1496,6 +1498,7 @@ const WHOLE_STATUSES: Readonly<Record<number, RequirementState>> = {
   78: open(SHARED, 'The check lists a recipe\'s problems without building it, each naming its place and code: a name taken, a limit passed, a choice the model cannot bind or its family refuses, a command a device lacks, a field no build reads, a name a model cannot draw, an activity\'s screen command whose name its screen cannot draw, an activity opening on favourites it does not show, favourite channels a model\'s build writes none of or more than its keypad has keys for, and a device key or a Watch TV a Harmony 300 or 350 build cannot compose, each from the rule the build refuses by and in its words. Every case measured where the check passed and a build refused is listed; on the Harmony 525, 515, Elite and Hub, which no family serves, the check is not built.'),
   79: open(SHARED, 'One function, syncDocument, chooses the write path by the document\'s model and reports its phases, progress, what a person must do or leave and its outcome as events, stopping only where it is safe; it is built for the Harmony One, 600, 650, 665, 700, 300 and 350 and the Harmony Touch, each but the 665 synced on a bench unit, and not yet for the Harmony 885.'),
   82: open(SHARED, 'The catalogue is asked from the archive, read from a folder or over the network; each result says where it came from, but no source for Logitech\'s service or a library exists beside it.'),
+  96: open(SHARED, 'An entry\'s shape, its check and its version, copying an entry onto a document, putting a document\'s device on the shelf, comparing the two, which documents are behind and which devices are not on the shelf are built; duplicating, renaming and replacing, an entry made from the catalogue and refreshed from it, and the shelf as a source of a search are not.'),
 };
 
 /**

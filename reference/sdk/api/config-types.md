@@ -2921,6 +2921,13 @@ interface RecipeDefinition {
    * Version 2.
    */
   readonly source?: string;
+  /**
+   * **The release of the catalogue the definition was fetched at**, where the source states one: the archive over the
+   * network names its release by its tag, `networkArchiveSource`. With `source` and the catalogue device, `device`, it
+   * says which catalogue device of which release a device of a person's library came from, so whether the source now
+   * holds a different one can be asked. Absent is not stated, as for the archive read from a folder. Version 2.
+   */
+  readonly release?: string;
 }
 ```
 

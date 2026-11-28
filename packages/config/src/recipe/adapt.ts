@@ -25,6 +25,8 @@
  *   known or not, moves with it unchanged, never filled in. **The count is the model's capabilities' to say**,
  *   `ModelProperties.maxDevices`, the same answer `addDevice` reads, so a device past it is left out as `addDevice`
  *   would leave it, in its words.
+ * * **The library entry a device was copied from**, `RecipeDevice.copiedFrom`, which no toolkit change writes: the same
+ *   device moved follows the same entry.
  * * **The look**, `Recipe.choices`, which `setLook` does not build yet: carried whole where the target's family judges
  *   it and takes it, `Family.choicesRefusal`, the judgement its build and `recipe.check` refuse by, and left out
  *   otherwise, with the family's sentence or, for a family that judges no choice, the plain fact.
@@ -462,10 +464,13 @@ class Adapter {
 
     if (added.length === 0) return;
 
+    // The library entry a device was copied from goes with it, as its definition does: the same device moved still
+    // follows the entry it notes, and where a part of it is left out here, the device then differs from that entry.
     const bare = added.map((one): RecipeDevice => ({
       name: one.name,
       device: one.source.device,
       ...(one.source.definition === undefined ? {} : { definition: one.source.definition }),
+      ...(one.source.copiedFrom === undefined ? {} : { copiedFrom: one.source.copiedFrom }),
     }));
     const protocols = protocolsFor(this.source, added.map((one) => one.source), this.document.protocols);
 

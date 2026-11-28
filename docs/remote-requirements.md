@@ -117,7 +117,7 @@ Each remote's open requirements by whose work is missing, every one counted once
 | Harmony Elite | 62 | 60 | 1 | 1 |
 | Harmony Hub | 55 | 52 | 2 | 1 |
 
-The 17 requirements of the FHSDK as a whole carry one status each, for every remote: R9 open, R12 proven, R20 proven, R25 proven, R57 open, R60 proven, R68 open, R73 proven, R74 proven, R75 open, R76 open, R77 open, R78 open, R79 open, R80 proven, R81 proven, R82 open.
+The 18 requirements of the FHSDK as a whole carry one status each, for every remote: R9 open, R12 proven, R20 proven, R25 proven, R57 open, R60 proven, R68 open, R73 proven, R74 proven, R75 open, R76 open, R77 open, R78 open, R79 open, R80 proven, R81 proven, R82 open, R96 open.
 
 ## The requirements
 
@@ -248,6 +248,7 @@ The 17 requirements of the FHSDK as a whole carry one status each, for every rem
 * **R80** A pretend remote an application reads and writes with nothing attached, its progress and its failures included.
 * **R81** Read the catalogue over the network a device at a time, from its index, kept in a local cache; the whole archive on disk is the other source.
 * **R82** Find a device across every source at once, the archive and Logitech's service, each result saying where it came from.
+* **R96** Keep a library of the person's own devices as whole copies: put any device of any document on it, copy an entry onto a document, see which documents hold a device copied from an earlier version of an entry, and replace a device by any entry, each code saying where it came from.
 
 ### An existing setup
 

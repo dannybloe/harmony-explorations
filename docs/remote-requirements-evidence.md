@@ -1322,6 +1322,10 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 * **Every remote**, open, waiting on the FHSDK: The catalogue is asked from the archive, read from a folder or over the network; each result says where it came from, but no source for Logitech's service or a library exists beside it.
 
+### R96 Keep a library of the person's own devices as whole copies: put any device of any document on it, copy an entry onto a document, see which documents hold a device copied from an earlier version of an entry, and replace a device by any entry, each code saying where it came from.
+
+* **Every remote**, open, waiting on the FHSDK: An entry's shape, its check and its version, copying an entry onto a document, putting a document's device on the shelf, comparing the two, which documents are behind and which devices are not on the shelf are built; duplicating, renaming and replacing, an entry made from the catalogue and refreshed from it, and the shelf as a source of a search are not.
+
 ## An existing setup
 
 ### R83 Take over a configuration Logitech's software built as a recipe that rebuilds to the same behaviour, so an existing setup is not entered again.

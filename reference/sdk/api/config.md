@@ -11,6 +11,14 @@ on a page of its own: [`recipe`](config-recipe.md) and [`harmonyTouch`](config-h
 
 <!-- Generated from the source comments by `make api-reference-write`: change the source, not this page, apart from the introduction above. -->
 
+## A person's own device library, a shelf of copies
+
+An entry is a whole device definition, copied onto a document rather than pointed at, and a document's device notes the entry and version it was copied from. One namespace, `library`, beside the toolkit's, since its short names, `check`, `open`, `compare`, are of an entry and not a document.
+
+### `library`
+
+A namespace: every name of [`library`](config-library.md), as `library.<name>`.
+
 ## Before a write
 
 The checks a writer runs before anything is erased, the action queue's peak depth and the state table's sizing.
@@ -3295,11 +3303,13 @@ Uses [`RecipeCommandCode`](#recipecommandcode), [`RecipeSending`](#recipesending
 ### `RecipeCommandCode`
 
 ```ts
-type RecipeCommandCode = { readonly keycode: string } | RecipeLearnedCode;
+type RecipeCommandCode = { readonly keycode: string; readonly source?: string } | RecipeLearnedCode;
 ```
 
 A code for one command: the catalogue's own notation, or a code held as pulses, [`RecipeLearnedCode`](#recipelearnedcode). The toolkit's
-`CommandCode` is this.
+`CommandCode` is this. **Either form may say where the code came from**, `source`, as a carried definition says it of
+its own codes, [`RecipeDefinition.source`](config-types.md#recipedefinition): the archive, Logitech's service, a configuration taken over, learned from
+hardware, typed by hand. Absent is not known, and nothing fills it in. Information only, which limits nothing.
 
 Uses [`RecipeLearnedCode`](#recipelearnedcode).
 
@@ -3311,6 +3321,20 @@ type RecipeCommandStep = { readonly device: string; readonly command: string } |
 
 One step of a version 2 sequence: a device's command by the device's name and the command's, or a pause in
 tenths of a second, as the toolkit's `SequenceStep` counts a pause.
+
+### `RecipeCopiedFrom`
+
+```ts
+interface RecipeCopiedFrom {
+  readonly entry: string;
+  readonly version: string;
+}
+```
+
+**Which entry of a person's device library a device was copied from**, [`RecipeDevice.copiedFrom`](#recipedevice): the entry's id,
+which it keeps through every version, and the version copied, the fingerprint of the entry's content at the time.
+The device follows that entry and no other: it is behind where the entry's version has moved on and the device is
+as it was copied.
 
 ### `RecipeDevice`
 
@@ -3398,13 +3422,20 @@ interface RecipeDevice {
    * it came. Version 2.
    */
   readonly commands?: Readonly<Record<string, RecipeCommand>>;
+  /**
+   * **The library entry the device was copied from, and which version of it**, `RecipeCopiedFrom`, written when an
+   * entry of a person's device library is copied onto the document or the device is put on the shelf, and read by
+   * nothing that builds: an application holds it against the shelf to tell which documents hold a device copied from
+   * an earlier version of an entry. Absent for a device that came from no entry. Version 2.
+   */
+  readonly copiedFrom?: RecipeCopiedFrom;
 }
 ```
 
 One device: what the remote calls it, its catalogue entry as `<manufacturer>/<file>`, and MyHarmony's
 "I want to keep this device on when switching Activities", absent meaning off.
 
-Uses [`RecipeDeviceKey`](#recipedevicekey), [`RecipeKey`](#recipekey), [`RecipeDefinition`](config-types.md#recipedefinition), [`DeviceTiming`](#devicetiming), [`DeviceInputs`](#deviceinputs), [`DeviceState`](#devicestate), [`RecipeDevicePower`](#recipedevicepower), [`DeviceChannelTuning`](#devicechanneltuning), [`RecipeScreenCommand`](#recipescreencommand), [`RecipeCommand`](#recipecommand).
+Uses [`RecipeDeviceKey`](#recipedevicekey), [`RecipeKey`](#recipekey), [`RecipeDefinition`](config-types.md#recipedefinition), [`DeviceTiming`](#devicetiming), [`DeviceInputs`](#deviceinputs), [`DeviceState`](#devicestate), [`RecipeDevicePower`](#recipedevicepower), [`DeviceChannelTuning`](#devicechanneltuning), [`RecipeScreenCommand`](#recipescreencommand), [`RecipeCommand`](#recipecommand), [`RecipeCopiedFrom`](#recipecopiedfrom).
 
 ### `RecipeDeviceKey`
 

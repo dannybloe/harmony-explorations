@@ -8,6 +8,7 @@ they change when the code does, and a page that no longer matches the code stops
 |---|---|
 | [`@freeharmony-sdk/config`](config.md) | the document and its toolkit, the build, finding a device, what each model can do, and reading and drawing a configuration; loads anywhere |
 | [`recipe`](config-recipe.md) | the document toolkit, a namespace of the config package's main entry |
+| [`library`](config-library.md) | a person's own device library, a shelf of copies, a namespace of the same entry |
 | [`harmonyTouch`](config-harmony-touch.md) | the Harmony Touch's own documents read and checked, a namespace of the same entry |
 | [`@freeharmony-sdk/config/node`](config-node.md) | the main entry whole, and what reads the disk; for Node |
 | [`@freeharmony-sdk/remote`](remote.md) | reading a remote's configuration |
