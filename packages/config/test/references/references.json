@@ -31,8 +31,8 @@
   "name": "h650-test",
   "about": "The Harmony 650 test setup",
   "builtAt": "2026-10-13T12:00:00",
-  "sha256": "2e69f5177aa6daf2c1c688488fb8ff582f0ccc89b45bfb0d504ff802f2bf4300",
-  "size": 876630,
+  "sha256": "37ce211e3e4d08ebecad2a3a4cf761ce3d62b009fd9a8835ebcff6d72152b179",
+  "size": 880511,
   "onRemote": "not as it is: the build written to the Harmony 650 differs from this one by 9 bytes, the later fixes 5c16715e and c9848a29. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it and its document states Smart help among its settings, which no remote has run."
  },
  {
@@ -50,8 +50,8 @@
   "name": "h665-test",
   "about": "The Harmony 650's test setup on the Harmony 665",
   "builtAt": "2026-11-26T12:00:00",
-  "sha256": "d85d426652335df9f5f69210f8ad2097f28758e99976454194fbeb747a86cda4",
-  "size": 876630,
+  "sha256": "b33b848ee8bc75fe5e4522af3b0d1d37ee74e918f97413df50deb3c42dfb8533",
+  "size": 880511,
   "onRemote": "written to the Harmony 665 through syncDocument, built at the moment of the write, its whole configuration read back identical and heard on the infrared monitor, docs/test-notes/harmony-665.md. The build carries our record, decision 48; built from the document as the toolkit opens it, as the sync built it, and stamped as the write stamped it, it is the bench file byte for byte Since every activity was given its Help, the build carries it and its document states Smart help among its settings, which no remote has run; with the help left out and the setting not stated it is the build this describes.",
   "benchFile": "work/h665-sync/h665-test.json.built.bin",
   "stampedAt": "2026-11-26T07:26:12",
@@ -71,8 +71,8 @@
   "name": "h600-five",
   "about": "Five devices of the test setup on the Harmony 600",
   "builtAt": "2026-10-14T12:00:00",
-  "sha256": "aee247ba5a21874181684ad8f4c7dfce1ced0d904565c3e437060ee065516536",
-  "size": 714741,
+  "sha256": "acf5c121d3e15664eb69d4858815ba988dd24107a2e54c9d03bac8e4046bb1a1",
+  "size": 717591,
   "onRemote": "written to the Harmony 600, section 389: every code as predicted in all eleven steps. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it and its document states Smart help among its settings, which no remote has run; with the help left out and the setting not stated it is the build this describes.",
   "benchFile": "work/h600-from-nothing/setup5-600-blended.bin",
   "stampedAt": "2026-10-14T19:07:03"
@@ -89,8 +89,8 @@
   "name": "h700-test-bright",
   "about": "The test setup on the Harmony 700, in the bench test colours",
   "builtAt": "2026-10-14T12:00:00",
-  "sha256": "86e934c1ba6ef50b549908e6276c21fa8af5e74ce3c0a9d615591a8094623153",
-  "size": 1044558,
+  "sha256": "3449ae34cf1d88d3ab234c22901e99587bfec3c9558eece1760120cfb1aba171",
+  "size": 1048439,
   "onRemote": "written to the Harmony 700, section 386: every code as before, titles two rows lower. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes Since every activity was given its Help, the build carries it and its document states Smart help among its settings, which no remote has run; with the help left out and the setting not stated it is the build this describes.",
   "benchFile": "work/h700-from-nothing/setup7-lower-700.bin",
   "stampedAt": "2026-10-14T15:34:01"

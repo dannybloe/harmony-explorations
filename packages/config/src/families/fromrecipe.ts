@@ -94,9 +94,10 @@ export interface BuildSources {
   readonly record?: boolean;
   /**
    * **Whether every activity carries Help, pressed and let go**, true where not given: on a model whose family builds
-   * it, the Harmony 600, 650, 665 and 700, the remote's own help screens for the activity, built from its start. False
-   * leaves it out, for a build compared with a file that was written before builds made it. A model whose family builds
-   * no help is built the same either way.
+   * it, the Harmony 600, 650, 665 and 700, the remote's own help screens for the activity, built from its start, and
+   * Off's Help, the help with no activity running, asking after each device All Off switches off. False leaves both
+   * out, for a build compared with a file that was written before builds made them. A model whose family builds no
+   * help is built the same either way.
    *
    * @privateRemarks
    * R44.

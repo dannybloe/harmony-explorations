@@ -1064,6 +1064,66 @@ not run it[^unchecked].
 of 852179, with 92 screens and 92 lists; no state variable is added, and the attempt's action list peaks at
 9 of the queue's 40[^t-help].
 
+## Off's Help
+
+**What it is for a person.** The system was switched off and something stayed on. Help, pressed and let go
+while no activity runs, shows "Attempting to fix the problem..." while it sends again the off of every device
+All Off switches off, then asks "Did that fix the problem?". No goes through those devices one question at a
+time, "Is the TV off?", and the rest is an activity's help: No sends the off again and asks "Now is the TV
+off?", Yes goes on. Every way out, Yes to "Did that fix the problem?", the last question's Yes, the key under
+the screen and Help's press, goes to the activity menu[^t-help].
+
+**How it is stored**, on all 22 compiles for the Harmony 600, 650 and 700, 131 questions[^t-help]:
+
+| part | what it is |
+|---|---|
+| Help's release, tag `0x43` | in the idle entry, `0x72` on `(record << 8) \| CurrentLocation`, a record of one case, the location's starting value, whose program queues `0x7E` the attempt |
+| the attempt, 22 of 22 | as an activity's, sending the offs a resend would not undo |
+| a question, four screens | as an activity's, "Is the TV off?" and "Now is the TV off?"; the key under the screen, tag `0x99`, Help's press, tag `0x83`, and the last Yes map the location through the activity menu's record, `0x72` on `(record << 8) \| CurrentLocation`, where an activity's enter its working screen |
+| Yes | the counters of [an activity's Help](#an-activitys-help), on the same variables |
+
+**Which questions, in which order**: every device All Off's lists switch off with a command, read from the
+writes of 0 to a power variable that its list, its record cases and its calls reach, two calls deep; those
+whose off and on send the same code first, then the rest, each in All Off's order. A device whose off has a
+long press version is asked as one that toggles, since sending it again would hold the device in the other
+state. All Off's lists and the state table predict the help on 21 of the 22, codes and order; the other is a
+Barco projector whose off has a long press version, which Logitech's help sends unasked in the attempt and asks
+after last, and nothing in the configuration tells it from the long press versions that are asked
+first[^t-help]. `describeOffHelp`, read against `fourSlotOffHelp`.
+
+**All Off offers "Fix it now" when a counter reaches its top**[^r-help-offer]. All Off's list tests two
+variables the counters' tops write, one naming the device whose power needed sending again and one the device
+whose input did, and for each value enters a screen of the device's own, "PS3 does not seem to turn on
+correctly in activities." or "... to switch inputs correctly in activities.", with "Fix it now" and "Exit".
+"Fix it now" enters a guided fixing of its own, not the delay fixing menu a long press of Help opens: "To
+begin, turn PS3 off by pressing the side button below.", then "Now turn on your PS3 and count the number of
+seconds till you hear sound", the seconds set with "-" and "+", and "Great! It should now be able to switch
+inputs during activity startup."; one of its screens turns the prompts off. Every other key of the offer pops
+the interpreter stack, `07 FFF5`, which its entry pushed, `07 FFFD`, and entering it raises a variable of its
+own. What the guided fixing writes, [the delay step](#the-delay-step-before-every-command)'s delay as the delay
+fixing menu does or otherwise, is not read here[^unchecked].
+
+### Off's Help, built
+
+**A configuration built from a document gets Off's Help**, on the Harmony 600, 650, 665 and 700, whenever
+its All Off switches off a device with a command and it has an activity, whose help's chrome the screens are
+drawn in; a configuration of devices and no activity gets none yet: composed from All Off's lists as described above, after
+every activity's help, and read back by the reader as the same shape[^t-help]. The questions are in the
+document's words, "Is the LG TV off?". Help's release is bound in the idle entry by the wiring, which names
+the record it maps the location through, so the wiring's own check holds it. The Harmony 650's test setup asks
+after its seven devices in the order and the words Logitech's compile of the same setup asks them[^t-help].
+
+* **Yes counts nothing**, as in an activity's help of ours, and All Off offers nothing: the counters are read
+  only by the offer, and the offer leads into a guided fixing of the delays, which a configuration of ours does
+  not carry.
+* **Drawn in our look**: as an activity's help, on the background, corner program and top bar of the state
+  with no activity running.
+
+**What it costs**: 3881 bytes on the Harmony 650's and the Harmony 700's test setups, seven questions and an
+attempt, 30 screens and 30 lists and one record; 2850 on the Harmony 600's five devices. No state variable is
+added, and its lists peak at 9 of the queue's 40, below the 15 the deepest list of the configuration
+reaches[^t-help]. Not run on a remote[^unchecked].
+
 ## The screen sections by category, arch 14
 
 **Screen bytes** are the bytes the byte accounting gives base slots 6, 7 and 11, the picture bank and base
@@ -1264,6 +1324,7 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^t-subscreen-colours]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/subscreencolours.test.ts)
 [^r-key-under-screen]: Measured in configurations. Every mode of the 22 compiles for the Harmony 600, 650 and 700 whose own key map binds the press of scan 25, tag `0x99`, read with the word its first page draws at y 114: 1778 bind it to `0x7E` another mode, 1405 of them under "Exit Help", each entering a mode an activity's working screen record enters, 286 under "Back", 65 under "Exit" and 22 under "Center Button"; of the rest, 935 map it through a base slot 14 record, `0x72`, the device pages', working screens' and device lists' "Back" and "Devices" among them, 2948 run a list and 289 bind something else or nothing.
 [^r-help-counters]: Measured in configurations. The Yes lists of every question of one Harmony 650 compile of five devices, read by hand: the first question's Yes a call of `[1F FB00, call [71 0300 \| counter, 1F F100 \| counter]]` and `7E`, the second's two calls loading the top with `1F FB` and testing the counter with `0x71` forms 2 and 5, the first incrementing it and the second calling a list that writes another variable and the counter to 0.
+[^r-help-offer]: Measured in configurations. All Off's list in one Harmony 650 compile of five devices, read by hand: tests of two variables, each followed by a record keyed by it whose cases 1 to 5 push the interpreter stack and enter one screen per device; each screen's enter handler increments a variable, its `0x99` calls a list and its `0xA2` enters the "To begin, turn ... off" screen, which the screens a long press of Help reaches do not include. The counters' tops write the device's number into those two variables.
 [^x-one-manual-help]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
 [^x-manual-525-help]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)
 [^x-manual-650-help]: Stated by Logitech, in the manual. [The Harmony 650 user manual](https://www.logitech.com/assets/44635/3/harmony650-user-guide.pdf)

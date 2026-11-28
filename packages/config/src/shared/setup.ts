@@ -82,7 +82,8 @@ export interface AssembleOptions {
    */
   readonly archive?: CatalogueSource;
   /**
-   * False leaves every activity's Help out on a donor of ours, `BuildSources.activityHelp`. A donor of Logitech's keeps
+   * False leaves every activity's Help out on a donor of ours, and the Help with none running, Off's Help, with it,
+   * `BuildSources.activityHelp`. A donor of Logitech's keeps
    * its own help either way, and a family whose assembly builds none never reads it.
    */
   readonly activityHelp?: boolean;

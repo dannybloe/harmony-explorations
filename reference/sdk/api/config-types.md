@@ -3086,7 +3086,10 @@ interface RecipeSources {
   readonly builtAt: string;
   /** Where the codes of a device the recipe names by its catalogue entry come from; absent, a recipe naming one is refused. */
   readonly archive?: CatalogueSource;
-  /** False leaves every activity's Help out, `BuildSources.activityHelp`; a family that builds none never reads it. */
+  /**
+   * False leaves every activity's Help out and Off's Help with it, `BuildSources.activityHelp`; a family that builds
+   * none never reads it.
+   */
   readonly activityHelp?: boolean;
 }
 ```

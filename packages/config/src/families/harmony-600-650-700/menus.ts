@@ -1252,7 +1252,11 @@ export function fourSlotPageList(itemLists: readonly (number | { readonly mode: 
  * the two byte `00 00` the comment above explains.
  */
 export function menuPageListBytes(
-  bindings: readonly ({ scan: number; list: number } | { scan: number; mode: number })[],
+  bindings: readonly (
+    | { scan: number; list: number }
+    | { scan: number; mode: number }
+    | { scan: number; opcode: number; operand: number }
+  )[],
 ): Uint8Array {
 
   if (bindings.length === 0) return new Uint8Array([0, 0]);
@@ -1264,7 +1268,9 @@ export function menuPageListBytes(
     // from it are compiled: a subscreen's entry and its way back, R36.
     const tag = (KEY_EVENT_PRESS << KEY_EVENT_SHIFT) | one.scan;
     if ('mode' in one) bytes.u8(tag).u16(one.mode).u8(ENTER_MODE);
-    else bytes.u8(tag).u16(one.list).u8(ACTION_LIST_INDEX_OPCODE);
+    else if ('list' in one) bytes.u8(tag).u16(one.list).u8(ACTION_LIST_INDEX_OPCODE);
+    // Any other instruction bound straight: Off's Help's way out, `0x72` on the location.
+    else bytes.u8(tag).u16(one.operand).u8(one.opcode);
   }
 
   return bytes.bytes;

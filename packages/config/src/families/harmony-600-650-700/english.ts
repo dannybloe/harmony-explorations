@@ -38,6 +38,8 @@ export const FOUR_SLOT_ENGLISH: FourSlotWords = {
   helpNowOn: (device) => `Now is the ${device} on?`,
   helpIsSet: (device, input) => `Is the ${device} set to the ${input} input?`,
   helpNowSet: (device, input) => `Now is the ${device} set to the ${input} input?`,
+  helpIsOff: (device) => `Is the ${device} off?`,
+  helpNowOff: (device) => `Now is the ${device} off?`,
   helpNo: 'No',
   helpYes: 'Yes',
   helpExit: 'Exit Help',

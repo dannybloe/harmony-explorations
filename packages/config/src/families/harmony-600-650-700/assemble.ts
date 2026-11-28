@@ -107,7 +107,7 @@ import {
   FOUR_SLOT_CHOICES, OUR_FOUR_SLOT_CHOICES, type FourSlotChoices, fourSlotChoices,
 } from './choices.ts';
 import { fourSlotRecipeChoices } from './settings.ts';
-import { withFourSlotActivityHelp } from './help.ts';
+import { withFourSlotActivityHelp, withFourSlotOffHelp } from './help.ts';
 import { nameOfLabel } from '../../shared/core.ts';
 import { oneLook, ourStateColours, recolouredStates } from './statelook.ts';
 import { cornerPrograms, inOurLook } from './chrome.ts';
@@ -296,9 +296,9 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   c = parse(dropped.bytes);
   note('lists dropped', `${dropped.dropped.length} lists, ${dropped.length} bytes, ${dropped.renumbered} sites renumbered`);
 
-  // 12a. Help, pressed and let go, in every activity, on a donor of ours unless the options leave it out: built from
-  //      each activity's start after every list is in its place, so the lists it calls are the ones that stay. A
-  //      Logitech donor keeps its own.
+  // 12a. Help, pressed and let go, in every activity and with none running, on a donor of ours unless the options
+  //      leave it out: built from each activity's start after every list is in its place, so the lists it calls are
+  //      the ones that stay. A Logitech donor keeps its own.
   if (ours && options.activityHelp !== false) {
     const names = new Map(setup.devices.map((one) => [nameOfLabel(one.name), one.name]));
     const help = withFourSlotActivityHelp(c, setup.activities.map((activity, k) => ({
@@ -307,6 +307,12 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
     })), names);
     c = help.container;
     note('help', `${help.built.length} activities, ${help.built.reduce((sum, one) => sum + one.questions.length, 0)} questions`);
+
+    // 12b. Help while no activity runs, Off's Help: a question for every device All Off switches off, built from All
+    //      Off's lists as they now stand, and bound in the idle entry through the wiring, which is built again for it.
+    const off = withFourSlotOffHelp(c, names);
+    c = off.container;
+    note('off help', off.built === undefined ? 'no device switched off' : `${off.built.questions.length} questions`);
   }
 
   // 13. Placement and the frame.

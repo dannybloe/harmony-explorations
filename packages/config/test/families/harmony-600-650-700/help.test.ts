@@ -27,6 +27,15 @@
  * description of each activity's start predicting it as it predicts Logitech's. Left out, `activityHelp` false, no
  * activity binds Help's release; that the build is then the file the remotes ran byte for byte is
  * `test/recipe/references.test.ts`'s.
+ *
+ * **Off's Help, Help pressed and let go while no activity runs, is read and described the same way**,
+ * `fourSlotOffHelp` and `describeOffHelp`. Every one of the 22 compiles binds it in the idle entry, as a map of the
+ * location with one case, and asks "Is the X off?" of each device All Off switches off with a command, 131 questions,
+ * each with an attempt first; every way out maps the location again, to the activity menu. The description reads All
+ * Off's lists and the state table and nothing of the help, and meets the reading on 21 of the 22: the one that differs
+ * is a Barco projector whose off has a long press version, which the description counts as toggling and Logitech's
+ * help resends unasked. Our build asks after the Harmony 650's test setup's seven devices in the order and the words
+ * Logitech's compile of the same setup asks them.
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -43,13 +52,18 @@ import { overflowingLists, queueRun } from '../../../src/container/queue.ts';
 import { stateVariables } from '../../../src/inventory/statevariables.ts';
 import {
   describeActivityHelp,
+  describeOffHelp,
   EXIT_HELP_TAG,
   fourSlotActivityHelp,
+  fourSlotOffHelp,
   HELP_PRESS_TAG,
   HELP_RELEASE_TAG,
   helpScreenLines,
+  idleEntry,
   type ActivityHelpRead,
 } from '../../../src/families/harmony-600-650-700/help.ts';
+import { describeWiring } from '../../../src/families/harmony-600-650-700/wiring.ts';
+import { takeApart } from '../../../src/assembly/frame.ts';
 import '../../../src/support/resources.node.ts';
 
 const ALL = ARCH14_22_FAMILY.full;
@@ -63,6 +77,12 @@ const STEPPED_MENU_INPUT = [
   'h700_config 5',
   'h700_config_2 5',
 ];
+
+/**
+ * The one compile whose Off's Help resends a device the description counts as toggling: a Barco projector in a Harmony
+ * 700 setup, whose off has a long press version and which Logitech's help resends unasked and asks after last.
+ */
+const RESENT_LONG_PRESS = ['h700_power_hold_compile'];
 
 const containerOf = (name: string): Container => parse(require_(name));
 
@@ -204,6 +224,84 @@ test('every help screen of Logitech\'s binds Exit Help and Help\'s press to the 
 
   });
 
+test('Help with no activity running, Off\'s Help, reads on every compile as the attempt and four screens a device, leaving through the location',
+  skipUnless(...WALKED), () => {
+
+    let read = 0;
+    let questions = 0;
+    let attempts = 0;
+    for (const name of WALKED) {
+      const c = containerOf(name);
+      const help = fourSlotOffHelp(c);
+      assert.ok(help !== undefined, `${name}: Off's Help reads`);
+      read += 1;
+      assert.equal(help.set, idleEntry(c), name);
+      // Every way out maps the location through one record, which enters the activity menu.
+      assert.equal(help.wayOut.opcode, 0x72, name);
+      assert.equal(help.wayOut.operand & 0xff, describeWiring(takeApart(c)).variables['location'], name);
+      if (help.attempt !== undefined) {
+        attempts += 1;
+        assert.deepEqual(helpScreenLines(c, help.attempt.mode).slice(0, 2), ['Attempting to fix', 'the problem...'], name);
+      }
+      const modes = modeRecords(c) ?? [];
+      for (const question of help.questions) {
+        questions += 1;
+        assert.equal(question.kind, 'yes or no', `${name}: ${question.text}`);
+        assert.match(question.text, /^Is the .+ off\?$/, name);
+        assert.equal(question.modes.length, 4, `${name}: ${question.text}`);
+        assert.deepEqual(helpScreenLines(c, question.modes.at(-1)!), ['Did that fix the', 'problem?'], name);
+        for (const mode of question.modes) {
+          for (const tag of [EXIT_HELP_TAG, HELP_PRESS_TAG]) {
+            const entry = modes[mode]?.entries.find((one) => one.tag === tag);
+            assert.deepEqual([entry?.opcode, entry?.operand], [help.wayOut.opcode, help.wayOut.operand], `${name} mode ${mode}`);
+          }
+        }
+      }
+    }
+
+    if (WHOLE) {
+      assert.deepEqual(
+        {
+          read,
+          questions,
+          attempts,
+        },
+        {
+          read: 22,
+          questions: 131,
+          attempts: 22,
+        },
+      );
+    }
+
+  });
+
+test('Off\'s Help asks after every device All Off switches off, toggling ones first, and sends what All Off sends',
+  skipUnless(...WALKED), () => {
+
+    const differ: string[] = [];
+    for (const name of WALKED) {
+      const c = containerOf(name);
+      const help = fourSlotOffHelp(c)!;
+      const parts = describeOffHelp(c);
+      const expected = parts.map((part) => ({
+        sends: codes(c, part.sends),
+        entered: part.toggles ? '' : codes(c, part.sends),
+      }));
+      const read = help.questions.map((question) => ({
+        sends: codes(c, question.sends),
+        entered: codes(c, question.entered),
+      }));
+      const attempt = parts.filter((part) => !part.toggles).flatMap((part) => part.sends);
+      const same = JSON.stringify(read) === JSON.stringify(expected)
+        && codes(c, help.attempt?.sends ?? []) === codes(c, attempt);
+      if (!same) differ.push(name);
+    }
+
+    assert.deepEqual(differ, RESENT_LONG_PRESS.filter((one) => WALKED.includes(one)));
+
+  });
+
 /** The Harmony 650's test setup, a reference document of five activities on seven devices. */
 const H650_TEST = JSON.parse(readFileSync(fileURLToPath(new URL('../../references/h650-test.json', import.meta.url)), 'utf8')) as {
   activities: { name: string; devices: { device: string; input?: string }[] }[];
@@ -277,10 +375,50 @@ test('a configuration of ours built from a document gives every activity Help, r
 
   });
 
-test('the control: with the help left out no activity binds Help\'s release', slow(), () => {
+test('a configuration of ours gives Off\'s Help, asking after every device All Off switches off, as Logitech\'s compile of the same setup asks',
+  slow(), () => {
+
+    const c = builtTestSetup(true);
+    const help = fourSlotOffHelp(c);
+    assert.ok(help !== undefined);
+    // The order and the words of Logitech's compile of the same setup: the devices whose off and on are one command
+    // first, each in the document's name.
+    assert.deepEqual(help.questions.map((question) => question.text), [
+      'Is the KPN off?',
+      'Is the Kodi off?',
+      'Is the Sony HT off?',
+      'Is the LG TV off?',
+      'Is the Plasma off?',
+      'Is the Denon off?',
+      'Is the Switch off?',
+    ]);
+    assert.deepEqual(helpScreenLines(c, help.questions[0]!.modes[1]!), ['Now is the KPN off?']);
+    assert.deepEqual(helpScreenLines(c, help.attempt!.mode), ['Attempting to fix the', 'problem...']);
+
+    // What each asks and sends is what All Off's lists predict, as on Logitech's.
+    const parts = describeOffHelp(c);
+    assert.deepEqual(
+      help.questions.map((question) => [question.sends, question.entered]),
+      parts.map((part) => [part.sends, part.toggles ? [] : part.sends]),
+    );
+    assert.deepEqual(help.attempt!.sends, parts.filter((part) => !part.toggles).flatMap((part) => part.sends));
+
+    // Bound in the idle entry through the wiring, which names it, and leaving through the location as Logitech's does.
+    const wiring = describeWiring(takeApart(c));
+    assert.equal(wiring.settings.offHelp, true);
+    assert.deepEqual(help.wayOut, {
+      opcode: 0x72,
+      operand: (wiring.maps['locationMap']! << 8) | wiring.variables['location']!,
+    });
+
+  });
+
+test('the control: with the help left out no activity binds Help\'s release, and nothing runs while none does', slow(), () => {
 
   const c = builtTestSetup(false);
   assert.deepEqual(fourSlotActivityHelp(c), []);
+  assert.equal(fourSlotOffHelp(c), undefined);
+  assert.equal(describeWiring(takeApart(c)).settings.offHelp, undefined);
   for (const set of arch14Starts(c).sets.values()) {
     const entries = taggedList(c, handlerSets(c)!.addresses[set]!)!.entries;
     assert.equal(entries.some((one) => one.tag === HELP_RELEASE_TAG), false, `set ${set}`);
@@ -293,8 +431,10 @@ test('what the help costs the Harmony 650\'s test setup: its screens and lists, 
 
     const without = builtTestSetup(false);
     const c = builtTestSetup(true);
-    const questions = helpsOf(c).reduce((sum, help) => sum + help.questions.length, 0);
-    const attempts = helpsOf(c).filter((help) => help.attempt !== undefined).length;
+    const off = fourSlotOffHelp(c)!;
+    const helps = [...helpsOf(c), off];
+    const questions = helps.reduce((sum, help) => sum + help.questions.length, 0);
+    const attempts = helps.filter((help) => help.attempt !== undefined).length;
 
     assert.deepEqual(
       {
@@ -308,16 +448,17 @@ test('what the help costs the Harmony 650\'s test setup: its screens and lists, 
       },
       {
         before: 852179,
-        grown: 24451,
-        questions: 21,
-        attempts: 4,
-        screens: 4 * 21 + 2 * 4,
-        lists: 4 * 21 + 2 * 4,
+        // An activity's help 24451 bytes, Off's Help 3881, its screens drawing words the others already drew.
+        grown: 24451 + 3881,
+        questions: 21 + 7,
+        attempts: 4 + 1,
+        screens: 4 * 28 + 2 * 5,
+        lists: 4 * 28 + 2 * 5,
         variables: 0,
       },
     );
     // The attempt's list sends the most of any help list, and peaks far below the queue's forty.
-    const peaks = helpsOf(c).flatMap((help) => {
+    const peaks = helps.flatMap((help) => {
       const enter = help.attempt === undefined ? undefined : modeRecords(c)?.[help.attempt.mode]?.entries.find((one) => one.tag === 6);
       return enter === undefined ? [] : [queueRun(c, enter.operand)?.peak ?? Infinity];
     });

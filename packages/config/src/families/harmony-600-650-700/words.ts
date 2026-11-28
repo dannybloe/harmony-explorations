@@ -69,6 +69,9 @@ export interface FourSlotWords {
   /** An activity's Help: a device's input asked, and asked again after one resend, both as the document names them. */
   readonly helpIsSet: (device: string, input: string) => string;
   readonly helpNowSet: (device: string, input: string) => string;
+  /** Off's Help: a device asked whether it is off, and asked again after one resend, the device as named. */
+  readonly helpIsOff: (device: string) => string;
+  readonly helpNowOff: (device: string) => string;
   /** An activity's Help: the lower left and lower right keys beside the screen, and the word under its centre key. */
   readonly helpNo: string;
   readonly helpYes: string;

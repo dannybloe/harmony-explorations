@@ -1,0 +1,46 @@
+{
+  "name": "Harmony 650, Help with everything off",
+  "summary": "Help pressed and let go after All Off: the attempt, a question per device, No and Yes, Exit Help.",
+  "description": "On the bench Harmony 650 holding the test setup built with Off's Help, the h650-test reference as recorded with it. Predicted, after All Off: Help shows 'Attempting to fix the problem...' and sends, each after its device's delay, the off of the LG TV, the Plasma, the Denon and the Switch, then shows 'Did that fix the problem?'. The KPN, the Kodi and the Sony HT are not sent unasked, their off and on being one command. No: 'Is the KPN off?', nothing sent. No: the KPN's power code once, 'Now is the KPN off?'. Yes: 'Did that fix the problem?'. No: 'Is the Kodi off?', nothing sent. Yes: 'Is the Sony HT off?', nothing sent. Yes: 'Is the LG TV off?', the LG TV's off sent on entering. The key under the screen, Exit Help: the activity menu, nothing sent. Help again: the attempt again, the same four offs, then 'Did that fix the problem?'. Help once more: its press goes to the activity menu, as every help screen binds it, and its release, which the idle entry binds, starts the help again, so the attempt and the same four offs are expected a third time; the screen it ends on is what this step shows. The screens are drawn on the background of the state with no activity running, the question in the middle, No lower left, Yes lower right and Exit Help on the bottom line. Yes counts nothing and All Off offers nothing: no 'Fix it now' screen is expected after it. Nothing is judged by the monitor beyond the codes; what each screen shows is checked by eye.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Key under the screen"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "All Off"
+    }
+  ]
+}
