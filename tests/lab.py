@@ -1278,6 +1278,17 @@ IMAGES = {
     'h650_always_send_plain_document': 'work/always-send-650/h650-plain.json',
     'h650_always_send_run': 'reads/20261128T083615Z-ir-test-harmony-650-a-device-s-input-sent-on-every-start.json',
     'h650_always_send_plain_run': 'reads/20261128T084152Z-ir-test-harmony-650-the-same-two-presses-with-the-setting-off.json',
+    # An activity's Help, subscreens and three tuned commands, on the bench Harmony 650: the two documents, the three
+    # runs and the tuned run's monitor log; Logitech's compile of the test setup taken over, its run and its log.
+    'h650_help_document': 'work/help-650/h650-help.json',
+    'h650_help_run': 'reads/20261128T160426Z-ir-test-harmony-650-help-in-an-activity.json',
+    'h650_subscreens_document': 'work/subscreens-650/h650-subscreens-tuned.json',
+    'h650_subscreens_run': 'reads/20261128T162008Z-ir-test-harmony-650-subscreens.json',
+    'h650_tuned_run': 'reads/20261128T162403Z-ir-test-harmony-650-three-commands-tuned.json',
+    'h650_tuned_monitor_log': 'reads/20261128T1619Z-ir-monitor.jsonl',
+    'h650_takeover_document': 'work/takeover-650/h650-takeover.json',
+    'h650_takeover_run': 'reads/20261127T124702Z-ir-test-harmony-650-logitech-s-compile-of-the-test-setup-taken-over.json',
+    'h650_takeover_monitor_log': 'reads/20261127T1129Z-ir-monitor.jsonl',
     # The bench Harmony 700 as it arrived, in safe mode, section 295.
     'h700_internal_fe': '20260929T1243Z-h700-internal-fe-region.bin',
     'h700_internal_ff': '20260929T1243Z-h700-internal-ff-region.bin',

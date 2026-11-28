@@ -194,7 +194,9 @@ test('the Python table was actually parsed, rather than read as empty', () => {
   // sent on every start on the Harmony 650 and the Touch, both ways, the Touch's two sets, and a held input on the 300.
   // 1313 with the bench Harmony 880's five: its configuration, its whole flash read twice, its keys read with the key
   // page, and the bootloader a contributor read off a second 880, which its own is compared with.
-  assert.equal(Object.keys(pythonImages()).length, 1313, 'every fixture tests/lab.py names');
+  // 1322 with three bench runs on the Harmony 650, an activity's Help, subscreens and three tuned commands: their two
+  // documents, the three runs and the monitor's log of the tuned run, and the taken over compile's document, run and log.
+  assert.equal(Object.keys(pythonImages()).length, 1322, 'every fixture tests/lab.py names');
 });
 
 test('the two sides exclude the same fixtures from the parseable population', () => {

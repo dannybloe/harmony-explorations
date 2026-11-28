@@ -79,6 +79,10 @@ its inputs, so the device count binds first on every configuration measured[^s33
 * How each favourite's sending is built on this model is **not read**; it is read on the Harmony One
   only[^unchecked]. The compiled file holds one number sender record per device whose favourites are
   shown[^s344].
+* **A page of a person's own commands behind an entry**, a subscreen, on a device's page or an
+  activity's screen, built as the favourites page is compiled, runs on a 650: opening, paging and going
+  back send nothing and a command on it sends its code once,
+  [the compiler page](../../architectures/harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page)[^t-650-subscreen-runs].
 
 ## Help and the Remote Assistant
 
@@ -86,7 +90,9 @@ its inputs, so the device count binds first on every configuration measured[^s33
   advanced help[^x-manual]. What advanced help offers on the 650 is not checked[^unchecked].
   Pressed in an activity it resends the activity's power and input commands and asks about each device
   the activity uses, Logitech's Smart help; its screens and what each answer runs are the
-  [compiler page's](../../architectures/harmony-600-650-700/compiler.md#an-activitys-help).
+  [compiler page's](../../architectures/harmony-600-650-700/compiler.md#an-activitys-help). An activity's Help
+  built from a document runs on a 650 as that page reads it, asking about the activity's own devices
+  alone[^t-650-help-runs].
 * **Help belongs to what is running, not to a device**, on the 650 as on the 600 and 700:
   [how a Harmony works](../../how-a-harmony-works.md#help-belongs-to-what-is-running-never-to-a-device)
   has it whole[^s333].
@@ -103,6 +109,13 @@ the activity[^s342]. **Logitech's own compile of a sequence for the 650 has that
 no compile of the 600, 650 or 700 held one, and that the form was inferred from the Harmony One's,
 before those two sections. How deep a sequence may go is bounded by the firmware's forty instruction
 action queue, [the action language](../../config-format/actions.md)[^s332].
+
+## A command tuned
+
+A count per press, a hold, a held key's wait and its pace, stated in a document for one command, are
+sent on a 650 as stated: a count of 3 on a code followed by short repeat frames as the frame and three,
+a wait of 600 ms and a pace of 200 ms, and a second's hold as the fewest frames that last it,
+[sending](../../infrared/sending.md#how-many-times-a-press-sends-a-code)[^t-650-tuned-runs].
 
 ## Delays
 
@@ -153,6 +166,9 @@ configuration is **not checked**[^unchecked].
 [^t-product-table]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_host_client.py)
 [^s340]: Read in the firmware. [Section 340](../../../docs/findings.md#s340)
 [^unchecked]: Not checked.
+[^t-650-help-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/activity-help-runs.test.ts)
+[^t-650-subscreen-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreens-runs.test.ts)
+[^t-650-tuned-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/tuned-commands-runs.test.ts)
 [^t-capabilities]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_product_capabilities.py)
 [^x-manual]: Stated by Logitech, in the manual. [The Harmony 650 user manual](https://www.logitech.com/assets/44635/3/harmony650-user-guide.pdf)
 [^s305]: Measured on a unit. [Section 305](../../../docs/findings.md#s305)

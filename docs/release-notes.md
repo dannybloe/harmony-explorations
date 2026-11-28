@@ -196,7 +196,7 @@ Not there yet: 48. Not known to be possible: 3.
 
 ## Harmony 650
 
-Not there yet: 49. Not known to be possible: 2.
+Not there yet: 48. Not known to be possible: 2.
 
 ### The whole configuration
 
@@ -213,7 +213,7 @@ Not there yet: 49. Not known to be possible: 2.
 * **R17** Set how many times a device's commands repeat. *A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the 650.*
 * **R18** Set how a device tunes a channel number. *Channel tuning is composed for the Harmony 300, 350 and Touch, not for the 650's family.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *Commands can be chosen when composing a device; the toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
-* **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file, a lead in refused on a command a sequence or an activity's steps send, whose copy there carries none; nothing tuned has been heard on the 650.*
+* **R89** Tune one command of a device: how many times a press sends it, how long one press holds it, how long a held key waits before it repeats and how fast it then repeats, kept in the document on the command, used wherever the command is sent and never replaced by the catalogue's value. *A document's count of a press, hold, lead in, and how long a held key waits and how fast it repeats, on a command are built into the records of it they apply to and read back off the file, a lead in refused on a command a sequence or an activity's steps send, whose copy there carries none; a count, a hold, a wait and a pace were heard on the 650 as stated on keys of an activity, and no tuned command sent by a start, a sequence or a screen entry, nor a lead in, has been heard.*
 
 ### Activities
 
@@ -232,11 +232,10 @@ Not there yet: 49. Not known to be possible: 2.
 * **R32** Change what a key does for a device in device mode, any device's command included, such as the receiver's volume in TV mode. *A document gives a device's own key another device's command or nothing, and the build binds it, read back as chosen on the 650's reference with every other key unchanged; no device mode key chosen otherwise has been sent to a 650.*
 * **R33** Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. *Device mode maps compose and composed pages sent on the 650, but no test note shows every key and page.*
 * **R34** Put commands on an activity's screen, labelled and ordered, across pages. *An activity's screen items come from the recipe, a label of the person's own and a command its device's own screen does not show among them, read back off the file, but no test note shows a composed activity screen on the 650. An icon or a colour circle an entry states is not built, since the family draws text only.*
-* **R36** A screen button that opens a page of the user's own commands, and a button back. *A subscreen of a device's or an activity's screen is built as Logitech's favourites page is compiled, a screen of its own opened from its entry and left from its first corner, a subscreen inside another included, and read back off the file; none has been seen on a 650.*
 * **R41** Show every screen as the remote will draw it, before writing. *Every screen renders, but no test note compares a render with what the 650 drew.*
 * **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our letters ran on the 650, but colours, icons and backgrounds have no test note, and nothing is chosen per screen.*
 * **R43** Draw the remote's face and know which key is which. *The face is drawn, but 13 keys have no scan code and the rest are the 600's, never measured on a 650.*
-* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, read back as Logitech's is read and not yet run on a 650; the advanced help with its delay fixing, Off's help and the counters its answers bump are not built.*
+* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, read back as Logitech's is read and run on a 650 in two activities, the attempt, the questions and each answer's codes as the build states them; the advanced help with its delay fixing, Off's help and the counters its answers bump are not built.*
 
 ### Favourites
 
@@ -249,7 +248,7 @@ Not there yet: 49. Not known to be possible: 2.
 * **R48** How long the screen stays lit, and its brightness. *The lit time is the setting GlowTime with no test note of ours, and no brightness setting is known.*
 * **R49** The motion sensor on or off. *The tilt sensor is the setting TiltSensor, but no test note shows our setting acting on the 650.*
 * **R50** The Remote Assistant and the "Starting Activity" message on or off. *The Remote Assistant is left out of every build; the setting switched on answers not built, and a switch for the start message is not known.*
-* **R51** The kind of help, Smart or Full. *A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built, and Full is not.*
+* **R51** The kind of help, Smart or Full. *A document states the kind as FullHelp: Smart help, the kind every compile of these models holds, is built and ran on a 650 asking about the activity's own devices alone, and Full is not built.*
 * **R52** The clock: the right time, how it is shown, and read back. *A write sets the clock, as seen in memory; the 650 cannot show it, and nothing reads it back as a time.*
 * **R94** The remote's fixed words, those that are not a name the person gave, in a language of the person's choice among those the model has, written in Latin letters. *A document states a language and the 650's list holds English alone: the build takes its fixed words from the family's English file, the one language file.*
 

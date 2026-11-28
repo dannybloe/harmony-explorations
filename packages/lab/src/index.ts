@@ -1340,6 +1340,22 @@ export const IMAGES: Readonly<Record<string, string>> = {
   h650_always_send_plain_document: 'work/always-send-650/h650-plain.json',
   h650_always_send_run: 'reads/20261128T083615Z-ir-test-harmony-650-a-device-s-input-sent-on-every-start.json',
   h650_always_send_plain_run: 'reads/20261128T084152Z-ir-test-harmony-650-the-same-two-presses-with-the-setting-off.json',
+  // An activity's Help, subscreens and three tuned commands, on the bench Harmony 650: the test setup built with every
+  // activity's Help, and the test setup with subscreens on the Denon's screen and on TV kijken and three commands tuned,
+  // each synced through the adoption record, and the bench run on each; the tuned commands' run with the monitor's log of
+  // the session, which keeps every frame with the silence before it where a run keeps a press's first frame and a count.
+  // Logitech's compile of the test setup taken over, with its run and that session's log, for Info sent untuned. The
+  // builds are read beside the documents, by their path in the lab. Read by the runs tests in
+  // `packages/bench/test/harmony-600-650-700/`.
+  h650_help_document: 'work/help-650/h650-help.json',
+  h650_help_run: 'reads/20261128T160426Z-ir-test-harmony-650-help-in-an-activity.json',
+  h650_subscreens_document: 'work/subscreens-650/h650-subscreens-tuned.json',
+  h650_subscreens_run: 'reads/20261128T162008Z-ir-test-harmony-650-subscreens.json',
+  h650_tuned_run: 'reads/20261128T162403Z-ir-test-harmony-650-three-commands-tuned.json',
+  h650_tuned_monitor_log: 'reads/20261128T1619Z-ir-monitor.jsonl',
+  h650_takeover_document: 'work/takeover-650/h650-takeover.json',
+  h650_takeover_run: 'reads/20261127T124702Z-ir-test-harmony-650-logitech-s-compile-of-the-test-setup-taken-over.json',
+  h650_takeover_monitor_log: 'reads/20261127T1129Z-ir-monitor.jsonl',
   // The bench Harmony 700 as it arrived, in safe mode, section 295: both internal program memory pages,
   // whose application at 0x9000 fails its checksum with the 1 KiB page at 0x10000 erased, and the
   // external flash below its configuration, whose staged application at 0x000000 verifies. The same two

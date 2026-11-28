@@ -8,9 +8,9 @@ covered here yet.
 
 ## The Harmony 600, 650 and 700
 
-- [ ] 1 Help, short press, per activity: the "Attempting to fix" screen that resends power and inputs, then a question per device ("Is the TV on?") that resends that command
+- [x] 1 Help, short press, per activity: the "Attempting to fix" screen that resends power and inputs, then a question per device ("Is the TV on?") that resends that command
   - [x] 1.1 Read on 78 activities of 22 compiles and built from a document on the 600, 650, 665 and 700, one question per input in the document's words, read back by the same reader (`compiler.md`, "An activity's Help")
-  - [ ] 1.2 Run `650-activity-help.json` on the bench 650 with the test setup built with the help
+  - [x] 1.2 Run `650-activity-help.json` on the bench 650 with the test setup built with the help: in TV kijken the attempt, three questions and each answer's codes as the build states them, in Muziek no attempt and nothing sent (`docs/test-notes/harmony-650.md`)
 - [ ] 2 Help held five seconds: the delay fixing menu, with a picker row and five delay screens per device
 - [ ] 3 Help's per device parts: the "Is the X off?" question for Off, the four counters the answers bump, and the "Fix it now" wizards All Off offers once a counter is high enough; Off's Help is reached through the leftover entry's map on the activity counter, the wiring's `help`, and the counters are two variables a device read only by the advanced help and the wizards
 - [ ] 4 The Remote Assistant: one screen per activity, a branch on one variable before the working screen, and a shared screen for Off; the screen after a sync is the start's and stays out

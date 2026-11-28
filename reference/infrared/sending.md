@@ -46,7 +46,10 @@ sequence send the one and its repeat sequence the other.[^r-kreatel-intro]
 **On a code with a short repeat frame the count is its repeat frames**: Logitech's compile of a device
 stating 3 on a `Toshiba 32 Bit` code writes the frame once and three repeat frames,[^s348] and a count a
 document states for such a command is built and read back the same way, the frame and that many repeat
-frames.[^d49]
+frames.[^d49] **Heard so on a Harmony 650**: a count of 3 on such a code sent the frame and three repeat frames, four
+frames, where the same code at a count of 1 sends the frame and one, and three when the key is still down as that
+first block ends, the held block following it,
+[once, held and tail](../config-format/infrared-records.md#once-held-and-tail).[^t-650-tuned-runs]
 
 **The count is stated twice outside the file, and both agree with it**:[^s258] `pressMinimumRepeats`
 on 39 of the 684 protocol definitions in Logitech's catalogue, values 0, 1 and 3; and `PressMinRepeats`
@@ -140,7 +143,9 @@ same frames cycled, as many as it takes for the block to last the hold, so it la
 less than the hold and its last frame.[^d49] A second on a pulse distance code whose frame
 plays 131135 us, where its definition states 143315, is eight frames and 1049081 us; counted as the
 compiler counts, it would be seven and 917946 us, short of the second. Read back on a code of each kind:
-that one, a frame padded to a fixed length, and a frame followed by short repeat frames.[^d49]
+that one, a frame padded to a fixed length, and a frame followed by short repeat frames.[^d49] Heard on a Harmony 650
+on the last kind: a second's hold on a frame followed by short repeat frames sent ten frames, the tenth starting 973.5
+ms after the first, the fewest that last the second.[^t-650-tuned-runs]
 
 **On the Harmony 880 and 885 the long press version opens with the device's delay between devices**, as every
 code a switch of a device sends there does, [below](#the-delay-between-devices-on-the-harmony-880-and-885), and is
@@ -342,4 +347,5 @@ spelled and placed, not what value an account gives it, which stays inferred.[^u
 [^t-885-power]: Measured in configurations. [The test](../../packages/config/test/families/harmony-880-885/sidekeysdevice.test.ts)
 [^t-press-repetitions]: Measured in configurations. [The test](../../packages/config/test/infrared/irframe.test.ts)
 [^d49]: Chosen by this project. [Decision 49](../../docs/decisions.md#d49)
+[^t-650-tuned-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-600-650-700/tuned-commands-runs.test.ts)
 [^t-touch-engine]: Read in the firmware. [The test](../../tests/harmony_touch/test_harmony_touch_devices.py)

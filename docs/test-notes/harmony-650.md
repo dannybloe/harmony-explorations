@@ -257,6 +257,87 @@ The Denon's input has a code of its own and goes on every start. The runs are th
 step 4 shows one expectation failed: the test listed the Denon before the Plasma, the remote sends the Plasma first,
 and the test file was corrected after the run. The unit holds the plain test setup.
 
+## An activity's Help built from a document, heard, 28 November 2026
+
+The test setup built with every activity's Help, the lab's `work/help-650/h650-help.json`, synced through the adoption
+record: a configuration of 876630 bytes for skin 72, 14 blocks written, the whole configuration read back identical,
+restarted. The bench test `packages/bench/irtests/done/650-activity-help.json`, run
+`reads/20261128T160426Z-ir-test-harmony-650-help-in-an-activity.json`:
+
+| step | heard |
+|---|---|
+| Watch TV | the LG TV's power on, the KPN box's power, the Denon's power on, the Denon's CBL/SAT, the LG TV's HDMI 1 |
+| Help | "Attempting to fix the problem...", the LG TV's power on, the Denon's power on, the LG TV's HDMI 1, the Denon's CBL/SAT |
+| No | "Is the KPN on?", nothing sent: the KPN box's power toggles |
+| No | the KPN box's power, "Now is the KPN on?" |
+| Yes | "Did that fix the problem?", nothing sent |
+| No | "Is the LG TV on?", its power on sent |
+| Yes | "Is the Denon on?", its power on sent |
+| the key under the screen, Exit Help | back to Watch TV's screen, nothing sent |
+| Listen to Music | Kodi's and the Sony's power, the LG TV's and the Denon's power off, the Sony's Function three times |
+| Help, twice | nothing sent: "Is the Kodi on?" at once, every command of the activity toggling or stepping |
+| All Off | the KPN box, Kodi and the Sony |
+
+Every code is the one the build's help names for that answer, and the questions ask about the activity's own devices
+alone, Smart help, `packages/bench/test/harmony-600-650-700/activity-help-runs.test.ts`. The questions on the screen read
+as the test's description has them, seen at the bench.
+
+## Subscreens on the Denon's screen and on TV kijken, 28 November 2026
+
+The test setup with subscreens and three commands tuned, the lab's `work/subscreens-650/h650-subscreens-tuned.json`:
+the Denon's own screen Mute, Inputs and Sound, Inputs holding four inputs and Tuner, a subscreen inside it holding the
+tuner input, Sound three sound modes, and TV kijken's screen given Extra with the Denon's movie mode. Synced through
+the adoption record: 874084 bytes, 14 blocks written, read back identical, restarted. The bench test
+`packages/bench/irtests/done/650-subscreens.json`, run `reads/20261128T162008Z-ir-test-harmony-650-subscreens.json`:
+
+| step | seen and heard |
+|---|---|
+| Devices, Denon, Inputs | the Inputs subscreen, nothing sent |
+| Input Cbl/Sat | the Denon's CBL/SAT, once |
+| page right, page left | the subscreen's second page and back, nothing sent |
+| page right, Tuner, Input Tuner | the Tuner subscreen inside Inputs; the Denon's tuner input, once |
+| Inputs, Denon | back to Inputs and to the Denon's screen, nothing sent |
+| Sound, Mode Stereo | the Denon's stereo mode, once |
+| Exit, on Sound | the Denon's Back, the code the Denon's own Exit key sends |
+| Watch TV, Extra, Mode Movie, TV kijken | the start; the Extra subscreen; the Denon's movie mode, once; back to TV kijken's screen, nothing sent |
+| All Off | the LG TV, the Denon and the KPN box |
+
+The subscreens worked as the test's description predicts, and the sending mark flashed in the bottom right corner on
+a subscreen's command, both seen at the bench.
+`packages/bench/test/harmony-600-650-700/subscreens-runs.test.ts` holds every code against the build and the commands
+the document states on each subscreen. Two earlier starts of the same test,
+`reads/20261128T161508Z-ir-test-harmony-650-subscreens.json` and `20261128T161706Z-...`, were stopped part way under
+earlier wording of the steps, "Right arrow" and "Left arrow" where the run says the page keys, and are not the run.
+
+Two questions came out of the run and are not decided: how a subscreen shows that it is one, and whether subscreens
+stay one level deep; the second leans to one level. Neither changes the build.
+
+## Three commands tuned, heard, 28 November 2026
+
+The same configuration as the subscreens run: the KPN box's Info at `copies: 3`, the Denon's VolumeUp at `heldDelayMs:
+600` and `heldPaceMs: 200`, Kodi's Play at `holdMs: 1000`. The bench test `packages/bench/irtests/done/650-tuned-commands.json`,
+run `reads/20261128T162403Z-ir-test-harmony-650-three-commands-tuned.json`, its frames with their silences in the
+monitor's log of the session, `reads/20261128T1619Z-ir-monitor.jsonl`:
+
+| command | the build | heard |
+|---|---|---|
+| Info, tapped | the frame and three repeat frames, a count of 3 read back; untuned the frame and one | four frames, the block's, 106.8, 215.7 and 323.5 ms after the first |
+| Volume Up, tapped | three frames, as untuned | three frames |
+| Volume Up, held three seconds | a first block of 600.0 ms from its first frame and a held block of 200.0; untuned 398.4 and 132.8 | the first repeat 597.8 ms after the press by the receiver, 601 ms by the host's clock; then twelve repeats, 200.3 ms apart by the host's clock, 198.8 by the receiver |
+| Play | ten frames, 1078.7 ms, no held block; nine would be 970.8 | ten frames, the tenth 973.5 ms after the first |
+
+**Info's count was read as one short and was not.** A run keeps a press as its first frame and counts the frames after
+it, so `repeats` 3 is four frames, the frame and three repeat frames the description predicted and the build writes.
+The four untuned presses of Info in the takeover run above, `repeats` 2, were three frames each: the first block, the
+frame and one repeat frame, and then the held block once, the key still down when the first block ended at 215.7 ms;
+their third frame starts 214.7 to 215.7 ms after the first. Nothing in the builder, the reference, R89 or the document's
+description of `copies` was wrong. The receiver reads every interval about 1 ms short of the stored one, the untuned
+Volume Up's frames 131.6 ms apart where 132.8 is stored, which is the difference between its numbers and the host's.
+
+The run was stopped while All Off was still sending: the plasma and the Denon are in the run, the KPN box and Kodi only
+in the monitor's log after it. `packages/bench/test/harmony-600-650-700/tuned-commands-runs.test.ts`. A one second
+hold on the plasma's Mute was not run. The unit holds this configuration.
+
 
 ## Where the 650's work is planned
 

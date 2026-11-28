@@ -557,6 +557,13 @@ answering them[^s333c], so the Exit key sends what the activity binds it to and 
 compile puts such a page under a device's own page**, and no compile opens a page from a page. The Harmony 600
 and 700 compiles hold no favourites page to compare[^unchecked].
 
+**A subscreen, a page of a person's own commands a document states, is built as this page is compiled**, on a
+device's own page, on an activity's working screen and inside another subscreen. On a Harmony 650 it runs as the
+reading above has it: opening one, paging through it and going back send nothing, a command on it sends its code
+once, and the Exit key on a subscreen of a device's page sends what the device's own map binds it to[^t-650-subscreen-runs].
+One level inside another was run and no deeper; the Harmony 600, 665 and 700 build the same and have not run
+it[^unchecked].
+
 ### The records keyed by the activity counter
 
 **Four base slot 14 records are keyed by the activity counter**, on 4 of 4[^s290]:
@@ -1022,6 +1029,13 @@ state's background, corner program and top bar, the question in the start up fon
 and centred, its lowest line at y 47, "No" and "Yes" on the lower corners in the label font, and "Exit
 Help" on the bottom line[^t-help].
 
+**It runs on a Harmony 650 as read**: in an activity whose start switches on two devices by codes of their own and a
+third by a toggle, and sets two inputs, Help sent the two powers and the two inputs, the first No entered the
+toggling device's question and sent nothing, its No sent the toggle, and each later question sent its power on as it
+was entered, every code the one the help's lists name for that answer; in an activity whose every command toggles or
+steps, Help asked at once and sent nothing[^t-650-help-runs]. The Harmony 600, 665 and 700 build the same help and have
+not run it[^unchecked].
+
 **What it costs**: the Harmony 650's test setup, five activities asking 21 questions, grows by 24451 bytes
 of 852179, with 92 screens and 92 lists; no state variable is added, and the attempt's action list peaks at
 9 of the queue's 40[^t-help].
@@ -1219,6 +1233,8 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^s97b]: Stated by Logitech, in their client. [Section 97](../../../docs/findings.md#s97)
 [^r-client-write-66]: Stated by Logitech, in their client. MyHarmony's driver resources, the user configuration template of skin 66, the Harmony 700's, whose two restart commands carry entry points 2 and 5 and are commented as the pre config update and the USB host's start update.
 [^t-help]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/help.test.ts)
+[^t-650-help-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/activity-help-runs.test.ts)
+[^t-650-subscreen-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreens-runs.test.ts)
 [^r-help-counters]: Measured in configurations. The Yes lists of every question of one Harmony 650 compile of five devices, read by hand: the first question's Yes a call of `[1F FB00, call [71 0300 \| counter, 1F F100 \| counter]]` and `7E`, the second's two calls loading the top with `1F FB` and testing the counter with `0x71` forms 2 and 5, the first incrementing it and the second calling a list that writes another variable and the counter to 0.
 [^x-one-manual-help]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
 [^x-manual-525-help]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)

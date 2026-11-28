@@ -93,6 +93,15 @@ export { FOUR_SLOT_CHOICES, fourSlotChoices, type FourSlotChoices } from './fami
 export {
   compareViews, setupView, type CompareOptions, type SetupView, type ViewDifference, type ViewItem,
 } from './families/harmony-600-650-700/compare.ts';
+// **An activity's Help as a Harmony 600, 650 or 700 configuration holds it**, read by structure: what its attempt
+// sends, its questions in order, what entering each sends and what its No sends. Beside the build that writes it, so a
+// caller can hold a built configuration's help, or what a remote sent from it, to what the file states.
+export {
+  fourSlotActivityHelp,
+  helpScreenLines,
+  type ActivityHelpRead,
+  type HelpQuestionRead,
+} from './families/harmony-600-650-700/help.ts';
 export {
   buildEmptyOneConfiguration, EmptyOneError, type EmptyOneConfiguration, type EmptyOneOptions,
 } from './families/harmony-one/empty.ts';

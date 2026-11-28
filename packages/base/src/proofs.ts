@@ -687,6 +687,12 @@ export const PROOFS: readonly Proof[] = [
     bench: ["packages/bench/test/harmony-touch/touch-device-runs.test.ts", "docs/test-notes/harmony-touch.md"],
   },
   {
+    requirement: 36, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/subscreens-runs.test.ts",
+    title: "a command inside a subscreen sends the code the document states there, once, and opening, paging and leaving send nothing",
+    bench: ["docs/test-notes/harmony-650.md#subscreens-on-the-denons-screen-and-on-tv-kijken-28-november-2026"],
+  },
+  {
     requirement: 37, models: ["harmony-600"],
     test: "packages/config/test/compose/sequence.test.ts",
     title: "the Radio sequence composed again as our file of the Harmony 650's test setup composed it now stores what Logitech's compile of the test setup stores",
