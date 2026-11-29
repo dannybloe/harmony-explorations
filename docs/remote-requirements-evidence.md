@@ -1308,7 +1308,7 @@ Every requirement of [the requirements](remote-requirements.md) on every bench m
 
 ### R79 Write a recipe to a remote through one function for every model, which reports its phases, its progress, what the user must do or leave and its outcome as events, and stops only where it is safe.
 
-* **Every remote**, open, waiting on the FHSDK: One function, syncDocument, chooses the write path by the document's model and reports its phases, progress, what a person must do or leave and its outcome as events, stopping only where it is safe; it is built for the Harmony One, 600, 650, 665, 700, 300 and 350 and the Harmony Touch, each but the 665 synced on a bench unit, and not yet for the Harmony 885.
+* **Every remote**, open, waiting on the FHSDK: One function, syncDocument, chooses the write path by the document's model and reports its phases, progress, what a person must do or leave and its outcome as events, stopping only where it is safe; it is built for the Harmony One, 600, 650, 665, 700, 300 and 350 and the Harmony Touch, each but the 665 synced on a bench unit, and not yet for the Harmony 885. Through an adoption record the fast checks were timed against the full ones on two bench units: the empty setup in 38 s against 171 s on the 650 and in 69 s against 222 s on the One; the One's test setup on the fast checks and MyHarmony's own sync of either are not timed.
 
 ### R80 A pretend remote an application reads and writes with nothing attached, its progress and its failures included.
 

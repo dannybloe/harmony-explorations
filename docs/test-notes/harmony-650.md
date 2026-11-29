@@ -405,6 +405,33 @@ subscreen a level darker than the screen above, as predicted. The unit holds thi
 
 `packages/usb/bin/read-battery.ts` read 2860 mV where a multimeter on the cells gave 2.92 V. A measurement, no cause stated.
 
+## A sync timed on the full and the fast path, 29 November 2026
+
+The same syncs through the adoption record on both paths, like for like, to time what the fast path of
+`SyncRequest.checks` saves: `write-config.ts --document <document> --adopted h650 --commit`, with and without
+`--fast`. The documents are the repository's references `h650-empty` and `h650-test`, copied into the lab's
+`work/fast-sync-h650/`; each run's output is `timing-*.log` beside them and each sync's journal beside its document.
+The unit reported firmware 0.2 and flash id `15:1C` in every run.
+
+| sync | full path | fast path |
+|---|---|---|
+| the empty setup | 171 s, 6 blocks, the neighbours read around each erase | 38 s, 6 blocks, no neighbour read |
+| the test setup over the empty one | 196 s, 6 blocks | 80 s, 7 blocks, the part of the seventh past the configuration the remote held read and compared first |
+| the same test setup again, nothing to write | 77 s, every block of the configuration compared | 35 s, the header, stamp, checksum and our record read, 1154 bytes |
+
+Each written run read its blocks back as it wrote them, the full path the whole configuration again after, and restarted
+the remote; the record each returned was kept for the next. No run took a whole backup: the remote held what the record said every time. An earlier full sync of the test
+setup, `timing-2-first-sync-full.log`, wrote 16 blocks against a record whose copy held an older configuration, and is
+not one of the pairs. MyHarmony's own sync of this unit is not timed.
+
+**The two delays this unit saved** were read before every run: a power on delay of 6.0 s under key 1 and a delay
+between devices of 1.0 s under key 4. Each sync of the empty setup reported them as erased at the remote's next start,
+and after the empty setup was written and the remote restarted, twice in a row, the next sync read both again. The
+empty setup's configuration carries no restore and no sweep at all, and on build 0.2 the sweep is the one routine that
+erases a saved delay, so nothing erased them; the report says so since,
+`reference/architectures/harmony-600-650-700/compiler.md`, "A saved delay wins over a later sync". The unit holds the
+test setup, with both delays still saved.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

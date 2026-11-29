@@ -510,3 +510,18 @@ sensitivity by itself. Each read was taken once on this unit. The spare holds th
 `packages/usb/bin/read-battery.ts` sent to the spare read 3951 mV where a multimeter on the same cell gave 3.99 V. A
 measurement taken once, no cause stated for the 39 mV between them.
 
+### A sync timed on the full and the fast path, 29 November 2026
+
+The same syncs through the adoption record on both paths, like for like: `write-config.ts --document <document>
+--adopted one_spare --commit`, with and without `--fast`. The documents are the repository's references `one-empty` and
+`one-test`, copied into the lab's `work/fast-sync-one/`; each run's output is `timing-*.log` beside them, two warm up
+runs first, and each sync's journal beside its document. The unit reported firmware 3.4 and flash id `1F:C8`.
+
+| sync | full path | fast path |
+|---|---|---|
+| the empty setup | 222 s, 8 blocks, the neighbours read around each erase | 69 s, 8 blocks, no neighbour read |
+| the test setup over the empty one | 252 s, 9 blocks | not run |
+
+A sixth run, the test setup on the fast path, did not start: the remote was not back on the bus 30 seconds after the
+restart the run before ended with, and the sync ended in identify with nothing written,
+`timing-6-test-fast.log`. So the spare holds the empty setup. MyHarmony's own sync of this unit is not timed.

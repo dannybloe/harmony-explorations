@@ -164,7 +164,7 @@ R5, R6, R66, R79. One way to write any remote, reporting what it does in a form 
   - [x] 5.7.1 Whether the remote still holds what the backup says read from a few bytes, the configuration's stamp and checksum and our record, in place of every block read back before the first erase; a mismatch takes a fresh whole backup first and says so
   - [x] 5.7.2 The neighbour reads around an erase kept for a model's and a firmware build's first runs and dropped where a block erase is already shown to stay inside its block
   - [x] 5.7.3 One read back of what was written, per block or the whole configuration at the end, not both
-  - [ ] 5.7.4 Timed on the bench 650 and the spare One before and after, and against MyHarmony's own sync of the same remote
+  - [ ] 5.7.4 Timed on the bench 650 and the spare One before and after, and against MyHarmony's own sync of the same remote: the 650 on both paths, the empty setup 171 s full and 38 s fast; the One's empty setup on both and its test setup on the full path; left are the One's test setup on the fast path and MyHarmony's own sync of each
 
 ## 6. Finding devices, and the device library
 
