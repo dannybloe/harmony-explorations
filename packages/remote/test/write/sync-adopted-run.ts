@@ -73,12 +73,18 @@ export interface AdoptedScenario {
    */
   readonly then?: 'same' | 'later' | 'stale' | 'kept';
   /**
-   * The document of the first sync and of the second: the model's empty setup unless given, or, on a Harmony One, the
-   * SDK's test setup of it, `one-test.json`, whose configuration is longer than the empty one by several blocks, so a
-   * write of it grows past the configuration the remote held, and a write of the empty one after it is shorter.
+   * The document of the first sync and of the second: the model's empty setup unless given, or, on a Harmony One or a
+   * Harmony 650, the SDK's test setup of it, `one-test.json` or `h650-test.json`, whose configuration is longer than
+   * the empty one by several blocks, so a write of it grows past the configuration the remote held, and a write of the
+   * empty one after it is shorter.
    */
   readonly firstDocument?: 'empty' | 'test-setup';
   readonly secondDocument?: 'empty' | 'test-setup';
+  /**
+   * The document whose configuration the remote holds when it is adopted, built at an earlier moment: the model's empty
+   * setup unless given, or its test setup, so a sync of the test setup is the same document written again later.
+   */
+  readonly heldDocument?: 'empty' | 'test-setup';
   /** Fail the nth flash write of the first sync, counted from 1, as a pulled cable would. */
   readonly failWrite?: number;
   /**
@@ -143,6 +149,8 @@ export interface AdoptedRun {
   readonly writePhaseBytes: number;
   /** How many bytes the first sync read off the flash in its verify phase, after the last block was written. */
   readonly verifyPhaseBytes: number;
+  /** The reports the syncs' flash commands put on the cable, sent and answered, `FakeClassicRemote.reports`. */
+  readonly flashReports: { readonly sent: number; readonly answered: number };
   /** The blocks the syncs erased, by address, in order. */
   readonly erases: readonly number[];
 }
@@ -152,9 +160,17 @@ const words = (events: readonly SyncEvent[]): string[] => events.map((event) => 
     : event.kind === 'attention' ? `! ${event.attention}`
       : event.kind === 'backup-taken' ? '+ backup-taken' : `= ${event.outcome.result}`));
 
-/** The SDK's test setup of the Harmony One, the document the guide's examples start from. */
-function testSetup(): Recipe {
-  const file = new URL('../../../config/test/references/one-test.json', import.meta.url);
+/** The SDK's reference test setups, by the model each is for: the Harmony One's is the one the guide's examples start from. */
+const TEST_SETUPS: Readonly<Partial<Record<keyof typeof SYNC_MODELS, string>>> = {
+  'Harmony One': 'one-test.json',
+  'Harmony 650': 'h650-test.json',
+};
+
+/** The SDK's test setup of a model, from the references. */
+function testSetup(model: keyof typeof SYNC_MODELS): Recipe {
+  const name = TEST_SETUPS[model];
+  if (name === undefined) throw new Error(`no test setup of the ${model} is used here`);
+  const file = new URL(`../../../config/test/references/${name}`, import.meta.url);
   return recipe.open(JSON.parse(readFileSync(file, 'utf8')));
 }
 
@@ -167,13 +183,13 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   const base = CONFIG_REGION_BASE[on.architecture]!;
   const blockSize = ERASE_BLOCK_SIZE[on.architecture]!;
   const plain = recipe.create(on.model);
-  const documentOf = (which: 'empty' | 'test-setup' | undefined): Recipe => (which === 'test-setup' ? testSetup() : plain);
+  const documentOf = (which: 'empty' | 'test-setup' | undefined): Recipe => (which === 'test-setup' ? testSetup(scenario.model ?? 'Harmony One') : plain);
   // Built as a sync builds it, stating the number the remote reports, decision 23.
   const buildOf = (document: Recipe, builtAt: string): Uint8Array => (buildFromRecipe(document, {
     builtAt,
     skin: on.model.skin,
   }) as { bytes: Uint8Array }).bytes;
-  const held = buildOf(plain, HELD_AT);
+  const held = buildOf(documentOf(scenario.heldDocument), HELD_AT);
   const built = buildOf(plain, BUILT_AT);
 
   // The configuration, a block of remains above it, and a pattern everywhere else.
@@ -378,6 +394,7 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
       .slice(verifyPhase.start, verifyPhase.end ?? remote.reads.length)
       .reduce((n, read) => n + read.count, 0),
     erases,
+    flashReports: { ...remote.reports },
   };
 
 }

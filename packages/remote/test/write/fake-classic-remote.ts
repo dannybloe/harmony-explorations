@@ -18,7 +18,8 @@
  * can only clear bits. Not a test file itself, so the runner does not pick it up; it is imported by
  * `write-config-run.ts`, including in the process that runs with the write flags set.
  */
-import { encodeVersionBlock, IDENTITY_BYTES, IDENTITY_FIELDS } from '@freeharmony-sdk/usb/internal';
+import { encodeVersionBlock, IDENTITY_BYTES, IDENTITY_FIELDS, payloadLengthForNibble } from '@freeharmony-sdk/usb/internal';
+import { reportCount } from '@freeharmony-sdk/usb/write';
 import {
   ERASE_BLOCK_SIZE,
   assertEraseAllowed,
@@ -27,6 +28,38 @@ import {
   assertResetAllowed,
   type WritePermission,
 } from '@freeharmony-sdk/usb/rails';
+
+/**
+ * **The data lengths a read's answer comes back in**, largest first: a chunk's payload is one a length nibble states,
+ * `payloadLengthForNibble`, and its first byte is the sequence, so a full chunk carries 62 and the others 30, 14 and 6
+ * down to 1, `reference/usb-protocol/commands.md`, "What a read sends back".
+ */
+const READ_CHUNK_DATA = [...new Set(Array.from({ length: 16 }, (_, nibble) => payloadLengthForNibble(nibble) - 1))]
+  .filter((length) => length > 0)
+  .sort((a, b) => b - a);
+
+/**
+ * How many reports a read of `count` bytes comes back in: its chunks, then its acknowledgement.
+ *
+ * **The chunks are taken greedily from the largest, and that is inferred for the last few.** That a full chunk
+ * carries 62 and that a short one is the literal length is measured, 256 bytes as 62, 62, 62, 62, 6 and 2; that a
+ * remainder of 14 or more comes back as a chunk of 30 or 14 rather than in steps of 6 is concordance's read map and
+ * not a measurement. A read of the write's own size, 3150 bytes, is fifty full chunks and a remainder of 50, which
+ * the greedy rule sends as three and steps of 6 as nine, so the count of an answer is right to within six reports per
+ * read of that size.
+ */
+export function readAnswerReports(count: number): number {
+
+  let left = count;
+  let reports = 1;
+  for (const length of READ_CHUNK_DATA) {
+    reports += Math.floor(left / length);
+    left %= length;
+  }
+
+  return reports;
+
+}
 
 /** An identity block with a unit's own bytes in it, as `rails.test.ts` makes one: seed 1 is the recorded unit. */
 export function identityFor(seed: number): Uint8Array {
@@ -56,6 +89,13 @@ export class FakeClassicRemote {
   readonly calls: string[] = [];
   /** Every flash read, unfolded, by its address and count, so a test can say how much was read and where. */
   readonly reads: { readonly address: number; readonly count: number }[] = [];
+  /**
+   * The reports the flash commands put on the cable, both ways: what `HarmonyRemote` sends for each, a read's request,
+   * an erase's, a write's announce, data packets and done, and what the remote answers, a read's chunks and its
+   * acknowledgement, an erase's and a write's acknowledgement. The few other commands of a write, the version, the
+   * identity, the drop and the restart, are not counted: a sync sends each of them once on either path.
+   */
+  readonly reports = { sent: 0, answered: 0 };
   readonly flash: Uint8Array;
   closed = false;
 
@@ -102,6 +142,8 @@ export class FakeClassicRemote {
   async readFlash(address: number, count: number): Promise<Uint8Array> {
     this.note('readFlash');
     this.reads.push({ address, count });
+    this.reports.sent += 1;
+    this.reports.answered += readAnswerReports(count);
     if (address < 0 || address + count > this.flash.length) throw new Error(`a read past the flash at 0x${address.toString(16)}`);
     return this.flash.slice(address, address + count);
   }
@@ -109,6 +151,8 @@ export class FakeClassicRemote {
   async eraseFlash(p: WritePermission, address: number): Promise<void> {
     assertEraseAllowed(p, address);
     this.note(`eraseFlash 0x${address.toString(16)}`);
+    this.reports.sent += 1;
+    this.reports.answered += 1;
     const size = ERASE_BLOCK_SIZE[this.options.architecture] as number;
     this.flash.fill(0xff, address, address + size);
   }
@@ -116,6 +160,8 @@ export class FakeClassicRemote {
   async writeFlash(p: WritePermission, address: number, data: Uint8Array): Promise<void> {
     assertFlashWriteAllowed(p, address, data.length);
     this.note('writeFlash');
+    this.reports.sent += reportCount([{ length: data.length }]);
+    this.reports.answered += 1;
     for (let i = 0; i < data.length; i += 1) this.flash[address + i]! &= data[i]!;
   }
 
