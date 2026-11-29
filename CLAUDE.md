@@ -425,7 +425,11 @@ transport:
   **The rail compares them itself**: until section 225 it took a boolean and every caller passed true,
   and a rail that asks a caller a question is a rail the caller answers. **A config read off a remote
   states none of the six**, having no header, so the gate has something to compare only for a config
-  that arrived as a file or that we built.
+  that arrived as a file or that we built. **Through an adoption record the backup is the record's.** On
+  the fast path, `checks: 'fast'`, it is shown current by the configuration's header, stamp, checksum
+  and our record read off the remote, and the bytes past the configuration in a block the write erases
+  are still compared; where they differ, the whole region is read twice and identical first, handed
+  over as `backup-taken`, and the record the sync returns holds it.
 * **A config write is the eight step sequence both working implementations use, and it is not ours to
   invent**, sections 245 and 246: drop the remote's cached region descriptors before the first erase,
   `WRITE_MISC` selector `0x02`, and restart the remote at the end, the escape's `0x02`. Both are behind
@@ -451,7 +455,14 @@ transport:
   configuration back afterwards; `stageFirmware` reads its region back itself. A new caller of
   `writeFlash` that goes around `writeBlock` gets no verification and nothing refuses it. This said
   `rehearse-block.ts` alone until plan 009 step 6.1, after `writeBlock` had been extracted for exactly
-  that reason.
+  that reason. **On the fast path of a sync through an adoption record the compare is `writeBlock`'s
+  per block alone**, and the whole configuration is not read back again; `write-config.ts` runs the
+  full sequence unless `--fast` is given, and an application's sync takes the fast path.
+* **The reads around an erase are skipped only for a model, firmware build and flash part of
+  `eraseShownOn`** in `packages/remote/src/writeconfig.ts`, the three together as a bench unit reported
+  them when every erase of its writes was measured to stay inside its block, and only on the fast path.
+  A build or a part outside the table keeps every read, and one joins the table after it is measured,
+  never by reasoning from a sibling.
 * **Entering safe mode on arch 9 (Harmony 525) destroys the application firmware** and a power cycle
   does not leave it, so it must never be entered as an experiment. Arch 12 (Harmony One) copies
   nothing and does not have this problem. **Check what a file actually holds before trusting its
