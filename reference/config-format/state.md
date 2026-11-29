@@ -350,9 +350,10 @@ settings store under a key naming the device, one key per device shared by its t
 | restore | `0x7A key`, `0x0F 0xFF40` or `0x0F 0xFF41`, `0x1F 0xED00 \| variable` | read the slot for `key` into the accumulator, `0xFEFD` when absent, and write it into the delay variable |
 | sweep | `0x07 0xFFF3` ... `0x07 0xFFF2` | clear the marks, restore, then erase every slot no read marked |
 
-The save and the restore are read and measured; the sweep is read and not exercised[^s303]. On a Harmony 600
-configuration the remote's own delay page reaches the save through "Set to default", which saves the
-default values; what saves anything else is not established[^s303]. That the firmware runs the restore at
+The save and the restore are read and measured; the sweep is read and not exercised[^s303]. The remote's
+own delay fixing menu reaches the save twice: a delay screen's Done saves the value set there, and "Set to
+default" saves the device's two defaults, which takes the slot as any save does rather than freeing it, [the
+menu](../architectures/harmony-600-650-700/compiler.md#help-held-the-delay-fixing-menu)[^s303]. That the firmware runs the restore at
 start is inferred from where the restore lists hang, list 1 on the Harmony 600 and 650 and list 2 on the
 Harmony 700, whose 2.8 firmware is unread for this[^s303]; the restore program is part of
 [the compiler's wiring](../architectures/harmony-600-650-700/compiler.md#the-firmwares-own-wiring-on-arch-14). **The key is the device

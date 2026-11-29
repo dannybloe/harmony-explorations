@@ -1236,6 +1236,20 @@ document whose delay differs from the saved one then states a delay the remote d
 the store over USB tells the two apart. A configuration that does not restore it runs its own value, and the
 saved one stays in the store until a restore's sweep erases it[^s303].
 
+**"Set to default" does not clear a saved delay**: it saves the configuration's two defaults under the device's
+key, as Done saves a value, so the slot stays taken and the saved default goes on winning at every start, over the
+delays a later configuration states as well[^r-delay-menu]. Nothing a person presses on the remote frees a slot.
+What empties one, per build:
+
+| route | 0.2, the Harmony 600 and 650 | 0.4, 0.5 and 2.8, the Harmony 650, 665 and 700 |
+|---|---|---|
+| a host over USB, four settings written `0xFF`, the slot's key and value, as the firmware's own erase writes them | read, and a host may send it behind its own rail, into the first five slots of each table, [usb.md](usb.md#0x10-with-a-payload-is-a-second-command-family-arch-14-only) | the write the settings command reaches is the same as 0.2's[^r-store-full]; the command's parser and the eight slot tables are not read for it, so no host sends it[^unchecked] |
+| a configuration whose restore reads the key no longer, swept at its first start | read, `07 FFF2`[^s303] | not read[^unchecked] |
+
+The second route costs a second configuration: a restore without the key sweeps every value saved for it at every
+start, so the menu's saves for that device last only until the next one, and a configuration that reads the key again
+has to follow.
+
 ### The save records and the restore, built
 
 **A configuration built from a document saves and restores every device's two delays** on the Harmony 600, 650, 665 and
