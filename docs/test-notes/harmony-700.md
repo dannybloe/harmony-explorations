@@ -77,8 +77,8 @@ this is the record of what was sent to this one to learn it.
   to 90 and put back, both heard with an infrared receiver, section 301; then the configurations of
   `todo-compile-700.md`, nine 64 KiB blocks for the first, each read back byte for byte, sections 383 and 386.
 * **Live data memory**, `READ_MISC` selector 7, from `0x900` on build 2.8, section 386.
-* **Never sent**: the settings read and write, the charger commands `0x18` to `0x1E`, and the battery
-  voltage, `READ_MISC` selector `0x0C`.
+* **The battery voltage**, `READ_MISC` selector `0x0C`, sent twice, in the battery section below.
+* **Never sent**: the settings read and write and the charger commands `0x18` to `0x1E`.
 
 ## The configurations run on it
 
@@ -149,6 +149,12 @@ TV kijken and Muziek on them. The build and the journals are beside the document
 **The run is filed under the 600's test name**: the test was started by that name on the 700, and judged against the
 700's own test it is 7 of 7. Two runs before it, `20261126T123304Z` and `20261126T123332Z`, are false starts stopped
 before Listen to Music.
+
+## The battery read, 29 November 2026
+
+`packages/usb/bin/read-battery.ts` read 2682 mV on two reads. A multimeter gave 2.55 V on the cells with them out of the
+remote, so the two numbers were not taken under the same conditions, and the 130 mV difference was not looked into. A
+measurement, no cause stated.
 
 ## Other records
 

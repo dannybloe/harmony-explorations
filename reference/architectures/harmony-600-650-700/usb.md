@@ -57,7 +57,8 @@ a reason to distrust such a read[^s387].
 **The battery voltage can be read over USB**, `READ_MISC` selector `0x0C` detail 1: two bytes, high byte
 first, in millivolts, measured under load and so a little below what a meter shows on the cells[^s340].
 The firmware implements it on the 600 and 700 images and on the 650's build[^s212][^s340b]; it has been
-sent to a 650 only, and the 600 and 700 have not been asked[^unchecked]. Logitech's client offers the
+sent to a 600, a 650 and a 700 and each answered, two of three below a multimeter on the same cells and the 700
+above one read with the cells out of the remote[^r-battery-meter]. Logitech's client offers the
 reading for the Harmony One alone, so on these three models it is not a product feature[^s212b]. Detail 0
 is one byte from a fixed data memory address; any other detail answers whatever the previous command left
 behind, which is why `packages/usb` refuses it[^s212].
@@ -217,6 +218,7 @@ its configurations before it starts the entry,
 [^s387]: Measured on a unit. [Section 387](../../../docs/findings.md#s387)
 [^s386]: Measured on a unit. [Section 386](../../../docs/findings.md#s386)
 [^s110]: Measured on a unit. [Section 110](../../../docs/findings.md#s110)
+[^r-battery-meter]: Measured on a unit. `READ_MISC` selector `0x0C` detail 1 against a multimeter on the same cells, one read each: the Harmony 600 2635 mV against 2.69 V, the Harmony 650 2860 mV against 2.92 V, and the Harmony 700 2682 mV on two reads against 2.55 V measured with the cells out of the remote. The first two read 55 and 60 mV below the meter, as a reading under load would; the 700 read 132 mV above, from a meter reading taken in other conditions, and the difference was not looked into.
 [^s340]: Measured on a unit. [Section 340](../../../docs/findings.md#s340)
 [^s212]: Read in the firmware. [Section 212](../../../docs/findings.md#s212)
 [^s340b]: Read in the firmware. [Section 340](../../../docs/findings.md#s340)

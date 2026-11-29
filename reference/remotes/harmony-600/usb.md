@@ -49,7 +49,7 @@ on the remote may state 73 and the remote still reports 71[^s387], [README.md](R
 | the cache drop, `WRITE_MISC` selector `0x02`, and the restart | a write with both lands, and the remote runs it after the restart | [^s303] |
 | the settings read, `0x13 0xB2` | answers with the settings store's records | [^s304] |
 | the settings write, `0x14 0xB3` | appends a record to the settings store, and on the 0.2 build a successful write answers 1; measured on the 600 alone of the three models. No template of Logitech's clients carries `0xB3` and none exists for skin 71, so the firmware is the only source for this write | [^s305], [^s305b] |
-| the battery voltage, `READ_MISC` selector `0x0C` | implemented in the 600's image; not asked of a 600 | [^s212] |
+| the battery voltage, `READ_MISC` selector `0x0C` | implemented in the 600's image; one read gave 2635 mV against 2.69 V on a multimeter | [^s212], [^r-battery-600] |
 | the reinstall and the staging write | not tried on a 600 | [^unchecked] |
 | `WRITE_MISC` selector `0x07`, a RAM write | refused on this architecture by this project's rails, [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#write-standing) | |
 
@@ -72,7 +72,6 @@ carry, [the leading list](../../architectures/harmony-600-650-700/compiler.md#th
 ## Not checked
 
 * Safe mode's USB identity on a 600[^unchecked].
-* The battery voltage on a 600[^unchecked].
 * The data memory, program memory and action queue members of the `0x1N` family, read in the 600's image
   and never sent[^s304b].
 
@@ -92,6 +91,7 @@ carry, [the leading list](../../architectures/harmony-600-650-700/compiler.md#th
 [^s304]: Measured on a unit. [Section 304](../../../docs/findings.md#s304)
 [^s305]: Measured on a unit. [Section 305](../../../docs/findings.md#s305)
 [^s305b]: Stated by Logitech, in their client. [Section 305](../../../docs/findings.md#s305)
+[^r-battery-600]: Measured on a unit. `READ_MISC` selector `0x0C` detail 1 sent once to a Harmony 600, which answered 2635 mV; a multimeter on the same cells gave 2.69 V. Taken once, with no cause stated for the 55 mV between them.
 [^s212]: Read in the firmware. [Section 212](../../../docs/findings.md#s212)
 [^unchecked]: Not checked.
 [^s304b]: Read in the firmware. [Section 304](../../../docs/findings.md#s304)

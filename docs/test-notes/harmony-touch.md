@@ -1219,6 +1219,15 @@ prediction, and the icon against the codec's drawing. Nothing was put back: the 
 `touch-features-no-favourites.json`'s set, so its own favourites are not on it.
 
 
+## A background of one colour, 29 November 2026
+
+The test setup with `settings.BackgroundColour` stated as `#0046c8`, the lab's `work/background-touch/touch-blue.json`,
+synced through the adoption record with `touch-sync.ts --document ... --adopted touch` (kept exchanges in
+`reads/20261129T1114Z-touch-sync-document`). The remote showed a plain blue background. Then the same setup with the
+colour left out, `touch-picture-back.json`, synced the same way (`reads/20261129T1118Z-touch-sync-document`): our picture
+showed again. Seen by the person at the unit and compared with nothing. The unit is left on the test setup without
+favourites, our picture. No test holds this run.
+
 ## Not done
 
 * *Corrected:* this said no infrared run had been recorded with this unit and nothing about it in use had been

@@ -28,7 +28,7 @@ the page register and the small register file at external `0x020020`. Two things
 | the configuration's battery curve | 3000 to 4051 mV, a single lithium cell from empty to full[^s44] |
 | low battery | flagged below 3400 mV when the charger is absent[^s105] |
 | charger input | `PORTB` bit 1, clear while charging[^s105] |
-| battery voltage over USB | `READ_MISC` selector `0x0C` detail 1; Logitech's client offers the reading for this model alone[^s212][^s212b] |
+| battery voltage over USB | `READ_MISC` selector `0x0C` detail 1; Logitech's client offers the reading for this model alone[^s212][^s212b]; one read gave 3951 mV against 3.99 V on a multimeter[^r-battery-one] |
 
 **Mode 0**, the configuration's first screen, reads "The battery level is low!", with "OK"[^s311].
 
@@ -81,6 +81,7 @@ the page register and the small register file at external `0x020020`. Two things
 [^s105]: Read in the firmware. [Section 105](../../../docs/findings.md#s105)
 [^s105b]: Measured on a unit. [Section 105](../../../docs/findings.md#s105)
 [^s44]: Measured in configurations. [Section 44](../../../docs/findings.md#s44)
+[^r-battery-one]: Measured on a unit. `READ_MISC` selector `0x0C` detail 1 sent to a Harmony One, which answered 3951 mV; a multimeter on the cell gave 3.99 V. Taken once, with no cause stated for the 39 mV between them.
 [^s212]: Read in the firmware. [Section 212](../../../docs/findings.md#s212)
 [^s212b]: Stated by Logitech, in their client. [Section 212](../../../docs/findings.md#s212)
 [^s311]: Measured in configurations. [Section 311](../../../docs/findings.md#s311)

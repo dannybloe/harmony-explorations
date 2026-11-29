@@ -579,7 +579,9 @@ tag `0x2D`, [the corner program](#a-corner-pages-chrome). The colour is the docu
 otherwise a shade of the screen above in brightness alone, each channel times 0.6, or 0.3 of the way to white where
 the screen above is so dark that darker would hardly show, as on the Harmony 600's grey[^t-subscreen-colours]. A
 look costs a picture of 32773 bytes, a patch of 245, a base slot 11 entry, which has to stay below 256, and the
-letters blended for its colour[^t-subscreen-colours]. No remote has shown a subscreen in its own colour[^unchecked].
+letters blended for its colour[^t-subscreen-colours]. A Harmony 650 built with no colour stated for any subscreen showed the default colours, each subscreen darker than the
+screen it hangs under, as that rule predicts[^r-650-subscreen-colours]; a colour a document states was not run, and no
+other model has shown a subscreen in its own colour[^unchecked].
 
 On a Harmony 650 a subscreen ran as the reading above has it, with its way back in its first corner as the favourites
 page's is: opening one, paging through it and going back send nothing, a command on it sends its code once, and the
@@ -1125,6 +1127,10 @@ settings store nothing else[^t-fix-offer]. So it ends where the delay fixing men
 the [delay step](#the-delay-step-before-every-command)'s delay saved on the remote. None of these variables is
 handled by the firmware; incrementing and decrementing a variable are the `0x1F` band's own[^s73].
 
+**On a Harmony 650 All Off pressed while an activity ran offered to fix a delay, and the offer looked right**; a sync
+afterwards reported a device's delay between devices saved on the remote as 1.0 s where the document gave 0.5 s, which
+the offer's saving is what the delay menu's below is[^r-650-fix-offer-run]. No other model has run the offer[^unchecked].
+
 ### Off's Help, built
 
 **A configuration built from a document gets Off's Help**, on the Harmony 600, 650, 665 and 700, whenever
@@ -1150,7 +1156,8 @@ attempt, 30 screens and 30 lists and one record, most of it the font its words a
 state's colour, which no other screen drew in before; 2850 on the Harmony 600's five devices, whose letters are not
 smoothed into a colour; 16354 on the Harmony 650's test setup with its activities left out. No state variable is
 added, and its lists peak at 9 of the queue's 40, below the 15 the deepest list of the configuration
-reaches[^t-help]. Not run on a remote[^unchecked].
+reaches[^t-help]. **Run on a Harmony 650**: with everything off Off's Help and its pages drew cleanly[^r-650-off-help-run];
+the questions' answers were not walked in that run, and no other model has run it[^unchecked].
 
 ### All Off's offer, built
 
@@ -1178,7 +1185,7 @@ the menu, or with activities none, there is nothing to open and nothing is built
 lists, two records, 15 screens and 29 state variables, all one byte, which take the state storage from 106 bytes to
 135 of the 192 a 0.2 build allows, where Logitech's compile of the same seven devices takes 140. All Off's list peaks
 at 5 of the queue's 40, as on Logitech's compiles, a counting Yes at 4 where Logitech's peak at 10, and "Fix it now"
-at no more than 10[^t-fix-offer]. Not run on a remote[^unchecked].
+at no more than 10[^t-fix-offer]. The offer's run on a Harmony 650 is above[^r-650-fix-offer-run].
 
 ## Help held: the delay fixing menu
 
@@ -1295,6 +1302,13 @@ lists, 25 shared and 16 a device, two variables, 37 screens and two base slot 11
 it the font its words are smoothed into over the idle state's colour; the deepest
 list a key of the menu reaches is a delay screen's "-", at 10 of the queue's 40, as on Logitech's
 compile[^t-delay-fixing].
+
+**Run on a Harmony 650**: a power on delay changed in the menu with Help held, four steps of "-" from the document's
+10.0 s, shortened the time between that device's power on and the next command of the activity from 11.0 s to 7.0 s, the
+same 7.0 s after the batteries were taken out and put back in, and a sync then reported the device's power on delay as
+6.0 s saved on the remote where the document gives 10.0 s, which the remote keeps using[^r-650-delay-menu-run]. The four
+steps of one second are the 4.0 s the gap and the saved value both moved by. The Harmony 600, 665 and 700 have not run
+the menu[^unchecked].
 
 **Opened from All Off too**: a configuration of ours opens a device's delay screen of this menu from All Off's "Fix
 it now", where Logitech's compiles open a guided fixing of their own that saves the same delay, [All Off's offer,
@@ -1492,6 +1506,10 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^r-sync-picture]: Measured in configurations. One Logitech compile per model, each mode drawn from the configuration's own screen program: on the Harmony 650 modes 9 and 12, and on the Harmony 600 modes 9 and 12, the USB symbol between two curved arrows and no text, the arrows orange on the 650 and grey on the 600; on the Harmony 700 modes 14 and 17, the same picture with orange arrows and no text. Mode 4 of the 650 and of the 600 and mode 9 of the 700 each draw one picture and no text.
 [^s97b]: Stated by Logitech, in their client. [Section 97](../../../docs/findings.md#s97)
 [^r-client-write-66]: Stated by Logitech, in their client. MyHarmony's driver resources, the user configuration template of skin 66, the Harmony 700's, whose two restart commands carry entry points 2 and 5 and are commented as the pre config update and the USB host's start update.
+[^r-650-subscreen-colours]: Measured on a unit. A Harmony 650 written with a document stating no colour for any subscreen and run through each subscreen in turn with the infrared monitor listening: the default colours showed, each level darker, as the rule's prediction said. Seen by the person at the unit and compared with no preview.
+[^r-650-off-help-run]: Measured on a unit. A Harmony 650 written with Off's Help, run with everything off and the infrared monitor listening: the pages drew cleanly. An earlier build drew Off's Help and the delay menu over the screen before them, the stale background address the text above describes, and it was corrected before this run.
+[^r-650-fix-offer-run]: Measured on a unit. A Harmony 650 written with the offer, run through All Off pressed while an activity ran with the infrared monitor listening: the offer looked right at each step; a dry run of a sync afterwards read the delays the remote saved and reported one device's delay between devices as 1.0 s where the document gave 0.5 s.
+[^r-650-delay-menu-run]: Measured on a unit. A Harmony 650 run with Help held in an activity: the person pressed "-" four times, where the test named five, and took the batteries out before marking the step that follows, so the changed and the kept readings are read together. The time from one device's power on to the next command, heard with the infrared monitor: 11.0 s before the change, 7.0 s after, 7.0 s after the batteries out and in; the document gives the device's delay as 10.0 s and the sync's report 6.0 s saved. Each taken once.
 [^t-help]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/help.test.ts)
 [^t-650-help-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/activity-help-runs.test.ts)
 [^t-650-subscreen-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreens-runs.test.ts)

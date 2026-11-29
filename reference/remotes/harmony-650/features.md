@@ -85,13 +85,16 @@ its inputs, so the device count binds first on every configuration measured[^s33
   [the compiler page](../../architectures/harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page)[^t-650-subscreen-runs];
   its way back on the key under the screen, labelled `<` and the name of the screen above, shows that
   screen[^t-650-way-back-runs]. A build of ours draws each subscreen in a colour of its own, a shade of the
-  screen above unless the document states one, which no 650 has shown yet,
-  [the compiler page](../../architectures/harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page)[^unchecked].
+  screen above unless the document states one: with none stated the default colours showed on a 650, each level darker,
+  and a colour the document states has not been shown,
+  [the compiler page](../../architectures/harmony-600-650-700/compiler.md#a-page-that-opens-another-the-favourites-page)[^r-650-subscreen-colours][^unchecked].
 
 ## Help and the Remote Assistant
 
 * **Help** asks whether things worked and resends what is needed; **held for 5 seconds** it opens
-  advanced help[^x-manual]. What advanced help offers on the 650 is not checked[^unchecked].
+  advanced help[^x-manual]. What Logitech's advanced help offers on the 650 is not checked[^unchecked]; the delay fixing menu
+  of a build of ours ran on a 650, a delay changed in it heard and kept across the batteries,
+  [the compiler page](../../architectures/harmony-600-650-700/compiler.md#the-menu-built)[^r-650-delay-menu-run].
   Pressed in an activity it resends the activity's power and input commands and asks about each device
   the activity uses, Logitech's Smart help; its screens and what each answer runs are the
   [compiler page's](../../architectures/harmony-600-650-700/compiler.md#an-activitys-help). An activity's Help
@@ -163,13 +166,15 @@ configuration is **not checked**[^unchecked].
 
 * The device limit the remote enforces, if any, beyond the eight Logitech compiles[^unchecked].
 * How a favourite's sending is built: read on the Harmony One only[^unchecked].
-* Advanced help's screens on this model[^unchecked].
+* Logitech's own advanced help screens on this model[^unchecked].
 * Long press, beyond Logitech's statement and the firmware's three events[^unchecked].
 
 [^s136]: Stated by Logitech, by their service. [Section 136](../../../docs/findings.md#s136)
 [^t-product-table]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_host_client.py)
 [^s340]: Read in the firmware. [Section 340](../../../docs/findings.md#s340)
 [^unchecked]: Not checked.
+[^r-650-delay-menu-run]: Measured on a unit. A Harmony 650 run with Help held: a delay changed in the menu shortened the time between a device's power on and the next command from 11.0 s to 7.0 s, and it stayed 7.0 s after the batteries were taken out and put back in; a sync then reported the delay saved on the remote as 6.0 s where the document gives 10.0 s. The architecture's compiler page gives the run.
+[^r-650-subscreen-colours]: Measured on a unit. A Harmony 650 written with a document stating no colour for any subscreen: the default colours showed, each level darker, as predicted. Seen at the unit and compared with no preview.
 [^t-650-help-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/activity-help-runs.test.ts)
 [^t-650-subscreen-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreens-runs.test.ts)
 [^t-650-way-back-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreen-way-back-runs.test.ts)

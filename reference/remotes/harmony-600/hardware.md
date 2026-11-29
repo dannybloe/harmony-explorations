@@ -26,7 +26,7 @@ which the 600 shares key for key with the 650 and 700. This page states what the
 |---|---|---|
 | cells | "Power Source AA batteries"; how many it takes the manual does not say | [^x-manual] |
 | charging | none: the manual names batteries and no charger, where the Harmony 700's has a charging chapter | [^x-manual] |
-| battery voltage over USB | implemented in the 600's image, `READ_MISC` selector `0x0C` detail 1, in millivolts, as on the whole architecture, [its usb.md](../../architectures/harmony-600-650-700/usb.md#commands); not asked of a 600 | [^s212] |
+| battery voltage over USB | implemented in the 600's image, `READ_MISC` selector `0x0C` detail 1, in millivolts, as on the whole architecture, [its usb.md](../../architectures/harmony-600-650-700/usb.md#commands); one read on a 600 gave 2635 mV against 2.69 V on a multimeter | [^s212], [^r-battery-600] |
 
 ## Infrared, light and case
 
@@ -50,7 +50,6 @@ read on the Harmony 650[^s346].
 
 * The processor part by any route other than the firmware[^unchecked].
 * How many AA cells the 600 takes, and the voltage its firmware treats as low[^unchecked].
-* The battery voltage reading on a 600[^unchecked].
 * The display controller and panel part: nothing names either for this architecture[^unchecked].
 * What differs between hardware 1.1 and the 650's 1.2 beyond the panel[^unchecked].
 * Which light the configuration's group 3 sets, and whether the screen is seen by it[^s392].
@@ -62,6 +61,7 @@ read on the Harmony 650[^s346].
 [^s108]: Read in the firmware. [Section 108](../../../docs/findings.md#s108)
 [^s302]: Measured on a unit. [Section 302](../../../docs/findings.md#s302)
 [^s281]: Measured on a unit. [Section 281](../../../docs/findings.md#s281)
+[^r-battery-600]: Measured on a unit. `READ_MISC` selector `0x0C` detail 1 sent once to a Harmony 600, which answered 2635 mV; a multimeter on the same cells gave 2.69 V. Taken once, with no cause stated for the 55 mV between them.
 [^s212]: Read in the firmware. [Section 212](../../../docs/findings.md#s212)
 [^s347]: Measured in configurations. [Section 347](../../../docs/findings.md#s347)
 [^s392]: Read in the firmware. [Section 392](../../../docs/findings.md#s392)

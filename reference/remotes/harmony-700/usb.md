@@ -55,7 +55,7 @@ Generated from `packages/remote` and `packages/usb` by `make remote-reference-wr
 * **The charger commands**, a version request with command state `0x1D`, `0x1E` or `0x18` to `0x1C`: `0x1D`
   switches charging on, `0x1E` off, and `0x18` to `0x1C` read the charger flags back[^s384]. The transport
   refuses all seven, and whether Logitech's clients send them is not checked[^unchecked].
-* **The battery voltage**, `READ_MISC` selector `0x0C`, implemented in the 700's image[^s212].
+* **The battery voltage**, `READ_MISC` selector `0x0C`, implemented in the 700's image[^s212], and answered 2682 mV on two reads[^r-battery-700].
 
 The command table's handler addresses in [the command reference](../../usb-protocol/commands.md) are given
 for the 700's 2.8 image and the Harmony 600's 0.2.
@@ -72,7 +72,7 @@ carry, [the leading list](../../architectures/harmony-600-650-700/compiler.md#th
 ## Not checked
 
 * `bcdDevice` as the bus reports it on a 700[^unchecked].
-* The settings read and write, the charger commands and the battery voltage on a 700[^unchecked].
+* The settings read and write and the charger commands on a 700[^unchecked].
 * Live data memory past the state variables on a 700; the state variables are read[^s386].
 
 [^s281]: Measured on a unit. [Section 281](../../../docs/findings.md#s281)
@@ -90,6 +90,7 @@ carry, [the leading list](../../architectures/harmony-600-650-700/compiler.md#th
 [^s304]: Read in the firmware. [Section 304](../../../docs/findings.md#s304)
 [^s305]: Stated by Logitech, in their client. [Section 305](../../../docs/findings.md#s305)
 [^s384]: Read in the firmware. [Section 384](../../../docs/findings.md#s384)
+[^r-battery-700]: Measured on a unit. `READ_MISC` selector `0x0C` detail 1 sent twice to a Harmony 700, which answered 2682 mV both times; a multimeter on the cells gave 2.55 V with them out of the remote, so the two numbers were not taken under the same conditions. The 130 mV difference was not looked into and no cause is stated.
 [^s212]: Read in the firmware. [Section 212](../../../docs/findings.md#s212)
 [^r-client-learn]: Stated by Logitech, in their client. MyHarmony's driver resources: the learn template of skin 66, model 66, architecture 14, the restart command's start learn entry point, `0x70`, `0x80` and the stop learn entry point; and its configuration's list of remotes, whose model 66 entry gives skins 66, 69 and 71 to 75 that template.
 [^s97]: Read in the firmware. [Section 97](../../../docs/findings.md#s97)

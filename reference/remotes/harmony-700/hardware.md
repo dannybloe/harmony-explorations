@@ -29,7 +29,7 @@ again only where the 700 adds something.
 | what the configuration does with charging | its modes 0 to 3 render a **charging battery**, where the 600's and 650's mode 0 asks to add an activity; [display.md](display.md) | [^s311], [^s383] |
 | which chargers it charges from | one whose USB data lines it reads both high with its transceiver off, after no host has addressed it for about 2 seconds; then it switches charging on and shows the charging screens. On a computer the test never runs, and without a host command the firmware does not switch charging on | [^s384] |
 | what was seen | the charging screens on one USB charger and not on a phone charger; neither charger's lines were measured, so which chargers pass, and that it does not charge where the test fails, are inferred from the code | [^s384b], [^unchecked] |
-| battery voltage over USB | implemented in the 700's image, `READ_MISC` selector `0x0C` detail 1, in millivolts, [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md); never asked of a 700 | [^s212], [^unchecked] |
+| battery voltage over USB | implemented in the 700's image, `READ_MISC` selector `0x0C` detail 1, in millivolts, [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md); two reads on a 700 gave 2682 mV, where a multimeter on the cells out of the remote gave 2.55 V | [^s212], [^r-battery-700] |
 
 **How the 700 senses the charger**: the data line test, then a pulse pattern on an input whose wiring is
 inferred[^s384]. Its cable gate is `PORTB` bit 1, read as the cable's power by inference[^s384], the bit
@@ -60,7 +60,7 @@ checked[^unchecked].
 * The hardware version a 700 reports[^unchecked].
 * What the pins the charger test reads are wired to; their readings are inferred from the code[^s384].
 * Which light the configuration's group 3 sets[^s392].
-* The battery voltage on a 700, and the voltage its firmware treats as low[^unchecked].
+* The voltage a 700's firmware treats as low[^unchecked].
 * The display controller and panel part, and whether the 700's screen differs physically from the
   650's[^unchecked].
 
@@ -76,6 +76,7 @@ checked[^unchecked].
 [^s383]: Measured in configurations. [Section 383](../../../docs/findings.md#s383)
 [^s384]: Read in the firmware. [Section 384](../../../docs/findings.md#s384)
 [^s384b]: Measured on a unit. [Section 384](../../../docs/findings.md#s384)
+[^r-battery-700]: Measured on a unit. `READ_MISC` selector `0x0C` detail 1 sent twice to a Harmony 700, which answered 2682 mV both times; a multimeter on the cells gave 2.55 V with them out of the remote, so the two numbers were not taken under the same conditions. The 130 mV difference was not looked into and no cause is stated.
 [^s212]: Read in the firmware. [Section 212](../../../docs/findings.md#s212)
 [^s105]: Read in the firmware. [Section 105](../../../docs/findings.md#s105)
 [^s347]: Measured in configurations. [Section 347](../../../docs/findings.md#s347)

@@ -55,7 +55,7 @@ format's header records page until plan 009's step 4.1.
 | the cache drop, `WRITE_MISC` selector `0x02`, and the restart | sent as part of that write sequence, section 303 |
 | the settings read, `0x13 0xB2` | its reply measured, section 304; used again before predicting a configuration's timing, sections 387 and 391 |
 | the settings write, `0x14 0xB3` | sent once, the only arch 14 unit to receive it: the KPN box's saved power on delay cleared, section 305 |
-| the battery voltage, `READ_MISC` selector `0x0C` | never sent |
+| the battery voltage, `READ_MISC` selector `0x0C` | sent once, 2635 mV, in the battery section below |
 | the reinstall, the staging write | never sent |
 
 ## Runs of this project's configurations
@@ -116,6 +116,11 @@ the lab's `work/activity-keys-600/h600-activity-keys.json`, synced through the a
 The infrared test `600-activity-keys`, run `20261126T124311Z-ir-test-harmony-600-activities-on-the-activity-keys-a-person-chose.json` in the lab's `reads/`, judged 7 of 7. **Each key started the
 activity the document put on it**: Watch TV Kodi kijken and Listen to Music TV kijken, where the test setup's types put
 TV kijken and nothing, since its five devices leave Muziek out, on them. The build and the journals are beside the document.
+
+## The battery read, 29 November 2026
+
+`packages/usb/bin/read-battery.ts` read 2635 mV where a multimeter on the cells gave 2.69 V. A measurement taken once,
+no cause stated for the 55 mV between them.
 
 ## Enumeration, read only
 

@@ -523,7 +523,7 @@ on faith would have produced a read of the wrong thing that still returned a pla
 **The last row is the one to build a rail on.** The body writes its two reply bytes only inside an arm, so a
 detail nobody implemented does not fail and does not answer: it returns whatever the previous command
 left, which on the wire looks like a real value. `packages/usb/src/protocol.ts` names the two details as
-constants for that reason[^s212]. The battery reading has been taken from a Harmony 650[^s340]. Logitech's
+constants for that reason[^s212]. The battery reading has been taken from a Harmony One, 600, 650 and 700[^s340][^r-battery-readings]. Logitech's
 client offers it for the Harmony One alone, so on the 600, 650 and 700 it is not a product
 feature[^s212b].
 
@@ -928,6 +928,7 @@ two requests is an inference from the 700's and the 510's templates and not read
 [^s298]: Read in the firmware. [Section 298](../../docs/findings.md#s298)
 [^s111]: Measured on a unit. [Section 111](../../docs/findings.md#s111)
 [^s283]: Measured on a unit. [Section 283](../../docs/findings.md#s283)
+[^r-battery-readings]: Measured on a unit. One read each from a Harmony One (3951 mV against 3.99 V on a multimeter), 600 (2635 mV against 2.69 V) and 650 (2860 mV against 2.92 V), and two reads from a 700 (2682 mV against 2.55 V measured with the cells out of the remote, whose difference was not looked into). The model pages give each.
 [^s340]: Measured on a unit. [Section 340](../../docs/findings.md#s340)
 [^s48]: Measured on a unit. [Section 48](../../docs/findings.md#s48)
 [^s90]: Read in the firmware. [Section 90](../../docs/findings.md#s90)

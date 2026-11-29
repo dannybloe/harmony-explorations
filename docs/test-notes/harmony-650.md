@@ -87,11 +87,11 @@ a Harmony 650. `packages/remote/test/write/sync-adopted.test.ts` walks the same 
 |---|---|
 | `GET_VERSION`, `READ_FLASH` external and both internal pages | read only, section 281 |
 | `READ_MISC` selector 7, live data memory | config derived variables read live, section 283; the verdict flags `0x68B` and setting `0x80`'s copy `0x744`, section 354 |
-| `READ_MISC` selector `0x0C` detail 1, the battery voltage | in millivolts, section 340 |
+| `READ_MISC` selector `0x0C` detail 1, the battery voltage | in millivolts, section 340; 2860 mV read against 2.92 V on a multimeter in the battery section below |
 | `ERASE_FLASH` and `WRITE_FLASH`, configuration blocks | first a block written back unchanged, with the blocks either side identical before and after the erase and the whole configuration read back with the SHA-256 of the read before it, section 281; then a power on delay raised and put back, two blocks each way, live in the remote's memory straight after the restart, section 283; then real changes, sections 283 onwards |
 | the cache drop, `WRITE_MISC` selector `0x02` | section 282 |
 | the restart, the escape's `0x02` | section 282; the restart was also seen on the remote |
-| the settings read and write | **never sent** to this unit |
+| the settings read | the sync's read of the delays the remote saved answered in the Help section below; the settings write **never sent** to this unit |
 | the reinstall, the staging write | **never sent** |
 
 **Reads that misbehave**: flash reads during write runs occasionally drop out of sequence on this unit,
@@ -360,6 +360,50 @@ The way back worked as the description predicts, seen at the bench. The first Al
 nothing on. `packages/bench/test/harmony-600-650-700/subscreen-way-back-runs.test.ts` holds every code against the build
 and the word each way back draws against the key the run pressed. The unit holds this configuration.
 
+
+## Its own help built from a document, run in three parts, 29 November 2026
+
+**A first build drew Off's Help and the delay menu over the previous screen.** The test setup built with Off's Help, the
+delay fixing menu and All Off's offer from the build as it stood at that commit, the lab's `work/help-menu-650/`, synced
+through the adoption record. The bench test `packages/bench/irtests/done/650-off-help.json`, run
+`reads/20261129T100547Z-ir-test-harmony-650-help-with-everything-off.json`: Off's Help and the delay menu were drawn over
+the screen before them. The drawing was corrected in the build and this build is not the one the runs below ran on.
+
+**The corrected build**, the lab's `work/help-menu-650-2/h650-help-menu.json`, the `h650-test` reference, was written
+through the adoption record and read back identical. The same bench test, "Harmony 650, Help with everything off", run
+`reads/20261129T124439Z-ir-test-harmony-650-help-with-everything-off.json`: the pages drew cleanly.
+
+**A delay changed with Help held**, `packages/bench/irtests/done/650-delay-fixing.json`, run
+`reads/20261129T124647Z-ir-test-harmony-650-a-delay-changed-with-help-held.json`. The person pressed "-" four times and
+not the five the test names, and took the batteries out before marking step 21, so steps 21 and 22 are read together. From
+the LG TV's power on to its next command in TV kijken, as the infrared monitor heard it:
+
+| moment | seconds |
+|---|---|
+| before the change | 11.0 |
+| after the change | 7.0 |
+| after the batteries out and in | 7.0 |
+
+The delay changed in the menu was heard, and kept across the batteries. A dry run sync then reported the LG TV's power on
+delay of 6.0 s saved on the remote, where the document gives 10.0 s.
+
+**All Off offers to fix a delay**, `packages/bench/irtests/done/650-fix-offer.json`, run
+`reads/20261129T125553Z-ir-test-harmony-650-all-off-offers-to-fix-a-delay.json`: it looked right at the bench. The next dry
+run sync reported the KPN's delay between devices saved as 1.0 s where the document gives 0.5 s.
+
+Both saved delays are still on the unit. No test in `packages/bench/test/` holds these runs against the build.
+
+## Each subscreen in a colour of its own, 29 November 2026
+
+The test setup with its subscreens and no colour stated for any of them, the lab's
+`work/subscreen-colours-650/h650-subscreen-colours.json`, written through the adoption record and read back identical. The
+bench test `packages/bench/irtests/done/650-subscreen-colours.json`, run
+`reads/20261129T131126Z-ir-test-harmony-650-each-subscreen-in-a-colour-of-its-own.json`: the default colours showed, each
+subscreen a level darker than the screen above, as predicted. The unit holds this configuration.
+
+## The battery read, 29 November 2026
+
+`packages/usb/bin/read-battery.ts` read 2860 mV where a multimeter on the cells gave 2.92 V. A measurement, no cause stated.
 
 ## Where the 650's work is planned
 

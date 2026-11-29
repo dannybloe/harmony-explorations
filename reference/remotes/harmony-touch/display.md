@@ -90,6 +90,8 @@ Which of the held and double forms a button map can bind is the map's question,
 * **The background shows at the foot of every screen, under the screens' dark footer**: a user background of ours,
   dark blue with a bright yellow band across its foot, showed as a band at the foot of every screen, the activity list
   among them; consistent with the picture's design, and nothing else of it was compared[^t-touch-from-nothing].
+* **A background of one colour** stated in the document's settings, `#0046c8`, showed as a plain blue background on the
+  remote, and a sync without it showed the picture of ours again; seen at the remote and compared with no preview[^r-touch-background-colour].
 * **The screens' own words come in thirteen languages**, held in the firmware: Danish, Dutch, English, Finnish,
   French, German, Italian, Norwegian, Polish, Portuguese, Russian, Spanish and Swedish[^r-touch-languages].
 * **The colours of the text are fixed, and nothing darkens the background behind it**: the screens draw their
@@ -147,6 +149,7 @@ screen, field by field, is [favourites-and-settings.md](../../architectures/harm
 [^x-touch-manual]: Stated by Logitech, in the manual. [The Harmony Touch user guide](https://www.manualslib.com/manual/641224/Logitech-Harmony-Touch.html)
 [^s292]: Stated by Logitech, by their service. [Section 292](../../../docs/findings.md#s292)
 [^t-touch-favourites]: Measured on a unit. [The test](../../../packages/usb/test/touch/touch-favourites.test.ts)
+[^r-touch-background-colour]: Measured on a unit. A Harmony Touch synced with a document whose settings state `BackgroundColour` as `#0046c8` and the picture it names, seen as a plain blue background; then synced again with the colour left out, which showed the picture of ours again. One run of each, looked at by the person at the remote.
 [^t-touch-favourites-firmware]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_favourites.py)
 [^unchecked]: Not checked.
 [^t-touch-keys]: Read in the firmware. [The test](../../../tests/harmony_touch/test_harmony_touch_keys.py)

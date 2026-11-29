@@ -60,8 +60,9 @@ built as the favourites page is compiled, runs on a One: opening it, paging thro
 key below the screen send nothing, a command on it sends its code once, a subscreen opened from inside another
 included, and the subscreen shows its own name as its title and the left key the name of the screen above,
 [the compiler page](../../architectures/harmony-one/compiler.md#a-touch-button-that-opens-another-screen-the-favourites-page)[^t-one-subscreen-icon-runs].
-A build of ours draws `<` before that name since, "<Denon", which no One has shown yet,
-[the compiler page](../../architectures/harmony-one/compiler.md#a-touch-button-that-opens-another-screen-the-favourites-page)[^unchecked].
+A build of ours draws `<` before that name since, "<Denon", and a One run through every subscreen of a device and of an
+activity showed each step looking right,
+[the compiler page](../../architectures/harmony-one/compiler.md#a-touch-button-that-opens-another-screen-the-favourites-page)[^r-one-way-back-run].
 
 ## Activities
 
@@ -112,10 +113,10 @@ the configuration's that the remote changes while it runs, or the firmware's own
 | how long the screen stays lit | the configuration | the durations of two of its timers, [the compiler](../../architectures/harmony-one/compiler.md#the-timers)[^s410] | the configuration's |
 | the Remote Assistant at start | the configuration, and Options' row | a variable of the configuration's, which Options' row writes[^s412] | seeded from the configuration on a cold start, kept on a warm one[^s138] |
 | the tutorial | the configuration | its screens, kept or left out, which Options' row enters[^s412][^s421] | the configuration's |
-| screen sounds | Options' row | the firmware's sound gate, and a variable of the configuration's that the row's label follows[^s74][^r-one-settings-sounds] | what the configuration's start list sets: Logitech's switches the gate on and writes the variable to match[^r-one-settings-sounds]; a start list that closes it instead, as the row's own list for off does, starts the remote silent with the row offering to turn them on, which is not checked on a unit[^unchecked] |
-| the screen's sensitivity | Options' picker, five levels | the touch panel's own device, which the firmware sends the level to; the configuration keeps no record of it[^r-one-settings-sensitivity] | what the device holds, read by the firmware at start before the configuration runs anything; a configuration whose start list sends a level sets it at every start, which none of Logitech's does[^r-one-settings-sensitivity]; whether the device keeps a level when the battery comes out is not read[^unchecked] |
+| screen sounds | Options' row | the firmware's sound gate, and a variable of the configuration's that the row's label follows[^s74][^r-one-settings-sounds] | what the configuration's start list sets: Logitech's switches the gate on and writes the variable to match[^r-one-settings-sounds]; a start list that closes it instead, as the row's own list for off does, starts the remote silent with the row offering to turn them on; a document stating them off gave a One whose screen showed them off, and a battery pull put them back off after the person had turned them on[^r-one-settings-run] |
+| the screen's sensitivity | Options' picker, five levels | the touch panel's own device, which the firmware sends the level to; the configuration keeps no record of it[^r-one-settings-sensitivity] | what the device holds, read by the firmware at start before the configuration runs anything; a configuration whose start list sends a level sets it at every start, which none of Logitech's does[^r-one-settings-sensitivity]; a level of 1 stated was the level read back after the write and again after a battery pull that followed a change to 5 on the remote, and a document stating none left the panel at 3 after a battery pull, so the One keeps no level of its own[^r-one-settings-run] |
 | the date and time | Options' pickers | the clock, the first seven state variables, [behaviour.md](behaviour.md#the-clock)[^s138] | the configuration's stamp on a cold start, the running clock on a warm one[^s138] |
-| 12 or 24 hours | the configuration | the strip along the top and Date and Time's pickers: Logitech's European compiles draw "00:" to "23:" along the top, their Hour picker counts 24 hours on four pages, a minute picked sets the clock and goes back to Options, and they hold no Time of Day picker[^s411][^t-one-twenty-four-hours] | the configuration's |
+| 12 or 24 hours | the configuration | the strip along the top and Date and Time's pickers: Logitech's European compiles draw "00:" to "23:" along the top, their Hour picker counts 24 hours on four pages, a minute picked sets the clock and goes back to Options, and they hold no Time of Day picker[^s411][^t-one-twenty-four-hours] | the configuration's, a clock of 24 hours seen on the screen[^r-one-settings-run] |
 | the screen's light levels, the fade and the light sensor's bands | the configuration | base slot 15, [the firmware](../../architectures/harmony-one/firmware.md#base-slot-15s-groups)[^s103] | the configuration's |
 | the button sound | the configuration | each tone instruction of the configuration's, behind the same gate[^s74] | the configuration's |
 
@@ -129,8 +130,9 @@ sounds on whichever it was. What the firmware does with the settings it keeps is
 MyHarmony's settings for this model edit the configuration and nothing on the remote[^s150b].
 **What a person set since the start is in the firmware's data memory**, the sound gate, the panel's word and the
 Assistant's variable, which the cable reads on this model while the remote runs,
-[the data memory](../../architectures/harmony-one/memory.md#data-memory); reading them so on a unit is not
-checked[^unchecked].
+[the data memory](../../architectures/harmony-one/memory.md#data-memory); the sound gate and the last sensitivity level
+sent were read so on a running One, three times over[^r-one-settings-run]; the Assistant's variable and the clock are
+not checked so[^unchecked].
 
 ## Learning
 
@@ -176,5 +178,7 @@ checked[^unchecked].
 [^s138]: Read in the firmware. [Section 138](../../../docs/findings.md#s138)
 [^s103]: Read in the firmware. [Section 103](../../../docs/findings.md#s103)
 [^s107]: Read in the firmware. [Section 107](../../../docs/findings.md#s107)
+[^r-one-way-back-run]: Measured on a unit. A Harmony One built with each subscreen's way back drawn `<` and the name of the screen above with no space, run through every subscreen of a device's page and of an activity's screen with the infrared monitor listening: each step looked right at the unit. The codes of that run were not compared with the build.
+[^r-one-settings-run]: Measured on a unit. A Harmony One written with a document stating screen sounds off, sensitivity Very Low and a clock of 24 hours: the three were seen on the screen. The sound gate and the last sensitivity level sent were then read off the running remote, once at each moment: after the write, off and level 1; after the person changed both on the remote's own Options, on and level 5; after a battery pull, off and level 1 again. A document stating no level, after a battery pull, left the panel at level 3.
 [^r-one-settings-sounds]: Read in the firmware. The Harmony One's 3.4 image: the sound gate at `0xE12`, written only by the start's routine at `0x24BCA` and by `0x3F` band `0xF0` nibble 3, and read only by the tone generator; and in two Harmony One compiles of Logitech's, the start list's last call writing the button sound variable 0 and sending `3F F301`.
 [^r-one-settings-sensitivity]: Read in the firmware. The Harmony One's 3.4 image: `0x3F` band `0xF0` nibble 5 at `0x24F1A`, the level kept at `0x21B` and sent as bits 8 to 11 of the device's word at `0x25FD0`, the word read from the device at start at `0x26038`, called at `0x28AD8` before the one call of the executor that runs a configuration's instructions, `0x28B32`; and in two Harmony One compiles of Logitech's, each of the picker's lists a click, one `3F F5vv` and the confirmation, writing no variable.

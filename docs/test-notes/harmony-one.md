@@ -474,3 +474,39 @@ activities show their type's picture. `packages/bench/test/harmony-one/one-subsc
 code against the build and the commands the document states on each subscreen, the word the left key draws against the
 key the run pressed, and Muziek's pictures against the same document built with Muziek as a game. Exit and the other
 hard keys were not pressed on a subscreen. The spare holds this configuration.
+
+
+### A subscreen's way back marked with `<`, 29 November 2026
+
+The setup of the section above built again with each subscreen's way back drawn `<` and the name of the screen above with
+no space, "<Denon", for the room on the left key's line, the lab's `work/way-back-one-spare/one-way-back.json`. Synced
+through the adoption record, the journals of the dry run and the committed sync beside the document. The bench test
+`packages/bench/irtests/done/one-subscreen-way-back.json`, run
+`reads/20261129T103137Z-ir-test-harmony-one-a-subscreen-s-way-back-marked-with.json`: every step looked right on the unit.
+No test holds this run's codes against the build. The spare holds this configuration.
+
+### Its settings set by the document, 29 November 2026
+
+The setup with three settings stated, the lab's `work/settings-one-spare/one-settings.json`: screen sounds off, screen
+sensitivity Very Low (level 1 of the five) and a clock of 24 hours. Synced through the adoption record, the journals beside
+the document. The bench test `packages/bench/irtests/done/one-settings.json`, run
+`reads/20261129T103802Z-ir-test-harmony-one-its-settings-set-by-the-document.json`: the sounds off, the sensitivity Very
+Low and the 24 hour clock were seen on the screen.
+
+The running remote was read with `packages/usb/bin/read-one-settings.ts`, read only, at three moments:
+
+| moment | screen sounds | sensitivity level read |
+|---|---|---|
+| after the write | off | 1 |
+| after the person changed both on the remote's own Options | on | 5 |
+| after a battery pull | off | 1 |
+
+So the configuration applies its settings at every start: what the person set on the remote did not survive the pull. And
+with no level stated in the document, the panel came back at level 3 after a battery pull, so the One does not keep a
+sensitivity by itself. Each read was taken once on this unit. The spare holds this configuration.
+
+### The battery read, 29 November 2026
+
+`packages/usb/bin/read-battery.ts` sent to the spare read 3951 mV where a multimeter on the same cell gave 3.99 V. A
+measurement taken once, no cause stated for the 39 mV between them.
+

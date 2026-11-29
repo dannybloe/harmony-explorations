@@ -59,7 +59,7 @@ Not there yet: 45. Not known to be possible: 3.
 
 ### Settings
 
-* **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *The screen light, the Assistant at start, the tour, whether the screen's sounds start on, the touch panel's level the start sends and a clock of twelve or twenty four hours are the document's settings, answered and changed by the toolkit and built, and a takeover reads them back off a configuration; the tour switched on is not built; what a running One holds of its sounds, its panel's level and the Assistant at its next start is read off its data memory on build 3.4, tried on the pretend remote and not yet on a unit.*
+* **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *The screen light, the Assistant at start, the tour, whether the screen's sounds start on, the touch panel's level the start sends and a clock of twelve or twenty four hours are the document's settings, answered and changed by the toolkit and built, and a takeover reads them back off a configuration; the tour switched on is not built; what a running One holds of its sounds and its panel's level was read off its data memory on build 3.4 on a unit after a write, after the settings were changed on the remote and after a battery pull, and the sounds off, the level Very Low and a 24 hour clock a document stated were seen on its screen, so the settings are applied at every start and the One keeps no level of its own; the Assistant's variable and the clock are read off a running One only on the pretend remote, and no test holds the run.*
 * **R48** How long the screen stays lit, and its brightness. *How long the screen stays lit is the setting GlowTime and was timed on the spare; brightness cannot be set.*
 * **R50** The Remote Assistant and the "Starting Activity" message on or off. *The assistant at start is a setting that answers not built when switched on, since a build of ours holds no Assistant; the assistant after an activity starts and the Starting screen cannot be switched.*
 * **R51** The kind of help, Smart or Full. *Nothing chooses between Smart and Full help on the One.*
@@ -79,7 +79,7 @@ Not there yet: 45. Not known to be possible: 3.
 
 ### Status and identity
 
-* **R65** The battery level, and a warning or refusal before a write when it is low. *The One's battery reading has not been checked, and nothing warns or refuses a write when it is low.*
+* **R65** The battery level, and a warning or refusal before a write when it is low. *The One's battery reading was sent once and answered 3951 mV against 3.99 V on a multimeter, but nothing warns or refuses a write when it is low.*
 * **R66** Progress during a read or a write, and the remote showing it is being written. *A read and a write report progress, a write block by block, but nothing makes the One show it is being written.*
 
 ### Firmware
@@ -168,7 +168,7 @@ Not there yet: 48. Not known to be possible: 3.
 
 ### Status and identity
 
-* **R65** The battery level, and a warning or refusal before a write when it is low. *The battery read exists but was never sent to a 600, and no low battery warning or refusal is built.*
+* **R65** The battery level, and a warning or refusal before a write when it is low. *The battery read was sent once to a 600 and answered 2635 mV against 2.69 V on a multimeter, and no low battery warning or refusal is built.*
 * **R66** Progress during a read or a write, and the remote showing it is being written. *Read progress is reported, but nothing makes the remote show it is being written.*
 * **R67** Show live which key is pressed on a connected remote. *A watch address exists for the 600, but no run names a pressed key live; on the cable only matrix columns were read.*
 
@@ -198,7 +198,7 @@ Not there yet: 48. Not known to be possible: 2.
 
 ### The whole configuration
 
-* **R8** Detect changes made on the remote since the app last wrote it, the help's own delay fixes among them, and keep or discard them. *The settings store was read once inside a read of the internal pages, and the settings read was never sent to a 650. A sync reads the delays a remote saved for itself before it writes and reports each that differs from the document, by the document's device, or by a device a takeover kept with its earlier identifier, and the toolkit takes them into the document in one call, shown on a pretend remote, never sent to a unit; clearing one is a settings write, permitted on the 0.2 builds alone, and not offered.*
+* **R8** Detect changes made on the remote since the app last wrote it, the help's own delay fixes among them, and keep or discard them. *The settings store was read once inside a read of the internal pages. A sync reads the delays a remote saved for itself before it writes and reports each that differs from the document, by the document's device, or by a device a takeover kept with its earlier identifier, and two syncs' dry runs did so on the 650, reporting a power on delay of 6.0 s saved where the document gives 10.0 s and a delay between devices saved as 1.0 s where it gives 0.5 s, both left on the unit; the toolkit takes them into the document in one call, shown on a pretend remote, never sent to a unit; clearing one is a settings write, permitted on the 0.2 builds alone, and not offered.*
 
 ### Devices and codes
 
@@ -207,7 +207,7 @@ Not there yet: 48. Not known to be possible: 2.
 * **R13** Remove a device, and say and settle what happens to the activities and favourites that used it. *The toolkit removes a device, settles everything that used it and marks each activity that used it, tested on the 650's reference document; no document a removal returned has been built and sent to the 650.*
 * **R14** Set how a device is powered: one key or two, none, always on, kept on between activities, extra commands to power up, a power code that must be held. *The held power code ran on the 650, and a device with no power is built with no power variable, read back off the file, as are a person's power type and steps in a recipe; keep on, always on and no power have no test note.*
 * **R15** Set how a device changes inputs and which inputs it has. *Direct and stepped inputs compose, inputs chosen through a menu are refused, and direct inputs were heard on the 650 as an activity started, one of them sent again on every start. A person's inputs in a recipe are built over the catalogue's, read back off the file and not run.*
-* **R16** Set a device's delays, and put them back to their defaults. *A power on delay edit ran on the 650; every delay of a device, between devices and after an input change too, is built from a document and read back off the file, not run, and a member taken out is the default again. Help held changes them on the remote too, saved and read back at start, not yet run.*
+* **R16** Set a device's delays, and put them back to their defaults. *A power on delay edit ran on the 650; every delay of a device, between devices and after an input change too, is built from a document and read back off the file, not run, and a member taken out is the default again. Help held changes them on the remote too, saved and read back at start, and on the 650 a power on delay changed that way was heard to shorten and kept across the batteries.*
 * **R17** Set how many times a device's commands repeat. *A device's repeat count is built from a document into every code of the device and read back off the file; none has been sent to the 650.*
 * **R18** Set how a device tunes a channel number. *Channel tuning is composed for the Harmony 300, 350 and Touch, not for the 650's family.*
 * **R19** Add, fix and remove a device's command, and put a fixed one back to its original code. *Commands can be chosen when composing a device; the toolkit adds a command with its own code to a recipe, gives one a new code and puts the original back and takes a command of the definition away, but no build reads a command's own code or a command taken away yet.*
@@ -231,9 +231,9 @@ Not there yet: 48. Not known to be possible: 2.
 * **R33** Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. *Device mode maps compose and composed pages sent on the 650, but no test note shows every key and page.*
 * **R34** Put commands on an activity's screen, labelled and ordered, across pages. *An activity's screen items come from the recipe, a label of the person's own and a command its device's own screen does not show among them, read back off the file, and an activity screen a document states was paged and its entry used on the 650, opening a subscreen, but no test note compares its labels and pages with what the 650 drew. An icon or a colour circle an entry states is not built, since the family draws text only.*
 * **R41** Show every screen as the remote will draw it, before writing. *Every screen renders, but no test note compares a render with what the 650 drew.*
-* **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our letters ran on the 650, but colours, icons and backgrounds have no test note, and nothing is chosen per screen.*
+* **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our letters ran on the 650, but colours, icons and backgrounds have no test note, and nothing is chosen per screen; each subscreen's default colour, a level darker than the screen above, was seen on the 650, a colour a document states not run.*
 * **R43** Draw the remote's face and know which key is which. *The face is drawn, but 13 keys have no scan code and the rest are the 600's, never measured on a 650.*
-* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, read back as Logitech's is read and run on a 650 in two activities, the attempt, the questions and each answer's codes as the build states them; Off's help with nothing running is built too, on a setup of devices and no activity as well, as Logitech's compile of one has it, not yet run; Help held opens the delay fixing menu, which saves a delay changed there through the device's own save record and reads every saved delay back at start, both read back as Logitech's compiles are and not yet run; a Yes counts, per device, the commands that needed sending again, and All Off pressed while an activity runs offers "Fix it now" for a device whose count ran out, which opens that device's delay in the menu, read back as Logitech's compiles are read and not yet run.*
+* **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *Every activity of a build gets its Help, read back as Logitech's is read and run on a 650 in two activities, the attempt, the questions and each answer's codes as the build states them; Off's help with nothing running is built too, on a setup of devices and no activity as well, as Logitech's compile of one has it, and its pages drew cleanly on the 650; Help held opens the delay fixing menu, which saves a delay changed there through the device's own save record and reads every saved delay back at start, both read back as Logitech's compiles are, and run on the 650, a delay changed there heard, kept across the batteries and reported by a sync; a Yes counts, per device, the commands that needed sending again, and All Off pressed while an activity runs offers "Fix it now" for a device whose count ran out, which opens that device's delay in the menu, read back as Logitech's compiles are read, and the offer looked right on the 650 and was followed by a sync reporting the saved delay; no test holds the runs.*
 
 ### Favourites
 
@@ -262,7 +262,7 @@ Not there yet: 48. Not known to be possible: 2.
 
 ### Status and identity
 
-* **R65** The battery level, and a warning or refusal before a write when it is low. *The battery voltage is read on the 650, but there is no level, no threshold and no warning or refusal.*
+* **R65** The battery level, and a warning or refusal before a write when it is low. *The battery voltage is read on the 650, 2860 mV against 2.92 V on a multimeter, but there is no level, no threshold and no warning or refusal.*
 * **R66** Progress during a read or a write, and the remote showing it is being written. *A read reports progress, but nothing makes the 650 show that it is being written.*
 * **R67** Show live which key is pressed on a connected remote. *The key watch uses the Harmony 600's memory address for every remote of its product id, and the 650's is not read.*
 
@@ -444,7 +444,7 @@ Not there yet: 48. Not known to be possible: 4.
 ### Status and identity
 
 * **R64** The firmware version and hardware details. *Firmware, flash, architecture and skin were read off the unit; the hardware version a 700 reports is not recorded.*
-* **R65** The battery level, and a warning or refusal before a write when it is low. *The battery voltage read exists in the 700's firmware but was never asked of the unit, and no threshold exists.*
+* **R65** The battery level, and a warning or refusal before a write when it is low. *The battery voltage read was sent to a 700 twice and answered 2682 mV, where a multimeter on the cells out of the remote gave 2.55 V, a difference not looked into, and no threshold exists.*
 * **R66** Progress during a read or a write, and the remote showing it is being written. *Read progress is reported, but nothing makes the remote show that it is being written.*
 * **R67** Show live which key is pressed on a connected remote. *The key watch takes the 600's address for this product id; the 700's own address is not chosen.*
 
@@ -660,7 +660,7 @@ Not there yet: 35. Not known to be possible: 6.
 * **R33** Give a device its device mode map from the catalogue, every key and screen page, as Logitech's software would. *keysByName binds keys by exact command name only; nothing lays out a device mode map and screen as Logitech's software would.*
 * **R40** Give an activity's touch gestures their commands. *Gestures are composed in a whole setup, but no gesture has been performed on the unit and heard.*
 * **R41** Show every screen as the remote will draw it, before writing. *Nothing renders the Touch's screens; the remote draws them from the documents.*
-* **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our background picture was drawn and shown; a background of one colour of the person's choice is built and refused where too light for white text, at the least contrast the document states or 4.5 to 1, but was not seen on a unit; typeface, inks, icons and theme are not offered.*
+* **R42** Choose the look of the screens: typeface, inks, colours, icons, background, theme, choices per screen. *Our background picture was drawn and shown; a background of one colour of the person's choice is built and refused where too light for white text, at the least contrast the document states or 4.5 to 1, and was seen on a unit, a stated #0046c8 showing as a plain blue background and the picture of ours showing again without it, no test holding the run; typeface, inks, icons and theme are not offered.*
 * **R44** Give every activity the remote's own help, the advanced help and its delay fixing included. *The Touch has help on its screen, but nothing builds or checks it for activities of ours.*
 
 ### Favourites
