@@ -48,6 +48,7 @@ test('the examples are the ones the guide is written around, so one added or dro
     'first.ts',
     'imports.ts',
     'keys.ts',
+    'live-settings.ts',
     'read.ts',
     'saved-delays.ts',
     'subscreens.ts',

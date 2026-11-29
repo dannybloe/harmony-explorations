@@ -11,6 +11,8 @@ each model's read needs. The sync of a document and the pretend remote are on [i
 
 The read, and what each model's read needs.
 
+What a running Harmony One holds of the settings a person changes on it, read off its data memory.
+
 ### `ConfigRead`
 
 ```ts
@@ -71,6 +73,90 @@ Narrower than [`HarmonyRemote`](usb.md#harmonyremote) on purpose. It makes the p
 that serves bytes from a file, and it means this module cannot reach a write path even by
 mistake, because no write method exists on the type it holds.
 
+### `LiveSettingsReader`
+
+```ts
+interface LiveSettingsReader {
+  /** The version block, as `HarmonyRemote.getVersion` gives it. */
+  getVersion(): Promise<Uint8Array>;
+  /** One byte of the remote's data memory, as `HarmonyRemote.readRam` gives it. */
+  readRam(dataAddress: number): Promise<number>;
+}
+```
+
+What a read of a running remote's settings needs of it, and nothing more: no write method is on it.
+
+### `LiveSettingsRefusal`
+
+```ts
+class LiveSettingsRefusal extends Error {}
+```
+
+A read refused before it sends anything but the version request: another model, or a build nobody read.
+
+### `ONE_LIVE_ADDRESSES`
+
+```ts
+const ONE_LIVE_ADDRESSES: Readonly<Record<string, OneLiveAddresses>>
+```
+
+**The addresses, by the firmware build they were read in**: the Harmony One's 3.4 image, the band handler at
+`0x24EE2` storing the gate at `0xE12` and the level at `0x21B`, the send at `0x25FD0` putting the level into bits 8
+to 11 of the word at `0x209` and `0x20A`, and the state variables from `0x108`, the reference's firmware and memory
+pages for the One.
+
+Uses [`OneLiveAddresses`](#oneliveaddresses).
+
+### `OneLiveAddresses`
+
+```ts
+interface OneLiveAddresses {
+  /** The sound gate every tone tests: 0 silent. */
+  readonly soundGate: number;
+  /** The last level sent to the touch panel, kept beside the word and not cleared at start. */
+  readonly levelSent: number;
+  /** The word the touch panel's device holds as the firmware keeps it: its low byte, then its high byte. */
+  readonly panelWord: readonly [number, number];
+  /** State variable 0, each other at the next address up. */
+  readonly stateVariables: number;
+}
+```
+
+Where a Harmony One build keeps each setting in its data memory, each one byte.
+
+### `OneLiveSettings`
+
+```ts
+interface OneLiveSettings {
+  /** The firmware build the addresses were taken for. */
+  readonly firmware: string;
+  /** Whether its screen's sounds are on: the sound gate open. */
+  readonly screenSounds: boolean;
+  /**
+   * The touch panel's level, 1 to 5 for Options' Very Low to Very High as the document's `screenSensitivity` counts
+   * them, read off bits 8 to 11 of the panel's word; undefined for a value no level sends. Medium, 3, is also what a
+   * panel that did not answer at start holds.
+   */
+  readonly screenSensitivity: number | undefined;
+  /** The touch panel's word as the firmware keeps it, the level in bits 8 to 11. */
+  readonly panelWord: number;
+  /** The last value sent to the panel, which nothing clears at start, so it says nothing where none was sent since. */
+  readonly levelSent: number;
+  /**
+   * Whether the Remote Assistant greets the remote at its next start: its variable below the value hiding it. Absent
+   * where the configuration holds no Assistant, as every build of ours from a document.
+   */
+  readonly startupAssistant?: boolean;
+  /**
+   * The clock, the first seven state variables as the remote holds them: the second, the minute, the hour, the day of
+   * the month counted from 0, the weekday, the month counted from 0 and the year, `reference/config-format/state.md`.
+   */
+  readonly clock: readonly number[];
+}
+```
+
+A running Harmony One's settings, as its data memory holds them.
+
 ### `profileFor`
 
 ```ts
@@ -121,6 +207,22 @@ class ReadError extends Error {}
 
 A read that cannot go on: a remote the read does not know, a configuration whose header, length, end marker or
 checksum is wrong, or fewer bytes than were asked for. Nothing is handed back when it is thrown.
+
+### `readOneLiveSettings`
+
+```ts
+async function readOneLiveSettings(
+  reader: LiveSettingsReader,
+  configuration: Container,
+): Promise<OneLiveSettings>
+```
+
+**Read a running Harmony One's settings off it**, [`OneLiveSettings`](#onelivesettings): its version first, then one byte of data memory
+per value, at the addresses of its build, [`ONE_LIVE_ADDRESSES`](#one_live_addresses). `configuration` is the configuration the remote
+holds, which states the Assistant's variable. Refused with [`LiveSettingsRefusal`](#livesettingsrefusal) after the version alone: a remote
+that is not a Harmony One, and a build whose addresses nobody read.
+
+Uses [`LiveSettingsReader`](#livesettingsreader), [`Container`](config.md#container), [`OneLiveSettings`](#onelivesettings).
 
 ### `ReadOptions`
 

@@ -1,6 +1,7 @@
 /**
  * `@freeharmony-sdk/remote`, the main entry: reading a whole configuration off a remote, bounded by the configuration
- * rather than by the region, and checked against its own end marker and trailer before anything is kept.
+ * rather than by the region, and checked against its own end marker and trailer before anything is kept; and what a
+ * running Harmony One holds of its own settings, read off its data memory.
  *
  * The first thing in this workspace that composes the libraries: `@freeharmony-sdk/usb` to talk to the remote and
  * `@freeharmony-sdk/config` to make sense of what came back. Read only: the reader interface this module works against
@@ -16,3 +17,7 @@
 // Reading a configuration off a remote: the read, and what each model's read needs.
 export { PROFILES, profileFor, readConfig, ReadError } from './read.ts';
 export type { ConfigRead, ConfigReader, ReadOptions, ReadProgress, RemoteProfile } from './read.ts';
+
+// What a running Harmony One holds of the settings a person changes on it, read off its data memory.
+export { LiveSettingsRefusal, ONE_LIVE_ADDRESSES, readOneLiveSettings } from './livesettings.ts';
+export type { LiveSettingsReader, OneLiveAddresses, OneLiveSettings } from './livesettings.ts';

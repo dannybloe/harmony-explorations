@@ -608,7 +608,10 @@ packages/remote/                TS: read a config off a remote and file it, read
                                 pretended, through the same stages an attached sync goes through,
                                 so its events and outcomes are the real path's,
                                 `test/write/pretend-against-attached.test.ts`; `pretendReader`
-                                hands `readConfig` a reader over what it holds, `pretendFileReader`
+                                hands `readConfig` a reader over what it holds, and for a
+                                Harmony One a read of its data memory as it holds it right after
+                                a start, which `readOneLiveSettings` in `src/livesettings.ts`
+                                reads a running One's settings through, `pretendFileReader`
                                 a pretend Harmony 300 or 350's files, and `readHeld` in
                                 `src/held.ts` reads what any remote holds, on the cable or
                                 pretend, `test/read/held.test.ts`; and so is a sync
@@ -1734,6 +1737,13 @@ node packages/usb/bin/read-settings.ts [--product 0xc122] [--compare <lab page f
 node packages/remote/bin/read-config.ts --label <name> [--product 0xc121]
                        reads the whole config off a remote and files it in the lab.
                        Opens the device, unlike the two above, so reach for it deliberately.
+node packages/remote/bin/read-one-settings.ts
+                       reads what a running Harmony One holds of its own settings, the screen's
+                       sounds, the touch panel's level, the Assistant at the next start and the
+                       clock, one byte of data memory each through `readOneLiveSettings`, after the
+                       configuration it holds, and prints each beside what that configuration's start
+                       sets. Refuses another model and a build other than 3.4 before reading any
+                       data memory. Files nothing. All reads; opens the device.
 node packages/remote/bin/read-region.ts --label <name> --address 0x820000 [--count 0x10000]
                        reads a **stated range** of flash and files it in the lab, which is the only
                        way to obtain a whole erase block. All reads. The two come apart on the

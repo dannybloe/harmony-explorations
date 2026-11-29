@@ -127,6 +127,10 @@ the variables back to the configuration's values; a warm start keeps them[^s138]
 sounds on whichever it was. What the firmware does with the settings it keeps is
 [its page](../../architectures/harmony-one/firmware.md#the-0x3f-band-0xf0-what-the-remote-keeps-of-the-settings-set-on-it).
 MyHarmony's settings for this model edit the configuration and nothing on the remote[^s150b].
+**What a person set since the start is in the firmware's data memory**, the sound gate, the panel's word and the
+Assistant's variable, which the cable reads on this model while the remote runs,
+[the data memory](../../architectures/harmony-one/memory.md#data-memory); reading them so on a unit is not
+checked[^unchecked].
 
 ## Learning
 

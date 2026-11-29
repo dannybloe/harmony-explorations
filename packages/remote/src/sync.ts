@@ -94,7 +94,7 @@ import {
   IDENTITY_BYTES,
   IDENTITY_FIELDS,
 } from '@freeharmony-sdk/usb/internal';
-import { encodeVersionBlock } from '@freeharmony-sdk/usb/protocol';
+import { encodeVersionBlock, readVersion } from '@freeharmony-sdk/usb/protocol';
 import { ERASE_BLOCK_SIZE, TOUCH_REQUEST_READ_ON, assertFileWriteSwitchedOn } from '@freeharmony-sdk/usb/rails';
 import {
   ADOPTED_FILE_WRITE_MODELS,
@@ -110,6 +110,7 @@ import {
   type FileWriteStep,
 } from '@freeharmony-sdk/usb/write';
 import { PROFILES, ReadError, type RemoteProfile } from './read.ts';
+import { ONE_ARCHITECTURE, oneDataMemoryAtStart, type LiveSettingsReader } from './livesettings.ts';
 import {
   ADOPTABLE_MODELS,
   bytesOfContent,
@@ -839,9 +840,10 @@ export interface PretendOptions {
 export interface PretendRead {
   /**
    * What a read takes and what an adoption takes besides, the identity block: `adoptRemote(read.reader, read.profile)`
-   * adopts a pretend remote as it adopts one on the cable.
+   * adopts a pretend remote as it adopts one on the cable. A pretend Harmony One also answers a read of its data memory,
+   * as it holds it right after it started on what it holds, `readOneLiveSettings`; any other model throws there.
    */
-  readonly reader: AdoptionReader;
+  readonly reader: AdoptionReader & LiveSettingsReader;
   readonly profile: RemoteProfile;
 }
 
@@ -2098,7 +2100,7 @@ export function pretendReader(remote: PretendRemote): PretendRead {
   }
   /** Where a read told to fail stops answering: half way into the configuration, past the windows before it. */
   let failsFrom: number | undefined;
-  const reader: AdoptionReader = {
+  const reader: AdoptionReader & LiveSettingsReader = {
     getVersion: async () => {
       await pause(state);
       // The first command of every read: a failure asked for the next read is this read's.
@@ -2123,6 +2125,19 @@ export function pretendReader(remote: PretendRemote): PretendRead {
       const held = state.region;
       if (held !== undefined && at < held.length) out.set(held.subarray(Math.max(0, at), Math.min(held.length, at + count)), 0);
       return out;
+    },
+    // One byte of data memory, as a Harmony One holds it right after it started on what it holds: the read of its live
+    // settings, `readOneLiveSettings`, tried with nothing attached. No other model's data memory is pretended.
+    readRam: async (dataAddress) => {
+      await pause(state);
+      if (state.architecture !== ONE_ARCHITECTURE || state.region === undefined) {
+        throw new Error(`a pretend ${remote.model.name} holding ${state.region === undefined ? 'nothing' : 'a configuration'} keeps no data memory to read`);
+      }
+      // The build as its version block states it, read back the way a read of the remote reads it.
+      const { firmware } = readVersion(encodeVersionBlock({ architecture: ONE_ARCHITECTURE, skin: state.skin, firmware: state.firmware }));
+      const memory = oneDataMemoryAtStart(parse(state.region), firmware);
+      if (memory === undefined) throw new Error(`a pretend Harmony One on firmware ${firmware} keeps no data memory to read`);
+      return memory(dataAddress);
     },
   };
   return { reader, profile };

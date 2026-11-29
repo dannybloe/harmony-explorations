@@ -148,6 +148,9 @@ architecture while the remote runs its configuration[^s111]:
 | `0x108` up to `0x108 + 17` | the firmware's own state variables, 0 to 17[^s284] |
 | `0x110` | the display light band[^s111] |
 | `0x111` | the battery gauge's cached level[^s111] |
+| `0x209` and `0x20A` | the word of the device behind the touch panel, low byte first: read off the device at start, `0x0081` where it does not answer, and each sensitivity level sent goes into bits 8 to 11, in the 3.4 image[^r-one-settings-memory] |
+| `0x21B` | the last sensitivity level sent, which nothing writes at start, in the 3.4 image[^r-one-settings-memory] |
+| `0xE12` | the sound gate, 1 at start and 0 silent, in the 3.4 image[^r-one-settings-memory] |
 | `0x2EC` to `0x2EE` | the font pointer: the address of the set the next text is drawn in, written by the copy at `0x2B93C` that the font select handler at `0x292AC` calls, in the 3.4 image[^s399] |
 | `0x0EE8` | the cached region descriptors that `WRITE_MISC` selector `0x02` drops[^s246] |
 
@@ -205,6 +208,7 @@ write while the time is being set[^t-one-state-tables][^s432].
 [^s399]: Read in the firmware. [Section 399](../../../docs/findings.md#s399)
 [^s246]: Read in the firmware. [Section 246](../../../docs/findings.md#s246)
 [^s276]: Read in the firmware. [Section 276](../../../docs/findings.md#s276)
+[^r-one-settings-memory]: Read in the firmware. The Harmony One's 3.4 image: the band's handler at `0x24EE2` storing `0xE12` and `0x21B`, the send at `0x25FD0` putting `0x21B` into bits 8 to 11 of `0x209` and `0x20A`, the start's read of the device's word at `0x26038` and the gate's starting value at `0x24BCA`; whether a running remote answers these addresses over the cable as the image says is not checked.
 [^t-one-state-tables]: Measured in configurations. [The test](../../../packages/config/test/assembly/statetables.test.ts)
 [^s432]: Measured in configurations. [Section 432](../../../docs/findings.md#s432)
 [^unchecked]: Not checked.

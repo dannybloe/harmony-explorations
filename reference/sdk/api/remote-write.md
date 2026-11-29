@@ -1009,9 +1009,10 @@ Uses [`RecipeModel`](config.md#recipemodel), [`Recipe`](config.md#recipe), [`Bui
 interface PretendRead {
   /**
    * What a read takes and what an adoption takes besides, the identity block: `adoptRemote(read.reader, read.profile)`
-   * adopts a pretend remote as it adopts one on the cable.
+   * adopts a pretend remote as it adopts one on the cable. A pretend Harmony One also answers a read of its data memory,
+   * as it holds it right after it started on what it holds, `readOneLiveSettings`; any other model throws there.
    */
-  readonly reader: AdoptionReader;
+  readonly reader: AdoptionReader & LiveSettingsReader;
   readonly profile: RemoteProfile;
 }
 ```
@@ -1020,7 +1021,7 @@ A read of a pretend remote, as [`readConfig`](remote.md#readconfig) takes one: t
 remote's model, which says where its configuration starts. `readConfig(read.reader, read.profile, options)` then
 reads it as it reads a remote on the cable, with the same progress, the same checks and the same failures.
 
-Uses [`AdoptionReader`](remote-adopt.md#adoptionreader), [`RemoteProfile`](remote.md#remoteprofile).
+Uses [`AdoptionReader`](remote-adopt.md#adoptionreader), [`LiveSettingsReader`](remote.md#livesettingsreader), [`RemoteProfile`](remote.md#remoteprofile).
 
 ### `pretendReader`
 

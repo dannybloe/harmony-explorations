@@ -139,6 +139,12 @@ export {
 export {
   buildEmptyOneConfiguration, EmptyOneError, type EmptyOneConfiguration, type EmptyOneOptions,
 } from './families/harmony-one/empty.ts';
+// **What a Harmony One's configuration sets at start, and the variables a running remote keeps it in**: the settings a
+// configuration states, the touch panel's five levels by the value each sends, and the Remote Assistant's variable, so
+// a read of a running One's data memory can be held to what its configuration started it with.
+export { oneConfigurationSettings, oneSensitivityOperand } from './families/harmony-one/settings.ts';
+export { ONE_SENSITIVITY_LEVELS } from './families/harmony-one/fixedscreens.ts';
+export { oneStartupVariables, type OneStartupVariables } from './families/harmony-one/startupassistant.ts';
 export {
   compareOneViews, oneView, type OneView, type OneViewDifference, type OneViewOptions, type OneViewResult,
 } from './families/harmony-one/view.ts';
