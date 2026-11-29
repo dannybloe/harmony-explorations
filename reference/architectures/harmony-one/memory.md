@@ -69,7 +69,8 @@ this flash happens through one 64 KiB window[^s192]. The addresses in the table 
 way to read the map, because the bias and the window cancel, but two things follow that a flat map hides.
 
 * **The erase block is 64 KiB because the window is**, sixteen bits of offset under a forced top byte,
-  rather than because of a parameter of the chip[^s192][^s222].
+  rather than because of a parameter of the chip[^s192][^s222]. Every erase of a configuration write on build 3.4
+  was measured against the blocks either side of it and stayed inside its block[^t-erase-contained].
 * **A request whose top byte is below `0x03` underflows the bias**, and no test stands in front of it.
   Read in the firmware and never sent[^s192].
 
@@ -211,4 +212,5 @@ write while the time is being set[^t-one-state-tables][^s432].
 [^r-one-settings-memory]: Read in the firmware. The Harmony One's 3.4 image: the band's handler at `0x24EE2` storing `0xE12` and `0x21B`, the send at `0x25FD0` putting `0x21B` into bits 8 to 11 of `0x209` and `0x20A`, the start's read of the device's word at `0x26038` and the gate's starting value at `0x24BCA`; whether a running remote answers these addresses over the cable as the image says is not checked.
 [^t-one-state-tables]: Measured in configurations. [The test](../../../packages/config/test/assembly/statetables.test.ts)
 [^s432]: Measured in configurations. [Section 432](../../../docs/findings.md#s432)
+[^t-erase-contained]: Measured on a unit. [The test](../../../packages/remote/test/write/sync-adopted.test.ts)
 [^unchecked]: Not checked.

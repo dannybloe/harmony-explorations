@@ -204,6 +204,23 @@ export interface ConfigWriteModel {
    * mechanism and this stays undefined.
    */
   readonly installStatusAt?: number;
+  /**
+   * **The firmware builds on which a write of this model has shown that an erase stays inside its block**: the table
+   * of demonstrated pairs the fast path reads, `AdoptedConfigWrite.checks`. On a build listed, a fast write leaves out
+   * the reads that measure each erase and each write, `BlockWrite.shownContained` on `writeBlock`; on any other build,
+   * and on every write of the full sequence, each erase is measured against both neighbours as it always was. Empty or
+   * absent for a model none of whose builds has been written.
+   *
+   * @privateRemarks
+   * **Shown means written with every erase measured**, by `writeBlock`, which reads both neighbouring blocks before an
+   * erase and again after it and the block above after the write, and refuses at the first byte that moved: a build is
+   * listed here once whole configurations went onto a unit of the model on it that way, each erase found inside its
+   * block, as the unit's test notes record. In the code and not in a file an application keeps, so a lost or edited
+   * file cannot widen it. **A build is a lead and the flash part is the fact**: the erase reaches what the part's sector
+   * is, and a later unit of a model on a listed build with another part is not measured here, which is the question
+   * this table leaves open. Read only by the fast path, so the full sequence and the Harmony 885's write are unchanged.
+   */
+  readonly eraseShownOn?: readonly string[];
 }
 
 /** The refusal of `invalidate: false` on an 885, `ConfigWriteModel.dropRequired`. */
@@ -226,22 +243,26 @@ export const CONFIG_WRITE_MODELS = {
   'Harmony 885': {
     architecture: 8, sequenceReadOn: ['4.4'], dropRequired: ARCH8_DROP_REQUIRED, installStatusAt: ARCH8_INSTALL_STATUS,
   },
-  'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'] },
+  // Every write to the spare Harmony One on 3.4, its blocks each measured, `docs/test-notes/harmony-one.md`.
+  'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'], eraseShownOn: ['3.4'] },
   // 0.2, the bench unit's, and 0.4, Logitech's later package for the 650, whose drop and restart are 0.2's and 0.5's
   // with only addresses moved, `test_harmony_700_cache_drop.py` and `test_harmony_700_status_byte.py`; no 0.4 unit has
   // been written.
-  'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'] },
-  // The same build as the 650, read off a Harmony 600.
-  'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'] },
+  // Shown on 0.2, the bench unit's writes, `docs/test-notes/harmony-650.md`.
+  'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'], eraseShownOn: ['0.2'] },
+  // The same build as the 650, read off a Harmony 600; shown on it, the bench unit's writes, `docs/test-notes/harmony-600.md`.
+  'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'], eraseShownOn: ['0.2'] },
   // 2.8, the build the drop was read in, section 299, and the restart, section 97. Its first configuration change,
   // a power on delay raised and put back, is section 301. 2.5, the build a 700 ran before Logitech's last update:
   // its drop is the 0.2 builds' at its own addresses, `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, and
   // its restart is read beside 2.8's, `test_harmony_700_status_byte.py`; no 700 on 2.5 has been written.
-  'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'] },
+  // Shown on 2.8 alone, the bench unit's writes, `docs/test-notes/harmony-700.md`.
+  'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'], eraseShownOn: ['2.8'] },
   // 0.5, the application cut out of the bench unit's own processor flash: its cache drop is 2.8's at 2.8's address,
   // `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, and its restart 2.5's and 2.8's,
   // `test_harmony_700_status_byte.py`, `reference/remotes/harmony-665/firmware.md`.
-  'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] },
+  // Shown on it, the bench unit's block written back and its syncs, `docs/test-notes/harmony-665.md`.
+  'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'], eraseShownOn: ['0.5'] },
 } as const satisfies Readonly<Record<string, ConfigWriteModel>>;
 
 /** A model the configuration write serves, by its name in `CONFIG_WRITE_MODELS`. */
@@ -467,18 +488,21 @@ export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records
    * it destroys is then known, and can be put back. Absent, `full`.
    *
    * * `full`: every block of the configuration the record holds, and every block the write erases, read and compared
-   *   with the record, as the paragraph above says. What the bench runs unless told otherwise.
+   *   with the record, as the paragraph above says.
    * * `fast`: the few bytes that say which configuration a remote holds, read off it and compared with the record's
    *   copy: the container's header with its length and its pointers, its stamp, its trailer checksum and our record
    *   where it carries one, `identityOf`. Equal, no block of the configuration is read to compare; of each block the
    *   write erases, only the bytes past the configuration's end are, since no checksum covers those. **Different**,
    *   the remote holds another configuration than the record says, and the write takes a whole backup first, the
    *   record's whole region read twice and identical as an adoption reads it, hands it to `onFreshBackup` and goes on
-   *   from it rather than refusing, decision 47's "or else a new backup is taken first". A record whose copy states too
-   *   little to compare that way, or that states a write through it not yet whole, `AdoptedUnit.unfinished`, takes the
-   *   full compare, and a block that compare finds changed takes the whole backup as well.
+   *   from it rather than refusing. A record whose copy states too little to compare that way, or that states a write
+   *   through it not yet whole, `AdoptedUnit.unfinished`, takes the full compare, and a block that compare finds changed
+   *   takes the whole backup as well.
    *
    * @privateRemarks
+   * `full` is what the bench's script runs unless told otherwise. The whole backup in place of a refusal is decision
+   * 47's "or else a new backup is taken first".
+   *
    * What the fast path does not see, said plainly: a change inside the configuration that leaves its length, its
    * pointers, its stamp, its stored checksum and our record as they were. No writer known does that: Logitech's
    * client compiles a new stamp into every configuration, ours stamps every write, and nothing but a host erases the
@@ -1296,16 +1320,27 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
     if ('outcome' in planned) return planned;
     const { blocks, plans, changedBytes } = planned;
 
-    for (const plan of plans) {
+    // **The reads around each erase, by the table of demonstrated pairs**, `ConfigWriteModel.eraseShownOn`: on the fast
+    // path, a model and build a bench write has shown an erase stays inside its block on are written without them, and
+    // every other pair, and every write of the full sequence, measures each erase against both neighbours.
+    const shown = fast && (model.eraseShownOn ?? []).includes(identity.firmware)
+      ? `the ${unit.model} on firmware ${identity.firmware}`
+      : undefined;
+
+    for (const plan of shown === undefined ? plans : []) {
       if (plan.neighbours.length !== 2) {
         say(`0x${plan.block.toString(16)}: only ${plan.neighbours.length} `
           + 'neighbouring block(s) can be checked');
       }
     }
     const totalPackets = plans.reduce((n, p) => n + p.packets, 0);
-    say(`plan: per block, read the neighbours, erase 0x${blockSize.toString(16)} `
-      + `bytes, check the neighbours again, write it back and read it back. `
-      + `${plans.length} erase(s), ${totalPackets} reports in total`);
+    say(shown === undefined
+      ? `plan: per block, read the neighbours, erase 0x${blockSize.toString(16)} `
+        + `bytes, check the neighbours again, write it back and read it back. `
+        + `${plans.length} erase(s), ${totalPackets} reports in total`
+      : `plan: per block, erase 0x${blockSize.toString(16)} bytes, write it back and read it back; an erase stays `
+        + `inside its block on ${shown}, so no neighbour is read. ${plans.length} erase(s), ${totalPackets} `
+        + 'reports in total');
 
     // **Before anything is sent that changes the remote**, and in a dry run too, so that a remote whose
     // restart would be an install is found by the run that writes nothing. On the 885s only.
@@ -1420,7 +1455,8 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
         block: plan.block,
         blockSize,
         content: plan.content,
-        neighbours: plan.neighbours,
+        neighbours: shown === undefined ? plan.neighbours : [],
+        ...(shown === undefined ? {} : { shownContained: shown }),
         readBlock,
         log: say,
         onPastTheErase,

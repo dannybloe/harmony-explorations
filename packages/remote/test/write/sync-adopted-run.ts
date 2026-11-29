@@ -131,6 +131,11 @@ export interface AdoptedRun {
   readonly readCount: number;
   /** The whole backups the syncs handed over, `backup-taken`, each whether it is what the remote held as its sync began. */
   readonly backupsTaken: readonly boolean[];
+  /**
+   * How many bytes the first sync read off the flash in its write phase, from its first erase to the read back of the
+   * whole configuration: the reads around each erase and each block's own read back.
+   */
+  readonly writePhaseBytes: number;
 }
 
 const words = (events: readonly SyncEvent[]): string[] => events.map((event) => (event.kind === 'phase' ? event.phase
@@ -253,6 +258,8 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   };
   const lines: string[] = [];
   const backupsTaken: boolean[] = [];
+  // Where the first sync's write phase begins and ends in the remote's reads, by the phases it reports.
+  const writePhase: { start?: number; end?: number } = {};
   let opened = 0;
   let kept = 0;
   let keptRecord: AdoptionRecord | undefined;
@@ -288,6 +295,8 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
       checks: scenario.checks ?? 'full',
       onEvent: (event) => {
         events.push(event);
+        if (event.kind === 'phase' && event.phase === 'write') writePhase.start ??= remote.reads.length;
+        if (event.kind === 'phase' && event.phase === 'verify') writePhase.end ??= remote.reads.length;
         // Whether the backup handed over is what the remote held as this sync began, over the whole region it covers.
         if (event.kind === 'backup-taken') {
           const taken = bytesOfContent(event.backup);
@@ -337,6 +346,9 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     bytesRead: remote.reads.reduce((n, read) => n + read.count, 0),
     readCount: remote.reads.length,
     backupsTaken,
+    writePhaseBytes: writePhase.start === undefined ? 0 : remote.reads
+      .slice(writePhase.start, writePhase.end ?? remote.reads.length)
+      .reduce((n, read) => n + read.count, 0),
   };
 
 }

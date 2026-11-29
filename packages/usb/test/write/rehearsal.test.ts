@@ -229,11 +229,11 @@ test('the config writer refuses a commit on a firmware build whose drop and rest
   // Read as text rather than imported, since this package's tests cannot depend on `@freeharmony-sdk/remote`.
   const script = readFileSync(fileURLToPath(new URL('../../../remote/bin/write-config.ts', import.meta.url)), 'utf8');
   const library = readFileSync(fileURLToPath(new URL('../../../remote/src/writeconfig.ts', import.meta.url)), 'utf8');
-  assert.match(library, /'Harmony One': \{ architecture: 12, sequenceReadOn: \['3\.4'\] \}/);
-  assert.match(library, /'Harmony 650': \{ architecture: 14, sequenceReadOn: \['0\.2', '0\.4'\] \}/);
-  assert.match(library, /'Harmony 600': \{ architecture: 14, sequenceReadOn: \['0\.2'\] \}/);
-  assert.match(library, /'Harmony 700': \{ architecture: 14, sequenceReadOn: \['2\.5', '2\.8'\] \}/);
-  assert.match(library, /'Harmony 665': \{ architecture: 14, sequenceReadOn: \['0\.5'\] \}/);
+  assert.match(library, /'Harmony One': \{ architecture: 12, sequenceReadOn: \['3\.4'\], eraseShownOn: \['3\.4'\] \}/);
+  assert.match(library, /'Harmony 650': \{ architecture: 14, sequenceReadOn: \['0\.2', '0\.4'\], eraseShownOn: \['0\.2'\] \}/);
+  assert.match(library, /'Harmony 600': \{ architecture: 14, sequenceReadOn: \['0\.2'\], eraseShownOn: \['0\.2'\] \}/);
+  assert.match(library, /'Harmony 700': \{ architecture: 14, sequenceReadOn: \['2\.5', '2\.8'\], eraseShownOn: \['2\.8'\] \}/);
+  assert.match(library, /'Harmony 665': \{ architecture: 14, sequenceReadOn: \['0\.5'\], eraseShownOn: \['0\.5'\] \}/);
   assert.match(library, /one_spare: \{ name: 'the spare Harmony One', model: 'Harmony One' \}/);
   assert.match(library, /h650: \{ name: 'the Harmony 650', model: 'Harmony 650' \}/);
   assert.match(library, /h600: \{ name: 'the Harmony 600', model: 'Harmony 600' \}/);

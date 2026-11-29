@@ -1554,16 +1554,16 @@ interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records'> {
    * it destroys is then known, and can be put back. Absent, `full`.
    *
    * * `full`: every block of the configuration the record holds, and every block the write erases, read and compared
-   *   with the record, as the paragraph above says. What the bench runs unless told otherwise.
+   *   with the record, as the paragraph above says.
    * * `fast`: the few bytes that say which configuration a remote holds, read off it and compared with the record's
    *   copy: the container's header with its length and its pointers, its stamp, its trailer checksum and our record
    *   where it carries one, `identityOf`. Equal, no block of the configuration is read to compare; of each block the
    *   write erases, only the bytes past the configuration's end are, since no checksum covers those. **Different**,
    *   the remote holds another configuration than the record says, and the write takes a whole backup first, the
    *   record's whole region read twice and identical as an adoption reads it, hands it to `onFreshBackup` and goes on
-   *   from it rather than refusing, decision 47's "or else a new backup is taken first". A record whose copy states too
-   *   little to compare that way, or that states a write through it not yet whole, `AdoptedUnit.unfinished`, takes the
-   *   full compare, and a block that compare finds changed takes the whole backup as well.
+   *   from it rather than refusing. A record whose copy states too little to compare that way, or that states a write
+   *   through it not yet whole, `AdoptedUnit.unfinished`, takes the full compare, and a block that compare finds changed
+   *   takes the whole backup as well.
    */
   readonly checks?: 'full' | 'fast';
   /**
@@ -1635,11 +1635,11 @@ const CONFIG_WRITE_MODELS = {
   'Harmony 885': {
     architecture: 8, sequenceReadOn: ['4.4'], dropRequired: ARCH8_DROP_REQUIRED, installStatusAt: ARCH8_INSTALL_STATUS,
   },
-  'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'] },
-  'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'] },
-  'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'] },
-  'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'] },
-  'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] },
+  'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'], eraseShownOn: ['3.4'] },
+  'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'], eraseShownOn: ['0.2'] },
+  'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'], eraseShownOn: ['0.2'] },
+  'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'], eraseShownOn: ['2.8'] },
+  'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'], eraseShownOn: ['0.5'] },
 } as const satisfies Readonly<Record<string, ConfigWriteModel>>
 ```
 
@@ -1750,6 +1750,14 @@ interface ConfigWriteModel {
    * firmware, or undefined where it cannot.
    */
   readonly installStatusAt?: number;
+  /**
+   * **The firmware builds on which a write of this model has shown that an erase stays inside its block**: the table
+   * of demonstrated pairs the fast path reads, `AdoptedConfigWrite.checks`. On a build listed, a fast write leaves out
+   * the reads that measure each erase and each write, `BlockWrite.shownContained` on `writeBlock`; on any other build,
+   * and on every write of the full sequence, each erase is measured against both neighbours as it always was. Empty or
+   * absent for a model none of whose builds has been written.
+   */
+  readonly eraseShownOn?: readonly string[];
 }
 ```
 

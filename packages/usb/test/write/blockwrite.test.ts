@@ -175,3 +175,41 @@ test('writeBlock refuses before the erase a block it could not measure the erase
     assert.deepEqual(memory, before);
   }
 });
+
+test('writeBlock on a model and build shown to keep an erase inside its block reads the block back alone, and still refuses a byte that did not land', async () => {
+  // `shownContained` leaves out every read around the erase, the measurement a caller's table of demonstrated pairs
+  // holds as already made, and never the read back. Reads are counted on the faithful flash; the fault is the control
+  // that the one compare left still refuses.
+  const faithful = inMemory();
+  const reads: number[] = [];
+  await writeBlock({
+    ...faithful.request,
+    neighbours: [],
+    shownContained: 'a model on its build',
+    readBlock: async (address: number) => {
+      reads.push(address);
+      return faithful.memory.slice(address, address + SMALL);
+    },
+  });
+  assert.deepEqual(reads, [AT_SMALL]);
+  assert.deepEqual(faithful.memory.slice(AT_SMALL, AT_SMALL + SMALL), faithful.content);
+  assert.deepEqual(faithful.calls.past, [true, false]);
+
+  // And the measured write of the same block reads both neighbours, the erase, both neighbours again, the block back
+  // and the block above: seven reads.
+  const measured = inMemory();
+  const counted: number[] = [];
+  await writeBlock({
+    ...measured.request,
+    readBlock: async (address: number) => {
+      counted.push(address);
+      return measured.memory.slice(address, address + SMALL);
+    },
+  });
+  assert.equal(counted.length, 7);
+
+  const fault = inMemory('a byte does not land');
+  await assert.rejects(() => writeBlock({ ...fault.request, neighbours: [], shownContained: 'a model on its build' }),
+    (error: unknown) => error instanceof BlockWriteError && /^the read back differs at 0x4009/.test(error.message));
+  assert.deepEqual(fault.calls.past, [true]);
+});

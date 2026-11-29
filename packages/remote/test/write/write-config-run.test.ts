@@ -74,11 +74,11 @@ describe('the units and models are the library\'s, and hold what the script\'s t
       + 'remote can read a block between its erase and its write';
     assert.deepEqual(CONFIG_WRITE_MODELS, {
       'Harmony 885': { architecture: 8, sequenceReadOn: ['4.4'], dropRequired: drop, installStatusAt: 0x100 },
-      'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'] },
-      'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'] },
-      'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'] },
-      'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'] },
-      'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'] },
+      'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'], eraseShownOn: ['3.4'] },
+      'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'], eraseShownOn: ['0.2'] },
+      'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'], eraseShownOn: ['0.2'] },
+      'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'], eraseShownOn: ['2.8'] },
+      'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'], eraseShownOn: ['0.5'] },
     });
   });
 

@@ -31,7 +31,10 @@ Generated from `packages/usb/src/protocol.ts`, `rails.ts` and `settings.ts` by `
 
 The flash size and the ceiling are read in four builds' address classifiers[^s281] and the 2 MiB part
 is measured[^s88b]. The erase block is read in the same four builds, the SPI opcode `0xD8`, and measured
-by checking the blocks either side of an erase[^s281b]. The configuration base is measured on all three
+by checking the blocks either side of an erase[^s281b]. **Every erase of a configuration write since was measured
+the same way and stayed inside its block**, on the Harmony 600 and 650 on build 0.2, the Harmony 700 on 2.8 and the
+Harmony 665 on 0.5[^t-erase-contained]; on the 650's 0.4 and the 700's 2.5 no erase has been measured[^unchecked].
+The configuration base is measured on all three
 models[^t-memory-map][^s281b][^s295]. The staging region is Logitech's region 2 for skin 66 and has been written on a Harmony 700
 only[^s297]. The store's layout is read in the firmware and measured[^s282].
 
@@ -211,6 +214,7 @@ rest is on [the Harmony 700's memory page](../../remotes/harmony-700/memory.md)[
 [^s110]: Measured on a unit. [Section 110](../../../docs/findings.md#s110)
 [^s284]: Read in the firmware. [Section 284](../../../docs/findings.md#s284)
 [^s384]: Read in the firmware. [Section 384](../../../docs/findings.md#s384)
+[^t-erase-contained]: Measured on a unit. [The test](../../../packages/remote/test/write/sync-adopted.test.ts)
 [^unchecked]: Not checked.
 [^s108]: Read in the firmware. [Section 108](../../../docs/findings.md#s108)
 [^s109]: Measured on a unit. [Section 109](../../../docs/findings.md#s109)
