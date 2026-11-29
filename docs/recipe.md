@@ -515,6 +515,21 @@ start up screen, its working screen's title and its menu row, cut where any of t
 text on its start up screen, its working screen's title and its menu row likewise, since a reader names an activity by
 the text its screens agree on; a device's name is cut in each place by itself, since its name tree keeps it whole.
 The document keeps the whole name, and so does our record in the configuration.
+**A delay the remote saved for itself is reported before it is lost or overrules the document**, R8, R16, R44,
+decision 60. On the Harmony 600, 650, 665 and 700 Help held opens the delay fixing menu, which saves a device's
+changed delay in the remote's own store under the key its number gives; the configuration reads every saved value back
+at start, so it wins over the document's, and sweeps every value no device reads back. A sync reads that store before
+it writes anything, a read of each setting of the two tables in the shape of the build the remote runs, and reports on
+every outcome after the remote was identified, `SyncOutcome.savedDelays`: each saved delay that differs from the
+document's, by the document's device and delay, `kept` where the new configuration reads it back and `swept` where it
+does not, a value under a key no device of the document holds among them, and in a sentence that says the remote
+erases it at its next start; on a build whose store's shape nobody read, `notRead` with the reason. After a takeover a
+device keeps the identifier the remote's earlier configuration gave it, `TakenOver.formerIdentifiers`, which an
+application hands to the sync, `SyncRequest.formerIdentifiers`, so a value saved under it is named by the document's
+device; no such identifier is built into a configuration of ours. `recipe.takeSavedDelays(document, found)` takes the
+found values into the document in one call, as the devices' own `timing`. Clearing a saved value is not offered: it is
+a write to the settings store, which has its own rail and is permitted on the 0.2 builds alone. The pretend remote
+holds saved delays too, `PretendOptions.savedDelays`, and sweeps them as the remote does when a sync restarts it.
 On a Harmony Touch the favourite channels go to no other activity when the one showing them is left out, decision
 46: no activity is marked, the set builds and passes the checks a sync makes before sending. A set with no activity at
 all made the remote ask for no favourites document, `reference/architectures/harmony-touch/answering-a-sync.md`, "The

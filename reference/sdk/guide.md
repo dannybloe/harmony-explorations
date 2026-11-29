@@ -1423,108 +1423,91 @@ assert.deepEqual(touchPhases, documentPhases);
 ```
 <!-- /example -->
 
-## Reading a remote
+### A delay the remote saved for itself
 
-Reading is how an application finds out what a remote holds before it changes anything.
+On the Harmony 600, 650, 665 and 700, holding Help opens a menu on the remote that changes a device's delays, and the
+remote keeps the value in a small store of its own that a write does not touch. The configuration reads that store at
+every start, so a delay saved on the remote wins over the document's, and it erases every value no device of the
+configuration reads back.
 
-A read takes a remote's configuration whole and checks it before it hands anything back. On the cable,
-`listHarmony` finds a remote without opening it, `openHarmony` opens it to read, and a `HarmonyRemote` over the
-transport it gives is what `readConfig` reads through, with the profile `profileFor` gives for the remote's product
-id. That step is a function of its own, called here with a pretend remote in place of the cable:
+So a sync reads the store before it writes anything and reports, on its outcome, every saved delay that differs from
+the document: by the document's device, kept where the new configuration reads it back and swept where it does not,
+and in a sentence for a person. `recipe.takeSavedDelays` takes them into the document in one call. After a takeover,
+hand the sync the identifiers the remote's earlier setup gave its devices, `formerIdentifiers` from the finished
+takeover, so a value saved under one is named by the document's device before the remote sweeps it.
 
-<!-- example:packages/remote/examples/read-attached.ts -->
+<!-- example:packages/remote/examples/saved-delays.ts -->
 ```ts
-// Reading the remote on the cable: found without opening it, opened to read,
-// read whole and let go. A module and not a program, since running it would
-// claim a remote: `read.ts` and the examples' test call `readRemote` with a
-// pretend remote in place of `openAttached`.
-import {
-  profileFor,
-  readConfig,
-  type ConfigRead,
-  type ConfigReader,
-  type ReadProgress,
-  type RemoteProfile,
-} from '@freeharmony-sdk/remote';
-import { HarmonyRemote, listHarmony, openHarmony } from '@freeharmony-sdk/usb';
+// A Harmony 650 whose owner changed a delay on the remote itself, with Help
+// held: the sync reads it before it writes, reports it, and the toolkit takes
+// it into the document.
+import assert from 'node:assert/strict';
 
-/**
- * What a read needs of a remote: something to read through, the profile of
- * its model, and a way to let go.
- */
-export interface Opened {
-  readonly reader: ConfigReader;
-  readonly profile: RemoteProfile;
-  readonly close: () => Promise<void>;
-}
+import { recipe, type Recipe } from '@freeharmony-sdk/config/node';
+import { pretendRemote, syncDocument } from '@freeharmony-sdk/remote/write';
 
-/**
- * The one Harmony on the cable, opened to read. `listHarmony` only asks what
- * is attached; `openHarmony` claims the remote, and the transport it gives
- * passes reads alone. `HarmonyRemote` speaks the remote's commands over that
- * transport, and is what `readConfig` reads through; it is told the model's
- * address rule by the profile.
- */
-export async function openAttached(): Promise<Opened> {
+import { livingRoom } from './library.ts';
 
-  const attached = await listHarmony();
+const model = { name: 'Harmony 650' };
+const document = livingRoom(model);
 
-  if (attached.length !== 1) {
+// What the remote saved for itself: 9.9 seconds after switching on, for the
+// document's first device, whose key is its number, 1; and a pause under a
+// key no device of this document has, left by an earlier setup.
+const remote = pretendRemote({
+  model,
+  savedDelays: [
+    {
+      key: 1,
+      delay: 'power on',
+      tenths: 99,
+    },
+    {
+      key: 7,
+      delay: 'inter device',
+      tenths: 5,
+    },
+  ],
+});
 
-    const message = `${attached.length} remotes are attached; attach one, `
-      + 'or open the one wanted by its path';
+/** A committed sync of `setup` to the remote. */
+async function sync(setup: Recipe) {
 
-    throw new Error(message);
-  }
-
-  const profile = profileFor(attached[0]!.productId);
-
-  const transport = await openHarmony({
-    productId: profile.productId,
+  return syncDocument({
+    document: setup,
+    remote,
+    sources: { builtAt: '2026-11-29T10:00:00' },
+    commit: true,
+    onEvent: () => {},
+    journal: () => {},
   });
 
-  const remote = new HarmonyRemote(transport, {
-    architecture: profile.architecture,
-  });
-
-  return {
-    reader: remote,
-    profile,
-    close: () => remote.close(),
-  };
-
 }
 
-/**
- * Read a remote's configuration whole, reporting progress, and let go of the
- * remote whatever happens.
- */
-export async function readRemote(
-  open: () => Promise<Opened> = openAttached,
-  onProgress?: (progress: ReadProgress) => void,
-): Promise<ConfigRead> {
+const first = await sync(document);
+assert.equal(first.result, 'written');
 
-  const {
-    reader,
-    profile,
-    close,
-  } = await open();
+// The report: the television's delay, which the remote keeps using over the
+// document's, and the pause no device reads, which the remote erases at its
+// next start. A sentence for a person says the same.
+const report = first.savedDelays;
+assert.ok(report !== undefined && 'found' in report);
 
-  // Progress is passed on only when it was asked for, so a read with no
-  // watcher reports to no one.
-  const options = onProgress === undefined ? {} : { onProgress };
+const [kept, swept] = report.found;
+assert.equal(kept?.device?.name, 'Television');
+assert.equal(kept?.fate, 'kept');
+assert.equal(kept?.savedMs, 9900);
+assert.equal(swept?.device, undefined);
+assert.equal(swept?.fate, 'swept');
+assert.match(report.message ?? '', /the remote erases at its next start/);
 
-  try {
-    return await readConfig(
-      reader,
-      profile,
-      options,
-    );
-  } finally {
-    await close();
-  }
+// Taken into the document, the television's own delay is the one the remote
+// saved, and the next sync has nothing to report.
+const taken = recipe.takeSavedDelays(document, report.found).document;
+assert.equal(taken.devices[0]?.timing?.powerOnDelay, 9900);
 
-}
+const second = await sync(taken);
+assert.deepEqual(second.savedDelays, { found: [] });
 ```
 <!-- /example -->
 

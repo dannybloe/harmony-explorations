@@ -1,0 +1,79 @@
+{
+  "name": "Harmony 650, a delay changed with Help held",
+  "summary": "The LG TV's power on delay lowered from 10.0 to 5.0 seconds in the delay fixing menu, heard in TV kijken, kept across the batteries, and reported by a sync.",
+  "description": "On the bench Harmony 650 holding the test setup built with the delay fixing menu, the h650-test reference as recorded with it. Predicted: TV kijken sends the LG TV's power on, then waits 10.0 seconds before the LG TV's next command. Help held opens 'Delay Fixing' with No, Yes and Exit; Yes opens 'Select device', the LG TV in the upper left corner; the LG TV's screen offers 'Set to default' and 'Change Delay'; 'Change Delay' offers 'Power On Delay' and 'Inter-device Delay'; the 'Power On delay' screen shows 10.0 s between '-' and '+', each '-' taking 1.0 s off, five of them showing 5.0 s; Done saves it and goes back to the choice, Back to the LG TV's screen, Back to the picker, and Exit to where Help was held. Nothing is sent by any key of the menu. TV kijken then waits 5.0 seconds after the LG TV's power on, and after the batteries are taken out and put back the same 5.0 seconds, since the configuration reads the saved value back at every start. The dry run sync, read only towards the remote, reports the LG TV's power on delay of 5.0 s saved on the remote, where the document gives 10.0 s, which the remote keeps using. Nothing is judged by the monitor beyond the codes and the gaps between them; what each screen shows is checked by eye. Afterwards the remote keeps the 5.0 seconds; 'Set to default' on the LG TV's screen puts back 10.0.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "TV kijken, wait until the remote is done"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Help, held until the screen changes"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "LG TV"
+    },
+    {
+      "instruction": "Change Delay"
+    },
+    {
+      "instruction": "Power On Delay"
+    },
+    {
+      "instruction": "-"
+    },
+    {
+      "instruction": "-"
+    },
+    {
+      "instruction": "-"
+    },
+    {
+      "instruction": "-"
+    },
+    {
+      "instruction": "-"
+    },
+    {
+      "instruction": "Done"
+    },
+    {
+      "instruction": "Back"
+    },
+    {
+      "instruction": "Back"
+    },
+    {
+      "instruction": "Exit"
+    },
+    {
+      "instruction": "TV kijken, wait until the remote is done"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Batteries out and back in"
+    },
+    {
+      "instruction": "TV kijken, wait until the remote is done"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Onto the cable: a dry run sync of the same build"
+    }
+  ]
+}

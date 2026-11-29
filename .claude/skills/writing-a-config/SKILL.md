@@ -111,9 +111,12 @@ checklist that argues each.
   30, which set every clock we wrote a day ahead.
 * **A delay saved on the remote wins over the configuration's at start**, arch 14 (Harmony 600, 650 and
   700), "On arch 14 a delay saved on the remote wins". **Read the settings store before writing a delay**;
-  the Harmony 600's KPN box went to 45 tenths in flash and the remote kept 10. A composed device gets
-  neither the save nor the restore program (`todo/todo-help.md` item 5). `setPowerOnDelayVariable` bounds the value to
-  the 451 case table, not to the record's `max`.
+  the Harmony 600's KPN box went to 45 tenths in flash and the remote kept 10. A configuration built from a
+  document gives every device the save records and the restore, under the key its number gives, and Help held opens the
+  menu that saves through them, `withFourSlotDelaySaves` and `withFourSlotDelayMenu`; a sync reads the store before it
+  writes and reports what differs, `SyncOutcome.savedDelays`. A device composed onto a Logitech compile gets neither.
+  The restore at the first start sweeps every saved value no device reads back, a Logitech setup's among them.
+  `setPowerOnDelayVariable` bounds the value to the 451 case table, not to the record's `max`.
 * **Base slot 15's group lengths and entry count are demanded**, "The firmware demands the lengths": a
   different length or count is silently replaced by defaults or ignored, and a group index does not port
   between architectures. Arch 8 (Harmony 880 and 885) demands 9 groups, and its lengths are a row of
