@@ -126,6 +126,7 @@ import {
   readAdoptionRecord,
   recordAfterDocuments,
   recordAfterWrite,
+  recordWithBackup,
   regionContent,
   type AdoptedContent,
   type AdoptedDocument,
@@ -189,7 +190,8 @@ export type SyncEvent =
   // **A whole backup taken off a remote that did not hold what its adoption record says**, on the fast path of a write
   // into flash, `SyncRequest.checks`: what the remote held, read twice and identical before anything was erased, as an
   // adoption reads it, for the application to keep beside the record, since the write goes on from it and what the
-  // remote held is gone once the write is whole. The record's own backup is not changed by it.
+  // remote held is gone once the write is whole. From the moment the write begins, the record the sync returns holds it
+  // as its backup, `recordWithBackup`; a sync that ends before then returns the record it was given.
   | { readonly kind: 'backup-taken'; readonly message: string; readonly backup: AdoptedContent }
   | { readonly kind: 'outcome'; readonly outcome: SyncOutcome };
 
@@ -736,7 +738,8 @@ export interface SyncRequest {
    * **How a write into flash through an adoption record makes sure the remote holds what the record says** before it
    * erases anything, `AdoptedConfigWrite.checks` on `writeConfiguration`. `fast`, the default, reads the few bytes
    * that say which configuration the remote holds and compares them with the record, and where they differ takes a
-   * whole backup first and says so, `backup-taken`, rather than refusing; `full` compares every block of the
+   * whole backup first and says so, `backup-taken`, rather than refusing, and the record it returns once the write has
+   * begun holds that backup as its own; `full` compares every block of the
    * configuration the record holds and refuses a remote that differs. After the first erase, `fast` reads back each
    * block it wrote and not the whole configuration again, so the `verify` phase reads nothing. Read only through an
    * adoption record into flash:a unit of the libraries' list, a Harmony 300 or 350 and a Harmony Touch are written as they always are.
@@ -2277,6 +2280,11 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
   r.say(`built a configuration of ${built.bytes.length} bytes for skin ${built.skin}, stamped ${builtAt}`);
   // The record from the moment a committed write is about to begin: the one judged, stating this build's moment.
   const begun = adoption === undefined ? undefined : { ...adoption, builtAt };
+  // The same once the write has begun, from the record a fresh backup made where the write took one, so a rerun after
+  // a stop compares the blocks it left with what the remote held just before this write, and recognises its own.
+  const begunFrom = (taken: AdoptionRecord | undefined): AdoptionRecord => (taken === undefined
+    ? begun!
+    : { ...taken, builtAt });
 
   // What the remote is given is kept first, before a committed write opens anything, and after the last moment a stop
   // asked during the build is honoured, so a stopped sync keeps nothing. A keep that throws ends the sync `failed` in
@@ -2347,9 +2355,16 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
   // configuration are then what the write left there.
   let after = Uint8Array.from(held);
   after.set(built.bytes, 0);
+  // **The record a fresh backup makes**, where the write took one: the record with that backup in place of its own, so
+  // a restore goes back to what the remote held just before this write and not to what it held when it was adopted.
+  // Stated from the moment the write begins, in the record it returns then and once it is whole; a sync that ends
+  // before the first erase left the remote as it was and returns the record it was given, as every such sync does.
+  // `recordWithBackup` says what becomes of the backup it replaces.
+  let backedUp: AdoptionRecord | undefined;
   const onFreshBackup = (region: Uint8Array): void => {
     after = Uint8Array.from(region);
     after.set(built.bytes, 0);
+    backedUp = recordWithBackup(record, region);
     r.emit({
       kind: 'backup-taken',
       message: BACKUP_TAKEN,
@@ -2368,7 +2383,7 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
     checks: request.checks ?? 'fast',
     onFreshBackup,
     onStep,
-  }), () => r.record(recordAfterWrite(record, after)), () => r.record(begun!));
+  }), () => r.record(recordAfterWrite(backedUp ?? record, after)), () => r.record(begunFrom(backedUp)));
 }
 
 /**

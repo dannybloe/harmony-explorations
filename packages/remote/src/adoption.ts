@@ -257,7 +257,11 @@ export interface AdoptionRecord {
    * `unitIdentityText` gives and `unitIdentityFromText` reads. The identity block's two GUIDs on every model adopted.
    */
   readonly unit: string;
-  /** What the remote held when it was adopted, read twice and identical. Never changed by a sync. */
+  /**
+   * What the remote held when it was adopted, read twice and identical. A sync replaces it only where it found the
+   * remote holding something else and took a whole backup before writing, `recordWithBackup`: from then on it is what
+   * the remote held just before that write.
+   */
   readonly backup: AdoptedContent;
   /**
    * What the last sync through this record left on the remote, where a sync has written one and it differs from the
@@ -297,7 +301,7 @@ export interface AdoptionRecord {
    * as for the six.
    *
    * **Beside the backup rather than in it**, so the six stay what a sync through the record compares and returns, and
-   * every reader of the backup reads what it did. Like the backup, never changed by a sync: a sync through the record
+   * every reader of the backup reads what it did. Never changed by a sync: a sync through the record
    * answers each favourites document 304 and the remote keeps its own, unless its caller asks for these to be put back,
    * `AdoptedDocumentKeeper.restoreFavourites`. Only a Touch's record states it.
    *
@@ -310,7 +314,7 @@ export interface AdoptionRecord {
    * background, an activity's picture or a channel logo, by address and the tag it asked with, `AdoptedPicture`, in the
    * order asked and each once; empty where it asked for none. **No bytes**: no route hands a picture back, so the backup
    * leaves the pictures out, `leftOutOfBackup`, and this list is what says which the remote held, for an application to
-   * show what is not kept. Absent, the record does not say. Like the backup, never changed by a sync. Only a Touch's
+   * show what is not kept. Absent, the record does not say. Never changed by a sync. Only a Touch's
    * record states it.
    *
    * @privateRemarks
@@ -509,7 +513,7 @@ export function heldBy(record: AdoptionRecord): AdoptedContent {
 
 /**
  * The record after a write that left `bytes` on the remote: the same record with `written` stating them, or without
- * it where they are the backup again. The backup itself never changes.
+ * it where they are the backup again. The backup is the record's own, `recordWithBackup` being what replaces it.
  */
 export function recordAfterWrite(record: AdoptionRecord, bytes: Uint8Array): AdoptionRecord {
 
@@ -522,6 +526,31 @@ export function recordAfterWrite(record: AdoptionRecord, bytes: Uint8Array): Ado
   return {
     ...rest,
     written: contentOf(record.backup, bytes),
+  };
+
+}
+
+/**
+ * **The record once a sync took a whole backup off its remote**, because the remote did not hold what the record says:
+ * the backup replaced by `bytes`, what the remote held just before the write, and `written` and `builtAt` gone, since
+ * the remote holds that backup and no write through this record has begun on it yet. So a restore from the record goes
+ * back to what the remote held just before the write, and the next sync compares with it.
+ *
+ * @privateRemarks
+ * **The backup it replaces is not handed out again.** It is what the remote held when it was adopted, or the one an
+ * earlier sync took this way, and the remote no longer held it: something else had written the remote since, so putting
+ * it back would undo that as well. The caller holds it still, in the record it gave the sync, which its keeper was also
+ * handed before anything was opened; keeping that record or dropping it is the application's choice, as it is for any
+ * record a sync returns a new one for. The new backup was handed over as it was read, `backup-taken`, before anything
+ * was erased.
+ */
+export function recordWithBackup(record: AdoptionRecord, bytes: Uint8Array): AdoptionRecord {
+
+  const { written: _, builtAt: __, ...rest } = record;
+
+  return {
+    ...rest,
+    backup: contentOf(record.backup, bytes),
   };
 
 }

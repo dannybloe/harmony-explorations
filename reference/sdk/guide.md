@@ -1797,8 +1797,11 @@ every check above it refuses unless:
   them with the record, and of each block it erases it also compares the bytes past the configuration, which no
   checksum covers. A remote changed since, by Logitech's software or by another application, differs there: the sync
   then reads the whole region twice, refuses unless the two reads are identical, hands that backup over as a
-  `backup-taken` event for the application to keep, and writes from it. A record that states too little to compare
-  that way, or a write through it that is not yet whole, is compared block by block. Once it writes, a fast sync
+  `backup-taken` event for the application to keep, and writes from it; once the write has begun, the record the sync
+  returns holds that backup in place of the one it had, so a restore from it goes back to what the remote held just
+  before the write, and the record the application gave the sync is the only one still holding the old backup. A
+  record that states too little to compare that way, or a write through it that is not yet whole, is compared block
+  by block. Once it writes, a fast sync
   reads back each block it wrote and compares it, and stops at the first that does not read back as written, before
   the next is erased; it does not read the whole configuration back again after the last, so its `verify` phase reads
   nothing, and on a model, firmware build and flash part whose erases were measured staying inside their block it

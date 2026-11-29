@@ -19,6 +19,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
+import { sameBytes } from '@freeharmony-sdk/base/bytes';
 import { buildFromRecipe, parse, recipe, type Recipe } from '@freeharmony-sdk/config/node';
 import { CLOCK_RECORD_SLOT, TRAILER_CHECKSUM_OFFSET, trailerChecksum } from '@freeharmony-sdk/config/internal';
 import type { FoundRemote, HarmonyRemote } from '@freeharmony-sdk/usb';
@@ -75,6 +76,11 @@ export interface AdoptedScenario {
    */
   readonly then?: 'same' | 'later' | 'stale' | 'kept';
   /**
+   * After the second sync, a third: the same document at the second's moment through the record the second returned,
+   * so whether that record says what the remote holds is asked of the remote.
+   */
+  readonly third?: boolean;
+  /**
    * The document of the first sync and of the second: the model's empty setup unless given, or, on a Harmony One or a
    * Harmony 650, the SDK's test setup of it, `one-test.json` or `h650-test.json`, whose configuration is longer than
    * the empty one by several blocks, so a write of it grows past the configuration the remote held, and a write of the
@@ -116,6 +122,14 @@ export interface AdoptedRun {
   readonly words: string[];
   readonly outcome: SyncOutcome;
   readonly second?: { readonly words: string[]; readonly outcome: SyncOutcome };
+  readonly third?: { readonly words: string[]; readonly outcome: SyncOutcome };
+  /**
+   * Whether the record the first sync returned holds, as its backup, the whole backup that sync handed over in its
+   * `backup-taken` event, byte for byte; undefined where it handed none over. `secondKeptItsBackup` the same of the
+   * second sync.
+   */
+  readonly firstKeptItsBackup?: boolean;
+  readonly secondKeptItsBackup?: boolean;
   /** The record the sync was given, after its JSON round trip. */
   readonly given: AdoptionRecord;
   /** The stand in's calls, consecutive reads folded, of the syncs and not of the adoption. */
@@ -299,6 +313,8 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   };
   const lines: string[] = [];
   const backupsTaken: boolean[] = [];
+  // The backups handed over, as the events carried them, in order.
+  const taken: Uint8Array[] = [];
   // Where the first sync's write phase begins and ends in the remote's reads, by the phases it reports.
   const writePhase: { start?: number; end?: number } = {};
   const verifyPhase: { start?: number; end?: number } = {};
@@ -343,9 +359,10 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
         if (event.kind === 'phase' && event.phase === 'restart') verifyPhase.end ??= remote.reads.length;
         // Whether the backup handed over is what the remote held as this sync began, over the whole region it covers.
         if (event.kind === 'backup-taken') {
-          const taken = bytesOfContent(event.backup);
-          backupsTaken.push(taken.length === bytesOfContent(adopted.backup).length
-            && taken.every((b, i) => b === holding[base + i]));
+          const backup = bytesOfContent(event.backup);
+          taken.push(backup);
+          backupsTaken.push(backup.length === bytesOfContent(adopted.backup).length
+            && backup.every((b, i) => b === holding[base + i]));
         }
       },
       journal: (line) => lines.push(line),
@@ -354,6 +371,7 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   };
 
   const first = await once(firstDocument, given, BUILT_AT);
+  const firstTook = taken.at(0);
   failing = false;
   const afterFirst = Uint8Array.from(flash);
   const secondAt = scenario.then === 'same' ? BUILT_AT : LATER_AT;
@@ -361,18 +379,31 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   // it handed its keeper before it opened anything, `kept`, as an application that did not live to see the outcome has.
   const through = scenario.then === 'stale' ? given : scenario.then === 'kept' ? keptRecord! : first.outcome.record!;
   const handed = keptRecord;
+  const nextAt = scenario.then === 'stale' ? LATER_AT : secondAt;
+  const takenBefore = taken.length;
   const next = scenario.then === undefined ? undefined
-    : await once(secondDocument, through, scenario.then === 'stale' ? LATER_AT : secondAt);
+    : await once(secondDocument, through, nextAt);
+  const secondTook = taken.length > takenBefore ? taken.at(-1) : undefined;
+  const third = next === undefined || scenario.third !== true ? undefined
+    : await once(secondDocument, next.outcome.record!, nextAt);
   // A record that states the moment of a write not yet whole is built at that moment, whatever moment was given.
   const lastBuild = scenario.touchDocument === true ? built
     : next === undefined ? buildOf(firstDocument, BUILT_AT) : buildOf(secondDocument, through.builtAt ?? secondAt);
 
   // The record the application would keep at the end: the last sync's.
-  const returned = (next ?? first).outcome.record;
+  const returned = (third ?? next ?? first).outcome.record;
+  const secondRecord = next?.outcome.record;
   const now = flash.subarray(base, base + bytesOfContent(adopted.backup).length);
   return {
     ...first,
     ...(next === undefined ? {} : { second: next }),
+    ...(third === undefined ? {} : { third }),
+    ...(firstTook === undefined ? {} : {
+      firstKeptItsBackup: first.outcome.record !== undefined && sameBytes(bytesOfContent(first.outcome.record.backup), firstTook),
+    }),
+    ...(secondTook === undefined ? {} : {
+      secondKeptItsBackup: secondRecord !== undefined && sameBytes(bytesOfContent(secondRecord.backup), secondTook),
+    }),
     given,
     calls: remote.calls,
     lines,

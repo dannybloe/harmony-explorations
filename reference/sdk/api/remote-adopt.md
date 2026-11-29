@@ -172,7 +172,11 @@ interface AdoptionRecord {
    * `unitIdentityText` gives and `unitIdentityFromText` reads. The identity block's two GUIDs on every model adopted.
    */
   readonly unit: string;
-  /** What the remote held when it was adopted, read twice and identical. Never changed by a sync. */
+  /**
+   * What the remote held when it was adopted, read twice and identical. A sync replaces it only where it found the
+   * remote holding something else and took a whole backup before writing, `recordWithBackup`: from then on it is what
+   * the remote held just before that write.
+   */
   readonly backup: AdoptedContent;
   /**
    * What the last sync through this record left on the remote, where a sync has written one and it differs from the
@@ -206,7 +210,7 @@ interface AdoptionRecord {
    * as for the six.
    *
    * **Beside the backup rather than in it**, so the six stay what a sync through the record compares and returns, and
-   * every reader of the backup reads what it did. Like the backup, never changed by a sync: a sync through the record
+   * every reader of the backup reads what it did. Never changed by a sync: a sync through the record
    * answers each favourites document 304 and the remote keeps its own, unless its caller asks for these to be put back,
    * `AdoptedDocumentKeeper.restoreFavourites`. Only a Touch's record states it.
    */
@@ -216,7 +220,7 @@ interface AdoptionRecord {
    * background, an activity's picture or a channel logo, by address and the tag it asked with, `AdoptedPicture`, in the
    * order asked and each once; empty where it asked for none. **No bytes**: no route hands a picture back, so the backup
    * leaves the pictures out, `leftOutOfBackup`, and this list is what says which the remote held, for an application to
-   * show what is not kept. Absent, the record does not say. Like the backup, never changed by a sync. Only a Touch's
+   * show what is not kept. Absent, the record does not say. Never changed by a sync. Only a Touch's
    * record states it.
    */
   readonly pictures?: readonly AdoptedPicture[];

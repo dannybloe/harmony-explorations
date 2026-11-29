@@ -20,7 +20,8 @@
  *   left as it was.
  * * **The fast path an application's sync takes**, `checks: 'fast'`: the remote's identity read in place of every block
  *   of its configuration, the bytes past the configuration of a block it erases still compared, a remote whose stamp,
- *   checksum or a byte the checksum covers changed since the record backed up whole before it is written, and a record
+ *   checksum or a byte the checksum covers changed since the record backed up whole before it is written, the record
+ *   the sync returns then holding that backup so the next sync finds the remote holding what it says, and a record
  *   that says too little or states a write not yet whole compared as the full sequence compares; each with the full
  *   sequence on the same remote as its control. Every scenario but those runs the full sequence, as the bench does.
  * * **The table of demonstrated pairs**, `ConfigWriteModel.eraseShownOn`, and what the fast path does with it: a model
@@ -316,7 +317,9 @@ test('on the fast path a changed stamp, checksum or covered byte takes a whole b
     // The remote holds the build, and the record kept says what its whole region holds: the build over the backup.
     assert.equal(run.holdsTheBuild, true, what);
     assert.equal(run.recordMatchesTheRemote, true, what);
-    assert.deepEqual(run.outcome.record?.backup, run.given.backup, `${what}: the adoption's backup never moves`);
+    // And its backup is the one handed over, what the remote held just before the write, in place of the adoption's.
+    assert.equal(run.firstKeptItsBackup, true, what);
+    assert.notEqual(run.outcome.record?.backup.sha256, run.given.backup.sha256, what);
   }
 });
 
@@ -357,6 +360,31 @@ test('on the fast path a stopped write is finished through the record it returne
   assert.deepEqual(stale.backupsTaken, [true]);
   assert.equal(stale.holdsTheLastBuild, true);
   assert.equal(stale.recordMatchesTheRemote, true);
+});
+
+test('after a whole backup on the fast path the record the sync returns holds that backup, and a sync through it finds the remote holding what it says', () => {
+  // The record from before the first write, given to a second sync at a later moment: the remote no longer holds what
+  // it says, so the second sync backs the remote up whole before it writes.
+  const [run] = runAdoptedCommitted([{ commit: true, checks: 'fast', then: 'stale', third: true }]) as [AdoptedRun];
+  const second = run.second!;
+  assert.equal(second.outcome.result, 'written', second.outcome.message);
+  assert.deepEqual(run.backupsTaken, [true]);
+  assert.ok(second.words.includes('+ backup-taken'));
+
+  // The record it returns holds the backup it handed over, what the remote held just before that write, and not the
+  // backup of the adoption, which the record it was given still holds.
+  assert.equal(run.secondKeptItsBackup, true);
+  assert.notEqual(second.outcome.record!.backup.sha256, run.given.backup.sha256);
+  assert.equal(second.outcome.record!.builtAt, undefined);
+
+  // Through that record, the same document at the same moment: the remote holds what it says, by its identity, so
+  // nothing is backed up and nothing is written.
+  const third = run.third!;
+  assert.equal(third.outcome.result, 'nothing-to-write', third.outcome.message);
+  assert.ok(!third.words.includes('+ backup-taken'));
+  assert.deepEqual(third.outcome.record, second.outcome.record);
+  assert.equal(run.recordMatchesTheRemote, true);
+  assert.equal(run.holdsTheLastBuild, true);
 });
 
 test('on the fast path a model, build and flash part of the table of demonstrated pairs is written with no read around an erase, and a pair outside it with every one', () => {
