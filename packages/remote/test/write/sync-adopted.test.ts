@@ -48,7 +48,7 @@ import assert from 'node:assert/strict';
 
 import { buildFromRecipe, recipe } from '@freeharmony-sdk/config/node';
 import { isFileBasedRemote, isHarmony, skinId } from '@freeharmony-sdk/usb';
-import { FILE_FAMILY_UNITS } from '@freeharmony-sdk/usb/write';
+import { FILE_FAMILY_UNITS, MAX_TRANSFER } from '@freeharmony-sdk/usb/write';
 
 import { ADOPTABLE_MODELS } from '../../src/adopt.ts';
 import { bytesOfContent } from '../../src/adoption.ts';
@@ -390,6 +390,39 @@ test('on the fast path a model and build of the table of demonstrated pairs is w
   assert.ok(shown.lines.some((line) => /an erase stays inside its block on the Harmony 650 on firmware 0\.2/.test(line)));
   assert.ok(!unshown.lines.some((line) => /an erase stays inside its block/.test(line)));
   assert.ok(unshown.lines.some((line) => /the erase stayed inside its own block, measured on both sides/.test(line)));
+});
+
+test('on the fast path each block is read back as it is written, a block that reads back wrong fails the write before the next erase, and the whole configuration is not read back again', () => {
+  const [bad, good, fast, dry, full] = runAdoptedCommitted([
+    { commit: true, checks: 'fast', firstDocument: 'test-setup', badWrite: 1 },
+    { commit: true, checks: 'fast', firstDocument: 'test-setup' },
+    { commit: true, checks: 'fast' },
+    { checks: 'fast' },
+    { commit: true },
+  ]) as [AdoptedRun, AdoptedRun, AdoptedRun, AdoptedRun, AdoptedRun];
+
+  // The control: the test setup grows past the configuration held, so a write of it erases fifteen blocks, from the
+  // configuration's first upwards.
+  assert.equal(good.outcome.result, 'written', good.outcome.message);
+  assert.equal(good.erases.length, 15);
+  // The first write of the first block does not take: its read back finds it, and no later block is erased.
+  assert.equal(bad.outcome.result, 'failed', bad.outcome.message);
+  assert.equal(bad.outcome.phase, 'write');
+  assert.equal(bad.outcome.state, 'write-unfinished');
+  assert.match(bad.outcome.message ?? '', /the read back differs at/);
+  assert.deepEqual(bad.erases, good.erases.slice(0, 1));
+
+  // The reads a commit sends past its dry run, on a pair of the table: one read of each block it wrote, and nothing
+  // after the last; the full sequence reads the whole configuration again in its verify phase.
+  assert.equal(fast.outcome.result, 'written', fast.outcome.message);
+  assert.equal(full.outcome.result, 'written', full.outcome.message);
+  assert.equal(fast.bytesRead - dry.bytesRead, fast.erasedBlocks * 0x10000);
+  // In reads of at most a transfer each, as every read of the write is sent.
+  assert.equal(fast.readCount - dry.readCount, fast.erasedBlocks * Math.ceil(0x10000 / MAX_TRANSFER));
+  assert.equal(fast.verifyPhaseBytes, 0);
+  assert.ok(full.verifyPhaseBytes > 0);
+  assert.ok(fast.lines.some((line) => /so the configuration is not read back whole/.test(line)));
+  assert.ok(full.lines.some((line) => /reads back byte for byte identical to the file/.test(line)));
 });
 
 test('a firmware build whose write end was not read is refused: the record\'s before anything is opened, the remote\'s before anything is sent', async () => {

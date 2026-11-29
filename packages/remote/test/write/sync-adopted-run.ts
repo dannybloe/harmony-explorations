@@ -81,6 +81,11 @@ export interface AdoptedScenario {
   readonly secondDocument?: 'empty' | 'test-setup';
   /** Fail the nth flash write of the first sync, counted from 1, as a pulled cable would. */
   readonly failWrite?: number;
+  /**
+   * The nth flash write of the first sync, counted from 1, lands with the first byte it should program left erased, as a
+   * write the flash did not take: the command is answered, and only a read back of the range finds it.
+   */
+  readonly badWrite?: number;
   /** The record's copy has its first block's header damaged, so its configuration's length cannot be read off it. */
   readonly headerUnreadable?: boolean;
   /**
@@ -136,6 +141,10 @@ export interface AdoptedRun {
    * whole configuration: the reads around each erase and each block's own read back.
    */
   readonly writePhaseBytes: number;
+  /** How many bytes the first sync read off the flash in its verify phase, after the last block was written. */
+  readonly verifyPhaseBytes: number;
+  /** The blocks the syncs erased, by address, in order. */
+  readonly erases: readonly number[];
 }
 
 const words = (events: readonly SyncEvent[]): string[] => events.map((event) => (event.kind === 'phase' ? event.phase
@@ -249,17 +258,31 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   const secondDocument = scenario.secondDocument === undefined ? firstDocument : documentOf(scenario.secondDocument);
   // The nth flash write of the first sync fails, as a pulled cable would; the second sync's writes go through.
   let writes = 0;
-  let failing = scenario.failWrite !== undefined;
+  let failing = scenario.failWrite !== undefined || scenario.badWrite !== undefined;
   const write = remote.writeFlash.bind(remote);
   remote.writeFlash = async (p, address, data): Promise<void> => {
     writes += 1;
     if (failing && writes === scenario.failWrite) throw new Error('the cable was pulled');
+    if (failing && writes === scenario.badWrite) {
+      // The first byte that programs anything is left erased: flash only clears bits, so 0xff writes nothing there.
+      const landed = Uint8Array.from(data);
+      landed[landed.findIndex((b) => b !== 0xff)] = 0xff;
+      await write(p, address, landed);
+      return;
+    }
     await write(p, address, data);
+  };
+  const erases: number[] = [];
+  const erase = remote.eraseFlash.bind(remote);
+  remote.eraseFlash = async (p, address): Promise<void> => {
+    erases.push(address);
+    await erase(p, address);
   };
   const lines: string[] = [];
   const backupsTaken: boolean[] = [];
   // Where the first sync's write phase begins and ends in the remote's reads, by the phases it reports.
   const writePhase: { start?: number; end?: number } = {};
+  const verifyPhase: { start?: number; end?: number } = {};
   let opened = 0;
   let kept = 0;
   let keptRecord: AdoptionRecord | undefined;
@@ -297,6 +320,8 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
         events.push(event);
         if (event.kind === 'phase' && event.phase === 'write') writePhase.start ??= remote.reads.length;
         if (event.kind === 'phase' && event.phase === 'verify') writePhase.end ??= remote.reads.length;
+        if (event.kind === 'phase' && event.phase === 'verify') verifyPhase.start ??= remote.reads.length;
+        if (event.kind === 'phase' && event.phase === 'restart') verifyPhase.end ??= remote.reads.length;
         // Whether the backup handed over is what the remote held as this sync began, over the whole region it covers.
         if (event.kind === 'backup-taken') {
           const taken = bytesOfContent(event.backup);
@@ -349,6 +374,10 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     writePhaseBytes: writePhase.start === undefined ? 0 : remote.reads
       .slice(writePhase.start, writePhase.end ?? remote.reads.length)
       .reduce((n, read) => n + read.count, 0),
+    verifyPhaseBytes: verifyPhase.start === undefined ? 0 : remote.reads
+      .slice(verifyPhase.start, verifyPhase.end ?? remote.reads.length)
+      .reduce((n, read) => n + read.count, 0),
+    erases,
   };
 
 }

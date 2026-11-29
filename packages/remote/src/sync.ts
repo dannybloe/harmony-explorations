@@ -737,8 +737,9 @@ export interface SyncRequest {
    * erases anything, `AdoptedConfigWrite.checks` on `writeConfiguration`. `fast`, the default, reads the few bytes
    * that say which configuration the remote holds and compares them with the record, and where they differ takes a
    * whole backup first and says so, `backup-taken`, rather than refusing; `full` compares every block of the
-   * configuration the record holds and refuses a remote that differs. Read only through an adoption record into
-   * flash: a unit of the libraries' list, a Harmony 300 or 350 and a Harmony Touch are written as they always are.
+   * configuration the record holds and refuses a remote that differs. After the first erase, `fast` reads back each
+   * block it wrote and not the whole configuration again, so the `verify` phase reads nothing. Read only through an
+   * adoption record into flash:a unit of the libraries' list, a Harmony 300 or 350 and a Harmony Touch are written as they always are.
    */
   readonly checks?: 'full' | 'fast';
 }

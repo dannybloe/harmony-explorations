@@ -499,6 +499,11 @@ export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records
    *   through it not yet whole, `AdoptedUnit.unfinished`, takes the full compare, and a block that compare finds changed
    *   takes the whole backup as well.
    *
+   * Two more reads differ on the fast path, both after the first erase. Each block written is read back and compared
+   * as on the full path, and the whole configuration is not read back again after the last one. And on a model and
+   * build whose erases were measured staying inside their block, `ConfigWriteModel.eraseShownOn`, no block around an
+   * erase is read; on any other the neighbours are read as on the full path.
+   *
    * @privateRemarks
    * `full` is what the bench's script runs unless told otherwise. The whole backup in place of a refusal is decision
    * 47's "or else a new backup is taken first".
@@ -1467,12 +1472,28 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
       step({ step: 'writing', done: written, total: plans.length });
     }
 
-    // **The check the per block read backs cannot make.** Each block verified the range it wrote;
-    // this reads the whole container off the remote and compares it with the file, so a block that
-    // was never written, or written in the wrong order, or a run of the config that fell between two
-    // blocks, all show up here and nowhere else.
+    // **The check the per block read backs cannot make**, on the full sequence. Each block verified the range it
+    // wrote; this reads the whole container off the remote and compares it with the file, so a block that was never
+    // written, or written in the wrong order, or a run of the config that fell between two blocks, all show up here
+    // and nowhere else.
+    //
+    // **The fast path reads back once, per block, and not the whole configuration again.** One read back stays
+    // always, `CLAUDE.md`'s rail: every write followed by a read of the same range and a byte comparison, a mismatch
+    // a failure, which is `writeBlock`'s compare of each block it wrote. Per block and not the whole at the end, for
+    // two reasons. It stops at the first block that reads back wrong, before the next is erased, where a read at the
+    // end finds it with every later block already erased and written. And it reads every byte the write put on the
+    // remote, a block's bytes past the configuration included, which a read of the configuration does not reach.
+    // What the whole read back adds to it is the blocks the write did not touch, which the fast path vouched for
+    // before the first erase, by the remote's identity or by reading them whole into its backup; what the identity
+    // leaves unseen is `AdoptedConfigWrite.checks`'s limit, which this read would find, after the write and as a
+    // configuration that does not read back as the file, and the fast path does not. The two steps are still
+    // reported, so a caller's phases are the same on both paths.
     step({ step: 'verifying' });
-    await containerMatchesTheFile();
+    if (fast) {
+      say('every block written read back byte for byte as written, so the configuration is not read back whole');
+    } else {
+      await containerMatchesTheFile();
+    }
     step({ step: 'verified' });
 
     // **Step 7, and it is the last thing this does on purpose.** concordance ends a config
