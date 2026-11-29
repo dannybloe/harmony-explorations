@@ -38,7 +38,7 @@ test('every word the builders ask is in the English file, and every word the fil
 
   assert.deepEqual(asked.filter((key) => !keys.includes(key)), [], 'asked by the builders and not in the file');
   assert.deepEqual(keys.filter((key) => !asked.includes(key)), [], 'in the file and asked by no builder');
-  assert.equal(asked.length, 53);
+  assert.equal(asked.length, 60);
 
 });
 

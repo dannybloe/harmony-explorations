@@ -732,7 +732,27 @@ export interface HelpQuestion {
   readonly off?: boolean;
   readonly sends: readonly number[];
   readonly entered: readonly number[];
+  /** The lists a Yes counts through, where the question counts: `HelpCounting`, built by `fixoffer.ts`. */
+  readonly counted?: HelpCounting | undefined;
 }
+
+/**
+ * **The three lists a Yes calls to count**, per device and kind, `withFourSlotHelpCounters` in `fixoffer.ts`: the first
+ * question's Yes calls `lower`, which lowers the device's counter where it is above 0; the Yes of the question asked
+ * after a resend calls `raise`, which raises it while below its top, and then `top`, which at the top queues the device
+ * for All Off's offer and clears the counter.
+ */
+export interface HelpCounting {
+  readonly lower: number;
+  readonly raise: number;
+  readonly top: number;
+}
+
+/** Which kind of trouble a question's Yes counts: the device's power, Off's question included, or its input. */
+export type HelpCountKind = 'power' | 'input';
+
+/** The counting lists for a device by the document's name and a kind, or undefined where it does not count. */
+export type HelpCountingOf = (device: string, kind: HelpCountKind) => HelpCounting | undefined;
 
 /** An activity of the document as its help is built: its value on the activity counter and its devices' inputs. */
 export interface HelpActivity {
@@ -844,8 +864,9 @@ export function questionLines(text: string, widthOf: (line: string) => number): 
  *
  * The commands are the start's own send lists, so each waits the delay the start gives it, held by the start
  * variable as in the start; Logitech's compiler sends them through lists of the help's own with the device's
- * ordinary wait. A Yes runs the `0x7E` alone: Logitech's counts, per device, the commands that needed sending again,
- * which nothing of ours reads. An activity whose start asks nothing gets no help, Help's release staying unbound.
+ * ordinary wait. **A Yes counts where `counting` gives the device's lists**, as Logitech's counts, per device, the
+ * commands that needed sending again, for All Off's offer, `fixoffer.ts`; without them a Yes runs the `0x7E` alone. An
+ * activity whose start asks nothing gets no help, Help's release staying unbound.
  *
  * A device's name too long for a question's three lines is cut short with `..`, noted at `help-question`.
  */
@@ -853,6 +874,7 @@ export function withFourSlotActivityHelp(
   c: Container,
   activities: readonly HelpActivity[],
   names: ReadonlyMap<string, string>,
+  counting?: HelpCountingOf,
 ): { container: Container; built: BuiltActivityHelp[] } {
 
   const starts = arch14Starts(c);
@@ -865,7 +887,10 @@ export function withFourSlotActivityHelp(
     if (set === undefined || working === undefined) {
       throw new ComposeError(`activity ${activity.value} has no key map or working screen to build its help on`);
     }
-    const questions = fourSlotHelpQuestions(current, set, activity, names);
+    const questions = fourSlotHelpQuestions(current, set, activity, names).map((question) => ({
+      ...question,
+      counted: counting?.(question.device, question.input === undefined ? 'power' : 'input'),
+    }));
     if (questions.length === 0) continue;
 
     const result = withOneActivityHelp(current, {
@@ -908,9 +933,9 @@ export interface BuiltOffHelp {
  *   value, entering the attempt or the first question, `helpRelease`; the wiring is built again with `offHelp`, so
  *   the idle entry is the wiring's and `checkWiring` holds it.
  *
- * Yes counts nothing, as an activity's help of ours counts nothing: the counters a Yes bumps on Logitech's compiles
- * are read only by the "Fix it now" offer, which a configuration of ours does not carry. A configuration whose All
- * Off switches no device off with a command gets no Off's Help. **A configuration of devices and no activity gets it
+ * A Yes counts where `counting` gives the device's lists for its power, as an activity's help counts, on the same
+ * counters, for All Off's offer, `fixoffer.ts`; without them it counts nothing. A configuration whose All Off switches
+ * no device off with a command gets no Off's Help. **A configuration of devices and no activity gets it
  * too**, as Logitech's compile of one does, `harvest_650_two_devices`, its way out entering the activity menu as there:
  * the screens take their bars and the start up picture and font from the idle chrome, `idleScreenChrome`, which needs
  * no activity, and draw what an activity's help draws over the idle state's look. `names` maps a device's label, as
@@ -919,6 +944,7 @@ export interface BuiltOffHelp {
 export function withFourSlotOffHelp(
   c: Container,
   names: ReadonlyMap<string, string>,
+  counting?: HelpCountingOf,
 ): { container: Container; built: BuiltOffHelp | undefined } {
 
   const set = idleEntry(c);
@@ -931,6 +957,7 @@ export function withFourSlotOffHelp(
       off: true,
       sends: part.sends,
       entered: part.toggles ? [] : part.sends,
+      counted: counting?.(device, 'power'),
     };
   });
   if (questions.length === 0) return { container: c, built: undefined };
@@ -1088,13 +1115,19 @@ function withHelpScreens(
   const add = (body: [number, number][]): number => bodies.push(body) - 1;
   const deferred = attempt === undefined ? undefined : add([[DEFERRED.operand, DEFERRED.opcode], enter(attempt.fixed)]);
   const attemptList = deferred === undefined ? undefined : add([raise(1), ...calls(unasked), raise(0), ...calls([listAt(deferred)])]);
+  // A Yes that counts is a list: the first question's lowers the counter and goes on, the two later screens' raise it,
+  // queue the device at its top and ask "Did that fix the problem?", one list for both.
+  const going = (target: Target): [number, number] => ('mode' in target ? enter(target.mode) : [target.operand, target.opcode]);
   const questionLists = questions.map((question, k) => {
-    const [, now, again] = modesOf(k);
+    const [, now, again, fixed] = modesOf(k);
+    const counted = question.counted;
     return {
       enter: add([raise(1), ...calls(question.entered), raise(0)]),
       no: add([...calls(question.sends), enter(now)]),
       nowNo: add([...calls(question.sends), enter(again)]),
       againNo: add([...calls(question.sends), enter(now)]),
+      yes: counted === undefined ? undefined : add([...calls([counted.lower]), going(after(k))]),
+      laterYes: counted === undefined ? undefined : add([...calls([counted.raise, counted.top]), enter(fixed)]),
     };
   });
   const appended = appendActionLists(c, bodies);
@@ -1112,7 +1145,7 @@ function withHelpScreens(
     const order = compilerTagOrder(own.map((one) => one.tag));
     return order.map((tag) => own.find((one) => one.tag === tag) as KeyMapEntry);
   };
-  const keys = (no: { list: number } | Target, yes: Target): Uint8Array => menuPageListBytes([
+  const keys = (no: { list: number } | Target, yes: { list: number } | Target): Uint8Array => menuPageListBytes([
     { scan: NO_TAG & 0x3f, ...no },
     { scan: YES_TAG & 0x3f, ...yes },
   ]);
@@ -1143,9 +1176,11 @@ function withHelpScreens(
     const forms = questionWords(current, question, frame);
     words.push(forms.asked);
 
-    current = appendMode(current, asked, ownOf(listAt(lists.enter)), [keys({ list: listAt(lists.no) }, after(k))], drawn(forms.asked));
-    current = appendMode(current, now, ownOf(undefined), [keys({ list: listAt(lists.nowNo) }, { mode: fixed })], drawn(forms.askedAgain));
-    current = appendMode(current, again, ownOf(undefined), [keys({ list: listAt(lists.againNo) }, { mode: fixed })], drawn(forms.asked));
+    const yes = lists.yes === undefined ? after(k) : { list: listAt(lists.yes) };
+    const laterYes = lists.laterYes === undefined ? { mode: fixed } : { list: listAt(lists.laterYes) };
+    current = appendMode(current, asked, ownOf(listAt(lists.enter)), [keys({ list: listAt(lists.no) }, yes)], drawn(forms.asked));
+    current = appendMode(current, now, ownOf(undefined), [keys({ list: listAt(lists.nowNo) }, laterYes)], drawn(forms.askedAgain));
+    current = appendMode(current, again, ownOf(undefined), [keys({ list: listAt(lists.againNo) }, laterYes)], drawn(forms.asked));
     current = appendMode(current, fixed, ownOf(undefined), [keys(after(k), out)], drawn(FOUR_SLOT_WORDS.helpFixed));
 
   });

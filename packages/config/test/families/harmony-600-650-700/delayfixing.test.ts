@@ -144,7 +144,11 @@ test('on every compile of Logitech\'s Help held opens the menu, and each delay s
 const H650_TEST = JSON.parse(readFileSync(fileURLToPath(new URL('../../references/h650-test.json', import.meta.url)), 'utf8'));
 const BUILT = new Map<boolean, Container>();
 
-/** The Harmony 650's test setup built with the help, and with the delay fixing or without, once each per run. */
+/**
+ * The Harmony 650's test setup built with the help, and with the delay fixing or without, once each per run; All Off's
+ * offer, which the delay fixing makes room for, left out, so what is measured here is the delay fixing alone, the
+ * offer being `fixoffer.test.ts`'s.
+ */
 function builtTestSetup(delayFixing: boolean): Container {
 
   const held = BUILT.get(delayFixing);
@@ -152,6 +156,7 @@ function builtTestSetup(delayFixing: boolean): Container {
   const built = buildFromRecipe(H650_TEST, {
     builtAt: '2026-11-01T12:00:00',
     delayFixing,
+    fixOffer: false,
   });
   assert.equal(built.kind, 'configuration');
   const c = parse((built as { bytes: Uint8Array }).bytes);

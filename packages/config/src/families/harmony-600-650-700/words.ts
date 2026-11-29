@@ -104,6 +104,20 @@ export interface FourSlotWords {
   /** The screen after "Set to default", the device as named, and its one key. */
   readonly delayDefaulted: (device: string) => string;
   readonly delayOk: string;
+  /**
+   * All Off's offer, after Help found a device needing a second try several times: what went wrong, the device as
+   * named, for its power and for its input, and the lower right key that opens the device's delay screen.
+   */
+  readonly fixOfferPower: (device: string) => string;
+  readonly fixOfferInput: (device: string) => string;
+  readonly fixNow: string;
+  /** Leaving the offer: whether to switch the system off now, centred above No and Yes. */
+  readonly fixTurnOff: string;
+  /** From an offer's second showing on, before that question: whether to stop offering, and the key that stops it. */
+  readonly fixPrompts: string;
+  readonly fixPromptsOff: string;
+  /** The screen after the offers are turned off, above OK. */
+  readonly fixNoMore: string;
 }
 
 /**

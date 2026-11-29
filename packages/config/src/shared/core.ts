@@ -318,7 +318,7 @@ export function orderNameTree(c: Container): Uint8Array {
  *    first, `renumberStateVariables`;
  * 3. the header gains one variable and one narrow one, `wide` unchanged, `narrowAgain` moving with
  *    `narrow`;
- * 4. the name tree gains a level 1 node naming the new index.
+ * 4. the name tree gains a level 1 node naming the new index, where `name` is given.
  *
  * `record` is the whole record, header and transitions, already encoded. Its transitions may name
  * action lists that do not exist yet, since nothing here reads them; an **inline** state write inside
@@ -328,7 +328,7 @@ export function orderNameTree(c: Container): Uint8Array {
  * The bytes come back parseable and **not** restamped: the caller stamps once at the end.
  */
 export function appendNarrowStateVariable(
-  c: Container, record: Uint8Array, name: string,
+  c: Container, record: Uint8Array, name: string | undefined,
 ): { bytes: Uint8Array; variable: number } {
   const states = stateTable(c);
   if (states === undefined) throw new ComposeError('base slot 13 does not read as a table');
@@ -362,8 +362,9 @@ export function appendNarrowStateVariable(
     inserted.start);
   current = parse(entryHole.bytes);
   assertStateTableConsistent(current);
-  // 4. The name.
-  return { bytes: appendNameNode(current, name, variable), variable };
+  // 4. The name, where it has one: Logitech's compiler leaves a variable of its own unnamed, All Off's offer's pairs
+  //    among them, `fixoffer.ts`.
+  return { bytes: name === undefined ? current.blob : appendNameNode(current, name, variable), variable };
 }
 
 

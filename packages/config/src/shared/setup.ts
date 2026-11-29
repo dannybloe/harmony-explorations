@@ -92,6 +92,11 @@ export interface AssembleOptions {
    * `activityHelp` false. A donor of Logitech's keeps its own.
    */
   readonly delayFixing?: boolean;
+  /**
+   * False leaves All Off's offer to fix a delay out on a donor of ours, and the counters a Yes in Help counts for it,
+   * `BuildSources.fixOffer`; so do `activityHelp` and `delayFixing` false.
+   */
+  readonly fixOffer?: boolean;
 }
 
 /** One step of the assembly, for a caller that reports. */

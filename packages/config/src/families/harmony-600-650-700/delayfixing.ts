@@ -531,13 +531,13 @@ export function withFourSlotDelaySaves(
  */
 
 /** `0x07` with `0xFFF5`: pop the interpreter stack and mark its slot empty, so a later pop goes nowhere. */
-const POP_AND_DROP = { opcode: 0x07, operand: 0xfff5 } as const;
+export const POP_AND_DROP = { opcode: 0x07, operand: 0xfff5 } as const;
 
 /** `0x07` with `0xFFF7`, which every step of "-" and "+" ends with: the screen drawn again, the value with it. */
 const REDRAW = { opcode: 0x07, operand: 0xfff7 } as const;
 
 /** `0x1F` band `0xEF`: the accumulator takes the state variable the low byte names. */
-const ACCUMULATOR_FROM_VARIABLE = 0xef;
+export const ACCUMULATOR_FROM_VARIABLE = 0xef;
 
 /** `0x79`: the operand added to the accumulator, in sixteen bits, so `0xFFF6` takes 10 off. */
 const ACCUMULATOR_ADD = 0x79;
@@ -559,7 +559,7 @@ const INTER_DEVICE_STEP = { low: 0, high: 20, step: 5 } as const;
 const DROPPED_TAGS: readonly number[] = [0x43, 0x81, 0x85, 0x84, 0x87];
 
 /** All Off's press, scan 6, which leaves the menu for the idle entry. */
-const ALL_OFF_TAG = 0x86;
+export const ALL_OFF_TAG = 0x86;
 
 /** The key under the screen, scan 25. */
 const UNDER_SCREEN_TAG = 0x99;
@@ -572,7 +572,7 @@ const LOWER_RIGHT_TAG = 0xa2;
  * The two shared slots the menu's screens meet, in the order Logitech's compile of the Harmony 650 read stores them on
  * every screen of the menu: Help's repeat before Help's release, and the corner program's tag before All Off.
  */
-const MENU_TAG_TIES: ReadonlyMap<string, readonly [number, number]> = new Map([
+export const MENU_TAG_TIES: ReadonlyMap<string, readonly [number, number]> = new Map([
   ['135,195', [0xc3, 0x87] as const],
   ['45,134', [0x2d, 0x86] as const],
 ]);
@@ -591,8 +591,15 @@ export interface BuiltDelayMenu {
   /** The confirmation Help held opens, and the picker its Yes opens. */
   readonly confirm: number;
   readonly picker: number;
-  /** Per device, in the saves' order, its five screens. */
-  readonly devices: readonly (DeviceModes & { readonly identifier: number; readonly name: string })[];
+  /**
+   * Per device, in the saves' order, its five screens, and the two lists that open its delay screens, each copying the
+   * delay into the working value before it enters, which All Off's offer opens too, `fixoffer.ts`.
+   */
+  readonly devices: readonly (DeviceModes & {
+    readonly identifier: number;
+    readonly name: string;
+    readonly into: { readonly powerOn: number; readonly interDevice: number };
+  })[];
   /** The list Help's repeat calls, in the idle entry and in every activity's key map. */
   readonly hold: number;
   /** The working values a delay screen changes, and the base slot 11 programs that draw them. */
@@ -885,7 +892,21 @@ export function withFourSlotDelayMenu(
     built: {
       confirm,
       picker,
-      devices: saves.devices.map((device, k) => ({ identifier: device.identifier, name: device.name, ...modesOf(k) })),
+      devices: saves.devices.map((device, k) => {
+
+        const lists = deviceLists[k] as (typeof deviceLists)[number];
+
+        return {
+          identifier: device.identifier,
+          name: device.name,
+          ...modesOf(k),
+          into: {
+            powerOn: lists.toPower,
+            interDevice: lists.toInter,
+          },
+        };
+
+      }),
       hold,
       working,
       programs,
@@ -895,13 +916,13 @@ export function withFourSlotDelayMenu(
 }
 
 /** The background and corner program the menu's screens are drawn over: the idle state's look. */
-interface MenuFrame {
+export interface MenuFrame {
   readonly background: number;
   readonly corner: number;
 }
 
 /** What one of the menu's own screens draws, `screenParts`. */
-interface ScreenWords {
+export interface ScreenWords {
   readonly title: string;
   /** Centred above the lower corners, broken onto at most three lines. */
   readonly lines: string;
@@ -956,7 +977,7 @@ function menuLook(c: Container): {
  * the lines centred above y 47 as a help question's, the working value's program queued where one is given, the lower
  * corners' words in the label font, and the bottom bar with its word where one is given.
  */
-function screenParts(c: Container, frame: MenuFrame, words: ScreenWords): MenuPart[] {
+export function screenParts(c: Container, frame: MenuFrame, words: ScreenWords): MenuPart[] {
 
   const look = menuLook(c);
   const lines = questionLines(words.lines, (line) => look.widthOf(line, look.questionFont));
@@ -1116,7 +1137,7 @@ function pickerPrograms(c: Container, pages: readonly (readonly string[])[], fra
  * The device's name as the delay screens' sentences draw it: whole where every sentence fits the screen's three lines,
  * and otherwise the longest start of it with `..` that does, noted as a cut where a help question is.
  */
-function questionName(c: Container, frame: MenuFrame, device: string, sentences: readonly ((device: string) => string)[]): string {
+export function questionName(c: Container, frame: MenuFrame, device: string, sentences: readonly ((device: string) => string)[]): string {
 
   void frame;
   const look = menuLook(c);

@@ -192,7 +192,8 @@ None of the three is off in any Logitech compile[^s360], and MyHarmony's client 
 among them as a setting[^s360b]; what a configuration without each looks like is described in
 `WiringSettings` in `families/harmony-600-650-700/wiring.ts`, and is not the compiler's. Scan 6 is read as All Off
 from that list, not pressed on a remote, and the [Harmony 650's keys](../../remotes/harmony-650/keys.md)
-list All Off's scan as not measured[^unchecked].
+list All Off's scan as not measured[^unchecked]. A configuration of ours builds `allOff` itself when it makes All
+Off's offer, [All Off's offer, built](#all-offs-offer-built)[^t-fix-offer].
 
 ## The device list and device mode pages on arch 14
 
@@ -1026,12 +1027,15 @@ setting in Logitech's older software[^x-one-manual-help][^x-manual-525-help]. Th
 the tilt sensor and the Remote Assistant[^s345], and no compile of these models holds a Full help to
 read[^t-help].
 
-**Yes counts, per device, the commands that needed sending again**[^r-help-counters]: Yes to the first
-question lowers the device's counter when it is above 0; Yes to "Now is" raises it while below its top
-and, at the top, puts it back to 0 and writes a variable of its own. A power question counts on the
-device's `InterDeviceDelayFlagCounter`, top 3, and an input question on its `PowerOnDelayFlagCounter`,
-top 5, two variables per device that switches. What reads the variables the top writes is not read
-here[^unchecked]; All Off's "Fix it now" is [above](#the-firmwares-own-wiring-on-arch-14).
+**Yes counts, per device, the commands that needed sending again**, on every question of every help, an
+activity's and Off's, 464 of 464 on Logitech's 23 compiles for these models[^t-fix-offer]: Yes to the first
+question lowers the device's counter when it is above 0; Yes on either screen asked after a resend raises it
+while below its top and, at the top, writes the device's number into the first empty place of a pair of
+variables and puts the counter back to 0. A power question counts on the device's
+`InterDeviceDelayFlagCounter`, top 3, and its number goes into the power pair; an input question counts on its
+`PowerOnDelayFlagCounter`, top 5, and goes into the input pair. A device's number there runs from 1 to the count
+of devices. With both places of its pair taken, a counter stays at its top and tries again at its next Yes. The
+pairs are read by All Off's offer, [Off's Help](#offs-help).
 
 ### An activity's Help, built
 
@@ -1044,7 +1048,9 @@ and read back by the reader above as the same shape[^t-help]. Where it differs, 
   part of the input in order, and entering it sends the parts a second send would not undo.
 * **The commands are the start's own lists**, so each waits as long as in the start; Logitech's help sends
   through lists of its own with the device's ordinary wait.
-* **Yes counts nothing**: the counters above are not built, since nothing of ours reads them.
+* **Yes counts as Logitech's does**, on the same variables with the same tops, a device numbered by its place
+  in the document from 1, and All Off offers to fix what it counted, [Off's Help, built](#offs-help-built). A
+  build with the offer left out, `fixOffer` false, counts nothing.
 * **No "Ensure" screen**: a device the start switches on with no power command, and an input that sends
   nothing, are not asked about. An activity with nothing to ask gets no help, Help's release unbound.
 
@@ -1093,17 +1099,28 @@ Barco projector whose off has a long press version, which Logitech's help sends 
 after last, and nothing in the configuration tells it from the long press versions that are asked
 first[^t-help]. `describeOffHelp`, read against `fourSlotOffHelp`.
 
-**All Off offers "Fix it now" when a counter reaches its top**[^r-help-offer]. All Off's list tests two
-variables the counters' tops write, one naming the device whose power needed sending again and one the device
-whose input did, and for each value enters a screen of the device's own, "PS3 does not seem to turn on
-correctly in activities." or "... to switch inputs correctly in activities.", with "Fix it now" and "Exit".
-"Fix it now" enters a guided fixing of its own, not the delay fixing menu a long press of Help opens: "To
-begin, turn PS3 off by pressing the side button below.", then "Now turn on your PS3 and count the number of
-seconds till you hear sound", the seconds set with "-" and "+", and "Great! It should now be able to switch
-inputs during activity startup."; one of its screens turns the prompts off. Every other key of the offer pops
-the interpreter stack, `07 FFF5`, which its entry pushed, `07 FFFD`, and entering it raises a variable of its
-own. What the guided fixing writes, [the delay step](#the-delay-step-before-every-command)'s delay as the delay
-fixing menu does or otherwise, is not read here[^unchecked].
+**All Off offers "Fix it now" for a device whose counter reached its top**, on all 23 compiles, 290 offers,
+one per device and kind[^t-fix-offer]. What a person sees: All Off pressed while an activity runs shows, before
+anything is switched off, a screen of the device's own, "PS3 does not seem to turn on correctly in activities."
+or "... to switch inputs correctly in activities.", with "Fix it now" and "Exit".
+
+| part | what it is |
+|---|---|
+| All Off, scan 6 in entry 1 | while the flag the starts raise is 1, the prompts' step, otherwise the idle entry at once |
+| the prompts' step | while a variable of its own, max 1, is 0, the input step, otherwise the idle entry |
+| the input step, then the power step | while the pair's first place is not 0, `0x72` on it through a record of its own, a case per device number, each `[07 FFFD, 7E offer]`; otherwise the next step, after the power step the idle entry |
+| an offer screen | entering it raises the device's `FixingTriggered` variable of its kind, max 100; "Fix it now", tag `0xA2`, the guided fixing; Exit, tag `0x99`, "Do you want to turn off your system now?" the first time and "If you don't want these prompts..." once the variable is above 1; All Off, tag `0x86`, pops the interpreter stack and goes to the idle entry; Help's press and the activity keys pop it |
+| "Do you want to turn off..." | No pops back to the offer, Yes drops the stack and goes to the idle entry |
+| "If you don't want these prompts..." | Back pops back, Yes sets the prompts' variable to 1 and says "You will no longer be prompted...", whose OK asks to turn off; Exit asks to turn off |
+| when the guided fixing ends | the pair moves up, the second place into the first and 0 into the second |
+
+**"Fix it now" saves one delay of the device's**, on all 290 offers: the guided fixing's screens, "To begin,
+turn PS3 off by pressing the side button below.", "Now turn on your PS3 and count the number of seconds till you
+hear sound", the seconds set with "-" and "+", reach exactly one map through a delay's save record, the
+device's own inter device delay for a power offer and its power on delay for an input offer, and write to the
+settings store nothing else[^t-fix-offer]. So it ends where the delay fixing menu's screen for that delay ends,
+the [delay step](#the-delay-step-before-every-command)'s delay saved on the remote. None of these variables is
+handled by the firmware; incrementing and decrementing a variable are the `0x1F` band's own[^s73].
 
 ### Off's Help, built
 
@@ -1117,9 +1134,7 @@ document's words, "Is the LG TV off?". Help's release is bound in the idle entry
 the record it maps the location through, so the wiring's own check holds it. The Harmony 650's test setup asks
 after its seven devices in the order and the words Logitech's compile of the same setup asks them[^t-help].
 
-* **Yes counts nothing**, as in an activity's help of ours, and All Off offers nothing: the counters are read
-  only by the offer, and the offer leads into a guided fixing of the delays, which a configuration of ours does
-  not carry.
+* **Yes counts**, as in an activity's help of ours, and All Off makes the offer below.
 * **Drawn in our look**: as an activity's help, on the background, corner program and top bar of the state
   with no activity running.
 
@@ -1128,6 +1143,34 @@ attempt, 30 screens and 30 lists and one record; 2850 on the Harmony 600's five 
 test setup with its activities left out. No state variable is
 added, and its lists peak at 9 of the queue's 40, below the 15 the deepest list of the configuration
 reaches[^t-help]. Not run on a remote[^unchecked].
+
+### All Off's offer, built
+
+**A configuration built from a document with activities and the delay fixing menu offers "Fix it now"**, on the
+Harmony 600, 650, 665 and 700, laid out as Logitech's compiler lays it out above and read back by the same reader:
+the counters, the pairs, All Off's list and its steps, an offer screen per device and kind, and the three screens
+they share[^t-fix-offer]. Where it differs, by choice:
+
+* **"Fix it now" opens the delay fixing menu's screen of that device's delay**, the inter device delay for a power
+  offer and the power on delay for an input offer, with the delay copied into the working value as the menu's own
+  choice does, after moving the pair up. Logitech's guided fixing has screens of its own that end saving the same
+  delay; ours saves it through the menu's Done, and the menu's way back leads out of it.
+* **The words are ours**: "The LG TV did not always come on in an activity.", "... always switch inputs in an
+  activity.", "Fix it now" and "Exit"; "Switch the system off now?" with No and Yes; "Stop offering to fix delays at
+  All Off?" with Back, Stop and Exit; "All Off will not offer to fix delays again." with OK. Drawn in the menu's look,
+  under the title "Delay Fixing".
+* **A device is numbered in the pairs by its place in the document**, from 1, since a document's device numbers may
+  run past what a one byte variable holds.
+* **Every variable is one byte**, as Logitech's are.
+
+The build is a setting of the document, `fixOffer`, on unless stated, and needs the delay fixing menu: without
+the menu, or with activities none, there is nothing to open and nothing is built.
+
+**What it costs** the Harmony 650's test setup, seven devices, five inputs and 28 questions: 6715 bytes of 965349, 267
+lists, two records, 15 screens and 29 state variables, all one byte, which take the state storage from 106 bytes to
+135 of the 192 a 0.2 build allows, where Logitech's compile of the same seven devices takes 140. All Off's list peaks
+at 5 of the queue's 40, as on Logitech's compiles, a counting Yes at 4 where Logitech's peak at 10, and "Fix it now"
+at no more than 10[^t-fix-offer]. Not run on a remote[^unchecked].
 
 ## Help held: the delay fixing menu
 
@@ -1230,9 +1273,9 @@ lists, 25 shared and 16 a device, two variables, 37 screens and two base slot 11
 list a key of the menu reaches is a delay screen's "-", at 10 of the queue's 40, as on Logitech's
 compile[^t-delay-fixing].
 
-**Not built**: the counters a Yes on a help screen raises and All Off's "Fix it now" offer they lead to. The offer
-enters a guided fixing of its own rather than this menu, and what that guided fixing writes is not read, so the
-counters would be read by nothing of ours, [All Off's offer](#offs-help) above[^unchecked].
+**Opened from All Off too**: a configuration of ours opens a device's delay screen of this menu from All Off's "Fix
+it now", where Logitech's compiles open a guided fixing of their own that saves the same delay, [All Off's offer,
+built](#all-offs-offer-built)[^t-fix-offer].
 
 ## The screen sections by category, arch 14
 
@@ -1433,14 +1476,14 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^t-subscreens]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/subscreens.test.ts)
 [^t-subscreen-colours]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/subscreencolours.test.ts)
 [^r-key-under-screen]: Measured in configurations. Every mode of the 22 compiles for the Harmony 600, 650 and 700 whose own key map binds the press of scan 25, tag `0x99`, read with the word its first page draws at y 114: 1778 bind it to `0x7E` another mode, 1405 of them under "Exit Help", each entering a mode an activity's working screen record enters, 286 under "Back", 65 under "Exit" and 22 under "Center Button"; of the rest, 935 map it through a base slot 14 record, `0x72`, the device pages', working screens' and device lists' "Back" and "Devices" among them, 2948 run a list and 289 bind something else or nothing.
-[^r-help-counters]: Measured in configurations. The Yes lists of every question of one Harmony 650 compile of five devices, read by hand: the first question's Yes a call of `[1F FB00, call [71 0300 \| counter, 1F F100 \| counter]]` and `7E`, the second's two calls loading the top with `1F FB` and testing the counter with `0x71` forms 2 and 5, the first incrementing it and the second calling a list that writes another variable and the counter to 0.
 [^r-delay-menu]: Measured in configurations. Help's repeat in the idle entry of one Harmony 650 compile of five devices, walked by hand through every screen and list it reaches: the confirmation, the picker of two pages, five screens per device, the delay screens' "-" loading `0x000A` and "+" loading `0x01C2` into the accumulator before a call on the working variable, Done's list `[copy back, 0x72 on the delay's variable, 7E choice]`, and the save records' cases. Every list that maps a delay through a save record, walked up its callers in the same compile, is reached from a key press on a screen where a binding is found, 25 under Yes or OK, 15 under the key under the screen and 10 under the page keys, and from no handler entry and neither of the start lists 1 and 2; 35 lists on those walks have no caller the walk finds, and it follows them no further.
 [^r-delay-steps]: Measured in configurations. The delay screens' "-" and "+" lists and Done's save records in four compiles, walked from Help's repeat in the idle entry: a Harmony 650 compile of five devices and a second Harmony 650 compile, a Harmony 600 compile and a Harmony 700 compile, each "-" `[7A 000A, call]` or `[1F FB00, call]`, each "+" `[7A 01C2, call]` or `[1F FB14, call]`, the calls `[0x70 or 0x71 compare, call]`, the rounding `[1F EF w, 1F ED t, 1F EF w, 6E step, call [70 07 t, 00], 7A 0000, 1F EF t, 1F ED w]` and the step `[1F EF w, 79 step, 1F ED w]`; the power on delay's save record 451 cases, 0 to 450, and the inter device delay's 21, 0 to 20, each case calling `[7A key, 6C v]` with `v \| 0x8000` for the inter device delay.
 [^d60]: Chosen by this project. [Decision 60](../../../docs/decisions.md#d60)
 [^t-delay-fixing]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/delayfixing.test.ts)
+[^s73]: Read in the firmware. [Section 73](../../../docs/findings.md#s73)
+[^t-fix-offer]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/fixoffer.test.ts)
 [^r-store-full]: Read in the firmware. The call tree under the keyed write, 22 routines from `0xE03A` on the Harmony 600's and 650's 0.2 builds through the table picker, the lookup, the write's caller `0xDD16` with its retry and its erase of both blocks, the append `0xDB60`, the copy `0xD442`, the fresh header `0xD804` and the flash primitives, compared instruction by instruction with the trees under `0x105DA` on the Harmony 650's 0.4, `0x107F0` on the Harmony 665's 0.5 and `0x11B92` on the Harmony 700's 2.8, RAM addresses aside: the same tree, differing only in bank selects, banked addresses loaded as literals and the table picker's bounds. The copy and the reformat are section 282's reading of the 0.2 build.
 [^r-delay-write]: Read in the firmware. The action list interpreter's arm for `0x6C` calls the keyed write, the only call of it in each image: on the Harmony 600's and 650's 0.2 at `0xEC92` calling `0xE03A`, the Harmony 650's 0.4 at `0xF070` calling `0x105DA`, the Harmony 665's 0.5 at `0xF286` calling `0x107F0` and the Harmony 700's 2.8 at `0xF082` calling `0x11B92`. The keyed write, the table picker and the store's append they call are the same instruction for instruction in the four builds but for their RAM banks and the table bounds.
-[^r-help-offer]: Measured in configurations. All Off's list in one Harmony 650 compile of five devices, read by hand: tests of two variables, each followed by a record keyed by it whose cases 1 to 5 push the interpreter stack and enter one screen per device; each screen's enter handler increments a variable, its `0x99` calls a list and its `0xA2` enters the "To begin, turn ... off" screen, which the screens a long press of Help reaches do not include. The counters' tops write the device's number into those two variables.
 [^x-one-manual-help]: Stated by Logitech, in the manual. [The Harmony One user guide](https://secure.logitech.com/assets/44645/13/harmonyone-user-guide.pdf)
 [^x-manual-525-help]: Stated by Logitech, in the manual. [The Harmony 525 user manual](https://www.manualslib.com/manual/454951/Logitech-Harmony-525.html)
 [^x-manual-650-help]: Stated by Logitech, in the manual. [The Harmony 650 user manual](https://www.logitech.com/assets/44635/3/harmony650-user-guide.pdf)

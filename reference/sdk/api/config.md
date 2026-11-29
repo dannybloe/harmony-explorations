@@ -153,6 +153,14 @@ interface BuildSources {
    */
   readonly delayFixing?: boolean;
   /**
+   * **Whether All Off offers to fix a delay**, true where not given: on the Harmony 600, 650, 665 and 700, a Yes in
+   * Help counts, per device, the commands that needed sending again, and once a device's count is high enough All Off,
+   * pressed while an activity runs, offers "Fix it now", which opens that device's delay screen of the delay fixing menu.
+   * False leaves the counters and the offer out, as do `activityHelp` and `delayFixing` false, for a build compared
+   * with a file written before builds made them. A model whose family builds none is built the same either way.
+   */
+  readonly fixOffer?: boolean;
+  /**
    * **The skin the configuration states**, the number the remote it is written to reports where that is known: the
    * document's own, or the other printing of the same remote, `regionalTwin` in the model table, which is built as the
    * document's model is and states the number given. The document's own where not given. A skin that is neither is

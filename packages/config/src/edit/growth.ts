@@ -45,6 +45,7 @@ import {
 } from '../container/gspm.ts';
 import { claims, infraredClaims, tableOwner } from '../container/coverage.ts';
 import {
+  HANDLER_TABLE_SLOT,
   MODE_ENTRY_HEADER,
   handlerSets,
   logArea,
@@ -244,9 +245,14 @@ export function pointers(c: Container, refusals: string[] = []): Pointer[] {
   // The six counted arrays, whichever slots they are on this architecture. `pointerArrayAt` is
   // what settles the count's width, so the offsets come from its own answer rather than from a
   // table of widths here.
+  // Base slot 9's sets are counted by a `u8`, as `handlerSets` below reads them: the same bytes read with a `u16`
+  // count can account for the section's length by chance, and then the census takes the action lists that follow for
+  // pointers and a relocation rewrites them. A Harmony 650 build of three activities met it, so that reading is dropped.
+  const handlers = slot(HANDLER_TABLE_SLOT);
   for (let i = 0; i < c.sections.length; i += 1) {
     const array = c.pointerArrayAt(i);
     if (array === undefined) continue;
+    if (i === handlers && array.width !== 1) continue;
     const owner = tableOwner(c, i);
     array.values.forEach((target, k) => {
       add(array.start + array.width + POINTER_WIDTH * k, target, owner, `${owner} entry ${k}`);

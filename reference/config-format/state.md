@@ -316,7 +316,9 @@ The power on delay is how long the remote waits after switching a device on befo
 device anything; the inter device delay is how long it waits in front of the device's own command, which
 on the Harmony 650 begins once the code before it has gone[^s335]. The other four,
 `PowerOnDelayFlagCounter`, `PowerOnDelayFixingTriggered` and their inter device twins, have maxima of 5
-and 100 and are unread[^s234].
+and 100, the inter device counter's 3[^s234]: on the Harmony 600, 650 and 700 the counters are what a Yes in Help counts on, and the other two
+how often All Off offered to fix the device's delays, [Off's
+Help](../architectures/harmony-600-650-700/compiler.md#offs-help)[^t-fix-offer].
 
 **The power on list and its table.** The `Power` variable's off to on transition runs a list that calls a
 send list of the device and then a list of one `0x72` on `PowerOnDelay_<identifier>`, 15 of 15 devices;
@@ -1040,6 +1042,7 @@ and does not recognise the Harmony 880 and 885's append.
 [^s393]: Measured in configurations. [Section 393](../../docs/findings.md#s393)
 [^s235c]: Stated by Logitech, by their service. [Section 235](../../docs/findings.md#s235)
 [^s433]: Measured in configurations. [Section 433](../../docs/findings.md#s433)
+[^t-fix-offer]: Measured in configurations. [The test](../../packages/config/test/families/harmony-600-650-700/fixoffer.test.ts)
 [^t-885-number-sender]: Read in the firmware. [The test](../../tests/harmony_880_885/test_harmony_885_number_sender.py)
 [^t-885-number-sender-corpus]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_number_sender.py)
 [^t-885-delay-corpus]: Measured in configurations. [The test](../../tests/harmony_880_885/test_harmony_885_delay.py)

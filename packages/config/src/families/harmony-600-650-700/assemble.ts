@@ -109,6 +109,13 @@ import {
 import { fourSlotRecipeChoices } from './settings.ts';
 import { withFourSlotActivityHelp, withFourSlotOffHelp } from './help.ts';
 import { withFourSlotDelayMenu, withFourSlotDelaySaves } from './delayfixing.ts';
+import {
+  type BuiltHelpCounters,
+  countingOf,
+  fourSlotCountedQuestions,
+  withFourSlotFixOffer,
+  withFourSlotHelpCounters,
+} from './fixoffer.ts';
 import { fourSlotIdentifier } from './sends.ts';
 import { nameOfLabel } from '../../shared/core.ts';
 import { oneLook, ourStateColours, recolouredStates } from './statelook.ts';
@@ -301,18 +308,36 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
   // 12a. Help, pressed and let go, in every activity and with none running, on a donor of ours unless the options
   //      leave it out: built from each activity's start after every list is in its place, so the lists it calls are
   //      the ones that stay. A Logitech donor keeps its own.
+  let counters: BuiltHelpCounters | undefined;
   if (ours && options.activityHelp !== false) {
     const names = new Map(setup.devices.map((one) => [nameOfLabel(one.name), one.name]));
-    const help = withFourSlotActivityHelp(c, setup.activities.map((activity, k) => ({
+    const activities = setup.activities.map((activity, k) => ({
       value: activityValues[k] as number,
       devices: activity.devices,
-    })), names);
+    }));
+
+    // The counters a Yes counts on, per device and kind the help asks about, where All Off's offer will read them: with
+    // the delay fixing, an activity whose help asks something and Off's Help, step 12d.
+    const asked = options.delayFixing === false || options.fixOffer === false ? [] : fourSlotCountedQuestions(c, activities, names);
+    if (asked.length > 0) {
+      const numbers = deviceNumbers(setup);
+      const counted = withFourSlotHelpCounters(c, setup.devices.map((one, k) => ({
+        name: one.name,
+        number: numbers[k] as number,
+        identifier: fourSlotIdentifier(numbers[k] as number),
+      })), asked);
+      c = counted.container;
+      counters = counted.built;
+      note('help counters', `${counted.built.counters.length} counters`);
+    }
+
+    const help = withFourSlotActivityHelp(c, activities, names, counters === undefined ? undefined : countingOf(counters));
     c = help.container;
     note('help', `${help.built.length} activities, ${help.built.reduce((sum, one) => sum + one.questions.length, 0)} questions`);
 
     // 12b. Help while no activity runs, Off's Help: a question for every device All Off switches off, built from All
     //      Off's lists as they now stand, and bound in the idle entry through the wiring, which is built again for it.
-    const off = withFourSlotOffHelp(c, names);
+    const off = withFourSlotOffHelp(c, names, counters === undefined ? undefined : countingOf(counters));
     c = off.container;
     note('off help', off.built === undefined ? 'no device switched off' : `${off.built.questions.length} questions`);
   }
@@ -334,6 +359,14 @@ export function assembleSetup(setup: Recipe, options: AssembleOptions): Assemble
     const menu = withFourSlotDelayMenu(c, fixing.built);
     c = menu.container;
     note('delay fixing menu', menu.built === undefined ? undefined : `modes ${menu.built.confirm} to ${menu.built.picker + 5 * menu.built.devices.length}`);
+
+    // 12d. All Off's offer over the counters, opening a device's delay screens of the menu, with the wiring built again
+    //      with Help whole, scan 6 calling the offer's list.
+    if (counters !== undefined && menu.built !== undefined) {
+      const offer = withFourSlotFixOffer(c, counters, menu.built);
+      c = offer.container;
+      note('fix offer', `${offer.built.offers.length} offers, modes ${offer.built.offers[0]?.mode} to ${offer.built.noMore}`);
+    }
   }
 
   // 13. Placement and the frame.
