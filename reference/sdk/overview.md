@@ -50,8 +50,8 @@ another type of the drawing, and a line leads to it. [The documents](documents.m
 and [`Recipe`](api/config.md#recipe) in the API reference links every type the drawing leaves out.
 
 ![The fields of a document, a Recipe, and of the types it holds, each field with its type: Recipe holds RecipeModel,
-RecipeDevice, RecipeActivity and RecipeSetting; RecipeDevice holds RecipeKey and RecipeScreenCommand; RecipeActivity
-holds RecipeActivityDevice, RecipeScreenItem and RecipeKey; RecipeKey holds RecipeKeyAction; RecipeScreenItem holds
+RecipeDevice, RecipeActivity and RecipeSetting; RecipeDevice holds RecipeKey; RecipeActivity holds
+RecipeActivityDevice, RecipeScreenItem and RecipeKey; RecipeKey holds RecipeKeyAction; RecipeScreenItem holds
 RecipeScreenCommand.](diagrams/shape.svg)
 
 ## A sync
