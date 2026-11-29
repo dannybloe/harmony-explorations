@@ -706,8 +706,8 @@ test('the five device test setup assembles on the Harmony 600\'s empty configura
   assert.ok(h600.allChecksPass);
   assert.ok(inOurLook(h600));
   // Read off every page rather than through `ourStateColours`, which on one look copies the idle colour:
-  // each page's first state background, 61 pages of the setup's own screens of the 600 in the one grey, the 650's
-  // same pages in three. The help each activity and Off carry is built with the setup and drawn in the same
+  // each page's first state background, 100 pages of the setup's own screens of the 600 in the one grey, the delay
+  // fixing menu's and All Off's offer's among them, the 650's same pages in three. The help each activity and Off carry is built with the setup and drawn in the same
   // backgrounds, so its screens are counted apart, found by what the help readers say they are: the attempt's screen
   // and each question's four.
   const helpModes = (c: Container): Set<number> => new Set([...fourSlotActivityHelp(c), fourSlotOffHelp(c)]
@@ -733,14 +733,13 @@ test('the five device test setup assembles on the Harmony 600\'s empty configura
   const states = (c: Container) => new Map([...pageColours(c)].filter(([colour]) => colour !== FOUR_SLOT_CHOICES.iconBackground));
   assert.equal(pageColours(h600).get(FOUR_SLOT_CHOICES.iconBackground), 9);
   assert.equal(pageColours(h650).get(FOUR_SLOT_CHOICES.iconBackground), 9);
-  assert.deepEqual([...states(h600)], [[one, 61]]);
-  assert.deepEqual([...states(h650).values()].sort((x, y) => x - y), [4, 4, 53]);
+  assert.deepEqual([...states(h600)], [[one, 100]]);
+  assert.deepEqual([...states(h650).values()].sort((x, y) => x - y), [4, 43, 53]);
   // The help's screens, counted by what the readers say: four helps of an activity and Off's, each an attempt with the
   // screen it defers to, and four screens a question, 5 + 5 + 3 + 3 + 5 questions, so 5 * 2 + 21 * 4 = 94 screens of
   // one page each. Those that draw a state background draw the one grey on the 600, so every page that draws one does,
-  // and the 650's as many draw one: 68. The other 26 open with a picture that is no state background, and they are
-  // exactly the readers' other screens: each attempt's, drawn as a start's, and Off's Help's, framed by the idle state's
-  // bars.
+  // and the 650's as many draw one: 89, Off's Help's among them, drawn over the idle state's background. The other 5
+  // open with a picture that is no state background, and they are exactly the attempts, each drawn as a start's.
   const help600 = helpModes(h600);
   const helpPages = (c: Container) => [...pageColours(c, 'help')];
   const unframed = (c: Container): number[] => [...helpModes(c)].filter((mode) => {
@@ -753,10 +752,11 @@ test('the five device test setup assembles on the Harmony 600\'s empty configura
   const attempts = fourSlotActivityHelp(h600).flatMap((help) => (help.attempt === undefined ? [] : [help.attempt.mode]));
   assert.equal(help600.size, 94);
   assert.ok([...help600].every((mode) => modeRecords(h600)![mode]!.pages.length === 1));
-  assert.deepEqual(helpPages(h600), [[one, 68]]);
-  assert.equal(helpPages(h650).reduce((sum, [, n]) => sum + n, 0), 68);
-  assert.deepEqual(unframed(h600), [...new Set([...attempts, ...offScreens])].sort((x, y) => x - y));
-  assert.equal(unframed(h600).length, 26);
+  assert.deepEqual(helpPages(h600), [[one, 89]]);
+  assert.equal(helpPages(h650).reduce((sum, [, n]) => sum + n, 0), 89);
+  assert.deepEqual(unframed(h600), [...new Set([...attempts, off.attempt!.mode])].sort((x, y) => x - y));
+  assert.equal(unframed(h600).length, 5);
+  assert.deepEqual(offScreens.slice(1).filter((mode) => unframed(h600).includes(mode)), []);
   assert.deepEqual(unframed(h650), unframed(h600));
   const view = setupView(h600);
   assert.equal(view.size, 515);

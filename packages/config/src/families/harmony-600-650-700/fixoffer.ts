@@ -659,7 +659,7 @@ export function withFourSlotFixOffer(
   current = withStateLook(current, colour);
   const look = stateLookOf(current, colour);
   if (look === undefined) throw new ComposeError('the look of the state with no activity running was not added');
-  const frame = { background: look.background, corner: look.corner };
+  const frame = { colour, corner: look.corner };
 
   // The modes, numbered before anything moves: an offer per counter, then the three shared screens.
   const table = modeTable(current);

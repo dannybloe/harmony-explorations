@@ -1139,11 +1139,16 @@ after its seven devices in the order and the words Logitech's compile of the sam
 
 * **Yes counts**, as in an activity's help of ours, and All Off makes the offer below.
 * **Drawn in our look**: as an activity's help, on the background, corner program and top bar of the state
-  with no activity running.
+  with no activity running. **Each screen takes that background's address from the configuration as it stands
+  when the screen is drawn**, as the delay fixing menu's screens and All Off's offer's do: a screen appended puts its
+  page lists in below the pictures, so an address read before the screens went in named bytes that held no picture by
+  the end. Builds before this was corrected named a stale address for Off's Help after its attempt, the menu and the
+  offer, so those screens drew no background[^t-fix-offer].
 
-**What it costs**: 3881 bytes on the Harmony 650's and the Harmony 700's test setups, seven questions and an
-attempt, 30 screens and 30 lists and one record; 2850 on the Harmony 600's five devices; 3982 on the Harmony 650's
-test setup with its activities left out. No state variable is
+**What it costs**: 16253 bytes on the Harmony 650's and the Harmony 700's test setups, seven questions and an
+attempt, 30 screens and 30 lists and one record, most of it the font its words are smoothed into over the idle
+state's colour, which no other screen drew in before; 2850 on the Harmony 600's five devices, whose letters are not
+smoothed into a colour; 16354 on the Harmony 650's test setup with its activities left out. No state variable is
 added, and its lists peak at 9 of the queue's 40, below the 15 the deepest list of the configuration
 reaches[^t-help]. Not run on a remote[^unchecked].
 
@@ -1169,7 +1174,7 @@ they share[^t-fix-offer]. Where it differs, by choice:
 The build is a setting of the document, `fixOffer`, on unless stated, and needs the delay fixing menu: without
 the menu, or with activities none, there is nothing to open and nothing is built.
 
-**What it costs** the Harmony 650's test setup, seven devices, five inputs and 28 questions: 6715 bytes of 965349, 267
+**What it costs** the Harmony 650's test setup, seven devices, five inputs and 28 questions: 6715 bytes of 992533, 267
 lists, two records, 15 screens and 29 state variables, all one byte, which take the state storage from 106 bytes to
 135 of the 192 a 0.2 build allows, where Logitech's compile of the same seven devices takes 140. All Off's list peaks
 at 5 of the queue's 40, as on Logitech's compiles, a counting Yes at 4 where Logitech's peak at 10, and "Fix it now"
@@ -1272,7 +1277,8 @@ compiler copies it through the byte register, since a power on delay may be up t
 the byte register holds more than a byte; the screens draw our words in our look, over the idle state's background and
 corner program; the activity key maps share one list for Help's repeat where Logitech's compiler gives each its own;
 and the lists two screens' keys share are one list each. **What it costs** the test setup on top of the saves: 137
-lists, 25 shared and 16 a device, two variables, 37 screens and two base slot 11 programs, 17195 bytes; the deepest
+lists, 25 shared and 16 a device, two variables, 37 screens and two base slot 11 programs, 32007 bytes, about half of
+it the font its words are smoothed into over the idle state's colour; the deepest
 list a key of the menu reaches is a delay screen's "-", at 10 of the queue's 40, as on Logitech's
 compile[^t-delay-fixing].
 

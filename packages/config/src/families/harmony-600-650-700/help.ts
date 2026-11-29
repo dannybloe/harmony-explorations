@@ -92,7 +92,7 @@ import { layOutContainer, takeApart } from '../../assembly/frame.ts';
 import { withWiring } from '../../assembly/wiringparts.ts';
 import { caseProgram } from '../../shared/menus.ts';
 import { buildWiring, describeWiring } from './wiring.ts';
-import { ourStateColours, stateLookOf, withStateLook } from './statelook.ts';
+import { frameBackground, ourStateColours, stateLookOf, withStateLook } from './statelook.ts';
 import { FOUR_SLOT_CHOICES } from './choices.ts';
 import { FOUR_SLOT_WORDS } from './words.ts';
 
@@ -986,7 +986,7 @@ export function withFourSlotOffHelp(
     startVariable: start,
     questions,
     frame: {
-      single: idle.background,
+      colour,
       corner: idle.corner,
     },
   });
@@ -1058,9 +1058,13 @@ function withOneActivityHelp(
 
 }
 
-/** The background and corner program a help's screens are drawn over, where they are not an activity's. */
+/**
+ * The look a help's screens are drawn over, where it is not an activity's: a state's, by its colour, and its corner
+ * program. The background is read again off the container each screen is drawn into, `frameBackground`, since every
+ * screen appended puts its page lists in below the pictures and an address read before it no longer holds the picture.
+ */
 interface HelpFrame {
-  readonly single: number;
+  readonly colour: number;
   readonly corner: number;
 }
 
@@ -1255,7 +1259,7 @@ function helpLook(c: Container, frame: HelpFrame | undefined): {
 
   return {
     frame: {
-      single: frame.single,
+      single: frameBackground(c, frame),
       corner: frame.corner,
       topBar: idle.topBar,
       bottomBar: idle.bottomBar,

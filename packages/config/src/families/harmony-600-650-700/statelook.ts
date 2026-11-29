@@ -79,6 +79,18 @@ export function stateLookOf(c: Container, colour: number): StateLook | undefined
 }
 
 /**
+ * The address of the background of the look in `frame`'s colour in `c` as it is now. A screen drawn over a look takes
+ * its background from here inside the program builder `appendMode` calls, rather than an address read before: every
+ * screen appended puts its page lists in below the pictures, so an earlier address names bytes that no longer hold the
+ * picture, and the remote then draws no background and the screen before shows through.
+ */
+export function frameBackground(c: Container, frame: { readonly colour: number }): number {
+  const look = stateLookOf(c, frame.colour);
+  if (look === undefined) throw new ComposeError(`the look in colour ${frame.colour.toString(16)} is not in the configuration`);
+  return look.background;
+}
+
+/**
  * The configuration with the look of the state drawn in `colour`, added where it holds none and returned
  * as it is otherwise. A configuration holding no corner program of `cornerProgram`'s form is refused, since
  * the new program's mark is taken from one.

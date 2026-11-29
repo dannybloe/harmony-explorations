@@ -85,7 +85,7 @@ import {
   questionLines,
   withHandlerEntry,
 } from './help.ts';
-import { ourStateColours, stateLookOf, withStateLook } from './statelook.ts';
+import { frameBackground, ourStateColours, stateLookOf, withStateLook } from './statelook.ts';
 import { FOUR_SLOT_CHOICES } from './choices.ts';
 import {
   bottomLineParts,
@@ -781,7 +781,7 @@ export function withFourSlotDelayMenu(
     ...upper.map((one) => ({ scan: one, ...top })),
     ...lower.map((one) => ({ scan: one, ...bottom })),
   ]);
-  const frame = { background: look.background, corner: look.corner };
+  const frame = { colour, corner: look.corner };
 
   // The confirmation and the picker.
   current = appendMode(
@@ -915,9 +915,17 @@ export function withFourSlotDelayMenu(
 
 }
 
-/** The background and corner program the menu's screens are drawn over: the idle state's look. */
+/**
+ * The look the menu's screens are drawn over: the idle state's, by its colour, with its corner program.
+ *
+ * **The background is named by its colour and read again off the container each screen is drawn into**,
+ * `frameBackground`, never carried as an address: `appendMode` puts a screen's page lists in below the pictures, so
+ * an address read before one screen goes in names bytes that no longer hold the picture by the time the next is drawn,
+ * and the remote then draws nothing under the screen, leaving the one before it showing through. The corner program
+ * is an index into base slot 11 and stays put.
+ */
 export interface MenuFrame {
-  readonly background: number;
+  readonly colour: number;
   readonly corner: number;
 }
 
@@ -986,7 +994,7 @@ export function screenParts(c: Container, frame: MenuFrame, words: ScreenWords):
   }
   const lowerY = FOUR_SLOT_LABEL_Y[1];
   const parts: MenuPart[] = [
-    { op: 'image', address: frame.background },
+    { op: 'image', address: frameBackground(c, frame) },
     { op: 'queue', program: frame.corner },
     { op: 'bar', at: DEVICE_PAGE_TOP_BAR_AT, address: look.topBar },
     { op: 'font', font: look.titleFont },
@@ -1057,8 +1065,8 @@ function rowParts(c: Container, frame: MenuFrame, device: string, labels: readon
 
   return menuPageParts(c, {
     ...chrome,
-    one: frame.background,
-    several: frame.background,
+    one: frameBackground(c, frame),
+    several: frameBackground(c, frame),
     corner: frame.corner,
     title: title,
     bottom: { word: FOUR_SLOT_WORDS.delayBack, ...bottomWord(c, FOUR_SLOT_WORDS.delayBack) },
@@ -1116,8 +1124,8 @@ function pickerPrograms(c: Container, pages: readonly (readonly string[])[], fra
   };
   const chrome = {
     ...fourSlotMenuChrome(c, 'idle device list'),
-    one: frame.background,
-    several: frame.background,
+    one: frameBackground(c, frame),
+    several: frameBackground(c, frame),
     corner: frame.corner,
     title: FOUR_SLOT_WORDS.delayPickerTitle,
     bottom: { word: FOUR_SLOT_WORDS.delayExit, ...bottomWord(c, FOUR_SLOT_WORDS.delayExit) },

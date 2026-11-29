@@ -50,6 +50,9 @@ import {
   fourSlotHelpCounts,
   SHOWN_TOP,
 } from '../../../src/families/harmony-600-650-700/fixoffer.ts';
+import { bitmapAt, pictureReference, screenProgram } from '../../../src/screens/screen.ts';
+import { ourStateColours, stateLookOf } from '../../../src/families/harmony-600-650-700/statelook.ts';
+import { FOUR_SLOT_CHOICES } from '../../../src/families/harmony-600-650-700/choices.ts';
 import '../../../src/support/resources.node.ts';
 
 /** Logitech's compiles the readers walk: the family's pair on a step, all 22 in the slow tier, and the one of no activity. */
@@ -320,3 +323,60 @@ test('what the offer costs the Harmony 650\'s test setup: lists, records, variab
     assert.deepEqual(overflowingLists(c), []);
 
   });
+
+/**
+ * The screens drawn over the idle state's look, Off's Help after its attempt, the delay fixing menu and the offer, each
+ * open with that look's background where the configuration holds it now. A page's background is a picture address,
+ * and every screen appended puts its page lists in below the pictures: an address read before the screens went in named
+ * bytes that held no picture by the end, the remote drew no background, and the screen before showed through, Off's
+ * Help and the menu alike on a Harmony 650. So every picture any page of the build names is a picture, and each of
+ * these screens draws the idle background first.
+ */
+test('Off\'s Help, the delay fixing menu and the offer each open with the idle background as the configuration holds it, and every picture a page names is one',
+  slow(), () => {
+
+    const c = builtTestSetup(true);
+    const records = modeRecords(c)!;
+    const colour = ourStateColours(c).idle ?? FOUR_SLOT_CHOICES.stateColours.idle;
+    const background = stateLookOf(c, colour)?.background;
+    assert.ok(background !== undefined && bitmapAt(c, background) !== undefined);
+
+    // Every picture named by every page of the build.
+    let named = 0;
+    const stale: number[] = [];
+    records.forEach((record, mode) => {
+      for (const page of record?.pages ?? []) {
+        for (const one of screenProgram(c, page.program) ?? []) {
+          const address = pictureReference(one);
+          if (address === undefined) continue;
+          named += 1;
+          if (bitmapAt(c, address) === undefined) stale.push(mode);
+        }
+      }
+    });
+    assert.equal(named, 751);
+    assert.deepEqual(stale, []);
+
+    // The screens over the idle look: Off's Help's but its attempt, which draws the start up picture, the menu's and the offer's.
+    const off = fourSlotOffHelp(c)!;
+    const menu = fourSlotDelayMenu(c)!;
+    const offer = fourSlotFixOffer(c)!;
+    const idleScreens = [
+      off.attempt!.fixed,
+      ...off.questions.flatMap((one) => one.modes),
+      menu.confirm,
+      menu.picker,
+      ...menu.devices.flatMap((one) => [one.screen, one.choice, one.powerOn.mode, one.interDevice.mode, one.defaulted]),
+      ...offer.offers.map((one) => one.mode),
+      offer.turnOff,
+      offer.prompts,
+      offer.prompts + 1,
+    ];
+    assert.equal(idleScreens.length, 1 + 4 * 7 + 2 + 5 * 7 + 12 + 3);
+    for (const mode of idleScreens) {
+      const first = screenProgram(c, records[mode]!.pages[0]!.program)?.find((one) => pictureReference(one) !== undefined);
+      assert.equal(first && pictureReference(first), background, `mode ${mode}`);
+    }
+
+  });
+

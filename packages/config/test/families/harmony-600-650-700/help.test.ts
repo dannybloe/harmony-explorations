@@ -516,8 +516,9 @@ test('what the help costs the Harmony 650\'s test setup: its screens and lists, 
       },
       {
         before: 852179,
-        // An activity's help 24451 bytes, Off's Help 3881, its screens drawing words the others already drew.
-        grown: 24451 + 3881,
+        // An activity's help 24451 bytes, Off's Help 16253: its screens draw over the idle state's background, and the
+        // font its words are smoothed into for that colour is its own.
+        grown: 24451 + 16253,
         questions: 21 + 7,
         attempts: 4 + 1,
         screens: 4 * 28 + 2 * 5,
