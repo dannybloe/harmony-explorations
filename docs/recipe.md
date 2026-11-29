@@ -524,7 +524,8 @@ it writes anything, a read of each setting of the two tables in the shape of the
 every outcome after the remote was identified, `SyncOutcome.savedDelays`: each saved delay that differs from the
 document's, by the document's device and delay, `kept` where the new configuration reads it back and `swept` where it
 does not, a value under a key no device of the document holds among them, and in a sentence that says the remote
-erases it at its next start; on a build whose store's shape nobody read, `notRead` with the reason. After a takeover a
+erases it at its next start; `left` where the new configuration has no restore and so erases nothing, as the one built
+from a document with no device and no activity, in a sentence that says it stays saved; on a build whose store's shape nobody read, `notRead` with the reason. After a takeover a
 device keeps the identifier the remote's earlier configuration gave it, `TakenOver.formerIdentifiers`, which an
 application hands to the sync, `SyncRequest.formerIdentifiers`, so a value saved under it is named by the document's
 device; no such identifier is built into a configuration of ours. `recipe.takeSavedDelays(document, found)` takes the

@@ -1243,6 +1243,15 @@ document whose delay differs from the saved one then states a delay the remote d
 the store over USB tells the two apart. A configuration that does not restore it runs its own value, and the
 saved one stays in the store until a restore's sweep erases it[^s303].
 
+**A configuration with no restore erases nothing.** The sweep, `07 FFF2`, is an instruction of the configuration's
+restore and runs only where a list holds it: on the 0.2 builds the routine that erases a slot is called from the sweep
+alone, and the sweep is reached from the action list interpreter's `0x07` arm alone, so the firmware erases no saved
+delay at a start of its own[^r-sweep-callers]. The configuration built from a document with no device and no activity
+is the family's empty configuration, which carries no restore, and every delay the remote saved stays in the store
+across its starts, read by nothing; a later configuration whose restore reads its key uses it again, and one whose
+restore does not sweeps it[^r-empty-keeps-saved]. On 0.4, 0.5 and 2.8 the callers of the slot erase are not
+read[^unchecked].
+
 **"Set to default" does not clear a saved delay**: it saves the configuration's two defaults under the device's
 key, as Done saves a value, so the slot stays taken and the saved default goes on winning at every start, over the
 delays a later configuration states as well[^r-delay-menu]. Nothing a person presses on the remote frees a slot.
@@ -1252,6 +1261,7 @@ What empties one, per build:
 |---|---|---|
 | a host over USB, four settings written `0xFF`, the slot's key and value, as the firmware's own erase writes them | read, and a host may send it behind its own rail, into the first five slots of each table, [usb.md](usb.md#0x10-with-a-payload-is-a-second-command-family-arch-14-only) | the write the settings command reaches is the same as 0.2's[^r-store-full]; the command's parser and the eight slot tables are not read for it, so no host sends it[^unchecked] |
 | a configuration whose restore reads the key no longer, swept at its first start | read, `07 FFF2`[^s303] | not read[^unchecked] |
+| a configuration with no restore, the empty one | never: nothing erases a slot but the sweep[^r-sweep-callers] | not read[^unchecked] |
 
 The second route costs a second configuration: a restore without the key sweeps every value saved for it at every
 start, so the menu's saves for that device last only until the next one, and a configuration that reads the key again
@@ -1439,6 +1449,8 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^s347]: Measured in configurations. [Section 347](../../../docs/findings.md#s347)
 [^s360]: Measured in configurations. [Section 360](../../../docs/findings.md#s360)
 [^unchecked]: Not checked.
+[^r-sweep-callers]: Read in the firmware. The Harmony 650's and the Harmony 600's 0.2 builds, the same at these addresses: the slot erase at `0xDE70` and the marked slot test at `0xDF3A` are called from the sweep at `0xE28C` alone, twice each, once per table; the sweep is called from `0xF300` alone, the arm of the action list interpreter's opcode `0x07` for an operand of `0xF2`, beside `0xE24E`, the clearing of the marks, for `0xF3`. Found by a whole image disassembly's calls and branches; a computed jump would not show there.
+[^r-empty-keeps-saved]: Measured on a unit. A Harmony 650 on 0.2 holding a saved power on delay under key 1 and a saved delay between devices under key 4, written with the configuration built from a document with no device and restarted, twice in a row: a read of its settings store before each later sync found both still saved. The configuration built that way was read for its lists: none holds `07 FFF3` or `07 FFF2`.
 [^s286]: Measured in configurations. [Section 286](../../../docs/findings.md#s286)
 [^s314]: Measured in configurations. [Section 314](../../../docs/findings.md#s314)
 [^s324]: Measured in configurations. [Section 324](../../../docs/findings.md#s324)

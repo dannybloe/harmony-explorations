@@ -992,7 +992,8 @@ interface PretendOptions {
    * **The delays it has saved for itself**, as a Harmony 600, 650, 665 or 700 keeps them after Help held changed them:
    * each a key, which of the two delays and the value in tenths, as the remote's own store holds it. A sync reads them
    * before it writes and reports them, `SyncOutcome.savedDelays`; a sync that ends with the remote restarted on the new
-   * configuration keeps only those a device of it reads back, as the remote's restore sweeps the rest at that start.
+   * configuration keeps only those a device of it reads back, as the remote's restore sweeps the rest at that start, and
+   * keeps them all where the new configuration has no restore, as the empty one has none.
    * Ignored on a model that keeps no store.
    */
   readonly savedDelays?: readonly StoredDelay[];

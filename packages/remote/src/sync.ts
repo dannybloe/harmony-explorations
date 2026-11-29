@@ -80,7 +80,7 @@ import {
   type BuildSources, type Built, type CutName, type LeftOutActivity, type LeftOutReason, type Recipe, type RecipeModel,
 } from '@freeharmony-sdk/config/node';
 import {
-  fourSlotDelaySaves, harmonyTouch, savedDelaysAgainst, type FormerIdentifier, type StoredDelay,
+  fourSlotDelayRestore, harmonyTouch, savedDelaysAgainst, type FormerIdentifier, type StoredDelay,
 } from '@freeharmony-sdk/config/build';
 import { bytes as byteUtil } from '@freeharmony-sdk/config/internal';
 import {
@@ -290,7 +290,9 @@ export interface SyncOutcome {
  *   device, and every one under a key no device of the document is saved under, `recipe.SavedDelayFound`, with what
  *   becomes of it: `kept`, the new configuration reads it back at every start and it wins over the document's;
  *   `swept`, no device of the new configuration reads it back, so the remote erases it at its next start, a device kept
- *   from a takeover whose earlier identifier it was saved under among them, `SyncRequest.formerIdentifiers`. Empty
+ *   from a takeover whose earlier identifier it was saved under among them, `SyncRequest.formerIdentifiers`; `left`, no
+ *   device reads it back and the new configuration sweeps nothing, so it stays saved, as under the configuration built
+ *   from a document with no device and no activity. Empty
  *   where nothing saved differs. **`recipe.takeSavedDelays` takes them into the document** in one call, after which the
  *   same sync finds nothing to report.
  * * `message`, the same in a sentence for a person, where anything was found.
@@ -298,7 +300,8 @@ export interface SyncOutcome {
  *
  * **Clearing a saved value is not built.** It is a write to the remote's settings store, which has its own rail and is
  * permitted on the Harmony 600's and 650's 0.2 builds alone, for the first five slots of each table; a sync does not
- * widen it, and the remote's own sweep at its next start clears every value no device reads back.
+ * widen it, and the remote's own sweep at its next start clears every value no device reads back, where the new
+ * configuration has one.
  *
  * @privateRemarks
  * R44, R16; decision 60. The settings write rail is `assertSettingsWriteAllowed`.
@@ -846,7 +849,8 @@ export interface PretendOptions {
    * **The delays it has saved for itself**, as a Harmony 600, 650, 665 or 700 keeps them after Help held changed them:
    * each a key, which of the two delays and the value in tenths, as the remote's own store holds it. A sync reads them
    * before it writes and reports them, `SyncOutcome.savedDelays`; a sync that ends with the remote restarted on the new
-   * configuration keeps only those a device of it reads back, as the remote's restore sweeps the rest at that start.
+   * configuration keeps only those a device of it reads back, as the remote's restore sweeps the rest at that start, and
+   * keeps them all where the new configuration has no restore, as the empty one has none.
    * Ignored on a model that keeps no store.
    */
   readonly savedDelays?: readonly StoredDelay[];
@@ -1070,6 +1074,13 @@ function savedDelaysReport(
     if (one.fate === 'kept') {
       return `the ${one.device?.name ?? `device saved under key ${one.key}`}'s ${what} saved on the remote, where the document `
         + `gives ${one.documentMs === undefined ? 'none' : seconds(one.documentMs)}, which the remote keeps using`;
+    }
+    // `left`: the new configuration sweeps nothing, so the value stays saved and a later setup that reads its key
+    // uses it again, `recipe.SavedDelayFound`.
+    if (one.fate === 'left') {
+      return `${one.device === undefined ? `a ${what} saved on the remote under key ${one.key}`
+        : `the ${one.device.name}'s ${what} saved on the remote under its earlier setup`}, which no device of this setup `
+        + `reads, and which stays saved on the remote: a later setup with a device under key ${one.key} uses it again`;
     }
     if (one.device !== undefined) {
       return `the ${one.device.name}'s ${what} saved on the remote under its earlier setup, which the remote erases at `
@@ -1896,9 +1907,11 @@ function pretendFlashWrite(
     await pause(state);
     if (failIn === 'restart') throw new Error(PRETEND_FAILS.restart);
     // Restarted on the new configuration, whose restore reads back what its devices were saved under and sweeps the
-    // rest, as the remote's own store does at that start.
-    if (state.store.length > 0) {
-      const restored = new Set(fourSlotDelaySaves(parse(bytes)).map((save) => `${save.key} ${save.kind}`));
+    // rest, as the remote's own store does at that start; a configuration with no restore sweeps nothing, as the empty
+    // one does on a remote, so the store stays as it was.
+    const restore = state.store.length === 0 ? undefined : fourSlotDelayRestore(parse(bytes));
+    if (restore !== undefined) {
+      const restored = new Set(restore.delays.map((delay) => `${delay.key} ${delay.kind}`));
       state.store = state.store.filter((one) => restored.has(`${one.key} ${one.delay}`));
     }
     return { outcome: 'written', blocks };

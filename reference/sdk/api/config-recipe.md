@@ -469,7 +469,10 @@ interface SavedDelayFound {
   readonly savedMs: number;
   readonly device?: { readonly id?: DeviceId; readonly name: string };
   readonly documentMs?: number;
-  readonly fate: 'kept' | 'swept';
+  readonly fate:
+    | 'kept'
+    | 'swept'
+    | 'left';
 }
 ```
 
@@ -481,8 +484,13 @@ of the device's two delays, and its value in milliseconds, set on the remote wit
 takeover, a device kept from the remote's earlier configuration by the identifier that configuration gave it.
 `documentMs` is then what the configuration built from the document states for it. **What becomes of it** at the
 remote's next start: `kept`, the new configuration reads it back and it wins over the document's; `swept`, no device
-of the new configuration reads it, so the remote erases it, a takeover's device whose earlier identifier named it
-among them. [`takeSavedDelays`](#recipetakesaveddelays) takes the value into the document.
+of the new configuration reads it and the configuration's start sweeps the store, so the remote erases it, a
+takeover's device whose earlier identifier named it among them; `left`, no device reads it and the configuration
+sweeps nothing, so it stays saved on the remote, read by nothing, until a later configuration reads its key, which
+then uses it again, or sweeps it. The configuration built from a document with no device and no activity sweeps
+nothing. [`takeSavedDelays`](#recipetakesaveddelays) takes the value into the document.
+
+A switch over `fate` keeps a branch for a value it does not know: `left` was added after the first two.
 
 Uses [`recipe.SavedDelayKind`](#recipesaveddelaykind), [`recipe.DeviceId`](#recipedeviceid).
 

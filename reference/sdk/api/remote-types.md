@@ -55,7 +55,9 @@ type SavedDelaysReport =
   device, and every one under a key no device of the document is saved under, `recipe.SavedDelayFound`, with what
   becomes of it: `kept`, the new configuration reads it back at every start and it wins over the document's;
   `swept`, no device of the new configuration reads it back, so the remote erases it at its next start, a device kept
-  from a takeover whose earlier identifier it was saved under among them, [`SyncRequest.formerIdentifiers`](remote-write.md#syncrequest). Empty
+  from a takeover whose earlier identifier it was saved under among them, [`SyncRequest.formerIdentifiers`](remote-write.md#syncrequest); `left`, no
+  device reads it back and the new configuration sweeps nothing, so it stays saved, as under the configuration built
+  from a document with no device and no activity. Empty
   where nothing saved differs. **`recipe.takeSavedDelays` takes them into the document** in one call, after which the
   same sync finds nothing to report.
 * `message`, the same in a sentence for a person, where anything was found.
@@ -63,7 +65,8 @@ type SavedDelaysReport =
 
 **Clearing a saved value is not built.** It is a write to the remote's settings store, which has its own rail and is
 permitted on the Harmony 600's and 650's 0.2 builds alone, for the first five slots of each table; a sync does not
-widen it, and the remote's own sweep at its next start clears every value no device reads back.
+widen it, and the remote's own sweep at its next start clears every value no device reads back, where the new
+configuration has one.
 
 Uses [`recipe.SavedDelayFound`](config-recipe.md#recipesaveddelayfound).
 

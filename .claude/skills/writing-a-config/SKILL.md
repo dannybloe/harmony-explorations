@@ -115,7 +115,8 @@ checklist that argues each.
   document gives every device the save records and the restore, under the key its number gives, and Help held opens the
   menu that saves through them, `withFourSlotDelaySaves` and `withFourSlotDelayMenu`; a sync reads the store before it
   writes and reports what differs, `SyncOutcome.savedDelays`. A device composed onto a Logitech compile gets neither.
-  The restore at the first start sweeps every saved value no device reads back, a Logitech setup's among them.
+  The restore at the first start sweeps every saved value no device reads back, a Logitech setup's among them; a
+  configuration with no restore, the empty one built from a document with no device, sweeps nothing.
   `setPowerOnDelayVariable` bounds the value to the 451 case table, not to the record's `max`.
 * **Base slot 15's group lengths and entry count are demanded**, "The firmware demands the lengths": a
   different length or count is silently replaced by defaults or ignored, and a group index does not port

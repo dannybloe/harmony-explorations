@@ -1391,13 +1391,22 @@ export interface FormerIdentifier {
  * **The delays a remote saved, against the configuration about to be written**, `built`, from `document`: every stored
  * delay a device of the new configuration reads back and whose value differs from the one the configuration states,
  * `kept`, since it wins at every start; every one under a key that a device kept from a takeover was saved under by the
- * remote's earlier configuration, `formerIdentifiers`, and whose value differs, `swept`, named by the document's device;
- * and every other, `swept`, under its key alone. A stored delay equal to the configuration's is not reported, since
- * nothing is lost or overruled. Each device of `built` is the document's device of the same number, `deviceNumbers`,
- * as the build makes its identifier, `fourSlotIdentifier`.
+ * remote's earlier configuration, `formerIdentifiers`, and whose value differs, named by the document's device; and
+ * every other, under its key alone. A stored delay no device reads back is `swept` where the configuration's restore
+ * ends with the sweep, which erases it at the remote's next start, and `left` where the configuration has no restore,
+ * so nothing erases it and it stays saved, read by nothing. A stored delay equal to the configuration's is not
+ * reported, since nothing is lost or overruled. Each device of `built` is the document's device of the same number,
+ * `deviceNumbers`, as the build makes its identifier, `fourSlotIdentifier`.
  *
  * @privateRemarks
- * R44, R16; decision 60.
+ * R44, R16; decision 60. **Which configurations sweep is read off the configuration, not off the document**: the
+ * restore, `fourSlotDelayRestore`, always opens with clearing the store's marks and ends with the sweep, and a
+ * configuration without one carries neither instruction. The one built from a document with no device and no activity
+ * is the family's empty configuration, which has none. That nothing else erases a saved delay is read on the 0.2 builds,
+ * where the slot erase is called from the sweep alone and the sweep from the action list interpreter's `0x07` arm alone,
+ * and measured on a Harmony 650 on 0.2, whose two saved delays stayed across two starts on the empty configuration;
+ * the callers of the slot erase on 0.4, 0.5 and 2.8 are not read,
+ * `reference/architectures/harmony-600-650-700/compiler.md`, "A saved delay wins over a later sync".
  */
 export function savedDelaysAgainst(
   built: Container,
@@ -1416,6 +1425,8 @@ export function savedDelaysAgainst(
     return save === undefined ? undefined : firstOf(save.variable);
   };
   const former = new Map(formerIdentifiers.map((one) => [delaySaveKey(one.identifier), one.device]));
+  // Whether the configuration's start sweeps the store, which decides what becomes of a saved delay no device reads.
+  const unread: SavedDelayFound['fate'] = fourSlotDelayRestore(built) === undefined ? 'left' : 'swept';
   const named = (device: RecipeDevice) => ({ ...(device.id === undefined ? {} : { id: device.id }), name: device.name });
 
   const found: SavedDelayFound[] = [];
@@ -1449,7 +1460,7 @@ export function savedDelaysAgainst(
       savedMs,
       ...(device === undefined ? {} : { device: named(device) }),
       ...(tenths === undefined ? {} : { documentMs: tenths * 100 }),
-      fate: 'swept',
+      fate: unread,
     });
   }
 

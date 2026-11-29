@@ -1435,7 +1435,9 @@ in the menu saves the device's defaults rather than clearing anything, so those 
 
 So a sync reads the store before it writes anything and reports, on its outcome, every saved delay that differs from
 the document: by the document's device, kept where the new configuration reads it back and swept where it does not,
-and in a sentence for a person. `recipe.takeSavedDelays` takes them into the document in one call. After a takeover,
+and in a sentence for a person. A document with no device and no activity builds a configuration with no restore,
+which erases nothing, so a saved delay is left there, still saved and read by nothing, and the next setup whose device
+is saved under its key uses it again. `recipe.takeSavedDelays` takes them into the document in one call. After a takeover,
 hand the sync the identifiers the remote's earlier setup gave its devices, `formerIdentifiers` from the finished
 takeover, so a value saved under one is named by the document's device before the remote sweeps it.
 
