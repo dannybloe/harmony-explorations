@@ -102,6 +102,20 @@ export {
   type ActivityHelpRead,
   type HelpQuestionRead,
 } from './families/harmony-600-650-700/help.ts';
+// **The remote's own delay fixing as a Harmony 600, 650, 665 or 700 configuration holds it**: the save records, the
+// restore at start and the menu Help held opens, read by structure, and the delays a remote saved held against a
+// configuration about to be written, which a sync reports. Beside the build that writes them.
+export {
+  fourSlotDelayMenu,
+  fourSlotDelayRestore,
+  fourSlotDelaySaves,
+  savedDelaysAgainst,
+  type DelayMenuRead,
+  type DelayRestore,
+  type DelaySaveRead,
+  type FormerIdentifier,
+  type StoredDelay,
+} from './families/harmony-600-650-700/delayfixing.ts';
 // **A subscreen of a Harmony 600, 650 or 700 configuration as the file holds it**: the screens a mode's corners open,
 // the word its bottom line draws on each page, where the key under the screen goes straight from it, and the colour
 // each page is drawn in. Beside the

@@ -2656,6 +2656,62 @@ export function setDevice(document: Recipe, device: DeviceId, changes: DeviceCha
 
 }
 
+/** Which of a device's two delays a remote saved: the wait after switching it on, or the pause between devices. */
+export type SavedDelayKind = 'power on' | 'inter device';
+
+/**
+ * **A delay a remote saved for itself**, found by a sync that read the remote's own store before writing, as
+ * `SyncOutcome.savedDelays` reports it on the Harmony 600, 650, 665 and 700: the key the remote saved it under, which
+ * of the device's two delays, and its value in milliseconds, set on the remote with Help held.
+ *
+ * **Which device it is**, where the document holds one the key names: a device of ours by its number, or, after a
+ * takeover, a device kept from the remote's earlier configuration by the identifier that configuration gave it.
+ * `documentMs` is then what the configuration built from the document states for it. **What becomes of it** at the
+ * remote's next start: `kept`, the new configuration reads it back and it wins over the document's; `swept`, no device
+ * of the new configuration reads it, so the remote erases it, a takeover's device whose earlier identifier named it
+ * among them. `takeSavedDelays` takes the value into the document.
+ *
+ * @privateRemarks
+ * R44, R16; decision 60.
+ */
+export interface SavedDelayFound {
+  readonly key: number;
+  readonly delay: SavedDelayKind;
+  readonly savedMs: number;
+  readonly device?: { readonly id?: DeviceId; readonly name: string };
+  readonly documentMs?: number;
+  readonly fate: 'kept' | 'swept';
+}
+
+/**
+ * **The delays a remote saved, taken into the document**: each found delay that names a device of the document by its
+ * id becomes that device's own power on delay or delay between devices, `setDevice` with the member in its timing, so
+ * the next configuration built states what the remote had saved and nothing is lost when the remote sweeps a value no
+ * device reads back. A found delay that names no device, or a device the document no longer holds, is left out, since
+ * there is no device to give it to.
+ */
+export function takeSavedDelays(document: Recipe, found: readonly SavedDelayFound[]): Change {
+
+  changeable(document);
+  let now = document;
+  const effects: Effect[] = [];
+  for (const one of found) {
+    const id = one.device?.id;
+    if (id === undefined || !now.devices.some((device) => device.id === id)) continue;
+
+    const member = one.delay === 'power on' ? 'powerOnDelay' : 'interDeviceDelay';
+    const change = setDevice(now, id, { timing: { [member]: one.savedMs } });
+    now = change.document;
+    effects.push(...change.effects);
+  }
+
+  return {
+    document: now,
+    effects,
+  };
+
+}
+
 /**
  * Change one command of a device, in the document's own commands of it, `RecipeDevice.commands`: a code
  * of its own, replacing the definition's or adding a command the definition lacks; how that one command is sent, member

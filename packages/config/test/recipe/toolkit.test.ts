@@ -52,7 +52,7 @@ const BUILT = [
   'favourites', 'inputs', 'key',
   'keyNames', 'keys', 'markAttention', 'move', 'moveEntry', 'open', 'refreshDevice', 'remove', 'removeSubscreen', 'screen', 'sequences',
   'setActivity', 'setDevice', 'setDeviceCommand', 'setFavourites', 'setKey', 'setLanguage', 'setScreen', 'setSequence', 'setSetting',
-  'setSubscreen', 'settings', 'unfilled', 'uses',
+  'setSubscreen', 'settings', 'takeSavedDelays', 'unfilled', 'uses',
 ];
 
 /** What a call threw, or undefined where it returned. A promise that rejects counts as a throw. */

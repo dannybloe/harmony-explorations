@@ -4721,12 +4721,20 @@ interface TakenOver {
   readonly left: readonly TakeoverLeft[];
   /** Where each device of the document has its codes from, in the remote's order. */
   readonly devices: readonly TakenOverDevice[];
+  /**
+   * **The identifier the remote's configuration gave each device the document kept from it**, by the document's device,
+   * where the configuration states one, `TakeoverDevice.identifier`: what a delay the remote saved for that device is
+   * kept under. An application keeps it beside the document and hands it to a sync, `SyncRequest.formerIdentifiers`, so
+   * a delay the remote saved before the takeover is reported by the document's device before the new configuration's
+   * first start sweeps it. Never built into a configuration. Empty where no device states one.
+   */
+  readonly formerIdentifiers: readonly { readonly device: DeviceId; readonly identifier: number }[];
 }
 ```
 
 A takeover finished: the document made, and what it does not carry or carries on an assumption.
 
-Uses [`Recipe`](#recipe), [`TakeoverLeft`](#takeoverleft), [`TakenOverDevice`](#takenoverdevice).
+Uses [`Recipe`](#recipe), [`TakeoverLeft`](#takeoverleft), [`TakenOverDevice`](#takenoverdevice), [`recipe.DeviceId`](config-recipe.md#recipedeviceid).
 
 ### `TakenOverDevice`
 
@@ -5047,6 +5055,14 @@ interface TakeoverDevice {
    * the configuration names no maker and model, a compiled configuration's, whose devices are named by a person.
    */
   readonly named?: { readonly manufacturer: string; readonly model: string; readonly type?: string };
+  /**
+   * **The identifier the configuration gives it**, on the Harmony 600, 650 and 700, whose configurations name a
+   * device's delay variables by it, `deviceIdentifiers`: what the remote keeps a delay saved on it for this device under,
+   * the key being its last digits. Kept by the takeover so a sync can name a saved delay by the document's device,
+   * `TakenOver.formerIdentifiers`; never built into a configuration, whose devices take identifiers of ours. Absent
+   * where the configuration names none.
+   */
+  readonly identifier?: number;
 }
 ```
 

@@ -44,6 +44,10 @@
  *   setup, switching the Plasma on sends its power code and records its input type by a silent write, which fires no
  *   transition, so the input type's code is not counted among its power's. The control: the same input type written
  *   by an input's own move, not silently, is read sending that code.
+ * * **Each device's identifier is kept**, on Logitech's compiles of the Harmony 600, 650 and 700 and on our build: the
+ *   identifier its delays are saved under, which the save records' own reader joins to the same devices, and the
+ *   finished document lists it by its device, `TakenOver.formerIdentifiers`, so a sync names a delay the remote saved
+ *   before the takeover by the document's device.
  * * **The document a takeover makes of that compile builds as it is**: the sequences it states, the red key's and the
  *   radio entry's, are built by the Harmony 650's build, `recipe.check` lists nothing, and built and taken over again
  *   the document states the same keys, screens and sequences, and leaves nothing.
@@ -129,6 +133,8 @@ import {
   keycodeCarriers, keycodeKeys, keycodeNumbers, keycodeReadingKinds, nearCarrier, taggedList,
 } from '../../src/internal.ts';
 import { keycodeSends, type TakeoverCode, type TakeoverStep } from '../../src/recipe/takeover.ts';
+import { fourSlotDelaySaves } from '../../src/families/harmony-600-650-700/delayfixing.ts';
+import { FIRST_DEVICE_IDENTIFIER } from '../../src/shared/core.ts';
 
 /** The account a Harmony Touch's documents are built for, the test setups' own. */
 const TOUCH_ACCOUNT = JSON.parse(readFileSync(new URL('../references/john-doe-account.json', import.meta.url), 'utf8')) as never;
@@ -1131,6 +1137,38 @@ test('a takeover states a state its chosen entry lacks whole, its values by thei
   assert.deepEqual(refinished.document.devices[0]!.inputs, lg.inputs);
 
 });
+
+/** Logitech's compiles of the Harmony 600, 650 and 700 whose devices' identifiers a takeover keeps. */
+const IDENTIFIED = ['h650_test_config', 'h650_config_region', 'h600_config', 'h700_config'];
+
+test('a takeover keeps the identifier each device\'s delays are saved under, on Logitech\'s compiles of the Harmony 600, 650 and 700 and on our build, and the finished document lists them by its devices',
+  skipUnless(...IDENTIFIED), () => {
+
+    // On Logitech's compiles, read by the device's own screen or its power on list, every device has one, and it is
+    // the identifier the save records of its delays are joined to by their keys, a reader sharing nothing with it.
+    for (const name of IDENTIFIED) {
+      const c = parse(require_(name));
+      const devices = beginTakeover(c).devices;
+      const saved = new Set(fourSlotDelaySaves(c).map((one) => one.identifier));
+      assert.equal(devices.every((one) => one.identifier !== undefined && saved.has(one.identifier)), true, name);
+      assert.equal(new Set(devices.map((one) => one.identifier)).size, saved.size, name);
+    }
+
+    // On our build of the test setup each identifier is the first of ours plus the device's number, and the finished
+    // document names each device it kept by its id beside the identifier.
+    const { document, takeover } = taken('h650-test');
+    assert.deepEqual(takeover.devices.map((one) => one.identifier), document.devices.map((_, k) => FIRST_DEVICE_IDENTIFIER + k + 1));
+    const finished = finishTakeover(takeover, {
+      model: document.model,
+      devices: document.devices.map((device, index) => ({ device: index, chosen: asChoice(device) })),
+      activities: document.activities.map((activity, index) => ({ activity: index, type: activity.type })),
+    });
+    assert.deepEqual(
+      finished.formerIdentifiers.map((one) => [finished.document.devices.find((device) => device.id === one.device)?.name, one.identifier]),
+      document.devices.map((device, k) => [device.name, FIRST_DEVICE_IDENTIFIER + k + 1]),
+    );
+
+  });
 
 test('Logitech\'s own compile of the test setup, taken over with the setup\'s devices chosen: the devices, inputs, roles and screens of the document on five activities of five, and a sequence on a key with its pauses', skipUnless('h650_test_config'), () => {
 

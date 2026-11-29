@@ -311,6 +311,17 @@ export interface TakenOver {
   readonly left: readonly TakeoverLeft[];
   /** Where each device of the document has its codes from, in the remote's order. */
   readonly devices: readonly TakenOverDevice[];
+  /**
+   * **The identifier the remote's configuration gave each device the document kept from it**, by the document's device,
+   * where the configuration states one, `TakeoverDevice.identifier`: what a delay the remote saved for that device is
+   * kept under. An application keeps it beside the document and hands it to a sync, `SyncRequest.formerIdentifiers`, so
+   * a delay the remote saved before the takeover is reported by the document's device before the new configuration's
+   * first start sweeps it. Never built into a configuration. Empty where no device states one.
+   *
+   * @privateRemarks
+   * R44, R16; decision 60.
+   */
+  readonly formerIdentifiers: readonly { readonly device: DeviceId; readonly identifier: number }[];
 }
 
 /**
@@ -516,6 +527,7 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
   const saidOf = new Map((choices.activities ?? []).map((one) => [one.activity, one]));
   const chosenOf = new Map<number, Chosen>();
   const counted: TakenOverDevice[] = [];
+  const formerIdentifiers: { device: DeviceId; identifier: number }[] = [];
   const words = wordsOfCodes(takeover.activities);
 
   const taken: { activity: TakeoverActivity; id: ActivityId }[] = [];
@@ -554,6 +566,7 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
 
     document = addDevice(document, { name, device: carried }).document;
     const id = document.devices.at(-1)!.id!;
+    if (device.identifier !== undefined) formerIdentifiers.push({ device: id, identifier: device.identifier });
 
     if (keptOnBetween(takeover.activities, device.index)) {
       document = setDevice(document, id, { keptOnBetweenActivities: true }).document;
@@ -708,7 +721,12 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
   // In the remote's order, whatever order the document lists them in, `documentOrder`.
   counted.sort((a, b) => a.device - b.device);
 
-  return { document, left, devices: counted };
+  return {
+    document,
+    left,
+    devices: counted,
+    formerIdentifiers,
+  };
 
 }
 

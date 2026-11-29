@@ -603,6 +603,13 @@ interface SyncOutcome {
    * application replaces the record it keeps with this one, whatever the result.
    */
   readonly record?: AdoptionRecord;
+  /**
+   * **The delays the remote had saved for itself**, read off it before anything was written, on the Harmony 600, 650,
+   * 665 and 700, whose Help held changes a device's delays on the remote and keeps them in a store of its own that a
+   * write does not touch. On every outcome reached after the remote was opened and identified, and absent before that
+   * and on every other model. `SavedDelaysReport` says what each one is and what becomes of it.
+   */
+  readonly savedDelays?: SavedDelaysReport;
 }
 ```
 

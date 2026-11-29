@@ -460,6 +460,40 @@ entry that opened it.
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.Change`](#recipechange).
 
+### `recipe.SavedDelayFound`
+
+```ts
+interface SavedDelayFound {
+  readonly key: number;
+  readonly delay: SavedDelayKind;
+  readonly savedMs: number;
+  readonly device?: { readonly id?: DeviceId; readonly name: string };
+  readonly documentMs?: number;
+  readonly fate: 'kept' | 'swept';
+}
+```
+
+**A delay a remote saved for itself**, found by a sync that read the remote's own store before writing, as
+[`SyncOutcome.savedDelays`](remote-write.md#syncoutcome) reports it on the Harmony 600, 650, 665 and 700: the key the remote saved it under, which
+of the device's two delays, and its value in milliseconds, set on the remote with Help held.
+
+**Which device it is**, where the document holds one the key names: a device of ours by its number, or, after a
+takeover, a device kept from the remote's earlier configuration by the identifier that configuration gave it.
+`documentMs` is then what the configuration built from the document states for it. **What becomes of it** at the
+remote's next start: `kept`, the new configuration reads it back and it wins over the document's; `swept`, no device
+of the new configuration reads it, so the remote erases it, a takeover's device whose earlier identifier named it
+among them. [`takeSavedDelays`](#recipetakesaveddelays) takes the value into the document.
+
+Uses [`recipe.SavedDelayKind`](#recipesaveddelaykind), [`recipe.DeviceId`](#recipedeviceid).
+
+### `recipe.SavedDelayKind`
+
+```ts
+type SavedDelayKind = 'power on' | 'inter device';
+```
+
+Which of a device's two delays a remote saved: the wait after switching it on, or the pause between devices.
+
 ### `recipe.setActivity`
 
 ```ts
@@ -732,6 +766,20 @@ Not built yet: a label of a sequence's own on one of its entries, which the docu
 [`setScreen`](#recipesetscreen).
 
 Uses [`Recipe`](config.md#recipe), [`recipe.Owner`](#recipeowner), [`recipe.ScreenItem`](#recipescreenitem), [`recipe.Change`](#recipechange).
+
+### `recipe.takeSavedDelays`
+
+```ts
+function takeSavedDelays(document: Recipe, found: readonly SavedDelayFound[]): Change
+```
+
+**The delays a remote saved, taken into the document**: each found delay that names a device of the document by its
+id becomes that device's own power on delay or delay between devices, [`setDevice`](#recipesetdevice) with the member in its timing, so
+the next configuration built states what the remote had saved and nothing is lost when the remote sweeps a value no
+device reads back. A found delay that names no device, or a device the document no longer holds, is left out, since
+there is no device to give it to.
+
+Uses [`Recipe`](config.md#recipe), [`recipe.SavedDelayFound`](#recipesaveddelayfound), [`recipe.Change`](#recipechange).
 
 ## Questions
 

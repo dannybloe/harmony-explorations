@@ -29,6 +29,44 @@ A set as the answerer uses it: each answer under its key, every one with a tag.
 
 Uses [`SetAnswer`](remote-write.md#setanswer).
 
+### `SavedDelaysRead`
+
+```ts
+type SavedDelaysRead =
+  | { readonly slots: readonly DelaySlot[] }
+  | { readonly notRead: string };
+```
+
+What [`ConfigWrite.onSavedDelays`](remote-write.md#configwrite) is handed: the slots that hold a key, or why none were read.
+
+Uses [`DelaySlot`](usb.md#delayslot).
+
+### `SavedDelaysReport`
+
+```ts
+type SavedDelaysReport =
+  | { readonly found: readonly recipe.SavedDelayFound[]; readonly message?: string }
+  | { readonly notRead: string };
+```
+
+**What a sync found saved on the remote**, [`SyncOutcome.savedDelays`](remote-write.md#syncoutcome): either the delays read, or why they were not.
+
+* `found`, every saved delay that differs from what the configuration built from the document states for the same
+  device, and every one under a key no device of the document is saved under, `recipe.SavedDelayFound`, with what
+  becomes of it: `kept`, the new configuration reads it back at every start and it wins over the document's;
+  `swept`, no device of the new configuration reads it back, so the remote erases it at its next start, a device kept
+  from a takeover whose earlier identifier it was saved under among them, [`SyncRequest.formerIdentifiers`](remote-write.md#syncrequest). Empty
+  where nothing saved differs. **`recipe.takeSavedDelays` takes them into the document** in one call, after which the
+  same sync finds nothing to report.
+* `message`, the same in a sentence for a person, where anything was found.
+* `notRead`, why nothing was read: a firmware build whose store's shape nobody has read.
+
+**Clearing a saved value is not built.** It is a write to the remote's settings store, which has its own rail and is
+permitted on the Harmony 600's and 650's 0.2 builds alone, for the first five slots of each table; a sync does not
+widen it, and the remote's own sweep at its next start clears every value no device reads back.
+
+Uses [`recipe.SavedDelayFound`](config-recipe.md#recipesaveddelayfound).
+
 ### `TouchSyncOptions`
 
 ```ts

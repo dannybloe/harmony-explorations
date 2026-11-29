@@ -52,6 +52,8 @@ test('a sync whose build cut a name short says so on its outcome and in its jour
   assert.equal(cut.outcome.result, 'written', cut.outcome.message);
   assert.deepEqual(cut.outcome.cutNames, [
     { owner: 'device', id: 'd1', name: 'Television', place: 'device-list-row', drawn: ['Televis..'] },
+    // The delay fixing menu's sentences, which fit their three lines with the name cut one letter shorter.
+    { owner: 'device', id: 'd1', name: 'Television', place: 'help-question', drawn: ['Televi..'] },
   ]);
   assert.equal(cut.lines.filter((line) => line.endsWith('cut short, device Television (d1) at its device-list-row: Televis..')).length, 1);
 

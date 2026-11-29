@@ -1189,6 +1189,14 @@ interface DelayDefaults {
 
 The delays a composed device starts with where nothing states one, in tenths of a second.
 
+### `DelayKind`
+
+```ts
+type DelayKind = 'power on' | 'inter device';
+```
+
+Which of a device's two delays.
+
 ### `DeviceMap`
 
 ```ts
@@ -2068,6 +2076,19 @@ interface FamilyTraits {
 The ways a family's action lists differ from another's that the shared composers have to know about,
 read off Logitech's compiles of each family. Data and not code, so a shared composer asks a question
 of its family rather than testing which remote it is for.
+
+### `FormerIdentifier`
+
+```ts
+interface FormerIdentifier {
+  readonly device: DeviceId;
+  readonly identifier: number;
+}
+```
+
+The identifier a remote's earlier configuration gave a device the document kept from it, [`TakenOver.formerIdentifiers`](config.md#takenover).
+
+Uses [`recipe.DeviceId`](config-recipe.md#recipedeviceid).
 
 ### `FrameCarrier`
 
@@ -3520,6 +3541,20 @@ What a family's state tables hold that another family's do not, which `buildStat
 `FOUR_SLOT_STATE_TABLES` and the One family's `ONE_STATE_TABLES`: the
 Harmony One's differ in records 13 and 14, a one byte case count, where the width line falls and a second
 transition on the minute, each a member here, so the builder tests no architecture.
+
+### `StoredDelay`
+
+```ts
+interface StoredDelay {
+  readonly key: number;
+  readonly delay: DelayKind;
+  readonly tenths: number;
+}
+```
+
+A delay as a remote's settings store holds it: the key, which of the two tables, and the value in tenths.
+
+Uses [`DelayKind`](#delaykind).
 
 ### `TaggedEntry`
 

@@ -988,12 +988,20 @@ interface PretendOptions {
    * alone, so two pretend remotes are two units.
    */
   readonly identity?: Uint8Array;
+  /**
+   * **The delays it has saved for itself**, as a Harmony 600, 650, 665 or 700 keeps them after Help held changed them:
+   * each a key, which of the two delays and the value in tenths, as the remote's own store holds it. A sync reads them
+   * before it writes and reports them, `SyncOutcome.savedDelays`; a sync that ends with the remote restarted on the new
+   * configuration keeps only those a device of it reads back, as the remote's restore sweeps the rest at that start.
+   * Ignored on a model that keeps no store.
+   */
+  readonly savedDelays?: readonly StoredDelay[];
 }
 ```
 
 How a pretend remote behaves.
 
-Uses [`RecipeModel`](config.md#recipemodel), [`Recipe`](config.md#recipe), [`BuildSources`](config.md#buildsources), [`PretendFailure`](#pretendfailure), [`TouchPowerSource`](usb.md#touchpowersource).
+Uses [`RecipeModel`](config.md#recipemodel), [`Recipe`](config.md#recipe), [`BuildSources`](config.md#buildsources), [`PretendFailure`](#pretendfailure), [`TouchPowerSource`](usb.md#touchpowersource), [`StoredDelay`](config-types.md#storeddelay).
 
 ### `PretendRead`
 
@@ -1398,6 +1406,13 @@ interface SyncOutcome {
    * application replaces the record it keeps with this one, whatever the result.
    */
   readonly record?: AdoptionRecord;
+  /**
+   * **The delays the remote had saved for itself**, read off it before anything was written, on the Harmony 600, 650,
+   * 665 and 700, whose Help held changes a device's delays on the remote and keeps them in a store of its own that a
+   * write does not touch. On every outcome reached after the remote was opened and identified, and absent before that
+   * and on every other model. `SavedDelaysReport` says what each one is and what becomes of it.
+   */
+  readonly savedDelays?: SavedDelaysReport;
 }
 ```
 
@@ -1417,7 +1432,7 @@ still handed the remote's own changes up and committed, so it is `written`.
 or switch, since an application's user has none of them; what an application acts
 on is `result`, `remote`, `phase` and `state`.
 
-Uses [`SyncEnding`](#syncending), [`SyncPhase`](#syncphase), [`SyncState`](#syncstate), [`LeftOutActivity`](config.md#leftoutactivity), [`CutName`](config.md#cutname), [`AdoptionRecord`](remote-adopt.md#adoptionrecord).
+Uses [`SyncEnding`](#syncending), [`SyncPhase`](#syncphase), [`SyncState`](#syncstate), [`LeftOutActivity`](config.md#leftoutactivity), [`CutName`](config.md#cutname), [`AdoptionRecord`](remote-adopt.md#adoptionrecord), [`SavedDelaysReport`](remote-types.md#saveddelaysreport).
 
 ### `SyncPhase`
 
@@ -1476,12 +1491,19 @@ interface SyncRequest {
    * Harmony Touch, honoured up to the moment the remote is opened and not after, `syncAttachedTouch` says why.
    */
   readonly stop?: AbortSignal;
+  /**
+   * **The identifiers the remote's earlier configuration gave the devices the document kept from it**, as a takeover
+   * found them, `TakenOver.formerIdentifiers`: so a delay the remote saved under one is reported by the document's device,
+   * `SyncOutcome.savedDelays`, rather than under its key alone. Read on the Harmony 600, 650, 665 and 700 only, and never
+   * built into the configuration.
+   */
+  readonly formerIdentifiers?: readonly FormerIdentifier[];
 }
 ```
 
 What a sync is given.
 
-Uses [`Recipe`](config.md#recipe), [`SyncRemote`](#syncremote), [`BuildSources`](config.md#buildsources), [`SyncEvent`](#syncevent).
+Uses [`Recipe`](config.md#recipe), [`SyncRemote`](#syncremote), [`BuildSources`](config.md#buildsources), [`SyncEvent`](#syncevent), [`FormerIdentifier`](config-types.md#formeridentifier).
 
 ### `SyncState`
 
@@ -1650,13 +1672,21 @@ interface ConfigWrite {
   readonly stop?: AbortSignal;
   /** A line that is not part of the account: a close that failed before any restart was sent. */
   readonly warn?: (line: string) => void;
+  /**
+   * **Read the delays the remote saved for itself, before anything is written**, and hand them over: on a remote that
+   * keeps a settings store, the Harmony 600, 650, 665 and 700, once the unit is identified and before the first
+   * comparison, in a dry run as in a commit, a read of each setting of the two tables in the shape of the build the
+   * remote runs, `delayTablesOf`. On a build whose tables are not read it is handed the reason instead, and the write
+   * goes on; a remote with no store is not asked and nothing is handed over. A read is all this sends.
+   */
+  readonly onSavedDelays?: (read: SavedDelaysRead) => void;
 }
 ```
 
 What [`writeConfiguration`](#writeconfiguration) is given: the configuration, the backup of the remote it is compared against, the
 unit it may write, and whom it tells what it does.
 
-Uses [`ConfigWriteUnit`](#configwriteunit), [`UnitRecords`](#unitrecords), [`ConfigWriteStamp`](#configwritestamp), [`HarmonyRemote`](usb.md#harmonyremote), [`ConfigWriteStep`](#configwritestep).
+Uses [`ConfigWriteUnit`](#configwriteunit), [`UnitRecords`](#unitrecords), [`ConfigWriteStamp`](#configwritestamp), [`HarmonyRemote`](usb.md#harmonyremote), [`ConfigWriteStep`](#configwritestep), [`SavedDelaysRead`](remote-types.md#saveddelaysread).
 
 ### `ConfigWriteModel`
 

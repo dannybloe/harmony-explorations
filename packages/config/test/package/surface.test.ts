@@ -88,7 +88,7 @@ const RECIPE_VALUES = [
   'ChangeRefused', 'PROBLEM_CODES', 'activities', 'addActivity', 'addDevice', 'addSequence', 'addSubscreen', 'check', 'clearAttention', 'commands',
   'create', 'devices', 'favourites', 'inputs', 'key', 'keyNames', 'keys', 'markAttention', 'move', 'moveEntry', 'open', 'refreshDevice', 'remove', 'removeSubscreen', 'screen', 'sequences',
   'setActivity', 'setDevice', 'setDeviceCommand', 'setFavourites', 'setKey', 'setLanguage', 'setLook', 'setScreen', 'setSequence',
-  'setSetting', 'setSubscreen', 'settings', 'unfilled', 'uses',
+  'setSetting', 'setSubscreen', 'settings', 'takeSavedDelays', 'unfilled', 'uses',
 ];
 
 /** The document toolkit, `recipe` on the main entry: the types and interfaces. */
@@ -97,7 +97,7 @@ const RECIPE_TYPES = [
   'CommandChange', 'CommandCode', 'CommandSummary', 'CommandTuningAnswer', 'DeviceChanges', 'DeviceId', 'DeviceSettingsAnswer', 'DeviceSummary',
   'Effect', 'EntryPlace', 'Favourite', 'KeyAction', 'KeyAnswer', 'KeyBinder', 'KeyPlace', 'KeyPlaceSummary', 'KeySurface', 'MemberChanges', 'Movable',
   'NewActivity', 'NewDevice', 'NewSequence', 'NewSubscreen', 'Owner', 'Place', 'PressAnswer', 'Problem', 'ProblemCode', 'QuestionSources',
-  'RefusalReason', 'RemoteSettingAnswer', 'Removable', 'ScreenAnswer', 'ScreenEntryAnswer', 'ScreenItem', 'SendingAnswer', 'SequenceAnswer', 'SequenceId',
+  'RefusalReason', 'RemoteSettingAnswer', 'Removable', 'SavedDelayFound', 'SavedDelayKind', 'ScreenAnswer', 'ScreenEntryAnswer', 'ScreenItem', 'SendingAnswer', 'SequenceAnswer', 'SequenceId',
   'SequenceStep', 'SequenceStepAnswer', 'SequenceSummary', 'SettingAnswer', 'SettingKind',
 ];
 

@@ -76,16 +76,19 @@
 import { randomBytes } from 'node:crypto';
 
 import {
-  buildFromRecipe, capabilitiesOf, chooseByModel, NoFamilyError, NotBuiltError, recipe, recipeTarget,
+  buildFromRecipe, capabilitiesOf, chooseByModel, NoFamilyError, NotBuiltError, parse, recipe, recipeTarget,
   type BuildSources, type Built, type CutName, type LeftOutActivity, type LeftOutReason, type Recipe, type RecipeModel,
 } from '@freeharmony-sdk/config/node';
-import { harmonyTouch } from '@freeharmony-sdk/config/build';
+import {
+  fourSlotDelaySaves, harmonyTouch, savedDelaysAgainst, type FormerIdentifier, type StoredDelay,
+} from '@freeharmony-sdk/config/build';
 import { bytes as byteUtil } from '@freeharmony-sdk/config/internal';
 import {
-  HarmonyRemote, identifiesAUnit, openFileBasedRemote, openHarmony, RailError, readTouchPowerSource, skinId,
+  delayTablesOf, HarmonyRemote, identifiesAUnit, openFileBasedRemote, openHarmony, RailError, readTouchPowerSource, skinId,
   unitIdentityFromText, type FileReadOptions, type FoundRemote, type TouchPowerSource, type Transport,
 } from '@freeharmony-sdk/usb';
 import {
+  DELAY_TABLES,
   FILE_READ_PACKETS,
   FILE_READ_PACKET_BYTES,
   IDENTITY_BYTES,
@@ -129,7 +132,8 @@ import {
 } from './adoption.ts';
 import {
   ADOPTED_CONFIG_WRITE_MODELS, CONFIG_WRITE_MODELS, ConfigWriteRefusal, ConfigWriteStopped, writeConfiguration,
-  type AdoptedConfigWriteModelName, type ConfigWriteResult, type ConfigWriteStep, type ConfigWriteUnit, type UnitRecords,
+  type AdoptedConfigWriteModelName, type ConfigWriteResult, type ConfigWriteStep, type ConfigWriteUnit, type SavedDelaysRead,
+  type UnitRecords,
 } from './writeconfig.ts';
 import {
   RECOVERY, RUN_STOPPED, SYNC_LINES, abortCost, answerAdoptedTouchSync, answerTouchSync, assertTouchSyncAllowed,
@@ -257,7 +261,41 @@ export interface SyncOutcome {
    * what was written from the sync that wrote it, and from nothing else.
    */
   readonly record?: AdoptionRecord;
+  /**
+   * **The delays the remote had saved for itself**, read off it before anything was written, on the Harmony 600, 650,
+   * 665 and 700, whose Help held changes a device's delays on the remote and keeps them in a store of its own that a
+   * write does not touch. On every outcome reached after the remote was opened and identified, and absent before that
+   * and on every other model. `SavedDelaysReport` says what each one is and what becomes of it.
+   *
+   * @privateRemarks
+   * R44, R16; decision 60.
+   */
+  readonly savedDelays?: SavedDelaysReport;
 }
+
+/**
+ * **What a sync found saved on the remote**, `SyncOutcome.savedDelays`: either the delays read, or why they were not.
+ *
+ * * `found`, every saved delay that differs from what the configuration built from the document states for the same
+ *   device, and every one under a key no device of the document is saved under, `recipe.SavedDelayFound`, with what
+ *   becomes of it: `kept`, the new configuration reads it back at every start and it wins over the document's;
+ *   `swept`, no device of the new configuration reads it back, so the remote erases it at its next start, a device kept
+ *   from a takeover whose earlier identifier it was saved under among them, `SyncRequest.formerIdentifiers`. Empty
+ *   where nothing saved differs. **`recipe.takeSavedDelays` takes them into the document** in one call, after which the
+ *   same sync finds nothing to report.
+ * * `message`, the same in a sentence for a person, where anything was found.
+ * * `notRead`, why nothing was read: a firmware build whose store's shape nobody has read.
+ *
+ * **Clearing a saved value is not built.** It is a write to the remote's settings store, which has its own rail and is
+ * permitted on the Harmony 600's and 650's 0.2 builds alone, for the first five slots of each table; a sync does not
+ * widen it, and the remote's own sweep at its next start clears every value no device reads back.
+ *
+ * @privateRemarks
+ * R44, R16; decision 60. The settings write rail is `assertSettingsWriteAllowed`.
+ */
+export type SavedDelaysReport =
+  | { readonly found: readonly recipe.SavedDelayFound[]; readonly message?: string }
+  | { readonly notRead: string };
 
 /**
  * **The states a failed sync can leave a remote in that need something done**, a closed list: for each, what is true
@@ -679,6 +717,13 @@ export interface SyncRequest {
    * Harmony Touch, honoured up to the moment the remote is opened and not after, `syncAttachedTouch` says why.
    */
   readonly stop?: AbortSignal;
+  /**
+   * **The identifiers the remote's earlier configuration gave the devices the document kept from it**, as a takeover
+   * found them, `TakenOver.formerIdentifiers`: so a delay the remote saved under one is reported by the document's device,
+   * `SyncOutcome.savedDelays`, rather than under its key alone. Read on the Harmony 600, 650, 665 and 700 only, and never
+   * built into the configuration.
+   */
+  readonly formerIdentifiers?: readonly FormerIdentifier[];
 }
 
 /**
@@ -776,6 +821,14 @@ export interface PretendOptions {
    * alone, so two pretend remotes are two units.
    */
   readonly identity?: Uint8Array;
+  /**
+   * **The delays it has saved for itself**, as a Harmony 600, 650, 665 or 700 keeps them after Help held changed them:
+   * each a key, which of the two delays and the value in tenths, as the remote's own store holds it. A sync reads them
+   * before it writes and reports them, `SyncOutcome.savedDelays`; a sync that ends with the remote restarted on the new
+   * configuration keeps only those a device of it reads back, as the remote's restore sweeps the rest at that start.
+   * Ignored on a model that keeps no store.
+   */
+  readonly savedDelays?: readonly StoredDelay[];
 }
 
 /**
@@ -872,6 +925,8 @@ interface Reporter {
    * a sync through a record ends goes without it.
    */
   readonly record: (record: AdoptionRecord) => void;
+  /** What the remote had saved, `SyncOutcome.savedDelays`, on every outcome after it was read, as the record is. */
+  readonly savedDelays: (report: SavedDelaysReport) => void;
 }
 
 /**
@@ -903,13 +958,16 @@ function reporterOf(request: SyncRequest, say: (line: string) => void, log: (lin
   let cut: readonly CutName[] = [];
   // The adoption record to keep, attached to whatever outcome follows the moment it was set.
   let kept: AdoptionRecord | undefined;
+  // What the remote had saved, attached the same way.
+  let saved: SavedDelaysReport | undefined;
   const end = (given: SyncOutcome): SyncOutcome => {
     const withLeft: SyncOutcome = left.length === 0 ? given : { ...given, leftOut: left.map((one) => ({ ...one })) };
     const withCut: SyncOutcome = cut.length === 0 ? withLeft : {
       ...withLeft,
       cutNames: cut.map((one) => ({ ...one, drawn: [...one.drawn] })),
     };
-    const outcome: SyncOutcome = kept === undefined ? withCut : { ...withCut, record: kept };
+    const withRecord: SyncOutcome = kept === undefined ? withCut : { ...withCut, record: kept };
+    const outcome: SyncOutcome = saved === undefined ? withRecord : { ...withRecord, savedDelays: saved };
     say(`${outcome.result}${outcome.phase === undefined ? '' : ` in ${outcome.phase}`}, the remote ${outcome.remote}`
       + `${outcome.state === undefined ? '' : `, ${outcome.state}`}${outcome.message === undefined ? '' : `: ${outcome.message}`}`);
     emit({ kind: 'outcome', outcome });
@@ -954,7 +1012,56 @@ function reporterOf(request: SyncRequest, say: (line: string) => void, log: (lin
     record: (record) => {
       kept = record;
     },
+    savedDelays: (report) => {
+      saved = report;
+      say(`saved on the remote: ${'notRead' in report ? `not read, ${report.notRead}` : report.message ?? 'nothing that differs from the document'}`);
+    },
   };
+}
+
+/** A delay's value in seconds as a person reads it, one decimal. */
+const seconds = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
+
+/**
+ * **What the remote had saved, held against the configuration about to be written**, `SyncOutcome.savedDelays`: the
+ * slots read become the stored delays, `savedDelaysAgainst` says which differ and what becomes of each, and the
+ * sentence says the same for a person.
+ */
+function savedDelaysReport(
+  read: SavedDelaysRead,
+  bytes: Uint8Array,
+  document: Recipe,
+  formerIdentifiers: readonly FormerIdentifier[] | undefined,
+): SavedDelaysReport {
+
+  if ('notRead' in read) return { notRead: read.notRead };
+  const stored: StoredDelay[] = read.slots.map((slot) => ({
+    key: slot.key,
+    delay: slot.table,
+    tenths: slot.value,
+  }));
+  const found = savedDelaysAgainst(parse(bytes), document, stored, formerIdentifiers ?? []);
+  if (found.length === 0) return { found };
+
+  const said = found.map((one) => {
+    const what = `${one.delay === 'power on' ? 'power on delay' : 'delay between devices'} of ${seconds(one.savedMs)}`;
+    if (one.fate === 'kept') {
+      return `the ${one.device?.name ?? `device saved under key ${one.key}`}'s ${what} saved on the remote, where the document `
+        + `gives ${one.documentMs === undefined ? 'none' : seconds(one.documentMs)}, which the remote keeps using`;
+    }
+    if (one.device !== undefined) {
+      return `the ${one.device.name}'s ${what} saved on the remote under its earlier setup, which the remote erases at `
+        + 'its next start unless the document takes it';
+    }
+    return `a ${what} saved on the remote under key ${one.key}, which no device of this setup reads, and which the remote `
+      + 'erases at its next start';
+  });
+
+  return {
+    found,
+    message: `${said.join('; ')}.`.replace(/^./, (first) => first.toUpperCase()),
+  };
+
 }
 
 /**
@@ -1546,6 +1653,8 @@ interface PretendState {
   readonly identity: Uint8Array;
   /** The firmware build its version block states, `pretendFirmware`. */
   readonly firmware: number;
+  /** The delays it has saved for itself, `PretendOptions.savedDelays`. */
+  store: readonly StoredDelay[];
 }
 
 /** Every pretend remote made here, by its object: what tells one made by `pretendRemote` from one put together. */
@@ -1605,6 +1714,7 @@ export function pretendRemote(options: PretendOptions): PretendRemote {
     region,
     identity: Uint8Array.from(options.identity ?? madeUpIdentity()),
     firmware: pretendFirmware(options.model.name),
+    store: (options.savedDelays ?? []).map((one) => ({ ...one })),
   };
   const remote: PretendRemote = { kind: 'pretend', model: options.model, holds: () => state.holds };
   PRETEND.set(remote, state);
@@ -1624,16 +1734,16 @@ function madeUpIdentity(): Uint8Array {
 
 /**
  * The firmware build a pretend remote states in its version block, as the block's first field packs it, `0x34` for
- * 3.4: the first build its model's write end was read in, so a pretend remote answers as a remote that can be written
- * would, and 0 for a model with none.
+ * 3.4: the latest build its model's write end was read in, so a pretend remote answers as a remote that can be written
+ * would, its settings store read where that build's is, and 0 for a model with none.
  */
 function pretendFirmware(model: string): number {
   // The cast names what `hasOwn` just established, which the compiler does not carry over to the string.
   const builds: readonly string[] = Object.hasOwn(CONFIG_WRITE_MODELS, model)
     ? CONFIG_WRITE_MODELS[model as keyof typeof CONFIG_WRITE_MODELS].sequenceReadOn
     : [];
-  const first = builds[0]?.split('.').map(Number);
-  return first === undefined ? 0 : (first[0]! << 4) | first[1]!;
+  const latest = builds.at(-1)?.split('.').map(Number);
+  return latest === undefined ? 0 : (latest[0]! << 4) | latest[1]!;
 }
 
 /** One step of a pretend remote's time, `PretendOptions.stepMs`. */
@@ -1675,12 +1785,35 @@ const PRETEND_ADDRESSES: Readonly<Record<string, string>> = Object.fromEntries(
  * screen's counts are the counts a remote on the cable would give for the same two configurations.
  */
 function pretendFlashWrite(
-  state: PretendState, request: SyncRequest, bytes: Uint8Array, failIn: PretendFailure | undefined, name: string,
+  state: PretendState,
+  request: SyncRequest,
+  bytes: Uint8Array,
+  failIn: PretendFailure | undefined,
+  name: string,
+  onSavedDelays: (read: SavedDelaysRead) => void,
 ): FlashWrite {
   return async (onStep) => {
     await pause(state);
     if (failIn === 'identify') throw new Error(PRETEND_FAILS.identify);
     onStep({ step: 'identified', unit: `a pretend ${name}` });
+    // What it has saved, read where the real write reads it: once identified, on a model that keeps a store, and
+    // the reason instead on a build whose store's shape is not read.
+    if (DELAY_TABLES[state.architecture ?? -1] !== undefined) {
+      let notRead: string | undefined;
+      try {
+        delayTablesOf(state.architecture, `${state.firmware >> 4}.${state.firmware & 0x0f}`);
+      } catch (error) {
+        notRead = said(error);
+      }
+      onSavedDelays(notRead !== undefined ? { notRead } : {
+        slots: state.store.map((one, k) => ({
+          table: one.delay,
+          slot: k,
+          key: one.key,
+          value: one.tenths,
+        })),
+      });
+    }
     // Every model a document is synced into flash for has a write target, `CONFIG_WRITE_MODELS`; the refusal is
     // `writeConfiguration`'s own for an architecture with none.
     const blockSize = ERASE_BLOCK_SIZE[state.architecture ?? -1];
@@ -1736,6 +1869,12 @@ function pretendFlashWrite(
     onStep({ step: 'restarting' });
     await pause(state);
     if (failIn === 'restart') throw new Error(PRETEND_FAILS.restart);
+    // Restarted on the new configuration, whose restore reads back what its devices were saved under and sweeps the
+    // rest, as the remote's own store does at that start.
+    if (state.store.length > 0) {
+      const restored = new Set(fourSlotDelaySaves(parse(bytes)).map((save) => `${save.key} ${save.kind}`));
+      state.store = state.store.filter((one) => restored.has(`${one.key} ${one.delay}`));
+    }
     return { outcome: 'written', blocks };
   };
 }
@@ -1922,7 +2061,17 @@ async function syncPretend(request: SyncRequest, remote: PretendRemote, way: Syn
   if (built.kind === 'configuration') {
     r.say(`built a configuration of ${built.bytes.length} bytes for skin ${built.skin}, stamped ${request.sources.builtAt}`);
     if (way === 'file') return intoFile(r, pretendFileWrite(state, request, built.bytes, failIn, remote.model.name));
-    return intoFlash(r, request, pretendFlashWrite(state, request, built.bytes, failIn, remote.model.name));
+    const onSavedDelays = (read: SavedDelaysRead): void => {
+      r.savedDelays(savedDelaysReport(read, built.bytes, document, request.formerIdentifiers));
+    };
+    return intoFlash(r, request, pretendFlashWrite(
+      state,
+      request,
+      built.bytes,
+      failIn,
+      remote.model.name,
+      onSavedDelays,
+    ));
   }
   const set = setOf(r, built, PRETEND_ADDRESSES);
   if (!('answers' in set)) return set;
@@ -2129,6 +2278,9 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
     },
     say: journal,
     ...(request.stop === undefined ? {} : { stop: request.stop }),
+    onSavedDelays: (read: SavedDelaysRead): void => {
+      r.savedDelays(savedDelaysReport(read, built.bytes, document, request.formerIdentifiers));
+    },
   } as const;
 
   if (keeper.kind === 'compiled') {

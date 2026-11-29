@@ -45,7 +45,9 @@ import { caseProgram } from '../../shared/menus.ts';
 import { layOutContainer, takeApart } from '../../assembly/frame.ts';
 import { withWiring } from '../../assembly/wiringparts.ts';
 import { buildWiring, describeWiring } from './wiring.ts';
-import { appendWideVariable } from './sends.ts';
+import { appendWideVariable, fourSlotIdentifier } from './sends.ts';
+import { deviceNumbers, type Recipe, type RecipeDevice } from '../../recipe/recipe.ts';
+import type { DeviceId, SavedDelayFound } from '../../recipe/toolkit.ts';
 import { DELAY_MAX } from './statetables.ts';
 import { handlerSets, modeRecords, modeTable, taggedList } from '../../container/sections.ts';
 import { POP_MODE, PUSH_MODE } from '../../container/actions.ts';
@@ -1340,5 +1342,88 @@ export function fourSlotDelayMenu(c: Container): DelayMenuRead | undefined {
     picker,
     devices,
   };
+
+}
+
+/** A delay as a remote's settings store holds it: the key, which of the two tables, and the value in tenths. */
+export interface StoredDelay {
+  readonly key: number;
+  readonly delay: DelayKind;
+  readonly tenths: number;
+}
+
+/** The identifier a remote's earlier configuration gave a device the document kept from it, `TakenOver.formerIdentifiers`. */
+export interface FormerIdentifier {
+  readonly device: DeviceId;
+  readonly identifier: number;
+}
+
+/**
+ * **The delays a remote saved, against the configuration about to be written**, `built`, from `document`: every stored
+ * delay a device of the new configuration reads back and whose value differs from the one the configuration states,
+ * `kept`, since it wins at every start; every one under a key that a device kept from a takeover was saved under by the
+ * remote's earlier configuration, `formerIdentifiers`, and whose value differs, `swept`, named by the document's device;
+ * and every other, `swept`, under its key alone. A stored delay equal to the configuration's is not reported, since
+ * nothing is lost or overruled. Each device of `built` is the document's device of the same number, `deviceNumbers`,
+ * as the build makes its identifier, `fourSlotIdentifier`.
+ *
+ * @privateRemarks
+ * R44, R16; decision 60.
+ */
+export function savedDelaysAgainst(
+  built: Container,
+  document: Recipe,
+  stored: readonly StoredDelay[],
+  formerIdentifiers: readonly FormerIdentifier[] = [],
+): SavedDelayFound[] {
+
+  const records = stateVariables(built);
+  const firstOf = (variable: number): number | undefined => records.find((one) => one.index === variable)?.record?.first;
+  const numbers = deviceNumbers(document);
+  const deviceOfNumber = new Map(numbers.map((number, k) => [number, document.devices[k] as RecipeDevice]));
+  const ours = new Map(fourSlotDelaySaves(built).map((save) => [`${save.key} ${save.kind}`, save]));
+  const configured = (number: number, delay: DelayKind): number | undefined => {
+    const save = ours.get(`${delaySaveKey(fourSlotIdentifier(number))} ${delay}`);
+    return save === undefined ? undefined : firstOf(save.variable);
+  };
+  const former = new Map(formerIdentifiers.map((one) => [delaySaveKey(one.identifier), one.device]));
+  const named = (device: RecipeDevice) => ({ ...(device.id === undefined ? {} : { id: device.id }), name: device.name });
+
+  const found: SavedDelayFound[] = [];
+  for (const one of stored) {
+    const savedMs = one.tenths * 100;
+    const save = ours.get(`${one.key} ${one.delay}`);
+    if (save !== undefined) {
+      const number = numbers.find((each) => delaySaveKey(fourSlotIdentifier(each)) === one.key);
+      const device = number === undefined ? undefined : deviceOfNumber.get(number);
+      const tenths = firstOf(save.variable);
+      if (tenths === one.tenths) continue;
+      found.push({
+        key: one.key,
+        delay: one.delay,
+        savedMs,
+        ...(device === undefined ? {} : { device: named(device) }),
+        ...(tenths === undefined ? {} : { documentMs: tenths * 100 }),
+        fate: 'kept',
+      });
+      continue;
+    }
+
+    const id = former.get(one.key);
+    const k = id === undefined ? -1 : document.devices.findIndex((device) => device.id === id);
+    const device = document.devices[k];
+    const tenths = device === undefined ? undefined : configured(numbers[k] as number, one.delay);
+    if (device !== undefined && tenths === one.tenths) continue;
+    found.push({
+      key: one.key,
+      delay: one.delay,
+      savedMs,
+      ...(device === undefined ? {} : { device: named(device) }),
+      ...(tenths === undefined ? {} : { documentMs: tenths * 100 }),
+      fate: 'swept',
+    });
+  }
+
+  return found;
 
 }

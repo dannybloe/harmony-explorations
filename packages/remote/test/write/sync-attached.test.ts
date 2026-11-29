@@ -260,7 +260,8 @@ test('a document of a Harmony 600, 650 and 700 is synced to an attached remote o
   for (const [k, model] of models.entries()) {
     const written = runs[2 * k]!;
     const elsewhere = runs[2 * k + 1]!;
-    assert.deepEqual(written.outcome, { result: 'written', remote: 'new-configuration' }, model);
+    // The remote's store read before the write, nothing saved on the stand in.
+    assert.deepEqual(written.outcome, { result: 'written', remote: 'new-configuration', savedDelays: { found: [] } }, model);
     assert.deepEqual(shape(written.words), [
       'identify', 'check', 'build', 'backup', '! do-not-unplug', 'write', 'verify', '! restarting', 'restart', '! safe-to-unplug', '= written',
     ], model);

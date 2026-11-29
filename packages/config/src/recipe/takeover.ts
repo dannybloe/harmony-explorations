@@ -126,7 +126,7 @@ import { activities, deviceModeMaps, devices, type InfraredCode, infraredCodesPe
 import { actionListSteps, activityStartWrites, type QueuedStep } from '../inventory/activities.ts';
 import { ComposeError } from '../support/refusal.ts';
 import type { DocumentFamily } from '../families/document.ts';
-import { deviceTimings, INPUT_PROPERTY, POWER_PROPERTY } from '../inventory/power.ts';
+import { deviceIdentifiers, deviceTimings, INPUT_PROPERTY, POWER_PROPERTY } from '../inventory/power.ts';
 import type { DeviceTiming } from '../catalogue/driving.ts';
 import { deviceVariables } from '../inventory/statevariables.ts';
 import { SILENT_WRITE, STATE_WRITE_BASE } from '../container/actions.ts';
@@ -279,6 +279,17 @@ export interface TakeoverDevice {
    * Decision 50; R83.
    */
   readonly named?: { readonly manufacturer: string; readonly model: string; readonly type?: string };
+  /**
+   * **The identifier the configuration gives it**, on the Harmony 600, 650 and 700, whose configurations name a
+   * device's delay variables by it, `deviceIdentifiers`: what the remote keeps a delay saved on it for this device under,
+   * the key being its last digits. Kept by the takeover so a sync can name a saved delay by the document's device,
+   * `TakenOver.formerIdentifiers`; never built into a configuration, whose devices take identifiers of ours. Absent
+   * where the configuration names none.
+   *
+   * @privateRemarks
+   * R44, R16; decision 60.
+   */
+  readonly identifier?: number;
 }
 
 /**
@@ -640,6 +651,8 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
   const records = stateRecords(c);
   // Each device's delays, by group, in the tenths the configuration stores.
   const timings = deviceTimings(c);
+  // Each device's identifier, by group, where the configuration names its delay variables by it.
+  const identifiers = deviceIdentifiers(c);
 
   // Each device's codes, power and inputs; its own map and screen join it below, once a list can be read as steps.
   const bare: Omit<TakeoverDevice, 'keys' | 'screen'>[] = read.map((one, index) => {
@@ -689,6 +702,7 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
     }
 
     const timing = one.group === undefined ? undefined : timings.get(one.group);
+    const identifier = one.group === undefined ? undefined : identifiers.get(one.group);
 
     return {
       index,
@@ -707,6 +721,7 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
           .entries(timing)
           .map(([member, tenths]) => [member, tenths * MS_PER_TENTH])),
       }),
+      ...(identifier === undefined ? {} : { identifier }),
     };
 
   });

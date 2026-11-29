@@ -47,6 +47,8 @@ export interface FakeClassicRemoteOptions {
   readonly ram?: Readonly<Record<number, number>>;
   /** The skin the version block states, which an adoption reads the model by; 0 where a test does not need it. */
   readonly skin?: number;
+  /** What the settings store answers, by setting; erased, `0xFF`, elsewhere. */
+  readonly settings?: Readonly<Record<number, number>>;
 }
 
 export class FakeClassicRemote {
@@ -88,6 +90,11 @@ export class FakeClassicRemote {
   async readRam(address: number): Promise<number> {
     this.note(`readRam 0x${address.toString(16)}`);
     return this.options.ram?.[address] ?? 0;
+  }
+
+  async readSetting(setting: number): Promise<number> {
+    this.note('readSetting');
+    return this.options.settings?.[setting] ?? 0xff;
   }
 
   async readFlash(address: number, count: number): Promise<Uint8Array> {

@@ -1140,10 +1140,12 @@ export function finishTouchTakeover(
   if (tunerIndex !== undefined) left.push({ left: 'favourites-left-out', device: tunerIndex });
   if (pictures) left.push({ left: 'pictures-left-out' });
 
+  // A Touch keeps no settings store, so no delay is saved under an identifier of its documents.
   return {
     document,
     left,
     devices: counted,
+    formerIdentifiers: [],
   };
 
 }

@@ -748,6 +748,27 @@ function sendQuantities(lists: readonly (readonly Instruction[])[], starts: read
 }
 
 /**
+ * **Each device's identifier, by its infrared group**, on the Harmony 600, 650 and 700, whose configurations name a
+ * device's delay variables `PowerOnDelay_<identifier>` and `InterDeviceDelay_<identifier>`: by the screen that joins a
+ * device to its delays where it has one, `deviceIdOfGroup`, and otherwise by the variable its power on list maps its
+ * wait through, `powerOnDelays`, the route a configuration of ours is read by. The identifier is what the remote keeps
+ * a delay saved on it under, the key being its last digits. Empty on a configuration that names no delay variable.
+ */
+export function deviceIdentifiers(c: Container): Map<number, number> {
+
+  const out = new Map(deviceIdOfGroup(c));
+  const named = stateVariables(c);
+  for (const one of powerOnDelays(c)) {
+    if (out.has(one.group)) continue;
+    const id = /^PowerOnDelay_(\d+)$/.exec(named.find((each) => each.index === one.variable)?.label ?? '')?.[1];
+    if (id !== undefined) out.set(one.group, Number(id));
+  }
+
+  return out;
+
+}
+
+/**
  * **Each device's delays as its configuration states them**, by infrared group, `DeviceTimingRead`: the power on delay
  * and the delay between devices where the configuration keeps them, and the quantities its power and its input
  * transitions send it at, each where every such send carries the same one. A device with no name or group is left out,

@@ -58,10 +58,14 @@ import {
   HarmonyRemote,
   architectureFromVersion,
   compareIntendedVersion,
+  delaySlots,
+  delayTablesOf,
   identifiesAUnit,
   readVersion,
   unitIdentityFromText,
   unitIdentityText,
+  type DelaySlot,
+  type DelayTables,
   type StatedVersion,
 } from '@freeharmony-sdk/usb';
 import { ERASE_BLOCK_SIZE, WRITABLE_CEILING } from '@freeharmony-sdk/usb/rails';
@@ -79,6 +83,7 @@ import {
   writeBlock,
 } from '@freeharmony-sdk/usb/write';
 import { readFlashWindow } from '@freeharmony-sdk/usb/readwindow';
+import { DELAY_TABLES } from '@freeharmony-sdk/usb/internal';
 import { QueueError, StateTableError, assertQueueFits, assertStateTableConsistent, parse } from '@freeharmony-sdk/config/node';
 import { ACTION_QUEUE_INSTRUCTIONS, trailerChecksum, worstQueueRun } from '@freeharmony-sdk/config/internal';
 
@@ -379,7 +384,23 @@ export interface ConfigWrite {
   readonly stop?: AbortSignal;
   /** A line that is not part of the account: a close that failed before any restart was sent. */
   readonly warn?: (line: string) => void;
+  /**
+   * **Read the delays the remote saved for itself, before anything is written**, and hand them over: on a remote that
+   * keeps a settings store, the Harmony 600, 650, 665 and 700, once the unit is identified and before the first
+   * comparison, in a dry run as in a commit, a read of each setting of the two tables in the shape of the build the
+   * remote runs, `delayTablesOf`. On a build whose tables are not read it is handed the reason instead, and the write
+   * goes on; a remote with no store is not asked and nothing is handed over. A read is all this sends.
+   *
+   * @privateRemarks
+   * R44, R16; decision 60. Sections 303 and 304.
+   */
+  readonly onSavedDelays?: (read: SavedDelaysRead) => void;
 }
+
+/** What `ConfigWrite.onSavedDelays` is handed: the slots that hold a key, or why none were read. */
+export type SavedDelaysRead =
+  | { readonly slots: readonly DelaySlot[] }
+  | { readonly notRead: string };
 
 /**
  * **A user's own remote, as its adoption record states it**: the model, the unit's identity and the firmware build
@@ -686,6 +707,38 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
     say(`unit identity ${unitIdentityText(identityBlock).slice(0, 8)}..., which `
       + `matches ${adopted === undefined ? `the recorded ${unit.label}` : 'the adoption record'}`);
     step({ step: 'identified', unit: unit.name });
+
+    // The delays the remote saved, read before anything else is asked of it, since the restore at the new
+    // configuration's first start erases every one no device of it reads back.
+    if (request.onSavedDelays !== undefined && DELAY_TABLES[architecture] !== undefined) {
+      // A build whose tables nobody read refuses here in plain words, before any read; `delayTablesOf` throws a plain
+      // `Error` for it, whose message is the reason.
+      let tables: DelayTables | undefined;
+      let read: SavedDelaysRead = { slots: [] };
+      try {
+        tables = delayTablesOf(architecture, identity.firmware);
+      } catch (error) {
+        read = { notRead: (error as Error).message };
+        say(`saved delays not read: ${read.notRead}`);
+      }
+      if (tables !== undefined) {
+        const settings = new Map<number, number>();
+        for (const first of [tables.powerOn, tables.interDevice]) {
+          for (let setting = first; setting < first + 4 * tables.slots; setting += 1) {
+            settings.set(setting, await remote.readSetting(setting));
+          }
+        }
+        read = { slots: delaySlots(settings, tables) };
+        say(`saved delays: ${read.slots.length === 0 ? 'none' : read.slots
+          .map((one) => `${one.table} key ${one.key} ${one.value} tenths`)
+          .join(', ')}`);
+      }
+      try {
+        request.onSavedDelays(read);
+      } catch {
+        // An observer never stops a write.
+      }
+    }
 
     const base = CONFIG_REGION_BASE[architecture];
     const blockSize = ERASE_BLOCK_SIZE[architecture];
