@@ -407,6 +407,9 @@ function valueImports(source: string): Map<string, string[]> {
 /** The value imports the toolkit may take from `families/` and from the composers, by module, each a name it calls. */
 const ALLOWED_IMPORTS: readonly [string, readonly string[]][] = [
   ['../families/capabilities.ts', ['capabilitiesOf']],
+  // The one judgement of a build too large for its remote, which the check lists in the build's own words when it is
+  // given the sources to build with: the generic build entry's function, no family's rule.
+  ['../families/fromrecipe.ts', ['outgrownBuild']],
   ['../families/maps.ts', ['binds', 'resolveMaps']],
   // Whether a model's build takes a sequence on a key, the registry's one answer, which the reader's table asks too;
   // whether it builds a device's favourite channels, the registry's answer of the same kind off a family's flag; and
