@@ -1522,6 +1522,12 @@ two calls: `beginTakeover` given `{ kind: 'documents', model, documents }`, `Tak
 the maker and model the documents name, for a person to choose or keep on the codes the documents hold, and
 `finishTakeover` makes the document and says what it left, the favourites and the pictures always among it.
 
+A Harmony One's own settings come back with a takeover of its configuration: `Takeover.settings` holds them by the
+names a document gives them, and `finishTakeover` states each where it differs from what a build of the document
+makes with nothing stated, so the setup taken over builds again to the same settings. A value the document's build
+does not write yet, such as the Remote Assistant at start that Logitech's compiles keep, is left out and reported as
+`setting-not-stated`, with the setting's name.
+
 <!-- example:packages/remote/examples/read.ts -->
 ```ts
 // A remote's configuration read, with progress, and what it holds read out of

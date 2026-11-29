@@ -4770,6 +4770,14 @@ interface Takeover {
    * finishes it from, `finishTakeover`, which an application passes back unread. Absent on a takeover of a configuration.
    */
   readonly documents?: TakeoverDocuments;
+  /**
+   * **The remote's own settings its configuration holds**, by the names its family's settings give them, as the
+   * family reads them back, `Family.readSettings`: how long the screen stays lit, whether the Remote Assistant greets
+   * the remote at start and whether the tour is kept, on a Harmony One. `finishTakeover` states each where it differs
+   * from what a build of the document makes with nothing stated. Absent where the configuration's family reads none
+   * back, and on a takeover of documents, whose family reads its own.
+   */
+  readonly settings?: Readonly<Record<string, boolean | number>>;
 }
 ```
 
@@ -5196,7 +5204,8 @@ type TakeoverLeft =
   | { readonly left: 'type-assumed'; readonly activity: number }
   | { readonly left: 'second-activity-key'; readonly activity: number; readonly key: string }
   | { readonly left: 'field-not-stated'; readonly device?: number; readonly activity?: number; readonly field: string }
-  | { readonly left: 'pictures-left-out' };
+  | { readonly left: 'pictures-left-out' }
+  | { readonly left: 'setting-not-stated'; readonly setting: string };
 ```
 
 One thing a takeover did not carry into the document, or carried on an assumption, a closed list:
@@ -5285,7 +5294,11 @@ One thing a takeover did not carry into the document, or carried on an assumptio
   documents as a whole, by the documents' own name for it, `ControlPort`, `PowerOffOrder`, a button by its key,
   gesture or label, a setting by its row, that the document cannot state and a build of it gives otherwise;
 * `pictures-left-out`, on a remote given documents: the pictures they name, a background of the person's and the
-  favourite channels' logos, which the record they were read from does not hold; a build names its own background.
+  favourite channels' logos, which the record they were read from does not hold; a build names its own background;
+* `setting-not-stated`: a setting of the remote's own the configuration holds, by its name, [`Takeover.settings`](#takeover), at a
+  value a build of the document with nothing stated does not give, which the document does not state: the document's
+  model has no such setting, or its build does not write that value yet, as a Harmony One's Remote Assistant at
+  start switched on or its tour kept; a build gives the setting its default.
 
 ### `TakeoverOpen`
 

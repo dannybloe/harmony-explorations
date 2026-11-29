@@ -59,7 +59,7 @@ Not there yet: 45. Not known to be possible: 3.
 
 ### Settings
 
-* **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *The screen light, the Assistant at start and the tour are the document's settings, answered and changed by the toolkit and built; the tour switched on is not built, nothing reads them back off a configuration or a running remote, and the screen sounds and sensitivity, which the firmware keeps in data memory and sets again at every start, are not document settings yet.*
+* **R47** Read and change the remote's own settings as far as the model offers them, the touch sound and the tutorial after the first write among them, and put them back to defaults. *The screen light, the Assistant at start and the tour are the document's settings, answered and changed by the toolkit and built, and a takeover reads them back off a configuration; the tour switched on is not built, nothing reads them off a running remote, and the screen sounds and sensitivity, which the firmware keeps in data memory and sets again at every start, are not document settings yet.*
 * **R48** How long the screen stays lit, and its brightness. *How long the screen stays lit is the setting GlowTime and was timed on the spare; brightness cannot be set.*
 * **R50** The Remote Assistant and the "Starting Activity" message on or off. *The assistant at start is a setting that answers not built when switched on, since a build of ours holds no Assistant; the assistant after an activity starts and the Starting screen cannot be switched.*
 * **R51** The kind of help, Smart or Full. *Nothing chooses between Smart and Full help on the One.*

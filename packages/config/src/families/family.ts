@@ -769,6 +769,16 @@ export interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly settings?: FamilySettings;
   /**
+   * **The settings a configuration of the family holds**, by the names `settings` gives its rows, each where the
+   * configuration was read for it and left out where it was not: what a takeover states in a document where a value
+   * differs from the row's default, `beginTakeover`. Stated by the Harmony One's family; absent where nothing reads a
+   * family's settings back off a configuration, which a takeover then states none of.
+   *
+   * @privateRemarks
+   * R47; R83.
+   */
+  readSettings?(c: Container): Readonly<Record<string, boolean | number>>;
+  /**
    * **The languages a document of this family may state for the remote's own words**, English first: the codes of
    * the language files the family holds, asked when the answer is wanted, so a file entered is listed. The family's
    * entry points that build or judge a document draw those words in its language, `inTheDocumentsLanguage`. Stated by

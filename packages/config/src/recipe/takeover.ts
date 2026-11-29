@@ -590,6 +590,17 @@ export interface Takeover {
    * R83.
    */
   readonly documents?: TakeoverDocuments;
+  /**
+   * **The remote's own settings its configuration holds**, by the names its family's settings give them, as the
+   * family reads them back, `Family.readSettings`: how long the screen stays lit, whether the Remote Assistant greets
+   * the remote at start and whether the tour is kept, on a Harmony One. `finishTakeover` states each where it differs
+   * from what a build of the document makes with nothing stated. Absent where the configuration's family reads none
+   * back, and on a takeover of documents, whose family reads its own.
+   *
+   * @privateRemarks
+   * R47; R83.
+   */
+  readonly settings?: Readonly<Record<string, boolean | number>>;
 }
 
 /**
@@ -1086,7 +1097,15 @@ export function beginTakeover(c: Container | TakeoverDocuments): Takeover {
       .map((one) => ({ need: 'name-activity', activity: one.index }) as const),
   ];
 
-  return withRecordOffer(c, { devices: found, activities: made, open });
+  // The remote's own settings, where its family reads them back.
+  const settings = family?.readSettings?.(c);
+
+  return withRecordOffer(c, {
+    devices: found,
+    activities: made,
+    open,
+    ...(settings === undefined ? {} : { settings }),
+  });
 
 }
 

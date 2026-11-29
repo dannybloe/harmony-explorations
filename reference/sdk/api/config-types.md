@@ -1630,6 +1630,13 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
    */
   readonly settings?: FamilySettings;
   /**
+   * **The settings a configuration of the family holds**, by the names `settings` gives its rows, each where the
+   * configuration was read for it and left out where it was not: what a takeover states in a document where a value
+   * differs from the row's default, `beginTakeover`. Stated by the Harmony One's family; absent where nothing reads a
+   * family's settings back off a configuration, which a takeover then states none of.
+   */
+  readSettings?(c: Container): Readonly<Record<string, boolean | number>>;
+  /**
    * **The languages a document of this family may state for the remote's own words**, English first: the codes of
    * the language files the family holds, asked when the answer is wanted, so a file entered is listed. The family's
    * entry points that build or judge a document draw those words in its language, `inTheDocumentsLanguage`. Stated by
@@ -1921,7 +1928,7 @@ interface Family<Choices extends CommonChoices = CommonChoices> {
 }
 ```
 
-Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](#recipesendingvalue), [`TimingBuilt`](#timingbuilt), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`StateTableFacts`](#statetablefacts), [`Container`](config.md#container), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`OwnActivity`](#ownactivity-type), [`ComposeScreenRow`](#composescreenrow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
+Uses [`CommonChoices`](#commonchoices), [`FamilyTraits`](#familytraits), [`HardKey`](#hardkey), [`ActivityKeyRules`](#activitykeyrules), [`ActivityKeyEditor`](#activitykeyeditor), [`RecipeKeyBuilder`](#recipekeybuilder), [`RecipeSendingValue`](#recipesendingvalue), [`TimingBuilt`](#timingbuilt), [`FamilyMaps`](#familymaps), [`FamilySettings`](#familysettings), [`Container`](config.md#container), [`StateTableFacts`](#statetablefacts), [`WiringChecked`](#wiringchecked), [`FamilyFonts`](#familyfonts), [`SendShape`](#sendshape), [`ActivityStart`](#activitystart), [`DeviceScreenItem`](#devicescreenitem), [`OwnActivity`](#ownactivity-type), [`ComposeScreenRow`](#composescreenrow), [`WithChoices`](#withchoices), [`ComposeScreenOptions`](#composescreenoptions), [`ComposedScreen`](#composedscreen), [`Instruction`](#instruction), [`ComposeActivityRowOptions`](#composeactivityrowoptions), [`ComposedActivityRow`](#composedactivityrow), [`ComposeActivityScreenOptions`](#composeactivityscreenoptions), [`ComposedActivityScreen`](#composedactivityscreen), [`SetFace`](#setface), [`ScreenEntriesStated`](#screenentriesstated), [`BlendedSet`](#blendedset), [`ComposedDeviceNote`](#composeddevicenote), [`ComposedBuildersOptions`](#composedbuildersoptions), [`Recipe`](config.md#recipe), [`RecipeSources`](#recipesources), [`CatalogueSource`](config.md#cataloguesource), [`BuildRefusal`](#buildrefusal).
 
 ### `FamilyFonts`
 

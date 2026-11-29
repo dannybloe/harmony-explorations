@@ -20,7 +20,7 @@ import { ONE_ACTIVITY_KEYS } from './keypadrules.ts';
 import { oneActivityScreenItems, oneDrawsName, oneScreenItems } from './screenitems.ts';
 import { composeOneActivityRow, composeOneActivityScreen, composeOneDeviceScreen } from './screens.ts';
 import { ONE_CHOICES, type OneChoices } from './choices.ts';
-import { ONE_SETTINGS, oneChoicesRefusal, oneRecipeChoices } from './settings.ts';
+import { ONE_SETTINGS, oneChoicesRefusal, oneConfigurationSettings, oneRecipeChoices } from './settings.ts';
 import { ONE_HARD_KEYS } from './devicekeys.ts';
 import { oneActivityMenu } from './activityscreen.ts';
 import { letterOneDonor, oneDonorFaces, withOneLook } from './look.ts';
@@ -166,6 +166,8 @@ export const ONE: Family<OneChoices> = {
   choicesRefusal: oneChoicesRefusal,
   // The remote's own settings a document states, R47: the screen light, the Assistant at start and the tour.
   settings: ONE_SETTINGS,
+  // The same settings read back off a configuration, which a takeover states where they differ from the defaults.
+  readSettings: oneConfigurationSettings,
   // The languages it has the remote's own words in, R94.
   languages: oneLanguages,
 };

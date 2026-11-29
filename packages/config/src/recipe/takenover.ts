@@ -93,8 +93,10 @@ import {
   buildsStatedPower,
   chooseByModel,
   NoFamilyError,
+  settingsOfModel,
   timingBuilt,
 } from '../families/registry.ts';
+import { settingVerdict } from '../families/settings.ts';
 import { keycodeKeys } from '../infrared/stated.ts';
 import { NotBuiltError } from '../support/contract.ts';
 import {
@@ -135,6 +137,7 @@ import {
   setKey,
   setDeviceCommand,
   setScreen,
+  setSetting,
   type ActivityDeviceChoice,
   type ActivityId,
   type ActivityStep,
@@ -269,7 +272,11 @@ export interface TakeoverChoices {
  *   documents as a whole, by the documents' own name for it, `ControlPort`, `PowerOffOrder`, a button by its key,
  *   gesture or label, a setting by its row, that the document cannot state and a build of it gives otherwise;
  * * `pictures-left-out`, on a remote given documents: the pictures they name, a background of the person's and the
- *   favourite channels' logos, which the record they were read from does not hold; a build names its own background.
+ *   favourite channels' logos, which the record they were read from does not hold; a build names its own background;
+ * * `setting-not-stated`: a setting of the remote's own the configuration holds, by its name, `Takeover.settings`, at a
+ *   value a build of the document with nothing stated does not give, which the document does not state: the document's
+ *   model has no such setting, or its build does not write that value yet, as a Harmony One's Remote Assistant at
+ *   start switched on or its tour kept; a build gives the setting its default.
  */
 export type TakeoverLeft =
   | { readonly left: 'device-left-out'; readonly device: number }
@@ -303,7 +310,8 @@ export type TakeoverLeft =
   | { readonly left: 'type-assumed'; readonly activity: number }
   | { readonly left: 'second-activity-key'; readonly activity: number; readonly key: string }
   | { readonly left: 'field-not-stated'; readonly device?: number; readonly activity?: number; readonly field: string }
-  | { readonly left: 'pictures-left-out' };
+  | { readonly left: 'pictures-left-out' }
+  | { readonly left: 'setting-not-stated'; readonly setting: string };
 
 /** A takeover finished: the document made, and what it does not carry or carries on an assumption. */
 export interface TakenOver {
@@ -718,6 +726,9 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
   // may read the activities.
   document = timingHeldToBuild(document);
 
+  // The remote's own settings, each stated where a build with nothing stated would give another value.
+  document = withSettings(document, takeover.settings, left);
+
   // In the remote's order, whatever order the document lists them in, `documentOrder`.
   counted.sort((a, b) => a.device - b.device);
 
@@ -727,6 +738,46 @@ export function finishTakeover(takeover: Takeover, choices: TakeoverChoices): Ta
     devices: counted,
     formerIdentifiers,
   };
+
+}
+
+/**
+ * **The remote's own settings stated in the document**, `Takeover.settings`, each where its value differs from the
+ * default of the document's model's row, which a build gives it with nothing stated, so a setup taken over builds again
+ * to the same settings: a Harmony One's screen light of 30 seconds is stated, one of 10, the default, is not. A value
+ * the document cannot state is reported, `setting-not-stated`: a setting the model does not have, and a value its build
+ * does not write yet, judged by the one judgement the build and the check take, `settingVerdict`.
+ *
+ * @privateRemarks
+ * R47; R83.
+ */
+function withSettings(
+  document: Recipe,
+  read: Takeover['settings'],
+  left: TakeoverLeft[],
+): Recipe {
+
+  if (read === undefined) return document;
+
+  const family = settingsOfModel(document.model);
+  let out = document;
+
+  for (const [setting, value] of Object.entries(read)) {
+    const row = family?.rows.find((one) => one.name === setting);
+    if (row?.default === value) continue;
+
+    const verdict = family === undefined
+      ? undefined
+      : settingVerdict(family, document.model.name, setting, value);
+    if (family === undefined || row === undefined || verdict !== undefined) {
+      left.push({ left: 'setting-not-stated', setting });
+      continue;
+    }
+
+    out = setSetting(out, setting, value).document;
+  }
+
+  return out;
 
 }
 

@@ -30,6 +30,10 @@
  * **Which architectures**: arch 12, the Harmony One alone.
  */
 import type { Recipe } from '../../recipe/recipe.ts';
+import { WiringError } from '../../assembly/wiringparts.ts';
+import type { Container } from '../../container/gspm.ts';
+import { stateRecords } from '../../container/sections.ts';
+import { timers } from '../../container/tables.ts';
 import { ComposeError } from '../../support/refusal.ts';
 import {
   choicesRefusal,
@@ -39,7 +43,9 @@ import {
   type StatedSettingsOptions,
 } from '../settings.ts';
 import { ONE_CHOICES, oneChoices, type OneChoices } from './choices.ts';
-import { screenLightRefusal } from './screenlight.ts';
+import { oneScreenLightTimer, screenLightRefusal } from './screenlight.ts';
+import { ASSISTANT_HIDDEN, oneStartupVariables } from './startupassistant.ts';
+import { oneTourScreenModes } from './tourscreens.ts';
 
 /** The longest screen light a timer holds, the firmware clamping its duration to sixteen bits. */
 const LONGEST_SCREEN_LIGHT = 0xffff;
@@ -130,6 +136,45 @@ export function oneSettingChoices(
   // Each row's value is of the kind its member holds, the row's `takes` says so and `statedSettings` judged it, which
   // the type system cannot follow through the table of names.
   return Object.fromEntries(members) as Pick<OneChoices, OneSettingMember>;
+
+}
+
+/**
+ * **The settings a One's configuration holds**, by the names `ONE_SETTINGS` gives its rows, each read where the
+ * configuration has it in the shape every compile read has it, and left out where it does not, so a takeover states
+ * nothing it did not read, `Family.readSettings`:
+ *
+ * * `GlowTime`, the duration of the screen light pair's first timer, `oneScreenLightTimer`, which is the timer a build
+ *   sets from the setting;
+ * * `startupAssistant`, true where the start's ladder tests the Assistant's variable and the variable starts below
+ *   the value hiding it, `oneStartupVariables`: false on a configuration with no ladder, as every build from a
+ *   document and one of Logitech's nineteen compiles are, and on one whose Assistant starts hidden, as a setup composed
+ *   with the setting off is;
+ * * `welcomeTour`, whether the configuration keeps the tour's screens, `oneTourScreenModes`, left out where those
+ *   screens do not read, as on one compile of the nineteen whose tour is not the shape the reader finds.
+ *
+ * Read on the nineteen compiles of Logitech's for the One, findings section 405's population, and on builds of ours.
+ */
+export function oneConfigurationSettings(c: Container): Readonly<Record<string, boolean | number>> {
+
+  const out: Record<string, boolean | number> = {};
+
+  const light = oneScreenLightTimer(c);
+  const seconds = light === undefined ? undefined : timers(c)?.records[light]?.duration;
+  if (seconds !== undefined) out['GlowTime'] = seconds;
+
+  const assistant = oneStartupVariables(c).assistant;
+  const first = assistant === undefined ? undefined : stateRecords(c)?.[assistant]?.first;
+  out['startupAssistant'] = first !== undefined && first < ASSISTANT_HIDDEN;
+
+  // The tour's screens are found by their look and words; a configuration whose screens do not read is not judged.
+  try {
+    out['welcomeTour'] = oneTourScreenModes(c).tour;
+  } catch (error) {
+    if (!(error instanceof ComposeError) && !(error instanceof WiringError)) throw error;
+  }
+
+  return out;
 
 }
 
