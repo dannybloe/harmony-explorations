@@ -264,6 +264,21 @@ const CASES: Case[] = [
     row: 'activity attention', label: 'an activity marked as needing attention', expect: 'read', sameDocuments: true, where: 'the activity Listen to Music\'s attention mark',
     change: (d) => { activity(d, 'Listen to Music').attention = [{ happened: 'marked', message: 'the receiver is new' }]; },
   },
+  {
+    // Subscreens are drawn by the families whose screens a configuration draws; the Touch draws its own. Stated with
+    // no entry opening them, so the subscreens are the first part the build meets.
+    row: 'activity subscreens', label: 'an activity\'s subscreens', expect: 'not read', where: 'the activity Listen to Music\'s subscreens',
+    change: (d) => { activity(d, 'Listen to Music').subscreens = [{ name: 'Extra', screen: [{ device: 'Plex', command: 'Info' }] }]; },
+  },
+  {
+    row: 'activity screen subscreen', label: 'an entry of an activity\'s screen opening a subscreen', expect: 'not read',
+    where: 'the activity Listen to Music\'s screen item 1, opening the subscreen Extra',
+    change: (d) => { const a = activity(d, 'Listen to Music'); a.subscreens = [{ name: 'Extra', screen: [{ device: 'Plex', command: 'Info' }] }]; a.screen = [{ subscreen: 'Extra' }]; },
+  },
+  {
+    row: 'device subscreens', label: 'a device\'s subscreens', expect: 'not read', where: 'the device Plex\'s subscreens',
+    change: (d) => { device(d, 'Plex').subscreens = [{ name: 'More', screen: [{ device: 'Plex', command: 'Info' }] }]; },
+  },
 ];
 
 const build = (document: Json): string => {
@@ -280,7 +295,7 @@ test('every row of the table has a case and every case names a row, and the memb
   assert.deepEqual(readMembers('device power'), ['alwaysOn']);
   const counts = ['read', 'not read', 'none']
     .map((expect) => CASES.filter((one) => one.expect === expect).length);
-  assert.deepEqual(counts, [29, 18, 5]);
+  assert.deepEqual(counts, [29, 21, 5]);
 });
 
 test('each case states the part it says, and the table says of it what the case expects', () => {
@@ -314,5 +329,5 @@ test('a field the table says the Harmony Touch reads changes its documents, but 
     }
     outcomes[one.expect].push(one.label);
   }
-  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [29, 18, 5]);
+  assert.deepEqual([outcomes.read.length, outcomes['not read'].length, outcomes.none.length], [29, 21, 5]);
 });

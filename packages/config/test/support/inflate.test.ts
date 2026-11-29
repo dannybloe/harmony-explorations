@@ -163,7 +163,7 @@ test('every PNG file in the lab inflates to node:zlib\'s bytes', slow(skipWithou
   // Two more on 9 November 2026: the Harmony Touch's background and its twin, rebuilt into `work/recipe-references/`.
   // 21 more with the Harmony 785's drawing checks in `work/silhouettes/h785/`, each a whole PNG.
   // One more with the Harmony 555's drawing check in `work/silhouettes/h555/`, a whole PNG.
-  assert.deepEqual({ files: pngs.length, whole }, { files: 4378, whole: 4376 });
+  assert.deepEqual({ files: pngs.length, whole }, { files: 4380, whole: 4378 });
 });
 
 const u16 = (bytes: Uint8Array, at: number): number => bytes[at]! | (bytes[at + 1]! << 8);
@@ -219,5 +219,5 @@ test('every metadata archive in the files the lab names inflates to node:zlib\'s
       }
     }
   }
-  assert.equal(archives, 18);
+  assert.equal(archives, 21);
 });

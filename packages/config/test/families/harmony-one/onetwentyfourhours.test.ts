@@ -114,7 +114,7 @@ test('stated false, the Hour picker offers 00 to 23 on four pages, a minute sets
   // Every list the Minute picker's buttons run ends by setting the clock and entering Options.
   const options = at('Options');
   const minuteLists = (c.actionLists() ?? []).filter((list) => list.some((one) => one.opcode === 0x07 && one.operand === 0xfff9));
-  assert.ok(minuteLists.length >= 60);
+  assert.equal(minuteLists.length, 120);
   for (const list of minuteLists) assert.deepEqual(list.slice(-2).map((one) => [one.opcode, one.operand]), [[0x07, 0xfff9], [0x7e, options]]);
 
 });

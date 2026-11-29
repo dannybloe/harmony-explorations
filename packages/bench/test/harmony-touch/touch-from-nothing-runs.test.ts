@@ -422,8 +422,9 @@ test('the last attempt carried test 1 as it stands, which the forward set derive
   NEEDS, () => {
     const d = definition();
     assert.equal(TOUCH_9_1_TESTS[0], ID);
-    const onDisk = testDefinitions(IRTESTS).filter((one) => one.id.startsWith('touch-'));
-    assert.deepEqual(onDisk.map((one) => one.id), [ID], 'the bench listed test 1 alone');
+    // A finished bench test sits in the folder of done ones, where the monitor no longer lists it.
+    const onDisk = [...testDefinitions(IRTESTS), ...testDefinitions(`${IRTESTS}done/`)].filter((one) => one.id === ID);
+    assert.deepEqual(onDisk.map((one) => one.id), [ID], 'the bench holds test 1 once');
     assert.deepEqual(plain(d), onDisk[0]!.definition, 'the file as it stands');
     const run = runOf(LAST);
     assert.deepEqual(run.steps.map((s) => s.instruction), d.steps.map((s) => s.instruction));

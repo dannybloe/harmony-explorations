@@ -1017,6 +1017,8 @@ export function describeWiring(layout: ContainerLayout): WiringSpec {
     const idleIndex = u16(listPieces[startIndex]!.bytes, 1 + 3 * (delayRestore ? 2 : 1)) & 0xff;
     const idle = entryPieces[idleIndex]?.bytes;
     if (idle === undefined || idle.length < 1 || u8(idle, 0) === 0) return [];
+    // An entry whose count runs past its own bytes is no idle entry; the catalogue's check below says what is wrong.
+    if (1 + 4 * u8(idle, 0) > idle.length) return [];
     return Array.from({ length: u8(idle, 0) }, (_, k) => u8(idle, 1 + 4 * k));
   })();
   const offHelp = idleTags.includes(0x43);

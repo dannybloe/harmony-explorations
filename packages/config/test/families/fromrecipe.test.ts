@@ -161,14 +161,17 @@ test('a build states the skin the remote reports, either printing of the documen
 test('a recipe\'s choices reach the Harmony One, and a reference recipe can say it states them all', () => {
   proves(4, ['harmony-one'], ['docs/test-notes/harmony-one.md#the-empty-configuration-and-the-setup-on-it']);
   // Every choice and every setting stated at its default builds as none stated; one changed changes the bytes. The
-  // One's screen light, Assistant at start and tour are settings, named as the settings name them, so the choices that
+  // One's screen light, Assistant at start, tour, screen sounds, screen sensitivity and clock's hours are settings, named as the settings name them, so the choices that
   // carry them in the family's builders are no choices of a document's.
-  const settingChoices = ['screenLightSeconds', 'startupAssistant', 'welcomeTour'];
+  const settingChoices = ['screenLightSeconds', 'startupAssistant', 'welcomeTour', 'screenSounds', 'screenSensitivity', 'twelveHourClock'];
   const look = Object.fromEntries(Object.entries(ONE_CHOICES).filter(([name]) => !settingChoices.includes(name)));
   const atDefaults = {
     GlowTime: ONE_CHOICES.screenLightSeconds,
     startupAssistant: ONE_CHOICES.startupAssistant,
     welcomeTour: ONE_CHOICES.welcomeTour,
+    screenSounds: ONE_CHOICES.screenSounds,
+    screenSensitivity: ONE_CHOICES.screenSensitivity,
+    TwelveHourClock: ONE_CHOICES.twelveHourClock,
   };
   const plain = bytesOf(empty('Harmony One', 54));
   const one = { ...(empty('Harmony One', 54) as object), version: 2, choices: look, settings: atDefaults };
@@ -189,8 +192,8 @@ test('a recipe\'s choices reach the Harmony One, and a reference recipe can say 
   }
   // What a recipe leaves to the defaults, by name: all of them, then none; a family that makes no choice names its
   // settings alone, the Touch's seven.
-  assert.deepEqual(unstatedChoices(empty('Harmony One', 54)), [...Object.keys(look), 'GlowTime', 'startupAssistant', 'welcomeTour'].sort());
-  assert.deepEqual(unstatedChoices({ ...(one as object), settings: {} }), ['GlowTime', 'startupAssistant', 'welcomeTour']);
+  assert.deepEqual(unstatedChoices(empty('Harmony One', 54)), [...Object.keys(look), ...Object.keys(atDefaults)].sort());
+  assert.deepEqual(unstatedChoices({ ...(one as object), settings: {} }), Object.keys(atDefaults).sort());
   assert.deepEqual(unstatedChoices(one), []);
   // The 650 family's four in its settings and the rest in its choices' settings, as the references state them.
   const own: Record<string, unknown> = { ...OUR_FOUR_SLOT_CHOICES.settings };
@@ -337,6 +340,8 @@ test('a name too wide for its place is drawn cut short with two dots and reporte
   if (four.kind !== 'configuration') return;
   assert.deepEqual(four.cutNames, [
     { owner: 'device', id: 'd1', name: 'Television', place: 'device-list-row', drawn: ['Televis..'] },
+    // Help's question about the device, which leaves the name less room than a row does.
+    { owner: 'device', id: 'd1', name: 'Television', place: 'help-question', drawn: ['Televi..'] },
   ]);
   const fourTexts = drawn(four.bytes);
   assert.ok(fourTexts.includes('Televis..'), 'the row draws the name cut short');

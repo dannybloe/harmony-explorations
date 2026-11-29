@@ -857,7 +857,7 @@ function byPicture(c: Container, mode: ReadMode): ReadMode {
  * third is refused; the 700's third holds 124, so one fits and the second is refused, which leaves it
  * nothing several to compare. The 650's composes its first two.
  */
-const CEILING = 'a delay variable at 128 is past what a write opcode can name';
+const CEILING = 'a variable at 128 is past what a write opcode can name';
 const SEVERAL: readonly { compile: string; refused?: { message: string; keep: number } }[] = [
   { compile: 'h650_power_hold_compile', refused: { message: `While, after 2 composed in this run: ${CEILING}`, keep: 2 } },
   { compile: 'h700_power_hold_compile' },
