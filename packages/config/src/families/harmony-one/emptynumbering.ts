@@ -45,7 +45,9 @@ import {
   ONE_FIRMWARE_HIT_PAGES, ONE_FIRMWARE_OWN_LISTS, ONE_FIRMWARE_SCREENS, type OneFirmwareScreensSpec,
   oneFirmwarePicturePlaces,
 } from './firmwarescreens.ts';
-import { type OneFixedScreensSpec, oneFixedHitPages, oneFixedScreenNames, oneFixedScreenTemplates } from './fixedscreens.ts';
+import {
+  type ClockHours, type OneFixedScreensSpec, oneFixedHitPages, oneFixedScreenNames, oneFixedScreenTemplates,
+} from './fixedscreens.ts';
 import { DISPLAY_TEST_CODE, STATUS_CODES, ONE_STATUS_TEMPLATES, type OneStatusScreensSpec } from './statusscreens.ts';
 import { type OneHelpScreensSpec, helpScreens } from './helpscreens.ts';
 import { type OneActivityMenuSpec, activityMenuScreen } from './activitymenu.ts';
@@ -67,14 +69,14 @@ import { templatePicturePlaces, type TemplateScreen } from './screentemplate.ts'
  * `firmware:` and the firmware screen's id, `status:` and the code, `fixed:` and the fixed screen's name, the activity
  * menu, the two device lists, and the power off help's two screens. Where the Year picker offers a leap year the two
  * screens it brings come after the other fixed screens, `oneFixedScreenNames`, so every mode before them keeps its
- * number.
+ * number. On a twenty four hour clock there is no Time of Day picker, and every mode after it is one lower.
  */
-export function emptyOneScreens(year: number): readonly string[] {
+export function emptyOneScreens(year: number, hours: ClockHours = 12): readonly string[] {
   return [
     ...ONE_FIRMWARE_SCREENS.map((id) => `firmware:${id}`),
     ...STATUS_CODES.map((code) => (code === DISPLAY_TEST_CODE ? 'fixed:LCD Module Failed' : `status:${code}`)),
     'activity menu', 'idle device list', 'device list',
-    ...oneFixedScreenNames(year).filter((name) => name !== 'LCD Module Failed').map((name) => `fixed:${name}`),
+    ...oneFixedScreenNames(year, hours).filter((name) => name !== 'LCD Module Failed').map((name) => `fixed:${name}`),
     'help:attempt', 'help:after',
   ];
 }
@@ -181,7 +183,7 @@ const OWN_HIT_PAGES: Readonly<Record<string, string>> = {
 export function emptyOneNumbering(options: EmptyOneNumberingOptions): EmptyOneNumbering {
   const hours = options.hours ?? 12;
   const forms: ScreenSetForms = { year: options.year, tour: false, helpDevices: [], activities: [], deviceLists: EMPTY_DEVICE_LISTS, hours };
-  const screensInOrder = emptyOneScreens(options.year);
+  const screensInOrder = emptyOneScreens(options.year, hours);
   const modes = new Map(screensInOrder.map((key, mode) => [key, mode]));
   const modeOf = (key: string): number => {
     const mode = modes.get(key);
@@ -237,8 +239,8 @@ export function emptyOneNumbering(options: EmptyOneNumberingOptions): EmptyOneNu
   const shapes = new Map<string, string[]>();
   ONE_FIRMWARE_SCREENS.forEach((id, mode) => shapes.set(`firmware:${id}`, [ONE_FIRMWARE_HIT_PAGES[mode] as string]));
   for (const code of STATUS_CODES) if (code !== DISPLAY_TEST_CODE) shapes.set(`status:${code}`, ['message']);
-  const fixedPages = oneFixedHitPages(options.year, false);
-  oneFixedScreenNames(options.year).forEach((name, k) => shapes.set(`fixed:${name}`, fixedPages[k] as string[]));
+  const fixedPages = oneFixedHitPages(options.year, false, hours);
+  oneFixedScreenNames(options.year, hours).forEach((name, k) => shapes.set(`fixed:${name}`, fixedPages[k] as string[]));
   for (const [key, shape] of Object.entries(OWN_HIT_PAGES)) shapes.set(key, [shape]);
   const hitPages = new Map<string, number>();
   for (const key of screensInOrder) {
@@ -249,7 +251,7 @@ export function emptyOneNumbering(options: EmptyOneNumberingOptions): EmptyOneNu
   const leadsOf = (key: string): number[] => (shapes.get(key) as string[]).map((shape) => hitPages.get(shape) as number);
 
   // Each set's screens, in its description's order.
-  const fixedTemplates = oneFixedScreenTemplates(options.year, false);
+  const fixedTemplates = oneFixedScreenTemplates(options.year, false, hours);
   const screen = (walk: ScreenWalk, key: string, places: { x: number; y: number }[]): EmptyOneScreen => ({
     key, mode: modeOf(key), leads: leadsOf(key), numbers: numbers.get(walk) as number[], places,
   });
@@ -350,7 +352,10 @@ export function emptyOneSpecs(numbering: EmptyOneNumbering, look: EmptyOneLook):
       fonts: { ...EMPTY_ONE_FONTS.firmware }, homes: homes('firmware'),
       screens: s.firmware.map((one) => ({ hitPage: one.leads[0] as number, pictures: pictures(one), numbers: one.numbers })),
     },
-    fixed: { fonts: { ...EMPTY_ONE_FONTS.fixed }, homes: homes('fixed'), screens: templated(s.fixed), year: numbering.forms.year, tour: false },
+    fixed: {
+      fonts: { ...EMPTY_ONE_FONTS.fixed }, homes: homes('fixed'), screens: templated(s.fixed), year: numbering.forms.year, tour: false,
+      hours: numbering.forms.hours,
+    },
     status: { fonts: { ...EMPTY_ONE_FONTS.status }, homes: homes('status'), screens: templated(s.status) },
     help: { fonts: { ...EMPTY_ONE_FONTS.help }, homes: homes('help'), screens: templated(s.help), devices: [] },
     activityMenu: {

@@ -235,6 +235,7 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
     screenLight: choices.screenLightSeconds,
     screenSounds: choices.screenSounds,
     ...sensitivitySent(choices.screenSensitivity),
+    hours: choices.twelveHourClock ? 12 : 24,
   });
   const spelling = oneSpellingContainer(skeleton);
 

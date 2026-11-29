@@ -47,7 +47,7 @@ import { ONE_CHOICES, oneChoices, type OneChoices } from './choices.ts';
 import { oneScreenLightTimer, screenLightRefusal } from './screenlight.ts';
 import { ASSISTANT_HIDDEN, oneStartupVariables } from './startupassistant.ts';
 import { oneTourScreenModes } from './tourscreens.ts';
-import { ONE_SENSITIVITY_LEVELS } from './fixedscreens.ts';
+import { ONE_SENSITIVITY_LEVELS, oneFixedClockHours } from './fixedscreens.ts';
 import { describeOneWiring } from './wiring.ts';
 
 /** The longest screen light a timer holds, the firmware clamping its duration to sixteen bits. */
@@ -60,6 +60,7 @@ const ONE_SETTING_CHOICES = {
   welcomeTour: 'welcomeTour',
   screenSounds: 'screenSounds',
   screenSensitivity: 'screenSensitivity',
+  TwelveHourClock: 'twelveHourClock',
 } as const satisfies Readonly<Record<string, keyof OneChoices>>;
 
 /** The members of `OneChoices` the document's settings set. */
@@ -102,7 +103,10 @@ const ON_WAITS: Readonly<Record<string, number>> = {
  * offering the One no setting. **The screen's sensitivity**, `screenSensitivity`, is a level the start sends the touch
  * panel's device, 1 to 5 for Options' Very Low to Very High, or 0 for none, the default, as every compile of Logitech's
  * sends none and the panel keeps what it holds; a level stated is sent at every start, so one a person picks on the
- * remote lasts until the next start.
+ * remote lasts until the next start. **The clock's hours**, `TwelveHourClock`, Logitech's name for the same choice on a
+ * Harmony Touch: true, the default, a twelve hour clock with AM and PM as every English compile of theirs, or false,
+ * twenty four hours as their European compiles, the strip along the top and the Hour picker counting to 23 and no
+ * Time of Day picker. A setup composed onto one of Logitech's compiles keeps that compile's clock.
  */
 export const ONE_SETTINGS: FamilySettings = {
   rows: [
@@ -147,6 +151,14 @@ export const ONE_SETTINGS: FamilySettings = {
         max: ONE_SENSITIVITY_LEVELS.length,
       },
       default: ONE_CHOICES.screenSensitivity,
+    },
+    {
+      name: 'TwelveHourClock',
+      takes: {
+        kind: 'yes or no',
+        choices: [true, false],
+      },
+      default: ONE_CHOICES.twelveHourClock,
     },
   ],
   notBuilt: {},
@@ -236,6 +248,13 @@ export function oneConfigurationSettings(c: Container): Readonly<Record<string, 
     if (level > 0 || sent === undefined) out['screenSensitivity'] = level;
   } catch (error) {
     if (!(error instanceof WiringError)) throw error;
+  }
+
+  // The clock's hours as Date and Time's Hour picker counts them; screens that do not read are not judged.
+  try {
+    out['TwelveHourClock'] = oneFixedClockHours(c) === 12;
+  } catch (error) {
+    if (!(error instanceof ComposeError)) throw error;
   }
 
   return out;

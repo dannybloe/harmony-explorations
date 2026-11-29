@@ -63,8 +63,8 @@ Generated from `packages/config`, `packages/usb` and the drawing by `make remote
   the count at the top, "1/5 pages"[^s411].
   A slideshow of the owner's pictures is shown while the remote sits in its charging station[^x-one-manual].
 * **The Year picker offers the year the configuration was built and the year either side**, on all nineteen
-  compiles read. The European compiles' Hour picker counts 24 hours and they have no Time of Day
-  picker[^s411].
+  compiles read. The European compiles' Hour picker counts 24 hours, "00" to "23" on four pages, a minute picked
+  sets the clock and goes back to Options, and they have no Time of Day picker[^s411][^t-one-twenty-four-hours].
 * **A picker frames one of its buttons** in one colour; which button is framed is the value of one state
   variable, and what that is to a person is not checked on a remote[^s416].
 * **The firmware's own screens**: Low Battery says "The battery level is low!" with "OK", USB Connected "USB
@@ -231,6 +231,7 @@ What Logitech's compiler puts on every configuration whatever the setup, 78 scre
 * What the slideshow and the infrared indicator look like on a remote[^unchecked].
 * Whether the One runs a configuration that leaves out the screens nothing enters[^unchecked].
 
+[^t-one-twenty-four-hours]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onetwentyfourhours.test.ts)
 [^t-help-all-toggles]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onehelpscreens.test.ts)
 [^t-one-title-width]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onedevicepages.test.ts)
 [^t-pad-looks]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/padlooks.test.ts)

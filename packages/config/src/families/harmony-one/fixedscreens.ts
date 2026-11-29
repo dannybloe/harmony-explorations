@@ -419,9 +419,12 @@ function optionsScreen(tour: boolean): FixedScreen {
 
 /**
  * The twenty three screens, in the order a description lists them; `year` is the build year the Year picker
- * is centred on, and `tour` whether Options holds the Remote Assistant's and the Tutorial's rows.
+ * is centred on, `tour` whether Options holds the Remote Assistant's and the Tutorial's rows, and `hours` the clock's.
+ * On a twenty four hour clock, as Logitech's two European compiles of skin 59 hold it, the Hour picker offers "00" to
+ * "23" on four pages and enters the Minute picker without moving the hour by twelve, and a minute sets the clock and
+ * enters Options as AM and PM do, so there is no Time of Day picker and twenty two screens.
  */
-function fixedScreens(year: number, tour = true): FixedScreen[] {
+function fixedScreens(year: number, tour = true, hours: ClockHours = 12): FixedScreen[] {
   const leap = leapYearOffered(year);
   const confirmation = (level: string): FixedScreen => ({
     name: `Sensitivity ${level}`,
@@ -434,7 +437,14 @@ function fixedScreens(year: number, tour = true): FixedScreen[] {
     }],
   });
   const sensitivityButtons = [half(6, 38), half(89, 38), half(48, 92), half(6, 146), half(89, 146)];
-  const hours = Array.from({ length: 12 }, (_, h) => `${h === 0 ? 12 : h}:00`);
+  const hourWords = hours === 12
+    ? Array.from({ length: 12 }, (_, h) => `${h === 0 ? 12 : h}:00`)
+    : Array.from({ length: 24 }, (_, h) => String(h).padStart(2, '0'));
+  // On a twelve hour clock a minute leads on to AM or PM, which set the clock; on twenty four it sets the clock itself.
+  const minuteStep = (m: number): Step => (hours === 12
+    ? owns(CLICK, setField(FIELD.minute, m), to('Time of Day'))
+    : owns(CLICK, setField(FIELD.minute, m), k(0x07, 0xfff9), to('Options')));
+  const hourEnter = hours === 12 ? [twelve(3, 0xf4), fieldEnter(FIELD.hour), ...ENTER_LIGHTS] : [fieldEnter(FIELD.hour), ...ENTER_LIGHTS];
   // The Year picker's `0x79` takes the first year it offers, less 2000, off the clock's year: -25 (`FFE7`) on
   // the sixteen of 2026, -22 on the two of 2023 and -12 on the Dutch one of 2013, so it is generated from the
   // build year rather than written as the sixteen's constant. Found by the blind reviewer, section 411.
@@ -469,17 +479,17 @@ function fixedScreens(year: number, tour = true): FixedScreen[] {
       [whole(38), whole(92), whole(146)], 'wide', 'Options'),
     month('Month', 28),
     dayPicker(28), dayPicker(30, longBack), dayPicker(31, longBack),
-    picker('Hour', ONE_WORDS.hourTitle, clockOwn([twelve(3, 0xf4), fieldEnter(FIELD.hour), ...ENTER_LIGHTS], FIELD.hour),
-      hours.map((word, h) => ({ word, step: owns(CLICK, setField(FIELD.hour, h), to('Minute')) })), GRID, 'item', 'Day 31'),
+    picker('Hour', ONE_WORDS.hourTitle, clockOwn(hourEnter, FIELD.hour),
+      hourWords.map((word, h) => ({ word, step: owns(CLICK, setField(FIELD.hour, h), to('Minute')) })), GRID, 'item', 'Day 31'),
     picker('Minute', ONE_WORDS.minuteTitle, clockOwn([fieldEnter(FIELD.minute), ...ENTER_LIGHTS], FIELD.minute),
-      Array.from({ length: 60 }, (_, m) => ({ word: String(m).padStart(2, '0'), step: owns(CLICK, setField(FIELD.minute, m), to('Time of Day')) })),
+      Array.from({ length: 60 }, (_, m) => ({ word: String(m).padStart(2, '0'), step: minuteStep(m) })),
       GRID, 'item', 'Hour'),
     // AM and PM write 0 and 1 to a variable the configuration chose, PM moving the hour on by twelve first.
-    picker('Time of Day', ONE_WORDS.timeOfDayTitle,
+    ...(hours === 12 ? [picker('Time of Day', ONE_WORDS.timeOfDayTitle,
       [...ARROWS, [TAG_ENTER, owns(TIMER_START, LIGHT_5_ON)], [TAG_LEAVE, owns(TIMER_CANCEL, ...LEAVE_LIGHTS)], [TAG_HEADER, HEADER]],
       [{ word: ONE_WORDS.am, step: owns(CLICK, owns(SET, named(write(0), TIME_OF_DAY_VARIABLE)), k(0x07, 0xfff9), to('Options')) },
         { word: ONE_WORDS.pm, step: owns(CLICK, twelve(2, 0x0c), owns(SET, named(write(1), TIME_OF_DAY_VARIABLE)), k(0x07, 0xfff9), to('Options')) }],
-      [half(6, 38), half(89, 38)], 'item', 'Minute'),
+      [half(6, 38), half(89, 38)], 'item', 'Minute')] : []),
     blank(1, 'three', false), blank(2, 'three', false), blank(3, 'three', true),
     blank(4, 'two', false), blank(5, 'two', false), blank(6, 'two', false), blank(7, 'two', true),
     // A leap year's two last, so the twenty three keep their places in a description whatever the year.
@@ -501,16 +511,20 @@ export const ONE_FIXED_SCREENS: readonly string[] = fixedScreens(2026).map((one)
  * 2023 (2024 in range) and the Dutch one of 2013 (2012), each in another look or language; section 411, and section 434
  * for the two built.
  */
-export function oneFixedScreenNames(year: number): readonly string[] {
-  return leapYearOffered(year) === undefined ? ONE_FIXED_SCREENS : [...ONE_FIXED_SCREENS, ...LEAP_SCREENS];
+export function oneFixedScreenNames(year: number, hours: ClockHours = 12): readonly string[] {
+  const names = hours === 12 ? ONE_FIXED_SCREENS : ONE_FIXED_SCREENS.filter((name) => name !== 'Time of Day');
+  return leapYearOffered(year) === undefined ? names : [...names, ...LEAP_SCREENS];
 }
+
+/** A clock of twelve hours, as every English compile of skin 54 holds, or of twenty four, as the European ones. */
+export type ClockHours = 12 | 24;
 
 /**
  * The twenty three as templates for a build year and a form of Options, in the order a description lists them, for a
  * configuration numbered from nothing, `numbering.ts`: twenty five where the Year picker offers a leap year, `oneFixedScreenNames`.
  */
-export function oneFixedScreenTemplates(year: number, tour: boolean): TemplateScreen<FixedScreenFont>[] {
-  return fixedScreens(year, tour);
+export function oneFixedScreenTemplates(year: number, tour: boolean, hours: ClockHours = 12): TemplateScreen<FixedScreenFont>[] {
+  return fixedScreens(year, tour, hours);
 }
 
 /**
@@ -521,9 +535,9 @@ export function oneFixedScreenTemplates(year: number, tour: boolean): TemplateSc
  * it fills, six, four, two or one; a blank screen's page of no area. Each page's hit page on all sixteen English
  * compiles of skin 54, `test/families/harmony-one/onenumbering.test.ts`, section 432.
  */
-export function oneFixedHitPages(year: number, tour: boolean): string[][] {
+export function oneFixedHitPages(year: number, tour: boolean, hours: ClockHours = 12): string[][] {
   const filled: Readonly<Record<number, string>> = { 6: 'six buttons', 5: 'five buttons', 4: 'four buttons', 2: 'two buttons', 1: 'one button' };
-  return fixedScreens(year, tour).map((screen) => {
+  return fixedScreens(year, tour, hours).map((screen) => {
     if (screen.name === 'LCD Module Failed') return ['message'];
     if (screen.name === 'Options') return tour ? ['three rows', 'two rows'] : ['three rows'];
     if (screen.name === 'Screen Sensitivity') return ['sensitivity'];
@@ -552,6 +566,26 @@ export function oneFixedHitPages(year: number, tour: boolean): string[][] {
  * configuration holding one of them other than once.
  */
 export function oneFixedScreenModes(c: Container): number[] {
+  const all = modeRecords(c) ?? [];
+  const found = fixedLooks(c);
+  const names = oneFixedScreenNamesOf(c, found, all);
+  if (names.includes(LEAP_MONTH)) {
+    // The two Month pickers told apart by where February goes: the leap year's enters the Day 29 picker.
+    const day29 = found.get('Day 29') ?? [];
+    const months = found.get('Month') ?? [];
+    const leap = months.filter((mode) => day29.length === 1 && entersMode(c, all[mode] as (typeof all)[number], day29[0] as number));
+    found.set(LEAP_MONTH, leap);
+    found.set('Month', months.filter((mode) => !leap.includes(mode)));
+  }
+  return names.map((name) => {
+    const modes = found.get(name) ?? [];
+    if (modes.length !== 1) throw new ScreenRecordError(`the configuration holds ${modes.length} screens of the look of ${name}, not one`);
+    return modes[0] as number;
+  });
+}
+
+/** The modes of each look the fixed screens are found by, `oneFixedScreenModes`, the blank screens numbered in mode order. */
+function fixedLooks(c: Container): Map<string, number[]> {
   const map = characterMap(c);
   if (map === undefined) throw new ScreenRecordError('the configuration draws no text this can read');
   const all = modeRecords(c) ?? [];
@@ -598,21 +632,36 @@ export function oneFixedScreenModes(c: Container): number[] {
   const blanks = found.get('blank') ?? [];
   if (blanks.length !== 7) throw new ScreenRecordError(`the configuration holds ${blanks.length} blank screens of this look, not 7`);
   blanks.forEach((mode, i) => found.set(`Blank ${i + 1}`, [mode]));
+  return found;
+}
+
+/**
+ * The clock's hours by the Hour picker's look, read off a configuration: four pages of hours on a twenty four hour clock,
+ * two on a twelve hour one, the Hour picker found by its title, `oneFixedScreenModes`. Refuses a configuration with no
+ * Hour picker of that look, or several, and any other count.
+ */
+export function oneFixedClockHours(c: Container): ClockHours {
+  const hour = fixedLooks(c).get('Hour') ?? [];
+  if (hour.length !== 1) throw new ScreenRecordError(`the configuration holds ${hour.length} screens of the look of Hour, not one`);
+  return oneFixedScreenNamesOf(c).includes('Time of Day') ? 12 : 24;
+}
+
+/**
+ * The names of the fixed screens a configuration holds, in the order a description lists them: its build year's, on
+ * the clock its Hour picker counts, four pages of hours being twenty four and two twelve.
+ */
+function oneFixedScreenNamesOf(
+  c: Container,
+  found: ReadonlyMap<string, number[]> = fixedLooks(c),
+  all: readonly { pages: readonly unknown[] }[] = modeRecords(c) ?? [],
+): readonly string[] {
+  const hour = found.get('Hour') ?? [];
+  const pages = hour.length === 1 ? all[hour[0] as number]?.pages.length : undefined;
+  if (pages !== undefined && pages !== 2 && pages !== 4) throw new ScreenRecordError(`the Hour picker has ${pages} pages, where it has two on a twelve hour clock and four on twenty four`);
+  const hours: ClockHours = pages === 4 ? 24 : 12;
   const year = Number(c.builtAt?.slice(0, 4));
-  const names = Number.isInteger(year) ? oneFixedScreenNames(year) : ONE_FIXED_SCREENS;
-  if (names.includes(LEAP_MONTH)) {
-    // The two Month pickers told apart by where February goes: the leap year's enters the Day 29 picker.
-    const day29 = found.get('Day 29') ?? [];
-    const months = found.get('Month') ?? [];
-    const leap = months.filter((mode) => day29.length === 1 && entersMode(c, all[mode] as (typeof all)[number], day29[0] as number));
-    found.set(LEAP_MONTH, leap);
-    found.set('Month', months.filter((mode) => !leap.includes(mode)));
-  }
-  return names.map((name) => {
-    const modes = found.get(name) ?? [];
-    if (modes.length !== 1) throw new ScreenRecordError(`the configuration holds ${modes.length} screens of the look of ${name}, not one`);
-    return modes[0] as number;
-  });
+  // With no build year stated, the names of a year that offers no leap year.
+  return oneFixedScreenNames(Number.isInteger(year) ? year : 2026, hours);
 }
 
 /** Whether a press on some page of `record` enters `mode`, straight or through the list it calls. */
@@ -635,6 +684,8 @@ export interface OneFixedScreensSpec extends TemplateScreensSpec<FixedScreenFont
    * or is the one page our configurations hold without the tour and the assistant, section 421.
    */
   tour: boolean;
+  /** The clock's hours, which say whether the Hour picker offers twelve or twenty four and whether Time of Day is there. */
+  hours: ClockHours;
 }
 
 export interface OneFixedScreensDescribed extends Omit<TemplateScreensDescribed<FixedScreenFont>, 'spec'> {
@@ -655,8 +706,9 @@ export function describeOneFixedScreens(
   if (!Number.isInteger(year)) throw new ScreenRecordError('the configuration states no build year');
   const modes = oneFixedScreenModes(c);
   const tour = optionsForm(c, modes);
-  const d = describeTemplateScreens(c, layout, fixedScreens(year, tour), modes, FIXED_SCREEN_FONTS, read);
-  return { ...d, spec: { ...d.spec, year, tour } };
+  const hours = oneFixedClockHours(c);
+  const d = describeTemplateScreens(c, layout, fixedScreens(year, tour, hours), modes, FIXED_SCREEN_FONTS, read);
+  return { ...d, spec: { ...d.spec, year, tour, hours } };
 }
 
 /**
@@ -680,7 +732,7 @@ export type BuiltOneFixedScreens = BuiltTemplateScreens;
  * text holds it inline. Everything but the description's numbers is generated.
  */
 export function buildOneFixedScreens(c: Container, spec: OneFixedScreensSpec): BuiltOneFixedScreens {
-  return buildTemplateScreens(c, spec, fixedScreens(spec.year, spec.tour));
+  return buildTemplateScreens(c, spec, fixedScreens(spec.year, spec.tour, spec.hours));
 }
 
 /** A layout with these screens swapped for the built ones, where the configuration's sat. */

@@ -115,7 +115,7 @@ const noSetting = (model: string, setting: string, takes: string): AdaptedLeft =
   message: `a ${model} has no setting ${setting}: the settings a document states are ${takes}`,
 });
 
-const ONE_SETTINGS = 'GlowTime, startupAssistant, welcomeTour';
+const ONE_SETTINGS = 'GlowTime, startupAssistant, welcomeTour, screenSounds, screenSensitivity, TwelveHourClock';
 const FOUR_SLOT_SETTINGS = 'GlowTime, TiltSensor, RemoteAssistant, FullHelp';
 
 /** The refusal of an activity past the 350's one. */
@@ -222,12 +222,15 @@ test('the 650\'s setup moved to the One is the One\'s but for each model\'s own,
   assert.deepEqual(to650.left, [
     noSetting('Harmony 650', 'startupAssistant', FOUR_SLOT_SETTINGS),
     noSetting('Harmony 650', 'welcomeTour', FOUR_SLOT_SETTINGS),
+    noSetting('Harmony 650', 'screenSounds', FOUR_SLOT_SETTINGS),
+    noSetting('Harmony 650', 'screenSensitivity', FOUR_SLOT_SETTINGS),
+    noSetting('Harmony 650', 'TwelveHourClock', FOUR_SLOT_SETTINGS),
     { left: 'look', reason: 'not-on-this-model', message: 'the Harmony 600, 650 and 700 make no choice called deviceTitleFont' },
   ]);
   assert.deepEqual(without(to650.document, 'about', 'choices', 'settings'), without(h650, 'about', 'choices', 'settings'));
   assert.deepEqual(to650.document.settings, { GlowTime: 10 });
 
-  // Back to the One, nothing more is left: the One's setup but for its look and the two settings left on the way.
+  // Back to the One, nothing more is left: the One's setup but for its look and the five settings left on the way.
   const back = moveToModel(to650.document, ONE);
   assert.deepEqual(back.left, []);
   assert.deepEqual(without(back.document, 'choices', 'settings'), without(one, 'choices', 'settings'));
@@ -405,8 +408,10 @@ test('the controls: each cause taken away, the thing is carried', () => {
     ['a2', 'opensOn', 'not-built', 91],
   ]);
 
-  // The settings: the Touch's seven are none of the One's; the One's glow time is the 650's too, and carried, above.
-  assert.deepEqual(kinds(touchToOne.left), { key: 8, 'activity-part': 2, setting: 7 });
+  // The settings: six of the Touch's seven are none of the One's, and its clock is, `TwelveHourClock` on both, so it is
+  // carried; the One's glow time is the 650's too, and carried, above.
+  assert.deepEqual(kinds(touchToOne.left), { key: 8, 'activity-part': 2, setting: 6 });
+  assert.equal(touchToOne.document.settings?.['TwelveHourClock'], false);
 
   // A language the 350 takes none of, the 650 takes.
   const english = recipe.setLanguage(reference('one-test'), 'en').document;

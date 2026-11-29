@@ -1587,6 +1587,12 @@ assert.deepEqual(activityNames, ['Watch TV']);
 
 ### What a running Harmony One holds of its settings
 
+A Harmony One's document states how the remote starts, among its settings: `screenSounds`, whether its screen's
+sounds are on, `screenSensitivity`, the touch panel's level from 1 for Very Low to 5 for Very High or 0 to leave the
+panel as it is, and `TwelveHourClock`, false for a clock of twenty four hours along the top of the screen and in Date
+and Time, as Logitech's European remotes have it. `recipe.settings` lists each with what it takes and its default, and
+`recipe.setSetting` changes one.
+
 A Harmony One keeps what a person changes on its Options screen in its working memory until the next start, and
 nothing of it in flash: whether its screen's sounds are on, the touch panel's level and whether the Remote Assistant
 greets it at its next start. `readOneLiveSettings` reads them off a running One, one byte of its data memory each, and

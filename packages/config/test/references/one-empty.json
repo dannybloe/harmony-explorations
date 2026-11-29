@@ -106,6 +106,7 @@
   "startupAssistant": false,
   "welcomeTour": false,
   "screenSounds": true,
-  "screenSensitivity": 0
+  "screenSensitivity": 0,
+  "TwelveHourClock": true
  }
 }

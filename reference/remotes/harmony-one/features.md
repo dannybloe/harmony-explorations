@@ -115,7 +115,7 @@ the configuration's that the remote changes while it runs, or the firmware's own
 | screen sounds | Options' row | the firmware's sound gate, and a variable of the configuration's that the row's label follows[^s74][^r-one-settings-sounds] | what the configuration's start list sets: Logitech's switches the gate on and writes the variable to match[^r-one-settings-sounds]; a start list that closes it instead, as the row's own list for off does, starts the remote silent with the row offering to turn them on, which is not checked on a unit[^unchecked] |
 | the screen's sensitivity | Options' picker, five levels | the touch panel's own device, which the firmware sends the level to; the configuration keeps no record of it[^r-one-settings-sensitivity] | what the device holds, read by the firmware at start before the configuration runs anything; a configuration whose start list sends a level sets it at every start, which none of Logitech's does[^r-one-settings-sensitivity]; whether the device keeps a level when the battery comes out is not read[^unchecked] |
 | the date and time | Options' pickers | the clock, the first seven state variables, [behaviour.md](behaviour.md#the-clock)[^s138] | the configuration's stamp on a cold start, the running clock on a warm one[^s138] |
-| 12 or 24 hours | the configuration | the Hour picker's screens: Logitech's European compiles count 24 hours and hold no Time of Day picker[^s411] | the configuration's |
+| 12 or 24 hours | the configuration | the strip along the top and Date and Time's pickers: Logitech's European compiles draw "00:" to "23:" along the top, their Hour picker counts 24 hours on four pages, a minute picked sets the clock and goes back to Options, and they hold no Time of Day picker[^s411][^t-one-twenty-four-hours] | the configuration's |
 | the screen's light levels, the fade and the light sensor's bands | the configuration | base slot 15, [the firmware](../../architectures/harmony-one/firmware.md#base-slot-15s-groups)[^s103] | the configuration's |
 | the button sound | the configuration | each tone instruction of the configuration's, behind the same gate[^s74] | the configuration's |
 
@@ -144,6 +144,7 @@ checked[^unchecked].
 * Learning on a One[^unchecked].
 
 [^s136]: Stated by Logitech, by their service. [Section 136](../../../docs/findings.md#s136)
+[^t-one-twenty-four-hours]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-one/onetwentyfourhours.test.ts)
 [^t-long-press]: Stated by Logitech, by their service. [The test](../../../packages/base/test/models.test.ts)
 [^x-forum-table]: Stated by a third party. [The comparison table](https://harmony-remote-forum.de/harmony_compare.php)
 [^s34]: Read in the firmware. [Section 34](../../../docs/findings.md#s34)

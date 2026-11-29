@@ -160,6 +160,12 @@ export interface OneChoices extends CommonChoices {
    * sent at every start, `oneSensitivityOperand`.
    */
   readonly screenSensitivity: number;
+  /**
+   * Whether the clock counts twelve hours, the setting `TwelveHourClock`: the strip along the top draws "1:" to "12:"
+   * and Date and Time asks for AM or PM, as every English compile of Logitech's; or twenty four, "00:" to "23:" and
+   * no Time of Day picker, as their European compiles. Twelve, as theirs in English.
+   */
+  readonly twelveHourClock: boolean;
 }
 
 export const ONE_CHOICES: OneChoices = {
@@ -169,6 +175,7 @@ export const ONE_CHOICES: OneChoices = {
   welcomeTour: false,
   screenSounds: true,
   screenSensitivity: 0,
+  twelveHourClock: true,
   activityBox: { fill: '#166fa7', rim: '#bfeeff' },
   deviceBox: { fill: '#1c9c53', rim: '#e8cbb4' },
   settingsBox: { fill: '#f76100', rim: '#ffefde' },

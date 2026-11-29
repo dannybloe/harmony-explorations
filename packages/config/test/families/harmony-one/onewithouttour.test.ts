@@ -208,13 +208,13 @@ test('on the sixteen English compiles of skin 54 the tour\'s eleven screens and 
   assert.deepEqual(got, LEFT_OUT);
 });
 
-test('the three compiles beyond the sixteen are refused, by the fixed screens\' finder and the tour\'s',
+test('of the three compiles beyond the sixteen, the European factory compile has its tour and Assistant left out, read on its twenty four hour clock, and the other two are refused, by the fixed screens\' description and the tour\'s finder',
      skipUnless(...BEYOND), () => {
-  // The European two by the Time of Day picker skin 59 does not hold, since section 434 reads their second Month
-  // picker as the leap year's rather than refusing it.
-  for (const name of ['one_config', 'one_config_unprogrammed']) {
-    assert.throws(() => withoutTourAndAssistant(containerOf(name)), /holds 0 screens of the look of Time of Day, not one/, name);
-  }
+  // The European two are read on their twenty four hour clock, which holds no Time of Day picker, since section 434
+  // reads their second Month picker as the leap year's: the factory one goes through, and the programmed one's Options
+  // binds a page key to no list.
+  assert.ok(withoutTourAndAssistant(containerOf('one_config_unprogrammed')).container.blob.length > 0);
+  assert.throws(() => withoutTourAndAssistant(containerOf('one_config')), /Options's page 1's list's binding of tag 0xb2 calls no list/);
   assert.throws(() => withoutTourAndAssistant(containerOf('one_friend_asfound_config')), /holds 0 screens of the look of Tour Another Activity, not one/);
 });
 

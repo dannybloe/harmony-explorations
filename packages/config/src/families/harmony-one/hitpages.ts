@@ -70,7 +70,7 @@ import { type ValueReader, blobReader } from '../../shared/spelling.ts';
 import { Writer } from '../../container/emit.ts';
 import { withoutRanges } from '../../shared/dropmodes.ts';
 import { ONE_FIRMWARE_SCREENS } from './firmwarescreens.ts';
-import { ONE_FIXED_SCREENS, oneFixedScreenModes, oneFixedScreenNames } from './fixedscreens.ts';
+import { oneFixedClockHours, oneFixedScreenModes, oneFixedScreenNames } from './fixedscreens.ts';
 import { ONE_ASSISTANT_SCREENS, ONE_TOUR_SCREENS, oneTourScreenModes } from './tourscreens.ts';
 
 // ---------------------------------------------------------------------------------------------------------
@@ -166,6 +166,13 @@ interface HitShape {
  */
 const isTourShape = (shape: HitShape): boolean =>
   shape.namer.screen.startsWith('Tour ') || shape.namer.screen.startsWith('Assistant ') || shape.name === 'two rows';
+
+/**
+ * The hit pages a configuration holds only where it holds the screen that names them: the tour's, `isTourShape`, and
+ * the Time of Day picker's two buttons, which a clock of twenty four hours has no picker for, as on Logitech's two
+ * European compiles, which hold no such page.
+ */
+const isOptionalShape = (shape: HitShape): boolean => isTourShape(shape) || shape.namer.screen === 'Time of Day';
 
 /**
  * The 23 hit pages the fixed screens name, in the order the sixteen's tables hold them. Each is named by the page
@@ -347,9 +354,11 @@ export interface OneHitPagesDescribed {
 function namerModes(c: Container, layout: ContainerLayout): Map<string, number> {
   const modes = new Map<string, number>();
   ONE_FIRMWARE_SCREENS.forEach((id, mode) => modes.set(id, mode));
+  // The modes first, which refuses screens that are not the fixed screens' looks before their clock is asked.
+  const fixedModes = oneFixedScreenModes(c);
   const year = Number(c.builtAt?.slice(0, 4));
-  const fixed = Number.isInteger(year) ? oneFixedScreenNames(year) : ONE_FIXED_SCREENS;
-  oneFixedScreenModes(c).forEach((mode, k) => modes.set(fixed[k] as string, mode));
+  const fixed = oneFixedScreenNames(Number.isInteger(year) ? year : 2026, oneFixedClockHours(c));
+  fixedModes.forEach((mode, k) => modes.set(fixed[k] as string, mode));
   const tour = oneTourScreenModes(c, layout);
   const names = [...ONE_TOUR_SCREENS, ...(tour.assistant ? ONE_ASSISTANT_SCREENS : [])];
   tour.modes.forEach((mode, k) => modes.set(names[k] as string, mode));
@@ -379,7 +388,7 @@ export function describeOneHitPages(
     return mode !== undefined && records[mode]?.pages[shape.namer.page] !== undefined;
   };
   // A leap year's shape where the configuration holds its namer, after the 23.
-  const shapes = [...SHAPES.filter((shape) => !isTourShape(shape) || held(shape)), ...LEAP_SHAPES.filter(held)];
+  const shapes = [...SHAPES.filter((shape) => !isOptionalShape(shape) || held(shape)), ...LEAP_SHAPES.filter(held)];
   const indices = shapes.map((shape) => {
     const mode = modes.get(shape.namer.screen);
     if (mode === undefined) throw new ScreenRecordError(`the configuration holds no ${shape.namer.screen}, which names ${shape.name}`);
@@ -480,7 +489,7 @@ export function buildOneHitPages(spec: OneHitPagesSpec): BuiltOneHitPages {
     if (shape === undefined) throw new ScreenRecordError(`no hit page is called ${name}`);
     return shape;
   });
-  const required = SHAPES.filter((shape) => !isTourShape(shape) && !shapes.includes(shape));
+  const required = SHAPES.filter((shape) => !isOptionalShape(shape) && !shapes.includes(shape));
   if (required.length > 0) throw new ScreenRecordError(`the description leaves out ${required.map((one) => one.name).join(', ')}, which every configuration holds`);
   if (spec.indices.length !== shapes.length) throw new ScreenRecordError(`${spec.indices.length} indices for ${shapes.length} hit pages`);
   const runs = new Map<number, ContainerPiece[]>();

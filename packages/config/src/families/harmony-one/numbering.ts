@@ -276,7 +276,7 @@ export function screenSetWalks(forms: ScreenSetForms): Record<OneScreenSet, Scre
   const clock = oneClockHeaderTemplates(forms.hours).calls;
   return {
     firmware: ONE_FIRMWARE_SCREENS.map((id, mode) => firmwareWalk(mode, id)),
-    fixed: oneFixedScreenTemplates(forms.year, forms.tour).map((screen) => templateWalk('fixed', screen, `fixed:${screen.name}`)),
+    fixed: oneFixedScreenTemplates(forms.year, forms.tour, forms.hours).map((screen) => templateWalk('fixed', screen, `fixed:${screen.name}`)),
     status: ONE_STATUS_TEMPLATES.map((screen) => templateWalk('status', screen, 'status:every')),
     help: helpScreens(forms.helpDevices).map((screen) => templateWalk('help', screen, 'help:after')),
     'activity menu': [rolesWalk('activity menu', activityMenuScreen(forms.activities), activityMenuSlotRoles(forms.activities), 'activity menu')],

@@ -310,7 +310,7 @@ test('the head\'s three pages are indices 0, 1 and 2 on all sixteen and the othe
   assert.throws(() => tamper((d) => { d.place.runs.pop(); }), differs);
 });
 
-test('beyond the sixteen, the Dutch compile holds all 23 pages as built and the two European ones all but the Time of Day picker\'s, the everyday One\'s the Remote Assistant\'s question too; all three are refused by the fixed screens\' finder, the European two since section 434 for the Time of Day picker skin 59 does not hold rather than for a second Month picker',
+test('beyond the sixteen, the Dutch compile holds all 23 pages as built and the two European ones all but the Time of Day picker\'s, the everyday One\'s the Remote Assistant\'s question too; the Dutch one is refused by the fixed screens\' finder and the European two, read on their twenty four hour clock, by the rebuild, which differs from theirs',
      skipUnless(...EUROPEAN, DUTCH), () => {
   const missing = [...EUROPEAN, DUTCH].map((name) => {
     const forms = new Set(touchPages(load(name))!.records.map((page) => pageForm(page.areas)));
@@ -318,8 +318,9 @@ test('beyond the sixteen, the Dutch compile holds all 23 pages as built and the 
   });
   // Skin 59 has no Time of Day picker, section 405, and the everyday One's compile no Remote Assistant, section 403.
   assert.deepEqual(missing, [['question', 'two buttons'], ['two buttons'], []]);
-  // Section 434 reads the second Month picker as the leap year's, so the European two stop at the picker they lack.
-  assert.throws(() => checkOneHitPages(load('one_config')), /0 screens of the look of Time of Day/);
-  assert.throws(() => checkOneHitPages(load('one_config_unprogrammed')), /0 screens of the look of Time of Day/);
+  // Section 434 reads the second Month picker as the leap year's, and the twenty four hour form needs no Time of Day
+  // picker, so the European two are described; their table does not rebuild as built, and why is not read.
+  assert.throws(() => checkOneHitPages(load('one_config')), /the built records differ from the configuration's/);
+  assert.throws(() => checkOneHitPages(load('one_config_unprogrammed')), /the built records differ from the configuration's/);
   assert.throws(() => checkOneHitPages(load(DUTCH)), /0 screens of the look of Options/);
 });

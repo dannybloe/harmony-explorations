@@ -287,7 +287,11 @@ test('Logitech\'s compile of a Harmony One with two devices and no activity kept
   assert.deepEqual(finished.devices.map((one) => [one.fromChosen, one.kept, one.notKept]), [
     ['none-chosen', 47, 0], ['none-chosen', 109, 0],
   ]);
-  assert.deepEqual(finished.left, []);
+  // Left, only the Assistant at start and the tour the compile keeps, which a build from a document does not write.
+  assert.deepEqual(finished.left, [
+    { left: 'setting-not-stated', setting: 'startupAssistant' },
+    { left: 'setting-not-stated', setting: 'welcomeTour' },
+  ]);
 
   const { devices, keys, differ } = compared(before, after);
   assert.deepEqual(devices.map((one) => one[1]), [true, true]);

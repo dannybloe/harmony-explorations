@@ -3,9 +3,9 @@
   "name": "one-empty",
   "about": "The empty Harmony One",
   "builtAt": "2026-10-24T10:10:02",
-  "sha256": "f544688403e02b1b3970b4d495b0067aeb71d12d88b03ce931fe7c0775400be4",
+  "sha256": "5935971902859a3d36b53ff8099501ed46e0317a8f6ebb738730de1819224e17",
   "size": 486604,
-  "onRemote": "written to the spare Harmony One: read back identical, starts on My Activities. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes. Its document states the screen's sounds on and no sensitivity sent among its settings since those became settings, which moves the record alone",
+  "onRemote": "written to the spare Harmony One: read back identical, starts on My Activities. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes. Its document states the screen's sounds on, no sensitivity sent and a twelve hour clock among its settings since those became settings, which moves the record alone",
   "benchFile": "work/one-track/empty/empty-one.bin",
   "stampedAt": "2026-10-24T10:10:02"
  },
@@ -13,9 +13,9 @@
   "name": "one-test",
   "about": "The Harmony One test setup",
   "builtAt": "2026-10-24T10:23:01",
-  "sha256": "22e9a27a51ac02384b29dabe5cb9e94c21aae17b7f39335060335e8d33b564c5",
+  "sha256": "ac4be8b8cf1f7b4e13d0b3bbcfafc90fbf518dbd4271fd9d7608efc1d7d40c65",
   "size": 960405,
-  "onRemote": "written to the spare Harmony One: all 16 codes heard are the file's own. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes. Since decision 53 a colour key's entry carries its word on its circle by default, which no remote has run; with its sixteen colour key entries stated as showing nothing as well, it is that build again. Its document states the screen's sounds on and no sensitivity sent among its settings since those became settings, which moves the record alone",
+  "onRemote": "written to the spare Harmony One: all 16 codes heard are the file's own. Since decision 52 the build carries our record in that decision's form, which no remote has run; with the record left out it is the build this describes. Since decision 53 a colour key's entry carries its word on its circle by default, which no remote has run; with its sixteen colour key entries stated as showing nothing as well, it is that build again. Its document states the screen's sounds on, no sensitivity sent and a twelve hour clock among its settings since those became settings, which moves the record alone",
   "benchFile": "work/one-track/empty/setup-on-empty.bin",
   "stampedAt": "2026-10-24T10:23:01"
  },
