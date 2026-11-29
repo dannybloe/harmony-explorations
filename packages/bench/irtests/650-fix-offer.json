@@ -1,0 +1,100 @@
+{
+  "name": "Harmony 650, All Off offers to fix a delay",
+  "summary": "Three times Yes after a resend for the KPN in TV kijken's Help, then All Off: the offer, Exit and No, the offer again, Exit and Back, and Fix it now into the KPN's inter-device delay.",
+  "description": "On the bench Harmony 650 holding the test setup built with the offer, the h650-test reference as recorded with it. Predicted from the file: Watch TV starts TV kijken. Each of the three rounds: Help shows 'Attempting to fix the problem...' and sends, each after its device's delay, the LG TV's power on, the Denon's power on, the LG TV's HDMI 1 input and the Denon's CBL/SAT input, then 'Did that fix the problem?'; No shows 'Is the KPN on?' and sends nothing, its power being a toggle; No sends the KPN's power code once and shows 'Now is the KPN on?'; Yes counts once for the KPN and shows 'Did that fix the problem?'; Yes goes back to TV kijken's screen, nothing sent. The third Yes on 'Now is the KPN on?' brings the KPN's count to its top, 3, and queues the KPN for the offer. All Off then sends nothing and shows 'Delay Fixing', 'The KPN did not always come on in an activity.', with Fix it now lower right and Exit on the bottom line. Exit, the offer shown once: 'Switch the system off now?' with No and Yes. No: back to TV kijken's screen, nothing sent, the KPN still queued. All Off: the offer again, now shown twice. Exit: 'Stop offering to fix delays at All Off?' with Back, Stop and Exit. Back: the offer again. Fix it now: the KPN's 'Inter-device delay' screen of the delay fixing menu, 'How long the KPN needs between two commands', 0.5 s between '-' and '+'; + makes it 1.0 s; Done saves it and shows the KPN's choice of delay; Back the KPN's screen; Back the picker; Exit TV kijken's screen, the activity still running, nothing sent by any key of the offer or the menu. All Off then shows no offer, the KPN having left the queue when Fix it now was pressed, and switches the system off with All Off's own codes. Nothing is judged by the monitor beyond the codes; what each screen shows is checked by eye. Afterwards the remote keeps the KPN's inter-device delay at 1.0 s, saved on the remote, where the document gives 0.5 s.",
+  "steps": [
+    {
+      "instruction": "Off the cable, point at the Flirc"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    },
+    {
+      "instruction": "Watch TV, wait until the remote is done"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Help"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "Yes"
+    },
+    {
+      "instruction": "All Off"
+    },
+    {
+      "instruction": "Exit"
+    },
+    {
+      "instruction": "No"
+    },
+    {
+      "instruction": "All Off"
+    },
+    {
+      "instruction": "Exit"
+    },
+    {
+      "instruction": "Back"
+    },
+    {
+      "instruction": "Fix it now"
+    },
+    {
+      "instruction": "+"
+    },
+    {
+      "instruction": "Done"
+    },
+    {
+      "instruction": "Back"
+    },
+    {
+      "instruction": "Back"
+    },
+    {
+      "instruction": "Exit"
+    },
+    {
+      "instruction": "All Off, wait until the remote is done"
+    }
+  ]
+}

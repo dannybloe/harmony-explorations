@@ -1428,7 +1428,10 @@ assert.deepEqual(touchPhases, documentPhases);
 On the Harmony 600, 650, 665 and 700, holding Help opens a menu on the remote that changes a device's delays, and the
 remote keeps the value in a small store of its own that a write does not touch. The configuration reads that store at
 every start, so a delay saved on the remote wins over the document's, and it erases every value no device of the
-configuration reads back.
+configuration reads back. The same menu is opened from All Off: when a person's answers to Help showed that a device's
+power or input needed sending again three or five times, All Off, pressed while an activity runs, offers "Fix it now"
+for that device and opens its delay in the menu. A build leaves the offer out with `fixOffer` false. "Set to default"
+in the menu saves the device's defaults rather than clearing anything, so those then win as any saved value does.
 
 So a sync reads the store before it writes anything and reports, on its outcome, every saved delay that differs from
 the document: by the document's device, kept where the new configuration reads it back and swept where it does not,
