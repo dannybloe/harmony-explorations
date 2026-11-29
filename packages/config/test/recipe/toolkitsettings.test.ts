@@ -273,9 +273,9 @@ test('settings answers every row the build writes, the default where none is sta
   assert.deepEqual(recipe.settings(touchWith(undefined))[0]!.takes, { kind: 'yes or no', choices: [true, false] });
 });
 
-test('the Harmony One and the Harmony 650 answer their families\' settings, three and four, a reference\'s stated values as the person\'s', () => {
+test('the Harmony One and the Harmony 650 answer their families\' settings, four each, a reference\'s stated values as the person\'s', () => {
   const answered = (name: string) => recipe.settings(recipe.open(reference(name))).map((one) => [one.name, one.value, one.isDefault, one.default]);
-  assert.deepEqual(answered('one-test'), [['GlowTime', 10, false, 10], ['startupAssistant', false, false, false], ['welcomeTour', false, false, false]]);
+  assert.deepEqual(answered('one-test'), [['GlowTime', 10, false, 10], ['startupAssistant', false, false, false], ['welcomeTour', false, false, false], ['screenSounds', true, false, true]]);
   assert.deepEqual(answered('h650-test'), [
     ['GlowTime', 20, false, 20],
     ['TiltSensor', true, false, true],
@@ -283,7 +283,7 @@ test('the Harmony One and the Harmony 650 answer their families\' settings, thre
     ['FullHelp', false, false, false],
   ]);
   // The control: with nothing stated each is its family's default, so the stated answers above could differ.
-  assert.deepEqual(recipe.settings(referenceWith('one-empty', undefined)).map((one) => one.isDefault), [true, true, true]);
+  assert.deepEqual(recipe.settings(referenceWith('one-empty', undefined)).map((one) => one.isDefault), [true, true, true, true]);
   const ranges = recipe.settings(referenceWith('h650-empty', undefined)).map((one) => one.takes);
   assert.deepEqual(ranges[0], { kind: 'whole number', min: 0, max: 65535 });
   assert.deepEqual(recipe.settings(referenceWith('one-empty', undefined))[0]!.takes, { kind: 'whole number', min: 1, max: 65535 });
@@ -411,8 +411,9 @@ test('the change, the check and the build agree on every setting of the Harmony 
   const one = disagreements(ONE_SETTINGS, (settings) => referenceWith('one-empty', settings));
   assert.deepEqual(one.differing, []);
   // The light of two values taken and six refused, its text among them since a configuration holds a number; each
-  // switch off taken, on not built, and four other values refused; three names the One does not have.
-  assert.deepEqual(one.counted, { ok: 4, invalid: 14, 'not built R50': 1, 'not built R47': 1, 'not-on-this-model': 3 });
+  // switch off taken, on not built, and four other values refused; the screen's sounds both ways, and four refused;
+  // three names the One does not have.
+  assert.deepEqual(one.counted, { ok: 6, invalid: 18, 'not built R50': 1, 'not built R47': 1, 'not-on-this-model': 3 });
   const four = disagreements(FOUR_SLOT_SETTINGS, (settings) => referenceWith('h650-empty', settings));
   assert.deepEqual(four.differing, []);
   // The glow time from 0; the tilt sensor both ways; the Assistant on and Full help not built.
@@ -442,7 +443,7 @@ function choicesVerdicts(name: string, change: (choices: Json) => void): { reado
 
 test('a setting stated among the choices is refused by the check and the build alike, in the build\'s words', () => {
   // Each at its default, so only where it is stated is wrong; and a name no family makes, refused by the same reader.
-  const one: Record<string, unknown> = { screenLightSeconds: 10, startupAssistant: false, welcomeTour: false, screenLight: 10 };
+  const one: Record<string, unknown> = { screenLightSeconds: 10, startupAssistant: false, welcomeTour: false, screenSounds: true, screenLight: 10 };
   for (const [member, value] of Object.entries(one)) {
     const said = `the Harmony One makes no choice called ${member}`;
     assert.deepEqual(choicesVerdicts('one-empty', (choices) => { choices[member] = value; }), { check: [`invalid: ${said}`], build: said }, member);

@@ -1,0 +1,13 @@
+{
+  "name": "Harmony One, its settings set by the document",
+  "description": "On the spare Harmony One holding the test setup built again with the screen's sounds off, `screenSounds` false. The remote restarts after the write. Predicted: the keys below the screen and the rows touched play no tone; Options' sounds row reads 'Turn Screen Sounds On'; touched, the tones come back and the row reads 'Turn Screen Sounds Off'; after the batteries are taken out and put back the tones are gone again and the row reads 'Turn Screen Sounds On', since the start closes the sound gate every time. Nothing is sent but Off's codes; the monitor judges nothing, and the tones and the screens are checked by ear and by eye.",
+  "steps": [
+    { "instruction": "Off the cable" },
+    { "instruction": "Off" },
+    { "instruction": "Options" },
+    { "instruction": "Turn Screen Sounds On" },
+    { "instruction": "Batteries out, batteries in" },
+    { "instruction": "Off" },
+    { "instruction": "Options" }
+  ]
+}

@@ -1,14 +1,14 @@
 /**
  * **The Harmony One's own settings as a document states them**, R47, `FamilySettings` in `families/settings.ts`: how
- * long the screen stays lit, whether the Remote Assistant greets the remote at start, and whether the configuration
- * keeps the welcome tour and the Assistant at all. A document states them in `Recipe.settings`, as it states a Harmony
+ * long the screen stays lit, whether the Remote Assistant greets the remote at start, whether the configuration
+ * keeps the welcome tour and the Assistant at all, and whether the remote starts with its screen's sounds on. A document states them in `Recipe.settings`, as it states a Harmony
  * Touch's, so an application asks `settings` and `setSetting` of every model alike, decision 43; `choices` keeps the
  * family's other choices, the look among them.
  *
  * **What the build does with them.** The family's builders compose with one object of choices, `OneChoices`, which
- * holds the three as `screenLightSeconds`, `startupAssistant` and `welcomeTour`, because every builder from the empty
- * configuration to the composed look reads them there. So a build reads the document's choices, `oneDocumentChoices`,
- * and sets the three from its settings, `oneSettingChoices`, both in `oneRecipeChoices`. A document never states them
+ * holds them as `screenLightSeconds`, `startupAssistant`, `welcomeTour` and `screenSounds`, because every builder from
+ * the empty configuration to the composed look reads them there. So a build reads the document's choices,
+ * `oneDocumentChoices`, and sets them from its settings, `oneSettingChoices`, both in `oneRecipeChoices`. A document never states them
  * in `choices`: there each is a choice the family does not make, refused as any other name it does not know, by the one
  * reader the build and the toolkit's check both ask, `oneChoicesRefusal`.
  *
@@ -30,6 +30,7 @@
  * **Which architectures**: arch 12, the Harmony One alone.
  */
 import type { Recipe } from '../../recipe/recipe.ts';
+import { takeApart } from '../../assembly/frame.ts';
 import { WiringError } from '../../assembly/wiringparts.ts';
 import type { Container } from '../../container/gspm.ts';
 import { stateRecords } from '../../container/sections.ts';
@@ -46,6 +47,7 @@ import { ONE_CHOICES, oneChoices, type OneChoices } from './choices.ts';
 import { oneScreenLightTimer, screenLightRefusal } from './screenlight.ts';
 import { ASSISTANT_HIDDEN, oneStartupVariables } from './startupassistant.ts';
 import { oneTourScreenModes } from './tourscreens.ts';
+import { describeOneWiring } from './wiring.ts';
 
 /** The longest screen light a timer holds, the firmware clamping its duration to sixteen bits. */
 const LONGEST_SCREEN_LIGHT = 0xffff;
@@ -55,6 +57,7 @@ const ONE_SETTING_CHOICES = {
   GlowTime: 'screenLightSeconds',
   startupAssistant: 'startupAssistant',
   welcomeTour: 'welcomeTour',
+  screenSounds: 'screenSounds',
 } as const satisfies Readonly<Record<string, keyof OneChoices>>;
 
 /** The members of `OneChoices` the document's settings set. */
@@ -70,11 +73,11 @@ const ON_WAITS: Readonly<Record<string, number>> = {
  * **The Harmony One's settings as its family states them**: the three rows, each with the default the family's builders
  * use, `ONE_CHOICES`, so a document stating none builds as it did; the build's own judgement of a value,
  * `screenLightRefusal` for the light and true or false for the other two; the values not built yet, either switch on;
- * and the members of `OneChoices` the three set, which a document never states among its choices. **No row is named as
- * not built**: the screen sounds and the screen's sensitivity a person sets on the One's Options menu live in the
- * firmware's data memory until the next start, and whether the clock counts 12 or 24 hours is the form of the
- * configuration's pickers, `reference/remotes/harmony-one/features.md`; a document names none of them yet, so a name for
- * one would be ours to invent before anything builds it.
+ * and the members of `OneChoices` they set, which a document never states among its choices. **The screen's sounds**,
+ * `screenSounds`, are set at every start, since the firmware keeps them in its data memory and nothing of them in flash,
+ * `reference/remotes/harmony-one/features.md`: on, as Logitech's start list sets them, or off, a start as silent as
+ * Options' row leaves the remote, `OneWiringSettings.screenSounds`. The name is the family's own, Logitech's service
+ * offering the One no setting.
  */
 export const ONE_SETTINGS: FamilySettings = {
   rows: [
@@ -102,6 +105,14 @@ export const ONE_SETTINGS: FamilySettings = {
         choices: [true, false],
       },
       default: ONE_CHOICES.welcomeTour,
+    },
+    {
+      name: 'screenSounds',
+      takes: {
+        kind: 'yes or no',
+        choices: [true, false],
+      },
+      default: ONE_CHOICES.screenSounds,
     },
   ],
   notBuilt: {},
@@ -151,7 +162,9 @@ export function oneSettingChoices(
  *   document and one of Logitech's nineteen compiles are, and on one whose Assistant starts hidden, as a setup composed
  *   with the setting off is;
  * * `welcomeTour`, whether the configuration keeps the tour's screens, `oneTourScreenModes`, left out where those
- *   screens do not read, as on one compile of the nineteen whose tour is not the shape the reader finds.
+ *   screens do not read, as on one compile of the nineteen whose tour is not the shape the reader finds;
+ * * `screenSounds`, whether the start opens the sound gate, the wiring's reading, `describeOneWiring`, left out where the
+ *   wiring does not read.
  *
  * Read on the nineteen compiles of Logitech's for the One, findings section 405's population, and on builds of ours.
  */
@@ -172,6 +185,13 @@ export function oneConfigurationSettings(c: Container): Readonly<Record<string, 
     out['welcomeTour'] = oneTourScreenModes(c).tour;
   } catch (error) {
     if (!(error instanceof ComposeError) && !(error instanceof WiringError)) throw error;
+  }
+
+  // The start's sounds are the wiring's, read with the rest of it.
+  try {
+    out['screenSounds'] = describeOneWiring(takeApart(c)).settings.screenSounds;
+  } catch (error) {
+    if (!(error instanceof WiringError)) throw error;
   }
 
   return out;

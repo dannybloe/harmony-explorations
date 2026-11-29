@@ -86,6 +86,14 @@ export interface OneWiringSettings {
   screenLight: number;
   /** Its partner's seconds, 20 on Logitech's. */
   screenLightAgain: number;
+  /**
+   * Whether the start switches the screen's sounds on: the last list the start calls, `boot.sound`, opens the
+   * firmware's sound gate with `3F F301` and writes the button sound variable 0, so Options' row offers to turn them
+   * off, on 19 of 19 compiles; off, it closes the gate with `3F F300` and writes the variable 1, as the row's own list
+   * for off does, so the row offers to turn them on. The gate lives in the firmware's data memory and nothing keeps it
+   * across a start, `reference/architectures/harmony-one/firmware.md`, so the start decides it every time.
+   */
+  screenSounds: boolean;
 }
 
 /**
@@ -119,6 +127,10 @@ const OPTIONAL_TIMERS: readonly { name: string; duration: number; instruction: W
   { name: 'show3', duration: 3, instruction: { call: 'show3' } },
 ];
 const REDRAW = /^redraw(\d+)$/;
+/** The start's last list where the screen's sounds start off, `OneWiringSettings.screenSounds`. */
+const SILENT_START = 'buttonSound := 1 | 3F F300';
+/** The operand of the sound gate's instruction that closes it, `3F F300`; `3F F301` opens it. */
+const SOUNDS_OFF = 0xf300;
 const REDRAW_SECONDS = 4;
 
 /**
@@ -382,6 +394,8 @@ function catalogue(settings: OneWiringSettings, timers: readonly string[]): Cata
   // Without the assistant the ladder is its last rung, section 403's `one_config`.
   if (!settings.startupAssistant) lists.set('ladder', lists.get('rung')!);
   if (settings.ladderCancelsTimers) lists.set('ladder', [{ op: 0x07, operand: 0xfffb }, ...lists.get('ladder')!]);
+  // A silent start closes the sound gate and writes the variable as Options' row for off does.
+  if (!settings.screenSounds) lists.set('boot.sound', wiringList(SILENT_START));
 
   const presses = ONE_FIRMWARE_KEYPAD.map(press);
   const own = (entry: 2 | 3 | 4, tag: number): WiringInstruction => {
@@ -719,7 +733,7 @@ export function describeOneWiring(layout: ContainerLayout): OneWiringSpec {
   timers[pairs.light[1]!] = 'screenLightAgain';
 
   // The settings: the leftover entry is the one entry 1's scan 37 press selects.
-  const probe = catalogue({ startupAssistant: true, ladderCancelsTimers: false, screenLight: 0, screenLightAgain: 0 }, timers);
+  const probe = catalogue({ startupAssistant: true, ladderCancelsTimers: false, screenLight: 0, screenLightAgain: 0, screenSounds: true }, timers);
   const entry1 = probe.entries.find((e) => e.index === 1)!;
   const order1 = orderOf(entry1);
   const idle = u8(entryPieces[1]!.bytes, 1 + 4 * order1.indexOf(0xa5) + 1);
@@ -734,9 +748,15 @@ export function describeOneWiring(layout: ContainerLayout): OneWiringSpec {
   const ladderPiece = listPieces[ladder];
   if (ladderPiece === undefined) throw new WiringError(`the ladder would be action list ${ladder}, which the table does not hold`);
   const ladderCancelsTimers = startupAssistant && u8(ladderPiece.bytes, 3) === 0x07;
+  // The start's last call, `boot.sound`: its second instruction opens or closes the sound gate, and anything else is
+  // left for the list's own reading to refuse.
+  const soundAt = (probe.lists.get('boot') ?? []).findIndex((ins) => 'call' in ins && ins.call === 'boot.sound');
+  const sound = listPieces[u16(listPieces[boot]?.bytes ?? new Uint8Array(64), 1 + 3 * soundAt)];
+  const gate = sound === undefined || sound.bytes.length < 7 ? undefined : u16(sound.bytes, 4);
   const settings: OneWiringSettings = {
     startupAssistant, ladderCancelsTimers,
     screenLight: u24(timerPieces[pairs.light[0]!]!.bytes, 1), screenLightAgain: u24(timerPieces[pairs.light[1]!]!.bytes, 1),
+    screenSounds: gate !== SOUNDS_OFF,
   };
 
   // `unsure` holds the timers whose names are provisional: their records are not read, and the lists only
@@ -836,5 +856,18 @@ export function withoutOneStartupLadder(c: Container): Container {
   const spec = describeOneWiring(layout);
   if (!spec.settings.startupAssistant) return c;
   const settings: OneWiringSettings = { ...spec.settings, startupAssistant: false, ladderCancelsTimers: false };
+  return layOutContainer(withWiring(layout, buildOneWiring({ ...spec, settings }))).container;
+}
+
+/**
+ * **The configuration with the screen's sounds starting `on` or off**, `OneWiringSettings.screenSounds`: its wiring
+ * built again from its own description with the start's last list set, a same length change of two instructions'
+ * operands. A configuration whose start already does so is returned as it is.
+ */
+export function withOneScreenSounds(c: Container, on: boolean): Container {
+  const layout = takeApart(c);
+  const spec = describeOneWiring(layout);
+  if (spec.settings.screenSounds === on) return c;
+  const settings: OneWiringSettings = { ...spec.settings, screenSounds: on };
   return layOutContainer(withWiring(layout, buildOneWiring({ ...spec, settings }))).container;
 }

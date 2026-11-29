@@ -223,7 +223,11 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
     choices,
     ...(letters.length === 0 ? {} : { fonts: { characters: oneGlyphOrder(letters) } }),
   };
-  const numbering = emptyOneNumbering({ year, screenLight: choices.screenLightSeconds });
+  const numbering = emptyOneNumbering({
+    year,
+    screenLight: choices.screenLightSeconds,
+    screenSounds: choices.screenSounds,
+  });
   const spelling = oneSpellingContainer(skeleton);
 
   // The pictures, one piece per entry, made before any builder names them.

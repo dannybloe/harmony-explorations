@@ -286,6 +286,8 @@ export interface EmptyOneWiringOptions {
   /** The screen light pair's seconds, Logitech's 10 and 20 unless given, `OneChoices.screenLightSeconds`. */
   screenLight?: number;
   screenLightAgain?: number;
+  /** Whether the start switches the screen's sounds on, as Logitech's compiles do unless given, `OneChoices.screenSounds`. */
+  screenSounds?: boolean;
 }
 
 export interface EmptyOneWiring {
@@ -319,6 +321,7 @@ export function emptyOneWiring(options: EmptyOneWiringOptions): EmptyOneWiring {
   const settings: OneWiringSettings = {
     startupAssistant: false, ladderCancelsTimers: false,
     screenLight: options.screenLight ?? 10, screenLightAgain: options.screenLightAgain ?? 20,
+    screenSounds: options.screenSounds ?? true,
   };
   const needs = oneWiringNeeds(settings, EMPTY_TIMERS);
 

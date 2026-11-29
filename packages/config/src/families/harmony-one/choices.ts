@@ -149,6 +149,11 @@ export interface OneChoices extends CommonChoices {
    * decides whether the assistant shows at start.
    */
   readonly welcomeTour: boolean;
+  /**
+   * Whether the remote starts with its screen's sounds on, the setting `screenSounds`: the start opens the firmware's
+   * sound gate, as every compile of Logitech's does, or closes it, `OneWiringSettings.screenSounds`. On, as theirs.
+   */
+  readonly screenSounds: boolean;
 }
 
 export const ONE_CHOICES: OneChoices = {
@@ -156,6 +161,7 @@ export const ONE_CHOICES: OneChoices = {
   screenLightSeconds: 10,
   startupAssistant: false,
   welcomeTour: false,
+  screenSounds: true,
   activityBox: { fill: '#166fa7', rim: '#bfeeff' },
   deviceBox: { fill: '#1c9c53', rim: '#e8cbb4' },
   settingsBox: { fill: '#f76100', rim: '#ffefde' },

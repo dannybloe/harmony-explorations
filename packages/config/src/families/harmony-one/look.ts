@@ -25,6 +25,7 @@ import { withOneDeviceLook } from './devicelook.ts';
 import type { ScreenEntriesStated } from '../family.ts';
 import { withScreenLight } from './screenlight.ts';
 import { withoutStartupAssistant } from './startupassistant.ts';
+import { withOneScreenSounds } from './wiring.ts';
 
 /** A donor lettered in ours, and the face each of its font sets was given, which the blending needs. */
 export interface LetteredDonor {
@@ -119,6 +120,9 @@ export function withOneLook(
     ...drawn.darkCopies.map((one) => ({ source: one.source, background: one.ink, set: one.set })),
   ];
 
-  return { container: choices.startupAssistant ? lit : withoutStartupAssistant(lit), blended: copies };
+  // The start's sounds, which a setup composed onto one of Logitech's compiles switches on until the document says so.
+  const sounded = withOneScreenSounds(lit, choices.screenSounds);
+
+  return { container: choices.startupAssistant ? sounded : withoutStartupAssistant(sounded), blended: copies };
 
 }
