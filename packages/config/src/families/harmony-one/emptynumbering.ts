@@ -194,6 +194,7 @@ export function emptyOneNumbering(options: EmptyOneNumberingOptions): EmptyOneNu
     ...(options.screenLight === undefined ? {} : { screenLight: options.screenLight }),
     ...(options.screenLightAgain === undefined ? {} : { screenLightAgain: options.screenLightAgain }),
     ...(options.screenSounds === undefined ? {} : { screenSounds: options.screenSounds }),
+    ...(options.screenSensitivity === undefined ? {} : { screenSensitivity: options.screenSensitivity }),
     modes: Object.fromEntries(Object.entries(WIRING_MODES).map(([name, key]) => [name, modeOf(key)])) as Record<EmptyOneMode, number>,
     firstList: ONE_FIRMWARE_OWN_LISTS,
   });

@@ -47,6 +47,7 @@ import { ONE_CHOICES, oneChoices, type OneChoices } from './choices.ts';
 import { oneScreenLightTimer, screenLightRefusal } from './screenlight.ts';
 import { ASSISTANT_HIDDEN, oneStartupVariables } from './startupassistant.ts';
 import { oneTourScreenModes } from './tourscreens.ts';
+import { ONE_SENSITIVITY_LEVELS } from './fixedscreens.ts';
 import { describeOneWiring } from './wiring.ts';
 
 /** The longest screen light a timer holds, the firmware clamping its duration to sixteen bits. */
@@ -58,10 +59,31 @@ const ONE_SETTING_CHOICES = {
   startupAssistant: 'startupAssistant',
   welcomeTour: 'welcomeTour',
   screenSounds: 'screenSounds',
+  screenSensitivity: 'screenSensitivity',
 } as const satisfies Readonly<Record<string, keyof OneChoices>>;
 
 /** The members of `OneChoices` the document's settings set. */
 type OneSettingMember = (typeof ONE_SETTING_CHOICES)[keyof typeof ONE_SETTING_CHOICES];
+
+/**
+ * **Why a sensitivity of `value` is refused**, or undefined where it is taken: a whole number from 0, none sent, to 5,
+ * Options' Very High, the one rule the change, the check and the build ask.
+ */
+function sensitivityRefusal(value: unknown): string | undefined {
+  if (typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= ONE_SENSITIVITY_LEVELS.length) return undefined;
+
+  return `a screen sensitivity of ${String(value)} is none of 0, sent none, and 1 to ${ONE_SENSITIVITY_LEVELS.length}, Very Low to Very High`;
+}
+
+/**
+ * **The value the start sends the touch panel for a sensitivity of `level`**, the low byte of Options' picker's
+ * `3F F5vv` for that level, `ONE_SENSITIVITY_LEVELS`: Very Low 1 sends 8, Low 2 sends 12, Medium 3 sends 0, High 4 sends
+ * 4 and Very High 5 sends 7; undefined for 0, which sends none.
+ */
+export function oneSensitivityOperand(level: number): number | undefined {
+  const entry = level >= 1 ? ONE_SENSITIVITY_LEVELS[level - 1] : undefined;
+  return entry === undefined ? undefined : entry[1] & 0xff;
+}
 
 /** The requirement a yes or no setting switched on waits on, the module header: the Assistant R50, the tour R47. */
 const ON_WAITS: Readonly<Record<string, number>> = {
@@ -77,7 +99,10 @@ const ON_WAITS: Readonly<Record<string, number>> = {
  * `screenSounds`, are set at every start, since the firmware keeps them in its data memory and nothing of them in flash,
  * `reference/remotes/harmony-one/features.md`: on, as Logitech's start list sets them, or off, a start as silent as
  * Options' row leaves the remote, `OneWiringSettings.screenSounds`. The name is the family's own, Logitech's service
- * offering the One no setting.
+ * offering the One no setting. **The screen's sensitivity**, `screenSensitivity`, is a level the start sends the touch
+ * panel's device, 1 to 5 for Options' Very Low to Very High, or 0 for none, the default, as every compile of Logitech's
+ * sends none and the panel keeps what it holds; a level stated is sent at every start, so one a person picks on the
+ * remote lasts until the next start.
  */
 export const ONE_SETTINGS: FamilySettings = {
   rows: [
@@ -114,9 +139,22 @@ export const ONE_SETTINGS: FamilySettings = {
       },
       default: ONE_CHOICES.screenSounds,
     },
+    {
+      name: 'screenSensitivity',
+      takes: {
+        kind: 'whole number',
+        min: 0,
+        max: ONE_SENSITIVITY_LEVELS.length,
+      },
+      default: ONE_CHOICES.screenSensitivity,
+    },
   ],
   notBuilt: {},
-  refusedValue: (name, value) => (name === 'GlowTime' ? screenLightRefusal(value) : yesOrNoRefusal(name, value)),
+  refusedValue: (name, value) => {
+    if (name === 'GlowTime') return screenLightRefusal(value);
+    if (name === 'screenSensitivity') return sensitivityRefusal(value);
+    return yesOrNoRefusal(name, value);
+  },
   unbuiltValue: (name, value) => (value === true ? ON_WAITS[name] : undefined),
   settingChoices: Object.values(ONE_SETTING_CHOICES),
 };
@@ -163,8 +201,9 @@ export function oneSettingChoices(
  *   with the setting off is;
  * * `welcomeTour`, whether the configuration keeps the tour's screens, `oneTourScreenModes`, left out where those
  *   screens do not read, as on one compile of the nineteen whose tour is not the shape the reader finds;
- * * `screenSounds`, whether the start opens the sound gate, the wiring's reading, `describeOneWiring`, left out where the
- *   wiring does not read.
+ * * `screenSounds`, whether the start opens the sound gate, and `screenSensitivity`, the level the start sends the touch
+ *   panel, 0 where it sends none, both the wiring's reading, `describeOneWiring`, left out where the wiring does not
+ *   read, and the level where the start sends a value no level of the picker sends.
  *
  * Read on the nineteen compiles of Logitech's for the One, findings section 405's population, and on builds of ours.
  */
@@ -187,9 +226,14 @@ export function oneConfigurationSettings(c: Container): Readonly<Record<string, 
     if (!(error instanceof ComposeError) && !(error instanceof WiringError)) throw error;
   }
 
-  // The start's sounds are the wiring's, read with the rest of it.
+  // The start's sounds and the level it sends are the wiring's, read with the rest of it; a level no picker sends is
+  // not read as one.
   try {
-    out['screenSounds'] = describeOneWiring(takeApart(c)).settings.screenSounds;
+    const wiring = describeOneWiring(takeApart(c)).settings;
+    out['screenSounds'] = wiring.screenSounds;
+    const sent = wiring.screenSensitivity;
+    const level = sent === undefined ? 0 : ONE_SENSITIVITY_LEVELS.findIndex((one) => (one[1] & 0xff) === sent) + 1;
+    if (level > 0 || sent === undefined) out['screenSensitivity'] = level;
   } catch (error) {
     if (!(error instanceof WiringError)) throw error;
   }

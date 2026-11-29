@@ -157,7 +157,7 @@ firmware's own data memory; six nibbles reach it and the rest do nothing[^r-one-
 | 2 | nothing: the case returns | | |
 | 3 | **the sound gate** at `0xE12`: the tone generator plays nothing while it is 0[^s74] | 1 | `0x75` |
 | 4 | a byte at `0xE11` | 75 | the routine that posts a press of the input whose code it keeps at `0x202`, which the touch panel's start clears, starts a countdown of ten times the value after the press |
-| 5 | **the screen's sensitivity**: the value becomes the low nibble of a sixteen bit word the firmware sends to the device behind the touch panel, the high twelve bits kept | the word the device answers with at start, `0x0081` where it does not answer | the device |
+| 5 | **the screen's sensitivity**: the value becomes bits 8 to 11 of a sixteen bit word the firmware sends to the device behind the touch panel, kept low byte first at `0x209` and `0x20A`, the word's other twelve bits kept[^r-one-sensitivity-word] | the word the device answers with at start, `0x0081` where it does not answer, which holds 0 there, Medium's value | the device |
 
 The starting values of nibbles 0, 3 and 4 are written by one routine of the start, and the device's word is
 read by another; nibbles 0, 3, 4 and 5 have no writer but those and the band. **Nothing in the image copies any of
@@ -166,6 +166,12 @@ next start[^r-one-band-f0]. Which input each countdown serves and what
 either ends in is not read[^unchecked]. The screen's sensitivity is the device's own register: the firmware reads
 it at start, keeps the last level sent at `0x21B` until the next start and reads that copy nowhere but in the
 send, and whether the device keeps a level across the loss of power is not read[^unchecked].
+
+**A level sent from the start list reaches a word read off the device.** The start reads the device's word at
+`0x28AD8`, and the executor that runs queued instructions one a turn is called from one place only, `0x28B32`, later
+in the same routine[^s238], so every instruction of a configuration's start, base slot 8's leading list and the lists
+it calls, runs after the word is read: a `3F F5vv` there sends the level with the device's own other twelve bits, as the
+picker's does[^r-one-sensitivity-word]. No compile of Logitech's sends one at start.
 
 **What Logitech's compiles do with the band**, two of them read whole[^r-one-band-f0-compiles]: the start list
 sets nibble 0 to 100 and ends with a call of a list that sets the sound gate to 1 and writes 0 into the
@@ -235,3 +241,5 @@ enable pin and no readback[^s106], [the hardware page](../../remotes/harmony-one
 [^r-one-band-f0]: Read in the firmware. The Harmony One's 3.4 image: the band handler at `0x24EE2`, an `XORLW` chain on the nibble at `0xEB8` storing the value at `0xEB9`, nibble 0 to `0xE10` at `0x24F00`, 1 to `0xF0D` and `0x233EE` at `0x24F06`, 2 a `RETURN` at `0x24F22`, 3 to `0xE12` at `0x24F14`, 4 to `0xE11` at `0x24F0E` and 5 to `0x21B` and `0x25FD0` at `0x24F1A`; the starting values at `0x24BCA`, called from the start's sequence at `0x28A0E`; `0xE10` read at `0x2BF44` and `0xE11` at `0x25F60`, each multiplied by ten into a countdown after the press is posted; `0x25FD0` putting `0x21B` into the low nibble of `0x20A` and sending `0x209` and `0x20A` with `0x60` through `0x25926`; `0x26038`, called from the start's sequence, asking the device for its word into `0x209` and `0x20A` through `0x23262` and `0x2B90A`, `0x0081` where it does not answer. Every reference to the six variables in the image is one of these.
 [^r-one-band-f0-compiles]: Measured in configurations. Two Harmony One compiles of Logitech's for two different sets of devices, every action list read for a `0x3F` instruction of band `0xF0`: base slot 8's leading list calls the start list, which holds `3F F064` and ends with a call of `[write the button sound variable 0, 3F F301]`; Options' sounds row's two lists `[75 0FCA, 3F F300, variable := 1, 07 FFF7]` and `[75 0FCA, 3F F301, variable := 0, 07 FFF7]`; ten lists `[75 0FCA, 3F F5vv, 7E confirmation]`, two for each of the five levels; nibble 1 with 0 or 1 in nine lists on each, four of them after `71 000D`; `3F F200` twice and `3F F201` once on each, two of the three after `71 0010`.
 [^s74]: Read in the firmware. [Section 74](../../../docs/findings.md#s74)
+[^r-one-sensitivity-word]: Read in the firmware. The Harmony One's 3.4 image: `0x25FD0` keeps `0x209` whole and the high nibble of `0x20A`, and puts `0x21B` into the low nibble of `0x20A`; `0x26038`, called at `0x28AD8`, writes the device's two bytes to `0x209` and `0x20A`, or `0x81` and 0 at `0x260D4` where it does not answer; the executor at `0x24DCC` has one caller, `0x28B32`, later in the same routine, [section 238](../../../docs/findings.md#s238).
+[^s238]: Read in the firmware. [Section 238](../../../docs/findings.md#s238)

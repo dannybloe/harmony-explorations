@@ -25,7 +25,8 @@ import { withOneDeviceLook } from './devicelook.ts';
 import type { ScreenEntriesStated } from '../family.ts';
 import { withScreenLight } from './screenlight.ts';
 import { withoutStartupAssistant } from './startupassistant.ts';
-import { withOneScreenSounds } from './wiring.ts';
+import { oneSensitivityOperand } from './settings.ts';
+import { withOneStartSettings } from './wiring.ts';
 
 /** A donor lettered in ours, and the face each of its font sets was given, which the blending needs. */
 export interface LetteredDonor {
@@ -120,8 +121,13 @@ export function withOneLook(
     ...drawn.darkCopies.map((one) => ({ source: one.source, background: one.ink, set: one.set })),
   ];
 
-  // The start's sounds, which a setup composed onto one of Logitech's compiles switches on until the document says so.
-  const sounded = withOneScreenSounds(lit, choices.screenSounds);
+  // The start's sounds and the level it sends the touch panel, which a setup composed onto one of Logitech's compiles
+  // switches on and leaves unsent until the document says otherwise.
+  const level = oneSensitivityOperand(choices.screenSensitivity);
+  const sounded = withOneStartSettings(lit, {
+    screenSounds: choices.screenSounds,
+    ...(level === undefined ? {} : { screenSensitivity: level }),
+  });
 
   return { container: choices.startupAssistant ? sounded : withoutStartupAssistant(sounded), blended: copies };
 

@@ -94,6 +94,14 @@ export interface OneWiringSettings {
    * across a start, `reference/architectures/harmony-one/firmware.md`, so the start decides it every time.
    */
   screenSounds: boolean;
+  /**
+   * The level the start sends the touch panel, as the value `3F F5vv` carries, after the start's last list's two
+   * instructions; undefined sends none, as on 19 of 19 compiles, and the panel keeps what it holds. The firmware reads
+   * the panel's own word at start before its main loop runs anything queued, so the level reaches a word read off the
+   * panel, `reference/architectures/harmony-one/firmware.md`. No compile sends one at start: Options' picker sends the
+   * same instruction, one of five values, `ONE_SENSITIVITY_LEVELS`.
+   */
+  screenSensitivity?: number;
 }
 
 /**
@@ -131,6 +139,9 @@ const REDRAW = /^redraw(\d+)$/;
 const SILENT_START = 'buttonSound := 1 | 3F F300';
 /** The operand of the sound gate's instruction that closes it, `3F F300`; `3F F301` opens it. */
 const SOUNDS_OFF = 0xf300;
+/** The instruction that sends the touch panel a level, `3F F5vv`, band `0xF0` nibble 5 of opcode `0x3F`. */
+const SENSITIVITY_BAND = 0x3f;
+const SENSITIVITY_HIGH = 0xf500;
 const REDRAW_SECONDS = 4;
 
 /**
@@ -396,6 +407,11 @@ function catalogue(settings: OneWiringSettings, timers: readonly string[]): Cata
   if (settings.ladderCancelsTimers) lists.set('ladder', [{ op: 0x07, operand: 0xfffb }, ...lists.get('ladder')!]);
   // A silent start closes the sound gate and writes the variable as Options' row for off does.
   if (!settings.screenSounds) lists.set('boot.sound', wiringList(SILENT_START));
+  // A level stated is sent last, as the picker sends it.
+  if (settings.screenSensitivity !== undefined) {
+    const level = checkRange('the screen sensitivity sent at start', settings.screenSensitivity, 0xff);
+    lists.set('boot.sound', [...lists.get('boot.sound')!, { op: SENSITIVITY_BAND, operand: SENSITIVITY_HIGH | level }]);
+  }
 
   const presses = ONE_FIRMWARE_KEYPAD.map(press);
   const own = (entry: 2 | 3 | 4, tag: number): WiringInstruction => {
@@ -753,10 +769,16 @@ export function describeOneWiring(layout: ContainerLayout): OneWiringSpec {
   const soundAt = (probe.lists.get('boot') ?? []).findIndex((ins) => 'call' in ins && ins.call === 'boot.sound');
   const sound = listPieces[u16(listPieces[boot]?.bytes ?? new Uint8Array(64), 1 + 3 * soundAt)];
   const gate = sound === undefined || sound.bytes.length < 7 ? undefined : u16(sound.bytes, 4);
+  // A third instruction of the band sending the panel a level is the level the start sends.
+  const sent = sound !== undefined && sound.bytes.length >= 10 && u8(sound.bytes, 0) === 3
+    && u8(sound.bytes, 9) === SENSITIVITY_BAND && (u16(sound.bytes, 7) & 0xff00) === SENSITIVITY_HIGH
+    ? u16(sound.bytes, 7) & 0xff
+    : undefined;
   const settings: OneWiringSettings = {
     startupAssistant, ladderCancelsTimers,
     screenLight: u24(timerPieces[pairs.light[0]!]!.bytes, 1), screenLightAgain: u24(timerPieces[pairs.light[1]!]!.bytes, 1),
     screenSounds: gate !== SOUNDS_OFF,
+    ...(sent === undefined ? {} : { screenSensitivity: sent }),
   };
 
   // `unsure` holds the timers whose names are provisional: their records are not read, and the lists only
@@ -859,15 +881,28 @@ export function withoutOneStartupLadder(c: Container): Container {
   return layOutContainer(withWiring(layout, buildOneWiring({ ...spec, settings }))).container;
 }
 
+/** What the start sets of the screen, `withOneStartSettings`. */
+export interface OneStartSettings {
+  /** Whether the screen's sounds start on, `OneWiringSettings.screenSounds`. */
+  readonly screenSounds: boolean;
+  /** The level the start sends the touch panel, or undefined for none, `OneWiringSettings.screenSensitivity`. */
+  readonly screenSensitivity?: number;
+}
+
 /**
- * **The configuration with the screen's sounds starting `on` or off**, `OneWiringSettings.screenSounds`: its wiring
- * built again from its own description with the start's last list set, a same length change of two instructions'
- * operands. A configuration whose start already does so is returned as it is.
+ * **The configuration with its start setting the screen's sounds and sensitivity as `wanted` says**: its wiring built
+ * again from its own description with the start's last list set, a change of two instructions' operands for the sounds
+ * and one instruction more or less for a level sent. A configuration whose start already does so is returned as it is.
  */
-export function withOneScreenSounds(c: Container, on: boolean): Container {
+export function withOneStartSettings(c: Container, wanted: OneStartSettings): Container {
   const layout = takeApart(c);
   const spec = describeOneWiring(layout);
-  if (spec.settings.screenSounds === on) return c;
-  const settings: OneWiringSettings = { ...spec.settings, screenSounds: on };
+  if (spec.settings.screenSounds === wanted.screenSounds && spec.settings.screenSensitivity === wanted.screenSensitivity) return c;
+  const { screenSensitivity: _was, ...kept } = spec.settings;
+  const settings: OneWiringSettings = {
+    ...kept,
+    screenSounds: wanted.screenSounds,
+    ...(wanted.screenSensitivity === undefined ? {} : { screenSensitivity: wanted.screenSensitivity }),
+  };
   return layOutContainer(withWiring(layout, buildOneWiring({ ...spec, settings }))).container;
 }

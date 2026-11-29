@@ -90,6 +90,7 @@ import { claims } from '../../container/coverage.ts';
 import { IMAGE_SET_HEADER, encodeGlyph, fontSets, glyphOf } from '../../screens/font.ts';
 import { letterRows } from '../../drawing/lettering.ts';
 import { lettered, letterFaceOf } from '../../drawing/fonttable.ts';
+import { oneSensitivityOperand } from './settings.ts';
 
 /** A refusal, named so a caller can tell a request this does not assemble from a bug. */
 export class EmptyOneError extends Error {}
@@ -212,6 +213,12 @@ function merge(into: Map<number, ContainerPiece>, from: ReadonlyMap<number, Cont
  * skeleton and given the composed path's look. Refuses a skin the skeleton is not laid out for, a build year the
  * numbering refuses, and anything a builder, the placer or the frame refuses.
  */
+/** The level the start sends for a choice of 1 to 5, as the wiring takes it, and nothing for 0. */
+function sensitivitySent(level: number): { screenSensitivity?: number } {
+  const operand = oneSensitivityOperand(level);
+  return operand === undefined ? {} : { screenSensitivity: operand };
+}
+
 export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneConfiguration {
   const choices = options.choices ?? ONE_CHOICES;
   const year = Number(options.builtAt.slice(0, 4));
@@ -227,6 +234,7 @@ export function buildEmptyOneConfiguration(options: EmptyOneOptions): EmptyOneCo
     year,
     screenLight: choices.screenLightSeconds,
     screenSounds: choices.screenSounds,
+    ...sensitivitySent(choices.screenSensitivity),
   });
   const spelling = oneSpellingContainer(skeleton);
 

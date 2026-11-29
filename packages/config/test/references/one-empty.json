@@ -105,6 +105,7 @@
   "GlowTime": 10,
   "startupAssistant": false,
   "welcomeTour": false,
-  "screenSounds": true
+  "screenSounds": true,
+  "screenSensitivity": 0
  }
 }

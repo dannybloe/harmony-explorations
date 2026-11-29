@@ -154,6 +154,12 @@ export interface OneChoices extends CommonChoices {
    * sound gate, as every compile of Logitech's does, or closes it, `OneWiringSettings.screenSounds`. On, as theirs.
    */
   readonly screenSounds: boolean;
+  /**
+   * The touch panel's sensitivity the remote starts with, the setting `screenSensitivity`: 0 sends none and the panel
+   * keeps what it holds, as on every compile of Logitech's; 1 to 5 are Options' five levels from Very Low to Very High,
+   * sent at every start, `oneSensitivityOperand`.
+   */
+  readonly screenSensitivity: number;
 }
 
 export const ONE_CHOICES: OneChoices = {
@@ -162,6 +168,7 @@ export const ONE_CHOICES: OneChoices = {
   startupAssistant: false,
   welcomeTour: false,
   screenSounds: true,
+  screenSensitivity: 0,
   activityBox: { fill: '#166fa7', rim: '#bfeeff' },
   deviceBox: { fill: '#1c9c53', rim: '#e8cbb4' },
   settingsBox: { fill: '#f76100', rim: '#ffefde' },

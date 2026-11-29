@@ -1,11 +1,17 @@
 {
   "name": "Harmony One, its settings set by the document",
-  "description": "On the spare Harmony One holding the test setup built again with the screen's sounds off, `screenSounds` false. The remote restarts after the write. Predicted: the keys below the screen and the rows touched play no tone; Options' sounds row reads 'Turn Screen Sounds On'; touched, the tones come back and the row reads 'Turn Screen Sounds Off'; after the batteries are taken out and put back the tones are gone again and the row reads 'Turn Screen Sounds On', since the start closes the sound gate every time. Nothing is sent but Off's codes; the monitor judges nothing, and the tones and the screens are checked by ear and by eye.",
+  "description": "Two parts on the spare Harmony One. First, holding the test setup as last written, whose start sends the touch panel no level: Very Low picked on Options, then the batteries out and in; whether Options' rows then still answer only a firm touch says whether the panel keeps a level by itself, which nothing has read. Then the test setup built again with the screen's sounds off, `screenSounds` false, and the panel at Very Low, `screenSensitivity` 1, written; the remote restarts after the write. Predicted for the second part: the keys below the screen and the rows touched play no tone, and Options' rows answer only a firm touch; Options' sounds row reads 'Turn Screen Sounds On'; touched, the tones come back and the row reads 'Turn Screen Sounds Off'; Very High makes a light touch enough; after the batteries are taken out and put back the tones are gone again, the row reads 'Turn Screen Sounds On' and the rows answer only a firm touch again, since the start closes the sound gate and sends Very Low every time. Nothing is sent but Off's codes; the monitor judges nothing, and the tones, the touch and the screens are checked by ear, by hand and by eye.",
   "steps": [
+    { "instruction": "Off the cable" },
+    { "instruction": "Off → Options → Screen Sensitivity → Very Low → OK" },
+    { "instruction": "Batteries out, batteries in" },
+    { "instruction": "Off → Options → Date and Time, touched lightly" },
+    { "instruction": "On the cable: write the set" },
     { "instruction": "Off the cable" },
     { "instruction": "Off" },
     { "instruction": "Options" },
     { "instruction": "Turn Screen Sounds On" },
+    { "instruction": "Screen Sensitivity → Very High → OK" },
     { "instruction": "Batteries out, batteries in" },
     { "instruction": "Off" },
     { "instruction": "Options" }

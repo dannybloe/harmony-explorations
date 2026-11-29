@@ -593,7 +593,8 @@ export interface Takeover {
   /**
    * **The remote's own settings its configuration holds**, by the names its family's settings give them, as the
    * family reads them back, `Family.readSettings`: how long the screen stays lit, whether the Remote Assistant greets
-   * the remote at start, whether the tour is kept and whether its screen's sounds start on, on a Harmony One.
+   * the remote at start, whether the tour is kept, whether its screen's sounds start on and the touch panel's level
+   * the start sends, on a Harmony One.
    * `finishTakeover` states each where it differs from what a build of the document makes with nothing stated. Absent
    * where the configuration's family reads none back, and on a takeover of documents, whose family reads its own.
    *

@@ -16,7 +16,7 @@
  *   builds hold to their fingerprints too, `references.test.ts`.
  * * **The setting round trips**: answered by the toolkit with its default, read back by a takeover and stated in the
  *   document it makes.
- * * **On Logitech's compile, composed onto as a setup is**, `withOneScreenSounds` closes the gate in the same number of
+ * * **On Logitech's compile, composed onto as a setup is**, `withOneStartSettings` closes the gate in the same number of
  *   bytes, and the wiring still reads back whole.
  * * **A model with no such setting says so**: a Harmony 650 document stating it is refused as a setting the model does
  *   not have, so an application learns from the toolkit's `settings` which models offer it.
@@ -38,7 +38,7 @@ import {
   type Container, type Recipe,
 } from '../../../src/node.ts';
 import { takeApart } from '../../../src/build.ts';
-import { checkOneWiring, describeOneWiring, withOneScreenSounds } from '../../../src/families/harmony-one/wiring.ts';
+import { checkOneWiring, describeOneWiring, withOneStartSettings } from '../../../src/families/harmony-one/wiring.ts';
 
 /** The empty Harmony One's reference document, opened. */
 function emptyOne(): Recipe {
@@ -106,12 +106,12 @@ test('the setting is answered on by default, read back by a takeover and stated 
 test('on Logitech\'s compile the start is closed in the same number of bytes, and its wiring still reads back whole', skipUnless('harvest_one_two_devices'), () => {
 
   const theirs = parse(payloadOf(require_('harvest_one_two_devices')));
-  const silent = withOneScreenSounds(theirs, false);
+  const silent = withOneStartSettings(theirs, { screenSounds: false });
 
   assert.equal(silent.blob.length, theirs.blob.length);
   assert.equal(describeOneWiring(takeApart(silent)).settings.screenSounds, false);
   assert.doesNotThrow(() => checkOneWiring(silent));
-  assert.equal(withOneScreenSounds(theirs, true), theirs);
+  assert.equal(withOneStartSettings(theirs, { screenSounds: true }), theirs);
 
 });
 

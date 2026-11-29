@@ -294,8 +294,9 @@ export function leapYearOffered(year: number): number | undefined {
  * whatever the language, since each names its confirmation screen and `oneFixedScreenModes` finds a confirmation by
  * the level it draws; every other word here is the language's, `ONE_WORDS`.
  */
-const SENSITIVITY: readonly (readonly [string, number])[] = [
+export const ONE_SENSITIVITY_LEVELS: readonly (readonly [string, number])[] = [
   ['Very Low', 0xf508], ['Low', 0xf50c], ['Medium', 0xf500], ['High', 0xf504], ['Very High', 0xf507]];
+const SENSITIVITY = ONE_SENSITIVITY_LEVELS;
 
 /** The seven blank screens in mode order, by what their enter and leave lists do. */
 function blank(index: number, kind: 'three' | 'two', extra: boolean): FixedScreen {

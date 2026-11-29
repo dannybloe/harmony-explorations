@@ -288,6 +288,8 @@ export interface EmptyOneWiringOptions {
   screenLightAgain?: number;
   /** Whether the start switches the screen's sounds on, as Logitech's compiles do unless given, `OneChoices.screenSounds`. */
   screenSounds?: boolean;
+  /** The level the start sends the touch panel, as `3F F5vv` carries it; none unless given, `OneChoices.screenSensitivity`. */
+  screenSensitivity?: number;
 }
 
 export interface EmptyOneWiring {
@@ -322,6 +324,7 @@ export function emptyOneWiring(options: EmptyOneWiringOptions): EmptyOneWiring {
     startupAssistant: false, ladderCancelsTimers: false,
     screenLight: options.screenLight ?? 10, screenLightAgain: options.screenLightAgain ?? 20,
     screenSounds: options.screenSounds ?? true,
+    ...(options.screenSensitivity === undefined ? {} : { screenSensitivity: options.screenSensitivity }),
   };
   const needs = oneWiringNeeds(settings, EMPTY_TIMERS);
 

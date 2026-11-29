@@ -14,7 +14,7 @@
  * * **The reader over Logitech's nineteen compiles for the One**, section 405's population: every screen light is 10,
  *   the Assistant at start is on but on `one_config`, whose start holds no ladder, and the tour is kept on all but
  *   `one_friend_asfound_config`, whose tour screens do not read and are left out rather than guessed, and the screen's
- *   sounds start on, on all nineteen.
+ *   sounds start on with no sensitivity sent, on all nineteen.
  * * **On one of those compiles the takeover states no setting and reports the two it cannot state**: the screen light
  *   is the default, and the Assistant switched on and the tour kept are values a build from a document does not write
  *   yet, R50 and R47, so each is `setting-not-stated` and the document still builds.
@@ -74,6 +74,7 @@ test('our empty Harmony One with nothing stated reads back as the defaults, and 
     startupAssistant: false,
     welcomeTour: false,
     screenSounds: true,
+    screenSensitivity: 0,
   });
   assert.equal(finished.document.settings, undefined);
   assert.deepEqual(finished.left.filter((one) => one.left === 'setting-not-stated'), []);
@@ -104,7 +105,7 @@ test('the control: a screen light stated at its default is read back as the defa
 
 });
 
-test('over Logitech\'s nineteen compiles for the One the screen light is 10, the Assistant at start on but where the start holds none, the tour kept but where its screens do not read, and the sounds on at start', needing(skipWithoutLab()), () => {
+test('over Logitech\'s nineteen compiles for the One the screen light is 10, the Assistant at start on but where the start holds none, the tour kept but where its screens do not read, the sounds on at start and no sensitivity sent', needing(skipWithoutLab()), () => {
 
   const names = [...new Set([...ONE_FAMILY.full, ...ONE_SKIN_54_FAMILY.full])];
   assert.equal(names.length, 19);
@@ -113,11 +114,12 @@ test('over Logitech\'s nineteen compiles for the One the screen light is 10, the
   const unlike = read.filter(([, settings]) => settings['GlowTime'] !== 10
     || settings['startupAssistant'] !== true
     || settings['welcomeTour'] !== true
-    || settings['screenSounds'] !== true);
+    || settings['screenSounds'] !== true
+    || settings['screenSensitivity'] !== 0);
 
   assert.deepEqual(unlike, [
-    ['one_config', { GlowTime: 10, startupAssistant: false, welcomeTour: true, screenSounds: true }],
-    ['one_friend_asfound_config', { GlowTime: 10, startupAssistant: true, screenSounds: true }],
+    ['one_config', { GlowTime: 10, startupAssistant: false, welcomeTour: true, screenSounds: true, screenSensitivity: 0 }],
+    ['one_friend_asfound_config', { GlowTime: 10, startupAssistant: true, screenSounds: true, screenSensitivity: 0 }],
   ]);
 
 });
@@ -131,6 +133,7 @@ test('a takeover of Logitech\'s compile states no setting and reports the Assist
     startupAssistant: true,
     welcomeTour: true,
     screenSounds: true,
+    screenSensitivity: 0,
   });
   assert.equal(finished.document.settings, undefined);
   assert.deepEqual(finished.left.filter((one) => one.left === 'setting-not-stated'), [
