@@ -1025,7 +1025,10 @@ asks "about all the devices in your account"; the choice is the Harmony One's an
 setting in Logitech's older software[^x-one-manual-help][^x-manual-525-help]. The manuals of the Harmony
 600, 650 and 700 do not name the two[^x-manual-650-help], MyHarmony's settings for them are the glow time,
 the tilt sensor and the Remote Assistant[^s345], and no compile of these models holds a Full help to
-read[^t-help].
+read[^t-help]: none of 82 different configurations of these models, Logitech's compiles and configurations read off
+remotes alike, asks in an activity's help about a device the activity's start does not use[^r-no-full-help], and
+MyHarmony's client names no setting for the kind of help[^r-client-no-help-kind]. **Full help is not built**: what its
+screens are, and in which order it asks, would have to be read off a compile with the setting on.
 
 **Yes counts, per device, the commands that needed sending again**, on every question of every help, an
 activity's and Off's, 464 of 464 on Logitech's 23 compiles for these models[^t-fix-offer]: Yes to the first
@@ -1481,6 +1484,8 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^d60]: Chosen by this project. [Decision 60](../../../docs/decisions.md#d60)
 [^t-delay-fixing]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/delayfixing.test.ts)
 [^s73]: Read in the firmware. [Section 73](../../../docs/findings.md#s73)
+[^r-no-full-help]: Measured in configurations. 82 configurations stating architecture 14, each counted once by its bytes, compiles and configurations read off remotes alike: each activity's help read by `fourSlotActivityHelp` asks no more questions than its start's powers, unpowered devices and input states predict, `describeActivityHelp`, and the three that ask one more than a count of one per input are one setup compiled three times whose input reaches two states, both questions about a television the activity uses.
+[^r-client-no-help-kind]: Stated by Logitech, in their client. MyHarmony's decompiled client, searched for a setting of the help's kind under any spelling of Smart, Full, help type or help mode, and its remote settings classes: none names one.
 [^t-fix-offer]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/fixoffer.test.ts)
 [^r-store-full]: Read in the firmware. The call tree under the keyed write, 22 routines from `0xE03A` on the Harmony 600's and 650's 0.2 builds through the table picker, the lookup, the write's caller `0xDD16` with its retry and its erase of both blocks, the append `0xDB60`, the copy `0xD442`, the fresh header `0xD804` and the flash primitives, compared instruction by instruction with the trees under `0x105DA` on the Harmony 650's 0.4, `0x107F0` on the Harmony 665's 0.5 and `0x11B92` on the Harmony 700's 2.8, RAM addresses aside: the same tree, differing only in bank selects, banked addresses loaded as literals and the table picker's bounds. The copy and the reformat are section 282's reading of the 0.2 build.
 [^r-delay-write]: Read in the firmware. The action list interpreter's arm for `0x6C` calls the keyed write, the only call of it in each image: on the Harmony 600's and 650's 0.2 at `0xEC92` calling `0xE03A`, the Harmony 650's 0.4 at `0xF070` calling `0x105DA`, the Harmony 665's 0.5 at `0xF286` calling `0x107F0` and the Harmony 700's 2.8 at `0xF082` calling `0x11B92`. The keyed write, the table picker and the store's append they call are the same instruction for instruction in the four builds but for their RAM banks and the table bounds.

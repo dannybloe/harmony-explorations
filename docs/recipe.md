@@ -362,7 +362,8 @@ everywhere. **The kind of help has no name of MyHarmony's**, which does not offe
 software offers the Harmony One and 525 Smart help, questions about the devices the activity uses, or Full, about every
 device. `FullHelp` false, the default, is Smart help, the kind every compile of the 600, 650 and 700 holds and the kind a
 build of ours gives every activity, `reference/architectures/harmony-600-650-700/compiler.md`, "An activity's Help";
-true is not built, R51. **A Harmony Touch's `ScreenTimeout` is not the screen light**: it puts the whole remote to sleep, off USB
+true is not built, R51, since no configuration of these models asks about a device its activity does not use, so
+Full help's screens have nothing to be read from. **A Harmony Touch's `ScreenTimeout` is not the screen light**: it puts the whole remote to sleep, off USB
 power only, and its lock screen takes half of it.
 
 **Ids are never given twice.** The document records the highest number given of each kind, `highestIds`, and every
