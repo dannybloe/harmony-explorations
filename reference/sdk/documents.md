@@ -532,6 +532,7 @@ type SyncEvent =
   | { readonly kind: 'phase'; readonly phase: SyncPhase }
   | { readonly kind: 'progress'; readonly phase: SyncPhase; readonly done: number; readonly total: number }
   | { readonly kind: 'attention'; readonly attention: SyncAttention; readonly message: string }
+  | { readonly kind: 'backup-taken'; readonly message: string; readonly backup: AdoptedContent }
   | { readonly kind: 'outcome'; readonly outcome: SyncOutcome };
 ```
 

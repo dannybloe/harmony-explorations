@@ -121,7 +121,8 @@ export interface SyncRun {
 
 const words = (events: readonly SyncEvent[]): string[] => events.map((event) => (event.kind === 'phase' ? event.phase
   : event.kind === 'progress' ? `${event.phase} ${event.done}/${event.total}`
-    : event.kind === 'attention' ? `! ${event.attention}` : `= ${event.outcome.result}`));
+    : event.kind === 'attention' ? `! ${event.attention}`
+      : event.kind === 'backup-taken' ? '+ backup-taken' : `= ${event.outcome.result}`));
 
 /** Each model's empty setup's configuration by the model and the moment it was built at, for every run of this process. */
 const BUILDS = new Map<string, Uint8Array>();

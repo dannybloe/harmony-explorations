@@ -128,7 +128,8 @@ async function sync(document: Recipe, remote: ReturnType<typeof pretendRemote>, 
   const outcome = await syncDocument({ document, remote, sources: SOURCES, commit, onEvent: (event) => events.push(event), journal: (line) => lines.push(line) });
   const words = events.map((event) => (event.kind === 'phase' ? event.phase
     : event.kind === 'progress' ? `${event.phase} ${event.done}/${event.total}`
-      : event.kind === 'attention' ? `! ${event.attention}` : `= ${event.outcome.result}`));
+      : event.kind === 'attention' ? `! ${event.attention}`
+      : event.kind === 'backup-taken' ? '+ backup-taken' : `= ${event.outcome.result}`));
   return { words, lines, outcome };
 }
 

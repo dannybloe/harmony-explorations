@@ -98,7 +98,8 @@ async function run(
   });
   const words = events.map((event) => (event.kind === 'phase' ? event.phase
     : event.kind === 'progress' ? `${event.phase} ${event.done}/${event.total}`
-      : event.kind === 'attention' ? `! ${event.attention}` : `= ${event.outcome.result}`));
+      : event.kind === 'attention' ? `! ${event.attention}`
+      : event.kind === 'backup-taken' ? '+ backup-taken' : `= ${event.outcome.result}`));
   return { words, events, lines, outcome };
 }
 

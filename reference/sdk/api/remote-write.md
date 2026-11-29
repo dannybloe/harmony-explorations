@@ -1334,12 +1334,13 @@ type SyncEvent =
   | { readonly kind: 'phase'; readonly phase: SyncPhase }
   | { readonly kind: 'progress'; readonly phase: SyncPhase; readonly done: number; readonly total: number }
   | { readonly kind: 'attention'; readonly attention: SyncAttention; readonly message: string }
+  | { readonly kind: 'backup-taken'; readonly message: string; readonly backup: AdoptedContent }
   | { readonly kind: 'outcome'; readonly outcome: SyncOutcome };
 ```
 
 One thing a sync reports. A screen needs no more than the latest of each kind.
 
-Uses [`SyncPhase`](#syncphase), [`SyncAttention`](#syncattention), [`SyncOutcome`](#syncoutcome).
+Uses [`SyncPhase`](#syncphase), [`SyncAttention`](#syncattention), [`AdoptedContent`](remote-adopt.md#adoptedcontent), [`SyncOutcome`](#syncoutcome).
 
 ### `syncIsBuilt`
 
@@ -1499,6 +1500,15 @@ interface SyncRequest {
    * built into the configuration.
    */
   readonly formerIdentifiers?: readonly FormerIdentifier[];
+  /**
+   * **How a write into flash through an adoption record makes sure the remote holds what the record says** before it
+   * erases anything, `AdoptedConfigWrite.checks` on `writeConfiguration`. `fast`, the default, reads the few bytes
+   * that say which configuration the remote holds and compares them with the record, and where they differ takes a
+   * whole backup first and says so, `backup-taken`, rather than refusing; `full` compares every block of the
+   * configuration the record holds and refuses a remote that differs. Read only through an adoption record into
+   * flash: a unit of the libraries' list, a Harmony 300 or 350 and a Harmony Touch are written as they always are.
+   */
+  readonly checks?: 'full' | 'fast';
 }
 ```
 
@@ -1539,6 +1549,30 @@ into flash, so it is not here: every model a sync writes through a record is [`A
 ```ts
 interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records'> {
   readonly adopted: AdoptedUnit;
+  /**
+   * **How the write establishes that the remote holds what the record says**, which is what makes an erase safe: what
+   * it destroys is then known, and can be put back. Absent, `full`.
+   *
+   * * `full`: every block of the configuration the record holds, and every block the write erases, read and compared
+   *   with the record, as the paragraph above says. What the bench runs unless told otherwise.
+   * * `fast`: the few bytes that say which configuration a remote holds, read off it and compared with the record's
+   *   copy: the container's header with its length and its pointers, its stamp, its trailer checksum and our record
+   *   where it carries one, `identityOf`. Equal, no block of the configuration is read to compare; of each block the
+   *   write erases, only the bytes past the configuration's end are, since no checksum covers those. **Different**,
+   *   the remote holds another configuration than the record says, and the write takes a whole backup first, the
+   *   record's whole region read twice and identical as an adoption reads it, hands it to `onFreshBackup` and goes on
+   *   from it rather than refusing, decision 47's "or else a new backup is taken first". A record whose copy states too
+   *   little to compare that way, or that states a write through it not yet whole, `AdoptedUnit.unfinished`, takes the
+   *   full compare, and a block that compare finds changed takes the whole backup as well.
+   */
+  readonly checks?: 'full' | 'fast';
+  /**
+   * The whole backup the fast path took, `checks`, the record's whole region read twice and identical, handed over
+   * before anything is erased: what the remote held, since it was not what the record says, and what the write goes on
+   * from, its bytes past the configuration kept where the write lands. A throw here stops the write with nothing
+   * written.
+   */
+  readonly onFreshBackup?: (region: Uint8Array) => void;
 }
 ```
 
@@ -1554,6 +1588,7 @@ every block the write erases, so a remote whose configuration was changed since,
 instance, is refused rather than written. The blocks past that configuration that the write leaves alone are not
 compared: the remote runs nothing from them, and the moment a write erases one it is compared like any other. The
 controls a measurement takes are not offered through it: `only`, `invalidate: false` and `restart: false` are refused.
+That compare is the full sequence's, `checks: 'full'`; the fast one establishes the same from a few bytes, below.
 
 Uses [`ConfigWrite`](#configwrite), [`AdoptedUnit`](#adoptedunit).
 
@@ -1580,6 +1615,12 @@ interface AdoptedUnit {
   readonly identity: Uint8Array;
   /** The firmware build the record says the remote runs, refused before anything is opened unless its write end was read. */
   readonly firmware: string;
+  /**
+   * **The record states a write through it that began and is not whole**, `AdoptionRecord.builtAt`. The fast path then
+   * compares every block as the full sequence does, since only that compare recognises the blocks the stopped write
+   * left part written as its own, `AdoptedConfigWrite.checks`.
+   */
+  readonly unfinished?: boolean;
 }
 ```
 
@@ -1784,6 +1825,7 @@ Which stamp the configuration is written with.
 ```ts
 type ConfigWriteStep =
   | { readonly step: 'identified'; readonly unit: string }
+  | { readonly step: 'backing-up'; readonly done: number; readonly total: number }
   | { readonly step: 'comparing'; readonly done: number; readonly total: number }
   | { readonly step: 'writing'; readonly done: number; readonly total: number }
   | { readonly step: 'verifying' }

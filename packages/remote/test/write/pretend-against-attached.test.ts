@@ -94,7 +94,8 @@ interface Reported {
 /** The events as the attached runs give them: short words, progress included. */
 const wordsOf = (events: readonly SyncEvent[]): string[] => events.map((event) => (event.kind === 'phase' ? event.phase
   : event.kind === 'progress' ? `${event.phase} ${event.done}/${event.total}`
-    : event.kind === 'attention' ? `! ${event.attention}` : `= ${event.outcome.result}`));
+    : event.kind === 'attention' ? `! ${event.attention}`
+      : event.kind === 'backup-taken' ? '+ backup-taken' : `= ${event.outcome.result}`));
 
 /** How a pretend run is asked: where it stops, whether its screen throws, and whether the same sync runs again after. */
 interface PretendRun {

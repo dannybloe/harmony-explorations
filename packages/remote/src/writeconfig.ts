@@ -85,7 +85,17 @@ import {
 import { readFlashWindow } from '@freeharmony-sdk/usb/readwindow';
 import { DELAY_TABLES } from '@freeharmony-sdk/usb/internal';
 import { QueueError, StateTableError, assertQueueFits, assertStateTableConsistent, parse } from '@freeharmony-sdk/config/node';
-import { ACTION_QUEUE_INSTRUCTIONS, trailerChecksum, worstQueueRun } from '@freeharmony-sdk/config/internal';
+import {
+  ACTION_QUEUE_INSTRUCTIONS,
+  CLOCK_RECORD_LENGTH,
+  CLOCK_RECORD_SLOT,
+  TRAILER_CHECKSUM_OFFSET,
+  clockRecord,
+  ourRecordExtent,
+  trailerChecksum,
+  worstQueueRun,
+  type Container,
+} from '@freeharmony-sdk/config/internal';
 
 import { HEADER_PROBE, parseHeader, profileFor, readConfig } from './read.ts';
 import { StampError, stampForWrite } from './stamp.ts';
@@ -130,6 +140,9 @@ export class ConfigWriteStopped extends ConfigWriteRefusal {}
  */
 export type ConfigWriteStep =
   | { readonly step: 'identified'; readonly unit: string }
+  // A whole backup read twice, through an adoption record on the fast path only, where the remote does not hold
+  // what the record says: `AdoptedConfigWrite.checks`. Every read before the first erase, as the compare is.
+  | { readonly step: 'backing-up'; readonly done: number; readonly total: number }
   | { readonly step: 'comparing'; readonly done: number; readonly total: number }
   | { readonly step: 'writing'; readonly done: number; readonly total: number }
   | { readonly step: 'verifying' }
@@ -421,6 +434,12 @@ export interface AdoptedUnit {
   readonly identity: Uint8Array;
   /** The firmware build the record says the remote runs, refused before anything is opened unless its write end was read. */
   readonly firmware: string;
+  /**
+   * **The record states a write through it that began and is not whole**, `AdoptionRecord.builtAt`. The fast path then
+   * compares every block as the full sequence does, since only that compare recognises the blocks the stopped write
+   * left part written as its own, `AdoptedConfigWrite.checks`.
+   */
+  readonly unfinished?: boolean;
 }
 
 /**
@@ -436,13 +455,112 @@ export interface AdoptedUnit {
  * instance, is refused rather than written. The blocks past that configuration that the write leaves alone are not
  * compared: the remote runs nothing from them, and the moment a write erases one it is compared like any other. The
  * controls a measurement takes are not offered through it: `only`, `invalidate: false` and `restart: false` are refused.
+ * That compare is the full sequence's, `checks: 'full'`; the fast one establishes the same from a few bytes, below.
  *
  * @privateRemarks
  * Decision 47.
  */
 export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records'> {
   readonly adopted: AdoptedUnit;
+  /**
+   * **How the write establishes that the remote holds what the record says**, which is what makes an erase safe: what
+   * it destroys is then known, and can be put back. Absent, `full`.
+   *
+   * * `full`: every block of the configuration the record holds, and every block the write erases, read and compared
+   *   with the record, as the paragraph above says. What the bench runs unless told otherwise.
+   * * `fast`: the few bytes that say which configuration a remote holds, read off it and compared with the record's
+   *   copy: the container's header with its length and its pointers, its stamp, its trailer checksum and our record
+   *   where it carries one, `identityOf`. Equal, no block of the configuration is read to compare; of each block the
+   *   write erases, only the bytes past the configuration's end are, since no checksum covers those. **Different**,
+   *   the remote holds another configuration than the record says, and the write takes a whole backup first, the
+   *   record's whole region read twice and identical as an adoption reads it, hands it to `onFreshBackup` and goes on
+   *   from it rather than refusing, decision 47's "or else a new backup is taken first". A record whose copy states too
+   *   little to compare that way, or that states a write through it not yet whole, `AdoptedUnit.unfinished`, takes the
+   *   full compare, and a block that compare finds changed takes the whole backup as well.
+   *
+   * @privateRemarks
+   * What the fast path does not see, said plainly: a change inside the configuration that leaves its length, its
+   * pointers, its stamp, its stored checksum and our record as they were. No writer known does that: Logitech's
+   * client compiles a new stamp into every configuration, ours stamps every write, and nothing but a host erases the
+   * configuration region, section 243. A byte changed with the checksum left as it was is a configuration the remote
+   * already refuses at its start, and the write leaves that refusal as it found it where it does not erase the byte.
+   */
+  readonly checks?: 'full' | 'fast';
+  /**
+   * The whole backup the fast path took, `checks`, the record's whole region read twice and identical, handed over
+   * before anything is erased: what the remote held, since it was not what the record says, and what the write goes on
+   * from, its bytes past the configuration kept where the write lands. A throw here stops the write with nothing
+   * written.
+   */
+  readonly onFreshBackup?: (region: Uint8Array) => void;
 }
+
+/**
+ * **A configuration's identity, as a few byte ranges of it**: where a remote's copy is compared with a record's on the
+ * fast path, `AdoptedConfigWrite.checks`, each range widened to whole words so every read is an even count, and where
+ * the configuration ends, past which no checksum covers anything.
+ */
+interface ContentIdentity {
+  readonly ranges: readonly { readonly what: string; readonly start: number; readonly end: number }[];
+  readonly end: number;
+}
+
+/**
+ * **The bytes that say which configuration `copy` holds**, from the start of a record's region, or why it says too
+ * little: the header from the magic to the end of the pointer table and its marker, which carries the length and
+ * where every section is; the stamp, base slot 3's clock record, which a save writes, `timestampEdit`; the trailer
+ * checksum with the end marker; and our record where the configuration carries one, which names the document it was
+ * built from by a checksum of its own.
+ *
+ * **Refused, so the full compare runs**, where those ranges would not vouch for the rest: no configuration at the
+ * region's start; an end the header states that is not where the end marker is; a checksum that does not recompute,
+ * so it says nothing about the bytes; no stamp, so two configurations of one length could differ only inside.
+ */
+function identityOf(copy: Uint8Array): ContentIdentity | { readonly none: string } {
+
+  let container: Container;
+  try {
+    container = parse(copy);
+  } catch (error) {
+    return { none: `no configuration can be read off it, ${(error as Error).message}` };
+  }
+
+  if (container.blobOffset !== 0) return { none: 'its configuration does not start at the region\'s base' };
+  if (container.checks['end_addr_points_at_end_marker'] !== true) {
+    return { none: 'the end its header states is not where its end marker is' };
+  }
+  if (container.checks['trailer_checksum_recomputes'] !== true) {
+    return { none: 'its trailer checksum does not recompute, so the checksum says nothing about its bytes' };
+  }
+
+  const clock = container.sections[CLOCK_RECORD_SLOT];
+  const at = clock === undefined || clock.isNull ? undefined : container.blobOffsetOf(clock.address);
+  if (at === undefined || clockRecord(container.blob, at) === undefined) return { none: 'it carries no stamp' };
+
+  const ranges = [
+    { what: 'header', start: 0, end: container.markerOffset + container.marker.length },
+    { what: 'stamp', start: at, end: at + CLOCK_RECORD_LENGTH },
+    { what: 'checksum', start: container.length - TRAILER_CHECKSUM_OFFSET, end: container.length },
+  ];
+  const ours = ourRecordExtent(container);
+  if (ours !== undefined) ranges.push({ what: 'record', start: ours.start, end: ours.start + ours.length });
+
+  // Whole words, so no read is an odd count, the rail `packages/usb` holds every read to; the region is whole blocks.
+  const words = ranges.map((range) => ({
+    what: range.what,
+    start: range.start - (range.start % 2),
+    end: Math.min(copy.length, range.end + (range.end % 2)),
+  }));
+
+  return { ranges: words, end: container.length };
+
+}
+
+/**
+ * The refusal of a remote that does not hold what the backup says, at either compare of the full sequence. A refusal
+ * like any other to every caller; the fast path tells it apart, by its class, as the one that takes a whole backup.
+ */
+class BackupNotCurrent extends ConfigWriteRefusal {}
 
 /** The label an adopted unit goes by in the account, which no unit of `CONFIG_WRITE_UNITS` has. */
 const ADOPTED_LABEL = 'adopted';
@@ -532,7 +650,9 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
   const { config, region } = request;
   const configPath = config.name;
   const dumpName = region.name;
-  const dump = region.bytes;
+  // What the remote is compared with and what the write lands on, the caller's region read or the record's copy; on
+  // the fast path through an adoption record, a whole backup taken off the remote in its place, `freshBackup`.
+  let dump = region.bytes;
   const commit = request.commit;
   const dropOnly = request.only === 'drop';
   const restartOnly = request.only === 'restart';
@@ -838,7 +958,8 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
     };
 
     /**
-     * One erase block, read in transfers the announce's count field can state.
+     * A range of flash, read in transfers the announce's count field can state; `readBlock` is one erase block of it,
+     * and the fast path's few bytes, `identityOf`, and its whole backup, `freshBackup`, are read through it too.
      *
      * **Each transfer is asked for again on a failure, through the shared `readFlashWindow`**, since
      * the first commit of an 885 configuration with a composed device stopped here: a `flash chunk out of sequence` during the
@@ -848,10 +969,10 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
      * again is safe; the bound and the reasoning are `readwindow.ts`'s. Each retry is reported, because a
      * write whose read back needed a second go is one to know about.
      */
-    const readBlock = async (address: number): Promise<Uint8Array> => {
-      const out = new Uint8Array(blockSize);
-      for (let done = 0; done < blockSize; done += MAX_TRANSFER) {
-        const length = Math.min(MAX_TRANSFER, blockSize - done);
+    const readRange = async (address: number, count: number): Promise<Uint8Array> => {
+      const out = new Uint8Array(count);
+      for (let done = 0; done < count; done += MAX_TRANSFER) {
+        const length = Math.min(MAX_TRANSFER, count - done);
         const { bytes } = await readFlashWindow(remote, address + done, length, (retry) => {
           say(`read of 0x${retry.at.toString(16)} asked for again (attempt ${retry.attempt}): ${String(retry.error)}`);
         });
@@ -862,16 +983,7 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
       }
       return out;
     };
-
-    /**
-     * What the region should hold afterwards: the dump, with the config laid over its front.
-     *
-     * Past the config's end the dump's own bytes are kept, which is what makes a **shorter** config
-     * safe to write: the tail of the last block it lands in is not part of the container and has to
-     * be reproduced rather than invented. A config longer than the dump was refused above.
-     */
-    const target = Uint8Array.from(dump);
-    target.set(wanted, 0);
+    const readBlock = (address: number): Promise<Uint8Array> => readRange(address, blockSize);
 
     const result = (outcome: ConfigWriteResult['outcome'], blocks: readonly number[], changedBytes: number): ConfigWriteResult => ({
       outcome,
@@ -884,150 +996,305 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
       restarted: resetSent,
     });
 
-    // Which blocks differ, which is the arithmetic that decides what gets erased. In `rehearsal.ts`
-    // with a test, because a boundary read the wrong way erases one block of a pair and leaves the
-    // other holding the old byte, and every per block read back would still pass.
-    const blocks = blocksDiffering(dump, target, base, blockSize);
+    /**
+     * **The plan, and the compare that makes it safe**: what the region should hold afterwards, which blocks differ,
+     * each bounded, and how each is written; and before any of it is erased, the compare that establishes the remote
+     * holds `dump`, as `compare` says. `full` is every block the full sequence compares; `remains`, on the fast path once
+     * the remote's identity matched the record's, only the bytes of each block to erase that lie past the configuration's
+     * end, `coveredEnd`; `none`, once a whole backup was just read off the remote, which is what it holds by construction.
+     * Resolves with the result instead where the run ends here, with nothing to write; throws `BackupNotCurrent` where
+     * the remote does not hold `dump`, which the fast path answers with a whole backup.
+     */
+    const planOn = async (compare: 'full' | 'remains' | 'none', coveredEnd: number) => {
 
-    // **Through the adoption door, the configuration the record says the remote holds is compared whole**, every
-    // block of it this write will not erase, exactly and before anything is erased: a remote whose configuration was
-    // changed since, by Logitech's software or by a restore, is not the remote the record describes, so it is refused
-    // here, before the nothing to write below can claim a remote holds what it was never asked. The blocks this write
-    // erases are compared by the loop further down, which also recognises a write of this file left unfinished.
-    //
-    // **Why not the whole region the record holds.** It reaches the writable ceiling, megabytes of blocks past the
-    // configuration that the remote runs nothing from; reading every one of them at every sync would cost a whole
-    // backup's read each time and protect nothing a write touches, since a block past the configuration is compared
-    // the moment a write erases it. A remote changed by another program states a different configuration in its
-    // first block, which is always inside the extent compared here.
-    //
-    // The extent is the configuration's own length, from its header in the record's copy, rounded up to whole blocks;
-    // a copy whose header cannot be read is compared whole, so a doubt costs a read and never skips one. A bench
-    // unit's write compares only the blocks it erases, as it always has.
-    const untouched: number[] = [];
-    if (adopted !== undefined) {
-      let extent = dump.length;
-      try {
-        const held = parseHeader(dump.subarray(0, HEADER_PROBE), profileFor(productId));
-        extent = Math.min(dump.length, Math.ceil(held.length / blockSize) * blockSize);
-      } catch {
-        // Compared whole, as said above.
-      }
-      for (let offset = 0; offset < extent; offset += blockSize) {
-        if (!blocks.includes(base + offset)) untouched.push(base + offset);
-      }
-    }
-    const compareTotal = untouched.length + blocks.length;
-    for (const [k, block] of untouched.entries()) {
-      say(`reading 0x${block.toString(16)} off the remote to compare, a block this write leaves as it is`);
-      const live = await readBlock(block);
-      step({ step: 'comparing', done: k + 1, total: compareTotal });
-      const intended = dump.subarray(block - base, block - base + blockSize);
-      const differs = firstDifference(live, intended);
-      if (differs !== undefined) {
-        throw new ConfigWriteRefusal(`the remote differs from ${dumpName} at `
-          + `0x${(block + differs).toString(16)}: 0x${live[differs]!.toString(16)} on the remote, `
-          + `0x${intended[differs]!.toString(16)} in the record. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}: it was `
-          + 'changed since the record was taken or last written, and nothing was written.');
-      }
-    }
+      /**
+       * What the region should hold afterwards: the dump, with the config laid over its front.
+       *
+       * Past the config's end the dump's own bytes are kept, which is what makes a **shorter** config
+       * safe to write: the tail of the last block it lands in is not part of the container and has to
+       * be reproduced rather than invented. A config longer than the dump was refused above.
+       */
+      const target = Uint8Array.from(dump);
+      target.set(wanted, 0);
 
-    if (blocks.length === 0 && !dropOnly && !restartOnly) {
-      say('the config is byte identical to the dump: there is nothing to write');
-      return result('nothing to write', blocks, 0);
-    }
-    // **The drop only control wants exactly this case**, and that is the point rather than a leniency: the
-    // control sends a command to a remote whose configuration is already the file, so a run with
-    // blocks to write would be measuring the drop and the write together, which is the confusion it
-    // exists to resolve. Everything below then loops over an empty plan and the dump comparison
-    // measures nothing, so the precondition that matters is the container read the branch performs.
-    if ((dropOnly || restartOnly) && blocks.length !== 0) {
-      throw new ConfigWriteRefusal(`${dropOnly ? '--drop-only' : '--restart-only'} wants a remote that already `
-        + `holds ${configPath}, and `
-        + `${blocks.length} block(s) differ from ${dumpName}. Write it first, or name the dump and `
-        + 'config that match what is on the device.');
-    }
-    const changedBytes = [...dump].reduce((n, b, at) => (b === target[at] ? n : n + 1), 0);
-    say(`${changedBytes} byte(s) differ from ${dumpName}, in `
-      + `${blocks.length} block(s): ${blocks.map((b) => `0x${b.toString(16)}`).join(', ')}`);
+      // Which blocks differ, which is the arithmetic that decides what gets erased. In `rehearsal.ts`
+      // with a test, because a boundary read the wrong way erases one block of a pair and leaves the
+      // other holding the old byte, and every per block read back would still pass.
+      const blocks = blocksDiffering(dump, target, base, blockSize);
 
-    for (const block of blocks) {
-      if (block % blockSize !== 0) throw new ConfigWriteRefusal(`0x${block.toString(16)} is not aligned`);
-      if (block < base) throw new ConfigWriteRefusal(`0x${block.toString(16)} is below the config region`);
-      if (block + blockSize > ceiling) {
-        throw new ConfigWriteRefusal(`0x${block.toString(16)} runs past the writable ceiling `
-          + `0x${ceiling.toString(16)}, below which the stored application firmware sits`);
-      }
-      if (block - base + blockSize > dump.length) {
-        throw new ConfigWriteRefusal(`block 0x${block.toString(16)} ${ConfigWriteRefusal.BACKUP_TOO_SHORT}, `
-          + `${dumpName}, so the bytes the erase would destroy are not known, and nothing was written`);
-      }
-    }
-
-    const flashSize = NOMINAL_FLASH_SIZE[architecture];
-    const plans = blocks.map((block) => {
-      const offset = block - base;
-      const transfers = transfersFor(block, blockSize);
-      return {
-        block,
-        offset,
-        intended: dump.subarray(offset, offset + blockSize),
-        content: target.slice(offset, offset + blockSize),
-        neighbours: flashSize === undefined ? [] : neighbourBlocks(block, blockSize, flashSize),
-        transfers,
-        packets: reportCount(transfers),
-      };
-    });
-
-    // **Read and compare every block before erasing any of them.** Not per block as it goes: a
-    // second block that turns out not to match the dump would be discovered with the first already
-    // rewritten, which is the one state this sequence must not create.
-    let interrupted = 0;
-    // Counted on from the blocks the adoption door compared above, none for a bench unit.
-    let compared = untouched.length;
-    for (const plan of plans) {
-      say(`reading 0x${plan.block.toString(16)} off the remote to compare`);
-      const live = await readBlock(plan.block);
-      compared += 1;
-      step({ step: 'comparing', done: compared, total: compareTotal });
-      const differs = firstDifference(live, plan.intended);
-      // **A block an earlier run erased and did not finish writing is known content too**, which the
-      // failure message promised and this compare did not deliver until 3 September 2026:
-      // the first write that added a device timed out half way through its first block, and the
-      // rerun the message asked for refused, because the block matched neither the dump nor the
-      // file. Flash only clears bits and a report lands whole, so an interrupted write leaves every
-      // byte either what this file puts there or erased, and nothing else. That state is recognised
-      // byte by byte rather than as a prefix, since a byte the file wants at 0xff cannot say which.
+      // **Through the adoption door, the configuration the record says the remote holds is compared whole**, every
+      // block of it this write will not erase, exactly and before anything is erased: a remote whose configuration was
+      // changed since, by Logitech's software or by a restore, is not the remote the record describes, so it is refused
+      // here, before the nothing to write below can claim a remote holds what it was never asked. The blocks this write
+      // erases are compared by the loop further down, which also recognises a write of this file left unfinished.
       //
-      // **A block that is entirely erased is the same case and was refused until 4 September 2026**,
-      // when a run failed between the erase and the first data report and left exactly that. The
-      // `some` clause was there to stop an all ones block being read as an interrupted write, on the
-      // reasoning that it says nothing about which file had been going in. That reasoning is wrong
-      // twice over: erased flash is the one state where **nothing** is at risk, since an erase
-      // destroys nothing that is not already gone, and refusing it is what turns a recoverable run
-      // into a restore from the lab. It is reported separately so the operator sees which it was.
-      const erasedWhole = live.every((byte) => byte === 0xff);
-      if (differs !== undefined
-          && live.every((byte, k) => byte === plan.content[k] || byte === 0xff)) {
-        interrupted += 1;
-        say(`0x${plan.block.toString(16)} holds ${erasedWhole ? 'erased flash, so an earlier run '
-          + 'erased it and wrote nothing' : 'an interrupted write of this file: this file\'s bytes '
-          + 'then erased flash'}, so what an erase would destroy is known`);
-        continue;
+      // **Why not the whole region the record holds.** It reaches the writable ceiling, megabytes of blocks past the
+      // configuration that the remote runs nothing from; reading every one of them at every sync would cost a whole
+      // backup's read each time and protect nothing a write touches, since a block past the configuration is compared
+      // the moment a write erases it. A remote changed by another program states a different configuration in its
+      // first block, which is always inside the extent compared here.
+      //
+      // The extent is the configuration's own length, from its header in the record's copy, rounded up to whole blocks;
+      // a copy whose header cannot be read is compared whole, so a doubt costs a read and never skips one. A bench
+      // unit's write compares only the blocks it erases, as it always has.
+      const untouched: number[] = [];
+      if (adopted !== undefined && compare === 'full') {
+        let extent = dump.length;
+        try {
+          const held = parseHeader(dump.subarray(0, HEADER_PROBE), profileFor(productId));
+          extent = Math.min(dump.length, Math.ceil(held.length / blockSize) * blockSize);
+        } catch {
+          // Compared whole, as said above.
+        }
+        for (let offset = 0; offset < extent; offset += blockSize) {
+          if (!blocks.includes(base + offset)) untouched.push(base + offset);
+        }
       }
+      // The fast path's compare once the identity matched reads only the blocks that reach past the configuration's end.
+      const remainsOf = (block: number): number => Math.max(block - base, coveredEnd - (coveredEnd % 2));
+      const compareTotal = compare === 'full' ? untouched.length + blocks.length
+        : compare === 'remains' ? blocks.filter((block) => remainsOf(block) < block - base + blockSize).length : 0;
+      for (const [k, block] of untouched.entries()) {
+        say(`reading 0x${block.toString(16)} off the remote to compare, a block this write leaves as it is`);
+        const live = await readBlock(block);
+        step({ step: 'comparing', done: k + 1, total: compareTotal });
+        const intended = dump.subarray(block - base, block - base + blockSize);
+        const differs = firstDifference(live, intended);
+        if (differs !== undefined) {
+          throw new BackupNotCurrent(`the remote differs from ${dumpName} at `
+            + `0x${(block + differs).toString(16)}: 0x${live[differs]!.toString(16)} on the remote, `
+            + `0x${intended[differs]!.toString(16)} in the record. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}: it was `
+            + 'changed since the record was taken or last written, and nothing was written.');
+        }
+      }
+
+      if (blocks.length === 0 && !dropOnly && !restartOnly) {
+        say('the config is byte identical to the dump: there is nothing to write');
+        return result('nothing to write', blocks, 0);
+      }
+      // **The drop only control wants exactly this case**, and that is the point rather than a leniency: the
+      // control sends a command to a remote whose configuration is already the file, so a run with
+      // blocks to write would be measuring the drop and the write together, which is the confusion it
+      // exists to resolve. Everything below then loops over an empty plan and the dump comparison
+      // measures nothing, so the precondition that matters is the container read the branch performs.
+      if ((dropOnly || restartOnly) && blocks.length !== 0) {
+        throw new ConfigWriteRefusal(`${dropOnly ? '--drop-only' : '--restart-only'} wants a remote that already `
+          + `holds ${configPath}, and `
+          + `${blocks.length} block(s) differ from ${dumpName}. Write it first, or name the dump and `
+          + 'config that match what is on the device.');
+      }
+      const changedBytes = [...dump].reduce((n, b, at) => (b === target[at] ? n : n + 1), 0);
+      say(`${changedBytes} byte(s) differ from ${dumpName}, in `
+        + `${blocks.length} block(s): ${blocks.map((b) => `0x${b.toString(16)}`).join(', ')}`);
+
+      for (const block of blocks) {
+        if (block % blockSize !== 0) throw new ConfigWriteRefusal(`0x${block.toString(16)} is not aligned`);
+        if (block < base) throw new ConfigWriteRefusal(`0x${block.toString(16)} is below the config region`);
+        if (block + blockSize > ceiling) {
+          throw new ConfigWriteRefusal(`0x${block.toString(16)} runs past the writable ceiling `
+            + `0x${ceiling.toString(16)}, below which the stored application firmware sits`);
+        }
+        if (block - base + blockSize > dump.length) {
+          throw new ConfigWriteRefusal(`block 0x${block.toString(16)} ${ConfigWriteRefusal.BACKUP_TOO_SHORT}, `
+            + `${dumpName}, so the bytes the erase would destroy are not known, and nothing was written`);
+        }
+      }
+
+      const flashSize = NOMINAL_FLASH_SIZE[architecture];
+      const plans = blocks.map((block) => {
+        const offset = block - base;
+        const transfers = transfersFor(block, blockSize);
+        return {
+          block,
+          offset,
+          intended: dump.subarray(offset, offset + blockSize),
+          content: target.slice(offset, offset + blockSize),
+          neighbours: flashSize === undefined ? [] : neighbourBlocks(block, blockSize, flashSize),
+          transfers,
+          packets: reportCount(transfers),
+        };
+      });
+
+      // **Read and compare every block before erasing any of them.** Not per block as it goes: a
+      // second block that turns out not to match the dump would be discovered with the first already
+      // rewritten, which is the one state this sequence must not create.
+      let interrupted = 0;
+      // Counted on from the blocks the adoption door compared above, none for a bench unit.
+      let compared = untouched.length;
+      for (const plan of compare === 'full' ? plans : []) {
+        say(`reading 0x${plan.block.toString(16)} off the remote to compare`);
+        const live = await readBlock(plan.block);
+        compared += 1;
+        step({ step: 'comparing', done: compared, total: compareTotal });
+        const differs = firstDifference(live, plan.intended);
+        // **A block an earlier run erased and did not finish writing is known content too**, which the
+        // failure message promised and this compare did not deliver until 3 September 2026:
+        // the first write that added a device timed out half way through its first block, and the
+        // rerun the message asked for refused, because the block matched neither the dump nor the
+        // file. Flash only clears bits and a report lands whole, so an interrupted write leaves every
+        // byte either what this file puts there or erased, and nothing else. That state is recognised
+        // byte by byte rather than as a prefix, since a byte the file wants at 0xff cannot say which.
+        //
+        // **A block that is entirely erased is the same case and was refused until 4 September 2026**,
+        // when a run failed between the erase and the first data report and left exactly that. The
+        // `some` clause was there to stop an all ones block being read as an interrupted write, on the
+        // reasoning that it says nothing about which file had been going in. That reasoning is wrong
+        // twice over: erased flash is the one state where **nothing** is at risk, since an erase
+        // destroys nothing that is not already gone, and refusing it is what turns a recoverable run
+        // into a restore from the lab. It is reported separately so the operator sees which it was.
+        const erasedWhole = live.every((byte) => byte === 0xff);
+        if (differs !== undefined
+            && live.every((byte, k) => byte === plan.content[k] || byte === 0xff)) {
+          interrupted += 1;
+          say(`0x${plan.block.toString(16)} holds ${erasedWhole ? 'erased flash, so an earlier run '
+            + 'erased it and wrote nothing' : 'an interrupted write of this file: this file\'s bytes '
+            + 'then erased flash'}, so what an erase would destroy is known`);
+          continue;
+        }
+        if (differs !== undefined) {
+          // Said before any block was erased, since every block is compared before the first erase, so nothing was
+          // written; the backup is the caller's, `dumpName` is its own name for it.
+          throw new BackupNotCurrent(`the remote differs from the backup it was given, ${dumpName}, at `
+            + `0x${(plan.block + differs).toString(16)}: 0x${live[differs]!.toString(16)} on the `
+            + `remote, 0x${plan.intended[differs]!.toString(16)} in the backup. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}, `
+            + 'what an erase would destroy is not known, and nothing was written.');
+        }
+      }
+
+      // **The bytes no checksum covers**, on the fast path once the remote's identity matched the record's: of each
+      // block the write erases, the part past the configuration's end, which the remains of earlier configurations fill
+      // and which the remote's own flash journal may append to on the Harmony 600, 650 and 700, from the top of the part
+      // down to the configuration's end, `reference/architectures/harmony-600-650-700/memory.md`. Nothing the identity
+      // says vouches for those bytes, so each such part is read and compared as the full sequence compares a block; a
+      // block wholly inside the configuration is not read, since its bytes are what the identity vouches for.
+      for (const plan of compare === 'remains' ? plans : []) {
+        const from = remainsOf(plan.block);
+        if (from >= plan.offset + blockSize) continue;
+        say(`reading 0x${(base + from).toString(16)} to 0x${(plan.block + blockSize).toString(16)} off the remote to `
+          + 'compare, the part of a block this write erases that lies past the configuration');
+        const live = await readRange(base + from, plan.offset + blockSize - from);
+        compared += 1;
+        step({ step: 'comparing', done: compared, total: compareTotal });
+        const intended = dump.subarray(from, plan.offset + blockSize);
+        const differs = firstDifference(live, intended);
+        if (differs !== undefined) {
+          throw new BackupNotCurrent(`the remote differs from ${dumpName} at 0x${(base + from + differs).toString(16)}, `
+            + `past the configuration: 0x${live[differs]!.toString(16)} on the remote, 0x${intended[differs]!.toString(16)} `
+            + `in the record. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}, and nothing was written.`);
+        }
+      }
+
+      say(compare === 'none'
+        ? 'the backup was read off the remote just now, so what the erase would destroy is known'
+        : compare === 'remains'
+          ? `the configuration ${dumpName} holds is on the remote, by its identity, and so is every byte past it of a `
+            + 'block this write erases, so what the erase would destroy is known'
+          : interrupted === 0
+            ? `every block matches ${dumpName} byte for byte, so what the erase would destroy is known`
+            : `every block matches ${dumpName} byte for byte but ${interrupted} holding an interrupted `
+              + 'write of this file, so what the erase would destroy is known');
+
+      return { blocks, plans, changedBytes };
+
+    };
+
+    /**
+     * **A whole backup, read twice off the remote**, on the fast path where the remote does not hold what the record
+     * says: the region the record holds, from the configuration's base, as an adoption reads it, read twice and refused
+     * unless the two reads are identical, then handed to the caller and taken as what the write compares with and
+     * lands on. `why` is the account's sentence for what was found.
+     */
+    const freshBackup = async (why: string): Promise<Uint8Array> => {
+
+      say(`${why} So before anything is erased a whole backup is taken: the region the record holds, `
+        + `${dump.length} bytes from 0x${base.toString(16)}, read twice`);
+
+      const pieces = Math.ceil(dump.length / blockSize);
+      const reads: Uint8Array[] = [];
+      for (const pass of [0, 1]) {
+        const read = new Uint8Array(dump.length);
+        for (let k = 0; k < pieces; k += 1) {
+          const at = k * blockSize;
+          read.set(await readRange(base + at, Math.min(blockSize, dump.length - at)), at);
+          step({
+            step: 'backing-up',
+            done: pass * pieces + k + 1,
+            total: 2 * pieces,
+          });
+        }
+        reads.push(read);
+      }
+
+      const [first, second] = reads as [Uint8Array, Uint8Array];
+      const differs = firstDifference(first, second);
       if (differs !== undefined) {
-        // Said before any block was erased, since every block is compared before the first erase, so nothing was
-        // written; the backup is the caller's, `dumpName` is its own name for it.
-        throw new ConfigWriteRefusal(`the remote differs from the backup it was given, ${dumpName}, at `
-          + `0x${(plan.block + differs).toString(16)}: 0x${live[differs]!.toString(16)} on the `
-          + `remote, 0x${plan.intended[differs]!.toString(16)} in the backup. So ${ConfigWriteRefusal.BACKUP_NOT_CURRENT}, `
-          + 'what an erase would destroy is not known, and nothing was written.');
+        throw new ConfigWriteRefusal(`the two reads of the remote differ at 0x${(base + differs).toString(16)}, so `
+          + 'neither is a backup of what it holds, and nothing was written');
       }
+
+      say('the two reads are identical: the write compares with this backup, and keeps its bytes past the '
+        + 'configuration, in place of the record\'s');
+      // Handed over before anything is erased, so the caller holds what the remote held; a throw stops the write here.
+      if ('adopted' in request) request.onFreshBackup?.(first);
+
+      return first;
+
+    };
+
+    // **The fast path, through an adoption record only**, `AdoptedConfigWrite.checks`: whether the remote holds what the
+    // record says is read off the few bytes that say which configuration it holds, before any block is planned. Every
+    // other write, a bench unit's among them, plans with the full compare, as it always has.
+    const fast = 'adopted' in request && request.checks === 'fast';
+    let planned: Awaited<ReturnType<typeof planOn>>;
+    if (!fast) {
+      planned = await planOn('full', 0);
+    } else {
+
+      const known: ContentIdentity | { readonly none: string } = adopted?.unfinished === true
+        ? { none: 'a write through the record began and is not whole, and only the full compare recognises its blocks' }
+        : identityOf(dump);
+      let compare: 'full' | 'remains' | 'none' = 'full';
+
+      if ('none' in known) {
+        say(`the record's copy is not compared by its identity, since ${known.none}: every block is compared, as the `
+          + 'full sequence compares it');
+      } else {
+        compare = 'remains';
+        for (const [k, range] of known.ranges.entries()) {
+          const live = await readRange(base + range.start, range.end - range.start);
+          step({
+            step: 'comparing',
+            done: k + 1,
+            total: known.ranges.length,
+          });
+          const differs = firstDifference(live, dump.subarray(range.start, range.end));
+          if (differs !== undefined) {
+            const at = base + range.start + differs;
+            dump = await freshBackup(`the remote's ${range.what} differs from the record's at 0x${at.toString(16)}: it `
+              + 'holds another configuration than the record says.');
+            compare = 'none';
+            break;
+          }
+        }
+      }
+
+      if (compare === 'remains' && !('none' in known)) {
+        const read = known.ranges.reduce((n, range) => n + range.end - range.start, 0);
+        say(`the configuration's ${known.ranges.map((range) => range.what).join(', ')} read off the remote are the `
+          + `record's, ${read} bytes, so it holds the configuration the record says: no block of it is read to compare`);
+      }
+
+      try {
+        planned = await planOn(compare, 'none' in known ? 0 : known.end);
+      } catch (error) {
+        if (!(error instanceof BackupNotCurrent) || compare === 'none') throw error;
+        dump = await freshBackup(error.message);
+        planned = await planOn('none', 0);
+      }
+
     }
-    say(interrupted === 0
-      ? `every block matches ${dumpName} byte for byte, so what the erase would destroy is known`
-      : `every block matches ${dumpName} byte for byte but ${interrupted} holding an interrupted `
-        + 'write of this file, so what the erase would destroy is known');
+    if ('outcome' in planned) return planned;
+    const { blocks, plans, changedBytes } = planned;
 
     for (const plan of plans) {
       if (plan.neighbours.length !== 2) {

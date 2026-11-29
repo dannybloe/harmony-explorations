@@ -1792,9 +1792,14 @@ every check above it refuses unless:
 
 * **the remote on the cable is the record's unit**, by the same comparison the libraries' list is held to;
 * **the remote still holds what the record says**: the backup, or what the last sync through the record wrote,
-  compared before anything is erased over every block of the configuration the record says it holds and every
-  block the write erases. A remote changed since, by Logitech's software or by another application, is refused,
-  and adopting it again takes a new backup;
+  established before anything is erased. By default, `checks: 'fast'`, a sync reads the few bytes that say which
+  configuration the remote holds, its header, its stamp, its checksum and the record of ours inside it, and compares
+  them with the record, and of each block it erases it also compares the bytes past the configuration, which no
+  checksum covers. A remote changed since, by Logitech's software or by another application, differs there: the sync
+  then reads the whole region twice, refuses unless the two reads are identical, hands that backup over as a
+  `backup-taken` event for the application to keep, and writes from it. A record that states too little to compare
+  that way, or a write through it that is not yet whole, is compared block by block. `checks: 'full'` compares every
+  block of the configuration the record holds and every block the write erases, and refuses a remote changed since;
 * **its model is one the SDK writes through a record**: the Harmony One, 600, 650 and 700 into flash, the Harmony
   300 and 350 as a file, below, and the Harmony Touch by an answered sync, below;
 * **its firmware build is one whose write end was read**, checked against the record before the remote is opened
@@ -1805,8 +1810,9 @@ remote was left holding; the application replaces the one it stored with it, wha
 write stopped part way returns the same record, and **only the same document with the same `builtAt` finishes it**:
 that build is the bytes the stopped write was sending, so the blocks it left part written are recognised as its own.
 So the application keeps the `builtAt` of a sync beside the record until a sync through it ends written or with
-nothing to write; a rerun at another moment is refused, with the remote as the stopped write left it, wherever the
-stopped write had already sent bytes the two moments differ in.
+nothing to write; with `checks: 'full'` a rerun at another moment is refused, with the remote as the stopped write
+left it, wherever the stopped write had already sent bytes the two moments differ in, and with the default fast checks
+it takes a whole backup of what the stopped write left and writes from that.
 
 **An application asks before it offers any of this**: `adoptionAnswer`, given the skin a remote enumerates with,
 says whether the SDK adopts it and writes it, and if not why, in a word for the code and a sentence for the person:

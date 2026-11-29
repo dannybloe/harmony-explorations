@@ -54,6 +54,8 @@ export interface FakeClassicRemoteOptions {
 export class FakeClassicRemote {
   /** Every call, in order, with consecutive reads of one kind folded into one entry. */
   readonly calls: string[] = [];
+  /** Every flash read, unfolded, by its address and count, so a test can say how much was read and where. */
+  readonly reads: { readonly address: number; readonly count: number }[] = [];
   readonly flash: Uint8Array;
   closed = false;
 
@@ -99,6 +101,7 @@ export class FakeClassicRemote {
 
   async readFlash(address: number, count: number): Promise<Uint8Array> {
     this.note('readFlash');
+    this.reads.push({ address, count });
     if (address < 0 || address + count > this.flash.length) throw new Error(`a read past the flash at 0x${address.toString(16)}`);
     return this.flash.slice(address, address + count);
   }

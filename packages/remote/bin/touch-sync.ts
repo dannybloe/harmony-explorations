@@ -318,6 +318,7 @@ async function syncTheDocument(documentFile: string): Promise<void> {
       if (event.kind === 'phase') console.log(`  [event] phase ${event.phase}`);
       else if (event.kind === 'progress') console.log(`  [event] ${event.phase} ${event.done} of ${event.total}`);
       else if (event.kind === 'attention') console.log(`  [event] ${event.attention}: ${event.message}`);
+      else if (event.kind === 'backup-taken') console.log(`  [event] backup taken: ${event.message}`);
       else console.log(`  [event] ended ${event.outcome.result}, the remote ${event.outcome.remote}`);
     },
     journal: say,

@@ -494,6 +494,14 @@ export function favouritesOf(record: AdoptionRecord): readonly AdoptedDocument[]
   return record.favourites === undefined ? undefined : documentsOf(record.favourites);
 }
 
+/**
+ * Bytes read off the remote of a record whose backup is a region, as the record holds bytes: at the address its backup
+ * names, as base64 with their digest. A whole backup the fast path of a write took, `SyncEvent` `backup-taken`.
+ */
+export function regionContent(record: AdoptionRecord, bytes: Uint8Array): AdoptedContent {
+  return contentOf(record.backup, bytes);
+}
+
 /** What a record says its remote holds now: what the last sync wrote, or the backup. */
 export function heldBy(record: AdoptionRecord): AdoptedContent {
   return record.written ?? record.backup;

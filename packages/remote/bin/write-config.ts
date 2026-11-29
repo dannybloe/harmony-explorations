@@ -9,6 +9,7 @@
  *   ... --commit --restart-only   section 282: the restart and nothing else
  *   ... --as-is                   write the file's own stamp, for putting a compile back unchanged
  *   ... --document <file> --dump <lab region read> [--commit]   sync a document, as an application does
+ *   ... --document <file> --adopted <unit> [--fast] [--commit]   the same through the unit's adoption record
  *
  * **`--document` is the sync an application calls, on the bench**: the document is a recipe as the toolkit keeps
  * one; it is checked, built and written by `syncDocument` on `@freeharmony-sdk/remote/write`, which hands the configuration
@@ -17,6 +18,11 @@
  * remote is opened. A run after one that stopped past its erase builds at the moment that run built at, read from
  * its journal, since the remote then holds a part of that build and the write recognises only its own bytes. The
  * controls are the configuration write's and are refused with a document.
+ *
+ * **`--fast` is the sync an application makes through an adoption record**, `SyncRequest.checks`: the remote's
+ * identity read in place of every block, and where it differs a whole backup first. Without it a sync through the
+ * record runs the full sequence, as the bench always has; it is refused without `--adopted`, since a unit of the list
+ * is written with the full sequence only.
  *
  * **Every write stamps the configuration at the moment of writing**: the build
  * timestamp and the clock records, since a restart puts the remote's clock back to that stamp
@@ -112,9 +118,10 @@ const cli = commandLine({
     "       ... --as-is                    write the file's own stamp, for putting a compile back unchanged",
     '       ... --document <file> --dump <lab region read> [--commit]   sync a document, as an application does',
     '       ... --document <file> --adopted <unit> [--commit]   the same through the unit\'s adoption record',
+    '       ... --document <file> --adopted <unit> --fast [--commit]   the same with the checks an application makes',
   ].join('\n'),
   values: ['config', 'document', 'dump', 'adopted'],
-  flags: ['commit', 'no-restart', 'no-invalidate', 'drop-only', 'restart-only', 'as-is'],
+  flags: ['commit', 'no-restart', 'no-invalidate', 'drop-only', 'restart-only', 'as-is', 'fast'],
 });
 
 /**
@@ -408,6 +415,7 @@ async function main(): Promise<void> {
     return;
   }
   if (cli.value('adopted') !== undefined) fail('--adopted syncs a document, so it goes with --document');
+  if (cli.flag('fast')) fail('--fast is a sync through an adoption record, so it goes with --document and --adopted');
   const configPath = cli.value('config') ?? fail('--config is the container to put on the remote');
   journalPath = `${configPath}.write-${new Date().toISOString().replace(/[:.]/g, '')}.log`;
   appendFileSync(journalPath, `# ${cli.argv.slice(1).join(' ')}\n`);
@@ -537,6 +545,12 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     fail('--dump and --adopted are two ways to say what the remote holds now; give one');
   }
 
+  // **The checks a sync through the record makes**: the full sequence on the bench unless asked, the fast one an
+  // application makes with `--fast`, `SyncRequest.checks`. A unit of the list is written with the full sequence only.
+  if (cli.flag('fast') && adoptedUnit === undefined) {
+    fail('--fast is a sync through an adoption record, so it goes with --adopted');
+  }
+
   const recordPath = adoptedUnit === undefined ? undefined : join(LAB ?? '<no lab>', 'adopted', `${adoptedUnit}.json`);
 
   if (recordPath !== undefined && !existsSync(recordPath)) {
@@ -619,12 +633,14 @@ async function syncTheDocument(documentPath: string): Promise<void> {
     },
     sources: { builtAt },
     commit: cli.flag('commit'),
+    checks: cli.flag('fast') ? 'fast' : 'full',
     // What a screen would show, printed beside the account and marked, and kept out of the journal, which is
     // the account's alone.
     onEvent: (event) => {
       if (event.kind === 'phase') process.stdout.write(`  [event] phase ${event.phase}\n`);
       else if (event.kind === 'progress') process.stdout.write(`  [event] ${event.phase} ${event.done} of ${event.total}\n`);
       else if (event.kind === 'attention') process.stdout.write(`  [event] ${event.attention}: ${event.message}\n`);
+      else if (event.kind === 'backup-taken') process.stdout.write(`  [event] backup taken: ${event.message}\n`);
       else process.stdout.write(`  [event] ended ${event.outcome.result}, the remote ${event.outcome.remote}\n`);
     },
     journal: (line) => say(`${line}\n`),

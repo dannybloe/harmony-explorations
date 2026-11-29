@@ -202,6 +202,7 @@ async function main(): Promise<void> {
       if (event.kind === 'phase') process.stdout.write(`  [event] phase ${event.phase}\n`);
       else if (event.kind === 'progress') process.stdout.write(`  [event] ${event.phase} ${event.done} of ${event.total}\n`);
       else if (event.kind === 'attention') process.stdout.write(`  [event] ${event.attention}: ${event.message}\n`);
+      else if (event.kind === 'backup-taken') process.stdout.write(`  [event] backup taken: ${event.message}\n`);
       else process.stdout.write(`  [event] ended ${event.outcome.result}, the remote ${event.outcome.remote}\n`);
     },
     journal: say,

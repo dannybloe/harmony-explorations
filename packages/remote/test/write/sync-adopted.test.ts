@@ -18,6 +18,11 @@
  *   flags, refused with the remote as it was.
  * * **Every outcome of a sync through a record carries the record to keep**, the one given wherever the remote was
  *   left as it was.
+ * * **The fast path an application's sync takes**, `checks: 'fast'`: the remote's identity read in place of every block
+ *   of its configuration, the bytes past the configuration of a block it erases still compared, a remote whose stamp,
+ *   checksum or a byte the checksum covers changed since the record backed up whole before it is written, and a record
+ *   that says too little or states a write not yet whole compared as the full sequence compares; each with the full
+ *   sequence on the same remote as its control. Every scenario but those runs the full sequence, as the bench does.
  * * **The door adds nothing to the bench's lists**, and `adoptionAnswer` says up front what a sync would refuse by the
  *   model and the build. Nor does a model on those lists join the door: the Harmony 665 is a bench unit of the writer,
  *   its sync built, and a record for one is refused before anything is opened.
@@ -241,6 +246,108 @@ test('a remote changed since the record is refused, in a block of its configurat
   // above, on the same remote unchanged.
   const remains = await runAdopted({ changedAt: 'remains' });
   assert.equal(remains.outcome.result, 'dry-run', remains.outcome.message);
+});
+
+// **The fast path**, `SyncRequest.checks: 'fast'`, what an application's sync through a record makes. Its claims, each
+// against the full sequence on the same remote as the control:
+//
+// * a remote that holds what the record says is compared by its identity, the few bytes that say which configuration
+//   it holds, and no block of its configuration is read to compare;
+// * a changed stamp, a changed checksum and a changed byte the checksum covers each differ in that identity, and the
+//   write takes a whole backup first, read twice, hands it over as an event and goes on from it rather than refusing;
+// * a record whose copy says too little, or that states a write not yet whole, is compared block by block as the full
+//   sequence compares it, so a stopped write is still finished by recognising its own blocks.
+
+test('on the fast path a remote holding what the record says is compared by its identity, and no block of its configuration is read', async () => {
+  const fast = await runAdopted({ checks: 'fast' });
+  const full = await runAdopted({});
+  for (const run of [fast, full]) {
+    assert.equal(run.outcome.result, 'dry-run', run.outcome.message);
+    assert.deepEqual(changes(run), []);
+  }
+  // The full sequence reads every block of the configuration held, each once; the fast path reads its identity alone,
+  // one read per range: the same document at another moment differs in its stamps only, all in the first block.
+  assert.equal(full.bytesRead, full.heldBlocks * 0x10000);
+  assert.equal(fast.readCount, 4);
+  assert.ok(fast.bytesRead < 0x10000, `${fast.bytesRead} bytes read`);
+  assert.ok(fast.lines.some((line) => /header, stamp, checksum, record read off the remote are the record's/.test(line)));
+  assert.deepEqual(fast.backupsTaken, []);
+
+  // What it does not see, the limit its doc comment states: a byte changed in a block the write leaves alone with the
+  // checksum left as it was, a configuration the remote's own start check refuses already. The full sequence's
+  // compare of that block is the control that the byte is there to see.
+  const unseen = await runAdopted({ checks: 'fast', changedAt: 'untouched' });
+  assert.equal(unseen.outcome.result, 'dry-run', unseen.outcome.message);
+  refusedAsItWas(await runAdopted({ changedAt: 'untouched' }), new RegExp(ConfigWriteRefusal.BACKUP_NOT_CURRENT));
+});
+
+test('on the fast path the bytes past the configuration in a block the write erases are read and compared, and a change there takes a whole backup', async () => {
+  // A write that grows past the configuration held erases blocks of remains, which no checksum covers: their bytes are
+  // read and compared, and a byte changed there takes a whole backup, where the full sequence's compare refuses it.
+  const grows = await runAdopted({ checks: 'fast', firstDocument: 'test-setup' });
+  assert.equal(grows.outcome.result, 'dry-run', grows.outcome.message);
+  assert.ok(grows.lines.some((line) => /lies past the configuration$/.test(line)));
+  assert.deepEqual(grows.backupsTaken, []);
+  const remains = await runAdopted({ checks: 'fast', firstDocument: 'test-setup', changedAt: 'remains' });
+  assert.equal(remains.outcome.result, 'dry-run', remains.outcome.message);
+  assert.deepEqual(remains.backupsTaken, [true]);
+  refusedAsItWas(await runAdopted({ firstDocument: 'test-setup', changedAt: 'remains' }), new RegExp(ConfigWriteRefusal.BACKUP_NOT_CURRENT));
+});
+
+test('on the fast path a changed stamp, checksum or covered byte takes a whole backup first, handed over as an event, and the write goes on from it', () => {
+  const changed = ['stamp', 'checksum', 'covered'] as const;
+  const runs = runAdoptedCommitted(changed.map((changedAt) => ({ commit: true, checks: 'fast', changedAt })));
+  for (const [k, run] of runs.entries()) {
+    const what = changed[k]!;
+    assert.equal(run.outcome.result, 'written', `${what}: ${run.outcome.message}`);
+    // One backup, and it is what the remote held when it was synced, over the whole region the record holds.
+    assert.deepEqual(run.backupsTaken, [true], what);
+    assert.ok(run.words.includes('+ backup-taken'), what);
+    assert.ok(run.lines.some((line) => /the two reads are identical/.test(line)), what);
+    // The remote holds the build, and the record kept says what its whole region holds: the build over the backup.
+    assert.equal(run.holdsTheBuild, true, what);
+    assert.equal(run.recordMatchesTheRemote, true, what);
+    assert.deepEqual(run.outcome.record?.backup, run.given.backup, `${what}: the adoption's backup never moves`);
+  }
+});
+
+test('on the full path the same three changes are refused with nothing written, the control of the fast path\'s backup', async () => {
+  for (const changedAt of ['stamp', 'checksum', 'covered'] as const) {
+    const run = await runAdopted({ changedAt });
+    refusedAsItWas(run, new RegExp(ConfigWriteRefusal.BACKUP_NOT_CURRENT));
+    assert.deepEqual(run.backupsTaken, [], changedAt);
+  }
+});
+
+test('on the fast path a record whose copy says too little is compared over the whole region it holds, as the full sequence compares it', async () => {
+  const fast = await runAdopted({ checks: 'fast', headerUnreadable: true });
+  const full = await runAdopted({ headerUnreadable: true });
+  const compared = (run: AdoptedRun): string[] => run.words.filter((word) => word.startsWith('backup '));
+  assert.equal(fast.outcome.result, 'dry-run', fast.outcome.message);
+  assert.deepEqual(compared(fast), compared(full));
+  assert.equal(fast.bytesRead, full.bytesRead);
+  assert.ok(fast.lines.some((line) => /is not compared by its identity, since no configuration can be read off it/.test(line)));
+});
+
+test('on the fast path a stopped write is finished through the record it returned, its blocks recognised, and a stale record takes a whole backup', () => {
+  const [resumed, stale] = runAdoptedCommitted([
+    { commit: true, checks: 'fast', failWrite: 12, then: 'same' },
+    { commit: true, checks: 'fast', then: 'stale' },
+  ]) as [AdoptedRun, AdoptedRun];
+  // The record states the stopped write's moment, so the rerun compares every block and recognises its own.
+  assert.equal(resumed.outcome.result, 'failed', resumed.outcome.message);
+  assert.equal(resumed.second?.outcome.result, 'written', resumed.second?.outcome.message);
+  assert.ok(resumed.lines.some((line) => /a write through the record began and is not whole/.test(line)));
+  assert.ok(resumed.lines.some((line) => /an interrupted write of this file/.test(line)));
+  assert.deepEqual(resumed.backupsTaken, []);
+  assert.equal(resumed.holdsTheLastBuild, true);
+  assert.equal(resumed.recordMatchesTheRemote, true);
+  // The record from before the first write no longer says what the remote holds: where the full sequence refuses,
+  // the fast path takes a whole backup and writes, and the record it returns says what the remote holds.
+  assert.equal(stale.second?.outcome.result, 'written', stale.second?.outcome.message);
+  assert.deepEqual(stale.backupsTaken, [true]);
+  assert.equal(stale.holdsTheLastBuild, true);
+  assert.equal(stale.recordMatchesTheRemote, true);
 });
 
 test('a firmware build whose write end was not read is refused: the record\'s before anything is opened, the remote\'s before anything is sent', async () => {

@@ -126,6 +126,8 @@ import {
   readAdoptionRecord,
   recordAfterDocuments,
   recordAfterWrite,
+  regionContent,
+  type AdoptedContent,
   type AdoptedDocument,
   type AdoptionReader,
   type AdoptionReason,
@@ -184,6 +186,11 @@ export type SyncEvent =
   | { readonly kind: 'phase'; readonly phase: SyncPhase }
   | { readonly kind: 'progress'; readonly phase: SyncPhase; readonly done: number; readonly total: number }
   | { readonly kind: 'attention'; readonly attention: SyncAttention; readonly message: string }
+  // **A whole backup taken off a remote that did not hold what its adoption record says**, on the fast path of a write
+  // into flash, `SyncRequest.checks`: what the remote held, read twice and identical before anything was erased, as an
+  // adoption reads it, for the application to keep beside the record, since the write goes on from it and what the
+  // remote held is gone once the write is whole. The record's own backup is not changed by it.
+  | { readonly kind: 'backup-taken'; readonly message: string; readonly backup: AdoptedContent }
   | { readonly kind: 'outcome'; readonly outcome: SyncOutcome };
 
 /**
@@ -725,6 +732,15 @@ export interface SyncRequest {
    * built into the configuration.
    */
   readonly formerIdentifiers?: readonly FormerIdentifier[];
+  /**
+   * **How a write into flash through an adoption record makes sure the remote holds what the record says** before it
+   * erases anything, `AdoptedConfigWrite.checks` on `writeConfiguration`. `fast`, the default, reads the few bytes
+   * that say which configuration the remote holds and compares them with the record, and where they differ takes a
+   * whole backup first and says so, `backup-taken`, rather than refusing; `full` compares every block of the
+   * configuration the record holds and refuses a remote that differs. Read only through an adoption record into
+   * flash: a unit of the libraries' list, a Harmony 300 or 350 and a Harmony Touch are written as they always are.
+   */
+  readonly checks?: 'full' | 'fast';
 }
 
 /**
@@ -1231,6 +1247,10 @@ async function intoFlash(
     if (step.step === 'identified') {
       at = 'backup';
       r.say(`the remote on the cable is ${step.unit}`);
+    } else if (step.step === 'backing-up') {
+      // A whole backup read off the remote before anything is erased, which is the backup phase's work as the compare is.
+      if (r.phase() !== 'backup') r.enter('backup');
+      r.emit({ kind: 'progress', phase: 'backup', done: step.done, total: step.total });
     } else if (step.step === 'comparing') {
       if (r.phase() !== 'backup') r.enter('backup');
       r.emit({ kind: 'progress', phase: 'backup', done: step.done, total: step.total });
@@ -2321,15 +2341,41 @@ async function syncAttached(request: SyncRequest, remote: AttachedRemote): Promi
     return r.refused(`the new configuration is ${built.bytes.length} bytes, and the region a ${record.model} is written `
       + `into holds ${held.length}, so no write takes it`);
   }
-  const after = Uint8Array.from(held);
+  // What the remote holds once the write is whole: the new configuration over what it held, the record's copy, or on
+  // the fast path the whole backup the write took where the remote did not hold that copy, whose bytes past the
+  // configuration are then what the write left there.
+  let after = Uint8Array.from(held);
   after.set(built.bytes, 0);
+  const onFreshBackup = (region: Uint8Array): void => {
+    after = Uint8Array.from(region);
+    after.set(built.bytes, 0);
+    r.emit({
+      kind: 'backup-taken',
+      message: BACKUP_TAKEN,
+      backup: regionContent(record, region),
+    });
+  };
   return intoFlash(r, request, async (onStep) => writeConfiguration({
     ...common,
     region: { name: ADOPTED_REGION, bytes: held },
-    adopted: { model: record.model, identity: unitIdentityFromText(record.unit), firmware: record.firmware },
+    adopted: {
+      model: record.model,
+      identity: unitIdentityFromText(record.unit),
+      firmware: record.firmware,
+      ...(record.builtAt === undefined ? {} : { unfinished: true }),
+    },
+    checks: request.checks ?? 'fast',
+    onFreshBackup,
     onStep,
   }), () => r.record(recordAfterWrite(record, after)), () => r.record(begun!));
 }
+
+/**
+ * What `backup-taken` says to a person: the remote was changed since it was last written through the record, by another
+ * program or by a hand on its own keys, and what it held was kept before it was written over.
+ */
+const BACKUP_TAKEN = 'The remote held a configuration this record did not leave on it, so all of it was backed up before '
+  + 'it was written over.';
 
 /**
  * A sync to an attached Harmony 300 or 350, a remote that keeps its configuration as a file: the document checked and

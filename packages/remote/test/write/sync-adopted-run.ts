@@ -20,6 +20,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { buildFromRecipe, parse, recipe, type Recipe } from '@freeharmony-sdk/config/node';
+import { CLOCK_RECORD_SLOT, TRAILER_CHECKSUM_OFFSET, trailerChecksum } from '@freeharmony-sdk/config/internal';
 import type { FoundRemote, HarmonyRemote } from '@freeharmony-sdk/usb';
 import { CONFIG_REGION_BASE, ERASE_BLOCK_SIZE } from '@freeharmony-sdk/usb/rails';
 import { NOMINAL_FLASH_SIZE } from '@freeharmony-sdk/usb/write';
@@ -48,9 +49,18 @@ export interface AdoptedScenario {
   /**
    * A byte of the remote changed after the adoption: `untouched`, in a block of the configuration the remote holds that
    * the write leaves alone; `written`, in the configuration's first block, which the write erases; `remains`, in the
-   * block of remains past the configuration, which the write leaves alone and a sync does not compare.
+   * block of remains past the configuration, which the write leaves alone and a sync does not compare; and three that
+   * leave a configuration the remote's own start check passes, each of what the fast path reads: `stamp`, base slot
+   * 3's clock record restamped a minute on; `checksum`, the trailer checksum's stored word alone; `covered`, a byte in
+   * a block the write leaves alone, with the trailer checksum recomputed over it, as a program that changed the
+   * configuration and saved it properly would leave it, but keeping its stamp.
    */
-  readonly changedAt?: 'untouched' | 'written' | 'remains';
+  readonly changedAt?: 'untouched' | 'written' | 'remains' | 'stamp' | 'checksum' | 'covered';
+  /**
+   * The checks a sync through the record makes, `SyncRequest.checks`: the full sequence unless given, which every
+   * scenario written before the fast path was, so each states what the full sequence does.
+   */
+  readonly checks?: 'full' | 'fast';
   /** One character of the stored record's backup changed, as storage that damaged it would. */
   readonly damaged?: boolean;
   /** The document synced is a Harmony Touch's, for a keeper that holds an adoption record. */
@@ -116,11 +126,17 @@ export interface AdoptedRun {
   readonly secondLeftAsItWas: boolean;
   /** The skin the configuration on the remote states at the end, read off its architecture record. */
   readonly statedSkin: number | undefined;
+  /** How many bytes the syncs read off the remote's flash, and in how many reads. */
+  readonly bytesRead: number;
+  readonly readCount: number;
+  /** The whole backups the syncs handed over, `backup-taken`, each whether it is what the remote held as its sync began. */
+  readonly backupsTaken: readonly boolean[];
 }
 
 const words = (events: readonly SyncEvent[]): string[] => events.map((event) => (event.kind === 'phase' ? event.phase
   : event.kind === 'progress' ? `${event.phase} ${event.done}/${event.total}`
-    : event.kind === 'attention' ? `! ${event.attention}` : `= ${event.outcome.result}`));
+    : event.kind === 'attention' ? `! ${event.attention}`
+      : event.kind === 'backup-taken' ? '+ backup-taken' : `= ${event.outcome.result}`));
 
 /** The SDK's test setup of the Harmony One, the document the guide's examples start from. */
 function testSetup(): Recipe {
@@ -186,6 +202,21 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
   }
   if (scenario.changedAt === 'written') flash[base + 100] = flash[base + 100]! ^ 0xa5;
   if (scenario.changedAt === 'remains') flash[base + region.length - 7] = flash[base + region.length - 7]! ^ 0xa5;
+  // The three changes a valid configuration can carry, made on the remote's copy of it as a program would leave them.
+  const onRemote = flash.subarray(base, base + held.length);
+  if (scenario.changedAt === 'stamp') {
+    const container = parse(onRemote);
+    const at = container.blobOffsetOf(container.sections[CLOCK_RECORD_SLOT]!.address)!;
+    // The minute field of the clock record, one on; the checksum recomputed, so the start check still passes.
+    onRemote[at + 3] = (onRemote[at + 3]! + 1) % 60;
+    restampChecksum(onRemote);
+  }
+  if (scenario.changedAt === 'checksum') onRemote[held.length - TRAILER_CHECKSUM_OFFSET] = onRemote[held.length - TRAILER_CHECKSUM_OFFSET]! ^ 0x01;
+  if (scenario.changedAt === 'covered') {
+    if (leftAlone === undefined) throw new Error('the build differs in every block of the configuration held, so no block is left alone');
+    onRemote[leftAlone * blockSize + 7] = onRemote[leftAlone * blockSize + 7]! ^ 0xa5;
+    restampChecksum(onRemote);
+  }
   // What the remote holds when it is synced, which a sync that sends nothing leaves as it is.
   const before = Uint8Array.from(flash);
 
@@ -221,6 +252,7 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     await write(p, address, data);
   };
   const lines: string[] = [];
+  const backupsTaken: boolean[] = [];
   let opened = 0;
   let kept = 0;
   let keptRecord: AdoptionRecord | undefined;
@@ -231,6 +263,8 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     builtAt: string,
   ): Promise<{ words: string[]; outcome: SyncOutcome }> => {
     const events: SyncEvent[] = [];
+    // What the remote holds as this sync begins, which a backup it hands over has to be.
+    const holding = Uint8Array.from(flash);
     const outcome = await syncDocument({
       document,
       remote: {
@@ -251,7 +285,16 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
       },
       sources: { builtAt },
       commit: scenario.commit ?? false,
-      onEvent: (event) => events.push(event),
+      checks: scenario.checks ?? 'full',
+      onEvent: (event) => {
+        events.push(event);
+        // Whether the backup handed over is what the remote held as this sync began, over the whole region it covers.
+        if (event.kind === 'backup-taken') {
+          const taken = bytesOfContent(event.backup);
+          backupsTaken.push(taken.length === bytesOfContent(adopted.backup).length
+            && taken.every((b, i) => b === holding[base + i]));
+        }
+      },
       journal: (line) => lines.push(line),
     });
     return { words: words(events), outcome };
@@ -291,8 +334,18 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     holdsTheLastBuild: flash.subarray(base, base + lastBuild.length).every((b, i) => b === lastBuild[i]),
     secondLeftAsItWas: flash.every((b, i) => b === afterFirst[i]),
     statedSkin: statedSkinOf(flash.subarray(base)),
+    bytesRead: remote.reads.reduce((n, read) => n + read.count, 0),
+    readCount: remote.reads.length,
+    backupsTaken,
   };
 
+}
+
+/** A configuration's stored trailer checksum written over with what its bytes give, as a program that saves one does. */
+function restampChecksum(configuration: Uint8Array): void {
+  const sum = trailerChecksum(configuration);
+  configuration[configuration.length - TRAILER_CHECKSUM_OFFSET] = sum & 0xff;
+  configuration[configuration.length - TRAILER_CHECKSUM_OFFSET + 1] = sum >> 8;
 }
 
 /** The skin the configuration at the start of `region` states, the low byte of its version word, or undefined. */
