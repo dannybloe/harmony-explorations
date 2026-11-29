@@ -1568,7 +1568,7 @@ interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records'> {
    *
    * Two more reads differ on the fast path, both after the first erase. Each block written is read back and compared
    * as on the full path, and the whole configuration is not read back again after the last one. And on a model and
-   * build whose erases were measured staying inside their block, `ConfigWriteModel.eraseShownOn`, no block around an
+   * build and flash part whose erases were measured staying inside their block, `ConfigWriteModel.eraseShownOn`, no block around an
    * erase is read; on any other the neighbours are read as on the full path.
    */
   readonly checks?: 'full' | 'fast';
@@ -1641,11 +1641,31 @@ const CONFIG_WRITE_MODELS = {
   'Harmony 885': {
     architecture: 8, sequenceReadOn: ['4.4'], dropRequired: ARCH8_DROP_REQUIRED, installStatusAt: ARCH8_INSTALL_STATUS,
   },
-  'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'], eraseShownOn: ['3.4'] },
-  'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'], eraseShownOn: ['0.2'] },
-  'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'], eraseShownOn: ['0.2'] },
-  'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'], eraseShownOn: ['2.8'] },
-  'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'], eraseShownOn: ['0.5'] },
+  'Harmony One': {
+    architecture: 12,
+    sequenceReadOn: ['3.4'],
+    eraseShownOn: [{ firmware: '3.4', flash: '1F:C8' }],
+  },
+  'Harmony 650': {
+    architecture: 14,
+    sequenceReadOn: ['0.2', '0.4'],
+    eraseShownOn: [{ firmware: '0.2', flash: '15:1C' }],
+  },
+  'Harmony 600': {
+    architecture: 14,
+    sequenceReadOn: ['0.2'],
+    eraseShownOn: [{ firmware: '0.2', flash: '15:1C' }],
+  },
+  'Harmony 700': {
+    architecture: 14,
+    sequenceReadOn: ['2.5', '2.8'],
+    eraseShownOn: [{ firmware: '2.8', flash: '15:1C' }],
+  },
+  'Harmony 665': {
+    architecture: 14,
+    sequenceReadOn: ['0.5'],
+    eraseShownOn: [{ firmware: '0.5', flash: '15:1C' }],
+  },
 } as const satisfies Readonly<Record<string, ConfigWriteModel>>
 ```
 
@@ -1757,13 +1777,19 @@ interface ConfigWriteModel {
    */
   readonly installStatusAt?: number;
   /**
-   * **The firmware builds on which a write of this model has shown that an erase stays inside its block**: the table
-   * of demonstrated pairs the fast path reads, `AdoptedConfigWrite.checks`. On a build listed, a fast write leaves out
-   * the reads that measure each erase and each write, `BlockWrite.shownContained` on `writeBlock`; on any other build,
-   * and on every write of the full sequence, each erase is measured against both neighbours as it always was. Empty or
-   * absent for a model none of whose builds has been written.
+   * **The firmware builds and flash parts on which a write of this model has shown that an erase stays inside its
+   * block**: the table of demonstrated pairs the fast path reads, `AdoptedConfigWrite.checks`. On a remote that reports a
+   * build and a flash id listed together here, a fast write leaves out the reads that measure each erase and each write,
+   * `BlockWrite.shownContained` on `writeBlock`; on any other build, on a listed build with a flash part not listed
+   * beside it, and on every write of the full sequence, each erase is measured against both neighbours as it always
+   * was. Empty or absent for a model none of whose builds has been written.
    */
-  readonly eraseShownOn?: readonly string[];
+  readonly eraseShownOn?: readonly {
+    /** The build as the version block states it, `3.4`. */
+    readonly firmware: string;
+    /** The flash id as `readVersion` gives it, manufacturer first, `1F:C8`. */
+    readonly flash: string;
+  }[];
 }
 ```
 

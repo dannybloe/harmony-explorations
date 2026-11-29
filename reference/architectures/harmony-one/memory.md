@@ -70,7 +70,8 @@ way to read the map, because the bias and the window cancel, but two things foll
 
 * **The erase block is 64 KiB because the window is**, sixteen bits of offset under a forced top byte,
   rather than because of a parameter of the chip[^s192][^s222]. Every erase of a configuration write on build 3.4
-  was measured against the blocks either side of it and stayed inside its block[^t-erase-contained].
+  was measured against the blocks either side of it and stayed inside its block, on a unit reporting flash id
+  `1F:C8`[^t-erase-contained]; a unit reporting another part is not measured[^unchecked].
 * **A request whose top byte is below `0x03` underflows the bias**, and no test stands in front of it.
   Read in the firmware and never sent[^s192].
 

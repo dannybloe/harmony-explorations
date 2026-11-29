@@ -112,8 +112,8 @@ and no `--dump` is named: the record is the compare base and the restore point.
 * A rerun after a stop takes the same document; the script builds at the moment of the last run that erased,
   so a dry run in between does not move it.
 * **`--fast` runs the checks an application's sync makes**, `SyncRequest.checks`: the remote's identity read in place of
-  every block, a whole backup first where it differs, no neighbour read on a model and build the writer's table
-  `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
+  every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
+  table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
 
 Done so far: the spare Harmony One, twice, `docs/test-notes/harmony-one.md`, "The spare adopted and written through its record".
 

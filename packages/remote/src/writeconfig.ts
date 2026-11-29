@@ -205,22 +205,34 @@ export interface ConfigWriteModel {
    */
   readonly installStatusAt?: number;
   /**
-   * **The firmware builds on which a write of this model has shown that an erase stays inside its block**: the table
-   * of demonstrated pairs the fast path reads, `AdoptedConfigWrite.checks`. On a build listed, a fast write leaves out
-   * the reads that measure each erase and each write, `BlockWrite.shownContained` on `writeBlock`; on any other build,
-   * and on every write of the full sequence, each erase is measured against both neighbours as it always was. Empty or
-   * absent for a model none of whose builds has been written.
+   * **The firmware builds and flash parts on which a write of this model has shown that an erase stays inside its
+   * block**: the table of demonstrated pairs the fast path reads, `AdoptedConfigWrite.checks`. On a remote that reports a
+   * build and a flash id listed together here, a fast write leaves out the reads that measure each erase and each write,
+   * `BlockWrite.shownContained` on `writeBlock`; on any other build, on a listed build with a flash part not listed
+   * beside it, and on every write of the full sequence, each erase is measured against both neighbours as it always
+   * was. Empty or absent for a model none of whose builds has been written.
    *
    * @privateRemarks
    * **Shown means written with every erase measured**, by `writeBlock`, which reads both neighbouring blocks before an
-   * erase and again after it and the block above after the write, and refuses at the first byte that moved: a build is
-   * listed here once whole configurations went onto a unit of the model on it that way, each erase found inside its
-   * block, as the unit's test notes record. In the code and not in a file an application keeps, so a lost or edited
-   * file cannot widen it. **A build is a lead and the flash part is the fact**: the erase reaches what the part's sector
-   * is, and a later unit of a model on a listed build with another part is not measured here, which is the question
-   * this table leaves open. Read only by the fast path, so the full sequence and the Harmony 885's write are unchanged.
+   * erase and again after it and the block above after the write, and refuses at the first byte that moved: a pair is
+   * listed here once whole configurations went onto a unit of the model on that build and that part that way, each
+   * erase found inside its block, as the unit's test notes record. In the code and not in a file an application keeps,
+   * so a lost or edited file cannot widen it.
+   *
+   * **The flash part is the fact and the build only a lead**: an erase reaches what the part's sector is, and the
+   * firmware asks the part for its id and reports it in the version block, `VersionReading.flash`. A model is not one
+   * part: the Harmony 700's 2.8 package names `0x14:0x1C` in its upgrade header and `0x15:0x1C` in its `Data.xml`,
+   * `reference/remotes/harmony-700/hardware.md`, and no unit with the first has been written. So each pair carries the id
+   * the bench units reported in the journals of the writes that showed it, never one inferred from the model, and a
+   * unit whose part is not beside its build here keeps every read. Read only by the fast path, so the full sequence and
+   * the Harmony 885's write are unchanged.
    */
-  readonly eraseShownOn?: readonly string[];
+  readonly eraseShownOn?: readonly {
+    /** The build as the version block states it, `3.4`. */
+    readonly firmware: string;
+    /** The flash id as `readVersion` gives it, manufacturer first, `1F:C8`. */
+    readonly flash: string;
+  }[];
 }
 
 /** The refusal of `invalidate: false` on an 885, `ConfigWriteModel.dropRequired`. */
@@ -243,26 +255,50 @@ export const CONFIG_WRITE_MODELS = {
   'Harmony 885': {
     architecture: 8, sequenceReadOn: ['4.4'], dropRequired: ARCH8_DROP_REQUIRED, installStatusAt: ARCH8_INSTALL_STATUS,
   },
-  // Every write to the spare Harmony One on 3.4, its blocks each measured, `docs/test-notes/harmony-one.md`.
-  'Harmony One': { architecture: 12, sequenceReadOn: ['3.4'], eraseShownOn: ['3.4'] },
+  // Every write to the spare Harmony One on 3.4, its blocks each measured, `docs/test-notes/harmony-one.md`; its
+  // journals report flash id `1F:C8`.
+  'Harmony One': {
+    architecture: 12,
+    sequenceReadOn: ['3.4'],
+    eraseShownOn: [{ firmware: '3.4', flash: '1F:C8' }],
+  },
   // 0.2, the bench unit's, and 0.4, Logitech's later package for the 650, whose drop and restart are 0.2's and 0.5's
   // with only addresses moved, `test_harmony_700_cache_drop.py` and `test_harmony_700_status_byte.py`; no 0.4 unit has
   // been written.
-  // Shown on 0.2, the bench unit's writes, `docs/test-notes/harmony-650.md`.
-  'Harmony 650': { architecture: 14, sequenceReadOn: ['0.2', '0.4'], eraseShownOn: ['0.2'] },
-  // The same build as the 650, read off a Harmony 600; shown on it, the bench unit's writes, `docs/test-notes/harmony-600.md`.
-  'Harmony 600': { architecture: 14, sequenceReadOn: ['0.2'], eraseShownOn: ['0.2'] },
+  // Shown on 0.2, the bench unit's writes, `docs/test-notes/harmony-650.md`, whose journals report flash id `15:1C`.
+  'Harmony 650': {
+    architecture: 14,
+    sequenceReadOn: ['0.2', '0.4'],
+    eraseShownOn: [{ firmware: '0.2', flash: '15:1C' }],
+  },
+  // The same build as the 650, read off a Harmony 600; shown on it, the bench unit's writes, `docs/test-notes/harmony-600.md`,
+  // whose journals report flash id `15:1C`.
+  'Harmony 600': {
+    architecture: 14,
+    sequenceReadOn: ['0.2'],
+    eraseShownOn: [{ firmware: '0.2', flash: '15:1C' }],
+  },
   // 2.8, the build the drop was read in, section 299, and the restart, section 97. Its first configuration change,
   // a power on delay raised and put back, is section 301. 2.5, the build a 700 ran before Logitech's last update:
   // its drop is the 0.2 builds' at its own addresses, `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, and
   // its restart is read beside 2.8's, `test_harmony_700_status_byte.py`; no 700 on 2.5 has been written.
-  // Shown on 2.8 alone, the bench unit's writes, `docs/test-notes/harmony-700.md`.
-  'Harmony 700': { architecture: 14, sequenceReadOn: ['2.5', '2.8'], eraseShownOn: ['2.8'] },
+  // Shown on 2.8 alone, the bench unit's writes, `docs/test-notes/harmony-700.md`, whose journals report flash id `15:1C`;
+  // the 2.8 package also names a part `14:1C`, on which no 700 has been written.
+  'Harmony 700': {
+    architecture: 14,
+    sequenceReadOn: ['2.5', '2.8'],
+    eraseShownOn: [{ firmware: '2.8', flash: '15:1C' }],
+  },
   // 0.5, the application cut out of the bench unit's own processor flash: its cache drop is 2.8's at 2.8's address,
   // `tests/harmony_600_650_700/test_harmony_700_cache_drop.py`, and its restart 2.5's and 2.8's,
   // `test_harmony_700_status_byte.py`, `reference/remotes/harmony-665/firmware.md`.
-  // Shown on it, the bench unit's block written back and its syncs, `docs/test-notes/harmony-665.md`.
-  'Harmony 665': { architecture: 14, sequenceReadOn: ['0.5'], eraseShownOn: ['0.5'] },
+  // Shown on it, the bench unit's block written back and its syncs, `docs/test-notes/harmony-665.md`, whose journals
+  // report flash id `15:1C`.
+  'Harmony 665': {
+    architecture: 14,
+    sequenceReadOn: ['0.5'],
+    eraseShownOn: [{ firmware: '0.5', flash: '15:1C' }],
+  },
 } as const satisfies Readonly<Record<string, ConfigWriteModel>>;
 
 /** A model the configuration write serves, by its name in `CONFIG_WRITE_MODELS`. */
@@ -501,7 +537,7 @@ export interface AdoptedConfigWrite extends Omit<ConfigWrite, 'units' | 'records
    *
    * Two more reads differ on the fast path, both after the first erase. Each block written is read back and compared
    * as on the full path, and the whole configuration is not read back again after the last one. And on a model and
-   * build whose erases were measured staying inside their block, `ConfigWriteModel.eraseShownOn`, no block around an
+   * build and flash part whose erases were measured staying inside their block, `ConfigWriteModel.eraseShownOn`, no block around an
    * erase is read; on any other the neighbours are read as on the full path.
    *
    * @privateRemarks
@@ -1326,11 +1362,20 @@ export async function writeConfiguration(request: ConfigWrite | AdoptedConfigWri
     const { blocks, plans, changedBytes } = planned;
 
     // **The reads around each erase, by the table of demonstrated pairs**, `ConfigWriteModel.eraseShownOn`: on the fast
-    // path, a model and build a bench write has shown an erase stays inside its block on are written without them, and
-    // every other pair, and every write of the full sequence, measures each erase against both neighbours.
-    const shown = fast && (model.eraseShownOn ?? []).includes(identity.firmware)
-      ? `the ${unit.model} on firmware ${identity.firmware}`
+    // path, a model on a build and a flash part a bench write has shown an erase stays inside its block on is written
+    // without them, and every other, and every write of the full sequence, measures each erase against both neighbours.
+    // The part is what the remote reports on the cable, never what its model is assumed to carry.
+    const pairs = model.eraseShownOn ?? [];
+    const shown = fast && pairs.some((pair) => pair.firmware === identity.firmware && pair.flash === identity.flash)
+      ? `the ${unit.model} on firmware ${identity.firmware} with flash part ${identity.flash}`
       : undefined;
+    // A build shown on another part is said in the account, since that is the case the part was added to the table
+    // for: the reads stay, and a reader of the journal sees why.
+    if (fast && shown === undefined && pairs.some((pair) => pair.firmware === identity.firmware)) {
+      say(`an erase was shown to stay inside its block on firmware ${identity.firmware} with flash part `
+        + `${pairs.filter((pair) => pair.firmware === identity.firmware).map((pair) => pair.flash).join(' or ')} only, `
+        + `and this remote reports ${identity.flash}: every erase is measured against both neighbours`);
+    }
 
     for (const plan of shown === undefined ? plans : []) {
       if (plan.neighbours.length !== 2) {

@@ -31,16 +31,17 @@ const ONE = { name: 'Harmony One', skin: 54 };
 /**
  * Each model this stand in serves, as a remote on the cable states it: its architecture, its product id, the firmware
  * build its write end was read in as the version block's first field (`0x34` is 3.4), the word it enumerates with, BCD
- * of 1000 and its skin, and the label of the library's unit of that model. The Harmony 600 and 650 enumerate alike, as
+ * of 1000 and its skin, the label of the library's unit of that model, and the flash id its bench unit reports,
+ * manufacturer first, as the write journals of that unit record it. The Harmony 600 and 650 enumerate alike, as
  * on the bench, and are told apart by their skins; the three share the Harmony One's stand in, which keeps flash per
  * architecture by the rails' own tables.
  */
 export const SYNC_MODELS = {
-  'Harmony One': { model: ONE, architecture: 12, product: 0xc121, firmware: 0x34, release: 0x1054, label: 'one_spare' },
-  'Harmony 600': { model: { name: 'Harmony 600', skin: 71 }, architecture: 14, product: 0xc122, firmware: 0x02, release: 0x1071, label: 'h600' },
-  'Harmony 650': { model: { name: 'Harmony 650', skin: 72 }, architecture: 14, product: 0xc122, firmware: 0x02, release: 0x1072, label: 'h650' },
-  'Harmony 700': { model: { name: 'Harmony 700', skin: 66 }, architecture: 14, product: 0xc122, firmware: 0x28, release: 0x1066, label: 'h700' },
-  'Harmony 665': { model: { name: 'Harmony 665', skin: 75 }, architecture: 14, product: 0xc122, firmware: 0x05, release: 0x1075, label: 'h665' },
+  'Harmony One': { model: ONE, architecture: 12, product: 0xc121, firmware: 0x34, release: 0x1054, label: 'one_spare', flash: [0x1f, 0xc8] },
+  'Harmony 600': { model: { name: 'Harmony 600', skin: 71 }, architecture: 14, product: 0xc122, firmware: 0x02, release: 0x1071, label: 'h600', flash: [0x15, 0x1c] },
+  'Harmony 650': { model: { name: 'Harmony 650', skin: 72 }, architecture: 14, product: 0xc122, firmware: 0x02, release: 0x1072, label: 'h650', flash: [0x15, 0x1c] },
+  'Harmony 700': { model: { name: 'Harmony 700', skin: 66 }, architecture: 14, product: 0xc122, firmware: 0x28, release: 0x1066, label: 'h700', flash: [0x15, 0x1c] },
+  'Harmony 665': { model: { name: 'Harmony 665', skin: 75 }, architecture: 14, product: 0xc122, firmware: 0x05, release: 0x1075, label: 'h665', flash: [0x15, 0x1c] },
 } as const;
 /**
  * **A model's empty setup, always the same document.** `recipe.create` gives every document an id of its own, which

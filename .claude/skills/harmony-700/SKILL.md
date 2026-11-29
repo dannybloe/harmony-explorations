@@ -87,8 +87,8 @@ and no `--dump` is named: the record is the compare base and the restore point.
 * A rerun after a stop takes the same document; the script builds at the moment of the last run that erased,
   so a dry run in between does not move it.
 * **`--fast` runs the checks an application's sync makes**, `SyncRequest.checks`: the remote's identity read in place of
-  every block, a whole backup first where it differs, no neighbour read on a model and build the writer's table
-  `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
+  every block, a whole backup first where it differs, no neighbour read on a model, build and flash part the writer's
+  table `eraseShownOn` lists, and one read back, per block. Without it a sync through the record runs the full sequence.
 
 Done so far: the 700 once, `docs/test-notes/harmony-700.md`, "Adopted and written through its record"; after it the
 remote stopped answering on the cable until it was restarted off the cable, which that section records.

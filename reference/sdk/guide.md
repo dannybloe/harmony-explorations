@@ -1801,8 +1801,8 @@ every check above it refuses unless:
   that way, or a write through it that is not yet whole, is compared block by block. Once it writes, a fast sync
   reads back each block it wrote and compares it, and stops at the first that does not read back as written, before
   the next is erased; it does not read the whole configuration back again after the last, so its `verify` phase reads
-  nothing, and on a model and firmware build whose erases were measured staying inside their block it reads no block
-  around an erase. `checks: 'full'` compares every block of the configuration the record holds and every block the
+  nothing, and on a model, firmware build and flash part whose erases were measured staying inside their block it
+  reads no block around an erase. `checks: 'full'` compares every block of the configuration the record holds and every block the
   write erases, refuses a remote changed since, reads around every erase and reads the whole configuration back;
 * **its model is one the SDK writes through a record**: the Harmony One, 600, 650 and 700 into flash, the Harmony
   300 and 350 as a file, below, and the Harmony Touch by an answered sync, below;

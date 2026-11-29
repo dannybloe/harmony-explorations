@@ -75,6 +75,11 @@ export interface FakeClassicRemoteOptions {
   readonly firmware: number;
   /** The whole flash, from address 0. */
   readonly flash: Uint8Array;
+  /**
+   * The flash part's id the version block states, manufacturer first as `readVersion` prints it: the Harmony One's
+   * part, `1F:C8`, unless given.
+   */
+  readonly flashId?: readonly [number, number];
   readonly identity: Uint8Array;
   /** What data memory answers, by address; 0 elsewhere. */
   readonly ram?: Readonly<Record<number, number>>;
@@ -119,7 +124,7 @@ export class FakeClassicRemote {
     return encodeVersionBlock({
       architecture: this.options.architecture,
       firmware: this.options.firmware,
-      flash: [0x1f, 0xc8],
+      flash: this.options.flashId ?? [0x1f, 0xc8],
       skin: this.options.skin ?? 0,
     });
   }

@@ -94,8 +94,8 @@ moves on to what it wrote:
 
 with the document in a folder of its own under the lab's `work/`, as `work/adoption-665/` is.
 `--fast` after `--adopted` runs the checks an application's sync makes, `SyncRequest.checks`: the remote's identity
-read in place of every block, a whole backup first where it differs, no neighbour read on 0.5, which the writer's table
-`eraseShownOn` lists, and one read back, per block. Without it the full sequence runs.
+read in place of every block, a whole backup first where it differs, no neighbour read on 0.5 with flash part `15:1C`, which the
+writer's table `eraseShownOn` lists, and one read back, per block. Without it the full sequence runs.
 
 **Where the unit stands now.** Through the record it took the test setup, the empty configuration and the combined
 bench document; then its own configuration as found was put back around the record, against the region read under the

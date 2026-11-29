@@ -44,6 +44,8 @@ export interface AdoptedScenario {
   readonly onCable?: number;
   /** The firmware build the remote reports when it is synced, as the version block packs it; the adopted one's unless given. */
   readonly remoteFirmware?: number;
+  /** The flash part's id the remote reports when it is synced, manufacturer first; its bench unit's unless given. */
+  readonly remoteFlash?: readonly [number, number];
   /** The firmware build the record states, changed after the adoption. */
   readonly recordFirmware?: string;
   /**
@@ -200,7 +202,7 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
 
   // Adopted as an application adopts it, reaching the block of remains, and stored and read back as JSON.
   const adopting = new FakeClassicRemote({
-    architecture: on.architecture, firmware: on.firmware, flash, identity: identityFor(1), skin: on.model.skin,
+    architecture: on.architecture, firmware: on.firmware, flash, flashId: on.flash, identity: identityFor(1), skin: on.model.skin,
   });
   const adopted = await adoptRemote(adopting, profileFor(on.product));
   let given = readAdoptionRecord(JSON.parse(JSON.stringify(adopted)));
@@ -254,6 +256,7 @@ export async function runAdopted(scenario: AdoptedScenario): Promise<AdoptedRun>
     architecture: on.architecture,
     firmware: scenario.remoteFirmware ?? on.firmware,
     flash,
+    flashId: scenario.remoteFlash ?? on.flash,
     identity: identityFor(scenario.onCable ?? 1),
     skin: on.model.skin,
   });

@@ -24,11 +24,13 @@
  *   that says too little or states a write not yet whole compared as the full sequence compares; each with the full
  *   sequence on the same remote as its control. Every scenario but those runs the full sequence, as the bench does.
  * * **The table of demonstrated pairs**, `ConfigWriteModel.eraseShownOn`, and what the fast path does with it: a model
- *   and build in it written with no read around an erase, one outside it with every one. The table rests on the bench:
+ *   on a build and a flash part in it written with no read around an erase, one outside it with every one, a listed
+ *   build on a flash part not listed beside it among them. The table rests on the bench:
  *   every configuration write and block rehearsal goes through `writeBlock`, which reads both neighbouring blocks
  *   before each erase and after it and refuses at the first byte that moved, and each unit's writes ended whole, the
  *   spare Harmony One on 3.4, the Harmony 600 and 650 on 0.2, the Harmony 700 on 2.8 and the Harmony 665 on 0.5,
- *   each unit's test notes. That every such erase stayed inside its block is the fact the reference states with this
+ *   each unit's test notes, and the journals of those writes record the flash id each unit reported, `1F:C8` on the
+ *   One and `15:1C` on the four others. That every such erase stayed inside its block is the fact the reference states with this
  *   file as its footnote.
  * * **The door adds nothing to the bench's lists**, and `adoptionAnswer` says up front what a sync would refuse by the
  *   model and the build. Nor does a model on those lists join the door: the Harmony 665 is a bench unit of the writer,
@@ -357,26 +359,32 @@ test('on the fast path a stopped write is finished through the record it returne
   assert.equal(stale.recordMatchesTheRemote, true);
 });
 
-test('on the fast path a model and build of the table of demonstrated pairs is written with no read around an erase, and a pair outside it with every one', () => {
-  // The table: each model the door writes, on the builds its bench unit was written on with every erase measured. The
-  // Harmony 650's 0.4 and the Harmony 700's 2.5 have their write end read and no unit written on them, so they are not
-  // in it, and the Harmony 885, written by the bench and not through a record, has none.
+test('on the fast path a model, build and flash part of the table of demonstrated pairs is written with no read around an erase, and a pair outside it with every one', () => {
+  // The table: each model the door writes, on the builds its bench unit was written on with every erase measured, each
+  // with the flash id that unit reported in the journals of those writes. The Harmony 650's 0.4 and the Harmony 700's
+  // 2.5 have their write end read and no unit written on them, so they are not in it, and the Harmony 885, written by
+  // the bench and not through a record, has none.
   const shownOn = Object.fromEntries(Object.entries(CONFIG_WRITE_MODELS).map(([name, model]) => [name, 'eraseShownOn' in model ? model.eraseShownOn : []]));
   assert.deepEqual(shownOn, {
     'Harmony 885': [],
-    'Harmony One': ['3.4'],
-    'Harmony 650': ['0.2'],
-    'Harmony 600': ['0.2'],
-    'Harmony 700': ['2.8'],
-    'Harmony 665': ['0.5'],
+    'Harmony One': [{ firmware: '3.4', flash: '1F:C8' }],
+    'Harmony 650': [{ firmware: '0.2', flash: '15:1C' }],
+    'Harmony 600': [{ firmware: '0.2', flash: '15:1C' }],
+    'Harmony 700': [{ firmware: '2.8', flash: '15:1C' }],
+    'Harmony 665': [{ firmware: '0.5', flash: '15:1C' }],
   });
 
-  const [shown, unshown, full] = runAdoptedCommitted([
+  const [shown, unshown, full, otherPart, shown700, otherPart700] = runAdoptedCommitted([
     { commit: true, checks: 'fast', model: 'Harmony 650' },
     { commit: true, checks: 'fast', model: 'Harmony 650', recordFirmware: '0.4', remoteFirmware: 0x04 },
     { commit: true, model: 'Harmony 650' },
-  ]) as [AdoptedRun, AdoptedRun, AdoptedRun];
-  for (const run of [shown, unshown, full]) {
+    // The build of the table on a part it does not list beside it: the 1 MiB part the Harmony 700's 2.8 package names
+    // in its upgrade header, which no unit written has reported.
+    { commit: true, checks: 'fast', model: 'Harmony 650', remoteFlash: [0x14, 0x1c] },
+    { commit: true, checks: 'fast', model: 'Harmony 700' },
+    { commit: true, checks: 'fast', model: 'Harmony 700', remoteFlash: [0x14, 0x1c] },
+  ]) as [AdoptedRun, AdoptedRun, AdoptedRun, AdoptedRun, AdoptedRun, AdoptedRun];
+  for (const run of [shown, unshown, full, otherPart, shown700, otherPart700]) {
     assert.equal(run.outcome.result, 'written', run.outcome.message);
     assert.equal(run.holdsTheBuild, true);
     assert.ok(run.erasedBlocks > 0);
@@ -385,11 +393,20 @@ test('on the fast path a model and build of the table of demonstrated pairs is w
   // table, as on the full sequence, both neighbours before the erase and again after it, the erase's own check, the
   // block's read back and the block above after the write, seven blocks' worth.
   assert.equal(shown.writePhaseBytes, shown.erasedBlocks * 0x10000);
+  assert.equal(shown700.writePhaseBytes, shown700.erasedBlocks * 0x10000);
   assert.equal(unshown.writePhaseBytes, unshown.erasedBlocks * 7 * 0x10000);
   assert.equal(full.writePhaseBytes, full.erasedBlocks * 7 * 0x10000);
-  assert.ok(shown.lines.some((line) => /an erase stays inside its block on the Harmony 650 on firmware 0\.2/.test(line)));
-  assert.ok(!unshown.lines.some((line) => /an erase stays inside its block/.test(line)));
-  assert.ok(unshown.lines.some((line) => /the erase stayed inside its own block, measured on both sides/.test(line)));
+  assert.equal(otherPart.writePhaseBytes, otherPart.erasedBlocks * 7 * 0x10000);
+  assert.equal(otherPart700.writePhaseBytes, otherPart700.erasedBlocks * 7 * 0x10000);
+  assert.ok(shown.lines.some((line) => /an erase stays inside its block on the Harmony 650 on firmware 0\.2 with flash part 15:1C/.test(line)));
+  assert.ok(shown700.lines.some((line) => /an erase stays inside its block on the Harmony 700 on firmware 2\.8 with flash part 15:1C/.test(line)));
+  for (const run of [unshown, otherPart, otherPart700]) {
+    assert.ok(!run.lines.some((line) => /an erase stays inside its block/.test(line)));
+    assert.ok(run.lines.some((line) => /the erase stayed inside its own block, measured on both sides/.test(line)));
+  }
+  // A unit of another part on a build of the table is told why its erases are measured.
+  assert.ok(otherPart.lines.some((line) => /on firmware 0\.2 with flash part 15:1C only, and this remote reports 14:1C/.test(line)));
+  assert.ok(otherPart700.lines.some((line) => /on firmware 2\.8 with flash part 15:1C only, and this remote reports 14:1C/.test(line)));
 });
 
 test('on the fast path each block is read back as it is written, a block that reads back wrong fails the write before the next erase, and the whole configuration is not read back again', () => {
@@ -481,7 +498,11 @@ test('a Harmony 665 is written through an adoption record on the build its write
   // Decision 56 puts the bench 665 on the writer's lists. A user's own remote is written through its record on a model
   // whose whole write was demonstrated on a unit, decision 47: the bench 665 took a document synced whole, the cache
   // drop to the restart, `docs/test-notes/harmony-665.md`, so the 665 is among the door's models, on 0.5 alone.
-  assert.deepEqual(CONFIG_WRITE_MODELS['Harmony 665'], { architecture: 14, sequenceReadOn: ['0.5'], eraseShownOn: ['0.5'] });
+  assert.deepEqual(CONFIG_WRITE_MODELS['Harmony 665'], {
+    architecture: 14,
+    sequenceReadOn: ['0.5'],
+    eraseShownOn: [{ firmware: '0.5', flash: '15:1C' }],
+  });
   assert.deepEqual(CONFIG_WRITE_UNITS.h665, { name: 'the Harmony 665', model: 'Harmony 665' });
   assert.equal(syncIsBuilt({ name: 'Harmony 665', skin: 75 }), true);
   assert.ok((ADOPTED_CONFIG_WRITE_MODELS as readonly string[]).includes('Harmony 665'));

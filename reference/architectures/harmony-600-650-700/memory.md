@@ -33,7 +33,9 @@ The flash size and the ceiling are read in four builds' address classifiers[^s28
 is measured[^s88b]. The erase block is read in the same four builds, the SPI opcode `0xD8`, and measured
 by checking the blocks either side of an erase[^s281b]. **Every erase of a configuration write since was measured
 the same way and stayed inside its block**, on the Harmony 600 and 650 on build 0.2, the Harmony 700 on 2.8 and the
-Harmony 665 on 0.5[^t-erase-contained]; on the 650's 0.4 and the 700's 2.5 no erase has been measured[^unchecked].
+Harmony 665 on 0.5, each unit reporting flash id `15:1C`[^t-erase-contained]; on the 650's 0.4 and the 700's 2.5 no
+erase has been measured, nor on any unit reporting another part, such as the `14:1C` the Harmony 700's 2.8 package
+names[^unchecked].
 The configuration base is measured on all three
 models[^t-memory-map][^s281b][^s295]. The staging region is Logitech's region 2 for skin 66 and has been written on a Harmony 700
 only[^s297]. The store's layout is read in the firmware and measured[^s282].
