@@ -107,9 +107,9 @@ export function codeOfCapture(capture: LearnedCapture): RecipeLearnedCode {
 /**
  * **The numbers a capture reads as**, each as `codeKey` writes one: the code `codeOfCapture` makes of it read by the
  * codec's own frame reader, `codeReadings`, the reader a takeover reads a kept code's first run with. None where the
- * reader reads no number out of it, which says nothing about whether the code works: a code is kept as captured, R55.
+ * reader reads no number out of it, which says nothing about whether the code works: a code is kept as captured.
  *
- * So a bench can hold a capture against what a receiver heard of the same press, number for number, and an
+ * So a capture can be held against what another receiver heard of the same press, number for number, and an
  * application can say what a learned code is where the reader knows it. Throws as `codeOfCapture` does.
  *
  * @privateRemarks

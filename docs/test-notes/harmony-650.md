@@ -568,6 +568,25 @@ seen, since the session's start and since the last report, the last report sent 
 every report's moment; nothing is sent after it, the stop included. And a learn is started from the bench's learn
 page, which shows the capture beside the monitor's frame. The bench test is `packages/bench/irtests/650-learn.json`.
 
+## Learning a code from the learn page, three learns, 30 November 2026
+
+Started from the bench's learn page, `make bench` with both switches of the learn rail, the remote replugged before
+each; the keys pressed at the 650's receiver and the Flirc together.
+
+| learn | the monitor heard | the 650 reported | in the lab |
+|---|---|---|---|
+| first | the LG TV's Mute, `20DF906F`, at 17:01:11.9Z | 17 reports from 10818 ms: opening words (14, 8966, 342), then one flash 2243 later and 565 long, then quiet: the repeat frame alone, 9 ms, 2.25 ms, 560 | `reads/20261130T170101Z-h650-learn.json` |
+| second | the LG TV's VolumeUp, `20DF40BF`, twice | 50 reports from 2912 ms: opening words (13, 8991, 343), a whole frame and a repeat frame | `reads/20261130T170135Z-h650-learn.json` |
+| third | the LG TV's ChannelPrev, `20DF58A7`, twice | 49 reports from 1450 ms: opening words (13, 8990, 343), a whole frame and two repeat frames | `reads/20261130T170213Z-h650-learn.json` |
+
+**Every session closed properly**, the stop answered `f0 70`, and no remote left the bus. **None was captured by
+the page**: the decoder refused each on its opening words, since it believed the first word only as a whole carrier
+cycle and the 650 reports half of one, 13 or 14 where the span over its edges gives 26.2. With a half cycle believed
+too, the second and third decode to 38.1 kHz and 71 and 75 flashes and pauses, and read back through the codec's
+frame reader as `20DF40BF` and `20DF58A7`, the numbers the monitor heard; the first holds a repeat frame only and
+reads as no number. The words are microseconds: the opening flash 8990, a bit's flash 538 to 565. Why the first
+learn holds the repeat frame alone is not known.
+
 ## Where the 650's work is planned
 
 `todo-compile-650.md` is the plan for composing whole configurations for this model, and the place to

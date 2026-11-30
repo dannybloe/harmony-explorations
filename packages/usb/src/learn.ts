@@ -201,12 +201,18 @@ export function captureOfReports(reports: readonly LearnReport[]): LearnCapture 
     throw new LearnError('the first flash carried a single edge, so it measures no carrier');
   }
 
+  // The first word is believed as a whole cycle or as half of one. Measured on the bench Harmony 650, build 0.2, in
+  // three learns of an LG code at 38 kHz: the first word read 13 or 14 where the flash's span over its edges gives a
+  // cycle of 26.2, so on that unit it is half a cycle. Which edge pair the firmware times is not read further; the
+  // cycle is taken from the span either way, which a half cycle moves by under one percent.
   const periodUs = (span - firstCycle) / (edges - 1);
+  const nearCycle = Math.abs(firstCycle - periodUs) <= CALIBRATION_TOLERANCE * periodUs;
+  const nearHalfCycle = Math.abs(2 * firstCycle - periodUs) <= CALIBRATION_TOLERANCE * periodUs;
   const believable = firstCycle > 0
     && span > firstCycle
     && periodUs > 0
     && periodUs <= LONGEST_PERIOD_US
-    && Math.abs(firstCycle - periodUs) <= CALIBRATION_TOLERANCE * periodUs;
+    && (nearCycle || nearHalfCycle);
 
   if (!believable) {
     throw new LearnError(

@@ -188,6 +188,20 @@ test('a stream that does not open on the carrier\'s three words is refused, with
 
 });
 
+test('a first word of half a cycle, as the bench Harmony 650 reports it, is believed and the capture is the same', () => {
+
+  // Measured on the bench Harmony 650, build 0.2, in three learns of an LG code: the opening words read (13, 8990, 343)
+  // and (14, 8966, 342), the first half the cycle the flash's span over its edges gives, 26.2 microseconds at 38 kHz.
+  const capture = captureOfReports(decoded(reportsOf(streamOf(13, EDGES, NEC, 0))));
+
+  assert.deepEqual(capture.durations, NEC);
+  assert.ok(Math.abs(capture.carrierHz - 38_000) < 380, `a carrier of ${capture.carrierHz} Hz is within 1% of 38 kHz`);
+
+  // The control: a first word that is neither near a whole cycle nor near half of one is still refused.
+  assert.throws(() => captureOfReports(decoded(reportsOf([19, 9000, 342]))), /does not open on the carrier/);
+
+});
+
 test('a first flash of a single edge measures no carrier and is refused', () => {
 
   // The firmware's spelling of it: its threshold twice and then 1.
