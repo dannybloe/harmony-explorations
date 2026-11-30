@@ -450,8 +450,10 @@ The KPN's 1, 2 and 0 were each heard once and nowhere else, as predicted. **The 
 prediction put the sequence after the devices' power and inputs, and the KPN's 1 went out before both inputs, the
 Denon's input between the 1 and the 2 and the TV's input after the 2. The silence before the KPN's 2 was 2015 ms,
 counted from the end of the Denon's input; from the KPN's 1 to the KPN's 2 it was 3345 ms, start to start. At the end
-the KPN's 0 went out before the codes that switch the devices off. What decides the order among the start's codes is
-not read. The unit holds this configuration, and its two saved delays.
+the KPN's 0 went out before the codes that switch the devices off. The file puts the
+start's steps where Logitech's compile of a 650 puts them, after the input writes, and an input write sends nothing itself:
+its code goes out later, so the order is the remote's and a compile of theirs holds the same lists. What times an
+input's code is not read. The unit holds this configuration, and its two saved delays.
 
 ## Where the 650's work is planned
 
