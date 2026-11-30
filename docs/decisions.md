@@ -1739,3 +1739,34 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    **What it leaves open.** Clearing a saved delay is a write to the settings store, which has its own rail on the 0.2
    builds only and is not widened by this decision; a saved value under a key no device of the document holds is
    reported as such and left in the store.
+
+61. <a id="d61"></a>**Learning a code is a path of its own, the command protocol's session, behind a switch of its own.**
+   *Taken on 30 November 2026, when the session was built; its rail is a proposal until it is applied.* A Harmony 600,
+   650, 665 or 700 learns a code through the command protocol's `0x70` and `0x80`, the reports its receiver fills in
+   between, `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code". The library sends exactly those
+   two requests, bare, and nothing else while a session is open, since any other command ends the session unanswered.
+   **Logitech's restart entry points 7 and 8 around it, which bring up the "Ready to learn" screen, are not sent**:
+   they are a restart command whose effect on the session is not read, and the session needs neither.
+
+   **The rail is the learn's own**, `assertLearnAllowed` beside the others in `packages/usb/src/rails.ts`: both
+   `HARMONY_ENABLE_WRITES=1` and `HARMONY_LEARN=1`, the unit check on the identity block, a list of its own of the
+   architectures and builds the session was read in, the 0.2 builds of the Harmony 600 and 650 only, and the two
+   reports byte for byte. **`0x70` and `0x80` do not join the transport's list of reads**: that list lets a report
+   through for every caller, and a session is not a read. A learn is permitted on the units `LEARN_UNITS` names, the
+   bench Harmony 650 alone, the unit it was read for. **Permission is not capability**, decisions 30 and 34: the
+   650's 0.4, the 665's 0.5 and the 700's 2.5 and 2.8 are not read for the session and stay refused until they are.
+
+   **Why a switch of its own, though a session writes no flash.** It moves the remote into a state no other path
+   enters, in which a command lost to the session is a command the caller believes was carried out, and it writes data
+   memory; neither is covered by a rail that exists. The flash and settings rails buy nothing here, and nothing here
+   buys them.
+
+   **A capture is kept as captured**, `codeOfCapture` in `packages/config/src/recipe/learning.ts`, R55: every flash and
+   pause as the receiver measured it, a closing pause of this project's choosing after the last flash, the carrier as
+   every record states it, and the source `learned`. Recognising a capture as a known kind and keeping it compactly is
+   R56 and a step of its own.
+
+   **What stays open.** The rail is written as a patch and not applied: applying it is the step that lets a session
+   reach a remote, and it is taken separately. The first run on the unit is `packages/bench/irtests/650-learn.json`,
+   with its predictions in `docs/predictions/harmony-650-learning.md`. Whether the 0.2 build's receiver counts
+   microseconds, which its own image does not state, is what that run settles first.
