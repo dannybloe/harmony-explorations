@@ -1766,7 +1766,8 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    every record states it, and the source `learned`. Recognising a capture as a known kind and keeping it compactly is
    R56 and a step of its own.
 
-   **What stays open.** The rail is written as a patch and not applied: applying it is the step that lets a session
-   reach a remote, and it is taken separately. The first run on the unit is `packages/bench/irtests/650-learn.json`,
+   **What stays open.** The rail was written as a patch and not applied, applying it being the step that lets a
+   session reach a remote, taken separately; it was applied on 30 November 2026 by the coordinating session after
+   reading it, with its tests. The first run on the unit is `packages/bench/irtests/650-learn.json`,
    with its predictions in `docs/predictions/harmony-650-learning.md`. Whether the 0.2 build's receiver counts
    microseconds, which its own image does not state, is what that run settles first.

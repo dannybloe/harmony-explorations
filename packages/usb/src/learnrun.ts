@@ -7,12 +7,12 @@
  * skill. The list of units is the library's, a caller supplies only what is its own, the unit's record, the open
  * and where the lines go, and the whole run can be driven against a fake transport, which is how it is tested.
  *
- * **What it cannot do yet.** The session's two requests reach the transport unauthorised, `HarmonyRemote.learnCode`,
- * so on a remote opened by `openHarmony` a commit ends at the start with the transport's refusal, which this reports
- * as such. The rail that would let a learn through is a proposal and not code.
+ * **What lets a commit through** is `assertLearnAllowed`, applied by `HarmonyRemote.learnCode` to each of the
+ * session's two reports: `HARMONY_ENABLE_WRITES=1` and `HARMONY_LEARN=1`, the unit, and a build the session was read
+ * in. Its refusal at the start is reported as the run's refusal, and the remote never entered a session.
  */
 import { readVersion } from './protocol.ts';
-import { assertUnitIsPermitted } from './rails.ts';
+import { RailError, assertUnitIsPermitted } from './rails.ts';
 import { HarmonyRemote } from './remote.ts';
 import { captureOfReports, LearnError } from './learn.ts';
 import type { LearnCapture, LearnOptions, LearnSession } from './learn.ts';
@@ -125,9 +125,12 @@ export async function learnOneCode(run: LearnRun): Promise<LearnRunResult> {
         },
       });
     } catch (error: unknown) {
-      if (!(error instanceof TransportError)) throw error;
+      // The rail refuses at the start, before anything is sent; the transport's refusal is the second line behind
+      // it, met only by a session whose report was not authorised. Either way the remote never entered a session.
+      if (!(error instanceof RailError) && !(error instanceof TransportError)) throw error;
 
-      const refusal = `the transport refused the start, so the remote never entered a session: ${error.message}`;
+      const by = error instanceof RailError ? 'the learn rail' : 'the transport';
+      const refusal = `${by} refused the start, so the remote never entered a session: ${error.message}`;
       run.line(refusal);
 
       return {

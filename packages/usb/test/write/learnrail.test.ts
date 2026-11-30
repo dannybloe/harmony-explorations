@@ -1,0 +1,232 @@
+/**
+ * The learn rail, `assertLearnAllowed`: what lets a learn session's two reports reach a remote, and what does not.
+ *
+ * **The rail reads its two switches once, when `rails.ts` loads**, so the shipped state is tested in this process,
+ * with neither set, and every state with a switch set in a process of its own started with that environment, as
+ * `rails.test.ts` does for the other doors. The fake learner is `learner.ts`'s in both, so the session judged with the
+ * switches set is the one `learn.test.ts` holds in the shipped state.
+ *
+ * What the rail holds, each one a row below:
+ *
+ * * **Both switches**, `HARMONY_ENABLE_WRITES=1` and `HARMONY_LEARN=1`, the second checked after the first so the
+ *   shipped state names the build flag.
+ * * **The unit**, by the identity block, as every write path has it.
+ * * **The architecture and the build**: the Harmony 600 and 650's platform on 0.2, the build the session was read in,
+ *   `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code". The 650's 0.4, the 665's 0.5 and the
+ *   700's 2.5 and 2.8 are not read for it.
+ * * **Two reports exactly**, `0x70` and `0x80` with the rest of the report zero. Inside a session any other command
+ *   ends it unanswered and is lost, so a payload byte or a length nibble is refused as another command is.
+ *
+ * And what it deliberately does not do: `0x70` and `0x80` stay off the transport's list of reads, so the guard
+ * `openHarmony` returns still refuses either unless `HarmonyRemote` authorised those exact bytes after the rail.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { RailError } from '../../src/index.ts';
+import { LEARN_DOOR, LEARN_READ_ON, ARCHITECTURES_WITH_A_LEARN_TARGET, assertLearnAllowed } from '../../src/rails.ts';
+import { startCaptureRequest } from '../../src/writes.ts';
+import { UNIT } from './learner.ts';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
+const src = (name: string): string => join(here, '..', '..', 'src', name).replaceAll('\\', '/');
+
+/**
+ * Run `script` in a process of its own with `env` on top of this one's, the rails, the learn run, the guard and the
+ * fake learner imported as `rails`, `run`, `internal`, `writes` and `fake`, and return what it printed.
+ */
+function withSwitches(env: Record<string, string>, script: string): string {
+
+  const imports = [
+    `import * as rails from '${src('rails.ts')}';`,
+    `import * as run from '${src('learnrun.ts')}';`,
+    `import * as internal from '${src('internal.ts')}';`,
+    `import * as writes from '${src('writes.ts')}';`,
+    `import * as fake from '${join(here, 'learner.ts').replaceAll('\\', '/')}';`,
+  ];
+
+  return execFileSync(
+    process.execPath,
+    ['--input-type=module', '--eval', `${imports.join('\n')}\n${script}`],
+    { env: { ...process.env, ...env }, encoding: 'utf8' },
+  ).trim();
+
+}
+
+/** The judgement of each case in turn, as `name: ALLOWED` or `name: refused by <class>: <message>`. */
+const JUDGE = `
+  const p = { architecture: 14, identityBlock: fake.UNIT, permittedUnit: fake.UNIT };
+  const on = { firmware: '0.2' };
+  const judged = [];
+  const check = (name, permission, remote, report) => {
+    try {
+      rails.assertLearnAllowed(permission, remote, report);
+      judged.push(name + ': ALLOWED');
+    } catch (error) {
+      judged.push(name + ': refused by ' + error.constructor.name + ': ' + error.message);
+    }
+  };
+`;
+
+test('in the shipped state the learn door is shut and the rail names the build flag first', () => {
+
+  assert.equal(LEARN_DOOR, false);
+  assert.throws(
+    () => assertLearnAllowed({ architecture: 14, identityBlock: UNIT, permittedUnit: UNIT }, { firmware: '0.2' }, startCaptureRequest()),
+    (error: unknown) => error instanceof RailError && /HARMONY_ENABLE_WRITES=1/.test(error.message),
+  );
+
+  // The lists the reference's write standing table is generated from: one architecture, one build.
+  assert.deepEqual(ARCHITECTURES_WITH_A_LEARN_TARGET, [14]);
+  assert.deepEqual(LEARN_READ_ON, { 14: ['0.2'] });
+
+});
+
+test('with writes enabled and the learn door shut, a learn is still refused, by the door', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1' }, `${JUDGE}
+    check('the start', p, on, writes.startCaptureRequest());
+    console.log(JSON.stringify(judged));
+  `);
+
+  const [row] = JSON.parse(output) as string[];
+  assert.match(row ?? '', /^the start: refused by RailError: a learn session needs HARMONY_LEARN=1/);
+
+});
+
+test('with both switches set, the two reports pass on the 0.2 build of the recorded unit, and every other case is refused', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `${JUDGE}
+    const start = writes.startCaptureRequest();
+    const stop = writes.stopCaptureRequest();
+    const another = Uint8Array.from(fake.UNIT);
+    another[20] ^= 0xff;
+    const withPayload = Uint8Array.from(start);
+    withPayload[0] = 0x71;
+    withPayload[1] = 0x01;
+    const strayByte = Uint8Array.from(stop);
+    strayByte[63] = 0x01;
+    check('the start', p, on, start);
+    check('the stop', p, on, stop);
+    check('another unit on the cable', { ...p, identityBlock: another }, on, start);
+    check('the Harmony One', { ...p, architecture: 12 }, on, start);
+    check('the 650 on 0.4', p, { firmware: '0.4' }, start);
+    check('the 665 on 0.5', p, { firmware: '0.5' }, start);
+    check('the 700 on 2.8', p, { firmware: '2.8' }, start);
+    check('a build not read off the remote', p, {}, start);
+    check('the start with a payload byte', p, on, withPayload);
+    check('the stop with a stray byte at the end', p, on, strayByte);
+    check('the start cut short', p, on, start.subarray(0, 8));
+    check('a version request', p, on, internal.encodeRequest(0x10));
+    check('the escape that ends a session', p, on, internal.encodeRequest(0xe0, [0x01]));
+    console.log(JSON.stringify(judged));
+  `);
+
+  const judged = (JSON.parse(output) as string[]).map((row) => row.replace(/: refused by RailError: .*/, ': refused'));
+
+  assert.deepEqual(judged, [
+    'the start: ALLOWED',
+    'the stop: ALLOWED',
+    'another unit on the cable: refused',
+    'the Harmony One: refused',
+    'the 650 on 0.4: refused',
+    'the 665 on 0.5: refused',
+    'the 700 on 2.8: refused',
+    'a build not read off the remote: refused',
+    'the start with a payload byte: refused',
+    'the stop with a stray byte at the end: refused',
+    'the start cut short: refused',
+    'a version request: refused',
+    'the escape that ends a session: refused',
+  ]);
+
+  // Every refusal is the rail's own, never a TypeError out of a rail somebody broke.
+  assert.equal((JSON.parse(output) as string[]).filter((row) => / refused by (?!RailError)/.test(row)).length, 0);
+
+});
+
+test('with both switches set, a committed run through the guarded transport sends the two reports and comes back with the code', () => {
+
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `
+    const heard = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 70000), [2, 9]);
+    const learner = fake.learner({ heard });
+    const passed = [];
+    const counting = {
+      write: async (report) => { passed.push(report[0]); await learner.transport.write(report); },
+      read: (ms) => learner.transport.read(ms),
+      close: async () => {},
+    };
+    const result = await run.learnOneCode({
+      unit: 'h650',
+      permittedUnit: fake.UNIT,
+      open: async () => internal.guardMutations(counting),
+      commit: true,
+      line: () => {},
+      session: fake.QUICK,
+    });
+    console.log(JSON.stringify({
+      durations: result.capture?.durations,
+      carrierHz: result.capture?.carrierHz,
+      refusal: result.refusal,
+      log: learner.log.filter((line) => line !== 'read'),
+      passed: passed.filter((code) => (code & 0xf0) !== 0x50).map((code) => code.toString(16)),
+      nec: fake.NEC,
+    }));
+  `);
+
+  const result = JSON.parse(output) as {
+    durations?: number[];
+    carrierHz?: number;
+    refusal?: string;
+    log: string[];
+    passed: string[];
+    nec: number[];
+  };
+
+  assert.equal(result.refusal, undefined);
+  assert.deepEqual(result.durations, result.nec);
+  assert.equal(result.carrierHz, 37999);
+  assert.deepEqual(result.log, ['version', 'version', 'start', 'stop']);
+
+  // What got past the guard to the fake, the flash reads of the identity left out: two version requests, the start
+  // and the stop, and nothing else.
+  assert.deepEqual(result.passed, ['10', '10', '70', '80']);
+
+});
+
+test('with both switches set, a remote on a build the session was not read in never enters a session', () => {
+
+  // The fake answers as a 650 on 0.2; its version report's firmware byte is changed to 0.4 on the way out, which is
+  // the case of a unit updated since the record was made.
+  const output = withSwitches({ HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, `
+    const learner = fake.learner({ heard: fake.reportsOf([26, 9000, 342]) });
+    const updated = {
+      write: (report) => learner.transport.write(report),
+      read: async (ms) => {
+        const report = await learner.transport.read(ms);
+        if (report !== undefined && report[0] === 0x28) report[1] = 0x04;
+        return report;
+      },
+      close: async () => {},
+    };
+    const result = await run.learnOneCode({
+      unit: 'h650',
+      permittedUnit: fake.UNIT,
+      open: async () => internal.guardMutations(updated),
+      commit: true,
+      line: () => {},
+      session: fake.QUICK,
+    });
+    console.log(JSON.stringify({ firmware: result.firmware, refusal: result.refusal, log: learner.log }));
+  `);
+
+  const result = JSON.parse(output) as { firmware: string; refusal?: string; log: string[] };
+
+  assert.equal(result.firmware, '0.4');
+  assert.match(result.refusal ?? '', /^the learn rail refused the start.*firmware 0\.4.*read on 0\.2 only/);
+  assert.ok(!result.log.includes('start'));
+
+});

@@ -487,6 +487,11 @@ transport:
   refused: the rail requires a block aligned address and a whole block inside the region, with the
   ceiling at `0x3D0000` on arch 12 (Harmony One) because the stored application firmware sits inside the
   nominally writable region and at `0x870000` on arch 9 (Harmony 525) because the log area starts there.
+* **A learn session has its own rail**, decision 61: `assertLearnAllowed` and `HARMONY_LEARN=1` on top of
+  `HARMONY_ENABLE_WRITES=1`, the unit check, the 0.2 builds of arch 14 only and the bench Harmony 650 alone,
+  and the two reports `0x70` and `0x80` byte for byte. It writes data memory and no flash or settings, and
+  the two reports never join the transport's list of reads, which would pass them for every caller. Any
+  other command sent while a session is open ends it unanswered, so nothing else is sent in one.
 * **A new architecture refuses writes by construction**, because the gate is
   `ARCHITECTURES_WITH_A_WRITE_TARGET` in `packages/usb/src/rails.ts` and it names the architectures a
   demonstration has been performed on, `[8, 9, 12, 14]`, arch 8 added for its first rehearsal as arch 9 was. Adding a read profile does not add a write target
@@ -726,8 +731,9 @@ to get wrong:
 * **Know which scripts open a remote.** `make remotes` and `list-remotes.ts` enumerate only. The
   `read-*.ts` scripts and `make probe` open the device and send reads. `rehearse-block.ts`,
   `write-config.ts` and `reinstall-firmware.ts` are write paths: without `--commit` they read only, and
-  `--commit` needs the flags "Never write to a remote" names. `end-session-experiment.ts` is the one
-  script that sends a command which is not a read.
+  `--commit` needs the flags "Never write to a remote" names. `end-session-experiment.ts` and
+  `learn-code.ts` are the scripts that send a command which is neither a read nor a write: the session
+  end escape, and with `--commit` a learn session's `0x70` and `0x80`.
 * **`pic18_trace.py` is the highest-value tool and it cannot see indirect access**: a variable written
   only through `INDF` looks like it has no writers, so search for the FSR setup instead.
 * **`loadaddr.find_base`** is what to reach for on a model nobody has examined; check its margin over

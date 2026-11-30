@@ -27,8 +27,9 @@
  *
  * **Nothing here is permission to send.** The two requests are built in `writes.ts`, which no entry re-exports, and
  * the session sends them through whatever channel it is handed. The transport `openHarmony` returns refuses both,
- * since neither is a read and nothing authorises them yet: the rail that would is a proposal, not code. So against a
- * remote this module is refused at the transport, and against a fake transport it runs, which is how it is tested.
+ * since neither is a read, unless `HarmonyRemote.learnCode` authorised them after `assertLearnAllowed` passed, which
+ * takes both switches, the recorded unit and a build the session was read in. Against a fake transport the module
+ * runs with no rail, which is how the reader and the session are tested.
  */
 import { ACK, START_IRCAP } from './protocol.ts';
 import { startCaptureRequest, stopCaptureRequest } from './writes.ts';

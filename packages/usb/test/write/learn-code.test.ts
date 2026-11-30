@@ -2,10 +2,11 @@
  * The bench script that learns one code, `bin/learn-code.ts`, run against the fake learner of `learner.ts` and a lab
  * folder of its own, never against a remote.
  *
- * What it holds: a dry run reads and files a journal and nothing else; a committed run on the transport `openHarmony`
- * returns is refused at the start and the remote never enters a session, since nothing authorises the session's two
- * reports; a label the library does not name opens nothing; and a committed run against the fake learner, which no
- * guard stands in front of, files the session's reports as they came and the capture, the code the fake was given.
+ * What it holds: a dry run reads and files a journal and nothing else; a committed run in the shipped state is refused
+ * at the start by the learn rail and the remote never enters a session; a label the library does not name opens
+ * nothing; and with both switches set, in a process of its own since the rail reads them when `rails.ts` loads, a
+ * committed run through the guarded transport files the session's reports as they came and the capture, the code the
+ * fake was given.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -81,7 +82,7 @@ test('a dry run reads the remote, files its journal and nothing else, and sends 
 
 });
 
-test('a committed run on the transport openHarmony returns is refused at the start, and the remote is never in a session', async () => {
+test('a committed run in the shipped state is refused at the start by the learn rail, and the remote is never in a session', async () => {
 
   await inALab(async (lab) => {
 
@@ -97,7 +98,7 @@ test('a committed run on the transport openHarmony returns is refused at the sta
       print: () => {},
     });
 
-    assert.match(filed.refusal ?? '', /^the transport refused the start/);
+    assert.match(filed.refusal ?? '', /^the learn rail refused the start, so the remote never entered a session: writing is disabled/);
     assert.equal(filed.record, undefined);
     assert.ok(!log.includes('start'));
 
@@ -131,26 +132,46 @@ test('a label the library does not name is refused before anything opens', async
 
 });
 
-test('a committed run against the fake learner files the reports as they came and the capture of the code it heard', async () => {
+test('with both switches set, a committed run through the guarded transport files the reports as they came and the capture of the code it heard', () => {
 
-  await inALab(async (lab) => {
+  const lab = mkdtempSync(join(tmpdir(), 'learn-code-'));
 
-    const heard = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 70_000), [2, 9]);
-    const { transport, log } = learner({ heard });
-    const filed = await learnAndFile({
-      unit: 'h650',
-      permittedUnit: UNIT,
-      open: async () => transport,
-      commit: true,
-      lab,
-      at: AT,
-      session: QUICK,
-      print: () => {},
-    });
+  try {
+
+    const fake = join(here, 'learner.ts').replaceAll('\\', '/');
+    const internal = join(here, '..', '..', 'src', 'internal.ts').replaceAll('\\', '/');
+    const output = execFileSync(
+      process.execPath,
+      ['--input-type=module', '--eval', `
+        import { learnAndFile } from '${SCRIPT.replaceAll('\\', '/')}';
+        import * as fake from '${fake}';
+        import { guardMutations } from '${internal}';
+        const heard = fake.reportsOf(fake.streamOf(fake.FIRST_CYCLE, fake.EDGES, fake.NEC, 70000), [2, 9]);
+        const learner = fake.learner({ heard });
+        const filed = await learnAndFile({
+          unit: 'h650',
+          permittedUnit: fake.UNIT,
+          open: async () => guardMutations(learner.transport),
+          commit: true,
+          lab: ${JSON.stringify(lab)},
+          at: new Date('2026-01-02T03:04:05Z'),
+          session: fake.QUICK,
+          print: () => {},
+        });
+        console.log(JSON.stringify({ filed, log: learner.log.filter((line) => line !== 'read'), reports: heard.length }));
+      `],
+      { env: { ...process.env, HARMONY_ENABLE_WRITES: '1', HARMONY_LEARN: '1' }, encoding: 'utf8' },
+    );
+
+    const { filed, log, reports } = JSON.parse(output) as {
+      filed: { record?: string; refusal?: string };
+      log: string[];
+      reports: number;
+    };
 
     assert.equal(filed.refusal, undefined);
     assert.equal(filed.record, join(lab, 'reads', '20260102T030405Z-h650-learn.json'));
-    assert.deepEqual(log.filter((line) => line !== 'read'), ['version', 'version', 'start', 'stop']);
+    assert.deepEqual(log, ['version', 'version', 'start', 'stop']);
 
     const record = JSON.parse(readFileSync(filed.record, 'utf8')) as {
       ending: string;
@@ -160,11 +181,13 @@ test('a committed run against the fake learner files the reports as they came an
 
     assert.equal(record.ending, 'heard');
     // Every report the session read, the stop's answer last.
-    assert.equal(record.reports.length, heard.length + 1);
+    assert.equal(record.reports.length, reports + 1);
     assert.match(record.reports.at(-1) ?? '', /^f0 70 /);
     assert.equal(record.capture.carrierHz, 37999);
     assert.deepEqual(record.capture.durations, NEC);
 
-  });
+  } finally {
+    rmSync(lab, { recursive: true, force: true });
+  }
 
 });

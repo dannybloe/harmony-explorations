@@ -58,6 +58,7 @@ import {
   assertEraseAllowed,
   assertFlashWriteAllowed,
   assertDeliberateHangAllowed,
+  assertLearnAllowed,
   assertRamWriteAllowed,
   assertInvalidateAllowed,
   assertResetAllowed,
@@ -1001,21 +1002,17 @@ export class HarmonyRemote {
   }
 
   /**
-   * One learn session on this remote: the version and the unit read, the unit checked against the record the caller
-   * names, and then `runLearnSession` over this remote's transport, which owns it until the stop is answered.
+   * One learn session on this remote: the version and the unit read, and then `runLearnSession` over this remote's
+   * transport, which owns it until the stop is answered, every report of it judged by `assertLearnAllowed` first.
    *
    * @hidden
    * @privateRemarks
-   * **No rail is applied, and that is why this cannot reach a remote.** The session's two requests are sent straight
-   * to the transport, never through `send`, which authorises every report it is handed: the transport `openHarmony`
-   * returns refuses both, since neither is a read and nothing authorised them, so on a remote this ends at the start
-   * with a `TransportError` and the remote is never in a session. A fake transport, which is unguarded, runs it, and
-   * that is what the tests do. The rail that would let it through is a proposal, a learning switch of its own with a
-   * list of the builds a learn was shown on and the exact two reports, applied here around `send` and nowhere else;
-   * routing these reports through `send` without it would be a write path with no rail at all.
-   *
-   * The unit is checked now all the same, with the rail every write path asks, so a dry run says whether the remote
-   * on the cable is the one meant. `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code".
+   * **The rail is applied to each of the session's two reports, and `send` authorises it only once the rail has
+   * passed**, so the transport `openHarmony` returns lets through exactly the report just judged and nothing else.
+   * The rail is judged on what is read here, the architecture and the build off the version block and the unit off
+   * its identity block, as the settings write's is. A refusal at the start throws before anything is sent, so the
+   * remote never enters a session; the stop meets the same rail on the same facts, so a rail that passed the start
+   * passes the stop. `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code".
    */
   async learnCode(
     p: Pick<WritePermission, 'permittedUnit'>,
@@ -1023,16 +1020,30 @@ export class HarmonyRemote {
   ): Promise<LearnSession> {
 
     const version = await this.getVersion();
+    const architecture = architectureFromVersion(version);
 
-    if (architectureFromVersion(version) === undefined) {
+    if (architecture === undefined) {
       throw new RemoteError('the version block does not say which architecture the remote is');
     }
 
+    // The unit is checked before the session as well as by the rail at each report, so a remote that is not the
+    // one meant is named as such whatever the switches say, rather than as a build with writing disabled.
     const identityBlock = await this.readUnitIdentity();
     assertUnitIsPermitted({ identityBlock, permittedUnit: p.permittedUnit });
 
+    const permission = {
+      architecture,
+      identityBlock,
+      permittedUnit: p.permittedUnit,
+    };
+
+    const remote = { firmware: readVersion(version).firmware };
+
     const channel: LearnChannel = {
-      write: (report) => this.transport.write(report),
+      write: async (report) => {
+        assertLearnAllowed(permission, remote, report);
+        await this.send(report);
+      },
       read: (timeoutMs) => this.transport.read(timeoutMs),
     };
 

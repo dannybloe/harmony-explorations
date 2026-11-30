@@ -2,8 +2,9 @@
  * Learning a code over the command protocol: the reader of a learn report, the capture the reports make, the
  * session that sends the two requests, and the run a bench script calls, all against a fake transport.
  *
- * **Nothing here has met a remote**, and nothing can: the session's two requests are not reads, and the transport
- * `openHarmony` returns refuses them because nothing authorises them. The last tests hold that refusal.
+ * **Nothing here has met a remote.** The session's two requests are not reads: `assertLearnAllowed` judges each before
+ * `HarmonyRemote` authorises it, and the transport `openHarmony` returns refuses any it did not authorise. The last
+ * tests hold the refusal in the shipped state; `learnrail.test.ts` holds the rail with its switches set.
  *
  * ## The reading the code leans on
  *
@@ -53,7 +54,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 
-import { HarmonyRemote, TransportError } from '../../src/index.ts';
+import { HarmonyRemote, RailError, TransportError } from '../../src/index.ts';
 import {
   CALIBRATION_TOLERANCE,
   LearnError,
@@ -270,7 +271,7 @@ test('an unanswered stop is reported and nothing more is sent', async () => {
 });
 
 // ---------------------------------------------------------------------------------------------------
-// What reaches a remote: nothing but reads, while the rail is not applied
+// What reaches a remote in the shipped state: nothing but reads
 // ---------------------------------------------------------------------------------------------------
 
 test('on the transport openHarmony returns, the start is refused and the remote is never in a session', async () => {
@@ -278,8 +279,15 @@ test('on the transport openHarmony returns, the start is refused and the remote 
   const { transport, log } = learner({ heard: reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0)) });
   const remote = new HarmonyRemote(guardMutations(transport), { timeoutMs: 1, architecture: 14 });
 
-  await assert.rejects(() => remote.learnCode({ permittedUnit: UNIT }, QUICK), TransportError);
+  // The rail refuses first, with writing disabled, before `send` authorises anything; the guard behind it is held
+  // on its own below, on a session whose start no rail judged.
+  await assert.rejects(() => remote.learnCode({ permittedUnit: UNIT }, QUICK), RailError);
   assert.deepEqual(log.filter((line) => line !== 'read'), ['version']);
+
+  // The second line: the same start sent straight to the guarded transport, as a caller holding it could, is refused
+  // there, so the rail is not the only thing between a caller and a session.
+  const guarded = guardMutations(learner().transport);
+  await assert.rejects(() => guarded.write(startCaptureRequest()), TransportError);
 
 });
 
@@ -364,14 +372,16 @@ test('a committed run on a remote opened the ordinary way is refused at the star
     session: QUICK,
   });
 
-  assert.match(result.refusal ?? '', /^the transport refused the start/);
+  assert.match(result.refusal ?? '', /^the learn rail refused the start, so the remote never entered a session: writing is disabled/);
   assert.equal(result.capture, undefined);
   assert.ok(!log.includes('start'));
 
 });
 
-test('a committed run against the fake learner comes back with the code it heard', async () => {
+test('a committed run against the fake learner is refused by the rail in the shipped state too', async () => {
 
+  // The rail sits in `HarmonyRemote`, not on the transport, so an unguarded fake meets it as a remote would. The run
+  // that comes back with the code it heard is `learnrail.test.ts`'s, with the switches set.
   const { transport, log } = learner({ heard: reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 70_000), [2, 9]) });
   const result = await learnOneCode({
     unit: 'h650',
@@ -382,8 +392,8 @@ test('a committed run against the fake learner comes back with the code it heard
     session: QUICK,
   });
 
-  assert.deepEqual(result.capture?.durations, NEC);
-  assert.equal(result.capture?.carrierHz, 37999);
-  assert.deepEqual(log.filter((line) => line !== 'read'), ['version', 'version', 'start', 'stop']);
+  assert.match(result.refusal ?? '', /^the learn rail refused the start/);
+  assert.equal(result.capture, undefined);
+  assert.deepEqual(log.filter((line) => line !== 'read'), ['version', 'version']);
 
 });

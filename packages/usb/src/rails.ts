@@ -14,7 +14,16 @@
  * the answer is no unless every condition is met.
  */
 
-import { ESCAPE_END_SESSION, ESCAPE_RESET, ESCAPE_SUB_COMMANDS, SOFTWARE_TYPE_SAFE_MODE, readVersion } from './protocol.ts';
+import {
+  ESCAPE_END_SESSION,
+  ESCAPE_RESET,
+  ESCAPE_SUB_COMMANDS,
+  REPORT_SIZE,
+  SOFTWARE_TYPE_SAFE_MODE,
+  START_IRCAP,
+  STOP_IRCAP,
+  readVersion,
+} from './protocol.ts';
 import { compareIntendedVersion } from './compatible.ts';
 import { sameUnit, unitIdentityFromSerial } from './identity.ts';
 import { checkFirmwareImage } from './firmware.ts';
@@ -1331,6 +1340,96 @@ export function assertSettingsWriteAllowed(
     predictStoreAfter(remote.store, writes);
   } catch (error: unknown) {
     throw new RailError(`refusing the settings write: ${error instanceof Error ? error.message : String(error)}`);
+  }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Learning a code: the two requests of a learn session, on the builds the session was read in. Decision 61.
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * The architectures a learn session may be opened on. Its own list, like the settings write's, because
+ * neither a flash demonstration nor any other path buys it: a session writes no flash and no settings,
+ * only data memory, and it moves the remote into a state in which any command but the stop ends the
+ * session and is lost, `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code".
+ */
+export const ARCHITECTURES_WITH_A_LEARN_TARGET: readonly number[] = [14];
+
+/**
+ * The firmware builds whose learn session is read, per architecture: the 0.2 builds of the Harmony 600
+ * and 650, byte identical over the capture, the command layer, the USB mode loop and the report arm.
+ * The 650's 0.4, the 665's 0.5 and the 700's 2.5 and 2.8 are not read for it and are refused.
+ */
+export const LEARN_READ_ON: Readonly<Record<number, readonly string[]>> = {
+  14: ['0.2'],
+};
+
+/** The named door, beside `HARMONY_ENABLE_WRITES` rather than instead of it. */
+export const LEARN_DOOR: boolean = process.env['HARMONY_LEARN'] === '1';
+
+/**
+ * The only two reports a learn session sends, byte for byte: `0x70` and `0x80`, bare, the rest of the
+ * report zero. Kept as bytes rather than as command numbers, so a payload, a length nibble or a stray
+ * byte past the command is refused as surely as another command is.
+ */
+const LEARN_REPORTS: readonly (readonly number[])[] = [START_IRCAP, STOP_IRCAP].map((command) => {
+
+  const report = new Array<number>(REPORT_SIZE).fill(0);
+  report[0] = command;
+
+  return report;
+
+});
+
+/**
+ * Throws unless `report` may be sent to the remote on the cable as part of a learn session.
+ *
+ * Every condition is judged on facts `HarmonyRemote.learnCode` reads off the remote, as the settings
+ * write's are: the architecture and the build off the version block, the unit off its identity block.
+ * What a caller chooses is the unit record and nothing else; the report is the session's own.
+ *
+ * * **Two reports and no others.** The session is `0x70`, the reports the remote sends, and `0x80`;
+ *   anything else sent while the session is open ends it unanswered, so this refuses every report but
+ *   those two exactly, and `0x70` and `0x80` stay off the transport's list of reads, which would let
+ *   them through for every caller.
+ * * **The skin is the unit check's to judge and not this rail's.** The 600 and the 650 on 0.2 are byte
+ *   identical over everything a session runs, so the build is what is read; which of them is on the
+ *   cable is the identity block's answer.
+ */
+export function assertLearnAllowed(
+  p: Pick<WritePermission, 'architecture' | 'identityBlock' | 'permittedUnit'>,
+  remote: { readonly firmware?: string },
+  report: Uint8Array,
+): void {
+  if (!WRITES_ENABLED) {
+    throw new RailError(
+      'writing is disabled: this build is read only (set HARMONY_ENABLE_WRITES=1 knowing why)',
+    );
+  }
+  if (!LEARN_DOOR) {
+    throw new RailError(
+      'a learn session needs HARMONY_LEARN=1 as well as HARMONY_ENABLE_WRITES=1: it moves the remote '
+        + 'into a state no other path enters, in which any command but the stop is lost',
+    );
+  }
+  assertUnitIsPermitted(p);
+  if (!ARCHITECTURES_WITH_A_LEARN_TARGET.includes(p.architecture)) {
+    throw new RailError(`architecture ${p.architecture} has no learn session this may open`);
+  }
+  const builds = LEARN_READ_ON[p.architecture] ?? [];
+  if (remote.firmware === undefined || !builds.includes(remote.firmware)) {
+    throw new RailError(
+      `the remote runs firmware ${remote.firmware ?? 'unknown'}, and the learn session is read on `
+        + `${builds.join(', ') || 'no build'} only`,
+    );
+  }
+  const exact = LEARN_REPORTS.some((allowed) => report.length === allowed.length
+    && allowed.every((byte, at) => report[at] === byte));
+  if (!exact) {
+    throw new RailError(
+      `a learn session sends 0x70 and 0x80, bare, and nothing else; this report opens `
+        + `0x${(report[0] ?? 0).toString(16).padStart(2, '0')}`,
+    );
   }
 }
 

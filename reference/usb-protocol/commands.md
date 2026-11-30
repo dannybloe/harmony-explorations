@@ -790,14 +790,14 @@ client waits after the stop because stopping can restart the remote[^s91b].
 
 ### What a sender would need
 
-**`packages/usb` has a sender and a reader now, and no remote is sent either request: the transport refuses
-them, since neither is a read and nothing authorises them.** The session, `runLearnSession` in
+**`packages/usb` has a sender, a reader and a rail of their own.** The session, `runLearnSession` in
 `packages/usb/src/learn.ts`, sends `0x70`, reads every report until a key has been heard and a moment after, sends
 `0x80` and reads until `0xF0 0x70`, and closes a session it opened with the stop whatever went wrong; the reader
 turns the reports into a carrier and flashes and pauses, refusing a stream that lost a report or words or does not
-open on the carrier's three words. What still stands between it and a remote is a rail of its own in
-`packages/usb/src/rails.ts`, with a list of the builds a learn was performed on and an authorisation of exactly the
-two reports through `HarmonyRemote`, as every other changing request has. The restart command's entry points 7
+open on the carrier's three words. The rail, `assertLearnAllowed` in `packages/usb/src/rails.ts`, lets the two reports
+through, byte for byte and no others, on the builds the session was read in, behind a switch of its own on top of
+the one every write needs, and `HarmonyRemote` authorises each only after it; the two stay off the transport's
+list of reads. The restart command's entry points 7
 and 8, which bring up the "Ready to learn" screen on the Harmony 600, 650, 665 and 700, have no sender and would
 need a rail and a list of their own; the session itself needs only `0x70` and `0x80`[^s91][^t-learn].
 

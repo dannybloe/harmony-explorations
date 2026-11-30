@@ -583,8 +583,9 @@ packages/usb/                   TS: the command protocol and the write rails, re
                                 bin/write-file-config.ts its script. Learning a code is on it as
                                 well: src/learn.ts reads a learn session's reports into a capture
                                 and runs the session, src/learnrun.ts is one learn on a unit the
-                                library names, `LEARN_UNITS`. Nothing authorises the session's two
-                                requests yet, so the transport openHarmony returns refuses them.
+                                library names, `LEARN_UNITS`. The session's two requests pass the
+                                transport only after `assertLearnAllowed`, behind HARMONY_LEARN=1,
+                                decision 61.
                                 `./internal` is the protocol and the transport's parts
                                 each module whole, for this repository's scripts and tests;
                                 `./touchsession` the Touch's request session, for the reason
@@ -1852,9 +1853,9 @@ node packages/usb/bin/learn-code.ts --unit h650 [--wait <seconds>] [--commit]
                        the session in the lab's reads/, the reports as they came, the capture
                        and the journal. Without `--commit` it reads only: the version, the unit
                        against the lab record, and what a learn would send. `--commit` needs
-                       HARMONY_ENABLE_WRITES=1 **and** HARMONY_LEARN=1 and a rail that lets the
-                       session's two requests through, which is not applied: until it is, the
-                       transport refuses the start and the run says so. Unrun. Take the remote off
+                       HARMONY_ENABLE_WRITES=1 **and** HARMONY_LEARN=1, and sends the session's
+                       two requests, `0x70` and `0x80`, which change the remote's state and write
+                       only its data memory, decision 61. Unrun. Take the remote off
                        the cable and put it back before each learn, since the carrier is reported
                        only for the first flash heard in a stay on the cable.
 HARMONY_ENABLE_WRITES=1 node packages/usb/bin/end-session-experiment.ts

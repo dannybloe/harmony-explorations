@@ -11,8 +11,9 @@
  * has been heard at its receiver and a moment after, and the stop, answered `F0 70`. It prints the capture, the
  * carrier and every flash and pause, and files the session in the lab's `reads/`, the reports as they came and the
  * capture, beside the journal of every line it printed. `--wait <seconds>` is how long it waits for a key, 30 when not
- * given. The session needs both switches and a rail that lets its two reports through, `assertLearnAllowed`; where no
- * rail does, the transport refuses the start and the run says so, and the remote never entered a session.
+ * given. The session needs both switches, the unit the lab's record names and a build the session was read in, which
+ * `assertLearnAllowed` judges before each of its two reports; a refusal at the start is printed as the run's refusal,
+ * and the remote never entered a session.
  *
  * **How to run it, and why in that order.** The remote reports the carrier only for the first flash its receiver hears
  * after it is put on the cable, `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code": take it off

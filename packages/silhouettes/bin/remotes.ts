@@ -45,6 +45,7 @@ import {
   STORE_OFFSET_IN_PAGE,
 } from '@freeharmony-sdk/usb/internal';
 import {
+  ARCHITECTURES_WITH_A_LEARN_TARGET,
   ARCHITECTURES_WITH_A_RAM_WRITE_TARGET,
   ARCHITECTURES_WITH_A_REINSTALL_TARGET,
   ARCHITECTURES_WITH_A_RESET_TARGET,
@@ -53,6 +54,7 @@ import {
   ARCHITECTURES_WITH_AN_INVALIDATE_TARGET,
   CONFIG_REGION_BASE,
   ERASE_BLOCK_SIZE,
+  LEARN_READ_ON,
   REINSTALL_MAX_IMAGE,
   SETTINGS_WRITE_READ_ON,
   STAGING_REGION,
@@ -782,6 +784,9 @@ function writeRails(architecture: number): string {
   const settings = ARCHITECTURES_WITH_A_SETTINGS_WRITE_TARGET.includes(architecture)
     ? `yes, on builds ${builds(SETTINGS_WRITE_READ_ON)}`
     : 'no';
+  const learn = ARCHITECTURES_WITH_A_LEARN_TARGET.includes(architecture)
+    ? `yes, on builds ${builds(LEARN_READ_ON)}`
+    : 'no';
   const reinstall = ARCHITECTURES_WITH_A_REINSTALL_TARGET.includes(architecture)
     ? `yes, at most ${REINSTALL_MAX_IMAGE} bytes; from a running application on builds ${builds(STATUS_BYTE_READ_ON_APPLICATION)}`
     : 'no';
@@ -793,6 +798,7 @@ function writeRails(architecture: number): string {
     `| restart, the escape's 0x02 | ${on(ARCHITECTURES_WITH_A_RESET_TARGET)} | \`ARCHITECTURES_WITH_A_RESET_TARGET\` |`,
     `| write a byte of data memory, \`WRITE_MISC\` 0x07 | ${on(ARCHITECTURES_WITH_A_RAM_WRITE_TARGET)} | \`ARCHITECTURES_WITH_A_RAM_WRITE_TARGET\` |`,
     `| append to the settings store | ${settings} | \`ARCHITECTURES_WITH_A_SETTINGS_WRITE_TARGET\`, \`SETTINGS_WRITE_READ_ON\` |`,
+    `| open a learn session, \`0x70\` and \`0x80\` | ${learn} | \`ARCHITECTURES_WITH_A_LEARN_TARGET\`, \`LEARN_READ_ON\` |`,
     `| ask safe mode to install the staged firmware | ${reinstall} | \`ARCHITECTURES_WITH_A_REINSTALL_TARGET\`, \`REINSTALL_MAX_IMAGE\`, \`STATUS_BYTE_READ_ON_APPLICATION\` |`,
     '',
     // This named "three units of this architecture" until the Harmony 525's folder took the block,
