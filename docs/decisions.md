@@ -1777,6 +1777,6 @@ remote and 2 in the second, which is what section 117 measured as a generator er
    reading it, with its tests. The first run on the unit is `packages/bench/irtests/650-learn.json`,
    with its predictions in `docs/predictions/harmony-650-learning.md`. Whether the 0.2 build's receiver counts
    microseconds, which its own image does not state, is what that run settles first.
-   **The widening for start learn and stop learn is a patch as well**, proposed and not applied: it lets those two
-   reports through byte for byte, the rest of the report zero, on the same builds and units. Until it is applied a
-   learn that sends them is refused at start learn with nothing sent, and a learn without them runs as before.
+   **The widening for start learn and stop learn was a patch as well**: it lets those two reports through byte for
+   byte, the rest of the report zero, on the same builds and units. It was applied on 30 November 2026 by the
+   coordinating session after reading it, with its tests.

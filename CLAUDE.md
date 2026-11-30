@@ -489,9 +489,11 @@ transport:
   nominally writable region and at `0x870000` on arch 9 (Harmony 525) because the log area starts there.
 * **A learn session has its own rail**, decision 61: `assertLearnAllowed` and `HARMONY_LEARN=1` on top of
   `HARMONY_ENABLE_WRITES=1`, the unit check, the 0.2 builds of arch 14 only and the bench Harmony 650 alone,
-  and the two reports `0x70` and `0x80` byte for byte. It writes data memory and no flash or settings, and
-  the two reports never join the transport's list of reads, which would pass them for every caller. Any
-  other command sent while a session is open ends it unanswered, so nothing else is sent in one.
+  and four reports byte for byte: the restart command's start learn `A3 0A 07 00`, the session's `0x70` and
+  `0x80`, and stop learn `A3 0A 08 00`, only after the stop's answer. It writes data memory and a screen
+  variable and no flash or settings, and the four never join the transport's list of reads, which would pass
+  them for every caller. Any other command sent while a session is open ends it unanswered, so nothing else
+  is sent in one.
 * **A new architecture refuses writes by construction**, because the gate is
   `ARCHITECTURES_WITH_A_WRITE_TARGET` in `packages/usb/src/rails.ts` and it names the architectures a
   demonstration has been performed on, `[8, 9, 12, 14]`, arch 8 added for its first rehearsal as arch 9 was. Adding a read profile does not add a write target
@@ -733,8 +735,8 @@ to get wrong:
   `write-config.ts` and `reinstall-firmware.ts` are write paths: without `--commit` they read only, and
   `--commit` needs the flags "Never write to a remote" names. `end-session-experiment.ts` and
   `packages/bench/bin/learn-code.ts` are the scripts that send a command which is neither a read nor a
-  write: the session end escape, and with `--commit` a learn session's `0x70` and `0x80`. The bench's
-  learn page, `/learn.html` of `make bench`, sends the same two through the same rail, and only in a bench
+  write: the session end escape, and with `--commit` a learn's start learn, `0x70`, `0x80` and stop learn. The bench's
+  learn page, `/learn.html` of `make bench`, sends the same four through the same rail, and only in a bench
   started with `HARMONY_ENABLE_WRITES=1 HARMONY_LEARN=1`; every other route of the bench server reads only,
   `packages/bench/test/instrument/server.test.ts`.
 * **`pic18_trace.py` is the highest-value tool and it cannot see indirect access**: a variable written

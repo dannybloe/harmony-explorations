@@ -350,7 +350,7 @@ function sweepWith(env: Record<string, string>, lab: string): {
 
 }
 
-test('every route swept with the learn switches set: only the learn start reaches past a read, and only to 0x70 and 0x80', () => {
+test('every route swept with the learn switches set: only the learn start reaches past a read, and only to start learn, 0x70, 0x80 and stop learn', () => {
 
   const lab = mkdtempSync(join(tmpdir(), 'bench-sweep-'));
 
@@ -366,9 +366,10 @@ test('every route swept with the learn switches set: only the learn start reache
       assert.deepEqual(commands, [], `${route} reached a command that is not a read`);
     }
 
-    // The learn's start and its stop, and nothing else: no flash write or erase, no settings write, no write of data
-    // memory, no restart and no cache drop, from this route or any other.
-    assert.deepEqual(swept.routes['POST /api/learn/start'], ['70', '80']);
+    // The learn's start and its stop between start learn and stop learn, and nothing else: no flash write or erase, no
+    // settings write, no write of data memory, no restart and no cache drop, from this route or any other. The two
+    // `a3` are the restart command with the learn entry points alone, which the rail holds byte for byte.
+    assert.deepEqual(swept.routes['POST /api/learn/start'], ['a3', '70', '80', 'a3']);
 
     // The learn came back with the code the fake was given, beside the frame the monitor heard, read as the same number.
     assert.equal(swept.outcome?.result, 'captured');

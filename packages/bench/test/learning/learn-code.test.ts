@@ -162,8 +162,7 @@ test('with both switches set, a committed run through the guarded transport file
           commit: true,
           lab: ${JSON.stringify(lab)},
           at: new Date('2026-01-02T03:04:05Z'),
-          // The session without its learn entries, the two reports the learn rail admits as it stands.
-          session: { ...fake.QUICK, learnEntries: false },
+          session: fake.QUICK,
           print: () => {},
         });
         console.log(JSON.stringify({ filed, log: learner.log.filter((line) => line !== 'read'), reports: heard.length }));
@@ -179,7 +178,7 @@ test('with both switches set, a committed run through the guarded transport file
 
     assert.equal(filed.refusal, undefined);
     assert.equal(filed.record, join(lab, 'reads', '20260102T030405Z-h650-learn.json'));
-    assert.deepEqual(log, ['version', 'version', 'start', 'stop']);
+    assert.deepEqual(log, ['version', 'version', 'start learn', 'start', 'stop', 'stop learn']);
 
     const record = JSON.parse(readFileSync(filed.record, 'utf8')) as {
       ending: string;
@@ -191,10 +190,13 @@ test('with both switches set, a committed run through the guarded transport file
 
     assert.equal(record.ending, 'heard');
     assert.equal(record.result, 'captured');
-    // Every report the session read, the stop's answer last, and each one's moment beside it.
-    assert.equal(record.reports.length, reports + 1);
+    // Every report the session read, start learn's answer first, the stop's answer and then stop learn's last, and
+    // each one's moment beside it.
+    assert.equal(record.reports.length, reports + 3);
     assert.equal(record.reportsAtMs.length, record.reports.length);
-    assert.match(record.reports.at(-1) ?? '', /^f0 70 /);
+    assert.match(record.reports[0] ?? '', /^f0 a0 /);
+    assert.match(record.reports.at(-2) ?? '', /^f0 70 /);
+    assert.match(record.reports.at(-1) ?? '', /^f0 a0 /);
     assert.equal(record.capture.carrierHz, 37999);
     assert.deepEqual(record.capture.durations, NEC);
 
@@ -227,8 +229,7 @@ test('with both switches set, a run whose remote leaves the bus at the stop is f
           commit: true,
           lab: ${JSON.stringify(lab)},
           at: new Date('2026-01-02T03:04:05Z'),
-          // The session without its learn entries, the two reports the learn rail admits as it stands.
-          session: { ...fake.QUICK, listenMs: 100, learnEntries: false },
+          session: { ...fake.QUICK, listenMs: 100 },
           print: () => {},
         });
         console.log(JSON.stringify({ filed, log: learner.log.filter((line) => line !== 'read'), reports: heard.length }));
@@ -242,8 +243,8 @@ test('with both switches set, a run whose remote leaves the bus at the stop is f
       reports: number;
     };
 
-    // The stop was tried once, met the remote gone, and nothing followed it.
-    assert.deepEqual(log, ['version', 'version', 'start', '0x80, off the bus']);
+    // The stop was tried once, met the remote gone, and nothing followed it, stop learn included.
+    assert.deepEqual(log, ['version', 'version', 'start learn', 'start', '0x80, off the bus']);
     assert.equal(filed.record, join(lab, 'reads', '20260102T030405Z-h650-learn.json'));
     assert.match(filed.refusal ?? '', /^the connection failed on a write while stopping, \d+ ms into the session and \d+ ms after the last report: Cannot write to hid device: Device is disconnected$/);
 
@@ -266,8 +267,10 @@ test('with both switches set, a run whose remote leaves the bus at the stop is f
 
     assert.equal(record.ending, 'disconnected');
     assert.equal(record.result, 'disconnected');
-    assert.equal(record.reports.length, reports);
-    assert.equal(record.reportsAtMs.length, reports);
+    // Start learn's answer and the reports of the session.
+    assert.equal(record.reports.length, reports + 1);
+    assert.equal(record.reportsAtMs.length, reports + 1);
+    assert.match(record.reports[0] ?? '', /^f0 a0 /);
     assert.equal(record.capture, undefined);
     assert.equal(record.disconnect.during, 'stopping');
     assert.equal(record.disconnect.operation, 'write');

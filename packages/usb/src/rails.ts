@@ -18,10 +18,14 @@ import {
   ESCAPE_END_SESSION,
   ESCAPE_RESET,
   ESCAPE_SUB_COMMANDS,
+  MISC_RESTART,
   REPORT_SIZE,
+  RESTART_START_LEARN,
+  RESTART_STOP_LEARN,
   SOFTWARE_TYPE_SAFE_MODE,
   START_IRCAP,
   STOP_IRCAP,
+  WRITE_MISC,
   readVersion,
 } from './protocol.ts';
 import { compareIntendedVersion } from './compatible.ts';
@@ -1344,7 +1348,7 @@ export function assertSettingsWriteAllowed(
 }
 
 // ---------------------------------------------------------------------------------------------------
-// Learning a code: the two requests of a learn session, on the builds the session was read in. Decision 61.
+// Learning a code: the session's two requests and the two that bracket it, on the builds read. Decision 61.
 // ---------------------------------------------------------------------------------------------------
 
 /**
@@ -1368,14 +1372,34 @@ export const LEARN_READ_ON: Readonly<Record<number, readonly string[]>> = {
 export const LEARN_DOOR: boolean = process.env['HARMONY_LEARN'] === '1';
 
 /**
- * The only two reports a learn session sends, byte for byte: `0x70` and `0x80`, bare, the rest of the
- * report zero. Kept as bytes rather than as command numbers, so a payload, a length nibble or a stray
+ * The only four reports a learn sends, byte for byte, the rest of each report zero: `0x70` and `0x80`,
+ * bare, and around them the restart command's start learn and stop learn, `A3 0A 07 00` and
+ * `A3 0A 08 00`, as Logitech's client sends them, decision 61. Kept as bytes rather than as command
+ * numbers, so a payload, a length nibble, another entry point, another configuration type or a stray
  * byte past the command is refused as surely as another command is.
+ *
+ * **Why the two entry points and no other.** On the 0.2 builds the restart command's arm acts for entry
+ * points 5, 7, 8, 9 and 10 and starts that entry of the configuration's leading list; 7 enters "Ready to
+ * learn" and 8 enters "Command Received" with the timer back to "USB Connected", in every build of ours
+ * and every Logitech compile read, and nothing on that path writes the top level mode, the command state
+ * but for the arm's own, the restart flag, the flag of the opening words or the capture,
+ * `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code". The other three start
+ * entries no learn needs, and selector `0x0A` gets no reply at all on the Harmony 880 and 885, which
+ * `ARCHITECTURES_WITH_A_LEARN_TARGET` keeps out. **Stop learn's order is the session's to keep**: the
+ * session's own loop never runs the configuration, so stop learn sent inside a session would never be
+ * answered; `runLearnSession` sends it only after the stop's answer, and this rail judges bytes, not order.
  */
-const LEARN_REPORTS: readonly (readonly number[])[] = [START_IRCAP, STOP_IRCAP].map((command) => {
+const LEARN_REPORTS: readonly (readonly number[])[] = [
+  [START_IRCAP],
+  [STOP_IRCAP],
+  [WRITE_MISC | 3, MISC_RESTART, RESTART_START_LEARN, 0x00],
+  [WRITE_MISC | 3, MISC_RESTART, RESTART_STOP_LEARN, 0x00],
+].map((bytes) => {
 
   const report = new Array<number>(REPORT_SIZE).fill(0);
-  report[0] = command;
+  bytes.forEach((byte, at) => {
+    report[at] = byte;
+  });
 
   return report;
 
@@ -1388,10 +1412,10 @@ const LEARN_REPORTS: readonly (readonly number[])[] = [START_IRCAP, STOP_IRCAP].
  * write's are: the architecture and the build off the version block, the unit off its identity block.
  * What a caller chooses is the unit record and nothing else; the report is the session's own.
  *
- * * **Two reports and no others.** The session is `0x70`, the reports the remote sends, and `0x80`;
- *   anything else sent while the session is open ends it unanswered, so this refuses every report but
- *   those two exactly, and `0x70` and `0x80` stay off the transport's list of reads, which would let
- *   them through for every caller.
+ * * **Four reports and no others.** The session is `0x70`, the reports the remote sends, and `0x80`,
+ *   between start learn and stop learn; anything else sent while the session is open ends it
+ *   unanswered, so this refuses every report but those four exactly, and none of them joins the
+ *   transport's list of reads, which would let them through for every caller.
  * * **The skin is the unit check's to judge and not this rail's.** The 600 and the 650 on 0.2 are byte
  *   identical over everything a session runs, so the build is what is read; which of them is on the
  *   cable is the identity block's answer.
@@ -1427,7 +1451,7 @@ export function assertLearnAllowed(
     && allowed.every((byte, at) => report[at] === byte));
   if (!exact) {
     throw new RailError(
-      `a learn session sends 0x70 and 0x80, bare, and nothing else; this report opens `
+      `a learn sends a3 0a 07 00, 0x70 and 0x80, bare, and a3 0a 08 00, and nothing else; this report opens `
         + `0x${(report[0] ?? 0).toString(16).padStart(2, '0')}`,
     );
   }
