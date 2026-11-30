@@ -103,7 +103,8 @@ export async function sweep(lab: string): Promise<Swept> {
     },
     heard: () => monitor.recent(),
     now: () => new Date(),
-    session: { ...QUICK, listenMs: 100 },
+    // The session without its learn entries, the two reports the learn rail admits as it stands.
+    session: { ...QUICK, listenMs: 100, learnEntries: false },
   });
 
   const server = createServer(bench, WEB_ROOT, monitor, { runs, tests: WEB_ROOT }, learning);

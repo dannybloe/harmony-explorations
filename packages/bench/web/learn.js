@@ -7,9 +7,11 @@ import { $, api, clear, el, row } from './dom.js';
 /** The phase a learn reported, in the words the page says it. */
 const PHASES = {
   identify: 'Opening the remote and checking which unit it is',
+  'start-learn': 'Asking the remote to show Ready to learn',
   waiting: 'Listening: press the key now',
   listening: 'Heard something: listening a moment longer',
   stopping: 'Stopping',
+  'stop-learn': 'Sending the remote back from the learn screen',
 };
 
 /** Each result in a short headline; the outcome's own sentence follows it. */
@@ -19,6 +21,7 @@ const RESULTS = {
   'nothing-heard': 'Nothing heard',
   stopped: 'Stopped',
   'stop-unanswered': 'The stop went unanswered',
+  'start-unanswered': 'The remote did not get ready to learn',
   disconnected: 'Disconnected',
   'dry-run': 'Checked only',
   refused: 'Refused',
@@ -97,6 +100,10 @@ function showOutcome(view) {
     const lost = outcome.disconnect;
     const since = lost.sinceLastReportMs === undefined ? 'no report before it' : `${ms(lost.sinceLastReportMs)} after the last report`;
     line('lost', `${ms(lost.atMs)} into the session, while ${lost.during}, on a ${lost.operation}; ${since}`);
+  }
+
+  if (outcome.stopLearn !== undefined) {
+    line('learn screen', `stop learn ${outcome.stopLearn}: the remote may still show Ready to learn until it is unplugged`);
   }
 
   // Beside a capture, the press as the infrared monitor heard it during the same session.

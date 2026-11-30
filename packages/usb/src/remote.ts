@@ -1007,12 +1007,12 @@ export class HarmonyRemote {
    *
    * @hidden
    * @privateRemarks
-   * **The rail is applied to each of the session's two reports, and `send` authorises it only once the rail has
+   * **The rail is applied to each report the session sends, and `send` authorises it only once the rail has
    * passed**, so the transport `openHarmony` returns lets through exactly the report just judged and nothing else.
+   * The session sends start learn, `0x70`, `0x80` and stop learn, the first and last unless `learnEntries` is false.
    * The rail is judged on what is read here, the architecture and the build off the version block and the unit off
-   * its identity block, as the settings write's is. A refusal at the start throws before anything is sent, so the
-   * remote never enters a session; the stop meets the same rail on the same facts, so a rail that passed the start
-   * passes the stop. `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code".
+   * its identity block, as the settings write's is. A refusal of the first report throws before anything is sent;
+   * the others meet the same rail on the same facts, and a rail that admits the learn entries admits all four. `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code".
    */
   async learnCode(
     p: Pick<WritePermission, 'permittedUnit'>,

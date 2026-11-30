@@ -167,7 +167,8 @@ test('with both switches set, a committed run through the guarded transport send
       open: async () => internal.guardMutations(counting),
       commit: true,
       line: () => {},
-      session: fake.QUICK,
+      // The session without its learn entries, the two reports this rail admits; the entries are learn.test.ts's.
+      session: { ...fake.QUICK, learnEntries: false },
     });
     console.log(JSON.stringify({
       durations: result.capture?.durations,
@@ -251,7 +252,8 @@ test('with both switches set, a learn tells its caller each phase, what to do, e
         events.push(event);
         throw new Error('a screen that throws');
       },
-      session: { ...fake.QUICK, listenMs: 100 },
+      // The session without its learn entries, the two reports this rail admits; the entries are learn.test.ts's.
+      session: { ...fake.QUICK, listenMs: 100, learnEntries: false },
     });
     console.log(JSON.stringify({ events, outcome: result.outcome, reports: heard.length, nec: fake.NEC }));
   `);
@@ -302,7 +304,8 @@ test('with both switches set, a stop asked for before anything is heard ends the
       onEvent: (event) => {
         if (event.kind === 'attention') stop.abort();
       },
-      session: { ...fake.QUICK, waitMs: 60000 },
+      // The session without its learn entries, the two reports this rail admits; the entries are learn.test.ts's.
+      session: { ...fake.QUICK, waitMs: 60000, learnEntries: false },
     });
     console.log(JSON.stringify({ outcome: result.outcome, log: learner.log.filter((line) => line !== 'read') }));
   `);
@@ -325,7 +328,8 @@ test('with both switches set, a disconnect is an outcome with its moment, in wor
       open: async () => internal.guardMutations(learner.transport),
       commit: true,
       line: () => {},
-      session: fake.QUICK,
+      // The session without its learn entries, the two reports this rail admits; the entries are learn.test.ts's.
+      session: { ...fake.QUICK, learnEntries: false },
     });
     console.log(JSON.stringify({ outcome: result.outcome, log: learner.log.filter((line) => line !== 'read') }));
   `);

@@ -111,7 +111,12 @@ import {
 import type { LearnReport } from '../../src/learn.ts';
 import { LEARN_UNITS, LearnRunRefused, learnOneCode } from '../../src/learnrun.ts';
 import { guardMutations, payloadLengthForNibble } from '../../src/internal.ts';
-import { startCaptureRequest, stopCaptureRequest } from '../../src/writes.ts';
+import {
+  startCaptureRequest,
+  startLearnEntryRequest,
+  stopCaptureRequest,
+  stopLearnEntryRequest,
+} from '../../src/writes.ts';
 import {
   EDGES,
   FIRST_CYCLE,
@@ -274,7 +279,7 @@ test('a missing report or missing words refuse the capture rather than shift wha
 // The session, against a fake learner
 // ---------------------------------------------------------------------------------------------------
 
-test('a session sends 0x70 and 0x80 and nothing else, and reads every report until the stop\'s answer', async () => {
+test('a session sends start learn, 0x70, 0x80 and stop learn and nothing else, and reads every report until each answer', async () => {
 
   const heard = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 70_000), [4]);
   const { transport, log } = learner({ heard });
@@ -289,16 +294,120 @@ test('a session sends 0x70 and 0x80 and nothing else, and reads every report unt
     read: (ms) => transport.read(ms),
   }, { ...QUICK, onStep: (step) => steps.push(step) });
 
-  assert.deepEqual(sent.map((r) => [...r]), [[...startCaptureRequest()], [...stopCaptureRequest()]]);
-  assert.deepEqual([...sent[0]!.subarray(0, 2)], [0x70, 0x00]);
-  assert.deepEqual([...sent[1]!.subarray(0, 2)], [0x80, 0x00]);
-  assert.deepEqual(log, ['start', 'stop']);
-  assert.deepEqual(steps, ['started', 'heard', 'stopping', 'stopped']);
+  assert.deepEqual(sent.map((r) => [...r]), [
+    [...startLearnEntryRequest()],
+    [...startCaptureRequest()],
+    [...stopCaptureRequest()],
+    [...stopLearnEntryRequest()],
+  ]);
+  assert.deepEqual([...sent[1]!.subarray(0, 2)], [0x70, 0x00]);
+  assert.deepEqual([...sent[2]!.subarray(0, 2)], [0x80, 0x00]);
+  assert.deepEqual(log, ['start learn', 'start', 'stop', 'stop learn']);
+  assert.deepEqual(steps, [
+    'start learn',
+    'start learn answered',
+    'started',
+    'heard',
+    'stopping',
+    'stopped',
+    'stop learn',
+    'stop learn answered',
+  ]);
   assert.equal(session.ending, 'heard');
+  assert.equal(session.stopLearn, 'answered');
   assert.equal(session.reports.length, heard.length);
-  assert.equal(session.raw.length, heard.length + 1);
+  // The reports, the stop's answer and the two answers of the learn entries.
+  assert.equal(session.raw.length, heard.length + 3);
   assert.deepEqual(session.other, []);
   assert.deepEqual(captureOfReports(session.reports).durations, NEC);
+
+});
+
+test('start learn and stop learn are the restart command with entry points 7 and 8 as Logitech\'s client sends them, the length in the first byte', () => {
+
+  // `A0 0A 07 00` as the template writes it, with the payload's length put in the low nibble as the client's packet
+  // builder puts it: three bytes, so `A3`, and the rest of the report zero.
+  const start = new Uint8Array(64);
+  start.set([0xa3, 0x0a, 0x07, 0x00]);
+  const stop = new Uint8Array(64);
+  stop.set([0xa3, 0x0a, 0x08, 0x00]);
+
+  assert.deepEqual([...startLearnEntryRequest()], [...start]);
+  assert.deepEqual([...stopLearnEntryRequest()], [...stop]);
+  assert.equal(payloadLengthForNibble(startLearnEntryRequest()[0]! & 0x0f), 3);
+
+});
+
+test('without the learn entries a session sends 0x70 and 0x80 alone, as before they were decided', async () => {
+
+  const heard = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0), [4]);
+  const { transport, log } = learner({ heard });
+  const session = await runLearnSession(transport, {
+    ...QUICK,
+    learnEntries: false,
+  });
+
+  assert.equal(session.ending, 'heard');
+  assert.equal(session.stopLearn, undefined);
+  assert.deepEqual(log, ['start', 'stop']);
+  assert.deepEqual(captureOfReports(session.reports).durations, NEC);
+
+});
+
+test('start learn unanswered ends the session before it opens, and nothing more is sent', async () => {
+
+  const { transport, log } = learner({
+    heard: reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0)),
+    answersStartLearn: false,
+  });
+  const steps: string[] = [];
+  const session = await runLearnSession(transport, { ...QUICK, onStep: (step) => steps.push(step) });
+
+  assert.equal(session.ending, 'start unanswered');
+  assert.equal(session.stopLearn, undefined);
+  assert.deepEqual(session.reports, []);
+  assert.deepEqual(steps, ['start learn', 'start learn unanswered']);
+  assert.deepEqual(log, ['start learn']);
+
+});
+
+test('start learn answered with anything but f0 a0 is unanswered too, the answer kept and nothing more sent', async () => {
+
+  const { transport, log } = learner({ startLearnAnswer: [0xf0, 0x70] });
+  const session = await runLearnSession(transport, QUICK);
+
+  assert.equal(session.ending, 'start unanswered');
+  assert.deepEqual(session.other.map((r) => [...r.subarray(0, 2)]), [[0xf0, 0x70]]);
+  assert.deepEqual(log, ['start learn']);
+
+});
+
+test('stop learn unanswered or refused is recorded, and the session and its capture stand', async () => {
+
+  const heard = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0));
+  const silent = learner({ heard, answersStopLearn: false });
+  const unanswered = await runLearnSession(silent.transport, QUICK);
+
+  assert.equal(unanswered.ending, 'heard');
+  assert.equal(unanswered.stopLearn, 'unanswered');
+  assert.deepEqual(captureOfReports(unanswered.reports).durations, NEC);
+  assert.deepEqual(silent.log, ['start learn', 'start', 'stop', 'stop learn']);
+
+  // A check that refuses stop learn alone: the request is never written, the refusal kept in its own words.
+  const fake = learner({ heard });
+  const refused = await runLearnSession({
+    check: (report) => {
+      if (report[0] === 0xa3 && report[2] === 0x08) throw new RailError('refused for the test');
+    },
+    write: (report) => fake.transport.write(report),
+    read: (ms) => fake.transport.read(ms),
+  }, QUICK);
+
+  assert.equal(refused.ending, 'heard');
+  assert.equal(refused.stopLearn, 'refused');
+  assert.equal(refused.stopLearnRefusal, 'refused for the test');
+  assert.deepEqual(captureOfReports(refused.reports).durations, NEC);
+  assert.deepEqual(fake.log, ['start learn', 'start', 'stop']);
 
 });
 
@@ -308,7 +417,7 @@ test('a session in which nothing is heard is stopped, by the stop and by nothing
   const session = await runLearnSession(transport, QUICK);
 
   assert.equal(session.ending, 'nothing heard');
-  assert.deepEqual(log, ['start', 'stop']);
+  assert.deepEqual(log, ['start learn', 'start', 'stop', 'stop learn']);
 
 });
 
@@ -319,17 +428,18 @@ test('a report that will not decode still leaves the remote out of the session b
   const { transport, log } = learner({ heard: [broken] });
 
   await assert.rejects(() => runLearnSession(transport, QUICK), /no report holds/);
-  assert.deepEqual(log, ['start', 'stop']);
+  assert.deepEqual(log, ['start learn', 'start', 'stop', 'stop learn']);
 
 });
 
-test('an unanswered stop is reported and nothing more is sent', async () => {
+test('an unanswered stop is reported, and stop learn alone follows it', async () => {
 
   const { transport, log } = learner({ heard: reportsOf([26, 9000, 342]), answersStop: false });
   const session = await runLearnSession(transport, QUICK);
 
   assert.equal(session.ending, 'stop unanswered');
-  assert.deepEqual(log, ['start', 'stop']);
+  assert.equal(session.stopLearn, 'answered');
+  assert.deepEqual(log, ['start learn', 'start', 'stop', 'stop learn']);
 
 });
 
@@ -363,7 +473,7 @@ test('the caller\'s signal ends the wait with the session\'s own stop, and nothi
 
   assert.equal(session.ending, 'nothing heard');
   assert.equal(session.stoppedEarly, true);
-  assert.deepEqual(log, ['start', 'stop']);
+  assert.deepEqual(log, ['start learn', 'start', 'stop', 'stop learn']);
 
 });
 
@@ -371,7 +481,25 @@ test('the caller\'s signal ends the wait with the session\'s own stop, and nothi
 // A remote that leaves the bus inside a session: an ending, never an error, and nothing sent after it
 // ---------------------------------------------------------------------------------------------------
 
-test('a disconnect at the start ends the session there, with nothing sent and nothing thrown', async () => {
+test('a disconnect at start learn ends the session there, with nothing sent and nothing thrown', async () => {
+
+  const { transport, log } = learner({ gone: 'start learn' });
+  const steps: string[] = [];
+  const session = await runLearnSession(transport, { ...QUICK, onStep: (step) => steps.push(step) });
+
+  assert.equal(session.ending, 'disconnected');
+  assert.equal(session.disconnect?.during, 'start learn');
+  assert.equal(session.disconnect?.operation, 'write');
+  assert.equal(session.disconnect?.message, GONE_ON_WRITE);
+  assert.equal(session.disconnect?.lastSent, undefined);
+  assert.equal(session.disconnect?.lastRead, undefined);
+  assert.equal(session.disconnect?.sinceLastReportMs, undefined);
+  assert.deepEqual(steps, ['disconnected']);
+  assert.deepEqual(log, ['0xa3, off the bus']);
+
+});
+
+test('a disconnect at the start ends the session there, start learn the last thing sent, and nothing thrown', async () => {
 
   const { transport, log } = learner({ gone: 'start' });
   const steps: string[] = [];
@@ -381,11 +509,26 @@ test('a disconnect at the start ends the session there, with nothing sent and no
   assert.equal(session.disconnect?.during, 'start');
   assert.equal(session.disconnect?.operation, 'write');
   assert.equal(session.disconnect?.message, GONE_ON_WRITE);
-  assert.equal(session.disconnect?.lastSent, undefined);
-  assert.equal(session.disconnect?.lastRead, undefined);
-  assert.equal(session.disconnect?.sinceLastReportMs, undefined);
-  assert.deepEqual(steps, ['disconnected']);
-  assert.deepEqual(log, ['0x70, off the bus']);
+  assert.deepEqual([...session.disconnect?.lastSent ?? []], [...startLearnEntryRequest()]);
+  assert.deepEqual(steps, ['start learn', 'start learn answered', 'disconnected']);
+  // No stop learn after a channel that failed: nothing is sent after it.
+  assert.deepEqual(log, ['start learn', '0x70, off the bus']);
+
+});
+
+test('a disconnect at stop learn is an ending as the others are, the reports kept', async () => {
+
+  const heard = reportsOf(streamOf(FIRST_CYCLE, EDGES, NEC, 0));
+  const { transport, log } = learner({ heard, gone: 'stop learn' });
+  const session = await runLearnSession(transport, { ...QUICK, listenMs: 100 });
+
+  assert.equal(session.ending, 'disconnected');
+  assert.equal(session.disconnect?.during, 'stop learn');
+  assert.equal(session.disconnect?.operation, 'write');
+  assert.equal(session.stopLearn, undefined);
+  assert.equal(session.reports.length, heard.length);
+  assert.deepEqual([...session.disconnect?.lastSent ?? []], [...stopCaptureRequest()]);
+  assert.deepEqual(log, ['start learn', 'start', 'stop', '0xa3, off the bus']);
 
 });
 
@@ -399,10 +542,12 @@ test('a disconnect while the session waits ends it with no stop, the start the l
   assert.equal(session.disconnect?.operation, 'read');
   assert.equal(session.disconnect?.message, GONE_ON_READ);
   assert.deepEqual([...session.disconnect?.lastSent ?? []], [...startCaptureRequest()]);
-  assert.equal(session.disconnect?.sinceLastReportMs, undefined);
-  assert.deepEqual(session.raw, []);
-  // The start, and nothing after it: no stop, no second try.
-  assert.deepEqual(log, ['start']);
+  // The last report read is start learn's answer, and nothing of the session came.
+  assert.deepEqual([...session.disconnect?.lastRead?.subarray(0, 2) ?? []], [0xf0, 0xa0]);
+  assert.equal(session.raw.length, 1);
+  assert.deepEqual(session.reports, []);
+  // The start, and nothing after it: no stop, no stop learn, no second try.
+  assert.deepEqual(log, ['start learn', 'start']);
 
 });
 
@@ -428,7 +573,7 @@ test('a disconnect after a report keeps the reports, the moment since the last o
   const lost = session.disconnect!;
   assert.ok(lost.sinceLastReportMs !== undefined && lost.sinceLastReportMs > 0);
   assert.equal(lost.atMs - lost.sinceLastReportMs, session.rawAtMs.at(-1));
-  assert.deepEqual(log, ['start']);
+  assert.deepEqual(log, ['start learn', 'start']);
 
 });
 
@@ -446,7 +591,7 @@ test('a disconnect at the stop, as the bench Harmony 650 met it, comes back as t
   // The stop did not go out whole, so the last thing sent is still the start.
   assert.deepEqual([...session.disconnect?.lastSent ?? []], [...startCaptureRequest()]);
   assert.equal(session.reports.length, heard.length);
-  assert.deepEqual(log, ['start', '0x80, off the bus']);
+  assert.deepEqual(log, ['start learn', 'start', '0x80, off the bus']);
 
 });
 
@@ -530,7 +675,8 @@ test('a dry run reads the remote, says what a learn would send, and sends nothin
   assert.deepEqual(log.filter((line) => line !== 'read'), ['version']);
   assert.equal(result.firmware, '0.2');
   assert.equal(result.session, undefined);
-  assert.ok(lines.some((line) => line.startsWith('a learn sends 70')));
+  assert.ok(lines.some((line) => line.startsWith('a learn sends a3 0a 07 00 and reads f0 a0, then sends 70')));
+  assert.ok(lines.some((line) => line.includes('then sends a3 0a 08 00 and reads until f0 a0')));
   assert.equal(lines[lines.length - 1], 'nothing sent: a dry run sends only reads');
 
 });

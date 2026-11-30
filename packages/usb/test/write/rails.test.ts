@@ -15,10 +15,11 @@ import { execFileSync } from 'node:child_process';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { readFile } from 'node:fs/promises';
+import { readFile, readdir } from 'node:fs/promises';
 
 import { RailError, TransportError } from '../../src/index.ts';
 import {
+  ARCHITECTURES_WITH_A_LEARN_TARGET,
   ARCHITECTURES_WITH_AN_INVALIDATE_TARGET,
   ARCHITECTURES_WITH_A_RAM_WRITE_TARGET,
   ARCHITECTURES_WITH_A_RESET_TARGET,
@@ -1303,22 +1304,47 @@ test('on arch 8 the remote is sent A1 02 and E1 02 and nothing else, whatever el
   ]);
 });
 
-test('writes.ts, remote.ts and protocol.ts build no write misc selector 0x0A, the step that hangs an 885', async () => {
+test('writes.ts, remote.ts and protocol.ts build write misc selector 0x0A, the step that hangs an 885, for the learn session alone, which an 885 is refused', async () => {
   // **A refusal by absence, which is the only kind a command with no sender can have.** Selector `0x0A` is
   // step 2 of the Harmony One's and the Harmony 600 series' eight step sequence and does not exist on the
-  // Harmony 880 and 885, where it gets no reply at all, `tests/harmony_880_885/test_harmony_885_write_end.py`. No method
-  // here sends it and no rail could refuse it, so the claim is about the sources: every `WRITE_MISC`
-  // request this package can build names one of three selectors, the drop, the update status and the RAM
-  // write, each behind a rail the test above holds for arch 8. A fourth builder fails here and has to
-  // say which architectures may get it.
+  // Harmony 880 and 885, where it gets no reply at all, `tests/harmony_880_885/test_harmony_885_write_end.py`. So the
+  // claim is about the sources: every `WRITE_MISC` request this package can build names one of three selectors, the
+  // drop, the update status and the RAM write, each behind a rail the test above holds for arch 8, or the restart
+  // command itself in exactly two builders, start learn and stop learn. Those two, decision 61, are sent by the learn
+  // session alone, which reaches a remote only through `HarmonyRemote.learnCode` and `assertLearnAllowed`, whose list of
+  // architectures is the Harmony 600 series' and not the 885's. A further builder fails here and has to say which
+  // architectures may get it.
   const sources = await Promise.all(['writes.ts', 'remote.ts', 'protocol.ts'].map(
     (name) => readFile(new URL(`../../src/${name}`, import.meta.url), 'utf8')));
   const text = sources.join('\n');
   const literal = [...text.matchAll(/encodeRequest\(WRITE_MISC, \[(\w+)/g)].map((m) => m[1]);
   const generic = [...text.matchAll(/(?<!function )writeMiscRequest\((\w+)/g)].map((m) => m[1]);
   // `selector` is the generic builder's own body, `writeMiscRequest`, whose callers the next line pins.
-  assert.deepEqual(literal, ['MISC_INVALIDATE', 'MISC_UPDATE_STATUS', 'selector']);
+  assert.deepEqual(literal, ['MISC_INVALIDATE', 'MISC_UPDATE_STATUS', 'selector', 'MISC_RESTART', 'MISC_RESTART']);
   assert.deepEqual(generic, ['MISC_RAM']);
+
+  // The two restart builders by name, each with a fixed entry point and no argument, and the one module that calls them.
+  const restart = [...text.matchAll(
+    /export function (\w+)\(\): Uint8Array \{\n  return encodeRequest\(WRITE_MISC, \[MISC_RESTART, (\w+), 0x00\]\)/g,
+  )].map((m) => `${m[1]} ${m[2]}`);
+  assert.deepEqual(restart, [
+    'startLearnEntryRequest RESTART_START_LEARN',
+    'stopLearnEntryRequest RESTART_STOP_LEARN',
+  ]);
+
+  const src = new URL('../../src/', import.meta.url);
+  const callers: string[] = [];
+
+  for (const name of (await readdir(src)).filter((file) => file.endsWith('.ts')).sort()) {
+    if (name === 'writes.ts') continue;
+
+    const body = await readFile(new URL(name, src), 'utf8');
+
+    if (/LearnEntryRequest\(\)/.test(body)) callers.push(name);
+  }
+
+  assert.deepEqual(callers, ['learn.ts']);
+  assert.deepEqual(ARCHITECTURES_WITH_A_LEARN_TARGET, [14]);
   // The control: the selector list the decoder names does hold `0x0a`, so its absence above is the
   // builders' and not a pattern that cannot match.
   assert.match(text, /export const WRITE_MISC_SELECTORS[^;]*0x0a/);

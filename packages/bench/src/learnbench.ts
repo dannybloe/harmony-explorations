@@ -76,6 +76,8 @@ export interface LearnOutcomeView {
     readonly totalUs: number;
   };
   readonly disconnect?: Pick<LearnDisconnect, 'during' | 'operation' | 'atMs' | 'sinceLastReportMs'>;
+  /** Stop learn unanswered or refused: the remote may still show "Ready to learn" until it is taken off the cable. */
+  readonly stopLearn?: LearnOutcome['stopLearn'];
   /** What the monitor heard during the session, where it heard a command. */
   readonly monitor?: MonitorHeard;
   /** The numbers the capture reads as, through the codec's own reader, on a capture. */
@@ -327,6 +329,7 @@ function viewOf(outcome: LearnOutcome): LearnOutcomeView {
         ...(disconnect.sinceLastReportMs === undefined ? {} : { sinceLastReportMs: disconnect.sinceLastReportMs }),
       },
     }),
+    ...(outcome.stopLearn === undefined ? {} : { stopLearn: outcome.stopLearn }),
   };
 
 }

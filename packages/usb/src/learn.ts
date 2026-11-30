@@ -12,9 +12,17 @@
  * `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code", and held by
  * `test/write/learn.test.ts`, whose header carries the addresses:
  *
- * 1. `0x70` opens it. The remote answers nothing; from then on it sends reports of its own accord, `0x90`, each as
- *    soon as a report buffer holds anything, so the host keeps reading and asks for nothing.
+ * 1. `0x70` opens it. The remote answers nothing; it hands over to a loop of the session's own, which arms the receiver
+ *    after a wait, and from then on it sends reports of its own accord, `0x90`, each as soon as a report buffer holds
+ *    anything, so the host keeps reading and asks for nothing.
  * 2. `0x80` closes it. The remote answers `0xF0 0x70` once and goes back to idle.
+ *
+ * **Around it, the restart command's start learn and stop learn**, as Logitech's client sends them, decision 61:
+ * `A3 0A 07 00` before `0x70`, which brings up the "Ready to learn" screen and is answered `0xF0 0xA0`, and
+ * `A3 0A 08 00` after the stop's answer has been read, which shows "Command Received" and returns the remote to "USB
+ * Connected" three seconds later, answered the same way. They change the screen and touch nothing of the session, as
+ * far as read. **Stop learn waits for the stop's answer**: the session's own loop never runs the configuration, so a
+ * stop learn that reached the remote inside it would never be answered and would hold the remote there.
  *
  * **Any other command inside the session ends it with no answer and is not carried out**, a read included. So the
  * session owns its channel from the first report to the last: nothing here interleaves a read, and a caller must
@@ -26,14 +34,19 @@
  * in `captureOfReports`, and no other module of this repository reads a learn report. Logitech's client reads the
  * same words with two small differences, which the reference states; this follows the firmware.
  *
- * **Nothing here is permission to send.** The two requests are built in `writes.ts`, which no entry re-exports, and
- * the session sends them through whatever channel it is handed. The transport `openHarmony` returns refuses both,
- * since neither is a read, unless `HarmonyRemote.learnCode` authorised them after `assertLearnAllowed` passed, which
- * takes both switches, the recorded unit and a build the session was read in. Against a fake transport the module
+ * **Nothing here is permission to send.** The four requests are built in `writes.ts`, which no entry re-exports, and
+ * the session sends them through whatever channel it is handed. The transport `openHarmony` returns refuses each,
+ * since none is a read, unless `HarmonyRemote.learnCode` authorised it after `assertLearnAllowed` passed, which
+ * takes both switches, the recorded unit, a build the session was read in and the report byte for byte. Against a fake transport the module
  * runs with no rail, which is how the reader and the session are tested.
  */
-import { ACK, START_IRCAP } from './protocol.ts';
-import { startCaptureRequest, stopCaptureRequest } from './writes.ts';
+import { ACK, START_IRCAP, WRITE_MISC } from './protocol.ts';
+import {
+  startCaptureRequest,
+  startLearnEntryRequest,
+  stopCaptureRequest,
+  stopLearnEntryRequest,
+} from './writes.ts';
 
 /** The code of a learn report, high nibble `0x9`, with a length nibble of zero. */
 export const LEARN_REPORT = 0x90;
@@ -99,6 +112,11 @@ export function decodeLearnReport(report: Uint8Array): LearnReport {
 /** Whether a report is the stop's answer, `0xF0 0x70`: an acknowledgement naming the start command. */
 export function isLearnStopAnswer(report: Uint8Array): boolean {
   return report[0] === ACK && report[1] === START_IRCAP;
+}
+
+/** Whether a report is the restart command's answer, `0xF0 0xA0`, which start learn and stop learn both get. */
+function isLearnEntryAnswer(report: Uint8Array): boolean {
+  return report[0] === ACK && report[1] === WRITE_MISC;
 }
 
 /**
@@ -302,6 +320,13 @@ export interface LearnOptions {
   readonly listenMs?: number;
   /** How long to wait for the stop's answer, `0xF0 0x70`: three seconds. */
   readonly stopWaitMs?: number;
+  /**
+   * Whether the session is sent between the restart command's start learn and stop learn, as Logitech's client sends
+   * it: true unless false is given. Without them the remote's screen stays where it was and the session is the same.
+   */
+  readonly learnEntries?: boolean;
+  /** How long to wait for the answer to start learn and to stop learn, `0xF0 0xA0`: three seconds. */
+  readonly learnEntryWaitMs?: number;
   /** How long one read of the channel waits: 100. */
   readonly pollMs?: number;
   /**
@@ -320,24 +345,38 @@ export interface LearnOptions {
   readonly now?: () => number;
 }
 
-/** A step of a learn session, as `LearnOptions.onStep` hears it. */
+/**
+ * A step of a learn session, as `LearnOptions.onStep` hears it, in the order they come: start learn sent and its
+ * answer, the session's own steps, then stop learn sent and how it ended. A session without the learn entries leaves
+ * their steps out.
+ */
 export type LearnStep =
+  | 'start learn'
+  | 'start learn answered'
+  | 'start learn unanswered'
   | 'started'
   | 'heard'
   | 'stopping'
   | 'stopped'
   | 'stop unanswered'
+  | 'stop learn'
+  | 'stop learn answered'
+  | 'stop learn unanswered'
+  | 'stop learn refused'
   | 'disconnected';
 
 /**
- * Where a session stood when its channel failed: the start being sent, the wait for a first report, the listening
- * after one, or the stop being sent or its answer read.
+ * Where a session stood when its channel failed: start learn being sent or its answer read, the start being sent, the
+ * wait for a first report, the listening after one, the stop being sent or its answer read, or stop learn being sent
+ * or its answer read.
  */
 export type LearnPhase =
+  | 'start learn'
   | 'start'
   | 'waiting'
   | 'listening'
-  | 'stopping';
+  | 'stopping'
+  | 'stop learn';
 
 /**
  * A session that ended because its channel failed: a write or a read that threw, which on the bench was the remote
@@ -373,9 +412,20 @@ export interface LearnDisconnect {
  *   so nothing more is sent.
  * * `disconnected`: the channel failed, `disconnect` says where and when. **Nothing is sent after it**, not even the
  *   stop, and nothing is retried: a channel that threw once is not trusted to carry a command it would act on.
+ * * `start unanswered`: start learn got no answer, or another answer than `0xF0 0xA0`, within `learnEntryWaitMs`. The
+ *   session was not opened and nothing more was sent, since a remote that did not answer the restart command may still
+ *   hold it, and a command sent then would only clear it unanswered.
+ *
+ * Whatever the ending, a session that sent start learn and whose channel did not fail sends stop learn last, so the
+ * remote leaves the "Ready to learn" screen; `stopLearn` says how that went.
  */
 export interface LearnSession {
-  readonly ending: 'heard' | 'nothing heard' | 'stop unanswered' | 'disconnected';
+  readonly ending:
+    | 'heard'
+    | 'nothing heard'
+    | 'stop unanswered'
+    | 'start unanswered'
+    | 'disconnected';
   readonly raw: readonly Uint8Array[];
   /** When each of `raw` was read, in milliseconds since the session started, in the same order. */
   readonly rawAtMs: readonly number[];
@@ -386,25 +436,41 @@ export interface LearnSession {
   readonly stoppedEarly: boolean;
   /** Present exactly when the ending is `disconnected`. */
   readonly disconnect?: LearnDisconnect;
+  /**
+   * How stop learn went, when it was sent or judged: answered `0xF0 0xA0`; unanswered within `learnEntryWaitMs`;
+   * or refused by the channel's check, `stopLearnRefusal` saying why, and never written. Anything but `answered`
+   * means the remote may still show "Ready to learn", which a replug ends; the session's reports are as good either
+   * way. Absent when stop learn was not sent: no learn entries, start learn unanswered, or a channel that failed.
+   */
+  readonly stopLearn?: 'answered' | 'unanswered' | 'refused';
+  /** What the check said when it refused stop learn, in its own words. */
+  readonly stopLearnRefusal?: string;
 }
 
 /**
- * One learn session over `channel`: the start, the reports until a press has been heard and a moment after, the
- * stop, and the reports until its answer. Resolves with what came back, or rejects with the error that stopped it
- * after the stop has been sent, so a session this opened is always closed by the one way out the reading found.
+ * One learn session over `channel`: start learn and its answer, the start, the reports until a press has been heard
+ * and a moment after, the stop, the reports until its answer, and stop learn and its answer. Resolves with what came
+ * back, or rejects with the error that stopped it after the stop and stop learn have been sent, so a session this
+ * opened is always closed by the one way out the reading found and the remote is sent back from "Ready to learn".
  *
- * **The start is the only request that can be refused with nothing to close**: if `check` refuses it, the remote
- * never entered the session and the refusal is passed on as it came.
+ * **The first request is the only one that can be refused with nothing to close**: if `check` refuses it, the remote
+ * was sent nothing and the refusal is passed on as it came. That is start learn, or `0x70` when `learnEntries` is
+ * false. A refusal of stop learn comes after a session that ran, so it is recorded, `stopLearn`, and not thrown.
+ *
+ * **Start learn unanswered ends it there**, `start unanswered`: the remote answers the restart command only once its
+ * configuration has run the entry, so no answer means it may still hold the command, and a `0x70` sent then would only
+ * clear it unanswered. Nothing more is sent.
  *
  * **A channel that fails is an ending and not an error.** Wherever the session writes or reads, what the channel
  * throws is caught once and the session resolves with the ending `disconnected` and `LearnDisconnect`; nothing more is
- * sent, the stop included, and nothing is retried. Measured on the bench Harmony 650: a session's stop met a remote
- * that was no longer on the bus, and the error thrown out of the session left nothing filed.
+ * sent, the stop and stop learn included, and nothing is retried. Measured on the bench Harmony 650: a session's stop
+ * met a remote that was no longer on the bus, and the error thrown out of the session left nothing filed.
  *
  * **Between two reads the session gives its host a turn.** A transport over node-hid reads by blocking the thread
  * for up to `pollMs`, so a session that only awaited its reads would hold a server's whole event loop for its length,
  * and a page asking to stop would not be heard until it was over. A timer of no length between polls lets the host
- * answer in between; it sends nothing and changes no order.
+ * answer in between; it sends nothing and changes no order. The reports do not wait on the host's thread: node-hid's
+ * library takes them off the device on a thread of its own and keeps the last thirty or so until they are read.
  */
 export async function runLearnSession(
   channel: LearnChannel,
@@ -415,6 +481,8 @@ export async function runLearnSession(
     waitMs = 30_000,
     listenMs = 1_000,
     stopWaitMs = 3_000,
+    learnEntries = true,
+    learnEntryWaitMs = 3_000,
     pollMs = 100,
     now = Date.now,
     signal,
@@ -428,11 +496,13 @@ export async function runLearnSession(
   let stoppedEarly = false;
 
   // What the disconnect record needs: where the session stood, what last went out and came in, and when.
-  let phase: LearnPhase = 'start';
+  let phase: LearnPhase = learnEntries ? 'start learn' : 'start';
   let lastSent: Uint8Array | undefined;
   let lastRead: Uint8Array | undefined;
   let lastReadAt: number | undefined;
   let disconnect: LearnDisconnect | undefined;
+  let stopLearn: LearnSession['stopLearn'];
+  let stopLearnRefusal: string | undefined;
 
   const started = now();
   const since = (): number => now() - started;
@@ -470,22 +540,22 @@ export async function runLearnSession(
     return true;
   };
 
-  // Reads one report, files it, and sorts it. True when it was a learn report. A report that will not decode throws,
-  // and the caller keeps that error for after the stop; a channel that fails is recorded and reads as nothing.
-  const take = async (): Promise<boolean> => {
+  // Reads one report and files it with its moment. Undefined when nothing came or the channel failed, which is
+  // recorded.
+  const readOne = async (): Promise<Uint8Array | undefined> => {
     let report: Uint8Array | undefined;
 
     try {
       report = await channel.read(pollMs);
     } catch (error: unknown) {
       lose('read', error);
-      return false;
+      return undefined;
     }
 
     // The host's turn, see above.
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
 
-    if (report === undefined) return false;
+    if (report === undefined) return undefined;
 
     const copy = Uint8Array.from(report);
     const atMs = since();
@@ -494,6 +564,16 @@ export async function runLearnSession(
     lastRead = copy;
     lastReadAt = atMs;
     options.onReport?.(copy, atMs);
+
+    return copy;
+  };
+
+  // Reads one report of the session and sorts it. True when it was a learn report. A report that will not decode
+  // throws, and the caller keeps that error for after the stop.
+  const take = async (): Promise<boolean> => {
+    const copy = await readOne();
+
+    if (copy === undefined) return false;
 
     if (copy[0] === LEARN_REPORT) {
       reports.push(decodeLearnReport(copy));
@@ -504,6 +584,27 @@ export async function runLearnSession(
       stopAnswered = true;
     } else {
       other.push(copy);
+    }
+
+    return false;
+  };
+
+  // Waits for the restart command's answer, `0xF0 0xA0`. With `first`, the first report to come decides, as Logitech's
+  // client checks start learn; without it, every report until that answer is read, as it reads after stop learn.
+  // Anything else read on the way is kept in `other`, since it is no part of the session's capture.
+  const answered = async (first: boolean): Promise<boolean> => {
+    const sent = now();
+
+    while (disconnect === undefined && now() - sent < learnEntryWaitMs) {
+      const copy = await readOne();
+
+      if (copy === undefined) continue;
+
+      if (isLearnEntryAnswer(copy)) return true;
+
+      other.push(copy);
+
+      if (first) return false;
     }
 
     return false;
@@ -526,9 +627,70 @@ export async function runLearnSession(
     other,
     stoppedEarly,
     ...(disconnect === undefined ? {} : { disconnect }),
+    ...(stopLearn === undefined ? {} : { stopLearn }),
+    ...(stopLearnRefusal === undefined ? {} : { stopLearnRefusal }),
   });
 
-  if (!(await send(startCaptureRequest()))) return ended('disconnected');
+  // Start learn, the "Ready to learn" screen, before anything of the session. Its refusal is thrown as it came, the
+  // remote having been sent nothing.
+  if (learnEntries) {
+    if (!(await send(startLearnEntryRequest()))) return ended('disconnected');
+
+    options.onStep?.('start learn');
+
+    const ready = await answered(true);
+
+    if (disconnect !== undefined) return ended('disconnected');
+
+    if (!ready) {
+      options.onStep?.('start learn unanswered');
+      return ended('start unanswered');
+    }
+
+    options.onStep?.('start learn answered');
+    phase = 'start';
+  }
+
+  // Stop learn, after the stop's answer has been read or the stop went unanswered, never while a session may still be
+  // open: the session's loop never runs the configuration, so it would never answer, and would not leave. A refusal
+  // here is recorded rather than thrown, since the session it follows has run and its reports stand.
+  const endLearn = async (): Promise<void> => {
+    if (!learnEntries) return;
+
+    phase = 'stop learn';
+
+    const request = stopLearnEntryRequest();
+
+    try {
+      channel.check?.(request);
+    } catch (error: unknown) {
+      stopLearn = 'refused';
+      stopLearnRefusal = error instanceof Error ? error.message : String(error);
+      options.onStep?.('stop learn refused');
+      return;
+    }
+
+    if (!(await send(request))) return;
+
+    options.onStep?.('stop learn');
+
+    const back = await answered(false);
+
+    if (disconnect !== undefined) return;
+
+    stopLearn = back ? 'answered' : 'unanswered';
+    options.onStep?.(back ? 'stop learn answered' : 'stop learn unanswered');
+  };
+
+  // Past start learn, a refusal of `0x70` by the check cannot happen on the same facts, but if it did the remote would
+  // be left on "Ready to learn": stop learn goes first, and the refusal is passed on after it.
+  try {
+    if (!(await send(startCaptureRequest()))) return ended('disconnected');
+  } catch (error: unknown) {
+    if (learnEntries) await endLearn();
+
+    throw error;
+  }
 
   options.onStep?.('started');
   phase = 'waiting';
@@ -578,6 +740,12 @@ export async function runLearnSession(
   if (disconnect !== undefined) return ended('disconnected');
 
   options.onStep?.(stopAnswered ? 'stopped' : 'stop unanswered');
+
+  // An unanswered stop means, by the reading, that the session had already ended some other way and the remote is
+  // idle, so stop learn is safe to send then too; inside a session it would only end it unanswered.
+  await endLearn();
+
+  if (disconnect !== undefined) return ended('disconnected');
 
   if (failure !== undefined) throw failure;
 

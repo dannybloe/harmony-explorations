@@ -14,9 +14,10 @@
  * and where the lines go, and the whole run can be driven against a fake transport, which is how it is tested.
  * Filing a run in the lab is a bench's business and not this library's, `packages/bench`.
  *
- * **What lets a commit through** is `assertLearnAllowed`, applied by `HarmonyRemote.learnCode` to each of the
- * session's two reports: `HARMONY_ENABLE_WRITES=1` and `HARMONY_LEARN=1`, the unit, and a build the session was read
- * in. Its refusal at the start is reported as the run's refusal, and the remote never entered a session.
+ * **What lets a commit through** is `assertLearnAllowed`, applied by `HarmonyRemote.learnCode` to each report the
+ * session sends, start learn and stop learn around `0x70` and `0x80`: `HARMONY_ENABLE_WRITES=1` and `HARMONY_LEARN=1`,
+ * the unit, a build the session was read in and the report byte for byte. Its refusal of the first report is reported
+ * as the run's refusal, and the remote was sent nothing but reads.
  */
 import { readVersion } from './protocol.ts';
 import { RailError, assertUnitIsPermitted } from './rails.ts';
@@ -45,15 +46,17 @@ export const LEARN_UNITS: Readonly<Record<string, { readonly model: string; read
 };
 
 /**
- * What a learn is doing, in the order it does it: the remote read and judged, the session open and waiting for a key,
- * listening a moment longer once something was heard, and the session being stopped. A learn that ends before the
- * session leaves out the phases after.
+ * What a learn is doing, in the order it does it: the remote read and judged, the remote asked to show "Ready to
+ * learn", the session open and waiting for a key, listening a moment longer once something was heard, the session
+ * being stopped, and the remote sent back from the learn screen. A learn that ends early leaves out the phases after.
  */
 export type LearnRunPhase =
   | 'identify'
+  | 'start-learn'
   | 'waiting'
   | 'listening'
-  | 'stopping';
+  | 'stopping'
+  | 'stop-learn';
 
 /** What a person must do while a learn runs. */
 export type LearnAttention =
@@ -81,6 +84,8 @@ export type LearnEvent =
  * * `nothing-heard`: the session waited its whole time and nothing was heard.
  * * `stopped`: the caller stopped the session before anything was heard.
  * * `stop-unanswered`: the remote did not answer the stop, which by the reading means the session had already ended.
+ * * `start-unanswered`: the remote did not answer the request to show "Ready to learn", so the session was not opened
+ *   and nothing more was sent to it.
  * * `disconnected`: the connection to the remote failed inside the session, `LearnOutcome.disconnect` says where and
  *   when; nothing more was sent to it.
  * * `dry-run`: the remote was read and judged, and nothing that is not a read was sent.
@@ -95,6 +100,7 @@ export type LearnResult =
   | 'nothing-heard'
   | 'stopped'
   | 'stop-unanswered'
+  | 'start-unanswered'
   | 'disconnected'
   | 'dry-run'
   | 'refused'
@@ -113,6 +119,11 @@ export interface LearnOutcome {
   readonly capture?: LearnCapture;
   /** Where and when the connection failed, on `disconnected`. */
   readonly disconnect?: LearnDisconnect;
+  /**
+   * Present when the remote was asked to leave the learn screen and did not, unanswered or refused: it may still show
+   * "Ready to learn" until it is taken off the cable. The result and the capture stand either way.
+   */
+  readonly stopLearn?: 'unanswered' | 'refused';
 }
 
 /** What a caller has for one learn. */
@@ -161,10 +172,12 @@ const hex = (bytes: Uint8Array, count: number): string => [...bytes.subarray(0, 
 
 /** Where a session stood, in the words a person reads. */
 const PHASE_WORDS: Readonly<Record<LearnPhase, string>> = {
+  'start learn': 'getting the remote ready to learn',
   start: 'starting',
   waiting: 'waiting for a key',
   listening: 'listening after something was heard',
   stopping: 'stopping',
+  'stop learn': 'sending the remote back from the learn screen',
 };
 
 /** The sentence an outcome carries for each result but `captured` and `not-captured`, whose words are their own. */
@@ -172,6 +185,7 @@ const MESSAGES: Readonly<Record<Exclude<LearnResult, 'captured' | 'not-captured'
   'nothing-heard': 'Nothing was heard while the remote listened.',
   stopped: 'Stopped before anything was heard.',
   'stop-unanswered': 'The remote did not answer the stop: it had already left the learn, and nothing more was sent to it.',
+  'start-unanswered': 'The remote did not get ready to learn, and nothing more was sent to it.',
   'dry-run': 'The remote was checked, and nothing was sent to it.',
   refused: 'This remote was not asked to learn, and nothing but reads was sent to it.',
   failed: 'The learn stopped on an error before it finished.',
@@ -245,8 +259,13 @@ async function learnUnobserved(
     }
 
     run.line(`the unit on the cable is the recorded ${run.unit}`);
-    run.line('a learn sends 70, reads the reports until a key is pressed at the receiver and a moment after, '
-      + 'then sends 80 and reads until f0 70; nothing else is sent while the session is open');
+
+    // What the session will send, in the journal's words: the learn entries unless the caller turned them off.
+    const entries = run.session?.learnEntries ?? true;
+    run.line((entries ? 'a learn sends a3 0a 07 00 and reads f0 a0, then ' : 'a learn ')
+      + 'sends 70, reads the reports until a key is pressed at the receiver and a moment after, '
+      + 'then sends 80 and reads until f0 70' + (entries ? ', then sends a3 0a 08 00 and reads until f0 a0' : '')
+      + '; nothing else is sent while the session is open');
 
     const ended = (
       fields: Omit<LearnRunResult, 'firmware' | 'skin' | 'outcome'>,
@@ -274,7 +293,11 @@ async function learnUnobserved(
           run.line(`session: ${step}`);
 
           // The session's own steps as the phases a screen shows; its last steps are the outcome's to say.
-          if (step === 'started') {
+          if (step === 'start learn') {
+            emit({ kind: 'phase', phase: 'start-learn' });
+          } else if (step === 'stop learn') {
+            emit({ kind: 'phase', phase: 'stop-learn' });
+          } else if (step === 'started') {
             emit({ kind: 'phase', phase: 'waiting' });
             emit({
               kind: 'attention',
@@ -316,6 +339,17 @@ async function learnUnobserved(
     run.line(`session ended: ${session.ending}, ${session.reports.length} learn reports, `
       + `${session.other.length} other reports${session.stoppedEarly ? ', stopped early' : ''}`);
 
+    if (session.stopLearn !== undefined) {
+      run.line(`stop learn ${session.stopLearn}`
+        + `${session.stopLearnRefusal === undefined ? '' : `: ${session.stopLearnRefusal}`}`);
+    }
+
+    // The learn screen left up, for the outcome of every session that ran: data for an application, which says no
+    // more than that the remote may still show "Ready to learn".
+    const screen = session.stopLearn === 'unanswered' || session.stopLearn === 'refused'
+      ? { stopLearn: session.stopLearn }
+      : {};
+
     if (session.disconnect !== undefined) {
       const lost = session.disconnect;
       const refusal = disconnectSentence(lost);
@@ -333,17 +367,29 @@ async function learnUnobserved(
       });
     }
 
+    if (session.ending === 'start unanswered') {
+      return ended({ session, refusal: session.ending }, {
+        result: 'start-unanswered',
+        message: MESSAGES['start-unanswered'],
+      });
+    }
+
     if (session.ending === 'stop unanswered') {
       return ended({ session, refusal: session.ending }, {
         result: 'stop-unanswered',
         message: MESSAGES['stop-unanswered'],
+        ...screen,
       });
     }
 
     if (session.ending === 'nothing heard') {
       const result = session.stoppedEarly ? 'stopped' : 'nothing-heard';
 
-      return ended({ session, refusal: session.ending }, { result, message: MESSAGES[result] });
+      return ended({ session, refusal: session.ending }, {
+        result,
+        message: MESSAGES[result],
+        ...screen,
+      });
     }
 
     try {
@@ -352,7 +398,11 @@ async function learnUnobserved(
         + `quiet after at least ${capture.quietAfterUs} us${capture.cutInAFlash ? ', stopped in a flash' : ''}`);
       run.line(`durations ${capture.durations.join(' ')}`);
 
-      return ended({ session, capture }, { result: 'captured', capture });
+      return ended({ session, capture }, {
+        result: 'captured',
+        capture,
+        ...screen,
+      });
     } catch (error: unknown) {
       if (!(error instanceof LearnError)) throw error;
 
@@ -361,6 +411,7 @@ async function learnUnobserved(
       return ended({ session, refusal: error.message }, {
         result: 'not-captured',
         message: `Something was heard, and it did not make a code: ${error.message}.`,
+        ...screen,
       });
     }
   } finally {

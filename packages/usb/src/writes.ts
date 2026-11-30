@@ -27,7 +27,10 @@ import {
   MAX_PAYLOAD,
   MISC_INVALIDATE,
   GET_VERSION,
+  MISC_RESTART,
   MISC_UPDATE_STATUS,
+  RESTART_START_LEARN,
+  RESTART_STOP_LEARN,
   ProtocolError,
   SETTING_MAX,
   SETTINGS_WRITE,
@@ -215,4 +218,23 @@ export function startCaptureRequest(): Uint8Array {
 /** `0x80`, bare: close a learn session, answered `0xF0 0x70`. Inside a session the one command the remote takes. */
 export function stopCaptureRequest(): Uint8Array {
   return encodeRequest(STOP_IRCAP);
+}
+
+/**
+ * `A3 0A 07 00`: the restart command's start learn, configuration type 0, sent before `0x70` and answered `0xF0 0xA0`.
+ * It starts the leading list's entry 7, the "Ready to learn" screen, and touches nothing of the session, as far as
+ * read. Logitech's template writes the first byte as `A0`; its packet builder puts the payload's length in the low
+ * nibble, as `encodeRequest` does, so `A3` is what its client sends.
+ */
+export function startLearnEntryRequest(): Uint8Array {
+  return encodeRequest(WRITE_MISC, [MISC_RESTART, RESTART_START_LEARN, 0x00]);
+}
+
+/**
+ * `A3 0A 08 00`: the restart command's stop learn, sent once the stop's `0xF0 0x70` has been read and never before,
+ * since the session's own loop never runs the configuration and so never answers it. It starts entry 8, "Command
+ * Received" and the timer back to "USB Connected".
+ */
+export function stopLearnEntryRequest(): Uint8Array {
+  return encodeRequest(WRITE_MISC, [MISC_RESTART, RESTART_STOP_LEARN, 0x00]);
 }

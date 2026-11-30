@@ -82,7 +82,7 @@ test('a dry run reads the remote, files its journal and nothing else, and sends 
     assert.equal(filed.refusal, undefined);
     assert.deepEqual(readdirSync(join(lab, 'reads')), ['20260102T030405Z-h650-learn-journal.txt']);
     assert.equal(readFileSync(filed.journal, 'utf8'), `${lines.join('\n')}\n`);
-    assert.ok(lines.some((line) => line.startsWith('a learn sends 70')));
+    assert.ok(lines.some((line) => line.startsWith('a learn sends a3 0a 07 00 and reads f0 a0, then sends 70')));
     assert.deepEqual(log.filter((line) => line !== 'read'), ['version']);
 
   });
@@ -162,7 +162,8 @@ test('with both switches set, a committed run through the guarded transport file
           commit: true,
           lab: ${JSON.stringify(lab)},
           at: new Date('2026-01-02T03:04:05Z'),
-          session: fake.QUICK,
+          // The session without its learn entries, the two reports the learn rail admits as it stands.
+          session: { ...fake.QUICK, learnEntries: false },
           print: () => {},
         });
         console.log(JSON.stringify({ filed, log: learner.log.filter((line) => line !== 'read'), reports: heard.length }));
@@ -226,7 +227,8 @@ test('with both switches set, a run whose remote leaves the bus at the stop is f
           commit: true,
           lab: ${JSON.stringify(lab)},
           at: new Date('2026-01-02T03:04:05Z'),
-          session: { ...fake.QUICK, listenMs: 100 },
+          // The session without its learn entries, the two reports the learn rail admits as it stands.
+          session: { ...fake.QUICK, listenMs: 100, learnEntries: false },
           print: () => {},
         });
         console.log(JSON.stringify({ filed, log: learner.log.filter((line) => line !== 'read'), reports: heard.length }));

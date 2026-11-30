@@ -136,21 +136,27 @@ export const GONE_ON_WRITE = 'Cannot write to hid device: Device is disconnected
 export const GONE_ON_READ = 'could not read from the device: it is no longer on the bus';
 
 /**
- * A Harmony 650 on 0.2 as far as a learn goes: it answers the version and a read of its identity, and in a session
- * it behaves as the reading says, the reports at once on `0x70`, `0xF0 0x70` on `0x80`, and any other command
- * ending the session with no answer and not carried out. `log` records what it was sent, in words.
+ * A Harmony 650 on 0.2 as far as a learn goes: it answers the version and a read of its identity, the restart
+ * command's start learn and stop learn, `A3 0A 07 00` and `A3 0A 08 00`, with `0xF0 0xA0`, and in a session it
+ * behaves as the reading says, the reports at once on `0x70`, `0xF0 0x70` on `0x80`, and any other command ending the
+ * session with no answer and not carried out. `log` records what it was sent, in words.
  *
- * `gone` makes it leave the bus, as the bench Harmony 650 once did inside a session: at `start`, the write of `0x70`
- * throws; at `reading`, every read in a session throws once the reports it was given have been read, so with none it
- * leaves while the session waits and with some it leaves after them; at `stop`, the write of `0x80` throws, as on the
- * bench. Once gone, every write, read and the close throw, so a test sees anything sent after.
+ * `answersStartLearn` and `answersStopLearn` false leave those two unanswered; `startLearnAnswer` answers start learn
+ * with other bytes instead. `gone` makes it leave the bus, as the bench Harmony 650 once did inside a session: at
+ * `start learn`, the write of start learn throws; at `start`, the write of `0x70`; at `reading`, every read in a
+ * session throws once the reports it was given have been read, so with none it leaves while the session waits and with
+ * some it leaves after them; at `stop`, the write of `0x80` throws, as on the bench; at `stop learn`, the write of stop
+ * learn. Once gone, every write, read and the close throw, so a test sees anything sent after.
  */
 export function learner(options: {
   readonly heard?: readonly Uint8Array[];
   readonly skin?: number;
   readonly unit?: Uint8Array;
   readonly answersStop?: boolean;
-  readonly gone?: 'start' | 'reading' | 'stop';
+  readonly answersStartLearn?: boolean;
+  readonly answersStopLearn?: boolean;
+  readonly startLearnAnswer?: readonly number[];
+  readonly gone?: 'start learn' | 'start' | 'reading' | 'stop' | 'stop learn';
 } = {}) {
 
   const queue: Uint8Array[] = [];
@@ -185,9 +191,14 @@ export function learner(options: {
       const code = report[0]! & 0xf0;
       const payload = report.subarray(1, 1 + payloadLengthForNibble(report[0]! & 0x0f));
 
+      // The restart command's learn entries, by the entry point after the selector `0x0A`.
+      const entry = code === 0xa0 && payload[0] === 0x0a && payload[2] === 0x00 ? payload[1] : undefined;
+
       // Leaving the bus as the write that meets it is made, so the log says what was tried and nothing after.
+      if (!gone && options.gone === 'start learn' && entry === 0x07) gone = true;
       if (!gone && options.gone === 'start' && code === 0x70) gone = true;
       if (!gone && options.gone === 'stop' && learning && code === 0x80) gone = true;
+      if (!gone && options.gone === 'stop learn' && !learning && entry === 0x08) gone = true;
 
       if (gone) {
         log.push(`0x${report[0]!.toString(16)}, off the bus`);
@@ -217,6 +228,12 @@ export function learner(options: {
         log.push('start');
         learning = true;
         queue.push(...(options.heard ?? []));
+      } else if (entry === 0x07) {
+        log.push('start learn');
+        if (options.answersStartLearn ?? true) reply(...(options.startLearnAnswer ?? [0xf0, 0xa0]));
+      } else if (entry === 0x08) {
+        log.push('stop learn');
+        if (options.answersStopLearn ?? true) reply(0xf0, 0xa0);
       } else {
         log.push(`0x${report[0]!.toString(16)}, dropped`);
       }
@@ -240,5 +257,6 @@ export const QUICK = {
   waitMs: 40,
   listenMs: 5,
   stopWaitMs: 40,
+  learnEntryWaitMs: 40,
   pollMs: 1,
 };

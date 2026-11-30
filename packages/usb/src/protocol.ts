@@ -421,6 +421,23 @@ export const WRITE_MISC_SELECTORS: readonly number[] = [
   0x01, 0x02, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b,
 ];
 
+/**
+ * `WRITE_MISC` selector `0x0A`, the restart command: the byte after it is an entry point of the configuration's
+ * leading list and the one after that a configuration type. On the Harmony 600, 650, 665 and 700 the arm acts for
+ * entry points 5, 7, 8, 9 and 10 and starts that entry, answering `0xF0 0xA0` once the configuration's interpreter has
+ * run it; the Harmony One ignores the selector, `reference/usb-protocol/commands.md`.
+ */
+export const MISC_RESTART = 0x0a;
+
+/**
+ * The two entry points a learn session is bracketed with, as Logitech's client brackets it: 7 before `0x70`, whose
+ * entry in every configuration read enters the "Ready to learn" screen, and 8 after the stop is answered, whose entry
+ * enters "Command Received" and starts the three second timer back to "USB Connected". Neither touches the session as
+ * far as read, `reference/architectures/harmony-600-650-700/usb.md`, "Learning a code".
+ */
+export const RESTART_START_LEARN = 0x07;
+export const RESTART_STOP_LEARN = 0x08;
+
 /** Read one byte of the data memory of a running remote. Volatile, and read only. */
 /**
  * The escape's sub-commands, `docs/findings.md` section 97, read from both bench architectures.
