@@ -167,9 +167,9 @@ const PIECE = 0x8000;
  *   pieces, and they say how long the quiet lasted.
  *
  * **Refused**, each with its reason: a report out of sequence, which means one was lost; a report whose missed
- * nibble is not 0, which means words were; a stream that does not open on the carrier's three words, which on the
- * Harmony 650's 0.2 build means the receiver heard infrared earlier in the same stay on the cable and spent them
- * then; a first flash of a single edge, which measures no carrier; and a pause that comes out negative.
+ * nibble is not 0, which means words were; a stream that does not open on the carrier's three words, which means
+ * the receiver caught the code after its start or heard something else first; a first flash of a single edge, which
+ * measures no carrier; and a pause that comes out negative.
  */
 export function captureOfReports(reports: readonly LearnReport[]): LearnCapture {
 
@@ -217,8 +217,8 @@ export function captureOfReports(reports: readonly LearnReport[]): LearnCapture 
   if (!believable) {
     throw new LearnError(
       `the session does not open on the carrier's three words (${firstCycle}, ${span}, ${edges}): the receiver `
-        + 'heard infrared earlier in this stay on the cable and spent them then. Take the remote off the cable, '
-        + 'put it back, and learn with nothing else in front of its receiver',
+        + 'caught the code after its start, or heard something else first. Learn again, holding the sending remote '
+        + 'close and pressing once, with nothing else in front of the receiver',
     );
   }
 

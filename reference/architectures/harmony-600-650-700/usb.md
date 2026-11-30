@@ -257,13 +257,13 @@ bit 565, where the code states 9000 and 560[^r-650-learn].
   words left out. While nothing is heard the remote spells each turn of its timer this way at once, so a quiet
   session still sends reports, about one every 65 milliseconds[^t-learn].
 
-**The three opening words come once per stay on the cable.** The flag that says they were sent is cleared only
-when the remote enters USB mode. So a session opens on them only when its key press is the first infrared the
-receiver hears after the cable went in; a code heard before the session, a stray press or another remote, used
-them up and was dropped, and a second session in the same stay opens on a flash's two words, with no carrier
-measured. Nothing a host sends in a session clears the flag[^t-learn]. Whether the restart command's
-start learn entry, which Logitech's client sends first, makes the remote enter USB mode again is not
-read[^unchecked].
+**The three opening words come at the start of every session, measured.** The reading was that the flag saying
+they were sent is cleared only when the remote enters USB mode, so that a second session in one stay on the cable
+would open on a flash's two words[^t-learn]. A Harmony 650 on 0.2 refuted it: two sessions in one stay, the
+remote not taken off the cable between them, each opened on the three words, and the second learned an LG code
+whole[^r-650-learn-twice]. Which write clears the flag between sessions is not read. Logitech's client sends the
+restart command's start learn entry before each learn and its stop learn entry after it; what those two entries
+do on this platform is not read[^unchecked].
 
 **The ways out of a session**, as far as read:
 
@@ -339,4 +339,5 @@ once[^r-client-learn-66][^t-learn].
 [^r-learn-writes]: Read in the firmware. The Harmony 650's 0.2 build: `0x70`'s handler, the `0x80` chain, the executor at `0x0CA62` and the capture code from `0x09010` to `0x094A4` call no routine but the append, the arm, the response builder, the multiply at `0x19960` and, at start, the byte read at `0x1945A`; none of them writes program memory or the external flash.
 [^r-client-learn-66]: Stated by Logitech, in their client. MyHarmony's driver: the learn template of skin 66, `0x70` waiting for two reports and `0x80` reading until `0xF0 0x70`, each wrapped in the restart command's start and stop learn entry points; and its teach parser, which takes the first three words of the first report as a first period, a span and an edge count, the carrier period being the span less the first period over the count less one and the first flash the span less the first period, and which takes the flash before off every later word that opens a flash.
 [^r-650-learn]: Measured on a unit. A Harmony 650 on 0.2 learning an LG code at 38 kHz three times: the opening words (14, 8966, 342), (13, 8991, 343) and (13, 8990, 343), and in two more first words of 13 and 9; the whole captures read back as the numbers the infrared monitor heard from the same press.
+[^r-650-learn-twice]: Measured on a unit. A Harmony 650 on 0.2, two learns of the LG TV's Mute from a Harmony One with no replug between them: the first opened on (6, 527, 21), a bit's flash caught after the code began, the second on (13, 8964, 342) and read back as `20DF906F`.
 [^t-learn]: Read in the firmware. [The test](../../../packages/usb/test/write/learn.test.ts)

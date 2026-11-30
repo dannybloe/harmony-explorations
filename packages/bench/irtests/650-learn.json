@@ -10,13 +10,13 @@
       "instruction": "Spare One: Devices → LG TV"
     },
     {
-      "instruction": "650: replug → Learn page: Start learning → Spare One: Mute"
+      "instruction": "Learn page: Start learning → Spare One: Mute"
     },
     {
-      "instruction": "650: replug → Learn page: Start learning → Original LG remote: Mute"
+      "instruction": "Learn page: Start learning → Original LG remote: Mute"
     },
     {
-      "instruction": "650: replug → Learn page: Start learning → press nothing → wait for the outcome"
+      "instruction": "Learn page: Start learning → press nothing → wait for the outcome"
     }
   ]
 }

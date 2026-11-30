@@ -178,7 +178,7 @@ test('a stream that does not open on the carrier\'s three words is refused, with
   const later = streamOf(FIRST_CYCLE, EDGES, NEC, 0).slice(3);
 
   assert.throws(() => captureOfReports(decoded(reportsOf([4000, ...later]))), /does not open on the carrier/);
-  assert.throws(() => captureOfReports(decoded(reportsOf(later))), /Take the remote off the cable/);
+  assert.throws(() => captureOfReports(decoded(reportsOf(later))), /Learn again/);
 
   // The tolerance is a share of the cycle the whole flash gives, 26.3 here: a first word of 32 is inside a quarter
   // past it and believed, one of 36 is not.

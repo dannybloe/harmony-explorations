@@ -398,7 +398,7 @@ test('the learn page says to press the key while it listens, stops on Stop, and 
 
     await until(async () => (await page.locator('#attached').textContent() ?? '').includes('Harmony 650'),
       'the page did not show what is on the cable');
-    assert.match(await page.locator('#replug').textContent() ?? '', /off the cable and put it back/);
+    assert.match(await page.locator('#aim').textContent() ?? '', /No replug is needed/);
 
     await page.getByRole('button', { name: 'Start learning' }).click();
     await until(async () => (await page.locator('#state').textContent() ?? '') === 'Listening: press the key now',

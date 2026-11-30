@@ -67,7 +67,7 @@ command's start and stop learn entry points, which on this model start the "Read
 carry, [the leading list](../../architectures/harmony-600-650-700/compiler.md#the-firmwares-own-wiring-on-arch-14)[^s97].
 The session itself, step by step with every way out of it and what it writes, is read in the 650's 0.2 build,
 [the architecture's usb.md](../../architectures/harmony-600-650-700/usb.md#learning-a-code); among what it found,
-the three words that measure the carrier come once per stay on the cable, at the first infrared the receiver hears.
+the three words that measure the carrier open every session, measured with two learns in one stay on the cable.
 
 ## Not checked
 
