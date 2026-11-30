@@ -124,6 +124,10 @@ sent on a 650 as stated: a count of 3 on a code followed by short repeat frames 
 a wait of 600 ms and a pace of 200 ms, and a second's hold as the fewest frames that last it,
 [sending](../../infrared/sending.md#how-many-times-a-press-sends-a-code)[^t-650-tuned-runs].
 
+A device's repeat count stated in a document is sent on a 650 as that many frames a press, four of the device's
+commands heard at 3 and at 5, its held power code unchanged,
+[sending](../../infrared/sending.md#how-many-times-a-press-sends-a-code)[^t-650-repeat-count-runs].
+
 ## Delays
 
 * **Power on delay** per device, 0 to 45 seconds in tenths[^s288].
@@ -134,6 +138,9 @@ a wait of 600 ms and a pace of 200 ms, and a second's hold as the fewest frames 
   the variable it waits on[^s335b]. That last half is the configuration's reading, **not checked** on
   the remote[^unchecked], and [the compiler page](../../architectures/harmony-600-650-700/compiler.md#the-delay-step-before-every-command)
   has the measurement.
+* **Stated in a document**, a power on delay and an inter device delay are sent on a 650 as stated: the interval from a
+  device's power code to its input, and the silence in front of a device's code that follows another device's, each
+  moved with the delay stated, within a tenth of a second[^t-650-removal-runs].
 * **A delay saved on the remote wins** over the configuration's at start, measured on the Harmony
   600[^s303], [the architecture's memory page](../../architectures/harmony-600-650-700/memory.md#the-settings-store).
   A 650 read as found had **none saved**: its settings store held only setting `0x80`
@@ -179,6 +186,8 @@ configuration is **not checked**[^unchecked].
 [^t-650-subscreen-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreens-runs.test.ts)
 [^t-650-way-back-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreen-way-back-runs.test.ts)
 [^t-650-tuned-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/tuned-commands-runs.test.ts)
+[^t-650-repeat-count-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/repeat-count-runs.test.ts)
+[^t-650-removal-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/removals-runs.test.ts)
 [^t-capabilities]: Stated by Logitech, by their service. [The test](../../../tests/logitech/test_product_capabilities.py)
 [^x-manual]: Stated by Logitech, in the manual. [The Harmony 650 user manual](https://www.logitech.com/assets/44635/3/harmony650-user-guide.pdf)
 [^s305]: Measured on a unit. [Section 305](../../../docs/findings.md#s305)

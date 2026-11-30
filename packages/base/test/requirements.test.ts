@@ -181,7 +181,7 @@ test('every open status says whose work is missing, a run on a unit only alone, 
   assert.deepEqual(requirementState('harmony-515', 4).waitsOn, ['family']);
   assert.deepEqual(requirementState('harmony-515', 6).waitsOn, ['shared', 'model']);
   // And a removal on a model whose family builds it waits on a run on a unit alone.
-  assert.deepEqual(requirementState('harmony-650', 13).waitsOn, ['bench']);
+  assert.deepEqual(requirementState('harmony-600', 13).waitsOn, ['bench']);
 });
 
 test('the control: an open status waiting on nothing, a run beside other work, owners out of order and a whole one with a family are each found', () => {

@@ -447,6 +447,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 13, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/removals-runs.test.ts",
+    title: "the toolkit's removal of a device and an activity, built and run: the activities that used the device marked, neither in the build, no code of the device heard and its key sending nothing",
+    bench: ["packages/bench/test/harmony-600-650-700/removals-runs.test.ts", "docs/test-notes/harmony-650.md#a-device-and-an-activity-removed-and-two-delays-stated-30-november-2026"],
+  },
+  {
     requirement: 13, models: ["harmony-touch"],
     test: "packages/config/test/families/harmony-touch/touch-removal.test.ts",
     title: "taking out an activity and a device takes out everything naming them and changes nothing else",
@@ -457,6 +463,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/config/test/recipe/toolkitremovalbuilds.test.ts",
     title: "the Harmony One's test setup with the Switch and the activity Plasma kijken removed builds without either, the document synced to the spare",
     bench: ["docs/test-notes/harmony-one.md#a-device-and-an-activity-removed-through-the-toolkit"],
+  },
+  {
+    requirement: 17, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/repeat-count-runs.test.ts",
+    title: "each of the Plasma's commands was heard as the frames of its block, three at a count of 3 and five at a count of 5, its power codes and other devices' as before",
+    bench: ["packages/bench/test/harmony-600-650-700/repeat-count-runs.test.ts", "docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026"],
   },
   {
     requirement: 18, models: ["harmony-touch"],
@@ -591,6 +603,12 @@ export const PROOFS: readonly Proof[] = [
     bench: [],
   },
   {
+    requirement: 26, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/removals-runs.test.ts",
+    title: "the toolkit's removal of a device and an activity, built and run: the activities that used the device marked, neither in the build, no code of the device heard and its key sending nothing",
+    bench: ["packages/bench/test/harmony-600-650-700/removals-runs.test.ts", "docs/test-notes/harmony-650.md#a-device-and-an-activity-removed-and-two-delays-stated-30-november-2026"],
+  },
+  {
     requirement: 26, models: ["harmony-touch"],
     test: "packages/config/test/families/harmony-touch/touch-removal.test.ts",
     title: "taking out an activity and a device takes out everything naming them and changes nothing else",
@@ -637,6 +655,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/config/test/families/harmony-600-650-700/statedactivitykeys.test.ts",
     title: "the ${model.name} reference built puts each activity on its type's key, and with the bench run's swap stated on the key the document states",
     bench: ["docs/test-notes/harmony-700.md#the-activity-keys-a-person-chose"],
+  },
+  {
+    requirement: 30, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/activity-steps-runs.test.ts",
+    title: "a step running a sequence at a start and at an end, and a pause and a command at a start and a command at an end, each heard once where the build puts it, the pauses kept",
+    bench: ["packages/bench/test/harmony-600-650-700/activity-steps-runs.test.ts", "docs/test-notes/harmony-650.md#an-activitys-start-and-end-running-a-sequence-30-november-2026", "docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026"],
   },
   {
     requirement: 30, models: ["harmony-touch"],
@@ -1459,6 +1483,12 @@ export const PROOFS: readonly Proof[] = [
     test: "packages/remote/test/service/logitech-source.test.ts",
     title: "one search asks the archive, Logitech's service and the person's own shelf at once, each result naming its source",
     bench: [],
+  },
+  {
+    requirement: 92, models: ["harmony-650"],
+    test: "packages/bench/test/harmony-600-650-700/key-choices-runs.test.ts",
+    title: "an activity switched off is left out of the build and named by the sync, its key sent nothing, and switched on in the next document its key started it",
+    bench: ["packages/bench/test/harmony-600-650-700/key-choices-runs.test.ts", "docs/test-notes/harmony-650.md#keys-chosen-steps-of-their-own-a-repeat-count-and-an-activity-switched-off-30-november-2026", "docs/test-notes/harmony-650.md#a-device-and-an-activity-removed-and-two-delays-stated-30-november-2026"],
   },
   {
     requirement: 92, models: ["harmony-touch"],

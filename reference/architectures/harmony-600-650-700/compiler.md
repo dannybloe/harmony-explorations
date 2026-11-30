@@ -716,6 +716,8 @@ the first command of a start's steps went out before both devices' input codes, 
 the step's two commands and the other after them, and the pause between the two commands was kept. An end's
 command went out before the codes that switch the devices off. With a pause of 5.0 seconds as the sequence's first
 step, both input codes went out before its first command[^r-650-sequence-step]. What times an input's code is not read.
+Each step's command went out once, the pauses kept and the end's command first, and so did a pause and a command as a
+start's steps of their own, the command the start's last, and a command as an end's[^t-650-activity-steps-runs].
 
 **Beyond what Logitech's software offers**: their screen gives the end commands
 only, and no step running a sequence. A pause after the end's command is a wait per device inside the leave list's
@@ -1532,6 +1534,7 @@ Read with `gspm.state_table`, `gspm.state_records` and `gspm.state_index`; `stat
 [^r-650-delay-menu-run]: Measured on a unit. A Harmony 650 run with Help held in an activity: the person pressed "-" four times, where the test named five, and took the batteries out before marking the step that follows, so the changed and the kept readings are read together. The time from one device's power on to the next command, heard with the infrared monitor: 11.0 s before the change, 7.0 s after, 7.0 s after the batteries out and in; the document gives the device's delay as 10.0 s and the sync's report 6.0 s saved. Each taken once.
 [^t-help]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/help.test.ts)
 [^t-650-help-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/activity-help-runs.test.ts)
+[^t-650-activity-steps-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/activity-steps-runs.test.ts)
 [^t-650-subscreen-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreens-runs.test.ts)
 [^t-650-way-back-runs]: Measured on a unit. [The test](../../../packages/bench/test/harmony-600-650-700/subscreen-way-back-runs.test.ts)
 [^t-subscreens]: Measured in configurations. [The test](../../../packages/config/test/families/harmony-600-650-700/subscreens.test.ts)

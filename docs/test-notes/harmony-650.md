@@ -443,8 +443,8 @@ bench test `packages/bench/irtests/done/650-sequence-step.json`, run
 | step | heard, in order |
 |---|---|
 | All Off, the remote already off | nothing |
-| Watch TV | the TV's PowerOn; the KPN's PowerToggle; the Denon's PowerOn, 5 frames; the KPN's 1; the Denon's InputCbl/Sat, 2 frames; the KPN's 2; the TV's InputHdmi1 |
-| All Off | the KPN's 0; the Denon's PowerOff, 5 frames; the TV's PowerOff; the KPN's PowerToggle |
+| Watch TV | the TV's PowerOn; the KPN's PowerToggle; the Denon's PowerOn, 6 frames; the KPN's 1; the Denon's InputCbl/Sat, 3 frames; the KPN's 2; the TV's InputHdmi1 |
+| All Off | the KPN's 0; the Denon's PowerOff, 6 frames; the TV's PowerOff; the KPN's PowerToggle |
 
 The KPN's 1, 2 and 0 were each heard once and nowhere else, as predicted. **The order was not the predicted one**: the
 prediction put the sequence after the devices' power and inputs, and the KPN's 1 went out before both inputs, the
@@ -465,6 +465,11 @@ KPN's 1 was 2038 ms after the TV's input, and before the KPN's 2 it was 3141 ms 
 prediction said about 2.0; the run before had 2015 ms there, counted from another device's code. All Off sent the same
 four codes in the same order. The unit holds this configuration, and its two saved delays.
 
+`packages/bench/test/harmony-600-650-700/activity-steps-runs.test.ts` holds both runs against their builds: each code
+of a step once, the pauses kept and every other code what the walk of the build sends. Where the start's sequence falls
+among the inputs it does not hold, nor where two power offs fall in All Off: the walk of the build holds the TV's before
+the Denon's, both free at the same moment after the end's code, and both runs sent the Denon's first.
+
 ## Keys chosen, steps of their own, a repeat count and an activity switched off, 30 November 2026
 
 The test setup with five changes, the lab's `work/combined-650/h650-combined.json`, written through the adoption record
@@ -480,21 +485,28 @@ test `packages/bench/irtests/done/650-combined.json`, run
 | Channel Down | nothing |
 | Watch a Movie | the Plasma's PowerOn, the Kodi's PowerToggle, the Denon's InputMediaPlayer, the LG TV's PowerOff, the Plasma's InputHdmi2, and 3625 ms later the Plasma's Aspect, once |
 | All Off | the Plasma's Mute, once; the Denon's PowerOff, the Plasma's PowerOff, the KPN's PowerToggle, the Kodi's PowerToggle |
-| Devices, Plasma, Menu | the Plasma's Menu, 2 frames |
+| Devices, Plasma, Menu | the Plasma's Menu, 3 frames |
 | Devices, KPN, Volume Up | the Denon's VolumeUp |
 | Channel Up | the KPN's ChannelUp |
 | Listen to Music | nothing |
 | Activities | no Muziek in the list, as seen at the bench |
 
 Each as predicted but the repeat count: the Plasma's codes state 3 themselves, so the document's 3 changed nothing, and
-its Menu, Aspect, Mute and input were heard as 2 frames, as its codes were in the runs before. The start's steps of
+its Menu, Aspect, Mute and input were heard as 3 frames, as its codes were in the runs before. The start's steps of
 their own went out after the inputs here, where a sequence's first command went out before them.
 
 **The same setup with the Plasma's repeat count at 5**, `work/repeat-count-650/h650-repeat-count.json`, 16 blocks, the
 configuration 26520 bytes longer; `packages/bench/irtests/done/650-repeat-count.json`, run
 `reads/20261130T134911Z-ir-test-harmony-650-a-device-s-repeat-count-of-5.json`: the Plasma's Menu, InputHdmi2, Aspect
-and Mute were each heard as 4 frames, and its PowerOn and PowerOff as 6 as before. So a count of 3 is heard as 2
-frames and a count of 5 as 4 on this monitor. The unit holds this configuration, and its two saved delays.
+and Mute were each heard as 5 frames, and its PowerOn and PowerOff as 7 as before. So a count is heard as that many
+frames, the first block the build writes. The unit holds this configuration, and its two saved delays.
+
+*The frame counts in this section and the one before were first written one short*, read off the run's `repeats`,
+which counts the frames after a press's first, the reading corrected once before for the tuned Info above: they gave
+the Plasma's commands 2 and 4 frames, its power codes 6 and the Denon's power codes 5, where the monitor's log holds 3,
+5, 7 and 6. `packages/bench/test/harmony-600-650-700/repeat-count-runs.test.ts` reads the log. The keys chosen and
+Muziek left out are held by `key-choices-runs.test.ts` and the start's and end's steps by `activity-steps-runs.test.ts`,
+both beside it.
 
 ## A device and an activity removed, and two delays stated, 30 November 2026
 
@@ -520,6 +532,14 @@ Denon that followed another device's was 2115 ms, before its PowerOn and before 
 had 632 and 872 ms there. The prediction put the wait after the Denon's code; it is in front of it, as the reference
 states the wait, and no code followed the Denon's PowerOff in this run. The unit holds this configuration, and its two
 saved delays.
+
+`packages/bench/test/harmony-600-650-700/removals-runs.test.ts` holds the run: the document is the toolkit's removal of
+the Kodi and then Plasma kijken from the test setup, with the two delays added; no press is a code of the Kodi; and each
+interval moved with its delay against the run before, 3954 ms more where the delays differ by 4.0 seconds and 1482 ms
+more, against 633 ms before the Denon's PowerOn there, where they differ by 1.5. The monitor's log holds 32 frames
+before the run, an earlier start of the same test,
+`reads/20261130T141112Z-ir-test-harmony-650-a-device-and-an-activity-removed-and-two-delays-stated.json`, whose steps
+were marked out of step with the presses; it is not read.
 
 ## Where the 650's work is planned
 

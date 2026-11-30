@@ -66,7 +66,10 @@ it, 1021 records.[^s348] **Unconfirmed** where the device's codeset holds a fami
 count: two devices were written at their main family's stated 1 against their own 3, one record at the
 device's 3 against its family's stated 1, and the composer refuses such a device. Also refused as
 unknown: a device count of 0, and a code naming a release group. A count of 2 is built as the rule says
-and is unconfirmed, since no compile shows one.[^s348]
+and is unconfirmed, since no compile shows one.[^s348] **Heard so on a Harmony 650** for a count a document states on a device whose
+codes' family states none and repeats its whole frame: each command sent three frames a press at a count of 3 and five
+at 5, the first block whole, and the device's power codes, a held power code of seven frames, stayed at seven under
+either count.[^t-650-repeat-count-runs]
 
 **The rhythm table's whole blocks for the 26 families stating no count carry the count their measured
 records repeat**:[^s350] 1 for `Memorex 32 Bit`, `MemorexO1 32 Bit` and `Samsung 38 Bit`, 3 for the other
@@ -348,4 +351,5 @@ spelled and placed, not what value an account gives it, which stays inferred.[^u
 [^t-press-repetitions]: Measured in configurations. [The test](../../packages/config/test/infrared/irframe.test.ts)
 [^d49]: Chosen by this project. [Decision 49](../../docs/decisions.md#d49)
 [^t-650-tuned-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-600-650-700/tuned-commands-runs.test.ts)
+[^t-650-repeat-count-runs]: Measured on a unit. [The test](../../packages/bench/test/harmony-600-650-700/repeat-count-runs.test.ts)
 [^t-touch-engine]: Read in the firmware. [The test](../../tests/harmony_touch/test_harmony_touch_devices.py)
